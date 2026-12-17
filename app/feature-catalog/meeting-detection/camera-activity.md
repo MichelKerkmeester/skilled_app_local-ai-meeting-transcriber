@@ -36,7 +36,7 @@ The flag is one input, not a detection of its own. `MeetingMediaSignalFilter` dr
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/camera-activity-monitor.swift` | Shared | line 14: CameraActivityMonitor runs its observer on a serial queue and publishes the camera state on the main actor |
-| `transcriber-native/sources/transcriber-native-app/meeting-monitor.swift` | Shared | line 283: MeetingMediaSignalFilter removes the camera signal that transcriber owns |
+| `transcriber-native/sources/transcriber-native-app/meeting-monitor.swift` | Shared | line 294: MeetingMediaSignalFilter removes the camera signal that transcriber owns |
 | `transcriber-native/sources/transcriber-native-app/meeting-candidate-resolver.swift` | Shared | line 299: MeetingCandidateResolver needs the microphone for a camera app |
 | `transcriber-native/sources/transcriber-native-app/meeting-detector.swift` | Shared | line 68: MeetingDetector ranks camera with microphone first |
 

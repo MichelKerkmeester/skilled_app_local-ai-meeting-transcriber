@@ -50,7 +50,7 @@ Each export attempt appends a line to `meeting-markdown-export.log`. `rotateLogI
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meeting-markdown-auto-exporter.swift` | Shared | line 69: MeetingMarkdownAutoExporter writes each export from the speaker names it is given, keeps the index and rotates the log |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10923: persistCompletedMeetingResultAndDispatchHook starts the export after the meeting is stored and passes its applied speaker names |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 11097: persistCompletedMeetingResultAndDispatchHook starts the export after the meeting is stored and passes its applied speaker names |
 | `transcriber-native/sources/transcriber-native-app/meeting-exporter.swift` | Handler | line 112: buildMarkdown composes the text the exporter writes and resolves the transcript through the applied speaker names |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 3785: autoExportFolderPicker chooses and clears the destination folder |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Declares the auto-export switch and the content and format menus |

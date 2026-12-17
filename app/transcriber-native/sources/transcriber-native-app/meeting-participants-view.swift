@@ -22,7 +22,6 @@ extension Notification.Name {
 struct MeetingParticipantsView: View {
     let meetingID: Int64
     let controller: TranscriberController
-    let compactDiscardAction: (() -> Void)?
     /// Changes when another control asks for the people popover, such as a keyboard action.
     let openRequest: Int
 
@@ -44,12 +43,10 @@ struct MeetingParticipantsView: View {
     init(
         meetingID: Int64,
         controller: TranscriberController,
-        compactDiscardAction: (() -> Void)? = nil,
         openRequest: Int = 0
     ) {
         self.meetingID = meetingID
         self.controller = controller
-        self.compactDiscardAction = compactDiscardAction
         self.openRequest = openRequest
     }
 
@@ -123,73 +120,44 @@ struct MeetingParticipantsView: View {
         }
     }
 
-    @ViewBuilder
     private var participantControl: some View {
-        if let compactDiscardAction {
-            Menu {
-                Button {
-                    presentPeoplePopoverAfterMenuDismisses()
-                } label: {
-                    Label("Add people…", systemImage: "person.2")
-                }
+        Button {
+            isPeoplePopoverPresented.toggle()
+        } label: {
+            HStack(spacing: rem(6)) {
+                Image(systemName: participants.isEmpty ? "person.2" : "person.2.fill")
 
-                Divider()
+                if let firstParticipantName {
+                    Text(firstParticipantName)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
 
-                Button("Discard meeting", role: .destructive) {
-                    compactDiscardAction()
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: rem(12), weight: .semibold))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .frame(width: rem(28), height: rem(28))
-                    .background(TranscriberTheme.backgroundRaised)
-                    .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-            }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .help("More recording actions")
-            .accessibilityLabel("More recording actions")
-        } else {
-            Button {
-                isPeoplePopoverPresented.toggle()
-            } label: {
-                HStack(spacing: rem(6)) {
-                    Image(systemName: participants.isEmpty ? "person.2" : "person.2.fill")
-
-                    if let firstParticipantName {
-                        Text(firstParticipantName)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-
-                        if participants.count > 1 {
-                            Text("+\(participants.count - 1)")
-                                .foregroundStyle(TranscriberTheme.textTertiary)
-                        }
-                    } else {
-                        Text("Add people")
+                    if participants.count > 1 {
+                        Text("+\(participants.count - 1)")
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                     }
-                }
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .padding(.horizontal, rem(8))
-                .frame(height: MeetingHeaderLayout.contextControlHeight)
-                .frame(maxWidth: rem(220))
-                .background(TranscriberTheme.backgroundRaised)
-                .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-                .overlay {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                        .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                } else {
+                    Text("Add people")
                 }
             }
-            .buttonStyle(.plain)
-            .fixedSize(horizontal: false, vertical: true)
-            .help(participants.isEmpty ? "Add people to this meeting" : "Show \(peopleDescription)")
-            .accessibilityLabel(
-                participants.isEmpty ? "Add people to this meeting" : "\(peopleDescription) in this meeting"
-            )
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .padding(.horizontal, rem(8))
+            .frame(height: MeetingHeaderLayout.contextControlHeight)
+            .frame(maxWidth: rem(220))
+            .background(TranscriberTheme.backgroundRaised)
+            .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+            .overlay {
+                RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+            }
         }
+        .buttonStyle(.plain)
+        .fixedSize(horizontal: false, vertical: true)
+        .help(participants.isEmpty ? "Add people to this meeting" : "Show \(peopleDescription)")
+        .accessibilityLabel(
+            participants.isEmpty ? "Add people to this meeting" : "\(peopleDescription) in this meeting"
+        )
     }
 
     private var peoplePopover: some View {
@@ -393,13 +361,6 @@ struct MeetingParticipantsView: View {
         Task { @MainActor in
             await Task.yield()
             isContactPickerPresented = true
-        }
-    }
-
-    private func presentPeoplePopoverAfterMenuDismisses() {
-        Task { @MainActor in
-            await Task.yield()
-            isPeoplePopoverPresented = true
         }
     }
 

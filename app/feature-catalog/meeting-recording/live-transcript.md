@@ -42,7 +42,7 @@ While a meeting records, the notes and the live transcript share the pane side b
 | `transcriber-native/sources/transcriber-native-app/live-transcript-view.swift` | Handler | line 435: LiveProvisionalSpeakerNames keeps a display-only name for each remote line a voice match recognized |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 86: LiveTranscriptSection passes the saved transcript prefix and the live text to the view |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | Appends transcribed chunks and streaming tails to the app state |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 249: liveMeetingTranscript holds the committed live text |
+| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 252: liveMeetingTranscript holds the committed live text |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Shows the "Live transcript model" row in the Meetings settings pane |
 
 ### Validation And Tests

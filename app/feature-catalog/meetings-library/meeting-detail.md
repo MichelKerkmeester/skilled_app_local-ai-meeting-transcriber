@@ -56,8 +56,8 @@ The transcript pane and the exports show the speaker names applied to the meetin
 | `transcriber-native/sources/transcriber-native-app/transcriber-underline-tabs.swift` | Shared | line 10: TranscriberUnderlineTabs draws the document tabs with their Mist rule, key caps, tooltips and focus ring |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 186: MeetingDetailView builds the header, the content modes and the actions |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 2511: slimHeader draws the crumb, the title and the meta line, and documentTabs draws the Notes and Transcript tabs over the document |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-chrome.swift` | Shared | line 87: MeetingDetailPrimaryAction picks what Return copies |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-chrome.swift` | Shared | line 139: MeetingDetailActionLogic lists the panel actions for each state |
+| `transcriber-native/sources/transcriber-native-app/meeting-detail-chrome.swift` | Shared | line 91: MeetingDetailPrimaryAction picks what Return copies |
+| `transcriber-native/sources/transcriber-native-app/meeting-detail-chrome.swift` | Shared | line 143: MeetingDetailActionLogic lists the panel actions for each state |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-chrome.swift` | Shared | line 15: MeetingDetailShortcuts names every key of the page |
 | `transcriber-native/sources/transcriber-native-app/meeting-exporter.swift` | Handler | line 116: SpeakerNameLayer.resolve writes the applied speaker names into every exported transcript |
 | `transcriber-native/sources/transcriber-native-app/meeting-notes-view.swift` | Handler | Renders the notes document line by line |

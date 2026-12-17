@@ -1220,7 +1220,7 @@ struct MeetingsView: View {
         .transcriberItemContextMenu(
             itemID: "meeting-\(meeting.id)",
             title: meeting.title,
-            sections: [TranscriberActionSection(id: "meeting", title: meeting.title, actions: meetingActions(meeting))],
+            sections: meetingSections(meeting),
             onSelect: { listSelection = id },
             onClose: { titleQueryFocused = true }
         )
@@ -1229,7 +1229,7 @@ struct MeetingsView: View {
     private func todayMenuSections(_ card: TodayCard) -> [TranscriberActionSection] {
         if case .meeting(let id) = card.id,
            let meeting = scopedMeetings.first(where: { $0.id == id }) {
-            return [TranscriberActionSection(id: "meeting", title: card.title, actions: meetingActions(meeting))]
+            return meetingSections(meeting, title: card.title)
         }
         if let event = card.event {
             return [TranscriberActionSection(id: "event", title: card.title, actions: eventActions(event))]
@@ -1300,7 +1300,7 @@ struct MeetingsView: View {
     private func actionSections(_ context: ListContext) -> [TranscriberActionSection] {
         var sections: [TranscriberActionSection] = []
         if let meeting = context.selectedMeeting {
-            sections.append(TranscriberActionSection(id: "meeting", title: meeting.title, actions: meetingActions(meeting)))
+            sections.append(contentsOf: meetingSections(meeting))
         } else if let event = context.selectedEvent {
             sections.append(TranscriberActionSection(id: "event", title: event.title, actions: eventActions(event)))
         }
@@ -1337,9 +1337,26 @@ struct MeetingsView: View {
         return actions
     }
 
-    private func meetingActions(_ meeting: MeetingRecord) -> [TranscriberAction] {
+    /// One meeting's actions in the order every surface lists them: go to the meeting, the
+    /// recording with Stop first, organize, then the destructive rows last and apart.
+    private func meetingSections(_ meeting: MeetingRecord, title: String? = nil) -> [TranscriberActionSection] {
         let isLive = meeting.status == .recording
-        var actions = [
+        let canDiscardProcessing = meeting.status == .processing
+            && appState.discardableStopMeetingIDs.contains(meeting.id)
+        let layout = MeetingsMeetingActionLayout.sections(isLive: isLive, hasCaptureMode: isLive && liveCaptureMode != nil,
+                                                          canDiscardProcessing: canDiscardProcessing)
+        let actions = meetingActions(meeting)
+        return layout.map { section in
+            TranscriberActionSection(id: section.id,
+                                title: section.id == "meeting" ? (title ?? meeting.title)
+                                    : MeetingsMeetingActionLayout.title(of: section.id),
+                                actions: section.actionIDs.compactMap { actions[$0] })
+        }
+    }
+
+    private func meetingActions(_ meeting: MeetingRecord) -> [String: TranscriberAction] {
+        let isLive = meeting.status == .recording
+        var actions: [TranscriberAction] = [
             TranscriberAction(id: "open", title: isLive ? "Open notes" : "Open meeting", symbol: "arrow.up.right.square",
                          shortcut: .returnKey) { controller.showMeetingDocument(id: meeting.id) },
             TranscriberAction(id: "copy-summary", title: MeetingsPreviewCopy.title(for: meeting), symbol: "doc.on.doc",
@@ -1348,6 +1365,9 @@ struct MeetingsView: View {
         ]
         if isLive {
             let paused = appState.isMeetingRecordingPaused
+            actions.append(TranscriberAction(id: "stop", title: "Stop recording", symbol: "stop.fill",
+                                        shortcut: MeetingsBottomEdge.stopShortcut, isEnabled: appState.isMeetingRecording,
+                                        shortcutIsMenuOwned: true) { controller.requestStopMeetingRecording() })
             actions.append(TranscriberAction(id: "pause", title: paused ? "Resume recording" : "Pause recording",
                                         symbol: paused ? "play.fill" : "pause.fill",
                                         isEnabled: appState.isMeetingRecording) { controller.toggleMeetingRecordingPause() })
@@ -1359,9 +1379,17 @@ struct MeetingsView: View {
                     controller.setActiveMeetingCaptureMode(live.mode.toggled)
                 })
             }
-            actions.append(TranscriberAction(id: "stop", title: "Stop recording", symbol: "stop.fill",
-                                        shortcut: MeetingsBottomEdge.stopShortcut, isEnabled: appState.isMeetingRecording,
-                                        shortcutIsMenuOwned: true) { controller.requestStopMeetingRecording() })
+            actions.append(TranscriberAction(id: "discard", title: MeetingDiscardCopy.panelTitle, symbol: MeetingDiscardCopy.symbol,
+                                        shortcut: MeetingsBottomEdge.discardShortcut, role: .destructive,
+                                        isEnabled: appState.isMeetingRecording,
+                                        shortcutIsMenuOwned: true) { controller.discardMeetingWithConfirmation() })
+        }
+        if meeting.status == .processing {
+            actions.append(TranscriberAction(id: "discard-processing", title: MeetingDiscardCopy.processingPanelTitle,
+                                        symbol: MeetingDiscardCopy.symbol, shortcut: MeetingsBottomEdge.discardShortcut,
+                                        role: .destructive, shortcutIsMenuOwned: true) {
+                controller.discardProcessingMeetingWithConfirmation(id: meeting.id)
+            })
         }
         actions.append(TranscriberAction(id: "rename", title: "Rename…", symbol: "pencil",
                                     shortcut: MeetingsBottomEdge.renameShortcut) {
@@ -1380,7 +1408,7 @@ struct MeetingsView: View {
         actions.append(TranscriberAction(id: "delete", title: "Delete meeting…", symbol: "trash",
                                     shortcut: MeetingsBottomEdge.deleteShortcut, role: .destructive,
                                     isEnabled: controller.canDeleteMeeting(meeting)) { deleteTarget = meeting })
-        return actions
+        return Dictionary(uniqueKeysWithValues: actions.map { ($0.id, $0) })
     }
 
     /// Puts the meeting's summary on the pasteboard and names what was copied in the action bar.

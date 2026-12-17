@@ -42,8 +42,8 @@ Stopping sets the phase to `stopping`. The microphone and the system audio drive
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meeting-capture-lifecycle.swift` | Shared | line 24: MeetingCaptureLifecycle owns the capture lifetime and orders the two drivers |
-| `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Shared | line 491: start prepares the audio pipeline and calls the lifecycle |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 8953: startMeetingRecording creates the live meeting and installs capture |
+| `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Shared | line 494: start prepares the audio pipeline and calls the lifecycle |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 8960: startMeetingRecording creates the live meeting and installs capture |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 1841: stopRecordingButton sends the "Stop" control to the controller |
 | `transcriber-native/sources/transcriber-native-app/meeting-capture-shutdown.swift` | Shared | line 10: MeetingCaptureShutdown runs both driver stops under one deadline |
 

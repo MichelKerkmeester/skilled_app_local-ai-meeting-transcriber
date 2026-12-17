@@ -36,7 +36,7 @@ While a recording runs, `markLateAutoRecordEventsHandled` adds the events from `
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/scheduled-meeting-notification-policy.swift` | Shared | line 105: lateAutoRecordEvents lists the late events a running recording marks as handled |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4995: markLateAutoRecordEventsHandled marks the late events as handled while a recording runs |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 5006: markLateAutoRecordEventsHandled marks the late events as handled while a recording runs |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2322: autoRecordMeetings stores the switch |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Declares the `auto_record_meetings` toggle labelled "Auto-record calendar meetings" |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Renders the "Recording" section with the "Auto-record calendar meetings" row |

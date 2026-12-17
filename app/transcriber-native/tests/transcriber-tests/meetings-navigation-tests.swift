@@ -493,32 +493,13 @@ struct MeetingsNavigationTests {
         #expect(controller.appState.selectedTab == .dictations)
     }
 
-    @Test("discard confirmation maps checkbox selections to meeting discard resolutions")
+    @Test("discard confirmation maps the keep notes box to meeting discard resolutions")
     func discardConfirmationResolutionMapping() {
-        #expect(
-            TranscriberController.discardResolution(
-                for: .alertFirstButtonReturn,
-                deleteManualNotes: nil
-            ) == .discardRecording
-        )
-        #expect(
-            TranscriberController.discardResolution(
-                for: .alertFirstButtonReturn,
-                deleteManualNotes: false
-            ) == .keepManualNotes
-        )
-        #expect(
-            TranscriberController.discardResolution(
-                for: .alertFirstButtonReturn,
-                deleteManualNotes: true
-            ) == .deleteDraft
-        )
-        #expect(
-            TranscriberController.discardResolution(
-                for: .alertSecondButtonReturn,
-                deleteManualNotes: false
-            ) == nil
-        )
+        #expect(TranscriberController.discardResolution(for: .discard, keepWrittenNotes: nil) == .discardRecording)
+        #expect(TranscriberController.discardResolution(for: .discard, keepWrittenNotes: true) == .keepManualNotes)
+        #expect(TranscriberController.discardResolution(for: .discard, keepWrittenNotes: false) == .deleteDraft)
+        #expect(TranscriberController.discardResolution(for: .cancel, keepWrittenNotes: false) == nil)
+        #expect(TranscriberController.discardResolution(for: .processInstead, keepWrittenNotes: nil) == nil)
     }
 
     @Test("selectedMeeting resolves the selected row only")
