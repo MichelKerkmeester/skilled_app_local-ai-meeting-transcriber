@@ -704,3 +704,28 @@ private struct TranscriberItemContextMenuModifier: ViewModifier {
             }
     }
 }
+
+/// A primary click and keyboard activation use the same live window anchor as a secondary click.
+/// Each instance owns its registration so identical controls in two windows stay independent.
+struct TranscriberPanelButton<Label: View>: View {
+    let title: String
+    let sections: [TranscriberActionSection]
+    @ViewBuilder let label: () -> Label
+    @State private var itemID = "panel-button-" + UUID().uuidString
+
+    var body: some View {
+        Button {
+            _ = TranscriberSecondaryClickRegistry.shared.trigger(itemID: itemID)
+        } label: {
+            label().contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .background(TranscriberSecondaryClickRegion(itemID: itemID) { anchor, point, window in
+            TranscriberContextMenuCoordinator.coordinator(for: window).open(
+                TranscriberContextMenuRequest(itemID: itemID, title: title, sections: sections,
+                                         anchor: anchor, pointX: point.x, onClose: nil)
+            )
+        })
+    }
+}
