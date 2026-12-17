@@ -63,6 +63,11 @@ enum MeetingTemplatesPageLogic {
     }
 
     static let listColumnWidth: CGFloat = 270
+    /// The list column's inset above its first section heading, in unzoomed points.
+    static let listTopInset: CGFloat = 4
+    /// Where the detail beside the list starts: the list's inset plus the heading's own top
+    /// padding, so the editor's first row and the list's first heading share a top edge.
+    static var detailTopInset: CGFloat { rem(listTopInset) + TranscriberListSectionHeader.topInset }
     static let singleColumnThreshold: CGFloat = 900
     static let minimumWindowWidth: CGFloat = DashboardWindowLayout.minimumContentWidth
     static let minimumWindowHeight: CGFloat = DashboardWindowLayout.minimumContentHeight
@@ -783,7 +788,7 @@ struct TemplatesPage: View {
                 }
             }
             .padding(.horizontal, rem(6))
-            .padding(.top, rem(4))
+            .padding(.top, rem(MeetingTemplatesPageLogic.listTopInset))
             .padding(.bottom, rem(12))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -928,6 +933,10 @@ struct TemplatesPage: View {
             }
         }
         .padding(.leading, singleColumn ? 0 : TranscriberTheme.spacing20)
+        // Beside the list the detail starts where the list's first section heading starts, the
+        // list's own top inset plus the heading's top padding, so the two columns share a top
+        // edge instead of the editor pressing against the window's top.
+        .padding(.top, singleColumn ? 0 : MeetingTemplatesPageLogic.detailTopInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
@@ -943,7 +952,8 @@ struct TemplatesPage: View {
 
     @ViewBuilder
     private func starterDetail(_ definition: MeetingTemplateDefinition) -> some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
+        let hasLayout = !(definition.skeleton ?? "").isEmpty
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
             HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
                 Image(systemName: definition.icon)
                     .font(.system(size: TranscriberTheme.iconLarge, weight: .medium))
@@ -961,11 +971,12 @@ struct TemplatesPage: View {
                             TranscriberBadge(text: category, tone: .neutral)
                         }
                         TranscriberBadge(text: "Starter", tone: .neutral)
-                        if definition.kind == .auto {
-                            TranscriberBadge(text: "Fallback", tone: .neutral)
-                        }
+                        // Default before Fallback, the order the list row shows them in.
                         if defaultID == definition.id {
                             TranscriberBadge(text: "Default", tone: .accent)
+                        }
+                        if definition.kind == .auto {
+                            TranscriberBadge(text: "Fallback", tone: .neutral)
                         }
                     }
                 }
@@ -990,15 +1001,24 @@ struct TemplatesPage: View {
                 TranscriberCallout(TranscriberCallout.lead(MeetingTemplatesPageLogic.autoNote.lead, MeetingTemplatesPageLogic.autoNote.rest))
             }
             TranscriberCallout(TranscriberCallout.lead(MeetingTemplatesPageLogic.starterNote.lead, MeetingTemplatesPageLogic.starterNote.rest))
-            readingCard("Instructions", text: definition.promptBody)
-            if let skeleton = definition.skeleton, !skeleton.isEmpty {
-                readingCard("Output layout", text: skeleton)
-            } else {
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+            // The same block headers, well and type as the editor a duplicate opens in, read-only,
+            // so a starter reads as the template it will become rather than as a different page.
+            // The editor's help lines are left out because they tell the reader what to write.
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                TranscriberFormSectionHeader("Instructions", caption: MeetingTemplatesPageLogic.instructionsCaption)
+                readOnlyText(definition.promptBody, design: .default)
+                    .accessibilityLabel("Instructions")
+            }
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                if let skeleton = definition.skeleton, hasLayout {
                     TranscriberFormSectionHeader("Output layout")
-                    Text("None. \(definition.title) uses the layout written in its instructions.")
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                    readOnlyText(skeleton, design: .monospaced)
+                        .accessibilityLabel("Output layout")
+                } else {
+                    TranscriberFormSectionHeader(
+                        "Output layout",
+                        help: "None. \(definition.title) uses the layout written in its instructions."
+                    )
                 }
             }
         }
@@ -1015,19 +1035,16 @@ struct TemplatesPage: View {
             .frame(minHeight: rem(28))
     }
 
-    private func readingCard(_ title: String, text: String) -> some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            Text(title)
-                .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-            Text(text)
-                .font(TranscriberTheme.reading())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .textSelection(.enabled)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .transcriberCard(inset: TranscriberTheme.spacing12)
+    /// A starter's text in the editor's well and type: selectable, never editable.
+    private func readOnlyText(_ text: String, design: Font.Design) -> some View {
+        Text(text)
+            .font(TranscriberTheme.font(size: 12, design: design))
+            .foregroundStyle(TranscriberTheme.textPrimary)
+            .textSelection(.enabled)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(TranscriberTheme.spacing12)
+            .transcriberTextArea()
     }
 
     // MARK: - 8. EDITOR
@@ -1244,10 +1261,10 @@ struct TemplatesPage: View {
                 .focused($promptFocused)
                 .frame(minHeight: rem(130))
                 .padding(TranscriberTheme.spacing8)
-                .modifier(TemplateEditorChrome(
+                .transcriberTextArea(
                     isFocused: promptFocused,
                     isInvalid: showContentError && trimmedPrompt.isEmpty && normalizedSkeleton == nil
-                ))
+                )
                 .accessibilityLabel("Instructions")
             if trimmedPrompt.isEmpty && normalizedSkeleton != nil {
                 Text("No instructions. The output layout is sent alone.")
@@ -1308,7 +1325,7 @@ struct TemplatesPage: View {
                             .accessibilityHidden(true)
                     }
                 }
-                .modifier(TemplateEditorChrome(isFocused: skeletonFocused, isInvalid: !diagnostics.isEmpty))
+                .transcriberTextArea(isFocused: skeletonFocused, isInvalid: !diagnostics.isEmpty)
                 .accessibilityLabel("Output layout")
                 .accessibilityHint(current.skeleton.isEmpty ? MeetingTemplatesPageLogic.emptyLayoutHint : "")
 
@@ -1413,7 +1430,7 @@ struct TemplatesPage: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(TranscriberTheme.spacing12)
-                    .modifier(TemplateEditorChrome(isFocused: false, isInvalid: false))
+                    .transcriberTextArea()
             } else if current.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text("No content to preview yet.")
                     .font(TranscriberTheme.caption())
@@ -1443,7 +1460,7 @@ struct TemplatesPage: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(TranscriberTheme.spacing12)
-                    .modifier(TemplateEditorChrome(isFocused: false, isInvalid: false))
+                    .transcriberTextArea()
                     .padding(.top, rem(6))
             }
             .font(TranscriberTheme.caption())
@@ -1912,28 +1929,6 @@ struct TemplatesPage: View {
                 onPick(url)
             }
         }
-    }
-}
-
-// MARK: - 10b. EDITOR CHROME
-/// The box of the skeleton and prompt editors and of the preview text: the field radius and the
-/// field edge of `TranscriberFieldStyle`, so they read as the same kind of box as the Name field.
-private struct TemplateEditorChrome: ViewModifier {
-    let isFocused: Bool
-    let isInvalid: Bool
-
-    func body(content: Content) -> some View {
-        let edge = TranscriberFieldStyle.edge(chrome: .boxed, isFocused: isFocused, isInvalid: isInvalid)
-        content
-            .background(TranscriberTheme.backgroundBase)
-            .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-            .overlay {
-                if let edge {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                        .strokeBorder(edge.color, lineWidth: edge.width)
-                        .allowsHitTesting(false)
-                }
-            }
     }
 }
 

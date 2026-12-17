@@ -396,6 +396,10 @@ struct TranscriberListAvatar: View {
 /// keeps one line and gives up its middle, so a nested path still ends on its leaf folder, and
 /// the full title shows on hover.
 struct TranscriberListSectionHeader: View {
+    /// The space above a section heading's label. A pane beside a list reads it to start on
+    /// the same line as the list's first heading.
+    static var topInset: CGFloat { rem(10) }
+
     let title: String
     var count: Int? = nil
     /// What VoiceOver reads for the count, such as "3 meetings"; the bare number otherwise.
@@ -449,7 +453,7 @@ struct TranscriberListSectionHeader: View {
         .foregroundStyle(TranscriberTheme.listAsh)
         .padding(.leading, rem(10))
         .padding(.trailing, rem(10))
-        .padding(.top, rem(10))
+        .padding(.top, Self.topInset)
         .padding(.bottom, rem(3))
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
