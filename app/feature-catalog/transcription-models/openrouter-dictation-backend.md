@@ -39,7 +39,7 @@ A response must carry text, and an empty transcript raises `emptyTranscript` on 
 | `transcriber-native/sources/transcriber-native-app/hosted-dictation-session.swift` | Shared | line 46: OpenRouterHostedDictationSession transcribes the finished WAV and reports `openrouter-stt` |
 | `transcriber-native/sources/transcriber-native-app/dictation-provider.swift` | Shared | line 11: DictationProvider declares the provider choice labeled "OpenRouter" |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 1441: transcriptionPresets keeps the catalog models that produce transcription |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 3916: selectOpenRouterDictationModel saves the trimmed model id |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 3918: selectOpenRouterDictationModel saves the trimmed model id |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 1074: openRouterDictationSettingsRows lays out the "Account", "Model" and "Custom model ID" rows |
 
 ### Validation And Tests

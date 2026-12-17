@@ -289,6 +289,10 @@ readonly TEST_FILTERS=(
   TodayOverviewTests
   MeetingsBottomEdgeTests
   MeetingsListLayoutTests
+  FolderSummaryTests
+  FolderBrowserTests
+  TranscriberTileGridTests
+  FolderMeetingRowsStoreTests
   MeetingsNavigationTests
   MeetingBrowserLogicTests
   MeetingDetailPrimaryActionTests

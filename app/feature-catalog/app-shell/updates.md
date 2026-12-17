@@ -36,7 +36,7 @@ The application menu and the menu bar icon menu offer "Check for Updates…". Th
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | line 482: SparkleUpdateDelegate reports update states and recovery guidance |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7287: checkForUpdates starts the standard Sparkle check after menu tracking |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7312: checkForUpdates starts the standard Sparkle check after menu tracking |
 | `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 596: checkForUpdatesItem adds the menu bar update command |
 | `transcriber-native/sources/transcriber-native-app/about-view.swift` | Handler | line 241: updateBanner renders the update status banner |
 | `transcriber-native/sources/transcriber-native-app/sparkle-update-presentation.swift` | Shared | line 9: SparkleUpdatePresentation defers checks and finds updater windows |

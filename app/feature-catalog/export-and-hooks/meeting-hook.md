@@ -36,7 +36,7 @@ The runner waits up to `meetingHookTimeoutSeconds`, never less than 1. On timeou
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meeting-hook-runner.swift` | Shared | line 64: MeetingHookRunner builds the payload, runs the executable and writes the log |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 11097: persistCompletedMeetingResultAndDispatchHook dispatches the hook after the meeting is stored |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 11134: persistCompletedMeetingResultAndDispatchHook dispatches the hook after the meeting is stored |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 3844: meetingHookPathPicker chooses and clears the hook executable |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Declares the `meeting_hook` switch |
 

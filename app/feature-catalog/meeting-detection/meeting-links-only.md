@@ -33,8 +33,8 @@ The menu bar section built by `addUpcomingEventsSection` and the Today band of t
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 3607: updateCalendarMeetingLinkFilter saves the switch and refreshes the calendar surfaces |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 283: visibleUpcomingCalendarEvents applies the link filter to the cached events |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 3609: updateCalendarMeetingLinkFilter saves the switch and refreshes the calendar surfaces |
+| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 293: visibleUpcomingCalendarEvents applies the link filter to the cached events |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2459: calendarMeetingLinksOnly stores the switch |
 | `transcriber-native/sources/transcriber-native-app/scheduled-meeting-notification-policy.swift` | Shared | line 158: isJoinableMeeting keeps the link requirement for prompts and auto-record |
 | `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 433: addUpcomingEventsSection builds the menu bar section from the filtered list |
