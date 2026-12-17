@@ -27,7 +27,7 @@ PKT="specs/system/010-app-fork-improvements/087-finder-folder-browser"
 SCRATCH="$PKT/scratch"
 BASE_COMMIT="bc920348"
 MIN_TESTS=2928
-RENDER_COUNT=__RENDER_COUNT__
+RENDER_COUNT=214
 SRC="app/transcriber-native/sources/transcriber-native-app"
 CORE="app/transcriber-native/sources/transcriber-core"
 TESTS="app/transcriber-native/tests/transcriber-tests"
@@ -104,7 +104,7 @@ if [ -n "$CODE" ]; then
     has "$CODE" "$VIEW" "$want" || leg=0
   done
   for want in "func openFolderBrowser(_ location: MeetingsFolderLocation) {" "func folderBrowserBack() {" "func folderBrowserForward() {" \
-              "appState.folderBrowserHistory.go(to: folderID.map { .folder($0) } ?? .library)" \
+              'appState.folderBrowserHistory.go(to: folderID.map { .folder($0) } ?? .library)' \
               "appState.meetingPeopleByMeeting = (try? dictationStore.meetingParticipantNames()) ?? [:]"; do
     has "$CODE" "$CONTROLLER" "$want" || leg=0
   done
