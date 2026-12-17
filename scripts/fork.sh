@@ -124,6 +124,8 @@ readonly TEST_FILTERS=(
   MeetingRecordingTranscriberTests
   CustomWordMetadataTests
   DictionaryBrowserTests
+  DictionaryTableTests
+  TranscriberInlineTableTests
   CustomWordCorpusTests
   MeetingVocabularyCorpusTests
   ComputerUseSettingsTests
