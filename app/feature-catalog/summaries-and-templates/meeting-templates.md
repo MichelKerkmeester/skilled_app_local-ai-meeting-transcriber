@@ -51,7 +51,7 @@ For a prompt-only template, `summaryInstructions` closes the system prompt with 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-core/meeting-templates.swift` | Shared | line 112: MeetingTemplates declares the auto template, the built-ins, the skeletons and the resolution rules |
+| `transcriber-native/sources/transcriber-core/meeting-templates.swift` | Shared | line 149: MeetingTemplates declares the auto template, the built-ins, the skeletons and the resolution rules |
 | `transcriber-native/sources/transcriber-core/meeting-template-skeleton.swift` | Shared | line 373: MeetingTemplateSkeleton owns the placeholder engine, validation, instruction block and fixture preview |
 | `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Shared | line 702: summaryInstructions places the prompt or the structured skeleton block in the summary instructions |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4449: createCustomMeetingTemplate stores a new template with its optional skeleton |

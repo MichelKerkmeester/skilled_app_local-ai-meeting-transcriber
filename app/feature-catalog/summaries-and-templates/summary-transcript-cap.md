@@ -36,7 +36,7 @@ When the transcript is longer than the limit, the function keeps the start and t
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Shared | line 255: transcriptCap cuts the transcript and counts the omitted characters |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2428: meetingSummaryMaxTranscriptCharacters declares the key and its decoding |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2434: meetingSummaryMaxTranscriptCharacters declares the key and its decoding |
 | `transcriber-native/sources/transcriber-native-app/config-store.swift` | Shared | Reads and writes `config.json` |
 
 ### Validation And Tests

@@ -37,7 +37,7 @@ A pause also calls `setMeetingPaused` on the visual memory controller with true,
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/recording-pause-button.swift` | Handler | line 8: RecordingPauseButton swaps the Pause and Resume labels |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 1776: pauseResumeRecordingButton wires the header control to the controller |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 8773: toggleMeetingRecordingPause picks pause or resume |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 8787: toggleMeetingRecordingPause picks pause or resume |
 | `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Shared | line 814: pause runs the capture boundary and suspends partials |
 | `transcriber-native/sources/transcriber-native-app/visual-memory-controller.swift` | Handler | line 450: setMeetingPaused closes or reopens the screen clip |
 

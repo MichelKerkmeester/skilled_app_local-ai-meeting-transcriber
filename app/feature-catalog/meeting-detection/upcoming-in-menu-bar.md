@@ -43,7 +43,7 @@ Each row carries a submenu. "Record Meeting" starts a recording for the event. "
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 436: addUpcomingEventsSection groups the events and builds their rows |
 | `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 280: visibleUpcomingCalendarEvents filters the cached events for the list |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2446: showNextMeetingInMenuBar stores the menu bar title switch |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2452: showNextMeetingInMenuBar stores the menu bar title switch |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Declares the `show_next_meeting` toggle labelled "Show next meeting in menu bar" |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Renders the "Show next meeting in menu bar" row in Settings |
 

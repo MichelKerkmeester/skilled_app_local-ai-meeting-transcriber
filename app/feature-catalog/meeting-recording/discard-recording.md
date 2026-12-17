@@ -35,7 +35,7 @@ When the meeting holds manual notes, the alert adds "Will delete:" with "Recordi
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10178: discardMeetingRecording stops the capture and resolves the row |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10192: discardMeetingRecording stops the capture and resolves the row |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | The "Discard recording" button opens the confirmation |
 | `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | The status bar menu offers "Discard Meeting Recording..." |
 | `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Shared | discard removes the temporary microphone and system audio files |

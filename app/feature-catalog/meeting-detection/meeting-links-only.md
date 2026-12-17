@@ -35,7 +35,7 @@ The menu bar section built by `addUpcomingEventsSection` and the Today band of t
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 3593: updateCalendarMeetingLinkFilter saves the switch and refreshes the calendar surfaces |
 | `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 280: visibleUpcomingCalendarEvents applies the link filter to the cached events |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2453: calendarMeetingLinksOnly stores the switch |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2459: calendarMeetingLinksOnly stores the switch |
 | `transcriber-native/sources/transcriber-native-app/scheduled-meeting-notification-policy.swift` | Shared | line 158: isJoinableMeeting keeps the link requirement for prompts and auto-record |
 | `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 436: addUpcomingEventsSection builds the menu bar section from the filtered list |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Declares the `calendar_meeting_links_only` toggle labelled "Only show events with a meeting link" |

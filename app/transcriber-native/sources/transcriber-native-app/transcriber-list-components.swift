@@ -189,6 +189,14 @@ enum TranscriberListMetrics {
     static var actionPanelMaxHeight: CGFloat {
         actionPanelSearchHeight + actionPanelHairline + actionPanelScrollCap
     }
+    /// A row with a description line under its title, as a skill or a template lists.
+    static let actionPanelTwoLineRowHeight: CGFloat = 46
+    /// The panel of a list whose rows carry a description line, such as Chat's skills menu.
+    static let describedPanelWidth: CGFloat = 440
+    /// The notice part above the list before it is measured: a two-line callout and its margins.
+    static let actionPanelNoticeHeight: CGFloat = 76
+    /// The preview part under the list before it is measured: two lines of text and padding.
+    static let actionPanelPreviewHeight: CGFloat = 58
 }
 
 enum TranscriberListIcon: Hashable {
@@ -718,6 +726,13 @@ struct TranscriberAction: Identifiable {
     var detail: TranscriberActionDetail? = nil
     /// The row's accessibility identifier, for a command that UI automation finds by name.
     var identifier: String? = nil
+    /// One line under the title that says what the row does. The filter matches it too.
+    var subtitle: String? = nil
+    /// What the highlighted row will read and insert, shown in the panel's preview part.
+    var preview: String? = nil
+    /// Listed only while the filter has text, such as a skill the person hid from the menu,
+    /// so a search still finds it.
+    var isSearchOnly = false
     var perform: () -> Void = {}
 }
 
@@ -739,6 +754,14 @@ struct TranscriberActionDetail {
     let sections: [TranscriberActionSection]
 }
 
+/// A short dismissible note above a panel's list that explains what the list holds, shown until
+/// the person closes it, as a first-run tip does.
+struct TranscriberActionPanelNotice {
+    let title: String
+    let message: String
+    let onDismiss: () -> Void
+}
+
 extension View {
     /// Names the current pick of a single-choice menu or panel row to VoiceOver. A row that is
     /// not chosen keeps no value at all, rather than an empty one.
@@ -756,21 +779,32 @@ struct TranscriberActionSection: Identifiable {
     let id: String
     var title: String? = nil
     let actions: [TranscriberAction]
+    /// A quieter word after the group title that says what the group is, such as "Built in".
+    var note: String? = nil
 }
 
 enum TranscriberActionPanelLogic {
     /// The sections whose actions match every word of the query, in their own order. An empty
     /// query keeps everything; a section left with no match is dropped.
+    /// A row matches on its title and its description line, so a search can find a row by
+    /// what it does. A search-only row is left out of an empty query.
     static func filtered(_ sections: [TranscriberActionSection], query: String) -> [TranscriberActionSection] {
         let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
-        guard !words.isEmpty else { return sections }
+        guard !words.isEmpty else {
+            return sections.compactMap { section in
+                guard section.actions.contains(where: \.isSearchOnly) else { return section }
+                let listed = section.actions.filter { !$0.isSearchOnly }
+                guard !listed.isEmpty else { return nil }
+                return TranscriberActionSection(id: section.id, title: section.title, actions: listed, note: section.note)
+            }
+        }
         return sections.compactMap { section in
             let matching = section.actions.filter { action in
-                let text = action.title + " " + action.searchTerms
+                let text = [action.title, action.subtitle ?? "", action.searchTerms].joined(separator: " ")
                 return words.allSatisfy { text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
             }
             guard !matching.isEmpty else { return nil }
-            return TranscriberActionSection(id: section.id, title: section.title, actions: matching)
+            return TranscriberActionSection(id: section.id, title: section.title, actions: matching, note: section.note)
         }
     }
 
@@ -894,8 +928,21 @@ struct TranscriberActionPanel: View {
     var footer: String? = nil
     /// The panel's width in unzoomed points.
     var width: CGFloat = TranscriberListMetrics.actionPanelWidth
+    /// A first-run tip above the list.
+    var notice: TranscriberActionPanelNotice? = nil
+    /// The field's VoiceOver name, such as "Search skills".
+    var queryLabel: String = "Search for actions"
     let onRun: (TranscriberAction) -> Void
     @FocusState private var queryFocused: Bool
+    @State private var noticeDismissed = false
+
+    /// The highlighted row's preview, shown while any listed row carries one.
+    private var preview: (title: String, text: String)? {
+        let rows = TranscriberActionPanelLogic.flattened(sections)
+        guard rows.contains(where: { $0.preview != nil }),
+              let selected = rows.first(where: { $0.id == selectedID }), let text = selected.preview else { return nil }
+        return (selected.title, text)
+    }
 
     // Reserve the footer inside the same height the anchored presenter uses for placement.
     private var listHeight: CGFloat {
@@ -918,11 +965,17 @@ struct TranscriberActionPanel: View {
                 .focused($queryFocused)
                 .transcriberField(pageTitle.map { "\($0)…" } ?? placeholder, value: query,
                              isFocused: queryFocused, font: TranscriberTheme.font(size: 13),
-                             accessibilityLabel: pageTitle ?? placeholder, chrome: .bare)
+                             accessibilityLabel: pageTitle ?? queryLabel, chrome: .bare)
                 .padding(.horizontal, rem(10))
                 .frame(height: rem(TranscriberListMetrics.actionPanelSearchHeight))
                 .accessibilityIdentifier("actionPanel.query")
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
+            if let notice, !noticeDismissed, pageTitle == nil {
+                TranscriberActionPanelNoticeView(notice: notice) {
+                    noticeDismissed = true
+                    notice.onDismiss()
+                }
+            }
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
@@ -939,19 +992,11 @@ struct TranscriberActionPanel: View {
                                     .accessibilityHidden(true)
                             }
                             if let title = section.title, !title.isEmpty {
-                                Text(title)
-                                    .font(TranscriberTheme.metadata())
-                                    .foregroundStyle(TranscriberTheme.textTertiary)
-                                    .lineLimit(1)
-                                    .truncationMode(.tail)
-                                    .padding(.horizontal, rem(10))
-                                    .padding(.top, rem(6))
-                                    .padding(.bottom, rem(3))
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .accessibilityAddTraits(.isHeader)
+                                TranscriberActionSectionHeader(title: title, note: section.note)
                             }
                             ForEach(section.actions) { action in
-                                row(action).id(action.id)
+                                TranscriberActionRow(action: action, isSelected: action.id == selectedID) { onRun(action) }
+                                    .id(action.id)
                             }
                         }
                     }
@@ -963,6 +1008,9 @@ struct TranscriberActionPanel: View {
                     guard let id else { return }
                     proxy.scrollTo(id)
                 }
+            }
+            if let preview {
+                TranscriberActionPanelPreview(title: preview.title, text: preview.text)
             }
             if let footer {
                 Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
@@ -997,34 +1045,53 @@ struct TranscriberActionPanel: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(pageTitle ?? "Actions")
     }
+}
 
-    private func row(_ action: TranscriberAction) -> some View {
-        let selected = action.id == selectedID
+// MARK: - 7a. MENU PANEL PARTS
+/// One row of the Menu panel: the icon slot, the title with its badges, an optional description
+/// line under it, and the trailing key, return key or chevron. Lists that show Menu panel rows
+/// outside the panel, such as the chat's "/" suggestions, draw this same row.
+struct TranscriberActionRow: View {
+    let action: TranscriberAction
+    let isSelected: Bool
+    let onRun: () -> Void
+
+    var body: some View {
         let ink: Color = !action.isEnabled
             ? TranscriberTheme.textTertiary
             : (action.role == .destructive ? TranscriberTheme.destructiveText : TranscriberTheme.textPrimary)
-        return Button {
-            onRun(action)
-        } label: {
-            HStack(spacing: rem(10)) {
+        return Button(action: onRun) {
+            HStack(alignment: action.subtitle == nil ? .center : .top, spacing: rem(10)) {
                 Image(systemName: action.symbol)
                     .font(.system(size: rem(12), weight: .medium))
                     .foregroundStyle(!action.isEnabled ? TranscriberTheme.textTertiary
                                      : (action.role == .destructive ? TranscriberTheme.destructiveText : TranscriberTheme.textSecondary))
                     .frame(width: rem(15))
+                    .padding(.top, action.subtitle == nil ? 0 : rem(2))
                     .accessibilityHidden(true)
-                Text(action.title)
-                    .font(TranscriberTheme.font(size: 13, weight: .medium))
-                    .foregroundStyle(ink)
-                    .lineLimit(1)
-                    .layoutPriority(2)
-                ForEach(action.badges, id: \.self) { badge in
-                    TranscriberBadge(text: badge.text, tone: .neutral, symbol: badge.symbol, neutralInk: TranscriberTheme.textSecondary)
-                        .fixedSize()
+                VStack(alignment: .leading, spacing: rem(2)) {
+                    HStack(spacing: rem(10)) {
+                        Text(action.title)
+                            .font(TranscriberTheme.font(size: 13, weight: .medium))
+                            .foregroundStyle(ink)
+                            .lineLimit(1)
+                            .layoutPriority(2)
+                        ForEach(action.badges, id: \.self) { badge in
+                            TranscriberBadge(text: badge.text, tone: .neutral, symbol: badge.symbol, neutralInk: TranscriberTheme.textSecondary)
+                                .fixedSize()
+                        }
+                    }
+                    if let subtitle = action.subtitle {
+                        Text(subtitle)
+                            .font(TranscriberTheme.font(size: 12))
+                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
                 }
                 Spacer(minLength: rem(8))
                 // Return runs the highlighted row, so it shows the return key, as Raycast does.
-                if selected {
+                if isSelected {
                     TranscriberShortcutHint(shortcut: .returnKey)
                 } else if let shortcut = action.shortcut {
                     TranscriberShortcutHint(shortcut: shortcut)
@@ -1036,16 +1103,106 @@ struct TranscriberActionPanel: View {
                 }
             }
             .padding(.horizontal, rem(10))
-            .frame(maxWidth: .infinity, minHeight: rem(TranscriberListMetrics.actionPanelRowHeight), alignment: .leading)
-            .background(TranscriberSelectionPlate(isSelected: selected, radius: rem(7)))
+            .padding(.vertical, action.subtitle == nil ? 0 : rem(6))
+            .frame(maxWidth: .infinity,
+                   minHeight: rem(action.subtitle == nil ? TranscriberListMetrics.actionPanelRowHeight : TranscriberListMetrics.actionPanelTwoLineRowHeight),
+                   alignment: .leading)
+            .background(TranscriberSelectionPlate(isSelected: isSelected, radius: rem(7)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(!action.isEnabled)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .transcriberChosenValue(action.isChosen)
         .accessibilityHint(action.badges.map(\.text).joined(separator: ", "))
         .chatAccessibilityIdentifier(action.identifier)
+    }
+}
+
+/// A Menu panel group title, with an optional quieter note after it that says what the group is.
+struct TranscriberActionSectionHeader: View {
+    let title: String
+    var note: String? = nil
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: rem(8)) {
+            // A title with a note reads one step brighter so the two words stay apart. A plain
+            // title keeps the Menu panel's quiet header ink.
+            Text(title)
+                .font(TranscriberTheme.metadata())
+                .foregroundStyle(note == nil ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
+            if let note {
+                Text(note)
+                    .font(TranscriberTheme.font(size: 11))
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+            }
+        }
+        .lineLimit(1)
+        .truncationMode(.tail)
+        .padding(.horizontal, rem(10))
+        .padding(.top, rem(6))
+        .padding(.bottom, rem(3))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The notice part: a quiet callout above the list with a close button. The filter keeps focus,
+/// so the close button is a pointer and VoiceOver control only.
+struct TranscriberActionPanelNoticeView: View {
+    let notice: TranscriberActionPanelNotice
+    let onDismiss: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: rem(10)) {
+            (Text(notice.title).foregroundStyle(TranscriberTheme.textPrimary).fontWeight(.semibold)
+                + Text(" " + notice.message).foregroundStyle(TranscriberTheme.textSecondary))
+                .font(TranscriberTheme.font(size: 12))
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button(action: onDismiss) {
+                Image(systemName: "xmark")
+                    .font(.system(size: rem(10), weight: .semibold))
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .frame(width: rem(18), height: rem(18))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Dismiss tip")
+            .accessibilityLabel("Dismiss tip")
+        }
+        .padding(rem(10))
+        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+        .padding(.horizontal, rem(TranscriberListMetrics.actionPanelPadding + 2))
+        .padding(.top, rem(TranscriberListMetrics.actionPanelPadding + 2))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("actionPanel.notice")
+    }
+}
+
+/// The preview part under the list: what the highlighted row reads and what it inserts, so the
+/// list rows stay one line of description each.
+struct TranscriberActionPanelPreview: View {
+    let title: String
+    let text: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
+            Text(text)
+                .font(TranscriberTheme.font(size: 12))
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, rem(14))
+                .padding(.vertical, rem(10))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(TranscriberTheme.backgroundHover)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Preview, " + title + ". " + text)
+        .accessibilityIdentifier("actionPanel.preview")
     }
 }
 

@@ -53,10 +53,10 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 | `transcriber-native/sources/transcriber-native-app/meeting-recording-transcriber.swift` | Shared | line 16: RecordingAudioWindowReader writes mono chunks from a stereo or mono file |
 | `transcriber-native/sources/transcriber-native-app/meeting-recording-transcriber.swift` | Shared | line 152: DiarizationPCMWindowReader averages or picks a channel before resampling |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2343: meetingRecordingFileFormat stores the choice and defaults to wav |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 3157: resolvedMeetingRecordingFileFormat resolves the stored value |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 3167: resolvedMeetingRecordingFileFormat resolves the stored value |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | line 700: recording_format exposes the format menu |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 3488: settingsRow renders the "Recording format" menu |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 11024: persistTemporaryRecordingAsync receives the resolved format on the stop path |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 11038: persistTemporaryRecordingAsync receives the resolved format on the stop path |
 
 ### Validation And Tests
 
