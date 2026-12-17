@@ -1,0 +1,479 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Activity List Components
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+// What the activity feed and the Dictations list share: the selection, panel, toast and delete state with
+// its key handling, the one-line row, the details shown under a row, and the action panel overlay.
+// MARK: - 1. IMPORTS
+import AppKit
+import SwiftUI
+import TranscriberCore
+import AIElementsSwift
+
+// MARK: - 2. LIST MODEL
+/// The keyboard state of the activity feed or the Dictations list. Each screen keeps one and hands it
+/// the order of its rows and the actions of the selected one.
+@MainActor
+@Observable
+final class ActivityListModel {
+    var selection: String?
+    var scrollTarget: String?
+    var panel = TranscriberActionPanelState()
+    var toast: String?
+    var expanded: Set<String> = []
+    var deleteTarget: TimelineEntry?
+    private var toastGeneration = 0
+
+    func showToast(_ text: String) {
+        toast = text
+        toastGeneration &+= 1
+        let generation = toastGeneration
+        AccessibilityNotification.Announcement(text).post()
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(3))
+            if toastGeneration == generation { toast = nil }
+        }
+    }
+
+    func toggleDetails(_ id: String) {
+        if expanded.contains(id) { expanded.remove(id) } else { expanded.insert(id) }
+    }
+
+    /// Runs an action from the panel or its key. One with choices opens its page instead.
+    func run(_ action: TranscriberAction) {
+        guard let action = panel.run(action) else { return }
+        action.perform()
+    }
+
+    func togglePanel(chrome: MeetingsListChrome) {
+        if panel.isOpen {
+            panel.close()
+        } else {
+            chrome.chatPanelOpen = false
+            panel.open()
+        }
+    }
+
+    /// Answers a list key. The screen gets back true when the key was used.
+    func handle(
+        _ command: TranscriberListCommand,
+        focus: TranscriberKeyRouting.Focus,
+        order: [String],
+        root: [TranscriberActionSection],
+        chrome: MeetingsListChrome,
+        query: Binding<String>,
+        runPrimary: (String) -> Void
+    ) -> Bool {
+        if TranscriberContextMenuCoordinator.isAnyOpen { return false }
+        if panel.isOpen { return handlePanel(command, root: root, chrome: chrome) }
+        let current = ActivityListLogic.effectiveSelection(selection, order: order)
+        let outcome = ActivityKeyLogic.outcome(for: command, focus: focus, chatOpen: chrome.chatPanelOpen,
+                                               hasQuery: !query.wrappedValue.isEmpty, hasRows: !order.isEmpty)
+        switch outcome {
+        case .moveUp, .moveDown:
+            let next = TranscriberListSelection.moved(current, in: order, by: outcome == .moveUp ? -1 : 1)
+            selection = next
+            scrollTarget = next
+            return true
+        case .runPrimary:
+            guard let current else { return false }
+            selection = current
+            runPrimary(current)
+            return true
+        case .closeChat:
+            chrome.closeChatPanel()
+            return true
+        case .clearQuery:
+            query.wrappedValue = ""
+            return true
+        case .toggleChat:
+            panel.close()
+            chrome.toggleChatPanel()
+            return true
+        case .toggleActions:
+            togglePanel(chrome: chrome)
+            return true
+        case .itemMenu:
+            guard let current else { return false }
+            selection = current
+            scrollTarget = current
+            return TranscriberSecondaryClickRegistry.shared.trigger(itemID: current)
+        case .action(let shortcut):
+            guard let action = TranscriberActionPanelLogic.action(for: shortcut, in: root) else { return false }
+            run(action)
+            return true
+        case .ignore:
+            return false
+        }
+    }
+
+    private func handlePanel(_ command: TranscriberListCommand, root: [TranscriberActionSection], chrome: MeetingsListChrome) -> Bool {
+        switch command {
+        case .moveUp, .moveDown:
+            panel.move(by: command == .moveUp ? -1 : 1, root: root)
+            return true
+        case .activate:
+            let current = panel.selectedID(root: root)
+            if let action = TranscriberActionPanelLogic.flattened(panel.visibleSections(root: root)).first(where: { $0.id == current }) {
+                run(action)
+            }
+            return true
+        case .escape:
+            panel.back()
+            return true
+        case .itemMenu:
+            return false
+        case .shortcut(let shortcut):
+            if shortcut == ActivityShortcuts.actions { panel.close(); return true }
+            if shortcut == ActivityShortcuts.ask {
+                panel.close()
+                chrome.toggleChatPanel()
+                return true
+            }
+            guard let action = TranscriberActionPanelLogic.action(for: shortcut, in: panel.currentSections(root: root)) else { return false }
+            run(action)
+            return true
+        }
+    }
+}
+
+// MARK: - 3. ROW
+/// One activity as one line: the kind glyph, the text as the title, then app, kind and time on
+/// the right, as a meetings row draws them, and its details below it when they are shown. A row
+/// without a glyph, on the Dictations list, leads with its time instead.
+struct ActivityRowView: View {
+    let row: ActivityRow
+    let entry: TimelineEntry
+    let isSelected: Bool
+    let isExpanded: Bool
+    let controller: TranscriberController
+    /// The row's panel actions, offered again on a right click.
+    var menuActions: [TranscriberAction] = []
+    let onSelect: () -> Void
+    let onActivate: () -> Void
+    var onMenuClose: () -> Void = {}
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TranscriberListRow(
+                icon: row.icon,
+                title: row.title,
+                leadingText: row.icon == nil ? row.time : nil,
+                accessories: row.accessories,
+                isSelected: isSelected,
+                accessibilityHint: row.primary.label,
+                onSelect: onSelect,
+                onActivate: onActivate
+            )
+            .transcriberItemContextMenu(
+                itemID: entry.id,
+                title: row.title,
+                sections: menuActions.isEmpty ? [] : [TranscriberActionSection(id: "activity", title: row.title, actions: menuActions)],
+                isEnabled: !menuActions.isEmpty,
+                onSelect: onSelect,
+                onClose: onMenuClose
+            )
+            if isExpanded {
+                ActivityDetailsView(entry: entry, controller: controller)
+                    // Under the title: past the glyph on the feed, past the time column on Dictations.
+                    .padding(.leading, rem(row.icon == nil ? 84 + 26 : 10 + 15 + 10))
+                    .padding(.trailing, rem(10))
+                    .padding(.vertical, rem(8))
+            }
+        }
+    }
+}
+
+// MARK: - 4. DETAILS
+/// The full text, trace or conversation of a row, shown under it with Command-Y.
+struct ActivityDetailsView: View {
+    let entry: TimelineEntry
+    let controller: TranscriberController
+
+    var body: some View {
+        switch entry {
+        case .dictation(let record):
+            DictationDetailView(record: record)
+        case .cotypist(let record):
+            VStack(alignment: .leading, spacing: rem(4)) {
+                ForEach(Array(record.acceptances.enumerated()), id: \.offset) { _, acceptance in
+                    (Text(acceptance.contextBefore).foregroundStyle(TranscriberTheme.textTertiary)
+                        + Text(acceptance.text).foregroundStyle(TranscriberTheme.textPrimary).fontWeight(.semibold))
+                        .font(TranscriberTheme.reading())
+                        .lineSpacing(rem(3))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        case .quill(let record):
+            QuillConversationDetail(record: record, loadConversation: { await controller.loadQuillConversation(id: record.id) })
+        case .meeting, .vidshot:
+            EmptyView()
+        }
+    }
+}
+
+/// Every exchange of a Quill conversation, loaded when it is shown.
+struct QuillConversationDetail: View {
+    let record: QuillConversationRecord
+    let loadConversation: () async -> QuillConversationRecord?
+    @State private var fullConversation: QuillConversationRecord?
+    @State private var loadFailed = false
+    @State private var copiedTurn: UUID?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: rem(8)) {
+            if fullConversation == nil {
+                Text(loadFailed ? "Conversation unavailable" : "Loading conversation…")
+                    .font(TranscriberTheme.body()).foregroundStyle(TranscriberTheme.textSecondary)
+            }
+            ForEach(fullConversation?.turns ?? []) { turn in
+                VStack(alignment: .leading, spacing: rem(8)) {
+                    Text(turn.question ?? "Question transcript unavailable")
+                        .font(TranscriberTheme.body()).foregroundStyle(TranscriberTheme.textSecondary)
+                        .textSelection(.enabled)
+                    AIResponse(turn.answer).font(TranscriberTheme.body())
+                    Button {
+                        NSPasteboard.general.clearContents()
+                        if NSPasteboard.general.setString(turn.answer, forType: .string) { copiedTurn = turn.id }
+                    } label: {
+                        HStack(spacing: rem(4)) {
+                            AIIcon(copiedTurn == turn.id ? .check : .copy, size: rem(16))
+                            Text(copiedTurn == turn.id ? "Copied" : "Copy answer")
+                        }
+                        .font(TranscriberTheme.caption())
+                        .frame(minHeight: rem(28))
+                    }.buttonStyle(.transcriber(.quiet))
+                }.padding(.vertical, rem(4))
+                if turn.id != fullConversation?.turns.last?.id { Divider() }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .task(id: QuillTimelineLoadKey(expanded: true, turnCount: record.turnCount, preview: record.turns)) {
+            loadFailed = false
+            let loaded = await loadConversation()
+            guard !Task.isCancelled else { return }
+            fullConversation = loaded
+            loadFailed = loaded == nil
+        }
+        .aiElementsTheme(TranscriberTheme.metrics.chatElements)
+    }
+}
+
+// MARK: - 5. ACTION PANEL OVERLAY
+/// The Command-K panel over the bottom trailing corner of a list; a click beside it closes it.
+struct ActivityActionPanelOverlay: View {
+    let model: ActivityListModel
+    let root: [TranscriberActionSection]
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture { model.panel.close() }
+                .accessibilityHidden(true)
+            TranscriberActionPanel(
+                pageTitle: model.panel.pageTitle,
+                sections: model.panel.visibleSections(root: root),
+                selectedID: model.panel.selectedID(root: root),
+                query: Binding(get: { model.panel.query }, set: { model.panel.query = $0 }),
+                onRun: { model.run($0) }
+            )
+            .padding(.trailing, rem(8))
+            .padding(.bottom, rem(6))
+        }
+        .onChange(of: model.panel.query) { _, _ in model.panel.selection = nil }
+    }
+}
+
+// MARK: - 6. ROW ACTIONS
+extension ActivityListModel {
+    /// The panel actions of one row with what each does. `onOpen` opens a meeting or a Vidshot;
+    /// a delete waits for the confirmation of `activityDeleteConfirmation`.
+    func actions(
+        for row: ActivityRow,
+        entry: TimelineEntry,
+        controller: TranscriberController,
+        onOpen: @escaping () -> Void
+    ) -> [TranscriberAction] {
+        ActivityActionLogic.items(for: row, entry: entry, isExpanded: expanded.contains(row.id)).map { item in
+            TranscriberAction(
+                id: item.id.rawValue,
+                title: item.title,
+                symbol: item.symbol,
+                shortcut: item.shortcut,
+                role: item.isDestructive ? .destructive : .normal,
+                isEnabled: item.isEnabled
+            ) { [weak self] in
+                self?.perform(item.id, row: row, entry: entry, controller: controller, onOpen: onOpen)
+            }
+        }
+    }
+
+    func perform(
+        _ id: ActivityActionItem.ID,
+        row: ActivityRow,
+        entry: TimelineEntry,
+        controller: TranscriberController,
+        onOpen: () -> Void
+    ) {
+        switch id {
+        case .open:
+            onOpen()
+        case .copy:
+            if case .vidshot(let record) = entry {
+                Task { @MainActor [weak self] in
+                    switch await controller.feedbackCapture.copy(id: record.id) {
+                    case .copied: self?.showToast("Copied")
+                    case .failed: self?.showToast("Couldn’t copy Vidshot")
+                    case .skipped: break
+                    }
+                }
+            } else if let text = row.text, !text.isEmpty {
+                controller.copyToClipboard(text)
+                showToast("Copied")
+            }
+        case .paste:
+            if let text = row.text, !text.isEmpty { controller.pasteToFrontApp(text) }
+        case .details:
+            toggleDetails(row.id)
+        case .copyTrace:
+            if case .dictation(let record) = entry {
+                controller.copyToClipboard(ComputerUseTraceFormatter.debugText(for: record))
+                showToast("Trace copied")
+            }
+        case .delete:
+            deleteTarget = entry
+        }
+    }
+
+    /// Return on a row: copy its text or open it.
+    func runPrimary(_ row: ActivityRow, entry: TimelineEntry, controller: TranscriberController, onOpen: () -> Void) {
+        switch row.primary {
+        case .open: perform(.open, row: row, entry: entry, controller: controller, onOpen: onOpen)
+        case .copy: perform(.copy, row: row, entry: entry, controller: controller, onOpen: onOpen)
+        }
+    }
+
+    /// Deletes the entry the confirmation asked about.
+    func confirmDelete(controller: TranscriberController) {
+        guard let entry = deleteTarget else { return }
+        deleteTarget = nil
+        switch entry {
+        case .dictation(let record):
+            controller.deleteDictation(id: record.id)
+            showToast("Dictation deleted")
+        case .cotypist(let record):
+            controller.deleteCotypistSession(id: record.id)
+            showToast("Removed from activity")
+        case .quill(let record):
+            controller.deleteQuillConversation(record)
+            showToast("Conversation deleted")
+        case .vidshot(let record):
+            Task { @MainActor [weak self] in
+                do {
+                    try await controller.feedbackCapture.delete(id: record.id)
+                    self?.showToast("Vidshot deleted")
+                } catch {
+                    self?.showToast("Couldn’t delete Vidshot")
+                }
+            }
+        case .meeting:
+            break
+        }
+    }
+}
+
+extension View {
+    /// The confirmation every destructive row action waits for.
+    func activityDeleteConfirmation(model: ActivityListModel, controller: TranscriberController) -> some View {
+        let confirmation = model.deleteTarget.map(ActivityActionLogic.deleteConfirmation(for:))
+        return alert(
+            confirmation?.title ?? "Delete",
+            isPresented: Binding(get: { model.deleteTarget != nil }, set: { if !$0 { model.deleteTarget = nil } })
+        ) {
+            Button(confirmation?.button ?? "Delete", role: .destructive) { model.confirmDelete(controller: controller) }
+            Button("Cancel", role: .cancel) { model.deleteTarget = nil }
+        } message: {
+            Text(confirmation?.message ?? "")
+        }
+    }
+}
+
+// MARK: - 7. STATLINE CONTROLS
+/// The Privacy switch of the gray line on the Meetings page and its activity feed, bound to
+/// `private_mode`.
+struct PrivacyStatlineControl: View {
+    let appState: AppState
+    let controller: TranscriberController
+
+    var body: some View {
+        HStack(spacing: rem(6)) {
+            Label("Privacy", systemImage: "eye.slash")
+                .font(TranscriberTheme.font(size: 12, weight: .medium))
+                .foregroundStyle(TranscriberTheme.textSecondary)
+            Toggle("Privacy mode", isOn: Binding(get: { appState.privateMode },
+                                                 set: { controller.setPrivateMode($0) }))
+                .toggleStyle(.transcriberSwitch)
+                .labelsHidden()
+        }
+        .controlSize(TranscriberTheme.controlSize(.small))
+        .fixedSize()
+        .help("Other new activity stays temporary; switching clears temporary chats. History from other devices still syncs. Cloud providers still process requests.")
+    }
+}
+
+/// What privacy keeps, under the gray line while privacy is on.
+struct PrivacyStatlineNote: View {
+    var body: some View {
+        Text("Only meetings and their recordings are saved on this Mac. Time Turner and Cotypist are paused.")
+            .font(TranscriberTheme.font(size: 12))
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// The date menu at the end of the gray line: a gray filter glyph while every date shows, and the
+/// range's name in an accent capsule once one is chosen.
+struct StatlineDateMenu<Filter: Hashable>: View {
+    let filters: [Filter]
+    let current: Filter
+    let all: Filter
+    let label: (Filter) -> String
+    let onPick: (Filter) -> Void
+
+    var body: some View {
+        let narrowed = current != all
+        Menu {
+            ForEach(filters, id: \.self) { filter in
+                Button {
+                    onPick(filter)
+                } label: {
+                    HStack {
+                        Text(label(filter))
+                        if current == filter {
+                            Image(systemName: "checkmark")
+                        }
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: rem(4)) {
+                TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease")
+                    .font(.system(size: rem(11)))
+                if narrowed {
+                    Text(label(current))
+                        .font(TranscriberTheme.font(size: 11))
+                }
+            }
+            .foregroundStyle(narrowed ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
+            .padding(.horizontal, narrowed ? rem(8) : 0)
+            .padding(.vertical, rem(4))
+            .background(narrowed ? TranscriberTheme.accent.opacity(TranscriberTheme.opacitySubtle) : Color.clear)
+            .clipShape(Capsule())
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .help("Date range")
+    }
+}

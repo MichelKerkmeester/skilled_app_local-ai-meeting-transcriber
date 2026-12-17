@@ -1,0 +1,7 @@
+# Vendored, ported and generated sources that convention_check.py leaves out.
+# One path per line, a trailing slash marks a folder.
+transcriber-native/sources/transcriber-core/qwen3-asr/
+transcriber-native/sources/transcriber-llm/
+transcriber-native/sources/gemma-audio-evaluation/
+ai-elements-swift/sources/ai-elements-swift/ai-icon.swift
+transcriber-native/sources/transcriber-native-app/whisper-preview-segment-seeker.swift

@@ -1,0 +1,245 @@
+---
+title: "Architecture: Transcriber app"
+description: "How the Transcriber macOS app works as one system: two Swift packages, the dependency direction between their targets, the dictation and meeting flows, the runtime subsystems and the build and test gate."
+trigger_phrases:
+  - "transcriber architecture"
+  - "swift package topology"
+  - "dictation and meeting flow"
+  - "build and test gate"
+importance_tier: "important"
+version: 1.0.0.0
+---
+
+# Architecture: Transcriber app
+
+> How the Transcriber code works as one system, from the package targets to the flows that write a dictation row or a saved meeting.
+
+---
+
+## 1. OVERVIEW
+
+Transcriber is a native macOS app for dictation and meeting transcription. Its code lives in two Swift packages at the root of the app folder: `transcriber-native` and `ai-elements-swift`. The process starts in `transcriber-native/sources/transcriber-native-app-shell/main.swift`, where the `TranscriberMain` enum calls `TranscriberAppEntry.run()`. That call in `transcriber-native/sources/transcriber-native-app/app-entry.swift` creates `NSApplication`, installs `AppDelegate` and enters `NSApplicationMain`. `AppDelegate.applicationDidFinishLaunching` resolves `RuntimePaths`, registers the bundled fonts, builds a `TranscriberController` and calls `start()` on it.
+
+`transcriber-native/Package.swift` declares four products. The library `TranscriberCore` builds the `TranscriberCore` target. The library `TranscriberNativeAppCore` builds the `TranscriberNativeApp` target, which holds the app itself. The executable `TranscriberNativeApp` builds the thin shell target `TranscriberNativeAppShell`. The executable `transcriber-cli` builds the `TranscriberCLI` target. `ai-elements-swift/Package.swift` declares one product, the library `AIElementsSwift`, which holds the chat views the app reuses. `TranscriberController` owns the services. `AppState` holds the observable state that the windows read.
+
+### Architecture diagram
+
+```text
+hotkey      menu bar      Shortcuts and Siri
+                      │
+                      ▼
+┌────────────────────────────────────────────┐
+│ TranscriberNativeAppShell                       │
+│ main.swift, app-intents/                   │
+└────────────────────────────────────────────┘
+                      ▼
+┌────────────────────────────────────────────┐
+│ TranscriberNativeApp                            │
+│ TranscriberController, views, speech engines    │
+└────────────────────────────────────────────┘
+                      ▼
+┌────────────────────────────────────────────┐
+│ TranscriberCore                                 │
+│ DictationStore, meeting chat, search       │
+└────────────────────────────────────────────┘
+                      ▼
+┌────────────────────────────────────────────┐
+│ transcriber.db and the support folder           │
+└────────────────────────────────────────────┘
+```
+
+---
+
+## 2. PACKAGE TOPOLOGY
+
+```text
+app root
+├── transcriber-native/                          # package TranscriberNative
+│   ├── sources/
+│   │   ├── transcriber-core/                    # stores and records
+│   │   ├── transcriber-native-app/              # controller, views
+│   │   ├── transcriber-native-app-shell/        # entry, intents
+│   │   ├── transcriber-cli/                     # TranscriberCLI
+│   │   ├── transcriber-llm/                     # LLM wrapper
+│   │   ├── gemma-audio-evaluation/         # audio encoder
+│   │   ├── audio-graph-exception-bridge/   # audio guard
+│   │   └── local-vqe-bridge/               # C loader
+│   ├── tests/                              # two test targets
+│   └── local-vqe/                          # model folder
+├── ai-elements-swift/                      # chat components
+├── cotypist-input-method/                  # input method
+├── transcriber-xcode/                           # xcodegen spec
+├── design-system/                          # visual reference
+├── scripts/                                # build and release
+├── docs/                                   # documentation
+├── assets/                                 # images and icons
+├── database-schema.md                      # schema guide
+└── README.md
+```
+
+Allowed dependency direction. Every edge below is a `dependencies:` entry of one of the two manifests:
+
+```text
+TranscriberNativeAppShell       ──▶ TranscriberNativeApp
+TranscriberNativeApp            ──▶ TranscriberCore
+TranscriberNativeApp            ──▶ TranscriberLLM
+TranscriberNativeApp            ──▶ GemmaAudioEvaluation
+TranscriberNativeApp            ──▶ AudioGraphExceptionBridge
+TranscriberNativeApp            ──▶ LocalVQEBridge
+TranscriberNativeApp            ──▶ AIElementsSwift
+TranscriberCLI                  ──▶ TranscriberCore
+TranscriberCLI                  ──▶ TranscriberNativeApp
+TranscriberTests                ──▶ TranscriberNativeApp
+TranscriberTests                ──▶ TranscriberCore
+TranscriberTests                ──▶ TranscriberCLI
+TranscriberTests                ──▶ TranscriberLLM
+TranscriberTests                ──▶ GemmaAudioEvaluation
+TranscriberTests                ──▶ AudioGraphExceptionBridge
+TranscriberTests                ──▶ AudioGraphTestSupport
+TranscriberTests                ──▶ HeadlessPresentationTestSupport
+TranscriberTests                ──▶ LocalVQEBridge
+GemmaAudioEvaluationTests  ──▶ GemmaAudioEvaluation
+AIElementsSwiftTests       ──▶ AIElementsSwift
+```
+
+The direction is one way. `transcriber-native/sources/transcriber-native-app-shell` depends on `transcriber-native/sources/transcriber-native-app`. `transcriber-native/sources/transcriber-native-app` depends on `transcriber-native/sources/transcriber-core`. `TranscriberCore` names no target of its own package, so the store layer cannot reach a view or a controller. `TranscriberCLI` sits beside the shell and also depends on the app target. The app target reaches `AIElementsSwift` as a product of the package at `ai-elements-swift`. That package names no package dependency. Its test target depends on its own library. Nothing there imports the app.
+
+The app target also names products of remote packages, among them `MLX`, `MLXNN`, `MLXLLM`, `FluidAudio`, `WhisperKit`, `Sparkle`, `Tokenizers` and `Atomics`. The core target names one remote product, `ZIPFoundation`.
+
+---
+
+## 3. CANONICAL FLOWS
+
+**Dictation, from the hotkey or the App Intent to the pasted text.**
+
+1. `HotkeyMonitor` in `transcriber-native/sources/transcriber-native-app/hotkey-monitor.swift` turns a key press into a call of its `onStart` or `onStop` closure.
+2. `TranscriberController` in `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` assigns those closures to `handleStart()` and `handleStop()`.
+3. `handleStart()` calls `beginRecording(mode:duckingEnabled:mediaPauseEnabled:captureInterval:)` on `DictationAudioSessionManager` in `transcriber-native/sources/transcriber-native-app/dictation-audio-session-manager.swift` and keeps the returned session id.
+4. `handleStop()` calls `stop()` on the same manager. The session then reports the `stopped` case of `DictationAudioSessionEvent` with the recorded WAV file to `handleDictationAudioSessionEvent(_:)`, which calls `finishStandardDictationStop(wavURL:startedAt:hostedSession:)`.
+5. `finishStandardDictationStop(wavURL:startedAt:hostedSession:)` runs `BufferedDictationFinalizer.transcribe(session:recordedSampleCount:drainTimeout:onDecision:reuse:nonStreaming:)` from `transcriber-native/sources/transcriber-native-app/buffered-dictation-finalizer.swift` and gets a `SpeechTranscriptionResult`.
+6. The same method finishes in `completeDictationPaste(text:duration:appContext:startedAt:formattingRules:backend:bodhanMeasurement:transcriptionModel:latencyTrace:recoveredAfterFailure:)`, which calls `paste(text:appendDictationSentenceSpace:prepareTextForTarget:onTextPrepared:pasteboard:)` on `PasteController` in `transcriber-native/sources/transcriber-native-app/paste-controller.swift`. That function writes the clipboard, sends the paste shortcut and the text lands at the cursor.
+
+The App Intent enters at the same controller. `StartDictationIntent` in `transcriber-native/sources/transcriber-native-app-shell/app-intents/start-dictation-intent.swift` calls `TranscriberShortcutsRuntime.waitForController(timeout:)`, then `startDictationForShortcuts()`. That method runs the admission guards and calls `handleToggleStart()`. `StopDictationIntent` reaches `stopDictationForShortcuts()`, which calls `handleToggleStop()`.
+
+A streaming backend takes the second path. `StreamingDictationController` in `transcriber-native/sources/transcriber-native-app/streaming-dictation-controller.swift` starts with `start()`. Its partial text is typed at the cursor with `typeText(_:)` on `PasteController`. On stop, `handleStop()` calls `stop` on the streaming controller with a completion closure and `finishNemotronStreamingStop(finalText:startedAt:sessionID:)` closes the flow through `completeDictationPaste(...)`.
+
+**A recorded meeting, from the start of the recording to the saved notes.**
+
+1. `startMeetingRecording(...)` on `TranscriberController` checks the backend and writes the live row with `createLiveMeeting(...)` on `DictationStore` in `transcriber-native/sources/transcriber-core/dictation-store.swift`.
+2. `installMeetingCapture(id:title:calendarEventID:backend:templateSnapshot:)` builds the microphone recorder and a `MeetingSession` from `transcriber-native/sources/transcriber-native-app/meeting-session.swift`.
+3. `MeetingSession.start()` begins capture. Rotated chunks go to `transcribeMeetingChunk(at:backend:...)` on `TranscriptionCoordinator` in `transcriber-native/sources/transcriber-native-app/transcription-runtime.swift`. `MeetingChunkCollector` keeps the in-flight tasks. Microphone audio first passes `MeetingNeuralAec`, which aligns host-time anchored reference frames and applies the delay estimate to the active processor. After transcription, `TranscriptReconciler` calls `MicrophoneBleedFilter` to drop microphone sentences that repeat the system route in a padded window, then `TranscriptFormatter` consolidates turns and caps each line at 600 characters and 90 seconds.
+4. `stopMeetingRecording(forSystemSuspension:preservingCalendarSwitch:)` calls `MeetingSession.stop(template:onRecordingReady:)`. That method drains the collectors and calls `summarize(transcript:meetingTitle:config:template:...)` on `MeetingSummaryClient` in `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift`.
+5. The notes come back in `formattedNotes` on `MeetingSessionResult`. `persistCompletedMeetingResultAndDispatchHook(_:existingMeetingID:preparedRecordingSave:)` saves them through `persistCompletedMeetingResult(...)`. That method calls `completeLiveMeeting(...)` on `DictationStore` for a live row and `insertMeeting(...)` for a new record.
+6. `persistCompletedMeetingResultAndDispatchHook(...)` then calls `dispatchCompletedMeetingHook(meetingID:completedAt:details:config:)` on the hook dispatcher. When `config.autoExportMarkdownEnabled` is set, it calls `exportIfConfigured(meeting:config:)` on `MeetingMarkdownAutoExporter` in `transcriber-native/sources/transcriber-native-app/meeting-markdown-auto-exporter.swift`.
+
+**Call end, boundary and split.** While a recording runs, `MeetingDetectionService` in `transcriber-native/sources/transcriber-native-app/meeting-monitor.swift` reads the armed source through `MeetingEndSignalReader` in `transcriber-native/sources/transcriber-native-app/meeting-end-signals.swift` using only retained CoreAudio objects, the assertion reader, the sensor snapshot and the browser window room probe. `MeetingCallEndPolicy` in `transcriber-native/sources/transcriber-native-app/meeting-call-end-policy.swift` classifies the source and returns the end reason; `TranscriberController.handleCallEndDecision` stops a reliable source at once through `stopMeetingRecording` with the post-stop Undo notice, or shows the countdown notice with Keep recording and Stop now. `MeetingSilenceAutoStopTracker` in `transcriber-native/sources/transcriber-native-app/meeting-silence-scanner.swift` is the silence safety net for unreliable sources. `MeetingCallBoundaryPolicy` in `transcriber-native/sources/transcriber-native-app/meeting-call-boundary-policy.swift` decides from the observed gap whether the next call merges or starts a new meeting, sharing the pending recording switch with the calendar switch so the finished meeting transcribes first. For a stored long recording, `MeetingSplitService` in `transcriber-native/sources/transcriber-native-app/meeting-split-service.swift` plans cuts from explicit clock times or `MeetingSilenceScanner`, refuses unsafe input with a fix sentence, keeps the original `.m4a` and records one backup and one undo record.
+
+---
+
+## 4. RUNTIME SUBSYSTEMS
+
+**App lifecycle and controller.** `transcriber-native/sources/transcriber-native-app/app-entry.swift` holds `TranscriberAppEntry`. `transcriber-native/sources/transcriber-native-app/app-delegate.swift` holds `AppDelegate`. `TranscriberController` lives in `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift`. `AppState` lives in `transcriber-native/sources/transcriber-native-app/app-state.swift`. `RuntimePaths.resolve()` finds bundled or development resources. `ShutdownDeadline.run(seconds:)` bounds termination.
+
+**Dictation.** `transcriber-native/sources/transcriber-native-app/hotkey-monitor.swift` reads the hotkey. `transcriber-native/sources/transcriber-native-app/dictation-audio-session-manager.swift` owns the recording session and reports `DictationAudioSessionEvent` values. `transcriber-native/sources/transcriber-native-app/buffered-dictation-finalizer.swift` turns the capture into text and `transcriber-native/sources/transcriber-native-app/paste-controller.swift` inserts it. `transcriber-native/sources/transcriber-native-app/streaming-dictation-controller.swift` covers the streaming backend. `transcriber-native/sources/transcriber-native-app/live-dictation-text-target.swift` inserts text straight into a running app.
+
+**Item actions and anchored context menus.** `transcriber-native/sources/transcriber-native-app/transcriber-item-context-menu.swift` holds the secondary-click region and its one-monitor-per-window registry, the pure anchored panel placement, the one-menu coordinator and the window presenter. Every surface with item actions attaches `.transcriberItemContextMenu` to its rows, cards and chips with only its own item sections, and `DashboardRootView` draws one presenter over the window below sheets. The shared `TranscriberActionPanel` in `transcriber-list-components.swift` draws the section headers and serves both Command-K and the anchored menu.
+
+**Meetings.** `transcriber-native/sources/transcriber-native-app/meeting-session.swift` holds `MeetingSession` and `MeetingChunkCollector`. `transcriber-native/sources/transcriber-native-app/meeting-capture-lifecycle.swift` orders start and stop against the audio device. `MeetingSummaryClient` lives in `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift`. `transcriber-native/sources/transcriber-native-app/meeting-exporter.swift` and `transcriber-native/sources/transcriber-native-app/meeting-markdown-auto-exporter.swift` write files. `MeetingHookRunner` lives in `transcriber-native/sources/transcriber-native-app/meeting-hook-runner.swift`. `transcriber-native/sources/transcriber-native-app/microphone-bleed-filter.swift` holds the pure bleed filter, `sentence-timeline.swift` the shared sentence splitter, and `meeting-transcript-repair.swift` the guarded repair service behind `transcriber-cli meetings repair-transcript` and the meeting page Repair transcript item. `MeetingEndSignalReader` in `meeting-end-signals.swift`, `MeetingCallEndPolicy` in `meeting-call-end-policy.swift`, `MeetingCallBoundaryPolicy` in `meeting-call-boundary-policy.swift`, `MeetingSilenceScanner` and `MeetingSilenceAutoStopTracker` in `meeting-silence-scanner.swift`, `MeetingSplitService` in `meeting-split-service.swift` and `MeetingSignalProbe` in `meeting-signal-probe.swift` cover per-source call ends, boundaries, the silence net, diagnostics and stored-recording repair.
+
+**Transcription.** `transcriber-native/sources/transcriber-native-app/transcription-runtime.swift` holds the `TranscriptionCoordinator` actor. It builds buffered dictation sessions, finalizes dictation transcripts and transcribes meeting chunks. `transcriber-native/sources/gemma-audio-evaluation` holds the native audio encoder that the app target links.
+
+**Storage.** `transcriber-native/sources/transcriber-core/dictation-store.swift` holds `DictationStore`, which creates the SQLite schema and reads and writes dictations, meetings and folders. `transcriber-native/sources/transcriber-core/storage-models.swift` holds the records. `transcriber-native/sources/transcriber-core/transcriber-paths.swift` builds the support folder and database URLs. `database-schema.md` is the written schema guide.
+
+**Meeting chat and retrieval.** `transcriber-native/sources/transcriber-core/meeting-chat-store.swift` holds `MeetingChatStore`, `transcriber-native/sources/transcriber-core/meeting-chat-retrieval.swift` holds the passage search and `transcriber-native/sources/transcriber-core/meeting-chat-sql.swift` holds the chat tables and triggers. `transcriber-native/sources/transcriber-native-app/meeting-chat-coordinator.swift` drives a chat turn in the app. The floating panel and the separate non-modal chat window draw the shared `ChatHeaderBar`, `ChatMessageView` and `ChatComposerBar` from `transcriber-native/sources/transcriber-native-app/chat-popover-chrome.swift`, with their numbers in `chat-popover-metrics.swift`. `ChatWindowController` in `chat-window-controller.swift` opens the one chat window from the sidebar Chat item and Command-J, with the history sidebar in the same frame, and the retired Chat page no longer has a destination. The skill's `references/app/meeting-chat-architecture.md` is the written reference.
+
+**Global search.** `transcriber-native/sources/transcriber-core/global-search-index.swift` defines `GlobalSearchQuery` and `GlobalSearchKind`. `transcriber-native/sources/transcriber-core/global-search-service.swift` merges the hits. `transcriber-native/sources/transcriber-native-app/global-search-worker.swift` and `transcriber-native/sources/transcriber-native-app/global-search-panel.swift` run and show the search.
+
+**Model downloads and model state.** `transcriber-native/sources/transcriber-core/model-download-coordinator.swift` reports `ModelDownloadPhase` and installs downloaded files. `transcriber-native/sources/transcriber-core/managed-asr-model-downloads.swift` and `transcriber-native/sources/transcriber-core/hugging-face-model-manifest-resolver.swift` plan an ASR download. `transcriber-native/sources/transcriber-native-app/models-view.swift` renders the state.
+
+**Settings.** `transcriber-native/sources/transcriber-native-app/transcriber-setting.swift` defines `TranscriberSetting` with its `Choice` and `Snapshot` types. `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` declares the catalog that the settings screen and the voice tools share. `transcriber-native/sources/transcriber-native-app/transcriber-setting-control.swift` renders one setting and `transcriber-native/sources/transcriber-native-app/settings-view.swift` holds the panes.
+
+**Computer use.** `transcriber-native/sources/transcriber-native-app/computer-use-executor.swift` defines `ComputerUseExecutionResult` with its `Status` cases. `transcriber-native/sources/transcriber-native-app/computer-use-planner-runtime.swift`, `transcriber-native/sources/transcriber-native-app/computer-use-tool-registry.swift` and `transcriber-native/sources/transcriber-native-app/computer-use-settings.swift` carry the planner, the tool list and the settings surface.
+
+**Quill and Cotypist.** `transcriber-native/sources/transcriber-native-app/quill-assistant.swift` defines `QuillAssistantAction` and `QuillAssistantError`. `transcriber-native/sources/transcriber-native-app/quil-transformation.swift` applies the instruction to the selected text. `transcriber-native/sources/transcriber-native-app/cotypist-service.swift` defines `CotypistService`, which answers the input method over a Unix socket. `cotypist-input-method/` holds the helper that shows the suggestion.
+
+**iCloud sync.** `transcriber-native/sources/transcriber-native-app/transcriber-icloud-sync-engine.swift` defines `ICloudSyncKindCounts` and moves sync rows through CloudKit. `transcriber-native/sources/transcriber-native-app/transcriber-ck-sync-engine.swift` and `transcriber-native/sources/transcriber-native-app/dashboard-icloud-sync-button.swift` complete the path.
+
+**Audio bridges and LocalVQE.** `transcriber-native/sources/audio-graph-exception-bridge` wraps `AVAudioEngine` input calls and reports an `NSError` instead of an exception. `transcriber-native/sources/local-vqe-bridge/LocalVQEBridge.c` loads the LocalVQE library with `dlopen` and `dlsym`. `transcriber-native/sources/transcriber-native-app/local-vqe-processor.swift` calls it.
+
+---
+
+## 5. HOOK AND PLUGIN INTEGRATION
+
+**The meeting hook.** After a meeting is saved, `persistCompletedMeetingResultAndDispatchHook(_:existingMeetingID:preparedRecordingSave:)` calls `dispatchCompletedMeetingHook(meetingID:completedAt:details:config:)`. `MeetingHookRunner` in `transcriber-native/sources/transcriber-native-app/meeting-hook-runner.swift` implements `MeetingHookDispatching`. It returns at once unless `config.meetingHookEnabled` is set and `config.meetingHookPath` names an absolute path to an executable file. It encodes a `MeetingHookEvent` with `event` set to `meeting.completed` and writes the JSON to the hook on stdin. The wait is `max(config.meetingHookTimeoutSeconds, 1)` seconds.
+
+The hook runs on a detached utility task, so the save does not wait for it. On a timeout the runner sends `SIGTERM` to the hook process group and then `SIGKILL`. It writes a line that starts with `timed out:` to the hook log in the support folder. A nonzero exit or a signal writes a `failed:` line in the same log. A missing or non-executable path writes `launch failed:`. A payload that cannot be encoded writes `encoding failed:`.
+
+**The command line tool.** The `TranscriberCLI` target builds the `transcriber-cli` executable from `transcriber-native/sources/transcriber-cli`. `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` holds `CLIContext`, which resolves the database from `--db-path`, `--support-dir` or the support folder. Commands print a `SuccessEnvelope` through `emitSuccess` or a `FailureEnvelope` through `emitFailure`. `CLIError` maps `invalidInput`, `notFound`, `databaseUnavailable` and `databaseError` to exit codes 4, 3, 5 and 6. `MeetingsRepairTranscriptCommand` adds `meetings repair-transcript` with dry-run, filter and recording modes, threshold, force, backup and compare-and-swap guards. A missing database throws `databaseUnavailable` with a `fix` string. `withMigration` attaches a migration warning as that fix when a store read fails afterwards. `meetings signals` reads the call-end diagnostic probe and prints no meeting content, and `meetings split` runs `MeetingSplitService` with a dry run by default and `--apply` to write. The `ui` commands of `ui-command.swift` are the one group that talks to the running app: they post a distributed notice that `UIInspectionServer` in `transcriber-native/sources/transcriber-native-app/ui-inspection-server.swift` answers, when UI inspection was switched on at launch, by drawing, reading or driving its own windows and writing a reply file in a private temporary folder.
+
+**App Intents.** The intents live in `transcriber-native/sources/transcriber-native-app-shell/app-intents/`. `TranscriberAppShortcuts` in `transcriber-native/sources/transcriber-native-app-shell/app-intents/transcriber-app-shortcuts.swift` declares the phrases for `StartDictationIntent`, `StopDictationIntent`, `StartMeetingIntent`, `StopMeetingIntent`, `GetLastDictationIntent` and `GetLastMeetingIntent`. The start and stop intents set `openAppWhenRun`, then call `TranscriberShortcutsRuntime.waitForController(timeout:)`. That function polls `TranscriberController.current` until its timeout passes. It then throws `TranscriberShortcutsError.notRunning`. The read intents skip the controller and open a `DictationStore` through `TranscriberShortcutsStore.open()` in `transcriber-native/sources/transcriber-native-app-shell/app-intents/transcriber-shortcuts-store.swift`, so they answer while the app is closed.
+
+---
+
+## 6. ENFORCEMENT AND VERIFICATION
+
+**Test targets.** `transcriber-native/Package.swift` declares `TranscriberTests` at `transcriber-native/tests/transcriber-tests` and `GemmaAudioEvaluationTests` at `transcriber-native/tests/gemma-audio-evaluation-tests`. It also builds `AudioGraphTestSupport` from `transcriber-native/tests/audio-graph-test-support` and `HeadlessPresentationTestSupport` from `transcriber-native/tests/headless-presentation-test-support` as plain targets. The second keeps every window a test orders in off the real screen. `ai-elements-swift/Package.swift` declares `AIElementsSwiftTests` at `ai-elements-swift/tests/ai-elements-swift-tests`.
+
+**The build gate.** Run `bash scripts/fork.sh build` from the repository that holds the app folder, using the fork build script `scripts/fork.sh`, one level above the app folder. Its `cmd_build` function copies the tree to a build folder without `fork/` and builds the LocalVQE runtime when it is missing. It then runs `scripts/build_native_app.sh release` with `TRANSCRIBER_USE_XCODE_BUILD=1`, `TRANSCRIBER_SKIP_SIGN=1`, `TRANSCRIBER_REQUIRE_LOCALVQE=1` and an empty `TRANSCRIBER_SPARKLE_FEED_URL`. The app is therefore compiled by xcodebuild from the project that `xcodegen` makes out of `transcriber-xcode/project.yml`, and `transcriber-cli` is still built by SwiftPM. A settings file leaves out the app shell READMEs and the MLX `.metal` files. After the build it unregisters Xcode's intermediate app from Launch Services. At the end `verify_app` checks the deep code signature, the bundle identifier, an empty `SUFeedURL`, a complete LocalVQE runtime, every setting name from the settings list in the binary, every marker of the marker map in the staged app bundle and the Shortcuts metadata with its six actions. It then prints one line that starts with `ok`.
+
+**The suite list.** `TEST_FILTERS` in `scripts/fork.sh` names the suites that the gate runs. The function `run_tests` joins the names with `|` and passes them as `--filter` to `swift test` with an explicit `--package-path` and `--scratch-path`. No command of `scripts/fork.sh` calls that function now. The gate command to run by hand stands in section 3 of [fork/README.md](fork/README.md).
+
+The list stands in `scripts/fork.sh` alone and is not repeated here. A change that adds a suite adds its name there.
+
+**The checkers.** `fork/conversion/` holds `convention_check.py`, `check_catalog_anchors.py`, `check_playbook_scenarios.py` and `check_readme_images.py`. Every checker runs with `python3 -I` from the repository root. `convention_check.py` ends with `violations=<n>`. `fork/conversion/README.md` describes the rest.
+
+---
+
+## 7. DECISION RECORDS
+
+The numbers in this table are local to it. No other file carries them.
+
+| ADR | Subject | Status |
+|---|---|---|
+| ADR-001 | The app folder is the source and is edited directly. `scripts/fork.sh` builds from it with `status`, `build` and `install`; upstream Transcriber is an ideas reference only. | Accepted |
+| ADR-002 | A conversion changes comments, header lines and file names only. The token check is the gate. | Accepted |
+| ADR-003 | Every source file opens with the three-line `MODULE` header. License and provenance lines stay directly below it, byte-identical. | Accepted |
+| ADR-004 | Every Swift file takes a kebab-case name. `main.swift` and `Package.swift` keep their names. Type names do not change. | Accepted |
+| ADR-005 | A file past 500 lines is not split. A split moves `private` and `fileprivate` members, which changes an interface. | Accepted |
+| ADR-006 | No formatter runs and no line length rule applies. | Accepted |
+| ADR-007 | A long file takes numbered `// MARK: - N. LABEL` dividers around the order it already has. No declaration moves. | Accepted |
+| ADR-008 | A comment states why, sits on the line before the code, carries no issue number or PR number and describes current behavior. | Accepted |
+| ADR-009 | The build signs with `scripts/TranscriberLocalOnly.entitlements` and an empty `SUFeedURL`. The staged app carries no iCloud or APNs entitlement and no update feed. | Accepted |
+| ADR-010 | The build runs with `TRANSCRIBER_USE_XCODE_BUILD=0`. The Xcode project is not on the build path, so the build ships without Shortcuts metadata. | Superseded by ADR-012 |
+| ADR-011 | A test run passes the `TEST_FILTERS` list to `swift test` as its `--filter` value. | Accepted |
+| ADR-012 | The build runs with `TRANSCRIBER_USE_XCODE_BUILD=1`, so the app bundle holds Shortcuts metadata, and the build fails without it. The app shell READMEs and the MLX `.metal` files are left out of the Xcode build. | Accepted |
+
+---
+
+## 8. RELATED
+
+- [README.md](README.md): the app overview and feature list.
+- [database-schema.md](database-schema.md): the SQLite schema and the serialization rules.
+- `references/app/meeting-chat-architecture.md` (in the skill): providers, tool contracts, memory budgets and source validation for meeting chat.
+- [transcriber-native/README.md](transcriber-native/README.md): package targets, entrypoints and boundaries.
+- [transcriber-native/sources/transcriber-native-app/README.md](transcriber-native/sources/transcriber-native-app/README.md): the app target and its key files.
+- [transcriber-native/sources/transcriber-core/README.md](transcriber-native/sources/transcriber-core/README.md): the stores, the retrieval path and the model support.
+- [transcriber-native/sources/transcriber-cli/README.md](transcriber-native/sources/transcriber-cli/README.md): the commands of `transcriber-cli`.
+- [ai-elements-swift/README.md](ai-elements-swift/README.md): the chat component package.
+- [scripts/README.md](scripts/README.md): the app's build, packaging and release scripts.
+- [fork/README.md](fork/README.md): the fork layer, the build command and the test gate command.
+- [code-conventions.md](../references/code-conventions.md): the written code conventions behind the decision records.
+- [fork/conversion/README.md](fork/conversion/README.md): the surviving source and documentation checkers.
+- [transcriber-native/sources/transcriber-native-app-shell/README.md](transcriber-native/sources/transcriber-native-app-shell/README.md): the executable entry and the intents.
+- [transcriber-native/sources/transcriber-native-app-shell/app-intents/README.md](transcriber-native/sources/transcriber-native-app-shell/app-intents/README.md): each App Intent and its job.
+- [transcriber-native/tests/transcriber-tests/README.md](transcriber-native/tests/transcriber-tests/README.md): the app test suites by area.
+- [cotypist-input-method/README.md](cotypist-input-method/README.md): the input method helper and its socket.
+- [transcriber-native/sources/audio-graph-exception-bridge/README.md](transcriber-native/sources/audio-graph-exception-bridge/README.md): the Objective-C boundary around the audio engine calls.
+- [transcriber-native/sources/local-vqe-bridge/README.md](transcriber-native/sources/local-vqe-bridge/README.md): the C boundary to the LocalVQE library.
+- [transcriber-native/tests/audio-graph-test-support/README.md](transcriber-native/tests/audio-graph-test-support/README.md): the fault-injecting audio engine for tests.
+- [transcriber-native/tests/headless-presentation-test-support/README.md](transcriber-native/tests/headless-presentation-test-support/README.md): the guard that keeps test windows off the real screen.
+- [transcriber-native/tests/gemma-audio-evaluation-tests/README.md](transcriber-native/tests/gemma-audio-evaluation-tests/README.md): the tests of the audio evaluation target.
+- [ai-elements-swift/sources/ai-elements-swift/README.md](ai-elements-swift/sources/ai-elements-swift/README.md): the source files of the chat components.
+- [ai-elements-swift/tests/ai-elements-swift-tests/README.md](ai-elements-swift/tests/ai-elements-swift-tests/README.md): the tests of the chat component package.
+- [ai-elements-swift/scripts/README.md](ai-elements-swift/scripts/README.md): the scripts that maintain the icon source.
+- [scripts/fixtures/README.md](scripts/fixtures/README.md): the termination probe program.
+- [scripts/indic_mel_parity/README.md](scripts/indic_mel_parity/README.md): the mel spectrogram comparison scripts.
