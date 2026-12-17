@@ -35,7 +35,7 @@ A user meets it in the "Meeting summaries" section after choosing Custom LLM as 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 1865: customLLMSettingsRows adds the endpoint rows to the "Meeting summaries" section |
+| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 1869: customLLMSettingsRows adds the endpoint rows to the "Meeting summaries" section |
 | `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Shared | Resolves the endpoint URL and sends notes through it |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | Declares `customLLMURL`, `customLLMModel` and `CustomLLMFormat` |
 
