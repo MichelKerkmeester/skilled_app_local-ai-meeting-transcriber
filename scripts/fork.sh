@@ -246,6 +246,8 @@ readonly TEST_FILTERS=(
   TranscriberColorRolesTests
   TranscriberModeStyleTests
   TranscriberTokenTierTests
+  DesignTokenExportTests
+  DesignSystemManifestTests
   TranscriberDarkOnlyAppearanceTests
   TranscriberNeutralAccentTests
   MarkdownEditorZoomTests

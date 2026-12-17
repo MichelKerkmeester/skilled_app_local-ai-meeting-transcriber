@@ -29,6 +29,8 @@ A user meets it on every screen. The "Appearance" pane of the "Settings" screen 
 
 The theme is split into three tiers: `TranscriberPalette` holds the raw values, `TranscriberTheme` names what each one means, and a component's own metrics enum holds its local sizes. A screen reads the semantic roles only, and a raw hex value is written once, in the palette. The semantic tier also names the pane title, the regular and compact control heights, a hairline and three icon sizes, all carrying the values the screens already draw.
 
+`design-system/tokens/tokens.json` publishes these tokens for design tools in the W3C design tokens format, as the three Figma variable collections Primitives, Roles and Metrics at actual size. Swift stays the source, and `DesignTokenExportTests` fails when the file and the theme differ. `design-system/components.json` lists every shared component with its tier, its Swift type, the enum axes a designer sees as variant properties and its README and catalogue entries, and `DesignSystemManifestTests` reports where the code and the docs have drifted from it.
+
 A configuration that still holds `dark_mode`, `follow_system_appearance` or `ultra_dark_appearance` loads without error, keeps every other setting and is written back without those keys. A configuration that still names one of the removed accent presets under `recording_color_hex` loads the same way and is written back without that key.
 
 ---
@@ -43,6 +45,8 @@ A configuration that still holds `dark_mode`, `follow_system_appearance` or `ult
 | `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | TranscriberTheme names what each primitive means: the fixed Dark color, type, spacing, radius, control-height and icon roles, the neutral accent and the status colors; `appKitAppearanceName` is `.darkAqua` |
 | `transcriber-native/sources/transcriber-native-app/transcriber-page-layout.swift` | Shared | PageTitle, transcriberPage and PageHeader draw the shared page column and its heading |
 | `design-system/styles/mapping.md` | Shared | Maps each Raycast Style Reference token to its one Dark theme role and records the contrast |
+| `design-system/tokens/tokens.json` | Shared | The theme's primitives, roles and metrics exported in the W3C design tokens format, laid out as Figma variable collections |
+| `design-system/components.json` | Shared | The component manifest: every shared component with its tier, Swift type, variant axes, slots and documentation anchors |
 | `transcriber-native/sources/transcriber-native-app/transcriber-switch-style.swift` | Shared | line 19: TranscriberSwitchStyle draws every switch, the native switch with a Success Green on track and a compact hand-drawn size for the Timeline statline |
 | `transcriber-native/sources/transcriber-native-app/transcriber-accent-palette.swift` | Shared | line 46: TranscriberAccentPalette derives the accent fill, label, text and state shades from Mist |
 | `transcriber-native/sources/transcriber-native-app/app-fonts.swift` | Shared | line 12: AppFonts registers the bundled Inter faces and turns on tabular figures |
@@ -56,6 +60,8 @@ A configuration that still holds `dark_mode`, `follow_system_appearance` or `ult
 |---|---|---|
 | `transcriber-native/tests/transcriber-tests/transcriber-color-roles-tests.swift` | Automated test | Checks the contrast of accent text and accent fills over the one Dark set of surfaces and tints |
 | `transcriber-native/tests/transcriber-tests/transcriber-mode-style-tests.swift` | Automated test | Checks every role against the one-column role map, the field edge and the 1.6 times spacing between text steps |
+| `transcriber-native/tests/transcriber-tests/design-token-export-tests.swift` | Automated test | Builds the token file from the resolved theme, fails when the committed `tokens.json` differs and fails when a palette value or theme role is left out of the export |
+| `transcriber-native/tests/transcriber-tests/design-system-manifest-tests.swift` | Automated test | Checks the manifest is well formed, and in report mode prints where a Swift type, enum axis or doc anchor differs from it and any shared view it does not list |
 | `transcriber-native/tests/transcriber-tests/transcriber-dark-only-appearance-tests.swift` | Automated test | Checks that an old config loads as Dark with its other settings and that no setting, picker or voice choice offers another appearance |
 | `transcriber-native/tests/transcriber-tests/transcriber-neutral-accent-tests.swift` | Automated test | Checks that a config naming an old accent preset loads and saves without it, that no accent setting exists, that the accent roles are gray, that a switch that is on takes Success Green with readable tracks and knobs, and that every switch in the sources goes through `TranscriberSwitchStyle` |
 | `transcriber-native/tests/transcriber-tests/transcriber-typography-tests.swift` | Automated test | Checks that every weight resolves to a bundled Inter face and that digits keep one width |
