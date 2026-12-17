@@ -745,3 +745,41 @@ struct TranscriberPanelButton<Label: View>: View {
         }
     }
 }
+
+// MARK: - 9. MENU BUTTON
+/// A button that opens the Menu panel anchored under itself on a primary click, Return or
+/// Space: the app's own dropdown, used where a SwiftUI `Menu` would draw a native pop-up. It
+/// shares the anchored presenter and the keys of the item context menu, so the list, its
+/// filter, Escape and VoiceOver behave the same whichever way the panel opened. The trailing
+/// chevron says the button opens a list, as Untitled UI's dropdown trigger and React Aria's
+/// MenuTrigger do.
+struct TranscriberMenuButton: View {
+    /// The registry id the panel opens by. Unique in the window.
+    let itemID: String
+    let title: String
+    let sections: [TranscriberActionSection]
+    var kind: TranscriberButtonStyle.Kind = .quiet
+
+    var body: some View {
+        Button {
+            _ = TranscriberSecondaryClickRegistry.shared.trigger(itemID: itemID)
+        } label: {
+            HStack(spacing: TranscriberTheme.spacing4) {
+                Text(title)
+                    .font(TranscriberTheme.font(size: 12, weight: .medium))
+                    .lineLimit(1)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: rem(9), weight: .semibold))
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, rem(10))
+            .frame(minHeight: TranscriberTheme.controlHeight)
+        }
+        .buttonStyle(.transcriber(kind))
+        .fixedSize()
+        .transcriberItemContextMenu(itemID: itemID, title: title, sections: sections)
+        .accessibilityLabel(title)
+        .accessibilityHint("Opens a menu")
+    }
+}
