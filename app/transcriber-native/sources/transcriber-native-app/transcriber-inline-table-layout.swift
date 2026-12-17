@@ -223,3 +223,37 @@ struct TranscriberInlineEdit<Cell: Hashable>: Equatable {
         TranscriberInlineEdit(cell: cell, original: original)
     }
 }
+
+// MARK: - 7. SORT MEMORY
+/// The sort a table was left in, kept per page in the user defaults as the zoom level is, so a
+/// page opens sorted the way it was last read. A stored column the page lacks falls back.
+struct TranscriberTableSortMemory {
+    let page: String
+    var defaults: UserDefaults = .standard
+
+    private var keyName: String { "transcriber.tableSort.\(page).key" }
+    private var ascendingName: String { "transcriber.tableSort.\(page).ascending" }
+
+    func load<Key: RawRepresentable>(fallback: Key, fallbackAscending: Bool) -> (key: Key, ascending: Bool)
+    where Key.RawValue == String {
+        guard let raw = defaults.string(forKey: keyName), let key = Key(rawValue: raw) else {
+            return (fallback, fallbackAscending)
+        }
+        let ascending = defaults.object(forKey: ascendingName) as? Bool ?? fallbackAscending
+        return (key, ascending)
+    }
+
+    func save<Key: RawRepresentable>(_ key: Key, ascending: Bool) where Key.RawValue == String {
+        defaults.set(key.rawValue, forKey: keyName)
+        defaults.set(ascending, forKey: ascendingName)
+    }
+}
+
+// MARK: - 8. PINNED GROUP
+enum TranscriberTablePinnedGroup {
+    /// The header line of a group that stays above the sorted rows: its title and how many rows
+    /// it holds, "Needs a name, 2".
+    static func title(_ title: String, count: Int) -> String {
+        "\(title), \(count)"
+    }
+}

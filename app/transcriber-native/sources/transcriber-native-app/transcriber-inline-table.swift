@@ -239,3 +239,124 @@ struct TranscriberInlineMeter: View {
         .accessibilityHidden(true)
     }
 }
+
+// MARK: - 7. GROUP HEADER
+/// The line over a group of rows: the small gray title of a list section and the count. A group
+/// that waits on the reader, such as voices nobody has named, is pinned above the sort and takes
+/// the needs-input amber with a dot, so the state never rests on the hue alone.
+struct TranscriberTableGroupHeader: View {
+    let title: String
+    let count: Int
+    var needsAction = false
+    /// A short line after the count, such as "stays on top whatever the sort".
+    var note: String? = nil
+
+    var body: some View {
+        HStack(spacing: rem(6)) {
+            if needsAction {
+                Circle().fill(TranscriberTheme.warningText)
+                    .frame(width: rem(6), height: rem(6))
+                    .accessibilityHidden(true)
+            }
+            Text(title.uppercased())
+                .font(TranscriberTheme.font(size: TranscriberInlineTableMetrics.headerLabelSize, weight: .semibold))
+                .tracking(0.6)
+            Text("\(count)")
+                .font(TranscriberTheme.font(size: TranscriberInlineTableMetrics.headerLabelSize, weight: .medium))
+                .monospacedDigit()
+            if let note {
+                Text(note)
+                    .font(TranscriberTheme.font(size: TranscriberInlineTableMetrics.headerLabelSize))
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(needsAction ? TranscriberTheme.warningText : TranscriberTheme.textTertiary)
+        .padding(.horizontal, rem(TranscriberInlineTableMetrics.horizontalInset + TranscriberInlineTableMetrics.cellInset))
+        .frame(height: rem(TranscriberInlineTableMetrics.headerHeight))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).allowsHitTesting(false)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(TranscriberTablePinnedGroup.title(title, count: count))
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+// MARK: - 8. DISCLOSURE
+/// The triangle before a row whose children fold out under it, as Finder's list view draws one
+/// for a folder: right while folded, down while open. The row's own keys fold it too.
+struct TranscriberTableDisclosure: View {
+    let isExpanded: Bool
+    let label: String
+    let onToggle: () -> Void
+
+    var body: some View {
+        Button(action: onToggle) {
+            Image(systemName: "chevron.right")
+                .font(.system(size: rem(9), weight: .bold))
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                .frame(width: TranscriberTableDisclosure.width, height: rem(TranscriberInlineTableMetrics.cellHeight))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(isExpanded ? "Hide \(label)" : "Show \(label)")
+        .accessibilityLabel(label)
+        .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+    }
+
+    static var width: CGFloat { rem(16) }
+}
+
+// MARK: - 9. CHILD ROW
+/// One line folded out under a row: indented past the parent's disclosure, the secondary ink and
+/// the same 36 point height, with a trailing value and a hint of what a click does.
+struct TranscriberTableChildRow: View {
+    let title: String
+    var detail: String? = nil
+    var hint: String? = nil
+    /// Room before the title, so it lines up under the parent's first text.
+    var indent: CGFloat = 0
+    let onOpen: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: onOpen) {
+            HStack(spacing: rem(TranscriberInlineTableMetrics.columnGap)) {
+                Text(title)
+                    .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Spacer(minLength: rem(8))
+                if let detail {
+                    Text(detail)
+                        .font(TranscriberTheme.metadata())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
+                if let hint, isHovered {
+                    Text(hint)
+                        .font(TranscriberTheme.metadata())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .lineLimit(1)
+                }
+            }
+            .padding(.leading, indent + rem(TranscriberInlineTableMetrics.horizontalInset + TranscriberInlineTableMetrics.cellInset))
+            .padding(.trailing, rem(TranscriberInlineTableMetrics.horizontalInset + TranscriberInlineTableMetrics.cellInset))
+            .frame(maxWidth: .infinity, minHeight: rem(TranscriberInlineTableMetrics.rowHeight), alignment: .leading)
+            .background(TranscriberSelectionPlate(isSelected: false, isHovering: isHovered,
+                                             radius: rem(TranscriberInlineTableMetrics.rowRadius)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
+        .accessibilityHint(hint ?? "")
+    }
+}

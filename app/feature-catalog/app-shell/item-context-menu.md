@@ -50,7 +50,7 @@ Meetings rows and Today cards, the Activity, Dictations and Vidshot rows, People
 | `transcriber-native/sources/transcriber-native-app/transcriber-item-context-menu.swift` | Handler | line 323: TranscriberContextMenuCoordinator holds one request and one TranscriberActionPanelState |
 | `transcriber-native/sources/transcriber-native-app/transcriber-item-context-menu.swift` | Handler | line 548: TranscriberItemContextMenuPresenter draws the catcher and the anchored action panel |
 | `transcriber-native/sources/transcriber-native-app/transcriber-item-context-menu.swift` | Shared | line 657: transcriberItemContextMenu attaches the anchored menu to an item view |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 172: actionPanelWidth holds the panel width in TranscriberListMetrics |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 179: actionPanelWidth holds the panel width in TranscriberListMetrics |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 816: TranscriberActionPanel draws the shared panel and its section headers |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Handler | line 39: TranscriberListCommand carries the context menu command |
 | `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | line 396: TranscriberItemContextMenuPresenter mounts once over the window |

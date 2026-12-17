@@ -57,13 +57,16 @@ enum TranscriberKeyRouting {
     /// A key the menu bar owns is never taken. A multi-line editor gives up only the shortcuts
     /// in `editorShortcuts`, so a panel can still be closed from inside it. A one-line field keeps
     /// a bare Space unless `fieldTakesSpace` says the screen's selected stop needs it, such as a
-    /// disclosure that toggles while the search field still holds the focus.
+    /// disclosure that toggles while the search field still holds the focus. The bare left and
+    /// right arrows move a field's caret, so a screen takes them only with `takesSideArrows`, as a
+    /// table that folds rows in and out does while its search field is empty.
     static func command(
         for shortcut: TranscriberShortcut,
         focus: Focus,
         menuOwnsShortcut: Bool,
         editorShortcuts: Set<TranscriberShortcut> = [],
-        fieldTakesSpace: Bool = false
+        fieldTakesSpace: Bool = false,
+        takesSideArrows: Bool = false
     ) -> TranscriberListCommand? {
         if menuOwnsShortcut { return nil }
         if focus == .multiLineEditor {
@@ -77,6 +80,8 @@ enum TranscriberKeyRouting {
         case (.downArrow, true): return .moveDown
         case (.returnKey, true): return .activate
         case (.character(" "), true) where focus == .none || (fieldTakesSpace && focus == .singleLineField):
+            return .shortcut(shortcut)
+        case (.leftArrow, true) where takesSideArrows, (.rightArrow, true) where takesSideArrows:
             return .shortcut(shortcut)
         case (.escape, true): return .escape
         case (.delete, _):
@@ -106,18 +111,19 @@ struct TranscriberKeyMonitor: NSViewRepresentable {
     var isActive: Bool
     var editorShortcuts: Set<TranscriberShortcut> = []
     var fieldTakesSpace = false
+    var takesSideArrows = false
     var handler: (TranscriberListCommand, TranscriberKeyRouting.Focus) -> Bool
 
     func makeNSView(context: Context) -> MonitorView {
         let view = MonitorView()
         view.configuration = (isActive && !context.environment.transcriberKeyMonitorsSuspended, editorShortcuts,
-                              fieldTakesSpace, handler)
+                              fieldTakesSpace, takesSideArrows, handler)
         return view
     }
 
     func updateNSView(_ view: MonitorView, context: Context) {
         view.configuration = (isActive && !context.environment.transcriberKeyMonitorsSuspended, editorShortcuts,
-                              fieldTakesSpace, handler)
+                              fieldTakesSpace, takesSideArrows, handler)
     }
 
     static func dismantleNSView(_ view: MonitorView, coordinator: ()) {
@@ -126,7 +132,7 @@ struct TranscriberKeyMonitor: NSViewRepresentable {
 
     final class MonitorView: NSView {
         var configuration: (isActive: Bool, editorShortcuts: Set<TranscriberShortcut>, fieldTakesSpace: Bool,
-                            handler: (TranscriberListCommand, TranscriberKeyRouting.Focus) -> Bool)?
+                            takesSideArrows: Bool, handler: (TranscriberListCommand, TranscriberKeyRouting.Focus) -> Bool)?
         private var monitor: Any?
 
         override func viewDidMoveToWindow() {
@@ -156,7 +162,8 @@ struct TranscriberKeyMonitor: NSViewRepresentable {
                 focus: focus,
                 menuOwnsShortcut: shortcut.isOwned(by: NSApp.mainMenu),
                 editorShortcuts: configuration.editorShortcuts,
-                fieldTakesSpace: configuration.fieldTakesSpace
+                fieldTakesSpace: configuration.fieldTakesSpace,
+                takesSideArrows: configuration.takesSideArrows
             )
             guard let command else { return false }
             return configuration.handler(command, focus)
@@ -184,11 +191,12 @@ extension View {
         isActive: Bool,
         editorShortcuts: Set<TranscriberShortcut> = [],
         fieldTakesSpace: Bool = false,
+        takesSideArrows: Bool = false,
         handler: @escaping (TranscriberListCommand, TranscriberKeyRouting.Focus) -> Bool
     ) -> some View {
         background(
             TranscriberKeyMonitor(isActive: isActive, editorShortcuts: editorShortcuts, fieldTakesSpace: fieldTakesSpace,
-                             handler: handler)
+                             takesSideArrows: takesSideArrows, handler: handler)
                 .frame(width: 0, height: 0)
                 .accessibilityHidden(true)
         )

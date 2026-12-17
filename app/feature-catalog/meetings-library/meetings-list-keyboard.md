@@ -48,7 +48,7 @@ Command-K opens the action panel above the bar: 330 points wide with a 12 point 
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Shared | line 12: TranscriberListSelection moves the selection and keeps it through a refresh |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Shared | line 45: TranscriberKeyRouting decides which key presses a list takes |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Shared | line 105: TranscriberKeyMonitor watches key presses in its own window |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Shared | line 110: TranscriberKeyMonitor watches key presses in its own window |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 14: TranscriberShortcut models a shortcut and checks the menu bar for it |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 545: TranscriberActionBar draws the bottom edge |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 700: TranscriberActionPanelLogic filters the actions and matches their shortcuts |

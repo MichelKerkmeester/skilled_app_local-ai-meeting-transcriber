@@ -349,6 +349,22 @@ struct TranscriberKeyRoutingTests {
         #expect(!TranscriberShortcut("z", [.command, .option]).isOwned(by: menu))
     }
 
+    @Test("The side arrows stay with a field's caret unless a screen takes them, and never leave the composer")
+    func sideArrowsAreOptIn() {
+        for key in [TranscriberShortcut.leftArrow, .rightArrow] {
+            #expect(TranscriberKeyRouting.command(for: key, focus: .singleLineField, menuOwnsShortcut: false) == nil)
+            #expect(TranscriberKeyRouting.command(for: key, focus: .none, menuOwnsShortcut: false) == nil)
+            #expect(TranscriberKeyRouting.command(for: key, focus: .singleLineField, menuOwnsShortcut: false,
+                                             takesSideArrows: true) == .shortcut(key))
+            #expect(TranscriberKeyRouting.command(for: key, focus: .multiLineEditor, menuOwnsShortcut: false,
+                                             takesSideArrows: true) == nil)
+        }
+        #expect(TranscriberShortcut(keyCode: 123, characters: nil, flags: [.function, .numericPad]) == .leftArrow)
+        #expect(TranscriberShortcut(keyCode: 124, characters: nil, flags: [.function, .numericPad]) == .rightArrow)
+        #expect(TranscriberShortcut.rightArrow.label == "→")
+        #expect(TranscriberShortcut(" ").label == "Space")
+    }
+
     @Test("A key press reads as the shortcut it shows")
     func readsKeyPresses() {
         #expect(TranscriberShortcut(keyCode: 125, characters: nil, flags: [.function, .numericPad]) == .downArrow)

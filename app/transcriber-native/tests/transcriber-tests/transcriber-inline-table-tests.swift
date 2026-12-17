@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: MIT
 import Foundation
+import TranscriberCore
 import Testing
 @testable import TranscriberNativeApp
 
@@ -160,5 +161,20 @@ struct TranscriberInlineTableTests {
         // The table keeps the Raycast list numbers, so it lines up with every other list.
         #expect(TranscriberInlineTableMetrics.rowHeight == TranscriberListMetrics.rowHeight)
         #expect(TranscriberInlineTableMetrics.headerHeight == 28)
+    }
+
+    @Test("A pinned group line names its title and count, and the sort memory of one page never reads another's")
+    func pinnedGroupAndSortMemory() throws {
+        #expect(TranscriberTablePinnedGroup.title("Needs a name", count: 2) == "Needs a name, 2")
+        let suite = "inline-table-tests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let people = TranscriberTableSortMemory(page: "people", defaults: defaults)
+        people.save(DictionarySortKey.addedAt, ascending: false)
+        let stored: (key: DictionarySortKey, ascending: Bool) = people.load(fallback: .word, fallbackAscending: true)
+        #expect(stored.key == .addedAt && !stored.ascending)
+        let other: (key: DictionarySortKey, ascending: Bool) = TranscriberTableSortMemory(page: "dictionary", defaults: defaults)
+            .load(fallback: .word, fallbackAscending: true)
+        #expect(other.key == .word && other.ascending)
     }
 }

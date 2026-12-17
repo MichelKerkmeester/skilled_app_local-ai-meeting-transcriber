@@ -38,7 +38,7 @@ The payload carries `action`, `meetingID`, `label`, `route`, `dryRun`, `changed`
 | `transcriber-native/sources/transcriber-cli/speakers-command.swift` | Handler | line 1149: SpeakersAcceptCommand declares the command, its label, person and route options and the dry run flag |
 | `transcriber-native/sources/transcriber-cli/speakers-command.swift` | Shared | line 397: write picks the suggestion, refuses an ambiguous or missing one and predicts or writes the accept |
 | `transcriber-native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 60: accept confirms the suggested person and keeps the batch of the suggestion |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 830: confirmSpeaker writes the locked name with its batch id in one transaction |
+| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 848: confirmSpeaker writes the locked name with its batch id in one transaction |
 
 ### Validation And Tests
 
