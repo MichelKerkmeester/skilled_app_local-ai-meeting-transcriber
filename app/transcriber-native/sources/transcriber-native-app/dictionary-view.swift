@@ -208,11 +208,11 @@ struct DictionaryView: View {
                         accessibilityIdentifier: "dictionary.search") {
             TranscriberPanelButton(title: "Filter words, \(scope)", sections: sections) {
                 ViewThatFits(in: .horizontal) {
-                    if !compact { TranscriberScopeChipLabel(title: scope).transcriberScopeChip() }
+                    if !compact { TranscriberScopeChipLabel(title: scope).transcriberPanelChip() }
                     Image(systemName: "line.3.horizontal.decrease")
                         .font(TranscriberTheme.font(size: 12))
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .transcriberScopeChip()
+                        .transcriberPanelChip()
                 }
             }
             .help("Filter by replacement, threshold or tag")
@@ -1023,13 +1023,13 @@ struct DictionaryView: View {
             bulkButton("Clear", shortcut: .escape, ink: TranscriberTheme.textTertiary) { marked = [] }
             Spacer(minLength: rem(8))
             if !compact {
+                // A bar action like its neighbours, which opens the preset choices in place.
                 TranscriberPanelButton(title: "Set threshold", sections: presetActions(current: nil) {
                     controller.setThreshold($0, forCustomWords: state.marked)
-                }) {
-                    TranscriberScopeChipLabel(title: "Set threshold").transcriberScopeChip()
+                }, kind: .quiet) {
+                    bulkLabel("Set threshold", ink: TranscriberTheme.textPrimary)
                 }
                 .fixedSize()
-                .padding(.horizontal, rem(4))
                 barDivider
                 bulkButton("Add tag", ink: TranscriberTheme.textPrimary) { isAddingTagToMarked = true }
                 barDivider
@@ -1070,20 +1070,24 @@ struct DictionaryView: View {
 
     private func bulkButton(_ label: String, shortcut: TranscriberShortcut? = nil, ink: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: rem(6)) {
-                Text(label)
-                    .font(TranscriberTheme.font(size: 12))
-                    .foregroundStyle(ink)
-                    .lineLimit(1)
-                if let shortcut { TranscriberShortcutHint(shortcut: shortcut) }
-            }
-            .padding(.horizontal, rem(4))
-            .frame(minHeight: rem(28))
-            .contentShape(Rectangle())
+            bulkLabel(label, shortcut: shortcut, ink: ink)
         }
         .buttonStyle(.transcriber(.quiet))
         .fixedSize()
         .accessibilityLabel(shortcut.map { "\(label), \($0.label)" } ?? label)
+    }
+
+    private func bulkLabel(_ label: String, shortcut: TranscriberShortcut? = nil, ink: Color) -> some View {
+        HStack(spacing: rem(6)) {
+            Text(label)
+                .font(TranscriberTheme.font(size: 12))
+                .foregroundStyle(ink)
+                .lineLimit(1)
+            if let shortcut { TranscriberShortcutHint(shortcut: shortcut) }
+        }
+        .padding(.horizontal, rem(4))
+        .frame(minHeight: rem(28))
+        .contentShape(Rectangle())
     }
 
     // MARK: - 11. DIALOGS AND FILES

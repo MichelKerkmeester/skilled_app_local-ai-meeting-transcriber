@@ -528,6 +528,13 @@ extension View {
                     .allowsHitTesting(false)
             }
     }
+
+    /// The scope chip around a plain label, as a `TranscriberPanelButton` draws it. A borderless
+    /// Menu insets its label by three points on each side, so a plain label takes the same
+    /// inset and both kinds of chip keep one size and one gap before the chevron.
+    func transcriberPanelChip() -> some View {
+        padding(.horizontal, rem(3)).transcriberScopeChip()
+    }
 }
 
 // MARK: - 5. ACTION BAR

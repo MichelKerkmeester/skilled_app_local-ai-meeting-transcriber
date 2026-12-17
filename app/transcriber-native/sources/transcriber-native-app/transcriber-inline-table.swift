@@ -179,7 +179,7 @@ struct TranscriberTableSortChip<Key: Hashable>: View {
     var body: some View {
         TranscriberPanelButton(title: label, sections: sections) {
             TranscriberScopeChipLabel(title: compact ? compactLabel : label)
-                .transcriberScopeChip()
+                .transcriberPanelChip()
         }
         .help("Sort the table. \(label)")
     }
