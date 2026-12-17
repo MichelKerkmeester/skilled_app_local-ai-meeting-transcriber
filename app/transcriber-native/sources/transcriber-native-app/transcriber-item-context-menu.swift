@@ -21,6 +21,12 @@ struct TranscriberContextMenuRequest: Identifiable {
     let anchor: CGRect
     let pointX: CGFloat
     var onClose: (() -> Void)? = nil
+    /// The field prompt on the first page, such as "Search models…".
+    var placeholder: String = "Search actions…"
+    /// The key line under the list.
+    var footer: String? = nil
+    /// A wider panel in unzoomed points, for rows that carry badges, such as a model picker.
+    var width: CGFloat? = nil
 }
 
 /// Where the anchored panel sits and whether it flipped above its item.
@@ -414,6 +420,31 @@ final class TranscriberContextMenuCoordinator {
                 close()
                 return true
             }
+            let selected = selectedID.flatMap { id in
+                TranscriberActionPanelLogic.flattened(panel.visibleSections(root: root)).first { $0.id == id }
+            }
+            // Command-Return runs the highlighted row's second command, such as "make default".
+            if shortcut == TranscriberShortcut(key: .returnKey, [.command]) {
+                guard let selected, selected.isEnabled, let alternate = selected.alternate else { return true }
+                close()
+                alternate.perform()
+                return true
+            }
+            // Right opens the highlighted row's page and Left comes back, the submenu keys of a
+            // menu. They arrive only while the field is empty, so a query keeps its caret keys.
+            if shortcut == TranscriberShortcut(key: .rightArrow) {
+                guard let selected, selected.isEnabled else { return true }
+                if let detail = selected.detail {
+                    panel.openPage(title: detail.title, sections: detail.sections)
+                } else if let children = selected.children {
+                    panel.openPage(title: selected.title.replacingOccurrences(of: "…", with: ""), sections: children)
+                }
+                return true
+            }
+            if shortcut == TranscriberShortcut(key: .leftArrow) {
+                if !panel.pages.isEmpty { panel.back() }
+                return true
+            }
             if let action = TranscriberActionPanelLogic.action(for: shortcut, in: panel.currentSections(root: root)) {
                 if let performed = run(action) { performed.perform() }
                 return true
@@ -608,7 +639,7 @@ private struct TranscriberItemContextMenuLayer: View {
                     container: frame,
                     pointX: request.pointX,
                     measuredHeight: height,
-                    panelWidth: rem(TranscriberListMetrics.actionPanelWidth),
+                    panelWidth: rem(request.width ?? TranscriberListMetrics.actionPanelWidth),
                     panelMaxHeight: rem(TranscriberListMetrics.actionPanelMaxHeight)
                 )
                 let panelFrame = CGRect(x: placement.x, y: placement.y, width: placement.width, height: placement.height)
@@ -622,6 +653,9 @@ private struct TranscriberItemContextMenuLayer: View {
                         sections: visible,
                         selectedID: coordinator.panel.selectedID(root: request.sections),
                         query: Binding(get: { coordinator.panel.query }, set: { coordinator.setQuery($0) }),
+                        placeholder: request.placeholder,
+                        footer: request.footer,
+                        width: request.width ?? TranscriberListMetrics.actionPanelWidth,
                         onRun: { action in
                             if let performed = coordinator.run(action) { performed.perform() }
                         }
@@ -632,7 +666,7 @@ private struct TranscriberItemContextMenuLayer: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .onChange(of: proxy.size) { _, _ in coordinator.close() }
-                .transcriberKeyMonitor(isActive: coordinator.isOpen) { command, _ in
+                .transcriberKeyMonitor(isActive: coordinator.isOpen, takesSideArrows: coordinator.panel.query.isEmpty) { command, _ in
                     coordinator.handleKey(command)
                 }
                 .background(
@@ -659,12 +693,17 @@ extension View {
         title: String,
         sections: [TranscriberActionSection],
         isEnabled: Bool = true,
+        keepsSectionTitles: Bool = false,
+        placeholder: String = "Search actions…",
+        footer: String? = nil,
+        width: CGFloat? = nil,
         onSelect: (() -> Void)? = nil,
         onClose: (() -> Void)? = nil
     ) -> some View {
         if isEnabled, !sections.isEmpty {
             modifier(TranscriberItemContextMenuModifier(itemID: itemID, title: title, sections: sections,
-                                                   onSelect: onSelect, onClose: onClose))
+                                                   keepsSectionTitles: keepsSectionTitles, placeholder: placeholder,
+                                                   footer: footer, width: width, onSelect: onSelect, onClose: onClose))
         } else {
             self
         }
@@ -675,11 +714,17 @@ private struct TranscriberItemContextMenuModifier: ViewModifier {
     let itemID: String
     let title: String
     let sections: [TranscriberActionSection]
+    var keepsSectionTitles = false
+    var placeholder = "Search actions…"
+    var footer: String? = nil
+    var width: CGFloat? = nil
     let onSelect: (() -> Void)?
     let onClose: (() -> Void)?
 
-    /// The anchored menu uses the item title as its first group header.
+    /// The anchored menu uses the item title as its first group header, unless its groups are
+    /// named lists of their own, such as a model picker's providers.
     private var anchoredSections: [TranscriberActionSection] {
+        if keepsSectionTitles { return sections }
         guard let first = sections.first else { return sections }
         var updated = sections
         updated[0] = TranscriberActionSection(id: first.id, title: title, actions: first.actions)
@@ -696,7 +741,8 @@ private struct TranscriberItemContextMenuModifier: ViewModifier {
                 onSelect?()
                 TranscriberContextMenuCoordinator.coordinator(for: window).open(
                     TranscriberContextMenuRequest(itemID: itemID, title: title, sections: anchoredSections,
-                                             anchor: anchor, pointX: point.x, onClose: onClose)
+                                             anchor: anchor, pointX: point.x, onClose: onClose,
+                                             placeholder: placeholder, footer: footer, width: width)
                 )
             })
             .accessibilityAction(named: "Show actions") {
@@ -779,6 +825,43 @@ struct TranscriberMenuButton: View {
         .buttonStyle(.transcriber(kind))
         .fixedSize()
         .transcriberItemContextMenu(itemID: itemID, title: title, sections: sections)
+        .accessibilityLabel(title)
+        .accessibilityHint("Opens a menu")
+    }
+}
+
+// MARK: - 10. MENU TRIGGER
+/// The Menu panel's trigger with any label: a value chip, a 24 point icon or a settings row.
+/// It is `TranscriberMenuButton` without the fixed text label, for a trigger that shows the current
+/// value, as Untitled UI's select trigger and React Aria's MenuTrigger around any button do.
+/// A click, Return or Space opens the panel anchored under it, and `onOpen` runs first so the
+/// surface can keep itself drawn while the panel is open.
+struct TranscriberMenuTrigger<Label: View>: View {
+    let itemID: String
+    /// What VoiceOver names the trigger.
+    let title: String
+    let sections: [TranscriberActionSection]
+    var keepsSectionTitles = false
+    var placeholder = "Search actions…"
+    var footer: String? = nil
+    /// A wider panel in unzoomed points.
+    var width: CGFloat? = nil
+    var help: String? = nil
+    var onOpen: (() -> Void)? = nil
+    var onClose: (() -> Void)? = nil
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        Button {
+            onOpen?()
+            _ = TranscriberSecondaryClickRegistry.shared.trigger(itemID: itemID)
+        } label: {
+            label()
+        }
+        .buttonStyle(.plain)
+        .transcriberItemContextMenu(itemID: itemID, title: title, sections: sections, keepsSectionTitles: keepsSectionTitles,
+                               placeholder: placeholder, footer: footer, width: width, onSelect: onOpen, onClose: onClose)
+        .help(help ?? title)
         .accessibilityLabel(title)
         .accessibilityHint("Opens a menu")
     }

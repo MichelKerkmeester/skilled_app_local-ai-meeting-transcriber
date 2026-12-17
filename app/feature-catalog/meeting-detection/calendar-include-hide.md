@@ -35,7 +35,7 @@ When every calendar is hidden, the upcoming list can be empty. The settings list
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2442: disabledCalendarIDs stores hidden calendar IDs in the app config |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2452: disabledCalendarIDs stores hidden calendar IDs in the app config |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | `calendarSourcesControl` draws the calendar buttons and sends each change |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | Defines a per-calendar setting with "Included" and "Hidden" choices |
 | `transcriber-native/sources/transcriber-native-app/calendar-monitor.swift` | Shared | `upcomingEvents` filters events from hidden calendars |

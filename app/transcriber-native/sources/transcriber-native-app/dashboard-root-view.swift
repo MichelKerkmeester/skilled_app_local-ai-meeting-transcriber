@@ -508,6 +508,9 @@ struct DashboardRootView: View {
                     .id(appState.privateMode)
                     .frame(height: collapsed ? 0 : nil)
                     .clipped()
+                    // The page's fill behind the docked composer, so list rows never scroll under it.
+                    .background(TranscriberTheme.backgroundBase.opacity(
+                        ChatPopoverMetrics.dockedComposerFillOpacity(floats: floats, collapsed: collapsed)))
                     .padding(floats ? rem(6) : 0)
                     .background(TranscriberTheme.backgroundRaised.opacity(floats ? 1 : 0),
                                 in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge))

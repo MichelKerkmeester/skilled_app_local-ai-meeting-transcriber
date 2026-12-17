@@ -38,7 +38,7 @@ The model-ready cue plays through `playModelReady` when an onboarding model fini
 | `transcriber-native/sources/transcriber-native-app/sound-controller.swift` | Handler | line 11: SoundController plays lifecycle cues and prewarms their sounds |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 13995: shouldPlayDictationLifecycleSounds gates dictation cues on meeting state and output device |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | line 153: settingsDefinitions registers the sound toggles |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2430: soundEnabled declares the sound setting and its default |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2440: soundEnabled declares the sound setting and its default |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Renders the sound toggles in the Appearance and Quill settings sections |
 
 ### Validation And Tests

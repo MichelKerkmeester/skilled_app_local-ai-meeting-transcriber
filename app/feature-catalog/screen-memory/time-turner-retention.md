@@ -35,8 +35,8 @@ Two settings hold the limits. `timeTurnerScreenshotRetention` defaults to "7" an
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2468: timeTurnerScreenshotRetention stores the screenshot limit the user picks |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 3210: timeTurnerRetentionPolicy converts the stored strings into a retention policy |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2478: timeTurnerScreenshotRetention stores the screenshot limit the user picks |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 3222: timeTurnerRetentionPolicy converts the stored strings into a retention policy |
 | `transcriber-native/sources/transcriber-core/visual-memory-store.swift` | Shared | line 307: applyRetention retires chunks and deletes expired capture rows |
 | `transcriber-native/sources/transcriber-core/visual-memory-store.swift` | Shared | line 737: VisualMemoryRetentionPolicy holds the screenshot days, the history days and the byte budget |
 | `transcriber-native/sources/transcriber-native-app/time-turner-recap-store.swift` | Shared | line 621: TimeTurnerRetention runs the store pass and then clears derived rows |

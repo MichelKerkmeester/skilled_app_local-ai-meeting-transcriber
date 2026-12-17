@@ -35,7 +35,7 @@ When transcriber writes notes, `summarizeOnce` sends the request to the function
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-text-generation-client.swift` | Shared | line 57: MeetingTextGenerationClient builds and sends text requests for the selected backend |
+| `transcriber-native/sources/transcriber-native-app/meeting-text-generation-client.swift` | Shared | line 72: MeetingTextGenerationClient builds and sends text requests for the selected backend |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | Declares `MeetingSummaryBackendOption` and `meetingSummaryBackend` |
 | `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Shared | Routes note generation to a function for each service |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Shows the "Summary backend" row in the "Meeting summaries" section |

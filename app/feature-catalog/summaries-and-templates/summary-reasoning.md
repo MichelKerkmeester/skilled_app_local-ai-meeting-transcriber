@@ -40,7 +40,7 @@ The "Thinking" row appears only when the backend is ChatGPT or OpenAI and the mo
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Renders the "Thinking" row for the ChatGPT and OpenAI backends |
 | `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Shared | Puts the resolved effort into the OpenAI request body |
 | `transcriber-native/sources/transcriber-native-app/chatgpt-responses-client.swift` | Shared | Puts the resolved effort into the ChatGPT request body |
-| `transcriber-native/sources/transcriber-native-app/meeting-chat-model-picker.swift` | Handler | Shows the same setting as a slider in the chat model menu |
+| `transcriber-native/sources/transcriber-native-app/chat-model-picker.swift` | Handler | Offers the thinking levels again on a chat model's settings page, for that chat only |
 
 ### Validation And Tests
 
