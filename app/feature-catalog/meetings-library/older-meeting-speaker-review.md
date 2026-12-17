@@ -49,8 +49,8 @@ With voice memory off the sheet shows "Voice memory is off. Turn it on to review
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 889: reviewSection draws the "Older meetings" row with its description and the button that opens the sheet |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 917: lastReviewRow draws "Undo last review" with the button "Undo", reads the entry of the last review for this database and shows the caption of a failed undo |
+| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 909: reviewSection draws the "Older meetings" row with its description and the button that opens the sheet |
+| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 937: lastReviewRow draws "Undo last review" with the button "Undo", reads the entry of the last review for this database and shows the caption of a failed undo |
 | `transcriber-native/sources/transcriber-native-app/speaker-backfill-review-view.swift` | Handler | line 44: SpeakerBackfillLastReviews keeps the newest finished review and its decisions per database, so the page can undo it after the sheet closes |
 | `transcriber-native/sources/transcriber-native-app/speaker-backfill-review-view.swift` | Handler | line 110: SpeakerBackfillReviewModel counts the candidates, runs the pass and records each choice |
 | `transcriber-native/sources/transcriber-core/speaker-backfill-service.swift` | Shared | line 134: candidates lists the finished meetings that kept a recording and carry no voice print |

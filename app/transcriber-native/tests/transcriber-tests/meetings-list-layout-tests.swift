@@ -365,6 +365,14 @@ struct TranscriberKeyRoutingTests {
         #expect(TranscriberShortcut(" ").label == "Space")
     }
 
+    @Test("An input method keeps candidate keys even when a table takes Space and arrows")
+    func composingTextKeepsKeys() {
+        for key in [TranscriberShortcut.returnKey, .escape, .rightArrow, .leftArrow, TranscriberShortcut(" ")] {
+            #expect(TranscriberKeyRouting.command(for: key, focus: .singleLineField, menuOwnsShortcut: false,
+                                             hasMarkedText: true, fieldTakesSpace: true, takesSideArrows: true) == nil)
+        }
+    }
+
     @Test("A key press reads as the shortcut it shows")
     func readsKeyPresses() {
         #expect(TranscriberShortcut(keyCode: 125, characters: nil, flags: [.function, .numericPad]) == .downArrow)

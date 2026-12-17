@@ -2599,7 +2599,7 @@ enum ComponentCatalog {
                         TranscriberTableSortChip(columns: columns, activeKey: .word, ascending: true) { _, _ in }
                     }
                     row("meter, 85 percent") { TranscriberInlineMeter(progress: DictionaryTable.meterProgress(0.85)) }
-                    row("pinned group") { TranscriberTableGroupHeader(title: "Needs a name", count: 2, needsAction: true, note: "stays on top whatever the sort").frame(width: 420) }
+                    row("pinned group") { TranscriberTableGroupHeader(title: "Needs a name", count: 2, needsAction: true, note: "Name voices in meetings").frame(width: 420) }
                     row("group") { TranscriberTableGroupHeader(title: "Voices", count: 6).frame(width: 420) }
                     row("disclosure, folded and open") {
                         HStack { TranscriberTableDisclosure(isExpanded: false, label: "meetings") {}; TranscriberTableDisclosure(isExpanded: true, label: "meetings") {} }
