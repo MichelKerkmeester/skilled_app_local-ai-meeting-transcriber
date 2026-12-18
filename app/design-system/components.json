@@ -439,8 +439,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": null,
-      "html": null,
+      "readme": "README.md#segmented-switch",
+      "html": "transcriber-design-system.html#segmented-switch",
       "note": "Icon-only segments carry an accessibilityTitle, so a view switch made of glyphs reads its names to VoiceOver. Merges with Keyed segments into one Segmented control with a switch and a keyed style, by the operator's decision."
     },
     {
@@ -523,7 +523,12 @@
         "marks",
         "thumb"
       ],
-      "parts": [],
+      "parts": [
+        {
+          "slot": "track",
+          "swiftType": "TranscriberSliderTrack"
+        }
+      ],
       "model": [
         "TranscriberSteppedSliderLogic"
       ],
@@ -870,7 +875,12 @@
         "mark",
         "thumb"
       ],
-      "parts": [],
+      "parts": [
+        {
+          "slot": "track",
+          "swiftType": "TranscriberSliderTrack"
+        }
+      ],
       "model": [],
       "readme": "README.md#slider",
       "html": "transcriber-design-system.html#slider"
@@ -929,6 +939,35 @@
       "model": [],
       "readme": "README.md#folder-tile",
       "html": "transcriber-design-system.html#folder-tile"
+    },
+    {
+      "name": "Path bar",
+      "tier": 2,
+      "swiftType": "TranscriberPathBar",
+      "file": "transcriber-path-bar.swift",
+      "axes": [],
+      "slots": [
+        "item",
+        "separator",
+        "menu",
+        "trailing"
+      ],
+      "parts": [
+        {
+          "slot": "item",
+          "swiftType": "TranscriberPathBarLink"
+        },
+        {
+          "slot": "separator",
+          "swiftType": "TranscriberPathBarSeparator"
+        }
+      ],
+      "model": [
+        "TranscriberActionPanelState",
+        "TranscriberActionPanelLogic"
+      ],
+      "readme": "README.md#path-bar",
+      "html": "transcriber-design-system.html#path-bar"
     }
   ],
   "internals": [
