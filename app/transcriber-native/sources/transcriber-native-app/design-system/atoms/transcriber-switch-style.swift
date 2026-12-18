@@ -98,11 +98,21 @@ struct TranscriberSwitchStyle: ToggleStyle {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.isEnabled) private var isEnabled
         @Environment(\.isFocused) private var isFocused
+        @Environment(\.transcriberForcedInteractionState) private var forced
+
+        private var isActive: Bool { isEnabled && forced != .disabled }
+        private var showsFocus: Bool { isFocused || forced == .focused }
 
         var body: some View {
             Capsule()
                 .fill(Color(hex: isOn ? TranscriberSwitchStyle.trackOnHex : TranscriberSwitchStyle.trackOffHex))
                 .frame(width: rem(metrics.width), height: rem(metrics.height))
+                .overlay {
+                    if forced == .hover || forced == .pressed {
+                        Capsule().fill(TranscriberTheme.textPrimary.opacity(forced == .pressed ? 0.11 : 0.06))
+                            .allowsHitTesting(false)
+                    }
+                }
                 .overlay(alignment: isOn ? .trailing : .leading) {
                     Circle()
                         .fill(Color(hex: TranscriberSwitchStyle.knobHex(isOn: isOn, size: size)))
@@ -113,10 +123,10 @@ struct TranscriberSwitchStyle: ToggleStyle {
                                 radius: rem(1), y: rem(0.5))
                         .padding(rem(metrics.inset))
                 }
-                .opacity(isEnabled ? 1 : TranscriberSwitchStyle.disabledOpacity)
+                .opacity(isActive ? 1 : TranscriberSwitchStyle.disabledOpacity)
                 .padding(rem(3))
                 .overlay {
-                    if isFocused {
+                    if showsFocus {
                         Capsule().strokeBorder(TranscriberTheme.accentText, lineWidth: rem(2))
                             .allowsHitTesting(false)
                     }

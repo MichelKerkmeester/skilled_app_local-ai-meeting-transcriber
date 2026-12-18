@@ -109,20 +109,33 @@ extension LabelStyle where Self == TranscriberIconLabelStyle {
 /// It keeps its circle and shade instead of the button depth lip, because it sits over a waveform.
 struct TranscriberPlayerButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.isFocused) private var isFocused
+    @Environment(\.transcriberForcedInteractionState) private var forced
     @State private var isHovering = false
+
+    private var isActive: Bool { isEnabled && forced != .disabled }
+    private var isPressed: Bool { forced == .pressed }
+    private var isHovered: Bool { isHovering || forced == .hover || forced == .focused }
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .foregroundStyle(isEnabled ? TranscriberTheme.onAccent : TranscriberTheme.textTertiary)
+            .foregroundStyle(isActive ? TranscriberTheme.onAccent : TranscriberTheme.textTertiary)
             .background {
-                Circle().fill(isEnabled ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary)
+                Circle().fill(isActive ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary)
                     .overlay {
-                        if isEnabled {
-                            Circle().fill(TranscriberTheme.accentStateShade.opacity(configuration.isPressed
-                                ? TranscriberTheme.accentShadePressed : (isHovering ? TranscriberTheme.accentShadeHover : 0)))
+                        if isActive {
+                            Circle().fill(TranscriberTheme.accentStateShade.opacity(configuration.isPressed || isPressed
+                                ? TranscriberTheme.accentShadePressed : (isHovered ? TranscriberTheme.accentShadeHover : 0)))
                         }
                     }
             }
+            .overlay {
+                if (isFocused || forced == .focused) && isActive {
+                    Circle().strokeBorder(TranscriberTheme.accentText, lineWidth: rem(2))
+                        .allowsHitTesting(false)
+                }
+            }
+            .opacity(isActive ? 1 : 0.45)
             .contentShape(Circle())
             .onHover { isHovering = $0 }
     }

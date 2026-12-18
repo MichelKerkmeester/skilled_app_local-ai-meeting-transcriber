@@ -256,6 +256,7 @@ readonly TEST_FILTERS=(
   DesignSystemAtomTests
   DesignSystemMoleculeTests
   DesignSystemOrganismTests
+  DesignSystemCatalogTests
   TranscriberDarkOnlyAppearanceTests
   TranscriberNeutralAccentTests
   MarkdownEditorZoomTests
