@@ -289,15 +289,12 @@ struct MeetingNowOverlay: View {
                     .fill(TranscriberTheme.onAccent.opacity(TranscriberTheme.opacityLight))
                     .frame(width: TranscriberTheme.hairline, height: TranscriberTheme.controlHeight)
                     .accessibilityHidden(true)
-                Menu {
-                    ForEach(alternatives, id: \.self) { action in
-                        Button {
-                            onAction(action)
-                        } label: {
-                            Label { Text(action.buttonLabel) } icon: { TranscriberStoredIcon(symbol: action.symbolName, size: TranscriberTheme.glyphMedium) }
-                        }
-                    }
-                } label: {
+                TranscriberMenuTrigger(itemID: "meeting-now.alternatives", title: "More meeting actions",
+                                  sections: [TranscriberActionSection(id: "join-alternatives", actions: alternatives.map { action in
+                                      TranscriberAction(id: "alternative-\(action.buttonLabel)", title: action.buttonLabel,
+                                                   symbol: action.symbolName) { onAction(action) }
+                                  })],
+                                  keepsSectionTitles: true, help: "More meeting actions", variant: .list) {
                     TranscriberTheme.menuLabelSymbol("chevron.down")
                         .foregroundStyle(TranscriberTheme.onAccent)
                         .padding(.horizontal, TranscriberTheme.spacing8)
@@ -305,10 +302,7 @@ struct MeetingNowOverlay: View {
                         .background(TranscriberTheme.accent)
                         .contentShape(Rectangle())
                 }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
                 .fixedSize(horizontal: true, vertical: false)
-                .help("More meeting actions")
                 .accessibilityLabel("More meeting actions")
             }
         }

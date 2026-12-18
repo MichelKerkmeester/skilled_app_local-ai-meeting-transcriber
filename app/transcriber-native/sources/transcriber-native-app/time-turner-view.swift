@@ -445,9 +445,15 @@ struct MemoryExplorerView: View {
                             Spacer(minLength: rem(8))
                             Button { if inline { expandExplorer() } else { showsText.toggle() } } label: { TranscriberIcon(.scan, size: TranscriberTheme.glyphMedium, badge: .text).frame(width: rem(28), height: rem(28)) }
                                 .help("Show captured text").accessibilityLabel("Show captured text")
-                            Menu {
-                                Button("Forget this chunk…", role: .destructive) { confirmForget = true }
-                            } label: { TranscriberTheme.menuLabelSymbol("ellipsis").frame(width: rem(20)) }.menuStyle(.borderlessButton).fixedSize()
+                            TranscriberMenuTrigger(itemID: "time-turner.chunk", title: "Chunk options",
+                                              sections: [TranscriberActionSection(id: "chunk-actions", actions: [
+                                                  TranscriberAction(id: "forget-chunk", title: "Forget this chunk…", symbol: "trash",
+                                                               role: .destructive) { confirmForget = true },
+                                              ])],
+                                              keepsSectionTitles: true, help: "Chunk options", variant: .list) {
+                                TranscriberTheme.menuLabelSymbol("ellipsis").frame(width: rem(20))
+                            }
+                            .fixedSize()
                         }
                         .padding(rem(12)).modifier(TimeTurnerControlSurface(enabled: true))
                         .modifier(TimeTurnerGlassButtons(enabled: true))

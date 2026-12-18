@@ -241,20 +241,12 @@ struct DictationsView: View {
 
     @ViewBuilder
     private var dateFilterButton: some View {
-        Menu {
-            ForEach(availableFilters, id: \.self) { filter in
-                Button {
-                    applyFilter(filter)
-                } label: {
-                    HStack {
-                        Text(filter.label)
-                        if selectedFilter == filter {
-                            TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
-                        }
-                    }
-                }
-            }
-        } label: {
+        TranscriberMenuTrigger(itemID: "dictations.date-filter", title: "Date range",
+                          sections: [TranscriberActionSection(id: "date-range", actions: availableFilters.map { filter in
+                              TranscriberAction(id: "date-\(String(describing: filter))", title: filter.label, symbol: "calendar",
+                                           mark: selectedFilter == filter ? .on : .off) { applyFilter(filter) }
+                          }, kind: .radio)],
+                          keepsSectionTitles: true, help: "Date range", variant: .list) {
             HStack(spacing: rem(4)) {
                 TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease")
                     .font(.system(size: rem(11)))
@@ -269,9 +261,7 @@ struct DictationsView: View {
             .background(selectedFilter != .all ? TranscriberTheme.accent.opacity(TranscriberTheme.opacitySubtle) : Color.clear)
             .clipShape(Capsule())
         }
-        .menuStyle(.borderlessButton)
         .fixedSize()
-        .help("Date range")
     }
 
     // MARK: - 4. LIST

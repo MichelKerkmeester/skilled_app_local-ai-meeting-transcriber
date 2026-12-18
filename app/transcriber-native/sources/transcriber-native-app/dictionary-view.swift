@@ -1059,10 +1059,12 @@ struct DictionaryView: View {
             bulkButton("Clear", shortcut: .escape, ink: TranscriberTheme.textTertiary) { marked = [] }
             Spacer(minLength: rem(8))
             if !compact {
-                // A bar action like its neighbours, which opens the preset choices in place.
-                TranscriberPanelButton(title: "Set threshold", sections: presetActions(current: nil) {
-                    controller.setThreshold($0, forCustomWords: state.marked)
-                }, kind: .quiet) {
+                // A bar action like its neighbours, which opens the preset choices below it.
+                TranscriberMenuTrigger(itemID: "dictionary.bulk-threshold", title: "Set threshold",
+                                  sections: presetActions(current: nil) {
+                                      controller.setThreshold($0, forCustomWords: state.marked)
+                                  },
+                                  keepsSectionTitles: true, help: "Set threshold", variant: .list) {
                     bulkLabel("Set threshold", ink: TranscriberTheme.textPrimary)
                 }
                 .fixedSize()

@@ -902,6 +902,8 @@ struct TranscriberMenuTrigger<Label: View>: View {
     var variant: TranscriberMenuPanelVariant? = nil
     var onOpen: (() -> Void)? = nil
     var onClose: (() -> Void)? = nil
+    /// A Transcriber button style around the trigger when the label draws no chrome of its own.
+    var kind: TranscriberButtonStyle.Kind? = nil
     @ViewBuilder let label: () -> Label
     @State private var anchorModel = TranscriberMenuAnchorModel()
 
@@ -910,10 +912,15 @@ struct TranscriberMenuTrigger<Label: View>: View {
     }
 
     var body: some View {
-        Button(action: open) {
-            label()
+        Group {
+            if let kind {
+                Button(action: open) { label() }
+                    .buttonStyle(.transcriber(kind))
+            } else {
+                Button(action: open) { label() }
+                    .buttonStyle(.plain)
+            }
         }
-        .buttonStyle(.plain)
         .background(TranscriberMenuAnchorReader(model: anchorModel).frame(width: 0, height: 0).accessibilityHidden(true))
         .help(help ?? title)
         .accessibilityLabel(title)

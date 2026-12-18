@@ -2309,27 +2309,28 @@ struct SettingsView: View {
         .help("Keep Cotypist quiet in \(name)")
     }
 
-    /// Open apps first, then any app from the Applications folder.
+    /// Open apps first, A to Z, then any app from the Applications folder. A List with field,
+    /// because the running apps can be many.
     private func cotypistAddAppMenu(excluding quiet: [String]) -> some View {
-        Menu {
-            let running = CotypistQuietApps.running(excluding: quiet)
-            if !running.isEmpty {
-                Section("Open apps") {
-                    ForEach(running, id: \.bundleID) { app in
-                        Button {
-                            controller.setSettingFromUI(CotypistQuietApps.settingID(app.bundleID), value: "on")
-                        } label: {
-                            Label {
-                                Text(app.name)
-                            } icon: {
-                                if let icon = CotypistQuietApps.menuIcon(of: app.bundleID) { Image(nsImage: icon) }
-                            }
-                        }
-                    }
+        let running = CotypistQuietApps.running(excluding: quiet)
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        var sections: [TranscriberActionSection] = []
+        if !running.isEmpty {
+            sections.append(TranscriberActionSection(id: "cotypist-open-apps", title: "Open apps",
+                                                actions: running.map { app in
+                TranscriberAction(id: "cotypist-add-" + app.bundleID, title: app.name, symbol: "app-window") {
+                    controller.setSettingFromUI(CotypistQuietApps.settingID(app.bundleID), value: "on")
                 }
-            }
-            Button("Choose from Applications…") { chooseCotypistQuietApp(excluding: quiet) }
-        } label: {
+            }))
+        }
+        sections.append(TranscriberActionSection(id: "cotypist-choose-app", actions: [
+            TranscriberAction(id: "cotypist-choose-app-row", title: "Choose from Applications…", symbol: "folder") {
+                chooseCotypistQuietApp(excluding: quiet)
+            },
+        ]))
+        return TranscriberMenuTrigger(itemID: "cotypist.add-app", title: "Add app", sections: sections,
+                                 keepsSectionTitles: true, placeholder: "Search apps…", variant: .listWithField,
+                                 kind: .secondary) {
             HStack(spacing: rem(6)) {
                 TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
                 Text("Add app")
@@ -2338,9 +2339,6 @@ struct SettingsView: View {
             .padding(.horizontal, rem(10))
             .frame(minHeight: rem(28))
         }
-        .menuStyle(.button)
-        .buttonStyle(.transcriber(.secondary))
-        .menuIndicator(.hidden)
         .fixedSize()
     }
 

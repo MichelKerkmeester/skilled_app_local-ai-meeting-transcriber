@@ -234,13 +234,11 @@ struct MeetingParticipantsView: View {
                                                 .frame(maxWidth: .infinity, alignment: .leading)
                                         }.frame(width: rem(260), height: rem(110)).padding(TranscriberTheme.spacing12)
                                     }
-                                    Menu("Add") {
-                                        Button("Add as new person") { resolve(suggestion, add: true) }
-                                        ForEach(matchingPeople[suggestion.id] ?? [], id: \.participantIdentifier) { person in
-                                            Button("Use \(person.displayName)\(person.emailAddress.map { " · " + $0 } ?? "")") {
-                                                resolve(suggestion, add: true, existingPerson: person)
-                                            }
-                                        }
+                                    TranscriberMenuTrigger(itemID: "participant.suggestion.\(suggestion.id)",
+                                                      title: "Add \(suggestion.name)",
+                                                      sections: suggestionSections(suggestion),
+                                                      keepsSectionTitles: true, variant: .list) {
+                                        Text("Add").font(TranscriberTheme.callout())
                                     }
                                     Button { resolve(suggestion, add: false) } label: {
                                         TranscriberIcon(.x, size: TranscriberTheme.glyphMedium).frame(width: rem(24), height: rem(24))
@@ -266,29 +264,31 @@ struct MeetingParticipantsView: View {
         .frame(width: rem(340), height: rem(220))
     }
 
-    private var addPersonMenu: some View {
-        Menu {
-            Button {
-                isPeoplePopoverPresented = false
-                Task { @MainActor in
-                    await Task.yield()
-                    isManualPersonPresented = true
+    /// One suggestion's Add menu: matching people first as Use rows, then Add as new person.
+    private func suggestionSections(_ suggestion: MeetingParticipantSuggestion) -> [TranscriberActionSection] {
+        let matches = matchingPeople[suggestion.id] ?? []
+        var sections: [TranscriberActionSection] = []
+        if !matches.isEmpty {
+            sections.append(TranscriberActionSection(id: "suggestion-matches", actions: matches.map { person in
+                TranscriberAction(id: "suggestion-use-\(person.participantIdentifier)",
+                             title: "Use \(person.displayName)\(person.emailAddress.map { " · " + $0 } ?? "")",
+                             symbol: "userCircle") {
+                    resolve(suggestion, add: true, existingPerson: person)
                 }
-            } label: {
-                Label { Text("Enter a name…") } icon: { TranscriberIcon(.userPlus, size: TranscriberTheme.glyphMedium) }
-            }
-            Button {
-                chooseExistingContact()
-            } label: {
-                Label { Text("Choose from Contacts…") } icon: { TranscriberIcon(.userCirclePlus, size: TranscriberTheme.glyphMedium) }
-            }
+            }))
+        }
+        sections.append(TranscriberActionSection(id: "suggestion-new", actions: [
+            TranscriberAction(id: "suggestion-add-new", title: "Add as new person", symbol: "userPlus") {
+                resolve(suggestion, add: true)
+            },
+        ]))
+        return sections
+    }
 
-            Button {
-                createNewContact()
-            } label: {
-                Label { Text("Create New Contact…") } icon: { TranscriberIcon(.userPlus, size: TranscriberTheme.glyphMedium) }
-            }
-        } label: {
+    private var addPersonMenu: some View {
+        TranscriberMenuTrigger(itemID: "participants.add-person", title: "Add person",
+                          sections: addPersonSections, keepsSectionTitles: true,
+                          help: "Choose or create an Apple contact", variant: .list) {
             HStack(spacing: rem(6)) {
                 TranscriberIcon(.userPlus, size: TranscriberTheme.glyphSmall)
                 Text("Add person")
@@ -305,9 +305,29 @@ struct MeetingParticipantsView: View {
                     .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
             }
         }
-        .menuStyle(.borderlessButton)
         .fixedSize()
-        .help("Choose or create an Apple contact")
+    }
+
+    private var addPersonSections: [TranscriberActionSection] {
+        [
+            TranscriberActionSection(id: "add-person-ways", actions: [
+                TranscriberAction(id: "add-person-contacts", title: "Choose from Contacts…", symbol: "userCirclePlus") {
+                    chooseExistingContact()
+                },
+                TranscriberAction(id: "add-person-name", title: "Enter a name…", symbol: "userPlus") {
+                    isPeoplePopoverPresented = false
+                    Task { @MainActor in
+                        await Task.yield()
+                        isManualPersonPresented = true
+                    }
+                },
+            ]),
+            TranscriberActionSection(id: "add-person-create", actions: [
+                TranscriberAction(id: "add-person-new-contact", title: "Create new contact…", symbol: "userPlus") {
+                    createNewContact()
+                },
+            ]),
+        ]
     }
 
     private func participantListRow(_ participant: MeetingParticipant) -> some View {

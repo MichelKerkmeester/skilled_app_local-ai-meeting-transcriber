@@ -442,22 +442,17 @@ struct StatlineDateMenu<Filter: Hashable>: View {
     let label: (Filter) -> String
     let onPick: (Filter) -> Void
 
+    private var sections: [TranscriberActionSection] {
+        [TranscriberActionSection(id: "date-range", actions: filters.map { filter in
+            TranscriberAction(id: "date-\(String(describing: filter))", title: label(filter), symbol: "calendar",
+                         mark: current == filter ? .on : .off) { onPick(filter) }
+        }, kind: .radio)]
+    }
+
     var body: some View {
         let narrowed = current != all
-        Menu {
-            ForEach(filters, id: \.self) { filter in
-                Button {
-                    onPick(filter)
-                } label: {
-                    HStack {
-                        Text(label(filter))
-                        if current == filter {
-                            TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
-                        }
-                    }
-                }
-            }
-        } label: {
+        TranscriberMenuTrigger(itemID: "statline.date-range", title: "Date range", sections: sections,
+                          keepsSectionTitles: true, help: "Date range", variant: .list) {
             HStack(spacing: rem(4)) {
                 TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease")
                     .font(.system(size: rem(11)))
@@ -472,8 +467,6 @@ struct StatlineDateMenu<Filter: Hashable>: View {
             .background(narrowed ? TranscriberTheme.accent.opacity(TranscriberTheme.opacitySubtle) : Color.clear)
             .clipShape(Capsule())
         }
-        .menuStyle(.borderlessButton)
         .fixedSize()
-        .help("Date range")
     }
 }

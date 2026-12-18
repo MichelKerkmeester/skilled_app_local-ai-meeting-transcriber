@@ -706,17 +706,26 @@ struct MeetingDetailView: View {
                             if hasNotesSelection {
                                 compactFormattingToolbar
                             } else {
-                                Menu {
-                                    Button("Heading") { manualEditorCommand = MarkdownEditorCommand(kind: .heading) }
-                                    Button("Bold") { manualEditorCommand = MarkdownEditorCommand(kind: .bold) }
-                                    Button("Bullet") { manualEditorCommand = MarkdownEditorCommand(kind: .bullet) }
-                                    Button("Checkbox") { manualEditorCommand = MarkdownEditorCommand(kind: .checkbox) }
-                                } label: {
+                                TranscriberMenuTrigger(itemID: "meeting.notes.format", title: "Format notes",
+                                                  sections: [TranscriberActionSection(id: "format-notes", actions: [
+                                                      TranscriberAction(id: "format-heading", title: "Heading", symbol: "textformat") {
+                                                          manualEditorCommand = MarkdownEditorCommand(kind: .heading)
+                                                      },
+                                                      TranscriberAction(id: "format-bold", title: "Bold", symbol: "bold",
+                                                                   shortcut: TranscriberShortcut("b", [.command])) {
+                                                          manualEditorCommand = MarkdownEditorCommand(kind: .bold)
+                                                      },
+                                                      TranscriberAction(id: "format-bullet", title: "Bullet", symbol: "list.bullet") {
+                                                          manualEditorCommand = MarkdownEditorCommand(kind: .bullet)
+                                                      },
+                                                      TranscriberAction(id: "format-checkbox", title: "Checkbox", symbol: "checkmark.square") {
+                                                          manualEditorCommand = MarkdownEditorCommand(kind: .checkbox)
+                                                      },
+                                                  ])],
+                                                  keepsSectionTitles: true, help: "Format notes", variant: .list) {
                                     TranscriberTheme.menuLabelSymbol("textformat")
                                 }
-                                .menuStyle(.borderlessButton)
                                 .fixedSize()
-                                .help("Format notes")
                                 .accessibilityLabel("Format notes")
                             }
                         }
@@ -1309,10 +1318,11 @@ struct MeetingDetailView: View {
     private func recordingTemplatePicker(for meeting: MeetingRecord) -> some View {
         if meeting.status == .recording || meeting.status == .processing {
             let template = controller.meetingTemplateSnapshot(for: meeting)
-            Menu {
-                templateMenuItems(for: meeting, appliedTemplate: template)
-            } label: {
+            TranscriberMenuTrigger(itemID: "meeting.recording.template", title: "Template: \(template.name)",
+                              sections: recordingTemplateSections(for: meeting, appliedTemplate: template),
+                              keepsSectionTitles: true, variant: .list) {
                 Text("Template: \(template.name)")
+                    .font(TranscriberTheme.font(size: 13))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -1333,6 +1343,44 @@ struct MeetingDetailView: View {
         } else {
             pendingTemplateID = id
         }
+    }
+
+    /// The recording template pull-down: Auto, the built-in templates, the custom templates
+    /// the person made, then Manage templates… apart.
+    private func recordingTemplateSections(for meeting: MeetingRecord,
+                                           appliedTemplate: MeetingTemplateSnapshot) -> [TranscriberActionSection] {
+        var sections: [TranscriberActionSection] = [
+            TranscriberActionSection(id: "template-auto", actions: [
+                TranscriberAction(id: "template-\(MeetingTemplates.autoID)", title: MeetingTemplates.auto.title,
+                             symbol: MeetingTemplates.auto.icon,
+                             mark: pendingTemplateID == MeetingTemplates.autoID ? .on : .off) {
+                    selectTemplate(MeetingTemplates.autoID, for: meeting)
+                },
+            ], kind: .radio),
+            TranscriberActionSection(id: "template-builtin", title: "Built-in templates",
+                                actions: controller.builtInMeetingTemplates().map { template in
+                TranscriberAction(id: "template-\(template.id)", title: template.title, symbol: template.icon,
+                             mark: pendingTemplateID == template.id ? .on : .off) {
+                    selectTemplate(template.id, for: meeting)
+                }
+            }, kind: .radio),
+        ]
+        let custom = controller.customMeetingTemplates()
+        if !custom.isEmpty {
+            sections.append(TranscriberActionSection(id: "template-custom", title: "Your templates", actions: custom.map { template in
+                let resolved = MeetingTemplates.customDefinition(from: template)
+                return TranscriberAction(id: "template-\(template.id)", title: template.name, symbol: resolved.icon,
+                                    mark: pendingTemplateID == template.id ? .on : .off) {
+                    selectTemplate(template.id, for: meeting)
+                }
+            }, kind: .radio))
+        }
+        sections.append(TranscriberActionSection(id: "template-manage", actions: [
+            TranscriberAction(id: "template-manage-row", title: "Manage templates…", symbol: "slider.horizontal.3") {
+                controller.showMeetingTemplatesManager()
+            },
+        ]))
+        return sections
     }
 
     @ViewBuilder
@@ -3868,16 +3916,21 @@ private struct MeetingTranscriptView: View {
             .help("Next match")
             .disabled(matchIDs.isEmpty)
 
-            Menu {
-                Button("All speakers") { findSpeaker = nil }
-                ForEach(TranscriptFind.speakers(in: messages), id: \.self) { speaker in
-                    Button(speakerNames?.displayName(for: speaker) ?? speaker) { findSpeaker = speaker }
-                }
-            } label: {
+            TranscriberMenuTrigger(itemID: "transcript.find.speaker", title: "Speaker",
+                              sections: [TranscriberActionSection(id: "find-speaker", actions:
+                                  [TranscriberAction(id: "speaker-all", title: "All speakers", symbol: "person.2",
+                                                mark: findSpeaker == nil ? .on : .off) { findSpeaker = nil }]
+                                  + TranscriptFind.speakers(in: messages).map { speaker in
+                                      TranscriberAction(id: "speaker-\(speaker)",
+                                                   title: speakerNames?.displayName(for: speaker) ?? speaker,
+                                                   symbol: "person", mark: findSpeaker == speaker ? .on : .off) {
+                                          findSpeaker = speaker
+                                      }
+                                  }, kind: .radio)],
+                              keepsSectionTitles: true, variant: .list) {
                 Text(findSpeaker.map { speakerNames?.displayName(for: $0) ?? $0 } ?? "All speakers")
                     .font(TranscriberTheme.font(size: 12, weight: .medium))
             }
-            .menuStyle(.borderlessButton)
             .fixedSize()
         }
         .frame(maxWidth: TranscriberTheme.readingWidth)
