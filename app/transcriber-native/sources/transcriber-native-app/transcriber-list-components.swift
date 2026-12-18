@@ -944,7 +944,7 @@ struct TranscriberTypeToSelect: Equatable {
 struct TranscriberActionPanelState {
     struct Page {
         let title: String
-        let sections: [TranscriberActionSection]
+        var sections: [TranscriberActionSection]
         var parentSelection: String? = nil
     }
 
