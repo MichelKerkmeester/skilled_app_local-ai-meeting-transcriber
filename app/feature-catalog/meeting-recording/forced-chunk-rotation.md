@@ -36,7 +36,7 @@ A speech end while `rotationPending` is set rotates the chunk and clears the fla
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/streaming-vad-controller.swift` | Shared | line 85: StreamingVadController holds the speech state and defers the forced cut until speech ends |
-| `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Handler | line 1377: rotateChunkOnQueue closes the microphone chunk when the controller reports a boundary |
+| `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Handler | line 823: rotateChunkOnQueue closes the microphone chunk when the controller reports a boundary |
 
 ### Validation And Tests
 

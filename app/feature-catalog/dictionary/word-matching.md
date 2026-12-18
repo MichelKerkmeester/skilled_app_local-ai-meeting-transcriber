@@ -35,7 +35,7 @@ A multi-word entry only matches a window with the same number of words. Every wo
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 80: CustomWordMatcher scores word windows and writes the replacement text |
+| `transcriber-native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 8: CustomWordMatcher scores word windows and writes the replacement text |
 | `transcriber-native/sources/transcriber-native-app/transcription-runtime.swift` | Shared | `finalizeDictationTranscript` and `applyCustomWords` run the matcher on a dictation |
 | `transcriber-native/sources/transcriber-native-app/meeting-vocabulary.swift` | Shared | `MeetingVocabulary` runs the matcher on each meeting line |
 

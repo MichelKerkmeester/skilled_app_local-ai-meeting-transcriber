@@ -35,7 +35,7 @@ The payload holds `id`, `createdAtMs`, `durationMs`, `state`, `title`, `bundlePa
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/captures-command.swift` | Handler | line 266: CapturesGetCommand declares the command and the manifest flag. `CaptureDetailPayload` is declared at line 70 |
+| `transcriber-native/sources/transcriber-cli/captures-command.swift` | Handler | line 14: CapturesGetCommand declares the command and the manifest flag. `CaptureDetailPayload` is declared at line 70 |
 | `transcriber-native/sources/transcriber-core/feedback-capture-context.swift` | Shared | Rebuilds the summary text when the saved summary is missing |
 | `transcriber-native/sources/transcriber-core/feedback-capture-store.swift` | Shared | Resolves bundle and artifact paths and reads the saved manifest |
 

@@ -35,7 +35,7 @@ The `load` step in `CapturesReader` drops a frame whose image is missing or unre
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/captures-command.swift` | Handler | line 278: CapturesFramesCommand declares the command and prints the frames payload |
+| `transcriber-native/sources/transcriber-cli/captures-command.swift` | Handler | line 14: CapturesFramesCommand declares the command and prints the frames payload |
 | `transcriber-native/sources/transcriber-core/feedback-capture-context.swift` | Shared | Declares the keyframe fields that the payload carries |
 | `transcriber-native/sources/transcriber-core/feedback-capture-store.swift` | Shared | Resolves bundle and artifact paths and reads the saved manifest |
 

@@ -42,7 +42,7 @@ While the model is not ready the section shows its size or what went wrong, with
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/cotypist-setup.swift` | Handler | line 17: CotypistSetup selects the input source, retries the selection and downloads the model |
-| `transcriber-native/sources/transcriber-native-app/cotypist-service.swift` | Handler | line 94: installInputSource copies the bundled helper and registers the copy |
+| `transcriber-native/sources/transcriber-native-app/cotypist-service.swift` | Handler | line 64: installInputSource copies the bundled helper and registers the copy |
 | `transcriber-native/sources/transcriber-native-app/cotypist-setup-guide-controller.swift` | Handler | line 12: CotypistSetupGuideLayout places the guide panel beside the System Settings window |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Draws the switch, the "Show setup guide" button and the model row |
 | `transcriber-native/sources/transcriber-native-app/models-view.swift` | Handler | Downloads, pauses and deletes the typeahead models in the model list |

@@ -35,7 +35,7 @@ A caller runs it before a read command to learn which library that command will 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 551: InfoCommand declares the command, the Payload and the print call |
+| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 406: InfoCommand declares the command, the Payload and the print call |
 | `transcriber-native/sources/transcriber-core/transcriber-paths.swift` | Shared | line 8: defaultSupportDirectoryURL returns the fallback support folder |
 
 ### Validation And Tests

@@ -35,9 +35,9 @@ An unknown ID fails with "Capture not found: ...". The global `--support-dir` op
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/time-turner-command.swift` | Handler | line 137: TimeTurnerGet declares the get subcommand, the output option and the image export |
-| `transcriber-native/sources/transcriber-core/visual-memory-store.swift` | Shared | line 549: moment reads one capture record by ID |
-| `transcriber-native/sources/transcriber-core/visual-memory-store.swift` | Shared | line 365: url resolves a relative media path and rejects paths outside the store root |
+| `transcriber-native/sources/transcriber-cli/time-turner-command.swift` | Handler | line 15: TimeTurnerGet declares the get subcommand, the output option and the image export |
+| `transcriber-native/sources/transcriber-core/visual-memory-store.swift` | Shared | line 14: moment reads one capture record by ID |
+| `transcriber-native/sources/transcriber-core/visual-memory-store.swift` | Shared | line 299: url resolves a relative media path and rejects paths outside the store root |
 | `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 402: TranscriberCLI declares the root command and registers `TimeTurnerCommand` in its subcommand list |
 
 ### Validation And Tests

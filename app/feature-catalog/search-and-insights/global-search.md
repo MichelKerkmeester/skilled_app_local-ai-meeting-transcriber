@@ -53,7 +53,7 @@ A meeting row opens the meeting at the place the query matched. `MeetingSearchTa
 | `transcriber-native/sources/transcriber-core/global-search-index.swift` | Shared | `GlobalSearchIndex` maintains the full text index and quotes each query term |
 | `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Floats `GlobalSearchOverlay` over the window and suspends the key monitors beneath it |
 | `transcriber-native/sources/transcriber-core/global-search-match-text.swift` | Shared | `GlobalSearchMatchText` turns the index's match marks into the count and the excerpt sentence |
-| `transcriber-native/sources/transcriber-native-app/transcriber-search-bar.swift` | Shared | `TranscriberSearchBar`, the panel's search line, with `TranscriberSearchFieldLogic` for Escape and the clear button and `TranscriberMatchCount` for the "N matches" accessory |
+| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-search-bar.swift` | Shared | `TranscriberSearchBar`, the panel's search line, with `TranscriberSearchFieldLogic` for Escape and the clear button and `TranscriberMatchCount` for the "N matches" accessory |
 | `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | The sidebar "Search" row opens the panel |
 | `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | The "Find" menu item calls `focusSearchField` |
 | `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | Holds `globalSearchPresented` |

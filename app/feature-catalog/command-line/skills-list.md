@@ -35,7 +35,7 @@ The rows come from `TranscriberHistoryTask.catalog`, which holds the built-in ta
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/history-command.swift` | Handler | line 112: SkillsList declares the command and the preference lookup |
+| `transcriber-native/sources/transcriber-cli/history-command.swift` | Handler | line 88: SkillsList declares the command and the preference lookup |
 | `transcriber-native/sources/transcriber-core/transcriber-history-skill.swift` | Shared | Declares the built-in tasks and builds the catalog that adds the meeting templates |
 
 ### Validation And Tests

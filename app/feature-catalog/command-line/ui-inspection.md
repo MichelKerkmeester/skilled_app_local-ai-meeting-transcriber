@@ -44,19 +44,19 @@ A refused call exits 4 with `invalid_input`, an unknown window or element 3 with
 | `transcriber-native/sources/transcriber-cli/ui-command.swift` | Handler | line 14: UICommand declares the seven commands and their spec entries |
 | `transcriber-native/sources/transcriber-cli/ui-command.swift` | Shared | line 74: send makes the private reply folder, posts the request and waits for the reply |
 | `transcriber-native/sources/transcriber-cli/ui-command.swift` | Shared | line 45: exitCode maps each failure code to its exit status |
-| `transcriber-native/sources/transcriber-cli/ui-command.swift` | Handler | line 175: UISnapshotCommand checks the output path and prints the privacy warning |
-| `transcriber-native/sources/transcriber-cli/ui-command.swift` | Handler | line 269: UIClickCommand takes exactly one of the identifier, the label and the point |
+| `transcriber-native/sources/transcriber-cli/ui-command.swift` | Handler | line 18: UISnapshotCommand checks the output path and prints the privacy warning |
+| `transcriber-native/sources/transcriber-cli/ui-command.swift` | Handler | line 19: UIClickCommand takes exactly one of the identifier, the label and the point |
 | `transcriber-native/sources/transcriber-core/ui-inspection.swift` | Shared | line 25: isEnabled reads the environment variable and the default |
 | `transcriber-native/sources/transcriber-core/ui-inspection.swift` | Shared | line 35: isAcceptableReplyPath admits only reply.json in a real transcriber-ui folder |
 | `transcriber-native/sources/transcriber-core/ui-inspection.swift` | Shared | line 249: textLines prints one indented line per element |
 | `transcriber-native/sources/transcriber-core/ui-inspection.swift` | Shared | line 397: UIKeyCombo parses a combo into modifiers, a key code and characters |
 | `transcriber-native/sources/transcriber-native-app/ui-inspection-server.swift` | Handler | line 57: start begins listening at launch with the switch read once |
-| `transcriber-native/sources/transcriber-native-app/ui-inspection-server.swift` | Handler | line 85: handle answers each request, or ignores it for another bundle id |
-| `transcriber-native/sources/transcriber-native-app/ui-inspection-server.swift` | Shared | line 211: write puts the reply in place without replacing one already there |
-| `transcriber-native/sources/transcriber-native-app/ui-inspection-server.swift` | Shared | line 292: snapshot draws the frame view into a PNG readable by the user alone |
-| `transcriber-native/sources/transcriber-native-app/ui-inspection-server.swift` | Shared | line 409: focus reads the responder, the ring and the focused element |
-| `transcriber-native/sources/transcriber-native-app/ui-inspection-server.swift` | Shared | line 479: clickTarget chooses an element's press or a mouse click at a point |
-| `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | line 55: UIInspectionServer starts listening once the controller has started |
+| `transcriber-native/sources/transcriber-native-app/ui-inspection-server.swift` | Handler | line 46: handle answers each request, or ignores it for another bundle id |
+| `transcriber-native/sources/transcriber-native-app/ui-inspection-server.swift` | Shared | line 47: write puts the reply in place without replacing one already there |
+| `transcriber-native/sources/transcriber-native-app/ui-inspection-server.swift` | Shared | line 109: snapshot draws the frame view into a PNG readable by the user alone |
+| `transcriber-native/sources/transcriber-native-app/ui-inspection-server.swift` | Shared | line 22: focus reads the responder, the ring and the focused element |
+| `transcriber-native/sources/transcriber-native-app/ui-inspection-server.swift` | Shared | line 140: clickTarget chooses an element's press or a mouse click at a point |
+| `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | line 61: UIInspectionServer starts listening once the controller has started |
 
 ### Validation And Tests
 

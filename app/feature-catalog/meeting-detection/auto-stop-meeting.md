@@ -51,7 +51,7 @@ The silence safety net needs both streams quiet past `call_end_silence_threshold
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-auto-stop-policy.swift` | Shared | line 309: MeetingAutoStopPolicy matches a candidate to the recorded source |
+| `transcriber-native/sources/transcriber-native-app/meeting-auto-stop-policy.swift` | Shared | line 176: MeetingAutoStopPolicy matches a candidate to the recorded source |
 | `transcriber-native/sources/transcriber-native-app/meeting-auto-stop-policy.swift` | Shared | `MeetingAutoStopSource` builds the assertion target and the native source identity |
 | `transcriber-native/sources/transcriber-native-app/meeting-call-end-policy.swift` | Shared | `MeetingCallEndPolicy` classifies the source and decides the end action |
 | `transcriber-native/sources/transcriber-native-app/meeting-end-signals.swift` | Shared | `MeetingEndSignalReader` reads the armed source signals only |

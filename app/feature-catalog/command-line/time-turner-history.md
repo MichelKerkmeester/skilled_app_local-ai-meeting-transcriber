@@ -35,7 +35,7 @@ The caller chooses a range with `--last` or with both `--from` and `--until`. `-
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/time-turner-command.swift` | Handler | line 207: TimeTurnerHistory declares the history subcommand, the range options and the history payload |
+| `transcriber-native/sources/transcriber-cli/time-turner-command.swift` | Handler | line 15: TimeTurnerHistory declares the history subcommand, the range options and the history payload |
 | `transcriber-native/sources/transcriber-core/visual-memory-store.swift` | Shared | line 565: searchMoments reads observations in ascending order when chronological is set |
 | `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 402: TranscriberCLI declares the root command and registers `TimeTurnerCommand` in its subcommand list |
 

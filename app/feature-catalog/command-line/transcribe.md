@@ -48,7 +48,7 @@ The default `--model` is `parakeet-unified`. `granite-speech-4.1` and `voxtral-m
 | `transcriber-native/sources/transcriber-cli/transcribe-command.swift` | Handler | line 31: graniteSpeech41 declares `--model granite-speech-4.1` and voxtralMini declares `--model voxtral-mini` |
 | `transcriber-native/sources/transcriber-cli/transcribe-command.swift` | Handler | line 134: TranscribeCommand declares the options and writes the chosen format |
 | `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Shared | line 12: CLIContext resolves the support folder and the store the pipeline writes to |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 6266: countWords counts the words reported in the payload |
+| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 824: countWords counts the words reported in the payload |
 
 ### Validation And Tests
 

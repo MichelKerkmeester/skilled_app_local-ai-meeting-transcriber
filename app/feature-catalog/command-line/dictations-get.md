@@ -35,8 +35,8 @@ The command takes the dictation ID as its argument. It calls `ensureDatabaseAvai
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 878: DictationsGetCommand declares the subcommand and prints the detail payload |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 1354: dictation reads one dictation record by ID |
+| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 852: DictationsGetCommand declares the subcommand and prints the detail payload |
+| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 124: dictation reads one dictation record by ID |
 
 ### Validation And Tests
 

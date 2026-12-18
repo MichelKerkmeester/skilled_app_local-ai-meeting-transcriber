@@ -40,7 +40,7 @@ Attached files use a separate tool set. `read_document` returns metadata when pa
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/chat-library-tools.swift` | Shared | line 147: ChatLibraryTools executes history search, read and SQL calls for one turn |
-| `transcriber-native/sources/transcriber-native-app/chat-history-sql.swift` | Handler | line 275: nameMeetingSpeakers writes the meeting's applied speaker names into the rows model SQL reads |
+| `transcriber-native/sources/transcriber-native-app/chat-history-sql.swift` | Handler | line 241: nameMeetingSpeakers writes the meeting's applied speaker names into the rows model SQL reads |
 | `transcriber-native/sources/transcriber-native-app/chat-document-tools.swift` | Shared | line 83: ChatDocumentTools reads and searches the documents attached to the turn |
 | `transcriber-native/sources/transcriber-native-app/meeting-chat-native-harness.swift` | Shared | Registers the document tools and adds the library guidance to the prompt |
 | `transcriber-native/sources/transcriber-native-app/meeting-chat-coordinator.swift` | Handler | Creates the library and document tools when a request starts |

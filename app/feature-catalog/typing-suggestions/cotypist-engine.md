@@ -43,7 +43,7 @@ When the user paused inside a word the request carries the half-typed word as `h
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/cotypist-engine.swift` | Shared | line 237: CotypistEngine loads the model and generates the continuation |
+| `transcriber-native/sources/transcriber-native-app/cotypist-engine.swift` | Shared | line 162: CotypistEngine loads the model and generates the continuation |
 | `transcriber-native/sources/transcriber-native-app/cotypist-service.swift` | Handler | Keeps one engine per model, warms it and drops it when another model is selected |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | Holds `cotypistModel` and `cotypistFrequency` in `AppConfig` |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Shows the model in use with a "Change" button |

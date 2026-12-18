@@ -35,7 +35,7 @@ A person meets the result in meeting titles, the upcoming meetings list and save
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/calendar-monitor.swift` | Shared | line 93: CalendarMonitor reads events, attendees and available calendars |
+| `transcriber-native/sources/transcriber-native-app/calendar-monitor.swift` | Shared | line 85: CalendarMonitor reads events, attendees and available calendars |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | Starts the monitor and refreshes calendar data on a change |
 | `transcriber-native/sources/transcriber-native-app/upcoming-meetings-window.swift` | Shared | `endDate` bounds the upcoming event query |
 | `transcriber-native/sources/transcriber-native-app/google-calendar-client.swift` | Shared | `UnifiedCalendarEvent` holds the event, occurrence and attendee values |
