@@ -55,8 +55,8 @@ The views live in `meetings-folder-browser.swift` and `transcriber-person-card.s
 | `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 20: FolderTile draws the round-four timeline tile in three tiers and three states |
 | `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 228: FolderSummaryDetail draws the folder or library preview with its facts and newest meetings |
 | `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 410: TranscriberPathBar draws the one header row and opens the Menu panel per folder part |
-| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 503: FolderBrowserTodayLine draws the Up next line |
-| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 719: TranscriberBrowserColumns lays out the Miller columns |
+| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 501: FolderBrowserTodayLine draws the Up next line |
+| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 717: TranscriberBrowserColumns lays out the Miller columns |
 | `transcriber-native/sources/transcriber-native-app/transcriber-person-card.swift` | View | line 102: TranscriberAvatarStack draws up to three faces and the overflow count |
 | `transcriber-native/sources/transcriber-native-app/transcriber-person-card.swift` | View | line 141: TranscriberPersonTrigger opens the person card on hover or key and People on a click |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1396: folderBrowserPage draws the header, search row, views and preview pane |
