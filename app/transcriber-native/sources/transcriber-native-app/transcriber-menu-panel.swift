@@ -762,6 +762,9 @@ final class TranscriberMenuPanelHost {
         panelWindow.setFrame(windowFrame, display: false)
         let accessibility = TranscriberMenuPanelAccessibilityView(frame: NSRect(origin: .zero, size: windowFrame.size))
         accessibility.autoresizingMask = [.width, .height]
+        if request.variant == .context {
+            accessibility.setAccessibilityIdentifier("transcriber.itemContextMenu.panel")
+        }
         hosting.frame = NSRect(origin: .zero, size: windowFrame.size)
         hosting.autoresizingMask = [.width, .height]
         hosting.setAccessibilityHidden(true)
