@@ -31,6 +31,8 @@ struct TranscriberContextMenuRequest: Identifiable {
     var notice: TranscriberActionPanelNotice? = nil
     /// The filter field's VoiceOver name.
     var queryLabel: String = "Search for actions"
+    /// What the list says when the filter matches nothing.
+    var emptyMessage: String = TranscriberActionPanelEmpty.defaultMessage
 }
 
 /// Where the anchored panel sits and whether it flipped above its item.
@@ -676,6 +678,7 @@ private struct TranscriberItemContextMenuLayer: View {
                         width: request.width ?? TranscriberListMetrics.actionPanelWidth,
                         notice: request.notice,
                         queryLabel: request.queryLabel,
+                        emptyMessage: request.emptyMessage,
                         onRun: { action in
                             if let performed = coordinator.run(action) { performed.perform() }
                         }
@@ -719,6 +722,7 @@ extension View {
         width: CGFloat? = nil,
         notice: TranscriberActionPanelNotice? = nil,
         queryLabel: String = "Search for actions",
+        emptyMessage: String = TranscriberActionPanelEmpty.defaultMessage,
         onSelect: (() -> Void)? = nil,
         onClose: (() -> Void)? = nil
     ) -> some View {
@@ -726,7 +730,7 @@ extension View {
             modifier(TranscriberItemContextMenuModifier(itemID: itemID, title: title, sections: sections,
                                                    keepsSectionTitles: keepsSectionTitles, placeholder: placeholder,
                                                    footer: footer, width: width, notice: notice, queryLabel: queryLabel,
-                                                   onSelect: onSelect, onClose: onClose))
+                                                   emptyMessage: emptyMessage, onSelect: onSelect, onClose: onClose))
         } else {
             self
         }
@@ -743,6 +747,7 @@ private struct TranscriberItemContextMenuModifier: ViewModifier {
     var width: CGFloat? = nil
     var notice: TranscriberActionPanelNotice? = nil
     var queryLabel = "Search for actions"
+    var emptyMessage = TranscriberActionPanelEmpty.defaultMessage
     let onSelect: (() -> Void)?
     let onClose: (() -> Void)?
 
@@ -768,7 +773,7 @@ private struct TranscriberItemContextMenuModifier: ViewModifier {
                     TranscriberContextMenuRequest(itemID: itemID, title: title, sections: anchoredSections,
                                              anchor: anchor, pointX: point.x, onClose: onClose,
                                              placeholder: placeholder, footer: footer, width: width,
-                                             notice: notice, queryLabel: queryLabel)
+                                             notice: notice, queryLabel: queryLabel, emptyMessage: emptyMessage)
                 )
             })
             .accessibilityAction(named: "Show actions") {
@@ -875,6 +880,7 @@ struct TranscriberMenuTrigger<Label: View>: View {
     /// A first-run tip above the list.
     var notice: TranscriberActionPanelNotice? = nil
     var queryLabel = "Search for actions"
+    var emptyMessage = TranscriberActionPanelEmpty.defaultMessage
     var help: String? = nil
     var onOpen: (() -> Void)? = nil
     var onClose: (() -> Void)? = nil
@@ -889,7 +895,7 @@ struct TranscriberMenuTrigger<Label: View>: View {
         .buttonStyle(.plain)
         .transcriberItemContextMenu(itemID: itemID, title: title, sections: sections, keepsSectionTitles: keepsSectionTitles,
                                placeholder: placeholder, footer: footer, width: width, notice: notice,
-                               queryLabel: queryLabel, onSelect: onOpen, onClose: onClose)
+                               queryLabel: queryLabel, emptyMessage: emptyMessage, onSelect: onOpen, onClose: onClose)
         .help(help ?? title)
         .accessibilityLabel(title)
         .accessibilityHint("Opens a menu")

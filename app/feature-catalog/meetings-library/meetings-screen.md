@@ -62,7 +62,7 @@ An empty library shows "No meetings yet" with no figures line above it. An empty
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 919: MeetingsGrouping names the Date and Folder grouping choices and their labels |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 988: sections returns the day sections or the folder sections with Unfiled last |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1113: folderAccessoryHidden hides the path inside the meeting's section and the browsed folder |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 247: TranscriberListRow draws the one-line row with its accessories and selection plate |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 249: TranscriberListRow draws the one-line row with its accessories and selection plate |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |
 
 ### Validation And Tests
