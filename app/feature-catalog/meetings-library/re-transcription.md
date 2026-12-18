@@ -40,12 +40,12 @@ A two-channel recording takes the fork's per-channel pass of `two-channel-record
 | `transcriber-native/sources/transcriber-native-app/meeting-recording-transcriber.swift` | Shared | line 312: MeetingRecordingTranscriber reads bounded windows and joins their overlapping words |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | The "Re-transcribe" menu, the confirmation dialog and the status strip |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | Runs the job, gates it with `canRetranscribeMeeting` and publishes `MeetingRetranscriptionProgress` |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7673: StereoRecordingFullPass runs when the saved recording has two channels |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7677: StereoRecordingFullPass runs when the saved recording has two channels |
 | `transcriber-native/sources/transcriber-native-app/stereo-recording-full-pass.swift` | Shared | line 15: StereoRecordingFullPass transcribes each channel apart and merges the sides |
 | `transcriber-native/sources/transcriber-native-app/transcript-reconciler.swift` | Shared | line 26: TranscriptReconciler keeps the microphone turns and the system segments apart |
 | `transcriber-native/sources/transcriber-native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter labels the microphone lines "You" or "Local speaker N" and the system lines "Speaker N" |
 | `transcriber-native/sources/transcriber-native-app/speaker-retranscription-naming.swift` | Handler | line 33: prepare plans one route for each diarized channel |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7773: SpeakerRetranscriptionNaming.prepare re-matches the new speaker labels by voice before the summary |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7777: SpeakerRetranscriptionNaming.prepare re-matches the new speaker labels by voice before the summary |
 
 ### Validation And Tests
 

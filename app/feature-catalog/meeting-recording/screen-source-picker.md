@@ -37,7 +37,7 @@ The picker shows the heading "Choose what to record" and the segmented control "
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meeting-screen-source-picker.swift` | Handler | line 20: MeetingScreenSourcePicker lays out the source grid, the announcement toggle and the two buttons |
 | `transcriber-native/sources/transcriber-native-app/visual-memory-controller.swift` | Handler | line 262: requestRecording builds the sources and presents the sheet before any capture starts |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 8837: startMeetingScreenRecording checks the active meeting and starts the request |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 8841: startMeetingScreenRecording checks the active meeting and starts the request |
 | `transcriber-native/sources/transcriber-native-app/meeting-media-view.swift` | Handler | line 9: MeetingMediaView offers the "Record Screen…" button and the "Review permissions" action |
 
 ### Validation And Tests

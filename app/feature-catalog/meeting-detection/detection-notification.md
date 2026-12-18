@@ -36,7 +36,7 @@ The detected meeting card carries no join link, so it shows one button labelled 
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meeting-notification-controller.swift` | Handler | line 13: MeetingNotificationController builds and dismisses the panel |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 12330: presentMeetingDetection supplies the text and the callbacks |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 12334: presentMeetingDetection supplies the text and the callbacks |
 | `transcriber-native/sources/transcriber-native-app/meeting-prompt-state-machine.swift` | Shared | line 42: MeetingPromptStateMachine decides when a card may appear |
 | `transcriber-native/sources/transcriber-native-app/meeting-join-default-action.swift` | Shared | line 10: MeetingJoinDefaultAction holds the button labels |
 

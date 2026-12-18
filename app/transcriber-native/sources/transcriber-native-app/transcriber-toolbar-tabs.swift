@@ -37,7 +37,19 @@ enum TranscriberToolbarTabsMetrics {
     static let labelSize: CGFloat = 11
     static let tabSpacing: CGFloat = 2
     static let iconLabelSpacing: CGFloat = 3
+    /// The glyph's row is a little taller than the glyph, so a badge pinned to its corner never
+    /// crowds the label under it.
+    static let iconRowExtra: CGFloat = 3
     static let dotSize: CGFloat = 6
+    /// The dot sits just off the glyph's top corner.
+    static let dotOffset = CGSize(width: 4, height: -1)
+    /// The count capsule: the metadata size floor, round for one digit, past the glyph's corner so
+    /// the number never sits on the glyph.
+    static let countTextSize: CGFloat = 11
+    static let countHeight: CGFloat = 15
+    static let countPadding: CGFloat = 4
+    static let countOffset = CGSize(width: 13, height: -5)
+    static let focusRingWidth: CGFloat = 2
 }
 
 /// Where a key moves the selection in a tab list. Plain values, so a test reaches the keys
@@ -127,7 +139,7 @@ struct TranscriberToolbarTabButton<ID: Hashable>: View {
             VStack(spacing: rem(TranscriberToolbarTabsMetrics.iconLabelSpacing)) {
                 Image(systemName: tab.symbol)
                     .font(.system(size: rem(TranscriberToolbarTabsMetrics.iconSize), weight: .medium))
-                    .frame(height: rem(TranscriberToolbarTabsMetrics.iconSize + 3))
+                    .frame(height: rem(TranscriberToolbarTabsMetrics.iconSize + TranscriberToolbarTabsMetrics.iconRowExtra))
                     .overlay(alignment: .topTrailing) { badge }
                     .accessibilityHidden(true)
                 Text(tab.title)
@@ -145,7 +157,7 @@ struct TranscriberToolbarTabButton<ID: Hashable>: View {
             .overlay {
                 if showsFocus {
                     RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                        .strokeBorder(TranscriberTheme.accent, lineWidth: 2)
+                        .strokeBorder(TranscriberTheme.accent, lineWidth: TranscriberToolbarTabsMetrics.focusRingWidth)
                 }
             }
             .contentShape(Rectangle())
@@ -170,19 +182,26 @@ struct TranscriberToolbarTabButton<ID: Hashable>: View {
     private var badge: some View {
         switch tab.badge {
         case .count(let hits):
+            // The chip fill alone nearly matches the toolbar and the selected fill, so the capsule
+            // takes the tag chip's slate edge to read as a badge on both.
             Text("\(hits)")
-                .font(TranscriberTheme.font(size: 11, weight: .semibold))
+                .font(TranscriberTheme.font(size: TranscriberToolbarTabsMetrics.countTextSize, weight: .semibold))
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .padding(.horizontal, rem(4))
-                .frame(minHeight: rem(15))
+                .monospacedDigit()
+                .padding(.horizontal, rem(TranscriberToolbarTabsMetrics.countPadding))
+                .frame(minWidth: rem(TranscriberToolbarTabsMetrics.countHeight),
+                       minHeight: rem(TranscriberToolbarTabsMetrics.countHeight))
                 .background(TranscriberTheme.surfacePrimary, in: Capsule())
+                .overlay { Capsule().strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline) }
                 .fixedSize()
-                .offset(x: rem(12), y: rem(-4))
+                .offset(x: rem(TranscriberToolbarTabsMetrics.countOffset.width),
+                        y: rem(TranscriberToolbarTabsMetrics.countOffset.height))
         case .dot:
             Circle()
                 .fill(TranscriberTheme.accent)
                 .frame(width: rem(TranscriberToolbarTabsMetrics.dotSize), height: rem(TranscriberToolbarTabsMetrics.dotSize))
-                .offset(x: rem(4), y: rem(-1))
+                .offset(x: rem(TranscriberToolbarTabsMetrics.dotOffset.width),
+                        y: rem(TranscriberToolbarTabsMetrics.dotOffset.height))
         case nil:
             EmptyView()
         }
