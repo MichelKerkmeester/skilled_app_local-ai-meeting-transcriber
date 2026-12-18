@@ -111,6 +111,12 @@ struct MenuPanelTriggerTests {
         #expect(TranscriberMenuTriggerLayout.unzoomedWidth(of: .zero, zoom: 1) == 0)
         let rows = [TranscriberActionSection(id: "s", actions: [TranscriberAction(id: "a", title: "Lite", symbol: "circle")], kind: .radio)]
         #expect(TranscriberMenuPanelLayout.listWidth(sections: rows, width: nil, triggerWidth: 300) == 300)
+        // The pop-up list grows by the shift that lines its title up, so it ends at the trigger's
+        // right edge.
+        let inset = TranscriberMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true, showsIcons: false)
+        let floor = TranscriberMenuTriggerLayout.popUpListFloor(triggerWidth: 274, titleInset: inset)
+        #expect(floor - (inset - TranscriberMenuPanelLayout.popUpTriggerTitleInset) == 274)
+        #expect(TranscriberMenuTriggerLayout.popUpListFloor(triggerWidth: 274, titleInset: 4) == 274)
     }
 
     @Test("No menu row swaps its icon for a checkmark: the mark column carries the choice")
