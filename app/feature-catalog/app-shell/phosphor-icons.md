@@ -53,8 +53,8 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `transcriber-native/sources/transcriber-native-app/transcriber-icon.swift` | Shared | line 142: TranscriberGlyphImage returns a template NSImage for literal and stored names |
 | `transcriber-native/sources/transcriber-native-app/transcriber-glyph-translation.swift` | Shared | line 9: TranscriberGlyphDescriptor holds the translated name, weight and badge |
 | `transcriber-native/sources/transcriber-native-app/transcriber-glyph-translation.swift` | Shared | line 25: TranscriberGlyphTranslation maps 255 SF names to their Phosphor descriptors |
-| `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | line 111: glyphSmall starts the four Phosphor glyph size roles |
-| `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | line 117: glyphWeightLine starts the three fixed glyph weights |
+| `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | line 120: glyphSmall starts the four Phosphor glyph size roles |
+| `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | line 126: glyphWeightLine starts the three fixed glyph weights |
 | `transcriber-native/sources/transcriber-native-app/transcriber-empty-state.swift` | Shared | line 8: TranscriberEmptyState draws its symbol at the display glyph through the translator |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 1007: TranscriberActionRow routes TranscriberAction.symbol through TranscriberStoredIcon |
 | `transcriber-native/sources/transcriber-native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer.make translates the stored menu bar choice to an 18 point template |
