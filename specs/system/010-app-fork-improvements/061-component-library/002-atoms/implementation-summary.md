@@ -1,0 +1,90 @@
+---
+title: "Implementation Summary"
+description: "Tier 1 atoms split into design-system/atoms with size and role enums, icon styles, badge status dot and divider atom, plus atom doc pages."
+trigger_phrases:
+  - "002-atoms implementation summary"
+importance_tier: "normal"
+contextType: "general"
+_memory:
+  continuity:
+    packet_pointer: "system/010-app-fork-improvements/061-component-library/002-atoms"
+    last_updated_at: "2026-12-18T23:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed the packet records in the c061 lane"
+    next_safe_action: "Operator review of the deferred manual checks"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "c061-records"
+      parent_session_id: null
+    completion_pct: 100
+    open_questions: []
+    answered_questions: []
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
+# Implementation Summary
+
+<!-- SPECKIT_LEVEL: 1 -->
+
+---
+
+<!-- ANCHOR:metadata -->
+## Metadata
+
+| Field | Value |
+|-------|-------|
+| **Spec Folder** | 002-atoms |
+| **Completed** | 2026-12-18 |
+| **Level** | 1 |
+| **Status** | Done after operator manual checks |
+<!-- /ANCHOR:metadata -->
+
+---
+
+<!-- ANCHOR:what-built -->
+## What Was Built
+
+Commit `55cb2cb9` splits the shared styles into `design-system/atoms/`: `transcriber-button-style.swift` with `Size` (compact 22, regular 28, large 36) and destructive role mapping, `transcriber-floating-glass-button-style.swift`, `transcriber-icon-button.swift` with `TranscriberIconButtonStyle`, `TranscriberIconLabelStyle` and `TranscriberPlayerButtonStyle`, `transcriber-text-button.swift`, `transcriber-field-style.swift` with `transcriberField` and the new `transcriberEditor` TextEditor chrome, `transcriber-badge.swift` with the optional status dot and fill switch, `transcriber-key-cap.swift`, `transcriber-avatar.swift` (TranscriberAvatar), `transcriber-divider.swift`, the landed and reconciled `transcriber-switch-style.swift`, and `transcriber-screen-control-styles.swift` for the screen chrome button styles.
+
+`ModelsStatusChip` now draws `TranscriberBadge` with a dot, `TranscriberListAvatar` becomes `TranscriberAvatar`, and `SettingsDivider` forwards to `TranscriberDivider`. No ButtonStyle or ToggleStyle remains outside `design-system/`. Atom pages under `app/design-system/components/` follow the 107 entry template, and the manifest, README and HTML catalogue list them.
+<!-- /ANCHOR:what-built -->
+
+---
+
+<!-- ANCHOR:how-delivered -->
+## How It Was Delivered
+
+Committed locally on branch `c061` as `55cb2cb9`. Verification ran the atom, manifest, neutral-accent, UI-polish, token-tier and token-export suites (41 tests in 6 suites passed). The build, two gate runs and render comparison are recorded in `c061-summary.md` and scratch logs.
+<!-- /ANCHOR:how-delivered -->
+
+---
+
+<!-- ANCHOR:decisions -->
+## Key Decisions
+
+| Decision | Why |
+|----------|-----|
+| Keep the existing `TranscriberButtonStyle` call sites unchanged | `Size` is optional and the regular geometry stays with the label, so no screen moves a pixel |
+| Move screen chrome button styles into `design-system/atoms/transcriber-screen-control-styles.swift` | The convention rule bans any ButtonStyle or ToggleStyle outside the design-system folder |
+| Keep the switch on `TranscriberTheme.toggleAccent` (Success Green) | The theme role and `TranscriberNeutralAccentTests` reconcile the track colour; the stale Ash wording in the old goal is superseded by that role |
+<!-- /ANCHOR:decisions -->
+
+---
+
+<!-- ANCHOR:verification -->
+## Verification
+
+| Check | Result |
+|-------|--------|
+| `DesignSystemAtomTests`, `DesignSystemMoleculeTests`, `DesignSystemManifestTests`, `UIPolishConventionTests`, `TranscriberNeutralAccentTests` | Passed |
+| Render and build logs | See `c061-summary.md` and `c061-work` logs |
+<!-- /ANCHOR:verification -->
+
+---
+
+<!-- ANCHOR:limitations -->
+## Known Limitations and Operator Items
+
+Operator items: review the re-taken component and screen renders, and manually check keyboard focus and hit targets on every screen whose icon buttons moved onto the shared atom style. The full verification build and gate runs are recorded in the lane summary.
+<!-- /ANCHOR:limitations -->

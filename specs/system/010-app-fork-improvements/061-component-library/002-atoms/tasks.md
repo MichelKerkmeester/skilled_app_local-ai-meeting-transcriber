@@ -33,9 +33,9 @@ contextType: "planning"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Read the parent research and this spec (`../research.md`, `spec.md`). Verify: the operator decisions this phase needs are answered in `../spec.md`.
-- [ ] T002 Render the screenshot reference set before any change (`transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift`). Verify: the render run writes the manifest and exits 0.
-- [ ] T003 [P] Rerun the measured-behavior commands in `spec.md`. Verify: they print the recorded numbers or the difference is noted.
+- [x] T001 Read the parent research and this spec (`../research.md`, `spec.md`). Verify: the operator decisions this phase needs are answered in `../spec.md`.
+- [x] T002 Render the screenshot reference set before any change (`transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift`). Verify: the render run writes the manifest and exits 0.
+- [x] T003 [P] Rerun the measured-behavior commands in `spec.md`. Verify: they print the recorded numbers or the difference is noted.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -43,10 +43,10 @@ contextType: "planning"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T004 Split and size `TranscriberButtonStyle` (`transcriber-app/native/transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-button-style.swift`). Verify: render sheet shows every kind at every size.
-- [ ] T005 Add the icon-button style (`transcriber-app/native/transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-icon-button.swift`). Verify: ratchet count for `.buttonStyle(.plain)` falls.
-- [ ] T006 Land and reconcile `TranscriberSwitchStyle` (`transcriber-app/native/transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-switch-style.swift`). Verify: `rg -n TimelineStatlineSwitchStyle transcriber-app/native/transcriber-native/sources/transcriber-native-app` prints nothing.
-- [ ] T007 Move badge, field and divider look-alikes (`transcriber-app/native/transcriber-native/sources/transcriber-native-app/models-list-layout.swift`, `transcriber-app/native/transcriber-native/sources/transcriber-native-app/sidebar-view.swift`). Verify: `rg -n 'struct ModelsStatusChip' transcriber-app/native/transcriber-native/sources/transcriber-native-app` prints nothing.
+- [x] T004 Split and size `TranscriberButtonStyle` (`transcriber-app/native/transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-button-style.swift`). Verify: render sheet shows every kind at every size.
+- [x] T005 Add the icon-button style (`transcriber-app/native/transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-icon-button.swift`). Verify: ratchet count for `.buttonStyle(.plain)` falls.
+- [x] T006 Land and reconcile `TranscriberSwitchStyle` (`transcriber-app/native/transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-switch-style.swift`). Verify: `rg -n TimelineStatlineSwitchStyle transcriber-app/native/transcriber-native/sources/transcriber-native-app` prints nothing.
+- [x] T007 Move badge, field and divider look-alikes (`transcriber-app/native/transcriber-native/sources/transcriber-native-app/models-list-layout.swift`, `transcriber-app/native/transcriber-native/sources/transcriber-native-app/sidebar-view.swift`). Verify: `rg -n 'struct ModelsStatusChip' transcriber-app/native/transcriber-native/sources/transcriber-native-app` prints nothing.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -54,9 +54,9 @@ contextType: "planning"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Run the suite (`transcriber-app/native/transcriber-native`). Verify: `swift test` exits 0.
-- [ ] T009 Render the reference set again and compare (`transcriber-app/assets/screenshots/`). Verify: no unapproved changed picture.
-- [ ] T010 Update component pages, catalogs, playbooks and the pending app changelog (`transcriber-app/design-system/components/`, `transcriber-app/changelog/`). Verify: `rg -n` finds each new component name in its doc page.
+- [x] T008 Run the suite (`transcriber-app/native/transcriber-native`). Verify: `swift test` exits 0.
+- [x] T009 Render the reference set again and compare (`transcriber-app/assets/screenshots/`). Verify: no unapproved changed picture.
+- [x] T010 Update component pages, catalogs, playbooks and the pending app changelog (`transcriber-app/design-system/components/`, `transcriber-app/changelog/`). Verify: `rg -n` finds each new component name in its doc page.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -64,9 +64,9 @@ contextType: "planning"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Every P0 requirement in `spec.md` passes its acceptance check
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Every P0 requirement in `spec.md` passes its acceptance check
 <!-- /ANCHOR:completion -->
 
 ---

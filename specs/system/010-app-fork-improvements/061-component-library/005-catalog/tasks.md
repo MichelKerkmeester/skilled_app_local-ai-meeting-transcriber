@@ -33,9 +33,9 @@ contextType: "planning"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Read the parent research and this spec (`../research.md`, `spec.md`). Verify: the operator decisions this phase needs are answered in `../spec.md`.
-- [ ] T002 Render the screenshot reference set before any change (`transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift`). Verify: the render run writes the manifest and exits 0.
-- [ ] T003 [P] Rerun the measured-behavior commands in `spec.md`. Verify: they print the recorded numbers or the difference is noted.
+- [x] T001 Read the parent research and this spec (`../research.md`, `spec.md`). Verify: the operator decisions this phase needs are answered in `../spec.md`.
+- [x] T002 Render the screenshot reference set before any change (`transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift`). Verify: the render run writes the manifest and exits 0.
+- [x] T003 [P] Rerun the measured-behavior commands in `spec.md`. Verify: they print the recorded numbers or the difference is noted.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -43,10 +43,10 @@ contextType: "planning"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T004 Add the forced-interaction value (`transcriber-app/native/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-forced-state.swift`). Verify: a hover gallery shot differs from the rest shot.
-- [ ] T005 Rebuild galleries per component (`transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift`). Verify: render run writes one picture per component.
-- [ ] T006 Add the completeness test (`transcriber-app/native/transcriber-native/tests/transcriber-tests/design-system-catalog-tests.swift`). Verify: removing a doc page fails it.
-- [ ] T007 Regroup the contact sheet (`transcriber-app/assets/screenshots/components/index.md`). Verify: its link checker passes.
+- [x] T004 Add the forced-interaction value (`transcriber-app/native/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-forced-state.swift`). Verify: a hover gallery shot differs from the rest shot.
+- [x] T005 Rebuild galleries per component (`transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift`). Verify: render run writes one picture per component.
+- [x] T006 Add the completeness test (`transcriber-app/native/transcriber-native/tests/transcriber-tests/design-system-catalog-tests.swift`). Verify: removing a doc page fails it.
+- [x] T007 Regroup the contact sheet (`transcriber-app/assets/screenshots/components/index.md`). Verify: its link checker passes.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -54,9 +54,9 @@ contextType: "planning"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Run the suite (`transcriber-app/native/transcriber-native`). Verify: `swift test` exits 0.
-- [ ] T009 Render the reference set again and compare (`transcriber-app/assets/screenshots/`). Verify: no unapproved changed picture.
-- [ ] T010 Update component pages, catalogs, playbooks and the pending app changelog (`transcriber-app/design-system/components/`, `transcriber-app/changelog/`). Verify: `rg -n` finds each new component name in its doc page.
+- [x] T008 Run the suite (`transcriber-app/native/transcriber-native`). Verify: `swift test` exits 0.
+- [x] T009 Render the reference set again and compare (`transcriber-app/assets/screenshots/`). Verify: no unapproved changed picture.
+- [x] T010 Update component pages, catalogs, playbooks and the pending app changelog (`transcriber-app/design-system/components/`, `transcriber-app/changelog/`). Verify: `rg -n` finds each new component name in its doc page.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -64,9 +64,9 @@ contextType: "planning"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Every P0 requirement in `spec.md` passes its acceptance check
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Every P0 requirement in `spec.md` passes its acceptance check
 <!-- /ANCHOR:completion -->
 
 ---
