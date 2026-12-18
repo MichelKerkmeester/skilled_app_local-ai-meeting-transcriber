@@ -200,6 +200,8 @@ private struct SearchDictationRow: View {
                         .frame(width: rem(28), height: rem(28))
                 }
                 .buttonStyle(.transcriber(.quiet))
+                .help("Copy")
+                .accessibilityLabel("Copy")
             }
             .opacity(isHovered ? 1 : 0)
         }

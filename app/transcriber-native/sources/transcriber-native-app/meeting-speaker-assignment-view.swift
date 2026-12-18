@@ -871,10 +871,9 @@ struct MeetingSpeakerChipLabel: View {
                 .foregroundStyle(isNamed ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                 .lineLimit(1)
             if isVoiceName {
-                TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
+                TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall, label: "Named from a stored voice")
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .help("Named from a stored voice")
-                    .accessibilityLabel("Named from a stored voice")
             }
             if isAssignable {
                 TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)

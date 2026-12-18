@@ -170,11 +170,10 @@ struct MeetingListItemView: View {
     }
 
     private func relationshipIcon(_ systemName: String, help: String) -> some View {
-        TranscriberStoredIcon(symbol: systemName, size: TranscriberTheme.glyphSmall)
+        TranscriberStoredIcon(symbol: systemName, size: TranscriberTheme.glyphSmall, label: help)
             .foregroundStyle(TranscriberTheme.accentText)
             .frame(width: rem(28), height: rem(28))
             .help(help)
-            .accessibilityLabel(help)
     }
 
     private func folderBreadcrumb(_ folder: MeetingFolder) -> String {

@@ -359,10 +359,9 @@ struct TranscriberListRow: View {
                 .foregroundStyle(TranscriberTheme.listAsh)
                 .lineLimit(1)
         case .symbol(let name, let label):
-            TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphSmall)
+            TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphSmall, label: label)
                 .foregroundStyle(TranscriberTheme.listAsh)
                 .help(label)
-                .accessibilityLabel(label)
         case .shortcut(let shortcut):
             TranscriberShortcutHint(shortcut: shortcut)
         case .dot(let tone, let label):

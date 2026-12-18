@@ -122,8 +122,8 @@ struct NotchInstructionPreview: View {
         } else if phase == "Working" {
             ProgressView().controlSize(.small).tint(accent).accessibilityLabel("Processing")
         } else {
-            TranscriberIcon(phase == "Complete" ? .record : .chatCircleDots, size: TranscriberTheme.glyphSmall, weight: phase == "Complete" ? .state : .line, badge: phase == "Complete" ? .none : .warning)
-                .foregroundStyle(accent).accessibilityLabel(phase)
+            TranscriberIcon(phase == "Complete" ? .record : .chatCircleDots, size: TranscriberTheme.glyphSmall, weight: phase == "Complete" ? .state : .line, badge: phase == "Complete" ? .none : .warning, label: phase)
+                .foregroundStyle(accent)
         }
     }
 

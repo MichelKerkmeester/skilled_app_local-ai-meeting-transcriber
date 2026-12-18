@@ -2458,10 +2458,9 @@ extension MeetingDetailView {
                     if let notice = live.notice {
                         // The bar names the refusal; the header keeps only a mark, so the title
                         // keeps its room.
-                        TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state)
+                        TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state, label: notice)
                             .foregroundStyle(TranscriberTheme.warningText)
                             .help(notice)
-                            .accessibilityLabel(notice)
                     }
                     MeetingCaptureModeSwitch(mode: mode, size: .compact, notice: live.notice) {
                         controller.setActiveMeetingCaptureMode($0)

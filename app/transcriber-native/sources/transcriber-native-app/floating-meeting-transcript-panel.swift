@@ -431,10 +431,9 @@ struct FloatingMeetingTranscriptPanelView: View {
                     .lineLimit(1)
             }
             if let notice = model.captureMode.notice {
-                TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state)
+                TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state, label: notice)
                     .foregroundStyle(TranscriberTheme.warningText)
                     .help(notice)
-                    .accessibilityLabel(notice)
             }
         }
         .fixedSize()

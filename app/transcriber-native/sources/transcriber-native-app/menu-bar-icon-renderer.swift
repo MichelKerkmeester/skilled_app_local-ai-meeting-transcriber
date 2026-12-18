@@ -38,10 +38,11 @@ enum MenuBarIconRenderer {
         if choice == "transcriber" {
             return makeTranscriberMark()
         }
-        if let translated = TranscriberGlyphImage.image(forSFSymbol: choice, size: 18) {
+        let name = AppIdentity.displayName
+        if let translated = TranscriberGlyphImage.image(forSFSymbol: choice, size: 18, accessibilityDescription: name) {
             return translated
         }
-        let image = TranscriberGlyphImage.image(symbol: choice, size: 18)
+        let image = TranscriberGlyphImage.image(symbol: choice, size: 18, accessibilityDescription: name)
         image.isTemplate = true
         return image
     }
@@ -234,10 +235,8 @@ enum MenuBarIconRenderer {
             return image
         }
 
-        let image = TranscriberGlyphImage.image(.waveform, size: 18)
-        image.size = displaySize
-        image.isTemplate = true
-        return image
+        return TranscriberGlyphImage.image(.waveform, size: displaySize.width,
+                                      accessibilityDescription: AppIdentity.displayName)
     }
 
 }
