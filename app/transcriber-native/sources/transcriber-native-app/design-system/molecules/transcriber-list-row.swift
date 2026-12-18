@@ -1,0 +1,236 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Transcriber List Row
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+import SwiftUI
+
+// MARK: - 1. LIST ROW
+/// The numbers of a Raycast list: one 36 point line per item, a 13 point title and a 56 point
+/// time column.
+enum TranscriberListMetrics {
+    static let rowHeight: CGFloat = 36
+    static let titleSize: CGFloat = 13
+    static let leadingTextWidth: CGFloat = 56
+    /// The white of the inset top highlight on a selected row and on the action panel.
+    static let topHighlightOpacity: Double = 0.07
+    /// The action panel's own numbers, shared by the panel and the anchored menu placement so
+    /// the measured panel and its placement cannot drift apart.
+    static let actionPanelWidth: CGFloat = 330
+    static let actionPanelSearchHeight: CGFloat = 34
+    /// The key line under a panel's list, the height of a compact control.
+    static let actionPanelFooterHeight: CGFloat = 26
+    /// The wider panel of a picker whose rows carry badges, such as the chat's model picker.
+    static let pickerPanelWidth: CGFloat = 420
+    static let actionPanelHairline: CGFloat = 1
+    static let actionPanelScrollCap: CGFloat = 340
+    static let actionPanelRowHeight: CGFloat = 32
+    static let actionPanelPadding: CGFloat = 6
+    static var actionPanelMaxHeight: CGFloat {
+        actionPanelSearchHeight + actionPanelHairline + actionPanelScrollCap
+    }
+    /// A row with a description line under its title, as a skill or a template lists.
+    static let actionPanelTwoLineRowHeight: CGFloat = 46
+    /// The panel of a list whose rows carry a description line, such as Chat's skills menu.
+    static let describedPanelWidth: CGFloat = 440
+    /// The notice part above the list before it is measured: a two-line callout and its margins.
+    static let actionPanelNoticeHeight: CGFloat = 76
+    /// The preview part under the list before it is measured: two lines of text and padding.
+    static let actionPanelPreviewHeight: CGFloat = 58
+    /// The drag handle's slot in a reorderable row, wide enough to grab with the pointer.
+    static let reorderHandleWidth: CGFloat = 20
+}
+
+enum TranscriberListIcon: Hashable {
+    case symbol(String)
+    case avatar(String)
+    /// A plain 15 point Iron square with a 4 point radius, for an item the row names by its title.
+    case swatch
+}
+
+enum TranscriberListAccessory: Hashable {
+    case tag(String, TranscriberBadgeTone)
+    case folder(String)
+    case text(String)
+    /// A small gray symbol, read to VoiceOver by its label.
+    case symbol(String, label: String)
+    case shortcut(TranscriberShortcut)
+    /// A 6 point status dot where a chip has no room, read to VoiceOver by its label.
+    case dot(TranscriberBadgeTone, label: String)
+    /// A 7 point open ring in the same hue, for a status that ended, so it never reads as a live dot.
+    case ring(TranscriberBadgeTone, label: String)
+}
+
+/// The selected plate of a keyboard list: the selected surface gray with a one point white line
+/// along its top inside edge, so a selected row is lighter than its neighbours and keeps a
+/// key-cap edge without outshining the text on it.
+struct TranscriberSelectionPlate: View {
+    let isSelected: Bool
+    var isHovering = false
+    var radius: CGFloat = TranscriberTheme.cornerMedium
+
+    var body: some View {
+        ZStack {
+            if isSelected {
+                RoundedRectangle(cornerRadius: radius)
+                    .fill(TranscriberTheme.surfaceSelected)
+                    .transcriberTopHighlight(radius: radius)
+            } else if isHovering {
+                RoundedRectangle(cornerRadius: radius)
+                    .fill(TranscriberTheme.backgroundHover)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// One line per item: a 16 point icon, the title, an optional subtitle and the accessories on
+/// the right. A click selects, a double click or return runs the primary action.
+struct TranscriberListRow: View {
+    let icon: TranscriberListIcon?
+    let title: String
+    var subtitle: String? = nil
+    /// Words of a search to tint in the subtitle, so a reader sees why a row came back.
+    var subtitleHighlights: [String] = []
+    /// A gray accessory before the icon in tabular figures, such as the time of an activity feed row.
+    var leadingText: String? = nil
+    var accessories: [TranscriberListAccessory] = []
+    var avatars: TranscriberAvatarStack? = nil
+    /// The title ink. A row inside a detail pane takes the pane's softer text, as Raycast draws it.
+    var titleInk: Color = TranscriberTheme.textPrimary
+    let isSelected: Bool
+    var accessibilityHint: String = "Open"
+    let onSelect: () -> Void
+    let onActivate: () -> Void
+    @State private var isHovering = false
+
+    var body: some View {
+        HStack(spacing: rem(10)) {
+            if let leadingText {
+                Text(leadingText)
+                    .font(TranscriberTheme.font(size: 12))
+                    .monospacedDigit()
+                    .foregroundStyle(TranscriberTheme.listAsh)
+                    .lineLimit(1)
+                    .frame(width: rem(TranscriberListMetrics.leadingTextWidth), alignment: .leading)
+            }
+            if let icon {
+                iconView(icon)
+            }
+            Text(title)
+                .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
+                .foregroundStyle(titleInk)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            if let subtitle, !subtitle.isEmpty {
+                subtitleText(subtitle)
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            Spacer(minLength: rem(8))
+            HStack(spacing: rem(8)) {
+                ForEach(accessories.filter { avatars == nil || !$0.isClockOrDuration }, id: \.self) { accessory in
+                    accessoryView(accessory)
+                }
+                avatars
+                ForEach(Array((avatars == nil ? [] : accessories.filter(\.isClockOrDuration)).enumerated()), id: \.offset) { _, accessory in
+                    accessoryView(accessory)
+                }
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            .layoutPriority(1)
+        }
+        .padding(.horizontal, rem(10))
+        .frame(maxWidth: .infinity, minHeight: rem(avatars == nil ? TranscriberListMetrics.rowHeight : TranscriberBrowserMetrics.meeting), alignment: .leading)
+        .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovering, radius: rem(7)))
+        .contentShape(Rectangle())
+        .onTapGesture(count: 2, perform: onActivate)
+        .simultaneousGesture(TapGesture().onEnded { onSelect() })
+        .onHover { isHovering = $0 }
+        .accessibilityElement(children: avatars == nil ? .combine : .contain)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction(.default, onActivate)
+        .accessibilityHint(accessibilityHint)
+    }
+
+    private func subtitleText(_ subtitle: String) -> Text {
+        guard !subtitleHighlights.isEmpty else { return Text(subtitle) }
+        return Text(SearchExcerptHighlight.attributed(subtitle, terms: subtitleHighlights))
+    }
+
+    @ViewBuilder
+    private func iconView(_ icon: TranscriberListIcon) -> some View {
+        switch icon {
+        case .symbol(let name):
+            TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphSmall)
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .frame(width: rem(15), height: rem(15))
+                .accessibilityHidden(true)
+        case .avatar(let name):
+            TranscriberAvatar(name: name)
+        case .swatch:
+            RoundedRectangle(cornerRadius: rem(4))
+                .fill(TranscriberTheme.listIron)
+                .frame(width: rem(15), height: rem(15))
+                .accessibilityHidden(true)
+        }
+    }
+
+    @ViewBuilder
+    private func accessoryView(_ accessory: TranscriberListAccessory) -> some View {
+        switch accessory {
+        case .tag(let text, let tone):
+            TranscriberBadge(text: text, tone: tone, neutralInk: TranscriberTheme.textSecondary)
+        case .folder(let name):
+            TranscriberBadge(text: name, tone: .neutral, neutralInk: TranscriberTheme.textSecondary)
+                .accessibilityLabel("Folder \(name)")
+        case .text(let text):
+            Text(text)
+                .font(TranscriberTheme.metadata())
+                .monospacedDigit()
+                .foregroundStyle(TranscriberTheme.listAsh)
+                .lineLimit(1)
+        case .symbol(let name, let label):
+            TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphSmall, label: label)
+                .foregroundStyle(TranscriberTheme.listAsh)
+                .help(label)
+        case .shortcut(let shortcut):
+            TranscriberShortcutHint(shortcut: shortcut)
+        case .dot(let tone, let label):
+            Circle()
+                .fill(Self.dotColor(tone))
+                .frame(width: rem(6), height: rem(6))
+                .help(label)
+                .accessibilityLabel(label)
+        case .ring(let tone, let label):
+            Circle()
+                .strokeBorder(Self.dotColor(tone), lineWidth: rem(1.5))
+                .frame(width: rem(7), height: rem(7))
+                .help(label)
+                .accessibilityLabel(label)
+        }
+    }
+
+    /// Coral for live, amber for working, green for done, as the color ledger assigns them.
+    static func dotColor(_ tone: TranscriberBadgeTone) -> Color {
+        switch tone {
+        case .destructive: return TranscriberTheme.recording
+        case .warning: return TranscriberTheme.warningText
+        case .success: return TranscriberTheme.successText
+        case .accent, .neutral: return TranscriberTheme.listAsh
+        }
+    }
+
+    static func initials(_ name: String) -> String {
+        let letters = name.split(separator: " ").prefix(2).compactMap(\.first)
+        return letters.isEmpty ? "?" : String(letters).uppercased()
+    }
+}
+
+private extension TranscriberListAccessory {
+    var isClockOrDuration: Bool {
+        if case .text = self { return true }
+        return false
+    }
+}

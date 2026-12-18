@@ -462,7 +462,18 @@ struct ModelsView: View {
         if let entry {
             PeoplePaneColumn {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                    ModelsPaneHeader(entry: entry, recommended: isRecommended(entry))
+                    TranscriberPaneHeader(
+                        title: entry.title,
+                        subtitle: ModelsListLogic.paneSubtitle(entry),
+                        titleInk: entry.status == .incompatible || entry.status == .unavailable
+                            ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary,
+                        leading: { ModelsGlyph(logo: entry.logo, title: entry.title, size: 28) },
+                        accessory: {
+                            if isRecommended(entry) {
+                                TranscriberBadge(text: "Recommended", tone: .neutral, neutralInk: TranscriberTheme.textSecondary)
+                            }
+                        }
+                    )
                     paneBody(entry)
                 }
             }
@@ -1491,7 +1502,7 @@ struct ModelsView: View {
             paneFacts(entry)
 
             if let availableUpdate {
-                ModelsUpdateNotice(text: availableUpdate.notes.map { "Update available: \($0)" }
+                TranscriberNotice(style: .info, message: availableUpdate.notes.map { "Update available: \($0)" }
                                    ?? "Update available: an improved version of this model.")
             }
 
@@ -2033,7 +2044,7 @@ struct ModelsView: View {
 
                 if isDownloaded && nemotron35UpdateAvailable && !isDownloading
                     && appState.pendingModelFileOperations[option.model] == nil {
-                    ModelsUpdateNotice(text: "Update available: a newer build of this model.")
+                    TranscriberNotice(style: .info, message: "Update available: a newer build of this model.")
                 }
             }
 

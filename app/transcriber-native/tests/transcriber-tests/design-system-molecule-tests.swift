@@ -1,0 +1,113 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Design System Molecule Tests
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+import Foundation
+import Testing
+@testable import TranscriberNativeApp
+
+/// The molecule layer contract: one shared pane header, notice, row, section header, search bar,
+/// scope chip, menu label, empty state and settings row, each in the molecules folder with a page.
+@Suite("Design system molecules")
+struct DesignSystemMoleculeTests {
+    static var repoApp: URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+    }
+
+    static var sourcesURL: URL { repoApp.appendingPathComponent("transcriber-native/sources/transcriber-native-app") }
+
+    static func source(_ path: String) throws -> String {
+        try String(contentsOf: repoApp.appendingPathComponent(path), encoding: .utf8)
+    }
+
+    @Test("the molecules live in the molecules folder")
+    func moleculeFiles() throws {
+        let folder = Self.sourcesURL.appendingPathComponent("design-system/molecules")
+        for name in [
+            "transcriber-list-row.swift", "transcriber-section-header.swift", "transcriber-pane-header.swift",
+            "transcriber-search-bar.swift", "transcriber-scope-chip.swift", "transcriber-menu-label.swift",
+            "transcriber-notice.swift", "transcriber-empty-state.swift", "transcriber-setting-row.swift",
+        ] {
+            #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path), "\(name)")
+        }
+        for old in ["transcriber-empty-state.swift", "transcriber-search-bar.swift", "settings-row-layout.swift", "transcriber-setting-control.swift"] {
+            #expect(!FileManager.default.fileExists(atPath: Self.sourcesURL.appendingPathComponent(old).path), "\(old) stays at the root")
+        }
+        let list = try Self.source("transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift")
+        #expect(!list.contains("struct TranscriberListRow"))
+        #expect(!list.contains("struct TranscriberListSectionHeader"))
+        #expect(!list.contains("struct TranscriberScopeChipLabel"))
+    }
+
+    @Test("the old pane headers and notice views are gone")
+    func oldViewsAreGone() throws {
+        let paths = try FileManager.default.subpathsOfDirectory(atPath: Self.sourcesURL.path)
+            .filter { $0.hasSuffix(".swift") && !$0.hasPrefix("design-system/") }
+        var all = ""
+        for path in paths {
+            all += try String(contentsOf: Self.sourcesURL.appendingPathComponent(path), encoding: .utf8) + "\n"
+        }
+        for banned in [
+            "struct ModelsPaneHeader", "struct PeoplePaneHeader", "struct ModelsUpdateNotice",
+            "struct ActivityNoticeView", "struct PeopleErrorNotice", "struct MeetingPreparationBanner",
+        ] {
+            #expect(!all.contains(banned), "\(banned) remains")
+        }
+        #expect(all.contains("TranscriberPaneHeader("))
+        #expect(all.contains("TranscriberNotice("))
+    }
+
+    @Test("the action bar notice and toast run through the notice model")
+    func noticeModelFeedsTheActionBar() throws {
+        let notice = try Self.source("transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-notice.swift")
+        for style in ["case info, success, failure, progress", "case panel", "case bar", "case banner", "case toast"] {
+            #expect(notice.contains(style), "missing \(style)")
+        }
+        let list = try Self.source("transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift")
+        #expect(list.contains("TranscriberNotice(style: .info, presentation: .toast"))
+        let layout = try Self.source("transcriber-native/sources/transcriber-native-app/activity-list-layout.swift")
+        #expect(layout.contains("TranscriberNotice("))
+        #expect(layout.contains("func noticeView(appState:"))
+    }
+
+    @Test("the pane header reads the pane title role")
+    func paneHeaderRole() throws {
+        let pane = try Self.source("transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-pane-header.swift")
+        #expect(pane.contains("TranscriberTheme.paneTitle()"))
+        #expect(pane.contains("struct TranscriberPaneHeader"))
+    }
+
+    @Test("the menu button uses the shared menu label")
+    func menuLabel() throws {
+        let menu = try Self.source("transcriber-native/sources/transcriber-native-app/transcriber-item-context-menu.swift")
+        #expect(menu.contains(".transcriberMenuLabel(variant: .chip)"))
+        let label = try Self.source("transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-menu-label.swift")
+        #expect(label.contains("func transcriberMenuLabel("))
+        #expect(label.contains("struct TranscriberMenuLabel"))
+    }
+
+    @Test("the row page accounts for every custom row")
+    func rowPageAccountsForCustomRows() throws {
+        let page = try Self.source("design-system/components/list-row.md")
+        for name in [
+            "ActivityRowView", "ModelsListRow", "SettingsSectionRow", "SearchMeetingRow", "SearchDictationRow",
+            "DictionaryWordRow", "DictionaryEditRow", "DictionarySuggestionRow", "TimelineVidshotRow",
+            "ICloudLinkedDeviceRow", "PermissionGuideAppRow", "AccessibilityPermissionDragRowView",
+            "TimelineRowActionButton", "SidebarRowFeedback",
+        ] {
+            #expect(page.contains(name), "\(name) is not accounted for in the row page")
+        }
+    }
+
+    @Test("every molecule page keeps the five headings")
+    func moleculePages() throws {
+        for slug in ["pane-header", "notice", "list-row", "section-header", "search-bar", "scope-chip", "menu-label", "empty-state", "setting-row"] {
+            let page = try Self.source("design-system/components/\(slug).md")
+            for heading in ["**Anatomy.**", "**Variants and sizes.**", "**States.**", "**Keyboard and accessibility.**", "**Usage.**"] {
+                #expect(page.contains(heading), "\(slug) lacks \(heading)")
+            }
+        }
+    }
+}

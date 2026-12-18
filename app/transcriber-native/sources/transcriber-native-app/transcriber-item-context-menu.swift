@@ -849,16 +849,8 @@ struct TranscriberMenuButton: View {
 
     var body: some View {
         Button(action: open) {
-            HStack(spacing: TranscriberTheme.spacing4) {
-                Text(title)
-                    .font(TranscriberTheme.font(size: 12, weight: .medium))
-                    .lineLimit(1)
-                TranscriberIcon(.caretDown, size: rem(TranscriberMenuTriggerLayout.pullDownIndicatorSize))
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .accessibilityHidden(true)
-            }
-            .padding(.horizontal, rem(10))
-            .frame(minHeight: TranscriberTheme.controlHeight)
+            Text(title)
+                .transcriberMenuLabel(variant: .chip)
         }
         .buttonStyle(.transcriber(kind))
         .fixedSize()

@@ -2150,6 +2150,19 @@ private struct AppKitNoticeHost: NSViewRepresentable {
 }
 
 // MARK: - 6. COMPONENTS
+/// The search bar needs a focus binding, so the gallery hosts it in a small stateful view.
+private struct GallerySearchBar: View {
+    @FocusState private var focused: Bool
+    @State private var text = "launch"
+
+    var body: some View {
+        TranscriberSearchBar("Search meetings…", text: $text, isFocused: $focused,
+                        count: "3 matches", accessibilityIdentifier: "gallery.search") {
+            TranscriberScopeChipLabel(title: "All meetings").transcriberScopeChip()
+        }
+    }
+}
+
 @MainActor
 enum ComponentCatalog {
     /// One labeled state of a component, the label in a narrow column on the left.
@@ -2485,8 +2498,8 @@ enum ComponentCatalog {
                     }
                     row("notice") {
                         TranscriberActionBar(title: "Dictations",
-                                        notice: AnyView(ActivityNoticeView(notice: .formatting, appState: fixture.appState,
-                                                                           controller: fixture.controller)),
+                                        notice: AnyView(ActivityNotice.formatting.noticeView(appState: fixture.appState,
+                                                                                             controller: fixture.controller)),
                                         primaryLabel: "Copy", onAsk: {}, onActions: {})
                     }
                     row("key caps") {
@@ -2580,8 +2593,11 @@ enum ComponentCatalog {
                     row("floating, refused") { Fixture.floatingPanel(mode: .inPerson, notice: "Couldn't switch to Live meeting") }
                 })
             },
-            gallery("preparation-banner", "Meeting preparation banner", width: 760) { _ in
-                AnyView(MeetingPreparationBanner(status: "Loading the transcription model", onCancel: {}))
+            gallery("preparation-banner", "Meeting preparation notice", width: 760) { _ in
+                AnyView(TranscriberNotice(style: .progress, presentation: .banner,
+                                     title: "Preparing transcription",
+                                     message: "Loading the transcription model",
+                                     actionTitle: "Cancel", action: {}, dismissHelp: "Cancel meeting preparation"))
             },
             gallery("people-parts", "Monograms, action label, the Voice cell playing, at rest and without a sample, the source badges and error lines", width: 640) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
@@ -2603,7 +2619,7 @@ enum ComponentCatalog {
                         HStack { ForEach(MeetingPersonSource.allCases, id: \.self) { TranscriberBadge(text: PeopleTable.sourceLabel($0), neutralInk: TranscriberTheme.textSecondary) } }
                     }
                     row("error line") { PeopleErrorLine(message: "The voice could not be saved.") }
-                    row("error notice") { PeopleErrorNotice(message: "People could not be loaded.") }
+                    row("error notice") { TranscriberNotice(style: .failure, message: "People could not be loaded.") }
                 })
             },
             gallery("dictionary-parts", "Dictionary selection toggle, tags cell with its overflow count and plus, and the filter empty state", width: 640) { _ in
@@ -2851,6 +2867,68 @@ enum ComponentCatalog {
                     row("rest") { TextEditor(text: .constant("Draft notes")).frame(height: 44).transcriberEditor(isFocused: false) }
                     row("focused") { TextEditor(text: .constant("Draft notes")).frame(height: 44).transcriberEditor(isFocused: true) }
                     row("invalid") { TextEditor(text: .constant("")).frame(height: 44).transcriberEditor(isFocused: false, isInvalid: true) }
+                })
+            },
+            gallery("pane-header", "Pane header with a leading glyph, title, subtitle and accessory badge", width: 560) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 16) {
+                    TranscriberPaneHeader(
+                        title: "Parakeet",
+                        subtitle: "Downloaded · 660 MB",
+                        leading: { TranscriberIcon(.microphone, size: TranscriberTheme.glyphLarge).foregroundStyle(TranscriberTheme.textSecondary) },
+                        accessory: { TranscriberBadge(text: "Recommended", tone: .neutral, neutralInk: TranscriberTheme.textSecondary) }
+                    )
+                    TranscriberPaneHeader(title: "Unavailable model", subtitle: "Not available to download",
+                                     titleInk: TranscriberTheme.textTertiary)
+                })
+            },
+            gallery("notice", "Notice panel, banner and bar styles", width: 640) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 12) {
+                    TranscriberNotice(style: .info, message: "Update available: an improved version of this model.")
+                    TranscriberNotice(style: .success, message: "The dictionary was saved.")
+                    TranscriberNotice(style: .failure, message: "People could not be loaded.")
+                    TranscriberNotice(style: .progress, title: "Preparing transcription", message: "Loading the transcription model", actionTitle: "Cancel", action: {}, dismissHelp: "Cancel meeting preparation")
+                    TranscriberNotice(style: .info, presentation: .bar, title: "Tip:", message: "format words per app", actionTitle: "Set up", action: {}, dismissHelp: "Skip app formatting", onDismiss: {})
+                    TranscriberNotice(style: .info, presentation: .toast, message: "Moved to Client projects", actionTitle: "Undo", action: {})
+                })
+            },
+            gallery("menu-label", "Menu labels: chip and inline at both sizes, with and without a chevron") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("chip") { Text("All meetings").transcriberMenuLabel(variant: .chip) }
+                    row("inline") { Text("Sort by").transcriberMenuLabel() }
+                    row("compact") { Text("View").transcriberMenuLabel(variant: .chip, size: .compact) }
+                    row("no chevron") { Text("English").transcriberMenuLabel(showsChevron: false) }
+                })
+            },
+            gallery("search-bar", "Search bar with count and a scope chip", width: 760) { _ in
+                AnyView(GallerySearchBar())
+            },
+            gallery("search-field", "Search field empty, filled and with a clear button", width: 520) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("empty") { TextField("", text: .constant("")).textFieldStyle(.plain).transcriberField("Search meetings", value: "", isFocused: false, leadingSymbol: "magnifyingglass", chrome: .bare) }
+                    row("filled") { TextField("", text: .constant("launch")).textFieldStyle(.plain).transcriberField("Search meetings", value: "launch", isFocused: false, leadingSymbol: "magnifyingglass", chrome: .bare) }
+                })
+            },
+            gallery("scope-chip", "Scope chip label and chrome") { _ in
+                AnyView(HStack(spacing: 12) {
+                    TranscriberScopeChipLabel(title: "All meetings").transcriberScopeChip()
+                    TranscriberScopeChipLabel(title: "This folder").transcriberPanelChip()
+                })
+            },
+            gallery("section-header", "List section header plain, with count and collapsed", width: 420) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 8) {
+                    TranscriberListSectionHeader(title: "Today")
+                    TranscriberListSectionHeader(title: "Finished", count: 3)
+                    TranscriberListSectionHeader(title: "Client projects", count: 2, isCollapsed: true, onToggle: {})
+                })
+            },
+            gallery("setting-control", "Setting control rendered from one definition", width: 520) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    SettingsRow(label: "Launch at login", description: "Open the app when you sign in.") {
+                        Toggle("", isOn: .constant(true)).labelsHidden().toggleStyle(.transcriberSwitch)
+                    }
+                    SettingsRow(label: "Summary language", description: nil) {
+                        TranscriberScopeChipLabel(title: "English").transcriberScopeChip()
+                    }
                 })
             },
         ]

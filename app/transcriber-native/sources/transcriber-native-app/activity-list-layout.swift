@@ -419,54 +419,36 @@ enum ActivityNotice: Equatable {
     }
 }
 
-/// The notice drawn inside the action bar: one line with its action and a close button.
-struct ActivityNoticeView: View {
-    let notice: ActivityNotice
-    let appState: AppState
-    let controller: TranscriberController
-
-    var body: some View {
-        switch notice {
+/// The action-bar notice for a list screen: a formatting invitation, the sync card or a failed
+/// sync line, all drawn through `TranscriberNotice` except the sync card.
+extension ActivityNotice {
+    @MainActor
+    func noticeView(appState: AppState, controller: TranscriberController) -> AnyView {
+        switch self {
         case .formatting:
-            HStack(spacing: rem(8)) {
-                (Text("Tip: ").foregroundStyle(TranscriberTheme.textPrimary).fontWeight(.medium)
-                    + Text("format words per app").foregroundStyle(TranscriberTheme.textSecondary))
-                    .font(TranscriberTheme.font(size: 12))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help("Prefer lowercase messages or fewer final periods? Set up formatting for your most-used apps.")
-                Button { controller.openDictationFormattingSettings() } label: {
-                    Text("Set up")
-                        .font(TranscriberTheme.font(size: 11, weight: .medium))
-                        .padding(.horizontal, rem(9))
-                        .frame(minHeight: rem(22))
-                }
-                .buttonStyle(.transcriber(.secondary))
-                .fixedSize()
-                ActivityNoticeCloseButton(help: "Skip app formatting") { controller.dismissDictationFormattingSetup() }
-            }
+            return AnyView(TranscriberNotice(
+                style: .info,
+                presentation: .bar,
+                title: "Tip:",
+                message: "format words per app",
+                actionTitle: "Set up",
+                action: { controller.openDictationFormattingSettings() },
+                dismissHelp: "Skip app formatting",
+                onDismiss: { controller.dismissDictationFormattingSetup() },
+                help: "Prefer lowercase messages or fewer final periods? Set up formatting for your most-used apps."
+            ))
         case .sync:
-            IPhoneBridgeCard(appState: appState, controller: controller, compact: true)
+            return AnyView(IPhoneBridgeCard(appState: appState, controller: controller, compact: true))
         case .iCloudFailed:
-            HStack(spacing: rem(8)) {
-                TranscriberIcon(.cloudSlash, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.warningText)
-                    .accessibilityHidden(true)
-                Text("iCloud sync failed")
-                    .font(TranscriberTheme.font(size: 12))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
-                Button { controller.performICloudSync() } label: {
-                    Text(appState.isICloudSyncInProgress ? "Retrying…" : "Retry")
-                        .font(TranscriberTheme.font(size: 11, weight: .medium))
-                        .padding(.horizontal, rem(9))
-                        .frame(minHeight: rem(22))
-                }
-                .buttonStyle(.transcriber(.secondary))
-                .fixedSize()
-                .disabled(appState.isICloudSyncInProgress)
-            }
-            .accessibilityElement(children: .combine)
+            return AnyView(TranscriberNotice(
+                style: .failure,
+                presentation: .bar,
+                message: "iCloud sync failed",
+                symbol: "cloudSlash",
+                actionTitle: appState.isICloudSyncInProgress ? "Retrying…" : "Retry",
+                actionIsEnabled: !appState.isICloudSyncInProgress,
+                action: { controller.performICloudSync() }
+            ))
         }
     }
 }
