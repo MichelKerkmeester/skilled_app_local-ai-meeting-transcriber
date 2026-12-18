@@ -33,8 +33,7 @@ struct TranscriberPathBarLink: View {
 
     var body: some View {
         HStack(spacing: rem(5)) {
-            Image(systemName: item.symbol)
-                .font(.system(size: rem(11), weight: .medium))
+            TranscriberStoredIcon(symbol: item.symbol, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(item.isCurrent ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
             Text(item.title)
@@ -43,8 +42,7 @@ struct TranscriberPathBarLink: View {
                 .lineLimit(1)
                 .truncationMode(.middle)
             if item.hasMenu, isHovered {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: rem(8), weight: .semibold))
+                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -64,8 +62,7 @@ struct TranscriberPathBarLink: View {
 /// The chevron between two parts. VoiceOver skips it: the list order already says the path.
 struct TranscriberPathBarSeparator: View {
     var body: some View {
-        Image(systemName: "chevron.right")
-            .font(.system(size: rem(8), weight: .semibold))
+        TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
             .foregroundStyle(TranscriberTheme.textTertiary)
             .padding(.horizontal, rem(1))
             .accessibilityHidden(true)
