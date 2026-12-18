@@ -35,7 +35,7 @@ The app checks the backend before it starts. When the backend is not configured,
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7459: resummarize resolves the template snapshot and regenerates the meeting notes |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7477: resummarize resolves the template snapshot and regenerates the meeting notes |
 | `transcriber-native/sources/transcriber-native-app/speaker-name-summary-input.swift` | Shared | line 14: transcript of `SpeakerNameSummaryInput` reads a saved meeting's speaker names and names the transcript it sends |
 | `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Shared | Builds the summary and title requests for the selected backend |
 | `transcriber-native/sources/transcriber-core/meeting-templates.swift` | Shared | `MeetingTemplates.snapshot` builds the snapshot from the stored meeting values |

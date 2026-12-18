@@ -39,8 +39,8 @@ The buttons are "Not Now" and "Open GitHub Issue". "Open GitHub Issue" calls `op
 | `transcriber-native/sources/transcriber-native-app/diagnostic-incident-reporter.swift` | Shared | line 8: DiagnosticIncidentReporter records incidents and queues prompts |
 | `transcriber-native/sources/transcriber-native-app/diagnostic-incident.swift` | Shared | line 129: DiagnosticIncident builds the issue body and URL |
 | `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Presents the report view as a sheet |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 330: pendingDiagnosticIncident holds the incident shown in the sheet |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10573: openDiagnosticIncidentIssue opens the prefilled issue |
+| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 340: pendingDiagnosticIncident holds the incident shown in the sheet |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10654: openDiagnosticIncidentIssue opens the prefilled issue |
 | `transcriber-native/sources/transcriber-native-app/about-view.swift` | Handler | Offers the manual report action and the automatic prompt toggle |
 
 ### Validation And Tests
