@@ -825,28 +825,26 @@ struct TranscriberPanelButton<Label: View>: View {
 }
 
 // MARK: - 9. MENU BUTTON
-/// A button that opens the Menu panel anchored under itself on a primary click, Return or
-/// Space: the app's own dropdown, used where a SwiftUI `Menu` would draw a native pop-up. It
-/// shares the anchored presenter and the keys of the item context menu, so the list, its
-/// filter, Escape and VoiceOver behave the same whichever way the panel opened. The trailing
-/// chevron says the button opens a list, as Untitled UI's dropdown trigger and React Aria's
-/// MenuTrigger do.
+/// A pull-down button that opens the Menu panel's List variant below itself on a primary click,
+/// Return or Space: the app's own dropdown, used where a SwiftUI `Menu` would draw a native
+/// pop-up. The trailing chevron says the button opens a list, as Untitled UI's dropdown trigger
+/// and React Aria's MenuTrigger do.
 struct TranscriberMenuButton: View {
     /// The registry id the panel opens by. Unique in the window.
     let itemID: String
     let title: String
     let sections: [TranscriberActionSection]
     var kind: TranscriberButtonStyle.Kind = .quiet
+    var keepsSectionTitles = true
+    @State private var anchorModel = TranscriberMenuAnchorModel()
 
     var body: some View {
-        Button {
-            _ = TranscriberSecondaryClickRegistry.shared.trigger(itemID: itemID)
-        } label: {
+        Button(action: open) {
             HStack(spacing: TranscriberTheme.spacing4) {
                 Text(title)
                     .font(TranscriberTheme.font(size: 12, weight: .medium))
                     .lineLimit(1)
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                TranscriberIcon(.caretDown, size: rem(TranscriberMenuTriggerLayout.pullDownIndicatorSize))
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -855,18 +853,26 @@ struct TranscriberMenuButton: View {
         }
         .buttonStyle(.transcriber(kind))
         .fixedSize()
-        .transcriberItemContextMenu(itemID: itemID, title: title, sections: sections)
+        .background(TranscriberMenuAnchorReader(model: anchorModel).frame(width: 0, height: 0).accessibilityHidden(true))
         .accessibilityLabel(title)
         .accessibilityHint("Opens a menu")
+        .onAppear { anchorModel.update(frame: anchorModel.screenFrame, window: anchorModel.window) }
+    }
+
+    private func open() {
+        let request = TranscriberMenuPanelRequest(title: title, sections: sections, variant: .list,
+                                             keepsSectionTitles: keepsSectionTitles)
+        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: anchorModel.screenFrame),
+                                           parent: anchorModel.window)
     }
 }
 
 // MARK: - 10. MENU TRIGGER
-/// The Menu panel's trigger with any label: a value chip, a 24 point icon or a settings row.
-/// It is `TranscriberMenuButton` without the fixed text label, for a trigger that shows the current
-/// value, as Untitled UI's select trigger and React Aria's MenuTrigger around any button do.
-/// A click, Return or Space opens the panel anchored under it, and `onOpen` runs first so the
-/// surface can keep itself drawn while the panel is open.
+/// The Menu panel's pull-down trigger with any label: a value chip, a 24 point icon or a settings
+/// row. It is `TranscriberMenuButton` without the fixed text label, for a trigger that shows the
+/// current value, as Untitled UI's select trigger and React Aria's MenuTrigger around any button
+/// do. A click, Return or Space opens the panel below the trigger, and `onOpen` runs first so
+/// the surface can keep itself drawn while the panel is open.
 struct TranscriberMenuTrigger<Label: View>: View {
     let itemID: String
     /// What VoiceOver names the trigger.
@@ -882,23 +888,60 @@ struct TranscriberMenuTrigger<Label: View>: View {
     var queryLabel = "Search for actions"
     var emptyMessage = TranscriberActionPanelEmpty.defaultMessage
     var help: String? = nil
+    /// The panel variant. Nil picks the List variant when the trigger has no field, and the
+    /// List with field variant when it carries a placeholder, footer or tip.
+    var variant: TranscriberMenuPanelVariant? = nil
     var onOpen: (() -> Void)? = nil
     var onClose: (() -> Void)? = nil
     @ViewBuilder let label: () -> Label
+    @State private var anchorModel = TranscriberMenuAnchorModel()
+
+    private var resolvedVariant: TranscriberMenuPanelVariant {
+        variant ?? TranscriberMenuPanelVariant.resolved(placeholder: placeholder, footer: footer, notice: notice != nil)
+    }
 
     var body: some View {
-        Button {
-            _ = TranscriberSecondaryClickRegistry.shared.trigger(itemID: itemID)
-        } label: {
+        Button(action: open) {
             label()
         }
         .buttonStyle(.plain)
-        .transcriberItemContextMenu(itemID: itemID, title: title, sections: sections, keepsSectionTitles: keepsSectionTitles,
-                               placeholder: placeholder, footer: footer, width: width, notice: notice,
-                               queryLabel: queryLabel, emptyMessage: emptyMessage, onSelect: onOpen, onClose: onClose)
+        .background(TranscriberMenuAnchorReader(model: anchorModel).frame(width: 0, height: 0).accessibilityHidden(true))
         .help(help ?? title)
         .accessibilityLabel(title)
         .accessibilityHint("Opens a menu")
+    }
+
+    private func open() {
+        onOpen?()
+        let variant = resolvedVariant
+        var request = TranscriberMenuPanelRequest(title: title, sections: sections, variant: variant,
+                                             placeholder: placeholder, footer: footer, width: width,
+                                             queryLabel: queryLabel, emptyMessage: emptyMessage,
+                                             notice: notice,
+                                             keepsSectionTitles: keepsSectionTitles,
+                                             onClose: onClose)
+        if let width { request.width = width }
+        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: anchorModel.screenFrame),
+                                           parent: anchorModel.window)
+    }
+}
+
+extension View {
+    /// Opens the Menu panel's List variant from any custom label on a primary click, as the
+    /// round-three menu button modifier does for a chip or a folder pill.
+    func transcriberMenuButton(itemID: String, title: String, sections: [TranscriberActionSection],
+                          keepsSectionTitles: Bool = true, placeholder: String = "Search actions…",
+                          footer: String? = nil, width: CGFloat? = nil,
+                          notice: TranscriberActionPanelNotice? = nil,
+                          queryLabel: String = "Search for actions",
+                          emptyMessage: String = TranscriberActionPanelEmpty.defaultMessage,
+                          help: String? = nil,
+                          variant: TranscriberMenuPanelVariant? = nil,
+                          onOpen: (() -> Void)? = nil, onClose: (() -> Void)? = nil) -> some View {
+        TranscriberMenuTrigger(itemID: itemID, title: title, sections: sections, keepsSectionTitles: keepsSectionTitles,
+                          placeholder: placeholder, footer: footer, width: width, notice: notice,
+                          queryLabel: queryLabel, emptyMessage: emptyMessage, help: help, variant: variant,
+                          onOpen: onOpen, onClose: onClose) { self }
     }
 }
 
