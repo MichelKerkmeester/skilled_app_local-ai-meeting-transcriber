@@ -175,7 +175,8 @@ struct TranscriberTableSortChip<Key: Hashable>: View {
 
     private var active: TranscriberTableColumn<Key>? { columns.first { $0.key == activeKey } }
 
-    private var sections: [TranscriberActionSection] {
+    /// The chip and the Command-K Sort page share these choices, including the current direction.
+    var sections: [TranscriberActionSection] {
         var sections: [TranscriberActionSection] = [TranscriberActionSection(id: "sort-key", title: "Sort by", actions: columns.filter(\.isSortable).map { column in
             TranscriberAction(id: "sort-\(column.key)", title: column.title, symbol: "arrow.up.arrow.down",
                          mark: column.key == activeKey ? .on : .off) {
