@@ -135,7 +135,11 @@ struct ChatPopoverLayoutTests {
         #expect(plusMenu.contains("ChatComposerPlusLabel(size: metrics.plusButtonSize)"))
         #expect(!plusMenu.contains("AIIcon(.plus"))
         let chrome = try ChatPopoverTestSources.source("chat-popover-chrome.swift")
-        #expect(chrome.contains("TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)"))
+        // The plus draws through the shared menu icon label, which renders its glyph with TranscriberIcon.
+        #expect(chrome.contains("TranscriberMenuIconLabel(size: size, icon: .plus)"))
+        let menu = try ChatPopoverTestSources.source("transcriber-item-context-menu.swift")
+        let label = try #require(menu.range(of: "struct TranscriberMenuIconLabel"))
+        #expect(String(menu[label.lowerBound...].prefix(600)).contains("TranscriberIcon(icon, size: TranscriberTheme.glyphSmall)"))
         #expect(chrome.contains("TranscriberIcon(.arrowUp, size: TranscriberTheme.glyphSmall)"))
         #expect(!chrome.contains(".opacity(canSend ? 1 : TranscriberTheme.opacityMedium)"))
     }
