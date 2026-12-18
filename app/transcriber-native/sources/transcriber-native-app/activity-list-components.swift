@@ -454,7 +454,8 @@ struct StatlineDateMenu<Filter: Hashable>: View {
         TranscriberMenuTrigger(itemID: "statline.date-range", title: "Date range", sections: sections,
                           keepsSectionTitles: true, help: "Date range", variant: .list) {
             HStack(spacing: rem(4)) {
-                TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease")
+                TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease",
+                                            ink: narrowed ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
                     .font(.system(size: rem(11)))
                 if narrowed {
                     Text(label(current))

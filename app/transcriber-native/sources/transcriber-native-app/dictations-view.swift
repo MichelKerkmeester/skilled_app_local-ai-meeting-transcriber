@@ -248,7 +248,8 @@ struct DictationsView: View {
                           }, kind: .radio)],
                           keepsSectionTitles: true, help: "Date range", variant: .list) {
             HStack(spacing: rem(4)) {
-                TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease")
+                TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease",
+                                            ink: selectedFilter != .all ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
                     .font(.system(size: rem(11)))
                 if selectedFilter != .all {
                     Text(selectedFilter.label)

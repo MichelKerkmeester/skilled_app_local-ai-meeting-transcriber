@@ -295,7 +295,7 @@ struct MeetingNowOverlay: View {
                                                    symbol: action.symbolName) { onAction(action) }
                                   })],
                                   keepsSectionTitles: true, help: "More meeting actions", variant: .list) {
-                    TranscriberTheme.menuLabelSymbol("chevron.down")
+                    TranscriberTheme.menuLabelSymbol("chevron.down", ink: TranscriberTheme.onAccent)
                         .foregroundStyle(TranscriberTheme.onAccent)
                         .padding(.horizontal, TranscriberTheme.spacing8)
                         .frame(minHeight: TranscriberTheme.controlHeight)

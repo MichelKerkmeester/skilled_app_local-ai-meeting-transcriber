@@ -171,8 +171,11 @@ if [ -n "$CODE" ]; then
   has "$CODE" "$SRC/transcriber-empty-state.swift" "TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphDisplay, weight: .display)" || leg=0
   has "$CODE" "$SRC/transcriber-list-components.swift" "TranscriberStoredIcon(symbol: action.symbol" || leg=0
   has "$CODE" "$SRC/transcriber-list-components.swift" "TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphSmall, label: label)" || leg=0
-  has "$CODE" "$SRC/design-system/tokens/transcriber-theme.swift" "if let glyph = TranscriberGlyphImage.image(forSFSymbol: name, size: glyphSmall)" || leg=0
-  has "$CODE" "$SRC/design-system/tokens/transcriber-theme.swift" "TranscriberGlyphImage.inked(glyph, NSColor.transcriberHex(TranscriberTheme.textSecondaryHex))" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/transcriber-theme.swift" "guard let glyph = TranscriberGlyphImage.image(forSFSymbol: name, size: glyphSmall) else { return nil }" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/transcriber-theme.swift" "func menuLabelSymbol(_ name: String, ink: Color = TranscriberTheme.textSecondary) -> Image" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/transcriber-theme.swift" "return TranscriberGlyphImage.inked(glyph, NSColor(ink))" || leg=0
+  has "$CODE" "$SRC/meeting-now-overlay-view.swift" 'menuLabelSymbol("chevron.down", ink: TranscriberTheme.onAccent)' || leg=0
+  has "$CODE" "$SRC/meeting-detail-view.swift" 'menuLabelSymbol("chevron.down", ink: TranscriberTheme.onAccent)' || leg=0
   has "$CODE" "$SRC/sidebar-view.swift" "TranscriberStoredIcon(symbol: icon" || leg=0
   has "$CODE" "$SRC/menu-bar-icon-renderer.swift" "TranscriberGlyphImage.image(forSFSymbol: choice, size: 18, accessibilityDescription: name)" || leg=0
   has "$CODE" "$SRC/menu-bar-icon-renderer.swift" "TranscriberGlyphImage.image(.waveform, size: displaySize.width," || leg=0
@@ -267,7 +270,7 @@ if [ -n "$CODE" ]; then
   done
   has "$CODE" "$TESTS/ui-polish-convention-tests.swift" "func glyphsUsePhosphorIcons" || leg=0
   has "$CODE" "$TESTS/ui-polish-convention-tests.swift" "func glyphLabelsGoThroughTheIcon" || leg=0
-  for want in "func labelledGlyphsAreRead" "func menuLabelGlyphIsInked" "func describedGlyphImageIsACopy"; do
+  for want in "func labelledGlyphsAreRead" "func menuLabelGlyphIsInked" "func menuLabelGlyphTakesItsLabelInk" "func describedGlyphImageIsACopy"; do
     has "$CODE" "$TESTS/phosphor-icon-tests.swift" "$want" || leg=0
   done
   has "$CODE" "$AI/tests/ai-elements-swift-tests/icon-geometry-tests.swift" "testBadgeKeepsAClearGapFromTheMainGlyph" || leg=0
