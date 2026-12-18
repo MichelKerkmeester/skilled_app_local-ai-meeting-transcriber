@@ -190,8 +190,7 @@ struct MeetingDroppedSpeakerNamesList: View {
             Button {
                 Task { await model.dismiss(personID: entry.personID) }
             } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: rem(10), weight: .semibold))
+                TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                     .frame(width: rem(28), height: rem(28))
                     .contentShape(Rectangle())
             }

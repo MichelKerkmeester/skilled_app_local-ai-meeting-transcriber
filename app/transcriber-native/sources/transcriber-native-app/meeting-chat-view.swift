@@ -458,12 +458,12 @@ struct MeetingChatView: View {
         if surface == .window {
             ChatHeaderIconButton(help: ChatPopoverCopy.sidebarLabel, accessibilityLabel: ChatPopoverCopy.sidebarLabel,
                                  action: { onWindowSidebarToggle?() }) {
-                AIIcon(.panelLeft, size: TranscriberTheme.iconLarge)
+                TranscriberIcon(.sidebarSimple, size: TranscriberTheme.glyphMedium)
             }
         } else {
             ChatHeaderIconButton(help: ChatPopoverCopy.historyLabel, accessibilityLabel: ChatPopoverCopy.historyLabel,
                                  action: { showHistory.toggle() }) {
-                AIIcon(.clock, size: TranscriberTheme.iconLarge)
+                TranscriberIcon(.clock, size: TranscriberTheme.glyphMedium)
             }
             .popover(isPresented: $showHistory) { history.frame(width: rem(280), height: rem(340)) }
         }
@@ -524,17 +524,17 @@ struct MeetingChatView: View {
         if surface == .panel {
             ChatHeaderIconButton(help: ChatPopoverCopy.openWindowLabel, accessibilityLabel: ChatPopoverCopy.openWindowLabel,
                                  action: { controller.showMeetingChatWindow() }) {
-                AIIcon(.arrowUpRight, size: TranscriberTheme.iconLarge)
+                TranscriberIcon(.arrowUpRight, size: TranscriberTheme.glyphMedium)
             }
             if expanded {
                 ChatHeaderIconButton(help: ChatPopoverCopy.hideLabel, accessibilityLabel: ChatPopoverCopy.hideLabel,
                                      action: { expanded = false }) {
-                    AIIcon(.chevronDown, size: TranscriberTheme.iconLarge)
+                    TranscriberIcon(.caretDown, size: TranscriberTheme.glyphMedium)
                 }
             } else if coordinator.selectedSessionID != nil {
                 ChatHeaderIconButton(help: ChatPopoverCopy.showLabel, accessibilityLabel: ChatPopoverCopy.showLabel,
                                      action: { expanded = true }) {
-                    AIIcon(.chevronUp, size: TranscriberTheme.iconLarge)
+                    TranscriberIcon(.caretUp, size: TranscriberTheme.glyphMedium)
                 }
             }
         }
@@ -560,7 +560,7 @@ struct MeetingChatView: View {
             }
             ChatHeaderIconButton(help: ChatPopoverCopy.closeFindLabel, accessibilityLabel: ChatPopoverCopy.closeFindLabel,
                                  filled: false, action: { closeFind() }) {
-                AIIcon(.x, size: TranscriberTheme.iconMedium)
+                TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
             }
         }
         .padding(.horizontal, metrics.headerHorizontalPadding)
@@ -925,7 +925,7 @@ struct MeetingChatView: View {
     private func mentionSuggestions(_ mention: MeetingChatMentionQuery) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Label { Text("Attach a meeting") } icon: { AIIcon(.atSign, size: rem(16)) }.font(TranscriberTheme.font(.caption).weight(.semibold))
+                Label { Text("Attach a meeting") } icon: { TranscriberIcon(.at, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.font(.caption).weight(.semibold))
                 Spacer()
                 Text("↑↓ Choose · ↵ Attach · Esc Close").font(TranscriberTheme.font(size: 11)).foregroundStyle(TranscriberTheme.textSecondary)
             }.padding(rem(12))
@@ -940,7 +940,7 @@ struct MeetingChatView: View {
                 ForEach(Array(mentionMatches.enumerated()), id: \.element.id) { index, meeting in
                     Button { attachMeeting(meeting, mention: mention) } label: {
                         HStack(spacing: rem(12)) {
-                            AIIcon(.fileText, size: rem(16)).foregroundStyle(TranscriberTheme.textSecondary)
+                            TranscriberIcon(.fileText, size: TranscriberTheme.glyphMedium).foregroundStyle(TranscriberTheme.textSecondary)
                             VStack(alignment: .leading, spacing: rem(4)) {
                                 Text(meeting.title).font(TranscriberTheme.font(size: 13, weight: .medium)).lineLimit(1)
                                 Text(meeting.startDate, format: .dateTime.month(.abbreviated).day().year())
@@ -948,7 +948,7 @@ struct MeetingChatView: View {
                             }
                             Spacer()
                             if attachedMeetingIDs?.contains(meeting.id) == true {
-                                AIIcon(.check, size: rem(16)).foregroundStyle(TranscriberTheme.textSecondary)
+                                TranscriberIcon(.check, size: TranscriberTheme.glyphMedium).foregroundStyle(TranscriberTheme.textSecondary)
                             }
                         }.padding(.horizontal, rem(12)).padding(.vertical, rem(8)).contentShape(Rectangle())
                             .background(index == mentionIndex ? TranscriberTheme.surfaceSelected : Color.clear)
@@ -1113,7 +1113,7 @@ struct MeetingChatView: View {
                                     }
                                 }
                                 if isActiveTurn && !coordinator.activities.isEmpty {
-                                    AIDisclosure(title: "\(coordinator.activities.count) research steps", icon: .search) {
+                                    AIDisclosure(title: "\(coordinator.activities.count) research steps", icon: .magnifyingGlass) {
                                         activityRows
                                     }
                                 }
@@ -1121,7 +1121,7 @@ struct MeetingChatView: View {
                         }
                         if isActivityTurn {
                             if !pending && !coordinator.activities.isEmpty {
-                                AIDisclosure(title: "Research · \(coordinator.activities.count) steps", icon: .search) {
+                                AIDisclosure(title: "Research · \(coordinator.activities.count) steps", icon: .magnifyingGlass) {
                                     activityRows
                                 }
                             }
@@ -1156,14 +1156,14 @@ struct MeetingChatView: View {
                                 }
                             }
                         } else if turn.state == .sourceDeleted {
-                            Label { Text(turn.error ?? "Answer removed because a source meeting was deleted") } icon: { AIIcon(.fileText, size: rem(16)) }
+                            Label { Text(turn.error ?? "Answer removed because a source meeting was deleted") } icon: { TranscriberIcon(.fileText, size: TranscriberTheme.glyphMedium) }
                                 .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
                         } else if !pending {
-                            Label { Text(turn.error ?? (turn.state == .stopped ? "Request stopped" : "Request interrupted")) } icon: { AIIcon(.circleAlert, size: rem(16)) }
+                            Label { Text(turn.error ?? (turn.state == .stopped ? "Request stopped" : "Request interrupted")) } icon: { TranscriberIcon(.warningCircle, size: TranscriberTheme.glyphMedium) }
                                 .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
                             Button {
                                 let config = requestConfig; Task { await coordinator.retry(turnID: turn.id, config: config, contextWindowTokens: modelContextWindow) }
-                            } label: { Label { Text("Try again") } icon: { AIIcon(.rotateCcw, size: rem(16)) } }.disabled(coordinator.isBusy || coordinator.isUpdatingChat)
+                            } label: { Label { Text("Try again") } icon: { TranscriberIcon(.arrowCounterClockwise, size: TranscriberTheme.glyphMedium) } }.disabled(coordinator.isBusy || coordinator.isUpdatingChat)
                         }
                     }
                 }
@@ -1219,8 +1219,8 @@ struct MeetingChatView: View {
                         }
                         Button("Export edited draft…") { MeetingChatExporter.export(turn: turn, session: session, useEditedDraft: true, databaseURL: coordinator.store.databaseURL) }
                     }
-                } label: { Label { Text("Export") } icon: { AIIcon(.download, size: rem(16)) } }.menuStyle(.borderlessButton).fixedSize()
-                if turn.editableDraft != nil { AIIcon(.check, size: rem(16)).help("Edited draft saved").accessibilityLabel("Edited draft saved") }
+                } label: { Label { Text("Export") } icon: { TranscriberIcon(.downloadSimple, size: TranscriberTheme.glyphMedium) } }.menuStyle(.borderlessButton).fixedSize()
+                if turn.editableDraft != nil { TranscriberIcon(.check, size: TranscriberTheme.glyphMedium).help("Edited draft saved").accessibilityLabel("Edited draft saved") }
             }.buttonStyle(.borderless).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
         }
     }
@@ -1580,7 +1580,7 @@ private struct MeetingChatCopyButton: View {
             Label {
                 Text(copyID == nil ? "Copy" : "Copied")
             } icon: {
-                AIIcon(copyID == nil ? .copy : .check, size: rem(16))
+                TranscriberIcon(copyID == nil ? .copy : .check, size: TranscriberTheme.glyphMedium)
                     .id(copyID == nil)
                     .transition(.opacity.combined(with: .scale(scale: 0.8)))
             }

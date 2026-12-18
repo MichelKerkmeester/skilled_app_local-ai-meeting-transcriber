@@ -61,8 +61,7 @@ private struct ICloudLinkedDeviceRow: View {
 
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            Image(systemName: device.systemImage)
-                .font(.system(size: rem(16), weight: .medium))
+            TranscriberStoredIcon(symbol: device.systemImage, size: TranscriberTheme.glyphLarge)
                 .foregroundStyle(TranscriberTheme.accentText)
                 .frame(width: rem(30), height: rem(30))
                 .background(TranscriberTheme.accentSubtle)
@@ -78,8 +77,7 @@ private struct ICloudLinkedDeviceRow: View {
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
 
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: rem(14), weight: .semibold))
+            TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state)
                 .foregroundStyle(TranscriberTheme.successText)
                 .accessibilityHidden(true)
         }
@@ -756,8 +754,7 @@ struct SettingsView: View {
 
     private var launchAtLoginApprovalPrompt: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            Image(systemName: "exclamationmark.circle.fill")
-                .font(.system(size: rem(12), weight: .semibold))
+            TranscriberIcon(.warningCircle, size: TranscriberTheme.glyphSmall, weight: .state)
                 .foregroundStyle(TranscriberTheme.destructiveText)
             SettingsNote("Requires approval in System Settings")
             Spacer(minLength: TranscriberTheme.spacing12)
@@ -1938,8 +1935,7 @@ struct SettingsView: View {
                         Button {
                             removeCustomLLMHeader(id: header.id)
                         } label: {
-                            Image(systemName: "trash")
-                                .font(.system(size: rem(11), weight: .medium))
+                            TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall)
                                 .foregroundStyle(TranscriberTheme.textSecondary)
                                 .frame(width: rem(20), height: rem(22))
                         }
@@ -2128,8 +2124,7 @@ struct SettingsView: View {
     private var cotypistModelRow: some View {
         let model = appState.config.cotypistModel
         return HStack(spacing: TranscriberTheme.spacing12) {
-            Image(systemName: "cpu")
-                .font(.system(size: rem(14)))
+            TranscriberIcon(.cpu, size: TranscriberTheme.glyphMedium)
                 .foregroundStyle(TranscriberTheme.accentText)
             VStack(alignment: .leading, spacing: rem(4)) {
                 Text("Typeahead model: \(model.label)")
@@ -2248,8 +2243,7 @@ struct SettingsView: View {
 
     private var cotypistQuietAppsEmptyState: some View {
         HStack(spacing: TranscriberTheme.spacing12) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: rem(18)))
+            TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphLarge, weight: .state)
                 .foregroundStyle(TranscriberTheme.accentText)
             VStack(alignment: .leading, spacing: rem(2)) {
                 Text("On in every app")
@@ -2281,8 +2275,7 @@ struct SettingsView: View {
             Button {
                 controller.setSettingFromUI(CotypistQuietApps.settingID(bundleID), value: "off")
             } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: rem(9), weight: .bold))
+                TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                     .frame(width: rem(28), height: rem(28))
             }
             .buttonStyle(.transcriber(.secondary, shape: .circle))
@@ -2305,7 +2298,7 @@ struct SettingsView: View {
             HStack(spacing: rem(5)) {
                 cotypistAppIcon(bundleID, size: rem(14))
                 Text(name).lineLimit(1)
-                Image(systemName: "plus").font(.system(size: rem(9), weight: .bold))
+                TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
             }
             .font(TranscriberTheme.font(size: 12, weight: .medium))
             .padding(.horizontal, rem(8))
@@ -2338,7 +2331,7 @@ struct SettingsView: View {
             Button("Choose from Applications…") { chooseCotypistQuietApp(excluding: quiet) }
         } label: {
             HStack(spacing: rem(6)) {
-                Image(systemName: "plus").font(.system(size: rem(11), weight: .semibold))
+                TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
                 Text("Add app")
             }
             .font(TranscriberTheme.font(size: 12, weight: .medium))
@@ -2371,8 +2364,7 @@ struct SettingsView: View {
         if let icon = CotypistQuietApps.icon(of: bundleID) {
             Image(nsImage: icon).resizable().scaledToFit().frame(width: size, height: size)
         } else {
-            Image(systemName: "app.dashed")
-                .resizable().scaledToFit().frame(width: size, height: size)
+            TranscriberIcon(.selection, size: size)
                 .foregroundStyle(TranscriberTheme.textTertiary)
         }
     }
@@ -2794,8 +2786,7 @@ struct SettingsView: View {
                                     .scaledToFit()
                                     .frame(width: rem(14), height: rem(14))
                             } else {
-                                Image(systemName: option.id)
-                                    .font(.system(size: rem(12)))
+                                TranscriberStoredIcon(symbol: option.id, size: TranscriberTheme.glyphSmall)
                             }
                         }
                         .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
@@ -2821,10 +2812,10 @@ struct SettingsView: View {
         VStack(alignment: .center, spacing: rem(5)) {
             switch claudeCodeAuthStatus {
             case .signedIn:
-                Label("Connected to Claude Code", systemImage: "checkmark.circle.fill")
+                Label { Text("Connected to Claude Code") } icon: { TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state) }
                     .foregroundStyle(TranscriberTheme.successText)
             case .unavailable:
-                Label("Claude Code unavailable", systemImage: "exclamationmark.circle")
+                Label { Text("Claude Code unavailable") } icon: { TranscriberIcon(.warningCircle, size: TranscriberTheme.glyphMedium) }
                     .foregroundStyle(TranscriberTheme.textSecondary)
             case .signedOut, .unknown:
                 if isWaitingForClaudeCodeSignIn {
@@ -2894,7 +2885,7 @@ struct SettingsView: View {
     private func chatGPTAccountControl(selectMeetingSummaryBackend: Bool = true) -> some View {
         if appState.isChatGPTAuthenticated {
             HStack(spacing: rem(10)) {
-                Label("Signed in", systemImage: "checkmark.circle.fill")
+                Label { Text("Signed in") } icon: { TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state) }
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.successText)
                 Spacer(minLength: rem(8))
@@ -2954,10 +2945,7 @@ struct SettingsView: View {
             // Same shape as the ChatGPT account control: status, then compact actions.
             VStack(alignment: .leading, spacing: rem(4)) {
                 HStack(spacing: TranscriberTheme.spacing8) {
-                    Label(
-                        appState.isOpenRouterEnvironmentManaged ? "Environment key" : "Connected",
-                        systemImage: "checkmark.circle.fill"
-                    )
+                    Label { Text(appState.isOpenRouterEnvironmentManaged ? "Environment key" : "Connected") } icon: { TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state) }
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.successText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -3010,8 +2998,7 @@ struct SettingsView: View {
                     }
                 } label: {
                     HStack(spacing: rem(5)) {
-                        Image(systemName: "network")
-                            .font(.system(size: rem(10), weight: .semibold))
+                        TranscriberIcon(.shareNetwork, size: TranscriberTheme.glyphSmall)
                         Text("Connect OpenRouter")
                             .font(TranscriberTheme.captionMedium())
                             .lineLimit(1)
@@ -3082,8 +3069,7 @@ struct SettingsView: View {
                     isPreviewingClip = true
                 }
             } label: {
-                Image(systemName: isPreviewingClip ? "stop.fill" : "play.fill")
-                    .font(.system(size: rem(11)))
+                TranscriberIcon((isPreviewingClip) ? .stop : .play, size: TranscriberTheme.glyphSmall, weight: .state)
                     .foregroundColor(TranscriberTheme.textSecondary)
                     .frame(width: rem(28), height: rem(28))
             }
@@ -3301,8 +3287,7 @@ struct SettingsView: View {
                     Button {
                         openPrivacyPane(pane)
                     } label: {
-                        Image(systemName: "arrow.up.forward.square")
-                            .font(.system(size: rem(11)))
+                        TranscriberIcon(.arrowSquareOut, size: TranscriberTheme.glyphSmall)
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .frame(width: rem(28), height: rem(28))
                             .contentShape(Rectangle())
@@ -3346,8 +3331,7 @@ struct SettingsView: View {
         Button(action: action) {
             HStack(spacing: rem(6)) {
                 if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(.system(size: rem(11), weight: .semibold))
+                    TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
                 }
                 Text(title)
                     .lineLimit(1)
@@ -3538,8 +3522,7 @@ struct SettingsView: View {
         Button(action: action) {
             HStack(spacing: rem(6)) {
                 if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(.system(size: rem(11), weight: .semibold))
+                    TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
                 }
                 Text(title)
                     .lineLimit(1)
@@ -3580,12 +3563,10 @@ struct SettingsView: View {
             updateMutedMeetingDetectionApp(app.bundleID, isMuted: !isMuted)
         } label: {
             HStack(spacing: rem(8)) {
-                Image(systemName: isMuted ? "checkmark.square.fill" : "square")
-                    .font(.system(size: rem(13), weight: .semibold))
+                TranscriberIcon((isMuted) ? .checkSquare : .square, size: TranscriberTheme.glyphMedium, weight: (isMuted) ? .state : .line)
                     .foregroundStyle(isMuted ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
                     .frame(width: rem(16))
-                Image(systemName: app.icon)
-                    .font(.system(size: rem(11), weight: .medium))
+                TranscriberStoredIcon(symbol: app.icon, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: rem(14))
                 Text(app.name)
@@ -3739,8 +3720,7 @@ struct SettingsView: View {
             updateDisabledCalendar(item.id, isDisabled: item.isEnabled)
         } label: {
             HStack(spacing: rem(8)) {
-                Image(systemName: item.isEnabled ? "checkmark.square.fill" : "square")
-                    .font(.system(size: rem(13), weight: .semibold))
+                TranscriberIcon((item.isEnabled) ? .checkSquare : .square, size: TranscriberTheme.glyphMedium, weight: (item.isEnabled) ? .state : .line)
                     .foregroundStyle(item.isEnabled ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
                     .frame(width: rem(16))
                 Circle()
@@ -3785,8 +3765,7 @@ struct SettingsView: View {
     private var autoExportFolderPicker: some View {
         HStack(spacing: rem(8)) {
             HStack(spacing: rem(8)) {
-                Image(systemName: "folder")
-                    .font(.system(size: rem(11), weight: .medium))
+                TranscriberIcon(.folderSimple, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
 
                 if appState.config.autoExportMarkdownFolderPath.isEmpty {
@@ -3818,8 +3797,7 @@ struct SettingsView: View {
                 Button {
                     controller.updateConfig { $0.autoExportMarkdownFolderPath = "" }
                 } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: rem(11), weight: .semibold))
+                    TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                         .frame(width: rem(28), height: rem(28))
                 }
                 .buttonStyle(.transcriber(.secondary))
@@ -3830,8 +3808,7 @@ struct SettingsView: View {
             Button {
                 pickAutoExportFolder()
             } label: {
-                Image(systemName: "folder.badge.plus")
-                    .font(.system(size: rem(12), weight: .medium))
+                TranscriberIcon(.folderSimplePlus, size: TranscriberTheme.glyphSmall)
                     .frame(width: rem(28), height: rem(28))
             }
             .buttonStyle(.transcriber(.secondary))
@@ -3844,8 +3821,7 @@ struct SettingsView: View {
     private var meetingHookPathPicker: some View {
         HStack(spacing: rem(8)) {
             HStack(spacing: rem(8)) {
-                Image(systemName: "doc.badge.gearshape")
-                    .font(.system(size: rem(11), weight: .medium))
+                TranscriberIcon(.fileText, size: TranscriberTheme.glyphSmall, badge: .gear)
                     .foregroundStyle(TranscriberTheme.textTertiary)
 
                 if appState.config.meetingHookPath.isEmpty {
@@ -3878,8 +3854,7 @@ struct SettingsView: View {
                 Button {
                     controller.updateConfig { $0.meetingHookPath = "" }
                 } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: rem(11), weight: .semibold))
+                    TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                         .frame(width: rem(28), height: rem(28))
                 }
                 .buttonStyle(.transcriber(.secondary))
@@ -3889,8 +3864,7 @@ struct SettingsView: View {
             Button {
                 pickMeetingHookFile()
             } label: {
-                Image(systemName: "folder")
-                    .font(.system(size: rem(12), weight: .medium))
+                TranscriberIcon(.folderSimple, size: TranscriberTheme.glyphSmall)
                     .frame(width: rem(28), height: rem(28))
             }
             .buttonStyle(.transcriber(.secondary))

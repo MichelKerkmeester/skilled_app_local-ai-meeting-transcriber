@@ -319,8 +319,7 @@ struct TranscriberListRow: View {
     private func iconView(_ icon: TranscriberListIcon) -> some View {
         switch icon {
         case .symbol(let name):
-            Image(systemName: name)
-                .font(.system(size: rem(12), weight: .medium))
+            TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .frame(width: rem(15), height: rem(15))
                 .accessibilityHidden(true)
@@ -349,8 +348,7 @@ struct TranscriberListRow: View {
                 .foregroundStyle(TranscriberTheme.listAsh)
                 .lineLimit(1)
         case .symbol(let name, let label):
-            Image(systemName: name)
-                .font(.system(size: rem(11), weight: .medium))
+            TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.listAsh)
                 .help(label)
                 .accessibilityLabel(label)
@@ -448,8 +446,7 @@ struct TranscriberListSectionHeader: View {
     private func content(chevron: String?) -> some View {
         HStack(spacing: rem(6)) {
             if let chevron {
-                Image(systemName: chevron)
-                    .font(.system(size: rem(8), weight: .bold))
+                TranscriberStoredIcon(symbol: chevron, size: TranscriberTheme.glyphSmall)
                     .frame(width: rem(8))
             }
             Text(title)
@@ -539,8 +536,7 @@ extension View {
             .padding(.trailing, rem(20))
             .frame(minHeight: rem(22))
             .overlay(alignment: .trailing) {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: rem(8), weight: .bold))
+                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .padding(.trailing, rem(8))
                     .allowsHitTesting(false)
@@ -1063,8 +1059,7 @@ struct TranscriberActionRow: View {
             : (action.role == .destructive ? TranscriberTheme.destructiveText : TranscriberTheme.textPrimary)
         return Button(action: onRun) {
             HStack(alignment: action.subtitle == nil ? .center : .top, spacing: rem(10)) {
-                Image(systemName: action.symbol)
-                    .font(.system(size: rem(12), weight: .medium))
+                TranscriberStoredIcon(symbol: action.symbol, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(!action.isEnabled ? TranscriberTheme.textTertiary
                                      : (action.role == .destructive ? TranscriberTheme.destructiveText : TranscriberTheme.textSecondary))
                     .frame(width: rem(15))
@@ -1125,8 +1120,7 @@ struct TranscriberActionRow: View {
         } else if let shortcut = action.shortcut {
             TranscriberShortcutHint(shortcut: shortcut)
         } else if action.children != nil || action.detail != nil {
-            Image(systemName: "chevron.right")
-                .font(.system(size: rem(10), weight: .semibold))
+            TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
         }
@@ -1192,8 +1186,7 @@ struct TranscriberActionPanelNoticeView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onDismiss) {
-                Image(systemName: "xmark")
-                    .font(.system(size: rem(10), weight: .semibold))
+                TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: rem(18), height: rem(18))
                     .contentShape(Rectangle())
@@ -1256,8 +1249,7 @@ struct TranscriberReorderableRow: View {
 
     var body: some View {
         HStack(spacing: rem(6)) {
-            Image(systemName: "line.3.horizontal")
-                .font(.system(size: rem(10), weight: .medium))
+            TranscriberIcon(.list, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: rem(TranscriberListMetrics.reorderHandleWidth), height: rem(TranscriberListMetrics.actionPanelRowHeight))
                 .contentShape(Rectangle())

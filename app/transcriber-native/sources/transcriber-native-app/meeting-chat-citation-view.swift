@@ -42,7 +42,7 @@ struct MeetingChatCitationView: View {
     @State private var shownExcerpt: String?
     var body: some View {
         VStack(alignment: .leading, spacing: rem(12)) {
-            Label { Text(citation.kind.label) } icon: { AIIcon(.fileText, size: rem(14)) }
+            Label { Text(citation.kind.label) } icon: { TranscriberIcon(.fileText, size: TranscriberTheme.glyphSmall) }
                 .font(TranscriberTheme.font(.caption).weight(.medium)).foregroundStyle(TranscriberTheme.textSecondary)
             Text(citation.title).font(TranscriberTheme.title3())
             Text("\(citation.startDate.formatted(date: .abbreviated, time: .shortened)) · \(citation.kind.label)\(citation.timestamp.map { " · \($0)" } ?? "")")
@@ -54,7 +54,7 @@ struct MeetingChatCitationView: View {
             if changed { Text("This source changed since the answer was written.").font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.warningText) }
             if checked && !available { Text("This source is no longer available.").font(TranscriberTheme.font(.caption)) }
             Button(action: onOpen) {
-                Label { Text("Open in meeting") } icon: { AIIcon(.arrowUpRight, size: rem(14)) }
+                Label { Text("Open in meeting") } icon: { TranscriberIcon(.arrowUpRight, size: TranscriberTheme.glyphSmall) }
                     .font(TranscriberTheme.font(size: 12, weight: .semibold))
                     .padding(.horizontal, TranscriberTheme.spacing12)
                     .frame(minHeight: rem(28))
@@ -123,7 +123,7 @@ struct MeetingChatSourcesView: View {
                 ForEach(MeetingChatSourceGroup.grouped(citations)) { group in
                     VStack(alignment: .leading, spacing: rem(8)) {
                         HStack(alignment: .firstTextBaseline, spacing: rem(8)) {
-                            AIIcon(.fileText, size: rem(15)).foregroundStyle(TranscriberTheme.textSecondary)
+                            TranscriberIcon(.fileText, size: TranscriberTheme.glyphMedium).foregroundStyle(TranscriberTheme.textSecondary)
                             Text(group.title).font(TranscriberTheme.font(.callout).weight(.medium)).lineLimit(2)
                             Spacer(minLength: 0)
                             Text(group.startDate, format: .dateTime.month(.abbreviated).day().year())

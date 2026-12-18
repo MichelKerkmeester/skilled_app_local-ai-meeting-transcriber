@@ -35,7 +35,7 @@ The scrub track draws a bar per capture and an app icon where the app changes, l
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/time-turner-view.swift` | Handler | line 232: MemoryExplorerView draws the day, the scrub track and the capture panel |
+| `transcriber-native/sources/transcriber-native-app/time-turner-view.swift` | Handler | line 230: MemoryExplorerView draws the day, the scrub track and the capture panel |
 | `transcriber-native/sources/transcriber-native-app/time-turner-day-snapshot.swift` | Shared | line 9: TimeTurnerDaySnapshot holds the captures loaded for one day |
 | `transcriber-native/sources/transcriber-core/visual-memory-store.swift` | Shared | line 654: VisualMemoryDayTimeline picks the capture nearest to a playhead time |
 | `transcriber-native/sources/transcriber-core/visual-memory-store.swift` | Shared | line 684: VisualMemoryScrubScale maps times onto the track and compresses long gaps |

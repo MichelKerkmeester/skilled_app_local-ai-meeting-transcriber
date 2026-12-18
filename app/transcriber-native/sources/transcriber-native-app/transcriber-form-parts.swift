@@ -95,10 +95,9 @@ struct TranscriberCallout<Actions: View>: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
-            Image(systemName: tone == .info ? "info.circle" : "lightbulb")
-                .font(.system(size: TranscriberTheme.iconSmall, weight: .medium))
+            TranscriberIcon((tone == .info) ? .info : .lightbulb, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .frame(width: TranscriberTheme.iconLarge, height: TranscriberTheme.iconLarge)
+                .frame(width: TranscriberTheme.glyphMedium, height: TranscriberTheme.glyphMedium)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 message
@@ -182,8 +181,7 @@ struct TranscriberInsertTag: View {
         Button(action: onInsert) {
             HStack(spacing: rem(3)) {
                 if let symbol = tag.symbol {
-                    Image(systemName: symbol)
-                        .font(.system(size: rem(9), weight: .semibold))
+                    TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .accessibilityHidden(true)
                 }

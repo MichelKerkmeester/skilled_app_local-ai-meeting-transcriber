@@ -120,6 +120,64 @@
       "html": "transcriber-design-system.html#badge"
     },
     {
+      "name": "Icon",
+      "tier": 1,
+      "swiftType": "TranscriberIcon",
+      "file": "transcriber-icon.swift",
+      "axes": [
+        {
+          "property": "weight",
+          "swiftEnum": "TranscriberGlyphWeight",
+          "values": [
+            "line",
+            "state",
+            "display"
+          ]
+        },
+        {
+          "property": "badge",
+          "swiftEnum": "TranscriberIconBadge",
+          "values": [
+            "none",
+            "plus",
+            "gear",
+            "warning",
+            "questionMark",
+            "arrowRight",
+            "microphone",
+            "magnifyingGlass",
+            "check",
+            "record",
+            "waveform",
+            "text",
+            "chat"
+          ]
+        }
+      ],
+      "slots": [
+        "glyph",
+        "badge"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#icon",
+      "html": "transcriber-design-system.html#icon"
+    },
+    {
+      "name": "Stored icon",
+      "tier": 1,
+      "swiftType": "TranscriberStoredIcon",
+      "file": "transcriber-icon.swift",
+      "axes": [],
+      "slots": [
+        "glyph"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#stored-icon",
+      "html": "transcriber-design-system.html#stored-icon"
+    },
+    {
       "name": "Key cap",
       "tier": 1,
       "swiftType": "TranscriberKeyCap",
@@ -888,6 +946,11 @@
       "swiftType": "TranscriberKeyMonitor",
       "file": "transcriber-list-keyboard.swift",
       "reason": "Keyboard routing under keyboard lists, with nothing drawn."
+    },
+    {
+      "swiftType": "TranscriberGlyphImage",
+      "file": "transcriber-icon.swift",
+      "reason": "Template NSImage helper for AppKit surfaces, not a drawn component."
     }
   ]
 }

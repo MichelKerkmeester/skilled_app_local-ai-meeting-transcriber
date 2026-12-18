@@ -106,7 +106,7 @@ struct TimeTurnerTodosView: View {
                         NotificationCenter.default.post(name: .timeTurnerTodosChanged, object: nil)
                     } catch { self.error = error.localizedDescription }
                 }
-            } label: { Image(systemName: item.completed ? "checkmark.circle.fill" : "circle") }
+            } label: { TranscriberIcon(item.completed ? .checkCircle : .circle, size: TranscriberTheme.glyphMedium, weight: item.completed ? .state : .line) }
             .buttonStyle(.plain).accessibilityLabel(item.completed ? "Reopen to-do" : "Complete to-do")
             VStack(alignment: .leading, spacing: rem(4)) {
                 Text(item.title).font(TranscriberTheme.body()).strikethrough(item.completed)
@@ -126,7 +126,7 @@ struct TimeTurnerTodosView: View {
                         Divider()
                         Button("Off") { snooze(item, hours: nil) }
                     }
-                } label: { Image(systemName: item.remindAt == nil ? "bell" : "bell.badge") }
+                } label: { TranscriberIcon(item.remindAt == nil ? .bell : .bellRinging, size: TranscriberTheme.glyphMedium) }
                 .fixedSize().accessibilityLabel("Remind me about " + item.title)
                 .help("Repeats while \(AppIdentity.displayName) is running until completed or turned off")
             }
@@ -139,14 +139,13 @@ struct TimeTurnerTodosView: View {
                         }).value { appState.openTimeTurnerRecap(saved) } else { revision = UUID() }
                     } catch { self.error = error.localizedDescription }
                 }
-            } label: { Image(systemName: "arrow.up.forward.square") }
+            } label: { TranscriberIcon(.arrowSquareOut, size: TranscriberTheme.glyphMedium) }
             .controlSize(TranscriberTheme.controlSize(.small)).help("View recap").accessibilityLabel("View supporting recap")
             Button { pendingDeletion = item } label: {
                 if deletingIDs.contains(item.id) {
                     ProgressView().controlSize(TranscriberTheme.controlSize(.small)).frame(width: rem(28), height: rem(28))
                 } else {
-                    Image(systemName: "trash")
-                        .font(.system(size: rem(12)))
+                    TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.destructiveText)
                         .frame(width: rem(28), height: rem(28))
                 }

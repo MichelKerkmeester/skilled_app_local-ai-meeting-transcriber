@@ -39,7 +39,7 @@ The search field, "Search meetings…", narrows the rows through `titleQuery`, m
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 9: MeetingBrowserFilter declares the date choices and their labels |
 | `transcriber-native/sources/transcriber-native-app/sync-origin-display.swift` | Handler | `RecordOriginFilter.label` names each source in the scope menu |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1502: screenActions holds the date range in the action panel, while viewActions offers the sort order in the View section |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1500: screenActions holds the date range in the action panel, while viewActions offers the sort order in the View section |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `filterMeetings` stores the origin and refreshes the meeting rows |
 | `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | `meetingOriginFilter` holds the selected source |
 

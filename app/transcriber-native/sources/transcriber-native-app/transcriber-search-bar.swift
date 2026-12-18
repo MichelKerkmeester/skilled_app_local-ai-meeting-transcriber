@@ -159,8 +159,7 @@ private struct TranscriberSearchClearButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "xmark.circle.fill")
-                .font(.system(size: rem(13), weight: .regular))
+            TranscriberIcon(.xCircle, size: TranscriberTheme.glyphMedium, weight: .state)
                 .foregroundStyle(isHovering ? TranscriberTheme.textSecondary : TranscriberTheme.listAsh)
                 .frame(width: rem(20), height: rem(20))
                 .contentShape(Rectangle())

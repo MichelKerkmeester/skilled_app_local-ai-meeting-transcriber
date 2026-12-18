@@ -151,8 +151,7 @@ struct PeopleTableRow: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Image(systemName: "lock.fill")
-                    .font(.system(size: rem(9), weight: .semibold))
+                TranscriberIcon(.lockSimple, size: TranscriberTheme.glyphSmall, weight: .state)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -180,8 +179,7 @@ struct PeopleVoiceCell: View {
         HStack(spacing: rem(6)) {
             if samples > 0 {
                 Button(action: onPlay) {
-                    Image(systemName: isPlaying ? "stop.fill" : "play.fill")
-                        .font(.system(size: rem(8), weight: .bold))
+                    TranscriberIcon((isPlaying) ? .stop : .play, size: TranscriberTheme.glyphSmall, weight: .state)
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .frame(width: rem(20), height: rem(20))
                         .background(TranscriberTheme.surfacePrimary, in: Circle())

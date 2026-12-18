@@ -364,8 +364,7 @@ struct FloatingMeetingTranscriptPanelView: View {
                     .disabled(model.captureMode.isSwitching)
             }
             Button(action: onTogglePause) {
-                Image(systemName: model.isPaused ? "play.fill" : "pause.fill")
-                    .font(.system(size: 12, weight: .semibold))
+                TranscriberIcon((model.isPaused) ? .play : .pause, size: TranscriberTheme.glyphSmall, weight: .state)
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .frame(width: 24, height: 24)
                     .contentShape(Rectangle())
@@ -374,8 +373,7 @@ struct FloatingMeetingTranscriptPanelView: View {
             .accessibilityLabel(model.isPaused ? "Resume meeting" : "Pause meeting")
             .help(model.isPaused ? "Resume meeting" : "Pause meeting")
             Button(action: onDismiss) {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 12, weight: .semibold))
+                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .frame(width: 24, height: 24)
                     .contentShape(Rectangle())
@@ -383,8 +381,7 @@ struct FloatingMeetingTranscriptPanelView: View {
             .buttonStyle(.plain)
             .help("Hide live transcript")
             Button(action: copyTranscript) {
-                Image(systemName: model.didCopy ? "checkmark" : "doc.on.doc")
-                    .font(.system(size: 12, weight: .semibold))
+                TranscriberIcon((model.didCopy) ? .check : .copy, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(model.didCopy ? TranscriberTheme.success : TranscriberTheme.textSecondary)
                     .frame(width: 24, height: 24)
                     .contentShape(Rectangle())
@@ -434,8 +431,7 @@ struct FloatingMeetingTranscriptPanelView: View {
                     .lineLimit(1)
             }
             if let notice = model.captureMode.notice {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 11, weight: .semibold))
+                TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state)
                     .foregroundStyle(TranscriberTheme.warningText)
                     .help(notice)
                     .accessibilityLabel(notice)

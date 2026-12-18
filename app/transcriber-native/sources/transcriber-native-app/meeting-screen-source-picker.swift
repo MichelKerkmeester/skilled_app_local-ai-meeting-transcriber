@@ -114,7 +114,7 @@ private struct MeetingScreenThumbnail: View {
     var body: some View {
         Group {
             if let image { Image(nsImage: image).resizable().scaledToFit() }
-            else if failed { Label("Preview unavailable", systemImage: "rectangle.on.rectangle").font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary) }
+            else if failed { Label { Text("Preview unavailable") } icon: { TranscriberIcon(.cards, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary) }
             else { ProgressView().controlSize(TranscriberTheme.controlSize(.small)) }
         }
         .task(id: source.id) {

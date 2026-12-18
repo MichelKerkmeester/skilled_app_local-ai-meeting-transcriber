@@ -72,18 +72,18 @@ Command K opens the action panel. For a person it lists "Edit name" (Command R),
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 14: PeopleView draws the search bar with its scope and sort chips, the table, the panel and the dialogs, and publishes the action bar |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 284: table draws the header, the pinned and the named groups, the rows and the folded meetings |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 485: commit saves an edited name through the store or says why it cannot |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 539: play plays or stops the selected row's voice on Space or its play button |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 590: toggleFold folds a person's meetings out or in |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 630: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 805: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 916: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
+| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 283: table draws the header, the pinned and the named groups, the rows and the folded meetings |
+| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 484: commit saves an edited name through the store or says why it cannot |
+| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 538: play plays or stops the selected row's voice on Space or its play button |
+| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 589: toggleFold folds a person's meetings out or in |
+| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 629: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
+| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 804: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
+| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 914: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
 | `transcriber-native/sources/transcriber-native-app/people-table-layout.swift` | Shared | line 53: PeopleTable holds the columns and the order they give way in, the sort, the cell words and the keys |
 | `transcriber-native/sources/transcriber-native-app/people-table-layout.swift` | Shared | line 29: PeopleSort is the column and direction, kept per page in the user defaults |
 | `transcriber-native/sources/transcriber-native-app/people-table.swift` | Handler | line 50: PeopleTableRow draws a person's row with the fold triangle, the name field or its Contacts lock, and every field |
-| `transcriber-native/sources/transcriber-native-app/people-table.swift` | Handler | line 170: PeopleVoiceCell draws the play button, the sample bars and the sample count |
-| `transcriber-native/sources/transcriber-native-app/people-table.swift` | Handler | line 208: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
+| `transcriber-native/sources/transcriber-native-app/people-table.swift` | Handler | line 169: PeopleVoiceCell draws the play button, the sample bars and the sample count |
+| `transcriber-native/sources/transcriber-native-app/people-table.swift` | Handler | line 206: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
 | `transcriber-native/sources/transcriber-native-app/people-list-layout.swift` | Shared | line 66: PeopleListLogic builds the sections and filters them by search and scope |
 | `transcriber-native/sources/transcriber-native-app/people-list-layout.swift` | Shared | line 13: PeopleShortcuts names the keys the table answers itself |
 | `transcriber-native/sources/transcriber-native-app/people-view-model.swift` | Shared | line 94: PeopleViewModel reads the people with their email, source and meeting counts and the unnamed voices, folds out meetings, finds the sample a row plays, and renames and merges |
@@ -93,7 +93,7 @@ Command K opens the action panel. For a person it lists "Edit name" (Command R),
 | `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1226: meetingPersonFacts reads the first email address and the strongest source of every person, read only |
 | `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1255: renamePerson stores a new name and refuses an empty, taken or Contacts name |
 | `transcriber-native/sources/transcriber-native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder keeps the saved order that decides where "People" sits |
-| `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | line 720: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
+| `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | line 712: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
 | `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Routes the "People" destination to `PeopleView` and draws its action bar |
 
 ### Validation And Tests

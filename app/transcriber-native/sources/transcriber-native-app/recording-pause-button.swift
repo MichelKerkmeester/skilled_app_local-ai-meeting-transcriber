@@ -28,8 +28,7 @@ struct RecordingControlLabel: View {
 
     var body: some View {
         HStack(spacing: rem(6)) {
-            Image(systemName: systemImage)
-                .font(.system(size: rem(10), weight: .semibold))
+            TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
             Text(title)
                 .font(TranscriberTheme.font(size: 12, weight: .semibold))
         }

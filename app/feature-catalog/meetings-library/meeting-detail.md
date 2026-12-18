@@ -55,7 +55,7 @@ The transcript pane and the exports show the speaker names applied to the meetin
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/transcriber-underline-tabs.swift` | Shared | line 10: TranscriberUnderlineTabs draws the document tabs with their Mist rule, key caps, tooltips and focus ring |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 186: MeetingDetailView builds the header, the content modes and the actions |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 2511: slimHeader draws the crumb, the title and the meta line, and documentTabs draws the Notes and Transcript tabs over the document |
+| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 2503: slimHeader draws the crumb, the title and the meta line, and documentTabs draws the Notes and Transcript tabs over the document |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-chrome.swift` | Shared | line 91: MeetingDetailPrimaryAction picks what Return copies |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-chrome.swift` | Shared | line 143: MeetingDetailActionLogic lists the panel actions for each state |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-chrome.swift` | Shared | line 15: MeetingDetailShortcuts names every key of the page |
@@ -63,7 +63,7 @@ The transcript pane and the exports show the speaker names applied to the meetin
 | `transcriber-native/sources/transcriber-native-app/meeting-notes-view.swift` | Handler | Renders the notes document line by line |
 | `transcriber-native/sources/transcriber-native-app/meetings-column.swift` | Handler | line 173: MeetingsColumn draws the meetings column beside an open meeting |
 | `transcriber-native/sources/transcriber-native-app/meetings-column.swift` | Shared | line 14: MeetingsColumnLogic holds the column width and its limits, the stored width, its narrow-page rule, its keys, where Option-Command-F goes, the step to the next meeting and each row's status mark |
-| `transcriber-native/sources/transcriber-native-app/meetings-column.swift` | Handler | line 280: MeetingsColumnResizeHandle draws the hairline the mouse drags, with the resize cursor its AppKit view owns and the double-click reset |
+| `transcriber-native/sources/transcriber-native-app/meetings-column.swift` | Handler | line 279: MeetingsColumnResizeHandle draws the hairline the mouse drags, with the resize cursor its AppKit view owns and the double-click reset |
 | `transcriber-native/sources/transcriber-native-app/markdown-rich-text-editor.swift` | Handler | Edits manual notes in place |
 
 ### Validation And Tests

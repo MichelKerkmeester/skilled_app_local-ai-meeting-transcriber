@@ -37,7 +37,7 @@ The day strip holds a "Previous day" button, a "Choose history date" button that
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/time-turner-page.swift` | Handler | line 9: TimeTurnerPage builds the page, the three tabs and the shared day strip |
 | `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 386: TimeTurnerSection lists the sections the page switches between |
-| `transcriber-native/sources/transcriber-native-app/time-turner-view.swift` | Handler | line 122: TimeTurnerControls shows the capture status and opens the settings sheet |
+| `transcriber-native/sources/transcriber-native-app/time-turner-view.swift` | Handler | line 121: TimeTurnerControls shows the capture status and opens the settings sheet |
 | `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Shows `TimeTurnerPage` when the `timeTurner` dashboard tab is selected |
 
 ### Validation And Tests

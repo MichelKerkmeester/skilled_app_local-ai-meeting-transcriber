@@ -259,8 +259,7 @@ struct MeetingThumbnail: View {
                     .frame(width: pageWidth * 0.28, height: rem(2))
                 Spacer(minLength: 0)
                 HStack(spacing: rem(4)) {
-                    Image(systemName: "waveform")
-                        .font(.system(size: rem(10), weight: .medium))
+                    TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textSecondary)
                     if width >= 52, let length = MeetingsListFormatting.shortDuration(duration) {
                         Text(length)
@@ -395,8 +394,7 @@ struct FolderSummaryDetail: View {
     @ViewBuilder
     private func newestRow(_ latest: FolderLatestMeeting) -> some View {
         let content = HStack(spacing: rem(8)) {
-            Image(systemName: "waveform")
-                .font(.system(size: rem(11), weight: .medium))
+            TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: rem(14))
                 .accessibilityHidden(true)
@@ -441,8 +439,7 @@ struct FolderBrowserLocationRow: View {
             chevron("chevron.right", label: "Forward", shortcut: FolderBrowserLogic.forwardShortcut,
                     enabled: canGoForward, action: onForward)
             HStack(spacing: rem(8)) {
-                Image(systemName: symbol)
-                    .font(.system(size: rem(13), weight: .medium))
+                TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphMedium)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .frame(width: rem(16))
                     .accessibilityHidden(true)
@@ -469,8 +466,7 @@ struct FolderBrowserLocationRow: View {
     private func chevron(_ name: String, label: String, shortcut: TranscriberShortcut, enabled: Bool,
                          action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: name)
-                .font(.system(size: rem(11), weight: .semibold))
+            TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(enabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                 .frame(width: rem(24), height: rem(24))
                 .contentShape(Rectangle())
@@ -494,8 +490,7 @@ struct FolderBrowserCrumbLabel: View {
 
     var body: some View {
         HStack(spacing: rem(5)) {
-            Image(systemName: crumb.symbol)
-                .font(.system(size: rem(11), weight: .medium))
+            TranscriberStoredIcon(symbol: crumb.symbol, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(isCurrent ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
             Text(crumb.title)
@@ -503,8 +498,7 @@ struct FolderBrowserCrumbLabel: View {
                 .foregroundStyle(isCurrent ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                 .lineLimit(1)
             if isMenuTrigger, isHovered {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: rem(8), weight: .semibold))
+                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -535,8 +529,7 @@ struct FolderBrowserPathBar: View {
         HStack(spacing: rem(3)) {
             ForEach(Array(crumbs.enumerated()), id: \.element.id) { pair in
                 if pair.offset > 0 {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: rem(8), weight: .semibold))
+                    TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .accessibilityHidden(true)
                         .padding(.horizontal, rem(1))
@@ -747,14 +740,12 @@ struct FolderBrowserListRowView: View {
                 } else {
                     Color.clear.frame(width: TranscriberTableDisclosure.width, height: 1)
                 }
-                Image(systemName: row.item == .unfiled ? "tray" : "folder")
-                    .font(.system(size: rem(12), weight: .medium))
+                TranscriberIcon((row.item == .unfiled) ? .tray : .folderSimple, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .frame(width: rem(16))
                     .accessibilityHidden(true)
             } else {
-                Image(systemName: "waveform")
-                    .font(.system(size: rem(11), weight: .medium))
+                TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: rem(16))
                     .padding(.leading, TranscriberTableDisclosure.width)
@@ -805,8 +796,7 @@ struct FolderBrowserColumnRow: View {
 
     var body: some View {
         HStack(spacing: rem(8)) {
-            Image(systemName: symbol)
-                .font(.system(size: rem(12), weight: .medium))
+            TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: rem(14))
                 .accessibilityHidden(true)
@@ -824,8 +814,7 @@ struct FolderBrowserColumnRow: View {
                     .lineLimit(1)
             }
             if showsChevron {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: rem(9), weight: .semibold))
+                TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }

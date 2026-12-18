@@ -28,7 +28,7 @@ struct GranolaImportView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: rem(16)) {
                     if let report {
-                        Label(report.imported > 0 ? "Your meetings have been imported." : "These meetings are already in \(AppIdentity.displayName).", systemImage: "checkmark.circle")
+                        Label { Text(report.imported > 0 ? "Your meetings have been imported." : "These meetings are already in \(AppIdentity.displayName).") } icon: { TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium) }
                             .font(TranscriberTheme.font(.headline))
                     } else {
                         if showsExportGuide {
@@ -135,7 +135,7 @@ struct GranolaExportGuideView: View {
         .background(TranscriberTheme.backgroundBase)
         .overlay(alignment: .topTrailing) {
             Button { dismiss() } label: {
-                Image(systemName: "xmark")
+                TranscriberIcon(.x, size: TranscriberTheme.glyphMedium)
                     .padding(rem(8))
                     .background(.regularMaterial, in: Circle())
             }

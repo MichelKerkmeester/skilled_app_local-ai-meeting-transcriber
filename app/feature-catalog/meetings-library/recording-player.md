@@ -41,8 +41,8 @@ Beside the play button sit a back button and a forward button that move the reco
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meeting-recording-player-view.swift` | Handler | line 329: MeetingRecordingPlayerView runs the transport, the waveform and the time readout |
 | `transcriber-native/sources/transcriber-native-app/meeting-media-view.swift` | Handler | Places the player where the saved audio plays in the meeting media area |
-| `transcriber-native/sources/transcriber-native-app/meeting-recording-player-view.swift` | Shared | line 555: MeetingPlayerLayout splits played from unplayed bars, places the pointer and words the times |
-| `transcriber-native/sources/transcriber-native-app/meeting-recording-player-view.swift` | Handler | line 597: RecordingWaveformView draws the bars, the playhead and the hover line with its time |
+| `transcriber-native/sources/transcriber-native-app/meeting-recording-player-view.swift` | Shared | line 553: MeetingPlayerLayout splits played from unplayed bars, places the pointer and words the times |
+| `transcriber-native/sources/transcriber-native-app/meeting-recording-player-view.swift` | Handler | line 595: RecordingWaveformView draws the bars, the playhead and the hover line with its time |
 | `transcriber-native/sources/transcriber-native-app/meeting-playback-model.swift` | Shared | `MeetingPlaybackModel` keeps the player, the speed and the skip target of the open recording |
 
 ### Validation And Tests

@@ -27,8 +27,7 @@ struct FailedDictationsView: View {
                                     Button {
                                         expandedID = expandedID == record.id ? nil : record.id
                                     } label: {
-                                        Label(record.startedAt.formatted(date: .abbreviated, time: .shortened),
-                                              systemImage: expandedID == record.id ? "chevron.down" : "chevron.right")
+                                        Label { Text(record.startedAt.formatted(date: .abbreviated, time: .shortened)) } icon: { TranscriberIcon((expandedID == record.id) ? .caretDown : .caretRight, size: TranscriberTheme.glyphMedium) }
                                     }
                                     .buttonStyle(.plain)
                                     Spacer()

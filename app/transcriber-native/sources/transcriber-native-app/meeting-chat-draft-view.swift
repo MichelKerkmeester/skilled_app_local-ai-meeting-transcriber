@@ -17,7 +17,7 @@ struct MeetingChatDraftView: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: rem(16)) {
-            Label { Text("Edit draft") } icon: { AIIcon(.squarePen, size: rem(16)) }.font(TranscriberTheme.title2())
+            Label { Text("Edit draft") } icon: { TranscriberIcon(.notePencil, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.title2())
             Text("The original answer and its source references are preserved.").font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
             TextEditor(text: $text).font(TranscriberTheme.reading()).scrollContentBackground(.hidden)
                 .padding(rem(12)).frame(minHeight: rem(320)).background(TranscriberTheme.backgroundDeep, in: RoundedRectangle(cornerRadius: rem(10)))

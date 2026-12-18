@@ -199,8 +199,7 @@ struct MeetingTemplatesManagerView: View {
     @ViewBuilder
     private var emptyState: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            Image(systemName: MeetingTemplates.customIconFallback)
-                .font(.system(size: rem(11)))
+            TranscriberStoredIcon(symbol: MeetingTemplates.customIconFallback, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
             Text("No custom templates yet.")
                 .font(TranscriberTheme.callout())
@@ -222,8 +221,7 @@ struct MeetingTemplatesManagerView: View {
             HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
                 VStack(alignment: .leading, spacing: rem(4)) {
                     HStack(spacing: rem(6)) {
-                        Image(systemName: template.icon)
-                            .font(.system(size: rem(10)))
+                        TranscriberStoredIcon(symbol: template.icon, size: TranscriberTheme.glyphSmall)
                             .foregroundStyle(TranscriberTheme.accentText)
                         Text(template.name)
                             .font(TranscriberTheme.captionMedium())
@@ -440,8 +438,7 @@ struct MeetingTemplatesManagerView: View {
 
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(spacing: TranscriberTheme.spacing8) {
-                Image(systemName: draftTemplateIcon)
-                    .font(.system(size: rem(13), weight: .medium))
+                TranscriberStoredIcon(symbol: draftTemplateIcon, size: TranscriberTheme.glyphMedium)
                     .foregroundStyle(TranscriberTheme.accentText)
                     .frame(width: rem(24), height: rem(24))
                     .background(TranscriberTheme.accentSubtle)
@@ -456,8 +453,7 @@ struct MeetingTemplatesManagerView: View {
                     Button {
                         draftTemplateIcon = icon.symbolName
                     } label: {
-                        Image(systemName: icon.symbolName)
-                            .font(.system(size: rem(14), weight: .medium))
+                        TranscriberStoredIcon(symbol: icon.symbolName, size: TranscriberTheme.glyphMedium)
                             .foregroundStyle(
                                 draftTemplateIcon == icon.symbolName
                                     ? TranscriberTheme.accentText
@@ -553,8 +549,7 @@ struct MeetingTemplatesManagerView: View {
         let isDestructive = role == .destructive
         Button(action: action) {
             HStack(spacing: rem(6)) {
-                Image(systemName: systemImage)
-                    .font(.system(size: rem(11), weight: .semibold))
+                TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
                 Text(title)
                     .font(TranscriberTheme.font(size: 13, weight: .medium))
                     .lineLimit(1)

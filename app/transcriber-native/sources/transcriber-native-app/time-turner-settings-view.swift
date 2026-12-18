@@ -206,9 +206,9 @@ struct TimeTurnerSetupView: View {
             if step == 0 {
                 Text("Your first turn through time").font(TranscriberTheme.font(.largeTitle))
                 Text("Find the page, conversation or idea you saw earlier—without remembering where it was.").font(TranscriberTheme.font(.title3)).foregroundStyle(.secondary)
-                Label("Snapshots of your focused window, with searchable text", systemImage: "macwindow")
-                Label("Stored on this Mac, with a storage limit", systemImage: "internaldrive")
-                Label("Pause anytime and choose apps to exclude", systemImage: "hand.raised")
+                Label { Text("Snapshots of your focused window, with searchable text") } icon: { TranscriberIcon(.appWindow, size: TranscriberTheme.glyphMedium) }
+                Label { Text("Stored on this Mac, with a storage limit") } icon: { TranscriberIcon(.hardDrives, size: TranscriberTheme.glyphMedium) }
+                Label { Text("Pause anytime and choose apps to exclude") } icon: { TranscriberIcon(.handPalm, size: TranscriberTheme.glyphMedium) }
                 Text("This enables ongoing screen history, separate from dictation context or meeting recordings. Nothing is captured until you choose Start Time Turner.").font(TranscriberTheme.font(.callout)).foregroundStyle(.secondary)
             } else if step == 1 {
                 Text(ready ? "You're already set" : "A couple of permissions").font(TranscriberTheme.font(.title))
@@ -295,7 +295,7 @@ struct TimeTurnerSetupView: View {
     }
     private func permissionRow(_ permission: FeaturePermission, detail: String, granted: Bool, request: @escaping () -> Void) -> some View {
         HStack {
-            Image(systemName: granted ? "checkmark.circle.fill" : "circle").foregroundStyle(granted ? TranscriberTheme.successText : Color.secondary)
+            TranscriberIcon(granted ? .checkCircle : .circle, size: TranscriberTheme.glyphMedium, weight: granted ? .state : .line).foregroundStyle(granted ? TranscriberTheme.successText : Color.secondary)
             VStack(alignment: .leading) { Text(permission.rawValue).bold(); Text(detail).font(TranscriberTheme.font(.caption)).foregroundStyle(.secondary) }
             Spacer()
             if granted { Text("Allowed").font(TranscriberTheme.font(.caption)) }

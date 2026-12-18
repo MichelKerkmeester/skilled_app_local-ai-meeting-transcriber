@@ -28,7 +28,7 @@ struct MeetingPreparationBanner: View {
             Spacer(minLength: TranscriberTheme.spacing12)
 
             Button(action: onCancel) {
-                Label("Cancel", systemImage: "xmark.circle")
+                Label { Text("Cancel") } icon: { TranscriberIcon(.xCircle, size: TranscriberTheme.glyphMedium) }
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .padding(.horizontal, rem(8))

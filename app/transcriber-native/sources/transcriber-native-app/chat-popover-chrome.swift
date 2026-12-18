@@ -120,7 +120,7 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
         HStack(spacing: metrics.headerSpacing) {
             leading
             ChatHeaderIconButton(help: "Start a new conversation", accessibilityLabel: ChatPopoverCopy.newChat, action: onNewChat) {
-                AIIcon(.squarePen, size: TranscriberTheme.iconLarge)
+                TranscriberIcon(.notePencil, size: TranscriberTheme.glyphMedium)
             }
             .disabled(isBusy)
             VStack(alignment: .leading, spacing: metrics.titleSpacing) {
@@ -158,7 +158,7 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
             Spacer(minLength: metrics.rem(4))
             ChatHeaderIconButton(help: "Find in chat (⇧⌘F)", accessibilityLabel: ChatPopoverCopy.searchLabel,
                                  identifier: ChatPopoverIdentifiers.find, action: onSearch) {
-                AIIcon(.search, size: TranscriberTheme.iconLarge)
+                TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphMedium)
             }
             HStack(spacing: 0) {
                 skills
@@ -169,7 +169,7 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
                     .accessibilityHidden(true)
                 ChatHeaderIconButton(help: ChatPopoverCopy.settingsHelp, accessibilityLabel: ChatPopoverCopy.settingsLabel,
                                      filled: settingsOpen, action: onSettings) {
-                    AIIcon(.slidersHorizontal, size: TranscriberTheme.iconLarge)
+                    TranscriberIcon(.slidersHorizontal, size: TranscriberTheme.glyphMedium)
                 }
                 .accessibilityValue(settingsOpen ? "Open" : "Closed")
             }
@@ -193,8 +193,7 @@ struct ChatSkillsButtonLabel: View {
 
     var body: some View {
         let metrics = ChatPopoverMetrics.live
-        Image(systemName: "sparkles")
-            .font(.system(size: TranscriberTheme.iconLarge))
+        TranscriberIcon(.sparkle, size: TranscriberTheme.glyphLarge)
             .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
             .frame(width: metrics.controlSize, height: metrics.controlSize)
             .background(isOpen ? TranscriberTheme.surfaceSelected : (hovering && isEnabled ? TranscriberTheme.backgroundHover : Color.clear),
@@ -379,8 +378,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         // nothing to send keeps its arrow on the soft chip fill instead of fading the whole tile.
         if isBusy {
             Button(action: onStop) {
-                Image(systemName: "stop.fill")
-                    .font(.system(size: TranscriberTheme.iconSmall, weight: .semibold))
+                TranscriberIcon(.stop, size: TranscriberTheme.glyphSmall, weight: .state)
                     .foregroundStyle(TranscriberTheme.onAccent)
                     .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
                     .background(TranscriberTheme.accent, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
@@ -391,8 +389,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
             .accessibilityLabel(ChatPopoverCopy.stopLabel)
         } else {
             Button(action: onSend) {
-                Image(systemName: "arrow.up")
-                    .font(.system(size: TranscriberTheme.iconSmall, weight: .semibold))
+                TranscriberIcon(.arrowUp, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(canSend ? TranscriberTheme.onAccent : TranscriberTheme.textTertiary)
                     .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
                     .background(canSend ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary,
@@ -412,7 +409,7 @@ struct ChatComposerPlusLabel: View {
     let size: CGFloat
 
     var body: some View {
-        TranscriberMenuIconLabel(size: size, image: Image(systemName: "plus"))
+        TranscriberMenuIconLabel(size: size, icon: .plus)
     }
 }
 

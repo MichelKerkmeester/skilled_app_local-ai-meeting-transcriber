@@ -20,8 +20,7 @@ struct TranscriberEmptyState<Action: View>: View {
 
     var body: some View {
         VStack(spacing: TranscriberTheme.spacing12) {
-            Image(systemName: symbol)
-                .font(.system(size: rem(28), weight: .regular))
+            TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphDisplay, weight: .display)
                 .foregroundStyle(TranscriberTheme.textTertiary)
 
             Text(title)

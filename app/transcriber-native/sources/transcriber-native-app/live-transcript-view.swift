@@ -297,7 +297,7 @@ struct LiveTranscriptView: View {
                             refreshPresentation()
                             proxy.scrollTo(topID, anchor: .top)
                         } label: {
-                            Label("New messages", systemImage: "arrow.up")
+                            Label { Text("New messages") } icon: { TranscriberIcon(.arrowUp, size: TranscriberTheme.glyphMedium) }
                                 .font(m.callout())
                                 .padding(.horizontal, m.spacing12)
                                 .frame(minHeight: m.rem(28))
@@ -310,8 +310,7 @@ struct LiveTranscriptView: View {
 
             Button(action: copyTranscript) {
                 HStack(spacing: m.rem(6)) {
-                    Image(systemName: didCopy ? "checkmark" : "doc.on.doc")
-                        .font(.system(size: m.rem(11), weight: .semibold))
+                    TranscriberIcon((didCopy) ? .check : .copy, size: TranscriberTheme.glyphSmall)
                     Text(didCopy ? "Copied" : "Copy")
                         .font(m.font(size: 12, weight: .semibold))
                 }

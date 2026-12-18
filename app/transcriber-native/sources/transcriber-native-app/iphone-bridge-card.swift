@@ -241,7 +241,7 @@ struct IPhoneBridgeCard: View {
             RotatingSyncIcon(
                 systemName: bridgeIcon,
                 isAnimating: bridgeSyncIconIsAnimating,
-                font: .system(size: rem(11), weight: .semibold)
+                size: TranscriberTheme.glyphSmall
             )
             .foregroundStyle(bridgeIconColor)
             .accessibilityHidden(true)
@@ -268,7 +268,7 @@ struct IPhoneBridgeCard: View {
             RotatingSyncIcon(
                 systemName: bridgeIcon,
                 isAnimating: bridgeSyncIconIsAnimating,
-                font: .system(size: rem(18), weight: .semibold)
+                size: TranscriberTheme.glyphLarge
             )
             .foregroundStyle(bridgeIconColor)
             .frame(width: rem(28))
@@ -291,7 +291,7 @@ struct IPhoneBridgeCard: View {
                     RotatingSyncIcon(
                         systemName: buttonIcon,
                         isAnimating: buttonIconIsAnimating,
-                        font: .system(size: rem(12), weight: .semibold)
+                        size: TranscriberTheme.glyphSmall
                     )
                 }
                 .font(TranscriberTheme.font(size: 12, weight: .semibold))
@@ -308,8 +308,7 @@ struct IPhoneBridgeCard: View {
             Button {
                 controller.updateConfig { $0.showIOSCompanionPrompt = false }
             } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: rem(11), weight: .semibold))
+                TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: rem(28), height: rem(28))
             }
@@ -566,8 +565,7 @@ struct IPhoneBridgeQRCodeSheet: View {
                 Spacer()
 
                 Button { dismiss() } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: rem(12), weight: .semibold))
+                    TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .frame(width: rem(28), height: rem(28))
                         .background(TranscriberTheme.surfacePrimary)
@@ -584,9 +582,9 @@ struct IPhoneBridgeQRCodeSheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
 
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                    Label("Same iCloud account", systemImage: "icloud")
-                    Label("Text sync only", systemImage: "text.badge.checkmark")
-                    Label("Audio stays local", systemImage: "lock")
+                    Label { Text("Same iCloud account") } icon: { TranscriberIcon(.cloud, size: TranscriberTheme.glyphMedium) }
+                    Label { Text("Text sync only") } icon: { TranscriberIcon(.listChecks, size: TranscriberTheme.glyphMedium, badge: .check) }
+                    Label { Text("Audio stays local") } icon: { TranscriberIcon(.lockSimple, size: TranscriberTheme.glyphMedium) }
                 }
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
@@ -640,8 +638,7 @@ private struct QRCodeImage: View {
                     .resizable()
                     .scaledToFit()
             } else {
-                Image(systemName: "qrcode")
-                    .font(.system(size: rem(96), weight: .regular))
+                TranscriberIcon(.qrCode, size: TranscriberTheme.glyphDisplay, weight: .display)
                     .foregroundStyle(TranscriberTheme.textTertiary)
             }
         }

@@ -719,8 +719,7 @@ struct OnboardingView: View {
     ) -> some View {
         Button(action: action) {
             VStack(spacing: rem(6)) {
-                Image(systemName: icon)
-                    .font(.system(size: rem(20), weight: .medium))
+                TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphLarge)
                 Text(title)
                     .font(TranscriberTheme.font(size: 12, weight: .semibold))
                 Text(subtitle)
@@ -739,8 +738,7 @@ struct OnboardingView: View {
             )
             .overlay(alignment: .topLeading) {
                 if selected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: rem(14), weight: .semibold))
+                    TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state)
                         .foregroundStyle(TranscriberTheme.onAccent)
                         .padding(rem(6))
                         .transition(.scale.combined(with: .opacity))
@@ -780,8 +778,7 @@ struct OnboardingView: View {
                         HStack(spacing: rem(4)) {
                             Text("Other models")
                                 .font(TranscriberTheme.caption())
-                            Image(systemName: showMoreModels ? "chevron.up" : "chevron.down")
-                                .font(.system(size: rem(9), weight: .semibold))
+                            TranscriberIcon((showMoreModels) ? .caretUp : .caretDown, size: TranscriberTheme.glyphSmall)
                         }
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .padding(.horizontal, rem(8))
@@ -883,7 +880,7 @@ struct OnboardingView: View {
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(incompatibilityReason == nil ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
                     if let incompatibilityReason {
-                        Label(incompatibilityReason, systemImage: "exclamationmark.triangle")
+                        Label { Text(incompatibilityReason) } icon: { TranscriberIcon(.warning, size: TranscriberTheme.glyphMedium) }
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textTertiary)
                     }
@@ -1000,8 +997,7 @@ struct OnboardingView: View {
                         .multilineTextAlignment(.center)
                 }
 
-                Image(systemName: step.icon)
-                    .font(.system(size: rem(48), weight: .light))
+                TranscriberStoredIcon(symbol: step.icon, size: TranscriberTheme.glyphDisplay, weight: .display)
                     .foregroundStyle(isConfirmingGrant ? TranscriberTheme.successText : TranscriberTheme.accentText)
                     .frame(height: rem(64))
 
@@ -1018,8 +1014,7 @@ struct OnboardingView: View {
                 } label: {
                     HStack(spacing: rem(6)) {
                         if isConfirmingGrant {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: rem(12), weight: .bold))
+                            TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
                         }
                         Text(permissionButtonTitle(for: step.name, isConfirmingGrant: isConfirmingGrant))
                             .font(TranscriberTheme.font(size: 14, weight: .semibold))
@@ -1103,8 +1098,7 @@ struct OnboardingView: View {
                 }
             } else {
                 VStack(spacing: TranscriberTheme.spacing8) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: rem(48)))
+                    TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphDisplay, weight: .display)
                         .foregroundStyle(TranscriberTheme.successText)
 
                     Text("All permissions granted")
@@ -1203,8 +1197,7 @@ struct OnboardingView: View {
 
     private func permissionRow(icon: String, name: String, description: String, granted: Bool, action: @escaping () -> Void) -> some View {
         HStack(spacing: TranscriberTheme.spacing12) {
-            Image(systemName: icon)
-                .font(.system(size: rem(16), weight: .medium))
+            TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphLarge)
                 .foregroundStyle(TranscriberTheme.accentText)
                 .frame(width: rem(28))
 
@@ -1220,8 +1213,7 @@ struct OnboardingView: View {
             Spacer()
 
             if granted {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: rem(18)))
+                TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphLarge, weight: .state)
                     .foregroundStyle(TranscriberTheme.successText)
                     .transition(.scale.combined(with: .opacity))
             } else {
@@ -1647,8 +1639,7 @@ struct OnboardingView: View {
                         }
                     } else if dictationTestResult == nil {
                         HStack(spacing: rem(6)) {
-                            Image(systemName: "keyboard")
-                                .font(.system(size: rem(14)))
+                            TranscriberIcon(.keyboard, size: TranscriberTheme.glyphMedium)
                             Text("\(isSelectedHotkeyToggle ? "Press" : "Hold") \(selectedHotkey.label) to start")
                                 .font(TranscriberTheme.body())
                         }
@@ -1664,7 +1655,7 @@ struct OnboardingView: View {
 
                     if dictationTestResult != nil {
                         HStack(spacing: rem(6)) {
-                            Image(systemName: "checkmark.circle.fill")
+                            TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state)
                                 .foregroundStyle(TranscriberTheme.successText)
                             Text("Dictation is working!")
                                 .font(TranscriberTheme.body())
@@ -1842,7 +1833,7 @@ struct OnboardingView: View {
                     if let claudeCodeAuthStatus {
                         switch claudeCodeAuthStatus {
                         case .signedIn:
-                            Label("Claude Code is signed in and ready", systemImage: "checkmark.circle.fill")
+                            Label { Text("Claude Code is signed in and ready") } icon: { TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state) }
                                 .foregroundStyle(TranscriberTheme.successText)
                         case .signedOut:
                             if isWaitingForClaudeCodeSignIn {
@@ -1916,8 +1907,7 @@ struct OnboardingView: View {
 
                 if appState.isOpenRouterAuthenticated || openRouterSignInDone {
                     HStack(spacing: rem(6)) {
-                        Image(systemName: "network")
-                            .font(.system(size: rem(13), weight: .semibold))
+                        TranscriberIcon(.shareNetwork, size: TranscriberTheme.glyphMedium)
                         Text("OpenRouter connected")
                             .font(TranscriberTheme.font(size: 13, weight: .medium))
                     }
@@ -1950,8 +1940,7 @@ struct OnboardingView: View {
                         }
                     } label: {
                         HStack(spacing: rem(6)) {
-                            Image(systemName: "network")
-                                .font(.system(size: rem(13), weight: .semibold))
+                            TranscriberIcon(.shareNetwork, size: TranscriberTheme.glyphMedium)
                             Text("Connect OpenRouter")
                                 .font(TranscriberTheme.font(size: 13, weight: .medium))
                         }

@@ -688,8 +688,7 @@ struct MeetingsDetailPane: View {
                 if copiedMeetingID == meeting.id { copiedMeetingID = nil }
             }
         } label: {
-            Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                .font(.system(size: rem(12), weight: .medium))
+            TranscriberIcon((copied) ? .check : .copy, size: TranscriberTheme.glyphSmall)
                 .frame(width: rem(24), height: rem(24))
         }
         .buttonStyle(.transcriber(.quiet))

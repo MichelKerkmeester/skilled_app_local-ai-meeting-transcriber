@@ -43,7 +43,7 @@ You set it in the recap settings under "Automatic recap" and "Generate at".
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/time-turner-daily-schedule.swift` | Shared | line 8: TimeTurnerDailySchedule decides the due slot and the target day |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 12059: configureRecapClock runs the minute loop and checkDailyRecap |
-| `transcriber-native/sources/transcriber-native-app/time-turner-todos-view.swift` | Handler | line 168: RecapScheduleSettings presents the schedule controls |
+| `transcriber-native/sources/transcriber-native-app/time-turner-todos-view.swift` | Handler | line 167: RecapScheduleSettings presents the schedule controls |
 | `transcriber-native/sources/transcriber-native-app/time-turner-recap-view.swift` | Handler | TimeTurnerRecapView hosts the "Daily recap settings" popover |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | declares the "Automatic recap" choices and the "Generate at" menu |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2487: recapSchedule stores the schedule mode |

@@ -583,8 +583,7 @@ extension View {
     ) -> some View {
         HStack(spacing: chrome == .bare ? rem(10) : TranscriberTheme.spacing4) {
             if let leadingSymbol {
-                Image(systemName: leadingSymbol)
-                    .font(.system(size: rem(chrome == .bare ? 14 : 12), weight: chrome == .bare ? .medium : .regular))
+                TranscriberStoredIcon(symbol: leadingSymbol, size: chrome == .bare ? TranscriberTheme.glyphMedium : TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -656,8 +655,7 @@ struct TranscriberBadge: View {
     var body: some View {
         HStack(spacing: rem(3)) {
             if let symbol {
-                Image(systemName: symbol)
-                    .font(TranscriberTheme.font(size: 11, weight: .semibold))
+                TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall)
                     .accessibilityHidden(true)
             }
             Text(text)

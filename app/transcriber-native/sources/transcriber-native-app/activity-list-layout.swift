@@ -449,8 +449,7 @@ struct ActivityNoticeView: View {
             IPhoneBridgeCard(appState: appState, controller: controller, compact: true)
         case .iCloudFailed:
             HStack(spacing: rem(8)) {
-                Image(systemName: "icloud.slash")
-                    .font(.system(size: rem(12), weight: .medium))
+                TranscriberIcon(.cloudSlash, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.warningText)
                     .accessibilityHidden(true)
                 Text("iCloud sync failed")
@@ -478,8 +477,7 @@ struct ActivityNoticeCloseButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "xmark")
-                .font(.system(size: rem(10), weight: .semibold))
+            TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: rem(22), height: rem(22))
                 .contentShape(Rectangle())

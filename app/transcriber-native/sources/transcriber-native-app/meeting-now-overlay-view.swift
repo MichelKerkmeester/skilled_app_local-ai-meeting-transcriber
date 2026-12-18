@@ -274,8 +274,7 @@ struct MeetingNowOverlay: View {
                 onAction(primaryAction)
             } label: {
                 HStack(spacing: TranscriberTheme.spacing6) {
-                    Image(systemName: primaryAction.symbolName)
-                        .font(.system(size: TranscriberTheme.iconMedium, weight: .semibold))
+                    TranscriberStoredIcon(symbol: primaryAction.symbolName, size: TranscriberTheme.glyphMedium)
                     Text(primaryAction.buttonLabel)
                         .font(TranscriberTheme.headline())
                 }
@@ -295,12 +294,11 @@ struct MeetingNowOverlay: View {
                         Button {
                             onAction(action)
                         } label: {
-                            Label(action.buttonLabel, systemImage: action.symbolName)
+                            Label { Text(action.buttonLabel) } icon: { TranscriberStoredIcon(symbol: action.symbolName, size: TranscriberTheme.glyphMedium) }
                         }
                     }
                 } label: {
                     TranscriberTheme.menuLabelSymbol("chevron.down")
-                        .font(.system(size: TranscriberTheme.iconSmall, weight: .semibold))
                         .foregroundStyle(TranscriberTheme.onAccent)
                         .padding(.horizontal, TranscriberTheme.spacing8)
                         .frame(minHeight: TranscriberTheme.controlHeight)

@@ -235,7 +235,7 @@ struct PeopleView: View {
                             scope = option
                         } label: {
                             if scope == option {
-                                Label(option.label, systemImage: "checkmark")
+                                Label { Text(option.label) } icon: { TranscriberIcon(.check, size: TranscriberTheme.glyphMedium) }
                             } else {
                                 Text(option.label)
                             }
@@ -276,8 +276,7 @@ struct PeopleView: View {
 
     private var noMatch: some View {
         VStack(spacing: TranscriberTheme.spacing12) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: rem(40), weight: .thin))
+            TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphDisplay, weight: .display)
                 .foregroundStyle(TranscriberTheme.textTertiary)
             Text("No matching people")
                 .font(TranscriberTheme.title3())
@@ -871,8 +870,7 @@ struct PeopleView: View {
 
     private var emptyVoices: some View {
         VStack(spacing: TranscriberTheme.spacing16) {
-            Image(systemName: "person.wave.2")
-                .font(.system(size: rem(22), weight: .regular))
+            TranscriberIcon(.userSound, size: TranscriberTheme.glyphLarge)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .frame(width: rem(56), height: rem(56))
                 .background(TranscriberTheme.backgroundBase, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge))
@@ -1225,8 +1223,7 @@ struct PeopleErrorLine: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: rem(11), weight: .semibold))
+            TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state)
                 .accessibilityHidden(true)
             Text(message)
                 .font(TranscriberTheme.captionMedium())

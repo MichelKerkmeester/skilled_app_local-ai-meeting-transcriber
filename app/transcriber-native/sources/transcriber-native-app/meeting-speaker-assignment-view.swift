@@ -553,8 +553,7 @@ struct MeetingSpeakerAssignmentView: View {
             HStack(spacing: TranscriberTheme.spacing8) {
                 if showsCheckColumn {
                     // A fixed slot keeps every name on one edge whether or not its row is current.
-                    Image(systemName: "checkmark")
-                        .font(.system(size: rem(11), weight: .semibold))
+                    TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.accentText)
                         .opacity(isCurrent ? 1 : 0)
                         .frame(width: rem(12))
@@ -567,8 +566,7 @@ struct MeetingSpeakerAssignmentView: View {
                     .truncationMode(.tail)
                 Spacer(minLength: TranscriberTheme.spacing8)
                 if isHighlighted {
-                    Image(systemName: "return")
-                        .font(.system(size: rem(11), weight: .semibold))
+                    TranscriberIcon(.arrowElbowDownLeft, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .accessibilityHidden(true)
                 }
@@ -610,8 +608,7 @@ struct MeetingSpeakerAssignmentView: View {
                     .truncationMode(.tail)
                 Spacer(minLength: TranscriberTheme.spacing8)
                 if isHighlighted {
-                    Image(systemName: "return")
-                        .font(.system(size: rem(11), weight: .semibold))
+                    TranscriberIcon(.arrowElbowDownLeft, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .accessibilityHidden(true)
                 }
@@ -856,8 +853,7 @@ struct MeetingSpeakerChipLabel: View {
 
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing4) {
-            Image(systemName: isNamed ? "person.fill" : "person.crop.circle.badge.questionmark")
-                .font(.system(size: rem(10)))
+            TranscriberIcon((isNamed) ? .user : .userCircleDashed, size: TranscriberTheme.glyphSmall, weight: (isNamed) ? .state : .line)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
             Text(title)
@@ -865,15 +861,13 @@ struct MeetingSpeakerChipLabel: View {
                 .foregroundStyle(isNamed ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                 .lineLimit(1)
             if isVoiceName {
-                Image(systemName: "waveform")
-                    .font(.system(size: rem(9)))
+                TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .help("Named from a stored voice")
                     .accessibilityLabel("Named from a stored voice")
             }
             if isAssignable {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: rem(8), weight: .semibold))
+                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -931,8 +925,7 @@ struct MeetingSpeakerSuggestionChips: View {
             Button {
                 Task { await model.accept(label: row.speakerLabel, route: row.route, personID: row.personID) }
             } label: {
-                Image(systemName: "checkmark")
-                    .font(.system(size: rem(11), weight: .semibold))
+                TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.accentText)
                     .frame(width: rem(28), height: rem(28))
                     .contentShape(Rectangle())
@@ -943,8 +936,7 @@ struct MeetingSpeakerSuggestionChips: View {
             Button {
                 Task { await model.reject(label: row.speakerLabel, personID: row.personID, route: row.route) }
             } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: rem(11), weight: .semibold))
+                TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.accentText)
                     .frame(width: rem(28), height: rem(28))
                     .contentShape(Rectangle())

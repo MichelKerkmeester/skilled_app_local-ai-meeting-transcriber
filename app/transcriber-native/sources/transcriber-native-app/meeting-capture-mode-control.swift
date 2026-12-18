@@ -207,8 +207,7 @@ struct MeetingCaptureModeSwitch: View {
             guard option != mode else { return }
             onSelect(option)
         } label: {
-            Image(systemName: MeetingCaptureModeControl.symbol(for: option))
-                .font(.system(size: symbolSize, weight: .semibold))
+            TranscriberStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: option), size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(ink(selected: isSelected))
                 .frame(width: segmentSize.width, height: segmentSize.height)
                 .transcriberSelectionOutline(isSelected, radius: radius)

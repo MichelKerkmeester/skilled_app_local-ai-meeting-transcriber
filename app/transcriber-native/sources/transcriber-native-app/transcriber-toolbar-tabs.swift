@@ -137,8 +137,7 @@ struct TranscriberToolbarTabButton<ID: Hashable>: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: rem(TranscriberToolbarTabsMetrics.iconLabelSpacing)) {
-                Image(systemName: tab.symbol)
-                    .font(.system(size: rem(TranscriberToolbarTabsMetrics.iconSize), weight: .medium))
+                TranscriberStoredIcon(symbol: tab.symbol, size: TranscriberTheme.glyphMedium)
                     .frame(height: rem(TranscriberToolbarTabsMetrics.iconSize + TranscriberToolbarTabsMetrics.iconRowExtra))
                     .overlay(alignment: .topTrailing) { badge }
                     .accessibilityHidden(true)

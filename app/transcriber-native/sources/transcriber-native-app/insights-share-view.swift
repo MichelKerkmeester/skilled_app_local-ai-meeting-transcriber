@@ -68,7 +68,7 @@ struct InsightsShareSheet: View {
 
             if let saveErrorMessage {
                 HStack(alignment: .top, spacing: rem(10)) {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    TranscriberIcon(.warning, size: TranscriberTheme.glyphMedium, weight: .state)
                         .foregroundStyle(TranscriberTheme.destructiveText)
                     VStack(alignment: .leading, spacing: rem(2)) {
                         Text("The image couldn’t be saved")
@@ -83,7 +83,7 @@ struct InsightsShareSheet: View {
                     Button {
                         self.saveErrorMessage = nil
                     } label: {
-                        Image(systemName: "xmark")
+                        TranscriberIcon(.x, size: TranscriberTheme.glyphMedium)
                             .frame(width: rem(28), height: rem(28))
                     }
                     .buttonStyle(.transcriber(.quiet))
@@ -99,20 +99,20 @@ struct InsightsShareSheet: View {
                 Button {
                     copyImage()
                 } label: {
-                    Label("Copy Image", systemImage: "doc.on.doc")
+                    Label { Text("Copy Image") } icon: { TranscriberIcon(.copy, size: TranscriberTheme.glyphMedium) }
                 }
                 .keyboardShortcut("c", modifiers: [.command, .shift])
 
                 Button {
                     saveImage()
                 } label: {
-                    Label("Save PNG", systemImage: "arrow.down.to.line")
+                    Label { Text("Save PNG") } icon: { TranscriberIcon(.arrowLineDown, size: TranscriberTheme.glyphMedium) }
                 }
 
                 Button {
                     shareImage()
                 } label: {
-                    Label("Share…", systemImage: "square.and.arrow.up")
+                    Label { Text("Share…") } icon: { TranscriberIcon(.export, size: TranscriberTheme.glyphMedium) }
                         .font(TranscriberTheme.font(size: 12, weight: .semibold))
                         .padding(.horizontal, TranscriberTheme.spacing12)
                         .frame(minHeight: rem(28))
@@ -122,7 +122,7 @@ struct InsightsShareSheet: View {
                 Spacer()
 
                 if let confirmation {
-                    Label(confirmation, systemImage: "checkmark.circle.fill")
+                    Label { Text(confirmation) } icon: { TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state) }
                         .font(TranscriberTheme.font(size: 12, weight: .medium))
                         .foregroundStyle(.secondary)
                         .transition(.opacity)

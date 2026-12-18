@@ -171,8 +171,7 @@ struct AgentTerminalSetupView: View {
     // MARK: - 5. HEADER
     private var header: some View {
         VStack(spacing: TranscriberTheme.spacing16) {
-            Image(systemName: "terminal")
-                .font(.system(size: rem(24), weight: .regular))
+            TranscriberIcon(.terminalWindow, size: TranscriberTheme.glyphDisplay, weight: .display)
                 .foregroundStyle(TranscriberTheme.accentText)
                 .frame(width: rem(56), height: rem(56))
                 .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge))
@@ -286,8 +285,7 @@ struct AgentTerminalSetupView: View {
     /// The glyph stays neutral in every state: whether a step is done is said in words below it,
     /// so the words alone carry it even when accent and secondary text are close in lightness.
     private func rowIcon(_ symbol: String) -> some View {
-        Image(systemName: symbol)
-            .font(.system(size: rem(14), weight: .medium))
+        TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphMedium)
             .foregroundStyle(TranscriberTheme.textSecondary)
             .frame(width: Self.iconSize, height: Self.iconSize)
             .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
@@ -349,8 +347,7 @@ struct AgentTerminalSetupView: View {
     // MARK: - 7. NOTICE
     private func noticeLine(_ notice: AgentTerminalNotice) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing12) {
-            Image(systemName: notice.isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                .font(.system(size: rem(12), weight: .semibold))
+            TranscriberIcon((notice.isError) ? .warning : .checkCircle, size: TranscriberTheme.glyphSmall, weight: .state)
                 .frame(width: Self.iconSize)
                 .accessibilityHidden(true)
             Text(notice.message)
@@ -379,8 +376,7 @@ struct AgentTerminalSetupView: View {
         VStack(spacing: TranscriberTheme.spacing8) {
             Button(action: onStart) {
                 HStack(spacing: rem(6)) {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: rem(11), weight: .semibold))
+                    TranscriberIcon(.play, size: TranscriberTheme.glyphSmall, weight: .state)
                     Text("Start")
                         .font(TranscriberTheme.font(size: 14, weight: .medium))
                 }
@@ -412,8 +408,7 @@ struct AgentTerminalExitedBar: View {
 
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            Image(systemName: "stop.circle")
-                .font(.system(size: rem(13), weight: .medium))
+            TranscriberIcon(.stopCircle, size: TranscriberTheme.glyphMedium)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
             Text(code.map { "The shell ended with exit code \($0)." } ?? "The shell ended.")
@@ -424,8 +419,7 @@ struct AgentTerminalExitedBar: View {
             Spacer(minLength: TranscriberTheme.spacing12)
             Button(action: onRestart) {
                 HStack(spacing: rem(6)) {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.system(size: rem(11), weight: .semibold))
+                    TranscriberIcon(.arrowClockwise, size: TranscriberTheme.glyphSmall)
                     Text("Restart")
                         .font(TranscriberTheme.font(size: 12, weight: .medium))
                 }

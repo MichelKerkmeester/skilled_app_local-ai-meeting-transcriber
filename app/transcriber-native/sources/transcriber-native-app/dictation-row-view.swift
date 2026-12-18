@@ -100,8 +100,7 @@ struct TimelineRowActionButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: rem(12)))
+            TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(color)
                 .frame(width: rem(28), height: rem(28))
         }

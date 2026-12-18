@@ -189,8 +189,7 @@ struct MeetingsColumn: View {
                             accessibilityIdentifier: "meetings.column.search") {
                 if let onHide {
                     Button(action: onHide) {
-                        Image(systemName: MeetingsColumnLogic.toggleSymbol)
-                            .font(.system(size: rem(12), weight: .medium))
+                        TranscriberStoredIcon(symbol: MeetingsColumnLogic.toggleSymbol, size: TranscriberTheme.glyphSmall)
                             .frame(width: rem(24), height: rem(24))
                     }
                     .buttonStyle(.transcriber(.quiet))

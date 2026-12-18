@@ -103,11 +103,11 @@ struct ComputerUseQuestionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("Your answer", systemImage: "questionmark.bubble")
+                Label { Text("Your answer") } icon: { TranscriberIcon(.question, size: TranscriberTheme.glyphSmall, badge: .chat) }
                     .font(TranscriberTheme.fixed.caption()).foregroundStyle(.white.opacity(0.65))
                 Spacer()
                 if let onCollapse {
-                    Button(action: onCollapse) { Image(systemName: "chevron.up") }
+                    Button(action: onCollapse) { TranscriberIcon(.caretUp, size: TranscriberTheme.glyphSmall) }
                         .accessibilityLabel("Collapse question")
                 }
             }

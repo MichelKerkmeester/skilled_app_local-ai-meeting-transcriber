@@ -228,8 +228,7 @@ struct DictationsView: View {
             controller.toggleVoiceNoteRecording()
         } label: {
             HStack(spacing: rem(6)) {
-                Image(systemName: isRecording ? "stop.fill" : "mic.fill")
-                    .font(.system(size: rem(11), weight: .semibold))
+                TranscriberIcon((isRecording) ? .stop : .microphone, size: TranscriberTheme.glyphSmall, weight: .state)
                 Text(isRecording ? "Stop Voice Note" : "Record Voice Note")
                     .font(TranscriberTheme.font(size: 12, weight: .semibold))
             }
@@ -250,7 +249,7 @@ struct DictationsView: View {
                     HStack {
                         Text(filter.label)
                         if selectedFilter == filter {
-                            Image(systemName: "checkmark")
+                            TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
                         }
                     }
                 }
@@ -323,8 +322,7 @@ struct DictationsView: View {
     private var emptyState: some View {
         VStack(spacing: TranscriberTheme.spacing12) {
             Spacer()
-            Image(systemName: isSearching ? "magnifyingglass" : "mic.badge.plus")
-                .font(.system(size: rem(40), weight: .thin))
+            TranscriberIcon(isSearching ? .magnifyingGlass : .microphone, size: TranscriberTheme.glyphDisplay, weight: .display, badge: isSearching ? .none : .plus)
                 .foregroundStyle(TranscriberTheme.textTertiary)
             Text(isSearching ? "No matching dictations" : emptyStateTitle)
                 .font(TranscriberTheme.title3())

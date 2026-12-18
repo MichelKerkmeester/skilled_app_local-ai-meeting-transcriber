@@ -138,8 +138,7 @@ struct TranscriberTableHeader<Key: Hashable>: View {
             Text(column.title)
                 .lineLimit(1)
             if isActive && column.isSortable {
-                Image(systemName: ascending ? "arrow.up" : "arrow.down")
-                    .font(.system(size: rem(8), weight: .bold))
+                TranscriberIcon((ascending) ? .arrowUp : .arrowDown, size: TranscriberTheme.glyphSmall)
                     .accessibilityHidden(true)
             }
         }
@@ -296,8 +295,7 @@ struct TranscriberTableDisclosure: View {
 
     var body: some View {
         Button(action: onToggle) {
-            Image(systemName: "chevron.right")
-                .font(.system(size: rem(9), weight: .bold))
+            TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .rotationEffect(.degrees(isExpanded ? 90 : 0))
                 .frame(width: TranscriberTableDisclosure.width, height: rem(TranscriberInlineTableMetrics.cellHeight))

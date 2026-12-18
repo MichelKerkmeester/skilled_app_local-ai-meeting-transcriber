@@ -59,8 +59,7 @@ struct DictionarySelectionToggle: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: isOn ? "checkmark.square.fill" : "square")
-                .font(.system(size: rem(14)))
+            TranscriberIcon((isOn) ? .checkSquare : .square, size: TranscriberTheme.glyphMedium, weight: (isOn) ? .state : .line)
                 .foregroundStyle(isOn ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
                 .frame(width: DictionaryBrowserMetrics.selectionWidth, height: DictionaryBrowserMetrics.selectionWidth)
                 .contentShape(Rectangle())
@@ -107,8 +106,7 @@ struct DictionaryTagEditor: View {
                             Button {
                                 onRemove(tag)
                             } label: {
-                                Image(systemName: "xmark")
-                                    .font(.system(size: rem(9), weight: .bold))
+                                TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                                     .foregroundStyle(TranscriberTheme.textTertiary)
                             }
                             .buttonStyle(.plain)
@@ -167,8 +165,7 @@ struct DictionaryFilterEmptyState: View {
 
     var body: some View {
         VStack(spacing: TranscriberTheme.spacing16) {
-            Image(systemName: "line.3.horizontal.decrease")
-                .font(.system(size: rem(18), weight: .medium))
+            TranscriberIcon(.funnelSimple, size: TranscriberTheme.glyphLarge)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .frame(width: rem(40), height: rem(40))
                 .background(TranscriberTheme.surfacePrimary)

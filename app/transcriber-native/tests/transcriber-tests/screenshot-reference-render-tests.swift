@@ -2633,6 +2633,37 @@ enum ComponentCatalog {
                     row("monospaced") { TranscriberBadge(text: "MBP-14", monospaced: true) }
                 })
             },
+            gallery("phosphor-icons", "Phosphor glyphs at the four glyph sizes and three weights, with composed badges") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("sizes") {
+                        HStack(spacing: 16) {
+                            TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphSmall)
+                            TranscriberIcon(.folderSimple, size: TranscriberTheme.glyphMedium)
+                            TranscriberIcon(.microphone, size: TranscriberTheme.glyphLarge)
+                            TranscriberIcon(.waveform, size: TranscriberTheme.glyphDisplay, weight: .display)
+                        }
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                    }
+                    row("weights") {
+                        HStack(spacing: 16) {
+                            TranscriberIcon(.check, size: TranscriberTheme.glyphLarge)
+                            TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphLarge, weight: .state)
+                            TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphDisplay, weight: .display)
+                        }
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                    }
+                    row("badges") {
+                        HStack(spacing: 16) {
+                            TranscriberIcon(.microphone, size: TranscriberTheme.glyphLarge, badge: .plus)
+                            TranscriberIcon(.waveform, size: TranscriberTheme.glyphLarge, badge: .warning)
+                            TranscriberIcon(.folderSimple, size: TranscriberTheme.glyphLarge, badge: .gear)
+                            TranscriberIcon(.clock, size: TranscriberTheme.glyphLarge, badge: .questionMark)
+                            TranscriberIcon(.scan, size: TranscriberTheme.glyphLarge, badge: .text)
+                        }
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                    }
+                })
+            },
             gallery("chip", "Filter chips on and off") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("on") { Button {} label: { Text("Clients").padding(.horizontal, 10).frame(minHeight: 26) }.buttonStyle(.transcriber(.tinted, shape: .capsule)).transcriberSelectionOutline(true, radius: 13) }

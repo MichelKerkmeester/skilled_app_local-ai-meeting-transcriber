@@ -84,8 +84,7 @@ private struct StatCard: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: TranscriberTheme.spacing8) {
-                Image(systemName: icon)
-                    .font(.system(size: rem(20)))
+                TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphLarge)
                     .foregroundStyle(iconColor)
                 Text(value)
                     .font(TranscriberTheme.title2())

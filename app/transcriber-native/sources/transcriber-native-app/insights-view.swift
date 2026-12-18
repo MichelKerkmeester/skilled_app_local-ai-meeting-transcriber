@@ -49,7 +49,7 @@ struct InsightsView: View {
                     Group {
                         if let snapshot {
                             if let errorMessage {
-                                Label("Couldn’t refresh: \(errorMessage) Showing the previous results.", systemImage: "exclamationmark.triangle")
+                                Label { Text("Couldn’t refresh: \(errorMessage) Showing the previous results.") } icon: { TranscriberIcon(.warning, size: TranscriberTheme.glyphMedium) }
                                     .font(TranscriberTheme.caption())
                                     .foregroundStyle(TranscriberTheme.warningText)
                             }
@@ -108,7 +108,7 @@ struct InsightsView: View {
     private var headerIdentity: some View {
         HStack(spacing: rem(16)) {
             Button(action: onBack) {
-                Label(backLabel, systemImage: "chevron.left")
+                Label { Text(backLabel) } icon: { TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphMedium) }
                     .padding(.horizontal, rem(8))
                     .frame(minHeight: rem(32))
                     .contentShape(Rectangle())
@@ -175,7 +175,7 @@ struct InsightsView: View {
                 if isRefreshing {
                     ProgressView().controlSize(TranscriberTheme.controlSize(.small))
                 } else {
-                    Image(systemName: "arrow.clockwise")
+                    TranscriberIcon(.arrowClockwise, size: TranscriberTheme.glyphMedium)
                 }
             }
             .frame(width: rem(32), height: rem(32))
@@ -191,7 +191,7 @@ struct InsightsView: View {
         Button {
             isSharing = true
         } label: {
-            Label("Share", systemImage: "square.and.arrow.up")
+            Label { Text("Share") } icon: { TranscriberIcon(.export, size: TranscriberTheme.glyphMedium) }
                 .labelStyle(.titleAndIcon)
                 .font(TranscriberTheme.font(size: 12, weight: .semibold))
                 .padding(.horizontal, TranscriberTheme.spacing12)
@@ -555,8 +555,7 @@ struct InsightsView: View {
 
     private func errorState(_ message: String) -> some View {
         VStack(spacing: rem(16)) {
-            Image(systemName: "waveform.badge.exclamationmark")
-                .font(.system(size: rem(34), weight: .light))
+            TranscriberIcon(.waveform, size: TranscriberTheme.glyphDisplay, weight: .display, badge: .warning)
                 .foregroundStyle(TranscriberTheme.accentText)
             Text("Insights could not be calculated")
                 .font(TranscriberTheme.title3())
@@ -683,8 +682,7 @@ private struct InsightsLoadingStatus: View {
                 .foregroundStyle(InsightsPalette.secondaryText)
             }
             Spacer()
-            Image(systemName: "lock.shield.fill")
-                .font(.system(size: rem(17), weight: .medium))
+            TranscriberIcon(.shieldCheck, size: TranscriberTheme.glyphLarge, weight: .state)
                 .foregroundStyle(TranscriberTheme.accentText)
         }
         .padding(.horizontal, rem(20))
@@ -957,7 +955,7 @@ private struct WordCloudPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: rem(16)) {
-            Label(title, systemImage: icon)
+            Label { Text(title) } icon: { TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium) }
                 .font(TranscriberTheme.font(size: 11, weight: .medium))
                 .tracking(rem(1.5))
                 .foregroundStyle(InsightsPalette.tertiaryText)

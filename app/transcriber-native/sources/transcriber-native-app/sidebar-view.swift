@@ -19,8 +19,7 @@ struct SidebarToggleButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "sidebar.left")
-                .font(.system(size: rem(13), weight: .medium))
+            TranscriberIcon(.sidebarSimple, size: TranscriberTheme.glyphMedium)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: rem(26), height: rem(26))
                 .contentShape(Rectangle())
@@ -137,7 +136,7 @@ struct SidebarView: View {
                 .padding(.bottom, TranscriberTheme.spacing12)
 
             Button { appState.globalSearchPresented = true } label: {
-                Image(systemName: "magnifyingglass").frame(width: rem(36), height: rem(32))
+                TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphMedium).frame(width: rem(36), height: rem(32))
             }.buttonStyle(.transcriber(.quiet)).help("Search all history (⌘F)")
                 .accessibilityLabel("Search all history")
                 .featureTourTarget(.searchSidebar)
@@ -196,9 +195,8 @@ struct SidebarView: View {
             Group {
                 if tab == .vidshots { VidshotIcon().frame(width: rem(16), height: rem(16)) }
                 else if tab == .timeTurner { Image(nsImage: TimeTurnerIcon.image(scale: TranscriberTheme.zoom.factor)) }
-                else { Image(systemName: icon) }
+                else { TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphLarge) }
             }
-                .font(.system(size: rem(16), weight: .medium))
                 .foregroundStyle(appState.selectedTab == tab ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
                 .frame(width: rem(40), height: rem(36))
                 .background(Color.clear)
@@ -429,8 +427,7 @@ struct SidebarView: View {
     private var searchBar: some View {
         Button { appState.globalSearchPresented = true } label: {
             HStack(spacing: rem(8)) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: rem(13), weight: .medium))
+                TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphMedium)
                     .frame(width: sidebarIconColumnWidth)
                 Text("Search")
                     .font(TranscriberTheme.font(size: 13))
@@ -474,8 +471,7 @@ struct SidebarView: View {
                     controller.showMeetingsHome()
                 } label: {
                     HStack(spacing: rem(8)) {
-                        Image(systemName: "person.wave.2")
-                            .font(.system(size: rem(14), weight: .medium))
+                        TranscriberIcon(.userSound, size: TranscriberTheme.glyphMedium)
                             .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
                             .frame(width: sidebarIconColumnWidth)
                         Text("Meetings")
@@ -531,8 +527,7 @@ struct SidebarView: View {
                             meetingsExpanded.toggle()
                         }
                     } label: {
-                        Image(systemName: meetingsExpanded ? "chevron.down" : "chevron.right")
-                            .font(.system(size: rem(11), weight: .semibold))
+                        TranscriberIcon((meetingsExpanded) ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
                             .foregroundStyle(isSelected ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
                             .frame(width: meetingsHeaderActionWidth)
                             .frame(maxHeight: .infinity)
@@ -542,8 +537,7 @@ struct SidebarView: View {
                     .accessibilityLabel(meetingsExpanded ? "Collapse meeting folders" : "Expand meeting folders")
 
                     Button(action: createNewFolder) {
-                        Image(systemName: "folder.badge.plus")
-                            .font(.system(size: rem(11), weight: .medium))
+                        TranscriberIcon(.folderSimplePlus, size: TranscriberTheme.glyphSmall)
                             .foregroundStyle(isSelected ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
                             .frame(width: meetingsHeaderActionWidth)
                             // The trailing inset belongs to this target rather than a dead margin;
@@ -649,8 +643,7 @@ struct SidebarView: View {
             HStack(spacing: TranscriberTheme.spacing8) {
                 Group {
                     if appState.modelPreparationIsComplete {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: rem(15), weight: .semibold))
+                        TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state)
                             .foregroundStyle(TranscriberTheme.successText)
                     } else if appState.isModelPreparingAfterDownload || appState.modelPreparationProgress == nil {
                         ProgressView()
@@ -698,8 +691,7 @@ struct SidebarView: View {
     @ViewBuilder
     private func updateBadge(_ updateCTA: UpdateCTA) -> some View {
         HStack(spacing: rem(4)) {
-            Image(systemName: updateCTA.icon)
-                .font(.system(size: rem(9), weight: .bold))
+            TranscriberStoredIcon(symbol: updateCTA.icon, size: TranscriberTheme.glyphSmall)
             Text(updateCTA.label)
                 .font(TranscriberTheme.font(size: 11, weight: .bold))
                 .lineLimit(1)
@@ -742,9 +734,8 @@ struct SidebarView: View {
                 Group {
                     if tab == .vidshots { VidshotIcon().frame(width: rem(14), height: rem(14)) }
                     else if tab == .timeTurner { Image(nsImage: TimeTurnerIcon.image(scale: TranscriberTheme.zoom.factor)) }
-                    else { Image(systemName: icon) }
+                    else { TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium) }
                 }
-                    .font(.system(size: rem(13), weight: .medium))
                     .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
                     .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)
                 Text(label)
@@ -780,8 +771,7 @@ struct SidebarView: View {
     private var settingsFootItem: some View {
         Button(action: openSettingsFromSidebar) {
             HStack(spacing: rem(8)) {
-                Image(systemName: DashboardTab.settings.sidebarIcon)
-                    .font(.system(size: rem(13), weight: .medium))
+                TranscriberStoredIcon(symbol: DashboardTab.settings.sidebarIcon, size: TranscriberTheme.glyphMedium)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)
                 Text(DashboardTab.settings.sidebarLabel)
@@ -812,8 +802,7 @@ struct SidebarView: View {
 
     private var collapsedSettingsItem: some View {
         Button(action: openSettingsFromSidebar) {
-            Image(systemName: DashboardTab.settings.sidebarIcon)
-                .font(.system(size: rem(16), weight: .medium))
+            TranscriberStoredIcon(symbol: DashboardTab.settings.sidebarIcon, size: TranscriberTheme.glyphLarge)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .frame(width: rem(40), height: rem(36))
                 .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
@@ -850,8 +839,7 @@ struct SidebarView: View {
             controller.showMeetingChatWindow(mode: mode)
         } label: {
             HStack(spacing: rem(8)) {
-                Image(systemName: icon)
-                    .font(.system(size: rem(13), weight: .medium))
+                TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)
                 Text(label)
@@ -880,8 +868,7 @@ struct SidebarView: View {
         Button {
             controller.showMeetingChatWindow(mode: mode)
         } label: {
-            Image(systemName: icon)
-                .font(.system(size: rem(16), weight: .medium))
+            TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphLarge)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .frame(width: rem(40), height: rem(36))
                 .background(Color.clear)
@@ -929,8 +916,7 @@ struct SidebarView: View {
 
     private func meetingFilterRowContent(icon: String, label: String, count: Int, isSelected: Bool) -> some View {
         HStack(spacing: rem(8)) {
-            Image(systemName: icon)
-                .font(.system(size: rem(13), weight: .medium))
+            TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium)
                 .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
                 .frame(width: sidebarIconColumnWidth)
             // 13 point like the other sidebar rows; the count takes only its own width at the
@@ -976,8 +962,7 @@ struct SidebarView: View {
                 if let disclosureIcon, let disclosureAction {
                     // Fills the indent left of the row; it never overlaps the row's own target.
                     Button(action: disclosureAction) {
-                        Image(systemName: disclosureIcon)
-                            .font(.system(size: rem(9), weight: .semibold))
+                        TranscriberStoredIcon(symbol: disclosureIcon, size: TranscriberTheme.glyphSmall)
                             .foregroundStyle(TranscriberTheme.textTertiary)
                             .frame(width: rem(22), height: rem(28))
                             .contentShape(Rectangle())
@@ -993,8 +978,7 @@ struct SidebarView: View {
     @ViewBuilder
     private func folderRenameField(folder: MeetingFolder) -> some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            Image(systemName: "folder")
-                .font(.system(size: rem(11), weight: .medium))
+            TranscriberIcon(.folderSimple, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.accentText)
                 .frame(width: sidebarIconColumnWidth)
             TextField("Folder name", text: $renamingFolderName)

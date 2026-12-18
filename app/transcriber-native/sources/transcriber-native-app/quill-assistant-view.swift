@@ -70,13 +70,13 @@ struct QuillAssistantView: View {
                     if copied { ProductAnalytics.event(.quill, .result_action, fields: [.action: .copy]) }
                 } label: {
                     HStack(spacing: 5) {
-                        AIIcon(copied ? .check : .copy)
+                        TranscriberIcon(copied ? .check : .copy)
                         Text(copied ? "Copied" : "Copy")
                     }
                 }
                 Spacer()
                 Button("Follow up", action: onFollowUp)
-                Button(action: onDismiss) { AIIcon(.squarePen) }
+                Button(action: onDismiss) { TranscriberIcon(.notePencil) }
                     .accessibilityLabel("New conversation")
                     .help("New conversation")
             }

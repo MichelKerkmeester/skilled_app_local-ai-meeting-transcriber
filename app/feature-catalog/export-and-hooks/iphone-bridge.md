@@ -36,7 +36,7 @@ Discovery asks for a bridge device refresh every `retryInterval` until `timeout`
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/iphone-bridge-card.swift` | Handler | line 102: ICloudSyncFlowPolicy selects the sync button for the bridge state |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 772: syncSettingsPane repeats the flow in Settings |
+| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 769: syncSettingsPane repeats the flow in Settings |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 2710: beginIPhoneBridgeDeviceDiscovery waits for the device |
 | `transcriber-native/sources/transcriber-native-app/iphone-bridge-links.swift` | Shared | line 7: IPhoneBridgeLinks builds the deep link the QR code carries |
 

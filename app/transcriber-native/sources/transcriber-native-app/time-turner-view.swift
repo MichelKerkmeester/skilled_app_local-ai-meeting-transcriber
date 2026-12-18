@@ -17,8 +17,7 @@ private struct TimeTurnerEmptyState: View {
 
     var body: some View {
         VStack(spacing: TranscriberTheme.spacing12) {
-            Image(systemName: symbol)
-                .font(.system(size: rem(28), weight: .regular))
+            TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphDisplay, weight: .display)
                 .foregroundStyle(TranscriberTheme.textSecondary)
             Text(title).font(TranscriberTheme.title2()).foregroundStyle(TranscriberTheme.textPrimary)
             Text(detail).font(TranscriberTheme.body()).foregroundStyle(TranscriberTheme.textSecondary)
@@ -69,18 +68,18 @@ struct MemoryImageView: View {
     var body: some View {
         Group {
             if compact && (item.mediaDeletedAt != nil || unavailable) {
-                Label(item.mediaDeletedAt != nil ? "Screenshot expired" : "Preview unavailable", systemImage: "photo")
+                Label { Text(item.mediaDeletedAt != nil ? "Screenshot expired" : "Preview unavailable") } icon: { TranscriberIcon(.image, size: TranscriberTheme.glyphMedium) }
                     .font(TranscriberTheme.caption()).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
             else if item.mediaDeletedAt != nil {
                 VStack(spacing: rem(12)) {
-                    Label("Screenshot expired", systemImage: "text.page")
+                    Label { Text("Screenshot expired") } icon: { TranscriberIcon(.fileText, size: TranscriberTheme.glyphMedium) }
                     Text(item.text.isEmpty ? "App history is still available." : item.text)
                         .lineLimit(12).textSelection(.enabled)
                 }.font(TranscriberTheme.body()).padding(rem(20))
             }
             else if let image { Image(nsImage: image).resizable().scaledToFit() }
-            else if unavailable { Label("Capture unavailable or incomplete", systemImage: "photo.badge.exclamationmark").font(TranscriberTheme.font(.caption)).multilineTextAlignment(.center) }
+            else if unavailable { Label { Text("Capture unavailable or incomplete") } icon: { TranscriberIcon(.imageBroken, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.font(.caption)).multilineTextAlignment(.center) }
             else { ProgressView().controlSize(TranscriberTheme.controlSize(.small)) }
         }
         .task(id: item.id + item.path + String(describing: item.mediaDeletedAt) + ":\(pixelBudget)") {
@@ -143,8 +142,7 @@ struct TimeTurnerControls: View {
             if !standalone {
             Button { isExpanded.toggle() } label: {
                 HStack(spacing: rem(8)) {
-                    Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
-                        .font(TranscriberTheme.textStyle(.caption).weight(.semibold)).frame(width: rem(12))
+                    TranscriberIcon(isExpanded ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall).frame(width: rem(12))
                     Label { Text("Time Turner") } icon: { Image(nsImage: TimeTurnerIcon.image(scale: TranscriberTheme.zoom.factor)) }.font(TranscriberTheme.font(.headline))
                 }.contentShape(Rectangle())
             }
@@ -167,7 +165,7 @@ struct TimeTurnerControls: View {
                 Button("Set up Time Turner") { setupInitialStep = .introduction; showsSetup = true }
             }
             Button { showsSettings = true } label: {
-                if standalone { Image(systemName: "gearshape") }
+                if standalone { TranscriberIcon(.gearSix, size: TranscriberTheme.glyphMedium) }
                 else { Text("Settings…") }
             }.accessibilityLabel("Time Turner settings").help("Time Turner settings")
         }
@@ -323,10 +321,10 @@ struct MemoryExplorerView: View {
                 }
                 if scale.compressesGaps { Text("Gaps compressed").foregroundStyle(.secondary).help("Long gaps use less space. Timestamps remain exact.") }
                 Spacer()
-                Button { select(max(0, index - 1)) } label: { Image(systemName: "chevron.left") }
+                Button { select(max(0, index - 1)) } label: { TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphSmall) }
                     .disabled(index == 0).accessibilityLabel("Previous moment").keyboardShortcut(.leftArrow, modifiers: [])
                 Text("\(index + 1) / \(ordered.count)").monospacedDigit().foregroundStyle(.secondary)
-                Button { select(min(ordered.count - 1, index + 1)) } label: { Image(systemName: "chevron.right") }
+                Button { select(min(ordered.count - 1, index + 1)) } label: { TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall) }
                     .disabled(index == ordered.count - 1).accessibilityLabel("Next moment").keyboardShortcut(.rightArrow, modifiers: [])
             }.font(TranscriberTheme.font(.caption))
             GeometryReader { geometry in
@@ -388,7 +386,7 @@ struct MemoryExplorerView: View {
         VStack(spacing: 0) {
             HStack(spacing: rem(12)) {
                 if !inline {
-                    Image(systemName: "clock.arrow.circlepath").foregroundStyle(TranscriberTheme.accentText)
+                    TranscriberIcon(.clockCounterClockwise, size: TranscriberTheme.glyphMedium).foregroundStyle(TranscriberTheme.accentText)
                     Text("Time Turner").font(TranscriberTheme.font(size: 16, weight: .semibold))
                 } else if let selected {
                     appIcon(selected, size: rem(20))
@@ -398,15 +396,15 @@ struct MemoryExplorerView: View {
                 Spacer()
                 if externalDay == nil {
                 HStack(spacing: rem(8)) {
-                Button { moveDay(-1) } label: { Image(systemName: "chevron.left") }.accessibilityLabel("Previous day").disabled(Calendar.current.startOfDay(for: day) <= earliestDay)
+                Button { moveDay(-1) } label: { TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphMedium) }.accessibilityLabel("Previous day").disabled(Calendar.current.startOfDay(for: day) <= earliestDay)
                 DatePicker("Day", selection: $day, in: earliestDay...Date(), displayedComponents: .date).labelsHidden().fixedSize()
-                Button { moveDay(1) } label: { Image(systemName: "chevron.right") }.accessibilityLabel("Next day").disabled(Calendar.current.isDateInToday(day))
+                Button { moveDay(1) } label: { TranscriberIcon(.caretRight, size: TranscriberTheme.glyphMedium) }.accessibilityLabel("Next day").disabled(Calendar.current.isDateInToday(day))
                 }
                 .padding(inline ? 0 : rem(6))
                 .modifier(TimeTurnerControlSurface(enabled: !inline))
                 }
                 Spacer()
-                Button { showsSearch.toggle() } label: { Image(systemName: "magnifyingglass") }
+                Button { showsSearch.toggle() } label: { TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphMedium) }
                     .accessibilityLabel("Search screen history")
                     .help("Search by text, app, and date")
                     .popover(isPresented: $showsSearch) {
@@ -419,12 +417,12 @@ struct MemoryExplorerView: View {
                             showsSearch = false
                         }
                     }
-                Label("On this Mac", systemImage: "lock").font(TranscriberTheme.font(.caption)).foregroundStyle(.secondary)
+                Label { Text("On this Mac") } icon: { TranscriberIcon(.lockSimple, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.font(.caption)).foregroundStyle(.secondary)
                 if inline {
-                    Button { expandExplorer() } label: { Image(systemName: "arrow.up.left.and.arrow.down.right").frame(width: rem(26), height: rem(26)) }
+                    Button { expandExplorer() } label: { TranscriberIcon(.arrowsOutSimple, size: TranscriberTheme.glyphMedium).frame(width: rem(26), height: rem(26)) }
                         .buttonStyle(.plain).accessibilityLabel("Expand screen history").disabled(selected == nil)
                 } else {
-                    Button { closeExplorer() } label: { Image(systemName: "xmark").frame(width: rem(26), height: rem(26)) }
+                    Button { closeExplorer() } label: { TranscriberIcon(.x, size: TranscriberTheme.glyphMedium).frame(width: rem(26), height: rem(26)) }
                         .modifier(TimeTurnerGlassButtons(enabled: true)).accessibilityLabel("Close screen history").keyboardShortcut(.cancelAction)
                 }
             }.modifier(TimeTurnerGlassButtons(enabled: !inline))
@@ -439,13 +437,13 @@ struct MemoryExplorerView: View {
                             .padding(rem(12)).frame(maxWidth: .infinity, maxHeight: .infinity)
                         if !inline {
                         HStack(spacing: rem(12)) {
-                            Image(systemName: "macwindow")
+                            TranscriberIcon(.appWindow, size: TranscriberTheme.glyphMedium)
                             VStack(alignment: .leading, spacing: rem(3)) {
                                 Text(selected.source.trimmingCharacters(in: CharacterSet(charactersIn: " ·"))).lineLimit(1).font(TranscriberTheme.font(size: 12, weight: .medium))
                                 Text(selected.capturedAt.formatted(date: .abbreviated, time: .standard)).font(.system(size: rem(11), design: .monospaced)).foregroundStyle(.secondary)
                             }
                             Spacer(minLength: rem(8))
-                            Button { if inline { expandExplorer() } else { showsText.toggle() } } label: { Image(systemName: "text.viewfinder").frame(width: rem(28), height: rem(28)) }
+                            Button { if inline { expandExplorer() } else { showsText.toggle() } } label: { TranscriberIcon(.scan, size: TranscriberTheme.glyphMedium, badge: .text).frame(width: rem(28), height: rem(28)) }
                                 .help("Show captured text").accessibilityLabel("Show captured text")
                             Menu {
                                 Button("Forget this chunk…", role: .destructive) { confirmForget = true }
@@ -462,7 +460,7 @@ struct MemoryExplorerView: View {
                             HStack {
                                 Text("Captured text").font(TranscriberTheme.font(.headline))
                                 Spacer()
-                                Button { showsText = false } label: { Image(systemName: "xmark") }.buttonStyle(.plain).accessibilityLabel("Hide captured text")
+                                Button { showsText = false } label: { TranscriberIcon(.x, size: TranscriberTheme.glyphMedium) }.buttonStyle(.plain).accessibilityLabel("Hide captured text")
                             }
                             ScrollView { Text(selected.text.isEmpty ? "No readable text in this moment." : selected.text).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
                             if !selected.text.isEmpty {
@@ -582,7 +580,7 @@ private struct TimeTurnerSearchView: View {
                                         Text(item.text).font(TranscriberTheme.font(.caption)).foregroundStyle(.secondary).lineLimit(2)
                                     }
                                     Spacer(minLength: 0)
-                                    Image(systemName: "arrow.up.right")
+                                    TranscriberIcon(.arrowUpRight, size: TranscriberTheme.glyphSmall)
                                 }.padding(rem(8)).frame(maxWidth: .infinity, alignment: .leading)
                                     .contentShape(Rectangle())
                             }.buttonStyle(.plain)

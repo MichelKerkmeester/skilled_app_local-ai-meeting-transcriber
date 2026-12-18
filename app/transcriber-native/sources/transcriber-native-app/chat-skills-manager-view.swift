@@ -200,8 +200,7 @@ struct ChatSkillsManagerView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: rem(14)) {
                     HStack(spacing: rem(10)) {
-                        Image(systemName: skill.icon)
-                            .font(.system(size: rem(14), weight: .medium))
+                        TranscriberStoredIcon(symbol: skill.icon, size: TranscriberTheme.glyphMedium)
                             .foregroundStyle(TranscriberTheme.accentText)
                             .frame(width: rem(28), height: rem(28))
                             .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))

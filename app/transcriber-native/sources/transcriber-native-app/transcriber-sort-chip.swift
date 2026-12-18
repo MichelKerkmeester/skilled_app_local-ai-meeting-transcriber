@@ -38,8 +38,7 @@ struct TranscriberSortChip: View {
 
     private var label: some View {
         HStack(spacing: rem(5)) {
-            Image(systemName: "arrow.up.arrow.down")
-                .font(.system(size: rem(11), weight: .medium))
+            TranscriberIcon(.arrowsDownUp, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .accessibilityHidden(true)
             if !compact {
@@ -48,12 +47,10 @@ struct TranscriberSortChip: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
             }
-            Image(systemName: ascending ? "arrow.up" : "arrow.down")
-                .font(.system(size: rem(8), weight: .bold))
+            TranscriberIcon((ascending) ? .arrowUp : .arrowDown, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
-            Image(systemName: "chevron.down")
-                .font(.system(size: rem(9), weight: .semibold))
+            TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
         }

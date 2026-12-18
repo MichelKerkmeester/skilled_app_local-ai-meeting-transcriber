@@ -6,6 +6,7 @@
 // registry for right clicks and Control-clicks, one placement rule, one presenter and one
 // modifier that surfaces hand only their own item sections.
 // MARK: - 1. IMPORTS
+import AIElementsSwift
 import AppKit
 import Observation
 import SwiftUI
@@ -845,8 +846,7 @@ struct TranscriberMenuButton: View {
                 Text(title)
                     .font(TranscriberTheme.font(size: 12, weight: .medium))
                     .lineLimit(1)
-                Image(systemName: "chevron.down")
-                    .font(.system(size: rem(9), weight: .semibold))
+                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -910,8 +910,7 @@ struct TranscriberMenuFieldLabel: View {
 
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            Image(systemName: glyph)
-                .font(.system(size: TranscriberTheme.iconSmall, weight: .medium))
+            TranscriberStoredIcon(symbol: glyph, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .accessibilityHidden(true)
             Text(text)
@@ -920,8 +919,7 @@ struct TranscriberMenuFieldLabel: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: TranscriberTheme.spacing4)
-            Image(systemName: "chevron.down")
-                .font(.system(size: rem(9), weight: .semibold))
+            TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
         }
@@ -947,15 +945,13 @@ struct TranscriberMenuChipLabel: View {
 
     var body: some View {
         HStack(spacing: rem(3)) {
-            Image(systemName: glyph)
-                .font(.system(size: rem(9), weight: .semibold))
+            TranscriberStoredIcon(symbol: glyph, size: TranscriberTheme.glyphSmall)
                 .accessibilityHidden(true)
             Text(text)
                 .font(TranscriberTheme.metadata())
                 .lineLimit(1)
                 .truncationMode(.tail)
-            Image(systemName: "chevron.down")
-                .font(.system(size: rem(8), weight: .semibold))
+            TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
         }
@@ -971,13 +967,12 @@ struct TranscriberMenuChipLabel: View {
 
 struct TranscriberMenuIconLabel: View {
     let size: CGFloat
-    let image: Image
+    let icon: AIIconName
     @State private var hovering = false
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
-        image
-            .font(.system(size: TranscriberTheme.iconSmall, weight: .semibold))
+        TranscriberIcon(icon, size: TranscriberTheme.glyphSmall)
             .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
             .frame(width: size, height: size)
             .background(hovering && isEnabled ? TranscriberTheme.backgroundHover : Color.clear,

@@ -35,8 +35,7 @@ struct LocalStorageUsageView: View {
                             .font(TranscriberTheme.body())
                             .foregroundStyle(TranscriberTheme.textPrimary)
                         if usage != nil {
-                            Image(systemName: showDetails ? "chevron.down" : "chevron.right")
-                                .font(.system(size: rem(9), weight: .semibold))
+                            TranscriberIcon((showDetails) ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
                                 .foregroundStyle(TranscriberTheme.textTertiary)
                         }
                     }
@@ -53,7 +52,7 @@ struct LocalStorageUsageView: View {
                     .monospacedDigit()
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 Button { refreshID = UUID() } label: {
-                    Image(systemName: "arrow.clockwise").frame(width: rem(24), height: rem(24))
+                    TranscriberIcon(.arrowClockwise, size: TranscriberTheme.glyphMedium).frame(width: rem(24), height: rem(24))
                 }
                     .buttonStyle(.transcriber(.quiet)).disabled(isScanning).help("Refresh storage usage")
                     .accessibilityLabel("Refresh storage usage")
@@ -76,13 +75,13 @@ struct LocalStorageUsageView: View {
                             if category == .feedbackCaptures {
                                 VidshotIcon().frame(width: rem(16), height: rem(16)).foregroundStyle(color).frame(width: rem(20))
                             } else {
-                                Image(systemName: icon).foregroundStyle(color).frame(width: rem(20))
+                                TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium).foregroundStyle(color).frame(width: rem(20))
                             }
                             if category == .models && !usage.models.isEmpty {
                                 Button { showModels.toggle() } label: {
                                     HStack(spacing: rem(6)) {
                                         Text(title)
-                                        Image(systemName: showModels ? "chevron.down" : "chevron.right").font(TranscriberTheme.textStyle(.caption2))
+                                        TranscriberIcon(showModels ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
                                     }
                                     .contentShape(Rectangle())
                                 }.buttonStyle(.plain)

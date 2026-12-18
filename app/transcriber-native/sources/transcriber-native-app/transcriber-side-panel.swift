@@ -60,7 +60,7 @@ struct TranscriberSidePanel<Content: View, Footer: View>: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             Button(action: onClose) {
-                TranscriberMenuIconLabel(size: TranscriberTheme.spacing32, image: Image(systemName: "xmark"))
+                TranscriberMenuIconLabel(size: TranscriberTheme.spacing32, icon: .x)
             }
             .buttonStyle(.plain)
             .help(closeLabel + " (esc)")

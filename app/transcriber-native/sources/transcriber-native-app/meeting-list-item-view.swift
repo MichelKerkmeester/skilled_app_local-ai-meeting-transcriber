@@ -114,8 +114,7 @@ struct MeetingListItemView: View {
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                     HStack(spacing: rem(2)) {
-                        Image(systemName: "folder")
-                            .font(.system(size: rem(9)))
+                        TranscriberIcon(.folderSimple, size: TranscriberTheme.glyphSmall)
                         Text(name)
                             .font(TranscriberTheme.caption())
                     }
@@ -171,8 +170,7 @@ struct MeetingListItemView: View {
     }
 
     private func relationshipIcon(_ systemName: String, help: String) -> some View {
-        Image(systemName: systemName)
-            .font(.system(size: rem(11), weight: .semibold))
+        TranscriberStoredIcon(symbol: systemName, size: TranscriberTheme.glyphSmall)
             .foregroundStyle(TranscriberTheme.accentText)
             .frame(width: rem(28), height: rem(28))
             .help(help)
@@ -195,8 +193,7 @@ struct MeetingListItemView: View {
         Button {
             showFolderPopover.toggle()
         } label: {
-            Image(systemName: record.folderID != nil ? "folder.fill" : "folder.badge.plus")
-                .font(.system(size: rem(11)))
+            TranscriberIcon((record.folderID != nil) ? .folderSimple : .folderSimplePlus, size: TranscriberTheme.glyphSmall, weight: (record.folderID != nil) ? .state : .line)
                 .foregroundStyle(
                     record.folderID != nil
                         ? TranscriberTheme.accentText
@@ -254,15 +251,13 @@ struct MeetingListItemView: View {
     private func folderPopoverRow(icon: String, label: String, isActive: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: rem(8)) {
-                Image(systemName: icon)
-                    .font(.system(size: rem(11)))
+                TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphSmall)
                     .frame(width: rem(16))
                 Text(label)
                     .font(TranscriberTheme.callout())
                 Spacer()
                 if isActive {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: rem(10), weight: .semibold))
+                    TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.accentText)
                 }
             }
@@ -279,8 +274,7 @@ struct MeetingListItemView: View {
         Button {
             showDeleteConfirmation = true
         } label: {
-            Image(systemName: "trash")
-                .font(.system(size: rem(11)))
+            TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(isRevealed ? TranscriberTheme.destructiveText : TranscriberTheme.textTertiary)
                 .frame(width: rem(28), height: rem(28))
         }

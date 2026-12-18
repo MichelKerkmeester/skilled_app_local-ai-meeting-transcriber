@@ -147,8 +147,7 @@ struct TranscriptCleanupPromptsManagerView: View {
 
     private var emptyState: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            Image(systemName: "text.badge.plus")
-                .font(.system(size: rem(11)))
+            TranscriberIcon(.textAlignLeft, size: TranscriberTheme.glyphSmall, badge: .plus)
                 .foregroundStyle(TranscriberTheme.textTertiary)
             Text("No custom cleanup presets yet.")
                 .font(TranscriberTheme.callout())
@@ -215,8 +214,7 @@ struct TranscriptCleanupPromptsManagerView: View {
             HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
                 VStack(alignment: .leading, spacing: rem(4)) {
                     HStack(spacing: rem(6)) {
-                        Image(systemName: systemImage)
-                            .font(.system(size: rem(10)))
+                        TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
                             .foregroundStyle(TranscriberTheme.accentText)
                         Text(name)
                             .font(TranscriberTheme.captionMedium())
@@ -437,8 +435,7 @@ struct TranscriptCleanupPromptsManagerView: View {
         return Button(role: role, action: action) {
             HStack(spacing: rem(6)) {
                 if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(.system(size: rem(11), weight: .semibold))
+                    TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
                 }
                 Text(title)
                     .font(TranscriberTheme.font(size: 12, weight: .semibold))

@@ -209,8 +209,7 @@ struct DictionaryView: View {
             TranscriberPanelButton(title: "Filter words, \(scope)", sections: sections) {
                 ViewThatFits(in: .horizontal) {
                     if !compact { TranscriberScopeChipLabel(title: scope).transcriberPanelChip() }
-                    Image(systemName: "line.3.horizontal.decrease")
-                        .font(TranscriberTheme.font(size: 12))
+                    TranscriberIcon(.funnelSimple, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .transcriberPanelChip()
                 }
@@ -221,8 +220,7 @@ struct DictionaryView: View {
                 Button {
                     browser.query.clearFilters()
                 } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: rem(9), weight: .bold))
+                    TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .frame(width: rem(22), height: rem(22))
                         .contentShape(Rectangle())
@@ -424,8 +422,7 @@ struct DictionaryView: View {
             TranscriberListSectionHeader(title: "Suggestions")
         }
         HStack(spacing: rem(10)) {
-            Image(systemName: "text.badge.checkmark")
-                .font(.system(size: rem(12), weight: .medium))
+            TranscriberIcon(.listChecks, size: TranscriberTheme.glyphSmall, badge: .check)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: rem(15), height: rem(15))
                 .accessibilityHidden(true)
@@ -1269,8 +1266,7 @@ struct DictionaryTableRow: View {
             )
         case .replacement:
             HStack(spacing: 0) {
-                Image(systemName: "arrow.right")
-                    .font(.system(size: rem(9), weight: .semibold))
+                TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: DictionaryRowMetrics.arrowWidth, alignment: .leading)
                     .accessibilityHidden(true)
@@ -1416,8 +1412,7 @@ struct DictionaryTagsCell: View {
                     .help(tags.dropFirst(DictionaryListLogic.visibleTagLimit).joined(separator: ", "))
             }
             Button(action: onAdd) {
-                Image(systemName: "plus")
-                    .font(.system(size: rem(9), weight: .semibold))
+                TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .frame(width: DictionaryRowMetrics.tagPlusSize, height: DictionaryRowMetrics.tagPlusSize)
                     .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
@@ -1479,8 +1474,7 @@ private struct DictionaryNewWordRow: View {
                                  onSubmit: onSubmit, onTab: { onTab(cell(.word), $0) })
         case .replacement:
             HStack(spacing: 0) {
-                Image(systemName: "arrow.right")
-                    .font(.system(size: rem(9), weight: .semibold))
+                TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: DictionaryRowMetrics.arrowWidth, alignment: .leading)
                     .accessibilityHidden(true)
@@ -1520,8 +1514,7 @@ private struct DictionarySuggestionRow: View {
 
     var body: some View {
         HStack(spacing: rem(10)) {
-            Image(systemName: "wand.and.stars")
-                .font(.system(size: rem(12), weight: .medium))
+            TranscriberIcon(.magicWand, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .frame(width: rem(15), height: rem(15))
                 .accessibilityHidden(true)
@@ -1530,8 +1523,7 @@ private struct DictionarySuggestionRow: View {
                     .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .lineLimit(1)
-                Image(systemName: "arrow.right")
-                    .font(.system(size: rem(10), weight: .semibold))
+                TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityLabel("becomes")
                 Text(suggestion.replacement)

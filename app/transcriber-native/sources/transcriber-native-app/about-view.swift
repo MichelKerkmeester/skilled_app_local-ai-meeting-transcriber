@@ -304,10 +304,9 @@ struct AboutView: View {
     @ViewBuilder
     private func updateBannerView(_ banner: UpdateBanner) -> some View {
         HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
-            Image(systemName: banner.icon)
-                .font(.system(size: TranscriberTheme.iconLarge, weight: .semibold))
+            TranscriberStoredIcon(symbol: banner.icon, size: TranscriberTheme.glyphLarge)
                 .foregroundStyle(banner.tint)
-                .frame(width: TranscriberTheme.iconLarge)
+                .frame(width: TranscriberTheme.glyphLarge)
 
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Text(banner.title)
@@ -408,8 +407,7 @@ struct AboutView: View {
         Button(action: action) {
             HStack(spacing: TranscriberTheme.spacing6) {
                 if let icon {
-                    Image(systemName: icon)
-                        .font(.system(size: TranscriberTheme.iconSmall))
+                    TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphSmall)
                 }
                 Text(title)
                     .font(TranscriberTheme.font(size: 13, weight: .medium))

@@ -17,8 +17,7 @@ struct DiagnosticIncidentReportView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
             HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
-                Image(systemName: isManualReport ? "exclamationmark.bubble.fill" : "exclamationmark.triangle.fill")
-                    .font(.system(size: rem(20), weight: .semibold))
+                TranscriberIcon(isManualReport ? .chatCircleDots : .warning, size: TranscriberTheme.glyphLarge, weight: .state, badge: isManualReport ? .warning : .none)
                     .foregroundStyle(isManualReport ? TranscriberTheme.accentText : TranscriberTheme.warningText)
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                     Text(isManualReport ? "Report a Problem" : "Diagnostic Failure Detected")

@@ -40,7 +40,7 @@ An entry with an empty name, an empty prompt and skeleton or a name repeated ins
 | `transcriber-native/sources/transcriber-core/custom-meeting-template-codec.swift` | Shared | line 105: merge compares prompt, skeleton and icon by trimmed lowercased name |
 | `transcriber-native/sources/transcriber-native-app/meeting-template-file-operations.swift` | Handler | line 17: importTemplates runs the detached read, merge, config save and completion message |
 | `transcriber-native/sources/transcriber-native-app/meeting-template-file-operations.swift` | Handler | line 69: exportTemplates writes the current template list to the chosen JSON file |
-| `transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift` | Handler | line 1881: importTemplates opens the page's import panel and exportTemplates opens its save panel |
+| `transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift` | Handler | line 1859: importTemplates opens the page's import panel and exportTemplates opens its save panel |
 | `transcriber-native/sources/transcriber-core/meeting-templates.swift` | Shared | line 9: CustomMeetingTemplate carries its name, prompt, icon and optional skeleton |
 
 ### Validation And Tests

@@ -301,8 +301,7 @@ struct FeatureTourOverlay: View {
                 Spacer(minLength: TranscriberTheme.spacing8)
 
                 Button(action: onDismiss) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: rem(12), weight: .semibold))
+                    TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                         .frame(width: rem(28), height: rem(28))
                 }
                 .buttonStyle(.transcriber(.quiet))
@@ -331,7 +330,7 @@ struct FeatureTourOverlay: View {
 
                 if stepIndex > 0 {
                     Button(action: onBack) {
-                        Label("Back", systemImage: "chevron.left")
+                        Label { Text("Back") } icon: { TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphMedium) }
                             .font(TranscriberTheme.font(size: 12, weight: .semibold))
                             .padding(.horizontal, TranscriberTheme.spacing12)
                             .frame(minHeight: rem(28))
@@ -340,10 +339,7 @@ struct FeatureTourOverlay: View {
                 }
 
                 Button(action: onNext) {
-                    Label(
-                        stepIndex == tour.steps.count - 1 ? "Done" : "Next",
-                        systemImage: stepIndex == tour.steps.count - 1 ? "checkmark" : "chevron.right"
-                    )
+                    Label { Text(stepIndex == tour.steps.count - 1 ? "Done" : "Next") } icon: { TranscriberIcon((stepIndex == tour.steps.count - 1) ? .check : .caretRight, size: TranscriberTheme.glyphMedium) }
                     .font(TranscriberTheme.font(size: 12, weight: .semibold))
                     .padding(.horizontal, TranscriberTheme.spacing12)
                     .frame(minHeight: rem(28))
@@ -382,7 +378,7 @@ private struct FeatureTourIconView: View {
     var body: some View {
         switch icon {
         case let .symbol(name):
-            Image(systemName: name)
+            TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphLarge)
         case .quill:
             Image(nsImage: Self.quill).resizable().scaledToFit()
         case .timeTurner:
@@ -406,8 +402,7 @@ struct FeatureTourInvitationView: View {
 
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
                 HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
-                    Image(systemName: "sparkles")
-                        .font(.system(size: rem(20), weight: .semibold))
+                    TranscriberIcon(.sparkle, size: TranscriberTheme.glyphLarge)
                         .foregroundStyle(TranscriberTheme.accentText)
                         .frame(width: rem(26), height: rem(26))
 
@@ -423,8 +418,7 @@ struct FeatureTourInvitationView: View {
                     Spacer(minLength: TranscriberTheme.spacing8)
 
                     Button(action: onSkip) {
-                        Image(systemName: "xmark")
-                            .font(.system(size: rem(12), weight: .semibold))
+                        TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                             .frame(width: rem(24), height: rem(24))
                     }
                     .buttonStyle(.plain)
@@ -449,7 +443,7 @@ struct FeatureTourInvitationView: View {
                     }
                     .buttonStyle(.transcriber(.secondary))
                     Button(action: onAccept) {
-                        Label("Take the Tour", systemImage: "arrow.right")
+                        Label { Text("Take the Tour") } icon: { TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphMedium) }
                             .font(TranscriberTheme.font(size: 12, weight: .semibold))
                             .padding(.horizontal, TranscriberTheme.spacing12)
                             .frame(minHeight: rem(28))

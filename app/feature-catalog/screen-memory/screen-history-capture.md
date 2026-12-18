@@ -46,7 +46,7 @@ The "Check screen every" menu in Time Turner settings chooses the interval. "Pau
 | `transcriber-native/sources/transcriber-native-app/visual-memory-controller.swift` | Handler | line 26: VisualMemoryController captures the focused window, applies the pause gates and updates the catalog |
 | `transcriber-native/sources/transcriber-native-app/visual-memory-encoding.swift` | Shared | line 12: VisualMemoryEncoding runs OCR, encodes HEIC data and builds a fingerprint |
 | `transcriber-native/sources/transcriber-core/visual-memory-store.swift` | Shared | line 49: VisualMemoryStore keeps the capture catalog and media files |
-| `transcriber-native/sources/transcriber-native-app/time-turner-view.swift` | Handler | line 122: TimeTurnerControls shows the capture status and the pause control |
+| `transcriber-native/sources/transcriber-native-app/time-turner-view.swift` | Handler | line 121: TimeTurnerControls shows the capture status and the pause control |
 | `transcriber-native/sources/transcriber-native-app/time-turner-page.swift` | Handler | line 9: TimeTurnerPage shows the History tab and the selected day |
 | `transcriber-native/sources/transcriber-native-app/time-turner-settings-view.swift` | Handler | line 14: TimeTurnerSettingsView holds the interval and inactivity controls |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | registers the "Check screen every" setting and the inactivity pause toggle |

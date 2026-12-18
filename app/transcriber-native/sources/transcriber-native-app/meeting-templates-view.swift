@@ -716,8 +716,7 @@ struct TemplatesPage: View {
     @ViewBuilder
     private func bannerView(_ banner: TemplatesBannerMessage) -> some View {
         HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
-            Image(systemName: banner.isError ? "exclamationmark.triangle" : "info.circle")
-                .font(.system(size: rem(12), weight: .medium))
+            TranscriberIcon((banner.isError) ? .warning : .info, size: TranscriberTheme.glyphSmall)
                 .accessibilityHidden(true)
             Text(banner.message)
                 .font(TranscriberTheme.callout())
@@ -726,8 +725,7 @@ struct TemplatesPage: View {
             Button {
                 self.banner = nil
             } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: rem(10), weight: .semibold))
+                TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                     .frame(width: rem(28), height: rem(28))
             }
             .buttonStyle(.transcriber(.quiet))
@@ -908,7 +906,7 @@ struct TemplatesPage: View {
                     narrowShowsDetail = false
                 } label: {
                     HStack(spacing: rem(6)) {
-                        Image(systemName: "chevron.left")
+                        TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphMedium)
                         Text("Back")
                     }
                     .font(TranscriberTheme.callout())
@@ -955,8 +953,7 @@ struct TemplatesPage: View {
         let hasLayout = !(definition.skeleton ?? "").isEmpty
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
             HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
-                Image(systemName: definition.icon)
-                    .font(.system(size: TranscriberTheme.iconLarge, weight: .medium))
+                TranscriberStoredIcon(symbol: definition.icon, size: TranscriberTheme.glyphLarge)
                     .foregroundStyle(TranscriberTheme.accentText)
                     .frame(width: rem(36), height: rem(36))
                     .background(TranscriberTheme.accentSubtle, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
@@ -1177,8 +1174,7 @@ struct TemplatesPage: View {
         Button {
             showIconPicker.toggle()
         } label: {
-            Image(systemName: current.icon)
-                .font(.system(size: TranscriberTheme.iconLarge, weight: .medium))
+            TranscriberStoredIcon(symbol: current.icon, size: TranscriberTheme.glyphLarge)
                 .foregroundStyle(TranscriberTheme.accentText)
                 .frame(width: rem(36), height: rem(36))
         }
@@ -1479,8 +1475,7 @@ struct TemplatesPage: View {
                     Button {
                         selection.wrappedValue = icon.symbolName
                     } label: {
-                        Image(systemName: icon.symbolName)
-                            .font(.system(size: TranscriberTheme.iconMedium, weight: .medium))
+                        TranscriberStoredIcon(symbol: icon.symbolName, size: TranscriberTheme.glyphMedium)
                             .foregroundStyle(
                                 currentIcon == icon.symbolName
                                     ? TranscriberTheme.accentText
