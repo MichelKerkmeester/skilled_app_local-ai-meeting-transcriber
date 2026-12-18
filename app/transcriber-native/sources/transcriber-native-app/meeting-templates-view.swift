@@ -1426,7 +1426,7 @@ struct TemplatesPage: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             TranscriberFormSectionHeader("Preview", caption: "No model call, invented sample meeting") {
                 if validLayout != nil {
-                    TranscriberSegmentedSwitch(
+                    TranscriberSegmentedControl(
                         options: MeetingTemplateSkeleton.fixtures.map(\.id),
                         selection: $previewFixtureID,
                         accessibilityLabel: "Preview fixture",

@@ -21,7 +21,7 @@ struct UIPolishConventionTests {
         "transcriber-control-styles.swift",
         "transcriber-theme.swift",
         "transcriber-accent-palette.swift",
-        "transcriber-segmented-switch.swift",
+        "transcriber-segmented-control.swift",
         "floating-",
         "dictation-indicator",
         "recording-indicator",

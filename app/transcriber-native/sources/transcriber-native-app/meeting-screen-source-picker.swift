@@ -34,7 +34,7 @@ struct MeetingScreenSourcePicker: View {
             // Tinted and compact: a list filter in a sheet whose Record Screen button is primary.
             HStack(spacing: TranscriberTheme.spacing8) {
                 Text("Source").accessibilityHidden(true)
-                TranscriberSegmentedSwitch(
+                TranscriberSegmentedControl(
                     options: [false, true],
                     selection: $displays,
                     accessibilityLabel: "Source",

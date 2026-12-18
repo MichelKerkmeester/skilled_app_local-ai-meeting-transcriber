@@ -53,7 +53,7 @@ The transcript pane and the exports show the speaker names applied to the meetin
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/transcriber-underline-tabs.swift` | Shared | line 10: TranscriberUnderlineTabs draws the document tabs with their Mist rule, key caps, tooltips and focus ring |
+| `transcriber-native/sources/transcriber-native-app/transcriber-underline-tabs.swift` | Shared | line 35: TranscriberUnderlineTabs draws the document tabs with their Mist rule, key caps, tooltips and focus ring |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 186: MeetingDetailView builds the header, the content modes and the actions |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 2269: slimHeader draws the crumb, the title and the meta line, and documentTabs draws the Notes and Transcript tabs over the document |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-chrome.swift` | Shared | line 91: MeetingDetailPrimaryAction picks what Return copies |

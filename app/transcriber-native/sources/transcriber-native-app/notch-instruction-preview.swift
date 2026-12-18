@@ -48,7 +48,7 @@ struct NotchInstructionPreview: View {
                 // Tinted and compact: a preview option in a toolbar row beside a system menu.
                 HStack(spacing: TranscriberTheme.fixed.spacing8) {
                     Text("Mode").accessibilityHidden(true)
-                    TranscriberSegmentedSwitch(
+                    TranscriberSegmentedControl(
                         options: ["Quill", "Computer use"],
                         selection: $mode,
                         accessibilityLabel: "Mode",

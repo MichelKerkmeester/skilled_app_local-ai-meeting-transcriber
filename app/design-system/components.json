@@ -51,8 +51,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": "README.md#control-feedback",
-      "html": "transcriber-design-system.html#control-feedback"
+      "readme": "README.md#button",
+      "html": "transcriber-design-system.html#button"
     },
     {
       "name": "Floating glass button",
@@ -75,7 +75,7 @@
       ],
       "parts": [],
       "model": [],
-      "readme": "README.md#limited-liquid-glass-prototype",
+      "readme": "README.md#floating-glass-button",
       "html": "transcriber-design-system.html#floating-glass"
     },
     {
@@ -89,8 +89,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": "README.md#control-feedback",
-      "html": null
+      "readme": "README.md#text-button",
+      "html": "transcriber-design-system.html#text-button"
     },
     {
       "name": "Badge",
@@ -188,8 +188,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": null,
-      "html": null
+      "readme": "README.md#key-cap",
+      "html": "transcriber-design-system.html#key-cap"
     },
     {
       "name": "Shortcut hint",
@@ -202,8 +202,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": null,
-      "html": null
+      "readme": "README.md#shortcut-hint",
+      "html": "transcriber-design-system.html#shortcut-hint"
     },
     {
       "name": "Selection plate",
@@ -214,8 +214,8 @@
       "slots": [],
       "parts": [],
       "model": [],
-      "readme": "README.md#editable-tables",
-      "html": "transcriber-design-system.html#editable-table"
+      "readme": "README.md#selection-plate",
+      "html": "transcriber-design-system.html#selection-plate"
     },
     {
       "name": "List row",
@@ -255,8 +255,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": null,
-      "html": null
+      "readme": "README.md#list-row",
+      "html": "transcriber-design-system.html#list-row"
     },
     {
       "name": "Avatar",
@@ -269,8 +269,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": null,
-      "html": null
+      "readme": "README.md#avatar",
+      "html": "transcriber-design-system.html#avatar"
     },
     {
       "name": "List section header",
@@ -285,8 +285,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": null,
-      "html": null
+      "readme": "README.md#list-section-header",
+      "html": "transcriber-design-system.html#list-section-header"
     },
     {
       "name": "Scope chip",
@@ -300,8 +300,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": null,
-      "html": null
+      "readme": "README.md#scope-chip",
+      "html": "transcriber-design-system.html#scope-chip"
     },
     {
       "name": "Action bar",
@@ -323,8 +323,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": null,
-      "html": null
+      "readme": "README.md#action-bar",
+      "html": "transcriber-design-system.html#action-bar"
     },
     {
       "name": "Form section header",
@@ -341,8 +341,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": "README.md#guided-forms",
-      "html": "transcriber-design-system.html#guided-form"
+      "readme": "README.md#form-section-header",
+      "html": "transcriber-design-system.html#form-section-header"
     },
     {
       "name": "Callout",
@@ -365,28 +365,45 @@
       ],
       "parts": [],
       "model": [],
-      "readme": "README.md#guided-forms",
-      "html": "transcriber-design-system.html#guided-form"
+      "readme": "README.md#callout",
+      "html": "transcriber-design-system.html#callout"
     },
     {
       "name": "Tag group",
       "tier": 2,
       "swiftType": "TranscriberTagGroup",
       "file": "transcriber-form-parts.swift",
-      "axes": [],
+      "axes": [
+        {
+          "property": "style",
+          "swiftEnum": "TranscriberTagGroup.Style",
+          "values": [
+            "insert",
+            "removable"
+          ]
+        }
+      ],
       "slots": [
         "title",
-        "tags"
+        "tags",
+        "overflow",
+        "add"
       ],
       "parts": [
         {
           "slot": "tag",
           "swiftType": "TranscriberInsertTag"
+        },
+        {
+          "slot": "removable tag",
+          "swiftType": "TranscriberRemovableTag"
         }
       ],
-      "model": [],
-      "readme": "README.md#guided-forms",
-      "html": "transcriber-design-system.html#guided-form"
+      "model": [
+        "TranscriberTagGroupLogic"
+      ],
+      "readme": "README.md#tag-group",
+      "html": "transcriber-design-system.html#tag-group"
     },
     {
       "name": "Popover title",
@@ -400,18 +417,26 @@
       ],
       "parts": [],
       "model": [],
-      "readme": "README.md#guided-forms",
-      "html": "transcriber-design-system.html#guided-form"
+      "readme": "README.md#popover-title",
+      "html": "transcriber-design-system.html#popover-title"
     },
     {
-      "name": "Segmented switch",
+      "name": "Segmented control",
       "tier": 1,
-      "swiftType": "TranscriberSegmentedSwitch",
-      "file": "transcriber-segmented-switch.swift",
+      "swiftType": "TranscriberSegmentedControl",
+      "file": "transcriber-segmented-control.swift",
       "axes": [
         {
+          "property": "style",
+          "swiftEnum": "TranscriberSegmentedControl.Style",
+          "values": [
+            "switch",
+            "keyed"
+          ]
+        },
+        {
           "property": "size",
-          "swiftEnum": "TranscriberSegmentedSwitch.Size",
+          "swiftEnum": "TranscriberSegmentedControl.Size",
           "values": [
             "regular",
             "compact"
@@ -435,30 +460,16 @@
       "slots": [
         "segments",
         "segment icon",
-        "segment label"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#segmented-switch",
-      "html": "transcriber-design-system.html#segmented-switch",
-      "note": "Icon-only segments carry an accessibilityTitle, so a view switch made of glyphs reads its names to VoiceOver. Merges with Keyed segments into one Segmented control with a switch and a keyed style, by the operator's decision."
-    },
-    {
-      "name": "Keyed segments",
-      "tier": 1,
-      "swiftType": "TranscriberKeyedSegments",
-      "file": "transcriber-keyed-segments.swift",
-      "axes": [],
-      "slots": [
-        "segments",
         "segment label",
-        "key cap"
+        "key cap",
+        "indicator"
       ],
       "parts": [],
-      "model": [],
-      "readme": null,
-      "html": null,
-      "note": "Merges with Segmented switch into one Segmented control with a switch and a keyed style, by the operator's decision."
+      "model": [
+        "TranscriberSegmentedControlLogic"
+      ],
+      "readme": "README.md#segmented-control",
+      "html": "transcriber-design-system.html#segmented-control"
     },
     {
       "name": "Underline tabs",
@@ -473,9 +484,11 @@
         "indicator"
       ],
       "parts": [],
-      "model": [],
-      "readme": null,
-      "html": null
+      "model": [
+        "TranscriberUnderlineTabsLogic"
+      ],
+      "readme": "README.md#underline-tabs",
+      "html": "transcriber-design-system.html#underline-tabs"
     },
     {
       "name": "Toolbar tabs",
@@ -507,8 +520,8 @@
       "model": [
         "TranscriberToolbarTabsKeys"
       ],
-      "readme": "README.md#settings-window-and-toolbar-tabs",
-      "html": "transcriber-design-system.html#settings-window"
+      "readme": "README.md#toolbar-tabs",
+      "html": "transcriber-design-system.html#toolbar-tabs"
     },
     {
       "name": "Stepped slider",
@@ -532,8 +545,8 @@
       "model": [
         "TranscriberSteppedSliderLogic"
       ],
-      "readme": "README.md#pickers-steps-and-side-panels",
-      "html": "transcriber-design-system.html#model-picker"
+      "readme": "README.md#stepped-slider",
+      "html": "transcriber-design-system.html#stepped-slider"
     },
     {
       "name": "Search field",
@@ -550,8 +563,8 @@
       "model": [
         "TranscriberSearchFieldLogic"
       ],
-      "readme": null,
-      "html": null
+      "readme": "README.md#search-field",
+      "html": "transcriber-design-system.html#search-field"
     },
     {
       "name": "Search bar",
@@ -566,8 +579,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": null,
-      "html": null
+      "readme": "README.md#search-bar",
+      "html": "transcriber-design-system.html#search-bar"
     },
     {
       "name": "Empty state",
@@ -583,8 +596,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": "README.md#permission-recovery",
-      "html": null
+      "readme": "README.md#empty-state",
+      "html": "transcriber-design-system.html#empty-state"
     },
     {
       "name": "Switch",
@@ -608,8 +621,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": "README.md#color-roles",
-      "html": "transcriber-design-system.html#color-roles"
+      "readme": "README.md#switch",
+      "html": "transcriber-design-system.html#switch"
     },
     {
       "name": "Setting control",
@@ -624,8 +637,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": null,
-      "html": null
+      "readme": "README.md#setting-control",
+      "html": "transcriber-design-system.html#setting-control"
     },
     {
       "name": "Menu panel",
@@ -715,6 +728,14 @@
         {
           "slot": "surface",
           "swiftType": "TranscriberFloatingPanelSurface"
+        },
+        {
+          "slot": "empty",
+          "swiftType": "TranscriberActionPanelEmpty"
+        },
+        {
+          "slot": "reorderable row",
+          "swiftType": "TranscriberReorderableRow"
         }
       ],
       "model": [
@@ -775,13 +796,26 @@
         "label",
         "indicator"
       ],
-      "parts": [],
+      "parts": [
+        {
+          "slot": "field label",
+          "swiftType": "TranscriberMenuFieldLabel"
+        },
+        {
+          "slot": "chip label",
+          "swiftType": "TranscriberMenuChipLabel"
+        },
+        {
+          "slot": "icon label",
+          "swiftType": "TranscriberMenuIconLabel"
+        }
+      ],
       "model": [
         "TranscriberMenuPanelModel",
         "TranscriberMenuPanelLayout"
       ],
-      "readme": "README.md#pull-down-button",
-      "html": "transcriber-design-system.html#pull-down-button"
+      "readme": "README.md#menu-trigger",
+      "html": "transcriber-design-system.html#menu-trigger"
     },
     {
       "name": "Context menu",
@@ -812,13 +846,13 @@
         "TranscriberContextMenuLayout",
         "TranscriberMenuPanelModel"
       ],
-      "readme": "README.md#menu-panel",
-      "html": "transcriber-design-system.html#menu-panel"
+      "readme": "README.md#context-menu",
+      "html": "transcriber-design-system.html#context-menu"
     },
     {
       "name": "Editable table",
       "tier": 2,
-      "swiftType": null,
+      "swiftType": "TranscriberEditableTable",
       "file": "transcriber-inline-table.swift",
       "axes": [
         {
@@ -875,11 +909,12 @@
         "TranscriberInlineEdit",
         "TranscriberInlineTableFocus",
         "TranscriberInlineTableLayout",
-        "TranscriberTableSortMemory"
+        "TranscriberTableSortMemory",
+        "TranscriberTableMeasurement"
       ],
-      "readme": "README.md#editable-tables",
+      "readme": "README.md#editable-table",
       "html": "transcriber-design-system.html#editable-table",
-      "note": "No Root view yet: each page composes the parts. A later packet adds the data-driven Root."
+      "note": "The Root view renders the shared header over a page's rows; each page still composes the cell and group parts."
     },
     {
       "name": "Tile grid",
@@ -1285,6 +1320,68 @@
       ],
       "readme": "README.md#overlay-dismiss-layer",
       "html": "transcriber-design-system.html#overlay-dismiss-layer"
+    },
+    {
+      "name": "Text area",
+      "tier": 1,
+      "swiftType": "TranscriberTextAreaChrome",
+      "file": "transcriber-form-parts.swift",
+      "axes": [],
+      "slots": [],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#text-area",
+      "html": "transcriber-design-system.html#text-area",
+      "note": "Applied through the transcriberTextArea(isFocused:isInvalid:) view modifier."
+    },
+    {
+      "name": "Panel button",
+      "tier": 1,
+      "swiftType": "TranscriberPanelButton",
+      "file": "transcriber-item-context-menu.swift",
+      "axes": [
+        {
+          "property": "kind",
+          "swiftEnum": "TranscriberButtonStyle.Kind",
+          "values": [
+            "primary",
+            "recording",
+            "secondary",
+            "raised",
+            "tinted",
+            "destructive",
+            "destructiveTinted",
+            "quiet"
+          ]
+        }
+      ],
+      "slots": [
+        "label"
+      ],
+      "parts": [],
+      "model": [
+        "TranscriberContextMenuCoordinator",
+        "TranscriberMenuPanelModel"
+      ],
+      "readme": "README.md#panel-button",
+      "html": "transcriber-design-system.html#panel-button"
+    },
+    {
+      "name": "Side panel",
+      "tier": 1,
+      "swiftType": "TranscriberSidePanel",
+      "file": "transcriber-side-panel.swift",
+      "axes": [],
+      "slots": [
+        "title",
+        "close",
+        "content",
+        "footer"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#side-panel",
+      "html": "transcriber-design-system.html#side-panel"
     }
   ],
   "internals": [

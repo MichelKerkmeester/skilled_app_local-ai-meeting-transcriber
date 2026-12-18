@@ -61,7 +61,7 @@ struct MeetingMediaView: View {
                 // Tinted and compact: a media view option among small system buttons.
                 HStack(spacing: TranscriberTheme.spacing8) {
                     Text("Media").accessibilityHidden(true)
-                    TranscriberSegmentedSwitch(
+                    TranscriberSegmentedControl(
                         options: ["Screen", "Audio"],
                         selection: $mode,
                         accessibilityLabel: "Media",

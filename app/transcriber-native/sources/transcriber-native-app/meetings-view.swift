@@ -629,7 +629,7 @@ struct MeetingsView: View {
     private var peopleView: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing24) {
-                TranscriberSegmentedSwitch(
+                TranscriberSegmentedControl(
                     options: [false, true],
                     selection: Binding(get: { chrome.showsPeople }, set: { chrome.showsPeople = $0 }),
                     accessibilityLabel: "Meetings view",
@@ -1734,11 +1734,12 @@ struct MeetingsView: View {
 
     @ViewBuilder
     private func folderListView(context: FolderContext, mainWidth: CGFloat) -> some View {
+        let rows = context.listRows
         let layout = TranscriberInlineTableLayout.layout(
             FolderBrowserLogic.listColumns,
             tableWidth: max(mainWidth - rem(16), rem(240)),
-            scale: TranscriberTheme.zoom.factor)
-        let rows = context.listRows
+            scale: TranscriberTheme.zoom.factor,
+            measuredWidths: FolderBrowserLogic.measuredListWidths(rows: rows, now: context.now))
         let activeColumn = FolderListColumn.allCases.first { $0.sortKey == context.settings.sort.key }
         VStack(spacing: 0) {
             if !context.entries.folders.isEmpty {
@@ -1879,7 +1880,7 @@ struct MeetingsView: View {
     }
 
     private func folderViewSwitch(_ settings: FolderBrowserSettings) -> some View {
-        return TranscriberSegmentedSwitch(
+        return TranscriberSegmentedControl(
             options: FolderBrowserViewMode.allCases,
             selection: Binding(get: { settings.view }, set: { setFolderView($0) }),
             accessibilityLabel: "View",

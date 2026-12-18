@@ -251,6 +251,7 @@ readonly TEST_FILTERS=(
   TranscriberTokenTierTests
   DesignTokenExportTests
   DesignSystemManifestTests
+  DesignSystemComponentsTests
   TranscriberDarkOnlyAppearanceTests
   TranscriberNeutralAccentTests
   MarkdownEditorZoomTests

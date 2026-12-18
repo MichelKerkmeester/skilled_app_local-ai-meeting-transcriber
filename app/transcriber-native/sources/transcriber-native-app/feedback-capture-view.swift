@@ -116,7 +116,7 @@ struct FeedbackCaptureView: View {
                         // Tinted and compact: a media view option below the copy buttons.
                         HStack(spacing: TranscriberTheme.spacing8) {
                             Text("Media").accessibilityHidden(true)
-                            TranscriberSegmentedSwitch(
+                            TranscriberSegmentedControl(
                                 options: ["Screen", "Audio"],
                                 selection: $mode,
                                 accessibilityLabel: "Media",

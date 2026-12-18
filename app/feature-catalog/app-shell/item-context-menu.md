@@ -54,7 +54,7 @@ Meetings rows and the Up next line, the Activity, Dictations and Vidshot rows, P
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 1068: TranscriberActionPanel draws the shared panel and its section headers |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Handler | line 39: TranscriberListCommand carries the context menu command |
 | `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | line 482: TranscriberItemContextMenuPresenter mounts once over the window |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2561: transcriberItemContextMenu attaches the meeting item actions to a row |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2562: transcriberItemContextMenu attaches the meeting item actions to a row |
 
 ### Validation And Tests
 

@@ -1989,13 +1989,84 @@ enum FolderBrowserLogic {
     /// The list view's columns: Name first, then Latest, then the four sortable facts. Latest
     /// and Recorded give way first in a narrow window.
     static let listColumns: [TranscriberTableColumn<FolderListColumn>] = [
-        TranscriberTableColumn(key: .name, title: FolderListColumn.name.title, fraction: 1.8, minWidth: 195, sortStyle: .text),
-        TranscriberTableColumn(key: .latest, title: FolderListColumn.latest.title, fraction: 1.9, minWidth: 110, dropOrder: 3, sortStyle: nil),
-        TranscriberTableColumn(key: .lastMeeting, title: FolderListColumn.lastMeeting.title, fraction: 1.0, minWidth: 96, dropOrder: 2, sortStyle: .date),
-        TranscriberTableColumn(key: .meetings, title: FolderListColumn.meetings.title, fraction: 0.5, minWidth: 66, sortStyle: .number),
-        TranscriberTableColumn(key: .recorded, title: FolderListColumn.recorded.title, fraction: 0.6, minWidth: 68, dropOrder: 1, sortStyle: .number),
-        TranscriberTableColumn(key: .people, title: FolderListColumn.people.title, fraction: 0.4, minWidth: 52, sortStyle: .number),
+        TranscriberTableColumn(key: .name, title: FolderListColumn.name.title, minWidth: 195, sortStyle: .text),
+        TranscriberTableColumn(key: .latest, title: FolderListColumn.latest.title, minWidth: 110, dropOrder: 3, sortStyle: nil),
+        TranscriberTableColumn(key: .lastMeeting, title: FolderListColumn.lastMeeting.title, minWidth: 96, dropOrder: 2, sortStyle: .date),
+        TranscriberTableColumn(key: .meetings, title: FolderListColumn.meetings.title, minWidth: 66, sortStyle: .number),
+        TranscriberTableColumn(key: .recorded, title: FolderListColumn.recorded.title, minWidth: 68, dropOrder: 1, sortStyle: .number),
+        TranscriberTableColumn(key: .people, title: FolderListColumn.people.title, minWidth: 52, sortStyle: .number),
     ]
+
+    // MARK: LIST CELL WORDS
+
+    /// The Name cell's word: the fixed All meetings label, the folder name or the meeting title.
+    static func listDisplayName(_ row: ListRow) -> String {
+        if row.item == .all { return "All meetings" }
+        if let folder = row.summary { return folder.name }
+        if let meeting = row.meeting { return meeting.title }
+        return ""
+    }
+
+    /// The Latest cell: the newest meeting's title and date, or the header alone.
+    static func listLatestText(_ row: ListRow, now: Date) -> String {
+        guard let folder = row.summary else { return "" }
+        return latestLabel(folder, now: now)
+    }
+
+    /// The Last meeting cell: the newest date short, or None for an empty folder.
+    static func listDateText(_ row: ListRow, now: Date, calendar: Calendar = .current) -> String {
+        if let folder = row.summary {
+            return folder.newestDate.map { shortDate($0, now: now, calendar: calendar) } ?? "None"
+        }
+        guard let meeting = row.meeting, let date = MeetingBrowserLogic.parseDate(meeting.startTime) else { return "" }
+        return shortDate(date, now: now, calendar: calendar)
+    }
+
+    /// The Recorded cell: the rolled-up duration or the single meeting's short length.
+    static func listDurationText(_ row: ListRow) -> String {
+        if let folder = row.summary { return recordedLabel(folder.totalDuration) ?? "" }
+        return MeetingsListFormatting.shortDuration(row.meeting?.durationSeconds ?? 0) ?? ""
+    }
+
+    static func listMeetingsText(_ row: ListRow) -> String {
+        row.summary.map { "\($0.count)" } ?? ""
+    }
+
+    static func listPeopleText(_ row: ListRow) -> String {
+        row.summary.map { $0.people.isEmpty ? "" : "\($0.people.count)" } ?? ""
+    }
+
+    /// The preferred width of each list column in points at the current zoom, measured from the
+    /// header and every visible row in the current list, not only the rows a lazy stack has
+    /// drawn. A folder's disclosure and glyph, and a folded-out subfolder's indent, are part of
+    /// the Name cell's need.
+    static func measuredListWidths(rows: [ListRow], now: Date) -> [FolderListColumn: CGFloat] {
+        let sortable: (FolderListColumn) -> Bool = { column in
+            listColumns.first { $0.key == column }?.isSortable ?? false
+        }
+        let maxDepth = rows.map(\.depth).max() ?? 0
+        return [
+            .name: TranscriberTableMeasurement.preferredWidth(
+                header: FolderListColumn.name.title, values: rows.map(listDisplayName),
+                cellSize: TranscriberListMetrics.titleSize, cellWeight: .medium,
+                sortable: sortable(.name), extra: 40, maxDepth: maxDepth, depthStep: 16),
+            .latest: TranscriberTableMeasurement.preferredWidth(
+                header: FolderListColumn.latest.title, values: rows.map { listLatestText($0, now: now) },
+                cellSize: 12, sortable: sortable(.latest)),
+            .lastMeeting: TranscriberTableMeasurement.preferredWidth(
+                header: FolderListColumn.lastMeeting.title, values: rows.map { listDateText($0, now: now) },
+                cellSize: 12, sortable: sortable(.lastMeeting)),
+            .meetings: TranscriberTableMeasurement.preferredWidth(
+                header: FolderListColumn.meetings.title, values: rows.map(listMeetingsText),
+                cellSize: 12, sortable: sortable(.meetings)),
+            .recorded: TranscriberTableMeasurement.preferredWidth(
+                header: FolderListColumn.recorded.title, values: rows.map(listDurationText),
+                cellSize: 12, sortable: sortable(.recorded)),
+            .people: TranscriberTableMeasurement.preferredWidth(
+                header: FolderListColumn.people.title, values: rows.map(listPeopleText),
+                cellSize: 12, sortable: sortable(.people)),
+        ]
+    }
 
     // MARK: PRESENTATION
 
