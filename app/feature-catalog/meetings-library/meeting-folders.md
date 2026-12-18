@@ -37,13 +37,13 @@ The Meetings page draws one browser for every place, described in [folder-browse
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 5143: createFolder inserts a folder row with an optional parent |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2606: createFolder makes a folder in the browsed place and starts its inline name field |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2609: createFolder makes a folder in the browsed place and starts its inline name field |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `createFolder`, `createSubfolder`, `moveMeeting` and `deleteFolder` call the store and refresh app state |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1024: folderSections lists the folders a meeting can move to and offers a new folder |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2623: placeActions lists a folder's open, subfolder, rename, top-level and delete actions |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2130: sections groups a place's meetings by day, or by week and month inside a folder |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2643: managedFolder adds the rename field, the context menu, reordering and meeting drops to a folder row |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2565: TranscriberListSectionHeader draws one section header per date group |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2626: placeActions lists a folder's open, subfolder, rename, top-level and delete actions |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2193: sections groups a place's meetings by day, or by week and month inside a folder |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2646: managedFolder adds the rename field, the context menu, reordering and meeting drops to a folder row |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2568: TranscriberListSectionHeader draws one section header per date group |
 
 ### Validation And Tests
 

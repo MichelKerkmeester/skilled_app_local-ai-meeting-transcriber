@@ -37,7 +37,7 @@ A keep answer reaches `persistTemporaryRecordingAsync`. That function checks the
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2342: meetingRecordingSavePolicy stores the choice and defaults to never |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | line 153: settingsDefinitions declares the "Save meeting recordings" menu |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 11378: shouldRetainMeetingRecording maps the policy and the file state to a keep or discard answer |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 11356: shouldRetainMeetingRecording maps the policy and the file state to a keep or discard answer |
 | `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Handler | line 1557: setupRetainedRecordingWriterIfNeeded opens the retained track only when the policy is not never |
 | `transcriber-native/sources/transcriber-native-app/meeting-recording-writer.swift` | Shared | line 243: persistTemporaryRecordingAsync validates the temporary audio and writes the recording file |
 

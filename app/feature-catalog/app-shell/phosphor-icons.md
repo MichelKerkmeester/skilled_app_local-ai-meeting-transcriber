@@ -41,24 +41,24 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 6: AIIconName lists the 200 generated Phosphor cases |
 | `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 211: AIIconWeight names the Bold, Fill and Regular weights |
 | `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 219: AIIconBadge names the twelve composed corner badges |
-| `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 254: AIIcon draws a Phosphor glyph with a weight and an optional badge |
-| `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 293: AIIconShape fills the generated 256 unit path for each name and weight |
+| `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 255: AIIcon draws a Phosphor glyph with a weight and an optional badge |
+| `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 377: AIIconShape fills the generated 256 unit path for each name and weight |
 | `ai-elements-swift/sources/ai-elements-swift/ai-icon-image.swift` | Shared | line 11: AIIconImage caches a template NSImage of a Phosphor glyph for AppKit |
-| `ai-elements-swift/scripts/generate_icons.py` | Script | line 175: artwork converts one Phosphor SVG path to SwiftUI path calls |
-| `ai-elements-swift/scripts/generate_icons.py` | Script | line 198: main writes ai-icon.swift from the pinned upstream subset |
+| `ai-elements-swift/scripts/generate_icons.py` | Script | line 8: artwork converts one Phosphor SVG path to SwiftUI path calls |
+| `ai-elements-swift/scripts/generate_icons.py` | Script | line 333: main writes ai-icon.swift from the pinned upstream subset |
 | `transcriber-native/sources/transcriber-native-app/transcriber-icon.swift` | Shared | line 11: TranscriberGlyphWeight names the line, state and display weights |
 | `transcriber-native/sources/transcriber-native-app/transcriber-icon.swift` | Shared | line 26: TranscriberIconBadge names none plus the twelve composed badges |
-| `transcriber-native/sources/transcriber-native-app/transcriber-icon.swift` | Shared | line 62: TranscriberIcon draws a literal Phosphor glyph at a glyph token size |
-| `transcriber-native/sources/transcriber-native-app/transcriber-icon.swift` | Shared | line 84: TranscriberStoredIcon translates a stored SF name on read with an SF fallback |
-| `transcriber-native/sources/transcriber-native-app/transcriber-icon.swift` | Shared | line 104: TranscriberGlyphImage returns a template NSImage for literal and stored names |
+| `transcriber-native/sources/transcriber-native-app/transcriber-icon.swift` | Shared | line 65: TranscriberIcon draws a literal Phosphor glyph at a glyph token size |
+| `transcriber-native/sources/transcriber-native-app/transcriber-icon.swift` | Shared | line 109: TranscriberStoredIcon translates a stored SF name on read with an SF fallback |
+| `transcriber-native/sources/transcriber-native-app/transcriber-icon.swift` | Shared | line 142: TranscriberGlyphImage returns a template NSImage for literal and stored names |
 | `transcriber-native/sources/transcriber-native-app/transcriber-glyph-translation.swift` | Shared | line 9: TranscriberGlyphDescriptor holds the translated name, weight and badge |
 | `transcriber-native/sources/transcriber-native-app/transcriber-glyph-translation.swift` | Shared | line 25: TranscriberGlyphTranslation maps 255 SF names to their Phosphor descriptors |
-| `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | line 108: glyphSmall starts the four Phosphor glyph size roles |
-| `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | line 114: glyphWeightLine starts the three fixed glyph weights |
+| `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | line 120: glyphSmall starts the four Phosphor glyph size roles |
+| `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | line 126: glyphWeightLine starts the three fixed glyph weights |
 | `transcriber-native/sources/transcriber-native-app/transcriber-empty-state.swift` | Shared | line 8: TranscriberEmptyState draws its symbol at the display glyph through the translator |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 1219: TranscriberActionRow routes TranscriberAction.symbol through TranscriberStoredIcon |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 1262: TranscriberActionRow routes TranscriberAction.symbol through TranscriberStoredIcon |
 | `transcriber-native/sources/transcriber-native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer.make translates the stored menu bar choice to an 18 point template |
-| `transcriber-native/sources/transcriber-native-app/about-acknowledgements.swift` | Shared | line 268: AboutAcknowledgement lists Phosphor Icons with its MIT notice |
+| `transcriber-native/sources/transcriber-native-app/about-acknowledgements.swift` | Shared | line 26: AboutAcknowledgement lists Phosphor Icons with its MIT notice |
 | `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | line 195: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
 
 ### Validation And Tests

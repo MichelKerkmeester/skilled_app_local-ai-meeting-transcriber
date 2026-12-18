@@ -37,14 +37,14 @@ Adding trims whitespace and drops duplicates that differ only by case. `normaliz
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 1422: DictionaryTagsCell shows up to three tags, the overflow count and the plus that opens the editor |
+| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 1445: DictionaryTagsCell shows up to three tags, the overflow count and the plus that opens the editor |
 | `transcriber-native/sources/transcriber-native-app/dictionary-browser-views.swift` | Handler | line 75: DictionaryTagEditor adds and removes tags on one word |
 | `transcriber-native/sources/transcriber-native-app/dictionary-browser-views.swift` | Handler | line 31: addTag writes a tag to the selected words through the controller |
 | `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 251: tagCounts spells each tag once and counts its words |
 | `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 273: canonicalTag reuses an existing tag spelling |
 | `transcriber-native/sources/transcriber-core/custom-word-metadata.swift` | Shared | line 8: normalizedTags cleans and deduplicates tags |
-| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 1207: DictionaryTableRow opens the tag editor from its Tags cell |
-| `transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift` | Shared | line 391: DictionaryActionIDs keeps the ids of the panel's tag pages apart from any tag name |
+| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 1227: DictionaryTableRow opens the tag editor from its Tags cell |
+| `transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift` | Shared | line 393: DictionaryActionIDs keeps the ids of the panel's tag pages apart from any tag name |
 
 ### Validation And Tests
 

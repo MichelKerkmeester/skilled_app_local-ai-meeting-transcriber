@@ -39,7 +39,7 @@ A user meets the result in the "Cleanup" category of the "Models" screen, where 
 | `transcriber-native/sources/transcriber-native-app/cleanup-model-release.swift` | Shared | line 76: validationFailure rejects a release that the app could not run |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 831: checkCleanupModelUpdates refreshes the catalog on the controller's schedule |
 | `transcriber-native/sources/transcriber-native-app/model-library-state.swift` | Shared | line 21: cleanupModelUpdates compares catalog releases with the installed ones |
-| `transcriber-native/sources/transcriber-native-app/models-view.swift` | Handler | line 1189: postProcessorUpdateMessage describes the download and the running model it keeps |
+| `transcriber-native/sources/transcriber-native-app/models-view.swift` | Handler | line 1187: postProcessorUpdateMessage describes the download and the running model it keeps |
 
 ### Validation And Tests
 

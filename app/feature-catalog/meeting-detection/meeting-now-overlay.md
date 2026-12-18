@@ -44,7 +44,7 @@ An event with no meeting link resolves through `MeetingJoinDefaultAction.resolve
 | `transcriber-native/sources/transcriber-native-app/recent-history-window-controller.swift` | Handler | line 123: NSApplication unhides and line 122: window deminiaturizes before the dashboard is ordered front |
 | `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 296: meetingNowOverlay publishes the candidate to the window |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2331: showMeetingNowOverlay and line 2331: meetingNowLeadTime store the settings with their coding keys and defaults |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | line 617: toggle declares `meeting_now_overlay`; line 643: menu declares `meeting_now_lead_time` |
+| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | line 170: toggle declares `meeting_now_overlay`; line 643: menu declares `meeting_now_lead_time` |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 3508: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
 
 ### Validation And Tests

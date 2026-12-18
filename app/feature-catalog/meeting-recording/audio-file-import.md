@@ -37,7 +37,7 @@ The import copies the converted audio into `meeting-recordings` so the meeting c
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/audio-file-import-controller.swift` | Handler | line 15: AudioFileImportController runs the convert, transcribe, diarize, title and persist steps |
 | `transcriber-native/sources/transcriber-native-app/audio-file-import-controller.swift` | Handler | line 297: captureSpeakerIdentity stores the import's voice prints and the names it matched |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 9349: importAudioFile opens the file panel and guards the app state before an import |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 9353: importAudioFile opens the file panel and guards the app state before an import |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 994: screenActions holds "Import audio file…" in the action panel |
 | `transcriber-native/sources/transcriber-native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter builds the labeled transcript of an imported file |
 

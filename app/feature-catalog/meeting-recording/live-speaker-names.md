@@ -48,10 +48,10 @@ Live names also need the diarizer. Without a loaded diarizer no line gets a name
 | `transcriber-native/sources/transcriber-native-app/live-speaker-naming.swift` | Shared | line 81: LiveSpeakerNaming embeds each system chunk, groups it into a voice of the meeting and matches the confirmed voices against the people read at start |
 | `transcriber-native/sources/transcriber-core/live-speaker-grouper.swift` | Shared | line 14: LiveSpeakerGrouper decides when a candidate becomes a voice of the meeting |
 | `transcriber-native/sources/transcriber-core/system-chunk-purity.swift` | Shared | line 9: SystemChunkPurity counts the chunks that carry two diarized speakers |
-| `transcriber-native/sources/transcriber-native-app/live-transcript-view.swift` | Handler | line 435: LiveProvisionalSpeakerNames keys a name to the transcript line the live bubble reads |
+| `transcriber-native/sources/transcriber-native-app/live-transcript-view.swift` | Handler | line 434: LiveProvisionalSpeakerNames keys a name to the transcript line the live bubble reads |
 | `transcriber-native/sources/transcriber-native-app/transcription-runtime.swift` | Shared | line 1743: embedSpeakerAudio embeds one chunk as a single voice through the diarizer |
-| `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Handler | line 514: begin starts live naming with the meeting, and the stop path calls finish |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 9829: onProvisionalSpeaker records the name for the running session |
+| `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Handler | line 238: begin starts live naming with the meeting, and the stop path calls finish |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 9833: onProvisionalSpeaker records the name for the running session |
 
 ### Validation And Tests
 

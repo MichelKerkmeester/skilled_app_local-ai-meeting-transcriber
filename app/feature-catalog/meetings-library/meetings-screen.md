@@ -56,10 +56,10 @@ An empty library shows "No meetings yet" with no figures line above it. An empty
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 585: MeetingsDetailPane draws the pane that follows the selection |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 484: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 932: copySummary puts the text on the pasteboard and names it in the action bar |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2565: TranscriberListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1927: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2130: sections groups the rows by day, or by week and month inside a folder |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 269: TranscriberListRow draws the one-line row with its accessories and selection plate |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2568: TranscriberListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1935: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2193: sections groups the rows by day, or by week and month inside a folder |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 271: TranscriberListRow draws the one-line row with its accessories and selection plate |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |
 
 ### Validation And Tests

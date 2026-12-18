@@ -43,9 +43,7 @@ Hiding a skill removes it from the menu, the "/" list and the plus menu only. Ch
 | `transcriber-native/sources/transcriber-native-app/chat-skills-menu.swift` | Shared | line 23: ChatSkillsMenu groups, orders, hides and matches skills and writes the preview |
 | `transcriber-native/sources/transcriber-native-app/chat-skills-manager-view.swift` | Handler | line 42: ChatSkillsManagerView holds the Manage skills sheet |
 | `transcriber-native/sources/transcriber-native-app/meeting-chat-view.swift` | Handler | Opens the skills menu from the sparkle, shows the "/" list and presents the sheet |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 1013: TranscriberActionRow draws a Menu panel row with its description line |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 1096: TranscriberActionPanelEmpty says no skill matches in the menu, the "/" list and the sheet |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 1203: TranscriberReorderableRow draws a Manage skills row with its handle, box and drop line |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 1262: TranscriberActionRow draws a Menu panel row with its description line |
 | `transcriber-native/sources/transcriber-core/transcriber-history-skill.swift` | Shared | line 51: catalog gives each skill its source, line and origin |
 | `transcriber-native/sources/transcriber-core/meeting-templates.swift` | Shared | Holds the built-in template lines and a custom template's description and origin |
 
