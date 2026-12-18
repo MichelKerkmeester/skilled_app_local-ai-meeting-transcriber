@@ -36,7 +36,7 @@ If the clipboard write fails or another app takes the clipboard before dispatch,
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/paste-controller.swift` | Shared | line 10: PasteController stages the text, dispatches the paste chord and restores the clipboard |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 15557: completeDictationPaste calls the paste and saves or warns after the clipboard settles |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 15595: completeDictationPaste calls the paste and saves or warns after the clipboard settles |
 | `transcriber-native/sources/transcriber-native-app/paste-shortcut.swift` | Shared | Defines PasteShortcut and resolves the automatic Command-V chord for the current layout |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | Defines the `paste_shortcut` menu with the label "Paste shortcut" |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Shows the "Paste shortcut" row in the "Advanced" section of the "Dictations" screen |

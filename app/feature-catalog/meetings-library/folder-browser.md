@@ -1,12 +1,13 @@
 ---
 title: "Folder browser"
-description: "Folder mode of the Meetings page draws a Finder-style browser: timed folder tiles or a sortable list or columns, a preview pane, a foot path bar whose folder parts open menus of the folders at each level, back and forward, and a sidebar folder click that opens that folder in the same browser."
+description: "The Meetings page is one Finder-style browser: column 1 lists All meetings, Unfiled and the folders, the chosen place opens as date-grouped meeting rows or a folder's subfolders and meetings, one header row carries the full path, and meeting rows link their people to a hover person card."
 trigger_phrases:
   - "folder browser"
-  - "folder mode"
+  - "merged meetings browser"
   - "timeline folder tile"
   - "path bar menus"
   - "meetings view switch"
+  - "person card"
 version: 1.0.0.0
 ---
 
@@ -14,23 +15,25 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-Folder mode of the Meetings page is a Finder-style browser instead of a flat list of folder sections. The operator switches the Date and Folder control beside the search field, or uses Group by Folder in the action panel, and the page draws the folders as tiles, as a sortable list or as Miller columns, with the preview pane on the right and a foot path bar.
+The Meetings page is one Finder-style browser that merges the old Date and Folder modes. Column 1 always lists All meetings, Unfiled and the top level of the folder tree. All meetings and Unfiled open as day-grouped meeting rows. A folder opens its subfolders, then its own meetings grouped This week, Last week, Earlier in the month and by month.
 
-The user meets it in three ways. The icon view shows each folder as the round-four timeline tile, an eight-week preview of the folder's meetings, with the name and meeting count under it. The list view shows folders and meetings as rows with a sortable header and a Latest column. The column view shows one column per folder level with the browsed folder's contents closing the row. Every folder part of the path bar and the sort chip open the app's own Menu panel, never a native menu.
+The user meets it in three views. Columns is the default while the window is wide enough for two 220 point columns, and List takes over below that. Icons shows folders as the round-four timeline tile, an eight-week preview of the folder's meetings. Meetings are always rows, never tiles. One header row holds back and forward, the full path, the count and recorded time, and the view switch. Each meeting row shows up to three of its people as initials avatars. Hovering one opens a person card with Open in People, Meetings with the person and Rename speaker. Every folder part of the path, the sort chip and the person card open the app's own Menu panel, never a native menu.
 
 ---
 
 ## 2. HOW IT WORKS
 
-`FolderSummaryLogic.summaries` rolls each folder up from the light rows `DictationStore.folderMeetingRows` returns: the rolled-up meeting count, the newest date, the summed length, the distinct people from `meetingParticipantNames`, the subfolder count, the newest three meetings and the date and length of every meeting in the last eight weeks (`recentMeetings`, 56 days). Unfiled holds the meetings whose folder is nil or gone and always ends the grid. A folder with no meetings of its own takes its newest meetings and timeline bars from its subfolders.
+`FolderSummaryLogic.summaries` rolls each folder up from the light rows `DictationStore.folderMeetingRows` returns: the rolled-up meeting count, the newest date, the summed length, the distinct people, the subfolder count, the newest three meetings and the date and length of every meeting in the last eight weeks. Unfiled holds the meetings whose folder is nil or gone. `librarySummary` makes the same summary over the whole library for the All meetings preview.
 
-`FolderBrowserLogic` holds the pure rules. `sorted` orders summaries by the five keys, Name, Last meeting, Recorded time, Meetings and People, in both directions, folders first and empty folders last. `entries` builds what one place holds: subfolders, Unfiled at the root, and the direct meetings narrowed by the search text. `crumbs` builds the path bar and `menuChoices` lists the folders at each part's level, the navigation root for the Meetings part and the child folders for a folder part. `columns` builds the Miller columns from the top level down to the browsed folder. `FolderBrowserHistory` keeps the back and forward stacks. `sortedMeetings`, `listRows`, `visibleItems`, `gridColumns`, `columnWidth` and the grid keyboard rules cover the three views. The selection, the arrows and type-to-select walk `visibleItems`: the outline rows in list view, folded-out subfolders included, and the level's own items in the other views. In icon view the meetings start a new row under the folders, so Up and Down cross between the two sections. `MeetingsFolderBrowserMemory` stores the view, sort and icon size per place in the user defaults under `meetings.folderBrowser.v1`, falling back to the defaults and resetting them with "Use as defaults" in the action panel.
+`FolderBrowserLogic` holds the pure rules. `sorted` orders summaries by the five keys, Name, Last meeting, Recorded time, Meetings and People, in both directions, folders first and empty folders last. `entries` builds what one place holds: All meetings and Unfiled pinned above the top-level folders at the root, every meeting at All meetings, and a folder's subfolders and direct meetings, narrowed by the search text. `columns` always starts with the root column and adds one column per level down to the place. `sections` groups meeting rows by day, or by week and month inside a folder. `crumbs` builds the path from Meetings down to the selection and `menuChoices` lists the places at each part's level. `defaultView(width:zoom:)` returns Columns when the content holds two `TranscriberBrowserMetrics.column` widths at the zoom, else List. `filtered` keeps the meetings a person took part in by person id. `FolderBrowserHistory` keeps the back and forward stacks. `sortedMeetings`, `listRows`, `visibleItems`, `gridColumns`, `columnWidth` and the grid keyboard rules cover the three views. The selection, the arrows and type-to-select walk `visibleItems`: the outline rows in list view, folded-out subfolders included, and the level's own items in the other views. In icon view the meetings start a new row under the folders, so Up and Down cross between the two sections. `columnWidth` shares the room evenly between the 220 point minimum and the 330 point ceiling, so a short path fills the page.
 
-The views live in `meetings-folder-browser.swift` over the shared `TranscriberTileGrid`, `TranscriberSlider` with its `TranscriberSliderTrack`, `TranscriberSortChip`, `TranscriberSegmentedSwitch` and `TranscriberPathBar`. `FolderTile(summary:width:state:)` draws the timeline tile in three tiers picked from the unzoomed width (small under 64 points, medium 64 to 119, large 120 and up, drawn at 48, 96 and 144) with a `Canvas` for the eight-week bars, hover and selected states, an unfilled dashed plate and the word Empty for an empty folder, and a filled dashed plate for Unfiled. Inside a folder, meetings draw as `MeetingThumbnail` pages. The list view reuses `TranscriberTableHeader` and `TranscriberTableDisclosure` with the columns Name, Latest, Last meeting, Meetings, Recorded and People. Latest names the newest meeting and its date and does not sort. Folded-out subfolders step in by one disclosure width per level. Folder and column rows keep the plain folder glyph. Column view puts the Latest line under each folder's name, shares the width between 220 and 330 points per column and scrolls to the newest column. The preview pane is the existing detail pane, with `FolderSummaryDetail` for a folder: the large tile, the facts and the newest three meetings.
+`MeetingsFolderBrowserMemory` stores the sort, the icon size and a picked view per place under `meetings.folderBrowser.v1`. A place with no picked view follows the width, worked out again on every resize and zoom. A pick or "Use as defaults" in the action panel wins. `migrate` runs once: it drops the stored view choices, keeps the sorts and icon sizes, and removes the retired `meetings_grouping` preference.
 
-The location row holds back and forward, the current place and its meta figure. The path bar is the shared `TranscriberPathBar` and carries the browsed path and the selected item, with every folder in between when the list outline selects a subfolder. A folder part with folders below it opens the shared Menu panel anchored under it. The Today band folds to one 34 point line with Command-T for join next and Option-Command-T for the Date mode band, and hides inside a folder with nothing today. The stats strip leaves Folder mode. View keys are Control-Command-1, 2 and 3, because Command-1, 2 and 3 jump to sidebar rows. Return or Command-Down opens, Command-Up goes to the enclosing folder, Command-[ and Command-] go back and forward, arrows walk the grid, list or column and scroll the chosen item into view, and typing letters selects by title. While the icon-size slider holds the keyboard the arrows step it. The icon-size slider at the right of the path bar has no key.
+The views live in `meetings-folder-browser.swift` and `transcriber-person-card.swift`. `FolderTile(summary:width:state:)` draws the timeline tile in three tiers picked from the unzoomed width (small under 64 points, medium 64 to 119, large 120 and up, drawn at 48, 96 and 144). The list view reuses `TranscriberTableHeader` and `TranscriberTableDisclosure` over Name, Latest, Last meeting, Meetings, Recorded and People. `TranscriberBrowserColumns` lays out the columns, sharing the room evenly between 220 and 330 points, and puts each folder's newest meeting under its name. A meeting row is the 44 point `TranscriberListRow` with a short folder chip at All meetings and Unfiled, the `TranscriberAvatarStack`, the time or weekday and the length. A row in an earlier column keeps the title and the date only. The preview pane shows a meeting's notes with person chips, `FolderSummaryDetail` for a folder, or the library summary for All meetings.
 
-A sidebar folder click calls `showMeetingsHome`, which moves the browser to that folder through `FolderBrowserHistory`. `openFolderBrowser`, `folderBrowserBack` and `folderBrowserForward` keep the sidebar's selected folder and the browser place in step. Unfiled is a place without a folder id, so the Meetings row in the sidebar does not claim the selection while the browser sits there.
+`TranscriberPathBar` is the 40 point header: back and forward, the scrolling path whose folder parts open the shared Menu panel anchored under the bar, the meta figure, the icon-size slider in icon view and the view switch. Nothing sits at the foot of the browser but the action hint bar. At All meetings with no search or person filter, `FolderBrowserTodayLine` shows the next event above the day groups with Command-T for its armed action. View keys are Control-Command-1, 2 and 3. Return or Command-Down opens, Command-Up goes to the enclosing place, Command-[ and Command-] go back and forward, arrows walk the view, and typing letters selects by title.
+
+`browserParticipants` in the speaker identity store reads each meeting's people through the same identity union the People page uses. `TranscriberPersonTrigger` opens the person card after a 500 ms hover, or on Control-Command-P for the selected row's first person, through the Menu panel host. A click opens People on that person. Meetings with the person sets a removable filter chip beside the search field. Rename speaker opens People with that person's inline rename, the same speaker rename path. The sidebar's Meetings row lists no folders, since column 1 holds the tree.
 
 ---
 
@@ -41,40 +44,38 @@ A sidebar folder click calls `showMeetingsHome`, which moves the browser to that
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 1739: folderMeetingRows returns every live meeting as a light row for the summaries |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 1778: meetingParticipantNames groups the non-suppressed display names by meeting |
+| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1168: browserParticipants reads each meeting's people through the People identity union |
 | `transcriber-native/sources/transcriber-core/storage-models.swift` | Shared | line 995: FolderMeetingRow holds the date, length and folder a summary reads |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1131: MeetingsFolderLocation names the library root, a folder and Unfiled |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1172: FolderSummary holds the rolled-up count, newest date, duration, people, newest three and recent timeline |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1199: FolderSummaryLogic.summaries rolls the folders up and appends Unfiled last |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1364: FolderSortKey names the five sort keys and their two directions |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1546: MeetingsFolderBrowserMemory stores view, sort and icon size per folder with Use as defaults |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1658: FolderBrowserHistory keeps the back and forward stacks |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1726: FolderBrowserLogic sorts, builds entries, path crumbs, menus, columns and the grid keyboard |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 933: MeetingsFolderLocation names the root, All meetings, a folder and Unfiled |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 997: FolderSummaryLogic rolls the folders up and makes the library summary |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1333: MeetingsFolderBrowserMemory stores sort, icon size and a picked view per place and migrates once |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1466: FolderBrowserHistory keeps the back and forward stacks |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1534: FolderBrowserLogic builds entries, columns, crumbs, menus and the keyboard order |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2061: defaultView picks Columns or List from the width and zoom |
 | `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 20: FolderTile draws the round-four timeline tile in three tiers and three states |
-| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 252: FolderSummaryDetail draws the folder preview pane with its facts and newest meetings |
-| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 459: FolderBrowserPathBar draws the foot path bar and opens the Menu panel per folder part |
-| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 498: FolderBrowserTodayLine draws the folded one-line Today band |
-| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 582: FolderBrowserListRowView draws one list row across the sortable columns |
-| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 774: FolderBrowserColumnView draws the Miller columns |
+| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 228: FolderSummaryDetail draws the folder or library preview with its facts and newest meetings |
+| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 409: TranscriberPathBar draws the one header row and opens the Menu panel per folder part |
+| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 484: FolderBrowserTodayLine draws the Up next line |
+| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 700: TranscriberBrowserColumns lays out the Miller columns |
+| `transcriber-native/sources/transcriber-native-app/transcriber-person-card.swift` | View | line 102: TranscriberAvatarStack draws up to three faces and the overflow count |
+| `transcriber-native/sources/transcriber-native-app/transcriber-person-card.swift` | View | line 141: TranscriberPersonTrigger opens the person card on hover or key and People on a click |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1396: folderBrowserPage draws the header, search row, views and preview pane |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2144: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2462: personLinks builds each person's card, People route, filter and rename |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7127: openFolderBrowser moves the browser and keeps the selected folder in step |
+| `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | line 398: meetingsSection draws one Meetings row with no folder rows under it |
 | `transcriber-native/sources/transcriber-native-app/transcriber-tile-grid.swift` | Shared | line 18: TranscriberTileGridLayout moves the grid selection in two dimensions and types to select |
 | `transcriber-native/sources/transcriber-native-app/transcriber-tile-grid.swift` | Shared | line 161: TranscriberTileGrid lays out media, label and meta cells with hover and selected states |
 | `transcriber-native/sources/transcriber-native-app/transcriber-slider.swift` | Shared | line 14: TranscriberSlider snaps a thumb to a small ordered list of steps with keyboard and VoiceOver |
 | `transcriber-native/sources/transcriber-native-app/transcriber-sort-chip.swift` | Shared | line 12: TranscriberSortChip names the sort key and opens the Menu panel anchored under itself |
-| `transcriber-native/sources/transcriber-native-app/transcriber-path-bar.swift` | Shared | line 78: TranscriberPathBar draws the path parts with chevrons and opens the Menu panel from each part that has one |
 | `transcriber-native/sources/transcriber-native-app/transcriber-stepped-slider.swift` | Shared | line 131: TranscriberSliderTrack draws the track, marks and thumb both sliders share |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2043: folderBrowserPage draws Folder mode over the search row, Today line, location row, views, preview pane and path bar |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2855: handleFolderKey routes the browser keys to navigation, views, opening and type-to-select |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7126: openFolderBrowser moves the browser and keeps the sidebar's selected folder in step |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7115: showMeetingsHome records the place left behind for Back |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 211: folderBrowserHistory holds the browser's place and history |
-| `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | line 463: meetingsSection leaves the selection to Unfiled while the browser sits there |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meetings-folder-browser-tests.swift` | Automated test | Checks the summaries, roll-up, eight-week window, newest bar and month marks, sorting both ways, entries, path bar menus and nested paths, the visible items per view, Miller columns and their width, history, per-folder memory, the grid keyboard across sections and the light store rows |
-| `transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Automated test | Draws the folder browser screens and the tile specimen from invented folders and meetings |
+| `transcriber-native/tests/transcriber-tests/meetings-folder-browser-tests.swift` | Automated test | Checks the summaries, the newest bar and month marks, sorting, entries, path menus and nested paths, the visible items per view, Miller columns and their width, history, per-place memory, the default view at two widths and zooms, the migration, the merged columns, date and week groups, the grid keyboard across sections, the avatar overflow, the person filter and the person key |
+| `transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Automated test | Draws the browser in all three views, at All meetings, in a nested folder, in a narrow window with the rail and with the person card open |
 
 ---
 

@@ -992,33 +992,128 @@
       "html": "transcriber-design-system.html#folder-tile"
     },
     {
-      "name": "Path bar",
+      "name": "Columns browser",
       "tier": 2,
-      "swiftType": "TranscriberPathBar",
-      "file": "transcriber-path-bar.swift",
-      "axes": [],
+      "swiftType": "TranscriberBrowserColumns",
+      "file": "meetings-folder-browser.swift",
+      "axes": [
+        {
+          "property": "view",
+          "swiftEnum": "FolderBrowserViewMode",
+          "values": [
+            "icons",
+            "list",
+            "columns"
+          ]
+        }
+      ],
       "slots": [
-        "item",
-        "separator",
-        "menu",
-        "trailing"
+        "place column",
+        "place row",
+        "folders header",
+        "level column",
+        "meeting row",
+        "section header",
+        "next event"
       ],
       "parts": [
         {
-          "slot": "item",
-          "swiftType": "TranscriberPathBarLink"
+          "slot": "place row",
+          "swiftType": "FolderBrowserColumnRow"
         },
         {
-          "slot": "separator",
-          "swiftType": "TranscriberPathBarSeparator"
+          "slot": "next event",
+          "swiftType": "FolderBrowserTodayLine"
         }
       ],
       "model": [
-        "TranscriberActionPanelState",
-        "TranscriberActionPanelLogic"
+        "FolderBrowserLogic"
+      ],
+      "readme": "README.md#columns-browser",
+      "html": "transcriber-design-system.html#columns-browser"
+    },
+    {
+      "name": "Path bar",
+      "tier": 1,
+      "swiftType": "TranscriberPathBar",
+      "file": "meetings-folder-browser.swift",
+      "axes": [],
+      "slots": [
+        "back",
+        "forward",
+        "trail",
+        "crumb",
+        "separator",
+        "meta",
+        "controls"
+      ],
+      "parts": [
+        {
+          "slot": "crumb",
+          "swiftType": "FolderBrowserCrumbLabel"
+        }
+      ],
+      "model": [
+        "FolderBrowserHistory"
       ],
       "readme": "README.md#path-bar",
       "html": "transcriber-design-system.html#path-bar"
+    },
+    {
+      "name": "Avatar stack",
+      "tier": 1,
+      "swiftType": "TranscriberAvatarStack",
+      "file": "transcriber-person-card.swift",
+      "axes": [],
+      "slots": [
+        "avatar",
+        "overflow"
+      ],
+      "parts": [
+        {
+          "slot": "avatar",
+          "swiftType": "TranscriberPersonTrigger"
+        }
+      ],
+      "model": [],
+      "readme": "README.md#avatar-stack",
+      "html": "transcriber-design-system.html#avatar-stack"
+    },
+    {
+      "name": "Person card",
+      "tier": 2,
+      "swiftType": "TranscriberPersonCard",
+      "file": "transcriber-person-card.swift",
+      "axes": [
+        {
+          "property": "trigger",
+          "swiftEnum": "TranscriberPersonTriggerStyle",
+          "values": [
+            "avatar",
+            "chip"
+          ]
+        }
+      ],
+      "slots": [
+        "trigger",
+        "avatar",
+        "name",
+        "meeting count",
+        "last meeting",
+        "shared folders",
+        "actions"
+      ],
+      "parts": [
+        {
+          "slot": "trigger",
+          "swiftType": "TranscriberPersonTrigger"
+        }
+      ],
+      "model": [
+        "TranscriberPersonLink"
+      ],
+      "readme": "README.md#person-card",
+      "html": "transcriber-design-system.html#person-card"
     },
     {
       "name": "Pop-up button",
@@ -1120,8 +1215,6 @@
         "search",
         "section header",
         "row",
-        "folder row",
-        "folder disclosure",
         "count",
         "shortcut hint",
         "recording dot",

@@ -1,6 +1,6 @@
 ---
 title: "Meeting folders"
-description: "Meeting folders group meetings into a tree of named folders that the sidebar shows."
+description: "Meeting folders group meetings into a tree of named folders that the first column of the meetings browser shows."
 trigger_phrases:
   - "meeting folders"
   - "new meeting folder"
@@ -13,21 +13,21 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-Meeting folders group meetings into a tree of named folders that the sidebar shows.
+Meeting folders group meetings into a tree of named folders that the first column of the meetings browser shows.
 
-The user meets folders in the "Meetings" section of the sidebar. Each folder row shows its name and its meeting count.
+The user meets folders in column 1 of the Meetings page, under All meetings and Unfiled. Each folder row shows its name, its meeting count and a chevron. The sidebar keeps one Meetings row and lists no folders.
 
 ---
 
 ## 2. HOW IT WORKS
 
-The sidebar header offers "New Meeting Folder". `createNewFolder` calls `createFolder` with "New Folder", expands the Meetings section and starts a rename field. The context menu on a folder row offers "New Subfolder", "Rename" and "Delete", plus "Move to Top Level" for a nested folder. `createNewSubfolder` passes the parent folder id to the store.
+The Folders header in column 1 and each folder's column header carry a plus button, and the action panel offers "New folder". `createFolder(parent:)` creates "New Folder" at the top level or inside the browsed folder, selects it and starts its inline name field: Return commits and Escape reverts. The context menu on a folder row, the app's own Menu panel, offers "Open folder", "New subfolder", "Rename", "Delete folder…" and "Move to top level" for a nested folder. A folder row can be dragged to reorder the tree, and a meeting row dropped on a folder or on Unfiled moves there.
 
 A folder row calls `showMeetingsHome`. The browser then lists the meetings returned by `recentMeetings`, which includes meetings in descendant folders. `meetingCounts` counts each folder together with all folders below it.
 
 "Move to folder…" in the action panel of the Meetings list, or Shift-Command-M on the selected row, opens a page with "Unfiled", every folder path and "New folder…". A choice calls `moveMeeting` and the action bar shows "Moved to" and the folder for three seconds; "New folder…" asks for a name and calls `createFolderAndMoveMeeting`. Deleting a folder moves its meetings to unfiled and reparents its subfolders to the deleted folder's parent or to the top level.
 
-The Meetings page also has a Folder mode. A Date or Folder choice sits in the scope chip and in the View section of the action panel. Date is the default and the choice is remembered between launches as a view preference. When the library holds no folder, the Folder choice is disabled and the page reads as Date. Folder mode draws the Finder-style folder browser described in [folder-browser.md](folder-browser.md): timeline folder tiles, a sortable list or Miller columns, a preview pane with the folder summary, and a foot path bar whose parts open the folders at each level. The folder tree, its counts and the Move to folder flow above are unchanged, and a search in Folder mode narrows the meetings the browser lists while the Today line steps aside.
+The Meetings page draws one browser for every place, described in [folder-browser.md](folder-browser.md). There is no Date or Folder switch any more: All meetings shows every meeting in day groups with a folder chip on each row, and a folder shows its subfolders and then its own meetings in week and month groups. The folder tree, its counts and the Move to folder flow above are unchanged.
 ---
 
 ## 3. SOURCE FILES
@@ -37,22 +37,20 @@ The Meetings page also has a Folder mode. A Date or Folder choice sits in the sc
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 5143: createFolder inserts a folder row with an optional parent |
-| `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | `createNewFolder` and `createNewSubfolder` create a folder and start its rename field |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2598: createFolder makes a folder in the browsed place and starts its inline name field |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `createFolder`, `createSubfolder`, `moveMeeting` and `deleteFolder` call the store and refresh app state |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1552: folderSections lists the folders a meeting can move to and offers a new folder |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 921: MeetingsGrouping names the Date and Folder grouping choices and their labels |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 990: sections builds the day or folder sections and appends Unfiled last |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1115: folderAccessoryHidden hides the folder path inside its own section and the browsed folder |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 394: groupingStored remembers the Group by choice, Date by default |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1096: TranscriberListSectionHeader draws one section header per folder or day section |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1355: viewActions offers Group by Date and Folder with the current choice checked |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1024: folderSections lists the folders a meeting can move to and offers a new folder |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2615: placeActions lists a folder's open, subfolder, rename, top-level and delete actions |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2084: sections groups a place's meetings by day, or by week and month inside a folder |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2635: managedFolder adds the rename field, the context menu, reordering and meeting drops to a folder row |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2557: TranscriberListSectionHeader draws one section header per date group |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `transcriber-native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Covers folder creation, nesting, reparenting, deletion and meeting moves |
-| `transcriber-native/tests/transcriber-tests/meetings-list-layout-tests.swift` | Automated test | Checks Date pass-through, folder order, Unfiled last, full-path headers, duplicate names, the folder filter, unknown folder ids and the unknown preference fallback |
+| `transcriber-native/tests/transcriber-tests/meetings-folder-browser-tests.swift` | Automated test | Checks the merged columns for All meetings, Unfiled and a nested folder, the week and month groups inside a folder and the inline folder name commit and revert |
 
 ---
 

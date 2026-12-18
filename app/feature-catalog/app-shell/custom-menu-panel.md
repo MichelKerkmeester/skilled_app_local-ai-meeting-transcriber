@@ -43,15 +43,15 @@ The status item no longer owns an `NSMenu`. `StatusBarController` opens the Menu
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 15: TranscriberMenuPanelVariant names the four Menu panel variants |
-| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 82: TranscriberMenuPanelLayout places a panel and fits a list width |
-| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 235: TranscriberMenuPanelKeyboard maps the full keyboard table |
-| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 281: TranscriberMenuAccessibilityBuilder builds the menu role tree |
-| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 436: TranscriberMenuPanelModel holds the live state of one hosted panel |
-| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 696: TranscriberMenuPanelWindow is the borderless non-activating floating host window |
-| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 699: TranscriberMenuPanelHost presents and closes the one floating Menu panel |
-| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 1212: TranscriberPopUpButton is the closed pop-up control showing its current value |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 689: TranscriberActionMark and TranscriberActionGroupKind extend the row and section model |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 1033: TranscriberActionPanel draws the panel with back row, mark column and value text |
+| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 83: TranscriberMenuPanelLayout places a panel and fits a list width |
+| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 236: TranscriberMenuPanelKeyboard maps the full keyboard table |
+| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 282: TranscriberMenuAccessibilityBuilder builds the menu role tree |
+| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 437: TranscriberMenuPanelModel holds the live state of one hosted panel |
+| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 705: TranscriberMenuPanelWindow is the borderless non-activating floating host window |
+| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 700: TranscriberMenuPanelHost presents and closes the one floating Menu panel |
+| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 1214: TranscriberPopUpButton is the closed pop-up control showing its current value |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 694: TranscriberActionMark and TranscriberActionGroupKind extend the row and section model |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 1038: TranscriberActionPanel draws the panel with back row, mark column and value text |
 | `transcriber-native/sources/transcriber-native-app/transcriber-date-field.swift` | Shared | line 25: TranscriberCalendarLogic holds the locale calendar, grid and typed date rules |
 | `transcriber-native/sources/transcriber-native-app/transcriber-date-field.swift` | Shared | line 168: TranscriberDatePickerModel holds the open calendar state |
 | `transcriber-native/sources/transcriber-native-app/transcriber-date-field.swift` | Shared | line 266: TranscriberCalendarPanelView draws the month grid and date entry |

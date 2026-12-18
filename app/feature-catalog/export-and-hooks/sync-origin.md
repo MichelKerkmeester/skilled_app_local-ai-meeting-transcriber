@@ -39,7 +39,7 @@ The badge appears in the dictation rows, in the meeting list and in the header o
 | `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Handler | line 68: ActivityListLogic adds the label as a tag on an activity feed or Dictations row |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic adds the label as a tag on a meeting list row |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | Shows the badge in the header of an open meeting |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 328: showsDeviceOriginFilter decides when the picker is offered |
+| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 334: showsDeviceOriginFilter decides when the picker is offered |
 
 ### Validation And Tests
 
