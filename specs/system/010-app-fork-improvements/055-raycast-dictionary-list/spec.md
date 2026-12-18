@@ -23,7 +23,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Superseded: replaced by 088-dictionary-inline-fields, closed on 2026-12-18 |
 | **Created** | 2026-12-12 |
 | **Branch** | none; built in the clone `~/transcriber-recovery/055` at `40385e5`, rebased after review into `~/transcriber-recovery/055r` at `d81a564`, and handed back as `scratch/055.patch` |
 | **Parent Spec** | ../spec.md |
