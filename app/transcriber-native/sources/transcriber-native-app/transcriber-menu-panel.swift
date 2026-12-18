@@ -1031,9 +1031,21 @@ final class TranscriberMenuTriggerRegistry {
     }
 }
 
-/// A zero-size background view that keeps its anchor model in step with the trigger's live
-/// screen frame, so a panel opens at the right place after scrolls, resizes and window moves.
-/// Triggers pass their item id and open action so the trigger registry follows them.
+extension View {
+    /// Reports this view's whole frame to `model`, so a panel lines up with the trigger's edges
+    /// and title. The reader must fill the trigger: a reader sized to zero sits at the trigger's
+    /// centre and reports a point there, which opens lists from the middle of the trigger.
+    func transcriberMenuAnchor(_ model: TranscriberMenuAnchorModel, itemID: String? = nil,
+                          onOpen: (() -> Void)? = nil) -> some View {
+        background(TranscriberMenuAnchorReader(model: model, triggerItemID: itemID, onOpen: onOpen)
+            .accessibilityHidden(true))
+    }
+}
+
+/// A background view that takes the trigger's size and keeps its anchor model in step with the
+/// trigger's live screen frame, so a panel opens at the right place after scrolls, resizes and
+/// window moves. It never takes a click. Triggers pass their item id and open action so the
+/// trigger registry follows them.
 struct TranscriberMenuAnchorReader: NSViewRepresentable {
     let model: TranscriberMenuAnchorModel
     var triggerItemID: String? = nil
@@ -1326,8 +1338,7 @@ struct TranscriberPopUpButton: View {
                 .padding(.horizontal, 1)
                 .allowsHitTesting(false)
         }
-        .background(TranscriberMenuAnchorReader(model: anchorModel, triggerItemID: itemID, onOpen: open)
-            .frame(width: 0, height: 0).accessibilityHidden(true))
+        .transcriberMenuAnchor(anchorModel, itemID: itemID, onOpen: open)
         .onHover { isHovering = $0 }
         .focused($isFocused)
         // Up and Down open the closed control, as on the native pop-up, and never change the

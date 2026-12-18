@@ -112,7 +112,7 @@ struct TimeTurnerPage: View {
                     TranscriberIcon(.calendarBlank, size: TranscriberTheme.glyphMedium)
                 }.font(TranscriberTheme.body()).frame(width: rem(160), alignment: .center)
             }
-            .background(TranscriberMenuAnchorReader(model: dateAnchorModel).frame(width: 0, height: 0).accessibilityHidden(true))
+            .transcriberMenuAnchor(dateAnchorModel)
             .accessibilityLabel("Choose history date")
             Button { moveDay(1) } label: { TranscriberIcon(.caretRight, size: TranscriberTheme.glyphMedium) }
                 .accessibilityLabel("Next day").disabled(Calendar.current.isDateInToday(browsingDay))

@@ -585,7 +585,7 @@ struct TranscriberDateField: View {
                 .padding(.horizontal, 1)
                 .allowsHitTesting(false)
         }
-        .background(TranscriberMenuAnchorReader(model: anchorModel).frame(width: 0, height: 0).accessibilityHidden(true))
+        .transcriberMenuAnchor(anchorModel)
         .onHover { isHovering = $0 }
         .onAppear { text = displayed(selection) }
         .onChange(of: selection) { _, date in

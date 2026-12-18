@@ -862,8 +862,7 @@ struct TranscriberMenuButton: View {
         }
         .buttonStyle(.transcriber(kind))
         .fixedSize()
-        .background(TranscriberMenuAnchorReader(model: anchorModel, triggerItemID: itemID, onOpen: open)
-            .frame(width: 0, height: 0).accessibilityHidden(true))
+        .transcriberMenuAnchor(anchorModel, itemID: itemID, onOpen: open)
         // Down opens a pull-down, as on the native control.
         .onKeyPress(.downArrow) { open(); return .handled }
         .accessibilityLabel(title)
@@ -925,8 +924,7 @@ struct TranscriberMenuTrigger<Label: View>: View {
                     .buttonStyle(.plain)
             }
         }
-        .background(TranscriberMenuAnchorReader(model: anchorModel, triggerItemID: itemID, onOpen: open)
-            .frame(width: 0, height: 0).accessibilityHidden(true))
+        .transcriberMenuAnchor(anchorModel, itemID: itemID, onOpen: open)
         // Down opens a pull-down, as on the native control.
         .onKeyPress(.downArrow) { open(); return .handled }
         .help(help ?? title)

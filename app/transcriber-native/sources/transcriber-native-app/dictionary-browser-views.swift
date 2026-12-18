@@ -291,7 +291,7 @@ extension View {
                          allTags: [String], onAdd: @escaping (String) -> Void,
                          onRemove: @escaping (String) -> Void) -> some View {
         self
-            .background(TranscriberMenuAnchorReader(model: anchor).frame(width: 0, height: 0).accessibilityHidden(true))
+            .transcriberMenuAnchor(anchor)
             .onChange(of: isPresented.wrappedValue) { _, show in
                 if show {
                     TranscriberCustomPanelHost.shared.present(width: 260, anchor: .list(trigger: anchor.screenFrame),
