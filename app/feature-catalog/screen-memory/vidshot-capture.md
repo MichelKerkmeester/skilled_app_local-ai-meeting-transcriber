@@ -50,7 +50,7 @@ The "Enable Vidshot" toggle turns the feature on. "Draw modifier" chooses the mo
 | `transcriber-native/sources/transcriber-native-app/feedback-capture-pill-state.swift` | Shared | line 8: FeedbackCapturePillState holds the recording status labels |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 690: toggleFeedbackCapture gates the start and finish actions |
 | `transcriber-native/sources/transcriber-core/feedback-capture-store.swift` | Shared | line 13: FeedbackCaptureStore keeps each capture bundle and its media |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 2373: experimentalSettingsPane shows the Vidshot section |
+| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 2371: experimentalSettingsPane shows the Vidshot section |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2294: enableFeedbackCapture stores the on or off flag |
 
 ### Validation And Tests

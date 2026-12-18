@@ -39,13 +39,13 @@ The Meetings page also has a Folder mode. A Date or Folder choice sits in the sc
 | `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 5143: createFolder inserts a folder row with an optional parent |
 | `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | `createNewFolder` and `createNewSubfolder` create a folder and start its rename field |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `createFolder`, `createSubfolder`, `moveMeeting` and `deleteFolder` call the store and refresh app state |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1530: folderSections lists the folders a meeting can move to and offers a new folder |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1548: folderSections lists the folders a meeting can move to and offers a new folder |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 921: MeetingsGrouping names the Date and Folder grouping choices and their labels |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 990: sections builds the day or folder sections and appends Unfiled last |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1115: folderAccessoryHidden hides the folder path inside its own section and the browsed folder |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 391: groupingStored remembers the Group by choice, Date by default |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1093: TranscriberListSectionHeader draws one section header per folder or day section |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1347: viewActions offers Group by Date and Folder with the current choice checked |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1351: viewActions offers Group by Date and Folder with the current choice checked |
 
 ### Validation And Tests
 

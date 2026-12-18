@@ -45,7 +45,7 @@ A suggestion never changes any text. The saved transcript keeps its generic spea
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-speaker-assignment-view.swift` | Handler | line 892: MeetingSpeakerSuggestionChips draws one chip per waiting name and hands the checkmark and the xmark to the model |
+| `transcriber-native/sources/transcriber-native-app/meeting-speaker-assignment-view.swift` | Handler | line 902: MeetingSpeakerSuggestionChips draws one chip per waiting name and hands the checkmark and the xmark to the model |
 | `transcriber-native/sources/transcriber-native-app/meeting-speaker-assignment-view.swift` | Handler | line 124: suggestions keeps only the rows that still wait and orders them by speaker label |
 | `transcriber-native/sources/transcriber-core/speaker-assignment-service.swift` | Handler | line 60: accept turns the waiting row into a stated name and keeps its batch |
 | `transcriber-native/sources/transcriber-core/speaker-assignment-service.swift` | Handler | line 95: reject records the refusal and then lets the store drop the name |

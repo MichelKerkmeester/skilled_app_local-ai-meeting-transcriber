@@ -41,8 +41,8 @@ Command-K opens the action panel for the selected word: "Edit word", "Set thresh
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 24: DictionaryView renders the search bar, the table, the new word row, the action panel and the action bar, and saves and reverts each cell |
-| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 1192: DictionaryTableRow draws one word as a 36 point row of cells |
-| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 1343: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
+| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 1204: DictionaryTableRow draws one word as a 36 point row of cells |
+| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 1355: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
 | `transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift` | Handler | line 12: DictionaryShortcuts names every key the table answers |
 | `transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift` | Handler | line 246: DictionaryTable names the columns, the cells Tab walks and what saving a cell stores |
 | `transcriber-native/sources/transcriber-native-app/transcriber-inline-table-layout.swift` | Shared | line 74: TranscriberInlineTableLayout fits the columns to the width and sorts on a header click |

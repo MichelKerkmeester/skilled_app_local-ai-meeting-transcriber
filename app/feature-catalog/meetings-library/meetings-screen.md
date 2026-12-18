@@ -55,14 +55,14 @@ An empty library shows "No meetings yet" with no figures line above it. An empty
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic orders the selection and builds each row's accessories |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 585: MeetingsDetailPane draws the pane that follows the selection |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 484: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1448: copySummary puts the text on the pasteboard and names it in the action bar |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1456: copySummary puts the text on the pasteboard and names it in the action bar |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 391: groupingStored remembers the Group by Date or Folder choice through @AppStorage, Date by default |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1093: TranscriberListSectionHeader draws one section header per day or folder section, with the Today band above |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1347: viewActions lists Group by Date and Folder and the sort order in the action panel View section |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1351: viewActions lists Group by Date and Folder and the sort order in the action panel View section |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 921: MeetingsGrouping names the Date and Folder grouping choices and their labels |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 990: sections returns the day sections or the folder sections with Unfiled last |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1115: folderAccessoryHidden hides the path inside the meeting's section and the browsed folder |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 247: TranscriberListRow draws the one-line row with its accessories and selection plate |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 258: TranscriberListRow draws the one-line row with its accessories and selection plate |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |
 
 ### Validation And Tests

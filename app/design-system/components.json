@@ -634,17 +634,48 @@
       "file": "transcriber-list-components.swift",
       "axes": [
         {
+          "property": "variant",
+          "swiftEnum": "TranscriberMenuPanelVariant",
+          "values": [
+            "commandK",
+            "context",
+            "list",
+            "listWithField"
+          ]
+        },
+        {
           "property": "role",
           "swiftEnum": "TranscriberAction.Role",
           "values": [
             "normal",
             "destructive"
           ]
+        },
+        {
+          "property": "mark",
+          "swiftEnum": "TranscriberActionMark",
+          "values": [
+            "none",
+            "on",
+            "off",
+            "mixed"
+          ]
+        },
+        {
+          "property": "groupKind",
+          "swiftEnum": "TranscriberActionGroupKind",
+          "values": [
+            "plain",
+            "radio",
+            "checkbox"
+          ]
         }
       ],
       "slots": [
         "page title",
         "filter",
+        "back row",
+        "mark column",
         "notice",
         "section",
         "label",
@@ -653,7 +684,9 @@
         "title",
         "subtitle",
         "badges",
+        "value",
         "key cap",
+        "chevron",
         "empty",
         "footer",
         "preview"
@@ -668,23 +701,34 @@
           "swiftType": "TranscriberActionSectionHeader"
         },
         {
+          "slot": "back row",
+          "swiftType": "TranscriberActionPanelBackRow"
+        },
+        {
           "slot": "notice",
           "swiftType": "TranscriberActionPanelNoticeView"
         },
         {
           "slot": "preview",
           "swiftType": "TranscriberActionPanelPreview"
+        },
+        {
+          "slot": "surface",
+          "swiftType": "TranscriberFloatingPanelSurface"
         }
       ],
       "model": [
         "TranscriberActionPanelState",
-        "TranscriberActionPanelLogic"
+        "TranscriberActionPanelLogic",
+        "TranscriberMenuPanelModel",
+        "TranscriberMenuPanelLayout",
+        "TranscriberTypeToSelect"
       ],
-      "readme": "README.md#described-lists-and-the-skills-menu",
-      "html": "transcriber-design-system.html#skills-menu"
+      "readme": "README.md#menu-panel",
+      "html": "transcriber-design-system.html#menu-panel"
     },
     {
-      "name": "Menu button",
+      "name": "Pull-down button",
       "tier": 2,
       "swiftType": "TranscriberMenuButton",
       "file": "transcriber-item-context-menu.swift",
@@ -706,15 +750,20 @@
       ],
       "slots": [
         "label",
-        "chevron"
+        "indicator"
       ],
-      "parts": [],
+      "parts": [
+        {
+          "slot": "trigger",
+          "swiftType": "TranscriberMenuTrigger"
+        }
+      ],
       "model": [
-        "TranscriberActionPanelState",
-        "TranscriberActionPanelLogic"
+        "TranscriberMenuPanelModel",
+        "TranscriberMenuPanelLayout"
       ],
-      "readme": "README.md#guided-forms",
-      "html": "transcriber-design-system.html#guided-form"
+      "readme": "README.md#pull-down-button",
+      "html": "transcriber-design-system.html#pull-down-button"
     },
     {
       "name": "Menu trigger",
@@ -723,15 +772,16 @@
       "file": "transcriber-item-context-menu.swift",
       "axes": [],
       "slots": [
-        "label"
+        "label",
+        "indicator"
       ],
       "parts": [],
       "model": [
-        "TranscriberActionPanelState",
-        "TranscriberActionPanelLogic"
+        "TranscriberMenuPanelModel",
+        "TranscriberMenuPanelLayout"
       ],
-      "readme": "README.md#pickers-steps-and-side-panels",
-      "html": "transcriber-design-system.html#model-picker"
+      "readme": "README.md#pull-down-button",
+      "html": "transcriber-design-system.html#pull-down-button"
     },
     {
       "name": "Context menu",
@@ -759,10 +809,11 @@
       ],
       "model": [
         "TranscriberContextMenuCoordinator",
-        "TranscriberContextMenuLayout"
+        "TranscriberContextMenuLayout",
+        "TranscriberMenuPanelModel"
       ],
-      "readme": null,
-      "html": null
+      "readme": "README.md#menu-panel",
+      "html": "transcriber-design-system.html#menu-panel"
     },
     {
       "name": "Editable table",
@@ -968,6 +1019,83 @@
       ],
       "readme": "README.md#path-bar",
       "html": "transcriber-design-system.html#path-bar"
+    },
+    {
+      "name": "Pop-up button",
+      "tier": 1,
+      "swiftType": "TranscriberPopUpButton",
+      "file": "transcriber-menu-panel.swift",
+      "axes": [],
+      "slots": [
+        "label",
+        "indicator",
+        "mark column",
+        "row"
+      ],
+      "parts": [],
+      "model": [
+        "TranscriberMenuTriggerLayout",
+        "TranscriberMenuTriggerLogic"
+      ],
+      "readme": "README.md#pop-up-button",
+      "html": "transcriber-design-system.html#pop-up-button"
+    },
+    {
+      "name": "Date field",
+      "tier": 2,
+      "swiftType": "TranscriberDateField",
+      "file": "transcriber-date-field.swift",
+      "axes": [],
+      "slots": [
+        "date text",
+        "calendar button",
+        "month header",
+        "weekday row",
+        "day cell",
+        "date entry"
+      ],
+      "parts": [
+        {
+          "slot": "calendar panel",
+          "swiftType": "TranscriberCalendarPanelView"
+        },
+        {
+          "slot": "surface",
+          "swiftType": "TranscriberFloatingPanelSurface"
+        }
+      ],
+      "model": [
+        "TranscriberDatePickerModel",
+        "TranscriberCalendarLogic"
+      ],
+      "readme": "README.md#date-field",
+      "html": "transcriber-design-system.html#date-field"
+    },
+    {
+      "name": "Calendar",
+      "tier": 2,
+      "swiftType": "TranscriberCalendarPanelView",
+      "file": "transcriber-date-field.swift",
+      "axes": [],
+      "slots": [
+        "month header",
+        "weekday row",
+        "day cell",
+        "date entry",
+        "error"
+      ],
+      "parts": [
+        {
+          "slot": "model",
+          "swiftType": "TranscriberDatePickerModel"
+        }
+      ],
+      "model": [
+        "TranscriberCalendarLogic",
+        "TranscriberDatePickerModel"
+      ],
+      "readme": "README.md#calendar",
+      "html": "transcriber-design-system.html#calendar"
     }
   ],
   "internals": [
@@ -990,6 +1118,61 @@
       "swiftType": "TranscriberGlyphImage",
       "file": "transcriber-icon.swift",
       "reason": "Template NSImage helper for AppKit surfaces, not a drawn component."
+    },
+    {
+      "swiftType": "TranscriberMenuPanelWindow",
+      "file": "transcriber-menu-panel.swift",
+      "reason": "The borderless non-activating window every floating Menu panel draws in, not a component of its own."
+    },
+    {
+      "swiftType": "TranscriberMenuPanelHost",
+      "file": "transcriber-menu-panel.swift",
+      "reason": "The floating host that presents a Menu panel request and routes its keys and close triggers."
+    },
+    {
+      "swiftType": "TranscriberMenuPanelHostedView",
+      "file": "transcriber-menu-panel.swift",
+      "reason": "The SwiftUI content wrapper inside the floating Menu panel host."
+    },
+    {
+      "swiftType": "TranscriberMenuPanelAccessibilityView",
+      "file": "transcriber-menu-panel.swift",
+      "reason": "The AppKit accessibility bridge that gives the hosted Menu panel real menu roles."
+    },
+    {
+      "swiftType": "TranscriberAccessibilityMenuItem",
+      "file": "transcriber-menu-panel.swift",
+      "reason": "One menu item in the AppKit accessibility tree of a Menu panel."
+    },
+    {
+      "swiftType": "TranscriberMenuAnchorReader",
+      "file": "transcriber-menu-panel.swift",
+      "reason": "A background anchor reader that reports a trigger's live screen frame."
+    },
+    {
+      "swiftType": "TranscriberMenuAnchorModel",
+      "file": "transcriber-menu-panel.swift",
+      "reason": "The stored screen frame of a trigger, read when a panel opens."
+    },
+    {
+      "swiftType": "TranscriberFloatingPanelSurface",
+      "file": "transcriber-custom-panel.swift",
+      "reason": "The shared Menu panel drawn surface around custom panel content, not a standalone component."
+    },
+    {
+      "swiftType": "TranscriberCustomPanelHost",
+      "file": "transcriber-custom-panel.swift",
+      "reason": "The floating host for custom picker content on the Menu panel surface."
+    },
+    {
+      "swiftType": "TranscriberDatePanelHost",
+      "file": "transcriber-date-field.swift",
+      "reason": "The floating host for the date field's calendar panel."
+    },
+    {
+      "swiftType": "TranscriberFolderSections",
+      "file": "transcriber-folder-sections.swift",
+      "reason": "The shared folder list builder used by every folder picker, a value builder not a view."
     }
   ]
 }
