@@ -1,0 +1,132 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Transcriber Action Bar
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+import SwiftUI
+
+// MARK: - 1. ACTION BAR
+/// The bottom edge of a list screen: a count or a toast on the left, as Raycast draws it; on the
+/// right an optional second action, the selected item's primary action with its return key,
+/// Ask and Actions. `title` names the screen to VoiceOver; `detail`, when given, is the visible
+/// label in its place, such as "9 meetings".
+struct TranscriberActionBar: View {
+    let title: String
+    var detail: String? = nil
+    var toast: String? = nil
+    var toastActionLabel: String? = nil
+    var onToastAction: () -> Void = {}
+    /// A standing invitation with its own buttons, shown in place of the label while no toast shows.
+    var notice: AnyView? = nil
+    /// A standing key hint the screen offers before its item actions, such as a label and its key.
+    var hintLabel: String? = nil
+    var hintShortcut: TranscriberShortcut? = nil
+    var onHint: () -> Void = {}
+    var secondaryLabel: String? = nil
+    var secondaryShortcut: TranscriberShortcut? = nil
+    var onSecondary: () -> Void = {}
+    var primaryLabel: String? = nil
+    var onPrimary: () -> Void = {}
+    var onAsk: (() -> Void)? = nil
+    var onActions: () -> Void
+    /// A panel of its own names Escape last, "Close esc", as Raycast's window does.
+    var onClose: (() -> Void)? = nil
+    /// The word before the Escape key cap, "Close" unless a screen names it otherwise.
+    var closeLabel = "Close"
+    /// The key cap beside Actions. A screen that is capturing keys passes nil, since pressing
+    /// the named key would be captured instead of opening the panel.
+    var actionsShortcut: TranscriberShortcut? = TranscriberShortcut("k", .command)
+
+    static let height: CGFloat = 38
+
+    /// The row already offers playback and Actions includes Ask, so these shortcuts can give
+    /// way before the bar forces the last table column offscreen.
+    var allowsCompactActions = false
+
+    var body: some View {
+        if allowsCompactActions {
+            ViewThatFits(in: .horizontal) {
+                bar(compact: false)
+                bar(compact: true)
+            }
+        } else {
+            bar(compact: false)
+        }
+    }
+
+    private func bar(compact: Bool) -> some View {
+        HStack(spacing: rem(10)) {
+            if toast == nil, let notice {
+                notice
+                    .layoutPriority(-1)
+            } else if let toast {
+                TranscriberNotice(style: .info, presentation: .toast, message: toast,
+                             actionTitle: toastActionLabel,
+                             action: toastActionLabel == nil ? nil : onToastAction)
+            } else {
+                Text(detail ?? title)
+                    .font(TranscriberTheme.font(size: 12, weight: .medium))
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
+            }
+            Spacer(minLength: rem(8))
+            if !compact, let hintLabel, let hintShortcut {
+                barButton(hintLabel, shortcut: hintShortcut, ink: TranscriberTheme.textTertiary, action: onHint)
+                barDivider
+            }
+            if let secondaryLabel, let secondaryShortcut {
+                barButton(secondaryLabel, shortcut: secondaryShortcut, ink: TranscriberTheme.textTertiary, action: onSecondary)
+                barDivider
+            }
+            if let primaryLabel {
+                barButton(primaryLabel, shortcut: .returnKey, ink: TranscriberTheme.textPrimary, action: onPrimary)
+                barDivider
+            }
+            if !compact, let onAsk {
+                barButton("Ask", shortcut: TranscriberShortcut("j", .command), ink: TranscriberTheme.textTertiary, action: onAsk)
+                barDivider
+            }
+            barButton("Actions", shortcut: actionsShortcut, ink: TranscriberTheme.textTertiary, action: onActions)
+            if let onClose {
+                barDivider
+                barButton(closeLabel, shortcut: .escape, ink: TranscriberTheme.textTertiary, action: onClose)
+            }
+        }
+        .padding(.leading, rem(12))
+        .padding(.trailing, rem(6))
+        .frame(height: rem(Self.height))
+        .frame(maxWidth: .infinity)
+        .background(TranscriberTheme.backgroundRaised)
+        .overlay(alignment: .top) {
+            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).allowsHitTesting(false)
+        }
+    }
+
+    private var barDivider: some View {
+        Rectangle()
+            .fill(TranscriberTheme.listBorder)
+            .frame(width: 1, height: rem(16))
+            .accessibilityHidden(true)
+    }
+
+    private func barButton(_ label: String, shortcut: TranscriberShortcut?, ink: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: rem(6)) {
+                Text(label)
+                    .font(TranscriberTheme.font(size: 12))
+                    .foregroundStyle(ink)
+                    .lineLimit(1)
+                if let shortcut {
+                    TranscriberShortcutHint(shortcut: shortcut)
+                }
+            }
+            .padding(.horizontal, rem(4))
+            .frame(minHeight: rem(28))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.transcriber(.quiet))
+        .fixedSize()
+        .accessibilityLabel(shortcut.map { "\(label), \($0.label)" } ?? label)
+    }
+}

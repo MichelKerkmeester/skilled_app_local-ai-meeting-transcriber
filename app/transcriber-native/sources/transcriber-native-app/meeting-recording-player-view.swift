@@ -354,24 +354,13 @@ private struct MeetingRecordingPlayerContent: View {
 
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing12) {
-            // The transport as one group: back, a filled play button, forward.
-            HStack(spacing: rem(4)) {
-                skipButton(systemImage: "gobackward.15", help: "Back 15 seconds", delta: -15)
-                Button {
-                    playback.toggle()
-                } label: {
-                    TranscriberIcon((playback.isPlaying) ? .pause : .play, size: TranscriberTheme.glyphMedium, weight: .state)
-                        // The play triangle sits optically centered a point to the right.
-                        .offset(x: playback.isPlaying ? 0 : rem(1))
-                        .frame(width: rem(MeetingPlayerLayout.playSize), height: rem(MeetingPlayerLayout.playSize))
-                }
-                // The one filled control of the row, in the media hue the played bars share.
-                .buttonStyle(TranscriberPlayerButtonStyle())
-                .disabled(!playback.isLoaded)
-                .help(playback.isPlaying ? "Pause recording" : "Play recording")
-                .accessibilityLabel(playback.isPlaying ? "Pause recording" : "Play recording")
-                skipButton(systemImage: "goforward.15", help: "Forward 15 seconds", delta: 15)
-            }
+            TranscriberPlayerControls(
+                isPlaying: playback.isPlaying,
+                isEnabled: playback.isLoaded,
+                onTogglePlayback: { playback.toggle() },
+                onSkipBack: { playback.skip(by: -15) },
+                onSkipForward: { playback.skip(by: 15) }
+            )
 
             Group {
                 if let waveform {
@@ -448,19 +437,6 @@ private struct MeetingRecordingPlayerContent: View {
             removeSpaceMonitor()
             playback.unload()
         }
-    }
-
-    private func skipButton(systemImage name: String, help: String, delta: TimeInterval) -> some View {
-        Button {
-            playback.skip(by: delta)
-        } label: {
-            TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphMedium)
-                .frame(width: rem(28), height: rem(28))
-        }
-        .buttonStyle(.transcriber(.quiet))
-        .disabled(!playback.isLoaded)
-        .help(help)
-        .accessibilityLabel(help)
     }
 
     private var speedMenu: some View {

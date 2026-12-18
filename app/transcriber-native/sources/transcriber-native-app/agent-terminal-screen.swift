@@ -208,15 +208,12 @@ struct AgentTerminalSetupView: View {
     // MARK: - 5. HEADER
     private var header: some View {
         VStack(spacing: TranscriberTheme.spacing16) {
-            TranscriberIcon(.terminalWindow, size: TranscriberTheme.glyphDisplay, weight: .display)
-                .foregroundStyle(TranscriberTheme.accentText)
-                .frame(width: rem(56), height: rem(56))
-                .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge))
-                .overlay(
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge)
-                        .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
-                )
-                .accessibilityHidden(true)
+            TranscriberCard(style: .raised, inset: 0) {
+                TranscriberIcon(.terminalWindow, size: TranscriberTheme.glyphDisplay, weight: .display)
+                    .foregroundStyle(TranscriberTheme.accentText)
+                    .frame(width: rem(56), height: rem(56))
+            }
+            .accessibilityHidden(true)
             VStack(spacing: TranscriberTheme.spacing8) {
                 Text("Agent terminal")
                     .font(TranscriberTheme.title2())

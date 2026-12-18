@@ -25,17 +25,18 @@ struct MeetingSplitConfirmationView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            VStack(alignment: .leading, spacing: 0) {
-                previewRow("Meetings after split", value: "\(plan.segmentCount)")
-                SettingsDivider()
-                previewRow("Cuts", value: plan.cuts.map(MeetingSplitService.clockString).joined(separator: ", "))
-                SettingsDivider()
-                previewRow(
-                    "Transcript lines",
-                    value: "\(plan.keptLineCount) stay, \(plan.movedLineCount) move to later meetings"
-                )
+            TranscriberCard {
+                VStack(alignment: .leading, spacing: 0) {
+                    previewRow("Meetings after split", value: "\(plan.segmentCount)")
+                    SettingsDivider()
+                    previewRow("Cuts", value: plan.cuts.map(MeetingSplitService.clockString).joined(separator: ", "))
+                    SettingsDivider()
+                    previewRow(
+                        "Transcript lines",
+                        value: "\(plan.keptLineCount) stay, \(plan.movedLineCount) move to later meetings"
+                    )
+                }
             }
-            .transcriberCard()
 
             HStack(spacing: TranscriberTheme.spacing12) {
                 if isApplying {

@@ -861,10 +861,11 @@ struct AboutNoticesView: View {
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .padding(.leading, rem(2))
                 .accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: 0) {
-                content()
+            TranscriberCard(inset: TranscriberTheme.spacing16) {
+                VStack(alignment: .leading, spacing: 0) {
+                    content()
+                }
             }
-            .transcriberCard(inset: TranscriberTheme.spacing16)
         }
     }
 
@@ -876,18 +877,19 @@ struct AboutNoticesView: View {
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .padding(.leading, rem(2))
                 .accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                Text(document.summary)
-                    .font(TranscriberTheme.body())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                Text(AboutAcknowledgements.reflowedForDisplay(document.body))
-                    .font(TranscriberTheme.font(size: 12, design: .monospaced))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
+            TranscriberCard(inset: TranscriberTheme.spacing16) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    Text(document.summary)
+                        .font(TranscriberTheme.body())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                    Text(AboutAcknowledgements.reflowedForDisplay(document.body))
+                        .font(TranscriberTheme.font(size: 12, design: .monospaced))
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .transcriberCard(inset: TranscriberTheme.spacing16)
         }
     }
 

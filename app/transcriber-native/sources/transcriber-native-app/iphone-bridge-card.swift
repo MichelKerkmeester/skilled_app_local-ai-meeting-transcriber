@@ -264,6 +264,7 @@ struct IPhoneBridgeCard: View {
     }
 
     private var card: some View {
+        TranscriberCard(style: .inset, inset: TranscriberTheme.spacing12) {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
             RotatingSyncIcon(
                 systemName: bridgeIcon,
@@ -315,8 +316,7 @@ struct IPhoneBridgeCard: View {
             .buttonStyle(.transcriber(.quiet))
             .help("Hide iOS companion prompt")
         }
-        .padding(.horizontal, TranscriberTheme.spacing12)
-        .padding(.vertical, TranscriberTheme.spacing8)
+        }
     }
 
     private var bridgeState: ICloudBridgeState {

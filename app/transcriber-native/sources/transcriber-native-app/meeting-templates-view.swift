@@ -1223,6 +1223,7 @@ struct TemplatesPage: View {
         let isOn = storedID.map { defaultID == $0 } ?? false
         let currentDefaultName = (starters.first { $0.id == defaultID }?.title)
             ?? customTemplates.first { $0.id == defaultID }?.name
+        TranscriberCard(inset: TranscriberTheme.spacing12) {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
             VStack(alignment: .leading, spacing: rem(2)) {
                 Text(MeetingTemplatesPageLogic.defaultSwitchTitle)
@@ -1256,7 +1257,8 @@ struct TemplatesPage: View {
             .toggleStyle(.transcriberSwitch)
             .disabled(storedID == nil)
         }
-        .transcriberCard(inset: TranscriberTheme.spacing12)
+        }
+
     }
 
     @ViewBuilder

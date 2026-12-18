@@ -267,19 +267,19 @@ struct DictationFormattingSetupCard: View {
         if !appState.config.dictationFormattingSetupDismissed,
            appState.config.dictationAppFormattingRules.isEmpty,
            appState.config.resolvedOnboardingUseCase.includesDictation {
-            VStack(alignment: .leading, spacing: rem(8)) {
-                Text("Your words, formatted for each app").font(TranscriberTheme.font(.headline))
-                Text("Prefer lowercase messages or fewer final periods? Set up formatting for your most-used apps.")
-                    .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
-                HStack {
-                    Button("Set Up App Formatting") { controller.openDictationFormattingSettings() }
-                    Button("Skip") { controller.dismissDictationFormattingSetup() }
-                        .buttonStyle(.borderless)
+            TranscriberCard(style: .raised, inset: TranscriberTheme.spacing16, fill: TranscriberTheme.surfacePrimary) {
+                VStack(alignment: .leading, spacing: rem(8)) {
+                    Text("Your words, formatted for each app").font(TranscriberTheme.font(.headline))
+                    Text("Prefer lowercase messages or fewer final periods? Set up formatting for your most-used apps.")
+                        .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
+                    HStack {
+                        Button("Set Up App Formatting") { controller.openDictationFormattingSettings() }
+                        Button("Skip") { controller.dismissDictationFormattingSetup() }
+                            .buttonStyle(.borderless)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(rem(16))
-            .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: rem(12)))
             .padding(.horizontal, TranscriberTheme.pageInset)
             .padding(.bottom, TranscriberTheme.spacing12)
         }

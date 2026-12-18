@@ -122,16 +122,10 @@ struct SettingsGroup<Content: View>: View {
         } else {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 heading
-                VStack(alignment: .leading, spacing: 0) { content }
-                    .padding(TranscriberTheme.spacing16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(TranscriberTheme.backgroundRaised)
-                    .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                            .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
-                            .allowsHitTesting(false)
-                    }
+                TranscriberCard(style: .inset, inset: TranscriberTheme.spacing16) {
+                    VStack(alignment: .leading, spacing: 0) { content }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
         }
     }

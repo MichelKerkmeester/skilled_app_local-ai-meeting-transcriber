@@ -2402,20 +2402,22 @@ enum ComponentCatalog {
                     row("sync origin") { SyncOriginBadge(label: "iPhone") }
                 })
             },
-            gallery("card", "Card chrome, default and tight inset") { _ in
+            gallery("card", "Card chrome: raised and inset, a tight inset and a people card") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
-                    row("default inset") {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Weekly recap").font(TranscriberTheme.headline()).foregroundStyle(TranscriberTheme.textPrimary)
-                            Text("Four meetings and twelve dictations this week.").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textSecondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .transcriberCard()
-                    }
-                    row("tight inset") {
-                        Text("Storage used: 1.2 GB").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textPrimary)
+                    row("raised") {
+                        TranscriberCard(style: .raised) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Weekly recap").font(TranscriberTheme.headline()).foregroundStyle(TranscriberTheme.textPrimary)
+                                Text("Four meetings and twelve dictations this week.").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textSecondary)
+                            }
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .transcriberCard(inset: TranscriberTheme.spacing8)
+                        }
+                    }
+                    row("inset, tight") {
+                        TranscriberCard(style: .inset, inset: TranscriberTheme.spacing8) {
+                            Text("Storage used: 1.2 GB").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textPrimary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                     row("people card") {
                         PeopleCard {
@@ -2930,6 +2932,26 @@ enum ComponentCatalog {
                         TranscriberScopeChipLabel(title: "English").transcriberScopeChip()
                     }
                 })
+            },
+            gallery("player-controls", "Player controls: playing and paused, enabled and disabled", width: 420) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("playing") { TranscriberPlayerControls(isPlaying: true, isEnabled: true, onTogglePlayback: {}, onSkipBack: {}, onSkipForward: {}) }
+                    row("paused") { TranscriberPlayerControls(isPlaying: false, isEnabled: true, onTogglePlayback: {}, onSkipBack: {}, onSkipForward: {}) }
+                    row("disabled") { TranscriberPlayerControls(isPlaying: false, isEnabled: false, onTogglePlayback: {}, onSkipBack: {}, onSkipForward: {}) }
+                })
+            },
+            gallery("list-screen", "List screen shell: search bar, content and empty action bar", width: 760) { _ in
+                AnyView(
+                    TranscriberListScreen(search: {
+                        GallerySearchBar()
+                    }, content: {
+                        VStack(alignment: .leading, spacing: 0) {
+                            TranscriberListSectionHeader(title: "Today")
+                            TranscriberListRow(icon: .symbol("waveform"), title: "Fixture standup", accessories: [.tag("Recorded", .neutral)], isSelected: true, onSelect: {}, onActivate: {})
+                        }
+                    })
+                    .frame(height: 180)
+                )
             },
         ]
     }

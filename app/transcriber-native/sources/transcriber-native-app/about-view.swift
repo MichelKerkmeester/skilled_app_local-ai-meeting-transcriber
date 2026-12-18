@@ -210,10 +210,11 @@ struct AboutView: View {
 
     @ViewBuilder
     private func aboutCard(@ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            content()
+        TranscriberCard(inset: TranscriberTheme.spacing20) {
+            VStack(alignment: .leading, spacing: 0) {
+                content()
+            }
         }
-        .transcriberCard(inset: TranscriberTheme.spacing20)
     }
 
     private struct UpdateBanner {

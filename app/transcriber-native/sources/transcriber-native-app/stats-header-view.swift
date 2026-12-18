@@ -83,6 +83,9 @@ private struct StatCard: View {
 
     var body: some View {
         Button(action: action) {
+            TranscriberCard(style: .inset, inset: TranscriberTheme.spacing16,
+                       fill: isHovered ? TranscriberTheme.backgroundHover : TranscriberTheme.backgroundRaised,
+                       border: isHovered ? TranscriberTheme.textSecondary : TranscriberTheme.surfaceBorder) {
             VStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphLarge)
                     .foregroundStyle(iconColor)
@@ -97,14 +100,8 @@ private struct StatCard: View {
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, alignment: .center)
-            .padding(TranscriberTheme.spacing16)
-            .background(isHovered ? TranscriberTheme.backgroundHover : TranscriberTheme.backgroundRaised)
-            .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-            .overlay(
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .strokeBorder(isHovered ? TranscriberTheme.textSecondary : TranscriberTheme.surfaceBorder, lineWidth: 1)
-            )
             .contentShape(Rectangle())
+            }
         }
         .buttonStyle(InsightsStatButtonStyle(reduceMotion: reduceMotion))
         .onHover { hovering in

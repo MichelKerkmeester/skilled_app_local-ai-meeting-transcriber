@@ -192,21 +192,3 @@ extension View {
         }
     }
 }
-
-// MARK: - 17. TRANSCRIBER CARD
-
-extension View {
-    /// The one card chrome: a raised fill, a hairline edge and the large radius. A card groups a
-    /// block of content, so it leaves the inset to the page that knows its density. It never
-    /// carries a state hue; a state belongs to a badge or a glyph inside it.
-    func transcriberCard(inset: CGFloat = TranscriberTheme.spacing16) -> some View {
-        self
-            .padding(inset)
-            .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge))
-            .overlay {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge)
-                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
-    }
-}

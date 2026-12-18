@@ -65,8 +65,8 @@ struct DesignSystemMoleculeTests {
         for style in ["case info, success, failure, progress", "case panel", "case bar", "case banner", "case toast"] {
             #expect(notice.contains(style), "missing \(style)")
         }
-        let list = try Self.source("transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift")
-        #expect(list.contains("TranscriberNotice(style: .info, presentation: .toast"))
+        let bar = try Self.source("transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-bar.swift")
+        #expect(bar.contains("TranscriberNotice(style: .info, presentation: .toast"))
         let layout = try Self.source("transcriber-native/sources/transcriber-native-app/activity-list-layout.swift")
         #expect(layout.contains("TranscriberNotice("))
         #expect(layout.contains("func noticeView(appState:"))

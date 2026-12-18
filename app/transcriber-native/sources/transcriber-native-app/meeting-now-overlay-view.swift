@@ -149,6 +149,7 @@ struct MeetingNowOverlay: View {
     }
 
     private var card: some View {
+        TranscriberCard(style: .raised, inset: TranscriberTheme.spacing32) {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                 Text(candidate.phase == .before ? "Starting soon" : "Meeting now")
@@ -191,13 +192,7 @@ struct MeetingNowOverlay: View {
             }
             actions
         }
-        .padding(TranscriberTheme.spacing32)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge))
-        .overlay {
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                .allowsHitTesting(false)
         }
     }
 
