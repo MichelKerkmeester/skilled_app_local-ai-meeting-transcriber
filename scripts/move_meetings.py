@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# COMPONENT: TRANSCRIBER FOLDER MOVE
+# MODULE: TRANSCRIBER FOLDER MOVE
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 

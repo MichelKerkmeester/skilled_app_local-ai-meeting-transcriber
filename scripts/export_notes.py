@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# COMPONENT: TRANSCRIBER NOTES EXPORT INTO THE FOLDER TREE
+# MODULE: TRANSCRIBER NOTES EXPORT INTO THE FOLDER TREE
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 

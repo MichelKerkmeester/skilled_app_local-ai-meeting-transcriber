@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# COMPONENT: TRANSCRIBER VOCABULARY HELPER
+# MODULE: TRANSCRIBER VOCABULARY HELPER
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# COMPONENT: TRANSCRIBER MEETING COLLECTOR
+# MODULE: TRANSCRIBER MEETING COLLECTOR
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 
