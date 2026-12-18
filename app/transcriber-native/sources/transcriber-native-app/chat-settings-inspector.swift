@@ -88,7 +88,7 @@ struct ChatSettingsInspector: View {
             TranscriberMenuTrigger(itemID: "chat.inspector.thinking." + surfaceID, title: "Thinking level, " + (effort?.label ?? "Default"),
                               sections: [TranscriberActionSection(id: "thinking", actions: efforts.map { level in
                                   TranscriberAction(id: level.rawValue, title: level.label,
-                                               symbol: level == effort ? "checkmark" : "brain", isChosen: level == effort) {
+                                               symbol: "brain", isChosen: level == effort) {
                                       update { $0.reasoningEffort = level.rawValue }
                                   }
                               })],

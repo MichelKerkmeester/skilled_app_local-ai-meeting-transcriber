@@ -894,7 +894,7 @@ enum MeetingsActivityActions {
         return TranscriberAction(id: "activity", title: "Show activity", symbol: "line.3.horizontal.decrease.circle", children: [
             TranscriberActionSection(id: "activity-options", actions: scopes.map { scope in
                 TranscriberAction(id: "activity-\(scope.rawValue)", title: scope.label,
-                             symbol: scope == current ? "checkmark" : scope.symbol,
+                             symbol: scope.symbol,
                              isChosen: scope == current) { onPick(scope) }
             }),
         ])
@@ -905,7 +905,7 @@ enum MeetingsActivityActions {
         TranscriberAction(id: "range", title: "Date range", symbol: "line.3.horizontal.decrease", children: [
             TranscriberActionSection(id: "range-options", actions: filters.map { filter in
                 TranscriberAction(id: "range-\(label(filter))", title: label(filter),
-                             symbol: filter == current ? "checkmark" : "calendar",
+                             symbol: "calendar",
                              isChosen: filter == current) { onPick(filter) }
             }),
         ])

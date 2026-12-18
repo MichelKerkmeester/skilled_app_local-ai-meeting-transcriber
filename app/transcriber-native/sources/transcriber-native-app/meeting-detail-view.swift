@@ -2771,7 +2771,7 @@ extension MeetingDetailView {
 
     private func templatePage(_ meeting: MeetingRecord) -> [TranscriberActionSection] {
         func option(_ id: String, _ title: String, _ icon: String) -> TranscriberAction {
-            TranscriberAction(id: "template-\(id)", title: title, symbol: pendingTemplateID == id ? "checkmark" : icon) {
+            TranscriberAction(id: "template-\(id)", title: title, symbol: icon, isChosen: pendingTemplateID == id) {
                 selectTemplate(id, for: meeting)
                 // A finished meeting keeps its notes until the choice is applied with Regenerate.
                 guard meeting.status == .completed, id != controller.meetingTemplateSnapshot(for: meeting).id else { return }
@@ -2814,7 +2814,7 @@ extension MeetingDetailView {
 
     private func folderPage(_ meeting: MeetingRecord) -> [TranscriberActionSection] {
         var folders = [
-            TranscriberAction(id: "folder-none", title: "Unfiled", symbol: meeting.folderID == nil ? "checkmark" : "tray") {
+            TranscriberAction(id: "folder-none", title: "Unfiled", symbol: "tray", isChosen: meeting.folderID == nil) {
                 controller.moveMeeting(id: meeting.id, toFolder: nil)
                 showToast("Moved to Unfiled")
             },
@@ -2822,7 +2822,7 @@ extension MeetingDetailView {
         for folder in appState.folders {
             let path = MeetingsListLogic.folderPath(folder.id, folders: appState.folders) ?? folder.name
             folders.append(TranscriberAction(id: "folder-\(folder.id)", title: path,
-                                        symbol: meeting.folderID == folder.id ? "checkmark" : "folder") {
+                                        symbol: "folder", isChosen: meeting.folderID == folder.id) {
                 controller.moveMeeting(id: meeting.id, toFolder: folder.id)
                 showToast("Moved to \(folder.name)")
             })
