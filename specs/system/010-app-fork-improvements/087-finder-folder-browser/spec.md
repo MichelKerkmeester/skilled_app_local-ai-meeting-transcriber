@@ -25,9 +25,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request, Option A approved, round-four tile B chosen |
-| **Status** | Built on branch `q087` in the clone `~/transcriber-recovery/land/q087/src`, not pushed and not installed |
+| **Status** | Built on branch `q087` in the clone `~/transcriber-recovery/land/q087/src` and refined on branch `r087` in `~/transcriber-recovery/land/r087/src`, not pushed and not installed |
 | **Created** | 2026-12-17 |
-| **Branch** | `q087`, started from the q107s head `bc920348` |
+| **Branch** | `q087`, started from the q107s head `bc920348`, then `r087` from the q087 head `7cdc8ff2` |
 | **Parent** | `specs/system/010-app-fork-improvements` |
 | **Design** | `decision.md` (round four tile B on round two's Option A layout), `round-2/`, `round-3/`, `round-4/`, `research/` |
 <!-- /ANCHOR:metadata -->
@@ -79,7 +79,7 @@ Both are 0 at the base: Folder mode drew folder sections of meeting rows and had
 - A sidebar folder click opens that folder in the same browser through the shared history.
 - The Today band folds to one line in Folder mode and the stats strip leaves. The icon-size slider sits at the right of the path bar in icon view with no key.
 - View, sort and icon size remembered per folder with Use as defaults in the action panel.
-- Shared design-system components: `TranscriberTileGrid` (Tier 2, model plus Root with media, label and meta slots), `TranscriberSlider` (Tier 1), `TranscriberSortChip` (Tier 1) and `FolderTile` (Tier 1), registered in `components.json`, with README entries under the five headings and a Folder Browser entry in the HTML catalogue.
+- Shared design-system components: `TranscriberTileGrid` (Tier 2, model plus Root with media, label and meta slots), `TranscriberSlider` (Tier 1) over the `TranscriberSliderTrack` it shares with `TranscriberSteppedSlider`, `TranscriberSortChip` (Tier 1), `TranscriberPathBar` (Tier 2) and `FolderTile` (Tier 1), with the Segmented switch entry written, registered in `components.json`, with README entries under the five headings and a Folder Browser entry in the HTML catalogue.
 - Docs: feature catalog entry and anchors, playbook scenario MUE-278, changelog, README and ARCHITECTURE. Renders re-taken and new browser renders and a tile specimen.
 - Swift Testing coverage registered in `TEST_FILTERS`.
 
@@ -98,9 +98,11 @@ Both are 0 at the base: Folder mode drew folder sections of meeting rows and had
 | `app/transcriber-native/sources/transcriber-core/storage-models.swift` | New `FolderMeetingRow` light row |
 | `app/transcriber-native/sources/transcriber-core/dictation-store.swift` | New `folderMeetingRows(origin:)` and `meetingParticipantNames()` reads |
 | `app/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | New `MeetingsFolderLocation`, `FolderMeetingSpan`, `FolderLatestMeeting`, `FolderSummary`, `FolderSummaryLogic`, `FolderSortKey`, `FolderSort`, `FolderBrowserViewMode`, `FolderIconSize`, `FolderTileTier`, `TranscriberTileState`, `FolderBrowserSettings`, `FolderBrowserStore`, `MeetingsFolderBrowserMemory`, `FolderBrowserItem`, `FolderBrowserEntries`, `FolderBrowserColumn`, `FolderBrowserCrumb`, `FolderBrowserMenuChoice`, `FolderBrowserHistory`, `FolderListColumn`, `FolderBrowserLogic` and the render-state environment key |
-| `app/transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | New: `FolderTile`, `FolderTileLabel`, `FolderTileMeta`, `MeetingThumbnail`, `FolderSummaryDetail`, `FolderBrowserLocationRow`, `FolderBrowserCrumbLabel`, `FolderBrowserPathBar`, `FolderBrowserTodayLine`, `FolderBrowserListRowView`, `FolderBrowserColumnRow`, `FolderBrowserColumnView` |
+| `app/transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | New: `FolderTile`, `FolderTileLabel`, `FolderTileMeta`, `MeetingThumbnail`, `FolderSummaryDetail`, `FolderBrowserLocationRow`, `FolderBrowserPathBar`, `FolderBrowserTodayLine`, `FolderBrowserListRowView`, `FolderBrowserColumnRow`, `FolderBrowserColumnView` |
 | `app/transcriber-native/sources/transcriber-native-app/transcriber-tile-grid.swift` | New shared Tier 2 `TranscriberTileGrid`, `TranscriberTileGridCell`, `TranscriberTileGridLayout` |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-slider.swift` | New shared Tier 1 `TranscriberSlider` |
+| `app/transcriber-native/sources/transcriber-native-app/transcriber-slider.swift` | New shared Tier 1 `TranscriberSlider` over the shared track |
+| `app/transcriber-native/sources/transcriber-native-app/transcriber-stepped-slider.swift` | The track part `TranscriberSliderTrack` lifted out of `TranscriberSteppedSlider`, so both sliders draw one track |
+| `app/transcriber-native/sources/transcriber-native-app/transcriber-path-bar.swift` | New shared Tier 2 `TranscriberPathBar` with `TranscriberPathBarItem`, `TranscriberPathBarLink` and `TranscriberPathBarSeparator` |
 | `app/transcriber-native/sources/transcriber-native-app/transcriber-sort-chip.swift` | New shared Tier 1 `TranscriberSortChip` |
 | `app/transcriber-native/sources/transcriber-native-app/transcriber-segmented-switch.swift` | Optional `accessibilityTitle` for icon-only segments |
 | `app/transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Optional `onTypeSelect` on the key monitor |
