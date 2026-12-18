@@ -641,36 +641,39 @@ struct GlobalSearchPanel: View {
 
     // MARK: - Scope menu
 
-    /// The scope as a dropdown accessory of the search field, drawn like the Meetings scope menu,
-    /// with the order of the results under it. The People list has no order to choose.
+    /// The scope as a pull-down accessory of the search field, drawn like the Meetings scope
+    /// chip, with the order of the results under it. The People list has no order to choose.
     private var scopeMenu: some View {
         let current = GlobalSearchScope(request)
         let scopeTitle = current == .all ? "All kinds" : current.label
-        return Menu {
-            ForEach(GlobalSearchScope.options, id: \.self) { scope in
-                Button {
-                    request = scope.applied(to: request)
-                } label: {
-                    Label { Text(scope.label) } icon: { TranscriberStoredIcon(symbol: scope == current ? "checkmark" : scope.symbol, size: TranscriberTheme.glyphMedium) }
-                }
-                if scope == .all { Divider() }
+        var sections: [TranscriberActionSection] = [
+            TranscriberActionSection(id: "search-scope-all", actions: [
+                TranscriberAction(id: "search-scope-all-row", title: GlobalSearchScope.all.label, symbol: GlobalSearchScope.all.symbol,
+                             mark: current == .all ? .on : .off) {
+                    request = GlobalSearchScope.all.applied(to: request)
+                },
+            ], kind: .radio),
+        ]
+        let kinds = GlobalSearchScope.options.filter { $0 != .all }
+        sections.append(TranscriberActionSection(id: "search-scope-kinds", actions: kinds.map { scope in
+            TranscriberAction(id: "search-scope-\(scope.label)", title: scope.label, symbol: scope.symbol,
+                         mark: scope == current ? .on : .off) {
+                request = scope.applied(to: request)
             }
-            if !showsPeopleList {
-                Section("Sort by") {
-                    ForEach(GlobalSearchSort.allCases, id: \.self) { sort in
-                        Button {
-                            model.sort = sort
-                        } label: {
-                            Label { Text(sort.rawValue) } icon: { TranscriberStoredIcon(symbol: model.sort == sort ? "checkmark" : sort.symbol, size: TranscriberTheme.glyphMedium) }
-                        }
-                    }
+        }, kind: .radio))
+        if !showsPeopleList {
+            sections.append(TranscriberActionSection(id: "search-sort", title: "Sort by", actions: GlobalSearchSort.allCases.map { sort in
+                TranscriberAction(id: "search-sort-\(sort.rawValue)", title: sort.rawValue, symbol: sort.symbol,
+                             mark: model.sort == sort ? .on : .off) {
+                    model.sort = sort
                 }
-            }
-        } label: {
-            TranscriberScopeChipLabel(title: showsPeopleList ? scopeTitle : GlobalSearchSort.chipTitle(scope: scopeTitle, sort: model.sort))
+            }, kind: .radio))
         }
-        .transcriberScopeChip()
-        .help("Choose what to search")
+        return TranscriberMenuTrigger(itemID: "global-search.scope", title: "Search scope", sections: sections,
+                                 keepsSectionTitles: true, help: "Choose what to search", variant: .list) {
+            TranscriberScopeChipLabel(title: showsPeopleList ? scopeTitle : GlobalSearchSort.chipTitle(scope: scopeTitle, sort: model.sort))
+                .transcriberScopeChip()
+        }
         .accessibilityLabel("Search scope")
         .accessibilityValue(current.label)
     }

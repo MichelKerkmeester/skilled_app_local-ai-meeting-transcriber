@@ -74,80 +74,41 @@ struct TargetApplicationFilterMenu: View {
     /// Drawn as the scope chip of a search bar, "All apps ▾", rather than a quiet filter label.
     var asScopeChip = false
 
+    /// All apps first, a separator, then the apps A to Z, each as a radio row.
+    private var sections: [TranscriberActionSection] {
+        let sorted = applications.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        return [
+            TranscriberActionSection(id: "target-all-apps", actions: [
+                TranscriberAction(id: "target-all", title: "All apps", symbol: "square.grid.2x2",
+                             mark: selection == nil ? .on : .off) { onSelect(nil) },
+            ], kind: .radio),
+            TranscriberActionSection(id: "target-apps", actions: sorted.map { application in
+                TranscriberAction(id: "target-\(application.id)", title: application.name, symbol: "app-window",
+                             mark: selection?.id == application.id ? .on : .off) { onSelect(application) }
+            }, kind: .radio),
+        ]
+    }
+
+    private var helpText: String {
+        selection.map { "Showing dictations for \($0.name)" } ?? "Filter by destination app"
+    }
+
     var body: some View {
         if asScopeChip {
-            menu {
+            TranscriberMenuTrigger(itemID: "target-app-filter", title: "Destination application filter",
+                              sections: sections, keepsSectionTitles: true, help: helpText, variant: .list) {
                 TranscriberScopeChipLabel(title: selection?.name ?? "All apps")
+                    .transcriberScopeChip()
             }
-            .transcriberScopeChip()
-            .help(selection.map { "Showing dictations for \($0.name)" } ?? "Filter by destination app")
             .accessibilityLabel("Destination application filter")
         } else {
             quietMenu
         }
     }
 
-    private func menu<Label: View>(@ViewBuilder label: () -> Label) -> some View {
-        Menu {
-            Button {
-                onSelect(nil)
-            } label: {
-                HStack {
-                    Text("All apps")
-                    if selection == nil {
-                        TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
-                    }
-                }
-            }
-            if !applications.isEmpty {
-                Divider()
-                ForEach(applications) { application in
-                    Button {
-                        onSelect(application)
-                    } label: {
-                        HStack {
-                            Text(application.name)
-                            if selection?.id == application.id {
-                                TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
-                            }
-                        }
-                    }
-                }
-            }
-        } label: {
-            label()
-        }
-    }
-
     private var quietMenu: some View {
-        Menu {
-            Button {
-                onSelect(nil)
-            } label: {
-                HStack {
-                    Text("All apps")
-                    if selection == nil {
-                        TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
-                    }
-                }
-            }
-
-            if !applications.isEmpty {
-                Divider()
-                ForEach(applications) { application in
-                    Button {
-                        onSelect(application)
-                    } label: {
-                        HStack {
-                            Text(application.name)
-                            if selection?.id == application.id {
-                                TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
-                            }
-                        }
-                    }
-                }
-            }
-        } label: {
+        TranscriberMenuTrigger(itemID: "target-app-filter-quiet", title: "Destination application filter",
+                          sections: sections, keepsSectionTitles: true, help: helpText, variant: .list) {
             HStack(spacing: rem(6)) {
                 if let selection {
                     TargetApplicationIconView(
@@ -170,10 +131,9 @@ struct TargetApplicationFilterMenu: View {
             .padding(.vertical, rem(4))
             .background(selection == nil ? Color.clear : TranscriberTheme.accent.opacity(TranscriberTheme.opacitySubtle))
             .clipShape(Capsule())
+            .fixedSize()
         }
-        .menuStyle(.borderlessButton)
-        .fixedSize()
-        .help(selection.map { "Showing dictations for \($0.name)" } ?? "Filter by destination app")
+        .help(helpText)
         .accessibilityLabel("Destination application filter")
         .accessibilityValue(selection?.name ?? "All apps")
     }

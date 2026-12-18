@@ -464,25 +464,18 @@ private struct MeetingRecordingPlayerContent: View {
     }
 
     private var speedMenu: some View {
-        Menu {
-            ForEach(MeetingPlaybackModel.rates, id: \.self) { value in
-                Button {
-                    playback.setRate(value)
-                } label: {
-                    if value == playback.rate {
-                        Label { Text(MeetingPlaybackModel.rateLabel(value)) } icon: { TranscriberIcon(.check, size: TranscriberTheme.glyphMedium) }
-                    } else {
-                        Text(MeetingPlaybackModel.rateLabel(value))
-                    }
-                }
+        let sections = [TranscriberActionSection(id: "playback-speed", actions: MeetingPlaybackModel.rates.map { value in
+            TranscriberAction(id: "rate-\(value)", title: MeetingPlaybackModel.rateLabel(value), symbol: "gauge",
+                         mark: value == playback.rate ? .on : .off) {
+                playback.setRate(value)
             }
-        } label: {
+        }, kind: .radio)]
+        return TranscriberMenuTrigger(itemID: "player.speed", title: "Playback speed", sections: sections,
+                                 keepsSectionTitles: true, help: "Playback speed", variant: .list) {
             TranscriberScopeChipLabel(title: MeetingPlaybackModel.rateLabel(playback.rate))
                 .monospacedDigit()
+                .transcriberScopeChip()
         }
-        // The search bar's scope chip, so a choice from a short menu reads the same everywhere.
-        .transcriberScopeChip()
-        .help("Playback speed")
         .accessibilityLabel("Playback speed")
     }
 

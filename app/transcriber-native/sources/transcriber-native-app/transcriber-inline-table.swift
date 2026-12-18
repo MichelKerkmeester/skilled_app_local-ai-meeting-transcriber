@@ -175,35 +175,32 @@ struct TranscriberTableSortChip<Key: Hashable>: View {
 
     private var active: TranscriberTableColumn<Key>? { columns.first { $0.key == activeKey } }
 
-    var body: some View {
-        TranscriberPanelButton(title: label, sections: sections) {
-            TranscriberScopeChipLabel(title: compact ? compactLabel : label)
-                .transcriberPanelChip()
+    private var sections: [TranscriberActionSection] {
+        var sections: [TranscriberActionSection] = [TranscriberActionSection(id: "sort-key", title: "Sort by", actions: columns.filter(\.isSortable).map { column in
+            TranscriberAction(id: "sort-\(column.key)", title: column.title, symbol: "arrow.up.arrow.down",
+                         mark: column.key == activeKey ? .on : .off) {
+                // A new column starts in its own first direction, as a header click does.
+                onSelect(column.key, column.key == activeKey ? ascending : column.defaultAscending)
+            }
+        }, kind: .radio)]
+        if let active, let style = active.sortStyle {
+            sections.append(TranscriberActionSection(id: "sort-order", title: "Order", actions: [
+                TranscriberAction(id: "sort-ascending", title: style.title(ascending: true), symbol: "arrow.up",
+                             mark: ascending ? .on : .off) { onSelect(activeKey, true) },
+                TranscriberAction(id: "sort-descending", title: style.title(ascending: false), symbol: "arrow.down",
+                             mark: !ascending ? .on : .off) { onSelect(activeKey, false) },
+            ], kind: .radio))
         }
-        .help("Sort the table. \(label)")
+        return sections
     }
 
-    /// The chip and the keyboard panel share choices, including the current direction.
-    var sections: [TranscriberActionSection] {
-        let options = columns.filter(\.isSortable).enumerated().map { index, column in
-            let current = column.key == activeKey
-            return TranscriberAction(id: "sort-\(index)", title: column.title,
-                                symbol: current ? "checkmark" : "circle", isChosen: current) {
-                onSelect(column.key, current ? ascending : column.defaultAscending)
-            }
+    var body: some View {
+        TranscriberMenuTrigger(itemID: "table-sort-" + label, title: label, sections: sections,
+                          keepsSectionTitles: true, help: "Sort the table. \(label)", variant: .list) {
+            TranscriberScopeChipLabel(title: compact ? compactLabel : label)
+                .transcriberScopeChip()
         }
-        var result = [TranscriberActionSection(id: "sort-options", title: "Sort by", actions: options)]
-        if let style = active?.sortStyle {
-            let orders = [true, false].map { direction in
-                let current = direction == ascending
-                return TranscriberAction(id: "sort-order-\(direction)", title: style.title(ascending: direction),
-                                    symbol: current ? "checkmark" : "circle", isChosen: current) {
-                    onSelect(activeKey, direction)
-                }
-            }
-            result.append(TranscriberActionSection(id: "sort-order", title: "Order", actions: orders))
-        }
-        return result
+        .accessibilityLabel(label)
     }
 
     private var compactLabel: String {

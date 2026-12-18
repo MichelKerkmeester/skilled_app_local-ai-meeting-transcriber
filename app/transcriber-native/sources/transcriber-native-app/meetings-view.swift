@@ -991,77 +991,77 @@ struct MeetingsView: View {
     /// The scope chip: the whole library or a folder, a source, an activity feed, or People.
     private var scopeMenu: some View {
         let showsMeetings = !appState.meetingsActivity.showsFeed
-        return Menu {
-            Button {
+        let title = showsMeetings
+            ? (appState.selectedFolderID == nil ? "All meetings" : currentScopeName)
+            : appState.meetingsActivity.label
+        return TranscriberMenuTrigger(itemID: "meetings.scope", title: "Meetings scope",
+                                 sections: scopeSections(showsMeetings: showsMeetings),
+                                 keepsSectionTitles: true,
+                                 help: "Choose which meetings or activity to show, and how to group them",
+                                 variant: .list) {
+            TranscriberScopeChipLabel(title: title)
+                .transcriberScopeChip()
+        }
+        .accessibilityLabel("Meetings scope")
+    }
+
+    /// The scope chip's sections: meetings and folders, Activity, Sources when shown, Group by
+    /// while the list shows meetings, then People. What to show comes before how to arrange it.
+    private func scopeSections(showsMeetings: Bool) -> [TranscriberActionSection] {
+        var sections: [TranscriberActionSection] = []
+        var meetingRows: [TranscriberAction] = [
+            TranscriberAction(id: "scope-all", title: "All meetings", symbol: "tray",
+                         mark: (showsMeetings && appState.selectedFolderID == nil) ? .on : .off) {
                 appState.meetingsActivity = .meetings
                 controller.showMeetingsHome(folderID: nil)
-            } label: {
-                Label { Text("All meetings") } icon: { TranscriberIcon((showsMeetings && appState.selectedFolderID == nil) ? .check : .tray, size: TranscriberTheme.glyphMedium, weight: (showsMeetings && appState.selectedFolderID == nil) ? .line : .state) }
-            }
-            if !appState.folders.isEmpty {
-                Divider()
-                ForEach(appState.folders) { folder in
-                    Button {
-                        appState.meetingsActivity = .meetings
-                        controller.showMeetingsHome(folderID: folder.id)
-                    } label: {
-                        Label { Text(MeetingsListLogic.folderPath(folder.id, folders: appState.folders) ?? folder.name) } icon: { TranscriberIcon((showsMeetings && appState.selectedFolderID == folder.id) ? .check : .folderSimple, size: TranscriberTheme.glyphMedium) }
-                    }
-                }
-            }
-            if showsMeetings {
-                Divider()
-                Section("Group by") {
-                    ForEach(MeetingsGrouping.allCases, id: \.self) { option in
-                        Button {
-                            grouping = option
-                        } label: {
-                            Label { Text("Group by \(option.label)") } icon: { TranscriberStoredIcon(symbol: effectiveGrouping == option ? "checkmark" : option.symbol, size: TranscriberTheme.glyphMedium) }
-                        }
-                        .disabled(option == .folder && MeetingsListLogic.groupingUnavailable(folders: appState.folders))
-                        .transcriberChosenValue(effectiveGrouping == option)
-                    }
-                }
-            }
-            if appState.showsDeviceOriginFilter {
-                Divider()
-                ForEach(RecordOriginFilter.allCases, id: \.self) { origin in
-                    Button {
-                        appState.meetingsActivity = .meetings
-                        controller.filterMeetings(origin: origin)
-                    } label: {
-                        Label { Text(origin == .all ? "All sources" : origin.label) } icon: {
-                            TranscriberStoredIcon(symbol: MeetingsListLogic.marksSource(origin, current: appState.meetingOriginFilter,
-                                                                                   showsMeetings: showsMeetings) ? "checkmark" : "iphone.and.arrow.forward",
-                                             size: TranscriberTheme.glyphMedium)
-                        }
-                    }
-                }
-            }
-            Divider()
-            Section("Activity") {
-                ForEach(MeetingsActivityScope.activities, id: \.self) { activity in
-                    Button {
-                        appState.meetingsActivity = activity
-                    } label: {
-                        Label { Text(activity.label) } icon: { TranscriberStoredIcon(symbol: appState.meetingsActivity == activity ? "checkmark" : activity.symbol, size: TranscriberTheme.glyphMedium) }
-                    }
-                }
-            }
-            Divider()
-            Button {
-                chrome.showsPeople = true
-            } label: {
-                Label { Text("People") } icon: { TranscriberIcon(.users, size: TranscriberTheme.glyphMedium) }
-            }
-        } label: {
-            TranscriberScopeChipLabel(title: showsMeetings
-                                 ? (appState.selectedFolderID == nil ? "All meetings" : currentScopeName)
-                                 : appState.meetingsActivity.label)
+            },
+        ]
+        for folder in appState.folders {
+            let title = MeetingsListLogic.folderPath(folder.id, folders: appState.folders) ?? folder.name
+            let chosen = showsMeetings && appState.selectedFolderID == folder.id
+            meetingRows.append(TranscriberAction(id: "scope-folder-\(folder.id)", title: title, symbol: "folder",
+                                            mark: chosen ? .on : .off) {
+                appState.meetingsActivity = .meetings
+                controller.showMeetingsHome(folderID: folder.id)
+            })
         }
-        .transcriberScopeChip()
-        .help("Choose which meetings or activity to show, and how to group them")
-        .accessibilityLabel("Meetings scope")
+        sections.append(TranscriberActionSection(id: "meetings-scope", actions: meetingRows, kind: .radio))
+        sections.append(TranscriberActionSection(id: "activity-scope", title: "Activity",
+                                            actions: MeetingsActivityScope.activities.map { activity in
+            TranscriberAction(id: "activity-\(activity.rawValue)", title: activity.label, symbol: activity.symbol,
+                         mark: appState.meetingsActivity == activity ? .on : .off) {
+                appState.meetingsActivity = activity
+            }
+        }, kind: .radio))
+        if appState.showsDeviceOriginFilter {
+            sections.append(TranscriberActionSection(id: "sources-scope", title: "Sources",
+                                                actions: RecordOriginFilter.allCases.map { origin in
+                let chosen = MeetingsListLogic.marksSource(origin, current: appState.meetingOriginFilter,
+                                                           showsMeetings: showsMeetings)
+                return TranscriberAction(id: "source-\(origin.rawValue)",
+                                    title: origin == .all ? "All sources" : origin.label,
+                                    symbol: "iphone.and.arrow.forward", mark: chosen ? .on : .off) {
+                    appState.meetingsActivity = .meetings
+                    controller.filterMeetings(origin: origin)
+                }
+            }, kind: .radio))
+        }
+        if showsMeetings {
+            sections.append(TranscriberActionSection(id: "grouping-scope", title: "Group by",
+                                                actions: MeetingsGrouping.allCases.map { option in
+                let disabled = option == .folder && MeetingsListLogic.groupingUnavailable(folders: appState.folders)
+                return TranscriberAction(id: "group-\(option.rawValue)", title: option.label, symbol: option.symbol,
+                                    isEnabled: !disabled, mark: effectiveGrouping == option ? .on : .off) {
+                    grouping = option
+                }
+            }, kind: .radio))
+        }
+        sections.append(TranscriberActionSection(id: "people-scope", actions: [
+            TranscriberAction(id: "scope-people", title: "People", symbol: "users") {
+                chrome.showsPeople = true
+            },
+        ]))
+        return sections
     }
 
     // MARK: - 3. LIST
