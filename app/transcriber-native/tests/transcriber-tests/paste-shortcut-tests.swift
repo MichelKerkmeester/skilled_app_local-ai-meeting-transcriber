@@ -15,11 +15,32 @@ struct PasteShortcutTests {
     @Test("The custom settings pop-up keeps the caller's width regardless of label or enabled state",
           arguments: ["Romanized", "Automatic", "Automatic (⌘V)", "Bodhan Flex Lite"], [true, false])
     func dropdownWidth(label: String, enabled: Bool) {
-        let choices = [TranscriberAction(id: "option", title: label, symbol: "circle", isEnabled: enabled)]
-        #expect(TranscriberMenuTriggerLayout.popUpWidth(choices: choices, width: 275) == 275)
-        let fitted = TranscriberMenuTriggerLayout.popUpWidth(choices: choices, width: nil)
-        #expect(fitted >= 80)
-        #expect(TranscriberMenuTriggerLayout.popUpWidth(choices: choices, width: nil) == fitted)
+        let choices = [TranscriberAction(id: "option", title: label, symbol: "circle")]
+        // Without a fixed width the pop-up fills its row, so every settings pop-up shares the
+        // column's edge whatever its label.
+        #expect(TranscriberMenuTriggerLayout.popUpFrameWidth(width: nil) == nil)
+        #expect(TranscriberMenuTriggerLayout.popUpFrameWidth(width: 275) == 275)
+        let closed = TranscriberMenuTriggerLogic.closedState(choices: choices, selectedIndex: 0, isEnabled: enabled)
+        #expect(closed.title == label)
+        #expect(closed.isEnabled == enabled)
+        #expect(closed.dimsTitle == !enabled)
+        // An ancestor's disabled state dims and blocks the control as well.
+        let inherited = TranscriberMenuTriggerLogic.closedState(choices: choices, selectedIndex: 0, isEnabled: enabled,
+                                                           environmentEnabled: false)
+        #expect(!inherited.isEnabled && inherited.dimsTitle)
+    }
+
+    @Test("A chosen value that cannot be picked again dims the closed pop-up title")
+    func unavailableChosenValueDims() {
+        let choices = [
+            TranscriberAction(id: "custom", title: "Custom value", symbol: "pencil", isEnabled: false),
+            TranscriberAction(id: "automatic", title: "Automatic", symbol: "circle"),
+        ]
+        let custom = TranscriberMenuTriggerLogic.closedState(choices: choices, selectedIndex: 0, isEnabled: true)
+        #expect(custom.title == "Custom value" && custom.isEnabled && custom.dimsTitle)
+        let automatic = TranscriberMenuTriggerLogic.closedState(choices: choices, selectedIndex: 1, isEnabled: true)
+        #expect(automatic.title == "Automatic" && !automatic.dimsTitle)
+        #expect(TranscriberMenuTriggerLogic.closedState(choices: choices, selectedIndex: nil, isEnabled: true).title.isEmpty)
     }
 
     @Test("automatic resolves Command's mapping, not the unmodified/US key")

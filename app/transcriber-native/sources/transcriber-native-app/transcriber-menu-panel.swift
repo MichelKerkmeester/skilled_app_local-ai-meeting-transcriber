@@ -106,7 +106,8 @@ enum TranscriberMenuPanelLayout {
             } else {
                 trailing = 0
             }
-            let row = 10 + 10 + (showsMark ? 20 : 0) + 15 + 10 + title + (value > 0 ? value + 10 : 0) + trailing + 12
+            let icon: CGFloat = action.symbol.isEmpty ? 0 : 15 + 10
+            let row = 10 + 10 + (showsMark ? 20 : 0) + icon + title + (value > 0 ? value + 10 : 0) + trailing + 12
             widest = max(widest, row)
         }
         for section in sections {
@@ -207,9 +208,14 @@ enum TranscriberMenuPanelLayout {
     }
 
     /// The distance from a pop-up panel's left edge to its row title: panel padding, row
-    /// padding, the optional mark column and gap, and the icon slot and gap.
-    static func popUpTitleOffset(showsMarkColumn: Bool) -> CGFloat {
-        6 + 10 + (showsMarkColumn ? 20 : 0) + 15 + 10
+    /// padding, the optional mark column and gap, and the icon slot and gap when rows draw one.
+    static func popUpTitleOffset(showsMarkColumn: Bool, showsIcons: Bool = true) -> CGFloat {
+        6 + 10 + (showsMarkColumn ? 20 : 0) + (showsIcons ? 15 + 10 : 0)
+    }
+
+    /// Whether a panel's rows draw the icon slot. A row with no symbol leaves it out.
+    static func showsIcons(_ sections: [TranscriberActionSection]) -> Bool {
+        TranscriberActionPanelLogic.flattened(sections).contains { !$0.symbol.isEmpty }
     }
 }
 
@@ -1125,6 +1131,20 @@ enum TranscriberMenuTriggerLayout {
         return max(80, widest + popUpTitlePadding + popUpIndicatorSize + popUpIndicatorPadding + 6)
     }
 
+    /// A trigger's drawn width in unzoomed points, which its list is never narrower than.
+    static func unzoomedWidth(of screenFrame: CGRect, zoom: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
+        guard screenFrame.width > 0 else { return 0 }
+        return screenFrame.width / max(zoom, 0.01)
+    }
+
+    /// The frame width the closed pop-up takes. Without a fixed width it fills the width its
+    /// row offers, as the native pop-up it replaces did, so every pop-up in a settings column
+    /// shares the column's edge instead of hugging its own label.
+    static func popUpFrameWidth(width: CGFloat?) -> CGFloat? {
+        guard let width, width > 0 else { return nil }
+        return width
+    }
+
     /// The pop-up panel's anchor: the chosen row sits over the trigger and the row title lines
     /// up with the trigger title.
     static func popUpAnchor(trigger: CGRect, chosenRowIndex: Int?, sections: [TranscriberActionSection]) -> TranscriberMenuPanelAnchor {
@@ -1132,7 +1152,8 @@ enum TranscriberMenuTriggerLayout {
         let offset = TranscriberMenuPanelLayout.chosenRowOffsetFromTop(rowIndex: max(chosenRowIndex ?? 0, 0),
                                                                  showsMarkColumn: showsMark)
         return .popUp(trigger: trigger, chosenRowOffsetFromTop: offset,
-                      titleInset: TranscriberMenuPanelLayout.popUpTitleOffset(showsMarkColumn: showsMark))
+                      titleInset: TranscriberMenuPanelLayout.popUpTitleOffset(showsMarkColumn: showsMark,
+                                                                         showsIcons: TranscriberMenuPanelLayout.showsIcons(sections)))
     }
 }
 
@@ -1141,8 +1162,12 @@ enum TranscriberMenuTriggerLayout {
 enum TranscriberMenuTriggerLogic {
     static func popUpActions(choices: [TranscriberAction], selectedIndex: Int?,
                              onSelect: @escaping (Int) -> Void) -> [TranscriberAction] {
-        choices.enumerated().map { index, choice in
+        // A symbol every choice shares says nothing about any one of them, so the list drops the
+        // icon slot and reads as a plain list of values, as a native pop-up does.
+        let sharesOneSymbol = choices.count > 1 && Set(choices.map(\.symbol)).count == 1
+        return choices.enumerated().map { index, choice in
             var action = choice
+            if sharesOneSymbol { action.symbol = "" }
             action.mark = index == selectedIndex ? .on : .off
             action.isChosen = false
             action.children = nil
@@ -1150,6 +1175,25 @@ enum TranscriberMenuTriggerLogic {
             action.perform = { onSelect(index) }
             return action
         }
+    }
+
+    /// What the closed pop-up draws: the chosen title, whether it can open, and whether the
+    /// title dims. The title dims when the control is disabled by itself or by an ancestor, and
+    /// when the chosen value is one that cannot be picked again, as a native pop-up draws it.
+    struct ClosedState: Equatable {
+        var title: String
+        var isEnabled: Bool
+        var dimsTitle: Bool
+    }
+
+    static func closedState(choices: [TranscriberAction], selectedIndex: Int?, isEnabled: Bool,
+                            environmentEnabled: Bool = true) -> ClosedState {
+        let enabled = isEnabled && environmentEnabled
+        guard let selectedIndex, choices.indices.contains(selectedIndex) else {
+            return ClosedState(title: "", isEnabled: enabled, dimsTitle: !enabled)
+        }
+        let chosen = choices[selectedIndex]
+        return ClosedState(title: chosen.title, isEnabled: enabled, dimsTitle: !enabled || !chosen.isEnabled)
     }
 
     static func selectedID(choices: [TranscriberAction], selectedIndex: Int?) -> String? {
@@ -1181,31 +1225,33 @@ enum TranscriberMenuTriggerLogic {
 private struct TranscriberTriggerButtonStyle: ButtonStyle {
     var isOpen: Bool
     var isFocused: Bool
+    var isHovering: Bool
     var height: CGFloat
     var corner: CGFloat
     var isEnabled: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let raised = configuration.isPressed || isOpen || isFocused
+        return configuration.label
             .background {
+                // The hover fill replaces the rest fill rather than sitting behind it, because the
+                // rest fill is opaque and would hide it.
                 RoundedRectangle(cornerRadius: rem(corner))
-                    .fill(backgroundColor(pressed: configuration.isPressed))
+                    .fill(backgroundColor(raised: raised))
             }
             .overlay {
-                if configuration.isPressed || isOpen || isFocused {
+                if raised {
                     RoundedRectangle(cornerRadius: rem(corner))
                         .fill(TranscriberTheme.surfaceSelected)
-                        .transcriberTopHighlight(radius: rem(corner))
                         .allowsHitTesting(false)
                 }
             }
-            .opacity(1)
             .frame(minHeight: rem(height))
     }
 
-    private func backgroundColor(pressed: Bool) -> Color {
-        if pressed || isOpen || isFocused { return .clear }
-        return TranscriberTheme.surfacePrimary
+    private func backgroundColor(raised: Bool) -> Color {
+        if raised { return .clear }
+        return isHovering && isEnabled ? TranscriberTheme.backgroundHover : TranscriberTheme.surfacePrimary
     }
 }
 
@@ -1230,51 +1276,47 @@ struct TranscriberPopUpButton: View {
     @State private var isOpen = false
     @State private var isHovering = false
     @FocusState private var isFocused: Bool
+    /// An ancestor's `.disabled` must dim the control too, not only block its clicks.
+    @Environment(\.isEnabled) private var environmentEnabled
 
-    private var currentTitle: String {
-        guard let selectedIndex, choices.indices.contains(selectedIndex) else { return "" }
-        return choices[selectedIndex].title
+    private var closed: TranscriberMenuTriggerLogic.ClosedState {
+        TranscriberMenuTriggerLogic.closedState(choices: choices, selectedIndex: selectedIndex,
+                                           isEnabled: isEnabled, environmentEnabled: environmentEnabled)
     }
 
-    private var resolvedWidth: CGFloat {
-        TranscriberMenuTriggerLayout.popUpWidth(choices: choices, width: width)
-    }
+    private var currentTitle: String { closed.title }
 
     var body: some View {
+        let closed = self.closed
+        let frameWidth = TranscriberMenuTriggerLayout.popUpFrameWidth(width: width)
         Button(action: open) {
             HStack(spacing: rem(6)) {
-                Text(currentTitle)
+                Text(closed.title)
                     .font(TranscriberTheme.font(size: 13))
-                    .foregroundStyle(isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+                    .foregroundStyle(closed.dimsTitle ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .layoutPriority(1)
                 Spacer(minLength: 0)
                 TranscriberIcon(.caretUpDown, size: rem(TranscriberMenuTriggerLayout.popUpIndicatorSize))
-                    .foregroundStyle((isOpen || isFocused) ? TranscriberTheme.textSecondary
-                                     : (isEnabled ? TranscriberTheme.textTertiary : TranscriberTheme.textTertiary))
+                    .foregroundStyle(closed.isEnabled && (isOpen || isFocused) ? TranscriberTheme.textSecondary
+                                     : TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
             .padding(.leading, rem(TranscriberMenuTriggerLayout.popUpTitlePadding))
             .padding(.trailing, rem(TranscriberMenuTriggerLayout.popUpIndicatorPadding))
-            .frame(width: rem(resolvedWidth), alignment: .leading)
+            .frame(width: frameWidth.map { rem($0) }, alignment: .leading)
+            .frame(maxWidth: frameWidth == nil ? .infinity : nil, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(TranscriberTriggerButtonStyle(isOpen: isOpen, isFocused: isFocused,
+        .buttonStyle(TranscriberTriggerButtonStyle(isOpen: isOpen, isFocused: isFocused, isHovering: isHovering,
                                               height: TranscriberMenuTriggerLayout.popUpHeight,
                                               corner: TranscriberMenuTriggerLayout.popUpCorner,
-                                              isEnabled: isEnabled))
+                                              isEnabled: closed.isEnabled))
         .overlay {
             RoundedRectangle(cornerRadius: rem(TranscriberMenuTriggerLayout.popUpCorner))
                 .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
                 .allowsHitTesting(false)
-        }
-        .background {
-            if isHovering && isEnabled && !isOpen && !isFocused {
-                RoundedRectangle(cornerRadius: rem(TranscriberMenuTriggerLayout.popUpCorner))
-                    .fill(TranscriberTheme.backgroundHover)
-                    .allowsHitTesting(false)
-            }
         }
         .overlay(alignment: .top) {
             // The 7 percent top highlight every raised control carries.
@@ -1288,6 +1330,13 @@ struct TranscriberPopUpButton: View {
             .frame(width: 0, height: 0).accessibilityHidden(true))
         .onHover { isHovering = $0 }
         .focused($isFocused)
+        // Up and Down open the closed control, as on the native pop-up, and never change the
+        // value while it is closed.
+        .onKeyPress(keys: [.upArrow, .downArrow]) { _ in
+            guard closed.isEnabled else { return .ignored }
+            open()
+            return .handled
+        }
         .disabled(!isEnabled)
         .accessibilityLabel(label ?? currentTitle)
         .accessibilityValue(currentTitle)
@@ -1295,13 +1344,17 @@ struct TranscriberPopUpButton: View {
     }
 
     private func open() {
-        guard isEnabled else { return }
+        guard closed.isEnabled else { return }
         let sections = TranscriberMenuTriggerLogic.popUpSections(id: itemID, choices: choices, selectedIndex: selectedIndex,
                                                             dividerBeforeIndex: dividerBeforeIndex, onSelect: onSelect)
         let selectedID = TranscriberMenuTriggerLogic.selectedID(choices: choices, selectedIndex: selectedIndex)
+        // The list fits its rows between the List minimum and maximum and is never narrower than
+        // the trigger as drawn, which a filling pop-up only knows once it is laid out.
+        let measured = TranscriberMenuTriggerLayout.unzoomedWidth(of: anchorModel.screenFrame)
+        let triggerWidth = measured > 0 ? measured : TranscriberMenuTriggerLayout.popUpWidth(choices: choices, width: width)
         let request = TranscriberMenuPanelRequest(
             title: label ?? currentTitle, sections: sections, variant: .list, selectedID: selectedID,
-            width: resolvedWidth, triggerWidth: resolvedWidth, keepsSectionTitles: true,
+            triggerWidth: triggerWidth, keepsSectionTitles: true,
             onClose: { isOpen = false }
         )
         let extra = TranscriberMenuTriggerLogic.separatorHeight(forRowIndex: selectedIndex ?? 0,
@@ -1309,7 +1362,8 @@ struct TranscriberPopUpButton: View {
         let offset = TranscriberMenuPanelLayout.chosenRowOffsetFromTop(rowIndex: max(selectedIndex ?? 0, 0),
                                                                  showsMarkColumn: true, extraHeight: extra)
         let anchor = TranscriberMenuPanelAnchor.popUp(trigger: anchorModel.screenFrame, chosenRowOffsetFromTop: offset,
-                                                 titleInset: TranscriberMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true))
+                                                 titleInset: TranscriberMenuPanelLayout.popUpTitleOffset(
+                                                    showsMarkColumn: true, showsIcons: TranscriberMenuPanelLayout.showsIcons(sections)))
         isOpen = true
         TranscriberMenuPanelHost.shared.present(request, anchor: anchor, parent: anchorModel.window)
     }
