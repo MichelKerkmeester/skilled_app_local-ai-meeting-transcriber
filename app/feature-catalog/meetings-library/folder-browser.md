@@ -67,7 +67,7 @@ A sidebar folder click calls `showMeetingsHome`, which moves the browser to that
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7126: openFolderBrowser moves the browser and keeps the sidebar's selected folder in step |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7115: showMeetingsHome records the place left behind for Back |
 | `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 211: folderBrowserHistory holds the browser's place and history |
-| `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | line 454: the Meetings sidebar row leaves the selection to Unfiled while the browser sits there |
+| `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | line 463: meetingsSection leaves the selection to Unfiled while the browser sits there |
 
 ### Validation And Tests
 
