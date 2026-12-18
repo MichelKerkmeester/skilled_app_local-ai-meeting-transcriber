@@ -853,7 +853,6 @@ struct TranscriberMenuTrigger<Label: View>: View {
 
     var body: some View {
         Button {
-            onOpen?()
             _ = TranscriberSecondaryClickRegistry.shared.trigger(itemID: itemID)
         } label: {
             label()
@@ -864,5 +863,90 @@ struct TranscriberMenuTrigger<Label: View>: View {
         .help(help ?? title)
         .accessibilityLabel(title)
         .accessibilityHint("Opens a menu")
+    }
+}
+
+// MARK: - TRIGGER LABELS
+struct TranscriberMenuFieldLabel: View {
+    let glyph: String
+    let text: String
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            Image(systemName: glyph)
+                .font(.system(size: TranscriberTheme.iconSmall, weight: .medium))
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .accessibilityHidden(true)
+            Text(text)
+                .font(TranscriberTheme.callout())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer(minLength: TranscriberTheme.spacing4)
+            Image(systemName: "chevron.down")
+                .font(.system(size: rem(9), weight: .semibold))
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, TranscriberTheme.spacing8)
+        .frame(height: TranscriberTheme.controlHeight)
+        .frame(maxWidth: .infinity)
+        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+        .overlay {
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                .strokeBorder(hovering ? TranscriberTheme.borderStrong : TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
+                .allowsHitTesting(false)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+        .onHover { hovering = $0 }
+    }
+}
+
+struct TranscriberMenuChipLabel: View {
+    let glyph: String
+    let text: String
+    @State private var hovering = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        HStack(spacing: rem(3)) {
+            Image(systemName: glyph)
+                .font(.system(size: rem(9), weight: .semibold))
+                .accessibilityHidden(true)
+            Text(text)
+                .font(TranscriberTheme.metadata())
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Image(systemName: "chevron.down")
+                .font(.system(size: rem(8), weight: .semibold))
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .accessibilityHidden(true)
+        }
+        .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+        .padding(.horizontal, rem(4))
+        .frame(height: rem(16))
+        .background(hovering && isEnabled ? TranscriberTheme.backgroundHover : Color.clear,
+                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+        .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+        .onHover { hovering = $0 }
+    }
+}
+
+struct TranscriberMenuIconLabel: View {
+    let size: CGFloat
+    let image: Image
+    @State private var hovering = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        image
+            .font(.system(size: TranscriberTheme.iconSmall, weight: .semibold))
+            .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+            .frame(width: size, height: size)
+            .background(hovering && isEnabled ? TranscriberTheme.backgroundHover : Color.clear,
+                        in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+            .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+            .onHover { hovering = $0 }
     }
 }

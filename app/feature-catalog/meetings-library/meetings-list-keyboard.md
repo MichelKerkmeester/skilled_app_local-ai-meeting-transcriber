@@ -51,9 +51,9 @@ Command-K opens the action panel above the bar: 330 points wide with a 12 point 
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Shared | line 110: TranscriberKeyMonitor watches key presses in its own window |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 14: TranscriberShortcut models a shortcut and checks the menu bar for it |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 549: TranscriberActionBar draws the bottom edge |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 733: TranscriberActionPanelLogic filters the actions and matches their shortcuts |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 857: TranscriberActionPanel draws the action list and its filter field |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 771: TranscriberActionPanelState keeps the open panel's pages, filter and selection for each screen |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 735: TranscriberActionPanelLogic filters the actions and matches their shortcuts |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 860: TranscriberActionPanel draws the action list and its filter field |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 774: TranscriberActionPanelState keeps the open panel's pages, filter and selection for each screen |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 317: MeetingsBottomEdge decides which control owns the bottom edge and names the list shortcuts |
 | `transcriber-native/sources/transcriber-native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the Today card row action, the hit routing and the Stop warning |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1300: actionSections builds the actions of the selected item and the screen |

@@ -182,41 +182,6 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
     }
 }
 
-// MARK: - 2B. MODEL CHIP
-/// The model chip on the title line: the provider's glyph, the model's display name, the
-/// thinking level when it has one and a chevron that says it opens a list. It sits in the
-/// subtitle's 11 point line, takes the hover fill under the pointer and opens the model picker.
-struct ChatModelChipLabel: View {
-    let glyph: String
-    let text: String
-    @State private var hovering = false
-    @Environment(\.isEnabled) private var isEnabled
-
-    var body: some View {
-        let metrics = ChatPopoverMetrics.live
-        HStack(spacing: metrics.rem(3)) {
-            Image(systemName: glyph)
-                .font(.system(size: metrics.rem(9), weight: .semibold))
-                .accessibilityHidden(true)
-            Text(text)
-                .font(TranscriberTheme.font(size: metrics.subtitleLineSize, weight: .medium))
-                .lineLimit(1)
-                .truncationMode(.tail)
-            Image(systemName: "chevron.down")
-                .font(.system(size: metrics.rem(8), weight: .semibold))
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .accessibilityHidden(true)
-        }
-        .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-        .padding(.horizontal, metrics.rem(4))
-        .frame(height: metrics.rem(16))
-        .background(hovering && isEnabled ? TranscriberTheme.backgroundHover : Color.clear,
-                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        .onHover { hovering = $0 }
-    }
-}
-
 // MARK: - 3. MESSAGE VIEW
 enum ChatMessageRole: Equatable {
     case user
@@ -355,15 +320,19 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
                         .padding(.bottom, metrics.composerButtonBottomInset)
                     ZStack(alignment: .topLeading) {
                         if showsPlaceholder {
-                            Text(placeholder)
-                                .font(TranscriberTheme.body())
-                                .foregroundStyle(TranscriberTheme.textPlaceholder)
-                                .lineLimit(1)
-                                .truncationMode(.tail)
-                                .padding(.leading, metrics.placeholderLeading)
-                                .padding(.top, metrics.placeholderTop)
-                                .allowsHitTesting(false)
-                                .accessibilityHidden(true)
+                            ViewThatFits(in: .horizontal) {
+                                Text(placeholder).fixedSize()
+                                Text("Ask a question, @ meeting, / skills…").fixedSize()
+                                Text("Ask a question…")
+                            }
+                            .font(TranscriberTheme.body())
+                            .foregroundStyle(TranscriberTheme.textPlaceholder)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                            .padding(.leading, metrics.placeholderLeading)
+                            .padding(.top, metrics.placeholderTop)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
                         }
                         editor
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -417,22 +386,11 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
     }
 }
 
-/// The composer's plus: a 24 point square like Send, unfilled at rest with the hover fill under
-/// the pointer, so its whole square is the target and it sits on Send's centre line.
 struct ChatComposerPlusLabel: View {
     let size: CGFloat
-    @State private var hovering = false
-    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
-        Image(systemName: "plus")
-            .font(.system(size: TranscriberTheme.iconSmall, weight: .semibold))
-            .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-            .frame(width: size, height: size)
-            .background(hovering && isEnabled ? TranscriberTheme.backgroundHover : Color.clear,
-                        in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-            .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-            .onHover { hovering = $0 }
+        TranscriberMenuIconLabel(size: size, image: Image(systemName: "plus"))
     }
 }
 

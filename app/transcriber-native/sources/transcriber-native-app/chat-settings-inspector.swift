@@ -26,7 +26,7 @@ struct ChatSettingsInspector: View {
     let scopeLabel: String
     let docks: Bool
     let onChange: (MeetingChatSettings?) -> Void
-    let onSaveDefault: () -> Void
+    let onSaveDefault: (MeetingChatSettings?) -> Void
     let onChooseScope: () -> Void
     let onPickerOpenChange: (Bool) -> Void
     let onClose: () -> Void
@@ -45,39 +45,24 @@ struct ChatSettingsInspector: View {
     }
 
     var body: some View {
-        let metrics = ChatPopoverMetrics.live
-        VStack(spacing: 0) {
-            header(metrics)
-            Rectangle().fill(TranscriberTheme.surfaceBorder).frame(height: TranscriberTheme.hairline).accessibilityHidden(true)
-            ScrollView {
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
-                    modelBlock
-                    if !efforts.isEmpty { thinkingBlock }
-                    creativityBlock
-                    instructionsBlock
-                    contextBlock
-                    toolsBlock
-                }
-                .padding(TranscriberTheme.spacing16)
-            }
-            Rectangle().fill(TranscriberTheme.surfaceBorder).frame(height: TranscriberTheme.hairline).accessibilityHidden(true)
+        TranscriberSidePanel(title: ChatPopoverCopy.inspectorTitle, closeLabel: ChatPopoverCopy.inspectorCloseLabel,
+                        docks: docks, onClose: onClose) {
+            modelBlock
+            if !efforts.isEmpty { thinkingBlock }
+            creativityBlock
+            instructionsBlock
+            contextBlock
+            toolsBlock
+        } footer: {
             footer
         }
-        .frame(width: metrics.inspectorWidth)
-        .frame(maxHeight: .infinity)
-        .background(docks ? TranscriberTheme.backgroundBase : TranscriberTheme.backgroundRaised)
-        .overlay(alignment: .leading) {
-            Rectangle().fill(TranscriberTheme.surfaceBorder).frame(width: TranscriberTheme.hairline).accessibilityHidden(true)
-        }
-        .shadow(color: .black.opacity(docks ? 0 : 0.45), radius: rem(18), x: rem(-4))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(ChatPopoverCopy.inspectorTitle)
         .accessibilityIdentifier(ChatPopoverIdentifiers.inspector)
         .onAppear { loadInstructions() }
-        .onChange(of: settings?.instructions) { _, _ in if !instructionsFocused { loadInstructions() } }
+        .onDisappear { commitInstructions() }
+        .onChange(of: requestConfig.chatInstructions) { _, _ in if !instructionsFocused { loadInstructions() } }
         // Typing is saved a moment after it pauses, so every keystroke does not write the chat.
         .task(id: instructions) {
-            guard loadedInstructions != nil, instructions != (settings?.instructions ?? "") else { return }
+            guard loadedInstructions != nil, instructions != loadedInstructions else { return }
             try? await Task.sleep(for: .milliseconds(450))
             guard !Task.isCancelled else { return }
             commitInstructions()
@@ -85,24 +70,6 @@ struct ChatSettingsInspector: View {
     }
 
     // MARK: - 3. PARTS
-    private func header(_ metrics: ChatPopoverMetrics) -> some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
-            Text(ChatPopoverCopy.inspectorTitle)
-                .font(TranscriberTheme.font(size: metrics.titleLineSize, weight: .semibold))
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
-            ChatHeaderIconButton(help: ChatPopoverCopy.inspectorCloseLabel + " (esc)",
-                                 accessibilityLabel: ChatPopoverCopy.inspectorCloseLabel, action: onClose) {
-                Image(systemName: "xmark")
-                    .font(.system(size: TranscriberTheme.iconSmall, weight: .semibold))
-            }
-        }
-        .padding(.leading, TranscriberTheme.spacing16)
-        .padding(.trailing, metrics.headerHorizontalPadding)
-        .frame(height: metrics.headerHeight)
-    }
-
     private var modelBlock: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             TranscriberFormSectionHeader("Model", help: ChatPopoverCopy.inspectorSummaryNote)
@@ -110,7 +77,7 @@ struct ChatSettingsInspector: View {
                               sections: pickerSections, keepsSectionTitles: true,
                               placeholder: ChatModelPickerSections.placeholder, footer: ChatModelPickerSections.footer,
                               width: TranscriberListMetrics.pickerPanelWidth, onOpen: { onPickerOpenChange(true) }, onClose: { onPickerOpenChange(false) }) {
-                fieldRow(glyph: modelGlyph, text: modelText)
+                TranscriberMenuFieldLabel(glyph: modelGlyph, text: modelText)
             }
         }
     }
@@ -126,7 +93,7 @@ struct ChatSettingsInspector: View {
                                   }
                               })],
                               onOpen: { onPickerOpenChange(true) }, onClose: { onPickerOpenChange(false) }) {
-                fieldRow(glyph: "brain", text: effort?.label ?? "Default")
+                TranscriberMenuFieldLabel(glyph: "brain", text: effort?.label ?? "Default")
             }
         }
     }
@@ -169,7 +136,7 @@ struct ChatSettingsInspector: View {
     private var contextBlock: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             TranscriberFormSectionHeader("Meeting context", help: "Which meetings this chat answers from.")
-            Button(action: onChooseScope) { fieldRow(glyph: "calendar", text: scopeLabel) }
+            Button(action: onChooseScope) { TranscriberMenuFieldLabel(glyph: "calendar", text: scopeLabel) }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Meeting context, " + scopeLabel)
                 .accessibilityHint("Opens the meeting chooser")
@@ -179,12 +146,12 @@ struct ChatSettingsInspector: View {
     private var toolsBlock: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             TranscriberFormSectionHeader("Tools")
-            HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
+            HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                     Text("Search saved meetings")
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                    Text("Lets a new chat look up meetings beyond the ones attached.")
+                    Text("Lets this chat search beyond the attached meetings.")
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -206,51 +173,35 @@ struct ChatSettingsInspector: View {
 
     private var footer: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            Button(ChatPopoverCopy.resetLabel) {
-                instructions = ""
-                loadedInstructions = ""
+            Button {
+                instructions = requestConfig.chatDefault?.instructions ?? ""
+                loadedInstructions = instructions
                 onChange(nil)
+            } label: {
+                actionLabel(ChatPopoverCopy.resetLabel)
             }
             .buttonStyle(.transcriber(.quiet))
-            .disabled(settings == nil)
+            .disabled(settings == nil && instructions == loadedInstructions)
             .help("Follow the chat default again")
             Spacer(minLength: 0)
-            Button(ChatPopoverCopy.saveDefaultLabel, action: onSaveDefault)
-                .buttonStyle(.transcriber(.secondary))
-                .help("New chats start with these settings")
+            Button {
+                commitInstructions()
+                onSaveDefault(settingsWithInstructions)
+            } label: {
+                actionLabel(ChatPopoverCopy.saveDefaultLabel)
+            }
+            .buttonStyle(.transcriber(.secondary))
+            .help("New chats start with these settings")
         }
-        .padding(.horizontal, TranscriberTheme.spacing16)
-        .frame(height: ChatPopoverMetrics.live.headerHeight)
     }
 
-    /// A field-like row: the select trigger's well with a glyph, the value and a chevron.
-    private func fieldRow(glyph: String, text: String) -> some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
-            Image(systemName: glyph)
-                .font(.system(size: TranscriberTheme.iconSmall, weight: .medium))
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .accessibilityHidden(true)
-            Text(text)
-                .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            Spacer(minLength: TranscriberTheme.spacing4)
-            Image(systemName: "chevron.down")
-                .font(.system(size: rem(9), weight: .semibold))
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .accessibilityHidden(true)
-        }
-        .padding(.horizontal, TranscriberTheme.spacing8)
-        .frame(height: TranscriberTheme.controlHeight)
-        .frame(maxWidth: .infinity)
-        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-        .overlay {
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                .allowsHitTesting(false)
-        }
-        .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+    private func actionLabel(_ title: String) -> some View {
+        Text(title)
+            .font(TranscriberTheme.callout())
+            .lineLimit(1)
+            .padding(.horizontal, TranscriberTheme.spacing8)
+            .frame(height: TranscriberTheme.controlHeight)
+            .contentShape(Rectangle())
     }
 
     // MARK: - 4. CHANGES
@@ -261,14 +212,23 @@ struct ChatSettingsInspector: View {
     }
 
     private func loadInstructions() {
-        instructions = settings?.instructions ?? ""
+        instructions = requestConfig.chatInstructions
         loadedInstructions = instructions
     }
 
-    private func commitInstructions() {
+    private var settingsWithInstructions: MeetingChatSettings? {
+        guard loadedInstructions != nil else { return settings }
         let trimmed = instructions.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed != (settings?.instructions ?? "") else { return }
-        loadedInstructions = instructions
-        update { $0.instructions = trimmed.isEmpty ? nil : trimmed }
+        guard trimmed != requestConfig.chatInstructions else { return settings }
+        var next = settings ?? MeetingChatSettings()
+        // An explicit empty string suppresses inherited instructions for this chat.
+        next.instructions = trimmed
+        return next
+    }
+
+    private func commitInstructions() {
+        guard let loadedInstructions, loadedInstructions != instructions else { return }
+        self.loadedInstructions = instructions
+        if settingsWithInstructions != settings { onChange(settingsWithInstructions) }
     }
 }
