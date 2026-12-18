@@ -258,14 +258,18 @@ struct MeetingTemplatesManagerView: View {
     }
 
     private func templateMenuSections(_ template: CustomMeetingTemplate) -> [TranscriberActionSection] {
-        [TranscriberActionSection(id: "template", title: template.name, actions: [
-            TranscriberAction(id: "edit", title: "Edit", symbol: "pencil") {
-                beginEditingTemplate(template)
-            },
-            TranscriberAction(id: "delete", title: "Delete", symbol: "trash", role: .destructive) {
-                templateToDelete = template
-            },
-        ])]
+        [
+            TranscriberActionSection(id: "template", title: template.name, actions: [
+                TranscriberAction(id: "edit", title: "Edit", symbol: "pencil") {
+                    beginEditingTemplate(template)
+                },
+            ]),
+            TranscriberActionSection(id: "template-delete", actions: [
+                TranscriberAction(id: "delete", title: "Delete…", symbol: "trash", role: .destructive) {
+                    templateToDelete = template
+                },
+            ]),
+        ]
     }
 
     @ViewBuilder

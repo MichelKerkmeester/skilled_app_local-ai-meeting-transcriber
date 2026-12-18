@@ -613,7 +613,7 @@ struct SidebarView: View {
 
     private func folderMenuSections(_ folder: MeetingFolder) -> [TranscriberActionSection] {
         var actions = [
-            TranscriberAction(id: "folder-new", title: "New Subfolder", symbol: "folder.badge.plus") {
+            TranscriberAction(id: "folder-new", title: "New subfolder", symbol: "folder.badge.plus") {
                 createNewSubfolder(parentID: folder.id)
             },
             TranscriberAction(id: "folder-rename", title: "Rename", symbol: "pencil") {
@@ -622,14 +622,14 @@ struct SidebarView: View {
             },
         ]
         if folder.parentID != nil {
-            actions.append(TranscriberAction(id: "folder-top", title: "Move to Top Level", symbol: "arrow.up.to.line") {
+            actions.append(TranscriberAction(id: "folder-top", title: "Move to top level", symbol: "arrow.up.to.line") {
                 controller.moveFolder(id: folder.id, toParent: nil)
             })
         }
         return [
             TranscriberActionSection(id: "folder", title: folder.name, actions: actions),
             TranscriberActionSection(id: "folder-delete", actions: [
-                TranscriberAction(id: "folder-delete", title: "Delete", symbol: "trash", role: .destructive) {
+                TranscriberAction(id: "folder-delete", title: "Delete folder…", symbol: "trash", role: .destructive) {
                     folderToDelete = folder
                     showDeleteConfirmation = true
                 },

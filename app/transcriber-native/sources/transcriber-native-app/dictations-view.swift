@@ -372,13 +372,7 @@ struct DictationsView: View {
     }
 
     private func screenActions() -> [TranscriberAction] {
-        var actions = [
-            TranscriberAction(id: "ask", title: "Ask about dictations", symbol: "bubble.left.and.text.bubble.right",
-                         shortcut: ActivityShortcuts.ask) {
-                list.panel.close()
-                controller.showMeetingChatWindow()
-            },
-        ]
+        var actions: [TranscriberAction] = []
         if appState.config.resolvedOnboardingUseCase.includesVoiceNotes {
             let isRecording = appState.isVoiceNoteRecording
             actions.append(TranscriberAction(id: "voice-note", title: isRecording ? "Stop voice note" : "Record voice note",
@@ -387,17 +381,22 @@ struct DictationsView: View {
                 controller.toggleVoiceNoteRecording()
             })
         }
+        actions.append(TranscriberAction(id: "ask", title: "Ask about dictations", symbol: "bubble.left.and.text.bubble.right",
+                                    shortcut: ActivityShortcuts.ask) {
+            list.panel.close()
+            controller.showMeetingChatWindow()
+        })
         actions.append(TranscriberAction(id: "range", title: "Date range", symbol: "line.3.horizontal.decrease", children: [
             TranscriberActionSection(id: "range-options", actions: availableFilters.map { filter in
                 TranscriberAction(id: "range-\(filter.label)", title: filter.label,
-                             symbol: selectedFilter == filter ? "checkmark" : "calendar") { applyFilter(filter) }
-            }),
+                             symbol: "calendar", mark: selectedFilter == filter ? .on : .off) { applyFilter(filter) }
+            }, kind: .radio),
         ]))
-        actions.append(TranscriberAction(id: "formatting", title: "App formatting…", symbol: "textformat") {
-            controller.openDictationFormattingSettings()
-        })
         actions.append(TranscriberAction(id: "insights", title: "Open insights", symbol: "chart.bar") {
             controller.openInsights(section: .words)
+        })
+        actions.append(TranscriberAction(id: "formatting", title: "App formatting…", symbol: "textformat") {
+            controller.openDictationFormattingSettings()
         })
         actions.append(DashboardICloudSyncAction.make(appState: appState, controller: controller))
         return actions

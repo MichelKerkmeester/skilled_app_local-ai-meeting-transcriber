@@ -644,13 +644,13 @@ struct TemplatesPage: View {
             if isDirty {
                 actions.append(TranscriberAction(id: "save", title: "Save", symbol: "checkmark") { persistDraft() })
             }
-            actions.append(TranscriberAction(id: "duplicate", title: "Duplicate", symbol: "plus.square.on.square",
-                                        shortcut: TemplatesShortcuts.duplicate) { requestDuplicate(id) })
             if defaultID != id {
                 actions.append(TranscriberAction(id: "set-default", title: "Set as default", symbol: "star") {
                     controller.updateDefaultMeetingTemplate(id: id)
                 })
             }
+            actions.append(TranscriberAction(id: "duplicate", title: "Duplicate", symbol: "plus.square.on.square",
+                                        shortcut: TemplatesShortcuts.duplicate) { requestDuplicate(id) })
             actions.append(TranscriberAction(id: "move-up", title: "Move up", symbol: "arrow.up",
                                         isEnabled: !isDirty && index != 0) {
                 moveTemplate(id: id, direction: .up)
@@ -659,12 +659,14 @@ struct TemplatesPage: View {
                                         isEnabled: !isDirty && index != customTemplates.count - 1) {
                 moveTemplate(id: id, direction: .down)
             })
-            actions.append(TranscriberAction(id: "delete", title: "Delete", symbol: "trash",
-                                        shortcut: TemplatesShortcuts.delete, role: .destructive,
-                                        isEnabled: !isDirty) {
-                templateToDelete = template
-            })
             sections.append(TranscriberActionSection(id: "template", title: template.name, actions: actions))
+            sections.append(TranscriberActionSection(id: "template-delete", actions: [
+                TranscriberAction(id: "delete", title: "Delete…", symbol: "trash",
+                             shortcut: TemplatesShortcuts.delete, role: .destructive,
+                             isEnabled: !isDirty) {
+                    templateToDelete = template
+                },
+            ]))
         } else if isNewDraft {
             sections.append(TranscriberActionSection(id: "draft", title: "New template", actions: [
                 TranscriberAction(id: "save", title: "Save", symbol: "checkmark") { persistDraft() },
@@ -889,7 +891,7 @@ struct TemplatesPage: View {
                 },
             ]),
             TranscriberActionSection(id: "delete", actions: [
-                TranscriberAction(id: "delete", title: "Delete", symbol: "trash", role: .destructive,
+                TranscriberAction(id: "delete", title: "Delete…", symbol: "trash", role: .destructive,
                              isEnabled: !isDirty) {
                     templateToDelete = template
                 },

@@ -639,7 +639,7 @@ struct MeetingChatView: View {
                             .transcriberItemContextMenu(
                                 itemID: "chat-history-\(session.id.uuidString)",
                                 title: session.title,
-                                sections: [TranscriberActionSection(id: "chat", title: session.title, actions: historyActions(session))],
+                                sections: historyActions(session),
                                 isEnabled: pending == nil,
                                 onSelect: { coordinator.selectChat(id: session.id) }
                             )
@@ -649,16 +649,20 @@ struct MeetingChatView: View {
         }.frame(maxWidth: .infinity).background(TranscriberTheme.backgroundDeep.opacity(TranscriberTheme.opacityStrong))
     }
 
-    private func historyActions(_ session: MeetingChatSession) -> [TranscriberAction] {
+    private func historyActions(_ session: MeetingChatSession) -> [TranscriberActionSection] {
         let pending = coordinator.pendingChatMutations[session.id]
         return [
-            TranscriberAction(id: "rename", title: "Rename", symbol: "pencil", isEnabled: pending == nil) {
-                renamingChat = session.id
-                newTitle = session.title
-            },
-            TranscriberAction(id: "delete", title: "Delete", symbol: "trash", role: .destructive, isEnabled: pending == nil) {
-                deletingChat = session.id
-            },
+            TranscriberActionSection(id: "chat", title: session.title, actions: [
+                TranscriberAction(id: "rename", title: "Rename…", symbol: "pencil", isEnabled: pending == nil) {
+                    renamingChat = session.id
+                    newTitle = session.title
+                },
+            ]),
+            TranscriberActionSection(id: "chat-delete", actions: [
+                TranscriberAction(id: "delete", title: "Delete chat…", symbol: "trash", role: .destructive, isEnabled: pending == nil) {
+                    deletingChat = session.id
+                },
+            ]),
         ]
     }
 
@@ -815,16 +819,15 @@ struct MeetingChatView: View {
     }
 
     private func skillActions(_ skill: TranscriberHistoryTask) -> [TranscriberAction] {
-        var actions = [
-            TranscriberAction(id: "duplicate", title: "Duplicate…", symbol: "plus.square.on.square") {
-                editSkill(skill, duplicate: true)
-            },
-        ]
+        var actions: [TranscriberAction] = []
         if skill.personal {
             actions.append(TranscriberAction(id: "edit", title: "Edit…", symbol: "pencil") {
                 editSkill(skill, duplicate: false)
             })
         }
+        actions.append(TranscriberAction(id: "duplicate", title: "Duplicate…", symbol: "plus.square.on.square") {
+            editSkill(skill, duplicate: true)
+        })
         return actions
     }
 

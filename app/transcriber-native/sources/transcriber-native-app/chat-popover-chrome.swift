@@ -573,7 +573,7 @@ struct ChatHistorySidebar: View {
         .transcriberItemContextMenu(
             itemID: ChatIndexLogic.itemID(chat.id),
             title: chat.title,
-            sections: [TranscriberActionSection(id: "chat", title: chat.title, actions: chatActions(chat))],
+            sections: chatActionSections(chat),
             isEnabled: pending == nil,
             onSelect: { index.selection = ChatIndexLogic.itemID(chat.id) },
             onClose: { indexSearchFocused = true }
@@ -596,7 +596,7 @@ struct ChatHistorySidebar: View {
 
     private func indexActions(_ chat: MeetingChatSession?) -> [TranscriberActionSection] {
         var sections: [TranscriberActionSection] = []
-        if let chat { sections.append(TranscriberActionSection(id: "chat", title: chat.title, actions: chatActions(chat))) }
+        if let chat { sections.append(contentsOf: chatActionSections(chat)) }
         sections.append(TranscriberActionSection(id: "screen", title: "Chat", actions: [
             TranscriberAction(id: "new-chat", title: "New chat", symbol: "square.and.pencil") {
                 startNewChat()
@@ -611,21 +611,26 @@ struct ChatHistorySidebar: View {
         return sections
     }
 
-    private func chatActions(_ chat: MeetingChatSession) -> [TranscriberAction] {
+    /// One chat's actions: Open chat and Rename…, then Delete chat… alone in its own last group.
+    private func chatActionSections(_ chat: MeetingChatSession) -> [TranscriberActionSection] {
         let idle = coordinator.pendingChatMutations[chat.id] == nil && !coordinator.isBusy
         return [
-            TranscriberAction(id: "open", title: "Open chat", symbol: "bubble.left.and.bubble.right", shortcut: ChatIndexShortcuts.open,
-                         isEnabled: idle) { openIndexChat(chat) },
-            TranscriberAction(id: "rename", title: "Rename…", symbol: "pencil", shortcut: ChatIndexShortcuts.rename, isEnabled: idle) {
-                index.panel.close()
-                newTitle = chat.title
-                renamingChat = chat.id
-            },
-            TranscriberAction(id: "delete", title: "Delete chat…", symbol: "trash", shortcut: ChatIndexShortcuts.delete,
-                         role: .destructive, isEnabled: idle) {
-                index.panel.close()
-                deletingChat = chat.id
-            },
+            TranscriberActionSection(id: "chat", title: chat.title, actions: [
+                TranscriberAction(id: "open", title: "Open chat", symbol: "bubble.left.and.bubble.right", shortcut: ChatIndexShortcuts.open,
+                             isEnabled: idle) { openIndexChat(chat) },
+                TranscriberAction(id: "rename", title: "Rename…", symbol: "pencil", shortcut: ChatIndexShortcuts.rename, isEnabled: idle) {
+                    index.panel.close()
+                    newTitle = chat.title
+                    renamingChat = chat.id
+                },
+            ]),
+            TranscriberActionSection(id: "chat-delete", actions: [
+                TranscriberAction(id: "delete", title: "Delete chat…", symbol: "trash", shortcut: ChatIndexShortcuts.delete,
+                             role: .destructive, isEnabled: idle) {
+                    index.panel.close()
+                    deletingChat = chat.id
+                },
+            ]),
         ]
     }
 
