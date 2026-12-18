@@ -186,6 +186,9 @@ private struct SplitRecordingPreview: Identifiable {
 struct MeetingDetailView: View {
     let meeting: MeetingRecord?
     let controller: TranscriberController
+    /// The dashboard sidebar the Command-K panel offers to show or hide. Absent outside the
+    /// dashboard, so a page drawn on its own lists no sidebar row.
+    @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
     let appState: AppState
     let onBack: (() -> Void)?
     let backLabel: String
@@ -2634,6 +2637,7 @@ extension MeetingDetailView {
     private func actionSections(for meeting: MeetingRecord) -> [TranscriberActionSection] {
         let extra = extraActions.isEmpty ? [] : [TranscriberActionSection(id: "view", title: "View", actions: extraActions)]
         return pageActionSections(for: meeting) + extra
+            + DashboardSidebarCommand.panelSections(dashboardSidebar)
     }
 
     private func pageActionSections(for meeting: MeetingRecord) -> [TranscriberActionSection] {
