@@ -50,14 +50,14 @@ Command-K opens the action panel above the bar: 330 points wide with a 12 point 
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Shared | line 45: TranscriberKeyRouting decides which key presses a list takes |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Shared | line 110: TranscriberKeyMonitor watches key presses in its own window |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 14: TranscriberShortcut models a shortcut and checks the menu bar for it |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 552: TranscriberActionBar draws the bottom edge |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 753: TranscriberActionPanelLogic filters the actions and matches their shortcuts |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 887: TranscriberActionPanel draws the action list and its filter field |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 801: TranscriberActionPanelState keeps the open panel's pages, filter and selection for each screen |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 561: TranscriberActionBar draws the bottom edge |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 786: TranscriberActionPanelLogic filters the actions and matches their shortcuts |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 1023: TranscriberActionPanel draws the action list and its filter field |
+| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 912: TranscriberActionPanelState keeps the open panel's pages, filter and selection for each screen |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 317: MeetingsBottomEdge decides which control owns the bottom edge and names the list shortcuts |
 | `transcriber-native/sources/transcriber-native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the Today card row action, the hit routing and the Stop warning |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1332: actionSections builds the actions of the selected item and the screen |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1641: handleKey routes the list keys, the panel keys and the shortcuts |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1336: actionSections builds the actions of the selected item and the screen |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1643: handleKey routes the list keys, the panel keys and the shortcuts |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic orders active cards, the finished disclosure, expanded finished rows and the list rows and resolves Command-T |
 | `transcriber-native/sources/transcriber-native-app/transcriber-search-bar.swift` | Shared | `TranscriberSearchBar` draws the search line, and `TranscriberSearchFieldLogic` decides what Escape does |
 | `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | `bottomEdge` keeps the one composer mounted, folds it on the Meetings list and a meeting page, floats it as a panel and draws the action bar under it |
