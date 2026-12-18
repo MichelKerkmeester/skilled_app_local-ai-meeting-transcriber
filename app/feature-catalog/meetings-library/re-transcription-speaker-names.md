@@ -35,7 +35,7 @@ With voice memory off a confirmed name still follows its voice to the new label.
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/speaker-retranscription-naming.swift` | Handler | line 15: SpeakerRetranscriptionNaming plans the new rows before the summary and applies them once the transcript is saved |
+| `transcriber-native/sources/transcriber-native-app/speaker-retranscription-naming.swift` | Handler | line 17: SpeakerRetranscriptionNaming plans the new rows before the summary and applies them once the transcript is saved |
 | `transcriber-native/sources/transcriber-native-app/speaker-retranscription-remap.swift` | Shared | line 11: SpeakerRetranscriptionRemap derives the rows from the voices of the new pass instead of its labels |
 | `transcriber-native/sources/transcriber-native-app/meeting-dropped-speaker-names-view.swift` | Handler | line 136: MeetingDroppedSpeakerNamesList draws each unmatched person with the "Assign to…" menu and the dismiss button |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 276: droppedSpeakerNames holds the model the transcript view reads |

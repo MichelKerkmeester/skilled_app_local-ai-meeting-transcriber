@@ -40,7 +40,7 @@ The scrub track draws a bar per capture and an app icon where the app changes, l
 | `transcriber-native/sources/transcriber-core/visual-memory-store.swift` | Shared | line 654: VisualMemoryDayTimeline picks the capture nearest to a playhead time |
 | `transcriber-native/sources/transcriber-core/visual-memory-store.swift` | Shared | line 684: VisualMemoryScrubScale maps times onto the track and compresses long gaps |
 | `transcriber-native/sources/transcriber-native-app/visual-memory-controller.swift` | Shared | line 26: VisualMemoryController loads the day and deletes a chunk |
-| `transcriber-native/sources/transcriber-native-app/time-turner-focus-presenter.swift` | Handler | line 21: TimeTurnerFocusPresenter opens the explorer in its own window |
+| `transcriber-native/sources/transcriber-native-app/time-turner-focus-presenter.swift` | Handler | line 24: TimeTurnerFocusPresenter opens the explorer in its own window |
 
 ### Validation And Tests
 
