@@ -121,21 +121,3 @@ private struct TranscriberUnderlineTab: View {
     }
 }
 
-/// A plain tab with the app's 2 point Mist focus ring when the keyboard reaches it.
-private struct TranscriberUnderlineTabButtonStyle: ButtonStyle {
-    @Environment(\.isFocused) private var isFocused
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .padding(.horizontal, rem(4))
-            .overlay {
-                if isFocused {
-                    RoundedRectangle(cornerRadius: rem(6))
-                        .strokeBorder(TranscriberTheme.accentText, lineWidth: rem(2))
-                        .padding(.bottom, rem(4))
-                        .allowsHitTesting(false)
-                }
-            }
-            .padding(.horizontal, rem(-4))
-    }
-}

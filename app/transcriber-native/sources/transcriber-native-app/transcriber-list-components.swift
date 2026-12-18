@@ -146,47 +146,6 @@ struct TranscriberShortcut: Hashable, Sendable {
     }
 }
 
-// MARK: - 3. KEY CAP
-/// The Raycast key cap: one cap per shortcut, its glyphs set together ("⌘⇧M"), a Graphite fill,
-/// a hairline edge, a 4 point radius and the inset top highlight the secondary buttons carry.
-struct TranscriberKeyCap: View {
-    let glyph: String
-
-    var body: some View {
-        Text(glyph)
-            .font(TranscriberTheme.font(size: 11, weight: .medium))
-            .foregroundStyle(TranscriberTheme.textPrimary)
-            .lineLimit(1)
-            .padding(.horizontal, rem(5))
-            .frame(minWidth: rem(18), minHeight: rem(17))
-            .background {
-                ZStack {
-                    RoundedRectangle(cornerRadius: rem(4))
-                        .fill(Color.white.opacity(TranscriberControlDepth.highlightOpacity(.edge, increasedContrast: false)))
-                    RoundedRectangle(cornerRadius: rem(4))
-                        .fill(TranscriberTheme.surfacePrimary)
-                        .padding(.top, TranscriberControlDepth.lipHeight)
-                }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: rem(4))
-                    .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
-            }
-            .fixedSize()
-    }
-}
-
-/// One key cap for one shortcut, read to VoiceOver as the shortcut's text.
-struct TranscriberShortcutHint: View {
-    let shortcut: TranscriberShortcut
-
-    var body: some View {
-        TranscriberKeyCap(glyph: shortcut.label)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(shortcut.label)
-    }
-}
-
 // MARK: - 4. LIST ROW
 /// The numbers of a Raycast list: one 36 point line per item, a 13 point title and a 56 point
 /// time column.
@@ -351,7 +310,7 @@ struct TranscriberListRow: View {
                 .frame(width: rem(15), height: rem(15))
                 .accessibilityHidden(true)
         case .avatar(let name):
-            TranscriberListAvatar(name: name)
+            TranscriberAvatar(name: name)
         case .swatch:
             RoundedRectangle(cornerRadius: rem(4))
                 .fill(TranscriberTheme.listIron)
@@ -408,23 +367,6 @@ struct TranscriberListRow: View {
     static func initials(_ name: String) -> String {
         let letters = name.split(separator: " ").prefix(2).compactMap(\.first)
         return letters.isEmpty ? "?" : String(letters).uppercased()
-    }
-}
-
-/// A person's initials in an Iron circle: 22 points with 9 point type in a row, larger in a
-/// detail header.
-struct TranscriberListAvatar: View {
-    let name: String
-    var size: CGFloat = 22
-    var fontSize: CGFloat = 9
-
-    var body: some View {
-        Text(TranscriberListRow.initials(name))
-            .font(TranscriberTheme.font(size: fontSize))
-            .foregroundStyle(TranscriberTheme.textPrimary)
-            .frame(width: rem(size), height: rem(size))
-            .background(TranscriberTheme.listIron, in: Circle())
-            .accessibilityHidden(true)
     }
 }
 

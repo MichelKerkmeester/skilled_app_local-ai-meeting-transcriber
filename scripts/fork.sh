@@ -253,6 +253,7 @@ readonly TEST_FILTERS=(
   DesignTokenExportTests
   DesignSystemManifestTests
   DesignSystemComponentsTests
+  DesignSystemAtomTests
   TranscriberDarkOnlyAppearanceTests
   TranscriberNeutralAccentTests
   MarkdownEditorZoomTests

@@ -2795,6 +2795,64 @@ enum ComponentCatalog {
                 AnyView(alertPreview(TranscriberController.discardAlert(for: MeetingDiscardSheet(
                     kind: .processing, meetingTitle: "Fixture standup")).alert))
             },
+            gallery("icon-button", "Icon buttons: every size and tone, quiet enabled and disabled") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    ForEach([TranscriberIconButtonStyle.Size.compact, .regular, .large], id: \.self) { size in
+                        row("size \(size)") {
+                            HStack(spacing: 8) {
+                                Button {} label: { TranscriberIcon(.plus, size: size.glyph) }.buttonStyle(.transcriberIcon(size: size))
+                                Button {} label: { TranscriberIcon(.pencilSimple, size: size.glyph) }.buttonStyle(.transcriberIcon(size: size, tone: .raised))
+                                Button {} label: { TranscriberIcon(.gearSix, size: size.glyph) }.buttonStyle(.transcriberIcon(size: size, tone: .secondary))
+                                Button {} label: { TranscriberIcon(.play, size: size.glyph, weight: .state) }.buttonStyle(.transcriberIcon(size: size, tone: .primary, shape: .circle))
+                                Button {} label: { TranscriberIcon(.x, size: size.glyph) }.buttonStyle(.transcriberIcon(size: size)).disabled(true)
+                            }
+                        }
+                    }
+                })
+            },
+            gallery("icon-label", "Icon labels at the three control sizes") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    ForEach([TranscriberIconButtonStyle.Size.compact, .regular, .large], id: \.self) { size in
+                        row("size \(size)") {
+                            Label { Text("Summarize") } icon: { TranscriberIcon(.sparkle, size: size.glyph) }
+                                .labelStyle(.transcriberIconLabel(size: size))
+                        }
+                    }
+                })
+            },
+            gallery("avatar", "Avatars at row and header sizes") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("row") { HStack(spacing: 8) { ForEach(["Avery Quinn", "Jordan Vale", "Sam Ortega"], id: \.self) { TranscriberAvatar(name: $0) } } }
+                    row("header") { TranscriberAvatar(name: "Avery Quinn", size: 32, fontSize: 12) }
+                })
+            },
+            gallery("divider", "Dividers: surface and list tone, horizontal and vertical", width: 420) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("surface horizontal") { TranscriberDivider().frame(width: 240) }
+                    row("list horizontal") { TranscriberDivider(tone: .list).frame(width: 240) }
+                    row("vertical") { HStack(spacing: 12) { Text("One"); TranscriberDivider(orientation: .vertical).frame(height: 18); Text("Two") } }
+                })
+            },
+            gallery("key-cap", "Key caps and shortcut hints") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("key cap") { TranscriberKeyCap(glyph: "\u{2318}\u{21E7}M") }
+                    row("shortcut hint") { TranscriberShortcutHint(shortcut: TranscriberShortcut("k", .command)) }
+                })
+            },
+            gallery("shortcut-hint", "Shortcut hints for the Return, Escape and Command-K keys") { _ in
+                AnyView(HStack(spacing: 12) {
+                    TranscriberShortcutHint(shortcut: .returnKey)
+                    TranscriberShortcutHint(shortcut: .escape)
+                    TranscriberShortcutHint(shortcut: TranscriberShortcut("k", .command))
+                })
+            },
+            gallery("editor", "Multiline editor chrome: rest, focused and invalid") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("rest") { TextEditor(text: .constant("Draft notes")).frame(height: 44).transcriberEditor(isFocused: false) }
+                    row("focused") { TextEditor(text: .constant("Draft notes")).frame(height: 44).transcriberEditor(isFocused: true) }
+                    row("invalid") { TextEditor(text: .constant("")).frame(height: 44).transcriberEditor(isFocused: false, isInvalid: true) }
+                })
+            },
         ]
     }
 }

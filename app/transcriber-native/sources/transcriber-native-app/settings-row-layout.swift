@@ -92,7 +92,7 @@ struct SettingsDivider: View {
         if style == .form {
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1)
         } else {
-            Divider().background(TranscriberTheme.surfaceBorder)
+            TranscriberDivider()
         }
     }
 }

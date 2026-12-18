@@ -39,23 +39,6 @@ struct ChatHeaderIconButton<Label: View>: View {
     }
 }
 
-/// The fill of a header control: pressed over hover over rest, each a step of the surface ladder.
-private struct ChatHeaderIconButtonStyle: ButtonStyle {
-    let hovering: Bool
-    let filled: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(fill(pressed: configuration.isPressed), in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-    }
-
-    private func fill(pressed: Bool) -> Color {
-        if pressed { return TranscriberTheme.surfaceSelected }
-        if hovering { return TranscriberTheme.backgroundHover }
-        return filled ? TranscriberTheme.surfacePrimary : Color.clear
-    }
-}
-
 extension View {
     /// Applies an accessibility identifier only when one is named, so optional controls stay quiet.
     @ViewBuilder
