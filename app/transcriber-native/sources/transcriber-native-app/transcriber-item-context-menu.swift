@@ -365,6 +365,8 @@ final class TranscriberContextMenuCoordinator {
 
     private(set) var request: TranscriberContextMenuRequest?
     var panel = TranscriberActionPanelState()
+    /// The window this coordinator belongs to, which turns the press point into screen space.
+    weak var hostWindow: NSWindow?
 
     var isOpen: Bool {
         request != nil && panel.isOpen
@@ -376,6 +378,11 @@ final class TranscriberContextMenuCoordinator {
     }
 
     func open(_ newRequest: TranscriberContextMenuRequest) {
+        if let previous = request {
+            request = nil
+            panel.close()
+            previous.onClose?()
+        }
         request = newRequest
         panel.open()
         panel.selection = TranscriberActionPanelLogic.firstEnabledID(in: newRequest.sections)
@@ -494,6 +501,7 @@ enum TranscriberContextMenuCoordinators {
         let key = ObjectIdentifier(window)
         if let entry = entries[key], entry.window === window { return entry.coordinator }
         let coordinator = TranscriberContextMenuCoordinator()
+        coordinator.hostWindow = window
         entries[key] = Entry(window: window, coordinator: coordinator)
         return coordinator
     }
@@ -592,21 +600,76 @@ struct TranscriberContextMenuDismissObserver: NSViewRepresentable {
 }
 
 // MARK: - 7. PRESENTER
-/// Drawn once in every window that hosts an item with a menu, above the pages and below sheets and
-/// notifications: the outside-click catcher and the shared action panel at the anchored placement.
-/// It draws only its own window's menu.
+/// Drawn once in every window that hosts an item with a menu. It watches the window's
+/// coordinator and shows its request in the one floating Menu panel host at the pointer, so a
+/// context menu can cross the window edge as a native one does.
 struct TranscriberItemContextMenuPresenter: View {
     /// Set by tests; the live presenter follows the coordinator of the window it is in.
     var coordinator: TranscriberContextMenuCoordinator? = nil
     @State private var window: NSWindow?
 
     var body: some View {
-        TranscriberItemContextMenuLayer(coordinator: coordinator ?? TranscriberContextMenuCoordinator.coordinator(for: window))
-            .background(
-                TranscriberHostWindowReader { window = $0 }
-                    .frame(width: 0, height: 0)
-                    .accessibilityHidden(true)
-            )
+        let resolved = coordinator ?? TranscriberContextMenuCoordinator.coordinator(for: window)
+        Group {
+            if let request = resolved.request {
+                TranscriberContextMenuHostBridge(coordinator: resolved, request: request, window: window)
+            }
+        }
+        .background(
+            TranscriberHostWindowReader { window = $0 }
+                .frame(width: 0, height: 0)
+                .accessibilityHidden(true)
+        )
+    }
+}
+
+/// One request's lifetime in the floating host: opens when it appears, closes the host when the
+/// coordinator dropped the request elsewhere, and hands focus back through the coordinator.
+private struct TranscriberContextMenuHostBridge: View {
+    let coordinator: TranscriberContextMenuCoordinator
+    let request: TranscriberContextMenuRequest
+    let window: NSWindow?
+
+    var body: some View {
+        Color.clear
+            .frame(width: 0, height: 0)
+            .onAppear { present() }
+            .onDisappear {
+                if TranscriberMenuPanelHost.shared.currentRequestID == request.id {
+                    TranscriberMenuPanelHost.shared.close(notify: false)
+                }
+            }
+    }
+
+    private func present() {
+        let panelRequest = TranscriberMenuPanelRequest(
+            title: request.title,
+            sections: request.sections,
+            variant: .context,
+            selectedID: coordinator.panel.selection,
+            placeholder: request.placeholder,
+            footer: request.footer,
+            width: request.width,
+            queryLabel: request.queryLabel,
+            emptyMessage: request.emptyMessage,
+            notice: request.notice,
+            keepsSectionTitles: true,
+            onClose: { [weak coordinator] in coordinator?.close() }
+        )
+        let point = request.screenPointer(in: window)
+        TranscriberMenuPanelHost.shared.present(panelRequest, anchor: .pointer(point), parent: window)
+    }
+}
+
+extension TranscriberContextMenuRequest {
+    /// The press point in screen coordinates. A request made without a window (a test or a
+    /// detached surface) falls back to the item's own leading edge.
+    @MainActor
+    func screenPointer(in window: NSWindow?) -> CGPoint {
+        guard let window else { return CGPoint(x: anchor.minX, y: anchor.minY) }
+        let height = TranscriberSecondaryClickRegistry.contentHeight(of: window)
+        let windowPoint = CGPoint(x: pointX, y: height - anchor.minY)
+        return window.convertPoint(toScreen: windowPoint)
     }
 }
 
@@ -634,75 +697,6 @@ struct TranscriberHostWindowReader: NSViewRepresentable {
             super.viewDidMoveToWindow()
             let window = self.window
             Task { @MainActor [weak self] in self?.onWindow?(window) }
-        }
-    }
-}
-
-private struct TranscriberItemContextMenuLayer: View {
-    let coordinator: TranscriberContextMenuCoordinator
-    /// The measured panel height, kept with the request it belongs to so a new request starts
-    /// from its own estimate rather than the last menu's height.
-    @State private var measured: (id: UUID, height: CGFloat)?
-
-    var body: some View {
-        if let request = coordinator.request, coordinator.panel.isOpen {
-            GeometryReader { proxy in
-                // Anchors arrive in the window's top-left space; the layer may sit below a title bar.
-                let frame = proxy.frame(in: .global)
-                let visible = coordinator.panel.visibleSections(root: request.sections)
-                let hasNotice = request.notice != nil && coordinator.panel.pages.isEmpty
-                let height = measured?.id == request.id
-                    ? measured?.height
-                    : rem(TranscriberContextMenuLayout.estimatedHeight(of: visible, hasNotice: hasNotice))
-                let placement = TranscriberContextMenuLayout.place(
-                    anchor: request.anchor,
-                    container: frame,
-                    pointX: request.pointX,
-                    measuredHeight: height,
-                    panelWidth: rem(request.width ?? TranscriberListMetrics.actionPanelWidth),
-                    panelMaxHeight: rem(TranscriberListMetrics.actionPanelMaxHeight
-                                        + TranscriberContextMenuLayout.extraHeight(of: request.sections, hasNotice: hasNotice))
-                )
-                let panelFrame = CGRect(x: placement.x, y: placement.y, width: placement.width, height: placement.height)
-                ZStack(alignment: .topLeading) {
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .onTapGesture { coordinator.close() }
-                        .accessibilityHidden(true)
-                    TranscriberActionPanel(
-                        pageTitle: coordinator.panel.pageTitle,
-                        sections: visible,
-                        selectedID: coordinator.panel.selectedID(root: request.sections),
-                        query: Binding(get: { coordinator.panel.query }, set: { coordinator.setQuery($0) }),
-                        placeholder: request.placeholder,
-                        footer: request.footer,
-                        width: request.width ?? TranscriberListMetrics.actionPanelWidth,
-                        notice: request.notice,
-                        queryLabel: request.queryLabel,
-                        emptyMessage: request.emptyMessage,
-                        onRun: { action in
-                            if let performed = coordinator.run(action) { performed.perform() }
-                        }
-                    )
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measured = (request.id, $0) }
-                    .offset(x: placement.x - frame.minX, y: placement.y - frame.minY)
-                    .id(request.id)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .onChange(of: proxy.size) { _, _ in coordinator.close() }
-                .transcriberKeyMonitor(isActive: coordinator.isOpen, takesSideArrows: coordinator.panel.query.isEmpty) { command, _ in
-                    coordinator.handleKey(command)
-                }
-                .background(
-                    TranscriberContextMenuDismissObserver(isActive: coordinator.isOpen, panelFrame: panelFrame) { coordinator.close() }
-                        .frame(width: 0, height: 0)
-                        .accessibilityHidden(true)
-                )
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(request.title)
-            .accessibilityIdentifier("transcriber.itemContextMenu.panel")
-            .onDisappear { coordinator.close() }
         }
     }
 }
@@ -751,6 +745,7 @@ private struct TranscriberItemContextMenuModifier: ViewModifier {
     var emptyMessage = TranscriberActionPanelEmpty.defaultMessage
     let onSelect: (() -> Void)?
     let onClose: (() -> Void)?
+    @State private var isMenuOpen = false
 
     /// The anchored menu uses the item title as its first group header, unless its groups are
     /// named lists of their own, such as a model picker's providers.
@@ -768,16 +763,30 @@ private struct TranscriberItemContextMenuModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .overlay {
+                if isMenuOpen {
+                    // A 1 point Mist outline shows which item the open menu acts on, as Finder does.
+                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                        .strokeBorder(TranscriberTheme.defaultAccent, lineWidth: 1)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
             .background(TranscriberSecondaryClickRegion(itemID: itemID) { anchor, point, window in
                 onSelect?()
+                isMenuOpen = true
                 TranscriberContextMenuCoordinator.coordinator(for: window).open(
                     TranscriberContextMenuRequest(itemID: itemID, title: title, sections: anchoredSections,
-                                             anchor: anchor, pointX: point.x, onClose: onClose,
+                                             anchor: anchor, pointX: point.x,
+                                             onClose: {
+                                                 isMenuOpen = false
+                                                 onClose?()
+                                             },
                                              placeholder: placeholder, footer: footer, width: width,
                                              notice: notice, queryLabel: queryLabel, emptyMessage: emptyMessage)
                 )
             })
-            .accessibilityAction(named: "Show actions") {
+            .accessibilityAction(.showMenu) {
                 _ = TranscriberSecondaryClickRegistry.shared.trigger(itemID: itemID)
             }
     }
