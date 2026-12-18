@@ -198,10 +198,10 @@ enum TranscriberMenuPanelLayout {
     /// The offset from the top of a panel to the middle of the chosen row, for a pop-up whose
     /// chosen row sits over the trigger.
     static func chosenRowOffsetFromTop(rowIndex: Int, showsMarkColumn: Bool, hasField: Bool = false,
-                                      hasHeader: Bool = false) -> CGFloat {
+                                      hasHeader: Bool = false, extraHeight: CGFloat = 0) -> CGFloat {
         let field = hasField ? TranscriberListMetrics.actionPanelSearchHeight + TranscriberListMetrics.actionPanelHairline : 0
         let header = hasHeader ? TranscriberContextMenuLayout.headerHeight : 0
-        let top = field + TranscriberListMetrics.actionPanelPadding + header
+        let top = field + TranscriberListMetrics.actionPanelPadding + header + extraHeight
         return top + CGFloat(max(rowIndex, 0)) * TranscriberListMetrics.actionPanelRowHeight
             + TranscriberListMetrics.actionPanelRowHeight / 2
     }
@@ -1066,6 +1066,26 @@ enum TranscriberMenuTriggerLogic {
         guard let selectedIndex, choices.indices.contains(selectedIndex) else { return nil }
         return choices[selectedIndex].id
     }
+
+    /// The pop-up's sections: one radio section, or two with a separator before `dividerBeforeIndex`
+    /// such as All apps apart from the apps A to Z.
+    static func popUpSections(id: String, choices: [TranscriberAction], selectedIndex: Int?,
+                              dividerBeforeIndex: Int?, onSelect: @escaping (Int) -> Void) -> [TranscriberActionSection] {
+        let actions = popUpActions(choices: choices, selectedIndex: selectedIndex, onSelect: onSelect)
+        if let dividerBeforeIndex, dividerBeforeIndex > 0, dividerBeforeIndex < actions.count {
+            return [
+                TranscriberActionSection(id: id + ".choices.first", actions: Array(actions[..<dividerBeforeIndex]), kind: .radio),
+                TranscriberActionSection(id: id + ".choices.rest", actions: Array(actions[dividerBeforeIndex...]), kind: .radio),
+            ]
+        }
+        return [TranscriberActionSection(id: id + ".choices", actions: actions, kind: .radio)]
+    }
+
+    /// How much taller rows below a section separator sit than a plain row offset assumes.
+    static func separatorHeight(forRowIndex index: Int, dividerBeforeIndex: Int?) -> CGFloat {
+        guard let dividerBeforeIndex, index >= dividerBeforeIndex else { return 0 }
+        return TranscriberListMetrics.actionPanelHairline + 2 * TranscriberContextMenuLayout.dividerPadding
+    }
 }
 
 private struct TranscriberTriggerButtonStyle: ButtonStyle {
@@ -1113,6 +1133,8 @@ struct TranscriberPopUpButton: View {
     /// A fixed width in unzoomed points. Nil fits the widest choice.
     var width: CGFloat? = nil
     var isEnabled = true
+    /// The index of the first row of a second section, so a separator sits after the neutral row.
+    var dividerBeforeIndex: Int? = nil
     let onSelect: (Int) -> Void
     @State private var anchorModel = TranscriberMenuAnchorModel()
     @State private var isOpen = false
@@ -1183,16 +1205,20 @@ struct TranscriberPopUpButton: View {
 
     private func open() {
         guard isEnabled else { return }
-        let actions = TranscriberMenuTriggerLogic.popUpActions(choices: choices, selectedIndex: selectedIndex, onSelect: onSelect)
-        let section = TranscriberActionSection(id: itemID + ".choices", actions: actions, kind: .radio)
+        let sections = TranscriberMenuTriggerLogic.popUpSections(id: itemID, choices: choices, selectedIndex: selectedIndex,
+                                                            dividerBeforeIndex: dividerBeforeIndex, onSelect: onSelect)
         let selectedID = TranscriberMenuTriggerLogic.selectedID(choices: choices, selectedIndex: selectedIndex)
         let request = TranscriberMenuPanelRequest(
-            title: label ?? currentTitle, sections: [section], variant: .list, selectedID: selectedID,
+            title: label ?? currentTitle, sections: sections, variant: .list, selectedID: selectedID,
             width: resolvedWidth, triggerWidth: resolvedWidth, keepsSectionTitles: true,
             onClose: { isOpen = false }
         )
-        let anchor = TranscriberMenuTriggerLayout.popUpAnchor(trigger: anchorModel.screenFrame,
-                                                         chosenRowIndex: selectedIndex, sections: [section])
+        let extra = TranscriberMenuTriggerLogic.separatorHeight(forRowIndex: selectedIndex ?? 0,
+                                                           dividerBeforeIndex: dividerBeforeIndex)
+        let offset = TranscriberMenuPanelLayout.chosenRowOffsetFromTop(rowIndex: max(selectedIndex ?? 0, 0),
+                                                                 showsMarkColumn: true, extraHeight: extra)
+        let anchor = TranscriberMenuPanelAnchor.popUp(trigger: anchorModel.screenFrame, chosenRowOffsetFromTop: offset,
+                                                 titleInset: TranscriberMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true))
         isOpen = true
         TranscriberMenuPanelHost.shared.present(request, anchor: anchor, parent: anchorModel.window)
     }

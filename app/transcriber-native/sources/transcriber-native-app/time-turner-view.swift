@@ -397,7 +397,8 @@ struct MemoryExplorerView: View {
                 if externalDay == nil {
                 HStack(spacing: rem(8)) {
                 Button { moveDay(-1) } label: { TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphMedium) }.accessibilityLabel("Previous day").disabled(Calendar.current.startOfDay(for: day) <= earliestDay)
-                DatePicker("Day", selection: $day, in: earliestDay...Date(), displayedComponents: .date).labelsHidden().fixedSize()
+                TranscriberDateField(itemID: "time-turner.day", label: "Day", selection: $day,
+                                range: earliestDay...Date(), width: 120)
                 Button { moveDay(1) } label: { TranscriberIcon(.caretRight, size: TranscriberTheme.glyphMedium) }.accessibilityLabel("Next day").disabled(Calendar.current.isDateInToday(day))
                 }
                 .padding(inline ? 0 : rem(6))
@@ -551,14 +552,19 @@ private struct TimeTurnerSearchView: View {
                 .transcriberListSearchBar(dragsWindow: false)
                 .onAppear { queryFocused = true }
             HStack {
-                Picker("App", selection: $app) {
-                    Text("All apps").tag("")
-                    ForEach(apps, id: \.id) { entry in Text(entry.name).tag(entry.id) }
-                }.frame(maxWidth: rem(260))
+                let sortedApps = apps.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+                let appChoices = [TranscriberAction(id: "app-all", title: "All apps", symbol: "appWindow")]
+                    + sortedApps.map { entry in TranscriberAction(id: "app-\(entry.id)", title: entry.name, symbol: "appWindow") }
+                let appIndex = sortedApps.firstIndex(where: { $0.id == app }).map { $0 + 1 } ?? 0
+                TranscriberPopUpButton(itemID: "time-turner.search.app", label: "App", choices: appChoices,
+                                  selectedIndex: appIndex, width: 260, dividerBeforeIndex: 1) { index in
+                    app = index == 0 ? "" : sortedApps[index - 1].id
+                }
+                .frame(maxWidth: rem(260))
                 Toggle("On date", isOn: $restrictDate).toggleStyle(.checkbox)
                 if restrictDate {
-                    DatePicker("Capture date", selection: $date, in: ...Date(), displayedComponents: .date)
-                        .labelsHidden().accessibilityLabel("Capture date")
+                    TranscriberDateField(itemID: "time-turner.search.capture-date", label: "Capture date",
+                                    selection: $date, range: Date(timeIntervalSince1970: 0)...Date(), width: 160)
                 }
             }
             Divider()
