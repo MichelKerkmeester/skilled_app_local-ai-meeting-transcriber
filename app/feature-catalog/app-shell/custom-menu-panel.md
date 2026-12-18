@@ -49,7 +49,7 @@ The status item no longer owns an `NSMenu`. `StatusBarController` opens the Menu
 | `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 436: TranscriberMenuPanelModel holds the live state of one hosted panel |
 | `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 696: TranscriberMenuPanelWindow is the borderless non-activating floating host window |
 | `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 699: TranscriberMenuPanelHost presents and closes the one floating Menu panel |
-| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 1122: TranscriberPopUpButton is the closed pop-up control showing its current value |
+| `transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | Shared | line 1125: TranscriberPopUpButton is the closed pop-up control showing its current value |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 678: TranscriberActionMark and TranscriberActionGroupKind extend the row and section model |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 1022: TranscriberActionPanel draws the panel with back row, mark column and value text |
 | `transcriber-native/sources/transcriber-native-app/transcriber-date-field.swift` | Shared | line 25: TranscriberCalendarLogic holds the locale calendar, grid and typed date rules |
