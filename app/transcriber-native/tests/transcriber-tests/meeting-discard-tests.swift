@@ -80,6 +80,22 @@ struct MeetingDiscardSheetTests {
         #expect(TranscriberController.discardResolution(for: .processInstead, keepWrittenNotes: nil) == nil)
     }
 
+    @Test("Both warnings focus Cancel even with an accessory and explain the draft only when present")
+    func safeInitialFocus() {
+        let stop = TranscriberController.stopRecordingAlert(for: StopRecordingWarning(meetingTitle: "Fixture"))
+        #expect(stop.window.initialFirstResponder === stop.buttons[0])
+        for kind in [MeetingDiscardSheet.Kind.live, .processing] {
+            for hasNotes in [false, true] {
+                let sheet = MeetingDiscardSheet(kind: kind, meetingTitle: "Fixture", hasWrittenNotes: hasNotes)
+                let built = TranscriberController.discardAlert(for: sheet)
+                #expect(built.alert.window.initialFirstResponder === built.alert.buttons[0])
+                #expect(built.alert.buttons[0].keyEquivalentModifierMask.isEmpty)
+                #expect(built.alert.informativeText.contains("Written notes are deleted") == hasNotes)
+                #expect((built.keepNotes != nil) == hasNotes)
+            }
+        }
+    }
+
     @Test("The Stop warning gains a plain Discard instead button that hands over to the discard sheet once")
     func stopWarningDiscardInstead() {
         let alert = TranscriberController.stopRecordingAlert(for: StopRecordingWarning(meetingTitle: "Fixture standup"))
