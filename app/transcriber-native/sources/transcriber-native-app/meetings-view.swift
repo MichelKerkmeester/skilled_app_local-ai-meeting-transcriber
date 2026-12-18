@@ -1526,31 +1526,15 @@ struct MeetingsView: View {
         return actions
     }
 
-    /// The folder page of a move: Unfiled, every folder by its path, and a new folder.
+    /// The folder page of a move: the shared folder list, Unfiled, the folder paths and New folder….
     private func folderSections(
         selected: Int64?,
         includesUnfiled: Bool = true,
         onPick: @escaping (Int64?, String) -> Void,
         onCreate: (() -> Void)? = nil
     ) -> [TranscriberActionSection] {
-        var folders: [TranscriberAction] = []
-        if includesUnfiled {
-            folders.append(TranscriberAction(id: "folder-none", title: "Unfiled", symbol: selected == nil ? "checkmark" : "tray") {
-                onPick(nil, "Unfiled")
-            })
-        }
-        for folder in appState.folders {
-            let path = MeetingsListLogic.folderPath(folder.id, folders: appState.folders) ?? folder.name
-            folders.append(TranscriberAction(id: "folder-\(folder.id)", title: path,
-                                        symbol: selected == folder.id ? "checkmark" : "folder") { onPick(folder.id, folder.name) })
-        }
-        var sections = [TranscriberActionSection(id: "folders", actions: folders)]
-        if let onCreate {
-            sections.append(TranscriberActionSection(id: "folder-create", actions: [
-                TranscriberAction(id: "folder-new", title: "New folder…", symbol: "folder.badge.plus", perform: onCreate),
-            ]))
-        }
-        return sections
+        TranscriberFolderSections.sections(idPrefix: "meeting-folder", folders: appState.folders, selected: selected,
+                                      includesUnfiled: includesUnfiled, onPick: onPick, onNewFolder: onCreate)
     }
 
     // MARK: - 5. ACTION PANEL AND BAR

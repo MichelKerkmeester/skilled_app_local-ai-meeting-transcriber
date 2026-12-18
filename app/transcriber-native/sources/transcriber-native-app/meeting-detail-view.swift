@@ -1982,9 +1982,11 @@ struct MeetingDetailView: View {
             appState.folders.first(where: { $0.id == fid })
         }
         let hasFolder = currentFolder != nil
-        Button {
-            showFolderPopover.toggle()
-        } label: {
+        TranscriberMenuTrigger(itemID: "meeting.folder-pill.\(meeting.id)",
+                          title: hasFolder ? "Change folder" : "Add to folder",
+                          sections: folderPillSections(for: meeting), keepsSectionTitles: true,
+                          help: hasFolder ? "Change folder" : "Add to folder", variant: .list,
+                          kind: hasFolder ? .tinted : .secondary) {
             HStack(spacing: rem(6)) {
                 TranscriberIcon((hasFolder) ? .folderSimple : .folderSimplePlus, size: TranscriberTheme.glyphSmall, weight: (hasFolder) ? .state : .line)
                 Text(currentFolder?.name ?? "Add to folder")
@@ -1995,29 +1997,7 @@ struct MeetingDetailView: View {
             .padding(.horizontal, TranscriberTheme.spacing8)
             .frame(height: MeetingHeaderLayout.contextControlHeight)
         }
-        .buttonStyle(.transcriber(hasFolder ? .tinted : .secondary))
-        .help(hasFolder ? "Change folder" : "Add to folder")
-        .popover(isPresented: $showFolderPopover, arrowEdge: .bottom) {
-            VStack(alignment: .leading, spacing: 0) {
-                if !appState.folders.isEmpty {
-                    ForEach(appState.folders) { folder in
-                        let isActive = meeting.folderID == folder.id
-                        folderPopoverRow(icon: "folder", label: folder.name, isActive: isActive) {
-                            controller.moveMeeting(id: meeting.id, toFolder: isActive ? nil : folder.id)
-                            showFolderPopover = false
-                        }
-                    }
-                    Divider().padding(.vertical, rem(4))
-                }
-                folderPopoverRow(icon: "folder.badge.plus", label: "New Folder...") {
-                    showFolderPopover = false
-                    newFolderName = ""
-                    showNewFolderPrompt = true
-                }
-            }
-            .padding(rem(8))
-            .frame(minWidth: rem(200))
-        }
+        .fixedSize()
         .alert("New Folder", isPresented: $showNewFolderPrompt) {
             TextField("Folder name", text: $newFolderName)
             Button("Create") {
@@ -2031,25 +2011,14 @@ struct MeetingDetailView: View {
         }
     }
 
-    @ViewBuilder
-    private func folderPopoverRow(icon: String, label: String, isActive: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: rem(8)) {
-                TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphSmall)
-                    .frame(width: rem(16))
-                Text(label)
-                    .font(TranscriberTheme.callout())
-                Spacer()
-                if isActive {
-                    TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.accentText)
-                }
-            }
-            .padding(.horizontal, rem(8))
-            .padding(.vertical, rem(6))
-        }
-        .buttonStyle(.transcriber(.quiet))
-        .accessibilityAddTraits(isActive ? .isSelected : [])
+    private func folderPillSections(for meeting: MeetingRecord) -> [TranscriberActionSection] {
+        TranscriberFolderSections.sections(idPrefix: "meeting-pill", folders: appState.folders,
+                                      selected: meeting.folderID, onPick: { folderID, _ in
+            controller.moveMeeting(id: meeting.id, toFolder: folderID)
+        }, onNewFolder: {
+            newFolderName = ""
+            showNewFolderPrompt = true
+        })
     }
 
     private var transcriptCTA: some View {

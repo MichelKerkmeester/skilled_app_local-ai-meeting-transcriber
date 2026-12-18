@@ -447,6 +447,7 @@ struct TemplatesPage: View {
     @State private var narrowShowsDetail = false
     @State private var panel = TranscriberActionPanelState()
     @State private var showIconPicker = false
+    @State private var iconAnchor = TranscriberMenuAnchorModel()
     /// Set when the operator chose to keep an instruction-only template, which hides the
     /// heading helper until another template is opened.
     @State private var keepsInstructionsOnly = false
@@ -1172,17 +1173,31 @@ struct TemplatesPage: View {
     /// choice sits where the icon shows rather than behind a disclosure under the form.
     private func iconButton(current: MeetingTemplatesPageLogic.Draft) -> some View {
         Button {
-            showIconPicker.toggle()
+            showIconPicker = true
         } label: {
             TranscriberStoredIcon(symbol: current.icon, size: TranscriberTheme.glyphLarge)
                 .foregroundStyle(TranscriberTheme.accentText)
                 .frame(width: rem(36), height: rem(36))
         }
         .buttonStyle(.transcriber(.raised))
+        .background(TranscriberMenuAnchorReader(model: iconAnchor).frame(width: 0, height: 0).accessibilityHidden(true))
         .help("Choose an icon")
         .accessibilityLabel("Icon, \(selectedIconLabel(current.icon))")
         .accessibilityHint("Opens the icon picker")
-        .popover(isPresented: $showIconPicker, arrowEdge: .bottom) {
+        .onChange(of: showIconPicker) { _, show in
+            if show {
+                presentIconPicker()
+            } else {
+                TranscriberCustomPanelHost.shared.close(notify: false)
+            }
+        }
+    }
+
+    /// The icon grid on the floating Menu panel surface, below the icon button.
+    private func presentIconPicker() {
+        TranscriberCustomPanelHost.shared.present(width: 280, anchor: .list(trigger: iconAnchor.screenFrame),
+                                             parent: iconAnchor.window,
+                                             onDismiss: { showIconPicker = false }) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 TranscriberPopoverTitle(title: "Icon", detail: selectedIconLabel(draftBinding.wrappedValue.icon))
                 iconPicker(draftBinding.icon)

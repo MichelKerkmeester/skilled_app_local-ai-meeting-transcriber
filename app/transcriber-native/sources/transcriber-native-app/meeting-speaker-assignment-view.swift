@@ -747,6 +747,7 @@ struct MeetingSpeakerChip: View {
 
     @State private var showPicker = false
     @State private var isHovered = false
+    @State private var pickerAnchor = TranscriberMenuAnchorModel()
 
     static let unknownSpeaker = "Unknown speaker"
 
@@ -780,6 +781,7 @@ struct MeetingSpeakerChip: View {
             .onHover { isHovered = $0 }
             .help(model.assignedPersonID(for: label) == nil ? "Who is this?" : "Change who this is")
             .accessibilityLabel("Speaker \(model.displayName(for: label)), change name")
+            .background(TranscriberMenuAnchorReader(model: pickerAnchor).frame(width: 0, height: 0).accessibilityHidden(true))
             .transcriberItemContextMenu(
                 itemID: "speaker-\(label)",
                 title: model.displayName(for: label),
@@ -789,8 +791,12 @@ struct MeetingSpeakerChip: View {
                     },
                 ])]
             )
-            .popover(isPresented: $showPicker, arrowEdge: .bottom) {
-                picker(label: label, model: model)
+            .onChange(of: showPicker) { _, show in
+                if show {
+                    presentPicker(label: label, model: model)
+                } else {
+                    TranscriberCustomPanelHost.shared.close(notify: false)
+                }
             }
         } else {
             MeetingSpeakerChipLabel(
@@ -804,39 +810,43 @@ struct MeetingSpeakerChip: View {
         }
     }
 
-    @ViewBuilder
-    private func picker(label: String, model: MeetingSpeakerNamesModel) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let personID = model.assignedPersonID(for: label) {
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    Button("Not \(model.displayName(for: label))") {
-                        showPicker = false
-                        Task { await model.reject(label: label, personID: personID) }
+    /// Shows the speaker picker on the floating Menu panel surface, a list with its field.
+    private func presentPicker(label: String, model: MeetingSpeakerNamesModel) {
+        TranscriberCustomPanelHost.shared.present(width: 300, anchor: .list(trigger: pickerAnchor.screenFrame),
+                                             parent: pickerAnchor.window,
+                                             onDismiss: { showPicker = false }) {
+            VStack(alignment: .leading, spacing: 0) {
+                if let personID = model.assignedPersonID(for: label) {
+                    HStack(spacing: TranscriberTheme.spacing8) {
+                        Button("Not \(model.displayName(for: label))") {
+                            showPicker = false
+                            Task { await model.reject(label: label, personID: personID) }
+                        }
+                        .buttonStyle(.transcriber(.quiet))
+                        Button("Clear name") {
+                            showPicker = false
+                            Task { await model.clear(label: label) }
+                        }
+                        .buttonStyle(.transcriber(.quiet))
                     }
-                    .buttonStyle(.transcriber(.quiet))
-                    Button("Clear name") {
-                        showPicker = false
-                        Task { await model.clear(label: label) }
-                    }
-                    .buttonStyle(.transcriber(.quiet))
+                    .padding(.horizontal, TranscriberTheme.spacing16)
+                    .padding(.top, TranscriberTheme.spacing12)
                 }
-                .padding(.horizontal, TranscriberTheme.spacing8)
-                .padding(.top, TranscriberTheme.spacing8)
+                MeetingSpeakerAssignmentView(
+                    label: label,
+                    currentPersonID: model.assignedPersonID(for: label),
+                    databaseURL: model.databaseURL,
+                    onChoose: { personID in
+                        showPicker = false
+                        Task { await model.assign(label: label, personID: personID) }
+                    },
+                    onCancel: { showPicker = false },
+                    onAddPerson: { name in
+                        try await model.addPerson(label: label, name: name)
+                        showPicker = false
+                    }
+                )
             }
-            MeetingSpeakerAssignmentView(
-                label: label,
-                currentPersonID: model.assignedPersonID(for: label),
-                databaseURL: model.databaseURL,
-                onChoose: { personID in
-                    showPicker = false
-                    Task { await model.assign(label: label, personID: personID) }
-                },
-                onCancel: { showPicker = false },
-                onAddPerson: { name in
-                    try await model.addPerson(label: label, name: name)
-                    showPicker = false
-                }
-            )
         }
     }
 }

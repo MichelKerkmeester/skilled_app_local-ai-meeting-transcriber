@@ -175,6 +175,27 @@ struct TimeTurnerRecapView: View {
                 .help("Generation sends text from your selected sources to your selected Time Turner provider. Local endpoints process according to their configuration. Screenshots are not uploaded.")
         }
     }
+    /// The recap sources pull-down: Time Turner always included, then the source kinds as a
+    /// checkbox section that stays open while several are flipped in a run.
+    private var recapSourceSections: [TranscriberActionSection] {
+        var sections: [TranscriberActionSection] = [
+            TranscriberActionSection(id: "recap-source-always", actions: [
+                TranscriberAction(id: "recap-source-time-turner", title: "Time Turner", symbol: "checkCircle",
+                             isEnabled: false, subtitle: "Always included"),
+            ]),
+        ]
+        let sourceRows = TimeTurnerRecapInput.allCases.map { source in
+            let isOn = controller.config[keyPath: source.configKey]
+            return TranscriberAction(id: "recap-source-\(source.rawValue)", title: source.label, symbol: "circle",
+                                mark: isOn ? .on : .off) { [weak controller] in
+                controller?.setSettingFromUI(source.settingID, value: isOn ? "off" : "on")
+            }
+        }
+        sections.append(TranscriberActionSection(id: "recap-sources", title: "Sources", actions: sourceRows,
+                                            kind: .checkbox, staysOpen: true))
+        return sections
+    }
+
     /// The recap options pull-down: Check for updates, the Versions page when more than one
     /// version is saved, then Generate again… apart.
     private var recapOptionsSections: [TranscriberActionSection] {
@@ -212,14 +233,14 @@ struct TimeTurnerRecapView: View {
                     .accessibilityLabel("Daily recap settings").help("Model and automatic recap schedule")
                     .popover(isPresented: $schedulePresented) { RecapScheduleSettings(controller: controller) }
             }
-            Button { sourcesPresented.toggle() } label: {
+            TranscriberMenuTrigger(itemID: "recap.sources", title: "Recap sources",
+                              sections: recapSourceSections, keepsSectionTitles: true,
+                              help: "Choose sources", variant: .list) {
                 TranscriberIcon(.stack, size: TranscriberTheme.glyphMedium)
             }
-            .accessibilityLabel("Recap sources").help("Choose sources")
+            .accessibilityLabel("Recap sources")
             .accessibilityIdentifier("recap.sources")
-            .popover(isPresented: $sourcesPresented) {
-                RecapSourceSettings(controller: controller).disabled(model.isGenerating)
-            }
+            .disabled(model.isGenerating)
             if model.hasGenerated {
                 Button {
                     let requestID = model.requestID

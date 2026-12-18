@@ -192,3 +192,116 @@ struct DictionaryFilterEmptyState: View {
         .padding(.vertical, TranscriberTheme.spacing32 + TranscriberTheme.spacing16)
     }
 }
+
+// MARK: - 8. TAG PICKER PANEL
+/// The tag picker on the Menu panel surface: a list with its field, the tags already on the
+/// word marked, the unused existing tags under it and Create tag “Name” as the last row.
+struct DictionaryTagPickerPanel: View {
+    let allTags: [String]
+    let onAdd: (String) -> Void
+    let onRemove: (String) -> Void
+    @State private var localTags: [String]
+    @State private var query = ""
+    @FocusState private var fieldFocused: Bool
+
+    init(tags: [String], allTags: [String], onAdd: @escaping (String) -> Void, onRemove: @escaping (String) -> Void) {
+        self.allTags = allTags
+        self.onAdd = onAdd
+        self.onRemove = onRemove
+        _localTags = State(initialValue: tags)
+    }
+
+    private var trimmed: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var currentTags: [String] {
+        guard !trimmed.isEmpty else { return localTags }
+        return localTags.filter { $0.localizedCaseInsensitiveContains(trimmed) }
+    }
+    private var unusedTags: [String] {
+        let carried = Set(localTags.map { $0.lowercased() })
+        return allTags.filter { tag in
+            !carried.contains(tag.lowercased())
+                && (trimmed.isEmpty || tag.localizedCaseInsensitiveContains(trimmed))
+        }
+    }
+    private var canCreate: Bool {
+        guard !trimmed.isEmpty else { return false }
+        let lowered = trimmed.lowercased()
+        return !allTags.contains { $0.lowercased() == lowered }
+            && !localTags.contains { $0.lowercased() == lowered }
+    }
+
+    private func add(_ tag: String) {
+        if !localTags.contains(where: { $0.lowercased() == tag.lowercased() }) { localTags.append(tag) }
+        query = ""
+        onAdd(tag)
+    }
+
+    private func remove(_ tag: String) {
+        localTags.removeAll { $0 == tag }
+        onRemove(tag)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TextField("", text: $query)
+                .textFieldStyle(.plain)
+                .focused($fieldFocused)
+                .transcriberField("Search or create a tag", value: query, isFocused: fieldFocused,
+                             font: TranscriberTheme.font(size: 13), accessibilityLabel: "Tag", chrome: .bare)
+                .padding(.horizontal, rem(10))
+                .frame(height: rem(TranscriberListMetrics.actionPanelSearchHeight))
+            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if !currentTags.isEmpty {
+                        TranscriberActionSectionHeader(title: "On this word")
+                        ForEach(currentTags, id: \.self) { tag in
+                            TranscriberActionRow(action: TranscriberAction(id: "tag-on-\(tag)", title: tag, symbol: "tag",
+                                                                 mark: .on, valueText: "Remove") { remove(tag) },
+                                            isSelected: false, showsMarkColumn: true) {}
+                        }
+                    }
+                    if !unusedTags.isEmpty {
+                        TranscriberActionSectionHeader(title: "Existing tags")
+                        ForEach(unusedTags, id: \.self) { tag in
+                            TranscriberActionRow(action: TranscriberAction(id: "tag-add-\(tag)", title: tag, symbol: "tag",
+                                                                 mark: .off) { add(tag) },
+                                            isSelected: false, showsMarkColumn: true) {}
+                        }
+                    }
+                    if canCreate {
+                        TranscriberActionRow(action: TranscriberAction(id: "tag-create", title: "Create tag “\(trimmed)”",
+                                                             symbol: "plus") { add(trimmed) },
+                                        isSelected: false, showsMarkColumn: false) {}
+                    }
+                }
+                .padding(rem(TranscriberListMetrics.actionPanelPadding))
+            }
+            .frame(maxHeight: rem(TranscriberListMetrics.actionPanelScrollCap))
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(width: rem(260))
+        .onAppear { fieldFocused = true }
+    }
+}
+
+extension View {
+    /// Opens the tag picker on the floating Menu panel surface below the view, bound to a flag.
+    func transcriberTagPicker(isPresented: Binding<Bool>, anchor: TranscriberMenuAnchorModel, tags: [String],
+                         allTags: [String], onAdd: @escaping (String) -> Void,
+                         onRemove: @escaping (String) -> Void) -> some View {
+        self
+            .background(TranscriberMenuAnchorReader(model: anchor).frame(width: 0, height: 0).accessibilityHidden(true))
+            .onChange(of: isPresented.wrappedValue) { _, show in
+                if show {
+                    TranscriberCustomPanelHost.shared.present(width: 260, anchor: .list(trigger: anchor.screenFrame),
+                                                         parent: anchor.window,
+                                                         onDismiss: { isPresented.wrappedValue = false }) {
+                        DictionaryTagPickerPanel(tags: tags, allTags: allTags, onAdd: onAdd, onRemove: onRemove)
+                    }
+                } else {
+                    TranscriberCustomPanelHost.shared.close(notify: false)
+                }
+            }
+    }
+}
