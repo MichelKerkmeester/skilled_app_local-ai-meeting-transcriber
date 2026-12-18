@@ -288,7 +288,7 @@ readonly TEST_FILTERS=(
   TranscriberActionPanelTests
   TodayOverviewTests
   MeetingsBottomEdgeTests
-  MeetingsListLayoutTests
+  MergedMeetingsBrowserTests
   FolderSummaryTests
   FolderBrowserTests
   TranscriberTileGridTests
