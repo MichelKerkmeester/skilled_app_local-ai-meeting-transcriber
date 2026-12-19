@@ -133,7 +133,7 @@ final class StatusBarController: NSObject {
         captureDot.layer?.backgroundColor = TranscriberTheme.nsHex(TranscriberTheme.successTextHex).cgColor
         captureDot.layer?.cornerRadius = 4
         captureDot.layer?.borderWidth = 1
-        captureDot.layer?.borderColor = TranscriberTheme.appKitBlackNSColor.withAlphaComponent(0.65).cgColor
+        captureDot.layer?.borderColor = TranscriberTheme.appKitBlack.withAlphaComponent(0.65).cgColor
         captureDot.translatesAutoresizingMaskIntoConstraints = false
         captureDot.isHidden = true
         button.addSubview(captureDot)
