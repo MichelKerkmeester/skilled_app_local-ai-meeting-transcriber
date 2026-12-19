@@ -36,7 +36,7 @@ A person sets it in Settings, on the "Meetings" pane under "Meeting notification
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meeting-join-default-action.swift` | Shared | line 10: MeetingJoinDefaultAction declares the three actions, their labels and the fallbacks |
-| `transcriber-native/sources/transcriber-native-app/meeting-notification-controller.swift` | Handler | line 139: show arms the primary button and fills the chevron dropdown |
+| `transcriber-native/sources/transcriber-native-app/meeting-notification-controller.swift` | Handler | line 147: show arms the primary button and fills the chevron dropdown |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 848: eventPrimary arms the Up next line and an upcoming event with the resolved action |
 | `transcriber-native/sources/transcriber-native-app/meetings-today-overview.swift` | Shared | line 206: TodayEventPrimary picks the card's action from the default and the recording state |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2179: meetingJoinDefaultAction stores the chosen action |
