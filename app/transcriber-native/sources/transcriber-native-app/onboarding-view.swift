@@ -807,7 +807,7 @@ struct OnboardingView: View {
                     }
                 }
                 Color.clear.frame(height: TranscriberTheme.spacing20)
-                Text(presentation.detailLine ?? "The download will continue while you finish setup.")
+                Text(presentation.detailLine ?? presentation.title)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
