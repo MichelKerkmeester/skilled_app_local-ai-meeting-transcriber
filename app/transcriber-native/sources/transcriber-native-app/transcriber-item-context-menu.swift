@@ -1001,7 +1001,7 @@ struct TranscriberMenuChipLabel: View {
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
-        HStack(spacing: rem(3)) {
+        HStack(spacing: TranscriberMenuChipMetrics.contentSpacing) {
             TranscriberStoredIcon(symbol: glyph, size: TranscriberTheme.glyphSmall)
                 .accessibilityHidden(true)
             Text(text)
@@ -1013,7 +1013,7 @@ struct TranscriberMenuChipLabel: View {
                 .accessibilityHidden(true)
         }
         .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-        .padding(.horizontal, rem(4))
+        .padding(.horizontal, TranscriberTheme.spacing4)
         .frame(height: rem(16))
         .background(hovering && isEnabled ? TranscriberTheme.backgroundHover : Color.clear,
                     in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
@@ -1037,4 +1037,11 @@ struct TranscriberMenuIconLabel: View {
             .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             .onHover { hovering = $0 }
     }
+}
+
+// MARK: - TRANSCRIBER MENU CHIP METRICS
+/// Local spacing inside the menu chip label. The theme applies the window zoom when it reads a
+/// length.
+private enum TranscriberMenuChipMetrics {
+    static var contentSpacing: CGFloat { rem(3) }
 }

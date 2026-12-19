@@ -163,7 +163,7 @@ struct TranscriberTableHeader<Key: Hashable>: View {
     @ViewBuilder
     private func label(_ column: TranscriberTableColumn<Key>) -> some View {
         let isActive = column.key == activeKey
-        let text = HStack(spacing: rem(4)) {
+        let text = HStack(spacing: TranscriberTheme.spacing4) {
             Text(column.title)
                 .lineLimit(1)
             if isActive && column.isSortable {
@@ -278,7 +278,7 @@ struct TranscriberTableGroupHeader: View {
     var note: String? = nil
 
     var body: some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: TranscriberTheme.spacing6) {
             if needsAction {
                 Circle().fill(TranscriberTheme.warningText)
                     .frame(width: rem(6), height: rem(6))
