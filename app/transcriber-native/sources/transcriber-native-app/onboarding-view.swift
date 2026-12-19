@@ -224,7 +224,7 @@ struct OnboardingView: View {
 
             // Bottom bar
             HStack {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: TranscriberTheme.spacing6) {
                     ForEach(Array(orderedSteps.enumerated()), id: \.offset) { _, step in
                         Circle()
                             .fill(step == currentStep ? TranscriberTheme.accent : TranscriberTheme.textTertiary)
@@ -399,7 +399,7 @@ struct OnboardingView: View {
     private func onboardingButton(_ title: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(TranscriberTheme.font(size: 14, weight: .medium))
+                .font(TranscriberTheme.bodyMedium())
                 .padding(.horizontal, TranscriberTheme.spacing20)
                 .padding(.vertical, TranscriberTheme.spacing8)
         }
@@ -442,7 +442,7 @@ struct OnboardingView: View {
 
     private var modelDownloadIndicator: some View {
         let progress = modelDownloadProgress.map { min(max($0, 0), 1) }
-        return HStack(spacing: rem(8)) {
+        return HStack(spacing: TranscriberTheme.spacing8) {
             ZStack {
                 Circle()
                     .fill(TranscriberTheme.surfaceBorder)
@@ -467,19 +467,19 @@ struct OnboardingView: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: rem(1)) {
+            VStack(alignment: .leading, spacing: OnboardingMetrics.stackedLabelSpacing) {
                 Text(modelDownloadIndicatorTitle)
-                    .font(TranscriberTheme.font(size: 11, weight: .semibold, design: .rounded))
+                    .font(TranscriberTheme.sectionHeading())
                     .foregroundStyle(modelDownloadError == nil ? TranscriberTheme.textSecondary : TranscriberTheme.destructiveText)
                     .lineLimit(1)
                 Text(modelDownloadIndicatorDetail(progress: progress))
-                    .font(TranscriberTheme.font(size: 11, weight: .medium, design: .rounded))
+                    .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .lineLimit(1)
             }
         }
-        .padding(.horizontal, rem(8))
-        .padding(.vertical, rem(6))
+        .padding(.horizontal, TranscriberTheme.spacing8)
+        .padding(.vertical, TranscriberTheme.spacing6)
         // Near solid, so the bar stays legible over the content scrolling under it.
         .background(TranscriberTheme.backgroundRaised.opacity(0.94))
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
@@ -720,12 +720,12 @@ struct OnboardingView: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            VStack(spacing: rem(6)) {
+            VStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphLarge)
                 Text(title)
-                    .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                    .font(TranscriberTheme.captionSemibold())
                 Text(subtitle)
-                    .font(TranscriberTheme.font(size: 11))
+                    .font(TranscriberTheme.metadataRegular())
                     .foregroundStyle(selected ? TranscriberTheme.onAccent : TranscriberTheme.textTertiary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -742,7 +742,7 @@ struct OnboardingView: View {
                 if selected {
                     TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state)
                         .foregroundStyle(TranscriberTheme.onAccent)
-                        .padding(rem(6))
+                        .padding(TranscriberTheme.spacing6)
                         .transition(.scale.combined(with: .opacity))
                 }
             }
@@ -777,13 +777,13 @@ struct OnboardingView: View {
                             showMoreModels.toggle()
                         }
                     } label: {
-                        HStack(spacing: rem(4)) {
+                        HStack(spacing: TranscriberTheme.spacing4) {
                             Text("Other models")
                                 .font(TranscriberTheme.caption())
                             TranscriberIcon((showMoreModels) ? .caretUp : .caretDown, size: TranscriberTheme.glyphSmall)
                         }
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .padding(.horizontal, rem(8))
+                        .padding(.horizontal, TranscriberTheme.spacing8)
                         .frame(minHeight: rem(28))
                         .contentShape(Rectangle())
                     }
@@ -796,7 +796,7 @@ struct OnboardingView: View {
                         }
 
                         Text("More models are available after onboarding.")
-                            .font(TranscriberTheme.font(size: 11, weight: .medium, design: .rounded))
+                            .font(TranscriberTheme.metadata())
                             .foregroundStyle(TranscriberTheme.textTertiary)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
@@ -863,19 +863,19 @@ struct OnboardingView: View {
                             .strokeBorder(isSelected ? TranscriberTheme.accent : TranscriberTheme.textTertiary, lineWidth: rem(1.5))
                     )
 
-                VStack(alignment: .leading, spacing: rem(2)) {
-                    HStack(spacing: rem(6)) {
+                VStack(alignment: .leading, spacing: OnboardingMetrics.titleDetailSpacing) {
+                    HStack(spacing: TranscriberTheme.spacing6) {
                         Text(option.label)
                             .font(TranscriberTheme.headline())
                             .foregroundStyle(incompatibilityReason == nil ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                         if option == BackendOption.onboardingDefault {
                             Text("Recommended")
-                                .font(TranscriberTheme.font(size: 11, weight: .semibold))
+                                .font(TranscriberTheme.sectionHeading())
                                 .foregroundStyle(TranscriberTheme.onAccent)
-                                .padding(.horizontal, rem(4))
-                                .padding(.vertical, rem(1))
+                                .padding(.horizontal, TranscriberTheme.spacing4)
+                                .padding(.vertical, OnboardingMetrics.badgeVerticalInset)
                                 .background(TranscriberTheme.accent)
-                                .clipShape(RoundedRectangle(cornerRadius: rem(3)))
+                                .clipShape(RoundedRectangle(cornerRadius: OnboardingMetrics.badgeCorner))
                         }
                         Text(option.sizeLabel)
                             .font(TranscriberTheme.caption())
@@ -988,7 +988,7 @@ struct OnboardingView: View {
 
                 VStack(spacing: TranscriberTheme.spacing8) {
                     Text("Permission \(displayIndex + 1) of \(total)")
-                        .font(TranscriberTheme.font(size: 11, weight: .semibold))
+                        .font(TranscriberTheme.sectionHeading())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .textCase(.uppercase)
 
@@ -1017,12 +1017,12 @@ struct OnboardingView: View {
                         step.action()
                     }
                 } label: {
-                    HStack(spacing: rem(6)) {
+                    HStack(spacing: TranscriberTheme.spacing6) {
                         if isConfirmingGrant {
                             TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
                         }
                         Text(permissionButtonTitle(for: step.name, isConfirmingGrant: isConfirmingGrant))
-                            .font(TranscriberTheme.font(size: 14, weight: .semibold))
+                            .font(TranscriberTheme.headline())
                     }
                     // The disabled "Granted" confirmation keeps its success fill, so this
                     // button retains its own chrome rather than the shared disabled style.
@@ -1036,7 +1036,7 @@ struct OnboardingView: View {
                 .disabled(isConfirmingGrant || isWaitingForNativePermissionPrompt(step.name))
                 .animation(TranscriberMotion.animation(.easeInOut(duration: 0.2), reduceMotion: reduceMotion), value: isConfirmingGrant)
 
-                HStack(spacing: rem(6)) {
+                HStack(spacing: TranscriberTheme.spacing6) {
                     ForEach(0..<total, id: \.self) { i in
                         Circle()
                             .fill(progressDotColor(
@@ -1061,12 +1061,12 @@ struct OnboardingView: View {
 
                 if isWaitingForNativePermissionPrompt(step.name) {
                     Text("Respond to the macOS permission prompt")
-                        .font(TranscriberTheme.font(size: 11))
+                        .font(TranscriberTheme.metadataRegular())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                 } else {
                     TranscriberTextButton(
                         "Not seeing a prompt? Open System Settings",
-                        font: TranscriberTheme.font(size: 11),
+                        font: TranscriberTheme.metadataRegular(),
                         color: TranscriberTheme.accentText
                     ) {
                         openSystemSettingsForPermission(at: displayIndex)
@@ -1076,7 +1076,7 @@ struct OnboardingView: View {
                 if step.name == "Input Monitoring", grantingPermissionName == step.name {
                     TranscriberTextButton(
                         "Need to add \(AppIdentity.displayName) manually? Open Applications",
-                        font: TranscriberTheme.font(size: 11),
+                        font: TranscriberTheme.metadataRegular(),
                         color: TranscriberTheme.textTertiary
                     ) {
                         openApplicationsFolder()
@@ -1087,11 +1087,11 @@ struct OnboardingView: View {
                     Button {
                         switchToVoiceNotesOnly()
                     } label: {
-                        VStack(spacing: rem(2)) {
+                        VStack(spacing: OnboardingMetrics.titleDetailSpacing) {
                             Text("Use Voice Notes instead")
-                                .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                                .font(TranscriberTheme.captionSemibold())
                             Text("Keeps the hotkey, skips paste permission")
-                                .font(TranscriberTheme.font(size: 11, weight: .medium))
+                                .font(TranscriberTheme.metadata())
                                 .foregroundStyle(TranscriberTheme.textTertiary)
                         }
                         .foregroundStyle(TranscriberTheme.textSecondary)
@@ -1099,7 +1099,7 @@ struct OnboardingView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .padding(.top, rem(2))
+                    .padding(.top, OnboardingMetrics.opticalTopInset)
                 }
             } else {
                 VStack(spacing: TranscriberTheme.spacing8) {
@@ -1206,7 +1206,7 @@ struct OnboardingView: View {
                 .foregroundStyle(TranscriberTheme.accentText)
                 .frame(width: rem(28))
 
-            VStack(alignment: .leading, spacing: rem(1)) {
+            VStack(alignment: .leading, spacing: OnboardingMetrics.stackedLabelSpacing) {
                 Text(name)
                     .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
@@ -1224,9 +1224,9 @@ struct OnboardingView: View {
             } else {
                 Button(action: action) {
                     Text("Grant")
-                        .font(TranscriberTheme.font(size: 12, weight: .medium))
+                        .font(TranscriberTheme.captionMedium())
                         .padding(.horizontal, TranscriberTheme.spacing12)
-                        .padding(.vertical, rem(4))
+                        .padding(.vertical, TranscriberTheme.spacing4)
                 }
                 .buttonStyle(.transcriber(.tinted))
             }
@@ -1483,7 +1483,7 @@ struct OnboardingView: View {
 
             VStack(spacing: TranscriberTheme.spacing16) {
                 Text(selectedHotkey.label)
-                    .font(TranscriberTheme.font(size: 24, weight: .semibold, design: .rounded))
+                    .font(TranscriberTheme.font(size: OnboardingMetrics.hotkeyPreviewSize, weight: .semibold, design: .rounded))
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .padding(.horizontal, TranscriberTheme.spacing32)
                     .padding(.vertical, TranscriberTheme.spacing16)
@@ -1563,9 +1563,9 @@ struct OnboardingView: View {
 
                 if isSelectedModelReadyForDictationTest {
                     Text("Try saying: \"testing this one out\"")
-                        .font(TranscriberTheme.font(size: 13, weight: .medium, design: .rounded))
+                        .font(TranscriberTheme.calloutMedium())
                         .foregroundStyle(TranscriberTheme.accentText)
-                        .padding(.top, rem(2))
+                        .padding(.top, OnboardingMetrics.opticalTopInset)
                 }
             }
 
@@ -1575,24 +1575,24 @@ struct OnboardingView: View {
                         IndeterminatePreparationBar()
                             .frame(width: rem(260), height: rem(7))
                         Text(modelDownloadStatus ?? "Preparing \(selectedBackend.label)...")
-                            .font(TranscriberTheme.font(size: 11, weight: .medium, design: .rounded))
+                            .font(TranscriberTheme.metadata())
                             .foregroundStyle(TranscriberTheme.textTertiary)
                         Text("This usually takes 20-60 seconds the first time.")
-                            .font(TranscriberTheme.font(size: 11, weight: .medium, design: .rounded))
+                            .font(TranscriberTheme.metadata())
                             .foregroundStyle(TranscriberTheme.textTertiary)
                         RotatingPreparationHint(messages: modelPreparationHints)
-                            .padding(.top, rem(2))
+                            .padding(.top, OnboardingMetrics.opticalTopInset)
                     } else if let modelDownloadProgress {
                         ProgressView(value: modelDownloadProgress, total: 1.0)
                             .frame(width: rem(260))
                         Text(modelDownloadStatus ?? "\(Int((modelDownloadProgress * 100).rounded()))% complete")
-                            .font(TranscriberTheme.font(size: 11, weight: .medium, design: .rounded))
+                            .font(TranscriberTheme.metadata())
                             .foregroundStyle(TranscriberTheme.textTertiary)
                     } else {
                         ProgressView()
                             .controlSize(TranscriberTheme.controlSize(.regular))
                         Text(modelDownloadStatus ?? "Preparing \(selectedBackend.label)...")
-                            .font(TranscriberTheme.font(size: 11, weight: .medium, design: .rounded))
+                            .font(TranscriberTheme.metadata())
                             .foregroundStyle(TranscriberTheme.textTertiary)
                     }
                     Text("The dictation test is disabled until download and warmup complete.")
@@ -1608,7 +1608,7 @@ struct OnboardingView: View {
 
                         TranscriberTextButton(
                             "Retry Download",
-                            font: TranscriberTheme.font(size: 12, weight: .medium),
+                            font: TranscriberTheme.captionMedium(),
                             color: TranscriberTheme.accentText
                         ) {
                             self.modelDownloadError = nil
@@ -1620,7 +1620,7 @@ struct OnboardingView: View {
             } else {
                 VStack(spacing: TranscriberTheme.spacing16) {
                     Text(dictationTestResult ?? "Your transcription will appear here...")
-                        .font(dictationTestResult != nil ? .system(size: rem(14), design: .monospaced) : TranscriberTheme.font(size: 13, design: .rounded))
+                        .font(dictationTestResult != nil ? TranscriberTheme.font(size: OnboardingMetrics.dictationResultTextSize, design: .monospaced) : TranscriberTheme.callout())
                         .foregroundStyle(dictationTestResult != nil ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                         .italic(dictationTestResult == nil)
                         .frame(maxWidth: rem(400), minHeight: rem(60), alignment: .topLeading)
@@ -1633,7 +1633,7 @@ struct OnboardingView: View {
                         )
 
                     if isDictationTesting {
-                        HStack(spacing: rem(8)) {
+                        HStack(spacing: TranscriberTheme.spacing8) {
                             ProgressView()
                                 .controlSize(TranscriberTheme.controlSize(.small))
                             Text(isSelectedHotkeyToggle
@@ -1643,7 +1643,7 @@ struct OnboardingView: View {
                                 .foregroundStyle(TranscriberTheme.textSecondary)
                         }
                     } else if dictationTestResult == nil {
-                        HStack(spacing: rem(6)) {
+                        HStack(spacing: TranscriberTheme.spacing6) {
                             TranscriberIcon(.keyboard, size: TranscriberTheme.glyphMedium)
                             Text("\(isSelectedHotkeyToggle ? "Press" : "Hold") \(selectedHotkey.label) to start")
                                 .font(TranscriberTheme.body())
@@ -1659,7 +1659,7 @@ struct OnboardingView: View {
                     }
 
                     if dictationTestResult != nil {
-                        HStack(spacing: rem(6)) {
+                        HStack(spacing: TranscriberTheme.spacing6) {
                             TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state)
                                 .foregroundStyle(TranscriberTheme.successText)
                             Text("Dictation is working!")
@@ -1771,29 +1771,29 @@ struct OnboardingView: View {
                     .foregroundStyle(TranscriberTheme.textSecondary)
 
                 if appState.isChatGPTAuthenticated || chatGPTSignInDone {
-                    HStack(spacing: rem(6)) {
+                    HStack(spacing: TranscriberTheme.spacing6) {
                         OpenAILogoShape()
                             .fill(TranscriberTheme.onSuccess)
                             .frame(width: rem(14), height: rem(14))
                         Text("Signed in with ChatGPT")
-                            .font(TranscriberTheme.font(size: 13, weight: .medium))
+                            .font(TranscriberTheme.calloutMedium())
                             .foregroundStyle(TranscriberTheme.onSuccess)
                     }
-                    .padding(.horizontal, rem(16))
-                    .padding(.vertical, rem(8))
+                    .padding(.horizontal, TranscriberTheme.spacing16)
+                    .padding(.vertical, TranscriberTheme.spacing8)
                     .background(TranscriberTheme.success)
                     .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                 } else if isSigningInChatGPT {
-                    HStack(spacing: rem(8)) {
+                    HStack(spacing: TranscriberTheme.spacing8) {
                         ProgressView()
                             .controlSize(TranscriberTheme.controlSize(.small))
                         Text("Signing in...")
-                            .font(TranscriberTheme.font(size: 12))
+                            .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }
                     // Matches the sign-in button's padding so the step does not jump.
-                    .padding(.horizontal, rem(16))
-                    .padding(.vertical, rem(8))
+                    .padding(.horizontal, TranscriberTheme.spacing16)
+                    .padding(.vertical, TranscriberTheme.spacing8)
                 } else {
                     Button {
                         isSigningInChatGPT = true
@@ -1805,21 +1805,21 @@ struct OnboardingView: View {
                             chatGPTSignInError = error
                         }
                     } label: {
-                        HStack(spacing: rem(6)) {
+                        HStack(spacing: TranscriberTheme.spacing6) {
                             OpenAILogoShape()
                                 .fill(.foreground)
                                 .frame(width: rem(14), height: rem(14))
                             Text("Sign in with ChatGPT")
-                                .font(TranscriberTheme.font(size: 13, weight: .medium))
+                                .font(TranscriberTheme.calloutMedium())
                         }
-                        .padding(.horizontal, rem(16))
-                        .padding(.vertical, rem(8))
+                        .padding(.horizontal, TranscriberTheme.spacing16)
+                        .padding(.vertical, TranscriberTheme.spacing8)
                     }
                     .buttonStyle(.transcriber(.primary))
 
                     if let chatGPTSignInError {
                         Text(chatGPTSignInError)
-                            .font(TranscriberTheme.font(size: 11))
+                            .font(TranscriberTheme.metadataRegular())
                             .foregroundStyle(TranscriberTheme.destructiveText)
                             .lineLimit(2)
                     }
@@ -1838,7 +1838,7 @@ struct OnboardingView: View {
                                 .foregroundStyle(TranscriberTheme.successText)
                         case .signedOut:
                             if isWaitingForClaudeCodeSignIn {
-                                HStack(spacing: rem(6)) {
+                                HStack(spacing: TranscriberTheme.spacing6) {
                                     ProgressView().controlSize(TranscriberTheme.controlSize(.small))
                                     Text("Finish sign-in in Terminal or your browser")
                                 }
@@ -1888,15 +1888,15 @@ struct OnboardingView: View {
 
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                     Text("Ollama is served by default at http://localhost:11434")
-                        .font(TranscriberTheme.font(size: 11))
+                        .font(TranscriberTheme.metadataRegular())
                         .foregroundStyle(TranscriberTheme.textTertiary)
 
-                    HStack(spacing: rem(4)) {
+                    HStack(spacing: TranscriberTheme.spacing4) {
                         Circle()
                             .fill(TranscriberTheme.success)
                             .frame(width: rem(6), height: rem(6))
                         Text("No authentication required")
-                            .font(TranscriberTheme.font(size: 11))
+                            .font(TranscriberTheme.metadataRegular())
                             .foregroundStyle(TranscriberTheme.successText)
                     }
                 }
@@ -1930,12 +1930,12 @@ struct OnboardingView: View {
                         .frame(width: rem(320), height: rem(28))
                     }
 
-                    HStack(spacing: rem(4)) {
+                    HStack(spacing: TranscriberTheme.spacing4) {
                         Circle()
                             .fill(apiKey.isEmpty ? TranscriberTheme.textTertiary : TranscriberTheme.success)
                             .frame(width: rem(6), height: rem(6))
                         Text(apiKey.isEmpty ? "No API key" : "Key entered")
-                            .font(TranscriberTheme.font(size: 11))
+                            .font(TranscriberTheme.metadataRegular())
                             .foregroundStyle(apiKey.isEmpty ? TranscriberTheme.textTertiary : TranscriberTheme.successText)
                     }
                 }
@@ -1949,7 +1949,7 @@ struct OnboardingView: View {
     private func providerTab(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(TranscriberTheme.font(size: 12, weight: .regular))
+                .font(TranscriberTheme.caption())
                 .foregroundStyle(selected ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                 .frame(width: rem(80))
                 .padding(.vertical, TranscriberTheme.spacing8)
@@ -2487,7 +2487,7 @@ private struct RotatingPreparationHint: View {
 
     var body: some View {
         Text(messages.isEmpty ? "" : messages[index % messages.count])
-            .font(TranscriberTheme.font(size: 11, weight: .medium, design: .rounded))
+            .font(TranscriberTheme.metadata())
             .foregroundStyle(TranscriberTheme.textTertiary)
             .multilineTextAlignment(.center)
             .lineLimit(1)
@@ -2618,4 +2618,18 @@ struct OpenAILogoShape: Shape {
         p.closeSubpath()
         return p
     }
+}
+
+// MARK: - 11. ONBOARDING METRICS
+/// Unzoomed point sizes for the onboarding previews and local lengths for its stacked labels and
+/// compact badges. The theme applies the window zoom when it builds a font or reads a length.
+private enum OnboardingMetrics {
+    static let hotkeyPreviewSize: CGFloat = 24
+    static let dictationResultTextSize: CGFloat = 14
+
+    static var stackedLabelSpacing: CGFloat { rem(1) }
+    static var titleDetailSpacing: CGFloat { rem(2) }
+    static var opticalTopInset: CGFloat { rem(2) }
+    static var badgeVerticalInset: CGFloat { rem(1) }
+    static var badgeCorner: CGFloat { rem(3) }
 }
