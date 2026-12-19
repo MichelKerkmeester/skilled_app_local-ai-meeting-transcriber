@@ -56,7 +56,7 @@ struct DictationDetailView: View {
                             HStack(spacing: TranscriberTheme.spacing8) {
                                 if !isQuill {
                                     Text(event.step.map { "Step \($0)" } ?? "Run")
-                                        .font(TranscriberTheme.font(size: 11, weight: .medium))
+                                        .font(TranscriberTheme.metadata())
                                         .monospacedDigit()
                                         .foregroundStyle(TranscriberTheme.textTertiary)
                                         .frame(width: rem(48), alignment: .leading)
@@ -66,7 +66,7 @@ struct DictationDetailView: View {
                                     .foregroundStyle(TranscriberTheme.textSecondary)
                                 if let status = ComputerUseTraceFormatter.displayStatus(for: event) {
                                     Text(status)
-                                        .font(TranscriberTheme.font(size: 11, weight: .medium))
+                                        .font(TranscriberTheme.metadata())
                                         .foregroundStyle(DictationDetailLogic.statusColor(status))
                                 }
                             }
