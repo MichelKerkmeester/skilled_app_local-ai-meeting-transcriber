@@ -322,6 +322,18 @@ enum TranscriberTheme {
     static let infoHex = TranscriberPalette.infoBlueHex
     static let info             = Color(hex: infoHex)
 
+    /// The storage usage bar's three gray category tags: the database, the waveform cache and
+    /// everything else, drawn in Raycast's Mist, Ash and Smoke so the bar stays mostly gray.
+    static let storageDatabaseHex = TranscriberPalette.mistHex
+    static let storageDatabase = Color(hex: storageDatabaseHex)
+    static let storageWaveformCacheHex = TranscriberPalette.ashHex
+    static let storageWaveformCache = Color(hex: storageWaveformCacheHex)
+    static let storageOtherHex = TranscriberPalette.smokeHex
+    static let storageOther = Color(hex: storageOtherHex)
+    /// The dictionary suggestion card's countdown bar, the one progress fill outside the status palette.
+    static let suggestionProgressHex = TranscriberPalette.progressBlueHex
+    static let suggestionProgress = Color(hex: suggestionProgressHex)
+
     static let darkInkHex = TranscriberPalette.voidBlackHex
     static let recordingFillHex = TranscriberPalette.coralHex
     /// Labelled stop/record buttons: coral, the one live color, with dark ink so the label reads.
@@ -499,6 +511,10 @@ extension TranscriberTheme {
     /// The system label ink for AppKit text views, kept dynamic so text follows the appearance
     /// the view is drawn in.
     static var systemLabelNSColor: NSColor { .labelColor }
+
+    /// An AppKit color built from a theme hex constant, for layer and label chrome that cannot
+    /// read the SwiftUI role directly.
+    static func nsHex(_ hex: Int) -> NSColor { NSColor.transcriberHex(hex) }
 
     /// A calendar's stored hex color, parsed into the same sRGB channels as the palette; a
     /// malformed value draws black so a missing calendar color never reads as an accent.

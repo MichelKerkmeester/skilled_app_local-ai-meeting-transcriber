@@ -75,12 +75,13 @@ struct DesignTokenExportTests {
         ("warmObsidian", TranscriberPalette.warmObsidianHex), ("warmHover", TranscriberPalette.warmHoverHex),
         ("warmGraphite", TranscriberPalette.warmGraphiteHex), ("warmSelected", TranscriberPalette.warmSelectedHex),
         ("warmListHairline", TranscriberPalette.warmListHairlineHex), ("slate", TranscriberPalette.slateHex),
-        ("iron", TranscriberPalette.ironHex), ("ash", TranscriberPalette.ashHex),
+        ("iron", TranscriberPalette.ironHex), ("ash", TranscriberPalette.ashHex), ("smoke", TranscriberPalette.smokeHex),
         ("liftedSmoke", TranscriberPalette.liftedSmokeHex), ("white", TranscriberPalette.whiteHex),
         ("textSecondary", TranscriberPalette.textSecondaryHex), ("mist", TranscriberPalette.mistHex),
         ("joinSecondary", TranscriberPalette.joinSecondaryHex), ("coral", TranscriberPalette.coralHex),
         ("amber", TranscriberPalette.amberHex), ("successGreen", TranscriberPalette.successGreenHex),
-        ("infoBlue", TranscriberPalette.infoBlueHex), ("voidBlack", TranscriberPalette.voidBlackHex),
+        ("infoBlue", TranscriberPalette.infoBlueHex), ("progressBlue", TranscriberPalette.progressBlueHex),
+        ("voidBlack", TranscriberPalette.voidBlackHex),
     ]
 
     /// Every color role a screen reads, in the theme's order. Each one is resolved the way the
@@ -101,6 +102,8 @@ struct DesignTokenExportTests {
             ("accentSubtle", TranscriberTheme.accentSubtle), ("searchMatch", TranscriberTheme.searchMatch),
             ("recording", TranscriberTheme.recording), ("transcribing", TranscriberTheme.transcribing),
             ("success", TranscriberTheme.success), ("info", TranscriberTheme.info),
+            ("storageDatabase", TranscriberTheme.storageDatabase), ("storageWaveformCache", TranscriberTheme.storageWaveformCache),
+            ("storageOther", TranscriberTheme.storageOther), ("suggestionProgress", TranscriberTheme.suggestionProgress),
             ("recordingFill", TranscriberTheme.recordingFill), ("onRecordingFill", TranscriberTheme.onRecordingFill),
             ("onSuccess", TranscriberTheme.onSuccess), ("joinAction", TranscriberTheme.joinAction),
             ("joinActionSecondary", TranscriberTheme.joinActionSecondary), ("onJoinAction", TranscriberTheme.onJoinAction),
