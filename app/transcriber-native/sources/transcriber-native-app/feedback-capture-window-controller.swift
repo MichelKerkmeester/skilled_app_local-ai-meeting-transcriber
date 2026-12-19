@@ -47,7 +47,7 @@ final class FeedbackCaptureWindowController: NSObject, NSWindowDelegate {
             let window = NSWindow(contentRect: NSRect(origin: .zero, size: Self.baseContentSize),
                 styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
             window.title = "Vidshot captures"
-            window.backgroundColor = NSColor.transcriberHex(TranscriberTheme.backgroundBaseHex)
+            window.backgroundColor = TranscriberTheme.nsHex(TranscriberTheme.backgroundBaseHex)
             window.contentMinSize = NSSize(width: 540, height: 400)
             window.isReleasedWhenClosed = false
             window.delegate = self
