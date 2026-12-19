@@ -694,7 +694,9 @@
       "slots": [
         "control",
         "unavailable reason",
-        "error"
+        "error",
+        "label reason",
+        "inline recovery action"
       ],
       "parts": [],
       "model": [],
@@ -1681,7 +1683,7 @@
       ],
       "parts": [],
       "model": [],
-      "readme": "README.md#component-pages",
+      "readme": "README.md#notice",
       "html": "transcriber-design-system.html#notice",
       "page": "components/notice/README.md",
       "gallery": "notice"
@@ -1796,6 +1798,59 @@
       "html": "transcriber-design-system.html#search-highlight",
       "page": "components/search-highlight/README.md",
       "gallery": "search-highlight"
+    },
+    {
+      "name": "Model uses",
+      "tier": 1,
+      "swiftType": "TranscriberModelUseList",
+      "file": "design-system/molecules/transcriber-model-use-list.swift",
+      "axes": [
+        {
+          "property": "use state",
+          "swiftEnum": "TranscriberModelUseList.UseState",
+          "values": [
+            "active",
+            "downloaded",
+            "notDownloaded"
+          ]
+        }
+      ],
+      "slots": [
+        "feature glyph",
+        "feature name",
+        "use state"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#model-uses",
+      "html": "transcriber-design-system.html#model-uses",
+      "page": "components/model-uses/README.md",
+      "gallery": "model-uses"
+    },
+    {
+      "name": "Update badge",
+      "tier": 1,
+      "swiftType": "TranscriberUpdateBadge",
+      "file": "design-system/atoms/transcriber-update-badge.swift",
+      "axes": [
+        {
+          "property": "state",
+          "swiftEnum": "TranscriberUpdateBadge.State",
+          "values": [
+            "available",
+            "ready"
+          ]
+        }
+      ],
+      "slots": [
+        "label"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#update-badge",
+      "html": "transcriber-design-system.html#update-badge",
+      "page": "components/update-badge/README.md",
+      "gallery": "update-badge"
     }
   ],
   "internals": [

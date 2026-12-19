@@ -37,7 +37,7 @@ The "Storage & retention" subsection holds "Keep screenshots for", "Keep searcha
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/time-turner-settings-view.swift` | Handler | line 14: TimeTurnerSettingsView draws the capture, exclusion and storage sections |
 | `transcriber-native/sources/transcriber-native-app/time-turner-settings-view.swift` | Handler | line 110: TimeTurnerSetupView runs the introduction, permission and storage steps |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 699: experimentalSettingsPane embeds the Time Turner section in Settings |
+| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 2317: experimentalSettingsPane embeds the Time Turner section in Settings |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Declares the `time_turner_enabled`, `time_turner_pause_on_inactivity`, `time_turner_interval`, `time_turner_budget`, `time_turner_screenshot_retention` and `time_turner_history_retention` definitions |
 | `transcriber-native/sources/transcriber-native-app/visual-memory-controller.swift` | Shared | line 198: updateSpace refreshes the free byte count |
 

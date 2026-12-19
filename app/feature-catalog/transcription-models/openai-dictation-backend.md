@@ -40,7 +40,7 @@ The "Model" row appears once a key is set and offers the presets from `modelPres
 | `transcriber-native/sources/transcriber-native-app/hosted-dictation-session.swift` | Shared | line 21: OpenAIHostedDictationSession forwards live audio and reports the backend as `openai-realtime` |
 | `transcriber-native/sources/transcriber-native-app/dictation-provider.swift` | Shared | line 11: DictationProvider declares the provider choice labeled "OpenAI" |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 14500: makeSelectedHostedDictationSession builds the OpenAI session for a dictation run |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 1021: openAIDictationSettingsRows lays out the "API Key", "Model" and "Connection" rows |
+| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 1028: openAIDictationSettingsRows lays out the "API Key", "Model" and "Connection" rows |
 
 ### Validation And Tests
 
