@@ -137,6 +137,32 @@
       "gallery": "badge"
     },
     {
+      "name": "Update badge",
+      "tier": 1,
+      "swiftType": "TranscriberUpdateBadge",
+      "file": "design-system/atoms/transcriber-update-badge.swift",
+      "axes": [
+        {
+          "property": "size",
+          "swiftEnum": "TranscriberUpdateBadge.Size",
+          "values": [
+            "label",
+            "indicator"
+          ]
+        }
+      ],
+      "slots": [
+        "glyph",
+        "label"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#update-badge",
+      "html": "transcriber-design-system.html#update-badge",
+      "page": "components/update-badge/README.md",
+      "gallery": "update-badge"
+    },
+    {
       "name": "Icon",
       "tier": 1,
       "swiftType": "TranscriberIcon",
@@ -203,7 +229,16 @@
       "tier": 1,
       "swiftType": "TranscriberKeyCap",
       "file": "design-system/atoms/transcriber-key-cap.swift",
-      "axes": [],
+      "axes": [
+        {
+          "property": "size",
+          "swiftEnum": "TranscriberKeyCap.Size",
+          "values": [
+            "inline",
+            "prompt"
+          ]
+        }
+      ],
       "slots": [
         "glyph"
       ],
@@ -1668,7 +1703,8 @@
             "panel",
             "bar",
             "banner",
-            "toast"
+            "toast",
+            "blocker"
           ]
         }
       ],

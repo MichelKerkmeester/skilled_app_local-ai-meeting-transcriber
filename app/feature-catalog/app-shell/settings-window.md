@@ -54,7 +54,7 @@ Each Settings pane is a stack of `settingsSection` groups, drawn as the form sty
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 97: SettingsView draws the selected pane content in the form and the speaker rows of the "Transcription" section |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | line 92: add defines `speaker_voice_memory` with the label "Remember voices", plus `speaker_auto_naming` and `speaker_live_names` after it |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-setting-row.swift` | Shared | Draws a settings row and group in the card or the form style |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 605: settingsFootItem draws the Settings row at the foot of the sidebar with its update badge |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 346: settingsFootItem draws the Settings row at the foot of the sidebar with its update badge |
 | `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | Declares `SettingsPane`, `selectedSettingsPane`, `selectedSettingsTab` and the window presenter |
 
 ### Validation And Tests

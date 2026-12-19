@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // MARK: - 1. IMPORTS
+import AppKit
 import SwiftUI
 import TranscriberCore
 import AIElementsSwift
@@ -433,11 +434,130 @@ struct ActivityFeedView: View {
     }
 }
 
-// MARK: - 6. VIDSHOTS PAGE
+// MARK: - 6. VIDSHOTS PAGE STATE
+/// The pure state resolution of the Vidshots page: which centered state draws, the reason it
+/// shows and the one command that clears it. Recording off is a blocker card with Open settings,
+/// a missing permission and a busy microphone each name their own cause and remedy, and the
+/// ready state puts Start Vidshot in the same centered position.
+enum VidshotsPageLogic {
+    enum Presentation: Equatable {
+        case off
+        case permission(String)
+        case busy(String)
+        case ready
+        case recording
+        case list
+    }
+
+    enum Action: Equatable {
+        case openExperimentalSettings
+        case openSystemSettings(String)
+        case startVidshot
+        case finishVidshot
+    }
+
+    struct Copy: Equatable {
+        let title: String
+        let detail: String
+        let blockerTitle: String?
+        let blockerMessage: String?
+        let actionTitle: String?
+        let action: Action?
+    }
+
+    static let pageTitle = "Vidshots"
+    static let privacyNote = "Recordings and transcripts stay on this Mac"
+    static let grammar = "Narrate a window or a selected screen region."
+
+    static func presentation(enabled: Bool, isRecording: Bool, hasRecords: Bool,
+                             state: FeedbackCapturePillState?) -> Presentation {
+        if isRecording { return .recording }
+        guard enabled else { return .off }
+        if case .blocked(let permission)? = state { return .permission(permission) }
+        if case .busy(let activity)? = state { return .busy(activity) }
+        return hasRecords ? .list : .ready
+    }
+
+    /// Escaping the region picker cancels the attempt and puts the page back on its centered
+    /// Start, never on a blocker.
+    static func presentationAfterPickerDismissal(enabled: Bool, hasRecords: Bool) -> Presentation {
+        guard enabled else { return .off }
+        return hasRecords ? .list : .ready
+    }
+
+    static func copy(for presentation: Presentation) -> Copy {
+        switch presentation {
+        case .off:
+            return Copy(title: "Record a Vidshot", detail: grammar,
+                        blockerTitle: "Vidshot is off",
+                        blockerMessage: "Turn it on in Settings under Experimental.",
+                        actionTitle: "Open settings", action: .openExperimentalSettings)
+        case .permission(let permission):
+            return Copy(title: "Record a Vidshot", detail: grammar,
+                        blockerTitle: "Vidshot needs \(permission)",
+                        blockerMessage: "Allow \(permission) access in System Settings, then return here to start.",
+                        actionTitle: "Open System Settings", action: .openSystemSettings(permission))
+        case .busy(let activity):
+            return Copy(title: "Record a Vidshot", detail: grammar,
+                        blockerTitle: "\(activity) is using the audio",
+                        blockerMessage: "Finish it or wait for it to end, then try the Vidshot again.",
+                        actionTitle: "Try again", action: .startVidshot)
+        case .ready:
+            return Copy(title: "Record a Vidshot", detail: grammar,
+                        blockerTitle: nil, blockerMessage: nil,
+                        actionTitle: "Start Vidshot", action: .startVidshot)
+        case .recording:
+            return Copy(title: "Recording a Vidshot", detail: "Select Stop Vidshot to finish and save it.",
+                        blockerTitle: nil, blockerMessage: nil,
+                        actionTitle: "Stop Vidshot", action: .finishVidshot)
+        case .list:
+            return Copy(title: pageTitle, detail: privacyNote,
+                        blockerTitle: nil, blockerMessage: nil, actionTitle: nil, action: nil)
+        }
+    }
+
+    /// The commands the Command-K panel offers for the currently valid state. The panel never
+    /// names a command the surface cannot run now.
+    static func actionPanelCommands(for presentation: Presentation) -> [String] {
+        switch presentation {
+        case .off: return ["Open settings", "Open Vidshot settings…"]
+        case .permission: return ["Open System Settings", "Open Vidshot settings…"]
+        case .busy: return ["Try again", "Open Vidshot settings…"]
+        case .ready: return ["Start Vidshot", "Open Vidshot settings…"]
+        case .recording: return ["Stop Vidshot", "Open Vidshot settings…"]
+        case .list: return ["Start Vidshot", "Open Vidshot settings…"]
+        }
+    }
+
+    static func noticeStyle(for presentation: Presentation) -> TranscriberNotice.Style {
+        switch presentation {
+        case .off: return .info
+        case .permission: return .warning
+        case .busy: return .warning
+        case .ready, .recording, .list: return .info
+        }
+    }
+}
+
+// MARK: - 7. VIDSHOTS PAGE
 struct VidshotsPage: View {
     let appState: AppState
     let controller: TranscriberController
+    /// Shared with the dashboard, which draws the bottom action bar.
+    var chrome = MeetingsListChrome()
+    @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
+    @Environment(\.meetingsListOpenPanel) private var openPanelOnAppear
     @State private var playingID: String?
+    @State private var panel = TranscriberActionPanelState()
+
+    private var presentation: VidshotsPageLogic.Presentation {
+        let capture = controller.feedbackCapture
+        let isRecording = capture.ownsMicrophone || (capture.state?.isRecording ?? false)
+        return VidshotsPageLogic.presentation(enabled: controller.config.enableFeedbackCapture,
+                                              isRecording: isRecording,
+                                              hasRecords: !capture.records.isEmpty,
+                                              state: capture.state)
+    }
 
     var body: some View {
         let records = controller.feedbackCapture.records
@@ -452,85 +572,221 @@ struct VidshotsPage: View {
                 }, backLabel: appState.vidshotDetailReturnsToMeetings ? "Meetings" : "Vidshots")
                 .id(id)
         } else {
-            ScrollView {
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: TranscriberTheme.spacing16) {
-                            vidshotsTitle
-                            Spacer(minLength: TranscriberTheme.spacing16)
-                            recordingButton
-                        }
-                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                            vidshotsTitle
-                            recordingButton
-                        }
-                    }
-                    .padding(.horizontal, TranscriberTheme.pageInset)
-                    if records.isEmpty {
-                        TranscriberEmptyState(
-                            symbol: "video",
-                            title: "No Vidshots yet",
-                            detail: "Record a window or screen region to create a Vidshot."
-                        )
-                        .frame(maxWidth: .infinity, minHeight: rem(250))
-                    } else {
-                        LazyVStack(spacing: 0) {
-                            ForEach(Array(records.enumerated()), id: \.element.id) { index, record in
-                                if index == 0 || !Calendar.current.isDate(
-                                    Date(timeIntervalSince1970: record.createdAt),
-                                    inSameDayAs: Date(timeIntervalSince1970: records[index - 1].createdAt)) {
-                                    Text(Date(timeIntervalSince1970: record.createdAt).formatted(date: .abbreviated, time: .omitted))
-                                        .font(TranscriberTheme.font(size: 12, weight: .semibold))
-                                        .foregroundStyle(TranscriberTheme.textSecondary)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .padding(.horizontal, TranscriberTheme.pageInset)
-                                        .padding(.top, TranscriberTheme.spacing16)
-                                }
-                                TimelineVidshotRow(record: record, store: controller.feedbackCapture.store,
-                                    revision: appState.timelineHistoryRevision, playingID: $playingID,
-                                    onSelect: {
-                                        appState.vidshotDetailReturnsToMeetings = false
-                                        appState.selectedVidshotID = record.id
-                                    },
-                                    onCopy: { await controller.feedbackCapture.copy(id: record.id) },
-                                    onDelete: { try await controller.feedbackCapture.delete(id: record.id) })
-                            }
-                        }
-                    }
-                }
-                // The shared page top, so the title sits where every other page title sits.
-                .padding(.top, TranscriberTheme.pageTop)
+            VStack(spacing: 0) {
+                vidshotsHeader(startVisible: records.isEmpty ? nil : (presentation == .recording ? .finish : .start))
+                Rectangle()
+                    .fill(TranscriberTheme.listHairline)
+                    .frame(height: TranscriberTheme.hairline)
+                pageBody(records: records)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(TranscriberTheme.backgroundBase)
+            .overlay(alignment: .bottomTrailing) {
+                if panel.isOpen { actionPanelOverlay }
+            }
+            .onChange(of: barContent, initial: true) { _, content in
+                chrome.bar = content
+            }
+            .onChange(of: chrome.actionsRequest) { _, _ in togglePanel() }
+            .onChange(of: chrome.chatPanelOpen) { _, open in
+                if !open { panel.close() }
+            }
+            .onAppear {
+                if case .actions = openPanelOnAppear { panel.open() }
+            }
+            .onDisappear { panel.close() }
             .task { await controller.feedbackCapture.reload() }
-        }
-    }
-
-    private var vidshotsTitle: some View {
-        PageTitle("Vidshots")
-            .fixedSize()
-    }
-
-    private var recordingButton: some View {
-        let isRecording = controller.feedbackCapture.ownsMicrophone
-        return Button {
-            controller.toggleFeedbackCapture()
-        } label: {
-            HStack(spacing: rem(6)) {
-                TranscriberIcon((isRecording) ? .stop : .plus, size: TranscriberTheme.glyphSmall, weight: (isRecording) ? .state : .line)
-                Text(isRecording ? "Finish Vidshot" : "Start Vidshot")
-                    .font(TranscriberTheme.font(size: 12, weight: .semibold))
-                    .lineLimit(1)
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                Task { await controller.feedbackCapture.reload() }
             }
-            .padding(.horizontal, TranscriberTheme.spacing12)
-            .padding(.vertical, rem(8))
+            .transcriberKeyMonitor(isActive: true, editorShortcuts: [MeetingsBottomEdge.askShortcut, MeetingsBottomEdge.actionsShortcut]) { command, _ in
+                guard case .shortcut(let shortcut) = command else { return false }
+                if shortcut == MeetingsBottomEdge.askShortcut { controller.showMeetingChatWindow(); return true }
+                if shortcut == MeetingsBottomEdge.actionsShortcut { togglePanel(); return true }
+                return false
+            }
         }
-        .buttonStyle(.transcriber(.primary))
-        .disabled(!controller.config.enableFeedbackCapture && !isRecording)
-        .help(!controller.config.enableFeedbackCapture && !isRecording
-            ? "Enable Vidshot in Settings to start recording"
-            : (isRecording ? "Finish recording" : "Start a Vidshot"))
-        .accessibilityIdentifier("vidshots.record")
-        .fixedSize()
+    }
+
+    private enum HeaderStart {
+        case start, finish
+    }
+
+    @ViewBuilder
+    private func vidshotsHeader(startVisible: HeaderStart?) -> some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            VidshotIcon()
+                .frame(width: rem(20), height: rem(20))
+                .foregroundStyle(TranscriberTheme.textPrimary)
+            Text(VidshotsPageLogic.pageTitle)
+                .font(TranscriberTheme.paneTitle())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+            Spacer(minLength: TranscriberTheme.spacing8)
+            if let startVisible {
+                Button {
+                    controller.toggleFeedbackCapture()
+                } label: {
+                    HStack(spacing: TranscriberTheme.spacing6) {
+                        TranscriberIcon(startVisible == .finish ? .stop : .plus, size: TranscriberTheme.glyphSmall, weight: startVisible == .finish ? .state : .line)
+                        Text(startVisible == .finish ? "Finish Vidshot" : "Start Vidshot")
+                            .font(TranscriberTheme.caption().weight(.semibold))
+                    }
+                    .padding(.horizontal, TranscriberTheme.spacing12)
+                    .frame(minHeight: TranscriberTheme.controlHeight)
+                }
+                .buttonStyle(.transcriber(.primary))
+                .fixedSize()
+                .accessibilityIdentifier("vidshots.record")
+            }
+        }
+        .padding(.horizontal, TranscriberTheme.spacing24)
+        .frame(height: rem(55))
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder
+    private func pageBody(records: [FeedbackCaptureRecord]) -> some View {
+        let state = presentation
+        if state == .list || state == .recording && !records.isEmpty {
+            listBody(records: records)
+        } else {
+            centeredBody(state: state)
+        }
+    }
+
+    private func centeredBody(state: VidshotsPageLogic.Presentation) -> some View {
+        let copy = VidshotsPageLogic.copy(for: state)
+        return VStack(spacing: TranscriberTheme.spacing24) {
+            VStack(spacing: TranscriberTheme.spacing8) {
+                TranscriberIcon(.videoCamera, size: TranscriberTheme.glyphDisplay, weight: .display)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .accessibilityHidden(true)
+                Text(copy.title)
+                    .font(TranscriberTheme.title3())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                Text(copy.detail)
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
+            if let blockerTitle = copy.blockerTitle, let blockerMessage = copy.blockerMessage {
+                TranscriberNotice(style: VidshotsPageLogic.noticeStyle(for: state),
+                             presentation: .blocker,
+                             title: blockerTitle,
+                             message: blockerMessage,
+                             actionTitle: copy.actionTitle,
+                             action: copy.action.map { action in { perform(action) } })
+            } else if let actionTitle = copy.actionTitle, let action = copy.action {
+                Button {
+                    perform(action)
+                } label: {
+                    HStack(spacing: TranscriberTheme.spacing6) {
+                        Text(actionTitle)
+                            .font(TranscriberTheme.caption().weight(.semibold))
+                        TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall)
+                    }
+                    .padding(.horizontal, TranscriberTheme.spacing12)
+                    .frame(minHeight: TranscriberTheme.controlHeight)
+                }
+                .buttonStyle(.transcriber(.primary))
+                .fixedSize()
+            }
+        }
+        .padding(.horizontal, TranscriberTheme.spacing24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func perform(_ action: VidshotsPageLogic.Action) {
+        panel.close()
+        switch action {
+        case .openExperimentalSettings:
+            controller.openSettings(.pane(.experimental),
+                                    anchor: SettingsSearchIndex.anchor("Vidshot"), source: "Vidshots")
+        case .openSystemSettings(let permission):
+            if let feature = FeaturePermission(rawValue: permission) { feature.openSettings() }
+        case .startVidshot, .finishVidshot:
+            controller.toggleFeedbackCapture()
+        }
+    }
+
+    @ViewBuilder
+    private func listBody(records: [FeedbackCaptureRecord]) -> some View {
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                ForEach(Array(records.enumerated()), id: \.element.id) { index, record in
+                    if index == 0 || !Calendar.current.isDate(
+                        Date(timeIntervalSince1970: record.createdAt),
+                        inSameDayAs: Date(timeIntervalSince1970: records[index - 1].createdAt)) {
+                        Text(Date(timeIntervalSince1970: record.createdAt).formatted(date: .abbreviated, time: .omitted))
+                            .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, TranscriberTheme.pageInset)
+                            .padding(.top, TranscriberTheme.spacing16)
+                    }
+                    TimelineVidshotRow(record: record, store: controller.feedbackCapture.store,
+                        revision: appState.timelineHistoryRevision, playingID: $playingID,
+                        onSelect: {
+                            appState.vidshotDetailReturnsToMeetings = false
+                            appState.selectedVidshotID = record.id
+                        },
+                        onCopy: { await controller.feedbackCapture.copy(id: record.id) },
+                        onDelete: { try await controller.feedbackCapture.delete(id: record.id) })
+                }
+            }
+        }
+    }
+
+    private var barContent: MeetingsActionBarContent {
+        MeetingsActionBarContent(title: VidshotsPageLogic.pageTitle,
+                                 detail: VidshotsPageLogic.privacyNote,
+                                 toast: nil)
+    }
+
+    private var actionSections: [TranscriberActionSection] {
+        let state = presentation
+        var actions: [TranscriberAction] = []
+        let copy = VidshotsPageLogic.copy(for: state)
+        if let title = copy.actionTitle, let action = copy.action {
+            actions.append(TranscriberAction(id: "vidshots-primary", title: title, symbol: "videoCamera") {
+                perform(action)
+            })
+        }
+        actions.append(TranscriberAction(id: "vidshots-settings", title: "Open Vidshot settings…", symbol: "gearSix") {
+            panel.close()
+            controller.openSettings(.pane(.experimental),
+                                    anchor: SettingsSearchIndex.anchor("Vidshot"), source: "Vidshots")
+        })
+        var sections = [TranscriberActionSection(id: "vidshots", title: "Vidshots", actions: actions)]
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
+        return sections
+    }
+
+    private var actionPanelOverlay: some View {
+        let root = actionSections
+        return ZStack(alignment: .bottomTrailing) {
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture { panel.close() }
+                .accessibilityHidden(true)
+            TranscriberActionPanel(
+                pageTitle: panel.pageTitle,
+                sections: panel.visibleSections(root: root),
+                selectedID: panel.selectedID(root: root),
+                query: $panel.query,
+                onRun: { action in
+                    if let resolved = panel.run(action) { resolved.perform() }
+                }
+            )
+            .padding(.trailing, TranscriberTheme.spacing8)
+            .padding(.bottom, TranscriberTheme.spacing6)
+        }
+        .onChange(of: panel.query) { _, _ in panel.selection = nil }
+    }
+
+    private func togglePanel() {
+        if panel.isOpen { panel.close() } else { panel.open() }
     }
 }
 

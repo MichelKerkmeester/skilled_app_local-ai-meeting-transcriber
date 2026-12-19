@@ -7,27 +7,60 @@ import SwiftUI
 // MARK: - 1. KEY CAP
 /// The Raycast key cap: one cap per shortcut, its glyphs set together ("⌘⇧M"), a Graphite fill,
 /// a hairline edge, a 4 point radius and the inset top highlight the secondary buttons carry.
+/// The prompt size is the taller raised cap a hold-and-speak instruction sets around a binding
+/// such as "⌥ Right Option": the same Graphite fill with a two point lip and a 6 point radius.
 struct TranscriberKeyCap: View {
+    enum Size: Equatable {
+        case inline
+        case prompt
+    }
+
     let glyph: String
+    var size: Size = .inline
+
+    private var radius: CGFloat {
+        size == .prompt ? TranscriberTheme.cornerSmall : rem(4)
+    }
+    private var horizontalPadding: CGFloat {
+        size == .prompt ? rem(10) : rem(5)
+    }
+    private var minimumWidth: CGFloat? {
+        size == .prompt ? nil : rem(18)
+    }
+    private var minimumHeight: CGFloat {
+        size == .prompt ? rem(28) : rem(17)
+    }
+    private var lipHeight: CGFloat {
+        size == .prompt ? rem(2) : TranscriberControlDepth.lipHeight
+    }
+    private var highlightOpacity: Double {
+        size == .prompt ? 0 : TranscriberControlDepth.highlightOpacity(.edge, increasedContrast: false)
+    }
+    private var capFont: Font {
+        size == .prompt ? TranscriberTheme.callout() : TranscriberTheme.metadata()
+    }
+    private var capInk: Color {
+        size == .prompt ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary
+    }
 
     var body: some View {
         Text(glyph)
-            .font(TranscriberTheme.font(size: 11, weight: .medium))
-            .foregroundStyle(TranscriberTheme.textPrimary)
+            .font(capFont)
+            .foregroundStyle(capInk)
             .lineLimit(1)
-            .padding(.horizontal, rem(5))
-            .frame(minWidth: rem(18), minHeight: rem(17))
+            .padding(.horizontal, horizontalPadding)
+            .frame(minWidth: minimumWidth, minHeight: minimumHeight)
             .background {
                 ZStack {
-                    RoundedRectangle(cornerRadius: rem(4))
-                        .fill(Color.white.opacity(TranscriberControlDepth.highlightOpacity(.edge, increasedContrast: false)))
-                    RoundedRectangle(cornerRadius: rem(4))
+                    RoundedRectangle(cornerRadius: radius)
+                        .fill(Color.white.opacity(highlightOpacity))
+                    RoundedRectangle(cornerRadius: radius)
                         .fill(TranscriberTheme.surfacePrimary)
-                        .padding(.top, TranscriberControlDepth.lipHeight)
+                        .padding(.top, lipHeight)
                 }
             }
             .overlay {
-                RoundedRectangle(cornerRadius: rem(4))
+                RoundedRectangle(cornerRadius: radius)
                     .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
             }
             .fixedSize()
@@ -44,4 +77,3 @@ struct TranscriberShortcutHint: View {
             .accessibilityLabel(shortcut.label)
     }
 }
-

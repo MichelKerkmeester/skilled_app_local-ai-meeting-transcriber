@@ -43,10 +43,10 @@ The search bar is the shared `TranscriberSearchBar`: only the caret on focus, no
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/activity-feed-view.swift` | Handler | line 16: ActivityFeedView declares the search row, the figure line, the day-grouped rows and the bar content |
+| `transcriber-native/sources/transcriber-native-app/activity-feed-view.swift` | Handler | line 17: ActivityFeedView declares the search row, the figure line, the day-grouped rows and the bar content |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 735: scopeMenu lists the activity scopes beside the folders and sources |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 869: MeetingsActivityScope names the scopes and the activity each asks the store for |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 908: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 248: MeetingsActivityScope names the scopes and the activity each asks the store for |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 913: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
 | `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 11: DashboardTab.restored opens Meetings for a stored or typed Timeline name |
 | `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 14: ActivityShortcuts names the list keys |
 | `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 68: ActivityListLogic builds one row per activity and groups rows by day |
