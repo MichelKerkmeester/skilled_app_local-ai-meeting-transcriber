@@ -123,9 +123,9 @@ report "$leg_tests" "the meetings-area suites are registered, the named shared-h
 
 # 5. Wiring, copy, no native dropdown boundary and comment hygiene.
 leg_wiring=1
-grep -q 'static let places: CGFloat = 268' "$SRC/transcriber-person-card.swift" || leg_wiring=0
-grep -q 'static let ancestor: CGFloat = 220' "$SRC/transcriber-person-card.swift" || leg_wiring=0
-grep -q 'static let rail: CGFloat = 68' "$SRC/transcriber-person-card.swift" || leg_wiring=0
+grep -q 'static let places: CGFloat = 268' "$SRC/design-system/organisms/transcriber-person-card.swift" || leg_wiring=0
+grep -q 'static let ancestor: CGFloat = 220' "$SRC/design-system/organisms/transcriber-person-card.swift" || leg_wiring=0
+grep -q 'static let rail: CGFloat = 68' "$SRC/design-system/organisms/transcriber-person-card.swift" || leg_wiring=0
 grep -q 'static func columnWidths(' "$SRC/meetings-list-layout.swift" || leg_wiring=0
 [ -s "$DS/molecules/transcriber-stats-line.swift" ] || leg_wiring=0
 grep -Rq 'struct TranscriberStatsLine' "$DS" || leg_wiring=0
@@ -137,8 +137,8 @@ python3 - "$SRC" <<'PY' || leg_wiring=0
 import os, re, sys
 src = sys.argv[1]
 targets = [
-    'meetings-view.swift', 'meetings-list-layout.swift', 'meetings-folder-browser.swift',
-    'transcriber-person-card.swift', 'activity-feed-view.swift', 'activity-list-layout.swift',
+    'meetings-view.swift', 'meetings-list-layout.swift', 'design-system/organisms/meetings-folder-browser.swift',
+    'design-system/organisms/transcriber-person-card.swift', 'activity-feed-view.swift', 'activity-list-layout.swift',
     'activity-list-components.swift', 'dashboard-root-view.swift', 'chat-popover-chrome.swift',
     'chat-popover-metrics.swift',
 ]
@@ -162,7 +162,7 @@ for name in targets:
             if re.search(pattern, line):
                 sys.exit(1)
 PY
-bad_comments="$(grep -REn '^[[:space:]]*//.*(T[0-9]{3}|packet|REQ-[0-9]|AC-[0-9]|CHK-[0-9]|specs/system|115-design-review)' "$SRC/meetings-view.swift" "$SRC/meetings-list-layout.swift" "$SRC/meetings-folder-browser.swift" "$SRC/transcriber-person-card.swift" "$SRC/activity-feed-view.swift" "$SRC/activity-list-layout.swift" "$SRC/activity-list-components.swift" "$SRC/dashboard-root-view.swift" "$SRC/chat-popover-chrome.swift" "$SRC/chat-popover-metrics.swift" "$DS/molecules/transcriber-stats-line.swift" "$DS/molecules/transcriber-list-row.swift" "$DS/organisms/transcriber-action-panel.swift" 2>/dev/null || true)"
+bad_comments="$(grep -REn '^[[:space:]]*//.*(T[0-9]{3}|packet|REQ-[0-9]|AC-[0-9]|CHK-[0-9]|specs/system|115-design-review)' "$SRC/meetings-view.swift" "$SRC/meetings-list-layout.swift" "$SRC/design-system/organisms/meetings-folder-browser.swift" "$SRC/design-system/organisms/transcriber-person-card.swift" "$SRC/activity-feed-view.swift" "$SRC/activity-list-layout.swift" "$SRC/activity-list-components.swift" "$SRC/dashboard-root-view.swift" "$SRC/chat-popover-chrome.swift" "$SRC/chat-popover-metrics.swift" "$DS/molecules/transcriber-stats-line.swift" "$DS/molecules/transcriber-list-row.swift" "$DS/organisms/transcriber-action-panel.swift" 2>/dev/null || true)"
 [ -z "$bad_comments" ] || leg_wiring=0
 report "$leg_wiring" "browser metrics, pure column widths, the shared Stats line, the board copy, the shared highlight use, the no-native-dropdown boundary and durable-only comments hold"
 
@@ -505,10 +505,10 @@ for term in ("MeetingsActionBarContent(", "primaryLabel:", "secondaryLabel:", "T
 targets = (
     "meetings-view.swift",
     "meetings-list-layout.swift",
-    "meetings-folder-browser.swift",
+    "design-system/organisms/meetings-folder-browser.swift",
     "activity-feed-view.swift",
     "activity-list-layout.swift",
-    "transcriber-person-card.swift",
+    "design-system/organisms/transcriber-person-card.swift",
     "chat-popover-chrome.swift",
     "chat-popover-metrics.swift",
     "design-system/organisms/transcriber-action-bar.swift",
