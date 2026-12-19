@@ -96,7 +96,7 @@ private final class ComputerUseCursorOverlayView: NSView {
         TranscriberTheme.nsHex(TranscriberTheme.infoHex).setStroke()
         ring.stroke()
 
-        TranscriberTheme.nsHex(TranscriberTheme.textPrimaryHex).setFill()
+        TranscriberTheme.appKitWhiteNSColor.setFill()
         NSBezierPath(ovalIn: bounds.insetBy(dx: 9, dy: 9)).fill()
     }
 }
