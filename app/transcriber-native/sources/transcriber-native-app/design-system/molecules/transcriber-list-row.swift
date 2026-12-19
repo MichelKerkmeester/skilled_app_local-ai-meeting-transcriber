@@ -11,14 +11,22 @@ enum TranscriberListMetrics {
     static let rowHeight: CGFloat = 36
     static let titleSize: CGFloat = 13
     static let leadingTextWidth: CGFloat = 56
+    /// The fixed trailing date column of a search result row, so dates line up across rows.
+    static let trailingDateWidth: CGFloat = 31
+    /// A stacked two-line row title, such as the speaker picker's person name.
+    static let stackedTitleSize: CGFloat = 14
     /// The white of the inset top highlight on a selected row and on the action panel.
     static let topHighlightOpacity: Double = 0.07
     /// The action panel's own numbers, shared by the panel and the anchored menu placement so
     /// the measured panel and its placement cannot drift apart.
     static let actionPanelWidth: CGFloat = 330
     static let actionPanelSearchHeight: CGFloat = 34
+    /// The back row of a panel child page, matching its 28 point minimum height.
+    static let actionPanelBackRowHeight: CGFloat = 28
     /// The key line under a panel's list, the height of a compact control.
     static let actionPanelFooterHeight: CGFloat = 26
+    /// The shortest a bounded command list may become while its filter and footer stay visible.
+    static let minimumActionPanelListHeight: CGFloat = 96
     /// The wider panel of a picker whose rows carry badges, such as the chat's model picker.
     static let pickerPanelWidth: CGFloat = 420
     static let actionPanelHairline: CGFloat = 1
@@ -53,6 +61,8 @@ enum TranscriberListAccessory: Hashable {
     case tag(String, TranscriberBadgeTone)
     case folder(String)
     case text(String)
+    /// A metadata value in a fixed right-aligned trailing column, such as a result's date.
+    case column(String)
     /// A small gray symbol, read to VoiceOver by its label.
     case symbol(String, label: String)
     case shortcut(TranscriberShortcut)
@@ -99,6 +109,8 @@ struct TranscriberListRow: View {
     var subtitleHighlights: [String] = []
     /// Words of a search to highlight in the excerpt line.
     var excerptHighlights: [String] = []
+    /// Draws the subtitle on a second line under the title, for a 44 point row with a meeting cue.
+    var stacksSubtitle = false
     /// A gray accessory before the icon in tabular figures, such as the time of an activity feed row.
     var leadingText: String? = nil
     var accessories: [TranscriberListAccessory] = []
@@ -107,6 +119,8 @@ struct TranscriberListRow: View {
     var avatars: AnyView? = nil
     /// The title ink. A row inside a detail pane takes the pane's softer text, as Raycast draws it.
     var titleInk: Color = TranscriberTheme.textPrimary
+    /// The row's height in unzoomed points when a surface needs a taller row than the list default.
+    var rowHeight: CGFloat? = nil
     let isSelected: Bool
     var accessibilityHint: String = "Open"
     let onSelect: () -> Void
@@ -130,17 +144,33 @@ struct TranscriberListRow: View {
             if let icon {
                 iconView(icon)
             }
-            titleText(String(title))
-                .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
-                .foregroundStyle(titleInk)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            if let subtitle, !subtitle.isEmpty {
-                subtitleText(subtitle)
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+            if stacksSubtitle, let subtitle, !subtitle.isEmpty {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                    titleText(String(title), size: TranscriberListMetrics.stackedTitleSize)
+                        .font(TranscriberTheme.font(size: TranscriberListMetrics.stackedTitleSize, weight: .medium))
+                        .foregroundStyle(titleInk)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    subtitleText(subtitle, font: TranscriberTheme.metadata())
+                        .font(TranscriberTheme.metadata())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+                .layoutPriority(2)
+            } else {
+                titleText(String(title))
+                    .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
+                    .foregroundStyle(titleInk)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                if let subtitle, !subtitle.isEmpty {
+                    subtitleText(subtitle)
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
             }
             if let excerpt, !excerpt.isEmpty {
                 excerptText(excerpt)
@@ -163,7 +193,9 @@ struct TranscriberListRow: View {
             .layoutPriority(1)
         }
         .padding(.horizontal, rem(10))
-        .frame(maxWidth: .infinity, minHeight: rem(avatars == nil ? TranscriberListMetrics.rowHeight : TranscriberListMetrics.avatarRowHeight), alignment: .leading)
+        .frame(maxWidth: .infinity,
+               minHeight: rem(rowHeight ?? (avatars == nil ? TranscriberListMetrics.rowHeight : TranscriberListMetrics.avatarRowHeight)),
+               alignment: .leading)
         .background(TranscriberSelectionPlate(isSelected: showsSelected, isHovering: showsHovering, radius: rem(7)))
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: onActivate)
@@ -183,16 +215,16 @@ struct TranscriberListRow: View {
         .accessibilityHint(accessibilityHint)
     }
 
-    private func titleText(_ title: String) -> Text {
+    private func titleText(_ title: String, size: CGFloat = TranscriberListMetrics.titleSize) -> Text {
         guard !titleHighlights.isEmpty else { return Text(title) }
         return Text(TranscriberSearchHighlightLogic.attributed(
             title, terms: titleHighlights,
-            font: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium)))
+            font: TranscriberTheme.font(size: size, weight: .medium)))
     }
 
-    private func subtitleText(_ subtitle: String) -> Text {
+    private func subtitleText(_ subtitle: String, font: Font = TranscriberTheme.callout()) -> Text {
         guard !subtitleHighlights.isEmpty else { return Text(subtitle) }
-        return Text(TranscriberSearchHighlightLogic.attributed(subtitle, terms: subtitleHighlights, font: TranscriberTheme.callout()))
+        return Text(TranscriberSearchHighlightLogic.attributed(subtitle, terms: subtitleHighlights, font: font))
     }
 
     private func excerptText(_ excerpt: String) -> Text {
@@ -232,6 +264,13 @@ struct TranscriberListRow: View {
                 .monospacedDigit()
                 .foregroundStyle(TranscriberTheme.listAsh)
                 .lineLimit(1)
+        case .column(let text):
+            Text(text)
+                .font(TranscriberTheme.metadata())
+                .monospacedDigit()
+                .foregroundStyle(TranscriberTheme.listAsh)
+                .lineLimit(1)
+                .frame(width: rem(TranscriberListMetrics.trailingDateWidth), alignment: .trailing)
         case .symbol(let name, let label):
             TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphSmall, label: label)
                 .foregroundStyle(TranscriberTheme.listAsh)

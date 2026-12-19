@@ -4,11 +4,11 @@ The Command-K panel of every list screen: a searchable, grouped command list tha
 
 **Anatomy.** Parts in drawing order: optional back row, optional filter field, optional notice, sections with optional title and note, rows with mark, icon, title, badges, subtitle, value and trailing glyph, an empty message, an optional preview and an optional footer key hint. `TranscriberActionPanelOverlay` places the panel over the bottom trailing corner with a click-away layer.
 
-**Variants and sizes.** `TranscriberActionPanelState` holds the open state, page stack, query and selection. `TranscriberActionSection` groups actions with a `plain`, `radio` or `checkbox` kind. `TranscriberAction` carries title, symbol, shortcut, role, enabled, children page, chosen mark, badges, search terms, alternate command, detail page and identifier. Width is `TranscriberListMetrics.actionPanelWidth` or the wider picker width. One row height and one panel radius from the design-system metrics.
+**Variants and sizes.** `TranscriberActionPanelState` holds the open state, page stack, query and selection. `TranscriberActionSection` groups actions with a `plain`, `radio` or `checkbox` kind. `TranscriberAction` carries title, symbol, shortcut, role, enabled, children page, chosen mark, badges, search terms, alternate command, detail page and identifier. Width is `TranscriberListMetrics.actionPanelWidth` or the wider picker width. One row height and one panel radius from the design-system metrics. A host that bounds the whole panel passes `maximumHeight` in unzoomed points, and `TranscriberActionPanelLogic.listHeight` keeps the filter field, back row, preview and footer visible while only the command list scrolls, never below `TranscriberListMetrics.minimumActionPanelListHeight`.
 
 **States.** Rest, hover, selected, pressed, focused, disabled and page. The selected row draws the selection plate, hover fills the row, disabled dims ink, a chosen radio or checkbox row shows its mark and a destructive row uses the destructive text role. Open and close follow the overlay and the trigger.
 
-**Keyboard and accessibility.** The panel maps to the WAI-ARIA menu pattern through an AppKit menu accessibility tree. Arrows move and wrap, Option arrows jump by section, Home and End go to the ends, typing selects by prefix, Return runs, Command-Return runs the alternate, Right opens a page or detail, Left and Escape go back or close, Command-K closes. Search filters by title, terms and badges. VoiceOver reads the panel title, section labels, row title, value, shortcut and enabled state.
+**Keyboard and accessibility.** The panel maps to the WAI-ARIA menu pattern through an AppKit menu accessibility tree. Arrows move and wrap, Option arrows jump by section, Home and End go to the ends, typing selects by prefix, Return runs, Command-Return runs the alternate, Right opens a page or detail, Left and Escape go back one level or close, Command-K closes. A bounded list scrolls the highlighted row into view as the arrows move, keeping its filter field and footer in place. Search filters by title, terms and badges. VoiceOver reads the panel title, section labels, row title, value, shortcut and enabled state.
 
 **Usage.**
 
@@ -16,7 +16,7 @@ The Command-K panel of every list screen: a searchable, grouped command list tha
 - Use `TranscriberMenuButton` or `TranscriberMenuTrigger` for a pull-down that opens the same panel family.
 - Use `TranscriberActionPanelOverlay` for the floating placement over a screen instead of a local wrapper.
 
-Swift: `TranscriberActionPanel(pageTitle:sections:selectedID:query:onRun:)`, `TranscriberActionPanelOverlay(...)`, `TranscriberActionPanelState`, `TranscriberActionSection` and `TranscriberAction` in `design-system/organisms/transcriber-action-panel.swift`.
+Swift: `TranscriberActionPanel(pageTitle:sections:selectedID:query:placeholder:footer:width:notice:header:queryLabel:emptyMessage:showsFilterField:onBack:drawsSurface:maximumHeight:onHover:onRun:)`, `TranscriberActionPanelOverlay(...)`, `TranscriberActionPanelState`, `TranscriberActionSection`, `TranscriberAction` and `TranscriberActionPanelLogic.listHeight(maximumHeight:showsFilterField:hasBackRow:hasPreview:footerReserved:)` in `design-system/organisms/transcriber-action-panel.swift`.
 
 ---
 

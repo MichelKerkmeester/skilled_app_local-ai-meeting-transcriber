@@ -48,6 +48,36 @@ extension SkillEditorDraft {
     }
 }
 
+// MARK: - 3b. MANAGER COPY AND ACTION ORDER
+/// The manager's copy and which actions each state offers. New template leads creation, Import
+/// sits beside it, and Export waits until a custom template exists to export.
+enum MeetingTemplatesManagerLogic {
+    enum Action: Equatable, Hashable {
+        case importTemplates, exportTemplates, newTemplate
+    }
+
+    static let title = "Meeting templates"
+    static let emptyTitle = "Create your first template"
+    static let emptyDetail = "Reuse instructions in Chat and meeting summaries, like “List decisions and next steps.”"
+    static let emptySymbol = "doc.on.doc"
+
+    /// The empty state's drawn order, left to right: Import secondary then New template primary.
+    static let emptyStateVisualOrder: [Action] = [.importTemplates, .newTemplate]
+    /// The empty state's keyboard order, so Tab reaches creation first.
+    static let emptyStateFocusOrder: [Action] = [.newTemplate, .importTemplates]
+
+    static func showsExport(hasCustomTemplates: Bool) -> Bool {
+        hasCustomTemplates
+    }
+
+    /// The header keeps only Done while the sheet is empty, because the empty state owns the
+    /// creation actions. With custom templates the header offers Import, Export and New template.
+    static func headerActions(hasCustomTemplates: Bool) -> [Action] {
+        guard hasCustomTemplates else { return [] }
+        return [.importTemplates, .exportTemplates, .newTemplate]
+    }
+}
+
 // MARK: - 4. MEETING TEMPLATES MANAGER VIEW
 struct MeetingTemplatesManagerView: View {
     let appState: AppState
@@ -71,83 +101,13 @@ struct MeetingTemplatesManagerView: View {
     @FocusState private var nameFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: rem(4)) {
-                    Text(initialDraft == nil ? "Manage templates" : (initialDraft?.editID == nil ? "New skill" : "Edit skill"))
-                        .font(TranscriberTheme.title2())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                    Text(initialDraft?.importNote ?? "Available in Chat and meeting summaries.")
-                        .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                }
-
-                Spacer()
-
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    if initialDraft != nil {
-                        actionButton("Cancel", systemImage: "xmark", action: onClose)
-                    } else if isCreatingTemplate || editingTemplateID != nil {
-                        actionButton("Cancel", systemImage: "xmark") {
-                            resetTemplateEditor()
-                        }
-                    } else {
-                        actionButton("Import", systemImage: "square.and.arrow.down") {
-                            importTemplates()
-                        }
-                        actionButton("Export", systemImage: "square.and.arrow.up") {
-                            exportTemplates()
-                        }
-                        actionButton("New template", systemImage: "plus") {
-                            beginCreatingTemplate()
-                        }
-                    }
-
-                    if initialDraft == nil {
-                    actionButton("Done", systemImage: "checkmark") {
-                        onClose()
-                    }
-                    .disabled(isEditingTemplateInProgress)
-                    .help(isEditingTemplateInProgress ? "Finish or cancel template editing before closing." : "Close template manager")
-                    }
-                }
-            }
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                    if !isEditingTemplateInProgress && initialDraft == nil {
-                    if controller.customMeetingTemplates().isEmpty {
-                        emptyState
-                    } else {
-                        VStack(spacing: TranscriberTheme.spacing8) {
-                            ForEach(controller.customMeetingTemplates()) { template in
-                                customTemplateRow(template)
-                            }
-                        }
-                    }
-
-                    }
-                    if isCreatingTemplate || editingTemplateID != nil {
-                        customTemplateEditor
-                    }
-                }
-                .padding(.bottom, TranscriberTheme.spacing4)
-            }
-            .alert(
-                "Templates",
-                isPresented: Binding(
-                    get: { transferMessage != nil },
-                    set: { if !$0 { transferMessage = nil } }
-                )
-            ) {
-                Button("OK", role: .cancel) {
-                    transferMessage = nil
-                }
-            } message: {
-                Text(transferMessage ?? "")
+        Group {
+            if let initialDraft {
+                embeddedDraftSheet(initialDraft)
+            } else {
+                managerSheet
             }
         }
-        .padding(TranscriberTheme.spacing24)
         .frame(minWidth: sheetMinimum.width, minHeight: sheetMinimum.height)
         .onAppear {
             if let initialDraft {
@@ -162,6 +122,19 @@ struct MeetingTemplatesManagerView: View {
         .background(TranscriberTheme.backgroundBase)
         .overlay {
             TranscriberItemContextMenuPresenter()
+        }
+        .alert(
+            "Templates",
+            isPresented: Binding(
+                get: { transferMessage != nil },
+                set: { if !$0 { transferMessage = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) {
+                transferMessage = nil
+            }
+        } message: {
+            Text(transferMessage ?? "")
         }
         .alert(
             "Delete \"\(templateToDelete?.name ?? "")\"?",
@@ -186,6 +159,94 @@ struct MeetingTemplatesManagerView: View {
         }
     }
 
+    private var managerSheet: some View {
+        VStack(spacing: 0) {
+            managerHeader
+            if isEditingTemplateInProgress {
+                ScrollView {
+                    customTemplateEditor
+                        .padding(TranscriberTheme.spacing24)
+                }
+            } else if controller.customMeetingTemplates().isEmpty {
+                emptyState
+            } else {
+                ScrollView {
+                    VStack(spacing: TranscriberTheme.spacing8) {
+                        ForEach(controller.customMeetingTemplates()) { template in
+                            customTemplateRow(template)
+                        }
+                    }
+                    .padding(TranscriberTheme.spacing24)
+                }
+            }
+        }
+    }
+
+    private var managerHeader: some View {
+        let hasCustomTemplates = !controller.customMeetingTemplates().isEmpty
+        return HStack(spacing: TranscriberTheme.spacing8) {
+            Text(MeetingTemplatesManagerLogic.title)
+                .font(TranscriberTheme.title2())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+            Spacer()
+            if isEditingTemplateInProgress {
+                actionButton("Cancel", systemImage: "xmark") {
+                    resetTemplateEditor()
+                }
+                .keyboardShortcut(.cancelAction)
+            } else {
+                ForEach(MeetingTemplatesManagerLogic.headerActions(hasCustomTemplates: hasCustomTemplates), id: \.self) { action in
+                    switch action {
+                    case .importTemplates:
+                        actionButton("Import", systemImage: "square.and.arrow.down") {
+                            importTemplates()
+                        }
+                    case .exportTemplates:
+                        actionButton("Export", systemImage: "square.and.arrow.up") {
+                            exportTemplates()
+                        }
+                    case .newTemplate:
+                        actionButton("New template", systemImage: "plus", kind: .primary) {
+                            beginCreatingTemplate()
+                        }
+                    }
+                }
+            }
+            actionButton("Done") {
+                onClose()
+            }
+            .disabled(isEditingTemplateInProgress)
+            .keyboardShortcut(.cancelAction)
+            .help(isEditingTemplateInProgress ? "Finish or cancel template editing before closing." : "Close template manager")
+        }
+        .padding(.horizontal, TranscriberTheme.spacing24)
+        .frame(height: rem(68))
+        .overlay(alignment: .bottom) {
+            TranscriberDivider(tone: .list)
+        }
+    }
+
+    private func embeddedDraftSheet(_ draft: SkillEditorDraft) -> some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: rem(4)) {
+                    Text(draft.editID == nil ? "New skill" : "Edit skill")
+                        .font(TranscriberTheme.title2())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                    Text(draft.importNote ?? "Available in Chat and meeting summaries.")
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                }
+                Spacer()
+                actionButton("Cancel", systemImage: "xmark", action: onClose)
+            }
+            ScrollView {
+                customTemplateEditor
+            }
+        }
+        .padding(TranscriberTheme.spacing24)
+    }
+
     /// The sheet's minimum grows with the zoom as a window's does, but stays inside the window that
     /// presents it, falling back to the screen when there is none. The bases are in unzoomed points.
     private var sheetMinimum: CGSize {
@@ -196,23 +257,37 @@ struct MeetingTemplatesManagerView: View {
             presenting: presentingContentSize)
     }
 
-    @ViewBuilder
     private var emptyState: some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
-            TranscriberStoredIcon(symbol: MeetingTemplates.customIconFallback, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textTertiary)
-            Text("No custom templates yet.")
-                .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textTertiary)
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            TranscriberEmptyState(symbol: MeetingTemplatesManagerLogic.emptySymbol,
+                             title: MeetingTemplatesManagerLogic.emptyTitle,
+                             detail: MeetingTemplatesManagerLogic.emptyDetail) {
+                emptyStateActions
+            }
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, TranscriberTheme.spacing12)
-        .padding(.vertical, rem(8))
-        .background(TranscriberTheme.backgroundRaised)
-        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        .overlay(
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
-        )
+        .padding(.bottom, TranscriberTheme.spacing32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// The drawn order keeps Import left and New template right, while the source order puts
+    /// creation first so Tab reaches New template before Import.
+    private var emptyStateActions: some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            Button { beginCreatingTemplate() } label: {
+                actionLabel("New template", systemImage: "plus")
+            }
+            .buttonStyle(.transcriber(.primary))
+            .environment(\.layoutDirection, .leftToRight)
+            Button { importTemplates() } label: {
+                actionLabel("Import…", systemImage: "square.and.arrow.down")
+            }
+            .buttonStyle(.transcriber(.secondary))
+            .environment(\.layoutDirection, .leftToRight)
+        }
+        .environment(\.layoutDirection, .rightToLeft)
+        .padding(.top, TranscriberTheme.spacing8)
     }
 
     @ViewBuilder
@@ -544,25 +619,33 @@ struct MeetingTemplatesManagerView: View {
     }
 
     @ViewBuilder
+    private func actionLabel(_ title: String, systemImage: String? = nil) -> some View {
+        HStack(spacing: rem(6)) {
+            if let systemImage {
+                TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
+            }
+            Text(title)
+                .font(TranscriberTheme.font(size: 13, weight: .medium))
+                .lineLimit(1)
+        }
+        .padding(.horizontal, TranscriberTheme.spacing12)
+        .padding(.vertical, rem(6))
+        // A narrow sheet must never wrap a label inside its button.
+        .fixedSize()
+    }
+
+    @ViewBuilder
     private func actionButton(
         _ title: String,
-        systemImage: String,
+        systemImage: String? = nil,
         role: ButtonRole? = nil,
+        kind: TranscriberButtonStyle.Kind = .secondary,
         action: @escaping () -> Void
     ) -> some View {
-        let isDestructive = role == .destructive
+        let style: TranscriberButtonStyle.Kind = role == .destructive ? .destructiveTinted : kind
         Button(action: action) {
-            HStack(spacing: rem(6)) {
-                TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
-                Text(title)
-                    .font(TranscriberTheme.font(size: 13, weight: .medium))
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, TranscriberTheme.spacing12)
-            .padding(.vertical, rem(6))
-            // A narrow sheet must never wrap a label inside its button.
-            .fixedSize()
+            actionLabel(title, systemImage: systemImage)
         }
-        .buttonStyle(.transcriber(isDestructive ? .destructiveTinted : .secondary))
+        .buttonStyle(.transcriber(style))
     }
 }

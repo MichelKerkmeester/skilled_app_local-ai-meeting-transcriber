@@ -182,6 +182,26 @@ enum ICloudSyncQRCodePresentationPolicy {
     }
 }
 
+// MARK: - 13b. PAIRING WAIT STATUS
+/// The waiting line of the pairing sheet is a timed status: it counts down and offers a retry once
+/// setup expires instead of spinning forever.
+enum IPhoneBridgeWaitingLogic {
+    static let timeoutSeconds = 60
+
+    static func remainingSeconds(elapsed: Int) -> Int {
+        max(0, timeoutSeconds - max(0, elapsed))
+    }
+
+    static func isExpired(elapsed: Int) -> Bool {
+        elapsed >= timeoutSeconds
+    }
+
+    static func statusText(elapsed: Int) -> String {
+        if isExpired(elapsed: elapsed) { return "Setup expired. Retry to connect your device." }
+        return "Waiting for iPhone or iPad… \(remainingSeconds(elapsed: elapsed))s"
+    }
+}
+
 // MARK: - 14. IPHONE BRIDGE CARD
 struct IPhoneBridgeCard: View {
     let appState: AppState
@@ -211,7 +231,8 @@ struct IPhoneBridgeCard: View {
         }) {
             IPhoneBridgeQRCodeSheet(
                 deepLinkURL: IPhoneBridgeLinks.iOSSyncDeepLinkURL,
-                isWaitingForDevice: appState.iCloudBridgeCompanionDiscoveryState == .waiting
+                isWaitingForDevice: appState.iCloudBridgeCompanionDiscoveryState == .waiting,
+                onRetry: { controller.beginIPhoneBridgeDeviceDiscovery() }
             )
         }
         .onChange(of: qrCodePresentationPhase) { _, phase in
@@ -546,8 +567,17 @@ struct IPhoneBridgeCard: View {
 struct IPhoneBridgeQRCodeSheet: View {
     let deepLinkURL: URL
     let isWaitingForDevice: Bool
+    var onRetry: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
-    @State private var didCopySetupLink = false
+    @State private var didCopySetupLink: Bool
+    @State private var elapsedSeconds = 0
+
+    init(deepLinkURL: URL, isWaitingForDevice: Bool, onRetry: (() -> Void)? = nil, initialCopied: Bool = false) {
+        self.deepLinkURL = deepLinkURL
+        self.isWaitingForDevice = isWaitingForDevice
+        self.onRetry = onRetry
+        _didCopySetupLink = State(initialValue: initialCopied)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
@@ -556,7 +586,7 @@ struct IPhoneBridgeQRCodeSheet: View {
                     Text("Connect iPhone or iPad")
                         .font(TranscriberTheme.title3())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                    Text("Scan once. This window closes when your device connects.")
+                    Text("Scan the code with the iPhone or iPad camera. This window closes when your device connects.")
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -574,6 +604,7 @@ struct IPhoneBridgeQRCodeSheet: View {
                 .buttonStyle(.plain)
                 .help("Close")
                 .accessibilityLabel("Close")
+                .keyboardShortcut(.cancelAction)
             }
 
             HStack(alignment: .center, spacing: TranscriberTheme.spacing16) {
@@ -593,37 +624,81 @@ struct IPhoneBridgeQRCodeSheet: View {
             }
 
             if isWaitingForDevice {
-                Divider().background(TranscriberTheme.surfaceBorder)
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    ProgressView()
-                        .controlSize(TranscriberTheme.controlSize(.small))
-                    Text("Waiting for iPhone or iPad…")
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
+                TranscriberDivider(tone: .surface)
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    HStack(spacing: TranscriberTheme.spacing8) {
+                        if !IPhoneBridgeWaitingLogic.isExpired(elapsed: elapsedSeconds) {
+                            ProgressView()
+                                .controlSize(TranscriberTheme.controlSize(.small))
+                        }
+                        Text(IPhoneBridgeWaitingLogic.statusText(elapsed: elapsedSeconds))
+                            .font(TranscriberTheme.caption())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .monospacedDigit()
+                        if didCopySetupLink {
+                            Label { Text("Copied") } icon: {
+                                TranscriberIcon(.check, size: TranscriberTheme.glyphSmall, weight: .state)
+                            }
+                            .font(TranscriberTheme.caption())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .accessibilityLabel("Setup link copied")
+                        }
+                    }
+                    if IPhoneBridgeWaitingLogic.isExpired(elapsed: elapsedSeconds) {
+                        Button {
+                            elapsedSeconds = 0
+                            onRetry?()
+                        } label: {
+                            Text("Retry")
+                                .font(TranscriberTheme.captionMedium())
+                                .padding(.horizontal, TranscriberTheme.spacing12)
+                                .frame(minHeight: rem(28))
+                        }
+                        .buttonStyle(.transcriber(.secondary))
+                    }
                 }
             }
 
-            HStack(spacing: TranscriberTheme.spacing8) {
-                Button {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(deepLinkURL.absoluteString, forType: .string)
-                    didCopySetupLink = true
-                    Task { @MainActor in
-                        try? await Task.sleep(for: .milliseconds(1500))
-                        didCopySetupLink = false
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    Button {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(deepLinkURL.absoluteString, forType: .string)
+                        didCopySetupLink = true
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(1500))
+                            didCopySetupLink = false
+                        }
+                    } label: {
+                        Text(didCopySetupLink ? "Copied!" : "Copy setup link")
+                            .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                            .padding(.horizontal, TranscriberTheme.spacing12)
+                            .frame(minHeight: rem(28))
                     }
-                } label: {
-                    Text(didCopySetupLink ? "Copied!" : "Copy setup link")
-                        .font(TranscriberTheme.font(size: 12, weight: .semibold))
-                        .padding(.horizontal, TranscriberTheme.spacing12)
-                        .frame(minHeight: rem(28))
+                    .buttonStyle(.transcriber(.secondary))
                 }
-                .buttonStyle(.transcriber(.secondary))
+                Text("Open the copied link on your iPhone or iPad to finish setup.")
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(TranscriberTheme.spacing20)
         .frame(width: rem(430))
         .background(TranscriberTheme.backgroundBase)
+        .task(id: isWaitingForDevice) {
+            elapsedSeconds = 0
+            guard isWaitingForDevice, onRetry != nil else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                if elapsedSeconds < IPhoneBridgeWaitingLogic.timeoutSeconds {
+                    elapsedSeconds += 1
+                } else {
+                    return
+                }
+            }
+        }
     }
 }
 
