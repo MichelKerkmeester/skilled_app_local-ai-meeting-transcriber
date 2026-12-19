@@ -100,7 +100,11 @@ The tree shows the main entries. The folder holds more files than it lists.
 | `runtime-paths.swift` | Defines `RuntimePaths.resolve()`. Reads bundle resources or searches parent folders for a development asset root. |
 | `app-fonts.swift` | Defines `AppFonts`. Registers the Inter faces from `resources/fonts`, turns on tabular figures and caches `NSFont` instances. |
 | `design-system/tokens/transcriber-palette.swift` | Defines `TranscriberPalette`, the raw values the semantic roles read. |
-| `design-system/tokens/transcriber-theme.swift` | Defines `TranscriberTheme` colors and text styles plus the one dark appearance name. |
+| `design-system/tokens/transcriber-theme.swift` | Defines `TranscriberTheme` colors, chart roles and text styles, `TranscriberChartMotion` and `TranscriberChartMetrics` for the bklit chart motion and geometry, plus the one dark appearance name. |
+| `design-system/molecules/transcriber-stat-strip.swift` | Defines `TranscriberStatStrip`, the period cells and the inline All time strip. |
+| `design-system/molecules/transcriber-flow-layout.swift` | Defines `WordFlowLayout`, the wrapping flow layout for word and filter chips. |
+| `design-system/organisms/transcriber-bar-chart.swift` | Defines `TranscriberBarChart` and `TranscriberBarChartLogic`, the shared bar chart with aggregation, domain, ticks, hover and morph. |
+| `design-system/organisms/transcriber-calendar-heatmap.swift` | Defines `TranscriberCalendarHeatmap`, `TranscriberCalendarHeatmapLogic` and `TranscriberCalendarHeatmapLegend`, the numbered calendar heatmap. |
 | `transcriber-page-layout.swift` | Defines `PageTitle`, `PageHeader` and `transcriberPage`, the shared page column. |
 | `transcriber-setting.swift` | Defines `TranscriberSetting` and the `apply` function in `TranscriberSettings`. The apply path checks a selection before the setter runs and verifies the saved value. |
 | `transcriber-settings-definitions.swift` | Adds the `TranscriberSetting` definitions to `TranscriberController` so the settings UI and the voice tools share one catalog. |
@@ -159,6 +163,10 @@ TranscriberSearchBar("Search meetings…", text: $query, isFocused: $queryFocuse
 The field is `.transcriberField(..., leadingSymbol: "magnifyingglass", font: 14, chrome: .bare)` inside `.transcriberListSearchBar()`. Focus shows only the caret, with no focus ring and no border. While the field holds text a gray circled x sits at its trailing edge. It empties the query and keeps the caret in the field, so the list shows everything again (`TranscriberSearchFieldLogic.cleared`). Escape empties a field that holds text, and an empty field gives the keyboard back to the list (`TranscriberSearchFieldLogic.escape`). A bar that sits inside another line, such as the Chat page's, uses `TranscriberSearchField` alone. A row that can match more than once ends its accessories with `TranscriberMatchCount.accessory(count)`, which reads "1 match" or "50 matches". Read the counts from the search index (`GlobalSearchWorker.matchSummaries`) for the ids the list shows after its filter and sort, never with a scan per row, and keep the last counts on screen until the new read lands so they do not blink while typing.
 
 The global search panel uses `TranscriberSearchBar` too. It routes the arrows, Return and Escape from its key monitor while the field has the caret, checks `TranscriberSearchFieldLogic.isComposing` first so an input method keeps its keys, and passes `onTab` so Tab never leaves the panel.
+
+### Insights page
+
+`insights-view.swift` holds `InsightsView`, `InsightsPageLogic` and `InsightsMetric`. The page draws the shared `TranscriberPaneHeader` breadcrumb form with the origin list then Insights, the period `TranscriberSegmentedControl`, refresh and Save image, the period `TranscriberStatStrip`, `TranscriberBarChart` Daily activity, `TranscriberCalendarHeatmap` Dictation streaks, the paired `TranscriberListRow` breakdowns with meter accessories, separate word chip rows, the inline All time strip, the collapsed Curiosities row and the `TranscriberActionBar` with Copy summary, Ask and Actions. The first-dictation state uses the titled `TranscriberNotice` info card. `insights-share-view.swift` holds `InsightsShareContent`, `InsightsShareRenderer` and the PNG file writer for the local Save image export.
 
 ---
 
