@@ -154,6 +154,54 @@ struct DesignTokenExportTests {
         ]
     }
 
+    /// The chart motion and chart geometry roles, exported as one Motion collection so a designer
+    /// can read the exact bklit values the charts animate with.
+    static var motion: [(name: String, value: Double)] {
+        [
+            ("reveal", TranscriberChartMotion.reveal),
+            ("barStaggerWindow", TranscriberChartMotion.barStaggerWindow),
+            ("heatmapSweep", TranscriberChartMotion.heatmapSweep),
+            ("cellSettle", TranscriberChartMotion.cellSettle),
+            ("sparklineDraw", TranscriberChartMotion.sparklineDraw),
+            ("pieTick", TranscriberChartMotion.pieTick),
+            ("morph", TranscriberChartMotion.morph),
+            ("tooltipFadeOutDelay", TranscriberChartMotion.tooltipFadeOutDelay),
+            ("tooltipFadeIn", TranscriberChartMotion.tooltipFadeIn),
+            ("reducedMotionFade", TranscriberChartMotion.reducedMotionFade),
+            ("shimmerSweep", TranscriberChartMotion.shimmerSweep),
+            ("curveX1", TranscriberChartMotion.curveX1),
+            ("curveY1", TranscriberChartMotion.curveY1),
+            ("curveX2", TranscriberChartMotion.curveX2),
+            ("curveY2", TranscriberChartMotion.curveY2),
+            ("crosshairStiffness", TranscriberChartMotion.crosshairStiffness),
+            ("crosshairDamping", TranscriberChartMotion.crosshairDamping),
+            ("tooltipStiffness", TranscriberChartMotion.tooltipStiffness),
+            ("tooltipDamping", TranscriberChartMotion.tooltipDamping),
+            ("chartPlotMargin", Double(TranscriberChartMetrics.plotMargin)),
+            ("chartPreferredAspect", TranscriberChartMetrics.preferredAspect),
+            ("chartGridDashOn", Double(TranscriberChartMetrics.gridDashOn)),
+            ("chartGridDashOff", Double(TranscriberChartMetrics.gridDashOff)),
+            ("chartGridRowCount", Double(TranscriberChartMetrics.gridRowCount)),
+            ("chartBarCornerRadius", Double(TranscriberChartMetrics.barCornerRadius)),
+            ("chartBarSlotInset", TranscriberChartMetrics.barSlotInset),
+            ("chartZeroBarHeight", Double(TranscriberChartMetrics.zeroBarHeight)),
+            ("chartDimmedOpacity", TranscriberChartMetrics.dimmedOpacity),
+            ("chartPlotHeight", Double(TranscriberChartMetrics.plotHeight)),
+            ("chartPlotHeightNarrow", Double(TranscriberChartMetrics.plotHeightNarrow)),
+            ("chartCellHeight", Double(TranscriberChartMetrics.cellHeight)),
+            ("chartCellHeightNarrow", Double(TranscriberChartMetrics.cellHeightNarrow)),
+            ("chartCellGap", Double(TranscriberChartMetrics.cellGap)),
+            ("chartCellCornerRadius", Double(TranscriberChartMetrics.cellCornerRadius)),
+            ("chartHeatmapWidth", Double(TranscriberChartMetrics.heatmapWidth)),
+            ("chartHeatmapWidthNarrow", Double(TranscriberChartMetrics.heatmapWidthNarrow)),
+            ("chartHeatmapCardWidth", Double(TranscriberChartMetrics.heatmapCardWidth)),
+            ("chartHeatmapCardHeight", Double(TranscriberChartMetrics.heatmapCardHeight)),
+            ("chartHeatmapCardHeightNarrow", Double(TranscriberChartMetrics.heatmapCardHeightNarrow)),
+            ("chartLegendSwatchSize", Double(TranscriberChartMetrics.legendSwatchSize)),
+            ("chartLegendSwatchRadius", Double(TranscriberChartMetrics.legendSwatchRadius)),
+        ]
+    }
+
     /// Colors that resolve through the app but stay outside the export, with the reason.
     static let skippedColors: [String: String] = [:]
 
@@ -263,12 +311,16 @@ struct DesignTokenExportTests {
                     ("fontWeight", .object([("$type", .string("number")), ("$value", .number(Double(style.weight)))])),
                 ]))
             }
+        let motionTokens: [(String, Node)] = motion.map { item in
+            (item.name, .object([("$type", .string("number")), ("$value", .number(item.value))]))
+        }
 
         return .object([
             ("$description", .string("Exported from app/transcriber-native/sources/transcriber-native-app/design-system/tokens by DesignTokenExportTests. Do not edit by hand: change the Swift theme and run the regenerate command the test prints.")),
             ("Primitives", .object([("color", .object(primitiveTokens))])),
             ("Roles", .object([("color", .object(roleTokens)), ("opacity", .object(opacityTokens))])),
             ("Metrics", .object(lengthGroups + [("type", .object(typeTokens))])),
+            ("Motion", .object([("chart", .object(motionTokens))])),
         ])
     }
 

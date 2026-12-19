@@ -2,7 +2,14 @@
 // MODULE: Transcriber Action Bar
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AIElementsSwift
 import SwiftUI
+
+// MARK: - 0. ACTION BAR METRICS
+/// The bar's detail-line glyph and label sizes, kept as tokens so the bar adds no raw literals.
+enum TranscriberActionBarMetrics {
+    static var detailSize: CGFloat { rem(12) }
+}
 
 // MARK: - 1. ACTION BAR
 /// The bottom edge of a list screen: a count or a toast on the left, as Raycast draws it; on the
@@ -12,6 +19,8 @@ import SwiftUI
 struct TranscriberActionBar: View {
     let title: String
     var detail: String? = nil
+    /// An optional leading glyph beside the detail line, such as a lock before a privacy note.
+    var detailSymbol: AIIconName? = nil
     var toast: String? = nil
     var toastActionLabel: String? = nil
     var onToastAction: () -> Void = {}
@@ -63,12 +72,19 @@ struct TranscriberActionBar: View {
                              actionTitle: toastActionLabel,
                              action: toastActionLabel == nil ? nil : onToastAction)
             } else {
-                Text(detail ?? title)
-                    .font(TranscriberTheme.font(size: 12, weight: .medium))
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
+                HStack(spacing: TranscriberTheme.spacing6) {
+                    if let detailSymbol {
+                        TranscriberIcon(detailSymbol, size: TranscriberTheme.glyphSmall)
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .accessibilityHidden(true)
+                    }
+                    Text(detail ?? title)
+                        .font(TranscriberTheme.font(size: TranscriberActionBarMetrics.detailSize, weight: .medium))
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
+                }
             }
             Spacer(minLength: rem(8))
             if !compact, let hintLabel, let hintShortcut {
