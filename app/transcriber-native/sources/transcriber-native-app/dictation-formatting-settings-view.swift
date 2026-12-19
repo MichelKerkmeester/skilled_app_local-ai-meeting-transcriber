@@ -28,29 +28,29 @@ struct DictationFormattingSettingsView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(16)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             Text("Set a writing style for each app.")
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textSecondary)
 
             ForEach(visibleRules) { rule in
                 DisclosureGroup(isExpanded: expansion(for: rule.bundleID)) {
-                    VStack(alignment: .leading, spacing: rem(12)) {
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                         control("Template", id: "dictation_format_preset_" + rule.bundleID)
                         Text(templateDescription(rule.formatting))
                             .font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
-                        VStack(alignment: .leading, spacing: rem(6)) {
+                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                             Text("Preview").font(TranscriberTheme.metadata()).foregroundStyle(TranscriberTheme.textSecondary)
                             Text(rule.formatting.apply(to: DictationFormattingTemplate.previewText))
                                 .font(TranscriberTheme.callout())
                                 .textSelection(.enabled)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(rem(12))
-                        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: rem(8)))
+                        .padding(TranscriberTheme.spacing12)
+                        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
 
                         DisclosureGroup("Customize style") {
-                            VStack(alignment: .leading, spacing: rem(12)) {
+                            VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                                 control("Capitalization", id: "dictation_format_case_" + rule.bundleID,
                                     description: "Lowercase includes names, acronyms and links.")
                                 control("Final period", id: "dictation_format_period_" + rule.bundleID,
@@ -58,16 +58,16 @@ struct DictationFormattingSettingsView: View {
                                 Button("Save as Template…") { templateToSave = rule }
                                     .disabled(rule.formatting == .unchanged)
                             }
-                            .padding(.top, rem(12))
+                            .padding(.top, TranscriberTheme.spacing12)
                         }
 
                         Button("Remove App", role: .destructive) {
                             controller.removeDictationFormattingApp(bundleID: rule.bundleID)
                         }.accessibilityLabel("Remove formatting for " + rule.appName)
                     }
-                    .padding(.top, rem(12))
+                    .padding(.top, TranscriberTheme.spacing12)
                 } label: {
-                    HStack(spacing: rem(12)) {
+                    HStack(spacing: TranscriberTheme.spacing12) {
                         TargetApplicationIconView(appName: rule.appName, bundleIdentifier: rule.bundleID, size: rem(28))
                             .accessibilityHidden(true)
                         Text(rule.appName).font(TranscriberTheme.body())
@@ -82,7 +82,7 @@ struct DictationFormattingSettingsView: View {
             }
 
             if !suggestions.isEmpty {
-                VStack(alignment: .leading, spacing: rem(4)) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                     Text("Most-used apps")
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textSecondary)
@@ -93,7 +93,7 @@ struct DictationFormattingSettingsView: View {
                     HStack(alignment: .top) {
                         TargetApplicationIconView(appName: suggestion.appName, bundleIdentifier: suggestion.bundleID, size: rem(28))
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: rem(4)) {
+                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                             Text(suggestion.appName).font(TranscriberTheme.body())
                             Text("\(suggestion.sessions) dictations" + (suggestion.suggestsLowercaseChat
                                 ? " · Try lowercase chat" : ""))
@@ -131,12 +131,12 @@ struct DictationFormattingSettingsView: View {
 
             if !appState.config.dictationFormattingTemplates.isEmpty {
                 DisclosureGroup("My templates (\(appState.config.dictationFormattingTemplates.count))") {
-                    VStack(alignment: .leading, spacing: rem(12)) {
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                         Text("Removing a template keeps the formatting already applied to apps.")
                             .font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
                         ForEach(appState.config.dictationFormattingTemplates) { template in
                             HStack {
-                                VStack(alignment: .leading, spacing: rem(4)) {
+                                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                                     Text(template.name).font(TranscriberTheme.font(.body).weight(.medium))
                                     Text(template.formatting.apply(to: DictationFormattingTemplate.previewText))
                                         .font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
@@ -148,7 +148,7 @@ struct DictationFormattingSettingsView: View {
                             }
                         }
                     }
-                    .padding(.top, rem(12))
+                    .padding(.top, TranscriberTheme.spacing12)
                 }
             }
 
@@ -221,7 +221,7 @@ private struct DictationFormattingTemplateSheet: View {
     @FocusState private var nameFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(16)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             Text("Save a writing template").font(TranscriberTheme.font(.title2))
             Text("Reuse this style in other apps. Each app keeps its own copy of the formatting.")
                 .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
@@ -232,8 +232,8 @@ private struct DictationFormattingTemplateSheet: View {
             Text(rule.formatting.apply(to: DictationFormattingTemplate.previewText))
                 .font(TranscriberTheme.font(.callout))
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(rem(12))
-                .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: rem(8)))
+                .padding(TranscriberTheme.spacing12)
+                .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             if let errorMessage {
                 SettingsNote(errorMessage, tone: .error)
             }
@@ -250,7 +250,7 @@ private struct DictationFormattingTemplateSheet: View {
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
-        .padding(rem(24))
+        .padding(TranscriberTheme.spacing24)
         .frame(width: rem(440))
         .background(TranscriberTheme.backgroundBase)
     }
@@ -268,7 +268,7 @@ struct DictationFormattingSetupCard: View {
            appState.config.dictationAppFormattingRules.isEmpty,
            appState.config.resolvedOnboardingUseCase.includesDictation {
             TranscriberCard(style: .raised, inset: TranscriberTheme.spacing16, fill: TranscriberTheme.surfacePrimary) {
-                VStack(alignment: .leading, spacing: rem(8)) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                     Text("Your words, formatted for each app").font(TranscriberTheme.font(.headline))
                     Text("Prefer lowercase messages or fewer final periods? Set up formatting for your most-used apps.")
                         .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
