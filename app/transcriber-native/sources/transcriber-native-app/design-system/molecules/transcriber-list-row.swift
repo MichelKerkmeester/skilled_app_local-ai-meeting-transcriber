@@ -279,14 +279,14 @@ struct TranscriberListRow: View {
         case .symbol(let name):
             TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphLarge)
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .frame(width: rem(TranscriberTheme.glyphLarge), height: rem(TranscriberTheme.glyphLarge))
+                .frame(width: TranscriberTheme.glyphLarge, height: TranscriberTheme.glyphLarge)
                 .accessibilityHidden(true)
         case .avatar(let name):
             TranscriberAvatar(name: name)
         case .swatch:
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
                 .fill(TranscriberTheme.listIron)
-                .frame(width: rem(TranscriberTheme.glyphLarge), height: rem(TranscriberTheme.glyphLarge))
+                .frame(width: TranscriberTheme.glyphLarge, height: TranscriberTheme.glyphLarge)
                 .accessibilityHidden(true)
         }
     }
