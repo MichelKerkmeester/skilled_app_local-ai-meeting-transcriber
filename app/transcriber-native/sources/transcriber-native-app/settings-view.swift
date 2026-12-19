@@ -3436,7 +3436,7 @@ struct SettingsView: View {
             }
             .padding(.top, TranscriberTheme.spacing8)
         } label: {
-            Text(SettingsMeetingsCopy.mutedAppsTitle(count: muted.count))
+            Text(muted.isEmpty ? "Muted apps" : "Muted apps (\(muted.count))")
                 .font(TranscriberTheme.body())
                 .foregroundStyle(TranscriberTheme.textPrimary)
         }
