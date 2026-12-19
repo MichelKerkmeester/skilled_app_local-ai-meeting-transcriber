@@ -62,20 +62,20 @@ struct SearchResultsView: View {
         Button {
             TranscriberMotion.perform { selectedTab = tab }
         } label: {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 Text(tab.rawValue)
-                    .font(TranscriberTheme.font(size: 13, weight: .regular))
+                    .font(TranscriberTheme.callout())
                     .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                 Text("\(count)")
-                    .font(TranscriberTheme.font(size: 11, weight: .medium))
+                    .font(TranscriberTheme.metadata())
                     .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
-                    .padding(.horizontal, rem(6))
-                    .padding(.vertical, rem(2))
+                    .padding(.horizontal, TranscriberTheme.spacing6)
+                    .padding(.vertical, SearchResultsViewMetrics.countBadgeVerticalInset)
                     .background(isSelected ? TranscriberTheme.accentSubtle : TranscriberTheme.backgroundRaised)
                     .clipShape(Capsule())
             }
-            .padding(.horizontal, rem(12))
-            .padding(.vertical, rem(8))
+            .padding(.horizontal, TranscriberTheme.spacing12)
+            .padding(.vertical, TranscriberTheme.spacing8)
             .background(isSelected ? TranscriberTheme.backgroundHover : Color.clear)
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             // An unselected tab has a clear fill, which would leave its padding unclickable.
@@ -165,7 +165,7 @@ private struct SearchDictationRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
-            VStack(alignment: .leading, spacing: rem(4)) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Text(MeetingBrowserLogic.formatStartTime(record.timestamp))
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
@@ -183,7 +183,7 @@ private struct SearchDictationRow: View {
                 )
             }
 
-            HStack(spacing: rem(2)) {
+            HStack(spacing: SearchResultsViewMetrics.rowActionSpacing) {
                 if record.computerUseTrace != nil, let onCopyTrace {
                     Button(action: onCopyTrace) {
                         TranscriberIcon(.clipboardText, size: TranscriberTheme.glyphSmall)
@@ -227,7 +227,7 @@ private struct SearchMeetingRow: View {
     @State private var isHovered = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(4)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             Text(record.title)
                 .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
@@ -323,4 +323,12 @@ private func snippetText(from text: String, highlighting query: String) -> Text 
     return Text(prefix + before).foregroundStyle(TranscriberTheme.textSecondary)
         + Text(match).bold().foregroundStyle(TranscriberTheme.accentText)
         + Text(after + suffix).foregroundStyle(TranscriberTheme.textSecondary)
+}
+
+// MARK: - 7. SEARCH RESULTS VIEW METRICS
+/// The count badge vertical inset and action row spacing beside the shared theme roles. The
+/// theme applies the window zoom when it reads a length.
+private enum SearchResultsViewMetrics {
+    static var countBadgeVerticalInset: CGFloat { rem(2) }
+    static var rowActionSpacing: CGFloat { rem(2) }
 }
