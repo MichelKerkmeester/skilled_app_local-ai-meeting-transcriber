@@ -261,6 +261,9 @@ readonly TEST_FILTERS=(
   TranscriberDarkOnlyAppearanceTests
   TranscriberNeutralAccentTests
   MarkdownEditorZoomTests
+  NotesBlockEditorSpikeTests
+  NotesBlockEditorTests
+  NotesMarkdownCorpusTests
   ZoomDashboardWindowTests
   ZoomSheetFitTests
   TimeTurnerFocusZoomTests
