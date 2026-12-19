@@ -121,8 +121,7 @@ struct FeedbackCapturePillContent: View {
             }
             Spacer(minLength: FeedbackCapturePillMetrics.actionSpacing)
             ForEach(presentation.actions, id: \.role) { action in
-                actionButton(action)
-                    .frame(minWidth: FeedbackCapturePillMetrics.actionReservedWidth)
+                actionButton(action, reservedWidth: FeedbackCapturePillMetrics.actionReservedWidth)
             }
         }
     }
@@ -147,7 +146,7 @@ struct FeedbackCapturePillContent: View {
     }
 
     @ViewBuilder
-    private func actionButton(_ action: FeedbackCapturePillLogic.Action?) -> some View {
+    private func actionButton(_ action: FeedbackCapturePillLogic.Action?, reservedWidth: CGFloat? = nil) -> some View {
         if let action {
             let kind: TranscriberButtonStyle.Kind = {
                 switch action.kind {
@@ -156,13 +155,17 @@ struct FeedbackCapturePillContent: View {
                 case .quiet: return .quiet
                 }
             }()
-            Button(action.label) {
+            Button {
                 perform(action.role)
+            } label: {
+                Text(action.label)
+                    .font(TranscriberTheme.fixed.font(size: FeedbackCapturePillMetrics.detailSize, weight: .medium))
+                    .padding(.horizontal, reservedWidth == nil ? 0 : TranscriberTheme.fixed.spacing8)
+                    .frame(minWidth: reservedWidth, minHeight: FeedbackCapturePillMetrics.actionHeight)
+                    .contentShape(Rectangle())
             }
             .disabled(!action.isEnabled)
             .buttonStyle(.transcriber(kind, size: .compact, shape: .capsule))
-            .font(TranscriberTheme.fixed.font(size: FeedbackCapturePillMetrics.detailSize, weight: .medium))
-            .frame(minHeight: FeedbackCapturePillMetrics.actionHeight)
             .accessibilityLabel(action.label)
         }
     }
