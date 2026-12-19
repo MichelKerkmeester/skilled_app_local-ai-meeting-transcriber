@@ -59,7 +59,7 @@ The allowed start builds an `AgentTerminalLaunchPlan`: a login shell (`-l -i`) i
 | `transcriber-native/sources/transcriber-native-app/agent-terminal-view.swift` | Handler | line 91: endForPrivateMode ends a running shell when private mode turns on |
 | `transcriber-native/sources/transcriber-native-app/agent-terminal-launch-plan.swift` | Shared | line 52: make builds the login shell plan and refuses a missing folder |
 | `transcriber-native/sources/transcriber-core/content-privacy.swift` | Shared | line 12: didChangeNotification posts every real change of the private mode |
-| `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | line 861: sidebarItemVisible hides the Terminal row in the full sidebar while private mode is on |
+| `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | line 708: sidebarItemVisible hides the Terminal row in the full sidebar while private mode is on |
 
 ### Validation And Tests
 

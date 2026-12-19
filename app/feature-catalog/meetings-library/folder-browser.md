@@ -62,7 +62,7 @@ The views live in `meetings-folder-browser.swift` and `transcriber-person-card.s
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1403: folderBrowserPage draws the header, search row, views and preview pane |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2146: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2472: personLinks builds each person's card, People route, filter and rename |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7127: openFolderBrowser moves the browser and keeps the selected folder in step |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 6913: openFolderBrowser moves the browser and keeps the selected folder in step |
 | `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | line 398: meetingsSection draws one Meetings row with no folder rows under it |
 
 ### Validation And Tests

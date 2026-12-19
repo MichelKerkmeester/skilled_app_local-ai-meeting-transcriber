@@ -25,10 +25,6 @@ struct OnboardingView: View {
     @State private var isSigningInChatGPT = false
     @State private var chatGPTSignInDone = false
     @State private var chatGPTSignInError: String?
-    @State private var isSigningInOpenRouter = false
-    @State private var openRouterSignInDone = false
-    @State private var openRouterSignInError: String?
-    @State private var isEnteringOpenRouterAPIKey = false
     @State private var claudeCodeAuthStatus: ClaudeCodeAuthenticationStatus?
     @State private var claudeCodeSignInError: String?
     @State private var isWaitingForClaudeCodeSignIn = false
@@ -1756,10 +1752,6 @@ struct OnboardingView: View {
                         apiKey = ""
                     }
                 }
-                providerTab("OpenRouter", selected: summaryBackend == .openRouter) {
-                    summaryBackend = .openRouter
-                    apiKey = ""
-                }
                 providerTab("Ollama", selected: summaryBackend == .ollama) {
                     summaryBackend = .ollama
                     apiKey = ""
@@ -1906,80 +1898,6 @@ struct OnboardingView: View {
                         Text("No authentication required")
                             .font(TranscriberTheme.font(size: 11))
                             .foregroundStyle(TranscriberTheme.successText)
-                    }
-                }
-            } else if summaryBackend == .openRouter {
-                Text("Connect OpenRouter in your browser. \(AppIdentity.displayName) receives a dedicated API key after you approve access.")
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .multilineTextAlignment(.center)
-
-                if appState.isOpenRouterAuthenticated || openRouterSignInDone {
-                    HStack(spacing: rem(6)) {
-                        TranscriberIcon(.shareNetwork, size: TranscriberTheme.glyphMedium)
-                        Text("OpenRouter connected")
-                            .font(TranscriberTheme.font(size: 13, weight: .medium))
-                    }
-                    .foregroundStyle(TranscriberTheme.onSuccess)
-                    .padding(.horizontal, rem(16))
-                    .padding(.vertical, rem(8))
-                    .background(TranscriberTheme.success)
-                    .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-                } else if isSigningInOpenRouter {
-                    HStack(spacing: rem(8)) {
-                        ProgressView()
-                            .controlSize(TranscriberTheme.controlSize(.small))
-                        Text("Connecting...")
-                            .font(TranscriberTheme.font(size: 12))
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                    }
-                    .padding(.horizontal, rem(16))
-                    .padding(.vertical, rem(8))
-                } else {
-                    Button {
-                        isSigningInOpenRouter = true
-                        openRouterSignInError = nil
-                        apiKey = ""
-                        isEnteringOpenRouterAPIKey = false
-                        Task {
-                            let error = await controller.signInWithOpenRouter()
-                            isSigningInOpenRouter = false
-                            openRouterSignInDone = OpenRouterAuthManager.shared.isAuthenticated
-                            openRouterSignInError = error
-                        }
-                    } label: {
-                        HStack(spacing: rem(6)) {
-                            TranscriberIcon(.shareNetwork, size: TranscriberTheme.glyphMedium)
-                            Text("Connect OpenRouter")
-                                .font(TranscriberTheme.font(size: 13, weight: .medium))
-                        }
-                        .padding(.horizontal, rem(16))
-                        .padding(.vertical, rem(8))
-                    }
-                    .buttonStyle(.transcriber(.primary))
-
-                    Button(isEnteringOpenRouterAPIKey ? "Cancel manual key" : "Enter API key manually") {
-                        isEnteringOpenRouterAPIKey.toggle()
-                        apiKey = ""
-                        openRouterSignInError = nil
-                    }
-                    .buttonStyle(.link)
-                    .font(TranscriberTheme.font(size: 11))
-
-                    if isEnteringOpenRouterAPIKey {
-                        PastableSecureField(
-                            text: apiKey,
-                            placeholder: "sk-or-...",
-                            onChange: { apiKey = $0 }
-                        )
-                        .frame(width: rem(320), height: rem(28))
-                    }
-
-                    if let openRouterSignInError {
-                        Text(openRouterSignInError)
-                            .font(TranscriberTheme.font(size: 11))
-                            .foregroundStyle(TranscriberTheme.destructiveText)
-                            .lineLimit(2)
                     }
                 }
             } else {

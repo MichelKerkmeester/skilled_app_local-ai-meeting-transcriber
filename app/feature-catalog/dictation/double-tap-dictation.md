@@ -35,7 +35,7 @@ The "Hands-Free Mode" section holds the `double_tap_dictation` switch. The setti
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2359: enableDoubleTapDictation stores the switch that the controller copies to each monitor |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2208: enableDoubleTapDictation stores the switch that the controller copies to each monitor |
 | `transcriber-native/sources/transcriber-native-app/hotkey-monitor.swift` | Handler | Detects the second tap inside doubleTapWindow and runs the hands-free start and stop |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | Applies enableDoubleTapDictation to the dictation, Quill and computer use monitors |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | Defines the `double_tap_dictation` switch with the label "Double tap dictation" |

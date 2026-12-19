@@ -35,8 +35,8 @@ The `summarize` function of `MeetingSummaryClient` passes the value to `template
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Shared | line 242: templateSnapshot appends the language sentence to the template prompt |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2433: meetingSummaryOutputLanguage declares the key and its decoding |
+| `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Shared | line 240: templateSnapshot appends the language sentence to the template prompt |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2280: meetingSummaryOutputLanguage declares the key and its decoding |
 | `transcriber-native/sources/transcriber-native-app/config-store.swift` | Shared | Reads and writes `config.json` |
 
 ### Validation And Tests

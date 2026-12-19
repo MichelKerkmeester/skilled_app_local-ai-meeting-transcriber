@@ -39,8 +39,8 @@ A follow-up becomes a to-do when the recap is saved, and `TimeTurnerTaskReconcil
 | `transcriber-native/sources/transcriber-native-app/time-turner-recap-store.swift` | Shared | line 337: Todo holds one to-do with its recap key and reminder fields |
 | `transcriber-native/sources/transcriber-native-app/time-turner-recap-store.swift` | Shared | line 66: TimeTurnerRecapStore reads and writes the to-do rows |
 | `transcriber-native/sources/transcriber-native-app/time-turner-task-reconciliation.swift` | Shared | line 11: TimeTurnerTaskReconciliation matches a follow-up to an existing task |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 398: timeTurnerFocusedTodo marks the to-do the current navigation highlights |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 12149: checkTodoReminders posts the reminder when one comes due |
+| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 383: timeTurnerFocusedTodo marks the to-do the current navigation highlights |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 11916: checkTodoReminders posts the reminder when one comes due |
 
 ### Validation And Tests
 

@@ -48,13 +48,13 @@ The samples live in the local tables alone. They never enter the iCloud sync rec
 | `transcriber-native/sources/transcriber-native-app/speaker-identity-capture.swift` | Shared | line 37: SpeakerIdentityCapture picks the labels of a finished meeting that get a sample and writes them with the names they match |
 | `transcriber-native/sources/transcriber-native-app/speaker-print-accumulator.swift` | Shared | line 12: SpeakerPrintAccumulator folds the diarized segments of one voice into a single centroid with its longest span |
 | `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 357: insertSpeakerCapture writes the samples and the names in one transaction and skips a vector that cannot describe a voice |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 11060: captureSpeakerIdentity runs the capture once the meeting row is saved |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10827: captureSpeakerIdentity runs the capture once the meeting row is saved |
 | `transcriber-native/sources/transcriber-native-app/speaker-stop-naming.swift` | Shared | line 21: captureThenName shows the names a save would apply and writes nothing |
 | `transcriber-native/sources/transcriber-native-app/speaker-resume-labels.swift` | Shared | line 24: setApart moves the labels of a resumed session past the earlier ones and keeps an earlier label only for a voice that matches |
 | `transcriber-native/sources/transcriber-native-app/audio-file-import-controller.swift` | Handler | Captures the voices of an imported file on the "mixed" route after the import saves the meeting |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 1148: meetingTranscriptionSettingsSection holds the "Remember voices" row and its description |
+| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 1112: meetingTranscriptionSettingsSection holds the "Remember voices" row and its description |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Defines the "speaker_voice_memory" setting with its two choices and the manual-only restriction |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2518: speakerVoiceMemoryEnabled is the stored switch and starts at true |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2364: speakerVoiceMemoryEnabled is the stored switch and starts at true |
 | `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 4030: deleteMeeting drops the speaker rows of one meeting, and clearMeetings at line 4114 drops the speaker rows of every meeting |
 
 ### Validation And Tests

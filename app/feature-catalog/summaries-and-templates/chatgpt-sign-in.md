@@ -56,4 +56,3 @@ transcriber starts a local callback listener for the browser and stops waiting a
 
 Related references:
 - [summary-backend.md](summary-backend.md) - Chooses ChatGPT as the summary service
-- [openrouter-connect.md](openrouter-connect.md) - Connects another hosted account

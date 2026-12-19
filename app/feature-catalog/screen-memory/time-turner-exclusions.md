@@ -41,10 +41,10 @@ The Time Turner menu offers an item that starts with "Exclude" and names the fro
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 593: excludeTimeTurnerApp adds the frontmost app bundle to the exclusion list |
+| `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 570: excludeTimeTurnerApp adds the frontmost app bundle to the exclusion list |
 | `transcriber-native/sources/transcriber-native-app/visual-memory-controller.swift` | Handler | parses `timeTurnerExcludedApps` and skips a matching frontmost app |
 | `transcriber-native/sources/transcriber-native-app/time-turner-settings-view.swift` | Handler | line 138: saveExclusions writes the edited exclusion list |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2496: timeTurnerExcludedApps stores the comma separated bundle identifiers |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2342: timeTurnerExcludedApps stores the comma separated bundle identifiers |
 
 ### Validation And Tests
 

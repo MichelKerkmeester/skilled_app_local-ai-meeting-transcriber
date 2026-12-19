@@ -44,7 +44,7 @@ The helper asks in two stages: the first word alone with `maxTokens` 4, then the
 | `transcriber-native/sources/transcriber-native-app/cotypist-shaper.swift` | Shared | line 15: CotypistShaper applies the first-word gate, the word limit and the trim rule |
 | `transcriber-native/sources/transcriber-native-app/cotypist-service.swift` | Handler | Builds the thresholds per request and sets the token budget |
 | `transcriber-native/sources/transcriber-native-app/cotypist-engine.swift` | Shared | line 131: firstWordGate maps the frequency setting to a minimum first-word log-probability |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2222: CotypistSuggestionLength sets `maxWords` for each choice |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2072: CotypistSuggestionLength sets `maxWords` for each choice |
 | `cotypist-input-method/CotypistController.m` | Handler | Sends the first-word request and then the full one |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Draws the "Suggestion length" and "How often to suggest" rows |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Declares `cotypist_length` and `cotypist_frequency` in the shared catalog |

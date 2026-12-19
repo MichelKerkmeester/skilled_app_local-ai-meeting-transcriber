@@ -35,7 +35,7 @@ The Ollama summary request uses `ollamaSummaryTimeout` and the title request use
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2411: ollamaURL declares the server address with its default |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2258: ollamaURL declares the server address with its default |
 | `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Shared | Sends notes to Ollama and LM Studio and builds the LM Studio endpoint |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Shows the "Ollama URL" and "LM Studio URL" rows in the "Meeting summaries" section |
 
