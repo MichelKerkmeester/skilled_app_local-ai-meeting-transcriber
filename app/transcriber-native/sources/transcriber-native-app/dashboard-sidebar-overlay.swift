@@ -36,7 +36,7 @@ struct DashboardSidebarOverlay<SidebarContent: View>: View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 if isOpen {
-                    Color.black.opacity(DashboardSidebarOverlayMetrics.scrimOpacity)
+                    TranscriberTheme.shadow.opacity(DashboardSidebarOverlayMetrics.scrimOpacity)
                         .accessibilityHidden(true)
                         .allowsHitTesting(false)
                         .transition(.opacity)
@@ -76,12 +76,12 @@ struct DashboardSidebarOverlay<SidebarContent: View>: View {
             }
             .overlay(alignment: .top) {
                 Rectangle()
-                    .fill(Color.white.opacity(TranscriberListMetrics.topHighlightOpacity))
+                    .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
                     .frame(height: 1)
                     .allowsHitTesting(false)
             }
             .shadow(
-                color: Color.black.opacity(DashboardSidebarOverlayMetrics.shadowOpacity),
+                color: TranscriberTheme.shadow.opacity(DashboardSidebarOverlayMetrics.shadowOpacity),
                 radius: rem(DashboardSidebarOverlayMetrics.shadowRadius),
                 x: 0,
                 y: rem(DashboardSidebarOverlayMetrics.shadowOffsetY)
