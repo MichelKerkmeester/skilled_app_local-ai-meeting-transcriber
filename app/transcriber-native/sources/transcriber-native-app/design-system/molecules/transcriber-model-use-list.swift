@@ -59,7 +59,7 @@ struct TranscriberModelUseList: View {
         let content = HStack(spacing: TranscriberTheme.spacing8) {
             TranscriberStoredIcon(symbol: use.symbol, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .frame(width: rem(16))
+                .frame(width: TranscriberTheme.spacing16)
                 .accessibilityHidden(true)
             Text(use.title)
                 .font(TranscriberTheme.body())

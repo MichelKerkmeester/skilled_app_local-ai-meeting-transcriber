@@ -1523,7 +1523,7 @@ struct ModelsView: View {
             Text("Shared download · features")
                 .font(TranscriberTheme.sectionHeading())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-            TranscriberModelUseList(uses: ModelsUseLogic.listUses(uses))
+            TranscriberModelUseList(uses: uses)
             SettingsDivider()
             Text(ModelsRemovalPolicy.removeTitle)
                 .font(TranscriberTheme.captionMedium())
