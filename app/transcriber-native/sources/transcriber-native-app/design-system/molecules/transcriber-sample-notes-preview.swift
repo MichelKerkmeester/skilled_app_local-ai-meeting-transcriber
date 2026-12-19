@@ -63,7 +63,7 @@ struct TranscriberSampleNotesPreview: View {
                                 .monospacedDigit()
                         }
                     }
-                    avatarStack
+                    TranscriberAvatarStack(decorativeNames: content.attendees)
                     Text(content.attendeeLine)
                         .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.textSecondary)
@@ -139,18 +139,6 @@ struct TranscriberSampleNotesPreview: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Sample notes: \(content.title)")
-    }
-
-    private var avatarStack: some View {
-        HStack(spacing: rem(-6)) {
-            ForEach(Array(content.attendees.prefix(3).enumerated()), id: \.offset) { _, name in
-                TranscriberAvatar(name: name, size: 22, fontSize: 9)
-                    .overlay {
-                        Circle().strokeBorder(TranscriberTheme.backgroundRaised, lineWidth: 1)
-                    }
-            }
-        }
-        .accessibilityHidden(true)
     }
 
     @ViewBuilder

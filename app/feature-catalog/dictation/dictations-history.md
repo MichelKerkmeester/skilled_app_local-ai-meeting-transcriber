@@ -42,7 +42,7 @@ The Matches board governs the page. The date filter is a labelled chip beside Al
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/dictations-view.swift` | Handler | line 12: DictationsView declares the search row, the figure line, the rows, the empty state and the bar content |
 | `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 72: ActivityListLogic builds the one-line row of a dictation and groups rows by day |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 343: ActivityActionLogic lists copy, paste, details, trace copy and delete |
+| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 330: ActivityActionLogic lists copy, paste, details, trace copy and delete |
 | `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 18: ActivityListModel runs the keys, the actions and the delete confirmation |
 | `transcriber-native/sources/transcriber-native-app/dictation-row-view.swift` | Handler | line 37: DictationDetailView shows the whole text and the computer use trace under a row |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `loadMoreDictations`, `searchDictations`, `filterDictations`, `deleteDictation` and `pasteToFrontApp` page, search, filter, remove and paste rows |

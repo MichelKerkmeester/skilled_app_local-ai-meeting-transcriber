@@ -98,28 +98,53 @@ struct TranscriberPersonLink {
 
 // MARK: - 4. AVATAR STACK
 /// Up to three overlapping initials avatars and a +N count. Each avatar is its own person
-/// trigger, so the card belongs to the face under the pointer.
+/// trigger, so the card belongs to the face under the pointer. The decorative reading variant
+/// draws the same overlapping initials on the shared metrics without triggers or a count.
 struct TranscriberAvatarStack: View {
-    let links: [TranscriberPersonLink]
-    let meetingID: Int64
+    private enum People {
+        case links([TranscriberPersonLink], meetingID: Int64)
+        case decorative([String])
+    }
+
+    private let people: People
+
+    init(links: [TranscriberPersonLink], meetingID: Int64) {
+        people = .links(links, meetingID: meetingID)
+    }
+
+    init(decorativeNames: [String]) {
+        people = .decorative(decorativeNames)
+    }
 
     /// How many people the +N count stands for.
     static func overflow(_ count: Int) -> Int { max(0, count - TranscriberBrowserMetrics.avatarLimit) }
 
     var body: some View {
         HStack(spacing: -rem(TranscriberBrowserMetrics.overlap)) {
-            ForEach(Array(links.prefix(TranscriberBrowserMetrics.avatarLimit).enumerated()),
-                    id: \.element.person.participantIdentifier) { index, link in
-                TranscriberPersonTrigger(link: link, triggerID: Self.triggerID(meetingID: meetingID, index: index))
-            }
-            let extra = Self.overflow(links.count)
-            if extra > 0 {
-                Text("+\(extra)").font(TranscriberTheme.metadata())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .frame(width: rem(TranscriberBrowserMetrics.avatar), height: rem(TranscriberBrowserMetrics.avatar))
-                    .background(TranscriberTheme.backgroundRaised, in: Circle())
-                    .accessibilityLabel("\(extra) more people")
-                    .help(links.dropFirst(TranscriberBrowserMetrics.avatarLimit).map { $0.person.displayName }.joined(separator: ", "))
+            switch people {
+            case .links(let links, let meetingID):
+                ForEach(Array(links.prefix(TranscriberBrowserMetrics.avatarLimit).enumerated()),
+                        id: \.element.person.participantIdentifier) { index, link in
+                    TranscriberPersonTrigger(link: link, triggerID: Self.triggerID(meetingID: meetingID, index: index))
+                }
+                let extra = Self.overflow(links.count)
+                if extra > 0 {
+                    Text("+\(extra)").font(TranscriberTheme.metadata())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .frame(width: rem(TranscriberBrowserMetrics.avatar), height: rem(TranscriberBrowserMetrics.avatar))
+                        .background(TranscriberTheme.backgroundRaised, in: Circle())
+                        .accessibilityLabel("\(extra) more people")
+                        .help(links.dropFirst(TranscriberBrowserMetrics.avatarLimit).map { $0.person.displayName }.joined(separator: ", "))
+                }
+            case .decorative(let names):
+                ForEach(Array(names.prefix(TranscriberBrowserMetrics.avatarLimit).enumerated()), id: \.offset) { _, name in
+                    TranscriberAvatar(name: name, size: TranscriberBrowserMetrics.avatar)
+                        .overlay {
+                            Circle().strokeBorder(TranscriberTheme.backgroundRaised,
+                                                  lineWidth: TranscriberListMetrics.actionPanelHairline)
+                        }
+                }
+                .accessibilityHidden(true)
             }
         }
     }

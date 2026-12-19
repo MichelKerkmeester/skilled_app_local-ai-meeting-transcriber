@@ -44,7 +44,7 @@ Adding trims whitespace and drops duplicates that differ only by case. `normaliz
 | `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 273: canonicalTag reuses an existing tag spelling |
 | `transcriber-native/sources/transcriber-core/custom-word-metadata.swift` | Shared | line 8: normalizedTags cleans and deduplicates tags |
 | `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 1299: DictionaryTableRow opens the tag editor from its Tags cell |
-| `transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift` | Shared | line 525: DictionaryActionIDs keeps the ids of the panel's tag pages apart from any tag name |
+| `transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift` | Shared | line 518: DictionaryActionIDs keeps the ids of the panel's tag pages apart from any tag name |
 
 ### Validation And Tests
 

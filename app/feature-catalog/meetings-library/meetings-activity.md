@@ -50,10 +50,10 @@ The search bar is the shared `TranscriberSearchBar`: only the caret on focus, no
 | `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 11: DashboardTab.restored opens Meetings for a stored or typed Timeline name |
 | `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 14: ActivityShortcuts names the list keys |
 | `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 72: ActivityListLogic builds one row per activity and groups rows by day |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 343: ActivityActionLogic lists the actions of a row |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 416: ActivityKeyLogic routes the list keys |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 463: ActivityStatsLogic writes the figures of the gray line |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 523: ActivityNotice picks the notice of the action bar |
+| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 330: ActivityActionLogic lists the actions of a row |
+| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 403: ActivityKeyLogic routes the list keys |
+| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 450: ActivityStatsLogic writes the figures of the gray line |
+| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 510: ActivityNotice picks the notice of the action bar |
 | `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 18: ActivityListModel keeps the selection, the panel, the toast and the delete confirmation |
 | `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 144: ActivityRowView draws one row and its details |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `searchTimeline`, `loadMoreTimelineEntries`, `filterTimeline` and `pasteToFrontApp` fill, filter and paste |
