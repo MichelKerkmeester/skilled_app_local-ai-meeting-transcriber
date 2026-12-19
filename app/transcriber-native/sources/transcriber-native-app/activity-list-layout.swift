@@ -367,12 +367,12 @@ struct ActivityStatsLine: View {
     let onSelect: (InsightsSection) -> Void
 
     var body: some View {
-        HStack(spacing: rem(16)) {
+        HStack(spacing: TranscriberTheme.spacing16) {
             ForEach(Array(stats.enumerated()), id: \.offset) { _, stat in
                 Button { onSelect(stat.section) } label: {
                     (Text(stat.value).foregroundStyle(TranscriberTheme.textPrimary).fontWeight(.medium)
                         + Text(" \(stat.label)").foregroundStyle(TranscriberTheme.textTertiary))
-                        .font(TranscriberTheme.font(size: 12))
+                        .font(TranscriberTheme.caption())
                         .monospacedDigit()
                         .lineLimit(1)
                         .contentShape(Rectangle())
