@@ -1,23 +1,27 @@
 {
+  "level": "2",
   "specFolder": "system/010-app-fork-improvements/061-component-library",
-  "description": "Transcriber component library and design system setup",
+  "description": "The Transcriber fork already has a token file (`transcriber-theme.swift`) and a shared style layer (`transcriber-control-styles.swift`",
   "keywords": [
     "transcriber",
-    "component",
-    "library",
-    "design",
-    "system",
-    "setup"
+    "fork",
+    "already",
+    "token",
+    "file",
+    "transcriber-theme",
+    "swift",
+    "shared",
+    "style",
+    "layer",
+    "transcriber-control-styles"
   ],
-  "lastUpdated": "2026-12-13T16:50:10.681Z",
+  "lastUpdated": "2026-12-19T10:46:23.162Z",
   "specId": "061",
   "folderSlug": "component-library",
   "parentChain": [
-    "personal",
-    "transcriber",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }
