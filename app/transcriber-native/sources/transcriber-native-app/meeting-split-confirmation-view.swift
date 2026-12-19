@@ -15,7 +15,7 @@ struct MeetingSplitConfirmationView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            VStack(alignment: .leading, spacing: rem(4)) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Text("Split recording?")
                     .font(TranscriberTheme.title2())
                     .foregroundStyle(TranscriberTheme.textPrimary)
@@ -60,7 +60,7 @@ struct MeetingSplitConfirmationView: View {
                     Task { await confirm() }
                 } label: {
                     Text(isApplying ? "Splitting…" : "Split into \(plan.segmentCount)")
-                        .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                        .font(TranscriberTheme.captionSemibold())
                         .padding(.horizontal, TranscriberTheme.spacing12)
                         .frame(minHeight: rem(28))
                 }
