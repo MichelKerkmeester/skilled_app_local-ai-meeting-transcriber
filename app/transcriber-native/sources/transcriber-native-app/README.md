@@ -103,6 +103,7 @@ The tree shows the main entries. The folder holds more files than it lists.
 | `design-system/tokens/transcriber-theme.swift` | Defines `TranscriberTheme` colors, chart roles and text styles, `TranscriberChartMotion` and `TranscriberChartMetrics` for the bklit chart motion and geometry, plus the one dark appearance name. |
 | `design-system/molecules/transcriber-stat-strip.swift` | Defines `TranscriberStatStrip`, the period cells and the inline All time strip. |
 | `design-system/molecules/transcriber-flow-layout.swift` | Defines `WordFlowLayout`, the wrapping flow layout for word and filter chips. |
+| `design-system/molecules/transcriber-date-formatting.swift` | Defines `TranscriberDateFormatting`, the shared month, weekday, duration and day text rules. |
 | `design-system/organisms/transcriber-bar-chart.swift` | Defines `TranscriberBarChart` and `TranscriberBarChartLogic`, the shared bar chart with aggregation, domain, ticks, hover and morph. |
 | `design-system/organisms/transcriber-calendar-heatmap.swift` | Defines `TranscriberCalendarHeatmap`, `TranscriberCalendarHeatmapLogic` and `TranscriberCalendarHeatmapLegend`, the numbered calendar heatmap. |
 | `transcriber-page-layout.swift` | Defines `PageTitle`, `PageHeader` and `transcriberPage`, the shared page column. |
@@ -166,7 +167,7 @@ The global search panel uses `TranscriberSearchBar` too. It routes the arrows, R
 
 ### Insights page
 
-`insights-view.swift` holds `InsightsView`, `InsightsPageLogic` and `InsightsMetric`. The page draws the shared `TranscriberPaneHeader` breadcrumb form with the origin list then Insights, the period `TranscriberSegmentedControl`, refresh and Save image, the period `TranscriberStatStrip`, `TranscriberBarChart` Daily activity, `TranscriberCalendarHeatmap` Dictation streaks, the paired `TranscriberListRow` breakdowns with meter accessories, separate word chip rows, the inline All time strip, the collapsed Curiosities row and the `TranscriberActionBar` with Copy summary, Ask and Actions. The first-dictation state uses the titled `TranscriberNotice` info card. `insights-share-view.swift` holds `InsightsShareContent`, `InsightsShareRenderer` and the PNG file writer for the local Save image export.
+`insights-view.swift` holds `InsightsView`, `InsightsPageLogic` and `InsightsMetric`. The page draws the shared `TranscriberPaneHeader` breadcrumb form with the origin list then Insights, the period `TranscriberSegmentedControl`, refresh and Save image, the period `TranscriberStatStrip`, `TranscriberBarChart` Daily activity, `TranscriberCalendarHeatmap` Dictation streaks, the paired `TranscriberListRow` breakdowns with meter accessories, separate word chip rows, the inline All time strip, the collapsed Curiosities row and the `TranscriberActionBar` with Copy summary, Ask and Actions. The first-dictation state uses the titled `TranscriberNotice` info card. `insights-share-view.swift` holds `InsightsShareContent`, `InsightsShareRenderer` and the PNG file writer for the local Save image export, which ranks meeting types anonymously with no template names.
 
 ---
 

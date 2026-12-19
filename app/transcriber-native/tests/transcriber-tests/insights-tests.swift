@@ -874,7 +874,7 @@ struct InsightsTests {
         for week in weeks {
             for column in 0..<7 {
                 if let day = week[column] {
-                    #expect(TranscriberCalendarHeatmapLogic.columnIndex(for: day.date, calendar: calendar) == column)
+                    #expect(TranscriberDateFormatting.columnIndex(for: day.date, calendar: calendar) == column)
                 }
             }
         }
@@ -887,8 +887,8 @@ struct InsightsTests {
         calendar.firstWeekday = 1
         let sunday = calendar.date(from: DateComponents(year: 2026, month: 6, day: 28))!
         let monday = calendar.date(from: DateComponents(year: 2026, month: 6, day: 29))!
-        #expect(TranscriberCalendarHeatmapLogic.columnIndex(for: monday, calendar: calendar) == 0)
-        #expect(TranscriberCalendarHeatmapLogic.columnIndex(for: sunday, calendar: calendar) == 6)
+        #expect(TranscriberDateFormatting.columnIndex(for: monday, calendar: calendar) == 0)
+        #expect(TranscriberDateFormatting.columnIndex(for: sunday, calendar: calendar) == 6)
         let days = [TranscriberCalendarHeatmapDay(date: sunday, value: 1), TranscriberCalendarHeatmapDay(date: monday, value: 2)]
         let weeks = TranscriberCalendarHeatmapLogic.weeks(from: days, calendar: calendar)
         #expect(weeks.count == 2)

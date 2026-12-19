@@ -61,7 +61,7 @@ enum TranscriberBarChartLogic {
             case .daily:
                 key = day
             case .weekly:
-                let offset = TranscriberCalendarHeatmapLogic.columnIndex(for: day, calendar: calendar)
+                let offset = TranscriberDateFormatting.columnIndex(for: day, calendar: calendar)
                 key = calendar.date(byAdding: .day, value: -offset, to: day) ?? day
             case .monthly:
                 let parts = calendar.dateComponents([.year, .month], from: day)
@@ -187,6 +187,7 @@ enum TranscriberBarChartMetrics {
     static var xLabelArea: CGFloat { rem(24) }
     static var axisLabelSize: CGFloat { TranscriberChartMetrics.axisLabelSize }
     static var axisLabelGap: CGFloat { TranscriberChartMetrics.axisLabelGap }
+    static var axisLabelOffset: CGFloat { rem(5) }
     static var axisLabelWidth: CGFloat { rem(34) }
     static var cornerRadius: CGFloat { TranscriberChartMetrics.barCornerRadius }
     static var zeroHeight: CGFloat { TranscriberChartMetrics.zeroBarHeight }
@@ -199,7 +200,11 @@ enum TranscriberBarChartMetrics {
     static var crosshairWidth: CGFloat { rem(1) }
     static var dotSize: CGFloat { rem(8) }
     static var datePillOffset: CGFloat { rem(8) }
+    static var datePillVerticalOffset: CGFloat { rem(8) }
+    static var datePillClamp: CGFloat { rem(40) }
     static var tooltipOffset: CGFloat { rem(10) }
+    static var tooltipClamp: CGFloat { rem(80) }
+    static var tooltipVerticalInset: CGFloat { rem(18) }
     static var tooltipCornerOffset: CGFloat { rem(8) }
     static var emptyLineWidth: CGFloat { rem(1) }
     static var emptyMessageSize: CGFloat { rem(12) }
@@ -364,7 +369,7 @@ struct TranscriberBarChart: View {
                         .foregroundStyle(TranscriberTheme.chartAxisLabel)
                         .fixedSize()
                         .position(x: TranscriberBarChartMetrics.plotLeading + (CGFloat(index) + 0.5) * slotWidth,
-                                  y: TranscriberBarChartMetrics.plotTop + plotHeight + TranscriberBarChartMetrics.axisLabelGap + 5)
+                                  y: TranscriberBarChartMetrics.plotTop + plotHeight + TranscriberBarChartMetrics.axisLabelGap + TranscriberBarChartMetrics.axisLabelOffset)
                         .accessibilityHidden(true)
                 }
             }
@@ -401,12 +406,12 @@ struct TranscriberBarChart: View {
                         .padding(.vertical, TranscriberBarChartMetrics.tooltipPaddingVertical)
                         .background(TranscriberTheme.surfaceSelected, in: RoundedRectangle(cornerRadius: TranscriberBarChartMetrics.tooltipCornerRadius))
                         .fixedSize()
-                        .position(x: min(max(x, rem(40)), plotWidthTotal - rem(40)),
-                                  y: top + plotHeight + TranscriberBarChartMetrics.datePillOffset + rem(8))
+                        .position(x: min(max(x, TranscriberBarChartMetrics.datePillClamp), plotWidthTotal - TranscriberBarChartMetrics.datePillClamp),
+                                  y: top + plotHeight + TranscriberBarChartMetrics.datePillOffset + TranscriberBarChartMetrics.datePillVerticalOffset)
                         .accessibilityHidden(true)
                     tooltip(point)
-                        .position(x: min(max(x, rem(80)), plotWidthTotal - rem(80)),
-                                  y: max(rem(18), barTop - TranscriberBarChartMetrics.tooltipOffset - rem(18)))
+                        .position(x: min(max(x, TranscriberBarChartMetrics.tooltipClamp), plotWidthTotal - TranscriberBarChartMetrics.tooltipClamp),
+                                  y: max(TranscriberBarChartMetrics.tooltipVerticalInset, barTop - TranscriberBarChartMetrics.tooltipOffset - TranscriberBarChartMetrics.tooltipVerticalInset))
                         .accessibilityHidden(true)
                 }
             }
