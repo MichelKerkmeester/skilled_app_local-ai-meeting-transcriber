@@ -774,38 +774,111 @@ enum AboutAcknowledgements {
 }
 
 // MARK: - 4. ACKNOWLEDGEMENTS VIEW
+// MARK: - 4. VERSION BLOCK AND NOTICES LAYOUT
+/// One version card on the About page: the available or ready update, the version installed on
+/// this Mac and the one action that invokes the existing updater directly.
+struct AboutVersionBlock: Equatable {
+    let title: String
+    let installedLine: String
+    let updaterTitle: String?
+    let updateAvailable: Bool
+    let systemImage: String
+}
+
+enum AboutVersionLogic {
+    static let updaterTitle = "Open updater"
+
+    static func block(installedVersion: String, status: SparkleUpdateStatus) -> AboutVersionBlock {
+        let installed = "Installed on this Mac · v\(installedVersion)"
+        switch status {
+        case .available(let version):
+            return AboutVersionBlock(title: "Version \(version) is available", installedLine: installed,
+                                     updaterTitle: updaterTitle, updateAvailable: true, systemImage: "arrow.down.circle")
+        case .downloaded(let version):
+            return AboutVersionBlock(title: "Version \(version) is ready to install", installedLine: installed,
+                                     updaterTitle: updaterTitle, updateAvailable: true, systemImage: "arrow.down.circle")
+        case .installing(let version):
+            return AboutVersionBlock(title: "Installing version \(version)", installedLine: installed,
+                                     updaterTitle: updaterTitle, updateAvailable: true, systemImage: "arrow.down.circle")
+        case .upToDate:
+            return AboutVersionBlock(title: "Skilled Transcriber is up to date", installedLine: installed,
+                                     updaterTitle: nil, updateAvailable: false, systemImage: "checkmark.circle")
+        case .idle, .checking, .busy, .disabled, .failed:
+            return AboutVersionBlock(title: "Installed on this Mac", installedLine: installed,
+                                     updaterTitle: nil, updateAvailable: false, systemImage: "info.circle")
+        }
+    }
+}
+
+/// One section of the notices sheet, named in the sheet header while it is the current section
+/// and offered in the pinned jump menu.
+struct AboutNoticesSection: Identifiable, Equatable {
+    let id: String
+    let title: String
+}
+
+enum AboutNoticesLayout {
+    static let jumpTitle = "Jump to section"
+    static let doneTitle = "Done"
+    static let sections: [AboutNoticesSection] = [
+        AboutNoticesSection(id: "app-license", title: AboutAcknowledgements.appLicense.title),
+        AboutNoticesSection(id: "upstream-license", title: AboutAcknowledgements.upstreamLicense.title),
+        AboutNoticesSection(id: "third-party", title: AboutAcknowledgements.thirdPartySectionTitle),
+        AboutNoticesSection(id: AboutAcknowledgements.modelTermsSectionID, title: AboutAcknowledgements.modelTermsSectionTitle),
+    ]
+
+    /// The section the sheet header names, from the last scrolled-to anchor.
+    static func currentSection(anchor: String?) -> AboutNoticesSection {
+        guard let anchor else { return sections[0] }
+        if anchor == AboutAcknowledgements.modelTermsSectionID { return sections[3] }
+        if anchor.hasPrefix("acknowledgement-") { return sections[2] }
+        return sections.first { $0.id == anchor } ?? sections[0]
+    }
+
+    /// The jump menu's one section of section entries, printed through the shared action panel.
+    static func jumpSections() -> [TranscriberActionSection] {
+        [TranscriberActionSection(id: "notices", title: "Sections", actions: sections.map { section in
+            TranscriberAction(id: section.id, title: section.title, symbol: "doc.text")
+        })]
+    }
+}
+
 struct AboutNoticesView: View {
     @Environment(\.dismiss) private var dismiss
     let focus: AboutNoticesFocus
     @State private var expandedNotices: Set<String>
     @State private var noticeTexts: [String: String] = [:]
+    @State private var currentSectionID: String?
+    @State private var showsJumpMenu = false
 
     init(focus: AboutNoticesFocus = .top, expandedNotices: Set<String> = []) {
         self.focus = focus
         _expandedNotices = State(initialValue: expandedNotices)
     }
 
+    private var currentSection: AboutNoticesSection {
+        AboutNoticesLayout.currentSection(anchor: currentSectionID ?? focus.scrollID)
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            HStack(alignment: .firstTextBaseline) {
-                PageTitle(AboutAcknowledgements.noticesTitle)
-                Spacer()
-                // A read-only sheet: Escape closes it, as on the other Done sheets.
-                Button("Done") { dismiss() }
-                    .buttonStyle(.transcriber(.secondary))
-                    .keyboardShortcut(.cancelAction)
-            }
+        ScrollViewReader { proxy in
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
+                header(proxy: proxy)
+                if showsJumpMenu {
+                    jumpPanel(proxy: proxy)
+                }
 
-            Text(AboutAcknowledgements.noticeIntro)
-                .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+                Text(AboutAcknowledgements.noticeIntro)
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
 
-            ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing24) {
                         noticeDocument(AboutAcknowledgements.appLicense)
+                            .id("app-license")
                         noticeDocument(AboutAcknowledgements.upstreamLicense)
+                            .id("upstream-license")
 
                         noticeSection(AboutAcknowledgements.thirdPartySectionTitle) {
                             ForEach(AboutAcknowledgements.acknowledgements) { entry in
@@ -813,6 +886,7 @@ struct AboutNoticesView: View {
                                     .id(AboutNoticesFocus.anchorID(forAcknowledgement: entry.id))
                             }
                         }
+                        .id("third-party")
 
                         noticeSection(AboutAcknowledgements.modelTermsSectionTitle) {
                             ForEach(AboutAcknowledgements.modelTerms) { term in
@@ -828,16 +902,66 @@ struct AboutNoticesView: View {
                         noticeTexts = AboutAcknowledgements.bundledNoticeTexts()
                     }
                     guard let anchor = focus.scrollID else { return }
+                    currentSectionID = AboutNoticesLayout.currentSection(anchor: anchor).id
                     // Scroll after the loaded texts have laid out, so the anchor sits at the top.
                     DispatchQueue.main.async {
                         proxy.scrollTo(anchor, anchor: .top)
                     }
+                }
+                .onChange(of: currentSectionID) { _, id in
+                    guard let id else { return }
+                    currentSectionID = id
                 }
             }
         }
         .padding(TranscriberTheme.spacing24)
         .frame(minWidth: rem(620), minHeight: rem(520))
         .background(TranscriberTheme.backgroundBase)
+    }
+
+    /// The pinned header: the current section in the title, the Jump to section trigger and Done
+    /// with a comfortable target. Done stays visible while the notices scroll beneath it.
+    private func header(proxy: ScrollViewProxy) -> some View {
+        HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                Text(AboutAcknowledgements.noticesTitle)
+                    .font(TranscriberTheme.sectionHeading())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                PageTitle(currentSection.title)
+                    .accessibilityIdentifier("about.notices.currentSection")
+            }
+            Spacer(minLength: TranscriberTheme.spacing12)
+            Button(AboutNoticesLayout.jumpTitle) {
+                showsJumpMenu.toggle()
+            }
+            .buttonStyle(.transcriber(.secondary))
+            .frame(minHeight: TranscriberTheme.controlHeight)
+            .accessibilityIdentifier("about.notices.jump")
+            // A read-only sheet: Escape closes it, as on the other Done sheets.
+            Button(AboutNoticesLayout.doneTitle) { dismiss() }
+                .buttonStyle(.transcriber(.secondary))
+                .controlSize(TranscriberTheme.controlSize(.regular))
+                .frame(minHeight: TranscriberTheme.controlHeight)
+                .keyboardShortcut(.cancelAction)
+                .accessibilityLabel("Done")
+        }
+    }
+
+    /// The jump menu drawn by the shared action panel, offering every section of the notices.
+    private func jumpPanel(proxy: ScrollViewProxy) -> some View {
+        TranscriberActionPanel(sections: AboutNoticesLayout.jumpSections(),
+                          selectedID: currentSection.id,
+                          query: .constant(""),
+                          onRun: { action in
+            showsJumpMenu = false
+            guard let section = AboutNoticesLayout.sections.first(where: { $0.id == action.id }) else { return }
+            currentSectionID = section.id
+            withAnimation(.easeInOut(duration: 0.15)) {
+                proxy.scrollTo(section.id, anchor: .top)
+            }
+        })
+        .frame(maxHeight: rem(220))
+        .accessibilityIdentifier("about.notices.jumpPanel")
     }
 
     private func expansion(of resourcePath: String) -> Binding<Bool> {
@@ -949,6 +1073,8 @@ struct AboutNoticesView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// A model's terms row: the inline terms and URL plus an Open link that leaves the app, drawn
+    /// with the external link glyph so it reads apart from the inline disclosures above it.
     @ViewBuilder
     private func modelTermsRow(_ term: AboutModelTerms) -> some View {
         HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
@@ -966,12 +1092,20 @@ struct AboutNoticesView: View {
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: TranscriberTheme.spacing12)
-            Button("Open") {
+            Button {
                 if let url = URL(string: term.urlString) {
                     NSWorkspace.shared.open(url)
                 }
+            } label: {
+                HStack(spacing: TranscriberTheme.spacing4) {
+                    Text("Open")
+                    TranscriberIcon(.arrowUpRight, size: TranscriberTheme.glyphSmall)
+                }
             }
             .buttonStyle(.transcriber(.secondary))
+            .help("Opens \(term.name) terms in your browser")
+            .accessibilityLabel("Open \(term.name) terms in browser")
+            .accessibilityHint("External link, opens in your browser")
         }
         .padding(.vertical, TranscriberTheme.spacing8)
     }
