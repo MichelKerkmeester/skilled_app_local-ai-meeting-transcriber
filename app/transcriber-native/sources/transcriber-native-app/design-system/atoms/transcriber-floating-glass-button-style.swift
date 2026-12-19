@@ -40,8 +40,8 @@ private struct TranscriberFloatingGlassChrome: View {
                 .glassEffect(.regular.interactive(!reduceMotion), in: shape)
                 .overlay {
                     if isFocused {
-                        let width = m.rem(TranscriberTheme.focusRingWidth)
-                        let gap = m.rem(TranscriberTheme.focusRingGap)
+                        let width = m.focusRingWidth
+                        let gap = m.focusRingGap
                         ZStack {
                             shape.inset(by: -gap / 2)
                                 .stroke(TranscriberTheme.backgroundBase, lineWidth: gap)

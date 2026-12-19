@@ -178,8 +178,8 @@ struct TranscriberButtonChrome: View {
                 // Keyboard focus draws the shared accentText ring outside a dark gap so the
                 // silhouette clears pale primary fills and selected plates on every surface.
                 if showsFocus && isStyleEnabled {
-                    let width = m.rem(TranscriberTheme.focusRingWidth)
-                    let gap = m.rem(TranscriberTheme.focusRingGap)
+                    let width = m.focusRingWidth
+                    let gap = m.focusRingGap
                     ZStack {
                         shape.inset(by: -gap / 2)
                             .stroke(TranscriberTheme.backgroundBase, lineWidth: gap)

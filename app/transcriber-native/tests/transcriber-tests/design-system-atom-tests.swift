@@ -46,6 +46,20 @@ struct DesignSystemAtomTests {
         #expect(!source.contains("opacity(0.06)") && !source.contains("opacity(0.11)"))
     }
 
+    @Test("the focus ring metrics scale once at every zoom")
+    func focusRingScalesOnce() throws {
+        #expect(TranscriberMetrics.fixed.focusRingWidth == 2 && TranscriberMetrics.fixed.focusRingGap == 2)
+        #expect(TranscriberMetrics(factor: 2).focusRingWidth == 4 && TranscriberMetrics(factor: 2).focusRingGap == 4)
+        for path in [
+            "design-system/atoms/transcriber-button-style.swift",
+            "design-system/atoms/transcriber-floating-glass-button-style.swift",
+        ] {
+            let source = try String(contentsOf: Self.appSourcesURL.appendingPathComponent(path), encoding: .utf8)
+            #expect(!source.contains("m.rem(TranscriberTheme.focusRing"), "\(path) scales the focus ring twice")
+            #expect(source.contains("m.focusRingWidth") && source.contains("m.focusRingGap"))
+        }
+    }
+
     @Test("the icon button keeps a square target and the glyph ladder")
     func iconButtonSizes() {
         #expect(TranscriberIconButtonStyle.Size.compact.side == 22)
