@@ -37,13 +37,13 @@ struct TranscriberSortChip: View {
     }
 
     private var label: some View {
-        HStack(spacing: rem(5)) {
+        HStack(spacing: TranscriberSortChipMetrics.labelSpacing) {
             TranscriberIcon(.arrowsDownUp, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .accessibilityHidden(true)
             if !compact {
                 Text(title)
-                    .font(TranscriberTheme.font(size: 12, weight: .medium))
+                    .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
             }
@@ -54,7 +54,7 @@ struct TranscriberSortChip: View {
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
         }
-        .padding(.horizontal, rem(10))
+        .padding(.horizontal, TranscriberSortChipMetrics.labelHorizontalInset)
         .frame(height: rem(24))
         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .overlay {
@@ -64,4 +64,12 @@ struct TranscriberSortChip: View {
         }
         .fixedSize()
     }
+}
+
+// MARK: - TRANSCRIBER SORT CHIP METRICS
+/// Local spacing and inset for the sort chip label. The theme applies the window zoom when it
+/// reads a length.
+private enum TranscriberSortChipMetrics {
+    static var labelSpacing: CGFloat { rem(5) }
+    static var labelHorizontalInset: CGFloat { rem(10) }
 }
