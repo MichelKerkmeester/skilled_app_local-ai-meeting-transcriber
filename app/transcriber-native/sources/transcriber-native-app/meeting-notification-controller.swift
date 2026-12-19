@@ -865,7 +865,7 @@ enum MeetingNotificationCardBuilder {
         cardView.layer?.masksToBounds = true
         cardView.layer?.backgroundColor = TranscriberTheme.nsHex(TranscriberTheme.backgroundRaisedHex).withAlphaComponent(0.97).cgColor
         cardView.layer?.borderWidth = 1
-        cardView.layer?.borderColor = TranscriberTheme.nsHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(CGFloat(TranscriberTheme.opacitySubtle)).cgColor
+        cardView.layer?.borderColor = TranscriberTheme.appKitWhiteNSColor.withAlphaComponent(CGFloat(TranscriberTheme.opacitySubtle)).cgColor
         contentView.addSubview(cardView)
 
         let fraction = min(max(spec.progressFraction, 0), 1)
@@ -908,7 +908,7 @@ enum MeetingNotificationCardBuilder {
 
         let subtitleLabel = NSTextField(labelWithString: spec.subtitle)
         subtitleLabel.font = subtitleFont
-        subtitleLabel.textColor = TranscriberTheme.nsHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(0.55)
+        subtitleLabel.textColor = TranscriberTheme.appKitWhiteNSColor.withAlphaComponent(0.55)
         subtitleLabel.frame = NSRect(x: textX, y: subtitleY, width: 144, height: 16)
         cardView.addSubview(subtitleLabel)
 
@@ -993,7 +993,7 @@ enum MeetingNotificationCardBuilder {
             secondaryButton.layer?.backgroundColor = TranscriberTheme.nsHex(TranscriberTheme.surfacePrimaryHex).cgColor
             secondaryButton.layer?.cornerRadius = TranscriberTheme.cornerMedium
             secondaryButton.layer?.borderWidth = 1
-            secondaryButton.layer?.borderColor = TranscriberTheme.nsHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(TranscriberTheme.surfaceBorderAlpha).cgColor
+            secondaryButton.layer?.borderColor = TranscriberTheme.appKitWhiteNSColor.withAlphaComponent(TranscriberTheme.surfaceBorderAlpha).cgColor
             secondaryButton.isBordered = false
             MeetingNotificationController.applyTitleColor(TranscriberTheme.nsHex(TranscriberTheme.textPrimaryHex), to: secondaryButton)
             cardView.addSubview(secondaryButton)
