@@ -154,7 +154,7 @@ extension View {
     /// false for both.
     func transcriberListSearchBar(dragsWindow: Bool = true) -> some View {
         self
-            .padding(.horizontal, rem(16))
+            .padding(.horizontal, TranscriberTheme.spacing16)
             .frame(height: rem(48))
             .frame(maxWidth: .infinity)
             .transcriberWindowDragArea(dragsWindow)
@@ -180,7 +180,7 @@ extension View {
     func transcriberTopHighlight(radius: CGFloat) -> some View {
         overlay(alignment: .top) {
             Rectangle()
-                .fill(Color.white.opacity(TranscriberListMetrics.topHighlightOpacity))
+                .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
                 .frame(height: 1)
                 .allowsHitTesting(false)
         }
@@ -208,7 +208,7 @@ struct TranscriberReorderableRow: View {
     @State private var hovering = false
 
     var body: some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: TranscriberTheme.spacing6) {
             TranscriberIcon(.list, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: rem(TranscriberListMetrics.reorderHandleWidth), height: rem(TranscriberListMetrics.actionPanelRowHeight))
@@ -225,10 +225,10 @@ struct TranscriberReorderableRow: View {
                 .foregroundStyle(isChecked ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .padding(.leading, rem(2))
+                .padding(.leading, TranscriberListComponentsMetrics.rowTitleLeadingInset)
             Spacer(minLength: 0)
         }
-        .padding(.trailing, rem(8))
+        .padding(.trailing, TranscriberTheme.spacing8)
         .frame(maxWidth: .infinity, minHeight: rem(TranscriberListMetrics.actionPanelRowHeight), alignment: .leading)
         .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: hovering, radius: rem(7)))
         .overlay(alignment: .top) {
@@ -267,4 +267,11 @@ struct WindowDragStrip: NSViewRepresentable {
             window.performDrag(with: event)
         }
     }
+}
+
+// MARK: - TRANSCRIBER LIST COMPONENTS METRICS
+/// Local inset for a reorderable row's title. The theme applies the window zoom when it reads a
+/// length.
+private enum TranscriberListComponentsMetrics {
+    static var rowTitleLeadingInset: CGFloat { rem(2) }
 }
