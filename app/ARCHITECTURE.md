@@ -138,6 +138,10 @@ A streaming backend takes the second path. `StreamingDictationController` in `tr
 
 ---
 
+### Meeting page
+
+The approved meeting page is composed in `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` from the shared design system. `TranscriberPathBar` carries the trail, the 104 point header holds the title, metadata, folder chip and `TranscriberAvatarStack` with `TranscriberPersonCard`, the inset `TranscriberCard` player holds `TranscriberRecordingPlayerView`, and `TranscriberUnderlineTabs` swaps Notes and Transcript. The notes reading surface uses `TranscriberDecisionRow` and `TranscriberActionItemRow` with `TranscriberTimeLink`, the transcript uses `TranscriberTranscriptTurn` speaker gutter turns with the shared search highlight and `TranscriberMatchCount.findPosition`, the right rail is `TranscriberContextRail` from `ContextRailModel`, the live row is `TranscriberRecordingBar` and the processing banner is `TranscriberNotice` with `ProgressStatusRow`. Shared sizes live in `MeetingPageMetrics` and derived rules in `meeting-page-models.swift`. The old meetings column is gone.
+
 ## 4. RUNTIME SUBSYSTEMS
 
 **App lifecycle and controller.** `transcriber-native/sources/transcriber-native-app/app-entry.swift` holds `TranscriberAppEntry`. `transcriber-native/sources/transcriber-native-app/app-delegate.swift` holds `AppDelegate`. `TranscriberController` lives in `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift`. `AppState` lives in `transcriber-native/sources/transcriber-native-app/app-state.swift`. `RuntimePaths.resolve()` finds bundled or development resources. `ShutdownDeadline.run(seconds:)` bounds termination.

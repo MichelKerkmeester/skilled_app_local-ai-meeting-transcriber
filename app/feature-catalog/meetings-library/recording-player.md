@@ -21,6 +21,8 @@ A user meets it in the media area of a meeting, where the saved audio plays when
 
 ## 2. HOW IT WORKS
 
+On the approved meeting page the finished meeting places `MeetingRecordingPlayerView` inside the 58 point inset `TranscriberCard` player card above the tabs, with the playback controls, waveform, time readout, speed menu and space key cap. The card keeps its position and transport across the Notes and Transcript tabs. A live recording uses `TranscriberRecordingBar` for its state row instead. The owner method and its parts are documented below.
+
 The player is one raised row in the list style: the back and forward buttons around a filled Mist play button with an Iron glyph, the primary button treatment, the waveform, and a readout of the current position in white against the full duration in gray. The played part of the waveform and the playhead are Mist and the rest white at 36 percent, 3.32 to 1 on the row, so the player carries no hue: the color ledger in `design-system/styles/mapping.md` keeps Info Blue for agent activity, and coral stays with live recording. Hovering the waveform draws a thin line at the pointer, brightens the bars up to it and shows the time there; a click or drag seeks to it. The button carries `play.fill` while the audio rests and `pause.fill` while it runs.
 
 Playback runs through `AVAudioPlayer`. A timer keeps the readout and the playhead in step. When the audio reaches its end the next press starts again from the beginning.
@@ -40,9 +42,10 @@ Beside the play button sit a back button and a forward button that move the reco
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meeting-recording-player-view.swift` | Handler | line 329: MeetingRecordingPlayerView runs the transport, the waveform and the time readout |
+| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-recording-bar.swift` | Shared | line 35: TranscriberRecordingBar draws the live recording state row and controls |
 | `transcriber-native/sources/transcriber-native-app/meeting-media-view.swift` | Handler | Places the player where the saved audio plays in the meeting media area |
-| `transcriber-native/sources/transcriber-native-app/meeting-recording-player-view.swift` | Shared | line 395: MeetingPlayerLayout splits played from unplayed bars, places the pointer and words the times |
-| `transcriber-native/sources/transcriber-native-app/meeting-recording-player-view.swift` | Handler | line 367: RecordingWaveformView draws the bars, the playhead and the hover line with its time |
+| `transcriber-native/sources/transcriber-native-app/meeting-recording-player-view.swift` | Shared | line 563: MeetingPlayerLayout splits played from unplayed bars, places the pointer and words the times |
+| `transcriber-native/sources/transcriber-native-app/meeting-recording-player-view.swift` | Handler | line 617: RecordingWaveformView draws the bars, the playhead and the hover line with its time |
 | `transcriber-native/sources/transcriber-native-app/meeting-playback-model.swift` | Shared | `MeetingPlaybackModel` keeps the player, the speed and the skip target of the open recording |
 
 ### Validation And Tests

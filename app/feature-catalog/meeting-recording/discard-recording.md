@@ -51,7 +51,7 @@ A plain Stop registers a `MeetingStopInFlight` with a `MeetingStopPhase` per mee
 | `transcriber-native/sources/transcriber-native-app/meeting-discard.swift` | Shared | line 142: MeetingsMeetingActionLayout orders the Meetings panel sections |
 | `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Shared | line 854: abandonStopIfRequested throws at each gate of a discarded stop |
 | `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Shared | line 867: discard removes the temporary microphone and system audio files |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 854: meetingSections lists a meeting's actions in the shared order |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 708: meetingSections lists a meeting's actions in the shared order |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-chrome.swift` | Shared | line 234: dangerItems puts Stop and discard first in the meeting page's Delete group |
 | `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 586: StatusBarRecordingRow orders the status menu's recording rows |
 | `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | line 281: discardMeeting routes the Meeting menu item to a live or a processing discard |

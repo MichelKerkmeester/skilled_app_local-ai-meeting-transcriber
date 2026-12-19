@@ -37,8 +37,8 @@ A recording meeting answers Command-Shift-M, also from inside its notes editor, 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/markdown-rich-text-editor.swift` | Handler | line 52: MarkdownRichTextEditor wraps the text view and the command handling |
-| `transcriber-native/sources/transcriber-native-app/markdown-rich-text-editor.swift` | Handler | line 33: MeetingMark builds the clock prefix of a mark and the insertion that starts it on its own line |
+| `transcriber-native/sources/transcriber-native-app/markdown-rich-text-editor.swift` | Handler | line 53: MarkdownRichTextEditor wraps the text view and the command handling |
+| `transcriber-native/sources/transcriber-native-app/markdown-rich-text-editor.swift` | Handler | line 34: MeetingMark builds the clock prefix of a mark and the insertion that starts it on its own line |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | Provides the formatting toolbar and persists edited notes |
 | `transcriber-native/sources/transcriber-native-app/meeting-notes-view.swift` | Handler | Renders the same Markdown in read mode |
 
