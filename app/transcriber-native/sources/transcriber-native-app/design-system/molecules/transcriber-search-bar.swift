@@ -139,9 +139,9 @@ struct TranscriberSearchField: View {
         HStack(spacing: rem(6)) {
             if let keys {
                 PickerFieldBridge(text: $text, isFocused: isFocused, keys: keys, zoom: TranscriberTheme.zoom.factor)
-                    .transcriberField(placeholder, value: text, isFocused: isFocused.wrappedValue,
-                                 leadingSymbol: "magnifyingglass", font: font,
-                                 accessibilityLabel: accessibilityLabel, chrome: chrome)
+                    .transcriberPickerField(placeholder, value: text, isFocused: isFocused.wrappedValue,
+                                       leadingSymbol: "magnifyingglass", font: font,
+                                       accessibilityLabel: accessibilityLabel, chrome: chrome)
                     .accessibilityIdentifier(accessibilityIdentifier ?? "")
             } else {
                 TextField("", text: $text)
@@ -151,7 +151,7 @@ struct TranscriberSearchField: View {
                     .accessibilityIdentifier(accessibilityIdentifier ?? "")
                     .transcriberField(placeholder, value: text, isFocused: isFocused.wrappedValue,
                                  leadingSymbol: "magnifyingglass", font: font,
-                                 accessibilityLabel: accessibilityLabel, chrome: chrome)
+                                 accessibilityLabel: accessibilityLabel, chrome: .bare)
                     .background(TranscriberCaretAtEndOnFocus(isFocused: isFocused.wrappedValue).accessibilityHidden(true))
                     .onSubmit { onSubmit?() }
                     .onExitCommand {

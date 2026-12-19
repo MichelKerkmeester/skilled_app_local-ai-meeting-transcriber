@@ -104,6 +104,43 @@ extension View {
         chrome: TranscriberFieldStyle.Chrome = .boxed,
         restingText: AttributedString? = nil
     ) -> some View {
+        transcriberFieldChrome(self, placeholder: placeholder, value: value, isFocused: isFocused,
+                          isInvalid: isInvalid, leadingSymbol: leadingSymbol, trailingAligned: trailingAligned,
+                          font: font, accessibilityLabel: accessibilityLabel, chrome: chrome, restingText: restingText)
+    }
+
+    /// The same field chrome around an AppKit-backed picker field, which draws its own native
+    /// text and keeps the shared focus ring and clear button.
+    func transcriberPickerField(
+        _ placeholder: String?,
+        value: String,
+        isFocused: Bool,
+        isInvalid: Bool = false,
+        leadingSymbol: String? = nil,
+        trailingAligned: Bool = false,
+        font: Font = TranscriberTheme.body(),
+        accessibilityLabel: String? = nil,
+        chrome: TranscriberFieldStyle.Chrome = .boxed,
+        restingText: AttributedString? = nil
+    ) -> some View {
+        transcriberFieldChrome(self, placeholder: placeholder, value: value, isFocused: isFocused,
+                          isInvalid: isInvalid, leadingSymbol: leadingSymbol, trailingAligned: trailingAligned,
+                          font: font, accessibilityLabel: accessibilityLabel, chrome: chrome, restingText: restingText)
+    }
+
+    private func transcriberFieldChrome<Field: View>(
+        _ field: Field,
+        placeholder: String?,
+        value: String,
+        isFocused: Bool,
+        isInvalid: Bool,
+        leadingSymbol: String?,
+        trailingAligned: Bool,
+        font: Font,
+        accessibilityLabel: String?,
+        chrome: TranscriberFieldStyle.Chrome,
+        restingText: AttributedString?
+    ) -> some View {
         HStack(spacing: chrome == .bare ? rem(10) : TranscriberTheme.spacing4) {
             if let leadingSymbol {
                 TranscriberStoredIcon(symbol: leadingSymbol, size: chrome == .bare ? TranscriberTheme.glyphMedium : TranscriberTheme.glyphSmall)
@@ -133,7 +170,7 @@ extension View {
                 }
                 // The system focus ring never draws: a boxed field strokes its own ring and a
                 // search field shows focus with its caret alone.
-                self
+                field
                     .focusEffectDisabled()
                     .foregroundStyle(isFocused ? TranscriberFieldStyle.valueColor : Color.clear)
                     .accessibilityLabel(accessibilityLabel ?? placeholder ?? "")
