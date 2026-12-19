@@ -44,7 +44,7 @@ When a paste does not finish, `finishQuilTask` puts the message above the genera
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/quill-answer-panel.swift` | Handler | line 10: QuillAssistantView draws the answer, the question and the footer buttons |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/quill-answer-panel.swift` | Handler | line 14: QuillAssistantView draws the answer, the question and the footer buttons |
 | `transcriber-native/sources/transcriber-native-app/notch-indicator-controller.swift` | Handler | `showQuillAnswer` opens the panel and hosts the view beneath the notch |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `completeQuillAssistant` supplies the answer, the question and the dismiss action |
 | `transcriber-native/sources/transcriber-native-app/quill-assistant.swift` | Shared | Holds the conversation turns and the reply action |

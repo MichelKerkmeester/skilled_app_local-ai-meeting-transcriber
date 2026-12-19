@@ -138,7 +138,7 @@ enum TranscriberCallNoticeLogic {
         )
     }
 
-    static func undoModel(remainingSeconds: Int, undoWindow: TimeInterval) -> TranscriberCallNoticeModel {
+    static func undoModel(remainingSeconds: Int) -> TranscriberCallNoticeModel {
         TranscriberCallNoticeModel(
             kind: .undo,
             title: undoTitle,
