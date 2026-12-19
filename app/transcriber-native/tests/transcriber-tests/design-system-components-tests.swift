@@ -13,6 +13,62 @@ import Testing
 /// these need a window, so the contracts are proven headless.
 @Suite("Design system components")
 struct DesignSystemComponentsTests {
+    // MARK: - Setup steps
+
+    @Test("Setup steps model marks completed, current and shared-current rows with one count label")
+    func setupStepsRailState() {
+        let full: [TranscriberSetupStep] = [.welcome, .model, .shortcut, .permissions, .meetings, .dictationTest, .finish]
+        let permissions = TranscriberSetupStepsModel(activeSteps: full, currentStep: .permissions)
+        #expect(permissions.number(for: .welcome) == 1)
+        #expect(permissions.number(for: .finish) == 7)
+        #expect(permissions.status(for: .welcome) == .completed)
+        #expect(permissions.status(for: .shortcut) == .completed)
+        #expect(permissions.status(for: .permissions) == .current)
+        #expect(permissions.status(for: .meetings) == .current)
+        #expect(permissions.status(for: .dictationTest) == .upcoming)
+        #expect(permissions.countLabel == "4–5 of 7")
+        #expect(TranscriberSetupStepsLogic.sharedCurrentSteps(activeSteps: full, currentStep: .meetings) == [.permissions, .meetings])
+
+        let meetingsOnly = TranscriberSetupStepsModel(
+            activeSteps: [.welcome, .model, .permissions, .meetings, .finish],
+            currentStep: .meetings
+        )
+        #expect(meetingsOnly.countLabel == "3–4 of 5")
+        #expect(meetingsOnly.status(for: .model) == .completed)
+        #expect(meetingsOnly.status(for: .permissions) == .current)
+        #expect(meetingsOnly.status(for: .meetings) == .current)
+        #expect(meetingsOnly.status(for: .shortcut) == .upcoming)
+        #expect(meetingsOnly.number(for: .shortcut) == nil)
+
+        let welcome = TranscriberSetupStepsModel(activeSteps: full, currentStep: .welcome)
+        #expect(welcome.countLabel == "1 of 7")
+        #expect(welcome.status(for: .welcome) == .current)
+        #expect(welcome.status(for: .model) == .upcoming)
+        let finish = TranscriberSetupStepsModel(activeSteps: full, currentStep: .finish)
+        #expect(finish.countLabel == "7 of 7")
+        #expect(finish.status(for: .dictationTest) == .completed)
+        #expect(finish.status(for: .finish) == .current)
+        #expect(TranscriberSetupStepsLogic.statusWord(.completed) == "Completed")
+        #expect(TranscriberSetupStepsLogic.statusWord(.current) == "Current")
+        #expect(TranscriberSetupStepsLogic.statusWord(.upcoming) == "Upcoming")
+        expectSourceContains("design-system/molecules/transcriber-setup-steps.swift", [
+            "struct TranscriberSetupSteps",
+            "enum TranscriberSetupStepsLogic",
+            "struct TranscriberSetupStepsModel",
+        ])
+    }
+
+    private func expectSourceContains(_ path: String, _ needles: [String]) {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/transcriber-native-app")
+            .appendingPathComponent(path)
+        let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+        for needle in needles {
+            #expect(text.contains(needle), "\(path) lacks \(needle)")
+        }
+    }
+
     // MARK: - Segmented control
 
     @Test("Segmented control arrows move and wrap and Home and End jump to the ends")

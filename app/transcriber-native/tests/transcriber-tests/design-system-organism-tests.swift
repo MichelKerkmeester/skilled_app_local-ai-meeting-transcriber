@@ -99,4 +99,22 @@ struct DesignSystemOrganismTests {
             }
         }
     }
+
+    @Test("the setup action bar carries the 71 point onboarding footer metrics")
+    func setupActionBar() throws {
+        #expect(TranscriberActionBar.SetupMetrics.barHeight == 71)
+        #expect(TranscriberActionBar.SetupMetrics.horizontalPadding == 32)
+        #expect(TranscriberActionBar.SetupMetrics.spacing == 12)
+        #expect(TranscriberActionBar.SetupMetrics.quietSpacing == 8)
+        #expect(TranscriberActionBar.SetupMetrics.controlHeight == 32)
+        #expect(TranscriberActionBar.SetupMetrics.buttonTextSize == 13)
+        #expect(TranscriberActionBar.SetupMetrics.backArrowSize == 15)
+        #expect(TranscriberActionBar.SetupMetrics.forwardArrowSize == 16)
+        let bar = try Self.source("transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-bar.swift")
+        #expect(bar.contains("case list, setup"))
+        #expect(bar.contains("var setupLeadingLabel: String?"))
+        #expect(bar.contains("var setupQuietLabel: String?"))
+        #expect(bar.contains("var setupPrimaryLabel: String?"))
+        #expect(bar.contains("setupPrimaryShowsArrow"))
+    }
 }

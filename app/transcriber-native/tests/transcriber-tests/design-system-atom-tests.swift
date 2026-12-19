@@ -138,6 +138,25 @@ struct DesignSystemAtomTests {
         let avatar = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/transcriber-avatar.swift"), encoding: .utf8)
         #expect(avatar.contains("struct TranscriberAvatar"))
     }
+
+    @Test("the key cap preview and chip styles match the onboarding board metrics")
+    func keyCapPreviewAndChip() throws {
+        #expect(TranscriberKeyCap.Metrics.previewHeight == 56)
+        #expect(TranscriberKeyCap.Metrics.previewCornerRadius == 8)
+        #expect(TranscriberKeyCap.Metrics.previewLipHeight == 3)
+        #expect(TranscriberKeyCap.Metrics.chipCornerRadius == 6)
+        #expect(TranscriberKeyCap.Metrics.chipVerticalPadding == 3)
+        #expect(TranscriberKeyCap.Metrics.chipHorizontalPadding == 6)
+        let source = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/transcriber-key-cap.swift"), encoding: .utf8)
+        #expect(source.contains("case inline, preview, chip"))
+        #expect(source.contains("isPressed ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary"))
+        #expect(source.contains("TranscriberShortcutHint"))
+        #expect(source.contains("spaced ? shortcut.glyphs.joined(separator: \" \") : shortcut.label"))
+        let field = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/transcriber-field-style.swift"), encoding: .utf8)
+        #expect(field.contains("showsFocusRing"))
+        #expect(field.contains("leadingSymbolSize"))
+        #expect(field.contains("minHeight: minHeight.map"))
+    }
 }
 
 private extension TranscriberButtonStyle.Size {

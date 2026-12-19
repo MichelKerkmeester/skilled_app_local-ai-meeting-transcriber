@@ -40,6 +40,18 @@ enum TranscriberListMetrics {
     static let actionPanelPreviewHeight: CGFloat = 58
     /// The drag handle's slot in a reorderable row, wide enough to grab with the pointer.
     static let reorderHandleWidth: CGFloat = 20
+    /// The taller setup row used by the onboarding permission and quick-reference cards.
+    static let setupRowHeight: CGFloat = 64
+    static let setupHorizontalPadding: CGFloat = 16
+    static let setupSpacing: CGFloat = 12
+    static let setupTextSpacing: CGFloat = 2
+    static let setupTitleSize: CGFloat = 13
+    static let setupSubtitleSize: CGFloat = 12
+    static let setupAccessorySpacing: CGFloat = 8
+    static let setupStatusSpacing: CGFloat = 4
+    static let setupStatusGlyphSize: CGFloat = 15
+    static let setupStatusSize: CGFloat = 12
+    static let setupActionHeight: CGFloat = 28
 }
 
 enum TranscriberListIcon: Hashable {
@@ -60,6 +72,14 @@ enum TranscriberListAccessory: Hashable {
     case dot(TranscriberBadgeTone, label: String)
     /// A 7 point open ring in the same hue, for a status that ended, so it never reads as a live dot.
     case ring(TranscriberBadgeTone, label: String)
+    /// A trailing status label with an optional state glyph, such as a granted permission.
+    case status(String, symbol: String?, tone: TranscriberBadgeTone)
+    /// A trailing inline action button, such as a permission request.
+    case action(String)
+    /// A quiet text hint before a shortcut cap, such as Hold.
+    case hint(String)
+    /// A compact chip key cap such as a chosen dictation shortcut.
+    case keyCap(String)
 }
 
 /// The selected plate of a keyboard list: the selected surface gray with a one point white line
@@ -88,6 +108,10 @@ struct TranscriberSelectionPlate: View {
 /// One line per item: a 16 point icon, the title, an optional subtitle and the accessories on
 /// the right. A click selects, a double click or return runs the primary action.
 struct TranscriberListRow: View {
+    enum Layout: Equatable {
+        case list, setup
+    }
+
     let icon: TranscriberListIcon?
     let title: String
     var subtitle: String? = nil
@@ -109,6 +133,11 @@ struct TranscriberListRow: View {
     var titleInk: Color = TranscriberTheme.textPrimary
     let isSelected: Bool
     var accessibilityHint: String = "Open"
+    var layout: Layout = .list
+    /// A custom trailing view for the setup layout, such as a hint beside a shortcut cap.
+    var trailing: AnyView? = nil
+    /// Runs when the row's trailing action accessory is pressed.
+    var onAccessoryAction: (() -> Void)? = nil
     let onSelect: () -> Void
     let onActivate: () -> Void
     @State private var isHovering = false
@@ -117,7 +146,16 @@ struct TranscriberListRow: View {
     private var showsSelected: Bool { isSelected || forced == .selected }
     private var showsHovering: Bool { isHovering || forced == .hover || forced == .pressed }
 
+    @ViewBuilder
     var body: some View {
+        if layout == .setup {
+            setupRow
+        } else {
+            listRow
+        }
+    }
+
+    private var listRow: some View {
         HStack(spacing: rem(10)) {
             if let leadingText {
                 Text(leadingText)
@@ -181,6 +219,137 @@ struct TranscriberListRow: View {
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(.default, onActivate)
         .accessibilityHint(accessibilityHint)
+    }
+
+    private var setupContainsAction: Bool {
+        accessories.contains {
+            if case .action = $0 { return true }
+            return false
+        }
+    }
+
+    @ViewBuilder
+    private var setupRow: some View {
+        if setupContainsAction {
+            setupContent.accessibilityElement(children: .contain)
+        } else {
+            setupContent.accessibilityElement(children: .combine)
+        }
+    }
+
+    private var setupContent: some View {
+        HStack(alignment: .center, spacing: rem(TranscriberListMetrics.setupSpacing)) {
+            if let icon {
+                setupIconView(icon)
+            }
+            VStack(alignment: .leading, spacing: rem(TranscriberListMetrics.setupTextSpacing)) {
+                Text(title)
+                    .font(TranscriberTheme.font(size: TranscriberListMetrics.setupTitleSize, weight: .semibold))
+                    .foregroundStyle(titleInk)
+                    .lineLimit(1)
+                if let subtitle, !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(TranscriberTheme.font(size: TranscriberListMetrics.setupSubtitleSize))
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: rem(TranscriberListMetrics.setupAccessorySpacing))
+            if let trailing {
+                trailing
+            } else {
+                HStack(spacing: rem(TranscriberListMetrics.setupAccessorySpacing)) {
+                    ForEach(accessories, id: \.self) { accessory in
+                        setupAccessoryView(accessory)
+                    }
+                }
+                .fixedSize(horizontal: true, vertical: false)
+            }
+        }
+        .padding(.horizontal, rem(TranscriberListMetrics.setupHorizontalPadding))
+        .frame(maxWidth: .infinity, minHeight: rem(TranscriberListMetrics.setupRowHeight), alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func setupIconView(_ icon: TranscriberListIcon) -> some View {
+        switch icon {
+        case .symbol(let name):
+            TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphLarge)
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .frame(width: rem(TranscriberTheme.glyphLarge), height: rem(TranscriberTheme.glyphLarge))
+                .accessibilityHidden(true)
+        case .avatar(let name):
+            TranscriberAvatar(name: name)
+        case .swatch:
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                .fill(TranscriberTheme.listIron)
+                .frame(width: rem(TranscriberTheme.glyphLarge), height: rem(TranscriberTheme.glyphLarge))
+                .accessibilityHidden(true)
+        }
+    }
+
+    @ViewBuilder
+    private func setupAccessoryView(_ accessory: TranscriberListAccessory) -> some View {
+        switch accessory {
+        case .status(let text, let symbol, let tone):
+            setupStatusAccessory(text, symbol: symbol, tone: tone)
+        case .action(let title):
+            setupActionAccessory(title)
+        case .hint(let text):
+            setupHintAccessory(text)
+        case .keyCap(let text):
+            TranscriberKeyCap(glyph: text, style: .chip)
+        case .shortcut(let shortcut):
+            TranscriberShortcutHint(shortcut: shortcut, style: .chip, spaced: true)
+        default:
+            accessoryView(accessory)
+        }
+    }
+
+    @ViewBuilder
+    private func setupStatusAccessory(_ text: String, symbol: String?, tone: TranscriberBadgeTone) -> some View {
+        HStack(spacing: rem(TranscriberListMetrics.setupStatusSpacing)) {
+            if let symbol {
+                TranscriberStoredIcon(symbol: symbol, size: rem(TranscriberListMetrics.setupStatusGlyphSize))
+                    .foregroundStyle(Self.setupStatusColor(tone))
+                    .accessibilityHidden(true)
+            }
+            Text(text)
+                .font(TranscriberTheme.font(size: TranscriberListMetrics.setupStatusSize,
+                                      weight: tone == .success ? .semibold : .medium))
+                .foregroundStyle(tone == .success ? TranscriberTheme.successText : Self.setupStatusColor(tone))
+                .lineLimit(1)
+        }
+    }
+
+    private func setupActionAccessory(_ title: String) -> some View {
+        Button {
+            onAccessoryAction?()
+        } label: {
+            Text(title)
+                .font(TranscriberTheme.font(size: TranscriberListMetrics.setupStatusSize, weight: .semibold))
+                .padding(.horizontal, TranscriberTheme.spacing12)
+                .frame(height: rem(TranscriberListMetrics.setupActionHeight))
+        }
+        .buttonStyle(.transcriber(.secondary))
+        .fixedSize()
+    }
+
+    private func setupHintAccessory(_ text: String) -> some View {
+        Text(text)
+            .font(TranscriberTheme.font(size: TranscriberListMetrics.setupStatusSize, weight: .medium))
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .lineLimit(1)
+    }
+
+    private static func setupStatusColor(_ tone: TranscriberBadgeTone) -> Color {
+        switch tone {
+        case .success: return TranscriberTheme.successText
+        case .warning: return TranscriberTheme.warningText
+        case .destructive: return TranscriberTheme.destructiveText
+        case .accent: return TranscriberTheme.accentText
+        case .neutral: return TranscriberTheme.listAsh
+        }
     }
 
     private func titleText(_ title: String) -> Text {
@@ -250,6 +419,14 @@ struct TranscriberListRow: View {
                 .frame(width: rem(7), height: rem(7))
                 .help(label)
                 .accessibilityLabel(label)
+        case .status(let text, let symbol, let tone):
+            setupStatusAccessory(text, symbol: symbol, tone: tone)
+        case .action(let title):
+            setupActionAccessory(title)
+        case .hint(let text):
+            setupHintAccessory(text)
+        case .keyCap(let text):
+            TranscriberKeyCap(glyph: text, style: .chip)
         }
     }
 

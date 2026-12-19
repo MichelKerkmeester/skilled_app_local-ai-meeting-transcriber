@@ -102,12 +102,19 @@ extension View {
         font: Font = TranscriberTheme.body(),
         accessibilityLabel: String? = nil,
         chrome: TranscriberFieldStyle.Chrome = .boxed,
-        restingText: AttributedString? = nil
+        restingText: AttributedString? = nil,
+        leadingSymbolSize: CGFloat? = nil,
+        leadingSymbolInk: Color? = nil,
+        contentSpacing: CGFloat? = nil,
+        minHeight: CGFloat? = nil,
+        horizontalPadding: CGFloat? = nil,
+        showsFocusRing: Bool = true
     ) -> some View {
-        HStack(spacing: chrome == .bare ? rem(10) : TranscriberTheme.spacing4) {
+        HStack(spacing: contentSpacing.map { rem($0) } ?? (chrome == .bare ? rem(10) : TranscriberTheme.spacing4)) {
             if let leadingSymbol {
-                TranscriberStoredIcon(symbol: leadingSymbol, size: chrome == .bare ? TranscriberTheme.glyphMedium : TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                TranscriberStoredIcon(symbol: leadingSymbol,
+                                 size: leadingSymbolSize.map { rem($0) } ?? (chrome == .bare ? TranscriberTheme.glyphMedium : TranscriberTheme.glyphSmall))
+                    .foregroundStyle(leadingSymbolInk ?? TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
             ZStack(alignment: trailingAligned ? .trailing : .leading) {
@@ -140,12 +147,12 @@ extension View {
             }
         }
         .font(font)
-        .padding(.horizontal, chrome == .bare ? 0 : TranscriberTheme.spacing8)
-        .frame(minHeight: rem(28))
+        .padding(.horizontal, chrome == .bare ? 0 : (horizontalPadding.map { rem($0) } ?? TranscriberTheme.spacing8))
+        .frame(minHeight: minHeight.map { rem($0) } ?? rem(28))
         .background(chrome == .bare ? Color.clear : TranscriberTheme.backgroundRaised,
                     in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .overlay {
-            ForEach(Array(TranscriberFieldStyle.edges(chrome: chrome, isFocused: isFocused, isInvalid: isInvalid).enumerated()), id: \.offset) { _, edge in
+            ForEach(Array(TranscriberFieldStyle.edges(chrome: chrome, isFocused: showsFocusRing && isFocused, isInvalid: isInvalid).enumerated()), id: \.offset) { _, edge in
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
                     .strokeBorder(edge.color, lineWidth: edge.width)
                     .allowsHitTesting(false)
