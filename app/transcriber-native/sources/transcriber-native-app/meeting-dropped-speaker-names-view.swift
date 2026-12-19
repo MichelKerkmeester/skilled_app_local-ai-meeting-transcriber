@@ -200,9 +200,9 @@ struct MeetingDroppedSpeakerNamesList: View {
                                  keepsSectionTitles: true,
                                  placeholder: usesField ? "Search speakers…" : "Search actions…",
                                  variant: usesField ? .listWithField : .list, kind: .quiet) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 Text("Assign to…")
-                    .font(TranscriberTheme.font(size: 13))
+                    .font(TranscriberTheme.callout())
                 TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
             }
