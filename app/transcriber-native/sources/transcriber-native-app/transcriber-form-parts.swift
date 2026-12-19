@@ -247,7 +247,7 @@ struct TranscriberTagGroup: View {
     @ViewBuilder
     private var removableBody: some View {
         let visible = TranscriberTagGroupLogic.visible(tags, limit: visibleLimit ?? tags.count)
-        HStack(alignment: .center, spacing: rem(4)) {
+        HStack(alignment: .center, spacing: TranscriberTheme.spacing4) {
             ForEach(Array(visible.shown.enumerated()), id: \.element.id) { index, tag in
                 TranscriberRemovableTag(tag: tag, isFocused: focusedTagID == tag.id)
                     .focusable()
@@ -319,18 +319,18 @@ struct TranscriberRemovableTag: View {
     let isFocused: Bool
 
     var body: some View {
-        HStack(spacing: rem(3)) {
+        HStack(spacing: TranscriberFormPartsMetrics.tagContentSpacing) {
             if let symbol = tag.symbol {
                 TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
             Text(tag.label)
-                .font(TranscriberTheme.font(size: 11, weight: .medium))
+                .font(TranscriberTheme.metadata())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .lineLimit(1)
         }
-        .padding(.horizontal, rem(6))
+        .padding(.horizontal, TranscriberTheme.spacing6)
         .frame(minHeight: TranscriberTheme.compactControlHeight)
         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .overlay {
@@ -350,18 +350,18 @@ struct TranscriberInsertTag: View {
 
     var body: some View {
         Button(action: onInsert) {
-            HStack(spacing: rem(3)) {
+            HStack(spacing: TranscriberFormPartsMetrics.tagContentSpacing) {
                 if let symbol = tag.symbol {
                     TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .accessibilityHidden(true)
                 }
                 Text(tag.label)
-                    .font(TranscriberTheme.font(size: 11, weight: .medium, design: .monospaced))
+                    .font(TranscriberTheme.font(size: TranscriberFormPartsMetrics.insertTagFontSize, weight: .medium, design: .monospaced))
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
             }
-            .padding(.horizontal, rem(6))
+            .padding(.horizontal, TranscriberTheme.spacing6)
             .frame(minHeight: TranscriberTheme.compactControlHeight)
             .background(isHovered ? TranscriberTheme.backgroundHover : TranscriberTheme.surfacePrimary,
                         in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
@@ -433,4 +433,13 @@ extension View {
     func transcriberTextArea(isFocused: Bool = false, isInvalid: Bool = false) -> some View {
         modifier(TranscriberTextAreaChrome(isFocused: isFocused, isInvalid: isInvalid))
     }
+}
+
+// MARK: - TRANSCRIBER FORM PARTS METRICS
+/// Local metrics for the guided editing form parts. The theme applies the window zoom when it
+/// reads a length.
+private enum TranscriberFormPartsMetrics {
+    static let insertTagFontSize: CGFloat = 11
+
+    static var tagContentSpacing: CGFloat { rem(3) }
 }
