@@ -189,7 +189,7 @@ struct MeetingNowOverlay: View {
         let shown = Array(names.prefix(3))
         return HStack(spacing: -MeetingNowMetrics.avatarOverlap) {
             ForEach(Array(shown.enumerated()), id: \.offset) { index, name in
-                TranscriberAvatar(name: name, size: MeetingNowMetrics.avatarSize, fontSize: 8)
+                TranscriberAvatar(name: name, size: MeetingNowMetrics.avatarSize, fontSize: MeetingNowMetrics.avatarFontSize)
                     .overlay {
                         Circle().strokeBorder(TranscriberTheme.backgroundRaised, lineWidth: 1)
                     }

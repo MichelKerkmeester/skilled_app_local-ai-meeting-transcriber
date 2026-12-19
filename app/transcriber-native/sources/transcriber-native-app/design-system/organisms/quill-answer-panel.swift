@@ -24,8 +24,8 @@ struct QuillAssistantView: View {
             QuillAssistantFooter(answer: answer, onFollowUp: onFollowUp, onDismiss: onDismiss)
         }
         .padding(QuillAssistantLayout.padding)
-        .foregroundStyle(.white)
-        .background(.black)
+        .foregroundStyle(TranscriberTheme.textPrimary)
+        .background(TranscriberTheme.backgroundDeep)
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: QuillAssistantLayout.cornerRadius,
                                           bottomTrailingRadius: QuillAssistantLayout.cornerRadius))
         .preferredColorScheme(.dark)

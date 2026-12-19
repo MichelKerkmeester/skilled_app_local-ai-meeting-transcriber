@@ -4,8 +4,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // The live instruction panel under the notch. Its working state keeps the textSecondary spinner,
 // the latest safe operation summary and a pinned Cancel. Its review state leads with "Review
-// needed" and gives Review in app the sole primary action on one baseline with Dismiss.
+// needed" and gives Review in app the sole primary action on one baseline with Dismiss. A
+// finished outcome that needs no review shows its outcome glyph, status and Dismiss instead of
+// the working row.
 import AppKit
+import CoreGraphics
 import SwiftUI
 
 struct NotchLiveInstructionView: View {
@@ -21,8 +24,9 @@ struct NotchLiveInstructionView: View {
     let onCollapse: () -> Void
     let onCancel: () -> Void
 
-    /// The control keyboard focus rests on. Working pins Cancel. The review handoff moves it to
-    /// Review in app so a held Space from the former Cancel position cannot dismiss the result.
+    /// The control keyboard focus rests on. Working pins Cancel, a finished outcome without
+    /// review pins Dismiss, and the review handoff moves it to Review in app so a held Space
+    /// from the former Cancel position cannot dismiss the result.
     enum FocusedControl: Hashable {
         case collapse
         case cancel
@@ -30,7 +34,10 @@ struct NotchLiveInstructionView: View {
     }
 
     @FocusState private var focusedControl: FocusedControl?
-    @State private var reviewArmed = true
+    /// True while the Space key is down. Dismiss stays disabled for as long as a press started
+    /// at the former Cancel position is still held, and lifts as soon as the key is released.
+    @State private var spaceHeldFromCancel = false
+    @State private var spaceMonitor: Any?
 
     init(instruction: String, status: String, appName: String, appIcon: NSImage?, accent: Color,
          requiresReview: Bool = false, outcome: NotchOutcome? = nil, toolResults: [NotchToolResult] = [],
@@ -54,48 +61,70 @@ struct NotchLiveInstructionView: View {
         NotchInstructionLogic.workingSummary(status: status, toolResults: toolResults.map(\.message))
     }
 
+    private var outcomeSummary: String {
+        status.isEmpty ? (outcome?.title ?? "") : status
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing6) {
             header
             ScrollView {
-                Text(instruction).font(TranscriberTheme.fixed.font(size: 13, weight: .medium))
+                Text(instruction)
+                    .font(TranscriberTheme.fixed.font(size: NotchInstructionMetrics.instructionSize, weight: .medium))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             TranscriberDivider(tone: .surface)
-            if requiresReview {
-                reviewBlock
+            if showsOutcomeRow {
+                if requiresReview {
+                    reviewBlock
+                } else {
+                    outcomeRow
+                }
             } else {
                 workingRow
                 toolResultRows
             }
         }
-        .padding(.horizontal, 18).padding(.vertical, 10)
+        .padding(.horizontal, NotchInstructionMetrics.horizontalPadding)
+        .padding(.vertical, NotchInstructionMetrics.verticalPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(white: 0.055))
-        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 18, bottomTrailingRadius: 18))
+        .background(TranscriberTheme.backgroundBase)
+        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: NotchInstructionMetrics.panelRadius,
+                                          bottomTrailingRadius: NotchInstructionMetrics.panelRadius))
         .overlay {
-            UnevenRoundedRectangle(bottomLeadingRadius: 18, bottomTrailingRadius: 18)
-                .strokeBorder(accent.opacity(0.5), lineWidth: 0.75).allowsHitTesting(false)
+            UnevenRoundedRectangle(bottomLeadingRadius: NotchInstructionMetrics.panelRadius,
+                                   bottomTrailingRadius: NotchInstructionMetrics.panelRadius)
+                .strokeBorder(accent.opacity(NotchInstructionMetrics.accentBorderOpacity),
+                              lineWidth: NotchInstructionMetrics.accentBorderWidth)
+                .allowsHitTesting(false)
         }
         .font(TranscriberTheme.fixed.callout())
-        .foregroundStyle(.white).tint(accent).preferredColorScheme(.dark)
+        .foregroundStyle(TranscriberTheme.textPrimary)
+        .tint(accent)
+        .preferredColorScheme(.dark)
         // Shared types inside the panel read this to stay at actual size.
         .environment(\.transcriberZoomExempt, true)
-        .onAppear { syncFocus() }
+        .onAppear {
+            installSpaceMonitor()
+            syncSpaceGuard()
+            syncFocus()
+        }
+        .onDisappear { removeSpaceMonitor() }
         .onChange(of: requiresReview) { _, _ in handOffReviewIfNeeded() }
     }
 
     private var header: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: TranscriberTheme.fixed.spacing6) {
             if let appIcon {
-                Image(nsImage: appIcon).resizable().frame(width: 18, height: 18)
+                Image(nsImage: appIcon).resizable()
+                    .frame(width: NotchInstructionMetrics.appIconSize, height: NotchInstructionMetrics.appIconSize)
             } else {
                 TranscriberStoredIcon(symbol: "square.and.pencil", size: TranscriberTheme.fixed.glyphSmall)
-                    .foregroundStyle(.white.opacity(0.65))
+                    .foregroundStyle(TranscriberTheme.textSecondary)
             }
             Text(appName.isEmpty ? "Instruction" : appName)
                 .font(TranscriberTheme.fixed.caption())
-                .foregroundStyle(.white.opacity(0.65))
+                .foregroundStyle(TranscriberTheme.textSecondary)
             Spacer()
             Button(action: onCollapse) {
                 TranscriberIcon(.caretUp, size: TranscriberTheme.fixed.glyphSmall)
@@ -111,7 +140,7 @@ struct NotchLiveInstructionView: View {
     /// Working state: the textSecondary spinner stays legible on black, the latest safe
     /// operation summary sits on one line and Cancel stays pinned beside it.
     private var workingRow: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: TranscriberTheme.fixed.spacing8) {
             ProgressView()
                 .controlSize(.small)
                 .tint(TranscriberTheme.textSecondary)
@@ -127,24 +156,49 @@ struct NotchLiveInstructionView: View {
         }
     }
 
-    @ViewBuilder
-    private var toolResultRows: some View {
-        if !requiresReview && outcome == nil {
-            ForEach(toolResults.suffix(3)) { result in
-                HStack(alignment: .top, spacing: 6) {
-                    TranscriberIcon(result.failed ? .warningCircle : .checkCircle, size: TranscriberTheme.fixed.glyphSmall,
-                               label: result.failed ? "Tool did not complete" : "Tool response")
-                        .foregroundStyle(result.failed ? TranscriberTheme.warningText : accent)
-                    Text(result.message)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .font(TranscriberTheme.fixed.font(size: 10))
-                .foregroundStyle(.white.opacity(0.75))
-                .frame(minHeight: 28, alignment: .top)
-                .help("Full response available in Dictations")
+    /// A finished outcome without review: its outcome glyph, status and Dismiss. It never draws
+    /// the working spinner, Cancel or a Review in app action that is not part of this state.
+    private var outcomeRow: some View {
+        HStack(spacing: TranscriberTheme.fixed.spacing8) {
+            if let outcome {
+                TranscriberIcon(outcome == .success ? .checkCircle : .warningCircle,
+                           size: TranscriberTheme.fixed.glyphSmall, weight: .state)
+                    .foregroundStyle(outcomeTint(outcome))
+                    .accessibilityHidden(true)
             }
+            Text(outcomeSummary)
+                .font(TranscriberTheme.fixed.caption())
+                .lineLimit(2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button(NotchInstructionLogic.dismissTitle, action: onCancel)
+                .buttonStyle(TranscriberQuietFocusButtonStyle())
+                .focused($focusedControl, equals: .cancel)
+        }
+    }
+
+    private func outcomeTint(_ outcome: NotchOutcome) -> Color {
+        switch outcome {
+        case .success: return TranscriberTheme.successText
+        case .needsInput: return TranscriberTheme.warningText
+        case .failure: return TranscriberTheme.recordingFill
+        }
+    }
+
+    private var toolResultRows: some View {
+        ForEach(toolResults.suffix(3)) { result in
+            HStack(alignment: .top, spacing: TranscriberTheme.fixed.spacing6) {
+                TranscriberIcon(result.failed ? .warningCircle : .checkCircle, size: TranscriberTheme.fixed.glyphSmall,
+                           label: result.failed ? "Tool did not complete" : "Tool response")
+                    .foregroundStyle(result.failed ? TranscriberTheme.warningText : accent)
+                Text(result.message)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .font(TranscriberTheme.fixed.font(size: NotchInstructionMetrics.toolResultSize))
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .frame(minHeight: NotchInstructionMetrics.toolResultMinHeight, alignment: .top)
+            .help("Full response available in Dictations")
         }
     }
 
@@ -152,23 +206,23 @@ struct NotchLiveInstructionView: View {
     /// app grouped on one baseline with Review in app as the sole primary action. It never
     /// claims the edit was applied.
     private var reviewBlock: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing8) {
+            HStack(spacing: TranscriberTheme.fixed.spacing6) {
                 TranscriberIcon(.warning, size: TranscriberTheme.fixed.glyphSmall, weight: .state)
                     .foregroundStyle(TranscriberTheme.warningText)
                 Text(NotchInstructionLogic.reviewLead)
-                    .font(TranscriberTheme.fixed.font(size: 13, weight: .semibold))
+                    .font(TranscriberTheme.fixed.font(size: NotchInstructionMetrics.reviewLeadSize, weight: .semibold))
                     .foregroundStyle(TranscriberTheme.warningText)
                 Spacer()
             }
-            HStack(spacing: 12) {
-                Spacer(minLength: 8)
+            HStack(spacing: TranscriberTheme.fixed.spacing12) {
+                Spacer(minLength: TranscriberTheme.fixed.spacing8)
                 Button(NotchInstructionLogic.dismissTitle, action: onCancel)
                     .buttonStyle(TranscriberQuietFocusButtonStyle())
                     .focused($focusedControl, equals: .cancel)
-                    .disabled(!reviewArmed)
+                    .disabled(!NotchInstructionLogic.dismissActivationAllowed(heldSpaceFromCancel: spaceHeldFromCancel))
                 Button(action: onReview) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: TranscriberTheme.fixed.spacing4) {
                         Text(NotchInstructionLogic.reviewAction)
                         TranscriberIcon(.arrowUpRight, size: TranscriberTheme.fixed.glyphSmall)
                     }
@@ -180,12 +234,9 @@ struct NotchLiveInstructionView: View {
     }
 
     private func syncFocus() {
-        switch NotchInstructionLogic.focusTarget(isWorking: !showsOutcomeRow) {
+        switch NotchInstructionLogic.focusTarget(requiresReview: requiresReview) {
         case .cancel: focusedControl = .cancel
-        case .reviewInApp:
-            focusedControl = .review
-            armReviewAfterHandoff()
-        case .collapseTrigger: focusedControl = .collapse
+        case .reviewInApp: focusedControl = .review
         }
     }
 
@@ -193,14 +244,30 @@ struct NotchLiveInstructionView: View {
         guard NotchInstructionLogic.isReviewHandoff(previousRequiresReview: !requiresReview,
                                                      nextRequiresReview: requiresReview) else { return }
         focusedControl = .review
-        armReviewAfterHandoff()
+        syncSpaceGuard()
     }
 
-    /// While the guard is armed, a Space held from the former Cancel position cannot activate
-    /// Dismiss. It lifts after a moment so a fresh press still dismisses.
-    private func armReviewAfterHandoff() {
-        reviewArmed = false
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { reviewArmed = true }
+    /// Reads the real Space key state so the guard also covers a press that began before the
+    /// view appeared or before this controller saw a key event.
+    private func syncSpaceGuard() {
+        spaceHeldFromCancel = CGEventSource.keyState(.combinedSessionState,
+                                                     key: CGKeyCode(NotchInstructionLogic.spaceKeyCode))
+    }
+
+    private func installSpaceMonitor() {
+        guard spaceMonitor == nil else { return }
+        spaceMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { event in
+            guard event.keyCode == NotchInstructionLogic.spaceKeyCode else { return event }
+            spaceHeldFromCancel = event.type == .keyDown
+            return event
+        }
+    }
+
+    private func removeSpaceMonitor() {
+        if let spaceMonitor {
+            NSEvent.removeMonitor(spaceMonitor)
+        }
+        spaceMonitor = nil
     }
 }
 
@@ -212,15 +279,15 @@ private struct TranscriberQuietFocusButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(configuration.isPressed ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary)
-            .padding(.horizontal, 8)
-            .frame(minHeight: 24)
+            .padding(.horizontal, TranscriberTheme.fixed.spacing8)
+            .frame(minHeight: NotchInstructionMetrics.quietButtonMinHeight)
             .background(configuration.isPressed ? TranscriberTheme.surfacePrimary : Color.clear)
-            .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+            .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerSmall))
             .overlay {
                 if isFocused {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                        .strokeBorder(TranscriberTheme.accentText, lineWidth: 2)
-                        .padding(-2)
+                    RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerSmall)
+                        .strokeBorder(TranscriberTheme.accentText, lineWidth: TranscriberTheme.fixed.focusRingWidth)
+                        .padding(-TranscriberTheme.fixed.focusRingGap)
                 }
             }
     }
@@ -231,11 +298,11 @@ private struct TranscriberQuietFocusButtonStyle: ButtonStyle {
 private struct TranscriberReviewPrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(TranscriberTheme.fixed.font(size: 13, weight: .semibold))
+            .font(TranscriberTheme.fixed.font(size: NotchInstructionMetrics.primaryActionSize, weight: .semibold))
             .foregroundStyle(TranscriberTheme.onAccent)
-            .padding(.horizontal, 12)
-            .frame(minHeight: 28)
-            .background(TranscriberTheme.defaultAccent.opacity(configuration.isPressed ? 0.85 : 1))
-            .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+            .padding(.horizontal, TranscriberTheme.fixed.spacing12)
+            .frame(minHeight: TranscriberTheme.fixed.controlHeight)
+            .background(TranscriberTheme.defaultAccent.opacity(configuration.isPressed ? NotchInstructionMetrics.primaryPressedOpacity : 1))
+            .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerMedium))
     }
 }
