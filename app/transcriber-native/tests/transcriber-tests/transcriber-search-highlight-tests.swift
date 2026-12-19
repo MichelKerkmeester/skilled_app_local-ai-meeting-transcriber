@@ -193,7 +193,7 @@ struct TranscriberSearchHighlightTests {
         #expect(TranscriberSearchHighlightLogic.occurrenceCount(in: "beta", terms: ["beta"]) == 1)
     }
 
-    @Test("The highlight view and the list row use the one shared component")
+    @Test("The highlight view and the shared call sites use the one component")
     func componentIsShared() throws {
         let repo = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
@@ -207,5 +207,16 @@ struct TranscriberSearchHighlightTests {
         let table = try String(contentsOf: repo.appendingPathComponent("transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-editable-table.swift"), encoding: .utf8)
         #expect(table.contains("restingText"))
         #expect(table.contains("TranscriberSearchHighlight"))
+        let sources = repo.appendingPathComponent("transcriber-native/sources/transcriber-native-app")
+        let enumerator = FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)
+        var sharedCallSites = 0
+        while let file = enumerator?.nextObject() as? URL where file.pathExtension == "swift" {
+            let text = try String(contentsOf: file, encoding: .utf8)
+            #expect(!text.contains("SearchExcerptHighlight"), "\(file.lastPathComponent) keeps a private excerpt highlight")
+            if text.contains("TranscriberSearchHighlightLogic") { sharedCallSites += 1 }
+        }
+        #expect(sharedCallSites >= 4)
+        let response = try String(contentsOf: repo.appendingPathComponent("transcriber-native/sources/transcriber-native-app/meeting-chat-response-view.swift"), encoding: .utf8)
+        #expect(response.contains("TranscriberSearchHighlightLogic.highlighted"))
     }
 }

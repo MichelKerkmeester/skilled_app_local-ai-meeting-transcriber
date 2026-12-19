@@ -118,7 +118,7 @@ if grep -RqsE 'searchMatchOpacity|TranscriberTheme\.searchMatch\b|static var sea
 grep -Fq 'TranscriberSearchHighlight' "$SRC/design-system/molecules/transcriber-list-row.swift" || leg_tests=0
 grep -Fq 'enum TranscriberMatchCount' "$SRC/design-system/molecules/transcriber-search-bar.swift" || leg_tests=0
 grep -Fq 'restingText' "$SRC/design-system/atoms/transcriber-field-style.swift" || leg_tests=0
-grep -Fq 'restingText' "$SRC/transcriber-inline-table.swift" || leg_tests=0
+grep -Fq 'restingText' "$SRC/design-system/organisms/transcriber-editable-table.swift" || leg_tests=0
 grep -Fq 'TranscriberMatchCount.accessory' "$SRC/activity-list-layout.swift" || leg_tests=0
 filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
 grep -qx 'TranscriberSearchHighlightTests' <<< "$filters" || leg_tests=0

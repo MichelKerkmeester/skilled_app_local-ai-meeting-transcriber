@@ -109,7 +109,7 @@ struct PeopleTableRow: View {
                         isEditing: isEditing,
                         isRowHovered: isHovered,
                         font: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium),
-                        restingText: SearchExcerptHighlight.attributed(person.displayName, terms: highlight),
+                        restingText: TranscriberSearchHighlightLogic.attributed(person.displayName, terms: highlight),
                         accessibilityLabel: "Name",
                         onSubmit: onSubmit,
                         onTab: { onTab(cell, $0) }
@@ -146,7 +146,7 @@ struct PeopleTableRow: View {
     private var lockedName: some View {
         Button(action: onLockedName) {
             HStack(spacing: rem(6)) {
-                Text(SearchExcerptHighlight.attributed(person.displayName, terms: highlight))
+                Text(TranscriberSearchHighlightLogic.attributed(person.displayName, terms: highlight))
                     .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)

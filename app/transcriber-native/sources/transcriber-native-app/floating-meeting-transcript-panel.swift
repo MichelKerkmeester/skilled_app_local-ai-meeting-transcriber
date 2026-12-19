@@ -406,7 +406,7 @@ struct FloatingMeetingTranscriptPanelView: View {
                     if capture.notice == nil {
                         Circle()
                             .fill(capture.isSwitching ? TranscriberTheme.textTertiary : TranscriberTheme.success)
-                            .frame(width: 6, height: 6)
+                            .frame(width: TranscriberTheme.fixed.rem(6), height: TranscriberTheme.fixed.rem(6))
                             .accessibilityHidden(true)
                     }
                     Text(mode.label)

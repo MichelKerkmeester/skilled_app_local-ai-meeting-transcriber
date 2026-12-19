@@ -57,21 +57,9 @@ extension MeetingChatView {
         return attributed
     }
 
-    /// Tints every run of `attributed` that matches one of `terms`, case and diacritic
-    /// insensitive, with the search match fill, keeping the links and styles already there.
+    /// Tints every run of `attributed` that matches one of `terms` through the shared highlight,
+    /// keeping the links and styles already there.
     static func highlighted(_ attributed: AttributedString, terms: [String]) -> AttributedString {
-        guard !terms.isEmpty else { return attributed }
-        var result = attributed
-        for term in terms where !term.isEmpty {
-            var start = result.startIndex
-            while start < result.endIndex,
-                  let match = result[start...].range(of: term, options: [.caseInsensitive, .diacriticInsensitive]) {
-                guard match.lowerBound < match.upperBound else { break }
-                result[match].backgroundColor = TranscriberTheme.searchHighlight
-                result[match].foregroundColor = TranscriberTheme.textPrimary
-                start = match.upperBound
-            }
-        }
-        return result
+        TranscriberSearchHighlightLogic.highlighted(attributed, terms: terms)
     }
 }

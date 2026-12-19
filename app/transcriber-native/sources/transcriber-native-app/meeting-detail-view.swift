@@ -3814,7 +3814,7 @@ struct TranscriptChatBubble: View {
     private var attributedText: AttributedString {
         let query = findQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return AttributedString(message.text) }
-        return SearchExcerptHighlight.attributed(message.text, terms: [query])
+        return TranscriberSearchHighlightLogic.attributed(message.text, terms: [query])
     }
 
     @ViewBuilder

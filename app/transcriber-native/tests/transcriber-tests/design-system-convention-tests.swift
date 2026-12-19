@@ -139,7 +139,6 @@ struct DesignSystemConventionTests {
         AllowlistEntry(rule: "plain", file: "meetings-view.swift", reason: "chromeless hit area on the removable person filter chip"),
         AllowlistEntry(rule: "plain", file: "transcriber-date-field.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "transcriber-form-parts.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "transcriber-inline-table.swift", reason: "chromeless hit area inside a custom table or row cell"),
         AllowlistEntry(rule: "plain", file: "transcriber-item-context-menu.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "transcriber-person-card.swift", reason: "chromeless hit area on the person card trigger that draws its own ring"),
         AllowlistEntry(rule: "plain", file: "transcriber-segmented-control.swift", reason: "chromeless hit area on a custom segmented control that draws its own track and indicator"),

@@ -45,7 +45,7 @@ Command-K opens the action panel for the selected word: "Edit word", "Set thresh
 | `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 1381: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
 | `transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift` | Handler | line 13: DictionaryShortcuts names every key the table answers |
 | `transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift` | Handler | line 248: DictionaryTable names the columns, the cells Tab walks and what saving a cell stores |
-| `transcriber-native/sources/transcriber-native-app/transcriber-inline-table-layout.swift` | Shared | line 115: TranscriberInlineTableLayout fits the columns to the width and sorts on a header click |
+| `transcriber-native/sources/transcriber-native-app/transcriber-inline-table-layout.swift` | Shared | line 116: TranscriberInlineTableLayout fits the columns to the width and sorts on a header click |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-editable-table.swift` | Shared | line 123: TranscriberTableHeader draws the sortable column header |
 | `transcriber-native/sources/transcriber-native-app/dictionary-browser-views.swift` | Handler | The bulk edit calls on the controller live here |
 | `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | `DictionaryBrowser.visible` filters and sorts the rows |
