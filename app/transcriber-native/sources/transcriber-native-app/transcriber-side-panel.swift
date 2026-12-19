@@ -38,7 +38,7 @@ struct TranscriberSidePanel<Content: View, Footer: View>: View {
             // Only the sheet casts a shadow. The fields must stay flat on the raised surface.
             Rectangle()
                 .fill(docks ? TranscriberTheme.backgroundBase : TranscriberTheme.backgroundRaised)
-                .shadow(color: Color(hex: TranscriberTheme.darkInkHex).opacity(docks ? 0 : 0.45),
+                .shadow(color: TranscriberTheme.shadow.opacity(docks ? 0 : 0.45),
                         radius: rem(18), x: -TranscriberTheme.spacing4)
         }
         .overlay(alignment: .leading) {
