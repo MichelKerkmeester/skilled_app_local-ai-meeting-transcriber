@@ -327,9 +327,9 @@ struct AgentTerminalSetupView: View {
     }
 
     private func rowText(title: String, detail: String, value: RowValue) -> some View {
-        VStack(alignment: .leading, spacing: rem(2)) {
+        VStack(alignment: .leading, spacing: AgentTerminalScreenMetrics.rowTextSpacing) {
             Text(title)
-                .font(TranscriberTheme.font(size: 14, weight: .semibold))
+                .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
             Text(detail)
                 .font(TranscriberTheme.caption())
@@ -337,7 +337,7 @@ struct AgentTerminalSetupView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if case .path(let path) = value {
                 pathLabel(path)
-                    .padding(.top, rem(2))
+                    .padding(.top, AgentTerminalScreenMetrics.pathTopInset)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -352,7 +352,7 @@ struct AgentTerminalSetupView: View {
                 .foregroundStyle(TranscriberTheme.textTertiary)
         } else {
             Text((path as NSString).abbreviatingWithTildeInPath)
-                .font(TranscriberTheme.font(size: 12, design: .monospaced))
+                .font(TranscriberTheme.font(size: AgentTerminalScreenMetrics.pathFontSize, design: .monospaced))
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -372,7 +372,7 @@ struct AgentTerminalSetupView: View {
 
     private func actionLabel(_ title: String) -> some View {
         Text(title)
-            .font(TranscriberTheme.font(size: 12, weight: .medium))
+            .font(TranscriberTheme.captionMedium())
             .lineLimit(1)
             .padding(.horizontal, TranscriberTheme.spacing12)
             .frame(width: Self.actionWidth, height: rem(28))
@@ -409,10 +409,10 @@ struct AgentTerminalSetupView: View {
     private var startSection: some View {
         VStack(spacing: TranscriberTheme.spacing8) {
             Button(action: onStart) {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: TranscriberTheme.spacing6) {
                     TranscriberIcon(.play, size: TranscriberTheme.glyphSmall, weight: .state)
                     Text("Start")
-                        .font(TranscriberTheme.font(size: 14, weight: .medium))
+                        .font(TranscriberTheme.bodyMedium())
                 }
                 .padding(.horizontal, TranscriberTheme.spacing24)
                 .frame(minWidth: rem(128), minHeight: rem(36))
@@ -452,10 +452,10 @@ struct AgentTerminalExitedBar: View {
                 .truncationMode(.tail)
             Spacer(minLength: TranscriberTheme.spacing12)
             Button(action: onRestart) {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: TranscriberTheme.spacing6) {
                     TranscriberIcon(.arrowClockwise, size: TranscriberTheme.glyphSmall)
                     Text("Restart")
-                        .font(TranscriberTheme.font(size: 12, weight: .medium))
+                        .font(TranscriberTheme.captionMedium())
                 }
                 .padding(.horizontal, TranscriberTheme.spacing12)
                 .frame(height: rem(28))
@@ -529,4 +529,14 @@ struct AgentTerminalDisabledView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(TranscriberTheme.backgroundBase)
     }
+}
+
+// MARK: - 12. AGENT TERMINAL SCREEN METRICS
+/// The setup row text spacing and path label inset and monospaced size. The theme applies the
+/// window zoom when it reads a length or builds a font.
+private enum AgentTerminalScreenMetrics {
+    static let pathFontSize: CGFloat = 12
+
+    static var rowTextSpacing: CGFloat { rem(2) }
+    static var pathTopInset: CGFloat { rem(2) }
 }
