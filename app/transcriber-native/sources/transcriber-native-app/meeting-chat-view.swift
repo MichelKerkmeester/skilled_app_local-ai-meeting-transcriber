@@ -409,7 +409,7 @@ struct MeetingChatView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: metrics.messageSpacing) {
                     if coordinator.isLoadingConversation {
-                        HStack(spacing: rem(8)) {
+                        HStack(spacing: TranscriberTheme.spacing8) {
                             ProgressView().controlSize(TranscriberTheme.controlSize(.small))
                             Text("Loading conversation…").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textSecondary)
                         }.accessibilityElement(children: .combine)
@@ -549,7 +549,7 @@ struct MeetingChatView: View {
     private var findBar: some View {
         let metrics = ChatPopoverMetrics.live
         let matches = ChatPopoverFind.matchingTurnIDs(turns: coordinator.turns, query: findQuery)
-        return HStack(spacing: rem(8)) {
+        return HStack(spacing: TranscriberTheme.spacing8) {
             TranscriberSearchField(ChatPopoverCopy.findPlaceholder, text: $findQuery, isFocused: $findFocused,
                               accessibilityLabel: ChatPopoverCopy.searchLabel,
                               accessibilityIdentifier: ChatPopoverIdentifiers.find,
@@ -565,7 +565,7 @@ struct MeetingChatView: View {
             }
         }
         .padding(.horizontal, metrics.headerHorizontalPadding)
-        .padding(.vertical, rem(6))
+        .padding(.vertical, TranscriberTheme.spacing6)
         .background(TranscriberTheme.backgroundBase)
     }
 
@@ -614,24 +614,24 @@ struct MeetingChatView: View {
     }
 
     private var history: some View {
-        VStack(alignment: .leading, spacing: rem(12)) {
-            Text("Conversations").font(TranscriberTheme.font(size: 11, weight: .medium))
-                .foregroundStyle(TranscriberTheme.textSecondary).padding(.horizontal, rem(12)).padding(.top, rem(16))
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+            Text("Conversations").font(TranscriberTheme.metadata())
+                .foregroundStyle(TranscriberTheme.textSecondary).padding(.horizontal, TranscriberTheme.spacing12).padding(.top, TranscriberTheme.spacing16)
             ScrollView {
-                LazyVStack(spacing: rem(4)) {
+                LazyVStack(spacing: TranscriberTheme.spacing4) {
                     ForEach(coordinator.sessions) { session in
                         let pending = coordinator.pendingChatMutations[session.id]
                         Button { coordinator.selectChat(id: session.id); showHistory = false; expanded = true } label: {
-                            HStack(spacing: rem(8)) {
-                                VStack(alignment: .leading, spacing: rem(4)) {
-                                    Text(session.title).font(TranscriberTheme.font(size: 12, weight: .regular)).lineLimit(2)
+                            HStack(spacing: TranscriberTheme.spacing8) {
+                                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                                    Text(session.title).font(TranscriberTheme.caption()).lineLimit(2)
                                         .foregroundStyle(coordinator.selectedSessionID == session.id ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                                     Text(pending.map(Self.pendingLabel) ?? session.updatedAt.formatted(.dateTime.month(.abbreviated).day()))
-                                        .font(TranscriberTheme.font(size: 11)).foregroundStyle(TranscriberTheme.textTertiary)
+                                        .font(TranscriberTheme.metadataRegular()).foregroundStyle(TranscriberTheme.textTertiary)
                                 }
                                 Spacer(minLength: 0)
                                 if pending != nil { ProgressView().controlSize(TranscriberTheme.controlSize(.mini)) }
-                            }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, rem(8)).padding(.vertical, rem(8))
+                            }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, TranscriberTheme.spacing8).padding(.vertical, TranscriberTheme.spacing8)
                                 .contentShape(Rectangle())
                         }.buttonStyle(.transcriber(coordinator.selectedSessionID == session.id ? .raised : .quiet, shape: .rounded(rem(7)), bordered: false, compresses: false))
                             .disabled(pending != nil)
@@ -644,7 +644,7 @@ struct MeetingChatView: View {
                                 onSelect: { coordinator.selectChat(id: session.id) }
                             )
                     }
-                }.padding(.horizontal, rem(6)).padding(.bottom, rem(12))
+                }.padding(.horizontal, TranscriberTheme.spacing6).padding(.bottom, TranscriberTheme.spacing12)
             }
         }.frame(maxWidth: .infinity).background(TranscriberTheme.backgroundDeep.opacity(TranscriberTheme.opacityStrong))
     }
@@ -690,7 +690,7 @@ struct MeetingChatView: View {
 
     private var composer: some View {
         let metrics = ChatPopoverMetrics.live
-        return VStack(alignment: .leading, spacing: rem(6)) {
+        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
             if let error = coordinator.errorMessage {
                 Text(error).foregroundStyle(TranscriberTheme.warningText).font(TranscriberTheme.font(.callout)).textSelection(.enabled)
             }
@@ -698,7 +698,7 @@ struct MeetingChatView: View {
             else if let mention { mentionSuggestions(mention) }
             if coordinator.isBusy && coordinator.activeTurnID == nil {
                 AIShimmer(coordinator.phase.isEmpty ? "Saving question" : coordinator.phase)
-                    .padding(.horizontal, rem(4)).padding(.bottom, rem(4))
+                    .padding(.horizontal, TranscriberTheme.spacing4).padding(.bottom, TranscriberTheme.spacing4)
             }
             if let ids = attachedMeetingIDs, !ids.isEmpty { attachmentChips(ids) }
             if !coordinator.composerFiles.isEmpty { fileChips }
@@ -784,7 +784,7 @@ struct MeetingChatView: View {
     }
     private func filePreviews(_ files: [ChatFileReference], editable: Bool, allowsPreview: Bool = true) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(alignment: .top, spacing: rem(8)) {
+            LazyHStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
                 ForEach(files) { file in
                     MeetingChatAttachmentPreview(file: file, coordinator: coordinator, allowsPreview: allowsPreview,
                         onRemove: editable ? { Task { await coordinator.removeFile(file.id) } } : nil)
@@ -795,10 +795,10 @@ struct MeetingChatView: View {
     }
 
     private func attachmentChips(_ ids: [Int64]) -> some View {
-        VStack(alignment: .leading, spacing: rem(8)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             if !ids.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: rem(6)) {
+                    HStack(spacing: TranscriberTheme.spacing6) {
                         ForEach(ids, id: \.self) { id in
                             let source = coordinator.sourceChoices.first { $0.id == id }
                             AIAttachment(title: source?.title ?? "Unavailable meeting", onRemove: {
@@ -873,7 +873,7 @@ struct MeetingChatView: View {
                 }
             }
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
-            HStack(spacing: rem(4)) {
+            HStack(spacing: TranscriberTheme.spacing4) {
                 let create = { skillEditor = SkillEditorDraft(name: query.query) }
                 // A long search falls back to the plain label rather than squeezing Import and Manage.
                 ViewThatFits(in: .horizontal) {
@@ -887,8 +887,8 @@ struct MeetingChatView: View {
                 TranscriberTextButton(ChatSkillsMenu.manageShortTitle) { showSkillsManager = true }
                     .accessibilityLabel(ChatSkillsMenu.manageTitle)
             }
-            .padding(.horizontal, rem(4))
-            .padding(.vertical, rem(2))
+            .padding(.horizontal, TranscriberTheme.spacing4)
+            .padding(.vertical, MeetingChatViewMetrics.skillActionsVerticalInset)
         }
         // The described width when the column has it, narrower in the default chat window, so
         // the list never runs past the composer's edge.
@@ -948,22 +948,22 @@ struct MeetingChatView: View {
             HStack {
                 Label { Text("Attach a meeting") } icon: { TranscriberIcon(.at, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.font(.caption).weight(.semibold))
                 Spacer()
-                Text("↑↓ Choose · ↵ Attach · Esc Close").font(TranscriberTheme.font(size: 11)).foregroundStyle(TranscriberTheme.textSecondary)
-            }.padding(rem(12))
+                Text("↑↓ Choose · ↵ Attach · Esc Close").font(TranscriberTheme.metadataRegular()).foregroundStyle(TranscriberTheme.textSecondary)
+            }.padding(TranscriberTheme.spacing12)
             Divider()
             if mentionMatches.isEmpty {
                 Text("No saved meetings match “\(mention.query)”.")
-                    .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary).padding(rem(12))
+                    .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary).padding(TranscriberTheme.spacing12)
             } else {
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(spacing: 0) {
                 ForEach(Array(mentionMatches.enumerated()), id: \.element.id) { index, meeting in
                     Button { attachMeeting(meeting, mention: mention) } label: {
-                        HStack(spacing: rem(12)) {
+                        HStack(spacing: TranscriberTheme.spacing12) {
                             TranscriberIcon(.fileText, size: TranscriberTheme.glyphMedium).foregroundStyle(TranscriberTheme.textSecondary)
-                            VStack(alignment: .leading, spacing: rem(4)) {
-                                Text(meeting.title).font(TranscriberTheme.font(size: 13, weight: .medium)).lineLimit(1)
+                            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                                Text(meeting.title).font(TranscriberTheme.calloutMedium()).lineLimit(1)
                                 Text(meeting.startDate, format: .dateTime.month(.abbreviated).day().year())
                                     .font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
                             }
@@ -971,7 +971,7 @@ struct MeetingChatView: View {
                             if attachedMeetingIDs?.contains(meeting.id) == true {
                                 TranscriberIcon(.check, size: TranscriberTheme.glyphMedium).foregroundStyle(TranscriberTheme.textSecondary)
                             }
-                        }.padding(.horizontal, rem(12)).padding(.vertical, rem(8)).contentShape(Rectangle())
+                        }.padding(.horizontal, TranscriberTheme.spacing12).padding(.vertical, TranscriberTheme.spacing8).contentShape(Rectangle())
                             .background(index == mentionIndex ? TranscriberTheme.surfaceSelected : Color.clear)
                     }.id(index).buttonStyle(.plain).accessibilityLabel("Attach \(meeting.title), \(meeting.startDate.formatted(date: .abbreviated, time: .omitted))")
                 }
@@ -983,7 +983,7 @@ struct MeetingChatView: View {
             if attachedMeetingIDs == nil {
                 Divider()
                 Text("Attaching a meeting narrows this chat to attached meetings and clears date filters.")
-                    .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary).padding(rem(8))
+                    .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary).padding(TranscriberTheme.spacing8)
             }
         }
         }
@@ -1094,13 +1094,13 @@ struct MeetingChatView: View {
     }
 
     @ViewBuilder private func turnView(_ turn: MeetingChatTurn) -> some View {
-        VStack(alignment: .leading, spacing: rem(20)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
             let questionText = turn.skillTitle.map { title in
                 ([title] + turn.question.split(maxSplits: 1, whereSeparator: { $0.isWhitespace }).dropFirst().map(String.init)).joined(separator: " ")
             } ?? turn.question
             HoverMessageActions(alignment: .trailing) {
                 ChatMessageView(role: .user) {
-                    VStack(alignment: .leading, spacing: rem(12)) {
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                         if let files = turn.fileAttachments, !files.isEmpty {
                             filePreviews(files, editable: false, allowsPreview: turn.state != .sourceDeleted)
                         }
@@ -1118,9 +1118,9 @@ struct MeetingChatView: View {
                 let phase = ChatPopoverMetrics.pendingPhase(isActiveTurn ? coordinator.phase : "",
                                                              turnIsFinding: turn.state == .finding)
                 ChatMessageView(role: .assistant) {
-                    VStack(alignment: .leading, spacing: rem(16)) {
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
                         if pending {
-                            VStack(alignment: .leading, spacing: rem(12)) {
+                            VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                                 // Streaming reasoning already provides its own thinking indicator.
                                 if !(isActiveTurn && coordinator.reasoningIsStreaming && !visibleReasoningSummaries.isEmpty) {
                                     if ChatPopoverStreaming.usesWaitingPhrases(phase: phase) {
@@ -1137,7 +1137,7 @@ struct MeetingChatView: View {
                                         activityRows
                                     }
                                 }
-                            }.padding(.vertical, rem(4)).frame(maxWidth: .infinity, alignment: .leading)
+                            }.padding(.vertical, TranscriberTheme.spacing4).frame(maxWidth: .infinity, alignment: .leading)
                         }
                         if isActivityTurn {
                             if !pending && !coordinator.activities.isEmpty {
@@ -1208,7 +1208,7 @@ struct MeetingChatView: View {
     }
 
     private var activityRows: some View {
-        VStack(alignment: .leading, spacing: rem(12)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             ForEach(coordinator.activities) { activity in
                 AITool(title: activity.title, state: toolState(activity.state),
                        input: activity.detail.isEmpty ? nil : activity.detail,
@@ -1228,7 +1228,7 @@ struct MeetingChatView: View {
 
     @ViewBuilder private func answerActions(_ turn: MeetingChatTurn) -> some View {
         if let session = coordinator.sessions.first(where: { $0.id == turn.sessionID }) {
-            HStack(spacing: rem(16)) {
+            HStack(spacing: TranscriberTheme.spacing16) {
                 MeetingChatCopyButton(text: MeetingChatExporter.clipboardText(turn: turn))
                 TranscriberMenuTrigger(itemID: "chat.answer.export", title: "Export answer",
                                   sections: answerExportSections(turn: turn, session: session),
@@ -1328,7 +1328,7 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
         context.coordinator.appliedZoom = zoom
         editor.isRichText = false
         editor.allowsUndo = true
-        editor.insertionPointColor = NSColor.transcriberHex(TranscriberTheme.textPrimaryHex)
+        editor.insertionPointColor = NSColor(TranscriberTheme.textPrimary)
         editor.minSize = NSSize(width: 0, height: 34 * zoom)
         editor.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         editor.isAutomaticQuoteSubstitutionEnabled = false
@@ -1464,7 +1464,7 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
             let tag = SkillTagPresentation(draft: draft, catalog: catalog)
             guard tag != nil || hadSkillTag else { return }
             hadSkillTag = tag != nil
-            let body: [NSAttributedString.Key: Any] = [.font: AppFonts.regular(14 * zoom), .foregroundColor: NSColor.labelColor]
+            let body: [NSAttributedString.Key: Any] = [.font: AppFonts.regular(14 * zoom), .foregroundColor: TranscriberTheme.systemLabelNSColor]
             storage.beginEditing()
             storage.addAttributes(body, range: NSRange(location: 0, length: storage.length))
             let fullRange = NSRange(location: 0, length: storage.length)
@@ -1593,7 +1593,7 @@ private struct HoverMessageActions<Message: View, Actions: View>: View {
     @State private var hovering = false
     @FocusState private var focused: Bool
     var body: some View {
-        VStack(alignment: alignment, spacing: rem(4)) {
+        VStack(alignment: alignment, spacing: TranscriberTheme.spacing4) {
             message()
             actions()
                 .focusSection()
@@ -1689,7 +1689,7 @@ enum MeetingChatComposerTextSync {
         // when the composer is empty. Supply them explicitly for presets and restored drafts.
         var attributes = editor.typingAttributes
         attributes[.font] = AppFonts.font(size: 14 * zoom)
-        attributes[.foregroundColor] = NSColor.labelColor
+        attributes[.foregroundColor] = TranscriberTheme.systemLabelNSColor
         editor.typingAttributes = attributes
         if resetUndo {
             editor.breakUndoCoalescing()
@@ -1737,3 +1737,9 @@ enum MeetingChatScopePresentation {
     )
 }
 #endif
+// MARK: - MEETING CHAT VIEW METRICS
+/// A local inset for the chat view's skills action row. The theme applies the window zoom when
+/// it reads the length.
+private enum MeetingChatViewMetrics {
+    static var skillActionsVerticalInset: CGFloat { rem(2) }
+}
