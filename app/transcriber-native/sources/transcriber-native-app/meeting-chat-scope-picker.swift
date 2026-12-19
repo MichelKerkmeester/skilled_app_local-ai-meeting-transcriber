@@ -23,7 +23,7 @@ struct MeetingChatScopePicker: View {
     private var dateBounds: ClosedRange<Date> { MeetingChatScopePolicy.dateBounds(meetings: meetings) }
     private func bounded(_ date: Date) -> Date { min(max(Calendar.current.startOfDay(for: date), dateBounds.lowerBound), dateBounds.upperBound) }
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(16)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             Label { Text("Meeting context") } icon: { TranscriberIcon(.archive, size: TranscriberTheme.glyphLarge) }.font(TranscriberTheme.title2())
             Text("Choose the meetings this conversation can search. Earlier answers keep their original sources.")
                 .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary)
@@ -52,14 +52,14 @@ struct MeetingChatScopePicker: View {
             if mode == 2 {
                 TranscriberSearchField("Find meetings by title", text: $query, isFocused: $queryFocused,
                                   accessibilityIdentifier: "chatScope.search")
-                    .padding(rem(8)).background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(8)))
+                    .padding(TranscriberTheme.spacing8).background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
                 HStack {
                     Text(selected.isEmpty ? "No meetings selected" : "\(selected.count) selected")
-                        .font(TranscriberTheme.font(size: 12)).foregroundStyle(TranscriberTheme.textSecondary)
+                        .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
                     Spacer()
                     if !selected.isEmpty {
                         Button("Clear selection") { selected.removeAll(); datesEnabled = false }
-                            .buttonStyle(.transcriber(.quiet)).font(TranscriberTheme.font(size: 12)).frame(minHeight: rem(28))
+                            .buttonStyle(.transcriber(.quiet)).font(TranscriberTheme.caption()).frame(minHeight: rem(28))
                     }
                 }
                 List(meetings.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }) { meeting in
@@ -94,11 +94,11 @@ struct MeetingChatScopePicker: View {
                     onChange(candidate)
                     dismiss()
                 } label: {
-                    Text("Apply").font(TranscriberTheme.font(size: 12, weight: .semibold)).padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: rem(28))
+                    Text("Apply").font(TranscriberTheme.captionSemibold()).padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: rem(28))
                 }.buttonStyle(.transcriber(.primary)).keyboardShortcut(.defaultAction).disabled((mode == 1 && folderID == nil) || (datesEnabled && end < start))
             }
         }
-        .padding(rem(24)).frame(width: rem(580))
+        .padding(TranscriberTheme.spacing24).frame(width: rem(580))
         .background(TranscriberTheme.backgroundBase)
         .onAppear {
             switch scope.selection { case .all: mode = 0; case .folder(let id): mode = 1; folderID = id; case .meetings(let ids): mode = 2; selected = Set(ids) }

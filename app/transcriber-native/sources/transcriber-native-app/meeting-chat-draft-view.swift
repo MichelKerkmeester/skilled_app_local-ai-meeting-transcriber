@@ -16,19 +16,26 @@ struct MeetingChatDraftView: View {
         _text = State(initialValue: turn.editableDraft ?? turn.originalAnswer ?? "")
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(16)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             Label { Text("Edit draft") } icon: { TranscriberIcon(.notePencil, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.title2())
             Text("The original answer and its source references are preserved.").font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
             TextEditor(text: $text).font(TranscriberTheme.reading()).scrollContentBackground(.hidden)
-                .padding(rem(12)).frame(minHeight: rem(320)).background(TranscriberTheme.backgroundDeep, in: RoundedRectangle(cornerRadius: rem(10)))
+                .padding(TranscriberTheme.spacing12).frame(minHeight: rem(320)).background(TranscriberTheme.backgroundDeep, in: RoundedRectangle(cornerRadius: MeetingChatDraftMetrics.editorCorner))
                 .accessibilityLabel("Editable answer draft")
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button { onSave(text); dismiss() } label: {
-                    Text("Save draft").font(TranscriberTheme.font(size: 12, weight: .semibold)).padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: rem(28))
+                    Text("Save draft").font(TranscriberTheme.captionSemibold()).padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: rem(28))
                 }.buttonStyle(.transcriber(.primary)).keyboardShortcut("s", modifiers: .command)
             }
-        }.padding(rem(24)).frame(width: rem(650))
+        }.padding(TranscriberTheme.spacing24).frame(width: rem(650))
     }
+}
+
+// MARK: - MEETING CHAT DRAFT METRICS
+/// Local corner radius for the editable answer draft. The theme applies the window zoom when it
+/// reads a length.
+private enum MeetingChatDraftMetrics {
+    static var editorCorner: CGFloat { rem(10) }
 }
