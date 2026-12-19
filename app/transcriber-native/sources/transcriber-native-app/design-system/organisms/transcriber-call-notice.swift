@@ -43,17 +43,6 @@ struct TranscriberCallNoticeModel: Equatable {
 /// the remaining Undo time, strip and close visibility and where focus goes when the notice
 /// retires.
 enum TranscriberCallNoticeLogic {
-    static let cornerRadius: CGFloat = 12
-    static let stripHeight: CGFloat = 3
-    static let titleSize: CGFloat = 14
-    static let messageSize: CGFloat = 12
-    static let actionHeight: CGFloat = 28
-    static let actionMinWidth: CGFloat = 112
-    static let iconSize: CGFloat = 22
-    static let countdownCardWidth: CGFloat = 344
-    static let advisoryCardWidth: CGFloat = 416
-    static let undoCardWidth: CGFloat = 344
-    static let reservedTitleWidth: CGFloat = 214
     /// The last seconds of the countdown that turn the title and strip amber.
     static let finalWarningSeconds = 3
 
@@ -89,9 +78,9 @@ enum TranscriberCallNoticeLogic {
 
     static func cardWidth(for kind: TranscriberCallNoticeKind) -> CGFloat {
         switch kind {
-        case .countdown: return countdownCardWidth
-        case .undo: return undoCardWidth
-        case .advisory: return advisoryCardWidth
+        case .countdown: return TranscriberCallNoticeMetrics.countdownCardWidth
+        case .undo: return TranscriberCallNoticeMetrics.undoCardWidth
+        case .advisory: return TranscriberCallNoticeMetrics.advisoryCardWidth
         }
     }
 
@@ -133,11 +122,15 @@ enum TranscriberCallNoticeLogic {
         )
     }
 
-    static func advisoryModel(title: String = signalLostTitle, showsClose: Bool = true) -> TranscriberCallNoticeModel {
+    static func advisoryModel(
+        title: String = signalLostTitle,
+        message: String = signalLostMessage,
+        showsClose: Bool = true
+    ) -> TranscriberCallNoticeModel {
         TranscriberCallNoticeModel(
             kind: .advisory,
             title: title,
-            message: signalLostMessage,
+            message: message,
             primaryActionLabel: stopRecordingLabel,
             secondaryActionLabel: nil,
             primaryIsEmphasized: false,
@@ -157,6 +150,22 @@ enum TranscriberCallNoticeLogic {
             showsClose: true
         )
     }
+}
+
+/// The geometry of the three call notice cards. The kind picks the card width through the logic
+/// model, while every point size stays here beside the view that draws it.
+enum TranscriberCallNoticeMetrics {
+    static let cornerRadius: CGFloat = 12
+    static let stripHeight: CGFloat = 3
+    static let titleSize: CGFloat = 14
+    static let messageSize: CGFloat = 12
+    static let actionHeight: CGFloat = 28
+    static let actionMinWidth: CGFloat = 112
+    static let iconSize: CGFloat = 22
+    static let countdownCardWidth: CGFloat = 344
+    static let advisoryCardWidth: CGFloat = 416
+    static let undoCardWidth: CGFloat = 344
+    static let reservedTitleWidth: CGFloat = 214
 }
 
 // MARK: - 3. VIEW
@@ -183,17 +192,17 @@ struct TranscriberCallNotice: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: TranscriberTheme.fixed.spacing8) {
-                TranscriberStoredIcon(symbol: model.sourceIcon, size: TranscriberCallNoticeLogic.iconSize)
+                TranscriberStoredIcon(symbol: model.sourceIcon, size: TranscriberCallNoticeMetrics.iconSize)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing2) {
                     Text(model.title)
-                        .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeLogic.titleSize, weight: .semibold))
+                        .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeMetrics.titleSize, weight: .semibold))
                         .foregroundStyle(titleColor)
-                        .frame(minWidth: TranscriberCallNoticeLogic.reservedTitleWidth, alignment: .leading)
+                        .frame(minWidth: TranscriberCallNoticeMetrics.reservedTitleWidth, alignment: .leading)
                         .accessibilityAddTraits(.isHeader)
                     Text(model.message)
-                        .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeLogic.messageSize))
+                        .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeMetrics.messageSize))
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -218,7 +227,7 @@ struct TranscriberCallNotice: View {
                     Spacer(minLength: TranscriberTheme.fixed.spacing8)
                     if let remaining = model.remainingLabel {
                         Text(remaining)
-                            .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeLogic.messageSize))
+                            .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeMetrics.messageSize))
                             .monospacedDigit()
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .accessibilityLabel(remaining)
@@ -226,9 +235,9 @@ struct TranscriberCallNotice: View {
                     if let secondary = model.secondaryActionLabel {
                         Button { onSecondary?() } label: {
                             Text(secondary)
-                                .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeLogic.messageSize, weight: .medium))
-                                .frame(minWidth: TranscriberCallNoticeLogic.actionMinWidth,
-                                       minHeight: TranscriberCallNoticeLogic.actionHeight)
+                                .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeMetrics.messageSize, weight: .medium))
+                                .frame(minWidth: TranscriberCallNoticeMetrics.actionMinWidth,
+                                       minHeight: TranscriberCallNoticeMetrics.actionHeight)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.transcriber(.secondary, size: .regular,
@@ -238,9 +247,9 @@ struct TranscriberCallNotice: View {
                     if let primary = model.primaryActionLabel {
                         Button { onPrimary?() } label: {
                             Text(primary)
-                                .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeLogic.messageSize, weight: .medium))
-                                .frame(minWidth: TranscriberCallNoticeLogic.actionMinWidth,
-                                       minHeight: TranscriberCallNoticeLogic.actionHeight)
+                                .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeMetrics.messageSize, weight: .medium))
+                                .frame(minWidth: TranscriberCallNoticeMetrics.actionMinWidth,
+                                       minHeight: TranscriberCallNoticeMetrics.actionHeight)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.transcriber(model.primaryIsEmphasized ? .primary : .secondary, size: .regular,
@@ -255,23 +264,23 @@ struct TranscriberCallNotice: View {
         .frame(width: width, alignment: .leading)
         .background {
             ZStack(alignment: .bottomLeading) {
-                RoundedRectangle(cornerRadius: TranscriberCallNoticeLogic.cornerRadius)
+                RoundedRectangle(cornerRadius: TranscriberCallNoticeMetrics.cornerRadius)
                     .fill(TranscriberTheme.backgroundRaised)
                 if TranscriberCallNoticeLogic.showsTimedStrip(model.kind) {
                     GeometryReader { proxy in
                         Rectangle()
                             .fill(model.isFinal ? TranscriberTheme.warningText : TranscriberTheme.info)
                             .frame(width: proxy.size.width * min(max(model.progressFraction, 0), 1),
-                                   height: TranscriberCallNoticeLogic.stripHeight)
+                                   height: TranscriberCallNoticeMetrics.stripHeight)
                             .frame(maxHeight: .infinity, alignment: .bottom)
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: TranscriberCallNoticeLogic.cornerRadius))
+                    .clipShape(RoundedRectangle(cornerRadius: TranscriberCallNoticeMetrics.cornerRadius))
                     .allowsHitTesting(false)
                 }
             }
         }
         .overlay {
-            RoundedRectangle(cornerRadius: TranscriberCallNoticeLogic.cornerRadius)
+            RoundedRectangle(cornerRadius: TranscriberCallNoticeMetrics.cornerRadius)
                 .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
                 .allowsHitTesting(false)
         }

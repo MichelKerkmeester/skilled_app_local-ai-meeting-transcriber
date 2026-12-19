@@ -238,7 +238,11 @@ final class MeetingNotificationController {
         let hostedNoticeKind = callNoticeModel?.kind ?? noticeKind
         let resolvedNotice: TranscriberCallNoticeModel?
         if let hostedNoticeKind {
-            resolvedNotice = callNoticeModel ?? TranscriberCallNoticeLogic.advisoryModel(title: title, showsClose: showsCloseButton)
+            resolvedNotice = callNoticeModel ?? TranscriberCallNoticeLogic.advisoryModel(
+                title: title,
+                message: subtitle,
+                showsClose: showsCloseButton
+            )
         } else {
             resolvedNotice = nil
         }

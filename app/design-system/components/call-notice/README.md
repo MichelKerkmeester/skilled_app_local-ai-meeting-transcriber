@@ -16,7 +16,11 @@ The floating call notice card for the call-end countdown, the post-stop Undo not
 - Use `TranscriberNotice` for in-window notices and the action-bar toast.
 - Do not draw another AppKit notice card by hand.
 
-Swift: `TranscriberCallNotice(model:onPrimary:onSecondary:onDismiss:)` in `design-system/organisms/transcriber-call-notice.swift`. Models: `TranscriberCallNoticeLogic` and `TranscriberCallNoticeModel`.
+Swift: `TranscriberCallNotice(model:onPrimary:onSecondary:onDismiss:)` in `design-system/organisms/transcriber-call-notice.swift`. Models: `TranscriberCallNoticeLogic`, `TranscriberCallNoticeMetrics` and `TranscriberCallNoticeModel` in `design-system/organisms/transcriber-call-notice.swift`.
+
+---
+
+## Gallery
 
 ![Call notice gallery](../../../assets/screenshots/components/dark/call-notice.png)
 
