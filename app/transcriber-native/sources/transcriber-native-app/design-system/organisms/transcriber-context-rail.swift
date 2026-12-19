@@ -358,7 +358,7 @@ struct TranscriberContextRail: View {
                 if model.showsFolderLink, let onOpenFolder {
                     Button(action: onOpenFolder) {
                         TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-                            .frame(width: rem(24), height: rem(24))
+                            .frame(width: TranscriberTheme.spacing24, height: TranscriberTheme.spacing24)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.transcriber(.quiet))

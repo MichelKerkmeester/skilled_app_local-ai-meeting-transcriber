@@ -92,7 +92,7 @@ struct TranscriberTranscriptTurn: View {
         .overlay {
             if isActive {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                     .allowsHitTesting(false)
             }
         }
