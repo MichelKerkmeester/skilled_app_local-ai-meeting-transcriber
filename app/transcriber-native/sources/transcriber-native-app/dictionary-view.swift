@@ -330,9 +330,9 @@ struct DictionaryView: View {
                             }
                         }
                     }
-                    .padding(.horizontal, rem(6))
-                    .padding(.top, rem(4))
-                    .padding(.bottom, rem(12))
+                    .padding(.horizontal, TranscriberTheme.spacing6)
+                    .padding(.top, TranscriberTheme.spacing4)
+                    .padding(.bottom, TranscriberTheme.spacing12)
                 }
                 .onChange(of: scrollTarget) { _, target in
                     guard let target else { return }
@@ -347,21 +347,21 @@ struct DictionaryView: View {
         TranscriberEmptyState(symbol: "character.book.closed", title: "No custom words yet",
                          detail: "Add names, brands and terms that transcription gets wrong.") {
             Button(action: startAdding) {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: TranscriberTheme.spacing6) {
                     Text("Add word")
                     TranscriberShortcutHint(shortcut: DictionaryShortcuts.add)
                 }
-                .font(TranscriberTheme.font(size: 12, weight: .medium))
+                .font(TranscriberTheme.captionMedium())
                 .padding(.horizontal, TranscriberTheme.spacing12)
                 .frame(height: rem(28))
             }
             .buttonStyle(.transcriber(.secondary))
             Button(action: importDictionary) {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: TranscriberTheme.spacing6) {
                     Text("Import dictionary…")
                     TranscriberShortcutHint(shortcut: DictionaryShortcuts.importFile)
                 }
-                .font(TranscriberTheme.font(size: 12))
+                .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .padding(.horizontal, TranscriberTheme.spacing12)
                 .frame(height: rem(28))
@@ -370,7 +370,7 @@ struct DictionaryView: View {
             .disabled(appState.dictionaryFileOperation != nil)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, rem(64))
+        .padding(.top, DictionaryViewMetrics.emptyStateTopInset)
     }
 
     private func newWordRow(layout: TranscriberTableColumnLayout<DictionarySortKey>, marksWidth: CGFloat) -> some View {
@@ -466,7 +466,7 @@ struct DictionaryView: View {
         if !suggestions.isEmpty {
             TranscriberListSectionHeader(title: "Suggestions")
         }
-        HStack(spacing: rem(10)) {
+        HStack(spacing: DictionaryViewMetrics.rowSpacing) {
             TranscriberIcon(.listChecks, size: TranscriberTheme.glyphSmall, badge: .check)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: rem(15), height: rem(15))
@@ -474,7 +474,7 @@ struct DictionaryView: View {
             // Gray and without its explanation, so the switch stays findable without outweighing
             // the words; the explanation lives in the help text and the VoiceOver hint.
             Text("Dictionary suggestions")
-                .font(TranscriberTheme.font(size: 12))
+                .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .lineLimit(1)
                 .accessibilityHidden(true)
@@ -492,7 +492,7 @@ struct DictionaryView: View {
             .accessibilityHint("Briefly reads focused app text after dictation to detect corrections.")
             .featureTourTarget(.dictionarySuggestions)
         }
-        .padding(.horizontal, rem(10))
+        .padding(.horizontal, DictionaryViewMetrics.rowHorizontalInset)
         .frame(maxWidth: .infinity, minHeight: rem(TranscriberListMetrics.rowHeight), alignment: .leading)
         .help("Briefly reads focused app text after dictation to detect corrections")
         ForEach(Array(suggestions.prefix(suggestionLimit)), id: \.id) { suggestion in
@@ -503,9 +503,9 @@ struct DictionaryView: View {
                 suggestionLimit += DictionaryListLogic.suggestionPageSize
             } label: {
                 Text("Show \(min(DictionaryListLogic.suggestionPageSize, suggestions.count - suggestionLimit)) more of \(suggestions.count)")
-                    .font(TranscriberTheme.font(size: 12))
+                    .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .padding(.horizontal, rem(10))
+                    .padding(.horizontal, DictionaryViewMetrics.rowHorizontalInset)
                     .frame(minHeight: rem(28))
                     .contentShape(Rectangle())
             }
@@ -821,8 +821,8 @@ struct DictionaryView: View {
                 query: $panel.query,
                 onRun: run
             )
-            .padding(.trailing, rem(8))
-            .padding(.bottom, rem(6))
+            .padding(.trailing, TranscriberTheme.spacing8)
+            .padding(.bottom, TranscriberTheme.spacing6)
         }
     }
 
@@ -1065,9 +1065,9 @@ struct DictionaryView: View {
     /// The action bar while words are marked: what applies to all of them, as Raycast's bulk
     /// bar reads, with Escape to clear and Command-K for the rest.
     private func bulkBar(_ state: ListState, compact: Bool) -> some View {
-        HStack(spacing: rem(10)) {
+        HStack(spacing: DictionaryViewMetrics.rowSpacing) {
             Text("\(state.marked.count) selected")
-                .font(TranscriberTheme.font(size: 12, weight: .medium))
+                .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .lineLimit(1)
             bulkButton("Clear", shortcut: .escape, ink: TranscriberTheme.textTertiary) { marked = [] }
@@ -1098,8 +1098,8 @@ struct DictionaryView: View {
                          allTags: state.tagCounts.map(\.tag),
                          onAdd: { tag in controller.addTag(tag, toCustomWords: state.marked) },
                          onRemove: { _ in })
-        .padding(.leading, rem(12))
-        .padding(.trailing, rem(6))
+        .padding(.leading, TranscriberTheme.spacing12)
+        .padding(.trailing, TranscriberTheme.spacing6)
         .frame(height: rem(TranscriberActionBar.height))
         .frame(maxWidth: .infinity)
         .background(TranscriberTheme.surfacePrimary)
@@ -1125,14 +1125,14 @@ struct DictionaryView: View {
     }
 
     private func bulkLabel(_ label: String, shortcut: TranscriberShortcut? = nil, ink: Color) -> some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: TranscriberTheme.spacing6) {
             Text(label)
-                .font(TranscriberTheme.font(size: 12))
+                .font(TranscriberTheme.caption())
                 .foregroundStyle(ink)
                 .lineLimit(1)
             if let shortcut { TranscriberShortcutHint(shortcut: shortcut) }
         }
-        .padding(.horizontal, rem(4))
+        .padding(.horizontal, TranscriberTheme.spacing4)
         .frame(minHeight: rem(28))
         .contentShape(Rectangle())
     }
@@ -1393,12 +1393,12 @@ struct DictionaryMatchCell: View {
     private var isFocused: Bool { focus.wrappedValue == focusValue }
 
     var body: some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: TranscriberTheme.spacing6) {
             if showsMeter {
                 TranscriberInlineMeter(progress: DictionaryTable.meterProgress(threshold))
             }
             Text(DictionaryListLogic.percentLabel(threshold))
-                .font(TranscriberTheme.font(size: 12, weight: .medium))
+                .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .monospacedDigit()
             Text(DictionaryListLogic.bandChip(for: threshold))
@@ -1521,9 +1521,9 @@ private struct DictionaryNewWordRow: View {
                                      onSubmit: onSubmit, onTab: { onTab(cell(.replacement), $0) })
             }
         case .threshold:
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 Text(DictionaryListLogic.percentLabel(draft.threshold))
-                    .font(TranscriberTheme.font(size: 12, weight: .medium))
+                    .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .monospacedDigit()
                 Text(DictionaryListLogic.bandChip(for: draft.threshold))
@@ -1550,12 +1550,12 @@ private struct DictionarySuggestionRow: View {
     let controller: TranscriberController
 
     var body: some View {
-        HStack(spacing: rem(10)) {
+        HStack(spacing: DictionaryViewMetrics.rowSpacing) {
             TranscriberIcon(.magicWand, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .frame(width: rem(15), height: rem(15))
                 .accessibilityHidden(true)
-            HStack(spacing: rem(10)) {
+            HStack(spacing: DictionaryViewMetrics.rowSpacing) {
                 Text(suggestion.observed)
                     .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
                     .foregroundStyle(TranscriberTheme.textSecondary)
@@ -1590,14 +1590,14 @@ private struct DictionarySuggestionRow: View {
             .help("Dismiss correction")
             .accessibilityLabel("Dismiss correction")
         }
-        .padding(.horizontal, rem(10))
+        .padding(.horizontal, DictionaryViewMetrics.rowHorizontalInset)
         .frame(maxWidth: .infinity, minHeight: rem(TranscriberListMetrics.rowHeight), alignment: .leading)
     }
 
     private func actionLabel(_ title: String) -> some View {
         Text(title)
-            .font(TranscriberTheme.font(size: 12, weight: .medium))
-            .padding(.horizontal, rem(8))
+            .font(TranscriberTheme.captionMedium())
+            .padding(.horizontal, TranscriberTheme.spacing8)
             .frame(height: rem(22))
     }
 
@@ -1645,7 +1645,7 @@ private struct DictionaryThresholdPopover: View {
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                 Spacer()
-                HStack(spacing: rem(4)) {
+                HStack(spacing: TranscriberTheme.spacing4) {
                     TextField("", text: $draftPercent)
                         .textFieldStyle(.plain)
                         .focused($percentFocused)
@@ -1656,7 +1656,7 @@ private struct DictionaryThresholdPopover: View {
                         .frame(width: rem(48))
                         .onSubmit(commitDraftPercent)
                     Text("%")
-                        .font(TranscriberTheme.font(size: 12, weight: .medium))
+                        .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
             }
@@ -1677,7 +1677,7 @@ private struct DictionaryThresholdPopover: View {
                 trackWidth: 200
             )
 
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 ForEach(DictionaryThresholdPreset.allCases.reversed()) { preset in
                     let isOn = DictionaryThresholdPreset.matches(value) == preset
                     Button {
@@ -1686,8 +1686,8 @@ private struct DictionaryThresholdPopover: View {
                         onCommit(value)
                     } label: {
                         Text("\(preset.name) \(Int((preset.value * 100).rounded()))")
-                            .font(TranscriberTheme.font(size: 11, weight: .medium))
-                            .padding(.horizontal, rem(8))
+                            .font(TranscriberTheme.metadata())
+                            .padding(.horizontal, TranscriberTheme.spacing8)
                             .frame(height: rem(22))
                     }
                     .buttonStyle(.transcriber(isOn ? .primary : .secondary))
@@ -1696,7 +1696,7 @@ private struct DictionaryThresholdPopover: View {
             }
 
             Text("Higher means the heard word must sound closer before it is replaced. The arrow keys step by one on the Match cell.")
-                .font(TranscriberTheme.font(size: 11))
+                .font(TranscriberTheme.metadataRegular())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -1807,3 +1807,11 @@ struct DictionarySelectAllMonitor: NSViewRepresentable {
 }
 #endif
 
+// MARK: - DICTIONARY VIEW METRICS
+/// Unzoomed lengths for the dictionary page's empty state and row rhythm. The theme applies the
+/// window zoom when it reads a length.
+private enum DictionaryViewMetrics {
+    static var emptyStateTopInset: CGFloat { rem(64) }
+    static var rowSpacing: CGFloat { rem(10) }
+    static var rowHorizontalInset: CGFloat { rem(10) }
+}
