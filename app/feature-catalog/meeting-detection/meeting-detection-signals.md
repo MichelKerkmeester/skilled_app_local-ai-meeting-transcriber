@@ -39,7 +39,7 @@ One pass builds a `MeetingSignalSnapshot` from the microphone flag, the camera f
 | `transcriber-native/sources/transcriber-native-app/meeting-monitor.swift` | Shared | line 13: MeetingMonitor owns the sensors and runs the evaluation passes |
 | `transcriber-native/sources/transcriber-native-app/meeting-candidate-resolver.swift` | Shared | line 299: MeetingCandidateResolver turns a signal snapshot into one candidate |
 | `transcriber-native/sources/transcriber-native-app/meeting-prompt-state-machine.swift` | Shared | line 42: MeetingPromptStateMachine decides when the card may appear |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 12309: presentMeetingDetection shows the detection for a candidate |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 12328: presentMeetingDetection shows the detection for a candidate |
 
 ### Validation And Tests
 
