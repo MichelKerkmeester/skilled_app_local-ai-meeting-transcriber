@@ -1164,34 +1164,18 @@ struct MeetingsView: View {
     }
 
     private var emptyStateActions: some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
+        Group {
             if MeetingsEmptyLibraryLogic.actions(hasFilters: emptyStateHasFilters).contains(.clearFilters) {
                 Button { clearMeetingFilters() } label: {
                     emptyStateActionLabel(MeetingsEmptyLibraryLogic.clearFiltersTitle)
                 }
                 .buttonStyle(.transcriber(.secondary))
             } else {
-                Button {
-                    controller.startQuickNoteMeeting(folderID: appState.selectedFolderID)
-                } label: {
-                    HStack(spacing: TranscriberTheme.spacing6) {
-                        TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
-                        emptyStateActionLabel(MeetingsEmptyLibraryLogic.newMeetingTitle)
-                        TranscriberKeyCap(glyph: "⌘N")
-                    }
-                }
-                .buttonStyle(.transcriber(.primary))
-                .disabled(appState.isMeetingRecording || appState.isMeetingStarting)
-
-                Button {
-                    controller.importAudioFile(folderID: appState.selectedFolderID)
-                } label: {
-                    HStack(spacing: TranscriberTheme.spacing6) {
-                        TranscriberIcon(.trayArrowDown, size: TranscriberTheme.glyphSmall)
-                        emptyStateActionLabel(MeetingsEmptyLibraryLogic.importAudioTitle)
-                    }
-                }
-                .buttonStyle(.transcriber(.secondary))
+                TranscriberCreationActions(
+                    isNewMeetingDisabled: appState.isMeetingRecording || appState.isMeetingStarting,
+                    onNewMeeting: { controller.startQuickNoteMeeting(folderID: appState.selectedFolderID) },
+                    onImportAudio: { controller.importAudioFile(folderID: appState.selectedFolderID) }
+                )
             }
         }
     }
@@ -2847,11 +2831,11 @@ private extension MeetingsView {
 
     var pristineActionSections: [TranscriberActionSection] {
         let actions: [TranscriberAction] = [
-            TranscriberAction(id: "new-meeting", title: MeetingsEmptyLibraryLogic.newMeetingTitle,
+            TranscriberAction(id: "new-meeting", title: TranscriberCreationActions.newMeetingTitle,
                          symbol: "plus", shortcut: MeetingsBottomEdge.newMeetingShortcut) {
                 controller.startQuickNoteMeeting(folderID: appState.selectedFolderID)
             },
-            TranscriberAction(id: "import-audio", title: MeetingsEmptyLibraryLogic.importAudioTitle,
+            TranscriberAction(id: "import-audio", title: TranscriberCreationActions.importAudioTitle,
                          symbol: "tray.and.arrow.down") {
                 controller.importAudioFile(folderID: appState.selectedFolderID)
             },

@@ -42,7 +42,7 @@ An empty library shows "No meetings yet" with no figures line above it. An empty
 
 ---
 
-A pristine library with no meetings, query or filter merges the results and preview into one pane: the 252 point folder column keeps All meetings selected, Unfiled and the Folders add action, beside one centered "No meetings yet" state with "Record a meeting or use an audio file.", a primary "New meeting" with its Command-N key cap and a secondary "Import audio". The footer states "0 meetings" once, no separate "Nothing selected" pane appears, unavailable history, sort and scope tools stay hidden and the saved view preference stays untouched until the first meeting exists.
+A pristine library with no meetings, query or filter merges the results and preview into one pane: the 252 point folder column keeps All meetings selected, Unfiled and the Folders add action, beside one centered "No meetings yet" state with "Record a meeting or use an audio file.", a primary "New meeting" with its Command-N key cap and a secondary "Import audio" from the shared `TranscriberCreationActions` pair. The footer states "0 meetings" once, no separate "Nothing selected" pane appears, unavailable history, sort and scope tools stay hidden and the saved view preference stays untouched until the first meeting exists. The compact rail and preview thresholds scale with the live zoom factor, so a zoomed window crosses them at the same unzoomed width.
 
 ## 3. SOURCE FILES
 
@@ -51,7 +51,7 @@ A pristine library with no meetings, query or filter merges the results and prev
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the pristine Meetings pane and the compact rail decisions |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2403: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2417: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 349: MeetingsView builds the path header, the search row, the figures line, the rows, the detail pane and the action bar |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 702: statsLine draws the figures, the Privacy switch, the date menu and the privacy note |
 | `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 380: PrivacyStatlineControl binds the Privacy switch to `private_mode` |
@@ -60,8 +60,8 @@ A pristine library with no meetings, query or filter merges the results and prev
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 534: MeetingsDetailPane draws the pane that follows the selection |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 489: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 932: copySummary puts the text on the pasteboard and names it in the action bar |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2605: TranscriberListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1493: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2589: TranscriberListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1477: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 478: sections groups the rows by day, or by week and month inside a folder |
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-list-row.swift` | Shared | line 90: TranscriberListRow draws the one-line row with its accessories and selection plate |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |

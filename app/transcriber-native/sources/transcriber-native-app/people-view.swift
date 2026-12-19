@@ -13,8 +13,6 @@ import TranscriberCore
 enum PeopleEmptyStateLogic {
     static let title = "No people yet"
     static let detail = "Name speakers in a meeting to add them here."
-    static let newMeetingTitle = "New meeting"
-    static let importAudioTitle = "Import audio"
     static let unnamedMeetingTitle = "Review unnamed speakers"
     static let voiceSampleNote = "Naming a speaker keeps a voice sample on this Mac to recognize them later."
     static let privacyDetail = "Voice samples stay on this Mac"
@@ -973,10 +971,11 @@ struct PeopleView: View {
                              title: PeopleEmptyStateLogic.emptyStateTitle(voiceMemoryEnabled: voiceMemory),
                              detail: PeopleEmptyStateLogic.emptyStateDetail(voiceMemoryEnabled: voiceMemory)) {
                 VStack(spacing: TranscriberTheme.spacing12) {
-                    HStack(spacing: TranscriberTheme.spacing8) {
-                        emptyPeopleNewMeetingButton
-                        emptyPeopleImportButton
-                    }
+                    TranscriberCreationActions(
+                        isNewMeetingDisabled: appState.isMeetingRecording || appState.isMeetingStarting,
+                        onNewMeeting: { controller.startQuickNoteMeeting(folderID: nil) },
+                        onImportAudio: { controller.importAudioFile(folderID: nil) }
+                    )
                     if let meetingID = PeopleEmptyStateLogic.unnamedSpeakerMeeting(in: appState.meetingRows) {
                         Button {
                             controller.showMeetingDocument(id: meetingID)
@@ -1003,40 +1002,6 @@ struct PeopleView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal, TranscriberTheme.spacing24)
-    }
-
-    private var emptyPeopleNewMeetingButton: some View {
-        Button {
-            controller.startQuickNoteMeeting(folderID: nil)
-        } label: {
-            HStack(spacing: TranscriberTheme.spacing6) {
-                TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
-                Text(PeopleEmptyStateLogic.newMeetingTitle)
-                TranscriberKeyCap(glyph: "⌘N")
-            }
-            .font(TranscriberTheme.caption().weight(.semibold))
-            .padding(.horizontal, TranscriberTheme.spacing12)
-            .frame(minHeight: TranscriberTheme.controlHeight)
-        }
-        .buttonStyle(.transcriber(.primary))
-        .disabled(appState.isMeetingRecording || appState.isMeetingStarting)
-        .accessibilityHint("Starts a new meeting with a quick note")
-    }
-
-    private var emptyPeopleImportButton: some View {
-        Button {
-            controller.importAudioFile(folderID: nil)
-        } label: {
-            HStack(spacing: TranscriberTheme.spacing6) {
-                TranscriberIcon(.trayArrowDown, size: TranscriberTheme.glyphSmall)
-                Text(PeopleEmptyStateLogic.importAudioTitle)
-            }
-            .font(TranscriberTheme.caption().weight(.semibold))
-            .padding(.horizontal, TranscriberTheme.spacing12)
-            .frame(minHeight: TranscriberTheme.controlHeight)
-        }
-        .buttonStyle(.transcriber(.secondary))
-        .accessibilityHint("Imports an audio file as a meeting transcript")
     }
 
     private var reviewSection: some View {
