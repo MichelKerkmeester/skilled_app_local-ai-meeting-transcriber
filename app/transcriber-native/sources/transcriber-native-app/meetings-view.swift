@@ -700,7 +700,7 @@ struct MeetingsView: View {
     /// each figure opens its Insights section, and the privacy note shows under it while privacy
     /// is on.
     private var statsLine: some View {
-        VStack(alignment: .leading, spacing: rem(4)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             HStack(spacing: TranscriberTheme.spacing12) {
                 ActivityStatsLine(
                     stats: ActivityStatsLogic.stats(dictation: appState.dictationStats,
@@ -720,8 +720,8 @@ struct MeetingsView: View {
                 PrivacyStatlineNote()
             }
         }
-        .padding(.horizontal, rem(16))
-        .padding(.vertical, rem(8))
+        .padding(.horizontal, TranscriberTheme.spacing16)
+        .padding(.vertical, TranscriberTheme.spacing8)
         .overlay(alignment: .bottom) {
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).allowsHitTesting(false)
         }
@@ -1191,7 +1191,7 @@ struct MeetingsView: View {
 
     private func emptyStateActionLabel(_ title: String) -> some View {
         Text(title)
-            .font(TranscriberTheme.font(size: 12, weight: .semibold))
+            .font(TranscriberTheme.captionSemibold())
             .padding(.horizontal, TranscriberTheme.spacing12)
             .frame(minHeight: rem(28))
     }
@@ -1430,7 +1430,7 @@ struct MeetingsView: View {
                         action: { controller.cancelMeetingPreparation() },
                         dismissHelp: "Cancel meeting preparation"
                     )
-                    .padding(.top, rem(8))
+                    .padding(.top, TranscriberTheme.spacing8)
                 }
                 HStack(spacing: 0) {
                     folderBrowserMain(context: context, columns: columns, mainWidth: mainWidth, showsPane: showsPane)
@@ -1620,8 +1620,8 @@ struct MeetingsView: View {
             Text("Nothing selected")
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .padding(.horizontal, rem(18))
-                .padding(.vertical, rem(16))
+                .padding(.horizontal, MeetingsViewMetrics.previewPaneHorizontalInset)
+                .padding(.vertical, TranscriberTheme.spacing16)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background(TranscriberTheme.backgroundBase)
         }
@@ -1646,7 +1646,7 @@ struct MeetingsView: View {
         let folderItems = folderGridItems(context)
 
         ScrollView {
-            VStack(alignment: .leading, spacing: rem(14)) {
+            VStack(alignment: .leading, spacing: MeetingsViewMetrics.iconGridSectionSpacing) {
                 // Rows keep the 44 point pitch they have in List and Columns, and the 14 point gap
                 // only parts the blocks of the icon view.
                 if context.entries.allCount != nil {
@@ -1669,7 +1669,7 @@ struct MeetingsView: View {
                             ),
                             columns: folderGridColumns,
                             itemWidth: cellWidth,
-                            spacing: rem(4),
+                            spacing: TranscriberTheme.spacing4,
                             rowSpacing: rem(14),
                             accessibilityLabel: { item in
                                 item.folder.map { FolderBrowserLogic.tileAccessibilityLabel($0, now: context.now) } ?? ""
@@ -1699,21 +1699,21 @@ struct MeetingsView: View {
                     }
                 }
             }
-            .padding(.horizontal, rem(16))
-            .padding(.top, rem(14))
-            .padding(.bottom, rem(24))
+            .padding(.horizontal, TranscriberTheme.spacing16)
+            .padding(.top, MeetingsViewMetrics.iconGridTopInset)
+            .padding(.bottom, TranscriberTheme.spacing24)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
     }
 
     private func folderSectionLabel(_ title: String, count: Int, note: String?) -> some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: TranscriberTheme.spacing6) {
             Text(title.uppercased())
-                .font(TranscriberTheme.font(size: 11, weight: .semibold))
+                .font(TranscriberTheme.sectionHeading())
                 .tracking(0.6)
                 .foregroundStyle(TranscriberTheme.textTertiary)
             Text("\(count)")
-                .font(TranscriberTheme.font(size: 11, weight: .medium))
+                .font(TranscriberTheme.metadata())
                 .monospacedDigit()
                 .foregroundStyle(TranscriberTheme.textTertiary)
             Rectangle()
@@ -1768,7 +1768,7 @@ struct MeetingsView: View {
                 ScrollView { folderEmptyState(context: context) }
             } else {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: rem(1)) {
+                    LazyVStack(alignment: .leading, spacing: MeetingsViewMetrics.historyRowSpacing) {
                         ForEach(rows.filter { $0.meeting == nil }) { row in
                             managedFolder(row.item) {
                                 FolderBrowserListRowView(
@@ -1786,11 +1786,11 @@ struct MeetingsView: View {
                         }
                         historyRows(context.entries, location: context.location, context: context)
                     }
-                    .padding(.vertical, rem(4))
+                    .padding(.vertical, TranscriberTheme.spacing4)
                 }
             }
         }
-        .padding(.horizontal, rem(8))
+        .padding(.horizontal, TranscriberTheme.spacing8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
@@ -2010,8 +2010,8 @@ struct MeetingsView: View {
                 query: $panel.query,
                 onRun: { run($0) }
             )
-            .padding(.trailing, rem(8))
-            .padding(.bottom, rem(6))
+            .padding(.trailing, TranscriberTheme.spacing8)
+            .padding(.bottom, TranscriberTheme.spacing6)
         }
         .onChange(of: panel.query) { _, _ in panel.selection = nil }
     }
@@ -2239,7 +2239,7 @@ private struct MeetingPeopleDirectory: View {
     @FocusState private var peopleQueryFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(16)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             if let selected {
                 Button { self.selected = nil; meetings = [] } label: {
                     Label { Text("People") } icon: { TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphMedium) }
@@ -2252,14 +2252,14 @@ private struct MeetingPeopleDirectory: View {
                         if let id = Int64(meeting.sourceID) { controller.showMeetingDocument(id: id) }
                     } label: {
                         HStack {
-                            VStack(alignment: .leading, spacing: rem(4)) {
+                            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                                 Text(meeting.title).font(TranscriberTheme.headline())
                                 Text(meeting.date.formatted(date: .abbreviated, time: .shortened))
                                     .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
                             }
                             Spacer()
                             TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall).foregroundStyle(TranscriberTheme.textSecondary)
-                        }.padding(.horizontal, rem(12)).frame(minHeight: rem(28)).contentShape(Rectangle())
+                        }.padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: rem(28)).contentShape(Rectangle())
                     }.buttonStyle(.transcriber(.quiet))
                 }
                 if moreMeetings {
@@ -2271,7 +2271,7 @@ private struct MeetingPeopleDirectory: View {
                                   accessibilityLabel: "Search people")
                     .transcriberListSearchBar(dragsWindow: false)
                 if !duplicates.isEmpty {
-                    VStack(alignment: .leading, spacing: rem(8)) {
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                         Label { Text("Possible duplicates") } icon: { TranscriberIcon(.users, size: TranscriberTheme.glyphMedium, weight: .state) }
                             .font(TranscriberTheme.headline())
                             .foregroundStyle(TranscriberTheme.warningText)
@@ -2280,7 +2280,7 @@ private struct MeetingPeopleDirectory: View {
                         }
                         ForEach(duplicates) { pair in
                             HStack {
-                                VStack(alignment: .leading, spacing: rem(4)) {
+                                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                                     Text("\(pair.first.displayName) · \(pair.second.displayName)")
                                     Text(pair.evidence.hasPrefix("contact:") ? "Same contact" : "Same email: \(pair.evidence)")
                                         .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.warningText)
@@ -2290,24 +2290,24 @@ private struct MeetingPeopleDirectory: View {
                                 Button { candidate = pair } label: {
                                     Text("Review")
                                         .font(TranscriberTheme.callout())
-                                        .padding(.horizontal, rem(12))
-                                        .padding(.vertical, rem(8))
+                                        .padding(.horizontal, TranscriberTheme.spacing12)
+                                        .padding(.vertical, TranscriberTheme.spacing8)
                                 }
                                 .buttonStyle(.transcriber(.secondary))
                                 .fixedSize()
                                 .disabled(busy)
                             }
-                            .padding(rem(16))
+                            .padding(TranscriberTheme.spacing16)
                             .background {
-                                RoundedRectangle(cornerRadius: rem(10))
+                                RoundedRectangle(cornerRadius: MeetingsViewMetrics.duplicateCardCorner)
                                     .fill(TranscriberTheme.backgroundRaised)
                                     .overlay {
-                                        RoundedRectangle(cornerRadius: rem(10))
+                                        RoundedRectangle(cornerRadius: MeetingsViewMetrics.duplicateCardCorner)
                                             .fill(TranscriberTheme.warningText.opacity(TranscriberTheme.opacitySubtle))
                                     }
                             }
                             .overlay {
-                                RoundedRectangle(cornerRadius: rem(10))
+                                RoundedRectangle(cornerRadius: MeetingsViewMetrics.duplicateCardCorner)
                                     .strokeBorder(TranscriberTheme.warningText.opacity(TranscriberTheme.opacityMedium), lineWidth: 1)
                                     .allowsHitTesting(false)
                             }
@@ -2321,7 +2321,7 @@ private struct MeetingPeopleDirectory: View {
                                 Text("\(merge.sourceName) → \(merge.targetName)")
                                 Spacer()
                                 Button("Undo") { Task { await undo(merge) } }.disabled(busy)
-                            }.padding(.vertical, rem(4))
+                            }.padding(.vertical, TranscriberTheme.spacing4)
                         }
                     }
                 }
@@ -2336,7 +2336,7 @@ private struct MeetingPeopleDirectory: View {
                             Button { selected = person } label: {
                                 HStack {
                                     PeopleMonogram(name: person.displayName)
-                                    VStack(alignment: .leading, spacing: rem(4)) {
+                                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                                         Text(person.displayName).font(TranscriberTheme.headline())
                                         if let email = person.emailAddress {
                                             Text(email).font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
@@ -2344,7 +2344,7 @@ private struct MeetingPeopleDirectory: View {
                                     }
                                     Spacer()
                                     TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall).foregroundStyle(TranscriberTheme.textSecondary)
-                                }.padding(.horizontal, rem(12)).frame(minHeight: rem(28)).contentShape(Rectangle())
+                                }.padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: rem(28)).contentShape(Rectangle())
                             }.buttonStyle(.transcriber(.quiet))
                         }
                     }
@@ -2702,3 +2702,14 @@ private extension MeetingsView {
         .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(view: .icons))
 }
 #endif
+
+// MARK: - MEETINGS VIEW METRICS
+/// Local lengths for the folder preview pane, icon grid and people duplicate rows. The theme
+/// applies the window zoom when it reads a length.
+private enum MeetingsViewMetrics {
+    static var previewPaneHorizontalInset: CGFloat { rem(18) }
+    static var iconGridSectionSpacing: CGFloat { rem(14) }
+    static var iconGridTopInset: CGFloat { rem(14) }
+    static var historyRowSpacing: CGFloat { rem(1) }
+    static var duplicateCardCorner: CGFloat { rem(10) }
+}
