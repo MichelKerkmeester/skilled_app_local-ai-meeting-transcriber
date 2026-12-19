@@ -113,8 +113,8 @@ struct DictionaryTagEditor: View {
                             .help("Remove tag \(tag)")
                             .accessibilityLabel("Remove tag \(tag)")
                         }
-                        .padding(.horizontal, rem(8))
-                        .padding(.vertical, rem(4))
+                        .padding(.horizontal, TranscriberTheme.spacing8)
+                        .padding(.vertical, TranscriberTheme.spacing4)
                         .background(TranscriberTheme.surfacePrimary)
                         .clipShape(Capsule())
                     }
@@ -131,7 +131,7 @@ struct DictionaryTagEditor: View {
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                 ScrollView {
-                    VStack(alignment: .leading, spacing: rem(2)) {
+                    VStack(alignment: .leading, spacing: DictionaryBrowserViewsMetrics.tagListSpacing) {
                         ForEach(unusedTags, id: \.self) { tag in
                             Button {
                                 onAdd(tag)
@@ -141,7 +141,7 @@ struct DictionaryTagEditor: View {
                                     .foregroundStyle(TranscriberTheme.textPrimary)
                                     .lineLimit(1)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, rem(4))
+                                    .padding(.vertical, TranscriberTheme.spacing4)
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
@@ -181,7 +181,7 @@ struct DictionaryFilterEmptyState: View {
             }
             Button(action: onClear) {
                 Text("Clear filters")
-                    .font(TranscriberTheme.font(size: 12, weight: .medium))
+                    .font(TranscriberTheme.captionMedium())
                     .padding(.horizontal, TranscriberTheme.spacing12)
                     .frame(height: rem(28))
             }
@@ -247,8 +247,8 @@ struct DictionaryTagPickerPanel: View {
                 .textFieldStyle(.plain)
                 .focused($fieldFocused)
                 .transcriberField("Search or create a tag", value: query, isFocused: fieldFocused,
-                             font: TranscriberTheme.font(size: 13), accessibilityLabel: "Tag", chrome: .bare)
-                .padding(.horizontal, rem(10))
+                             font: TranscriberTheme.callout(), accessibilityLabel: "Tag", chrome: .bare)
+                .padding(.horizontal, DictionaryBrowserViewsMetrics.pickerFieldInset)
                 .frame(height: rem(TranscriberListMetrics.actionPanelSearchHeight))
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
             ScrollView {
@@ -304,4 +304,12 @@ extension View {
                 }
             }
     }
+}
+
+// MARK: - 9. DICTIONARY BROWSER VIEW METRICS
+/// Local lengths for the tag picker panel. The theme applies the window zoom when it reads a
+/// length.
+private enum DictionaryBrowserViewsMetrics {
+    static var tagListSpacing: CGFloat { rem(2) }
+    static var pickerFieldInset: CGFloat { rem(10) }
 }
