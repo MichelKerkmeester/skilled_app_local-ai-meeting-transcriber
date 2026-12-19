@@ -2832,24 +2832,17 @@ private extension MeetingsView {
 
     var simpleActionPanelOverlay: some View {
         let root = pristineActionSections
-        return ZStack(alignment: .bottomTrailing) {
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture { panel.close() }
-                .accessibilityHidden(true)
-            TranscriberActionPanel(
-                pageTitle: panel.pageTitle,
-                sections: panel.visibleSections(root: root),
-                selectedID: panel.selectedID(root: root),
-                query: $panel.query,
-                onRun: { action in
-                    if let resolved = panel.run(action) { resolved.perform() }
-                }
-            )
-            .padding(.trailing, TranscriberTheme.spacing8)
-            .padding(.bottom, TranscriberTheme.spacing6)
-        }
-        .onChange(of: panel.query) { _, _ in panel.selection = nil }
+        return TranscriberActionPanelOverlay(
+            pageTitle: panel.pageTitle,
+            sections: panel.visibleSections(root: root),
+            selectedID: panel.selectedID(root: root),
+            query: $panel.query,
+            onQueryChanged: { panel.selection = nil },
+            onRun: { action in
+                if let resolved = panel.run(action) { resolved.perform() }
+            },
+            onDismiss: { panel.close() }
+        )
     }
 
     var pristineActionSections: [TranscriberActionSection] {

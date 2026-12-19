@@ -186,19 +186,15 @@ struct DictationsView: View {
     /// The page header an empty Dictations page carries in place of the search field and its
     /// filters, as the board draws it above the centered hold-and-speak state.
     private var dictationsHeader: some View {
-        TranscriberPaneHeader(title: "Dictations", leading: {
-            TranscriberStoredIcon(symbol: "waveform", size: TranscriberTheme.glyphLarge)
-                .foregroundStyle(TranscriberTheme.textPrimary)
-        }) { EmptyView() }
-        .padding(.horizontal, TranscriberTheme.spacing24)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: rem(55))
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
-                .allowsHitTesting(false)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
+        TranscriberPaneHeader(title: "Dictations",
+                         fixedHeight: TranscriberPaneHeaderMetrics.pageHeight,
+                         horizontalInset: TranscriberPaneHeaderMetrics.pageInset,
+                         showsBottomHairline: true,
+                         leading: {
+                             TranscriberStoredIcon(symbol: "waveform", size: TranscriberTheme.glyphLarge)
+                                 .foregroundStyle(TranscriberTheme.textPrimary)
+                         },
+                         accessory: { EmptyView() })
     }
 
     /// Whether the library holds any dictation at all: metrics, filters and formatting tips stay

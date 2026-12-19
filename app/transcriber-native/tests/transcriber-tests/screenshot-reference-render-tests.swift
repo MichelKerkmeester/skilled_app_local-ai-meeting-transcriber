@@ -3047,7 +3047,7 @@ enum ComponentCatalog {
                     row("invalid") { TextEditor(text: .constant("")).frame(height: 44).transcriberEditor(isFocused: false, isInvalid: true) }
                 })
             },
-            gallery("pane-header", "Pane header with a leading glyph, title, subtitle and accessory badge", width: 560) { _ in
+            gallery("pane-header", "Pane header with a leading glyph, title, subtitle and accessory badge, and the full-width page header with its hairline, leading icon and trailing chip", width: 560) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 16) {
                     TranscriberPaneHeader(
                         title: "Parakeet",
@@ -3057,6 +3057,21 @@ enum ComponentCatalog {
                     )
                     TranscriberPaneHeader(title: "Unavailable model", subtitle: "Not available to download",
                                      titleInk: TranscriberTheme.textTertiary)
+                    TranscriberPaneHeader(
+                        title: "Dictations",
+                        fixedHeight: TranscriberPaneHeaderMetrics.pageHeight,
+                        horizontalInset: TranscriberPaneHeaderMetrics.pageInset,
+                        showsBottomHairline: true,
+                        trailing: AnyView(
+                            TranscriberBadge(text: "Screen history off", tone: .neutral,
+                                        neutralInk: TranscriberTheme.textSecondary)
+                        ),
+                        leading: {
+                            TranscriberStoredIcon(symbol: "waveform", size: TranscriberTheme.glyphLarge)
+                                .foregroundStyle(TranscriberTheme.textPrimary)
+                        },
+                        accessory: { EmptyView() }
+                    )
                 })
             },
             gallery("notice", "Notice panel, blocker, banner and bar styles", width: 640) { _ in

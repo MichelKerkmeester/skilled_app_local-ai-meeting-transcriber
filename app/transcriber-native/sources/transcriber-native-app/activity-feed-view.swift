@@ -478,13 +478,6 @@ enum VidshotsPageLogic {
         return hasRecords ? .list : .ready
     }
 
-    /// Escaping the region picker cancels the attempt and puts the page back on its centered
-    /// Start, never on a blocker.
-    static func presentationAfterPickerDismissal(enabled: Bool, hasRecords: Bool) -> Presentation {
-        guard enabled else { return .off }
-        return hasRecords ? .list : .ready
-    }
-
     static func copy(for presentation: Presentation) -> Copy {
         switch presentation {
         case .off:
@@ -512,20 +505,8 @@ enum VidshotsPageLogic {
                         actionTitle: "Stop Vidshot", action: .finishVidshot)
         case .list:
             return Copy(title: pageTitle, detail: privacyNote,
-                        blockerTitle: nil, blockerMessage: nil, actionTitle: nil, action: nil)
-        }
-    }
-
-    /// The commands the Command-K panel offers for the currently valid state. The panel never
-    /// names a command the surface cannot run now.
-    static func actionPanelCommands(for presentation: Presentation) -> [String] {
-        switch presentation {
-        case .off: return ["Open settings", "Open Vidshot settings…"]
-        case .permission: return ["Open System Settings", "Open Vidshot settings…"]
-        case .busy: return ["Try again", "Open Vidshot settings…"]
-        case .ready: return ["Start Vidshot", "Open Vidshot settings…"]
-        case .recording: return ["Stop Vidshot", "Open Vidshot settings…"]
-        case .list: return ["Start Vidshot", "Open Vidshot settings…"]
+                        blockerTitle: nil, blockerMessage: nil,
+                        actionTitle: "Start Vidshot", action: .startVidshot)
         }
     }
 
@@ -574,9 +555,6 @@ struct VidshotsPage: View {
         } else {
             VStack(spacing: 0) {
                 vidshotsHeader(startVisible: records.isEmpty ? nil : (presentation == .recording ? .finish : .start))
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(height: TranscriberTheme.hairline)
                 pageBody(records: records)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -614,21 +592,14 @@ struct VidshotsPage: View {
 
     @ViewBuilder
     private func vidshotsHeader(startVisible: HeaderStart?) -> some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
-            VidshotIcon()
-                .frame(width: rem(20), height: rem(20))
-                .foregroundStyle(TranscriberTheme.textPrimary)
-            Text(VidshotsPageLogic.pageTitle)
-                .font(TranscriberTheme.paneTitle())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-            Spacer(minLength: TranscriberTheme.spacing8)
-            if let startVisible {
+        let trailing: AnyView? = startVisible.map { start in
+            AnyView(
                 Button {
                     controller.toggleFeedbackCapture()
                 } label: {
                     HStack(spacing: TranscriberTheme.spacing6) {
-                        TranscriberIcon(startVisible == .finish ? .stop : .plus, size: TranscriberTheme.glyphSmall, weight: startVisible == .finish ? .state : .line)
-                        Text(startVisible == .finish ? "Finish Vidshot" : "Start Vidshot")
+                        TranscriberIcon(start == .finish ? .stop : .plus, size: TranscriberTheme.glyphSmall, weight: start == .finish ? .state : .line)
+                        Text(start == .finish ? "Finish Vidshot" : "Start Vidshot")
                             .font(TranscriberTheme.caption().weight(.semibold))
                     }
                     .padding(.horizontal, TranscriberTheme.spacing12)
@@ -637,12 +608,20 @@ struct VidshotsPage: View {
                 .buttonStyle(.transcriber(.primary))
                 .fixedSize()
                 .accessibilityIdentifier("vidshots.record")
-            }
+            )
         }
-        .padding(.horizontal, TranscriberTheme.spacing24)
-        .frame(height: rem(55))
-        .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isHeader)
+        TranscriberPaneHeader(title: VidshotsPageLogic.pageTitle,
+                         fixedHeight: TranscriberPaneHeaderMetrics.pageHeight,
+                         horizontalInset: TranscriberPaneHeaderMetrics.pageInset,
+                         showsBottomHairline: true,
+                         combinesAccessibility: false,
+                         trailing: trailing,
+                         leading: {
+                             VidshotIcon()
+                                 .frame(width: TranscriberTheme.glyphLarge, height: TranscriberTheme.glyphLarge)
+                                 .foregroundStyle(TranscriberTheme.textPrimary)
+                         },
+                         accessory: { EmptyView() })
     }
 
     @ViewBuilder
@@ -765,24 +744,17 @@ struct VidshotsPage: View {
 
     private var actionPanelOverlay: some View {
         let root = actionSections
-        return ZStack(alignment: .bottomTrailing) {
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture { panel.close() }
-                .accessibilityHidden(true)
-            TranscriberActionPanel(
-                pageTitle: panel.pageTitle,
-                sections: panel.visibleSections(root: root),
-                selectedID: panel.selectedID(root: root),
-                query: $panel.query,
-                onRun: { action in
-                    if let resolved = panel.run(action) { resolved.perform() }
-                }
-            )
-            .padding(.trailing, TranscriberTheme.spacing8)
-            .padding(.bottom, TranscriberTheme.spacing6)
-        }
-        .onChange(of: panel.query) { _, _ in panel.selection = nil }
+        return TranscriberActionPanelOverlay(
+            pageTitle: panel.pageTitle,
+            sections: panel.visibleSections(root: root),
+            selectedID: panel.selectedID(root: root),
+            query: $panel.query,
+            onQueryChanged: { panel.selection = nil },
+            onRun: { action in
+                if let resolved = panel.run(action) { resolved.perform() }
+            },
+            onDismiss: { panel.close() }
+        )
     }
 
     private func togglePanel() {

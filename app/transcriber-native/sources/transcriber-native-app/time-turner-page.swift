@@ -7,13 +7,8 @@ import SwiftUI
 import TranscriberCore
 
 /// The pure decisions of the Time Turner page: when the pristine setup card replaces browsing,
-/// how the populated header wraps and which controls have anything to inspect.
+/// the width the populated header needs on one row and which controls have anything to inspect.
 enum TimeTurnerPageLogic {
-    enum HeaderLayout: Equatable {
-        case singleRow
-        case stacked
-    }
-
     struct SetupRow: Equatable {
         let icon: AIIconName
         let title: String
@@ -27,7 +22,6 @@ enum TimeTurnerPageLogic {
     static let offChip = "Screen history off"
     static let privacyNote = "Screen history stays on this Mac"
     static let setupCardWidth: CGFloat = 564
-    static let headerHeight: CGFloat = 55
     static let setupRows: [SetupRow] = [
         SetupRow(icon: .appWindow,
                  title: "Focused window only",
@@ -46,11 +40,9 @@ enum TimeTurnerPageLogic {
         !enabled && !hasSavedHistory
     }
 
-    /// The populated header keeps title, date and capture controls on one row while the page is
-    /// wide enough for them, and stacks only below the width the row needs.
-    static func headerLayout(width: CGFloat, factor: CGFloat = 1) -> HeaderLayout {
-        width >= 1050 * factor ? .singleRow : .stacked
-    }
+    /// The minimum width the populated header needs to keep title, date and capture controls on
+    /// one row. Narrower windows stack the date under the title row.
+    static let singleRowMinimumWidth: CGFloat = 1050
 
     /// Search and expand have nothing to inspect in an empty day.
     static func showsInspectionControls(hasContent: Bool) -> Bool {
@@ -128,9 +120,6 @@ struct TimeTurnerPage: View {
     private var pristinePage: some View {
         VStack(spacing: 0) {
             pristineHeader
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(height: TranscriberTheme.hairline)
             ZStack {
                 TimeTurnerSetupCard(onSetUp: { openSetup(.introduction) },
                                     setupFocus: $setupButtonFocused)
@@ -146,25 +135,19 @@ struct TimeTurnerPage: View {
     }
 
     private var pristineHeader: some View {
-        HStack(spacing: rem(10)) {
-            Image(nsImage: TimeTurnerIcon.image(scale: TranscriberTheme.zoom.factor))
-                .frame(width: rem(20), height: rem(20))
-            Text("Time Turner")
-                .font(TranscriberTheme.font(size: 15, weight: .semibold))
-                .foregroundStyle(TranscriberTheme.textPrimary)
-            Spacer(minLength: TranscriberTheme.spacing8)
-            Text(TimeTurnerPageLogic.offChip)
-                .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .padding(.horizontal, rem(7))
-                .padding(.vertical, rem(3))
-                .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-                .fixedSize()
-        }
-        .padding(.horizontal, rem(24))
-        .frame(height: rem(TimeTurnerPageLogic.headerHeight))
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
+        TranscriberPaneHeader(title: "Time Turner",
+                         fixedHeight: TranscriberPaneHeaderMetrics.pageHeight,
+                         horizontalInset: TranscriberPaneHeaderMetrics.pageInset,
+                         showsBottomHairline: true,
+                         trailing: AnyView(
+                             TranscriberBadge(text: TimeTurnerPageLogic.offChip, tone: .neutral,
+                                         neutralInk: TranscriberTheme.textSecondary)
+                         ),
+                         leading: {
+                             Image(nsImage: TimeTurnerIcon.image(scale: TranscriberTheme.zoom.factor))
+                                 .frame(width: TranscriberTheme.glyphLarge, height: TranscriberTheme.glyphLarge)
+                         },
+                         accessory: { EmptyView() })
     }
 
     private func openSetup(_ step: TimeTurnerSetupStep) {
@@ -262,7 +245,7 @@ struct TimeTurnerPage: View {
                     Spacer(minLength: rem(20))
                     captureControls.fixedSize()
                 }
-                .frame(minWidth: rem(1050))
+                .frame(minWidth: rem(TimeTurnerPageLogic.singleRowMinimumWidth))
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                     HStack(spacing: TranscriberTheme.spacing12) {
                         pageTitle
@@ -388,24 +371,17 @@ struct TimeTurnerPage: View {
 
     private var actionPanelOverlay: some View {
         let root = actionSections
-        return ZStack(alignment: .bottomTrailing) {
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture { panel.close() }
-                .accessibilityHidden(true)
-            TranscriberActionPanel(
-                pageTitle: panel.pageTitle,
-                sections: panel.visibleSections(root: root),
-                selectedID: panel.selectedID(root: root),
-                query: $panel.query,
-                onRun: { action in
-                    if let resolved = panel.run(action) { resolved.perform() }
-                }
-            )
-            .padding(.trailing, rem(8))
-            .padding(.bottom, rem(6))
-        }
-        .onChange(of: panel.query) { _, _ in panel.selection = nil }
+        return TranscriberActionPanelOverlay(
+            pageTitle: panel.pageTitle,
+            sections: panel.visibleSections(root: root),
+            selectedID: panel.selectedID(root: root),
+            query: $panel.query,
+            onQueryChanged: { panel.selection = nil },
+            onRun: { action in
+                if let resolved = panel.run(action) { resolved.perform() }
+            },
+            onDismiss: { panel.close() }
+        )
     }
 
     private func togglePanel() {
