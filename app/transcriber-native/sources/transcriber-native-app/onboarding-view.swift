@@ -1548,9 +1548,10 @@ struct OnboardingView: View {
     }
 
     private func permissionAccessories(_ row: OnboardingPermissionRowModel) -> [TranscriberListAccessory] {
+        let grantedSymbol: String? = row.granted ? "checkmark" : nil
         let status = TranscriberListAccessory.status(
             row.statusText ?? "",
-            symbol: row.granted ? "checkmark" : nil,
+            symbol: grantedSymbol,
             tone: row.granted ? .success : .neutral
         )
         if let actionTitle = row.actionTitle {
