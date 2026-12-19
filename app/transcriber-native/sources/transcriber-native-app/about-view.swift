@@ -41,7 +41,7 @@ struct AboutView: View {
                 aboutSection("App info") {
                     aboutRow("Version") {
                         Text(version)
-                            .font(TranscriberTheme.font(size: 15, weight: .semibold, design: .monospaced))
+                            .font(TranscriberTheme.font(size: AboutViewMetrics.versionCodeFontSize, weight: .semibold, design: .monospaced))
                             .foregroundStyle(TranscriberTheme.textPrimary)
                     }
 
@@ -116,7 +116,7 @@ struct AboutView: View {
 
                         HStack {
                             Text(appDataPath)
-                                .font(.system(size: rem(12), design: .monospaced))
+                                .font(TranscriberTheme.font(size: AboutViewMetrics.pathCodeFontSize, design: .monospaced))
                                 .foregroundStyle(TranscriberTheme.textTertiary)
                                 .lineLimit(2)
                                 .truncationMode(.middle)
@@ -202,7 +202,7 @@ struct AboutView: View {
             Text(title)
                 .font(TranscriberTheme.sectionHeading())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .padding(.leading, rem(2))
+                .padding(.leading, AboutViewMetrics.sectionHeadingLeadingInset)
                 .accessibilityAddTraits(.isHeader)
             aboutCard(content: content)
         }
@@ -387,7 +387,7 @@ struct AboutView: View {
     private func acknowledgement(_ entry: AboutAcknowledgement) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             Text(entry.name)
-                .font(TranscriberTheme.font(size: 14, weight: .semibold))
+                .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
             Text(entry.summary)
                 .font(TranscriberTheme.callout())
@@ -411,7 +411,7 @@ struct AboutView: View {
                     TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphSmall)
                 }
                 Text(title)
-                    .font(TranscriberTheme.font(size: 13, weight: .medium))
+                    .font(TranscriberTheme.calloutMedium())
             }
             .padding(.horizontal, TranscriberTheme.spacing16)
             .padding(.vertical, TranscriberTheme.spacing8)
@@ -420,4 +420,14 @@ struct AboutView: View {
         }
         .buttonStyle(.transcriber(.secondary))
     }
+}
+
+// MARK: - ABOUT VIEW METRICS
+/// Local text sizes and insets for the About page. The theme applies the window zoom when it
+/// builds a font or reads a length.
+private enum AboutViewMetrics {
+    static let versionCodeFontSize: CGFloat = 15
+    static let pathCodeFontSize: CGFloat = 12
+
+    static var sectionHeadingLeadingInset: CGFloat { rem(2) }
 }
