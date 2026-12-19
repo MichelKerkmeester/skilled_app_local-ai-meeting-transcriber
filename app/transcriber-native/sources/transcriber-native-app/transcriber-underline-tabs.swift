@@ -93,7 +93,7 @@ private struct TranscriberUnderlineTab: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: rem(8)) {
+            HStack(spacing: TranscriberTheme.spacing8) {
                 Text(name)
                     // One weight in both states, so selecting a tab never shifts its neighbours.
                     .font(TranscriberTheme.font(size: TranscriberUnderlineTabMetrics.labelSize, weight: .medium))
@@ -103,7 +103,7 @@ private struct TranscriberUnderlineTab: View {
                         .opacity(isSelected ? 1 : 0.7)
                 }
             }
-            .padding(.bottom, rem(9))
+            .padding(.bottom, TranscriberUnderlineTabViewMetrics.labelBottomInset)
             .overlay(alignment: .bottom) {
                 Rectangle()
                     .fill(isSelected ? TranscriberTheme.accent : Color.clear)
@@ -121,3 +121,8 @@ private struct TranscriberUnderlineTab: View {
     }
 }
 
+// MARK: - TRANSCRIBER UNDERLINE TAB VIEW METRICS
+/// Local inset under a tab label. The theme applies the window zoom when it reads a length.
+private enum TranscriberUnderlineTabViewMetrics {
+    static var labelBottomInset: CGFloat { rem(9) }
+}
