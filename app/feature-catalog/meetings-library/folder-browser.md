@@ -60,9 +60,9 @@ The views live in `meetings-folder-browser.swift` and `transcriber-person-card.s
 | `transcriber-native/sources/transcriber-native-app/transcriber-person-card.swift` | View | line 102: TranscriberAvatarStack draws up to three faces and the overflow count |
 | `transcriber-native/sources/transcriber-native-app/transcriber-person-card.swift` | View | line 141: TranscriberPersonTrigger opens the person card on hover or key and People on a click |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1403: folderBrowserPage draws the header, search row, views and preview pane |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2146: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2472: personLinks builds each person's card, People route, filter and rename |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 6913: openFolderBrowser moves the browser and keeps the selected folder in step |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2158: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2484: personLinks builds each person's card, People route, filter and rename |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7127: openFolderBrowser moves the browser and keeps the selected folder in step |
 | `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | line 398: meetingsSection draws one Meetings row with no folder rows under it |
 
 ### Validation And Tests

@@ -62,8 +62,8 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | line 487: addZoomItems adds Zoom In with its unshifted alternate, Zoom Out, Actual Size and the level item to the View menu |
-| `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | line 180: validateMenuItem disables the zoom commands at the ends of the ladder and Actual Size at 100 percent |
+| `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | line 515: addZoomItems adds Zoom In with its unshifted alternate, Zoom Out, Actual Size and the level item to the View menu |
+| `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | line 202: validateMenuItem disables the zoom commands at the ends of the ladder and Actual Size at 100 percent |
 | `transcriber-native/sources/transcriber-native-app/transcriber-zoom.swift` | Shared | line 12: TranscriberZoomStep holds the ladder of steps and the factor of each |
 | `transcriber-native/sources/transcriber-native-app/transcriber-zoom.swift` | Shared | line 32: TranscriberZoom keeps the current step, stores it under dashboard.zoom.v1 and posts the change |
 | `transcriber-native/sources/transcriber-native-app/transcriber-zoom.swift` | Shared | line 66: TranscriberZoomWindowSizing scales a window minimum and caps it at 90 percent of the screen |

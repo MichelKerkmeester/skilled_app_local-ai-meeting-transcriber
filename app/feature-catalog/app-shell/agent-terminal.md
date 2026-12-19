@@ -54,8 +54,8 @@ The allowed start builds an `AgentTerminalLaunchPlan`: a login shell (`-l -i`) i
 | `transcriber-native/sources/transcriber-native-app/agent-terminal-start-policy.swift` | Shared | line 111: sidebarItemVisible hides the Terminal row while private mode is on |
 | `transcriber-native/sources/transcriber-native-app/agent-terminal-screen.swift` | Handler | line 35: face chooses what the screen draws from private mode and the session state |
 | `transcriber-native/sources/transcriber-native-app/agent-terminal-screen.swift` | Handler | line 76: decide routes the Start button through the policy before any shell starts |
-| `transcriber-native/sources/transcriber-native-app/agent-terminal-screen.swift` | Handler | line 486: AgentTerminalContentNoticeView draws the permanent notice at the top of every face |
-| `transcriber-native/sources/transcriber-native-app/agent-terminal-screen.swift` | Handler | line 516: AgentTerminalDisabledView shows the disabled message while private mode is on |
+| `transcriber-native/sources/transcriber-native-app/agent-terminal-screen.swift` | Handler | line 483: AgentTerminalContentNoticeView draws the permanent notice at the top of every face |
+| `transcriber-native/sources/transcriber-native-app/agent-terminal-screen.swift` | Handler | line 513: AgentTerminalDisabledView shows the disabled message while private mode is on |
 | `transcriber-native/sources/transcriber-native-app/agent-terminal-view.swift` | Handler | line 91: endForPrivateMode ends a running shell when private mode turns on |
 | `transcriber-native/sources/transcriber-native-app/agent-terminal-launch-plan.swift` | Shared | line 52: make builds the login shell plan and refuses a missing folder |
 | `transcriber-native/sources/transcriber-core/content-privacy.swift` | Shared | line 12: didChangeNotification posts every real change of the private mode |
