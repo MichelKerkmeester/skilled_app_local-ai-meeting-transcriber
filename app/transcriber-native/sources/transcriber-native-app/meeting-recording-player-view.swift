@@ -400,7 +400,7 @@ private struct MeetingRecordingPlayerContent: View {
                  + Text(" / \(MeetingPlayerLayout.formatTime(duration))")
                     .foregroundColor(TranscriberTheme.textTertiary))
             }
-                .font(TranscriberTheme.font(size: 13, weight: .medium))
+                .font(TranscriberTheme.calloutMedium())
                 .monospacedDigit()
                 .lineLimit(1)
                 .fixedSize()
@@ -412,9 +412,9 @@ private struct MeetingRecordingPlayerContent: View {
                 .help("Space plays or pauses the recording")
                 .accessibilityHidden(true)
         }
-        .padding(.leading, rem(8))
-        .padding(.trailing, rem(12))
-        .padding(.vertical, rem(6))
+        .padding(.leading, TranscriberTheme.spacing8)
+        .padding(.trailing, TranscriberTheme.spacing12)
+        .padding(.vertical, TranscriberTheme.spacing6)
         .background(TranscriberTheme.backgroundRaised)
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .overlay(
@@ -594,7 +594,7 @@ struct RecordingWaveformView: View {
                     // Bars between the playhead and the pointer brighten a little, so a click target reads.
                     let previewed = !played && hoverX.map { x <= $0 } == true
                     let color: Color = played ? MeetingPlayerLayout.playedInk
-                        : Color.white.opacity(previewed ? MeetingPlayerLayout.previewOpacity : MeetingPlayerLayout.unplayedOpacity)
+                        : TranscriberTheme.textPrimary.opacity(previewed ? MeetingPlayerLayout.previewOpacity : MeetingPlayerLayout.unplayedOpacity)
                     context.fill(
                         Path(roundedRect: rect, cornerRadius: barWidth / 2),
                         with: .color(color)
@@ -608,7 +608,7 @@ struct RecordingWaveformView: View {
                 )
                 if let hoverX {
                     let line = CGRect(x: max(0, min(hoverX, size.width - 1)), y: 0, width: 1, height: size.height)
-                    context.fill(Path(line), with: .color(Color.white.opacity(0.5)))
+                    context.fill(Path(line), with: .color(TranscriberTheme.textPrimary.opacity(MeetingRecordingPlayerMetrics.hoverLineOpacity)))
                 }
             }
             .overlay {
@@ -616,13 +616,13 @@ struct RecordingWaveformView: View {
                     // The time under the pointer, kept inside the waveform at either end.
                     let half = m.rem(MeetingPlayerLayout.hoverLabelHalfWidth)
                     Text(MeetingPlayerLayout.formatTime(duration * shownHover))
-                        .font(TranscriberTheme.font(size: 11, weight: .medium))
+                        .font(TranscriberTheme.metadata())
                         .monospacedDigit()
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .padding(.horizontal, rem(5))
-                        .padding(.vertical, rem(1))
-                        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: rem(4)))
-                        .overlay(RoundedRectangle(cornerRadius: rem(4)).strokeBorder(TranscriberTheme.listBorder, lineWidth: 1))
+                        .padding(.horizontal, MeetingRecordingPlayerMetrics.timeLabelHorizontalInset)
+                        .padding(.vertical, MeetingRecordingPlayerMetrics.timeLabelVerticalInset)
+                        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MeetingRecordingPlayerMetrics.timeLabelCorner))
+                        .overlay(RoundedRectangle(cornerRadius: MeetingRecordingPlayerMetrics.timeLabelCorner).strokeBorder(TranscriberTheme.listBorder, lineWidth: 1))
                         .fixedSize()
                         .position(x: min(max(proxy.size.width * shownHover, half), max(half, proxy.size.width - half)),
                                   y: m.rem(8))
@@ -654,4 +654,15 @@ struct RecordingWaveformView: View {
         let maxPeak = peaks[start..<min(end, sourceCount)].max() ?? 10
         return CGFloat(maxPeak) / 255
     }
+}
+
+// MARK: - 9. MEETING RECORDING PLAYER METRICS
+/// The waveform hover line opacity and the hover time label's insets and corner. The theme
+/// applies the window zoom when it reads a length.
+private enum MeetingRecordingPlayerMetrics {
+    static let hoverLineOpacity: Double = 0.5
+
+    static var timeLabelHorizontalInset: CGFloat { rem(5) }
+    static var timeLabelVerticalInset: CGFloat { rem(1) }
+    static var timeLabelCorner: CGFloat { rem(4) }
 }
