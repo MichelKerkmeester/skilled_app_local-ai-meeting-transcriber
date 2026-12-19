@@ -44,6 +44,16 @@ struct TranscriberSearchBarTests {
         #expect(TranscriberSearchFieldLogic.escape(text: "alex") == .clear)
     }
 
+    @Test("The picker field and the shared chrome keep one type role size at every zoom")
+    func pickerFieldFontMatchesSharedField() {
+        #expect(TranscriberTextFont.body.size == 14)
+        #expect(TranscriberTextFont.callout.size == 13)
+        #expect(TranscriberTextFont.body.nativeFont(scale: 1).pointSize == 14)
+        #expect(TranscriberTextFont.callout.nativeFont(scale: 1).pointSize == 13)
+        #expect(abs(TranscriberTextFont.callout.nativeFont(scale: 1.25).pointSize - 16.25) < 0.01)
+        #expect(TranscriberTextFont.body.nativeFont(scale: 1).fontName == AppFonts.regular(14).fontName)
+    }
+
     @Test("Only a boxed form field strokes a focus ring; a search field keeps its resting edge or none")
     func searchChromeDrawsNoFocusRing() {
         #expect(TranscriberFieldStyle.edge(chrome: .bare, isFocused: true, isInvalid: false) == nil)

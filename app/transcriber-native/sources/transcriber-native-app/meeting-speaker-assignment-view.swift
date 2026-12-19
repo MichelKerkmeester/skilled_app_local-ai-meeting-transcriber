@@ -343,7 +343,7 @@ struct MeetingSpeakerAssignmentView: View {
                         onEscape: onCancel
                     ),
                     chrome: .boxed,
-                    font: TranscriberTheme.callout()
+                    font: .callout
                 )
                 .frame(maxWidth: .infinity)
                 .padding(.top, TranscriberTheme.spacing12)
@@ -693,29 +693,19 @@ struct MeetingSpeakerAssignmentView: View {
     /// The row that adds the typed name as a new person, drawn as a person row so the list reads as one.
     private func addButton(_ name: String) -> some View {
         let isHighlighted = highlightedID == Self.addRowID
-        return Button {
-            chooseAdd(name)
-        } label: {
-            HStack(spacing: TranscriberTheme.spacing8) {
-                TranscriberAvatar(name: name)
-                Text("Add \"\(name)\"")
-                    .font(TranscriberTheme.body())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Spacer(minLength: TranscriberTheme.spacing8)
-            }
-            .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(maxWidth: .infinity, minHeight: Self.rowHeight, maxHeight: Self.rowHeight, alignment: .leading)
-            .background(TranscriberSelectionPlate(isSelected: isHighlighted, radius: rem(7)))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+        return TranscriberListRow(
+            icon: .avatar(name),
+            title: "Add \"\(name)\"",
+            rowHeight: Self.rowHeight,
+            isSelected: isHighlighted,
+            accessibilityHint: "Add \(name) as a new person",
+            onSelect: { chooseAdd(name) },
+            onActivate: { chooseAdd(name) }
+        )
+        .accessibilityLabel("Add \(name) as a new person")
         .onHover { inside in
             if inside { highlightedID = Self.addRowID }
         }
-        .accessibilityLabel("Add \(name) as a new person")
-        .accessibilityAddTraits(isHighlighted ? .isSelected : [])
     }
 
     /// A pause after the last keystroke keeps typing from starting one query per key.

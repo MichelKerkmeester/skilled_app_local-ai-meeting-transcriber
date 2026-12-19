@@ -106,7 +106,9 @@ struct TranscriberSearchField: View {
     /// Picker keys the list answers, or nil for a plain field whose keys stay in the editor.
     var keys: TranscriberSearchFieldKeys?
     var chrome: TranscriberFieldStyle.Chrome
-    var font: Font
+    /// The shared field's type role, carrying both its SwiftUI font and its AppKit face so the
+    /// resting text and the editing field stay one point size at every zoom.
+    var font: TranscriberTextFont
 
     init(
         _ placeholder: String,
@@ -119,7 +121,7 @@ struct TranscriberSearchField: View {
         onEmptyEscape: (() -> Void)? = nil,
         keys: TranscriberSearchFieldKeys? = nil,
         chrome: TranscriberFieldStyle.Chrome = .bare,
-        font: Font = TranscriberTheme.body()
+        font: TranscriberTextFont = .body
     ) {
         self.placeholder = placeholder
         _text = text
@@ -138,9 +140,10 @@ struct TranscriberSearchField: View {
     var body: some View {
         HStack(spacing: rem(6)) {
             if let keys {
-                PickerFieldBridge(text: $text, isFocused: isFocused, keys: keys, zoom: TranscriberTheme.zoom.factor)
+                PickerFieldBridge(text: $text, isFocused: isFocused, keys: keys,
+                                  font: font, zoom: TranscriberTheme.zoom.factor)
                     .transcriberPickerField(placeholder, value: text, isFocused: isFocused.wrappedValue,
-                                       leadingSymbol: "magnifyingglass", font: font,
+                                       leadingSymbol: "magnifyingglass", font: font.font,
                                        accessibilityLabel: accessibilityLabel, chrome: chrome)
                     .accessibilityIdentifier(accessibilityIdentifier ?? "")
             } else {
@@ -150,8 +153,8 @@ struct TranscriberSearchField: View {
                     .focusEffectDisabled()
                     .accessibilityIdentifier(accessibilityIdentifier ?? "")
                     .transcriberField(placeholder, value: text, isFocused: isFocused.wrappedValue,
-                                 leadingSymbol: "magnifyingglass", font: font,
-                                 accessibilityLabel: accessibilityLabel, chrome: .bare)
+                                 leadingSymbol: "magnifyingglass", font: font.font,
+                                 accessibilityLabel: accessibilityLabel, chrome: chrome)
                     .background(TranscriberCaretAtEndOnFocus(isFocused: isFocused.wrappedValue).accessibilityHidden(true))
                     .onSubmit { onSubmit?() }
                     .onExitCommand {
@@ -187,8 +190,14 @@ struct PickerFieldBridge: NSViewRepresentable {
     @Binding var text: String
     var isFocused: FocusState<Bool>.Binding
     let keys: TranscriberSearchFieldKeys
+    /// The shared field's type role, which supplies the AppKit face at the field's zoom.
+    var font: TranscriberTextFont = .body
     /// A stored zoom value read when the parent builds this field, so a zoom change reaches update.
     var zoom: CGFloat = TranscriberTheme.zoom.factor
+
+    private var nativeFont: NSFont {
+        font.nativeFont(scale: zoom)
+    }
 
     func makeCoordinator() -> TranscriberSearchFieldPickerCoordinator {
         TranscriberSearchFieldPickerCoordinator(keys: keys)
@@ -204,8 +213,8 @@ struct PickerFieldBridge: NSViewRepresentable {
         field.cell?.usesSingleLineMode = true
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
         field.delegate = context.coordinator
-        context.coordinator.appliedZoom = zoom
-        field.font = AppFonts.regular(13 * zoom)
+        field.font = nativeFont
+        context.coordinator.appliedFont = nativeFont
         DispatchQueue.main.async { [weak field] in
             guard let field, let window = field.window, isFocused.wrappedValue else { return }
             window.makeFirstResponder(field)
@@ -224,9 +233,9 @@ struct PickerFieldBridge: NSViewRepresentable {
         coordinator.onFocusChange = { focused in
             if focus.wrappedValue != focused { focus.wrappedValue = focused }
         }
-        if coordinator.appliedZoom != zoom {
-            field.font = AppFonts.regular(13 * zoom)
-            coordinator.appliedZoom = zoom
+        if coordinator.appliedFont != nativeFont {
+            field.font = nativeFont
+            coordinator.appliedFont = nativeFont
         }
         if field.stringValue != text, (field.currentEditor() as? NSTextView)?.hasMarkedText() != true {
             field.stringValue = text
@@ -251,7 +260,7 @@ final class TranscriberSearchFieldPickerCoordinator: NSObject, NSTextFieldDelega
     var keys: TranscriberSearchFieldKeys
     var onTextChange: ((String) -> Void)?
     var onFocusChange: ((Bool) -> Void)?
-    var appliedZoom: CGFloat?
+    var appliedFont: NSFont?
 
     init(keys: TranscriberSearchFieldKeys = TranscriberSearchFieldKeys()) {
         self.keys = keys

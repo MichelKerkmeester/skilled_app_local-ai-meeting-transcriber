@@ -707,7 +707,7 @@ struct GlobalSearchPanel: View {
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .multilineTextAlignment(.center)
             if hasActiveFilters {
-                Button("Clear filters") { clearFilters() }
+                Button(GlobalSearchRowLogic.clearFiltersTitle) { clearFilters() }
                     .buttonStyle(.transcriber(.secondary))
             }
         }
@@ -760,7 +760,7 @@ struct GlobalSearchPanel: View {
                 appFilterFocused = true
             })
         }
-        let filters = TranscriberAction(id: "search-filters", title: "Search filters",
+        let filters = TranscriberAction(id: "search-filters", title: GlobalSearchActionLogic.filtersTitle,
                                    symbol: "line.3.horizontal.decrease.circle",
                                    children: [TranscriberActionSection(id: "search-filters-page", actions: filterRows)])
         return [
