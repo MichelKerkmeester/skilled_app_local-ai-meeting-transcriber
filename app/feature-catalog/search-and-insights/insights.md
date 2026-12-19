@@ -53,8 +53,8 @@ The page adapts to the 740 point narrow layout: the period control sits beside O
 | `transcriber-native/sources/transcriber-core/storage-models.swift` | Shared | line 946: InsightsSnapshot, `InsightsTotals`, `InsightsFirstDictation` and `InsightsRange` define the snapshot |
 | `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | line 699: InsightsView renders the screen for the Insights tab and wires the Ask and Open Dictations routes |
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stat-strip.swift` | Design system | line 58: TranscriberStatStrip draws the period cells and the inline All time row |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-bar-chart.swift` | Design system | line 213: TranscriberBarChart and `TranscriberBarChartLogic` draw Daily activity |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-calendar-heatmap.swift` | Design system | line 202: TranscriberCalendarHeatmap and `TranscriberCalendarHeatmapLogic` draw Dictation streaks |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-bar-chart.swift` | Design system | line 214: TranscriberBarChart and `TranscriberBarChartLogic` draw Daily activity |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-calendar-heatmap.swift` | Design system | line 204: TranscriberCalendarHeatmap and `TranscriberCalendarHeatmapLogic` draw Dictation streaks |
 
 ### Validation And Tests
 
