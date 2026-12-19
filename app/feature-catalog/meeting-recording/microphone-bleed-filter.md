@@ -44,7 +44,7 @@ The reconciler logs `[meeting] bleed filter dropped N mic sentences (M words)` w
 | `transcriber-native/sources/transcriber-native-app/meeting-transcript-repair.swift` | Shared | line 125: MeetingTranscriptRepair runs filter and recording repair with backup and refusal guards |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2199: microphoneBleedFilterEnabled and microphoneBleedFilterThreshold store the filter settings |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | line 669: microphone_bleed_filter toggle and microphone_bleed_filter_threshold menu in the settings catalog |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 3394: settingsControl renders the microphone_bleed_filter row in the Meetings pane |
+| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 3399: settingsControl renders the microphone_bleed_filter row in the Meetings pane |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 1272: repairSummary formats the kept-versus-dropped result |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7688: repairMeetingTranscript runs the repair from the meeting page and stores progress |
 | `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 779: MeetingsRepairTranscriptCommand declares repair-transcript and its flags |

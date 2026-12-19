@@ -42,7 +42,7 @@ Confirming calls `clearMeetingHistory`. It refuses with "Couldn't Clear Meeting 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 154: pendingDataDestruction selects the alert and its confirm button |
+| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 159: pendingDataDestruction selects the alert and its confirm button |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `clearDictationHistory` and `clearMeetingHistory` delete the history and refuse while work runs |
 | `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | `clearDictations` and `clearMeetings` blank the saved rows and mark them deleted |
 | `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1353: clearSpeakerRows deletes every speaker table, so the voice samples and the assigned names go with the history |

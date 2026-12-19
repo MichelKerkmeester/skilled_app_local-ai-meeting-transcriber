@@ -36,7 +36,7 @@ The app syncs after a local change and when the user presses "Sync now". `Transc
 | `transcriber-native/sources/transcriber-native-app/transcriber-icloud-sync-engine.swift` | Shared | line 435: TranscriberICloudSyncEngine defines the sync zone, the record types and the entitlement check |
 | `transcriber-native/sources/transcriber-native-app/transcriber-ck-sync-engine.swift` | Shared | Runs the CloudKit sync engine for the private zone |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 2693: performICloudSync starts a sync the user asked for |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 760: syncSettingsPane shows the sync state and its actions |
+| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 765: syncSettingsPane shows the sync state and its actions |
 
 ### Validation And Tests
 
