@@ -63,7 +63,7 @@ struct TranscriberSampleNotesPreview: View {
                                 .monospacedDigit()
                         }
                     }
-                    TranscriberAvatarStack(decorativeNames: content.attendees)
+                    TranscriberDecorativeAvatarStack(names: content.attendees)
                     Text(content.attendeeLine)
                         .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.textSecondary)

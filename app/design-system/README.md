@@ -942,7 +942,7 @@ The faces of a meeting's people on its row: up to three overlapping initials ava
 
 **Anatomy.** Two slots: up to three `avatar`s, each a [Person card](#person-card) trigger in its `avatar` style (a 24 point `listIron` circle with the initials in 9 point `textPrimary`, ringed by a 1 point `backgroundBase` edge), drawn 4 points over the one before, and the optional `overflow` count, a 24 point `backgroundRaised` circle with "+2" in `metadata` `textSecondary`. The stack sits between a row's folder chip and its time.
 
-**Variants and sizes.** One size, 24 points, through `TranscriberBrowserMetrics.avatar`. The limit is three faces (`TranscriberBrowserMetrics.avatarLimit`). The overflow shows only when a meeting has more than three people, from `TranscriberAvatarStack.overflow(_:)`. The decorative reading variant takes names alone, draws the same overlapping initials on the shared metrics with a `backgroundRaised` ring and no triggers or count, and hides itself from accessibility, for a static card that names the people beside it.
+**Variants and sizes.** One size, 24 points, through `TranscriberBrowserMetrics.avatar`. The limit is three faces (`TranscriberBrowserMetrics.avatarLimit`). The overflow shows only when a meeting has more than three people, from `TranscriberAvatarStack.overflow(_:)`. The decorative reading variant is the shared part `TranscriberDecorativeAvatarStack` in `transcriber-avatar-stack-reading.swift`: it takes names alone, draws the same overlapping initials on the shared metrics with a `backgroundRaised` ring and no triggers or count, and hides itself from accessibility, for a static card that names the people beside it.
 
 **States.** An avatar's ring turns `borderStrong` under the pointer and while its card is open. The count has no hover state of its own and shows the hidden names as a tooltip. The stack never takes a selected or disabled state.
 
@@ -955,7 +955,7 @@ The faces of a meeting's people on its row: up to three overlapping initials ava
 - Use the Person card chip style where the names should read, such as the preview pane.
 - Use the decorative reading variant inside a static card that already names its people, such as the Sample notes preview.
 
-Swift: `TranscriberAvatarStack(links:meetingID:)` and `TranscriberAvatarStack(decorativeNames:)` in `transcriber-person-card.swift`.
+Swift: `TranscriberAvatarStack(links:meetingID:)` in `transcriber-person-card.swift` and `TranscriberDecorativeAvatarStack(names:)` in `transcriber-avatar-stack-reading.swift`. Shared metrics live in `transcriber-browser-metrics.swift`.
 
 Component page: [Avatar stack](./components/avatar-stack/README.md)
 
@@ -1665,7 +1665,7 @@ Component page: [Line-numbered editor](./components/line-numbered-editor/README.
 
 The reading-type sample notes card of Templates Preview. Tier 1, a single component. Follows the Untitled UI card and list patterns on the app's own tokens.
 
-**Anatomy.** Slots: the `title`, optional `date`, `attendees` decorative avatar stack and names line, a hairline rule, the `summary` paragraph, numbered `decisions` and `action items` with check box, title, optional owner and due date. It draws on `backgroundRaised` at `cornerLarge` with a `surfaceBorder` edge.
+**Anatomy.** Slots: the `title`, optional `date`, `attendees` avatar stack drawn by the shared `TranscriberDecorativeAvatarStack` reading part and names line, a hairline rule, the `summary` paragraph, numbered `decisions` and `action items` with check box, title, optional owner and due date. It draws on `backgroundRaised` at `cornerLarge` with a `surfaceBorder` edge.
 
 **Variants and sizes.** No variant axis. Content is `SampleNotesContent` from an invented fixture. One card fills its column and uses the reading type scale.
 
