@@ -190,8 +190,8 @@ struct SidebarDragSourceModifier: ViewModifier {
                 Text(label)
                     .font(TranscriberTheme.body())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .padding(rem(8))
-                    .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(8)))
+                    .padding(TranscriberTheme.spacing8)
+                    .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             }
         } else {
             content
