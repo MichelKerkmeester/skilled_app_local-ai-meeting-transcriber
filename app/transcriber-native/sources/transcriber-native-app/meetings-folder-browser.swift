@@ -117,7 +117,7 @@ struct FolderTile: View {
                 let rect = CGRect(x: x - bar / 2, y: axisBase - height, width: bar, height: height)
                 let color = index == newest
                     ? TranscriberTheme.accent
-                    : Color.white.opacity(TranscriberTheme.opacityMedium)
+                    : TranscriberTheme.textPrimary.opacity(TranscriberTheme.opacityMedium)
                 context.fill(Path(roundedRect: rect, cornerRadius: bar / 2), with: .color(color))
             }
         }
@@ -178,16 +178,16 @@ struct FolderTileLabel: View {
 
     var body: some View {
         Text(text)
-            .font(TranscriberTheme.font(size: 12, weight: .medium))
+            .font(TranscriberTheme.captionMedium())
             .foregroundStyle(TranscriberTheme.textPrimary)
             .lineLimit(2)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, rem(6))
-            .padding(.vertical, rem(1))
+            .padding(.horizontal, TranscriberTheme.spacing6)
+            .padding(.vertical, FolderBrowserViewMetrics.tileLabelVerticalInset)
             .background {
                 if state == .selected {
-                    RoundedRectangle(cornerRadius: rem(5)).fill(TranscriberTheme.listIron)
+                    RoundedRectangle(cornerRadius: FolderBrowserViewMetrics.tileLabelCorner).fill(TranscriberTheme.listIron)
                 }
             }
     }
@@ -224,22 +224,22 @@ struct FolderSummaryDetail: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 FolderTile(summary: summary, width: 144, state: .rest)
-                    .padding(.bottom, rem(12))
+                    .padding(.bottom, TranscriberTheme.spacing12)
                 Text(summary.name)
-                    .font(TranscriberTheme.font(size: 15, weight: .semibold))
+                    .font(TranscriberTheme.paneTitle())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(subtitle)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .padding(.top, rem(3))
+                    .padding(.top, FolderBrowserViewMetrics.subtitleTopInset)
                 facts
-                    .padding(.top, rem(14))
+                    .padding(.top, FolderBrowserViewMetrics.sectionSpacing)
                 Text(kindLabel == nil ? "Newest in this folder" : "Newest meetings")
-                    .font(TranscriberTheme.font(size: 12))
+                    .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .padding(.top, rem(14))
-                    .padding(.bottom, rem(4))
+                    .padding(.top, FolderBrowserViewMetrics.sectionSpacing)
+                    .padding(.bottom, TranscriberTheme.spacing4)
                 if summary.newestMeetings.isEmpty {
                     Text("No meetings yet.")
                         .font(TranscriberTheme.callout())
@@ -252,9 +252,9 @@ struct FolderSummaryDetail: View {
                     }
                 }
             }
-            .padding(.horizontal, rem(18))
-            .padding(.top, rem(16))
-            .padding(.bottom, rem(16))
+            .padding(.horizontal, FolderBrowserViewMetrics.paneHorizontalInset)
+            .padding(.top, TranscriberTheme.spacing16)
+            .padding(.bottom, TranscriberTheme.spacing16)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(TranscriberTheme.backgroundBase)
@@ -263,15 +263,15 @@ struct FolderSummaryDetail: View {
     }
 
     private var facts: some View {
-        VStack(alignment: .leading, spacing: rem(6)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
             factRow("Last meeting") {
                 Text(summary.newestDate.map { FolderBrowserLogic.shortDate($0, now: now) } ?? "None")
-                    .font(TranscriberTheme.font(size: 12))
+                    .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
             factRow("Recorded") {
                 Text(FolderBrowserLogic.recordedLabel(summary.totalDuration) ?? "None")
-                    .font(TranscriberTheme.font(size: 12))
+                    .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .monospacedDigit()
             }
@@ -279,21 +279,21 @@ struct FolderSummaryDetail: View {
                 peopleView
             }
         }
-        .padding(.vertical, rem(12))
+        .padding(.vertical, TranscriberTheme.spacing12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .top) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
         .overlay(alignment: .bottom) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
     }
 
     private func factRow<Value: View>(_ label: String, @ViewBuilder value: () -> Value) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: rem(10)) {
+        HStack(alignment: .firstTextBaseline, spacing: FolderBrowserViewMetrics.factLabelSpacing) {
             Text(label)
-                .font(TranscriberTheme.font(size: 12))
+                .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: rem(80), alignment: .leading)
             value()
         }
-        .padding(.vertical, rem(1.75))
+        .padding(.vertical, FolderBrowserViewMetrics.factRowVerticalInset)
         .accessibilityElement(children: .combine)
     }
 
@@ -301,20 +301,20 @@ struct FolderSummaryDetail: View {
     private var peopleView: some View {
         if summary.people.isEmpty {
             Text("None")
-                .font(TranscriberTheme.font(size: 12))
+                .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
         } else {
             let shown = Array(summary.people.prefix(4))
             let extra = summary.people.count - shown.count
-            HStack(spacing: rem(4)) {
+            HStack(spacing: TranscriberTheme.spacing4) {
                 ForEach(shown, id: \.self) { person in
                     TranscriberAvatar(name: person, size: 22, fontSize: 9)
                 }
                 if extra > 0 {
                     Text("+\(extra)")
-                        .font(TranscriberTheme.font(size: 12))
+                        .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .padding(.leading, rem(4))
+                        .padding(.leading, TranscriberTheme.spacing4)
                 }
             }
             .help(summary.people.joined(separator: "\n"))
@@ -324,7 +324,7 @@ struct FolderSummaryDetail: View {
 
     @ViewBuilder
     private func newestRow(_ latest: FolderLatestMeeting) -> some View {
-        let content = HStack(spacing: rem(8)) {
+        let content = HStack(spacing: TranscriberTheme.spacing8) {
             TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: rem(14))
@@ -359,12 +359,12 @@ struct FolderBrowserCrumbLabel: View {
     @State private var isHovered = false
 
     var body: some View {
-        HStack(spacing: rem(5)) {
+        HStack(spacing: FolderBrowserViewMetrics.crumbSpacing) {
             TranscriberStoredIcon(symbol: crumb.symbol, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(isCurrent ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
             Text(crumb.title)
-                .font(TranscriberTheme.font(size: 12, weight: .medium))
+                .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(isCurrent ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                 .lineLimit(1)
             if isMenuTrigger, isHovered {
@@ -373,11 +373,11 @@ struct FolderBrowserCrumbLabel: View {
                     .accessibilityHidden(true)
             }
         }
-        .padding(.horizontal, rem(5))
+        .padding(.horizontal, FolderBrowserViewMetrics.crumbHorizontalInset)
         .frame(height: rem(20))
         .background {
             if isHovered {
-                RoundedRectangle(cornerRadius: rem(5)).fill(TranscriberTheme.surfaceSelected)
+                RoundedRectangle(cornerRadius: FolderBrowserViewMetrics.crumbCorner).fill(TranscriberTheme.surfaceSelected)
             }
         }
         .contentShape(Rectangle())
@@ -437,9 +437,9 @@ struct TranscriberPathBar<Controls: View>: View {
                 case .collapsed(let hidden):
                     let names = hidden.map(\.title).joined(separator: " / ")
                     Text("…")
-                        .font(TranscriberTheme.font(size: 12, weight: .medium))
+                        .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .padding(.horizontal, rem(5))
+                        .padding(.horizontal, FolderBrowserViewMetrics.crumbHorizontalInset)
                         .frame(height: rem(20))
                         .help(names)
                         .accessibilityLabel("Hidden path parts: \(names)")
@@ -583,7 +583,7 @@ struct FolderBrowserListRowView: View {
     }
 
     private var nameCell: some View {
-        HStack(spacing: rem(4)) {
+        HStack(spacing: TranscriberTheme.spacing4) {
             if row.meeting == nil {
                 if row.hasChildren {
                     TranscriberTableDisclosure(isExpanded: row.isExpanded, label: displayName, onToggle: onToggleDisclosure)
@@ -617,7 +617,7 @@ struct FolderBrowserListRowView: View {
 
     private func secondaryText(_ text: String) -> some View {
         Text(text)
-            .font(TranscriberTheme.font(size: 12))
+            .font(TranscriberTheme.caption())
             .foregroundStyle(TranscriberTheme.textSecondary)
             .lineLimit(1)
             .truncationMode(.tail)
@@ -626,7 +626,7 @@ struct FolderBrowserListRowView: View {
 
     private func numberText(_ text: String) -> some View {
         Text(text)
-            .font(TranscriberTheme.font(size: 12))
+            .font(TranscriberTheme.caption())
             .foregroundStyle(TranscriberTheme.textTertiary)
             .monospacedDigit()
             .lineLimit(1)
@@ -651,14 +651,14 @@ struct FolderBrowserColumnRow: View {
     @State private var isHovered = false
 
     var body: some View {
-        HStack(spacing: rem(8)) {
+        HStack(spacing: TranscriberTheme.spacing8) {
             TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: rem(14))
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: rem(1)) {
+            VStack(alignment: .leading, spacing: FolderBrowserViewMetrics.rowTitleDetailSpacing) {
                 Text(title)
-                    .font(TranscriberTheme.font(size: 13))
+                    .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 if let latest {
                     Text(latest)
@@ -672,7 +672,7 @@ struct FolderBrowserColumnRow: View {
             Spacer(minLength: rem(6))
             if !trailing.isEmpty {
                 Text(trailing)
-                    .font(TranscriberTheme.font(size: 12, weight: .medium))
+                    .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
                     .lineLimit(1)
@@ -683,7 +683,7 @@ struct FolderBrowserColumnRow: View {
                     .accessibilityHidden(true)
             }
         }
-        .padding(.horizontal, rem(8))
+        .padding(.horizontal, TranscriberTheme.spacing8)
         .frame(height: rem(latest == nil ? 26 : 38))
         .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovered, radius: TranscriberTheme.cornerSmall))
         .contentShape(Rectangle())
@@ -741,4 +741,20 @@ struct TranscriberBrowserColumns<Content: View>: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
+}
+// MARK: - FOLDER BROWSER VIEW METRICS
+/// Unzoomed point lengths for the folder tiles, the preview pane, its fact rows and the crumb
+/// labels. The theme applies the window zoom when it reads a length.
+private enum FolderBrowserViewMetrics {
+    static var tileLabelVerticalInset: CGFloat { rem(1) }
+    static var tileLabelCorner: CGFloat { rem(5) }
+    static var subtitleTopInset: CGFloat { rem(3) }
+    static var sectionSpacing: CGFloat { rem(14) }
+    static var paneHorizontalInset: CGFloat { rem(18) }
+    static var factLabelSpacing: CGFloat { rem(10) }
+    static var factRowVerticalInset: CGFloat { rem(1.75) }
+    static var crumbSpacing: CGFloat { rem(5) }
+    static var crumbHorizontalInset: CGFloat { rem(5) }
+    static var crumbCorner: CGFloat { rem(5) }
+    static var rowTitleDetailSpacing: CGFloat { rem(1) }
 }
