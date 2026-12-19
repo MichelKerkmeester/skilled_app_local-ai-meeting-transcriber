@@ -131,8 +131,8 @@ struct PeopleView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let message = pinnedErrorMessage {
                 TranscriberNotice(style: .failure, message: message)
-                    .padding(.horizontal, rem(16))
-                    .padding(.vertical, rem(8))
+                    .padding(.horizontal, TranscriberTheme.spacing16)
+                    .padding(.vertical, TranscriberTheme.spacing8)
                     .background(TranscriberTheme.backgroundBase)
             }
         }
@@ -251,7 +251,7 @@ struct PeopleView: View {
     private var searchRow: some View {
         TranscriberSearchBar(compactLayout ? "Search" : "Search people or emails…", text: $search, isFocused: $searchFocused,
                         accessibilityLabel: "Search people", accessibilityIdentifier: "people.search") {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberMenuTrigger(itemID: "people.scope", title: "People scope",
                                   sections: [TranscriberActionSection(id: "people-scope", actions: PeopleScope.allCases.map { option in
                                       TranscriberAction(id: "people-scope-\(option.rawValue)", title: option.label, symbol: "person.2",
@@ -276,14 +276,14 @@ struct PeopleView: View {
         // an empty state that would read as a real answer.
         if !model.hasLoaded && model.loadFailed {
             PeopleErrorLine(message: model.errorMessage ?? "Voices could not be loaded.")
-                .padding(rem(16))
+                .padding(TranscriberTheme.spacing16)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else if !model.hasLoaded {
             ProgressView()
                 .controlSize(TranscriberTheme.controlSize(.small))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if model.people.isEmpty && model.unnamedVoices.isEmpty {
-            ScrollView { emptyVoices.padding(.horizontal, rem(24)) }
+            ScrollView { emptyVoices.padding(.horizontal, TranscriberTheme.spacing24) }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             table(state)
@@ -302,7 +302,7 @@ struct PeopleView: View {
                 .foregroundStyle(TranscriberTheme.textTertiary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, rem(64))
+        .padding(.top, PeopleViewMetrics.noMatchTopInset)
     }
 
     private func table(_ state: ListState) -> some View {
@@ -337,16 +337,16 @@ struct PeopleView: View {
                             }
                             if section.id == "unnamed" && model.unnamedTruncated {
                                 Text("Showing the \(PeopleViewModel.unnamedVoiceLimit) most recent unnamed voices.")
-                                    .font(TranscriberTheme.font(size: 12))
+                                    .font(TranscriberTheme.caption())
                                     .foregroundStyle(TranscriberTheme.textTertiary)
-                                    .padding(.horizontal, rem(16))
-                                    .padding(.vertical, rem(8))
+                                    .padding(.horizontal, TranscriberTheme.spacing16)
+                                    .padding(.vertical, TranscriberTheme.spacing8)
                             }
                         }
                     }
-                    .padding(.horizontal, rem(6))
-                    .padding(.top, rem(4))
-                    .padding(.bottom, rem(12))
+                    .padding(.horizontal, TranscriberTheme.spacing6)
+                    .padding(.top, TranscriberTheme.spacing4)
+                    .padding(.bottom, TranscriberTheme.spacing12)
                 }
                 .onChange(of: list.scrollTarget) { _, target in
                     guard let target else { return }
@@ -1267,3 +1267,10 @@ struct PeopleErrorLine: View {
     return PeopleView(appState: library.controller.appState, controller: library.controller)
 }
 #endif
+
+// MARK: - PEOPLE VIEW METRICS
+/// The no-match top inset beside the shared theme spacing roles. The theme applies the window
+/// zoom when it reads a length.
+private enum PeopleViewMetrics {
+    static var noMatchTopInset: CGFloat { rem(64) }
+}
