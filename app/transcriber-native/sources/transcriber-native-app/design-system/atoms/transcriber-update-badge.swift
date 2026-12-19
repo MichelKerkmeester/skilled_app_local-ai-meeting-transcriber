@@ -54,7 +54,7 @@ struct TranscriberUpdateBadge: View {
                 Button(action: action) {
                     capsule
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.transcriber(.quiet, compresses: false))
                 .help(help)
                 .accessibilityLabel(accessibleName)
             } else {
@@ -68,11 +68,12 @@ struct TranscriberUpdateBadge: View {
 
     private var capsule: some View {
         Text(label)
-            .font(TranscriberTheme.font(size: 11, weight: .bold))
+            .font(TranscriberTheme.metadata())
+            .fontWeight(.bold)
             .lineLimit(1)
             .foregroundStyle(TranscriberTheme.onAccent)
-            .padding(.horizontal, rem(8))
-            .padding(.vertical, rem(4))
+            .padding(.horizontal, TranscriberTheme.spacing8)
+            .padding(.vertical, TranscriberTheme.spacing4)
             .background(TranscriberTheme.accent, in: Capsule())
             .contentShape(Capsule())
     }

@@ -73,7 +73,7 @@ struct TranscriberModelUseList: View {
 
         if let onSelect {
             Button { onSelect(use) } label: { content }
-                .buttonStyle(.plain)
+                .buttonStyle(.transcriber(.quiet, compresses: false))
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("\(use.title), \(use.stateLabel)")
                 .accessibilityHint("Switches the active feature")

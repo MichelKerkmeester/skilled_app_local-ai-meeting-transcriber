@@ -180,7 +180,7 @@ struct ShortcutsView: View {
                 Button {
                     showRow(first)
                 } label: {
-                    HStack(spacing: rem(6)) {
+                    HStack(spacing: TranscriberTheme.spacing6) {
                         TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state)
                             .foregroundStyle(TranscriberTheme.warningText)
                         Text(state.conflictSummary.label)
@@ -1020,7 +1020,7 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                     .foregroundStyle(TranscriberTheme.listAsh)
                     .lineLimit(1)
                     .frame(width: columns.scope, alignment: .leading)
-                HStack(spacing: rem(8)) {
+                HStack(spacing: TranscriberTheme.spacing8) {
                     if !availability.isEmpty {
                         Text(availability)
                             .font(TranscriberTheme.font(size: 12))

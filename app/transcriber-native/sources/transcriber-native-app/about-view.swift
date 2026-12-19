@@ -35,10 +35,16 @@ struct AboutView: View {
         AboutVersionLogic.block(installedVersion: installedVersion, status: appState.sparkleUpdateStatus)
     }
 
+    /// The fallback guidance the page shows when no updater action is wired, naming the menu
+    /// bar path the installed app's updater takes.
+    static let menuBarUpdateGuidance = "Use the menu bar icon > Check for Updates..."
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
-                TranscriberPaneHeader(title: "About \(appName)")
+                // The pane header names the app and shows the picked tagline under it, the same
+                // title and subtitle PageHeader("About \(appName)", subtitle: Self.tagline) drew.
+                TranscriberPaneHeader(title: "About \(appName)", subtitle: Self.tagline)
 
                 versionCard
 
@@ -99,7 +105,7 @@ struct AboutView: View {
                                     .foregroundStyle(TranscriberTheme.textTertiary)
                             }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.transcriber(.quiet, compresses: false))
                         .help("Open the license documents and third-party notices")
                         .accessibilityLabel("App licenses, Apache 2.0 and Upstream Transcriber MIT")
                     }
@@ -118,7 +124,7 @@ struct AboutView: View {
                                     .foregroundStyle(TranscriberTheme.textTertiary)
                             }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.transcriber(.quiet, compresses: false))
                         .help("Open third-party notices and the bundled licenses")
                         .accessibilityLabel("Third-party notices, libraries and fonts")
                     }
@@ -137,7 +143,7 @@ struct AboutView: View {
                                     .foregroundStyle(TranscriberTheme.textTertiary)
                             }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.transcriber(.quiet, compresses: false))
                         .accessibilityLabel("Model terms")
                     }
 
@@ -156,7 +162,7 @@ struct AboutView: View {
                                     .rotationEffect(.degrees(showsAcknowledgements ? 180 : 0))
                             }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.transcriber(.quiet, compresses: false))
                         .accessibilityLabel("Acknowledgements")
                         .accessibilityValue(showsAcknowledgements ? "Expanded" : "Collapsed")
                     }
@@ -177,7 +183,7 @@ struct AboutView: View {
                                 Button("Post on X") { onShare(.tweetAboutTranscriber) }
                                 Button("LinkedIn") { onShare(.postOnLinkedIn) }
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.transcriber(.quiet, compresses: false))
                             .font(TranscriberTheme.callout())
                             .foregroundStyle(TranscriberTheme.accentText)
                         }

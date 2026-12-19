@@ -539,7 +539,7 @@ struct SettingsWindowResults: View {
                 .accessibilityIdentifier("settings.search.header")
             Spacer(minLength: TranscriberTheme.spacing8)
             if let returnLabel = header.returnLabel {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: TranscriberTheme.spacing6) {
                     Text(returnLabel)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
@@ -550,20 +550,20 @@ struct SettingsWindowResults: View {
             }
             if let onClear {
                 Button(action: onClear) {
-                    HStack(spacing: rem(6)) {
+                    HStack(spacing: TranscriberTheme.spacing6) {
                         Text(header.clearHint)
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                         TranscriberKeyCap(glyph: "esc")
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.transcriber(.quiet, compresses: false))
                 .accessibilityLabel("Clear search")
             }
         }
         .padding(.horizontal, rem(SettingsFormMetrics.resultListInset))
-        .padding(.top, rem(16))
-        .padding(.bottom, rem(8))
+        .padding(.top, TranscriberTheme.spacing16)
+        .padding(.bottom, TranscriberTheme.spacing8)
     }
 
     private func shortcutRow(_ entry: ShortcutsTableEntry) -> some View {
