@@ -44,13 +44,13 @@ Manual notes are kept as in a manual re-transcription. A pass with a guard sends
 | `transcriber-native/sources/transcriber-native-app/meeting-full-pass-policy.swift` | Shared | line 23: shouldStart requires the setting, a completed meeting, no pending decision and a saved recording |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7381: startAutomaticFullPassIfEnabled starts the pass after a stop |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7406: releaseAutomaticFullPasses cancels the running automatic passes |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7421: retranscribe takes the edit guard and runs the full pass |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7397: retranscribe takes the edit guard and runs the full pass |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 295: editedDuringPass carries the message the strip shows |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 11975: enqueueOrShowMeetingCompletionNotification is skipped for a pass with a guard |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7670: enqueueOrShowMeetingCompletionNotification is skipped for a pass with a guard |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7381: startAutomaticFullPassIfEnabled starts the automatic pass on the stop path |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2195: autoRetranscribeAfterMeeting stores the setting and defaults to on |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | line 167: toggle exposes the auto_full_pass setting |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 3298: settingsCompactRow draws "Re-transcribe after each meeting" under the recording format |
+| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | line 37: toggle exposes the auto_full_pass setting |
+| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 200: settingsCompactRow draws "Re-transcribe after each meeting" under the recording format |
 
 ### Validation And Tests
 

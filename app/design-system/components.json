@@ -1796,6 +1796,38 @@
       "html": "transcriber-design-system.html#search-highlight",
       "page": "components/search-highlight/README.md",
       "gallery": "search-highlight"
+    },
+    {
+      "name": "Stats line",
+      "tier": 1,
+      "swiftType": "TranscriberStatsLine",
+      "file": "design-system/molecules/transcriber-stats-line.swift",
+      "axes": [],
+      "slots": [
+        "figures",
+        "privacy label",
+        "privacy switch",
+        "privacy explanation",
+        "privacy note"
+      ],
+      "parts": [
+        {
+          "slot": "privacy switch",
+          "swiftType": "TranscriberPrivacyControl"
+        },
+        {
+          "slot": "privacy note",
+          "swiftType": "TranscriberPrivacyNote"
+        }
+      ],
+      "model": [
+        "ActivityStatsLogic",
+        "TranscriberPrivacyLogic"
+      ],
+      "readme": "README.md#stats-line",
+      "html": "transcriber-design-system.html#stats-line",
+      "page": "components/stats-line/README.md",
+      "gallery": "stats-line"
     }
   ],
   "internals": [

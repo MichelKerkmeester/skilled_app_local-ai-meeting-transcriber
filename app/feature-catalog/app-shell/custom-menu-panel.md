@@ -51,7 +51,7 @@ The status item no longer owns an `NSMenu`. `StatusBarController` opens the Menu
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-menu-panel.swift` | Shared | line 708: TranscriberMenuPanelHost presents and closes the one floating Menu panel |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-menu-panel.swift` | Shared | line 1248: TranscriberPopUpButton is the closed pop-up control showing its current value |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 9: TranscriberActionMark and TranscriberActionGroupKind extend the row and section model |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 356: TranscriberActionPanel draws the panel with back row, mark column and value text |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 362: TranscriberActionPanel draws the panel with back row, mark column and value text |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-date-field.swift` | Shared | line 25: TranscriberCalendarLogic holds the locale calendar, grid and typed date rules |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-date-field.swift` | Shared | line 168: TranscriberDatePickerModel holds the open calendar state |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-date-field.swift` | Shared | line 266: TranscriberCalendarPanelView draws the month grid and date entry |
@@ -59,9 +59,9 @@ The status item no longer owns an `NSMenu`. `StatusBarController` opens the Menu
 | `transcriber-native/sources/transcriber-native-app/transcriber-custom-panel.swift` | Shared | line 15: TranscriberFloatingPanelSurface draws the Menu panel surface around custom content |
 | `transcriber-native/sources/transcriber-native-app/transcriber-folder-sections.swift` | Shared | line 12: TranscriberFolderSections builds one folder list for every folder picker |
 | `transcriber-native/sources/transcriber-native-app/status-panel-menu.swift` | Handler | line 34: StatusPanelMenu orders the status panel root and pages |
-| `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 181: openStatusPanel opens the status item as the custom floating panel |
+| `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 178: openStatusPanel opens the status item as the custom floating panel |
 | `transcriber-native/sources/transcriber-native-app/meeting-notification-controller.swift` | Handler | line 568: chevronMenuSections builds the notification pull-down sections |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift` | Handler | line 606: TranscriberItemContextMenuPresenter bridges context requests to the floating host |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift` | Handler | line 607: TranscriberItemContextMenuPresenter bridges context requests to the floating host |
 | `transcriber-native/sources/transcriber-native-app/meeting-exporter.swift` | Handler | line 56: MeetingExportFormat names PDF and Markdown for the Export page |
 
 ### Validation And Tests

@@ -44,16 +44,16 @@ The search bar is the shared `TranscriberSearchBar`: only the caret on focus, no
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/activity-feed-view.swift` | Handler | line 16: ActivityFeedView declares the search row, the figure line, the day-grouped rows and the bar content |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 735: scopeMenu lists the activity scopes beside the folders and sources |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 869: MeetingsActivityScope names the scopes and the activity each asks the store for |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 908: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 622: scopeMenu lists the activity scopes beside the folders and sources |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 260: MeetingsActivityScope names the scopes and the activity each asks the store for |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 962: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
 | `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 11: DashboardTab.restored opens Meetings for a stored or typed Timeline name |
 | `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 14: ActivityShortcuts names the list keys |
 | `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 68: ActivityListLogic builds one row per activity and groups rows by day |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 226: ActivityActionLogic lists the actions of a row |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 296: ActivityKeyLogic routes the list keys |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 343: ActivityStatsLogic writes the figures of the gray line |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 394: ActivityNotice picks the notice of the action bar |
+| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 228: ActivityActionLogic lists the actions of a row |
+| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 298: ActivityKeyLogic routes the list keys |
+| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 345: ActivityStatsLogic writes the figures of the gray line |
+| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 374: ActivityNotice picks the notice of the action bar |
 | `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 18: ActivityListModel keeps the selection, the panel, the toast and the delete confirmation |
 | `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 144: ActivityRowView draws one row and its details |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `searchTimeline`, `loadMoreTimelineEntries`, `filterTimeline` and `pasteToFrontApp` fill, filter and paste |
@@ -70,6 +70,10 @@ The search bar is the shared `TranscriberSearchBar`: only the caret on focus, no
 | `transcriber-native/tests/transcriber-tests/feedback-capture-store-tests.swift` | Automated test | Checks `timelineEntries` paging, search and filters |
 | `transcriber-native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks `timelineEntries` search text and offsets |
 | `transcriber-native/tests/transcriber-tests/transcriber-search-bar-tests.swift` | Automated test | Checks the counts `timelineSearch` returns and the count at the end of an activity row |
+
+## 3b. DESIGN REVIEW UPDATE
+
+The activity feed and the Meetings page share the Stats line family `TranscriberStatsLine`, `TranscriberPrivacyControl` and `TranscriberPrivacyNote`. The 12 point Privacy explanation anchors to the leading edge of the Privacy label, appears on hover and focus before toggling even while Privacy is off, names Time Turner and Cotypist as paused and announces each change to VoiceOver while the note persists on. The action panel names its scope submenu `Activity type` with the current activity shown beside it and separates setup commands from the feed filters. Activity search rows mark matching text through the shared `TranscriberSearchHighlight`, with `TranscriberMatchCount` as the one count style. Proven by `MeetingsAreaDesignTests` and the re-taken render `14-meetings-activity`.
 
 ---
 

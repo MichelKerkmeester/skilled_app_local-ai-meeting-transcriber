@@ -14,6 +14,12 @@ import TranscriberCore
 /// minimum also drives the default view: below two columns' width the browser falls back to List.
 enum TranscriberBrowserMetrics {
     static let column: CGFloat = 220
+    /// The places column when it is the only place column at the root of the browser.
+    static let places: CGFloat = 268
+    /// The width cap every ancestor column takes beside the active level.
+    static let ancestor: CGFloat = 220
+    /// The compact sidebar rail beside the narrow library.
+    static let rail: CGFloat = 68
     static let preview: CGFloat = 344
     static let compactPreview: CGFloat = 284
     static let header: CGFloat = 40
@@ -146,6 +152,11 @@ struct TranscriberPersonTrigger: View {
     @State private var hovering = false
     @State private var presented = false
 
+    private var ringInk: Color {
+        if presented { return TranscriberTheme.accentText }
+        return hovering ? TranscriberTheme.borderStrong : TranscriberTheme.backgroundBase
+    }
+
     var body: some View {
         let name = link.person.displayName
         let chip = style == .chip
@@ -155,8 +166,7 @@ struct TranscriberPersonTrigger: View {
         } label: {
             HStack(spacing: rem(TranscriberBrowserMetrics.overlap)) {
                 TranscriberAvatar(name: name, size: chip ? TranscriberBrowserMetrics.chip : TranscriberBrowserMetrics.avatar)
-                    .overlay(Circle().strokeBorder(hovering || presented ? TranscriberTheme.borderStrong : TranscriberTheme.backgroundBase,
-                                                   lineWidth: TranscriberListMetrics.actionPanelHairline))
+                    .overlay(Circle().strokeBorder(ringInk, lineWidth: presented ? rem(TranscriberTheme.focusRingWidth) : TranscriberListMetrics.actionPanelHairline))
                 if chip {
                     Text(name).font(TranscriberTheme.metadata()).lineLimit(1)
                         .foregroundStyle(TranscriberTheme.textPrimary).padding(.trailing, TranscriberTheme.spacing8)

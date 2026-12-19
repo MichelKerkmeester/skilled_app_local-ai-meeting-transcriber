@@ -34,7 +34,7 @@ Choosing a row calls `showRelatedMeeting`, which reads the meeting again and ope
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 3344: RelatedMeetingsSection renders the list, its "Show more" button and its navigation |
+| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 917: RelatedMeetingsSection renders the list, its "Show more" button and its navigation |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `relatedMeetings` reads the rows and `showRelatedMeeting` opens the chosen one |
 | `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | The participant join, the suppression filter and the ordering |
 | `transcriber-native/sources/transcriber-core/storage-models.swift` | Shared | `RelatedMeeting` carries the identifier, the title, the start time and the shared names |

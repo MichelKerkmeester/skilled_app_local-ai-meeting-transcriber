@@ -93,6 +93,10 @@ struct TranscriberListRow: View {
     var subtitle: String? = nil
     /// Optional third line for a search result excerpt, hidden when nil.
     var excerpt: String? = nil
+    /// A secondary line under the title, for a title-first meeting row: the folder and match count.
+    var subtitleLine: String? = nil
+    /// Words of a search to highlight on the secondary line.
+    var subtitleLineHighlights: [String] = []
     /// Words of a search to highlight in the title, so a reader sees why a row came back.
     var titleHighlights: [String] = []
     /// Words of a search to highlight in the subtitle, so a reader sees why a row came back.
@@ -130,24 +134,29 @@ struct TranscriberListRow: View {
             if let icon {
                 iconView(icon)
             }
-            titleText(String(title))
-                .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
-                .foregroundStyle(titleInk)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            if let subtitle, !subtitle.isEmpty {
-                subtitleText(subtitle)
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+            if let subtitleLine {
+                stackedTitle(String(title), subtitle: subtitleLine)
+                    .layoutPriority(1)
+            } else {
+                titleText(String(title))
+                    .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
+                    .foregroundStyle(titleInk)
                     .lineLimit(1)
                     .truncationMode(.tail)
-            }
-            if let excerpt, !excerpt.isEmpty {
-                excerptText(excerpt)
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                if let subtitle, !subtitle.isEmpty {
+                    subtitleText(subtitle)
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+                if let excerpt, !excerpt.isEmpty {
+                    excerptText(excerpt)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
             }
             Spacer(minLength: rem(8))
             HStack(spacing: rem(8)) {
@@ -160,10 +169,10 @@ struct TranscriberListRow: View {
                 }
             }
             .fixedSize(horizontal: true, vertical: false)
-            .layoutPriority(1)
+            .layoutPriority(subtitleLine == nil ? 1 : 2)
         }
         .padding(.horizontal, rem(10))
-        .frame(maxWidth: .infinity, minHeight: rem(avatars == nil ? TranscriberListMetrics.rowHeight : TranscriberListMetrics.avatarRowHeight), alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: rem(avatars == nil && subtitleLine == nil ? TranscriberListMetrics.rowHeight : TranscriberListMetrics.avatarRowHeight), alignment: .leading)
         .background(TranscriberSelectionPlate(isSelected: showsSelected, isHovering: showsHovering, radius: rem(7)))
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: onActivate)
@@ -188,6 +197,28 @@ struct TranscriberListRow: View {
         return Text(TranscriberSearchHighlightLogic.attributed(
             title, terms: titleHighlights,
             font: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium)))
+    }
+
+    /// The title-first stacked cell: the title keeps the whole first line and the secondary line
+    /// carries the folder and the match count, so a long title never shrinks for metadata.
+    private func stackedTitle(_ title: String, subtitle: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            titleText(title)
+                .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
+                .foregroundStyle(titleInk)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            stackedSubtitleText(subtitle)
+                .font(TranscriberTheme.metadata())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+    }
+
+    private func stackedSubtitleText(_ subtitle: String) -> Text {
+        guard !subtitleLineHighlights.isEmpty else { return Text(subtitle) }
+        return Text(TranscriberSearchHighlightLogic.attributed(subtitle, terms: subtitleLineHighlights, font: TranscriberTheme.metadata()))
     }
 
     private func subtitleText(_ subtitle: String) -> Text {

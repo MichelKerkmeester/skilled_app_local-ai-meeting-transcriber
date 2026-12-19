@@ -46,8 +46,8 @@ A suggestion never changes any text. The saved transcript keeps its generic spea
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meeting-speaker-assignment-view.swift` | Handler | line 901: MeetingSpeakerSuggestionChips draws one chip per waiting name and hands the checkmark and the xmark to the model |
-| `transcriber-native/sources/transcriber-native-app/meeting-speaker-assignment-view.swift` | Handler | line 124: suggestions keeps only the rows that still wait and orders them by speaker label |
-| `transcriber-native/sources/transcriber-core/speaker-assignment-service.swift` | Handler | line 60: accept turns the waiting row into a stated name and keeps its batch |
+| `transcriber-native/sources/transcriber-native-app/meeting-speaker-assignment-view.swift` | Handler | line 73: suggestions keeps only the rows that still wait and orders them by speaker label |
+| `transcriber-native/sources/transcriber-core/speaker-assignment-service.swift` | Handler | line 53: accept turns the waiting row into a stated name and keeps its batch |
 | `transcriber-native/sources/transcriber-core/speaker-assignment-service.swift` | Handler | line 95: reject records the refusal and then lets the store drop the name |
 | `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 722: rejectSpeaker stores the rejection and takes the name and the teaching off that label and person |
 | `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1305: speakerDisplayNames resolves applied rows only, so a waiting name never reaches a line |
