@@ -40,7 +40,7 @@ The table sorts by any of its five columns: "Heard as", "Write as", "Match", "Ta
 | `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 157: DictionaryBrowser applies matching and sorting to the words |
 | `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 248: scopedSections builds the filter chip Show, Tag, Threshold and Clear filters sections |
 | `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 240: sortChip draws the sort chip, compact on a narrow page |
-| `transcriber-native/sources/transcriber-native-app/transcriber-inline-table.swift` | Shared | line 197: TranscriberTableSortChip names the sort and offers every column and direction |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-editable-table.swift` | Shared | line 197: TranscriberTableSortChip names the sort and offers every column and direction |
 | `transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift` | Handler | line 117: scopeLabel names the active filters on the chip |
 | `transcriber-native/sources/transcriber-native-app/dictionary-browser-views.swift` | Handler | line 16: DictionaryBrowserState keeps the query in shared state |
 | `transcriber-native/sources/transcriber-native-app/dictionary-browser-views.swift` | Handler | line 163: DictionaryFilterEmptyState shows "No words match" |

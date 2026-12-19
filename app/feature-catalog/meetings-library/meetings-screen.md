@@ -59,7 +59,7 @@ An empty library shows "No meetings yet" with no figures line above it. An empty
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2581: TranscriberListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1948: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2263: sections groups the rows by day, or by week and month inside a folder |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-list-row.swift` | Shared | line 88: TranscriberListRow draws the one-line row with its accessories and selection plate |
+| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-list-row.swift` | Shared | line 90: TranscriberListRow draws the one-line row with its accessories and selection plate |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |
 
 ### Validation And Tests

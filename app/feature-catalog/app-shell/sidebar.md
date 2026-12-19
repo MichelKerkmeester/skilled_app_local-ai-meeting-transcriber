@@ -41,11 +41,11 @@ While a meeting records, the "Meetings" row carries a red dot and the time since
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | line 41: SidebarView draws the expanded and collapsed sidebar, its surface, toggle focus and row selections |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 41: SidebarView draws the expanded and collapsed sidebar, its surface, toggle focus and row selections |
 | `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | line 114: DashboardContentLayout places the sidebar or the rail and compact overlay beside the detail content |
 | `transcriber-native/sources/transcriber-native-app/dashboard-sidebar-presentation.swift` | Shared | line 41: DashboardSidebarPresentation owns the regular or compact mode, the remembered regular collapse choice and the compact overlay open state |
-| `transcriber-native/sources/transcriber-native-app/dashboard-sidebar-overlay.swift` | Shared | line 26: DashboardSidebarOverlay draws the compact overlay scrim, raised panel, shadow, motion and accessibility region |
-| `transcriber-native/sources/transcriber-native-app/transcriber-overlay-dismiss-layer.swift` | Shared | line 38: TranscriberOverlayDismissLayer consumes outside clicks and Escape for an in-window overlay |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/dashboard-sidebar-overlay.swift` | Shared | line 26: DashboardSidebarOverlay draws the compact overlay scrim, raised panel, shadow, motion and accessibility region |
+| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-overlay-dismiss-layer.swift` | Shared | line 38: TranscriberOverlayDismissLayer consumes outside clicks and Escape for an in-window overlay |
 | `transcriber-native/sources/transcriber-native-app/sidebar-order.swift` | Shared | Supplies the saved tab order, the drag and drop reorder modifiers, `SidebarSection` with the three headers, `SidebarShortcuts` with the View menu keys and `SidebarRowAccessory` with the count or key a row shows |
 | `transcriber-native/sources/transcriber-native-app/new-feature-badge.swift` | Shared | `NewFeatureBadge` draws the gray "New" tag |
 | `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | Builds the View menu items from `SidebarShortcuts` |

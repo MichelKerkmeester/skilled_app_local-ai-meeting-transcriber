@@ -137,7 +137,7 @@ struct ChatPopoverLayoutTests {
         let chrome = try ChatPopoverTestSources.source("chat-popover-chrome.swift")
         // The plus draws through the shared menu icon label, which renders its glyph with TranscriberIcon.
         #expect(chrome.contains("TranscriberMenuIconLabel(size: size, icon: .plus)"))
-        let menu = try ChatPopoverTestSources.source("transcriber-item-context-menu.swift")
+        let menu = try ChatPopoverTestSources.source("design-system/organisms/transcriber-item-context-menu.swift")
         let label = try #require(menu.range(of: "struct TranscriberMenuIconLabel"))
         #expect(String(menu[label.lowerBound...].prefix(600)).contains("TranscriberIcon(icon, size: TranscriberTheme.glyphSmall)"))
         #expect(chrome.contains("TranscriberIcon(.arrowUp, size: TranscriberTheme.glyphSmall)"))
@@ -414,7 +414,7 @@ struct ChatPopoverNavigationTests {
         }
         let dashboard = sources.first { $0.name == "dashboard-root-view.swift" }?.text ?? ""
         #expect(dashboard.contains("MeetingsView(appState: appState, controller: controller, chrome: meetingsChrome)"))
-        let sidebar = sources.first { $0.name == "sidebar-view.swift" }?.text ?? ""
+        let sidebar = sources.first { $0.name.hasSuffix("sidebar-view.swift") }?.text ?? ""
         #expect(sidebar.contains("controller.showMeetingChatWindow(mode: mode)"))
         #expect(sidebar.contains("ChatPageMode.terminal.label"))
     }
