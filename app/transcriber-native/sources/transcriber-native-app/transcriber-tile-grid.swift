@@ -96,7 +96,7 @@ extension TranscriberTileState {
 
     var plateEdge: Color {
         switch self {
-        case .rest: return Color.white.opacity(TranscriberTheme.opacitySubtle)
+        case .rest: return TranscriberTheme.textPrimary.opacity(TranscriberTheme.opacitySubtle)
         case .hover: return TranscriberTheme.surfaceBorder
         case .selected: return TranscriberTheme.borderStrong
         }
@@ -135,7 +135,7 @@ struct TranscriberTileGridCell<Media: View, Label: View, Meta: View>: View {
     }
 
     var body: some View {
-        VStack(spacing: rem(6)) {
+        VStack(spacing: TranscriberTheme.spacing6) {
             media(state)
             label(state)
             meta(state)
