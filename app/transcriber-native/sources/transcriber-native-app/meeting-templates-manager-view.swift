@@ -73,7 +73,7 @@ struct MeetingTemplatesManagerView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: rem(4)) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                     Text(initialDraft == nil ? "Manage templates" : (initialDraft?.editID == nil ? "New skill" : "Edit skill"))
                         .font(TranscriberTheme.title2())
                         .foregroundStyle(TranscriberTheme.textPrimary)
@@ -206,7 +206,7 @@ struct MeetingTemplatesManagerView: View {
                 .foregroundStyle(TranscriberTheme.textTertiary)
         }
         .padding(.horizontal, TranscriberTheme.spacing12)
-        .padding(.vertical, rem(8))
+        .padding(.vertical, TranscriberTheme.spacing8)
         .background(TranscriberTheme.backgroundRaised)
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .overlay(
@@ -219,8 +219,8 @@ struct MeetingTemplatesManagerView: View {
     private func customTemplateRow(_ template: CustomMeetingTemplate) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
-                VStack(alignment: .leading, spacing: rem(4)) {
-                    HStack(spacing: rem(6)) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                    HStack(spacing: TranscriberTheme.spacing6) {
                         TranscriberStoredIcon(symbol: template.icon, size: TranscriberTheme.glyphSmall)
                             .foregroundStyle(TranscriberTheme.accentText)
                         Text(template.name)
@@ -280,7 +280,7 @@ struct MeetingTemplatesManagerView: View {
                 .foregroundStyle(TranscriberTheme.textPrimary)
 
             }
-            VStack(alignment: .leading, spacing: rem(6)) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                 Text("Name")
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
@@ -302,7 +302,7 @@ struct MeetingTemplatesManagerView: View {
             }
 
             if initialDraft != nil {
-                VStack(alignment: .leading, spacing: rem(6)) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                     Text("Description")
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
@@ -317,12 +317,12 @@ struct MeetingTemplatesManagerView: View {
             DisclosureGroup("Icon") { customIconPicker }
                 .font(TranscriberTheme.caption())
 
-            VStack(alignment: .leading, spacing: rem(6)) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                 Text("Prompt")
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 TextEditor(text: $draftTemplatePrompt)
-                    .font(TranscriberTheme.font(size: 12))
+                    .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .scrollContentBackground(.hidden)
                     .frame(minHeight: rem(140))
@@ -437,7 +437,7 @@ struct MeetingTemplatesManagerView: View {
     @ViewBuilder
     private var customIconPicker: some View {
         let columns = [
-            GridItem(.adaptive(minimum: rem(36), maximum: rem(36)), spacing: rem(6))
+            GridItem(.adaptive(minimum: rem(36), maximum: rem(36)), spacing: TranscriberTheme.spacing6)
         ]
 
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
@@ -452,7 +452,7 @@ struct MeetingTemplatesManagerView: View {
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
 
-            LazyVGrid(columns: columns, alignment: .leading, spacing: rem(6)) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: TranscriberTheme.spacing6) {
                 ForEach(MeetingTemplates.customIconOptions) { icon in
                     Button {
                         draftTemplateIcon = icon.symbolName
@@ -552,14 +552,14 @@ struct MeetingTemplatesManagerView: View {
     ) -> some View {
         let isDestructive = role == .destructive
         Button(action: action) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
                 Text(title)
-                    .font(TranscriberTheme.font(size: 13, weight: .medium))
+                    .font(TranscriberTheme.calloutMedium())
                     .lineLimit(1)
             }
             .padding(.horizontal, TranscriberTheme.spacing12)
-            .padding(.vertical, rem(6))
+            .padding(.vertical, TranscriberTheme.spacing6)
             // A narrow sheet must never wrap a label inside its button.
             .fixedSize()
         }
