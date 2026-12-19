@@ -36,6 +36,16 @@ struct DesignSystemAtomTests {
         #expect(TranscriberButtonStyle.resolvedKind(.primary, role: .cancel) == .primary)
     }
 
+    @Test("button state overlays read the shared neutral feedback tokens")
+    func buttonOverlayTokens() throws {
+        #expect(TranscriberTheme.stateOverlayHover == 0.06)
+        #expect(TranscriberTheme.stateOverlayPressed == 0.11)
+        let source = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/transcriber-button-style.swift"), encoding: .utf8)
+        #expect(source.contains("TranscriberTheme.stateOverlayHover"))
+        #expect(source.contains("TranscriberTheme.stateOverlayPressed"))
+        #expect(!source.contains("opacity(0.06)") && !source.contains("opacity(0.11)"))
+    }
+
     @Test("the icon button keeps a square target and the glyph ladder")
     func iconButtonSizes() {
         #expect(TranscriberIconButtonStyle.Size.compact.side == 22)

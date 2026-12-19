@@ -48,6 +48,24 @@ struct TranscriberNotice: View {
         }
     }
 
+    // MARK: - Shared parts
+
+    /// The compact secondary button every notice layout offers for Retry or its action.
+    @ViewBuilder
+    private var actionButton: some View {
+        if let actionTitle, let action {
+            Button(action: action) {
+                Text(actionTitle)
+                    .font(TranscriberTheme.font(size: 11, weight: .medium))
+                    .padding(.horizontal, rem(9))
+                    .frame(minHeight: rem(22))
+            }
+            .buttonStyle(.transcriber(.secondary))
+            .fixedSize()
+            .disabled(!actionIsEnabled)
+        }
+    }
+
     // MARK: - Panel styles
 
     @ViewBuilder
@@ -108,17 +126,7 @@ struct TranscriberNotice: View {
                         .lineLimit(2)
                 }
                 Spacer(minLength: TranscriberTheme.spacing8)
-                if let actionTitle, let action {
-                    Button(action: action) {
-                        Text(actionTitle)
-                            .font(TranscriberTheme.font(size: 11, weight: .medium))
-                            .padding(.horizontal, rem(9))
-                            .frame(minHeight: rem(22))
-                    }
-                    .buttonStyle(.transcriber(.secondary))
-                    .fixedSize()
-                    .disabled(!actionIsEnabled)
-                }
+                actionButton
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(TranscriberTheme.spacing12)
@@ -151,17 +159,7 @@ struct TranscriberNotice: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: TranscriberTheme.spacing8)
-            if let actionTitle, let action {
-                Button(action: action) {
-                    Text(actionTitle)
-                        .font(TranscriberTheme.font(size: 11, weight: .medium))
-                        .padding(.horizontal, rem(9))
-                        .frame(minHeight: rem(22))
-                }
-                .buttonStyle(.transcriber(.secondary))
-                .fixedSize()
-                .disabled(!actionIsEnabled)
-            }
+            actionButton
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, TranscriberTheme.spacing16)
@@ -195,17 +193,7 @@ struct TranscriberNotice: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .help(help ?? "")
-            if let actionTitle, let action {
-                Button(action: action) {
-                    Text(actionTitle)
-                        .font(TranscriberTheme.font(size: 11, weight: .medium))
-                        .padding(.horizontal, rem(9))
-                        .frame(minHeight: rem(22))
-                }
-                .buttonStyle(.transcriber(.secondary))
-                .fixedSize()
-                .disabled(!actionIsEnabled)
-            }
+            actionButton
             if let onDismiss {
                 ActivityNoticeCloseButton(help: dismissHelp ?? "Dismiss", action: onDismiss)
             }

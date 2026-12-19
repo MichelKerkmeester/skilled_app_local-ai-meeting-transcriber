@@ -295,13 +295,13 @@ struct TranscriberButtonChrome: View {
     private var stateOverlay: Color {
         switch (kind, state) {
         case (.primary, .pressed), (.recording, .pressed):
-            return Color.black.opacity(0.11)
+            return Color.black.opacity(TranscriberTheme.stateOverlayPressed)
         case (.primary, .highlighted), (.recording, .highlighted):
-            return Color.black.opacity(0.06)
+            return Color.black.opacity(TranscriberTheme.stateOverlayHover)
         case (.secondary, .pressed), (.raised, .pressed), (.quiet, .pressed):
-            return TranscriberTheme.textPrimary.opacity(0.11)
+            return TranscriberTheme.textPrimary.opacity(TranscriberTheme.stateOverlayPressed)
         case (.secondary, .highlighted), (.raised, .highlighted), (.quiet, .highlighted):
-            return TranscriberTheme.textPrimary.opacity(0.06)
+            return TranscriberTheme.textPrimary.opacity(TranscriberTheme.stateOverlayHover)
         default:
             return .clear
         }
