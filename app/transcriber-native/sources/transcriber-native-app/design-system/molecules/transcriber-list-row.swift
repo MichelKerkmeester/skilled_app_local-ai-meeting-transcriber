@@ -99,6 +99,10 @@ struct TranscriberListRow: View {
     var subtitleHighlights: [String] = []
     /// Words of a search to highlight in the excerpt line.
     var excerptHighlights: [String] = []
+    /// A secondary metadata line under the title, as history rows place their message count and
+    /// time there so the identifying title words keep their room.
+    var metaLine: String? = nil
+    var metaLineHighlights: [String] = []
     /// A gray accessory before the icon in tabular figures, such as the time of an activity feed row.
     var leadingText: String? = nil
     var accessories: [TranscriberListAccessory] = []
@@ -130,24 +134,39 @@ struct TranscriberListRow: View {
             if let icon {
                 iconView(icon)
             }
-            titleText(String(title))
-                .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
-                .foregroundStyle(titleInk)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            if let subtitle, !subtitle.isEmpty {
-                subtitleText(subtitle)
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+            if let metaLine, !metaLine.isEmpty {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                    titleText(String(title))
+                        .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .semibold))
+                        .foregroundStyle(titleInk)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    metaText(metaLine)
+                        .font(TranscriberTheme.metadata())
+                        .foregroundStyle(TranscriberTheme.listAsh)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+            } else {
+                titleText(String(title))
+                    .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .semibold))
+                    .foregroundStyle(titleInk)
                     .lineLimit(1)
                     .truncationMode(.tail)
-            }
-            if let excerpt, !excerpt.isEmpty {
-                excerptText(excerpt)
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                if let subtitle, !subtitle.isEmpty {
+                    subtitleText(subtitle)
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+                if let excerpt, !excerpt.isEmpty {
+                    excerptText(excerpt)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
             }
             Spacer(minLength: rem(8))
             HStack(spacing: rem(8)) {
@@ -163,6 +182,7 @@ struct TranscriberListRow: View {
             .layoutPriority(1)
         }
         .padding(.horizontal, rem(10))
+        .padding(.vertical, metaLine == nil ? 0 : rem(4))
         .frame(maxWidth: .infinity, minHeight: rem(avatars == nil ? TranscriberListMetrics.rowHeight : TranscriberListMetrics.avatarRowHeight), alignment: .leading)
         .background(TranscriberSelectionPlate(isSelected: showsSelected, isHovering: showsHovering, radius: rem(7)))
         .contentShape(Rectangle())
@@ -187,7 +207,7 @@ struct TranscriberListRow: View {
         guard !titleHighlights.isEmpty else { return Text(title) }
         return Text(TranscriberSearchHighlightLogic.attributed(
             title, terms: titleHighlights,
-            font: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium)))
+            font: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .semibold)))
     }
 
     private func subtitleText(_ subtitle: String) -> Text {
@@ -198,6 +218,11 @@ struct TranscriberListRow: View {
     private func excerptText(_ excerpt: String) -> Text {
         guard !excerptHighlights.isEmpty else { return Text(excerpt) }
         return Text(TranscriberSearchHighlightLogic.attributed(excerpt, terms: excerptHighlights, font: TranscriberTheme.caption()))
+    }
+
+    private func metaText(_ metaLine: String) -> Text {
+        guard !metaLineHighlights.isEmpty else { return Text(metaLine) }
+        return Text(TranscriberSearchHighlightLogic.attributed(metaLine, terms: metaLineHighlights, font: TranscriberTheme.metadata()))
     }
 
     @ViewBuilder

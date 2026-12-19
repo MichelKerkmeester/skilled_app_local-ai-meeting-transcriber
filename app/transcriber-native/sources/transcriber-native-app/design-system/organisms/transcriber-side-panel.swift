@@ -14,6 +14,10 @@ struct TranscriberSidePanel<Content: View, Footer: View>: View {
 
     let title: String
     let closeLabel: String
+    /// An optional short badge beside the title, such as the live scope This chat.
+    var badge: String? = nil
+    /// An optional key cap before the close button, such as the Escape key that dismisses the panel.
+    var keyCap: String? = nil
     let docks: Bool
     let onClose: () -> Void
     @ViewBuilder let content: () -> Content
@@ -27,6 +31,7 @@ struct TranscriberSidePanel<Content: View, Footer: View>: View {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing20, content: content)
                     .padding(TranscriberTheme.spacing16)
             }
+            .focusSection()
             divider
             footer()
                 .padding(.horizontal, TranscriberTheme.spacing16)
@@ -58,7 +63,14 @@ struct TranscriberSidePanel<Content: View, Footer: View>: View {
                 .font(TranscriberTheme.callout().weight(.semibold))
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
+            if let badge, !badge.isEmpty {
+                TranscriberBadge(text: badge, tone: .neutral, neutralInk: TranscriberTheme.textSecondary)
+            }
             Spacer(minLength: 0)
+            if let keyCap, !keyCap.isEmpty {
+                TranscriberKeyCap(glyph: keyCap)
+                    .accessibilityHidden(true)
+            }
             Button(action: onClose) {
                 TranscriberMenuIconLabel(size: TranscriberTheme.spacing32, icon: .x)
             }

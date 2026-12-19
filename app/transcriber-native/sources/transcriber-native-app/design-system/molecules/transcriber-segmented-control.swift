@@ -60,6 +60,9 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
     /// The VoiceOver name of a segment whose visible title is empty, such as an icon-only view
     /// switch, so its name never comes from a glyph.
     let accessibilityTitle: (Option) -> String?
+    /// Options that represent an unset default rather than a chosen value, such as Provider default
+    /// on the chat creativity control. The chosen unset segment keeps a quieter secondary face.
+    let unset: (Option) -> Bool
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.transcriberZoomExempt) private var exempt
     @FocusState private var focusedOption: Option?
@@ -77,7 +80,8 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
         title: @escaping (Option) -> String,
         symbol: @escaping (Option) -> String? = { _ in nil },
         shortcut: @escaping (Option) -> TranscriberShortcut? = { _ in nil },
-        accessibilityTitle: @escaping (Option) -> String? = { _ in nil }
+        accessibilityTitle: @escaping (Option) -> String? = { _ in nil },
+        unset: @escaping (Option) -> Bool = { _ in false }
     ) {
         self.options = options
         self._selection = selection
@@ -89,6 +93,7 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
         self.symbol = symbol
         self.shortcut = shortcut
         self.accessibilityTitle = accessibilityTitle
+        self.unset = unset
     }
 
     private var trackInset: CGFloat { m.rem(2) }
@@ -130,6 +135,8 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
 
     private func switchSegment(_ option: Option) -> some View {
         let isSelected = selection == option
+        let isUnset = isSelected && unset(option)
+        let kind: TranscriberButtonStyle.Kind = isSelected ? (isUnset ? .secondary : selectedKind) : .quiet
         return Button {
             choose(option)
         } label: {
@@ -145,24 +152,26 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
                 }
             }
             // Quiet buttons keep the label's own color, so it is set here for both states.
-            .foregroundStyle(isSelected ? selectedForeground : TranscriberTheme.textSecondary)
+            .foregroundStyle(isSelected ? selectedForeground(unset: isUnset) : TranscriberTheme.textSecondary)
             .padding(.horizontal, segmentPadding)
             .frame(height: segmentHeight)
             // A tint alone is a quiet selection cue, so the outline carries the state too.
             .transcriberSelectionOutline(isSelected && selectedKind == .tinted, radius: m.cornerSmall)
         }
-        .buttonStyle(.transcriber(isSelected ? selectedKind : .quiet, shape: .rounded(m.cornerSmall)))
+        .buttonStyle(.transcriber(kind, shape: .rounded(m.cornerSmall)))
         .focused($focusedOption, equals: option)
         .segmentedControlKeys(option, selection: $selection, focused: $focusedOption, options: options)
         // An icon-only segment names itself on hover, as a macOS toolbar glyph button does.
         .help(title(option).isEmpty ? (accessibilityTitle(option) ?? "") : "")
         .accessibilityLabel(accessibilityTitle(option) ?? title(option))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityValue(isUnset ? Text("Default") : Text(""))
     }
 
-    private var selectedForeground: Color {
+    private func selectedForeground(unset isUnset: Bool) -> Color {
         // The label color is set here, which would otherwise hide the style's disabled color.
         guard isEnabled else { return TranscriberTheme.textTertiary }
+        if isUnset { return TranscriberTheme.textPrimary }
         return selectedKind == .tinted ? TranscriberTheme.accentText : TranscriberTheme.onAccent
     }
 

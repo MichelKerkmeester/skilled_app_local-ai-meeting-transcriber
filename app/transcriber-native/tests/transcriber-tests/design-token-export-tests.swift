@@ -99,6 +99,7 @@ struct DesignTokenExportTests {
             ("toggleAccent", TranscriberTheme.toggleAccent), ("onAccent", TranscriberTheme.onAccent),
             ("accentText", TranscriberTheme.accentText), ("accentStateShade", TranscriberTheme.accentStateShade),
             ("accentSubtle", TranscriberTheme.accentSubtle), ("searchHighlight", TranscriberTheme.searchHighlight),
+            ("chatScrim", TranscriberTheme.chatScrim),
             ("chartGrid", TranscriberTheme.chartGrid), ("chartAxisLabel", TranscriberTheme.chartAxisLabel),
             ("chartCrosshair", TranscriberTheme.chartCrosshair), ("chartSeries", TranscriberTheme.chartSeries),
             ("chartSequential1", TranscriberTheme.chartSequential1), ("chartSequential2", TranscriberTheme.chartSequential2),
@@ -124,6 +125,7 @@ struct DesignTokenExportTests {
         ("stateOverlayHover", TranscriberTheme.stateOverlayHover),
         ("stateOverlayPressed", TranscriberTheme.stateOverlayPressed),
         ("searchHighlightOpacity", TranscriberTheme.searchHighlightOpacity),
+        ("chatScrimOpacity", TranscriberTheme.chatScrimOpacity),
         ("warningTintRest", TranscriberTheme.warningTintRest),
         ("destructiveTintRest", TranscriberTheme.destructiveTintRest), ("destructiveTintHover", TranscriberTheme.destructiveTintHover),
         ("destructiveTintPressed", TranscriberTheme.destructiveTintPressed),
@@ -151,6 +153,14 @@ struct DesignTokenExportTests {
             ("layout", "pageTop", m.pageTop), ("layout", "pageInset", m.pageInset),
             ("layout", "readingWidth", m.readingWidth), ("layout", "editorColumnMaxWidth", m.editorColumnMaxWidth),
             ("layout", "pageMaxWidth", m.pageMaxWidth), ("layout", "pageWideMaxWidth", m.pageWideMaxWidth),
+            ("chat", "chatSidebarWidth", TranscriberChatLayout.sidebarWidth),
+            ("chat", "chatConversationMinimumWidth", TranscriberChatLayout.conversationMinimumWidth),
+            ("chat", "chatInspectorWidth", TranscriberChatLayout.inspectorWidth),
+            ("chat", "chatDockMinimumWidth", TranscriberChatLayout.dockMinimumWidth),
+            ("chat", "chatHistorySearchHeight", TranscriberChatLayout.historySearchHeight),
+            ("chat", "chatHistoryFooterHeight", TranscriberChatLayout.historyFooterHeight),
+            ("chat", "chatComposerMinimumHeight", TranscriberChatLayout.composerMinimumHeight),
+            ("chat", "chatHeaderHeight", TranscriberChatLayout.headerHeight),
         ]
     }
 
@@ -249,7 +259,7 @@ struct DesignTokenExportTests {
         let opacityTokens: [(String, Node)] = opacities.map { ($0.name, .object([("$type", .string("number")), ("$value", .number($0.value))])) }
 
         var lengthGroups: [(String, Node)] = []
-        for group in ["spacing", "radius", "size", "layout"] {
+        for group in ["spacing", "radius", "size", "layout", "chat"] {
             let items = lengths.filter { $0.group == group }
                 .map { ($0.name, Node.object([("$type", .string("number")), ("$value", .number(Double($0.value)))])) }
             lengthGroups.append((group, .object(items)))

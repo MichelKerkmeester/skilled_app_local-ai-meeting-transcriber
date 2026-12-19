@@ -68,6 +68,12 @@ struct AgentTerminalScreen: View {
                 AgentTerminalDisabledView()
             }
         }
+        .onChange(of: appState.privateMode) { _, isPrivate in
+            guard isPrivate else { return }
+            AccessibilityNotification.Announcement(
+                AgentTerminalScreenPolicy.disabledTitle + ". " + AgentTerminalScreenPolicy.disabledDetail
+            ).post()
+        }
     }
 
     private func start() {
@@ -197,6 +203,7 @@ struct AgentTerminalSetupView: View {
             header
             VStack(spacing: TranscriberTheme.spacing12) {
                 foldersCard(compact: compact)
+                libraryCard(compact: compact)
                 if let notice {
                     noticeLine(notice)
                 }
@@ -209,9 +216,9 @@ struct AgentTerminalSetupView: View {
     private var header: some View {
         VStack(spacing: TranscriberTheme.spacing16) {
             TranscriberCard(style: .raised, inset: 0) {
-                TranscriberIcon(.terminalWindow, size: TranscriberTheme.glyphDisplay, weight: .display)
+                TranscriberIcon(.terminalWindow, size: TranscriberTheme.glyphMedium, weight: .line)
                     .foregroundStyle(TranscriberTheme.accentText)
-                    .frame(width: rem(56), height: rem(56))
+                    .frame(width: rem(34), height: rem(34))
             }
             .accessibilityHidden(true)
             VStack(spacing: TranscriberTheme.spacing8) {
@@ -219,7 +226,7 @@ struct AgentTerminalSetupView: View {
                     .font(TranscriberTheme.title2())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
-                Text("A shell in your agent folder for claude, opencode or pi. Nothing runs until you click Start.")
+                Text("Run claude, opencode or pi from your agent folder.")
                     .font(TranscriberTheme.body())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -235,7 +242,7 @@ struct AgentTerminalSetupView: View {
             setupRow(
                 symbol: "folder",
                 title: "Agent folder",
-                detail: "Where the shell opens and your agents work.",
+                detail: nil,
                 value: .path(agentFolder),
                 compact: compact
             ) {
@@ -246,31 +253,51 @@ struct AgentTerminalSetupView: View {
             setupRow(
                 symbol: "folder.badge.gearshape",
                 title: "Skill folder",
-                detail: "The \(AppIdentity.displayName) skill your agents use.",
+                detail: nil,
                 value: .path(skillFolder),
                 compact: compact
             ) {
                 chooseButton(path: skillFolder, folderName: "skill folder", isNextStep: false, action: onChooseSkillFolder)
             }
-            rowDivider
-            setupRow(
-                symbol: "link",
-                title: "Folder setup",
-                detail: canPrepare
-                    ? "Adds AGENTS.md and links the \(AppIdentity.displayName) skill, so agents started there find it."
-                    : "Adds AGENTS.md and links the \(AppIdentity.displayName) skill. Choose both folders first.",
-                value: .none,
-                compact: compact
-            ) {
-                Button(action: onPrepare) {
-                    actionLabel("Prepare folder")
-                }
-                .buttonStyle(.transcriber(.secondary))
-                .fixedSize()
-                .disabled(!canPrepare)
-                .accessibilityLabel("Prepare the agent folder")
-            }
         }
+        .background(TranscriberTheme.backgroundRaised)
+        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+        .overlay(
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+        )
+    }
+
+    /// The separate card row that states the whole-library consequence beside its own action.
+    private func libraryCard(compact: Bool) -> some View {
+        let layout = compact
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing8))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: TranscriberTheme.spacing12))
+        return layout {
+            HStack(alignment: compact ? .top : .center, spacing: TranscriberTheme.spacing12) {
+                rowIcon("link")
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                    Text("Link your entire meeting library")
+                        .font(TranscriberTheme.headline())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                    Text("This adds AGENTS.md and links the skill and all saved meetings. Agents in this folder can read every meeting.")
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Button(action: onPrepare) {
+                actionLabel("Prepare folder")
+            }
+            .buttonStyle(.transcriber(.secondary))
+            .fixedSize()
+            .disabled(!canPrepare)
+            .accessibilityLabel("Link your entire meeting library and prepare the folder")
+            .padding(.leading, compact ? Self.iconSize + TranscriberTheme.spacing12 : 0)
+        }
+        .padding(.horizontal, TranscriberTheme.spacing16)
+        .padding(.vertical, TranscriberTheme.spacing12)
         .background(TranscriberTheme.backgroundRaised)
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .overlay(
@@ -296,7 +323,7 @@ struct AgentTerminalSetupView: View {
     private func setupRow<Action: View>(
         symbol: String,
         title: String,
-        detail: String,
+        detail: String?,
         value: RowValue,
         compact: Bool,
         @ViewBuilder action: () -> Action
@@ -326,15 +353,17 @@ struct AgentTerminalSetupView: View {
             .accessibilityHidden(true)
     }
 
-    private func rowText(title: String, detail: String, value: RowValue) -> some View {
+    private func rowText(title: String, detail: String?, value: RowValue) -> some View {
         VStack(alignment: .leading, spacing: rem(2)) {
             Text(title)
                 .font(TranscriberTheme.font(size: 14, weight: .semibold))
                 .foregroundStyle(TranscriberTheme.textPrimary)
-            Text(detail)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if let detail, !detail.isEmpty {
+                Text(detail)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if case .path(let path) = value {
                 pathLabel(path)
                     .padding(.top, rem(2))
@@ -353,11 +382,13 @@ struct AgentTerminalSetupView: View {
         } else {
             Text((path as NSString).abbreviatingWithTildeInPath)
                 .font(TranscriberTheme.font(size: 12, design: .monospaced))
-                .foregroundStyle(TranscriberTheme.textPrimary)
+                .foregroundStyle(TranscriberTheme.textSecondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .help(path)
                 .accessibilityLabel(path)
+                .textSelection(.enabled)
+                .focusable()
         }
     }
 
@@ -411,7 +442,7 @@ struct AgentTerminalSetupView: View {
             Button(action: onStart) {
                 HStack(spacing: rem(6)) {
                     TranscriberIcon(.play, size: TranscriberTheme.glyphSmall, weight: .state)
-                    Text("Start")
+                    Text("Start shell")
                         .font(TranscriberTheme.font(size: 14, weight: .medium))
                 }
                 .padding(.horizontal, TranscriberTheme.spacing24)
@@ -420,15 +451,12 @@ struct AgentTerminalSetupView: View {
             .buttonStyle(.transcriber(.primary))
             .fixedSize()
             .disabled(!canStart)
-            .accessibilityLabel("Start the agent terminal")
-            // A disabled control cannot carry a tooltip, so its prerequisite is written under it.
-            if !canStart {
-                Text("Choose the agent folder to start.")
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            .accessibilityLabel("Start shell in the agent folder")
+            Text(AgentTerminalScreenPolicy.startCaption)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
     }
@@ -483,17 +511,22 @@ struct AgentTerminalExitedBar: View {
 struct AgentTerminalContentNoticeView: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing12) {
-            TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state)
+            TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .line)
                 .foregroundStyle(TranscriberTheme.warningText)
                 .accessibilityHidden(true)
-            Text(AgentTerminalContentNotice.text)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                Text(AgentTerminalContentNotice.lead)
+                    .font(TranscriberTheme.caption().weight(.semibold))
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                Text(AgentTerminalContentNotice.detail)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, TranscriberTheme.spacing16)
-        .padding(.vertical, TranscriberTheme.spacing8)
+        .padding(.vertical, TranscriberTheme.spacing12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(TranscriberTheme.backgroundRaised)
         .overlay(alignment: .bottom) {
@@ -508,25 +541,32 @@ struct AgentTerminalContentNoticeView: View {
 }
 
 // MARK: - 11. AGENT TERMINAL DISABLED VIEW
-/// The face the screen shows while private mode is on. It names private mode first, and the
-/// screen draws the same permanent notice above it that every other face carries.
+/// The face the screen shows while private mode is on. It names private mode first, explains
+/// that Terminal is unavailable and where to review the setting, and never turns private mode off
+/// by itself. The screen draws the same permanent notice above it that every other face carries.
 struct AgentTerminalDisabledView: View {
     var body: some View {
-        VStack(spacing: TranscriberTheme.spacing16) {
+        VStack(spacing: TranscriberTheme.spacing12) {
             Spacer(minLength: 0)
             TranscriberIcon(.eyeSlash, size: TranscriberTheme.glyphDisplay, weight: .display)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
-            Text(AgentTerminalScreenPolicy.disabledMessage)
+            Text(AgentTerminalScreenPolicy.disabledTitle)
+                .font(TranscriberTheme.title3())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .multilineTextAlignment(.center)
+            Text(AgentTerminalScreenPolicy.disabledDetail)
                 .font(TranscriberTheme.body())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: rem(560))
+                .frame(maxWidth: rem(420))
             Spacer(minLength: 0)
         }
         .padding(.horizontal, TranscriberTheme.pageInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(TranscriberTheme.backgroundBase)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(AgentTerminalScreenPolicy.disabledMessage)
     }
 }
