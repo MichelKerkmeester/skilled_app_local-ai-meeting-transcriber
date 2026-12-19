@@ -124,7 +124,7 @@ struct MeetingParticipantsView: View {
         Button {
             isPeoplePopoverPresented.toggle()
         } label: {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberIcon(.users, size: TranscriberTheme.glyphMedium, weight: participants.isEmpty ? .line : .state)
 
                 if let firstParticipantName {
@@ -142,7 +142,7 @@ struct MeetingParticipantsView: View {
             }
             .font(TranscriberTheme.caption())
             .foregroundStyle(TranscriberTheme.textSecondary)
-            .padding(.horizontal, rem(8))
+            .padding(.horizontal, TranscriberTheme.spacing8)
             .frame(height: MeetingHeaderLayout.contextControlHeight)
             .frame(maxWidth: rem(220))
             .background(TranscriberTheme.backgroundRaised)
@@ -289,14 +289,14 @@ struct MeetingParticipantsView: View {
         TranscriberMenuTrigger(itemID: "participants.add-person", title: "Add person",
                           sections: addPersonSections, keepsSectionTitles: true,
                           help: "Choose or create an Apple contact", variant: .list) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberIcon(.userPlus, size: TranscriberTheme.glyphSmall)
                 Text("Add person")
                 TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
             }
             .font(TranscriberTheme.caption())
             .foregroundStyle(TranscriberTheme.textSecondary)
-            .padding(.horizontal, rem(8))
+            .padding(.horizontal, TranscriberTheme.spacing8)
             .frame(height: MeetingHeaderLayout.contextControlHeight)
             .background(TranscriberTheme.backgroundRaised)
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
@@ -339,7 +339,7 @@ struct MeetingParticipantsView: View {
             TranscriberIcon(.userCircle, size: TranscriberTheme.glyphLarge, weight: .state)
                 .foregroundStyle(TranscriberTheme.textTertiary)
 
-            VStack(alignment: .leading, spacing: rem(1)) {
+            VStack(alignment: .leading, spacing: MeetingParticipantsMetrics.nameEmailSpacing) {
                 Text(displayName)
                     .font(TranscriberTheme.callout())
                 if let email = participant.emailAddress, email != displayName {
@@ -479,4 +479,11 @@ struct MeetingParticipantsView: View {
             }
         }
     }
+}
+
+// MARK: - MEETING PARTICIPANTS METRICS
+/// Local spacing between a participant's name and email in the people list. The theme applies
+/// the window zoom when it reads a length.
+private enum MeetingParticipantsMetrics {
+    static var nameEmailSpacing: CGFloat { rem(1) }
 }
