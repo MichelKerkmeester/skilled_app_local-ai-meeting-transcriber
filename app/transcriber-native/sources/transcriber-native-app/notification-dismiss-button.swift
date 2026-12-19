@@ -20,11 +20,11 @@ enum NotificationDismissButton {
         button.imageScaling = .scaleNone
         button.isBordered = false
         button.focusRingType = .none
-        button.contentTintColor = NSColor.white.withAlphaComponent(0.86)
+        button.contentTintColor = TranscriberTheme.nsHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(0.86)
         button.wantsLayer = true
-        button.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.70).cgColor
+        button.layer?.backgroundColor = TranscriberTheme.nsHex(TranscriberTheme.darkInkHex).withAlphaComponent(0.70).cgColor
         button.layer?.borderWidth = 1
-        button.layer?.borderColor = NSColor.white.withAlphaComponent(0.55).cgColor
+        button.layer?.borderColor = TranscriberTheme.nsHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(0.55).cgColor
         button.layer?.cornerRadius = size / 2
         button.toolTip = "Dismiss"
         button.setAccessibilityLabel("Dismiss")
