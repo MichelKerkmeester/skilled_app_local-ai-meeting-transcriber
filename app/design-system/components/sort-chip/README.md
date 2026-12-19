@@ -4,7 +4,7 @@ A compact chip that names the active sort and opens the shared Menu panel for so
 
 **Anatomy.** Slots: icon, label, direction arrow and chevron. The label names the active key and the arrow shows ascending or descending.
 
-**Variants and sizes.** No variant axis. `columns` supplies the sortable keys, `activeKey` and `ascending` pick the shown state and `onSort` receives a change. `TranscriberSortChip.announcement(title:ascending:)` composes `Sort: <field>, ascending` or `Sort: <field>, descending` for the label and tooltip. The compact form keeps the icon, direction arrow and chevron and drops the key words, so the announcement carries the field and order together on focus and hover.
+**Variants and sizes.** No variant axis. `columns` supplies the sortable keys, `activeKey` and `ascending` pick the shown state and `onSort` receives a change. `TranscriberSortChip.announcement(title:ascending:)` composes the button label as `Sort: <field>, ascending` or `Sort: <field>, descending` and `TranscriberSortChip.help(title:ascending:)` composes the tooltip as `Sort by <field>, ascending` or `Sort by <field>, descending` from the same field and order parts. The compact form keeps the icon, direction arrow and chevron and drops the key words, so the announcement carries the field and order together on focus and hover.
 
 **States.** Rest, hover, pressed, focused and open through the chip button and anchored panel.
 
@@ -15,7 +15,7 @@ A compact chip that names the active sort and opens the shared Menu panel for so
 - Use it in the folder browser toolbar and other sortable list headers.
 - Use `TranscriberMenuButton` for a plain pull-down and `TranscriberTableSortChip` inside an editable table header.
 
-Swift: `TranscriberSortChip(itemID:title:ascending:sections:width:compact:)` with `TranscriberSortChip.announcement(title:ascending:)` in `transcriber-sort-chip.swift`.
+Swift: `TranscriberSortChip(itemID:title:ascending:sections:width:compact:)` with `TranscriberSortChip.announcement(title:ascending:)` and `TranscriberSortChip.help(title:ascending:)` in `transcriber-sort-chip.swift`.
 
 ---
 

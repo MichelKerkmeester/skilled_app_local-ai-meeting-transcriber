@@ -57,8 +57,8 @@ The views live in `meetings-folder-browser.swift` and `transcriber-person-card.s
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 389: TranscriberPathBar draws the one header row and opens the Menu panel per folder part |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 483: FolderBrowserTodayLine draws the Up next line |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 774: TranscriberBrowserColumns lays out the Miller columns |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-person-card.swift` | View | line 108: TranscriberAvatarStack draws up to three faces and the overflow count |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-person-card.swift` | View | line 119: TranscriberPersonTrigger opens the person card on hover or key and People on a click |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-person-card.swift` | View | line 114: TranscriberAvatarStack draws up to three faces, collapsing to the count under width pressure |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-person-card.swift` | View | line 173: TranscriberPersonTrigger opens the person card on hover or key and People on a click |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 645: folderBrowserPage draws the header, search row, views and preview pane |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1527: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1681: personLinks builds each person's card, People route, filter and rename |

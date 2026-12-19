@@ -574,11 +574,11 @@ struct FolderBrowserTodayLine: View {
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(minHeight: rem(24))
+            .frame(minHeight: rem(TranscriberBrowserMetrics.control))
             .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             .overlay {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                     .allowsHitTesting(false)
             }
         }

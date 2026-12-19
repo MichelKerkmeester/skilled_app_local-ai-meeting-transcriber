@@ -32,6 +32,10 @@ enum TranscriberBrowserMetrics {
     static let card: CGFloat = 300
     /// Three faces read at a glance; more turn into a +N count.
     static let avatarLimit = 3
+    /// The folder list drops its non-sortable Latest column below this width.
+    static let listTightWidth: CGFloat = 720
+    /// The compact trigger height of the Today line controls beside the list.
+    static let control: CGFloat = 24
     /// Long enough that a pointer crossing a row does not open a card, short enough to feel
     /// direct. Radix HoverCard opens at 700 ms, which is slow for a dense list.
     static let hoverDelay: Duration = .milliseconds(500)
@@ -104,15 +108,24 @@ struct TranscriberPersonLink {
 
 // MARK: - 4. AVATAR STACK
 /// Up to three overlapping initials avatars and a +N count. Each avatar is its own person
-/// trigger, so the card belongs to the face under the pointer.
+/// trigger, so the card belongs to the face under the pointer. Under width pressure the stack
+/// collapses through `ViewThatFits` to the count alone, so the faces yield before a row title
+/// truncates.
 struct TranscriberAvatarStack: View {
     let links: [TranscriberPersonLink]
     let meetingID: Int64
 
-    /// How many people the +N count stands for.
+    /// How many people the +N count stands for beyond the visible faces.
     static func overflow(_ count: Int) -> Int { max(0, count - TranscriberBrowserMetrics.avatarLimit) }
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            expanded
+            countOnly
+        }
+    }
+
+    private var expanded: some View {
         HStack(spacing: -rem(TranscriberBrowserMetrics.overlap)) {
             ForEach(Array(links.prefix(TranscriberBrowserMetrics.avatarLimit).enumerated()),
                     id: \.element.person.participantIdentifier) { index, link in
@@ -120,14 +133,27 @@ struct TranscriberAvatarStack: View {
             }
             let extra = Self.overflow(links.count)
             if extra > 0 {
-                Text("+\(extra)").font(TranscriberTheme.metadata())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .frame(width: rem(TranscriberBrowserMetrics.avatar), height: rem(TranscriberBrowserMetrics.avatar))
-                    .background(TranscriberTheme.backgroundRaised, in: Circle())
-                    .accessibilityLabel("\(extra) more people")
-                    .help(links.dropFirst(TranscriberBrowserMetrics.avatarLimit).map { $0.person.displayName }.joined(separator: ", "))
+                countBadge(text: "+\(extra)", label: "\(extra) more people",
+                           help: links.dropFirst(TranscriberBrowserMetrics.avatarLimit).map { $0.person.displayName }.joined(separator: ", "))
             }
         }
+    }
+
+    /// The count-only stack: one 24 point count naming every person, since no face is left to
+    /// carry a hover card.
+    private var countOnly: some View {
+        countBadge(text: "+\(links.count)",
+                   label: links.count == 1 ? "1 person" : "\(links.count) people",
+                   help: links.map { $0.person.displayName }.joined(separator: ", "))
+    }
+
+    private func countBadge(text: String, label: String, help: String) -> some View {
+        Text(text).font(TranscriberTheme.metadata())
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .frame(width: rem(TranscriberBrowserMetrics.avatar), height: rem(TranscriberBrowserMetrics.avatar))
+            .background(TranscriberTheme.backgroundRaised, in: Circle())
+            .accessibilityLabel(label)
+            .help(help)
     }
 
     /// The menu trigger id of one avatar; the row's person key opens the first one.

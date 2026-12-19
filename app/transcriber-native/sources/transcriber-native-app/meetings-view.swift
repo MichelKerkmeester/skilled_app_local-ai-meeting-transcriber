@@ -702,7 +702,7 @@ struct MeetingsView: View {
     private var statsLine: some View {
         VStack(alignment: .leading, spacing: rem(4)) {
             HStack(spacing: TranscriberTheme.spacing12) {
-                ActivityStatsLine(
+                TranscriberStatsLine(
                     stats: ActivityStatsLogic.stats(dictation: appState.dictationStats,
                                                     meetings: appState.meetingStats,
                                                     showsMeetings: MeetingsListLogic.showsMeetingsFigure(
@@ -711,13 +711,13 @@ struct MeetingsView: View {
                 )
                 .featureTourTarget(.insightsEntry)
                 Spacer(minLength: rem(8))
-                PrivacyStatlineControl(appState: appState, controller: controller)
+                TranscriberPrivacyControl(appState: appState, controller: controller)
                 StatlineDateMenu(filters: availableFilters, current: selectedFilter, all: .all,
                                  label: { $0.label }) { selectedFilter = $0 }
             }
             .frame(minHeight: rem(18))
             if appState.privateMode {
-                PrivacyStatlineNote()
+                TranscriberPrivacyNote()
             }
         }
         .padding(.horizontal, rem(16))
@@ -1192,7 +1192,7 @@ struct MeetingsView: View {
                         TranscriberShortcutHint(shortcut: MeetingsBottomEdge.newMeetingShortcut)
                     }
                     .padding(.horizontal, TranscriberTheme.spacing12)
-                    .frame(minHeight: rem(28))
+                    .frame(minHeight: TranscriberTheme.controlHeight)
                 }
                 .buttonStyle(.transcriber(.primary))
                 .disabled(isRecordingBusy)
@@ -1204,7 +1204,7 @@ struct MeetingsView: View {
                     Text("Import audio")
                         .font(TranscriberTheme.captionMedium())
                         .padding(.horizontal, TranscriberTheme.spacing12)
-                        .frame(minHeight: rem(28))
+                        .frame(minHeight: TranscriberTheme.controlHeight)
                 }
                 .buttonStyle(.transcriber(.secondary))
                 .disabled(isRecordingBusy)

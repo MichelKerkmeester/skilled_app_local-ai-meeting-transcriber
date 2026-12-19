@@ -53,7 +53,7 @@ The search bar is the shared `TranscriberSearchBar`: only the caret on focus, no
 | `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 228: ActivityActionLogic lists the actions of a row |
 | `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 298: ActivityKeyLogic routes the list keys |
 | `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 345: ActivityStatsLogic writes the figures of the gray line |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 374: ActivityNotice picks the notice of the action bar |
+| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 370: ActivityNotice picks the notice of the action bar |
 | `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 18: ActivityListModel keeps the selection, the panel, the toast and the delete confirmation |
 | `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 144: ActivityRowView draws one row and its details |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `searchTimeline`, `loadMoreTimelineEntries`, `filterTimeline` and `pasteToFrontApp` fill, filter and paste |

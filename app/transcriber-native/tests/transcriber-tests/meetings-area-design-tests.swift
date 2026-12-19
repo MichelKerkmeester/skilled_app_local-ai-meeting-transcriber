@@ -2,6 +2,7 @@
 // MODULE: Meetings Area Design Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import Foundation
 import SwiftUI
 import Testing
@@ -150,6 +151,49 @@ struct MeetingsAreaDesignTests {
         #expect(TranscriberAvatarStack.overflow(6) == 3)
     }
 
+    @Test func avatarStackCollapsesToCountUnderWidthPressure() {
+        func links(_ names: [String]) -> [TranscriberPersonLink] {
+            names.map { name in
+                TranscriberPersonLink(person: MeetingParticipantDraft(participantIdentifier: name, displayName: name),
+                                 card: { TranscriberPersonCard(name: name, count: 1, last: nil, folders: []) },
+                                 open: {}, filter: {}, rename: {})
+            }
+        }
+        let three = links(["Avery Quinn", "Jordan Vale", "Sam Ortega"])
+        let four = links(["Avery Quinn", "Jordan Vale", "Sam Ortega", "Riley Park"])
+        let face = rem(TranscriberBrowserMetrics.avatar)
+        let overlap = rem(TranscriberBrowserMetrics.overlap)
+        let expandedThree = 3 * face - 2 * overlap
+        let expandedFour = 4 * face - 3 * overlap
+        let collapsed = face
+
+        func width(_ links: [TranscriberPersonLink], proposed: CGFloat) -> CGFloat {
+            NSHostingController(rootView: TranscriberAvatarStack(links: links, meetingID: 1))
+                .sizeThatFits(in: CGSize(width: proposed, height: rem(TranscriberBrowserMetrics.avatar))).width
+        }
+
+        let wideThree = width(three, proposed: expandedThree + face)
+        let narrowThree = width(three, proposed: collapsed)
+        #expect(abs(wideThree - expandedThree) < 0.5)
+        #expect(abs(narrowThree - collapsed) < 0.5)
+        #expect(narrowThree < wideThree)
+
+        let wideFour = width(four, proposed: expandedFour + face)
+        let narrowFour = width(four, proposed: collapsed)
+        #expect(abs(wideFour - expandedFour) < 0.5)
+        #expect(abs(narrowFour - collapsed) < 0.5)
+        #expect(narrowFour < wideFour)
+    }
+
+    @Test func titleFirstRowGivesTheTitleHigherLayoutPriority() throws {
+        let source = try Self.source("app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-list-row.swift")
+        let title = try #require(source.range(of: "stackedTitle(String(title), subtitle: subtitleLine)"))
+        let titleTail = String(source[title.upperBound...].prefix(240))
+        #expect(titleTail.contains(".layoutPriority(2)"))
+        #expect(source.contains(".fixedSize(horizontal: subtitleLine == nil, vertical: false)"))
+        #expect(!source.contains(".layoutPriority(subtitleLine == nil ? 1 : 2)"))
+    }
+
     @Test func pathMenuNamesTheRoot() {
         let crumbs = FolderBrowserLogic.crumbs(location: .folder(5), selection: nil, folders: Self.folders,
                                                summaries: Self.summaries(), meetings: Self.rows)
@@ -228,13 +272,14 @@ struct MeetingsAreaDesignTests {
     }
 
     @Test func folderListCollapsesLatestFirst() {
-        let wide = FolderBrowserLogic.visibleListColumns(width: 900, scale: 1).map(\.key)
+        let wide = FolderBrowserLogic.visibleListColumns(width: TranscriberBrowserMetrics.listTightWidth + 180, scale: 1).map(\.key)
         #expect(wide.contains(.latest))
-        let tight = FolderBrowserLogic.visibleListColumns(width: 500, scale: 1).map(\.key)
+        let tight = FolderBrowserLogic.visibleListColumns(width: TranscriberBrowserMetrics.listTightWidth - 220, scale: 1).map(\.key)
         #expect(!tight.contains(.latest))
         #expect(tight.contains(.name))
         #expect(tight.contains(.lastMeeting))
         #expect(tight.contains(.meetings))
+        #expect(TranscriberBrowserMetrics.listTightWidth == 720)
     }
 
     @Test func folderHeaderSeparatesDirectCounts() {
@@ -258,6 +303,8 @@ struct MeetingsAreaDesignTests {
     @Test func compactSortAnnouncesFieldAndOrder() {
         #expect(TranscriberSortChip.announcement(title: "Last meeting", ascending: false) == "Sort: Last meeting, descending")
         #expect(TranscriberSortChip.announcement(title: "Name", ascending: true) == "Sort: Name, ascending")
+        #expect(TranscriberSortChip.help(title: "Last meeting", ascending: false) == "Sort by last meeting, descending")
+        #expect(TranscriberSortChip.help(title: "Name", ascending: true) == "Sort by name, ascending")
     }
 
     @Test func folderActionSeparatesCreationFromView() {
@@ -308,10 +355,24 @@ struct MeetingsAreaDesignTests {
         #expect(TranscriberMatchCount.total([2, 1, 2]) == "5 matches")
     }
 
-    @Test func activityCountsUseSharedStyle() {
-        #expect(String(describing: ActivityStatsLine.self) == "TranscriberStatsLine")
-        #expect(String(describing: PrivacyStatlineControl.self) == "TranscriberPrivacyControl")
-        #expect(String(describing: PrivacyStatlineNote.self) == "TranscriberPrivacyNote")
+    @Test func activityCountsUseSharedStyle() throws {
+        let sources = ["meetings-view.swift", "activity-feed-view.swift", "dictations-view.swift",
+                       "activity-list-layout.swift", "activity-list-components.swift"]
+        for file in sources {
+            let text = try Self.source("app/transcriber-native/sources/transcriber-native-app/\(file)")
+            #expect(!text.contains("ActivityStatsLine"))
+            #expect(!text.contains("PrivacyStatlineControl"))
+            #expect(!text.contains("PrivacyStatlineNote"))
+        }
+        for file in ["meetings-view.swift", "activity-feed-view.swift", "dictations-view.swift"] {
+            let text = try Self.source("app/transcriber-native/sources/transcriber-native-app/\(file)")
+            #expect(text.contains("TranscriberStatsLine("))
+        }
+        for file in ["meetings-view.swift", "activity-feed-view.swift"] {
+            let text = try Self.source("app/transcriber-native/sources/transcriber-native-app/\(file)")
+            #expect(text.contains("TranscriberPrivacyControl("))
+            #expect(text.contains("TranscriberPrivacyNote()"))
+        }
         #expect(TranscriberMatchCount.accessory(2) == .text("2 matches"))
         #expect(TranscriberMatchCount.accessory(0) == nil)
         #expect(TranscriberMatchCount.accessory(nil) == nil)

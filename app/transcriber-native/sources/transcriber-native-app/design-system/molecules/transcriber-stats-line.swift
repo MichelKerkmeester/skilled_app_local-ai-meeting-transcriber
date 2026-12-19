@@ -25,7 +25,16 @@ enum TranscriberPrivacyLogic {
     }
 }
 
-// MARK: - 3. FIGURES LINE
+// MARK: - 3. STATS LINE METRICS
+/// The fixed lengths of the figures line and its Privacy explanation.
+enum TranscriberStatsMetrics {
+    /// The width of the explanation panel under the Privacy label.
+    static let explanationWidth: CGFloat = 300
+    /// How far the explanation drops below the Privacy label so it clears the control.
+    static let explanationOffset: CGFloat = 22
+}
+
+// MARK: - 4. FIGURES LINE
 /// The gray figures line as quiet links into Insights: each value in primary ink and its label
 /// in gray, monospaced so the row does not shift as the figures change.
 struct TranscriberStatsLine: View {
@@ -53,7 +62,7 @@ struct TranscriberStatsLine: View {
     }
 }
 
-// MARK: - 4. PRIVACY CONTROL
+// MARK: - 5. PRIVACY CONTROL
 /// The Privacy switch of the gray figures line. The explanation anchors to the leading edge of
 /// the Privacy label, appears on focus and hover before toggling, and the change is announced.
 struct TranscriberPrivacyControl: View {
@@ -85,13 +94,13 @@ struct TranscriberPrivacyControl: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(TranscriberTheme.spacing8)
-                    .frame(width: rem(300), alignment: .leading)
+                    .frame(width: rem(TranscriberStatsMetrics.explanationWidth), alignment: .leading)
                     .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                     .overlay {
                         RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                            .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                            .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                     }
-                    .offset(y: rem(22))
+                    .offset(y: rem(TranscriberStatsMetrics.explanationOffset))
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
@@ -101,7 +110,7 @@ struct TranscriberPrivacyControl: View {
     }
 }
 
-// MARK: - 5. PRIVACY NOTE
+// MARK: - 6. PRIVACY NOTE
 /// What Privacy keeps, shown persistently under the figures line while Privacy is on.
 struct TranscriberPrivacyNote: View {
     var body: some View {

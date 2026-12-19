@@ -42,7 +42,7 @@ The "DICTATIONS AND MEETINGS" panel splits the selected range into dictated and 
 | `transcriber-native/sources/transcriber-core/storage-models.swift` | Shared | `InsightsSnapshot` and `InsightsRange` define the snapshot |
 | `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Renders the screen for the Insights tab |
 | `transcriber-native/sources/transcriber-native-app/sidebar-order.swift` | Shared | The sidebar tab is labeled "Insights" |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Handler | `ActivityStatsLine` figures call `onSelect` to open a section |
+| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stats-line.swift` | Handler | `TranscriberStatsLine` figures call `onSelect` to open a section |
 
 ### Validation And Tests
 
