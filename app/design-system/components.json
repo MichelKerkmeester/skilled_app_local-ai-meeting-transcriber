@@ -1,1938 +1,2068 @@
 {
-  "description": "Every shared Transcriber component with its tier, Swift type, variant axes, slots and documentation anchors. Axis values are the Figma variant property values and property names are the Swift parameter names. DesignSystemManifestTests reads this file.",
-  "tiers": {
-    "1": "A single configurable component. Its enums are its variants.",
-    "2": "A collection or overlay: a tested behaviour model plus a data-driven Root with named slots."
+ "description": "Every shared Transcriber component with its tier, Swift type, variant axes, slots and documentation anchors. Axis values are the Figma variant property values and property names are the Swift parameter names. DesignSystemManifestTests reads this file.",
+ "tiers": {
+  "1": "A single configurable component. Its enums are its variants.",
+  "2": "A collection or overlay: a tested behaviour model plus a data-driven Root with named slots."
+ },
+ "components": [
+  {
+   "name": "Button",
+   "tier": 1,
+   "swiftType": "TranscriberButtonStyle",
+   "file": "design-system/atoms/transcriber-button-style.swift",
+   "axes": [
+    {
+     "property": "kind",
+     "swiftEnum": "TranscriberButtonStyle.Kind",
+     "values": [
+      "primary",
+      "recording",
+      "secondary",
+      "raised",
+      "tinted",
+      "destructive",
+      "destructiveTinted",
+      "quiet"
+     ]
+    },
+    {
+     "property": "shape",
+     "swiftEnum": "TranscriberControlShape.Form",
+     "values": [
+      "rounded",
+      "capsule",
+      "circle"
+     ]
+    },
+    {
+     "property": "state",
+     "swiftEnum": "TranscriberControlState",
+     "values": [
+      "rest",
+      "highlighted",
+      "pressed",
+      "disabled"
+     ]
+    },
+    {
+     "property": "size",
+     "swiftEnum": "TranscriberButtonStyle.Size",
+     "values": [
+      "compact",
+      "regular",
+      "large"
+     ]
+    }
+   ],
+   "slots": [
+    "label",
+    "leading icon"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#button",
+   "html": "transcriber-design-system.html#button",
+   "page": "components/button/README.md",
+   "gallery": "buttons"
   },
-  "components": [
+  {
+   "name": "Floating glass button",
+   "tier": 1,
+   "swiftType": "TranscriberFloatingGlassButtonStyle",
+   "file": "design-system/atoms/transcriber-floating-glass-button-style.swift",
+   "axes": [
     {
-      "name": "Button",
-      "tier": 1,
-      "swiftType": "TranscriberButtonStyle",
-      "file": "design-system/atoms/transcriber-button-style.swift",
-      "axes": [
-        {
-          "property": "kind",
-          "swiftEnum": "TranscriberButtonStyle.Kind",
-          "values": [
-            "primary",
-            "recording",
-            "secondary",
-            "raised",
-            "tinted",
-            "destructive",
-            "destructiveTinted",
-            "quiet"
-          ]
-        },
-        {
-          "property": "shape",
-          "swiftEnum": "TranscriberControlShape.Form",
-          "values": [
-            "rounded",
-            "capsule",
-            "circle"
-          ]
-        },
-        {
-          "property": "state",
-          "swiftEnum": "TranscriberControlState",
-          "values": [
-            "rest",
-            "highlighted",
-            "pressed",
-            "disabled"
-          ]
-        },
-        {
-          "property": "size",
-          "swiftEnum": "TranscriberButtonStyle.Size",
-          "values": [
-            "compact",
-            "regular",
-            "large"
-          ]
-        }
-      ],
-      "slots": [
-        "label",
-        "leading icon"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#button",
-      "html": "transcriber-design-system.html#button",
-      "page": "components/button/README.md",
-      "gallery": "buttons"
-    },
-    {
-      "name": "Floating glass button",
-      "tier": 1,
-      "swiftType": "TranscriberFloatingGlassButtonStyle",
-      "file": "design-system/atoms/transcriber-floating-glass-button-style.swift",
-      "axes": [
-        {
-          "property": "shape",
-          "swiftEnum": "TranscriberControlShape.Form",
-          "values": [
-            "rounded",
-            "capsule",
-            "circle"
-          ]
-        }
-      ],
-      "slots": [
-        "label"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#floating-glass-button",
-      "html": "transcriber-design-system.html#floating-glass",
-      "page": "components/floating-glass-button/README.md",
-      "gallery": "floating-glass-button"
-    },
-    {
-      "name": "Text button",
-      "tier": 1,
-      "swiftType": "TranscriberTextButton",
-      "file": "design-system/atoms/transcriber-text-button.swift",
-      "axes": [],
-      "slots": [
-        "label"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#text-button",
-      "html": "transcriber-design-system.html#text-button",
-      "page": "components/text-button/README.md",
-      "gallery": "text-button"
-    },
-    {
-      "name": "Badge",
-      "tier": 1,
-      "swiftType": "TranscriberBadge",
-      "file": "design-system/atoms/transcriber-badge.swift",
-      "axes": [
-        {
-          "property": "tone",
-          "swiftEnum": "TranscriberBadgeTone",
-          "values": [
-            "accent",
-            "success",
-            "warning",
-            "destructive",
-            "neutral"
-          ]
-        }
-      ],
-      "slots": [
-        "leading icon",
-        "label"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#badge",
-      "html": "transcriber-design-system.html#badge",
-      "page": "components/badge/README.md",
-      "gallery": "badge"
-    },
-    {
-      "name": "Icon",
-      "tier": 1,
-      "swiftType": "TranscriberIcon",
-      "file": "design-system/atoms/transcriber-icon.swift",
-      "axes": [
-        {
-          "property": "weight",
-          "swiftEnum": "TranscriberGlyphWeight",
-          "values": [
-            "line",
-            "state",
-            "display"
-          ]
-        },
-        {
-          "property": "badge",
-          "swiftEnum": "TranscriberIconBadge",
-          "values": [
-            "none",
-            "plus",
-            "gear",
-            "warning",
-            "questionMark",
-            "arrowRight",
-            "microphone",
-            "magnifyingGlass",
-            "check",
-            "record",
-            "waveform",
-            "text",
-            "chat"
-          ]
-        }
-      ],
-      "slots": [
-        "glyph",
-        "badge"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#icon",
-      "html": "transcriber-design-system.html#icon",
-      "page": "components/icon/README.md",
-      "gallery": "icon"
-    },
-    {
-      "name": "Stored icon",
-      "tier": 1,
-      "swiftType": "TranscriberStoredIcon",
-      "file": "design-system/atoms/transcriber-icon.swift",
-      "axes": [],
-      "slots": [
-        "glyph"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#stored-icon",
-      "html": "transcriber-design-system.html#stored-icon",
-      "page": "components/stored-icon/README.md",
-      "gallery": "stored-icon"
-    },
-    {
-      "name": "Key cap",
-      "tier": 1,
-      "swiftType": "TranscriberKeyCap",
-      "file": "design-system/atoms/transcriber-key-cap.swift",
-      "axes": [],
-      "slots": [
-        "glyph"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#key-cap",
-      "html": "transcriber-design-system.html#key-cap",
-      "page": "components/key-cap/README.md",
-      "gallery": "key-cap"
-    },
-    {
-      "name": "Shortcut hint",
-      "tier": 1,
-      "swiftType": "TranscriberShortcutHint",
-      "file": "design-system/atoms/transcriber-key-cap.swift",
-      "axes": [],
-      "slots": [
-        "key caps"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#shortcut-hint",
-      "html": "transcriber-design-system.html#shortcut-hint",
-      "page": "components/shortcut-hint/README.md",
-      "gallery": "shortcut-hint"
-    },
-    {
-      "name": "Selection plate",
-      "tier": 1,
-      "swiftType": "TranscriberSelectionPlate",
-      "file": "design-system/molecules/transcriber-list-row.swift",
-      "axes": [],
-      "slots": [],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#selection-plate",
-      "html": "transcriber-design-system.html#selection-plate",
-      "page": "components/selection-plate/README.md",
-      "gallery": "selection-plate"
-    },
-    {
-      "name": "List row",
-      "tier": 1,
-      "swiftType": "TranscriberListRow",
-      "file": "design-system/molecules/transcriber-list-row.swift",
-      "axes": [
-        {
-          "property": "icon",
-          "swiftEnum": "TranscriberListIcon",
-          "values": [
-            "symbol",
-            "avatar",
-            "swatch"
-          ]
-        },
-        {
-          "property": "accessory",
-          "swiftEnum": "TranscriberListAccessory",
-          "values": [
-            "tag",
-            "folder",
-            "text",
-            "symbol",
-            "shortcut",
-            "dot",
-            "ring"
-          ]
-        }
-      ],
-      "slots": [
-        "leading text",
-        "icon",
-        "title",
-        "subtitle",
-        "accessories"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#list-row",
-      "html": "transcriber-design-system.html#list-row",
-      "page": "components/list-row/README.md",
-      "gallery": "list-row"
-    },
-    {
-      "name": "Avatar",
-      "tier": 1,
-      "swiftType": "TranscriberAvatar",
-      "file": "design-system/atoms/transcriber-avatar.swift",
-      "axes": [],
-      "slots": [
-        "initials"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#avatar",
-      "html": "transcriber-design-system.html#avatar",
-      "page": "components/avatar/README.md",
-      "gallery": "avatar"
-    },
-    {
-      "name": "List section header",
-      "tier": 1,
-      "swiftType": "TranscriberListSectionHeader",
-      "file": "design-system/molecules/transcriber-section-header.swift",
-      "axes": [],
-      "slots": [
-        "title",
-        "count",
-        "disclosure"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#list-section-header",
-      "html": "transcriber-design-system.html#list-section-header",
-      "page": "components/section-header/README.md",
-      "gallery": "section-header"
-    },
-    {
-      "name": "Scope chip",
-      "tier": 1,
-      "swiftType": "TranscriberScopeChipLabel",
-      "file": "design-system/molecules/transcriber-scope-chip.swift",
-      "axes": [],
-      "slots": [
-        "label",
-        "chevron"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#scope-chip",
-      "html": "transcriber-design-system.html#scope-chip",
-      "page": "components/scope-chip/README.md",
-      "gallery": "scope-chip"
-    },
-    {
-      "name": "Action bar",
-      "tier": 1,
-      "swiftType": "TranscriberActionBar",
-      "file": "design-system/organisms/transcriber-action-bar.swift",
-      "axes": [],
-      "slots": [
-        "title",
-        "detail",
-        "toast",
-        "notice",
-        "hint",
-        "secondary",
-        "primary",
-        "ask",
-        "actions",
-        "close"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#action-bar",
-      "html": "transcriber-design-system.html#action-bar",
-      "page": "components/action-bar/README.md",
-      "gallery": "action-bar"
-    },
-    {
-      "name": "Form section header",
-      "tier": 1,
-      "swiftType": "TranscriberFormSectionHeader",
-      "file": "design-system/molecules/transcriber-form-parts.swift",
-      "axes": [],
-      "slots": [
-        "title",
-        "tag",
-        "caption",
-        "help",
-        "trailing"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#form-section-header",
-      "html": "transcriber-design-system.html#form-section-header",
-      "page": "components/form-section-header/README.md",
-      "gallery": "form-section-header"
-    },
-    {
-      "name": "Callout",
-      "tier": 1,
-      "swiftType": "TranscriberCallout",
-      "file": "design-system/molecules/transcriber-form-parts.swift",
-      "axes": [
-        {
-          "property": "tone",
-          "swiftEnum": "TranscriberCallout.Tone",
-          "values": [
-            "info",
-            "suggestion"
-          ]
-        }
-      ],
-      "slots": [
-        "message",
-        "actions"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#callout",
-      "html": "transcriber-design-system.html#callout",
-      "page": "components/callout/README.md",
-      "gallery": "callout"
-    },
-    {
-      "name": "Tag group",
-      "tier": 1,
-      "swiftType": "TranscriberTagGroup",
-      "file": "design-system/molecules/transcriber-form-parts.swift",
-      "axes": [
-        {
-          "property": "style",
-          "swiftEnum": "TranscriberTagGroup.Style",
-          "values": [
-            "insert",
-            "removable"
-          ]
-        }
-      ],
-      "slots": [
-        "title",
-        "tags",
-        "overflow",
-        "add"
-      ],
-      "parts": [
-        {
-          "slot": "tag",
-          "swiftType": "TranscriberInsertTag"
-        },
-        {
-          "slot": "removable tag",
-          "swiftType": "TranscriberRemovableTag"
-        }
-      ],
-      "model": [
-        "TranscriberTagGroupLogic"
-      ],
-      "readme": "README.md#tag-group",
-      "html": "transcriber-design-system.html#tag-group",
-      "page": "components/tag-group/README.md",
-      "gallery": "tag-group"
-    },
-    {
-      "name": "Popover title",
-      "tier": 1,
-      "swiftType": "TranscriberPopoverTitle",
-      "file": "design-system/molecules/transcriber-form-parts.swift",
-      "axes": [],
-      "slots": [
-        "title",
-        "detail"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#popover-title",
-      "html": "transcriber-design-system.html#popover-title",
-      "page": "components/popover-title/README.md",
-      "gallery": "popover-title"
-    },
-    {
-      "name": "Segmented control",
-      "tier": 1,
-      "swiftType": "TranscriberSegmentedControl",
-      "file": "design-system/molecules/transcriber-segmented-control.swift",
-      "axes": [
-        {
-          "property": "style",
-          "swiftEnum": "TranscriberSegmentedControl.Style",
-          "values": [
-            "switch",
-            "keyed"
-          ]
-        },
-        {
-          "property": "size",
-          "swiftEnum": "TranscriberSegmentedControl.Size",
-          "values": [
-            "regular",
-            "compact"
-          ]
-        },
-        {
-          "property": "selectedKind",
-          "swiftEnum": "TranscriberButtonStyle.Kind",
-          "values": [
-            "primary",
-            "recording",
-            "secondary",
-            "raised",
-            "tinted",
-            "destructive",
-            "destructiveTinted",
-            "quiet"
-          ]
-        }
-      ],
-      "slots": [
-        "segments",
-        "segment icon",
-        "segment label",
-        "key cap",
-        "indicator"
-      ],
-      "parts": [],
-      "model": [
-        "TranscriberSegmentedControlLogic"
-      ],
-      "readme": "README.md#segmented-control",
-      "html": "transcriber-design-system.html#segmented-control",
-      "page": "components/segmented-control/README.md",
-      "gallery": "segmented-switch"
-    },
-    {
-      "name": "Underline tabs",
-      "tier": 1,
-      "swiftType": "TranscriberUnderlineTabs",
-      "file": "design-system/molecules/transcriber-underline-tabs.swift",
-      "axes": [],
-      "slots": [
-        "tabs",
-        "tab label",
-        "key cap",
-        "indicator"
-      ],
-      "parts": [],
-      "model": [
-        "TranscriberUnderlineTabsLogic"
-      ],
-      "readme": "README.md#underline-tabs",
-      "html": "transcriber-design-system.html#underline-tabs",
-      "page": "components/underline-tabs/README.md",
-      "gallery": "underline-tabs"
-    },
-    {
-      "name": "Toolbar tabs",
-      "tier": 2,
-      "swiftType": "TranscriberToolbarTabs",
-      "file": "design-system/molecules/transcriber-toolbar-tabs.swift",
-      "axes": [
-        {
-          "property": "badge",
-          "swiftEnum": "TranscriberToolbarTab.Badge",
-          "values": [
-            "count",
-            "dot"
-          ]
-        }
-      ],
-      "slots": [
-        "tabs",
-        "tab icon",
-        "tab label",
-        "badge"
-      ],
-      "parts": [
-        {
-          "slot": "tab",
-          "swiftType": "TranscriberToolbarTabButton"
-        }
-      ],
-      "model": [
-        "TranscriberToolbarTabsKeys"
-      ],
-      "readme": "README.md#toolbar-tabs",
-      "html": "transcriber-design-system.html#toolbar-tabs",
-      "page": "components/toolbar-tabs/README.md",
-      "gallery": "toolbar-tabs"
-    },
-    {
-      "name": "Stepped slider",
-      "tier": 1,
-      "swiftType": "TranscriberSteppedSlider",
-      "file": "design-system/molecules/transcriber-stepped-slider.swift",
-      "axes": [],
-      "slots": [
-        "label",
-        "value",
-        "track",
-        "marks",
-        "thumb"
-      ],
-      "parts": [
-        {
-          "slot": "track",
-          "swiftType": "TranscriberSliderTrack"
-        }
-      ],
-      "model": [
-        "TranscriberSteppedSliderLogic"
-      ],
-      "readme": "README.md#stepped-slider",
-      "html": "transcriber-design-system.html#stepped-slider",
-      "page": "components/stepped-slider/README.md",
-      "gallery": "stepped-slider"
-    },
-    {
-      "name": "Search field",
-      "tier": 1,
-      "swiftType": "TranscriberSearchField",
-      "file": "design-system/molecules/transcriber-search-bar.swift",
-      "axes": [],
-      "slots": [
-        "placeholder",
-        "query",
-        "clear"
-      ],
-      "parts": [],
-      "model": [
-        "TranscriberSearchFieldLogic"
-      ],
-      "readme": "README.md#search-field",
-      "html": "transcriber-design-system.html#search-field",
-      "page": "components/search-field/README.md",
-      "gallery": "search-field"
-    },
-    {
-      "name": "Search bar",
-      "tier": 1,
-      "swiftType": "TranscriberSearchBar",
-      "file": "design-system/molecules/transcriber-search-bar.swift",
-      "axes": [],
-      "slots": [
-        "field",
-        "count",
-        "accessory"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#search-bar",
-      "html": "transcriber-design-system.html#search-bar",
-      "page": "components/search-bar/README.md",
-      "gallery": "search-bar"
-    },
-    {
-      "name": "Empty state",
-      "tier": 1,
-      "swiftType": "TranscriberEmptyState",
-      "file": "design-system/molecules/transcriber-empty-state.swift",
-      "axes": [],
-      "slots": [
-        "icon",
-        "title",
-        "detail",
-        "action"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#empty-state",
-      "html": "transcriber-design-system.html#empty-state",
-      "page": "components/empty-state/README.md",
-      "gallery": "empty-state"
-    },
-    {
-      "name": "Switch",
-      "tier": 1,
-      "swiftType": "TranscriberSwitchStyle",
-      "file": "design-system/atoms/transcriber-switch-style.swift",
-      "axes": [
-        {
-          "property": "size",
-          "swiftEnum": "TranscriberSwitchStyle.Size",
-          "values": [
-            "automatic",
-            "compact"
-          ]
-        }
-      ],
-      "slots": [
-        "label",
-        "track",
-        "knob"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#switch",
-      "html": "transcriber-design-system.html#switch",
-      "page": "components/switch/README.md",
-      "gallery": "switch"
-    },
-    {
-      "name": "Setting control",
-      "tier": 1,
-      "swiftType": "TranscriberSettingControl",
-      "file": "design-system/organisms/transcriber-setting-control.swift",
-      "axes": [],
-      "slots": [
-        "control",
-        "unavailable reason",
-        "error"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#setting-control",
-      "html": "transcriber-design-system.html#setting-control",
-      "page": "components/setting-control/README.md",
-      "gallery": "setting-control"
-    },
-    {
-      "name": "Action panel",
-      "tier": 2,
-      "swiftType": "TranscriberActionPanel",
-      "file": "design-system/organisms/transcriber-action-panel.swift",
-      "axes": [
-        {
-          "property": "variant",
-          "swiftEnum": "TranscriberMenuPanelVariant",
-          "values": [
-            "commandK",
-            "context",
-            "list",
-            "listWithField"
-          ]
-        },
-        {
-          "property": "role",
-          "swiftEnum": "TranscriberAction.Role",
-          "values": [
-            "normal",
-            "destructive"
-          ]
-        },
-        {
-          "property": "mark",
-          "swiftEnum": "TranscriberActionMark",
-          "values": [
-            "none",
-            "on",
-            "off",
-            "mixed"
-          ]
-        },
-        {
-          "property": "groupKind",
-          "swiftEnum": "TranscriberActionGroupKind",
-          "values": [
-            "plain",
-            "radio",
-            "checkbox"
-          ]
-        }
-      ],
-      "slots": [
-        "page title",
-        "filter",
-        "back row",
-        "mark column",
-        "notice",
-        "section",
-        "label",
-        "item",
-        "icon",
-        "title",
-        "subtitle",
-        "badges",
-        "value",
-        "key cap",
-        "chevron",
-        "empty",
-        "footer",
-        "preview"
-      ],
-      "parts": [
-        {
-          "slot": "item",
-          "swiftType": "TranscriberActionRow"
-        },
-        {
-          "slot": "label",
-          "swiftType": "TranscriberActionSectionHeader"
-        },
-        {
-          "slot": "back row",
-          "swiftType": "TranscriberActionPanelBackRow"
-        },
-        {
-          "slot": "notice",
-          "swiftType": "TranscriberActionPanelNoticeView"
-        },
-        {
-          "slot": "preview",
-          "swiftType": "TranscriberActionPanelPreview"
-        },
-        {
-          "slot": "surface",
-          "swiftType": "TranscriberFloatingPanelSurface"
-        },
-        {
-          "slot": "empty",
-          "swiftType": "TranscriberActionPanelEmpty"
-        },
-        {
-          "slot": "reorderable row",
-          "swiftType": "TranscriberReorderableRow"
-        },
-        {
-          "slot": "overlay",
-          "swiftType": "TranscriberActionPanelOverlay"
-        }
-      ],
-      "model": [
-        "TranscriberActionPanelState",
-        "TranscriberActionPanelLogic",
-        "TranscriberMenuPanelModel",
-        "TranscriberMenuPanelLayout",
-        "TranscriberTypeToSelect"
-      ],
-      "readme": "README.md#component-pages",
-      "html": "transcriber-design-system.html#action-panel",
-      "page": "components/action-panel/README.md",
-      "gallery": "action-panel"
-    },
-    {
-      "name": "Pull-down button",
-      "tier": 2,
-      "swiftType": "TranscriberMenuButton",
-      "file": "design-system/organisms/transcriber-item-context-menu.swift",
-      "axes": [
-        {
-          "property": "kind",
-          "swiftEnum": "TranscriberButtonStyle.Kind",
-          "values": [
-            "primary",
-            "recording",
-            "secondary",
-            "raised",
-            "tinted",
-            "destructive",
-            "destructiveTinted",
-            "quiet"
-          ]
-        }
-      ],
-      "slots": [
-        "label",
-        "indicator"
-      ],
-      "parts": [
-        {
-          "slot": "trigger",
-          "swiftType": "TranscriberMenuTrigger"
-        }
-      ],
-      "model": [
-        "TranscriberMenuPanelModel",
-        "TranscriberMenuPanelLayout"
-      ],
-      "readme": "README.md#pull-down-button",
-      "html": "transcriber-design-system.html#pull-down-button",
-      "page": "components/pull-down-button/README.md",
-      "gallery": "pull-down-button"
-    },
-    {
-      "name": "Menu trigger",
-      "tier": 2,
-      "swiftType": "TranscriberMenuTrigger",
-      "file": "design-system/organisms/transcriber-item-context-menu.swift",
-      "axes": [],
-      "slots": [
-        "label",
-        "indicator"
-      ],
-      "parts": [
-        {
-          "slot": "field label",
-          "swiftType": "TranscriberMenuFieldLabel"
-        },
-        {
-          "slot": "chip label",
-          "swiftType": "TranscriberMenuChipLabel"
-        },
-        {
-          "slot": "icon label",
-          "swiftType": "TranscriberMenuIconLabel"
-        }
-      ],
-      "model": [
-        "TranscriberMenuPanelModel",
-        "TranscriberMenuPanelLayout"
-      ],
-      "readme": "README.md#menu-trigger",
-      "html": "transcriber-design-system.html#menu-trigger",
-      "page": "components/menu-trigger/README.md",
-      "gallery": "menu-trigger"
-    },
-    {
-      "name": "Context menu",
-      "tier": 2,
-      "swiftType": "TranscriberItemContextMenuPresenter",
-      "file": "design-system/organisms/transcriber-item-context-menu.swift",
-      "axes": [],
-      "slots": [
-        "region",
-        "panel"
-      ],
-      "parts": [
-        {
-          "slot": "region",
-          "swiftType": "TranscriberSecondaryClickRegion"
-        },
-        {
-          "slot": "dismiss",
-          "swiftType": "TranscriberContextMenuDismissObserver"
-        },
-        {
-          "slot": "window",
-          "swiftType": "TranscriberHostWindowReader"
-        }
-      ],
-      "model": [
-        "TranscriberContextMenuCoordinator",
-        "TranscriberContextMenuLayout",
-        "TranscriberMenuPanelModel"
-      ],
-      "readme": "README.md#context-menu",
-      "html": "transcriber-design-system.html#context-menu",
-      "page": "components/context-menu/README.md",
-      "gallery": "context-menu"
-    },
-    {
-      "name": "Editable table",
-      "tier": 2,
-      "swiftType": "TranscriberEditableTable",
-      "file": "design-system/organisms/transcriber-editable-table.swift",
-      "axes": [
-        {
-          "property": "cellState",
-          "swiftEnum": "TranscriberInlineCellState",
-          "values": [
-            "rest",
-            "hover",
-            "focus"
-          ]
-        }
-      ],
-      "slots": [
-        "header",
-        "sort chip",
-        "row",
-        "cell",
-        "meter",
-        "group header",
-        "disclosure",
-        "child row"
-      ],
-      "parts": [
-        {
-          "slot": "header",
-          "swiftType": "TranscriberTableHeader"
-        },
-        {
-          "slot": "sort chip",
-          "swiftType": "TranscriberTableSortChip"
-        },
-        {
-          "slot": "cell",
-          "swiftType": "TranscriberInlineTextCell"
-        },
-        {
-          "slot": "meter",
-          "swiftType": "TranscriberInlineMeter"
-        },
-        {
-          "slot": "group header",
-          "swiftType": "TranscriberTableGroupHeader"
-        },
-        {
-          "slot": "disclosure",
-          "swiftType": "TranscriberTableDisclosure"
-        },
-        {
-          "slot": "child row",
-          "swiftType": "TranscriberTableChildRow"
-        }
-      ],
-      "model": [
-        "TranscriberInlineEdit",
-        "TranscriberInlineTableFocus",
-        "TranscriberInlineTableLayout",
-        "TranscriberTableSortMemory",
-        "TranscriberTableMeasurement"
-      ],
-      "readme": "README.md#editable-table",
-      "html": "transcriber-design-system.html#editable-table",
-      "note": "The Root view renders the shared header over a page's rows; each page still composes the cell and group parts.",
-      "page": "components/editable-table/README.md",
-      "gallery": "inline-table-parts"
-    },
-    {
-      "name": "Tile grid",
-      "tier": 2,
-      "swiftType": "TranscriberTileGrid",
-      "file": "design-system/organisms/transcriber-tile-grid.swift",
-      "axes": [
-        {
-          "property": "state",
-          "swiftEnum": "TranscriberTileState",
-          "values": [
-            "rest",
-            "hover",
-            "selected"
-          ]
-        }
-      ],
-      "slots": [
-        "media",
-        "label",
-        "meta"
-      ],
-      "parts": [
-        {
-          "slot": "item",
-          "swiftType": "TranscriberTileGridCell"
-        }
-      ],
-      "model": [
-        "TranscriberTileGridLayout"
-      ],
-      "readme": "README.md#tile-grid",
-      "html": "transcriber-design-system.html#tile-grid",
-      "page": "components/tile-grid/README.md",
-      "gallery": "tile-grid"
-    },
-    {
-      "name": "Slider",
-      "tier": 1,
-      "swiftType": "TranscriberSlider",
-      "file": "design-system/molecules/transcriber-slider.swift",
-      "axes": [],
-      "slots": [
-        "track",
-        "fill",
-        "mark",
-        "thumb"
-      ],
-      "parts": [
-        {
-          "slot": "track",
-          "swiftType": "TranscriberSliderTrack"
-        }
-      ],
-      "model": [],
-      "readme": "README.md#slider",
-      "html": "transcriber-design-system.html#slider",
-      "page": "components/slider/README.md",
-      "gallery": "slider"
-    },
-    {
-      "name": "Sort chip",
-      "tier": 1,
-      "swiftType": "TranscriberSortChip",
-      "file": "design-system/organisms/transcriber-sort-chip.swift",
-      "axes": [],
-      "slots": [
-        "icon",
-        "label",
-        "direction arrow",
-        "chevron"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#sort-chip",
-      "html": "transcriber-design-system.html#sort-chip",
-      "page": "components/sort-chip/README.md",
-      "gallery": "sort-chip"
-    },
-    {
-      "name": "Folder tile",
-      "tier": 1,
-      "swiftType": "FolderTile",
-      "file": "design-system/organisms/meetings-folder-browser.swift",
-      "axes": [
-        {
-          "property": "tier",
-          "swiftEnum": "FolderTileTier",
-          "values": [
-            "small",
-            "medium",
-            "large"
-          ]
-        },
-        {
-          "property": "state",
-          "swiftEnum": "TranscriberTileState",
-          "values": [
-            "rest",
-            "hover",
-            "selected"
-          ]
-        }
-      ],
-      "slots": [
-        "plate",
-        "timeline",
-        "date",
-        "length",
-        "month marks",
-        "empty label"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#folder-tile",
-      "html": "transcriber-design-system.html#folder-tile",
-      "page": "components/folder-tile/README.md",
-      "gallery": "folder-tile"
-    },
-    {
-      "name": "Columns browser",
-      "tier": 2,
-      "swiftType": "TranscriberBrowserColumns",
-      "file": "design-system/organisms/meetings-folder-browser.swift",
-      "axes": [
-        {
-          "property": "view",
-          "swiftEnum": "FolderBrowserViewMode",
-          "values": [
-            "icons",
-            "list",
-            "columns"
-          ]
-        }
-      ],
-      "slots": [
-        "place column",
-        "place row",
-        "folders header",
-        "level column",
-        "meeting row",
-        "section header",
-        "next event"
-      ],
-      "parts": [
-        {
-          "slot": "place row",
-          "swiftType": "FolderBrowserColumnRow"
-        },
-        {
-          "slot": "next event",
-          "swiftType": "FolderBrowserTodayLine"
-        }
-      ],
-      "model": [
-        "FolderBrowserLogic"
-      ],
-      "readme": "README.md#columns-browser",
-      "html": "transcriber-design-system.html#columns-browser",
-      "page": "components/columns-browser/README.md",
-      "gallery": "columns-browser"
-    },
-    {
-      "name": "Path bar",
-      "tier": 1,
-      "swiftType": "TranscriberPathBar",
-      "file": "design-system/organisms/meetings-folder-browser.swift",
-      "axes": [],
-      "slots": [
-        "back",
-        "forward",
-        "trail",
-        "crumb",
-        "separator",
-        "meta",
-        "controls"
-      ],
-      "parts": [
-        {
-          "slot": "crumb",
-          "swiftType": "FolderBrowserCrumbLabel"
-        }
-      ],
-      "model": [
-        "FolderBrowserHistory"
-      ],
-      "readme": "README.md#path-bar",
-      "html": "transcriber-design-system.html#path-bar",
-      "page": "components/path-bar/README.md",
-      "gallery": "path-bar"
-    },
-    {
-      "name": "Avatar stack",
-      "tier": 1,
-      "swiftType": "TranscriberAvatarStack",
-      "file": "design-system/organisms/transcriber-person-card.swift",
-      "axes": [],
-      "slots": [
-        "avatar",
-        "overflow"
-      ],
-      "parts": [
-        {
-          "slot": "avatar",
-          "swiftType": "TranscriberPersonTrigger"
-        }
-      ],
-      "model": [],
-      "readme": "README.md#avatar-stack",
-      "html": "transcriber-design-system.html#avatar-stack",
-      "page": "components/avatar-stack/README.md",
-      "gallery": "avatar-stack"
-    },
-    {
-      "name": "Person card",
-      "tier": 2,
-      "swiftType": "TranscriberPersonCard",
-      "file": "design-system/organisms/transcriber-person-card.swift",
-      "axes": [
-        {
-          "property": "trigger",
-          "swiftEnum": "TranscriberPersonTriggerStyle",
-          "values": [
-            "avatar",
-            "chip"
-          ]
-        }
-      ],
-      "slots": [
-        "trigger",
-        "avatar",
-        "name",
-        "meeting count",
-        "last meeting",
-        "shared folders",
-        "actions"
-      ],
-      "parts": [
-        {
-          "slot": "trigger",
-          "swiftType": "TranscriberPersonTrigger"
-        }
-      ],
-      "model": [
-        "TranscriberPersonLink"
-      ],
-      "readme": "README.md#person-card",
-      "html": "transcriber-design-system.html#person-card",
-      "page": "components/person-card/README.md",
-      "gallery": "people-parts"
-    },
-    {
-      "name": "Pop-up button",
-      "tier": 1,
-      "swiftType": "TranscriberPopUpButton",
-      "file": "design-system/organisms/transcriber-menu-panel.swift",
-      "axes": [],
-      "slots": [
-        "label",
-        "indicator",
-        "mark column",
-        "row"
-      ],
-      "parts": [],
-      "model": [
-        "TranscriberMenuTriggerLayout",
-        "TranscriberMenuTriggerLogic"
-      ],
-      "readme": "README.md#pop-up-button",
-      "html": "transcriber-design-system.html#pop-up-button",
-      "page": "components/pop-up-button/README.md",
-      "gallery": "pop-up-button"
-    },
-    {
-      "name": "Date field",
-      "tier": 2,
-      "swiftType": "TranscriberDateField",
-      "file": "design-system/organisms/transcriber-date-field.swift",
-      "axes": [],
-      "slots": [
-        "date text",
-        "calendar button",
-        "month header",
-        "weekday row",
-        "day cell",
-        "date entry"
-      ],
-      "parts": [
-        {
-          "slot": "calendar panel",
-          "swiftType": "TranscriberCalendarPanelView"
-        },
-        {
-          "slot": "surface",
-          "swiftType": "TranscriberFloatingPanelSurface"
-        }
-      ],
-      "model": [
-        "TranscriberDatePickerModel",
-        "TranscriberCalendarLogic"
-      ],
-      "readme": "README.md#date-field",
-      "html": "transcriber-design-system.html#date-field",
-      "page": "components/date-field/README.md",
-      "gallery": "date-field"
-    },
-    {
-      "name": "Calendar",
-      "tier": 2,
-      "swiftType": "TranscriberCalendarPanelView",
-      "file": "design-system/organisms/transcriber-date-field.swift",
-      "axes": [],
-      "slots": [
-        "month header",
-        "weekday row",
-        "day cell",
-        "date entry",
-        "error"
-      ],
-      "parts": [
-        {
-          "slot": "model",
-          "swiftType": "TranscriberDatePickerModel"
-        }
-      ],
-      "model": [
-        "TranscriberCalendarLogic",
-        "TranscriberDatePickerModel"
-      ],
-      "readme": "README.md#calendar",
-      "html": "transcriber-design-system.html#calendar",
-      "page": "components/calendar/README.md",
-      "gallery": "calendar"
-    },
-    {
-      "name": "Sidebar",
-      "tier": 2,
-      "swiftType": "SidebarView",
-      "file": "design-system/organisms/sidebar-view.swift",
-      "axes": [
-        {
-          "property": "presentation",
-          "swiftEnum": "DashboardSidebarPresentationStyle",
-          "values": [
-            "inline",
-            "rail",
-            "overlay"
-          ]
-        }
-      ],
-      "slots": [
-        "brand mark",
-        "title",
-        "toggle",
-        "search",
-        "section header",
-        "row",
-        "count",
-        "shortcut hint",
-        "recording dot",
-        "update badge",
-        "settings row"
-      ],
-      "parts": [
-        {
-          "slot": "toggle",
-          "swiftType": "SidebarToggleButton"
-        }
-      ],
-      "model": [
-        "DashboardSidebarPresentation",
-        "DashboardSidebarCommand"
-      ],
-      "readme": "README.md#sidebar",
-      "html": "transcriber-design-system.html#sidebar",
-      "page": "components/sidebar/README.md",
-      "gallery": "sidebar"
-    },
-    {
-      "name": "Sidebar overlay",
-      "tier": 2,
-      "swiftType": "DashboardSidebarOverlay",
-      "file": "design-system/organisms/dashboard-sidebar-overlay.swift",
-      "axes": [
-        {
-          "property": "state",
-          "swiftEnum": "DashboardSidebarOverlayState",
-          "values": [
-            "closed",
-            "open"
-          ]
-        }
-      ],
-      "slots": [
-        "scrim",
-        "panel",
-        "content",
-        "edge",
-        "shadow"
-      ],
-      "parts": [],
-      "model": [
-        "DashboardSidebarPresentation"
-      ],
-      "readme": "README.md#sidebar-overlay",
-      "html": "transcriber-design-system.html#sidebar-overlay",
-      "page": "components/sidebar-overlay/README.md",
-      "gallery": "sidebar-overlay"
-    },
-    {
-      "name": "Overlay dismiss layer",
-      "tier": 1,
-      "swiftType": "TranscriberOverlayDismissLayer",
-      "file": "design-system/molecules/transcriber-overlay-dismiss-layer.swift",
-      "axes": [
-        {
-          "property": "trigger",
-          "swiftEnum": "TranscriberOverlayDismissTrigger",
-          "values": [
-            "outsideClick",
-            "escape"
-          ]
-        }
-      ],
-      "slots": [],
-      "parts": [],
-      "model": [
-        "TranscriberOverlayDismissGeometry"
-      ],
-      "readme": "README.md#overlay-dismiss-layer",
-      "html": "transcriber-design-system.html#overlay-dismiss-layer",
-      "page": "components/overlay-dismiss-layer/README.md",
-      "gallery": "overlay-dismiss-layer"
-    },
-    {
-      "name": "Text area",
-      "tier": 1,
-      "swiftType": "TranscriberTextAreaChrome",
-      "file": "design-system/molecules/transcriber-form-parts.swift",
-      "axes": [],
-      "slots": [],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#text-area",
-      "html": "transcriber-design-system.html#text-area",
-      "note": "Applied through the transcriberTextArea(isFocused:isInvalid:) view modifier.",
-      "page": "components/text-area/README.md",
-      "gallery": "editor"
-    },
-    {
-      "name": "Panel button",
-      "tier": 1,
-      "swiftType": "TranscriberPanelButton",
-      "file": "design-system/organisms/transcriber-item-context-menu.swift",
-      "axes": [
-        {
-          "property": "kind",
-          "swiftEnum": "TranscriberButtonStyle.Kind",
-          "values": [
-            "primary",
-            "recording",
-            "secondary",
-            "raised",
-            "tinted",
-            "destructive",
-            "destructiveTinted",
-            "quiet"
-          ]
-        }
-      ],
-      "slots": [
-        "label"
-      ],
-      "parts": [],
-      "model": [
-        "TranscriberContextMenuCoordinator",
-        "TranscriberMenuPanelModel"
-      ],
-      "readme": "README.md#panel-button",
-      "html": "transcriber-design-system.html#panel-button",
-      "page": "components/panel-button/README.md",
-      "gallery": "panel-button"
-    },
-    {
-      "name": "Side panel",
-      "tier": 1,
-      "swiftType": "TranscriberSidePanel",
-      "file": "design-system/organisms/transcriber-side-panel.swift",
-      "axes": [],
-      "slots": [
-        "title",
-        "close",
-        "content",
-        "footer"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#side-panel",
-      "html": "transcriber-design-system.html#side-panel",
-      "page": "components/side-panel/README.md",
-      "gallery": "settings-rows"
-    },
-    {
-      "name": "Icon button",
-      "tier": 1,
-      "swiftType": "TranscriberIconButtonStyle",
-      "file": "design-system/atoms/transcriber-icon-button.swift",
-      "axes": [
-        {
-          "property": "size",
-          "swiftEnum": "TranscriberIconButtonStyle.Size",
-          "values": [
-            "compact",
-            "regular",
-            "large"
-          ]
-        },
-        {
-          "property": "tone",
-          "swiftEnum": "TranscriberIconButtonStyle.Tone",
-          "values": [
-            "quiet",
-            "raised",
-            "secondary",
-            "primary"
-          ]
-        },
-        {
-          "property": "shape",
-          "swiftEnum": "TranscriberControlShape.Form",
-          "values": [
-            "rounded",
-            "capsule",
-            "circle"
-          ]
-        }
-      ],
-      "slots": [
-        "icon label"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#component-pages",
-      "html": "transcriber-design-system.html#icon-button",
-      "page": "components/icon-button/README.md",
-      "gallery": "icon-button"
-    },
-    {
-      "name": "Icon label",
-      "tier": 1,
-      "swiftType": "TranscriberIconLabelStyle",
-      "file": "design-system/atoms/transcriber-icon-button.swift",
-      "axes": [
-        {
-          "property": "size",
-          "swiftEnum": "TranscriberIconButtonStyle.Size",
-          "values": [
-            "compact",
-            "regular",
-            "large"
-          ]
-        }
-      ],
-      "slots": [
-        "icon",
-        "title"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#component-pages",
-      "html": "transcriber-design-system.html#icon-label",
-      "page": "components/icon-label/README.md",
-      "gallery": "icon-label"
-    },
-    {
-      "name": "Field",
-      "tier": 1,
-      "swiftType": "TranscriberFieldStyle",
-      "file": "design-system/atoms/transcriber-field-style.swift",
-      "axes": [
-        {
-          "property": "chrome",
-          "swiftEnum": "TranscriberFieldStyle.Chrome",
-          "values": [
-            "boxed",
-            "bare",
-            "search"
-          ]
-        }
-      ],
-      "slots": [
-        "leading symbol",
-        "text surface",
-        "trailing overlay"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#component-pages",
-      "html": "transcriber-design-system.html#field",
-      "page": "components/field/README.md",
-      "gallery": "field"
-    },
-    {
-      "name": "Divider",
-      "tier": 1,
-      "swiftType": "TranscriberDivider",
-      "file": "design-system/atoms/transcriber-divider.swift",
-      "axes": [
-        {
-          "property": "orientation",
-          "swiftEnum": "TranscriberDivider.Orientation",
-          "values": [
-            "horizontal",
-            "vertical"
-          ]
-        },
-        {
-          "property": "tone",
-          "swiftEnum": "TranscriberDivider.Tone",
-          "values": [
-            "surface",
-            "list"
-          ]
-        }
-      ],
-      "slots": [],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#component-pages",
-      "html": "transcriber-design-system.html#divider",
-      "page": "components/divider/README.md",
-      "gallery": "divider"
-    },
-    {
-      "name": "Pane header",
-      "tier": 1,
-      "swiftType": "TranscriberPaneHeader",
-      "file": "design-system/molecules/transcriber-pane-header.swift",
-      "axes": [],
-      "slots": [
-        "leading icon",
-        "title",
-        "subtitle",
-        "accessory"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#component-pages",
-      "html": "transcriber-design-system.html#pane-header",
-      "page": "components/pane-header/README.md",
-      "gallery": "pane-header"
-    },
-    {
-      "name": "Notice",
-      "tier": 1,
-      "swiftType": "TranscriberNotice",
-      "file": "design-system/molecules/transcriber-notice.swift",
-      "axes": [
-        {
-          "property": "style",
-          "swiftEnum": "TranscriberNotice.Style",
-          "values": [
-            "info",
-            "success",
-            "failure",
-            "warning",
-            "progress"
-          ]
-        },
-        {
-          "property": "presentation",
-          "swiftEnum": "TranscriberNotice.Presentation",
-          "values": [
-            "panel",
-            "bar",
-            "banner",
-            "toast"
-          ]
-        }
-      ],
-      "slots": [
-        "title",
-        "message",
-        "leading glyph",
-        "action",
-        "dismiss"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#component-pages",
-      "html": "transcriber-design-system.html#notice",
-      "page": "components/notice/README.md",
-      "gallery": "notice"
-    },
-    {
-      "name": "Menu label",
-      "tier": 1,
-      "swiftType": "TranscriberMenuLabel",
-      "file": "design-system/molecules/transcriber-menu-label.swift",
-      "axes": [
-        {
-          "property": "variant",
-          "swiftEnum": "TranscriberMenuLabel.Variant",
-          "values": [
-            "chip",
-            "inline"
-          ]
-        },
-        {
-          "property": "size",
-          "swiftEnum": "TranscriberMenuLabel.Size",
-          "values": [
-            "compact",
-            "regular"
-          ]
-        }
-      ],
-      "slots": [
-        "title",
-        "chevron"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#component-pages",
-      "html": "transcriber-design-system.html#menu-label",
-      "page": "components/menu-label/README.md",
-      "gallery": "menu-label"
-    },
-    {
-      "name": "Card",
-      "tier": 1,
-      "swiftType": "TranscriberCard",
-      "file": "design-system/organisms/transcriber-card.swift",
-      "axes": [
-        {
-          "property": "style",
-          "swiftEnum": "TranscriberCardStyle",
-          "values": [
-            "raised",
-            "inset"
-          ]
-        }
-      ],
-      "slots": [
-        "content"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#component-pages",
-      "html": "transcriber-design-system.html#card",
-      "page": "components/card/README.md",
-      "gallery": "card"
-    },
-    {
-      "name": "Player controls",
-      "tier": 1,
-      "swiftType": "TranscriberPlayerControls",
-      "file": "design-system/organisms/transcriber-player-controls.swift",
-      "axes": [],
-      "slots": [
-        "skip back",
-        "play or pause",
-        "skip forward"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#component-pages",
-      "html": "transcriber-design-system.html#player-controls",
-      "page": "components/player-controls/README.md",
-      "gallery": "player-controls"
-    },
-    {
-      "name": "List screen",
-      "tier": 1,
-      "swiftType": "TranscriberListScreen",
-      "file": "design-system/organisms/transcriber-list-screen.swift",
-      "axes": [],
-      "slots": [
-        "search",
-        "content",
-        "footer"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#component-pages",
-      "html": "transcriber-design-system.html#list-screen",
-      "page": "components/list-screen/README.md",
-      "gallery": "list-screen"
-    },
-    {
-      "name": "Search highlight",
-      "tier": 1,
-      "swiftType": "TranscriberSearchHighlight",
-      "file": "design-system/molecules/transcriber-search-highlight.swift",
-      "axes": [],
-      "slots": [
-        "text"
-      ],
-      "parts": [],
-      "model": [],
-      "readme": "README.md#search-highlight",
-      "html": "transcriber-design-system.html#search-highlight",
-      "page": "components/search-highlight/README.md",
-      "gallery": "search-highlight"
+     "property": "shape",
+     "swiftEnum": "TranscriberControlShape.Form",
+     "values": [
+      "rounded",
+      "capsule",
+      "circle"
+     ]
     }
-  ],
-  "internals": [
+   ],
+   "slots": [
+    "label"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#floating-glass-button",
+   "html": "transcriber-design-system.html#floating-glass",
+   "page": "components/floating-glass-button/README.md",
+   "gallery": "floating-glass-button"
+  },
+  {
+   "name": "Text button",
+   "tier": 1,
+   "swiftType": "TranscriberTextButton",
+   "file": "design-system/atoms/transcriber-text-button.swift",
+   "axes": [],
+   "slots": [
+    "label"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#text-button",
+   "html": "transcriber-design-system.html#text-button",
+   "page": "components/text-button/README.md",
+   "gallery": "text-button"
+  },
+  {
+   "name": "Badge",
+   "tier": 1,
+   "swiftType": "TranscriberBadge",
+   "file": "design-system/atoms/transcriber-badge.swift",
+   "axes": [
     {
-      "swiftType": "TranscriberControlShape",
-      "file": "transcriber-control-styles.swift",
-      "reason": "The shape value Button and Floating glass button take, documented as their shape axis."
-    },
-    {
-      "swiftType": "TranscriberPressCompression",
-      "file": "transcriber-control-styles.swift",
-      "reason": "The press scale every Button shares, not a component of its own."
-    },
-    {
-      "swiftType": "TranscriberKeyMonitor",
-      "file": "transcriber-list-keyboard.swift",
-      "reason": "Keyboard routing under keyboard lists, with nothing drawn."
-    },
-    {
-      "swiftType": "TranscriberGlyphImage",
-      "file": "transcriber-icon.swift",
-      "reason": "Template NSImage helper for AppKit surfaces, not a drawn component."
-    },
-    {
-      "swiftType": "TranscriberMenuPanelWindow",
-      "file": "transcriber-menu-panel.swift",
-      "reason": "The borderless non-activating window every floating Menu panel draws in, not a component of its own."
-    },
-    {
-      "swiftType": "TranscriberMenuPanelHost",
-      "file": "transcriber-menu-panel.swift",
-      "reason": "The floating host that presents a Menu panel request and routes its keys and close triggers."
-    },
-    {
-      "swiftType": "TranscriberMenuPanelHostedView",
-      "file": "transcriber-menu-panel.swift",
-      "reason": "The SwiftUI content wrapper inside the floating Menu panel host."
-    },
-    {
-      "swiftType": "TranscriberMenuPanelAccessibilityView",
-      "file": "transcriber-menu-panel.swift",
-      "reason": "The AppKit accessibility bridge that gives the hosted Menu panel real menu roles."
-    },
-    {
-      "swiftType": "TranscriberAccessibilityMenuItem",
-      "file": "transcriber-menu-panel.swift",
-      "reason": "One menu item in the AppKit accessibility tree of a Menu panel."
-    },
-    {
-      "swiftType": "TranscriberMenuAnchorReader",
-      "file": "transcriber-menu-panel.swift",
-      "reason": "A background anchor reader that reports a trigger's live screen frame."
-    },
-    {
-      "swiftType": "TranscriberMenuAnchorModel",
-      "file": "transcriber-menu-panel.swift",
-      "reason": "The stored screen frame of a trigger, read when a panel opens."
-    },
-    {
-      "swiftType": "TranscriberFloatingPanelSurface",
-      "file": "transcriber-custom-panel.swift",
-      "reason": "The shared Menu panel drawn surface around custom panel content, not a standalone component."
-    },
-    {
-      "swiftType": "TranscriberCustomPanelHost",
-      "file": "transcriber-custom-panel.swift",
-      "reason": "The floating host for custom picker content on the Menu panel surface."
-    },
-    {
-      "swiftType": "TranscriberDatePanelHost",
-      "file": "transcriber-date-field.swift",
-      "reason": "The floating host for the date field's calendar panel."
-    },
-    {
-      "swiftType": "TranscriberFolderSections",
-      "file": "transcriber-folder-sections.swift",
-      "reason": "The shared folder list builder used by every folder picker, a value builder not a view."
-    },
-    {
-      "swiftType": "TranscriberButtonChrome",
-      "file": "design-system/atoms/transcriber-button-style.swift",
-      "reason": "the shared button chrome view behind the button styles"
-    },
-    {
-      "swiftType": "TranscriberPlayerButtonStyle",
-      "file": "design-system/atoms/transcriber-icon-button.swift",
-      "reason": "the circular media play button used by player controls"
-    },
-    {
-      "swiftType": "TranscriberUnderlineTabButtonStyle",
-      "file": "design-system/atoms/transcriber-screen-control-styles.swift",
-      "reason": "screen chrome style for underline tabs"
-    },
-    {
-      "swiftType": "TranscriberTriggerButtonStyle",
-      "file": "design-system/atoms/transcriber-screen-control-styles.swift",
-      "reason": "screen chrome style for menu panel triggers"
-    },
-    {
-      "swiftType": "TranscriberActionPanelEmpty",
-      "file": "design-system/organisms/transcriber-action-panel.swift",
-      "reason": "menu panel empty state part"
-    },
-    {
-      "swiftType": "TranscriberTextAreaChrome",
-      "file": "transcriber-form-parts.swift",
-      "reason": "text area field chrome"
-    },
-    {
-      "swiftType": "TranscriberPanelButton",
-      "file": "transcriber-item-context-menu.swift",
-      "reason": "anchored menu panel button trigger"
-    },
-    {
-      "swiftType": "TranscriberMenuFieldLabel",
-      "file": "transcriber-item-context-menu.swift",
-      "reason": "menu field trigger label"
-    },
-    {
-      "swiftType": "TranscriberMenuChipLabel",
-      "file": "transcriber-item-context-menu.swift",
-      "reason": "menu chip trigger label"
-    },
-    {
-      "swiftType": "TranscriberMenuIconLabel",
-      "file": "transcriber-item-context-menu.swift",
-      "reason": "menu icon trigger label"
-    },
-    {
-      "swiftType": "TranscriberReorderableRow",
-      "file": "transcriber-list-components.swift",
-      "reason": "reorderable settings row container"
-    },
-    {
-      "swiftType": "TranscriberSidePanel",
-      "file": "transcriber-side-panel.swift",
-      "reason": "chat side panel host"
+     "property": "tone",
+     "swiftEnum": "TranscriberBadgeTone",
+     "values": [
+      "accent",
+      "success",
+      "warning",
+      "destructive",
+      "neutral"
+     ]
     }
-  ]
+   ],
+   "slots": [
+    "leading icon",
+    "label"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#badge",
+   "html": "transcriber-design-system.html#badge",
+   "page": "components/badge/README.md",
+   "gallery": "badge"
+  },
+  {
+   "name": "Icon",
+   "tier": 1,
+   "swiftType": "TranscriberIcon",
+   "file": "design-system/atoms/transcriber-icon.swift",
+   "axes": [
+    {
+     "property": "weight",
+     "swiftEnum": "TranscriberGlyphWeight",
+     "values": [
+      "line",
+      "state",
+      "display"
+     ]
+    },
+    {
+     "property": "badge",
+     "swiftEnum": "TranscriberIconBadge",
+     "values": [
+      "none",
+      "plus",
+      "gear",
+      "warning",
+      "questionMark",
+      "arrowRight",
+      "microphone",
+      "magnifyingGlass",
+      "check",
+      "record",
+      "waveform",
+      "text",
+      "chat"
+     ]
+    }
+   ],
+   "slots": [
+    "glyph",
+    "badge"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#icon",
+   "html": "transcriber-design-system.html#icon",
+   "page": "components/icon/README.md",
+   "gallery": "icon"
+  },
+  {
+   "name": "Stored icon",
+   "tier": 1,
+   "swiftType": "TranscriberStoredIcon",
+   "file": "design-system/atoms/transcriber-icon.swift",
+   "axes": [],
+   "slots": [
+    "glyph"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#stored-icon",
+   "html": "transcriber-design-system.html#stored-icon",
+   "page": "components/stored-icon/README.md",
+   "gallery": "stored-icon"
+  },
+  {
+   "name": "Key cap",
+   "tier": 1,
+   "swiftType": "TranscriberKeyCap",
+   "file": "design-system/atoms/transcriber-key-cap.swift",
+   "axes": [],
+   "slots": [
+    "glyph"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#key-cap",
+   "html": "transcriber-design-system.html#key-cap",
+   "page": "components/key-cap/README.md",
+   "gallery": "key-cap"
+  },
+  {
+   "name": "Shortcut hint",
+   "tier": 1,
+   "swiftType": "TranscriberShortcutHint",
+   "file": "design-system/atoms/transcriber-key-cap.swift",
+   "axes": [],
+   "slots": [
+    "key caps"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#shortcut-hint",
+   "html": "transcriber-design-system.html#shortcut-hint",
+   "page": "components/shortcut-hint/README.md",
+   "gallery": "shortcut-hint"
+  },
+  {
+   "name": "Selection plate",
+   "tier": 1,
+   "swiftType": "TranscriberSelectionPlate",
+   "file": "design-system/molecules/transcriber-list-row.swift",
+   "axes": [],
+   "slots": [],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#selection-plate",
+   "html": "transcriber-design-system.html#selection-plate",
+   "page": "components/selection-plate/README.md",
+   "gallery": "selection-plate"
+  },
+  {
+   "name": "List row",
+   "tier": 1,
+   "swiftType": "TranscriberListRow",
+   "file": "design-system/molecules/transcriber-list-row.swift",
+   "axes": [
+    {
+     "property": "icon",
+     "swiftEnum": "TranscriberListIcon",
+     "values": [
+      "symbol",
+      "avatar",
+      "swatch"
+     ]
+    },
+    {
+     "property": "accessory",
+     "swiftEnum": "TranscriberListAccessory",
+     "values": [
+      "tag",
+      "folder",
+      "text",
+      "symbol",
+      "shortcut",
+      "dot",
+      "ring"
+     ]
+    }
+   ],
+   "slots": [
+    "leading text",
+    "icon",
+    "title",
+    "subtitle",
+    "accessories"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#list-row",
+   "html": "transcriber-design-system.html#list-row",
+   "page": "components/list-row/README.md",
+   "gallery": "list-row"
+  },
+  {
+   "name": "Avatar",
+   "tier": 1,
+   "swiftType": "TranscriberAvatar",
+   "file": "design-system/atoms/transcriber-avatar.swift",
+   "axes": [],
+   "slots": [
+    "initials"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#avatar",
+   "html": "transcriber-design-system.html#avatar",
+   "page": "components/avatar/README.md",
+   "gallery": "avatar"
+  },
+  {
+   "name": "List section header",
+   "tier": 1,
+   "swiftType": "TranscriberListSectionHeader",
+   "file": "design-system/molecules/transcriber-section-header.swift",
+   "axes": [],
+   "slots": [
+    "title",
+    "count",
+    "disclosure"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#list-section-header",
+   "html": "transcriber-design-system.html#list-section-header",
+   "page": "components/section-header/README.md",
+   "gallery": "section-header"
+  },
+  {
+   "name": "Scope chip",
+   "tier": 1,
+   "swiftType": "TranscriberScopeChipLabel",
+   "file": "design-system/molecules/transcriber-scope-chip.swift",
+   "axes": [],
+   "slots": [
+    "label",
+    "chevron"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#scope-chip",
+   "html": "transcriber-design-system.html#scope-chip",
+   "page": "components/scope-chip/README.md",
+   "gallery": "scope-chip"
+  },
+  {
+   "name": "Action bar",
+   "tier": 1,
+   "swiftType": "TranscriberActionBar",
+   "file": "design-system/organisms/transcriber-action-bar.swift",
+   "axes": [],
+   "slots": [
+    "title",
+    "detail",
+    "toast",
+    "notice",
+    "hint",
+    "secondary",
+    "primary",
+    "ask",
+    "actions",
+    "close"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#action-bar",
+   "html": "transcriber-design-system.html#action-bar",
+   "page": "components/action-bar/README.md",
+   "gallery": "action-bar"
+  },
+  {
+   "name": "Form section header",
+   "tier": 1,
+   "swiftType": "TranscriberFormSectionHeader",
+   "file": "design-system/molecules/transcriber-form-parts.swift",
+   "axes": [],
+   "slots": [
+    "title",
+    "tag",
+    "caption",
+    "help",
+    "trailing"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#form-section-header",
+   "html": "transcriber-design-system.html#form-section-header",
+   "page": "components/form-section-header/README.md",
+   "gallery": "form-section-header"
+  },
+  {
+   "name": "Callout",
+   "tier": 1,
+   "swiftType": "TranscriberCallout",
+   "file": "design-system/molecules/transcriber-form-parts.swift",
+   "axes": [
+    {
+     "property": "tone",
+     "swiftEnum": "TranscriberCallout.Tone",
+     "values": [
+      "info",
+      "suggestion"
+     ]
+    }
+   ],
+   "slots": [
+    "message",
+    "actions"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#callout",
+   "html": "transcriber-design-system.html#callout",
+   "page": "components/callout/README.md",
+   "gallery": "callout"
+  },
+  {
+   "name": "Tag group",
+   "tier": 1,
+   "swiftType": "TranscriberTagGroup",
+   "file": "design-system/molecules/transcriber-form-parts.swift",
+   "axes": [
+    {
+     "property": "style",
+     "swiftEnum": "TranscriberTagGroup.Style",
+     "values": [
+      "insert",
+      "removable"
+     ]
+    }
+   ],
+   "slots": [
+    "title",
+    "tags",
+    "overflow",
+    "add"
+   ],
+   "parts": [
+    {
+     "slot": "tag",
+     "swiftType": "TranscriberInsertTag"
+    },
+    {
+     "slot": "removable tag",
+     "swiftType": "TranscriberRemovableTag"
+    }
+   ],
+   "model": [
+    "TranscriberTagGroupLogic"
+   ],
+   "readme": "README.md#tag-group",
+   "html": "transcriber-design-system.html#tag-group",
+   "page": "components/tag-group/README.md",
+   "gallery": "tag-group"
+  },
+  {
+   "name": "Popover title",
+   "tier": 1,
+   "swiftType": "TranscriberPopoverTitle",
+   "file": "design-system/molecules/transcriber-form-parts.swift",
+   "axes": [],
+   "slots": [
+    "title",
+    "detail"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#popover-title",
+   "html": "transcriber-design-system.html#popover-title",
+   "page": "components/popover-title/README.md",
+   "gallery": "popover-title"
+  },
+  {
+   "name": "Segmented control",
+   "tier": 1,
+   "swiftType": "TranscriberSegmentedControl",
+   "file": "design-system/molecules/transcriber-segmented-control.swift",
+   "axes": [
+    {
+     "property": "style",
+     "swiftEnum": "TranscriberSegmentedControl.Style",
+     "values": [
+      "switch",
+      "keyed"
+     ]
+    },
+    {
+     "property": "size",
+     "swiftEnum": "TranscriberSegmentedControl.Size",
+     "values": [
+      "regular",
+      "compact"
+     ]
+    },
+    {
+     "property": "selectedKind",
+     "swiftEnum": "TranscriberButtonStyle.Kind",
+     "values": [
+      "primary",
+      "recording",
+      "secondary",
+      "raised",
+      "tinted",
+      "destructive",
+      "destructiveTinted",
+      "quiet"
+     ]
+    }
+   ],
+   "slots": [
+    "segments",
+    "segment icon",
+    "segment label",
+    "key cap",
+    "indicator"
+   ],
+   "parts": [],
+   "model": [
+    "TranscriberSegmentedControlLogic"
+   ],
+   "readme": "README.md#segmented-control",
+   "html": "transcriber-design-system.html#segmented-control",
+   "page": "components/segmented-control/README.md",
+   "gallery": "segmented-switch"
+  },
+  {
+   "name": "Underline tabs",
+   "tier": 1,
+   "swiftType": "TranscriberUnderlineTabs",
+   "file": "design-system/molecules/transcriber-underline-tabs.swift",
+   "axes": [],
+   "slots": [
+    "tabs",
+    "tab label",
+    "key cap",
+    "indicator"
+   ],
+   "parts": [],
+   "model": [
+    "TranscriberUnderlineTabsLogic"
+   ],
+   "readme": "README.md#underline-tabs",
+   "html": "transcriber-design-system.html#underline-tabs",
+   "page": "components/underline-tabs/README.md",
+   "gallery": "underline-tabs"
+  },
+  {
+   "name": "Toolbar tabs",
+   "tier": 2,
+   "swiftType": "TranscriberToolbarTabs",
+   "file": "design-system/molecules/transcriber-toolbar-tabs.swift",
+   "axes": [
+    {
+     "property": "badge",
+     "swiftEnum": "TranscriberToolbarTab.Badge",
+     "values": [
+      "count",
+      "dot"
+     ]
+    }
+   ],
+   "slots": [
+    "tabs",
+    "tab icon",
+    "tab label",
+    "badge"
+   ],
+   "parts": [
+    {
+     "slot": "tab",
+     "swiftType": "TranscriberToolbarTabButton"
+    }
+   ],
+   "model": [
+    "TranscriberToolbarTabsKeys"
+   ],
+   "readme": "README.md#toolbar-tabs",
+   "html": "transcriber-design-system.html#toolbar-tabs",
+   "page": "components/toolbar-tabs/README.md",
+   "gallery": "toolbar-tabs"
+  },
+  {
+   "name": "Stepped slider",
+   "tier": 1,
+   "swiftType": "TranscriberSteppedSlider",
+   "file": "design-system/molecules/transcriber-stepped-slider.swift",
+   "axes": [],
+   "slots": [
+    "label",
+    "value",
+    "track",
+    "marks",
+    "thumb"
+   ],
+   "parts": [
+    {
+     "slot": "track",
+     "swiftType": "TranscriberSliderTrack"
+    }
+   ],
+   "model": [
+    "TranscriberSteppedSliderLogic"
+   ],
+   "readme": "README.md#stepped-slider",
+   "html": "transcriber-design-system.html#stepped-slider",
+   "page": "components/stepped-slider/README.md",
+   "gallery": "stepped-slider"
+  },
+  {
+   "name": "Search field",
+   "tier": 1,
+   "swiftType": "TranscriberSearchField",
+   "file": "design-system/molecules/transcriber-search-bar.swift",
+   "axes": [],
+   "slots": [
+    "placeholder",
+    "query",
+    "clear"
+   ],
+   "parts": [],
+   "model": [
+    "TranscriberSearchFieldLogic"
+   ],
+   "readme": "README.md#search-field",
+   "html": "transcriber-design-system.html#search-field",
+   "page": "components/search-field/README.md",
+   "gallery": "search-field"
+  },
+  {
+   "name": "Search bar",
+   "tier": 1,
+   "swiftType": "TranscriberSearchBar",
+   "file": "design-system/molecules/transcriber-search-bar.swift",
+   "axes": [],
+   "slots": [
+    "field",
+    "count",
+    "accessory"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#search-bar",
+   "html": "transcriber-design-system.html#search-bar",
+   "page": "components/search-bar/README.md",
+   "gallery": "search-bar"
+  },
+  {
+   "name": "Empty state",
+   "tier": 1,
+   "swiftType": "TranscriberEmptyState",
+   "file": "design-system/molecules/transcriber-empty-state.swift",
+   "axes": [],
+   "slots": [
+    "icon",
+    "title",
+    "detail",
+    "action"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#empty-state",
+   "html": "transcriber-design-system.html#empty-state",
+   "page": "components/empty-state/README.md",
+   "gallery": "empty-state"
+  },
+  {
+   "name": "Switch",
+   "tier": 1,
+   "swiftType": "TranscriberSwitchStyle",
+   "file": "design-system/atoms/transcriber-switch-style.swift",
+   "axes": [
+    {
+     "property": "size",
+     "swiftEnum": "TranscriberSwitchStyle.Size",
+     "values": [
+      "automatic",
+      "compact"
+     ]
+    }
+   ],
+   "slots": [
+    "label",
+    "track",
+    "knob"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#switch",
+   "html": "transcriber-design-system.html#switch",
+   "page": "components/switch/README.md",
+   "gallery": "switch"
+  },
+  {
+   "name": "Setting control",
+   "tier": 1,
+   "swiftType": "TranscriberSettingControl",
+   "file": "design-system/organisms/transcriber-setting-control.swift",
+   "axes": [],
+   "slots": [
+    "control",
+    "unavailable reason",
+    "error"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#setting-control",
+   "html": "transcriber-design-system.html#setting-control",
+   "page": "components/setting-control/README.md",
+   "gallery": "setting-control"
+  },
+  {
+   "name": "Action panel",
+   "tier": 2,
+   "swiftType": "TranscriberActionPanel",
+   "file": "design-system/organisms/transcriber-action-panel.swift",
+   "axes": [
+    {
+     "property": "variant",
+     "swiftEnum": "TranscriberMenuPanelVariant",
+     "values": [
+      "commandK",
+      "context",
+      "list",
+      "listWithField"
+     ]
+    },
+    {
+     "property": "role",
+     "swiftEnum": "TranscriberAction.Role",
+     "values": [
+      "normal",
+      "destructive"
+     ]
+    },
+    {
+     "property": "mark",
+     "swiftEnum": "TranscriberActionMark",
+     "values": [
+      "none",
+      "on",
+      "off",
+      "mixed"
+     ]
+    },
+    {
+     "property": "groupKind",
+     "swiftEnum": "TranscriberActionGroupKind",
+     "values": [
+      "plain",
+      "radio",
+      "checkbox"
+     ]
+    }
+   ],
+   "slots": [
+    "page title",
+    "filter",
+    "back row",
+    "mark column",
+    "notice",
+    "section",
+    "label",
+    "item",
+    "icon",
+    "title",
+    "subtitle",
+    "badges",
+    "value",
+    "key cap",
+    "chevron",
+    "empty",
+    "footer",
+    "preview"
+   ],
+   "parts": [
+    {
+     "slot": "item",
+     "swiftType": "TranscriberActionRow"
+    },
+    {
+     "slot": "label",
+     "swiftType": "TranscriberActionSectionHeader"
+    },
+    {
+     "slot": "back row",
+     "swiftType": "TranscriberActionPanelBackRow"
+    },
+    {
+     "slot": "notice",
+     "swiftType": "TranscriberActionPanelNoticeView"
+    },
+    {
+     "slot": "preview",
+     "swiftType": "TranscriberActionPanelPreview"
+    },
+    {
+     "slot": "surface",
+     "swiftType": "TranscriberFloatingPanelSurface"
+    },
+    {
+     "slot": "empty",
+     "swiftType": "TranscriberActionPanelEmpty"
+    },
+    {
+     "slot": "reorderable row",
+     "swiftType": "TranscriberReorderableRow"
+    },
+    {
+     "slot": "overlay",
+     "swiftType": "TranscriberActionPanelOverlay"
+    }
+   ],
+   "model": [
+    "TranscriberActionPanelState",
+    "TranscriberActionPanelLogic",
+    "TranscriberMenuPanelModel",
+    "TranscriberMenuPanelLayout",
+    "TranscriberTypeToSelect"
+   ],
+   "readme": "README.md#component-pages",
+   "html": "transcriber-design-system.html#action-panel",
+   "page": "components/action-panel/README.md",
+   "gallery": "action-panel"
+  },
+  {
+   "name": "Pull-down button",
+   "tier": 2,
+   "swiftType": "TranscriberMenuButton",
+   "file": "design-system/organisms/transcriber-item-context-menu.swift",
+   "axes": [
+    {
+     "property": "kind",
+     "swiftEnum": "TranscriberButtonStyle.Kind",
+     "values": [
+      "primary",
+      "recording",
+      "secondary",
+      "raised",
+      "tinted",
+      "destructive",
+      "destructiveTinted",
+      "quiet"
+     ]
+    }
+   ],
+   "slots": [
+    "label",
+    "indicator"
+   ],
+   "parts": [
+    {
+     "slot": "trigger",
+     "swiftType": "TranscriberMenuTrigger"
+    }
+   ],
+   "model": [
+    "TranscriberMenuPanelModel",
+    "TranscriberMenuPanelLayout"
+   ],
+   "readme": "README.md#pull-down-button",
+   "html": "transcriber-design-system.html#pull-down-button",
+   "page": "components/pull-down-button/README.md",
+   "gallery": "pull-down-button"
+  },
+  {
+   "name": "Menu trigger",
+   "tier": 2,
+   "swiftType": "TranscriberMenuTrigger",
+   "file": "design-system/organisms/transcriber-item-context-menu.swift",
+   "axes": [],
+   "slots": [
+    "label",
+    "indicator"
+   ],
+   "parts": [
+    {
+     "slot": "field label",
+     "swiftType": "TranscriberMenuFieldLabel"
+    },
+    {
+     "slot": "chip label",
+     "swiftType": "TranscriberMenuChipLabel"
+    },
+    {
+     "slot": "icon label",
+     "swiftType": "TranscriberMenuIconLabel"
+    }
+   ],
+   "model": [
+    "TranscriberMenuPanelModel",
+    "TranscriberMenuPanelLayout"
+   ],
+   "readme": "README.md#menu-trigger",
+   "html": "transcriber-design-system.html#menu-trigger",
+   "page": "components/menu-trigger/README.md",
+   "gallery": "menu-trigger"
+  },
+  {
+   "name": "Context menu",
+   "tier": 2,
+   "swiftType": "TranscriberItemContextMenuPresenter",
+   "file": "design-system/organisms/transcriber-item-context-menu.swift",
+   "axes": [],
+   "slots": [
+    "region",
+    "panel"
+   ],
+   "parts": [
+    {
+     "slot": "region",
+     "swiftType": "TranscriberSecondaryClickRegion"
+    },
+    {
+     "slot": "dismiss",
+     "swiftType": "TranscriberContextMenuDismissObserver"
+    },
+    {
+     "slot": "window",
+     "swiftType": "TranscriberHostWindowReader"
+    }
+   ],
+   "model": [
+    "TranscriberContextMenuCoordinator",
+    "TranscriberContextMenuLayout",
+    "TranscriberMenuPanelModel"
+   ],
+   "readme": "README.md#context-menu",
+   "html": "transcriber-design-system.html#context-menu",
+   "page": "components/context-menu/README.md",
+   "gallery": "context-menu"
+  },
+  {
+   "name": "Editable table",
+   "tier": 2,
+   "swiftType": "TranscriberEditableTable",
+   "file": "design-system/organisms/transcriber-editable-table.swift",
+   "axes": [
+    {
+     "property": "cellState",
+     "swiftEnum": "TranscriberInlineCellState",
+     "values": [
+      "rest",
+      "hover",
+      "focus"
+     ]
+    }
+   ],
+   "slots": [
+    "header",
+    "sort chip",
+    "row",
+    "cell",
+    "meter",
+    "group header",
+    "disclosure",
+    "child row"
+   ],
+   "parts": [
+    {
+     "slot": "header",
+     "swiftType": "TranscriberTableHeader"
+    },
+    {
+     "slot": "sort chip",
+     "swiftType": "TranscriberTableSortChip"
+    },
+    {
+     "slot": "cell",
+     "swiftType": "TranscriberInlineTextCell"
+    },
+    {
+     "slot": "meter",
+     "swiftType": "TranscriberInlineMeter"
+    },
+    {
+     "slot": "group header",
+     "swiftType": "TranscriberTableGroupHeader"
+    },
+    {
+     "slot": "disclosure",
+     "swiftType": "TranscriberTableDisclosure"
+    },
+    {
+     "slot": "child row",
+     "swiftType": "TranscriberTableChildRow"
+    }
+   ],
+   "model": [
+    "TranscriberInlineEdit",
+    "TranscriberInlineTableFocus",
+    "TranscriberInlineTableLayout",
+    "TranscriberTableSortMemory",
+    "TranscriberTableMeasurement"
+   ],
+   "readme": "README.md#editable-table",
+   "html": "transcriber-design-system.html#editable-table",
+   "note": "The Root view renders the shared header over a page's rows while each page still composes the cell and group parts.",
+   "page": "components/editable-table/README.md",
+   "gallery": "inline-table-parts"
+  },
+  {
+   "name": "Tile grid",
+   "tier": 2,
+   "swiftType": "TranscriberTileGrid",
+   "file": "design-system/organisms/transcriber-tile-grid.swift",
+   "axes": [
+    {
+     "property": "state",
+     "swiftEnum": "TranscriberTileState",
+     "values": [
+      "rest",
+      "hover",
+      "selected"
+     ]
+    }
+   ],
+   "slots": [
+    "media",
+    "label",
+    "meta"
+   ],
+   "parts": [
+    {
+     "slot": "item",
+     "swiftType": "TranscriberTileGridCell"
+    }
+   ],
+   "model": [
+    "TranscriberTileGridLayout"
+   ],
+   "readme": "README.md#tile-grid",
+   "html": "transcriber-design-system.html#tile-grid",
+   "page": "components/tile-grid/README.md",
+   "gallery": "tile-grid"
+  },
+  {
+   "name": "Slider",
+   "tier": 1,
+   "swiftType": "TranscriberSlider",
+   "file": "design-system/molecules/transcriber-slider.swift",
+   "axes": [],
+   "slots": [
+    "track",
+    "fill",
+    "mark",
+    "thumb"
+   ],
+   "parts": [
+    {
+     "slot": "track",
+     "swiftType": "TranscriberSliderTrack"
+    }
+   ],
+   "model": [],
+   "readme": "README.md#slider",
+   "html": "transcriber-design-system.html#slider",
+   "page": "components/slider/README.md",
+   "gallery": "slider"
+  },
+  {
+   "name": "Sort chip",
+   "tier": 1,
+   "swiftType": "TranscriberSortChip",
+   "file": "design-system/organisms/transcriber-sort-chip.swift",
+   "axes": [],
+   "slots": [
+    "icon",
+    "label",
+    "direction arrow",
+    "chevron"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#sort-chip",
+   "html": "transcriber-design-system.html#sort-chip",
+   "page": "components/sort-chip/README.md",
+   "gallery": "sort-chip"
+  },
+  {
+   "name": "Folder tile",
+   "tier": 1,
+   "swiftType": "FolderTile",
+   "file": "design-system/organisms/meetings-folder-browser.swift",
+   "axes": [
+    {
+     "property": "tier",
+     "swiftEnum": "FolderTileTier",
+     "values": [
+      "small",
+      "medium",
+      "large"
+     ]
+    },
+    {
+     "property": "state",
+     "swiftEnum": "TranscriberTileState",
+     "values": [
+      "rest",
+      "hover",
+      "selected"
+     ]
+    }
+   ],
+   "slots": [
+    "plate",
+    "timeline",
+    "date",
+    "length",
+    "month marks",
+    "empty label"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#folder-tile",
+   "html": "transcriber-design-system.html#folder-tile",
+   "page": "components/folder-tile/README.md",
+   "gallery": "folder-tile"
+  },
+  {
+   "name": "Columns browser",
+   "tier": 2,
+   "swiftType": "TranscriberBrowserColumns",
+   "file": "design-system/organisms/meetings-folder-browser.swift",
+   "axes": [
+    {
+     "property": "view",
+     "swiftEnum": "FolderBrowserViewMode",
+     "values": [
+      "icons",
+      "list",
+      "columns"
+     ]
+    }
+   ],
+   "slots": [
+    "place column",
+    "place row",
+    "folders header",
+    "level column",
+    "meeting row",
+    "section header",
+    "next event"
+   ],
+   "parts": [
+    {
+     "slot": "place row",
+     "swiftType": "FolderBrowserColumnRow"
+    },
+    {
+     "slot": "next event",
+     "swiftType": "FolderBrowserTodayLine"
+    }
+   ],
+   "model": [
+    "FolderBrowserLogic"
+   ],
+   "readme": "README.md#columns-browser",
+   "html": "transcriber-design-system.html#columns-browser",
+   "page": "components/columns-browser/README.md",
+   "gallery": "columns-browser"
+  },
+  {
+   "name": "Path bar",
+   "tier": 1,
+   "swiftType": "TranscriberPathBar",
+   "file": "design-system/organisms/meetings-folder-browser.swift",
+   "axes": [],
+   "slots": [
+    "back",
+    "forward",
+    "trail",
+    "crumb",
+    "separator",
+    "meta",
+    "controls"
+   ],
+   "parts": [
+    {
+     "slot": "crumb",
+     "swiftType": "FolderBrowserCrumbLabel"
+    }
+   ],
+   "model": [
+    "FolderBrowserHistory"
+   ],
+   "readme": "README.md#path-bar",
+   "html": "transcriber-design-system.html#path-bar",
+   "page": "components/path-bar/README.md",
+   "gallery": "path-bar"
+  },
+  {
+   "name": "Avatar stack",
+   "tier": 1,
+   "swiftType": "TranscriberAvatarStack",
+   "file": "design-system/organisms/transcriber-person-card.swift",
+   "axes": [],
+   "slots": [
+    "avatar",
+    "overflow"
+   ],
+   "parts": [
+    {
+     "slot": "avatar",
+     "swiftType": "TranscriberPersonTrigger"
+    }
+   ],
+   "model": [],
+   "readme": "README.md#avatar-stack",
+   "html": "transcriber-design-system.html#avatar-stack",
+   "page": "components/avatar-stack/README.md",
+   "gallery": "avatar-stack"
+  },
+  {
+   "name": "Person card",
+   "tier": 2,
+   "swiftType": "TranscriberPersonCard",
+   "file": "design-system/organisms/transcriber-person-card.swift",
+   "axes": [
+    {
+     "property": "trigger",
+     "swiftEnum": "TranscriberPersonTriggerStyle",
+     "values": [
+      "avatar",
+      "chip"
+     ]
+    }
+   ],
+   "slots": [
+    "trigger",
+    "avatar",
+    "name",
+    "meeting count",
+    "last meeting",
+    "shared folders",
+    "actions"
+   ],
+   "parts": [
+    {
+     "slot": "trigger",
+     "swiftType": "TranscriberPersonTrigger"
+    }
+   ],
+   "model": [
+    "TranscriberPersonLink"
+   ],
+   "readme": "README.md#person-card",
+   "html": "transcriber-design-system.html#person-card",
+   "page": "components/person-card/README.md",
+   "gallery": "people-parts"
+  },
+  {
+   "name": "Pop-up button",
+   "tier": 1,
+   "swiftType": "TranscriberPopUpButton",
+   "file": "design-system/organisms/transcriber-menu-panel.swift",
+   "axes": [],
+   "slots": [
+    "label",
+    "indicator",
+    "mark column",
+    "row"
+   ],
+   "parts": [],
+   "model": [
+    "TranscriberMenuTriggerLayout",
+    "TranscriberMenuTriggerLogic"
+   ],
+   "readme": "README.md#pop-up-button",
+   "html": "transcriber-design-system.html#pop-up-button",
+   "page": "components/pop-up-button/README.md",
+   "gallery": "pop-up-button"
+  },
+  {
+   "name": "Date field",
+   "tier": 2,
+   "swiftType": "TranscriberDateField",
+   "file": "design-system/organisms/transcriber-date-field.swift",
+   "axes": [],
+   "slots": [
+    "date text",
+    "calendar button",
+    "month header",
+    "weekday row",
+    "day cell",
+    "date entry"
+   ],
+   "parts": [
+    {
+     "slot": "calendar panel",
+     "swiftType": "TranscriberCalendarPanelView"
+    },
+    {
+     "slot": "surface",
+     "swiftType": "TranscriberFloatingPanelSurface"
+    }
+   ],
+   "model": [
+    "TranscriberDatePickerModel",
+    "TranscriberCalendarLogic"
+   ],
+   "readme": "README.md#date-field",
+   "html": "transcriber-design-system.html#date-field",
+   "page": "components/date-field/README.md",
+   "gallery": "date-field"
+  },
+  {
+   "name": "Calendar",
+   "tier": 2,
+   "swiftType": "TranscriberCalendarPanelView",
+   "file": "design-system/organisms/transcriber-date-field.swift",
+   "axes": [],
+   "slots": [
+    "month header",
+    "weekday row",
+    "day cell",
+    "date entry",
+    "error"
+   ],
+   "parts": [
+    {
+     "slot": "model",
+     "swiftType": "TranscriberDatePickerModel"
+    }
+   ],
+   "model": [
+    "TranscriberCalendarLogic",
+    "TranscriberDatePickerModel"
+   ],
+   "readme": "README.md#calendar",
+   "html": "transcriber-design-system.html#calendar",
+   "page": "components/calendar/README.md",
+   "gallery": "calendar"
+  },
+  {
+   "name": "Sidebar",
+   "tier": 2,
+   "swiftType": "SidebarView",
+   "file": "design-system/organisms/sidebar-view.swift",
+   "axes": [
+    {
+     "property": "presentation",
+     "swiftEnum": "DashboardSidebarPresentationStyle",
+     "values": [
+      "inline",
+      "rail",
+      "overlay"
+     ]
+    }
+   ],
+   "slots": [
+    "brand mark",
+    "title",
+    "toggle",
+    "search",
+    "section header",
+    "row",
+    "count",
+    "shortcut hint",
+    "recording dot",
+    "update badge",
+    "settings row"
+   ],
+   "parts": [
+    {
+     "slot": "toggle",
+     "swiftType": "SidebarToggleButton"
+    }
+   ],
+   "model": [
+    "DashboardSidebarPresentation",
+    "DashboardSidebarCommand"
+   ],
+   "readme": "README.md#sidebar",
+   "html": "transcriber-design-system.html#sidebar",
+   "page": "components/sidebar/README.md",
+   "gallery": "sidebar"
+  },
+  {
+   "name": "Sidebar overlay",
+   "tier": 2,
+   "swiftType": "DashboardSidebarOverlay",
+   "file": "design-system/organisms/dashboard-sidebar-overlay.swift",
+   "axes": [
+    {
+     "property": "state",
+     "swiftEnum": "DashboardSidebarOverlayState",
+     "values": [
+      "closed",
+      "open"
+     ]
+    }
+   ],
+   "slots": [
+    "scrim",
+    "panel",
+    "content",
+    "edge",
+    "shadow"
+   ],
+   "parts": [],
+   "model": [
+    "DashboardSidebarPresentation"
+   ],
+   "readme": "README.md#sidebar-overlay",
+   "html": "transcriber-design-system.html#sidebar-overlay",
+   "page": "components/sidebar-overlay/README.md",
+   "gallery": "sidebar-overlay"
+  },
+  {
+   "name": "Overlay dismiss layer",
+   "tier": 1,
+   "swiftType": "TranscriberOverlayDismissLayer",
+   "file": "design-system/molecules/transcriber-overlay-dismiss-layer.swift",
+   "axes": [
+    {
+     "property": "trigger",
+     "swiftEnum": "TranscriberOverlayDismissTrigger",
+     "values": [
+      "outsideClick",
+      "escape"
+     ]
+    }
+   ],
+   "slots": [],
+   "parts": [],
+   "model": [
+    "TranscriberOverlayDismissGeometry"
+   ],
+   "readme": "README.md#overlay-dismiss-layer",
+   "html": "transcriber-design-system.html#overlay-dismiss-layer",
+   "page": "components/overlay-dismiss-layer/README.md",
+   "gallery": "overlay-dismiss-layer"
+  },
+  {
+   "name": "Text area",
+   "tier": 1,
+   "swiftType": "TranscriberTextAreaChrome",
+   "file": "design-system/molecules/transcriber-form-parts.swift",
+   "axes": [],
+   "slots": [],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#text-area",
+   "html": "transcriber-design-system.html#text-area",
+   "note": "Applied through the transcriberTextArea(isFocused:isInvalid:) view modifier.",
+   "page": "components/text-area/README.md",
+   "gallery": "editor"
+  },
+  {
+   "name": "Panel button",
+   "tier": 1,
+   "swiftType": "TranscriberPanelButton",
+   "file": "design-system/organisms/transcriber-item-context-menu.swift",
+   "axes": [
+    {
+     "property": "kind",
+     "swiftEnum": "TranscriberButtonStyle.Kind",
+     "values": [
+      "primary",
+      "recording",
+      "secondary",
+      "raised",
+      "tinted",
+      "destructive",
+      "destructiveTinted",
+      "quiet"
+     ]
+    }
+   ],
+   "slots": [
+    "label"
+   ],
+   "parts": [],
+   "model": [
+    "TranscriberContextMenuCoordinator",
+    "TranscriberMenuPanelModel"
+   ],
+   "readme": "README.md#panel-button",
+   "html": "transcriber-design-system.html#panel-button",
+   "page": "components/panel-button/README.md",
+   "gallery": "panel-button"
+  },
+  {
+   "name": "Side panel",
+   "tier": 1,
+   "swiftType": "TranscriberSidePanel",
+   "file": "design-system/organisms/transcriber-side-panel.swift",
+   "axes": [],
+   "slots": [
+    "title",
+    "close",
+    "content",
+    "footer"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#side-panel",
+   "html": "transcriber-design-system.html#side-panel",
+   "page": "components/side-panel/README.md",
+   "gallery": "settings-rows"
+  },
+  {
+   "name": "Icon button",
+   "tier": 1,
+   "swiftType": "TranscriberIconButtonStyle",
+   "file": "design-system/atoms/transcriber-icon-button.swift",
+   "axes": [
+    {
+     "property": "size",
+     "swiftEnum": "TranscriberIconButtonStyle.Size",
+     "values": [
+      "compact",
+      "regular",
+      "large"
+     ]
+    },
+    {
+     "property": "tone",
+     "swiftEnum": "TranscriberIconButtonStyle.Tone",
+     "values": [
+      "quiet",
+      "raised",
+      "secondary",
+      "primary"
+     ]
+    },
+    {
+     "property": "shape",
+     "swiftEnum": "TranscriberControlShape.Form",
+     "values": [
+      "rounded",
+      "capsule",
+      "circle"
+     ]
+    }
+   ],
+   "slots": [
+    "icon label"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#component-pages",
+   "html": "transcriber-design-system.html#icon-button",
+   "page": "components/icon-button/README.md",
+   "gallery": "icon-button"
+  },
+  {
+   "name": "Icon label",
+   "tier": 1,
+   "swiftType": "TranscriberIconLabelStyle",
+   "file": "design-system/atoms/transcriber-icon-button.swift",
+   "axes": [
+    {
+     "property": "size",
+     "swiftEnum": "TranscriberIconButtonStyle.Size",
+     "values": [
+      "compact",
+      "regular",
+      "large"
+     ]
+    }
+   ],
+   "slots": [
+    "icon",
+    "title"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#component-pages",
+   "html": "transcriber-design-system.html#icon-label",
+   "page": "components/icon-label/README.md",
+   "gallery": "icon-label"
+  },
+  {
+   "name": "Field",
+   "tier": 1,
+   "swiftType": "TranscriberFieldStyle",
+   "file": "design-system/atoms/transcriber-field-style.swift",
+   "axes": [
+    {
+     "property": "chrome",
+     "swiftEnum": "TranscriberFieldStyle.Chrome",
+     "values": [
+      "boxed",
+      "bare",
+      "search"
+     ]
+    }
+   ],
+   "slots": [
+    "leading symbol",
+    "text surface",
+    "trailing overlay"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#component-pages",
+   "html": "transcriber-design-system.html#field",
+   "page": "components/field/README.md",
+   "gallery": "field"
+  },
+  {
+   "name": "Divider",
+   "tier": 1,
+   "swiftType": "TranscriberDivider",
+   "file": "design-system/atoms/transcriber-divider.swift",
+   "axes": [
+    {
+     "property": "orientation",
+     "swiftEnum": "TranscriberDivider.Orientation",
+     "values": [
+      "horizontal",
+      "vertical"
+     ]
+    },
+    {
+     "property": "tone",
+     "swiftEnum": "TranscriberDivider.Tone",
+     "values": [
+      "surface",
+      "list"
+     ]
+    }
+   ],
+   "slots": [],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#component-pages",
+   "html": "transcriber-design-system.html#divider",
+   "page": "components/divider/README.md",
+   "gallery": "divider"
+  },
+  {
+   "name": "Pane header",
+   "tier": 1,
+   "swiftType": "TranscriberPaneHeader",
+   "file": "design-system/molecules/transcriber-pane-header.swift",
+   "axes": [],
+   "slots": [
+    "leading icon",
+    "title",
+    "subtitle",
+    "accessory"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#component-pages",
+   "html": "transcriber-design-system.html#pane-header",
+   "page": "components/pane-header/README.md",
+   "gallery": "pane-header"
+  },
+  {
+   "name": "Notice",
+   "tier": 1,
+   "swiftType": "TranscriberNotice",
+   "file": "design-system/molecules/transcriber-notice.swift",
+   "axes": [
+    {
+     "property": "style",
+     "swiftEnum": "TranscriberNotice.Style",
+     "values": [
+      "info",
+      "success",
+      "failure",
+      "warning",
+      "progress"
+     ]
+    },
+    {
+     "property": "presentation",
+     "swiftEnum": "TranscriberNotice.Presentation",
+     "values": [
+      "panel",
+      "bar",
+      "banner",
+      "toast",
+      "progressBanner"
+     ]
+    }
+   ],
+   "slots": [
+    "title",
+    "message",
+    "leading glyph",
+    "action",
+    "dismiss",
+    "detail",
+    "progress",
+    "status rows"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#notice",
+   "html": "transcriber-design-system.html#notice",
+   "page": "components/notice/README.md",
+   "gallery": "notice"
+  },
+  {
+   "name": "Menu label",
+   "tier": 1,
+   "swiftType": "TranscriberMenuLabel",
+   "file": "design-system/molecules/transcriber-menu-label.swift",
+   "axes": [
+    {
+     "property": "variant",
+     "swiftEnum": "TranscriberMenuLabel.Variant",
+     "values": [
+      "chip",
+      "inline"
+     ]
+    },
+    {
+     "property": "size",
+     "swiftEnum": "TranscriberMenuLabel.Size",
+     "values": [
+      "compact",
+      "regular"
+     ]
+    }
+   ],
+   "slots": [
+    "title",
+    "chevron"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#component-pages",
+   "html": "transcriber-design-system.html#menu-label",
+   "page": "components/menu-label/README.md",
+   "gallery": "menu-label"
+  },
+  {
+   "name": "Card",
+   "tier": 1,
+   "swiftType": "TranscriberCard",
+   "file": "design-system/organisms/transcriber-card.swift",
+   "axes": [
+    {
+     "property": "style",
+     "swiftEnum": "TranscriberCardStyle",
+     "values": [
+      "raised",
+      "inset"
+     ]
+    }
+   ],
+   "slots": [
+    "content"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#component-pages",
+   "html": "transcriber-design-system.html#card",
+   "page": "components/card/README.md",
+   "gallery": "card"
+  },
+  {
+   "name": "Player controls",
+   "tier": 1,
+   "swiftType": "TranscriberPlayerControls",
+   "file": "design-system/organisms/transcriber-player-controls.swift",
+   "axes": [],
+   "slots": [
+    "skip back",
+    "play or pause",
+    "skip forward"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#component-pages",
+   "html": "transcriber-design-system.html#player-controls",
+   "page": "components/player-controls/README.md",
+   "gallery": "player-controls"
+  },
+  {
+   "name": "List screen",
+   "tier": 1,
+   "swiftType": "TranscriberListScreen",
+   "file": "design-system/organisms/transcriber-list-screen.swift",
+   "axes": [],
+   "slots": [
+    "search",
+    "content",
+    "footer"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#component-pages",
+   "html": "transcriber-design-system.html#list-screen",
+   "page": "components/list-screen/README.md",
+   "gallery": "list-screen"
+  },
+  {
+   "name": "Search highlight",
+   "tier": 1,
+   "swiftType": "TranscriberSearchHighlight",
+   "file": "design-system/molecules/transcriber-search-highlight.swift",
+   "axes": [],
+   "slots": [
+    "text"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#search-highlight",
+   "html": "transcriber-design-system.html#search-highlight",
+   "page": "components/search-highlight/README.md",
+   "gallery": "search-highlight"
+  },
+  {
+   "name": "Time link",
+   "tier": 1,
+   "swiftType": "TranscriberTimeLink",
+   "file": "design-system/atoms/transcriber-time-link.swift",
+   "axes": [],
+   "slots": [
+    "time",
+    "glyph",
+    "label"
+   ],
+   "parts": [],
+   "model": [
+    "TranscriberTimeLinkLogic"
+   ],
+   "readme": "README.md#time-link",
+   "html": "transcriber-design-system.html#time-link",
+   "page": "components/time-link/README.md",
+   "gallery": "time-link"
+  },
+  {
+   "name": "Decision row",
+   "tier": 1,
+   "swiftType": "TranscriberDecisionRow",
+   "file": "design-system/molecules/transcriber-decision-row.swift",
+   "axes": [],
+   "slots": [
+    "index",
+    "text",
+    "time link"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#decision-row",
+   "html": "transcriber-design-system.html#decision-row",
+   "page": "components/decision-row/README.md",
+   "gallery": "decision-row"
+  },
+  {
+   "name": "Action item row",
+   "tier": 1,
+   "swiftType": "TranscriberActionItemRow",
+   "file": "design-system/molecules/transcriber-action-item-row.swift",
+   "axes": [],
+   "slots": [
+    "checkbox",
+    "text",
+    "owner",
+    "due"
+   ],
+   "parts": [],
+   "model": [
+    "TranscriberActionItemRowLogic"
+   ],
+   "readme": "README.md#action-item-row",
+   "html": "transcriber-design-system.html#action-item-row",
+   "page": "components/action-item-row/README.md",
+   "gallery": "action-item-row"
+  },
+  {
+   "name": "Transcript turn",
+   "tier": 1,
+   "swiftType": "TranscriberTranscriptTurn",
+   "file": "design-system/molecules/transcriber-transcript-turn.swift",
+   "axes": [],
+   "slots": [
+    "time",
+    "speaker",
+    "avatar",
+    "message",
+    "highlight",
+    "partial indicator"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#transcript-turn",
+   "html": "transcriber-design-system.html#transcript-turn",
+   "page": "components/transcript-turn/README.md",
+   "gallery": "transcript-turn"
+  },
+  {
+   "name": "Recording bar",
+   "tier": 1,
+   "swiftType": "TranscriberRecordingBar",
+   "file": "design-system/molecules/transcriber-recording-bar.swift",
+   "axes": [],
+   "slots": [
+    "recording state",
+    "timer",
+    "capture mode",
+    "waveform",
+    "pause",
+    "stop"
+   ],
+   "parts": [],
+   "model": [
+    "TranscriberRecordingBarLogic"
+   ],
+   "readme": "README.md#recording-bar",
+   "html": "transcriber-design-system.html#recording-bar",
+   "page": "components/recording-bar/README.md",
+   "gallery": "recording-bar"
+  },
+  {
+   "name": "Context rail",
+   "tier": 2,
+   "swiftType": "TranscriberContextRail",
+   "file": "design-system/organisms/transcriber-context-rail.swift",
+   "axes": [],
+   "slots": [
+    "section heading",
+    "talk-time label",
+    "person row",
+    "talk meter",
+    "chapter row",
+    "related meeting row"
+   ],
+   "parts": [],
+   "model": [
+    "ContextRailModel"
+   ],
+   "readme": "README.md#context-rail",
+   "html": "transcriber-design-system.html#context-rail",
+   "page": "components/context-rail/README.md",
+   "gallery": "context-rail"
+  }
+ ],
+ "internals": [
+  {
+   "swiftType": "TranscriberControlShape",
+   "file": "transcriber-control-styles.swift",
+   "reason": "The shape value Button and Floating glass button take, documented as their shape axis."
+  },
+  {
+   "swiftType": "TranscriberPressCompression",
+   "file": "transcriber-control-styles.swift",
+   "reason": "The press scale every Button shares, not a component of its own."
+  },
+  {
+   "swiftType": "TranscriberKeyMonitor",
+   "file": "transcriber-list-keyboard.swift",
+   "reason": "Keyboard routing under keyboard lists, with nothing drawn."
+  },
+  {
+   "swiftType": "TranscriberGlyphImage",
+   "file": "transcriber-icon.swift",
+   "reason": "Template NSImage helper for AppKit surfaces, not a drawn component."
+  },
+  {
+   "swiftType": "TranscriberMenuPanelWindow",
+   "file": "transcriber-menu-panel.swift",
+   "reason": "The borderless non-activating window every floating Menu panel draws in, not a component of its own."
+  },
+  {
+   "swiftType": "TranscriberMenuPanelHost",
+   "file": "transcriber-menu-panel.swift",
+   "reason": "The floating host that presents a Menu panel request and routes its keys and close triggers."
+  },
+  {
+   "swiftType": "TranscriberMenuPanelHostedView",
+   "file": "transcriber-menu-panel.swift",
+   "reason": "The SwiftUI content wrapper inside the floating Menu panel host."
+  },
+  {
+   "swiftType": "TranscriberMenuPanelAccessibilityView",
+   "file": "transcriber-menu-panel.swift",
+   "reason": "The AppKit accessibility bridge that gives the hosted Menu panel real menu roles."
+  },
+  {
+   "swiftType": "TranscriberAccessibilityMenuItem",
+   "file": "transcriber-menu-panel.swift",
+   "reason": "One menu item in the AppKit accessibility tree of a Menu panel."
+  },
+  {
+   "swiftType": "TranscriberMenuAnchorReader",
+   "file": "transcriber-menu-panel.swift",
+   "reason": "A background anchor reader that reports a trigger's live screen frame."
+  },
+  {
+   "swiftType": "TranscriberMenuAnchorModel",
+   "file": "transcriber-menu-panel.swift",
+   "reason": "The stored screen frame of a trigger, read when a panel opens."
+  },
+  {
+   "swiftType": "TranscriberFloatingPanelSurface",
+   "file": "transcriber-custom-panel.swift",
+   "reason": "The shared Menu panel drawn surface around custom panel content, not a standalone component."
+  },
+  {
+   "swiftType": "TranscriberCustomPanelHost",
+   "file": "transcriber-custom-panel.swift",
+   "reason": "The floating host for custom picker content on the Menu panel surface."
+  },
+  {
+   "swiftType": "TranscriberDatePanelHost",
+   "file": "transcriber-date-field.swift",
+   "reason": "The floating host for the date field's calendar panel."
+  },
+  {
+   "swiftType": "TranscriberFolderSections",
+   "file": "transcriber-folder-sections.swift",
+   "reason": "The shared folder list builder used by every folder picker, a value builder not a view."
+  },
+  {
+   "swiftType": "TranscriberButtonChrome",
+   "file": "design-system/atoms/transcriber-button-style.swift",
+   "reason": "the shared button chrome view behind the button styles"
+  },
+  {
+   "swiftType": "TranscriberPlayerButtonStyle",
+   "file": "design-system/atoms/transcriber-icon-button.swift",
+   "reason": "the circular media play button used by player controls"
+  },
+  {
+   "swiftType": "TranscriberUnderlineTabButtonStyle",
+   "file": "design-system/atoms/transcriber-screen-control-styles.swift",
+   "reason": "screen chrome style for underline tabs"
+  },
+  {
+   "swiftType": "TranscriberTriggerButtonStyle",
+   "file": "design-system/atoms/transcriber-screen-control-styles.swift",
+   "reason": "screen chrome style for menu panel triggers"
+  },
+  {
+   "swiftType": "TranscriberActionPanelEmpty",
+   "file": "design-system/organisms/transcriber-action-panel.swift",
+   "reason": "menu panel empty state part"
+  },
+  {
+   "swiftType": "TranscriberTextAreaChrome",
+   "file": "transcriber-form-parts.swift",
+   "reason": "text area field chrome"
+  },
+  {
+   "swiftType": "TranscriberPanelButton",
+   "file": "transcriber-item-context-menu.swift",
+   "reason": "anchored menu panel button trigger"
+  },
+  {
+   "swiftType": "TranscriberMenuFieldLabel",
+   "file": "transcriber-item-context-menu.swift",
+   "reason": "menu field trigger label"
+  },
+  {
+   "swiftType": "TranscriberMenuChipLabel",
+   "file": "transcriber-item-context-menu.swift",
+   "reason": "menu chip trigger label"
+  },
+  {
+   "swiftType": "TranscriberMenuIconLabel",
+   "file": "transcriber-item-context-menu.swift",
+   "reason": "menu icon trigger label"
+  },
+  {
+   "swiftType": "TranscriberReorderableRow",
+   "file": "transcriber-list-components.swift",
+   "reason": "reorderable settings row container"
+  },
+  {
+   "swiftType": "TranscriberSidePanel",
+   "file": "transcriber-side-panel.swift",
+   "reason": "chat side panel host"
+  }
+ ]
 }

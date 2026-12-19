@@ -313,7 +313,7 @@ readonly TEST_FILTERS=(
   TranscriberActionPanelStateTests
   MeetingsListGapTests
   MeetingsPreviewCopyTests
-  MeetingsColumnWidthTests
+  MeetingPageTests
   MeetingsFiguresLineTests
   MeetingsActivityScopeTests
   MeetingsActivityActionTests

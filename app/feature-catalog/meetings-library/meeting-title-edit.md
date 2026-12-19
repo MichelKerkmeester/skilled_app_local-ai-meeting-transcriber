@@ -35,7 +35,7 @@ A title wider than its column scrolls while the pointer rests on it. Reduce Moti
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 3031: MarqueeTitleTextField shows and edits the title, in the header and in the compact header |
+| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 3826: MarqueeTitleTextField shows and edits the title, in the header and in the compact header |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `updateMeetingTitle` writes the new name while `cacheMeetingTitle` holds the pending text |
 
 ### Validation And Tests
