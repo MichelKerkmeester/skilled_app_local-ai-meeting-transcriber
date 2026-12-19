@@ -170,14 +170,14 @@ struct ActivityRowView: View {
                 if let count = row.fixedMatchCount, count > 0 {
                     // The fixed trailing column keeps every app chip still while the count
                     // changes from "1 match" to "12 matches".
-                    Text(ActivityListLogic.matchCountLabel(count))
+                    Text(TranscriberMatchCount.label(count))
                         .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.listAsh)
                         .monospacedDigit()
                         .lineLimit(1)
                         .frame(width: rem(ActivityListLogic.matchCountColumnWidth), alignment: .trailing)
                         .padding(.trailing, TranscriberTheme.spacing8)
-                        .accessibilityLabel(ActivityListLogic.matchCountLabel(count))
+                        .accessibilityLabel(TranscriberMatchCount.label(count))
                 }
             }
             .transcriberItemContextMenu(

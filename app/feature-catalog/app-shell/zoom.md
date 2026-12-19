@@ -73,7 +73,7 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 | `transcriber-native/sources/transcriber-native-app/feedback-capture-window-controller.swift` | Handler | line 18: initialContentSize opens the Vidshot captures window at its zoomed design size |
 | `transcriber-native/sources/transcriber-native-app/granola-import-view.swift` | Handler | line 153: guideLayout widens the Granola guide with the level and scrolls it when the sheet is narrower |
 | `transcriber-native/sources/transcriber-native-app/time-turner-focus-presenter.swift` | Handler | line 135: reflow resizes an open focus viewer after a zoom without rebuilding it |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 314: pinnedFooterMinimumHeight is the column height below which the sidebar scrolls as one |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 313: pinnedFooterMinimumHeight is the column height below which the sidebar scrolls as one |
 | `ai-elements-swift/sources/ai-elements-swift/ai-elements-theme.swift` | Shared | line 26: metric maps a design size of the message bubble to the host's zoomed size |
 | `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | TranscriberMetrics scales the type, spacing, corner, control-height and icon tokens by the zoom factor |
 | `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | controlSize steps a native control through the control sizes |

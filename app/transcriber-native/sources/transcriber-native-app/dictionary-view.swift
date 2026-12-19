@@ -327,7 +327,7 @@ struct DictionaryView: View {
         GeometryReader { proxy in
             // The check gutter is reserved in every row and the header, so entering bulk
             // selection never shifts the first two columns.
-            let marksWidth = DictionaryTable.selectionGutter(showsMarks: !state.marked.isEmpty)
+            let marksWidth = DictionaryTable.selectionGutter
             let layout = TranscriberInlineTableLayout.layout(
                 DictionaryTable.columns,
                 tableWidth: max(proxy.size.width - rem(12) - marksWidth, 0),
@@ -1505,7 +1505,7 @@ struct DictionaryMatchCell: View {
         .help(DictionaryListLogic.matchTermExplanation)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Match")
-        .accessibilityValue("\(DictionaryListLogic.percentLabel(threshold)), \(DictionaryListLogic.bandChip(for: threshold))")
+        .accessibilityValue("\(spec.percent), \(spec.band)")
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: onStep(1)
@@ -1529,32 +1529,8 @@ struct DictionaryTagsCell: View {
     var body: some View {
         Group {
             switch DictionaryListLogic.tagCell(tags: tags) {
-            case .countButton(let label):
-                HStack {
-                    Button(action: onOpen) {
-                        HStack(spacing: TranscriberTheme.spacing4) {
-                            Text(label)
-                                .font(TranscriberTheme.captionMedium())
-                                .foregroundStyle(TranscriberTheme.textPrimary)
-                                .lineLimit(1)
-                            TranscriberTheme.menuLabelSymbol("chevron.down", ink: TranscriberTheme.textSecondary)
-                        }
-                        .padding(.horizontal, TranscriberTheme.spacing6)
-                        .frame(minHeight: rem(22))
-                        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                                .allowsHitTesting(false)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.transcriber(.quiet))
-                    .help("Show all \(tags.count) tags")
-                    .accessibilityLabel(label)
-                    .accessibilityHint("Opens the full tag names")
-                    Spacer(minLength: 0)
-                }
+            case .countButton:
+                TranscriberTagGroup(tags: tags.map { TranscriberTagGroup.Tag(id: $0, label: $0) }, onOpen: onOpen)
             case .chips(let shown):
                 TranscriberTagGroup(
                     title: tags.isEmpty ? "No tags" : "Tags \(tags.joined(separator: ", "))",
@@ -1576,7 +1552,7 @@ struct DictionaryTagsCell: View {
 // MARK: - 13. NEW WORD ROW
 /// The row pinned above the first word: an always-ready field for the next word and its
 /// replacement. Return adds the word and keeps the row ready, Command-N focuses it.
-private struct DictionaryNewWordRow: View {
+struct DictionaryNewWordRow: View {
     let layout: TranscriberTableColumnLayout<DictionarySortKey>
     let leadingInset: CGFloat
     @Binding var draft: DictionaryEditDraft
