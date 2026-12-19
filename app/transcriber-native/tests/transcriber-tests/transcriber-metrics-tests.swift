@@ -100,6 +100,8 @@ struct TranscriberMetricsTests {
         #expect(metrics.title1() == TranscriberTheme.unscaledFont(size: 24, weight: .medium, design: .default))
         #expect(metrics.metadata() == TranscriberTheme.unscaledFont(size: 11, weight: .medium, design: .default))
         #expect(metrics.font(size: 12, design: .monospaced) == Font.system(size: 12, weight: .regular, design: .monospaced))
+        #expect(metrics.inlineCode() == Font.system(size: 14, weight: .regular, design: .monospaced))
+        #expect(TranscriberMetrics(factor: 2).inlineCode() == TranscriberTheme.unscaledFont(size: 28, weight: .regular, design: .monospaced))
         #expect(TranscriberMetrics(factor: 2).body() == TranscriberTheme.unscaledFont(size: 28, weight: .regular, design: .default))
         #expect(TranscriberMetrics(factor: 2).body() != metrics.body())
     }

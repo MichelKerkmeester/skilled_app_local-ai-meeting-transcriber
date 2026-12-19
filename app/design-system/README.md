@@ -51,7 +51,8 @@ Inter is the app-wide text family, as the Raycast Style Reference sets it.
 Use `TranscriberTheme.font` and semantic typography helpers in SwiftUI; use
 `AppFonts` in AppKit. This includes onboarding, chat, settings and auxiliary
 surfaces. Phosphor icons draw as SwiftUI vectors through `TranscriberIcon` and its stored-name
-wrapper `TranscriberStoredIcon`; code retains a system monospaced font. The bundled regular,
+wrapper `TranscriberStoredIcon`; code retains a system monospaced font, and rendered answers draw
+inline code through the 14 point monospaced `inlineCode` role. The bundled regular,
 medium, semibold, bold, italic and bold italic faces use shared registration and caching,
 never per-render I/O.
 
