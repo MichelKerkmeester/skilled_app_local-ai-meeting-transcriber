@@ -7,7 +7,7 @@ import Testing
 @testable import TranscriberNativeApp
 
 /// The molecule layer contract: one shared pane header, notice, row, section header, search bar,
-/// scope chip, menu label, empty state and settings row, each in the molecules folder with a page.
+/// scope chip, menu label and empty state, each in the molecules folder with a page.
 @Suite("Design system molecules")
 struct DesignSystemMoleculeTests {
     static var repoApp: URL {
@@ -28,7 +28,7 @@ struct DesignSystemMoleculeTests {
         for name in [
             "transcriber-list-row.swift", "transcriber-section-header.swift", "transcriber-pane-header.swift",
             "transcriber-search-bar.swift", "transcriber-scope-chip.swift", "transcriber-menu-label.swift",
-            "transcriber-notice.swift", "transcriber-empty-state.swift", "transcriber-setting-row.swift",
+            "transcriber-notice.swift", "transcriber-empty-state.swift",
         ] {
             #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path), "\(name)")
         }

@@ -112,6 +112,7 @@ struct TranscriberZoomGlobalTests {
         let tokens: [(String, () -> CGFloat, CGFloat)] = [
             ("pageTop", { TranscriberTheme.pageTop }, 8), ("pageInset", { TranscriberTheme.pageInset }, 32),
             ("readingWidth", { TranscriberTheme.readingWidth }, 720),
+            ("spacing2", { TranscriberTheme.spacing2 }, 2),
             ("spacing4", { TranscriberTheme.spacing4 }, 4), ("spacing8", { TranscriberTheme.spacing8 }, 8),
             ("spacing12", { TranscriberTheme.spacing12 }, 12), ("spacing16", { TranscriberTheme.spacing16 }, 16),
             ("spacing20", { TranscriberTheme.spacing20 }, 20), ("spacing24", { TranscriberTheme.spacing24 }, 24),

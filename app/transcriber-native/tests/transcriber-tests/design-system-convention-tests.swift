@@ -145,13 +145,13 @@ struct DesignSystemConventionTests {
         AllowlistEntry(rule: "plain", file: "meeting-speaker-assignment-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
         AllowlistEntry(rule: "plain", file: "meeting-templates-manager-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
         AllowlistEntry(rule: "plain", file: "meeting-templates-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
-        AllowlistEntry(rule: "plain", file: "design-system/molecules/transcriber-date-field.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/transcriber-date-field.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/transcriber-form-parts.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "design-system/molecules/transcriber-person-card.swift", reason: "chromeless hit area on the person card trigger that draws its own ring"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/transcriber-person-card.swift", reason: "chromeless hit area on the person card trigger that draws its own ring"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/transcriber-search-bar.swift", reason: "chromeless hit area on the search clear button that draws its own hover glyph"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/transcriber-section-header.swift", reason: "chromeless hit area on the disclosure header that draws its own chevron"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/transcriber-segmented-control.swift", reason: "chromeless hit area on a custom segmented control that draws its own track and indicator"),
-        AllowlistEntry(rule: "plain", file: "design-system/molecules/transcriber-side-panel.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/transcriber-side-panel.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/transcriber-toolbar-tabs.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "design-system/organisms/meetings-folder-browser.swift", reason: "chromeless hit area inside a custom table or row cell"),
         AllowlistEntry(rule: "plain", file: "design-system/organisms/transcriber-action-panel.swift", reason: "chromeless hit area inside the shared action panel rows and tip"),
@@ -242,8 +242,8 @@ struct DesignSystemConventionTests {
         let baseline = try Self.loadBaseline()
         let counts = try Self.scan(sources)
         for path in [
-            "design-system/atoms/transcriber-sort-chip.swift",
-            "design-system/molecules/transcriber-date-field.swift",
+            "design-system/organisms/transcriber-sort-chip.swift",
+            "design-system/organisms/transcriber-date-field.swift",
             "design-system/organisms/transcriber-editable-table.swift",
         ] {
             #expect(sources[path] != nil, "\(path) left the scan")

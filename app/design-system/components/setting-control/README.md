@@ -26,4 +26,4 @@ Swift: `TranscriberSettingControl(controller:id:)` in `transcriber-setting-contr
 
 ## Source
 
-- [`transcriber-setting-control.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-setting-control.swift)
+- [`transcriber-setting-control.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-setting-control.swift)

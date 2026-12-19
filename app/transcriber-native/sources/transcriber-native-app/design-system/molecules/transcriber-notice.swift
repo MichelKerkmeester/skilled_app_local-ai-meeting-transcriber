@@ -146,7 +146,7 @@ struct TranscriberNotice: View {
             TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state)
                 .foregroundStyle(ink)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: rem(2)) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                 if let title {
                     Text(title)
                         .font(TranscriberTheme.captionMedium())

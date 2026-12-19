@@ -1,1 +1,1 @@
-../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-sort-chip.swift
+../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-sort-chip.swift

@@ -25,4 +25,4 @@ Swift: `TranscriberCalendarPanelView(...)` in `transcriber-date-field.swift`.
 
 ## Source
 
-- [`transcriber-date-field.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-date-field.swift)
+- [`transcriber-date-field.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-date-field.swift)

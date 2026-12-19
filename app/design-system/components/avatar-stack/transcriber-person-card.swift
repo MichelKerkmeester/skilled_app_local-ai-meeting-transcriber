@@ -1,1 +1,1 @@
-../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-person-card.swift
+../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-person-card.swift

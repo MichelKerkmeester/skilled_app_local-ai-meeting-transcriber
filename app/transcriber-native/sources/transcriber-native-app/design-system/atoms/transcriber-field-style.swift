@@ -39,7 +39,7 @@ enum TranscriberFieldStyle {
     static func edges(chrome: Chrome, isFocused: Bool, isInvalid: Bool) -> [(color: Color, width: CGFloat)] {
         guard let base = edge(chrome: chrome, isFocused: isFocused, isInvalid: isInvalid) else { return [] }
         if chrome == .boxed, isFocused, isInvalid {
-            return [(TranscriberTheme.destructiveText, 1), base]
+            return [(TranscriberTheme.destructiveText, TranscriberTheme.hairline), base]
         }
         return [base]
     }
@@ -56,7 +56,6 @@ enum TranscriberFieldValidation {
 
     static let playbackSpeedInvalid = "Enter a number without the x, such as 1.25."
     static let draftNotesInvalid = "Write at least one line before saving."
-    static let playbackSpeedCorrected = "Playback speed is 1.25×."
     static let draftNotesCorrected = "Ready to save."
 
     /// Validates a numeric playback speed written without the x suffix, keeping trailing

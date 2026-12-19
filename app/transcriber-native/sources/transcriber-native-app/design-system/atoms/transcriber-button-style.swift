@@ -188,7 +188,7 @@ struct TranscriberButtonChrome: View {
                     }
                     .allowsHitTesting(false)
                 } else if !isStyleEnabled {
-                    shape.strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
+                    shape.strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                         .allowsHitTesting(false)
                 } else if bordered {
                     shape.strokeBorder(

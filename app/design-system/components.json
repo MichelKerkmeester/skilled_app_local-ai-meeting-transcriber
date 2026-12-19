@@ -689,7 +689,7 @@
       "name": "Setting control",
       "tier": 1,
       "swiftType": "TranscriberSettingControl",
-      "file": "design-system/molecules/transcriber-setting-control.swift",
+      "file": "design-system/organisms/transcriber-setting-control.swift",
       "axes": [],
       "slots": [
         "control",
@@ -1056,7 +1056,7 @@
       "name": "Sort chip",
       "tier": 1,
       "swiftType": "TranscriberSortChip",
-      "file": "design-system/atoms/transcriber-sort-chip.swift",
+      "file": "design-system/organisms/transcriber-sort-chip.swift",
       "axes": [],
       "slots": [
         "icon",
@@ -1187,7 +1187,7 @@
       "name": "Avatar stack",
       "tier": 1,
       "swiftType": "TranscriberAvatarStack",
-      "file": "design-system/molecules/transcriber-person-card.swift",
+      "file": "design-system/organisms/transcriber-person-card.swift",
       "axes": [],
       "slots": [
         "avatar",
@@ -1209,7 +1209,7 @@
       "name": "Person card",
       "tier": 2,
       "swiftType": "TranscriberPersonCard",
-      "file": "design-system/molecules/transcriber-person-card.swift",
+      "file": "design-system/organisms/transcriber-person-card.swift",
       "axes": [
         {
           "property": "trigger",
@@ -1269,7 +1269,7 @@
       "name": "Date field",
       "tier": 2,
       "swiftType": "TranscriberDateField",
-      "file": "design-system/molecules/transcriber-date-field.swift",
+      "file": "design-system/organisms/transcriber-date-field.swift",
       "axes": [],
       "slots": [
         "date text",
@@ -1302,7 +1302,7 @@
       "name": "Calendar",
       "tier": 2,
       "swiftType": "TranscriberCalendarPanelView",
-      "file": "design-system/molecules/transcriber-date-field.swift",
+      "file": "design-system/organisms/transcriber-date-field.swift",
       "axes": [],
       "slots": [
         "month header",
@@ -1479,7 +1479,7 @@
       "name": "Side panel",
       "tier": 1,
       "swiftType": "TranscriberSidePanel",
-      "file": "design-system/molecules/transcriber-side-panel.swift",
+      "file": "design-system/organisms/transcriber-side-panel.swift",
       "axes": [],
       "slots": [
         "title",
