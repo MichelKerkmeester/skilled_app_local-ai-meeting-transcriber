@@ -41,8 +41,8 @@ Creativity sets the request temperature only where `ChatCreativityPolicy` allows
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/chat-model-catalog.swift` | Shared | line 81: ChatModelCatalog lists the models, names and badges, and ChatRequestOverlay builds a chat request |
-| `transcriber-native/sources/transcriber-native-app/chat-model-picker.swift` | Handler | line 38: ChatModelPickerSections builds the picker rows, keys and the model settings page |
-| `transcriber-native/sources/transcriber-native-app/chat-settings-inspector.swift` | Handler | line 16: ChatSettingsInspector holds the chat settings panel |
+| `transcriber-native/sources/transcriber-native-app/chat-model-picker.swift` | Handler | line 39: ChatModelPickerSections builds the picker rows, keys and the model settings page |
+| `transcriber-native/sources/transcriber-native-app/chat-settings-inspector.swift` | Handler | line 17: ChatSettingsInspector holds the chat settings panel |
 | `transcriber-native/sources/transcriber-native-app/meeting-chat-view.swift` | Handler | Shows the model chip, opens the picker and the panel and sends with the chat's settings |
 | `transcriber-native/sources/transcriber-native-app/meeting-chat-coordinator.swift` | Handler | Stores a chat's settings, and a new chat's on its first send |
 | `transcriber-native/sources/transcriber-core/meeting-chat-models.swift` | Shared | `MeetingChatSettings` holds one chat's settings |
