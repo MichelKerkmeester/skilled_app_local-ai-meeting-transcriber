@@ -105,7 +105,7 @@ struct DesignTokenExportTests {
             ("onSuccess", TranscriberTheme.onSuccess), ("joinAction", TranscriberTheme.joinAction),
             ("joinActionSecondary", TranscriberTheme.joinActionSecondary), ("onJoinAction", TranscriberTheme.onJoinAction),
             ("destructiveText", TranscriberTheme.destructiveText), ("successText", TranscriberTheme.successText),
-            ("warningText", TranscriberTheme.warningText),
+            ("warningText", TranscriberTheme.warningText), ("shadow", TranscriberTheme.shadow),
         ]
     }
 
