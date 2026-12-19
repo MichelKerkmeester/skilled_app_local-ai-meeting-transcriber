@@ -109,7 +109,7 @@ struct TargetApplicationFilterMenu: View {
     private var quietMenu: some View {
         TranscriberMenuTrigger(itemID: "target-app-filter-quiet", title: "Destination application filter",
                           sections: sections, keepsSectionTitles: true, help: helpText, variant: .list) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 if let selection {
                     TargetApplicationIconView(
                         appName: selection.name,
@@ -117,18 +117,18 @@ struct TargetApplicationFilterMenu: View {
                         size: rem(16)
                     )
                     Text(selection.name)
-                        .font(TranscriberTheme.font(size: 11, weight: .medium))
+                        .font(TranscriberTheme.metadata())
                         .lineLimit(1)
                 } else {
                     TranscriberTheme.menuLabelSymbol("square.grid.2x2")
-                        .font(.system(size: rem(11)))
+                        .font(TranscriberTheme.symbolFont(size: TargetApplicationIconMetrics.filterSymbolSize))
                     Text("Apps")
-                        .font(TranscriberTheme.font(size: 11, weight: .medium))
+                        .font(TranscriberTheme.metadata())
                 }
             }
             .foregroundStyle(selection == nil ? TranscriberTheme.textTertiary : TranscriberTheme.accentText)
-            .padding(.horizontal, rem(8))
-            .padding(.vertical, rem(4))
+            .padding(.horizontal, TranscriberTheme.spacing8)
+            .padding(.vertical, TranscriberTheme.spacing4)
             .background(selection == nil ? Color.clear : TranscriberTheme.accent.opacity(TranscriberTheme.opacitySubtle))
             .clipShape(Capsule())
             .fixedSize()
@@ -137,4 +137,11 @@ struct TargetApplicationFilterMenu: View {
         .accessibilityLabel("Destination application filter")
         .accessibilityValue(selection?.name ?? "All apps")
     }
+}
+
+// MARK: - TARGET APPLICATION ICON VIEW METRICS
+/// Local metrics for the destination application filter. The theme applies the window zoom when
+/// it reads a length.
+private enum TargetApplicationIconMetrics {
+    static var filterSymbolSize: CGFloat { rem(11) }
 }
