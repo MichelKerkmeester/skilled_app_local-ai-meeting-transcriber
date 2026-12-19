@@ -102,8 +102,8 @@ The tree shows the main entries. The folder holds more files than it lists.
 | `design-system/tokens/transcriber-palette.swift` | Defines `TranscriberPalette`, the raw values the semantic roles read. |
 | `design-system/tokens/transcriber-theme.swift` | Defines `TranscriberTheme` colors, chart roles and text styles, `TranscriberChartMotion` and `TranscriberChartMetrics` for the bklit chart motion and geometry, plus the one dark appearance name. |
 | `design-system/molecules/transcriber-stat-strip.swift` | Defines `TranscriberStatStrip`, the period cells and the inline All time strip. |
-| `design-system/molecules/transcriber-flow-layout.swift` | Defines `WordFlowLayout`, the wrapping flow layout for word and filter chips. |
-| `design-system/molecules/transcriber-date-formatting.swift` | Defines `TranscriberDateFormatting`, the shared month, weekday, duration and day text rules. |
+| `transcriber-flow-layout.swift` | Defines `TranscriberWordFlowLayout`, the wrapping flow layout for word and filter chips. |
+| `transcriber-date-formatting.swift` | Defines `TranscriberDateFormatting`, the shared month, weekday, duration and day text rules. |
 | `design-system/organisms/transcriber-bar-chart.swift` | Defines `TranscriberBarChart` and `TranscriberBarChartLogic`, the shared bar chart with aggregation, domain, ticks, hover and morph. |
 | `design-system/organisms/transcriber-calendar-heatmap.swift` | Defines `TranscriberCalendarHeatmap`, `TranscriberCalendarHeatmapLogic` and `TranscriberCalendarHeatmapLegend`, the numbered calendar heatmap. |
 | `transcriber-page-layout.swift` | Defines `PageTitle`, `PageHeader` and `transcriberPage`, the shared page column. |
