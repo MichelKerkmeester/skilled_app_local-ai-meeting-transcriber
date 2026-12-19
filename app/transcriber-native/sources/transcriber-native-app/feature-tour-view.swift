@@ -239,20 +239,20 @@ struct FeatureTourOverlay: View {
                         .position(x: rect.midX, y: rect.midY)
                 }
 
-                FeatureTourDimmingShape(spotlight: expandedSpotlight, cornerRadius: rem(10))
+                FeatureTourDimmingShape(spotlight: expandedSpotlight, cornerRadius: FeatureTourViewMetrics.spotlightCorner)
                     .fill(
-                        Color.black.opacity(TranscriberTheme.opacityHeavy),
+                        TranscriberTheme.shadow.opacity(TranscriberTheme.opacityHeavy),
                         style: FillStyle(eoFill: true, antialiased: true)
                     )
                     .allowsHitTesting(false)
 
-                RoundedRectangle(cornerRadius: rem(10))
+                RoundedRectangle(cornerRadius: FeatureTourViewMetrics.spotlightCorner)
                     .stroke(TranscriberTheme.accent, lineWidth: rem(2))
                     .frame(width: expandedSpotlight.width, height: expandedSpotlight.height)
                     .position(x: expandedSpotlight.midX, y: expandedSpotlight.midY)
                     .allowsHitTesting(false)
             } else {
-                Color.black.opacity(TranscriberTheme.opacityHeavy)
+                TranscriberTheme.shadow.opacity(TranscriberTheme.opacityHeavy)
                     .contentShape(Rectangle())
                     .onTapGesture {}
             }
@@ -284,16 +284,16 @@ struct FeatureTourOverlay: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
                 FeatureTourIconView(icon: step.icon)
-                    .font(.system(size: rem(19), weight: .semibold))
+                    .font(TranscriberTheme.font(size: FeatureTourViewMetrics.calloutIconSize, weight: .semibold))
                     .foregroundStyle(TranscriberTheme.accentText)
                     .frame(width: rem(24), height: rem(24))
 
-                VStack(alignment: .leading, spacing: rem(6)) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                     Text(step.eyebrow)
-                        .font(TranscriberTheme.font(size: 11, weight: .medium))
+                        .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.accentText)
                     Text(step.title)
-                        .font(TranscriberTheme.font(size: 18, weight: .bold))
+                        .font(TranscriberTheme.title3Semibold())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -331,7 +331,7 @@ struct FeatureTourOverlay: View {
                 if stepIndex > 0 {
                     Button(action: onBack) {
                         Label { Text("Back") } icon: { TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphMedium) }
-                            .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                            .font(TranscriberTheme.captionSemibold())
                             .padding(.horizontal, TranscriberTheme.spacing12)
                             .frame(minHeight: rem(28))
                     }
@@ -340,7 +340,7 @@ struct FeatureTourOverlay: View {
 
                 Button(action: onNext) {
                     Label { Text(stepIndex == tour.steps.count - 1 ? "Done" : "Next") } icon: { TranscriberIcon((stepIndex == tour.steps.count - 1) ? .check : .caretRight, size: TranscriberTheme.glyphMedium) }
-                    .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                    .font(TranscriberTheme.captionSemibold())
                     .padding(.horizontal, TranscriberTheme.spacing12)
                     .frame(minHeight: rem(28))
                 }
@@ -349,12 +349,12 @@ struct FeatureTourOverlay: View {
         }
         .padding(TranscriberTheme.spacing20)
         .background(TranscriberTheme.backgroundRaised)
-        .clipShape(RoundedRectangle(cornerRadius: rem(8)))
+        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .overlay(
-            RoundedRectangle(cornerRadius: rem(8))
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
                 .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
         )
-        .shadow(color: Color.black.opacity(TranscriberTheme.opacityMedium), radius: rem(24), x: 0, y: rem(12))
+        .shadow(color: TranscriberTheme.shadow.opacity(TranscriberTheme.opacityMedium), radius: rem(24), x: 0, y: rem(12))
     }
 
     private var calloutPosition: CGPoint {
@@ -397,7 +397,7 @@ struct FeatureTourInvitationView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(TranscriberTheme.opacityStrong)
+            TranscriberTheme.shadow.opacity(TranscriberTheme.opacityStrong)
                 .contentShape(Rectangle())
 
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
@@ -406,12 +406,12 @@ struct FeatureTourInvitationView: View {
                         .foregroundStyle(TranscriberTheme.accentText)
                         .frame(width: rem(26), height: rem(26))
 
-                    VStack(alignment: .leading, spacing: rem(6)) {
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                         Text("SKILLED TRANSCRIBER \(tour.displayVersion)")
-                            .font(TranscriberTheme.font(size: 11, weight: .medium))
+                            .font(TranscriberTheme.metadata())
                             .foregroundStyle(TranscriberTheme.accentText)
                         Text("Want a quick tour of what’s new?")
-                            .font(TranscriberTheme.font(size: 21, weight: .bold))
+                            .font(TranscriberTheme.font(size: FeatureTourViewMetrics.invitationTitleSize, weight: .bold))
                             .foregroundStyle(TranscriberTheme.textPrimary)
                     }
 
@@ -437,14 +437,14 @@ struct FeatureTourInvitationView: View {
                     Spacer()
                     Button(action: onSkip) {
                         Text("Skip")
-                            .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                            .font(TranscriberTheme.captionSemibold())
                             .padding(.horizontal, TranscriberTheme.spacing12)
                             .frame(minHeight: rem(28))
                     }
                     .buttonStyle(.transcriber(.secondary))
                     Button(action: onAccept) {
                         Label { Text("Take the Tour") } icon: { TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphMedium) }
-                            .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                            .font(TranscriberTheme.captionSemibold())
                             .padding(.horizontal, TranscriberTheme.spacing12)
                             .frame(minHeight: rem(28))
                     }
@@ -454,12 +454,12 @@ struct FeatureTourInvitationView: View {
             .padding(TranscriberTheme.spacing24)
             .frame(width: rem(460))
             .background(TranscriberTheme.backgroundRaised)
-            .clipShape(RoundedRectangle(cornerRadius: rem(8)))
+            .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             .overlay(
-                RoundedRectangle(cornerRadius: rem(8))
+                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
                     .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
             )
-            .shadow(color: Color.black.opacity(TranscriberTheme.opacityMedium), radius: rem(28), x: 0, y: rem(14))
+            .shadow(color: TranscriberTheme.shadow.opacity(TranscriberTheme.opacityMedium), radius: rem(28), x: 0, y: rem(14))
         }
     }
 }
@@ -477,4 +477,14 @@ struct FeatureTourDimmingShape: Shape {
         )
         return path
     }
+}
+
+// MARK: - 13. FEATURE TOUR METRICS
+/// Sizes and the spotlight corner for the tour callout and invitation. The theme applies the
+/// window zoom when it builds a font or reads a length.
+private enum FeatureTourViewMetrics {
+    static let calloutIconSize: CGFloat = 19
+    static let invitationTitleSize: CGFloat = 21
+
+    static var spotlightCorner: CGFloat { rem(10) }
 }
