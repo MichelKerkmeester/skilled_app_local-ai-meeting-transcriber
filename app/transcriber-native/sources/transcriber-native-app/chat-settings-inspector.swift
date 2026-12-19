@@ -85,7 +85,7 @@ struct ChatSettingsInspector: View {
     // MARK: - 3. PARTS
     private var contextBlock: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            TranscriberFormSectionHeader("Meeting context", help: "Which meetings this chat answers from.")
+            TranscriberFormSectionHeader("Meeting context")
             Button(action: onChooseScope) { TranscriberMenuFieldLabel(glyph: "calendar", text: scopeLabel) }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Meeting context, " + scopeLabel)
