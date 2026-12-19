@@ -112,7 +112,7 @@ struct CalendarAccessControl: View {
     @State private var permission = CalendarPermissionState()
 
     var body: some View {
-        VStack(spacing: rem(8)) {
+        VStack(spacing: TranscriberTheme.spacing8) {
             if permission.granted {
                 Label { Text("Calendar access allowed") } icon: { TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state) }
                     .foregroundStyle(TranscriberTheme.successText)
@@ -129,7 +129,7 @@ struct CalendarAccessControl: View {
                     }
                 } label: {
                     Text(permission.requesting ? "Requesting access…" : (permission.canRequest ? "Allow Calendar Access" : "Open Calendar Privacy Settings…"))
-                        .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                        .font(TranscriberTheme.captionSemibold())
                         .padding(.horizontal, TranscriberTheme.spacing12)
                         .frame(minHeight: rem(28))
                 }
