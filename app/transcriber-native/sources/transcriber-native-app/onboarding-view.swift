@@ -7,97 +7,7 @@ import ApplicationServices
 import SwiftUI
 import TranscriberCore
 
-// MARK: - 1. SCREEN METRICS AND TYPE
-private enum OnboardingType {
-    static let fieldLabel: CGFloat = 12
-    static let fieldValue: CGFloat = 14
-    static let sectionTitle: CGFloat = 14
-    static let caption: CGFloat = 12
-    static let captionMedium: CGFloat = 12
-    static let cardTitle: CGFloat = 14
-    static let cardSubtitle: CGFloat = 12
-    static let cardGlyph: CGFloat = 20
-    static let checkbox: CGFloat = 15
-    static let checkboxCheck: CGFloat = 13
-    static let modelName: CGFloat = 14
-    static let modelSize: CGFloat = 12
-    static let modelFeature: CGFloat = 13
-    static let downloadTitle: CGFloat = 14
-    static let downloadDetail: CGFloat = 12
-    static let downloadNote: CGFloat = 13
-    static let recorderLabel: CGFloat = 12
-    static let keyName: CGFloat = 20
-    static let releaseLine: CGFloat = 13
-    static let supportedTitle: CGFloat = 12
-    static let chipText: CGFloat = 12
-    static let transcript: CGFloat = 20
-    static let statusLabel: CGFloat = 13
-    static let timer: CGFloat = 12
-    static let noticeLine: CGFloat = 12
-    static let quickHeader: CGFloat = 12
-    static let statusLine: CGFloat = 12
-}
-
-private enum OnboardingLayout {
-    static let headerToContent: CGFloat = 32
-    static let fieldLabelGap: CGFloat = 8
-    static let fieldHeight: CGFloat = 36
-    static let fieldSymbolSize: CGFloat = 18
-    static let fieldPadding: CGFloat = 12
-    static let fieldSpacing: CGFloat = 8
-    static let fieldToSection: CGFloat = 24
-    static let sectionHeaderGap: CGFloat = 12
-    static let cardVerticalPadding: CGFloat = 14
-    static let cardInnerGap: CGFloat = 12
-    static let cardTopRowSpacing: CGFloat = 8
-    static let checkboxCorner: CGFloat = 5
-    static let modelCardPadding: CGFloat = 16
-    static let modelHeaderGap: CGFloat = 20
-    static let modelFeatureGap: CGFloat = 8
-    static let modelBottomGap: CGFloat = 16
-    static let modelBadgeGap: CGFloat = 2
-    static let radioSize: CGFloat = 14
-    static let radioDotSize: CGFloat = 8
-    static let downloadGap: CGFloat = 12
-    static let downloadTrackHeight: CGFloat = 6
-    static let downloadDetailsGap: CGFloat = 8
-    static let downloadNoteGap: CGFloat = 20
-    static let pauseGlyphSize: CGFloat = 14
-    static let downloadGlyphSize: CGFloat = 18
-    static let recorderPadding: CGFloat = 20
-    static let recorderTopGap: CGFloat = 32
-    static let recorderCapsGap: CGFloat = 24
-    static let recorderKeyNameGap: CGFloat = 6
-    static let recorderToSupported: CGFloat = 24
-    static let supportedChipsGap: CGFloat = 10
-    static let supportedChipSpacing: CGFloat = 8
-    static let dotSize: CGFloat = 7
-    static let statusDotSpacing: CGFloat = 8
-    static let permissionRowHeight: CGFloat = 64
-    static let meetingCardHeight: CGFloat = 68
-    static let meetingHeadingGap: CGFloat = 24
-    static let meetingCardGap: CGFloat = 12
-    static let meetingIconSize: CGFloat = 20
-    static let meetingVerticalPadding: CGFloat = 2
-    static let meetingIconGap: CGFloat = 12
-    static let practicePadding: CGFloat = 24
-    static let practiceTopGap: CGFloat = 24
-    static let practiceDividerGap: CGFloat = 20
-    static let practiceTranscriptGap: CGFloat = 24
-    static let practiceNoticeGap: CGFloat = 16
-    static let waveformHeight: CGFloat = 64
-    static let waveformBarWidth: CGFloat = 3
-    static let waveformPitch: CGFloat = 5
-    static let waveformCorner: CGFloat = 1.5
-    static let waveformMinHeight: CGFloat = 3
-    static let practiceNoteGap: CGFloat = 6
-    static let practiceLineHeight: CGFloat = 26
-    static let quickHeaderGap: CGFloat = 12
-    static let readyGap: CGFloat = 20
-    static let readyIconSize: CGFloat = 16
-}
-
-// MARK: - 2. ONBOARDING VIEW
+// MARK: - 1. ONBOARDING VIEW
 struct OnboardingView: View {
     let controller: TranscriberController
     let appState: AppState
@@ -337,7 +247,7 @@ struct OnboardingView: View {
                 stepArea
                 footerBar
             }
-            .frame(width: rem(OnboardingSetupMetrics.contentColumnWidth))
+            .frame(width: TranscriberTheme.setupContentWidth)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(TranscriberTheme.backgroundBase)
@@ -449,7 +359,7 @@ struct OnboardingView: View {
 
     private var framedStepContent: some View {
         currentStepContent
-            .padding(.top, rem(OnboardingSetupMetrics.contentTopPadding))
+            .padding(.top, TranscriberTheme.setupContentTopPadding)
             .padding(.horizontal, TranscriberTheme.spacing32)
             .frame(maxWidth: .infinity, alignment: .topLeading)
     }
@@ -520,7 +430,7 @@ struct OnboardingView: View {
                 style: .setup,
                 setupLeadingLabel: "Back",
                 onSetupLeading: { goToPreviousStep() },
-                setupPrimaryLabel: "Open Meetings",
+                setupPrimaryLabel: completionButtonTitle,
                 setupPrimaryShowsArrow: false,
                 onSetupPrimary: { finishOnboarding() }
             )
@@ -585,11 +495,11 @@ struct OnboardingView: View {
                 "Welcome to \(AppIdentity.displayName)",
                 "Turn conversations into notes and dictate into any app on your Mac."
             )
-            Color.clear.frame(height: rem(OnboardingLayout.headerToContent))
+            Color.clear.frame(height: TranscriberTheme.spacing32)
             Text("Your name")
-                .font(TranscriberTheme.font(size: OnboardingType.fieldLabel, weight: .semibold))
+                .font(TranscriberTheme.captionSemibold())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-            Color.clear.frame(height: rem(OnboardingLayout.fieldLabelGap))
+            Color.clear.frame(height: TranscriberTheme.spacing8)
             TextField("", text: $userName)
                 .textFieldStyle(.plain)
                 .focused($nameFieldFocused)
@@ -598,26 +508,25 @@ struct OnboardingView: View {
                     value: userName,
                     isFocused: nameFieldFocused,
                     leadingSymbol: "person",
-                    font: TranscriberTheme.font(size: OnboardingType.fieldValue, weight: .medium),
+                    font: TranscriberTheme.bodyMedium(),
                     accessibilityLabel: "Your name",
-                    leadingSymbolSize: OnboardingLayout.fieldSymbolSize,
+                    leadingSymbolSize: TranscriberFieldStyle.SetupMetrics.leadingSymbolSize,
                     leadingSymbolInk: TranscriberTheme.textSecondary,
-                    contentSpacing: OnboardingLayout.fieldSpacing,
-                    minHeight: OnboardingLayout.fieldHeight,
-                    horizontalPadding: OnboardingLayout.fieldPadding,
-                    showsFocusRing: false
+                    contentSpacing: TranscriberFieldStyle.SetupMetrics.contentSpacing,
+                    minHeight: TranscriberFieldStyle.SetupMetrics.fieldHeight,
+                    horizontalPadding: TranscriberFieldStyle.SetupMetrics.horizontalPadding
                 )
-            Color.clear.frame(height: rem(OnboardingLayout.fieldToSection))
+            Color.clear.frame(height: TranscriberTheme.spacing24)
             HStack(spacing: TranscriberTheme.spacing8) {
                 Text("What will you use it for?")
-                    .font(TranscriberTheme.font(size: OnboardingType.sectionTitle, weight: .semibold))
+                    .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Spacer(minLength: 0)
                 Text("Select all that apply")
-                    .font(TranscriberTheme.font(size: OnboardingType.captionMedium, weight: .medium))
+                    .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.listAsh)
             }
-            Color.clear.frame(height: rem(OnboardingLayout.sectionHeaderGap))
+            Color.clear.frame(height: TranscriberTheme.spacing12)
             LazyVGrid(
                 columns: [
                     GridItem(.flexible(), spacing: TranscriberTheme.spacing12),
@@ -644,21 +553,21 @@ struct OnboardingView: View {
                 border: selected ? TranscriberTheme.accent : TranscriberTheme.surfaceBorder
             ) {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .center, spacing: rem(OnboardingLayout.cardTopRowSpacing)) {
-                        TranscriberIcon(card.icon, size: rem(OnboardingType.cardGlyph))
+                    HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                        TranscriberIcon(card.icon, size: TranscriberTheme.glyphLarge)
                             .foregroundStyle(selected ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                         Spacer(minLength: 0)
                         welcomeCheckbox(selected: selected)
                     }
-                    Color.clear.frame(height: rem(OnboardingLayout.cardInnerGap))
+                    Color.clear.frame(height: TranscriberTheme.spacing12)
                     Text(card.title)
-                        .font(TranscriberTheme.font(size: OnboardingType.cardTitle, weight: .semibold))
+                        .font(TranscriberTheme.headline())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Text(card.subtitle)
-                        .font(TranscriberTheme.font(size: OnboardingType.cardSubtitle))
+                        .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
-                .padding(.vertical, rem(OnboardingLayout.cardVerticalPadding))
+                .padding(.vertical, TranscriberTheme.setupCardVerticalPadding)
                 .padding(.horizontal, TranscriberTheme.spacing16)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -670,17 +579,17 @@ struct OnboardingView: View {
 
     private func welcomeCheckbox(selected: Bool) -> some View {
         ZStack {
-            RoundedRectangle(cornerRadius: rem(OnboardingLayout.checkboxCorner))
+            RoundedRectangle(cornerRadius: TranscriberTheme.setupCheckboxCorner)
                 .fill(selected ? TranscriberTheme.accent : TranscriberTheme.backgroundBase)
-            RoundedRectangle(cornerRadius: rem(OnboardingLayout.checkboxCorner))
+            RoundedRectangle(cornerRadius: TranscriberTheme.setupCheckboxCorner)
                 .strokeBorder(selected ? TranscriberTheme.accent : TranscriberTheme.listIron,
                               lineWidth: TranscriberTheme.hairline)
             if selected {
-                TranscriberIcon(.check, size: rem(OnboardingType.checkboxCheck), weight: .line)
+                TranscriberIcon(.check, size: TranscriberTheme.setupCheckboxCheckSize, weight: .line)
                     .foregroundStyle(TranscriberTheme.onAccent)
             }
         }
-        .frame(width: rem(OnboardingType.checkbox), height: rem(OnboardingType.checkbox))
+        .frame(width: TranscriberTheme.setupCheckboxSize, height: TranscriberTheme.setupCheckboxSize)
         .accessibilityHidden(true)
     }
 
@@ -742,13 +651,13 @@ struct OnboardingView: View {
                 "Choose a speech model",
                 "The same model transcribes your meetings and dictation on this Mac."
             )
-            Color.clear.frame(height: rem(OnboardingLayout.headerToContent))
+            Color.clear.frame(height: TranscriberTheme.spacing32)
             HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
                 ForEach(OnboardingSetupState.modelCards(selected: selectedBackend), id: \.option.model) { card in
                     modelCard(card)
                 }
             }
-            Color.clear.frame(height: rem(OnboardingLayout.headerToContent))
+            Color.clear.frame(height: TranscriberTheme.spacing32)
             downloadBlock
         }
         .onAppear {
@@ -770,44 +679,44 @@ struct OnboardingView: View {
                 fill: selected ? TranscriberTheme.surfaceSelected : TranscriberTheme.backgroundRaised,
                 border: selected ? TranscriberTheme.accent : TranscriberTheme.surfaceBorder
             ) {
-                VStack(alignment: .leading, spacing: rem(OnboardingLayout.modelBadgeGap)) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                     HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
                         modelRadio(selected: selected)
                         Text(card.name)
-                            .font(TranscriberTheme.font(size: OnboardingType.modelName, weight: .semibold))
+                            .font(TranscriberTheme.headline())
                             .foregroundStyle(TranscriberTheme.textPrimary)
                         Spacer(minLength: TranscriberTheme.spacing8)
                         Text(card.sizeLabel)
-                            .font(TranscriberTheme.font(size: OnboardingType.modelSize, weight: .medium))
+                            .font(TranscriberTheme.captionMedium())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }
-                    Color.clear.frame(height: rem(OnboardingLayout.modelHeaderGap))
-                    VStack(alignment: .leading, spacing: rem(OnboardingLayout.modelFeatureGap)) {
+                    Color.clear.frame(height: TranscriberTheme.spacing20)
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                         ForEach(card.features, id: \.text) { feature in
                             HStack(spacing: TranscriberTheme.spacing8) {
                                 TranscriberIcon(feature.icon, size: TranscriberTheme.glyphMedium)
                                     .foregroundStyle(TranscriberTheme.textSecondary)
                                 Text(feature.text)
-                                    .font(TranscriberTheme.font(size: OnboardingType.modelFeature, weight: .medium))
+                                    .font(TranscriberTheme.calloutMedium())
                                     .foregroundStyle(TranscriberTheme.textPrimary)
                             }
                         }
                     }
-                    Color.clear.frame(height: rem(OnboardingLayout.modelBottomGap))
+                    Color.clear.frame(height: TranscriberTheme.spacing16)
                     if let reason = card.incompatibilityReason {
                         Text(reason)
-                            .font(TranscriberTheme.font(size: OnboardingType.caption))
+                            .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.destructiveText)
                             .fixedSize(horizontal: false, vertical: true)
                     } else if let badge = card.badge {
                         TranscriberBadge(text: badge, tone: .neutral, neutralInk: TranscriberTheme.accent)
                     } else if let footnote = card.footnote {
                         Text(footnote)
-                            .font(TranscriberTheme.font(size: OnboardingType.caption))
+                            .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }
                 }
-                .padding(rem(OnboardingLayout.modelCardPadding))
+                .padding(TranscriberTheme.spacing16)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -826,11 +735,11 @@ struct OnboardingView: View {
             if selected {
                 Circle()
                     .fill(TranscriberTheme.accent)
-                    .frame(width: rem(OnboardingLayout.radioDotSize),
-                           height: rem(OnboardingLayout.radioDotSize))
+                    .frame(width: TranscriberTheme.setupRadioDotSize,
+                           height: TranscriberTheme.setupRadioDotSize)
             }
         }
-        .frame(width: rem(OnboardingLayout.radioSize), height: rem(OnboardingLayout.radioSize))
+        .frame(width: TranscriberTheme.setupRadioSize, height: TranscriberTheme.setupRadioSize)
         .accessibilityHidden(true)
     }
 
@@ -848,7 +757,7 @@ struct OnboardingView: View {
                 TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state)
                     .foregroundStyle(TranscriberTheme.successText)
                 Text(presentation.title)
-                    .font(TranscriberTheme.font(size: OnboardingType.downloadTitle, weight: .semibold))
+                    .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Spacer(minLength: 0)
             }
@@ -865,15 +774,15 @@ struct OnboardingView: View {
         case .downloading, .preparing, .paused:
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: TranscriberTheme.spacing8) {
-                    TranscriberIcon(.downloadSimple, size: rem(OnboardingLayout.downloadGlyphSize))
+                    TranscriberIcon(.downloadSimple, size: TranscriberTheme.setupDownloadGlyphSize)
                         .foregroundStyle(TranscriberTheme.textSecondary)
                     Text(presentation.title)
-                        .font(TranscriberTheme.font(size: OnboardingType.downloadTitle, weight: .semibold))
+                        .font(TranscriberTheme.headline())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Spacer(minLength: TranscriberTheme.spacing8)
                     if let percentage = presentation.percentageText {
                         Text(percentage)
-                            .font(TranscriberTheme.font(size: OnboardingType.downloadTitle, weight: .semibold))
+                            .font(TranscriberTheme.headline())
                             .foregroundStyle(TranscriberTheme.textPrimary)
                             .monospacedDigit()
                     }
@@ -882,24 +791,24 @@ struct OnboardingView: View {
                     }
                 }
                 if presentation.phase != .preparing {
-                    Color.clear.frame(height: rem(OnboardingLayout.downloadGap))
+                    Color.clear.frame(height: TranscriberTheme.spacing12)
                     downloadProgressTrack(fraction: presentation.fraction ?? 0)
-                    Color.clear.frame(height: rem(OnboardingLayout.downloadDetailsGap))
+                    Color.clear.frame(height: TranscriberTheme.spacing8)
                     HStack(spacing: TranscriberTheme.spacing8) {
                         Text(presentation.byteProgressLine ?? "")
-                            .font(TranscriberTheme.font(size: OnboardingType.downloadDetail, weight: .medium))
+                            .font(TranscriberTheme.captionMedium())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .monospacedDigit()
                         Spacer(minLength: TranscriberTheme.spacing8)
                         Text(presentation.timeLeftLine ?? "")
-                            .font(TranscriberTheme.font(size: OnboardingType.downloadDetail, weight: .medium))
+                            .font(TranscriberTheme.captionMedium())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .monospacedDigit()
                     }
                 }
-                Color.clear.frame(height: rem(OnboardingLayout.downloadNoteGap))
+                Color.clear.frame(height: TranscriberTheme.spacing20)
                 Text(presentation.detailLine ?? "The download will continue while you finish setup.")
-                    .font(TranscriberTheme.font(size: OnboardingType.downloadNote))
+                    .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -912,11 +821,11 @@ struct OnboardingView: View {
         } label: {
             HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberIcon(presentation.isPaused ? .play : .pause,
-                           size: rem(OnboardingLayout.pauseGlyphSize))
+                           size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 if presentation.isPaused, let title = presentation.primaryActionTitle {
                     Text(title)
-                        .font(TranscriberTheme.font(size: OnboardingType.captionMedium, weight: .semibold))
+                        .font(TranscriberTheme.captionSemibold())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                 }
             }
@@ -938,7 +847,7 @@ struct OnboardingView: View {
                     .frame(width: proxy.size.width * OnboardingSetupState.clampFraction(fraction))
             }
         }
-        .frame(height: rem(OnboardingLayout.downloadTrackHeight))
+        .frame(height: TranscriberTheme.spacing6)
         .accessibilityHidden(true)
     }
 
@@ -1292,14 +1201,14 @@ struct OnboardingView: View {
                 "Set your dictation shortcut",
                 "Hold a key to dictate. Release it to insert the text at your cursor."
             )
-            Color.clear.frame(height: rem(OnboardingLayout.headerToContent))
+            Color.clear.frame(height: TranscriberTheme.spacing32)
             shortcutRecorderPanel
-            Color.clear.frame(height: rem(OnboardingLayout.recorderToSupported))
+            Color.clear.frame(height: TranscriberTheme.spacing24)
             Text("Supported keys")
-                .font(TranscriberTheme.font(size: OnboardingType.supportedTitle, weight: .semibold))
+                .font(TranscriberTheme.captionSemibold())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-            Color.clear.frame(height: rem(OnboardingLayout.supportedChipsGap))
-            HStack(spacing: rem(OnboardingLayout.supportedChipSpacing)) {
+            Color.clear.frame(height: TranscriberTheme.setupChipRowGap)
+            HStack(spacing: TranscriberTheme.spacing8) {
                 ForEach(OnboardingSetupState.supportedKeyChips, id: \.self) { key in
                     TranscriberKeyCap(glyph: key, style: .chip)
                 }
@@ -1321,21 +1230,21 @@ struct OnboardingView: View {
     }
 
     private var shortcutRecorderPanel: some View {
-        TranscriberCard(style: .inset, inset: rem(OnboardingLayout.recorderPadding)) {
+        TranscriberCard(style: .inset, inset: TranscriberTheme.spacing20) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: TranscriberTheme.spacing8) {
                     Circle()
                         .fill(TranscriberTheme.recording)
-                        .frame(width: rem(OnboardingLayout.dotSize), height: rem(OnboardingLayout.dotSize))
+                        .frame(width: TranscriberTheme.setupLiveDotSize, height: TranscriberTheme.setupLiveDotSize)
                     Text("Recording shortcut")
-                        .font(TranscriberTheme.font(size: OnboardingType.recorderLabel, weight: .semibold))
+                        .font(TranscriberTheme.captionSemibold())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Spacer(minLength: 0)
                     Text("Esc to cancel")
-                        .font(TranscriberTheme.font(size: OnboardingType.recorderLabel, weight: .medium))
+                        .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
-                Color.clear.frame(height: rem(OnboardingLayout.recorderTopGap))
+                Color.clear.frame(height: TranscriberTheme.spacing32)
                 HStack(alignment: .center, spacing: TranscriberTheme.spacing6) {
                     ForEach(Array(OnboardingSetupState.shortcutCaps.enumerated()), id: \.offset) { index, cap in
                         TranscriberKeyCap(
@@ -1348,14 +1257,14 @@ struct OnboardingView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .center)
-                Color.clear.frame(height: rem(OnboardingLayout.recorderCapsGap))
+                Color.clear.frame(height: TranscriberTheme.spacing24)
                 Text(shortcutKeyDisplayName)
-                    .font(TranscriberTheme.font(size: OnboardingType.keyName, weight: .semibold))
+                    .font(TranscriberTheme.title2Semibold())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .center)
-                Color.clear.frame(height: rem(OnboardingLayout.recorderKeyNameGap))
+                Color.clear.frame(height: TranscriberTheme.spacing6)
                 Text("Release to set this key")
-                    .font(TranscriberTheme.font(size: OnboardingType.releaseLine))
+                    .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
@@ -1409,7 +1318,7 @@ struct OnboardingView: View {
             }
             return nil
         case .flagsChanged:
-            let isDown = shortcutModifierIsDown(keyCode: event.keyCode, flags: event.modifierFlags)
+            let isDown = HotkeyConfig.isModifierKeyDown(keyCode: event.keyCode, flags: event.modifierFlags)
             if isDown {
                 shortcutPressedKeyCodes.insert(event.keyCode)
                 if HotkeyConfig.label(for: event.keyCode) != nil {
@@ -1437,29 +1346,9 @@ struct OnboardingView: View {
     }
 
     private func updateShortcutCombinationPreview(flags: NSEvent.ModifierFlags) {
-        var codes: [UInt16] = []
-        if flags.contains(.command) {
-            codes.append(54)
-        }
-        if flags.contains(.option) {
-            codes.append(61)
-        }
-        if flags.contains(.control) {
-            codes.append(62)
-        }
+        let codes = HotkeyConfig.previewModifierKeyCodes(for: flags)
         shortcutPressedKeyCodes = Set(codes)
         shortcutPreviewKeyCode = codes.first
-    }
-
-    private func shortcutModifierIsDown(keyCode: UInt16, flags: NSEvent.ModifierFlags) -> Bool {
-        switch keyCode {
-        case 55, 54: return flags.contains(.command)
-        case 56, 60: return flags.contains(.shift)
-        case 58, 61: return flags.contains(.option)
-        case 59, 62: return flags.contains(.control)
-        case 63: return flags.contains(.function)
-        default: return false
-        }
     }
 
     // MARK: - 8. PERMISSIONS AND MEETINGS
@@ -1486,14 +1375,14 @@ struct OnboardingView: View {
                 "Set up access on your Mac",
                 "You can change these permissions later in System Settings."
             )
-            Color.clear.frame(height: rem(OnboardingLayout.headerToContent))
+            Color.clear.frame(height: TranscriberTheme.spacing32)
             permissionsCard
             if selectedUseCase.includesMeetings {
-                Color.clear.frame(height: rem(OnboardingLayout.meetingHeadingGap))
+                Color.clear.frame(height: TranscriberTheme.spacing24)
                 Text("Meeting setup")
-                    .font(TranscriberTheme.font(size: OnboardingType.sectionTitle, weight: .semibold))
+                    .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                Color.clear.frame(height: rem(OnboardingLayout.meetingCardGap))
+                Color.clear.frame(height: TranscriberTheme.spacing12)
                 meetingSetupCard
             }
         }
@@ -1562,31 +1451,27 @@ struct OnboardingView: View {
 
     private var meetingSetupCard: some View {
         TranscriberCard(style: .inset, inset: 0, fill: TranscriberTheme.backgroundRaised, border: TranscriberTheme.surfaceBorder) {
-            HStack(alignment: .center, spacing: rem(OnboardingLayout.meetingIconGap)) {
-                TranscriberStoredIcon(symbol: "person.2", size: rem(OnboardingLayout.meetingIconSize))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: rem(OnboardingLayout.meetingVerticalPadding)) {
-                    Text("When a call starts")
-                        .font(TranscriberTheme.font(size: TranscriberListMetrics.setupTitleSize, weight: .semibold))
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                    Text("Choose when to start taking notes.")
-                        .font(TranscriberTheme.font(size: TranscriberListMetrics.setupSubtitleSize))
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                }
-                Spacer(minLength: TranscriberTheme.spacing8)
-                TranscriberSegmentedControl(
-                    options: OnboardingMeetingStartChoice.allCases,
-                    selection: $meetingStartChoice,
-                    accessibilityLabel: "When a call starts",
-                    selectedKind: .primary,
-                    size: .setup,
-                    style: .switch,
-                    title: { $0.label }
-                )
-            }
-            .padding(.horizontal, rem(TranscriberListMetrics.setupHorizontalPadding))
-            .frame(height: rem(OnboardingLayout.meetingCardHeight))
+            TranscriberListRow(
+                icon: .symbol("person.2"),
+                title: "When a call starts",
+                subtitle: "Choose when to start taking notes.",
+                isSelected: false,
+                layout: .setup,
+                trailing: AnyView(
+                    TranscriberSegmentedControl(
+                        options: OnboardingMeetingStartChoice.allCases,
+                        selection: $meetingStartChoice,
+                        accessibilityLabel: "When a call starts",
+                        selectedKind: .primary,
+                        size: .setup,
+                        style: .switch,
+                        title: { $0.label }
+                    )
+                ),
+                onSelect: {},
+                onActivate: {}
+            )
+            .frame(height: rem(TranscriberListMetrics.setupControlRowHeight))
         }
     }
 
@@ -1827,9 +1712,9 @@ struct OnboardingView: View {
                 "Try dictation",
                 OnboardingSetupState.practiceSubtitle(for: selectedHotkey)
             )
-            Color.clear.frame(height: rem(OnboardingLayout.headerToContent))
+            Color.clear.frame(height: TranscriberTheme.spacing32)
             practiceCard(presentation)
-            Color.clear.frame(height: rem(OnboardingLayout.practiceNoticeGap))
+            Color.clear.frame(height: TranscriberTheme.spacing16)
             TranscriberNotice(
                 style: .info,
                 presentation: .bar,
@@ -1842,38 +1727,38 @@ struct OnboardingView: View {
     }
 
     private func practiceCard(_ presentation: OnboardingPracticePresentation) -> some View {
-        TranscriberCard(style: .inset, inset: rem(OnboardingLayout.practicePadding)) {
+        TranscriberCard(style: .inset, inset: TranscriberTheme.spacing24) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
                     Circle()
                         .fill(practiceStatusColor(presentation))
-                        .frame(width: rem(OnboardingLayout.dotSize), height: rem(OnboardingLayout.dotSize))
+                        .frame(width: TranscriberTheme.setupLiveDotSize, height: TranscriberTheme.setupLiveDotSize)
                     Text(presentation.statusLabel)
-                        .font(TranscriberTheme.font(size: OnboardingType.statusLabel, weight: .semibold))
+                        .font(TranscriberTheme.calloutSemibold())
                         .foregroundStyle(practiceStatusColor(presentation))
                     Text(presentation.elapsedText)
-                        .font(TranscriberTheme.font(size: OnboardingType.timer, weight: .medium))
+                        .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .monospacedDigit()
                     Spacer(minLength: TranscriberTheme.spacing8)
                     TranscriberIcon(.microphone, size: TranscriberTheme.glyphMedium)
                         .foregroundStyle(TranscriberTheme.textSecondary)
                     Text(microphoneDeviceName)
-                        .font(TranscriberTheme.font(size: OnboardingType.timer, weight: .medium))
+                        .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .lineLimit(1)
                 }
-                Color.clear.frame(height: rem(OnboardingLayout.practiceTopGap))
+                Color.clear.frame(height: TranscriberTheme.spacing24)
                 practiceWaveform(active: presentation.waveformActive)
-                Color.clear.frame(height: rem(OnboardingLayout.practiceDividerGap))
+                Color.clear.frame(height: TranscriberTheme.spacing20)
                 Rectangle()
                     .fill(TranscriberTheme.surfaceBorder)
                     .frame(height: TranscriberTheme.hairline)
                     .accessibilityHidden(true)
-                Color.clear.frame(height: rem(OnboardingLayout.practiceDividerGap))
+                Color.clear.frame(height: TranscriberTheme.spacing20)
                 practiceTranscriptView(presentation)
                 if presentation.canRetry || presentation.canSkip {
-                    Color.clear.frame(height: rem(OnboardingLayout.practiceTopGap))
+                    Color.clear.frame(height: TranscriberTheme.spacing24)
                     HStack(spacing: TranscriberTheme.spacing12) {
                         if presentation.canRetry {
                             Button("Retry") { retryPractice() }
@@ -1886,7 +1771,7 @@ struct OnboardingView: View {
                     }
                 }
                 if presentation.showsHeld || presentation.showsCancel || presentation.phase == .idle {
-                    Color.clear.frame(height: rem(OnboardingLayout.practiceTranscriptGap))
+                    Color.clear.frame(height: TranscriberTheme.spacing24)
                     practiceBottomRow(presentation)
                 }
             }
@@ -1905,20 +1790,20 @@ struct OnboardingView: View {
 
     private func practiceWaveform(active: Bool) -> some View {
         GeometryReader { proxy in
-            let count = max(1, Int((proxy.size.width + 2) / rem(OnboardingLayout.waveformPitch)))
+            let count = max(1, Int((proxy.size.width + TranscriberTheme.spacing2) / TranscriberTheme.setupWaveformPitch))
             let levels = waveformLevels(count: count, active: active)
-            HStack(alignment: .center, spacing: rem(OnboardingLayout.waveformPitch - OnboardingLayout.waveformBarWidth)) {
+            HStack(alignment: .center, spacing: TranscriberTheme.setupWaveformPitch - TranscriberTheme.setupWaveformBarWidth) {
                 ForEach(0..<count, id: \.self) { index in
-                    RoundedRectangle(cornerRadius: rem(OnboardingLayout.waveformCorner))
+                    RoundedRectangle(cornerRadius: TranscriberTheme.setupWaveformCorner)
                         .fill(active ? TranscriberTheme.recording : TranscriberTheme.recording.opacity(TranscriberTheme.opacityMedium))
-                        .frame(width: rem(OnboardingLayout.waveformBarWidth),
-                               height: max(rem(OnboardingLayout.waveformMinHeight),
+                        .frame(width: TranscriberTheme.setupWaveformBarWidth,
+                               height: max(TranscriberTheme.setupWaveformMinHeight,
                                            proxy.size.height * CGFloat(levels[index])))
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
-        .frame(height: rem(OnboardingLayout.waveformHeight))
+        .frame(height: TranscriberTheme.setupWaveformHeight)
         .accessibilityHidden(true)
     }
 
@@ -1950,9 +1835,9 @@ struct OnboardingView: View {
             TranscriberNotice(style: .failure, message: message)
         default:
             Text(practiceTranscriptText(presentation))
-                .font(TranscriberTheme.font(size: OnboardingType.transcript, weight: .medium))
+                .font(TranscriberTheme.title2())
                 .foregroundStyle(practiceTranscriptInk(presentation))
-                .lineSpacing(rem(OnboardingLayout.practiceLineHeight - OnboardingType.transcript))
+                .lineSpacing(TranscriberTheme.spacing6)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -1985,14 +1870,14 @@ struct OnboardingView: View {
                 if presentation.showsHeld || presentation.phase == .idle {
                     TranscriberKeyCap(glyph: held, style: .chip)
                     Text(presentation.showsHeld ? "Held" : "Hold")
-                        .font(TranscriberTheme.font(size: OnboardingType.captionMedium, weight: .medium))
+                        .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
             }
             Spacer(minLength: 0)
             if presentation.showsCancel {
                 Text("Esc to cancel")
-                    .font(TranscriberTheme.font(size: OnboardingType.captionMedium, weight: .medium))
+                    .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
         }
@@ -2138,23 +2023,27 @@ struct OnboardingView: View {
         OnboardingSetupState.quickReferenceRows(for: selectedUseCase, hotkey: selectedHotkey)
     }
 
+    private var completionButtonTitle: String {
+        OnboardingFlow.completionTab(for: selectedUseCase) == .meetings ? "Open Meetings" : "Open Dictations"
+    }
+
     private var finishView: some View {
         VStack(alignment: .leading, spacing: 0) {
             stepHeader(
                 OnboardingSetupState.finishTitle(name: userName),
                 OnboardingSetupState.finishSubtitle
             )
-            Color.clear.frame(height: rem(OnboardingLayout.headerToContent))
+            Color.clear.frame(height: TranscriberTheme.spacing32)
             HStack(spacing: TranscriberTheme.spacing8) {
                 Text("Quick reference")
-                    .font(TranscriberTheme.font(size: OnboardingType.quickHeader, weight: .semibold))
+                    .font(TranscriberTheme.captionSemibold())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 Spacer(minLength: 0)
                 Text("Shortcuts")
-                    .font(TranscriberTheme.font(size: OnboardingType.quickHeader, weight: .medium))
+                    .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.listAsh)
             }
-            Color.clear.frame(height: rem(OnboardingLayout.quickHeaderGap))
+            Color.clear.frame(height: TranscriberTheme.spacing12)
             TranscriberCard(style: .inset, inset: 0, fill: TranscriberTheme.backgroundRaised, border: TranscriberTheme.surfaceBorder) {
                 VStack(spacing: 0) {
                     ForEach(Array(finishRows.enumerated()), id: \.element.id) { index, row in
@@ -2169,12 +2058,12 @@ struct OnboardingView: View {
                     }
                 }
             }
-            Color.clear.frame(height: rem(OnboardingLayout.readyGap))
+            Color.clear.frame(height: TranscriberTheme.spacing20)
             HStack(spacing: TranscriberTheme.spacing8) {
-                TranscriberIcon(.check, size: rem(OnboardingLayout.readyIconSize))
+                TranscriberIcon(.check, size: TranscriberTheme.glyphMedium)
                     .foregroundStyle(TranscriberTheme.successText)
                 Text(OnboardingSetupState.modelReadyLine(for: selectedBackend))
-                    .font(TranscriberTheme.font(size: OnboardingType.statusLine, weight: .medium))
+                    .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
         }
@@ -2198,7 +2087,7 @@ struct OnboardingView: View {
         HStack(spacing: TranscriberTheme.spacing8) {
             if let hint = row.hint {
                 Text(hint)
-                    .font(TranscriberTheme.font(size: OnboardingType.captionMedium, weight: .medium))
+                    .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
             if let shortcut = row.shortcut {

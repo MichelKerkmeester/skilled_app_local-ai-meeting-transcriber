@@ -153,9 +153,14 @@ struct DesignSystemAtomTests {
         #expect(source.contains("TranscriberShortcutHint"))
         #expect(source.contains("spaced ? shortcut.glyphs.joined(separator: \" \") : shortcut.label"))
         let field = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/transcriber-field-style.swift"), encoding: .utf8)
-        #expect(field.contains("showsFocusRing"))
+        #expect(field.contains("TranscriberFieldStyle.edges(chrome: chrome, isFocused: isFocused, isInvalid: isInvalid)"))
+        #expect(field.contains("enum SetupMetrics"))
         #expect(field.contains("leadingSymbolSize"))
         #expect(field.contains("minHeight: minHeight.map"))
+        #expect(TranscriberFieldStyle.SetupMetrics.fieldHeight == 36)
+        #expect(TranscriberFieldStyle.SetupMetrics.leadingSymbolSize == 18)
+        #expect(TranscriberFieldStyle.SetupMetrics.horizontalPadding == 12)
+        #expect(TranscriberFieldStyle.SetupMetrics.contentSpacing == 8)
     }
 }
 
