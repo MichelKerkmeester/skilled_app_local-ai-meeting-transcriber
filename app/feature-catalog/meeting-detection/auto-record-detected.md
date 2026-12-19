@@ -37,7 +37,7 @@ While a recording runs, `MeetingCallBoundaryPolicy` compares the observed gap si
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 12292: autoRecordDetectedMeetingIfEnabled decides and starts the automatic recording |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 12296: autoRecordDetectedMeetingIfEnabled decides and starts the automatic recording |
 | `transcriber-native/sources/transcriber-native-app/meeting-call-boundary-policy.swift` | Shared | line 12: MeetingCallBoundaryPolicy decides merge or a new meeting from the observed gap |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | `autoRecordDetectedMeetingPlatforms` stores the platform list under `auto_record_detected_meeting_platforms` |
 | `transcriber-native/sources/transcriber-native-app/meeting-candidate-resolver.swift` | Shared | `MeetingCandidate` holds the platform, app name and `suppressionID` used by the guard |

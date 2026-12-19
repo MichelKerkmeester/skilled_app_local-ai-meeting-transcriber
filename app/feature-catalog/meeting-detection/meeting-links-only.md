@@ -33,7 +33,7 @@ The menu bar section built by `upcomingSections` and the Up next line of the Mee
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 3596: updateCalendarMeetingLinkFilter saves the switch and refreshes the calendar surfaces |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 3600: updateCalendarMeetingLinkFilter saves the switch and refreshes the calendar surfaces |
 | `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 284: visibleUpcomingCalendarEvents applies the link filter to the cached events |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2526: calendarMeetingLinksOnly stores the switch |
 | `transcriber-native/sources/transcriber-native-app/scheduled-meeting-notification-policy.swift` | Shared | line 127: isJoinableMeeting keeps the link requirement for prompts and auto-record |
