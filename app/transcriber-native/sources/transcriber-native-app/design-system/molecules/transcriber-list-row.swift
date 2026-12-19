@@ -91,6 +91,9 @@ struct TranscriberListRow: View {
     let icon: TranscriberListIcon?
     let title: String
     var subtitle: String? = nil
+    /// Draws the subtitle on its own line under the title, for a list whose rows carry
+    /// secondary metadata such as a template's default status or layout kind.
+    var subtitleBelowTitle = false
     /// Optional third line for a search result excerpt, hidden when nil.
     var excerpt: String? = nil
     /// Words of a search to highlight in the title, so a reader sees why a row came back.
@@ -130,17 +133,32 @@ struct TranscriberListRow: View {
             if let icon {
                 iconView(icon)
             }
-            titleText(String(title))
-                .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
-                .foregroundStyle(titleInk)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            if let subtitle, !subtitle.isEmpty {
-                subtitleText(subtitle)
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
+            if subtitleBelowTitle, let subtitle, !subtitle.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    titleText(String(title))
+                        .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
+                        .foregroundStyle(titleInk)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    subtitleText(subtitle)
+                        .font(TranscriberTheme.metadata())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+            } else {
+                titleText(String(title))
+                    .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
+                    .foregroundStyle(titleInk)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                if let subtitle, !subtitle.isEmpty {
+                    subtitleText(subtitle)
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
             }
             if let excerpt, !excerpt.isEmpty {
                 excerptText(excerpt)

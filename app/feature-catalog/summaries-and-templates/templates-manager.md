@@ -45,6 +45,9 @@ When the layout is empty and the instructions hold level-two or level-three head
 ### Import and export
 
 The page's Import opens a JSON file panel and reports added, updated and skipped counts in a page banner, including the names of templates whose prompt, skeleton or icon changed and the first invalid-skeleton reason. Export writes the version 2 envelope with all custom templates and no starters to `transcriber-templates.json`. The decoder accepts v2, the legacy bare array and the config shape, and refuses a newer version with a message. An invalid-skeleton entry is skipped and counted; a second import while one runs is refused. The Chat skill editor sheet still uses `MeetingTemplatesManagerView` with its `initialDraft` path.
+### Library page review
+
+The Repair and Preview boards govern the page. Template list rows carry secondary metadata on a subtitle line below the name such as "Default for new meetings" instead of badges that squeeze the title. Short Instructions size to their content. An invalid Output layout names the unknown placeholder in an error notice above the field with its Remove line repair, marks the exact line and token in the shared Line-numbered editor, disables Save in the header and bar, and turns the footer primary into Go to error with the bar reading "1 layout error"; Remove line clears only the standalone offending line and preserves the draft. Preview opens from the persistent Edit and Preview switch in the detail header without saving, renders the invented sample notes as a reading-type card with the Sample meeting switch, the no-model notice and exact input behind What is sent to the model, and preserves the draft and editor position. The narrow layout keeps Back and the switch on one row, pins the action bar, restores list focus on Back and guards unsaved changes. Instruction-only templates surface the heading decision next to Instructions and name the fillable Summary, Action items and Decisions sections. Auto explains its fallback role once, starter Instructions read as reading text while only the literal layout keeps the code well, and Duplicate to edit stays primary with Set as default secondary.
 
 ---
 
@@ -56,7 +59,7 @@ The page's Import opens a JSON file panel and reports added, updated and skipped
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meeting-templates-manager-view.swift` | Handler | line 52: MeetingTemplatesManagerView draws the list, the editor and the file panels |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4427: createCustomMeetingTemplate stores a new custom template |
-| `transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift` | Handler | line 425: TemplatesPage draws the list, detail, editor, preview, file panels and banners |
+| `transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift` | Handler | line 654: TemplatesPage draws the list, detail, editor, preview, file panels and banners |
 | `transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift` | Handler | line 14: MeetingTemplatesPageLogic holds the pure duplicate, reorder, dirty, validation, selection, list order, heading and copy helpers |
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-form-parts.swift` | Handler | Shared form section header, callout, insert tag group and popover title |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift` | Handler | TranscriberMenuButton opens the Menu panel from a primary click for Start from a starter |
