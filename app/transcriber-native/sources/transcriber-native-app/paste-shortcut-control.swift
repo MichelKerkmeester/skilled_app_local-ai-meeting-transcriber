@@ -139,7 +139,7 @@ struct PasteShortcutControl: View {
     }
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: rem(6)) {
+        VStack(alignment: .trailing, spacing: TranscriberTheme.spacing6) {
             TranscriberPopUpButton(
                 itemID: "paste-shortcut", label: "Paste shortcut", choices: shortcutChoices,
                 selectedIndex: selectedShortcutIndex, isEnabled: !recorder.isRecording,
