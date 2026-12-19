@@ -149,6 +149,7 @@ struct DesignSystemAtomTests {
         #expect(TranscriberKeyCap.Metrics.chipHorizontalPadding == 6)
         let source = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/transcriber-key-cap.swift"), encoding: .utf8)
         #expect(source.contains("case inline, preview, chip"))
+        #expect(source.contains("rem(width ?? Metrics.previewDefaultWidth)"))
         #expect(source.contains("isPressed ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary"))
         #expect(source.contains("TranscriberShortcutHint"))
         #expect(source.contains("spaced ? shortcut.glyphs.joined(separator: \" \") : shortcut.label"))
