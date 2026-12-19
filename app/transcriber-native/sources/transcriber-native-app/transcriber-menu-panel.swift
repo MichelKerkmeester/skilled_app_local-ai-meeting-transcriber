@@ -1278,9 +1278,9 @@ struct TranscriberPopUpButton: View {
         let closed = self.closed
         let frameWidth = TranscriberMenuTriggerLayout.popUpFrameWidth(width: width)
         Button(action: open) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 Text(closed.title)
-                    .font(TranscriberTheme.font(size: 13))
+                    .font(TranscriberTheme.callout())
                     .foregroundStyle(closed.dimsTitle ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -1309,9 +1309,9 @@ struct TranscriberPopUpButton: View {
         .overlay(alignment: .top) {
             // The 7 percent top highlight every raised control carries.
             RoundedRectangle(cornerRadius: rem(TranscriberMenuTriggerLayout.popUpCorner))
-                .fill(Color.white.opacity(TranscriberListMetrics.topHighlightOpacity))
+                .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
                 .frame(height: 1)
-                .padding(.horizontal, 1)
+                .padding(.horizontal, TranscriberMenuPanelMetrics.highlightHorizontalInset)
                 .allowsHitTesting(false)
         }
         .transcriberMenuAnchor(anchorModel, itemID: itemID, onOpen: open)
@@ -1356,4 +1356,10 @@ struct TranscriberPopUpButton: View {
         isOpen = true
         TranscriberMenuPanelHost.shared.present(request, anchor: anchor, parent: anchorModel.window)
     }
+}
+
+// MARK: - TRANSCRIBER MENU PANEL METRICS
+/// The one point side inset of the closed trigger's top highlight, held at actual size.
+private enum TranscriberMenuPanelMetrics {
+    static let highlightHorizontalInset: CGFloat = 1
 }
