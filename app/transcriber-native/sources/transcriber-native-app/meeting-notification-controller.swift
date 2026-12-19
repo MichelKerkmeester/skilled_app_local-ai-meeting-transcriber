@@ -318,7 +318,7 @@ final class MeetingNotificationController {
         let state = MeetingCountdownNoticeState(totalSeconds: total, remainingSeconds: remainingSeconds)
         countdownState = state
         titleLabel?.stringValue = state.title
-        titleLabel?.textColor = NSColor.transcriberHex(state.isFinal ? TranscriberTheme.warningTextHex : TranscriberTheme.textPrimaryHex)
+        titleLabel?.textColor = TranscriberTheme.nsHex(state.isFinal ? TranscriberTheme.warningTextHex : TranscriberTheme.textPrimaryHex)
         guard let progressLayer else { return }
         let fraction = Self.countdownProgressFraction(remaining: remainingSeconds, total: total)
         CATransaction.begin()
@@ -326,7 +326,7 @@ final class MeetingNotificationController {
         var bounds = progressLayer.bounds
         bounds.size.width = progressBarWidth * fraction
         progressLayer.bounds = bounds
-        progressLayer.backgroundColor = NSColor.transcriberHex(state.isFinal ? TranscriberTheme.warningTextHex : TranscriberTheme.infoHex).cgColor
+        progressLayer.backgroundColor = TranscriberTheme.nsHex(state.isFinal ? TranscriberTheme.warningTextHex : TranscriberTheme.infoHex).cgColor
         CATransaction.commit()
         AccessibilityNotification.Announcement(state.announcement).post()
     }
@@ -863,15 +863,15 @@ enum MeetingNotificationCardBuilder {
         cardView.wantsLayer = true
         cardView.layer?.cornerRadius = 10
         cardView.layer?.masksToBounds = true
-        cardView.layer?.backgroundColor = TranscriberTheme.backgroundRaisedNSColor.withAlphaComponent(0.97).cgColor
+        cardView.layer?.backgroundColor = TranscriberTheme.nsHex(TranscriberTheme.backgroundRaisedHex).withAlphaComponent(0.97).cgColor
         cardView.layer?.borderWidth = 1
-        cardView.layer?.borderColor = NSColor.white.withAlphaComponent(0.10).cgColor
+        cardView.layer?.borderColor = TranscriberTheme.nsHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(CGFloat(TranscriberTheme.opacitySubtle)).cgColor
         contentView.addSubview(cardView)
 
         let fraction = min(max(spec.progressFraction, 0), 1)
         let progressBar = CALayer()
         progressBar.frame = CGRect(x: 0, y: 0, width: cardWidth * fraction, height: 3)
-        progressBar.backgroundColor = NSColor.transcriberHex(spec.progressColorHex).cgColor
+        progressBar.backgroundColor = TranscriberTheme.nsHex(spec.progressColorHex).cgColor
         cardView.layer?.addSublayer(progressBar)
         progressBar.anchorPoint = CGPoint(x: 0, y: 0.5)
         progressBar.position = CGPoint(x: 0, y: 1.5)
@@ -893,7 +893,7 @@ enum MeetingNotificationCardBuilder {
         if let icon = spec.icon {
             let iconView = NSImageView(image: icon)
             if spec.tintIconWhite || icon.isTemplate {
-                iconView.contentTintColor = NSColor.transcriberHex(TranscriberTheme.textPrimaryHex)
+                iconView.contentTintColor = TranscriberTheme.nsHex(TranscriberTheme.textPrimaryHex)
             }
             iconView.imageScaling = .scaleProportionallyUpOrDown
             iconView.frame = NSRect(x: 14, y: (cardHeight - iconSize) / 2 + 1, width: iconSize, height: iconSize)
@@ -902,13 +902,13 @@ enum MeetingNotificationCardBuilder {
 
         let titleLabel = NSTextField(labelWithString: spec.title)
         titleLabel.font = titleFont
-        titleLabel.textColor = NSColor.transcriberHex(spec.titleColorHex)
+        titleLabel.textColor = TranscriberTheme.nsHex(spec.titleColorHex)
         titleLabel.frame = NSRect(x: textX, y: titleY, width: 144, height: 18)
         cardView.addSubview(titleLabel)
 
         let subtitleLabel = NSTextField(labelWithString: spec.subtitle)
         subtitleLabel.font = subtitleFont
-        subtitleLabel.textColor = NSColor.white.withAlphaComponent(0.55)
+        subtitleLabel.textColor = TranscriberTheme.nsHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(0.55)
         subtitleLabel.frame = NSRect(x: textX, y: subtitleY, width: 144, height: 16)
         cardView.addSubview(subtitleLabel)
 
@@ -920,9 +920,9 @@ enum MeetingNotificationCardBuilder {
             let totalWidth = buttonWidth + chevronWidth
             let buttonX = cardWidth - totalWidth - 12
             let textMaxX = buttonX - 8
-            let joinFill = NSColor.transcriberHex(TranscriberTheme.joinActionHex)
-            let joinSecondary = NSColor.transcriberHex(TranscriberTheme.joinActionSecondaryHex)
-            let joinInk = NSColor.transcriberHex(TranscriberTheme.darkInkHex)
+            let joinFill = TranscriberTheme.nsHex(TranscriberTheme.joinActionHex)
+            let joinSecondary = TranscriberTheme.nsHex(TranscriberTheme.joinActionSecondaryHex)
+            let joinInk = TranscriberTheme.nsHex(TranscriberTheme.darkInkHex)
             titleLabel.frame.size.width = textMaxX - textX
             subtitleLabel.frame.size.width = textMaxX - textX
 
@@ -973,10 +973,10 @@ enum MeetingNotificationCardBuilder {
             startButton.frame = NSRect(x: primaryX, y: 15, width: buttonWidth, height: 30)
             startButton.wantsLayer = true
             // The default accent carries dark ink at 8:1 on this dark card.
-            startButton.layer?.backgroundColor = NSColor.transcriberHex(TranscriberTheme.defaultAccentHex).cgColor
+            startButton.layer?.backgroundColor = TranscriberTheme.nsHex(TranscriberTheme.defaultAccentHex).cgColor
             startButton.layer?.cornerRadius = TranscriberTheme.cornerMedium
             startButton.isBordered = false
-            MeetingNotificationController.applyTitleColor(NSColor.transcriberHex(TranscriberTheme.darkInkHex), to: startButton)
+            MeetingNotificationController.applyTitleColor(TranscriberTheme.nsHex(TranscriberTheme.darkInkHex), to: startButton)
             cardView.addSubview(startButton)
         case .primaryAndSecondary(let primary, let secondary):
             let buttonWidth = MeetingNotificationController.twoActionButtonWidth(primaryLabel: primary, secondaryLabel: secondary)
@@ -990,22 +990,22 @@ enum MeetingNotificationCardBuilder {
             secondaryButton.font = AppFonts.font(size: 12, weight: .medium)
             secondaryButton.frame = NSRect(x: secondaryX, y: 10, width: buttonWidth, height: TranscriberTheme.controlHeight)
             secondaryButton.wantsLayer = true
-            secondaryButton.layer?.backgroundColor = NSColor.transcriberHex(TranscriberTheme.surfacePrimaryHex).cgColor
+            secondaryButton.layer?.backgroundColor = TranscriberTheme.nsHex(TranscriberTheme.surfacePrimaryHex).cgColor
             secondaryButton.layer?.cornerRadius = TranscriberTheme.cornerMedium
             secondaryButton.layer?.borderWidth = 1
-            secondaryButton.layer?.borderColor = NSColor.white.withAlphaComponent(TranscriberTheme.surfaceBorderAlpha).cgColor
+            secondaryButton.layer?.borderColor = TranscriberTheme.nsHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(TranscriberTheme.surfaceBorderAlpha).cgColor
             secondaryButton.isBordered = false
-            MeetingNotificationController.applyTitleColor(NSColor.transcriberHex(TranscriberTheme.textPrimaryHex), to: secondaryButton)
+            MeetingNotificationController.applyTitleColor(TranscriberTheme.nsHex(TranscriberTheme.textPrimaryHex), to: secondaryButton)
             cardView.addSubview(secondaryButton)
 
             let primaryButton = NSButton(title: primary, target: actions.target, action: actions.primary)
             primaryButton.font = AppFonts.font(size: 12, weight: .medium)
             primaryButton.frame = NSRect(x: primaryX, y: 10, width: buttonWidth, height: TranscriberTheme.controlHeight)
             primaryButton.wantsLayer = true
-            primaryButton.layer?.backgroundColor = NSColor.transcriberHex(TranscriberTheme.defaultAccentHex).cgColor
+            primaryButton.layer?.backgroundColor = TranscriberTheme.nsHex(TranscriberTheme.defaultAccentHex).cgColor
             primaryButton.layer?.cornerRadius = TranscriberTheme.cornerMedium
             primaryButton.isBordered = false
-            MeetingNotificationController.applyTitleColor(NSColor.transcriberHex(TranscriberTheme.darkInkHex), to: primaryButton)
+            MeetingNotificationController.applyTitleColor(TranscriberTheme.nsHex(TranscriberTheme.darkInkHex), to: primaryButton)
             cardView.addSubview(primaryButton)
         }
         return MeetingNotificationCardBuild(
