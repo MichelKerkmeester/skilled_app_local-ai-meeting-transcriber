@@ -19,21 +19,21 @@ struct TranscriberFloatingPanelSurface<Content: View>: View {
     var body: some View {
         content()
             .frame(width: width.map { rem($0) })
-            .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(12)))
+            .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberCustomPanelMetrics.panelCorner))
             .overlay {
-                RoundedRectangle(cornerRadius: rem(12))
+                RoundedRectangle(cornerRadius: TranscriberCustomPanelMetrics.panelCorner)
                     .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
                     .allowsHitTesting(false)
             }
             .overlay(alignment: .top) {
                 Rectangle()
-                    .fill(Color.white.opacity(TranscriberListMetrics.topHighlightOpacity))
+                    .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
                     .frame(height: 1)
-                    .padding(.top, 1)
-                    .padding(.horizontal, rem(12))
+                    .padding(.top, TranscriberCustomPanelMetrics.topHighlightOffset)
+                    .padding(.horizontal, TranscriberTheme.spacing12)
                     .allowsHitTesting(false)
             }
-            .clipShape(RoundedRectangle(cornerRadius: rem(12)))
+            .clipShape(RoundedRectangle(cornerRadius: TranscriberCustomPanelMetrics.panelCorner))
             .shadow(color: .black.opacity(0.8), radius: rem(25), y: rem(18))
     }
 }
@@ -159,4 +159,13 @@ final class TranscriberCustomPanelHost {
         if shouldRestore { restoreParent?.makeKey() }
         callback?()
     }
+}
+
+// MARK: - TRANSCRIBER CUSTOM PANEL METRICS
+/// Local metrics for the floating Menu panel surface. The theme applies the window zoom when it
+/// reads a zoomed length; the top highlight offset stays at actual size.
+private enum TranscriberCustomPanelMetrics {
+    static let topHighlightOffset: CGFloat = 1
+
+    static var panelCorner: CGFloat { rem(12) }
 }
