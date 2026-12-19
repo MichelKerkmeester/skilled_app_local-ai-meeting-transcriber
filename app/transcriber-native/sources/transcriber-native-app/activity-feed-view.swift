@@ -222,7 +222,7 @@ struct ActivityFeedView: View {
     /// The figures on the left as gray accessories; the source, app, privacy and date controls on
     /// the right; the privacy note under them while privacy is on.
     private var headerLine: some View {
-        VStack(alignment: .leading, spacing: rem(4)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             HStack(spacing: TranscriberTheme.spacing12) {
                 ActivityStatsLine(
                     stats: ActivityStatsLogic.stats(dictation: appState.dictationStats,
@@ -243,8 +243,8 @@ struct ActivityFeedView: View {
                 PrivacyStatlineNote()
             }
         }
-        .padding(.horizontal, rem(16))
-        .padding(.vertical, rem(8))
+        .padding(.horizontal, TranscriberTheme.spacing16)
+        .padding(.vertical, TranscriberTheme.spacing8)
         .overlay(alignment: .bottom) {
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).allowsHitTesting(false)
         }
@@ -324,7 +324,7 @@ struct ActivityFeedView: View {
                     if isSearching && keepsSearchRows && searchHasMore {
                         Button(searchPending ? "Loading more…" : "Load more results") { searchLimit += 50 }
                             .disabled(searchPending)
-                            .padding(rem(10))
+                            .padding(ActivityFeedMetrics.loadMoreInset)
                     } else if !isSearching && appState.hasMoreTimelineEntries {
                         Color.clear
                             .frame(height: 1)
@@ -332,8 +332,8 @@ struct ActivityFeedView: View {
                     }
                 }
                 .scrollTargetLayout()
-                .padding(.horizontal, rem(8))
-                .padding(.bottom, rem(12))
+                .padding(.horizontal, TranscriberTheme.spacing8)
+                .padding(.bottom, TranscriberTheme.spacing12)
             }
             .scrollPosition(id: Binding(
                 get: { appState.timelineScrollAnchor },
@@ -480,7 +480,7 @@ struct VidshotsPage: View {
                                     Date(timeIntervalSince1970: record.createdAt),
                                     inSameDayAs: Date(timeIntervalSince1970: records[index - 1].createdAt)) {
                                     Text(Date(timeIntervalSince1970: record.createdAt).formatted(date: .abbreviated, time: .omitted))
-                                        .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                                        .font(TranscriberTheme.captionSemibold())
                                         .foregroundStyle(TranscriberTheme.textSecondary)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .padding(.horizontal, TranscriberTheme.pageInset)
@@ -515,14 +515,14 @@ struct VidshotsPage: View {
         return Button {
             controller.toggleFeedbackCapture()
         } label: {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberIcon((isRecording) ? .stop : .plus, size: TranscriberTheme.glyphSmall, weight: (isRecording) ? .state : .line)
                 Text(isRecording ? "Finish Vidshot" : "Start Vidshot")
-                    .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                    .font(TranscriberTheme.captionSemibold())
                     .lineLimit(1)
             }
             .padding(.horizontal, TranscriberTheme.spacing12)
-            .padding(.vertical, rem(8))
+            .padding(.vertical, TranscriberTheme.spacing8)
         }
         .buttonStyle(.transcriber(.primary))
         .disabled(!controller.config.enableFeedbackCapture && !isRecording)
@@ -569,9 +569,9 @@ struct TimelineVidshotRow: View {
         HStack(alignment: .top, spacing: TranscriberTheme.spacing20) {
             Button(action: onSelect) {
                 Text(ActivityFeedView.formatTime(Date(timeIntervalSince1970: record.createdAt).ISO8601Format()))
-                    .font(.system(size: rem(13), weight: .medium, design: .monospaced))
+                    .font(TranscriberTheme.font(size: ActivityFeedMetrics.timeColumnFontSize, weight: .medium, design: .monospaced))
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .frame(width: rem(80), alignment: .leading).padding(.top, rem(2))
+                    .frame(width: rem(80), alignment: .leading).padding(.top, ActivityFeedMetrics.timeColumnTopInset)
             }.buttonStyle(.plain)
                 .accessibilityLabel("Open Vidshot recorded \(Date(timeIntervalSince1970: record.createdAt).formatted())")
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
@@ -579,7 +579,7 @@ struct TimelineVidshotRow: View {
                     Button(action: onSelect) {
                         HStack(spacing: TranscriberTheme.spacing8) {
                             VidshotIcon().frame(width: rem(14), height: rem(14)).foregroundStyle(TranscriberTheme.accentText)
-                            Text("Vidshot").font(TranscriberTheme.font(size: 14, weight: .semibold)).foregroundStyle(TranscriberTheme.textPrimary)
+                            Text("Vidshot").font(TranscriberTheme.headline()).foregroundStyle(TranscriberTheme.textPrimary)
                             if !appName.isEmpty {
                                 Text(appName).font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textSecondary).lineLimit(1)
                             }
@@ -588,10 +588,10 @@ struct TimelineVidshotRow: View {
                         }
                     }.buttonStyle(.plain).accessibilityHint("Open Vidshot")
                     Spacer(minLength: 0)
-                    HStack(spacing: rem(2)) {
+                    HStack(spacing: ActivityFeedMetrics.actionSpacing) {
                         if copyConfirmation != nil {
                             Text("Copied").font(TranscriberTheme.captionMedium())
-                                .foregroundStyle(TranscriberTheme.successText).padding(.trailing, rem(4))
+                                .foregroundStyle(TranscriberTheme.successText).padding(.trailing, TranscriberTheme.spacing4)
                         }
                         TimelineRowActionButton(
                             symbol: copyConfirmation == nil ? "doc.on.doc" : "checkmark",
@@ -624,7 +624,7 @@ struct TimelineVidshotRow: View {
                         .frame(height: rem(220))
                         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                 }
-                HStack(alignment: .top, spacing: rem(12)) {
+                HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
                     if player == nil {
                         ZStack {
                             Button(action: onSelect) {
@@ -674,7 +674,7 @@ struct TimelineVidshotRow: View {
         }
         .background {
             Button(action: onSelect) {
-                Rectangle().fill(Color.black.opacity(0.001)).contentShape(Rectangle())
+                Rectangle().fill(TranscriberTheme.shadow.opacity(ActivityFeedMetrics.invisibleHitAreaOpacity)).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHidden(true)
@@ -767,4 +767,17 @@ struct TimelineSearchRequest: Equatable {
         guard let completed else { return false }
         return scope == completed.scope && limit >= completed.limit
     }
+}
+
+// MARK: - 10. ACTIVITY FEED METRICS
+/// Sizes for the activity feed's load-more inset, vidshot row time column and action spacing,
+/// plus the near-transparent hit area. The theme applies the window zoom when it reads a
+/// length or builds a font.
+private enum ActivityFeedMetrics {
+    static let timeColumnFontSize: CGFloat = 13
+    static let invisibleHitAreaOpacity: Double = 0.001
+
+    static var loadMoreInset: CGFloat { rem(10) }
+    static var timeColumnTopInset: CGFloat { rem(2) }
+    static var actionSpacing: CGFloat { rem(2) }
 }
