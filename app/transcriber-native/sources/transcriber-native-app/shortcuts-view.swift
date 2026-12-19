@@ -179,11 +179,11 @@ struct ShortcutsView: View {
                     showRow(first)
                 } label: {
                     TranscriberScopeChipLabel(title: conflicted.count == 1 ? "1 conflict" : "\(conflicted.count) conflicts")
-                        .padding(.horizontal, rem(8))
+                        .padding(.horizontal, TranscriberTheme.spacing8)
                         .frame(minHeight: rem(22))
-                        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(6)))
+                        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                         .overlay {
-                            RoundedRectangle(cornerRadius: rem(6)).strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
+                            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
                         }
                 }
                 .buttonStyle(.plain)
@@ -218,7 +218,7 @@ struct ShortcutsView: View {
 
         private func label(_ text: String) -> some View {
             Text(text)
-                .font(TranscriberTheme.font(size: 11, weight: .medium))
+                .font(TranscriberTheme.metadata())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .lineLimit(1)
         }
@@ -234,9 +234,9 @@ struct ShortcutsView: View {
                 LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                     Section {
                         tableRows(state)
-                            .padding(.horizontal, rem(6))
-                            .padding(.top, rem(4))
-                            .padding(.bottom, rem(12))
+                            .padding(.horizontal, TranscriberTheme.spacing6)
+                            .padding(.top, TranscriberTheme.spacing4)
+                            .padding(.bottom, TranscriberTheme.spacing12)
                     } header: {
                         columnHeader
                     }
@@ -259,7 +259,7 @@ struct ShortcutsView: View {
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, rem(40))
+                    .padding(.top, ShortcutsViewMetrics.emptyStateTopInset)
             }
             ForEach(state.sections) { section in
                 TranscriberListSectionHeader(title: section.area.rawValue)
@@ -313,10 +313,10 @@ struct ShortcutsView: View {
     private func shortcutCell(_ entry: ShortcutsTableEntry) -> some View {
         switch entry.binding {
         case .fixed(let shortcut):
-            HStack(spacing: rem(8)) {
+            HStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberShortcutHint(shortcut: shortcut)
                 Text("Fixed")
-                    .font(TranscriberTheme.font(size: 11))
+                    .font(TranscriberTheme.metadataRegular())
                     .foregroundStyle(TranscriberTheme.listAsh)
             }
             .accessibilityElement(children: .ignore)
@@ -486,14 +486,14 @@ struct ShortcutsView: View {
     }
 
     private func optionRow(_ title: String, detail: String?, @ViewBuilder control: () -> some View) -> some View {
-        HStack(spacing: rem(10)) {
-            HStack(spacing: rem(8)) {
+        HStack(spacing: ShortcutsViewMetrics.optionRowSpacing) {
+            HStack(spacing: TranscriberTheme.spacing8) {
                 Text(title)
                     .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 if let detail {
                     Text(detail)
-                        .font(TranscriberTheme.font(size: 12))
+                        .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.listAsh)
                         .truncationMode(.tail)
                         .help(detail)
@@ -503,9 +503,9 @@ struct ShortcutsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(minHeight: rem(ShortcutsTableMetrics.rowHeight))
             control()
-                .padding(.vertical, rem(6))
+                .padding(.vertical, TranscriberTheme.spacing6)
         }
-        .padding(.horizontal, rem(10))
+        .padding(.horizontal, ShortcutsViewMetrics.rowHorizontalInset)
         .frame(minHeight: rem(ShortcutsTableMetrics.rowHeight))
     }
 
@@ -513,17 +513,17 @@ struct ShortcutsView: View {
         HStack(spacing: TranscriberTheme.spacing8) {
             ActivationDelayField(value: value, resetRevision: $activationDelayResetRevision, onCommit: onChange)
                 .textFieldStyle(.plain)
-                .font(.system(size: rem(12), weight: .medium, design: .monospaced))
+                .font(TranscriberTheme.font(size: ShortcutsViewMetrics.delayFieldSize, weight: .medium, design: .monospaced))
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .multilineTextAlignment(.trailing)
                 .frame(width: rem(56))
                 .padding(.horizontal, TranscriberTheme.spacing8)
                 .frame(height: rem(ShortcutsTableMetrics.recorderHeight))
                 .background(TranscriberTheme.surfacePrimary)
-                .clipShape(RoundedRectangle(cornerRadius: rem(6)))
-                .overlay(RoundedRectangle(cornerRadius: rem(6)).strokeBorder(TranscriberTheme.listBorder, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.listBorder, lineWidth: 1))
             Text("ms")
-                .font(TranscriberTheme.font(size: 12))
+                .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.listAsh)
         }
         .help("How long to hold the shortcut before it activates (\(HotkeyTriggerTiming.minThresholdMilliseconds)–\(HotkeyTriggerTiming.maxThresholdMilliseconds) ms).")
@@ -946,11 +946,11 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                HStack(spacing: rem(8)) {
+                HStack(spacing: TranscriberTheme.spacing8) {
                     shortcut()
                     if let note {
                         Text("▲ \(note)")
-                            .font(TranscriberTheme.font(size: 11))
+                            .font(TranscriberTheme.metadataRegular())
                             .foregroundStyle(TranscriberTheme.warningText)
                             .lineLimit(1)
                             .truncationMode(.tail)
@@ -960,16 +960,16 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                 }
                 .frame(width: columns.shortcut, alignment: .leading)
                 Text(scope)
-                    .font(TranscriberTheme.font(size: 12))
+                    .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.listAsh)
                     .lineLimit(1)
                     .frame(width: columns.scope, alignment: .leading)
             }
             .frame(minHeight: rem(ShortcutsTableMetrics.rowHeight))
             if let detail {
-                HStack(spacing: rem(8)) {
+                HStack(spacing: TranscriberTheme.spacing8) {
                     Text(detail.text)
-                        .font(TranscriberTheme.font(size: 12))
+                        .font(TranscriberTheme.caption())
                         .foregroundStyle(detail.isWarning ? TranscriberTheme.warningText : TranscriberTheme.textSecondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -980,10 +980,10 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                             .fixedSize()
                     }
                 }
-                .padding(.bottom, rem(8))
+                .padding(.bottom, TranscriberTheme.spacing8)
             }
         }
-        .padding(.horizontal, rem(10))
+        .padding(.horizontal, ShortcutsViewMetrics.rowHorizontalInset)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovering, radius: rem(7)))
         .contentShape(Rectangle())
@@ -1031,44 +1031,44 @@ struct ShortcutRecorderCell: View {
     private var label: some View {
         switch state {
         case .idle:
-            HStack(spacing: rem(8)) {
+            HStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberKeyCap(glyph: capText)
                     .opacity(isEnabled ? 1 : 0.45)
-                    .padding(rem(2))
+                    .padding(ShortcutsViewMetrics.keyCapInset)
                     .background {
-                        RoundedRectangle(cornerRadius: rem(6))
+                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
                             .fill(isHovering ? TranscriberTheme.backgroundHover : Color.clear)
                     }
                 if !isEnabled {
                     Text("Off")
-                        .font(TranscriberTheme.font(size: 11))
+                        .font(TranscriberTheme.metadataRegular())
                         .foregroundStyle(TranscriberTheme.listAsh)
                 }
             }
         case .recording(let held):
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 Circle()
                     .fill(TranscriberTheme.recording)
                     .frame(width: rem(7), height: rem(7))
                 Text("Press keys…")
-                    .font(TranscriberTheme.font(size: 12))
+                    .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 ForEach(Self.glyphs(held), id: \.self) { glyph in
                     TranscriberKeyCap(glyph: glyph)
                 }
             }
-            .padding(.horizontal, rem(8))
+            .padding(.horizontal, TranscriberTheme.spacing8)
             .frame(height: rem(ShortcutsTableMetrics.recorderHeight))
-            .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(6)))
+            .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             .overlay {
-                RoundedRectangle(cornerRadius: rem(6)).strokeBorder(TranscriberTheme.textSecondary, lineWidth: 1)
+                RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.textSecondary, lineWidth: 1)
             }
         case .saving:
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 ProgressView().controlSize(TranscriberTheme.controlSize(.mini))
                 TranscriberKeyCap(glyph: capText)
                 Text("Saving…")
-                    .font(TranscriberTheme.font(size: 12))
+                    .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
         }
@@ -1203,4 +1203,15 @@ private struct ActivationDelayField: View {
         let committed = draft.commit(fallback: value, resetRevision: resetRevision)
         if committed != value { onCommit(committed) }
     }
+}
+// MARK: - SHORTCUTS VIEW METRICS
+/// Unzoomed lengths and the monospaced delay field size for the shortcuts page. The theme applies
+/// the window zoom when it builds a font or reads a length.
+private enum ShortcutsViewMetrics {
+    static let delayFieldSize: CGFloat = 12
+
+    static var emptyStateTopInset: CGFloat { rem(40) }
+    static var optionRowSpacing: CGFloat { rem(10) }
+    static var rowHorizontalInset: CGFloat { rem(10) }
+    static var keyCapInset: CGFloat { rem(2) }
 }
