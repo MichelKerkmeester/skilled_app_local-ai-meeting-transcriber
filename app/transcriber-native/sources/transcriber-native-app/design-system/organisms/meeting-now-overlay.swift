@@ -152,7 +152,7 @@ struct MeetingNowOverlay: View {
 
     private func platformRow(_ name: String) -> some View {
         HStack(spacing: TranscriberTheme.spacing6) {
-            TranscriberStoredIcon(symbol: "videoCamera", size: TranscriberTheme.glyphSmall)
+            TranscriberStoredIcon(symbol: "video", size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .accessibilityHidden(true)
             Text(name)
@@ -225,7 +225,7 @@ struct MeetingNowOverlay: View {
                 }
             }
             HStack(spacing: TranscriberTheme.spacing6) {
-                TranscriberStoredIcon(symbol: "microphone", size: TranscriberTheme.glyphSmall)
+                TranscriberStoredIcon(symbol: "mic", size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .accessibilityHidden(true)
                 Text(MeetingNowLogic.sourceExplanation(for: candidate, captureMode: captureMode))

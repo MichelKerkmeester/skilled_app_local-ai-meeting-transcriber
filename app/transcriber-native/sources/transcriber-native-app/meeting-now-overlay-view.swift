@@ -110,7 +110,7 @@ struct MeetingNowActionGroup: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
+            HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
                 splitPrimaryButton
                 snoozeButton
                 dismissButton(leadingAligned: false)
@@ -142,7 +142,7 @@ struct MeetingNowActionGroup: View {
                     Text(primaryAction.buttonLabel)
                         .font(TranscriberTheme.headline())
                 }
-                .padding(.horizontal, TranscriberTheme.spacing16)
+                .padding(.horizontal, TranscriberTheme.spacing12)
                 .frame(minHeight: TranscriberTheme.controlHeight)
                 .contentShape(Rectangle())
             }
@@ -161,7 +161,7 @@ struct MeetingNowActionGroup: View {
                                   keepsSectionTitles: true, help: "More meeting actions", variant: .list) {
                     TranscriberTheme.menuLabelSymbol("chevron.down", ink: TranscriberTheme.onAccent)
                         .foregroundStyle(TranscriberTheme.onAccent)
-                        .padding(.horizontal, TranscriberTheme.spacing8)
+                        .padding(.horizontal, TranscriberTheme.spacing6)
                         .frame(minHeight: TranscriberTheme.controlHeight)
                         .background(TranscriberTheme.accent)
                         .contentShape(Rectangle())
@@ -197,8 +197,8 @@ struct MeetingNowActionGroup: View {
                     .font(TranscriberTheme.callout())
                 TranscriberShortcutHint(shortcut: .escape)
             }
-            .padding(.leading, leadingAligned ? 0 : TranscriberTheme.spacing12)
-            .padding(.trailing, TranscriberTheme.spacing12)
+            .padding(.leading, leadingAligned ? 0 : TranscriberTheme.spacing8)
+            .padding(.trailing, TranscriberTheme.spacing8)
             .frame(minHeight: TranscriberTheme.controlHeight)
             .contentShape(Rectangle())
         }

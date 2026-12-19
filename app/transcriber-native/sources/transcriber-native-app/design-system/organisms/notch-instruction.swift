@@ -90,7 +90,7 @@ struct NotchLiveInstructionView: View {
             if let appIcon {
                 Image(nsImage: appIcon).resizable().frame(width: 18, height: 18)
             } else {
-                TranscriberStoredIcon(symbol: "notePencil", size: TranscriberTheme.fixed.glyphSmall)
+                TranscriberStoredIcon(symbol: "square.and.pencil", size: TranscriberTheme.fixed.glyphSmall)
                     .foregroundStyle(.white.opacity(0.65))
             }
             Text(appName.isEmpty ? "Instruction" : appName)

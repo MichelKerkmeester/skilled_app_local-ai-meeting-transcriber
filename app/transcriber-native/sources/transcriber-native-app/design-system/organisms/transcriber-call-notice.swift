@@ -35,7 +35,7 @@ struct TranscriberCallNoticeModel: Equatable {
     var progressFraction: CGFloat = 1
     var showsClose: Bool = true
     /// The SF symbol or Phosphor name of the source glyph at the leading edge.
-    var sourceIcon: String = "chatCircle"
+    var sourceIcon: String = "bubble.left"
 }
 
 // MARK: - 2. LOGIC
@@ -218,18 +218,28 @@ struct TranscriberCallNotice: View {
                             .accessibilityLabel(remaining)
                     }
                     if let secondary = model.secondaryActionLabel {
-                        Button(secondary) { onSecondary?() }
-                            .buttonStyle(.transcriber(.secondary, size: .regular,
-                                                 shape: .rounded(TranscriberTheme.cornerMedium)))
-                            .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeLogic.messageSize, weight: .medium))
-                            .accessibilityLabel(secondary)
+                        Button { onSecondary?() } label: {
+                            Text(secondary)
+                                .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeLogic.messageSize, weight: .medium))
+                                .frame(minWidth: TranscriberCallNoticeLogic.actionMinWidth,
+                                       minHeight: TranscriberCallNoticeLogic.actionHeight)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.transcriber(.secondary, size: .regular,
+                                             shape: .rounded(TranscriberTheme.cornerMedium)))
+                        .accessibilityLabel(secondary)
                     }
                     if let primary = model.primaryActionLabel {
-                        Button(primary) { onPrimary?() }
-                            .buttonStyle(.transcriber(model.primaryIsEmphasized ? .primary : .secondary, size: .regular,
-                                                 shape: .rounded(TranscriberTheme.cornerMedium)))
-                            .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeLogic.messageSize, weight: .medium))
-                            .accessibilityLabel(primary)
+                        Button { onPrimary?() } label: {
+                            Text(primary)
+                                .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeLogic.messageSize, weight: .medium))
+                                .frame(minWidth: TranscriberCallNoticeLogic.actionMinWidth,
+                                       minHeight: TranscriberCallNoticeLogic.actionHeight)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.transcriber(model.primaryIsEmphasized ? .primary : .secondary, size: .regular,
+                                             shape: .rounded(TranscriberTheme.cornerMedium)))
+                        .accessibilityLabel(primary)
                     }
                 }
                 .padding(.top, TranscriberTheme.fixed.spacing12)
