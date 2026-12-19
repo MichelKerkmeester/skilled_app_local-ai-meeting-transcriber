@@ -370,7 +370,7 @@ struct MeetingSpeakerAssignmentView: View {
     }
 
     private var footer: some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
+        TranscriberSheetFooter(height: 50, horizontalPadding: TranscriberTheme.spacing16) {
             Spacer(minLength: 0)
             Button { onCancel() } label: { footerLabel("Cancel") }
                 .buttonStyle(.transcriber(.secondary))
@@ -387,12 +387,6 @@ struct MeetingSpeakerAssignmentView: View {
             }
             .buttonStyle(.transcriber(.primary))
             .disabled(assignTargetID == nil)
-        }
-        .padding(.horizontal, TranscriberTheme.spacing16)
-        .frame(height: rem(50))
-        .background(TranscriberTheme.backgroundRaised)
-        .overlay(alignment: .top) {
-            TranscriberDivider(tone: .list)
         }
     }
 
@@ -696,7 +690,7 @@ struct MeetingSpeakerAssignmentView: View {
         return TranscriberListRow(
             icon: .avatar(name),
             title: "Add \"\(name)\"",
-            rowHeight: Self.rowHeight,
+            rowHeight: TranscriberListMetrics.avatarRowHeight,
             isSelected: isHighlighted,
             accessibilityHint: "Add \(name) as a new person",
             onSelect: { chooseAdd(name) },

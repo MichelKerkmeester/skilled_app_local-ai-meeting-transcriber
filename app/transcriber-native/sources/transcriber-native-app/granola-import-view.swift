@@ -165,7 +165,7 @@ struct GranolaImportView: View {
     }
 
     private var footer: some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
+        TranscriberSheetFooter(height: 60) {
             if busy {
                 ProgressView().controlSize(TranscriberTheme.controlSize(.small))
                 Text("Processing export…")
@@ -208,12 +208,6 @@ struct GranolaImportView: View {
                 .keyboardShortcut(.defaultAction)
                 .disabled(busy)
             }
-        }
-        .padding(.horizontal, TranscriberTheme.spacing24)
-        .frame(height: rem(60))
-        .background(TranscriberTheme.backgroundRaised)
-        .overlay(alignment: .top) {
-            TranscriberDivider(tone: .list)
         }
     }
 

@@ -164,13 +164,15 @@ private struct SearchDictationRow: View {
     @State private var isHovered = false
 
     var body: some View {
+        let terms = TranscriberSearchHighlightLogic.terms(in: query)
         HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
             VStack(alignment: .leading, spacing: rem(4)) {
                 Text(MeetingBrowserLogic.formatStartTime(record.timestamp))
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                 Text(TranscriberSearchHighlightLogic.attributed(
-                    record.rawText, terms: TranscriberSearchHighlightLogic.terms(in: query), font: TranscriberTheme.callout()))
+                    GlobalSearchMatchText.excerptWindow(record.rawText, terms: terms),
+                    terms: terms, font: TranscriberTheme.callout()))
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .font(TranscriberTheme.callout())
                     .lineLimit(3)
@@ -248,7 +250,9 @@ private struct SearchMeetingRow: View {
             }
             let matchField = bestMatchField()
             if !matchField.isEmpty {
-                Text(TranscriberSearchHighlightLogic.attributed(matchField, terms: terms, font: TranscriberTheme.callout()))
+                Text(TranscriberSearchHighlightLogic.attributed(
+                    GlobalSearchMatchText.excerptWindow(matchField, terms: terms),
+                    terms: terms, font: TranscriberTheme.callout()))
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .lineLimit(2)
