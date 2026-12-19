@@ -268,8 +268,8 @@ struct TranscriberCalendarPanelView: View {
     @FocusState private var fieldFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(8)) {
-            HStack(spacing: rem(4)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+            HStack(spacing: TranscriberTheme.spacing4) {
                 Button { model.changeMonth(by: -1) } label: {
                     TranscriberIcon(.caretLeft, size: rem(12))
                         .foregroundStyle(TranscriberTheme.textSecondary)
@@ -279,7 +279,7 @@ struct TranscriberCalendarPanelView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Previous month")
                 Text(model.title())
-                    .font(TranscriberTheme.font(size: 13, weight: .semibold))
+                    .font(TranscriberTheme.calloutSemibold())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .accessibilityAddTraits(.isHeader)
@@ -292,7 +292,7 @@ struct TranscriberCalendarPanelView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Next month")
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(rem(28)), spacing: rem(2)), count: 7), spacing: rem(2)) {
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(rem(28)), spacing: TranscriberDateFieldMetrics.dayGridSpacing), count: 7), spacing: TranscriberDateFieldMetrics.dayGridSpacing) {
                 ForEach(Array(model.weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
                     Text(symbol)
                         .font(TranscriberTheme.metadata())
@@ -306,10 +306,10 @@ struct TranscriberCalendarPanelView: View {
             }
             TextField("", text: Binding(get: { model.text }, set: { model.text = $0; model.isInvalid = false }))
                 .textFieldStyle(.plain)
-                .font(TranscriberTheme.font(size: 13).monospacedDigit())
+                .font(TranscriberTheme.callout().monospacedDigit())
                 .focused($fieldFocused)
                 .transcriberField("yyyy-MM-dd", value: model.text, isFocused: fieldFocused,
-                             font: TranscriberTheme.font(size: 13), accessibilityLabel: "Date", chrome: .boxed)
+                             font: TranscriberTheme.callout(), accessibilityLabel: "Date", chrome: .boxed)
                 .onSubmit {
                     if model.commitTyped() { model.onClose() }
                 }
@@ -320,20 +320,20 @@ struct TranscriberCalendarPanelView: View {
                     .foregroundStyle(TranscriberTheme.destructiveText)
             }
         }
-        .padding(rem(12))
+        .padding(TranscriberTheme.spacing12)
         .frame(width: rem(252))
-        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(12)))
+        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberDateFieldMetrics.panelCorner))
         .overlay {
-            RoundedRectangle(cornerRadius: rem(12))
+            RoundedRectangle(cornerRadius: TranscriberDateFieldMetrics.panelCorner)
                 .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
                 .allowsHitTesting(false)
         }
         .overlay(alignment: .top) {
             Rectangle()
-                .fill(Color.white.opacity(TranscriberListMetrics.topHighlightOpacity))
+                .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
                 .frame(height: 1)
-                .padding(.top, 1)
-                .padding(.horizontal, rem(12))
+                .padding(.top, TranscriberDateFieldMetrics.highlightInset)
+                .padding(.horizontal, TranscriberTheme.spacing12)
                 .allowsHitTesting(false)
         }
         .shadow(color: .black.opacity(0.8), radius: rem(25), y: rem(18))
@@ -347,7 +347,7 @@ struct TranscriberCalendarPanelView: View {
                 model.commit(date)
             } label: {
                 Text("\(day)")
-                    .font(TranscriberTheme.font(size: 12, weight: .medium))
+                    .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(cell.isSelected ? TranscriberTheme.onAccent
                                      : (cell.isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary))
                     .frame(width: rem(28), height: rem(28))
@@ -549,10 +549,10 @@ struct TranscriberDateField: View {
     }
 
     var body: some View {
-        HStack(spacing: rem(4)) {
+        HStack(spacing: TranscriberTheme.spacing4) {
             TextField("", text: $text)
                 .textFieldStyle(.plain)
-                .font(TranscriberTheme.font(size: 13))
+                .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .focused($isFocused)
                 .onSubmit { commitTyped() }
@@ -566,8 +566,8 @@ struct TranscriberDateField: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Choose \(label ?? "date") from a calendar")
         }
-        .padding(.leading, rem(10))
-        .padding(.trailing, rem(8))
+        .padding(.leading, TranscriberDateFieldMetrics.fieldLeadingInset)
+        .padding(.trailing, TranscriberTheme.spacing8)
         .frame(width: rem(resolvedWidth), height: rem(TranscriberMenuTriggerLayout.popUpHeight))
         .background {
             RoundedRectangle(cornerRadius: rem(TranscriberMenuTriggerLayout.popUpCorner))
@@ -580,9 +580,9 @@ struct TranscriberDateField: View {
         }
         .overlay(alignment: .top) {
             RoundedRectangle(cornerRadius: rem(TranscriberMenuTriggerLayout.popUpCorner))
-                .fill(Color.white.opacity(TranscriberListMetrics.topHighlightOpacity))
+                .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
                 .frame(height: 1)
-                .padding(.horizontal, 1)
+                .padding(.horizontal, TranscriberDateFieldMetrics.highlightInset)
                 .allowsHitTesting(false)
         }
         .transcriberMenuAnchor(anchorModel)
@@ -632,4 +632,16 @@ struct TranscriberDateField: View {
             isOpen = false
         }
     }
+}
+
+// MARK: - 7. TRANSCRIBER DATE FIELD METRICS
+/// Local lengths for the calendar panel, day grid and date field. The theme applies the window
+/// zoom when it builds a font or reads a length, while the highlight inset stays one point so it
+/// matches the hairline it offsets.
+private enum TranscriberDateFieldMetrics {
+    static let highlightInset: CGFloat = 1
+
+    static var dayGridSpacing: CGFloat { rem(2) }
+    static var panelCorner: CGFloat { rem(12) }
+    static var fieldLeadingInset: CGFloat { rem(10) }
 }
