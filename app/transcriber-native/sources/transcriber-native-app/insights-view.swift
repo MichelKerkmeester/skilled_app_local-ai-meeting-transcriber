@@ -797,7 +797,7 @@ struct InsightsView: View {
                         .font(TranscriberTheme.font(size: InsightsPageMetrics.panelTitleSize, weight: .semibold))
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Spacer()
-                    if !rows.isEmpty {
+                    if !rows.isEmpty, !InsightsPageLogic.isFirstDictation(data) {
                         Text(InsightsPageLogic.sessionCaption(data.selected.dictationSessions))
                             .font(TranscriberTheme.font(size: InsightsPageMetrics.captionSize, weight: .medium))
                             .foregroundStyle(TranscriberTheme.textSecondary)

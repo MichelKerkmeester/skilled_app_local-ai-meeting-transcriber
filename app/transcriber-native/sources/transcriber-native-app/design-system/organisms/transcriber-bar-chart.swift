@@ -187,6 +187,7 @@ enum TranscriberBarChartMetrics {
     static var xLabelArea: CGFloat { rem(24) }
     static var axisLabelSize: CGFloat { TranscriberChartMetrics.axisLabelSize }
     static var axisLabelGap: CGFloat { TranscriberChartMetrics.axisLabelGap }
+    static var axisLabelWidth: CGFloat { rem(34) }
     static var cornerRadius: CGFloat { TranscriberChartMetrics.barCornerRadius }
     static var zeroHeight: CGFloat { TranscriberChartMetrics.zeroBarHeight }
     static var dashOn: CGFloat { TranscriberChartMetrics.gridDashOn }
@@ -316,8 +317,9 @@ struct TranscriberBarChart: View {
                     .monospacedDigit()
                     .foregroundStyle(TranscriberTheme.chartAxisLabel)
                     .contentTransition(.numericText())
-                    .frame(width: TranscriberBarChartMetrics.plotLeading - TranscriberBarChartMetrics.axisLabelGap, alignment: .trailing)
-                    .position(x: (TranscriberBarChartMetrics.plotLeading - TranscriberBarChartMetrics.axisLabelGap) / 2, y: y)
+                    .fixedSize()
+                    .frame(width: TranscriberBarChartMetrics.axisLabelWidth, alignment: .trailing)
+                    .position(x: TranscriberBarChartMetrics.axisLabelWidth / 2, y: y)
                     .accessibilityHidden(true)
             }
         }

@@ -257,8 +257,11 @@ struct InsightsBklitChartTests {
         #expect(TranscriberCalendarHeatmapLogic.weekdayLabels == ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
 
         #expect(TranscriberCalendarHeatmapLogic.levelIndex(value: 0, maximum: 1320) == 0)
+        #expect(TranscriberCalendarHeatmapLogic.levelIndex(value: 500, maximum: 1320) == 2)
+        #expect(TranscriberCalendarHeatmapLogic.levelIndex(value: 800, maximum: 1320) == 3)
+        #expect(TranscriberCalendarHeatmapLogic.levelIndex(value: 24, maximum: 24) == 1)
         #expect(TranscriberCalendarHeatmapLogic.levelIndex(value: 1320, maximum: 1320) == 4)
-        #expect(TranscriberCalendarHeatmapLogic.levelIndex(value: 20, maximum: 1320) == 2)
+        #expect(TranscriberCalendarHeatmapLogic.levelIndex(value: 20, maximum: 1320) == 1)
         #expect(TranscriberCalendarHeatmapLogic.color(level: 0) == TranscriberTheme.chartSequential1)
         #expect(TranscriberCalendarHeatmapLogic.color(level: 4) == TranscriberTheme.chartSequential5)
         #expect(TranscriberCalendarHeatmapLogic.ink(level: 0) == TranscriberTheme.textTertiary)
