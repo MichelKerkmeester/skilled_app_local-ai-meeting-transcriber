@@ -39,21 +39,21 @@ A plain Stop registers a `MeetingStopInFlight` with a `MeetingStopPhase` per mee
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10193: discardMeetingWithConfirmation opens the live discard sheet |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10227: discardProcessingMeetingWithConfirmation opens the sheet for a stop still processing |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10275: discardAlert builds the sheet with Cancel on Return and the destructive button last |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10261: passMeetingStopPersistGate throws for a discarded stop in the same turn as the save |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10376: discardMeetingRecording stops the capture and resolves the row |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10567: resolveProcessingMeetingAfterDiscard removes the saved recording, the clips and the row |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 9960: discardMeetingWithConfirmation opens the live discard sheet |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 9994: discardProcessingMeetingWithConfirmation opens the sheet for a stop still processing |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10051: discardAlert builds the sheet with Cancel on Return and the destructive button last |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10028: passMeetingStopPersistGate throws for a discarded stop in the same turn as the save |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10143: discardMeetingRecording stops the capture and resolves the row |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10672: resolveProcessingMeetingAfterDiscard removes the saved recording, the clips and the row |
 | `transcriber-native/sources/transcriber-native-app/meeting-discard.swift` | Shared | line 14: MeetingDiscardCopy holds the one name in each casing |
 | `transcriber-native/sources/transcriber-native-app/meeting-discard.swift` | Shared | line 28: MeetingDiscardSheet holds the titles, buttons and answers |
-| `transcriber-native/sources/transcriber-native-app/meeting-discard.swift` | Shared | line 99: MeetingStopPhase decides whether a processing stop can still be discarded |
-| `transcriber-native/sources/transcriber-native-app/meeting-discard.swift` | Shared | line 137: MeetingsMeetingActionLayout orders the Meetings panel sections |
+| `transcriber-native/sources/transcriber-native-app/meeting-discard.swift` | Shared | line 104: MeetingStopPhase decides whether a processing stop can still be discarded |
+| `transcriber-native/sources/transcriber-native-app/meeting-discard.swift` | Shared | line 142: MeetingsMeetingActionLayout orders the Meetings panel sections |
 | `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Shared | line 854: abandonStopIfRequested throws at each gate of a discarded stop |
 | `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Shared | line 867: discard removes the temporary microphone and system audio files |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 854: meetingSections lists a meeting's actions in the shared order |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-chrome.swift` | Shared | line 234: dangerItems puts Stop and discard first in the meeting page's Delete group |
-| `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 609: StatusBarRecordingRow orders the status menu's recording rows |
+| `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 586: StatusBarRecordingRow orders the status menu's recording rows |
 | `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | line 281: discardMeeting routes the Meeting menu item to a live or a processing discard |
 | `transcriber-native/sources/transcriber-native-app/meeting-monitor.swift` | Shared | line 125: resumeAfterDiscard keeps the detection prompt quiet for the rest of the call |
 | `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 4529: restoreResumedMeetingIfNeeded restores a resumed meeting from its snapshot |

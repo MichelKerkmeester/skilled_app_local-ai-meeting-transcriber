@@ -175,9 +175,20 @@ struct TranscriberButtonChrome: View {
                 .animation(TranscriberMotion.stateColorAnimation(pressed: state == .pressed, reduceMotion: reduceMotion), value: state)
             }
             .overlay {
-                // Quiet controls use fills for hover/press; only keyboard focus draws a ring.
+                // Keyboard focus draws the shared accentText ring outside a dark gap so the
+                // silhouette clears pale primary fills and selected plates on every surface.
                 if showsFocus && isStyleEnabled {
-                    shape.strokeBorder(TranscriberTheme.accentText, lineWidth: m.rem(2))
+                    let width = m.rem(TranscriberTheme.focusRingWidth)
+                    let gap = m.rem(TranscriberTheme.focusRingGap)
+                    ZStack {
+                        shape.inset(by: -gap / 2)
+                            .stroke(TranscriberTheme.backgroundBase, lineWidth: gap)
+                        shape.inset(by: -(gap + width / 2))
+                            .stroke(TranscriberTheme.accentText, lineWidth: width)
+                    }
+                    .allowsHitTesting(false)
+                } else if !isStyleEnabled {
+                    shape.strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
                         .allowsHitTesting(false)
                 } else if bordered {
                     shape.strokeBorder(
@@ -196,8 +207,12 @@ struct TranscriberButtonChrome: View {
     @ViewBuilder
     private var styledLabel: some View {
         if kind == .quiet {
-            configuration.label
-                .opacity(isStyleEnabled ? 1 : 0.45)
+            // Disabled quiet labels take textTertiary once, with no second opacity reduction.
+            if isStyleEnabled {
+                configuration.label
+            } else {
+                configuration.label.foregroundStyle(TranscriberTheme.textTertiary)
+            }
         } else {
             configuration.label
                 .foregroundStyle(foreground)
@@ -205,7 +220,7 @@ struct TranscriberButtonChrome: View {
     }
 
     private var foreground: Color {
-        guard isEnabled else { return TranscriberTheme.textTertiary }
+        guard isStyleEnabled else { return TranscriberTheme.textTertiary }
         switch kind {
         case .primary: return TranscriberTheme.onAccent
         case .recording: return TranscriberTheme.onRecordingFill
@@ -247,9 +262,10 @@ struct TranscriberButtonChrome: View {
     }
 
     private var baseFill: Color {
+        // One disabled look for every kind: surfacePrimary fill, listBorder edge and a single
+        // textTertiary label, so a disabled control never carries a second dimming pass.
+        if !isStyleEnabled || state == .disabled { return TranscriberTheme.surfacePrimary }
         switch (kind, state) {
-        case (.primary, .disabled), (.recording, .disabled), (.tinted, .disabled):
-            return TranscriberTheme.surfacePrimary
         case (.primary, _):
             return TranscriberTheme.accent
         case (.recording, _):
@@ -278,15 +294,10 @@ struct TranscriberButtonChrome: View {
     /// Neutral feedback steps; accent fills shade away from their label instead.
     private var stateOverlay: Color {
         switch (kind, state) {
-        case (.primary, .pressed):
-            return TranscriberTheme.accentStateShade.opacity(TranscriberTheme.accentShadePressed)
-        case (.primary, .highlighted):
-            return TranscriberTheme.accentStateShade.opacity(TranscriberTheme.accentShadeHover)
-        // The recording fill darkens when pressed; its dark label still reads 5.2:1 there.
-        case (.recording, .pressed):
-            return Color.black.opacity(TranscriberTheme.accentShadePressed)
-        case (.recording, .highlighted):
-            return Color.black.opacity(TranscriberTheme.accentShadeHover)
+        case (.primary, .pressed), (.recording, .pressed):
+            return Color.black.opacity(0.11)
+        case (.primary, .highlighted), (.recording, .highlighted):
+            return Color.black.opacity(0.06)
         case (.secondary, .pressed), (.raised, .pressed), (.quiet, .pressed):
             return TranscriberTheme.textPrimary.opacity(0.11)
         case (.secondary, .highlighted), (.raised, .highlighted), (.quiet, .highlighted):

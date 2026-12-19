@@ -67,7 +67,7 @@ extension MeetingChatView {
             while start < result.endIndex,
                   let match = result[start...].range(of: term, options: [.caseInsensitive, .diacriticInsensitive]) {
                 guard match.lowerBound < match.upperBound else { break }
-                result[match].backgroundColor = TranscriberTheme.searchMatch
+                result[match].backgroundColor = TranscriberTheme.searchHighlight
                 result[match].foregroundColor = TranscriberTheme.textPrimary
                 start = match.upperBound
             }

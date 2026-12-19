@@ -37,7 +37,7 @@ The user can rescan with the "Refresh storage usage" button. When models are pre
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/local-storage-usage-view.swift` | Handler | line 8: LocalStorageUsageView renders the totals, bar and category rows |
 | `transcriber-native/sources/transcriber-core/local-storage-usage.swift` | Shared | line 22: scan walks the support directory and model roots and classifies sizes |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 704: generalSettingsPane hosts the Local storage section |
+| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 703: generalSettingsPane hosts the Local storage section |
 
 ### Validation And Tests
 

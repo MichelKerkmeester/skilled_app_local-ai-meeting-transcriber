@@ -48,13 +48,13 @@ Each Settings pane is a stack of `settingsSection` groups, drawn as the form sty
 | `transcriber-native/sources/transcriber-native-app/settings-window.swift` | Shared | line 224: SettingsWindowContent draws the toolbar of tabs, the search field, the open tab and the search results |
 | `transcriber-native/sources/transcriber-native-app/settings-window.swift` | Shared | line 18: SettingsTab lists the eight tabs and maps a destination and a moved main window page to its tab |
 | `transcriber-native/sources/transcriber-native-app/settings-window.swift` | Shared | line 169: SettingsWindowSearch searches the settings index and the Shortcuts table and counts hits per tab |
-| `transcriber-native/sources/transcriber-native-app/transcriber-toolbar-tabs.swift` | Shared | line 87: TranscriberToolbarTabs draws the tab list with its keys, badges and VoiceOver reading |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7259: openSettings is the one route into the window for every caller |
+| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-toolbar-tabs.swift` | Shared | line 87: TranscriberToolbarTabs draws the tab list with its keys, badges and VoiceOver reading |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7069: openSettings is the one route into the window for every caller |
 | `transcriber-native/sources/transcriber-native-app/settings-section-list.swift` | Shared | line 300: open selects the tab, pane, Models category and heading of a destination and asks the window to come forward |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 97: SettingsView draws the selected pane content in the form and the speaker rows of the "Transcription" section |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | line 92: add defines `speaker_voice_memory` with the label "Remember voices", plus `speaker_auto_naming` and `speaker_live_names` after it |
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-setting-row.swift` | Shared | Draws a settings row and group in the card or the form style |
-| `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | line 605: settingsFootItem draws the Settings row at the foot of the sidebar with its update badge |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 605: settingsFootItem draws the Settings row at the foot of the sidebar with its update badge |
 | `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | Declares `SettingsPane`, `selectedSettingsPane`, `selectedSettingsTab` and the window presenter |
 
 ### Validation And Tests

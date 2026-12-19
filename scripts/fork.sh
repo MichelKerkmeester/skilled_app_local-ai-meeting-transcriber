@@ -281,7 +281,7 @@ readonly TEST_FILTERS=(
   MeetingNotesSwitchTests
   MeetingRegenerateUndoTests
   MeetingPlaybackModelTests
-  SearchExcerptHighlightTests
+  TranscriberSearchHighlightTests
   MeetingMarkMomentTests
   RecordingSideBySideTests
   MeetingNotesCheckboxTests
