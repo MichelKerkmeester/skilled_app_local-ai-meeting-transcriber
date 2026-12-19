@@ -2167,9 +2167,9 @@ private struct GallerySearchBar: View {
 private struct GalleryKeyedSegments: View {
     @State private var selection = "Notes"
     var body: some View {
-        TranscriberKeyedSegments(options: ["Notes", "Transcript"], selection: $selection,
-                            accessibilityLabel: "Pane", title: { $0 },
-                            shortcut: { $0 == "Notes" ? TranscriberShortcut(key: .character("1"), .command) : TranscriberShortcut("2", .command) })
+        TranscriberSegmentedControl(options: ["Notes", "Transcript"], selection: $selection,
+                               accessibilityLabel: "Pane", style: .keyed, title: { $0 },
+                               shortcut: { $0 == "Notes" ? TranscriberShortcut(key: .character("1"), .command) : TranscriberShortcut("2", .command) })
     }
 }
 

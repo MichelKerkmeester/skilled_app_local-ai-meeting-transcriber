@@ -47,7 +47,7 @@ struct TranscriberPersonCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(spacing: TranscriberTheme.spacing8) {
-                TranscriberListAvatar(name: name, size: TranscriberBrowserMetrics.place, fontSize: 12)
+                TranscriberAvatar(name: name, size: TranscriberBrowserMetrics.place, fontSize: 12)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(name).font(TranscriberTheme.headline()).foregroundStyle(TranscriberTheme.textPrimary)
                     Text("\(FolderBrowserLogic.countLabel(count)) together")
@@ -154,7 +154,7 @@ struct TranscriberPersonTrigger: View {
             link.open()
         } label: {
             HStack(spacing: rem(TranscriberBrowserMetrics.overlap)) {
-                TranscriberListAvatar(name: name, size: chip ? TranscriberBrowserMetrics.chip : TranscriberBrowserMetrics.avatar)
+                TranscriberAvatar(name: name, size: chip ? TranscriberBrowserMetrics.chip : TranscriberBrowserMetrics.avatar)
                     .overlay(Circle().strokeBorder(hovering || presented ? TranscriberTheme.borderStrong : TranscriberTheme.backgroundBase,
                                                    lineWidth: TranscriberListMetrics.actionPanelHairline))
                 if chip {

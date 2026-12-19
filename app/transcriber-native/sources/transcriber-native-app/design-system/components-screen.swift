@@ -49,7 +49,7 @@ struct ComponentsScreen: View {
     }
 
     private var statePicker: some View {
-        TranscriberSegmentedSwitch(
+        TranscriberSegmentedControl(
             options: [TranscriberForcedInteractionState.rest, .hover, .pressed, .focused, .disabled, .selected],
             selection: $state,
             accessibilityLabel: "Forced interaction state",
