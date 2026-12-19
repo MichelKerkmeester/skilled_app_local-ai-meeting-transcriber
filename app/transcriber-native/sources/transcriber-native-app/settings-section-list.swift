@@ -87,6 +87,9 @@ enum SettingsSearchTaxonomy {
         return trimmed.isEmpty || trimmed == tab ? tab : "\(tab) / \(trimmed)"
     }
 
+    /// The board fixes source headings as a record count in `path · N` form. That is an explicit
+    /// exception to the occurrence wording `TranscriberMatchCount` owns (`1 match` and `N matches`),
+    /// because a group heading counts result rows rather than match occurrences.
     static func groupTitle(path: String, count: Int) -> String {
         "\(path) · \(count)"
     }
@@ -107,7 +110,8 @@ struct SettingsSearchHeader: Equatable {
         self.clearHint = "Clear"
     }
 
-    /// The board wording: `7 results for “quill”`, with a singular form for one hit.
+    /// The board wording: `7 results for “quill”`, with a singular form for one hit. The header
+    /// counts result records, the explicit exception to `TranscriberMatchCount`'s occurrence wording.
     var title: String {
         "\(total) \(total == 1 ? "result" : "results") for “\(query)”"
     }
@@ -527,14 +531,14 @@ struct SettingsSearchResults: View {
     }
 
     private func resultRow(_ row: SettingsSearchRow, in section: SettingsSearchSection) -> some View {
-        let highlightTerms = TranscriberSearchHighlightLogic.terms(in: query)
+        let terms = TranscriberSearchHighlightLogic.terms(in: query)
         return HStack(alignment: .firstTextBaseline, spacing: rem(SettingsFormMetrics.resultColumnSpacing)) {
             VStack(alignment: .leading, spacing: rem(SettingsFormMetrics.resultLineSpacing)) {
-                TranscriberSearchHighlight(row.title, terms: highlightTerms)
+                TranscriberSearchHighlight(row.title, terms: terms)
                     .font(TranscriberTheme.body())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 if let detail = SettingsSearchIndex.detail(for: row, query: query, settingLabels: settingLabels) {
-                    TranscriberSearchHighlight(detail, terms: highlightTerms)
+                    TranscriberSearchHighlight(detail, terms: terms)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
