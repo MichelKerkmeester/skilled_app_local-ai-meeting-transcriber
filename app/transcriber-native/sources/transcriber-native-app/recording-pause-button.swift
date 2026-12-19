@@ -27,13 +27,13 @@ struct RecordingControlLabel: View {
     let systemImage: String
 
     var body: some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: TranscriberTheme.spacing6) {
             TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
             Text(title)
-                .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                .font(TranscriberTheme.captionSemibold())
         }
         .fixedSize()
         .padding(.horizontal, TranscriberTheme.spacing12)
-        .padding(.vertical, rem(6))
+        .padding(.vertical, TranscriberTheme.spacing6)
     }
 }
