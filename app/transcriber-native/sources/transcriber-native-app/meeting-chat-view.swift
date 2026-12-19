@@ -56,11 +56,6 @@ struct MeetingChatView: View {
     private var catalog: [TranscriberHistoryTask] { TranscriberHistoryTask.catalog(custom: appState.config.customMeetingTemplates) }
     @State private var showSkillsManager = false
     @State private var skillsMenuOpen = false
-    /// The "/" list in its groups: shown skills for an empty query, every match for a search.
-    private func slashGroups(_ query: TranscriberSkillQuery) -> [ChatSkillGroup] {
-        ChatSkillsMenu.slashGroups(query.query, catalog: catalog, order: appState.config.chatSkillOrder,
-                                   hidden: appState.config.chatHiddenSkillIDs)
-    }
     /// The "/" rows in the order the arrow keys walk them, ranked title prefixes first.
     private func slashMatches(_ query: TranscriberSkillQuery) -> [TranscriberHistoryTask] {
         ChatSkillsMenu.slashMatches(query.query, catalog: catalog, order: appState.config.chatSkillOrder,

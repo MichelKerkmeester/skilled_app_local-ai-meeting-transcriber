@@ -42,7 +42,7 @@ struct TranscriberActionBar: View {
     /// way before the bar forces the last table column offscreen.
     var allowsCompactActions = false
     /// The bar height in unzoomed points. The chat history footer keeps its compact 36 point bar.
-    var height: CGFloat = TranscriberActionBar.height
+    var barHeight: CGFloat = TranscriberActionBar.height
 
     var body: some View {
         if allowsCompactActions {
@@ -97,7 +97,7 @@ struct TranscriberActionBar: View {
         }
         .padding(.leading, rem(12))
         .padding(.trailing, rem(6))
-        .frame(height: rem(height))
+        .frame(height: rem(barHeight))
         .frame(maxWidth: .infinity)
         .background(TranscriberTheme.backgroundRaised)
         .overlay(alignment: .top) {
