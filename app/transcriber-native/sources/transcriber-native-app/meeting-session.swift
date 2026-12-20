@@ -221,6 +221,10 @@ final class MeetingSession {
         "transcriber-meeting-system-chunks-\(Bundle.main.bundleIdentifier ?? "unknown")"
     static let micRepairDirectoryName =
         "transcriber-meeting-mic-repair-\(Bundle.main.bundleIdentifier ?? "unknown")"
+    /// Temp directories for the raw streaming microphone and its app-scoped fallback recorders.
+    static let streamingMicDirectoryName = "transcriber-meeting-mic"
+    static let audioQueueMicDirectoryName = "transcriber-meeting-mic-audioqueue"
+    static let appScopedFallbackMicDirectoryName = "transcriber-meeting-mic-app-scoped-fallback"
 
     private let title: String
     private let calendarEventID: String?
