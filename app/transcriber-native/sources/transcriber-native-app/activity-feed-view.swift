@@ -327,7 +327,7 @@ struct ActivityFeedView: View {
                     if isSearching && keepsSearchRows && searchHasMore {
                         Button(searchPending ? "Loading more…" : "Load more results") { searchLimit += 50 }
                             .disabled(searchPending)
-                            .padding(TranscriberTheme.spacing8 + TranscriberTheme.spacing2
+                            .padding(TranscriberTheme.spacing8 + TranscriberTheme.spacing2)
                     } else if !isSearching && appState.hasMoreTimelineEntries {
                         Color.clear
                             .frame(height: 1)

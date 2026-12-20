@@ -198,6 +198,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
         }
     }
 
+    @ViewBuilder
     private var paneBody: some View {
         if let fixedHeight {
             row

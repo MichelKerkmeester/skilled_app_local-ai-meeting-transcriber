@@ -1027,11 +1027,11 @@ struct MeetingChatView: View {
                 Label { Text("Attach a meeting") } icon: { TranscriberIcon(.at, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.font(.caption).weight(.semibold))
                 Spacer()
                 Text("↑↓ Choose · ↵ Attach · Esc Close").font(TranscriberTheme.metadataRegular()).foregroundStyle(TranscriberTheme.textSecondary)
-            }.padding(TranscriberTheme.spacing12
+            }.padding(TranscriberTheme.spacing12)
             Divider()
             if mentionMatches.isEmpty {
                 Text("No saved meetings match “\(mention.query)”.")
-                    .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary).padding(TranscriberTheme.spacing12
+                    .font(TranscriberTheme.font(.callout)).foregroundStyle(TranscriberTheme.textSecondary).padding(TranscriberTheme.spacing12)
             } else {
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -1061,7 +1061,7 @@ struct MeetingChatView: View {
             if attachedMeetingIDs == nil {
                 Divider()
                 Text("Attaching a meeting narrows this chat to attached meetings and clears date filters.")
-                    .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary).padding(TranscriberTheme.spacing8
+                    .font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary).padding(TranscriberTheme.spacing8)
             }
         }
         }

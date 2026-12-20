@@ -62,6 +62,10 @@ struct TranscriberAction: Identifiable {
     var mark: TranscriberActionMark = .none
     /// The current value shown on the right of a row that opens a choice page, before its chevron.
     var valueText: String? = nil
+    /// Words to mark in the row title and subtitle with the shared search highlight.
+    var highlightTerms: [String] = []
+    /// Whether the row marks the panel's typed filter query, as searchable skill rows do.
+    var highlightsQuery = false
     var perform: () -> Void = {}
 }
 
@@ -665,11 +669,24 @@ struct TranscriberActionRow: View {
     let action: TranscriberAction
     let isSelected: Bool
     var showsMarkColumn: Bool = false
+    var highlightQuery: String = ""
+    var showsReturnHint = true
     var onHover: (() -> Void)? = nil
     let onRun: () -> Void
 
     private var effectiveMark: TranscriberActionMark {
         TranscriberActionPanelLogic.mark(of: action)
+    }
+
+    private var highlightTerms: [String] {
+        if !action.highlightTerms.isEmpty { return action.highlightTerms }
+        return action.highlightsQuery ? TranscriberSearchHighlightLogic.terms(in: highlightQuery) : []
+    }
+
+    private func styledText(_ text: String, font: Font) -> Text {
+        let terms = highlightTerms
+        guard !terms.isEmpty else { return Text(text) }
+        return Text(TranscriberSearchHighlightLogic.attributed(text, terms: terms, font: font))
     }
 
     var body: some View {
@@ -697,31 +714,33 @@ struct TranscriberActionRow: View {
                 }
                 VStack(alignment: .leading, spacing: rem(2)) {
                     HStack(spacing: rem(10)) {
-                        Text(action.title)
-                            .font(TranscriberTheme.font(size: 13, weight: .medium))
+                        styledText(action.title, font: TranscriberTheme.font(size: 13, weight: .medium))
                             .foregroundStyle(ink)
                             .lineLimit(1)
                             .layoutPriority(2)
-                        ForEach(action.badges, id: \.self) { badge in
-                            TranscriberBadge(text: badge.text, tone: .neutral, symbol: badge.symbol, neutralInk: TranscriberTheme.textSecondary)
-                                .fixedSize()
-                        }
                         if action.subtitle != nil {
+                            ForEach(action.badges, id: \.self) { badge in
+                                TranscriberBadge(text: badge.text, tone: .neutral, symbol: badge.symbol, neutralInk: TranscriberTheme.textSecondary)
+                                    .fixedSize()
+                            }
                             Spacer(minLength: rem(8))
                             valueLabel
                             accessory
                         }
                     }
                     if let subtitle = action.subtitle {
-                        Text(subtitle)
-                            .font(TranscriberTheme.font(size: 12))
+                        styledText(subtitle, font: TranscriberTheme.font(size: 12))
                             .foregroundStyle(TranscriberTheme.textTertiary)
-                            .lineLimit(1)
+                            .lineLimit(isSelected ? 2 : 1)
                             .truncationMode(.tail)
                     }
                 }
                 if action.subtitle == nil {
                     Spacer(minLength: rem(8))
+                    ForEach(action.badges, id: \.self) { badge in
+                        TranscriberBadge(text: badge.text, tone: .neutral, symbol: badge.symbol, neutralInk: TranscriberTheme.textSecondary)
+                            .fixedSize()
+                    }
                     valueLabel
                     accessory
                 }
@@ -749,15 +768,19 @@ struct TranscriberActionRow: View {
     /// the description keeps the row's full width and moving the highlight never cuts it shorter.
     @ViewBuilder
     private var accessory: some View {
-        // Return runs the highlighted row, so it shows the return key, as Raycast does.
-        if isSelected {
-            TranscriberShortcutHint(shortcut: .returnKey)
-        } else if let shortcut = action.shortcut {
-            TranscriberShortcutHint(shortcut: shortcut)
-        } else if action.children != nil || action.detail != nil {
-            TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .accessibilityHidden(true)
+        HStack(spacing: TranscriberTheme.spacing4) {
+            // Return runs the highlighted row, so it shows the return key, as Raycast does.
+            if isSelected, showsReturnHint {
+                TranscriberShortcutHint(shortcut: .returnKey)
+            } else if !isSelected, let shortcut = action.shortcut {
+                TranscriberShortcutHint(shortcut: shortcut)
+            }
+            // A row with a settings page keeps its disclosure chevron even while focused.
+            if action.children != nil || action.detail != nil {
+                TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
         }
     }
 
