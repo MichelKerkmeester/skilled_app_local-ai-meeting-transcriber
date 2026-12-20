@@ -34,8 +34,11 @@ enum TranscriberSegmentedControlLogic {
     /// Whether a segment draws the selection outline. A tinted selection always carries it, and
     /// a disabled control draws it for every kind because the disabled fill drops the selected
     /// shape, which would leave the chosen segment indistinguishable from the rest.
-    static func showsSelectionOutline(isSelected: Bool, selectedKind: TranscriberButtonStyle.Kind, isEnabled: Bool) -> Bool {
-        isSelected && (selectedKind == .tinted || !isEnabled)
+    static func showsSelectionOutline(isSelected: Bool, selectedKind: TranscriberButtonStyle.Kind,
+                                      isEnabled: Bool,
+                                      forcedInteraction: TranscriberForcedInteractionState? = nil) -> Bool {
+        let isControlEnabled = isEnabled && forcedInteraction != .disabled
+        return isSelected && (selectedKind == .tinted || !isControlEnabled)
     }
 }
 
@@ -72,6 +75,7 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
     /// on the chat creativity control. The chosen unset segment keeps a quieter secondary face.
     let unset: (Option) -> Bool
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.transcriberForcedInteractionState) private var forcedInteraction
     @Environment(\.transcriberZoomExempt) private var exempt
     @FocusState private var focusedOption: Option?
     @Namespace private var indicatorNamespace
@@ -152,6 +156,7 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
         let isSelected = selection == option
         let isUnset = isSelected && unset(option)
         let kind: TranscriberButtonStyle.Kind = isSelected ? (isUnset ? .secondary : selectedKind) : .quiet
+        let isControlEnabled = isEnabled && forcedInteraction != .disabled
         return Button {
             choose(option)
         } label: {
@@ -167,11 +172,14 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
                 }
             }
             // Quiet buttons keep the label's own color, so it is set here for both states.
-            .foregroundStyle(isSelected ? selectedForeground(unset: isUnset) : TranscriberTheme.textSecondary)
+            .foregroundStyle(isSelected ? selectedForeground(unset: isUnset, isControlEnabled: isControlEnabled)
+                : TranscriberTheme.textSecondary)
             .padding(.horizontal, segmentPadding)
             .frame(height: segmentHeight)
             // A tint alone is a quiet selection cue, so the outline carries the state too.
-            .transcriberSelectionOutline(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: isSelected, selectedKind: selectedKind, isEnabled: isEnabled), radius: segmentRadius)
+            .transcriberSelectionOutline(TranscriberSegmentedControlLogic.showsSelectionOutline(
+                isSelected: isSelected, selectedKind: selectedKind, isEnabled: isEnabled,
+                forcedInteraction: forcedInteraction), radius: segmentRadius)
         }
         .buttonStyle(.transcriber(isSelected ? selectedKind : .quiet, shape: .rounded(segmentRadius)))
         .focused($focusedOption, equals: option)
@@ -183,9 +191,10 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
         .accessibilityValue(isUnset ? Text("Default") : Text(""))
     }
 
-    private func selectedForeground(unset isUnset: Bool) -> Color {
+    private func selectedForeground(unset isUnset: Bool, isControlEnabled: Bool) -> Color {
         // The label color is set here, which would otherwise hide the style's disabled color.
-        guard isEnabled else { return TranscriberTheme.textTertiary }
+        // Both selected and unselected labels share one disabled ink so the chosen one never dims.
+        guard isControlEnabled else { return TranscriberTheme.textSecondary }
         if isUnset { return TranscriberTheme.textPrimary }
         return selectedKind == .tinted ? TranscriberTheme.accentText : TranscriberTheme.onAccent
     }
