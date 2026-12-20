@@ -55,6 +55,13 @@ The page adapts to the 740 point narrow layout: the period control sits beside O
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stat-strip.swift` | Design system | line 58: TranscriberStatStrip draws the period cells and the inline All time row |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-bar-chart.swift` | Design system | line 219: TranscriberBarChart and `TranscriberBarChartLogic` draw Daily activity |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-calendar-heatmap.swift` | Design system | line 194: TranscriberCalendarHeatmap and `TranscriberCalendarHeatmapLogic` draw Dictation streaks |
+| `transcriber-native/sources/transcriber-native-app/insights-view.swift` | Handler | line 10: InsightsView declares the screen and its panels |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the previous tab |
+| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | `insightsSnapshot` builds totals, daily activity, streaks and top words |
+| `transcriber-native/sources/transcriber-core/storage-models.swift` | Shared | `InsightsSnapshot` and `InsightsRange` define the snapshot |
+| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Renders the screen for the Insights tab |
+| `transcriber-native/sources/transcriber-native-app/sidebar-order.swift` | Shared | The sidebar tab is labeled "Insights" |
+| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stats-line.swift` | Handler | `TranscriberStatsLine` figures call `onSelect` to open a section |
 
 ### Validation And Tests
 

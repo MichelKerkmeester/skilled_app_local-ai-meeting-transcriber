@@ -152,6 +152,8 @@ struct ActivityRowView: View {
     let onSelect: () -> Void
     let onActivate: () -> Void
     var onMenuClose: () -> Void = {}
+    /// Words of the activity search to mark in the row's title through the shared highlight.
+    var highlightTerms: [String] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -159,7 +161,7 @@ struct ActivityRowView: View {
                 TranscriberListRow(
                     icon: row.icon,
                     title: row.title,
-                    titleHighlights: row.searchTerms,
+                    titleHighlights: highlightTerms.isEmpty ? row.searchTerms : highlightTerms,
                     leadingText: row.icon == nil ? row.time : nil,
                     accessories: row.accessories,
                     isSelected: isSelected,
@@ -391,38 +393,6 @@ extension View {
 }
 
 // MARK: - 7. STATLINE CONTROLS
-/// The Privacy switch of the gray line on the Meetings page and its activity feed, bound to
-/// `private_mode`.
-struct PrivacyStatlineControl: View {
-    let appState: AppState
-    let controller: TranscriberController
-
-    var body: some View {
-        HStack(spacing: TranscriberTheme.spacing6) {
-            Label { Text("Privacy") } icon: { TranscriberIcon(.eyeSlash, size: TranscriberTheme.glyphMedium) }
-                .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-            Toggle("Privacy mode", isOn: Binding(get: { appState.privateMode },
-                                                 set: { controller.setPrivateMode($0) }))
-                .toggleStyle(.transcriberSwitch)
-                .labelsHidden()
-        }
-        .controlSize(TranscriberTheme.controlSize(.small))
-        .fixedSize()
-        .help("Other new activity stays temporary; switching clears temporary chats. History from other devices still syncs. Cloud providers still process requests.")
-    }
-}
-
-/// What privacy keeps, under the gray line while privacy is on.
-struct PrivacyStatlineNote: View {
-    var body: some View {
-        Text("Only meetings and their recordings are saved on this Mac. Time Turner and Cotypist are paused.")
-            .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textSecondary)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
 /// The date menu at the end of the gray line: a gray filter glyph while every date shows, and the
 /// range's name in an accent capsule once one is chosen.
 struct StatlineDateMenu<Filter: Hashable>: View {

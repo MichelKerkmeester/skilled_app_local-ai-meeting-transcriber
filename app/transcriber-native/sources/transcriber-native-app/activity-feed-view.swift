@@ -73,7 +73,8 @@ struct ActivityFeedView: View {
         let groups = ActivityListLogic.dayGroups(entries)
         let counts = visibleMatchCounts
         let folders = appState.folders
-        let rows = Dictionary(entries.map { ($0.id, ActivityListLogic.row(for: $0, matchCount: counts[$0.id], folders: folders)) },
+        let rows = Dictionary(entries.map { ($0.id, ActivityListLogic.row(for: $0, matchCount: counts[$0.id], folders: folders,
+                                                                         recordingIsLive: appState.isMeetingRecording)) },
                               uniquingKeysWith: { first, _ in first })
         let order = groups.flatMap { $0.entries.map(\.id) }
         let selection = ActivityListLogic.effectiveSelection(list.selection, order: order)
@@ -225,7 +226,7 @@ struct ActivityFeedView: View {
     private var headerLine: some View {
         VStack(alignment: .leading, spacing: rem(4)) {
             HStack(spacing: TranscriberTheme.spacing12) {
-                ActivityStatsLine(
+                TranscriberStatsLine(
                     stats: ActivityStatsLogic.stats(dictation: appState.dictationStats,
                                                     meetings: appState.meetingStats,
                                                     showsMeetings: MeetingsListLogic.showsMeetingsFigure(
@@ -235,13 +236,13 @@ struct ActivityFeedView: View {
                 .featureTourTarget(.insightsEntry)
                 Spacer(minLength: rem(8))
                 originControls
-                PrivacyStatlineControl(appState: appState, controller: controller)
+                TranscriberPrivacyControl(appState: appState, controller: controller)
                 StatlineDateMenu(filters: HistoryDateFilter.allCases, current: appState.timelineDateFilter,
                                  all: .all, label: { $0.label }) { controller.filterTimeline(dateFilter: $0) }
             }
             .frame(minHeight: rem(18))
             if appState.privateMode {
-                PrivacyStatlineNote()
+                TranscriberPrivacyNote()
             }
         }
         .padding(.horizontal, rem(16))
@@ -316,7 +317,8 @@ struct ActivityFeedView: View {
                                         list.selection = entry.id
                                         list.runPrimary(row, entry: entry, controller: controller, onOpen: { open(entry) })
                                     },
-                                    onMenuClose: { searchFocused = true }
+                                    onMenuClose: { searchFocused = true },
+                                    highlightTerms: isSearching ? TranscriberSearchHighlightLogic.terms(in: search) : []
                                 )
                                 .id(entry.id)
                             }

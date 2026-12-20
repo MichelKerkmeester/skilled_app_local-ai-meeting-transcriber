@@ -385,7 +385,8 @@ final class TranscriberContextMenuCoordinator {
         }
         request = newRequest
         panel.open()
-        panel.selection = TranscriberActionPanelLogic.firstEnabledID(in: newRequest.sections)
+        panel.selection = TranscriberActionPanelLogic.checkedID(in: newRequest.sections)
+            ?? TranscriberActionPanelLogic.firstEnabledID(in: newRequest.sections)
     }
 
     func close() {
