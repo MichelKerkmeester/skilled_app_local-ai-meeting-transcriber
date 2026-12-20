@@ -34,8 +34,8 @@ The count appears in the Dictations list, the Meetings figures line and the Insi
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/dictation-word-analytics.swift` | Shared | line 50: DictationWordAnalytics declares the worker and its persisted local state |
 | `transcriber-native/sources/transcriber-native-app/telemetry-privacy.swift` | Shared | line 16: TranscriberTelemetry is a local-only no-op |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 3481: insightsSnapshot reads the local totals, meeting type usage and first dictation for Insights |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 3481: insightsSnapshot reads the local totals for Insights |
+| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot reads the local totals, meeting type usage and first dictation for Insights |
+| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot reads the local totals for Insights |
 
 ### Validation And Tests
 

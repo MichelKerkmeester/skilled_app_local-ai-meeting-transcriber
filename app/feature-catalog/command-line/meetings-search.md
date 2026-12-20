@@ -37,9 +37,9 @@ The command parses the two dates and calls `MeetingsSearchCommand.rows(context:q
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 582: MeetingsSearchCommand declares the query options and prints the rows |
-| `transcriber-native/sources/transcriber-core/global-search-index.swift` | Shared | line 56: GlobalSearchIndex opens the index read-only and runs the query |
-| `transcriber-native/sources/transcriber-core/global-search-index.swift` | Shared | line 104: matchExpression makes each term a literal phrase |
+| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 567: MeetingsSearchCommand declares the query options and prints the rows |
+| `transcriber-native/sources/transcriber-core/global-search-index.swift` | Shared | line 65: GlobalSearchIndex opens the index read-only and runs the query |
+| `transcriber-native/sources/transcriber-core/global-search-index.swift` | Shared | line 113: matchExpression makes each term a literal phrase |
 
 ### Validation And Tests
 

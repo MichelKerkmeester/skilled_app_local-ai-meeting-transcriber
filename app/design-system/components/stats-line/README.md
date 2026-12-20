@@ -14,7 +14,7 @@ The shared Stats line family of the meetings area: the quiet figures line and th
 
 - Use `TranscriberStatsLine` for the figures line on Meetings and the activity feed, passing the same `ActivityStatsLogic.stats` values so both surfaces count alike.
 - Use `TranscriberPrivacyControl` with `TranscriberPrivacyNote` on the figures line, never a private copy of the switch or the explanation.
-- Keep `TranscriberPrivacyLogic.explanation` as the one warning that names Time Turner and Cotypist before toggling.
+- Keep `TranscriberPrivacyLogic.explanation` as the one warning that names Cotypist before toggling.
 - Never hide the Privacy explanation behind a native tooltip.
 
 Swift: `TranscriberStatsLine`, `TranscriberPrivacyControl`, `TranscriberPrivacyNote` and `TranscriberPrivacyLogic` in `design-system/molecules/transcriber-stats-line.swift`.

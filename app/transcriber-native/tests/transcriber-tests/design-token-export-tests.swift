@@ -81,8 +81,7 @@ struct DesignTokenExportTests {
         ("joinSecondary", TranscriberPalette.joinSecondaryHex), ("coral", TranscriberPalette.coralHex),
         ("amber", TranscriberPalette.amberHex), ("successGreen", TranscriberPalette.successGreenHex),
         ("infoBlue", TranscriberPalette.infoBlueHex), ("progressBlue", TranscriberPalette.progressBlueHex),
-        ("claudeBrand", TranscriberPalette.claudeBrandHex), ("feedbackBackdrop", TranscriberPalette.feedbackBackdropHex),
-        ("feedbackClickBlue", TranscriberPalette.feedbackClickBlueHex), ("feedbackInkRed", TranscriberPalette.feedbackInkRedHex),
+        ("claudeBrand", TranscriberPalette.claudeBrandHex),
         ("voidBlack", TranscriberPalette.voidBlackHex),
     ]
 

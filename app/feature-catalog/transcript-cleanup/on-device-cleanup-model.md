@@ -39,7 +39,7 @@ The app carries the descriptors `gemma`, `lfm`, `qwen08` and `qwen`. The local p
 | `transcriber-native/sources/transcriber-native-app/qwen3-post-processor.swift` | Shared | line 357: loadBot validates the descriptor before it creates the LLM |
 | `transcriber-native/sources/transcriber-native-app/cleanup-model-release.swift` | Shared | line 63: artifact maps a catalog release onto a ManagedCleanupModel |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Draws the "Cleanup model" row or the "View cleanup models" button when no model fits |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | line 89: cleanupModelDefinitions builds the choices for the `cleanup_on_device_model` setting |
+| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | line 87: cleanupModelDefinitions builds the choices for the `cleanup_on_device_model` setting |
 
 ### Validation And Tests
 

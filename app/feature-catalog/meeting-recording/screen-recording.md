@@ -36,8 +36,8 @@ A user chooses "Record Screen…" in the meeting view or the status bar menu and
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/screen-video-recorder.swift` | Shared | line 15: ScreenVideoRecorder writes the screen video and the meeting audio |
-| `transcriber-native/sources/transcriber-native-app/visual-memory-controller.swift` | Handler | line 262: requestRecording runs the permission check and the source picker |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 8768: startMeetingScreenRecording connects the meeting audio sink |
+| `transcriber-native/sources/transcriber-native-app/meeting-screen-recording-controller.swift` | Handler | line 152: requestRecording runs the permission check and the source picker |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 8505: startMeetingScreenRecording connects the meeting audio sink |
 | `transcriber-native/sources/transcriber-native-app/meeting-media-view.swift` | Handler | line 9: MeetingMediaView shows the clips and the "Record Screen…" control |
 | `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Shared | line 282: setScreenAudioSink forwards meeting samples to the video recorder |
 | `transcriber-native/sources/transcriber-core/meeting-video-audio.swift` | Shared | line 27: MeetingVideoAudioBuffer mixes microphone and system samples |
@@ -46,7 +46,6 @@ A user chooses "Record Screen…" in the meeting view or the status bar menu and
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/feedback-capture-lifecycle-tests.swift` | Automated test | Drives `ScreenVideoRecorder` with synthetic frames and audio |
 | `transcriber-native/tests/transcriber-tests/meeting-video-audio-tests.swift` | Automated test | Checks the timestamped mix in `MeetingVideoAudioBuffer` |
 
 ---

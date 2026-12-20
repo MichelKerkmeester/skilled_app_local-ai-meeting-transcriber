@@ -634,7 +634,7 @@ struct MeetingsAreaDesignTests {
 
     @Test func privacyExplainsBeforeToggle() {
         let explanation = TranscriberPrivacyLogic.explanation
-        #expect(explanation.contains("Time Turner and Cotypist are paused"))
+        #expect(explanation.contains("Cotypist is paused"))
         #expect(explanation.contains("Only meetings and their recordings are saved on this Mac"))
         let source = try? Self.source("app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stats-line.swift")
         #expect(source?.contains("TranscriberPrivacyLogic.explanation") == true)
@@ -647,7 +647,7 @@ struct MeetingsAreaDesignTests {
         #expect(on != off)
         #expect(on.hasPrefix("Privacy on."))
         #expect(off.hasPrefix("Privacy off."))
-        #expect(off.contains("Time Turner and Cotypist resume"))
+        #expect(off.contains("Cotypist resumes"))
         let source = try? Self.source("app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stats-line.swift")
         #expect(source?.contains("AccessibilityNotification.Announcement") == true)
     }

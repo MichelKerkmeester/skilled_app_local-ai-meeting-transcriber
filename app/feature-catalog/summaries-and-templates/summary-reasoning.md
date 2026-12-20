@@ -35,7 +35,7 @@ The "Thinking" row appears only when the backend is ChatGPT or OpenAI and the mo
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2245: meetingSummaryReasoningEffort declares the stored level and the policy that validates it |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2232: meetingSummaryReasoningEffort declares the stored level and the policy that validates it |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | Declares the `summary_thinking` setting and writes the chosen level |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Renders the "Thinking" row for the ChatGPT and OpenAI backends |
 | `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Shared | Puts the resolved effort into the OpenAI request body |

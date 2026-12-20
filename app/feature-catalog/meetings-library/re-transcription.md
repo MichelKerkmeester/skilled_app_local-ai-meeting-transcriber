@@ -37,7 +37,7 @@ A two-channel recording takes the fork's per-channel pass of `two-channel-record
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-recording-transcriber.swift` | Shared | line 312: MeetingRecordingTranscriber reads bounded windows and joins their overlapping words |
+| `transcriber-native/sources/transcriber-native-app/meeting-recording-transcriber.swift` | Shared | line 293: MeetingRecordingTranscriber reads bounded windows and joins their overlapping words |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | The "Re-transcribe" menu, the confirmation dialog and the status strip |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | Runs the job, gates it with `canRetranscribeMeeting` and publishes `MeetingRetranscriptionProgress` |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7589: StereoRecordingFullPass runs when the saved recording has two channels |

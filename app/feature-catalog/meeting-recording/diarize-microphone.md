@@ -37,13 +37,13 @@ An In person capture resolves `MeetingMicDiarizationResolution` with microphone 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2197: diarizeMicrophoneAudio holds the setting and is decoded from `diarize_microphone_audio` |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | line 150: settingsDefinitions declares the "Identify in-room speakers" toggle |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2184: diarizeMicrophoneAudio holds the setting and is decoded from `diarize_microphone_audio` |
+| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | line 148: settingsDefinitions declares the "Identify in-room speakers" toggle |
 | `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Handler | line 189: MeetingMicDiarizationResolution turns microphone diarization on for an In person capture without changing the stored toggle |
 | `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Handler | line 1592: setupMicDiarizationRecorderIfNeeded opens the whole-meeting microphone track |
 | `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Handler | line 1129: diarizeRecordedAudioWithPrints returns the local speaker prints the session keeps as `micSpeakerPrints` |
 | `transcriber-native/sources/transcriber-native-app/transcription-runtime.swift` | Shared | line 1694: diarizeRecordedAudio runs the diarizer over a recorded file and returns the speaker segments, and diarizeRecordedAudioWithPrints also returns one voice print per speaker |
-| `transcriber-native/sources/transcriber-native-app/meeting-recording-transcriber.swift` | Shared | line 166: RecordedAudioDiarizationSession feeds the diarizer one audio window at a time |
+| `transcriber-native/sources/transcriber-native-app/meeting-recording-transcriber.swift` | Shared | line 147: RecordedAudioDiarizationSession feeds the diarizer one audio window at a time |
 | `transcriber-native/sources/transcriber-native-app/pcm-chunk-recorder.swift` | Shared | line 8: PCMChunkRecorder writes the whole-meeting microphone track to disk |
 | `transcriber-native/sources/transcriber-native-app/transcript-formatter.swift` | Shared | Puts the "Local speaker" labels on the microphone lines |
 

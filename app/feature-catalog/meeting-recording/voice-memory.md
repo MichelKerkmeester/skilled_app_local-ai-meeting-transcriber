@@ -54,8 +54,8 @@ The samples live in the local tables alone. They never enter the iCloud sync rec
 | `transcriber-native/sources/transcriber-native-app/audio-file-import-controller.swift` | Handler | Captures the voices of an imported file on the "mixed" route after the import saves the meeting |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 1124: meetingTranscriptionSettingsSection holds the "Remember voices" row and its description |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Defines the "speaker_voice_memory" setting with its two choices and the manual-only restriction |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2364: speakerVoiceMemoryEnabled is the stored switch and starts at true |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 4164: deleteMeeting drops the speaker rows of one meeting, and clearMeetings at line 4114 drops the speaker rows of every meeting |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2334: speakerVoiceMemoryEnabled is the stored switch and starts at true |
+| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 4141: deleteMeeting drops the speaker rows of one meeting, and clearMeetings at line 4114 drops the speaker rows of every meeting |
 
 ### Validation And Tests
 

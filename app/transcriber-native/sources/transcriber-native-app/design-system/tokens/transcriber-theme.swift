@@ -703,16 +703,6 @@ extension TranscriberTheme {
         NSColor(red: 0.24, green: 0.56, blue: 1.0, alpha: 1.0)
     }
 
-    /// The feedback export backdrop, a device-space dark that keeps the exported pixel bytes.
-    static let feedbackCaptureBackdrop = NSColor.transcriberHex(TranscriberPalette.feedbackBackdropHex).cgColor
-    /// The red ink of feedback export strokes and pins.
-    static let feedbackCaptureInk = NSColor.transcriberHex(TranscriberPalette.feedbackInkRedHex).cgColor
-    /// The click marker outline, stroke and dot in the generic RGB space the annotation drawing
-    /// uses, so the exported bytes stay exact.
-    static let feedbackCaptureClickOutline = CGColor.transcriberGenericHex(TranscriberPalette.whiteHex, alpha: 0.9)
-    static let feedbackCaptureClickStroke = CGColor.transcriberGenericHex(TranscriberPalette.feedbackClickBlueHex, alpha: 0.75)
-    static let feedbackCaptureClickFill = CGColor.transcriberGenericHex(TranscriberPalette.feedbackClickBlueHex, alpha: 0.8)
-
     /// The system symbol font for a glyph whose size the caller has already scaled, so SF
     /// Symbols keep the system face without the zoom applying a second time.
     static func symbolFont(size: CGFloat, weight: Font.Weight = .regular) -> Font {

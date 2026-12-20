@@ -36,10 +36,10 @@ The row is registered as `bodhan_language` and lists every case of `BodhanLangua
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/bodhan-backend.swift` | Shared | line 77: BodhanLanguage declares the language cases, the per-model choices and the fallback |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2159: bodhanLanguage stores the chosen code in the config |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2146: bodhanLanguage stores the chosen code in the config |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Registers the "Bodhan language" setting with an activation that checks model support |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 1424: indicLanguageMenu shows the control with the choices for the selected model |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4065: selectBodhanLanguage writes the choice into the config |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 3843: selectBodhanLanguage writes the choice into the config |
 
 ### Validation And Tests
 

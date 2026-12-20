@@ -146,7 +146,7 @@ transcriber-native/
 | `TranscriberMain` | `@main` enum | `sources/transcriber-native-app-shell/main.swift`, calls `TranscriberAppEntry.run()`. |
 | `TranscriberAppEntry` | public enum | `sources/transcriber-native-app/app-entry.swift`, holds `run()`. |
 | `TranscriberCLI` | `AsyncParsableCommand` | `sources/transcriber-cli/transcriber-cli.swift`, `commandName` is `transcriber-cli`. |
-| `SpecCommand`, `InfoCommand`, `ModelTermsCommand`, `TranscribeCommand`, `MeetingsCommand`, `DictationsCommand`, `TimeTurnerCommand`, `HistoryCommand`, `SkillsCommand` and `CapturesCommand` | subcommands | Listed in the `configuration` of `TranscriberCLI`. |
+| `SpecCommand`, `InfoCommand`, `ModelTermsCommand`, `TranscribeCommand`, `MeetingsCommand`, `SpeakersCommand`, `DictionaryCommand`, `DictationsCommand`, `HistoryCommand`, `SkillsCommand` and `UICommand` | subcommands | Listed in the `configuration` of `TranscriberCLI`. |
 | `GemmaAudioEncoder` | public struct | `sources/gemma-audio-evaluation/gemma-audio-encoder.swift`. |
 | `transcriber_localvqe_create` | C function | `sources/local-vqe-bridge/LocalVQEBridge.c`. |
 

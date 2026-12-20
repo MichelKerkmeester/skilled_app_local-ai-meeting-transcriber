@@ -53,10 +53,10 @@ A plain Stop registers a `MeetingStopInFlight` with a `MeetingStopPhase` per mee
 | `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Shared | line 886: discard removes the temporary microphone and system audio files |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 708: meetingSections lists a meeting's actions in the shared order |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-chrome.swift` | Shared | line 234: dangerItems puts Stop and discard first in the meeting page's Delete group |
-| `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 586: StatusBarRecordingRow orders the status menu's recording rows |
+| `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 518: StatusBarRecordingRow orders the status menu's recording rows |
 | `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | line 281: discardMeeting routes the Meeting menu item to a live or a processing discard |
 | `transcriber-native/sources/transcriber-native-app/meeting-monitor.swift` | Shared | line 125: resumeAfterDiscard keeps the detection prompt quiet for the rest of the call |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 4663: restoreResumedMeetingIfNeeded restores a resumed meeting from its snapshot |
+| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 4640: restoreResumedMeetingIfNeeded restores a resumed meeting from its snapshot |
 
 ### Validation And Tests
 

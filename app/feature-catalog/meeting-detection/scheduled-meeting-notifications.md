@@ -40,7 +40,7 @@ The primary button runs the action that `resolved` picks on `MeetingJoinDefaultA
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 3585: checkUpcomingCalendarNotifications shows the reminder from the calendar refresh |
 | `transcriber-native/sources/transcriber-native-app/meeting-notification-controller.swift` | Handler | Builds the panel, its countdown and its split action button |
 | `transcriber-native/sources/transcriber-native-app/meeting-join-default-action.swift` | Shared | Supplies the action labels that the primary button and the dropdown show |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2178: scheduledMeetingNotificationLeadTime stores the chosen lead time |
+| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2165: scheduledMeetingNotificationLeadTime stores the chosen lead time |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Declares the `meeting_reminders` toggle and the `meeting_reminder_time` menu |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Renders the "Meeting notifications" section with the "Scheduled meetings" and "Reminder timing" rows |
 

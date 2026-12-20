@@ -35,9 +35,9 @@ Otherwise it runs `recentMeetings(limit:folderID:)` inside `withMigration` and m
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 582: MeetingsListCommand declares the options and emits the rows |
+| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 571: MeetingsListCommand declares the options and emits the rows |
 | `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Shared | line 260: MeetingListRow shapes one meeting for the envelope |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 1672: recentMeetings reads live meeting rows ordered by start time |
+| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 1649: recentMeetings reads live meeting rows ordered by start time |
 
 ### Validation And Tests
 

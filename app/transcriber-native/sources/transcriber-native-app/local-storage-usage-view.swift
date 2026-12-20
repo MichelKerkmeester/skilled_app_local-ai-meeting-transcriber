@@ -18,7 +18,6 @@ struct LocalStorageUsageView: View {
         (.models, "Downloaded models", "cpu", TranscriberTheme.info),
         (.meetingAudio, "Meeting audio", "waveform", TranscriberTheme.success),
         (.meetingVideo, "Meeting video", "video", TranscriberTheme.transcribing),
-        (.feedbackCaptures, "Vidshot captures", "camera.viewfinder", TranscriberTheme.recording),
         (.database, "Notes, transcripts & app database", "externaldrive", TranscriberTheme.storageDatabase),
         (.waveformCache, "Audio waveform cache", "waveform.path", TranscriberTheme.storageWaveformCache),
         (.other, "Other app data", "folder", TranscriberTheme.storageOther)
@@ -72,11 +71,7 @@ struct LocalStorageUsageView: View {
                 ForEach(categories, id: \.0) { category, title, icon, color in
                     VStack(spacing: TranscriberTheme.spacing12) {
                         HStack(spacing: TranscriberTheme.spacing12) {
-                            if category == .feedbackCaptures {
-                                VidshotIcon().frame(width: rem(16), height: rem(16)).foregroundStyle(color).frame(width: rem(20))
-                            } else {
-                                TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium).foregroundStyle(color).frame(width: rem(20))
-                            }
+                            TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium).foregroundStyle(color).frame(width: rem(20))
                             if category == .models && !usage.models.isEmpty {
                                 Button { showModels.toggle() } label: {
                                     HStack(spacing: TranscriberTheme.spacing6) {
