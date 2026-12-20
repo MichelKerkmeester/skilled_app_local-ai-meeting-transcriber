@@ -410,8 +410,13 @@ final class TranscriberDatePanelHost {
         let margin = Self.shadowMargin
         let panelHeight = max((fitted.height.isFinite ? fitted.height : 0) - 2 * margin, rem(300))
         let panelSize = CGSize(width: width, height: panelHeight)
-        let visible = (parent?.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-        let frame = TranscriberMenuPanelLayout.place(anchor: anchor, panelSize: panelSize, visibleFrame: visible)
+        let visible = TranscriberMenuPanelLayout.visibleFrame(
+            for: anchor,
+            screens: NSScreen.screens.map { ($0.frame, $0.visibleFrame) },
+            parentVisibleFrame: parent?.screen?.visibleFrame
+        )
+        let frame = TranscriberMenuPanelLayout.place(anchor: anchor, panelSize: panelSize,
+                                                visibleFrame: visible, zoom: TranscriberTheme.zoom.factor)
         let panelWindow = TranscriberMenuPanelWindow()
         let windowFrame = NSRect(x: frame.origin.x - margin, y: frame.origin.y - margin,
                                  width: panelSize.width + 2 * margin, height: panelSize.height + 2 * margin)

@@ -35,12 +35,12 @@ The tour shows a step at a time and lets the user move through it or skip it. Be
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 1758: showWhatsNew starts the latest tour from the menu command |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 1759: showWhatsNew starts the latest tour from the menu command |
 | `transcriber-native/sources/transcriber-native-app/feature-tour.swift` | Shared | line 172: FeatureTourCatalog declares the latest tour steps |
 | `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | line 194: showWhatsNew forwards the application menu command |
 | `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | Adds the menu bar menu item that calls the controller |
 | `transcriber-native/sources/transcriber-native-app/feature-tour-view.swift` | Handler | Renders the tour steps and their controls |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 453: activeFeatureTour stores the active tour, and `featureTourStepIndex` on the next line stores its step |
+| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 478: activeFeatureTour stores the active tour, and `featureTourStepIndex` on the next line stores its step |
 
 ### Validation And Tests
 

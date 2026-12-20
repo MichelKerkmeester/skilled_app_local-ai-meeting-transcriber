@@ -59,7 +59,7 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 668: TranscriberActionRow routes TranscriberAction.symbol through TranscriberStoredIcon |
 | `transcriber-native/sources/transcriber-native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer.make translates the stored menu bar choice to an 18 point template |
 | `transcriber-native/sources/transcriber-native-app/about-acknowledgements.swift` | Shared | line 28: AboutAcknowledgement lists Phosphor Icons with its MIT notice |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 188: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 197: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
 
 ### Validation And Tests
 
@@ -83,4 +83,4 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 Related references:
 - [theme.md](theme.md) - Theme tokens and appearance
 - [about-screen.md](about-screen.md) - About notices and acknowledgements
-- [settings-window.md](settings-window.md) - Settings window toolbar tab glyphs
+- [settings-window.md](settings-window.md) - Settings page toolbar tab glyphs

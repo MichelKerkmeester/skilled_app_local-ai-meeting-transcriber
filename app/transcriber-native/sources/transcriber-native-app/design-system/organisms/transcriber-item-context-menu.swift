@@ -864,10 +864,11 @@ struct TranscriberMenuButton: View {
     }
 
     private func open() {
+        let triggerFrame = anchorModel.screenFrame
         let request = TranscriberMenuPanelRequest(title: title, sections: sections, variant: .list,
-                                             triggerWidth: TranscriberMenuTriggerLayout.unzoomedWidth(of: anchorModel.screenFrame),
+                                             triggerWidth: TranscriberMenuTriggerLayout.unzoomedWidth(of: triggerFrame),
                                              keepsSectionTitles: keepsSectionTitles)
-        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: anchorModel.screenFrame),
+        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: triggerFrame),
                                            parent: anchorModel.window)
     }
 }
@@ -934,17 +935,18 @@ struct TranscriberMenuTrigger<Label: View>: View {
     private func open() {
         onOpen?()
         let variant = resolvedVariant
+        let triggerFrame = anchorModel.screenFrame
         var request = TranscriberMenuPanelRequest(title: title, sections: sections, variant: variant,
                                              selectedID: selectedID,
                                              placeholder: placeholder, footer: footer, width: width,
-                                             triggerWidth: TranscriberMenuTriggerLayout.unzoomedWidth(of: anchorModel.screenFrame),
+                                             triggerWidth: TranscriberMenuTriggerLayout.unzoomedWidth(of: triggerFrame),
                                              queryLabel: queryLabel, emptyMessage: emptyMessage,
                                              notice: notice, footerActions: footerActions,
                                              keepsSectionTitles: keepsSectionTitles,
                                              header: header,
                                              onClose: onClose)
         if let width { request.width = width }
-        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: anchorModel.screenFrame),
+        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: triggerFrame),
                                            parent: anchorModel.window)
     }
 }

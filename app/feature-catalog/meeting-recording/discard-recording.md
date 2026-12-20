@@ -39,12 +39,12 @@ A plain Stop registers a `MeetingStopInFlight` with a `MeetingStopPhase` per mee
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 1312: discardMeetingWithConfirmation opens the live discard sheet |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10046: discardProcessingMeetingWithConfirmation opens the sheet for a stop still processing |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10099: discardAlert builds the sheet with Cancel on Return and the destructive button last |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10085: passMeetingStopPersistGate throws for a discarded stop in the same turn as the save |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10005: discardMeetingRecording stops the capture and resolves the row |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10391: resolveProcessingMeetingAfterDiscard removes the saved recording, the clips and the row |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 1313: discardMeetingWithConfirmation opens the live discard sheet |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10136: discardProcessingMeetingWithConfirmation opens the sheet for a stop still processing |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10189: discardAlert builds the sheet with Cancel on Return and the destructive button last |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10175: passMeetingStopPersistGate throws for a discarded stop in the same turn as the save |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10095: discardMeetingRecording stops the capture and resolves the row |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10481: resolveProcessingMeetingAfterDiscard removes the saved recording, the clips and the row |
 | `transcriber-native/sources/transcriber-native-app/meeting-discard.swift` | Shared | line 14: MeetingDiscardCopy holds the one name in each casing |
 | `transcriber-native/sources/transcriber-native-app/meeting-discard.swift` | Shared | line 28: MeetingDiscardSheet holds the titles, buttons and answers |
 | `transcriber-native/sources/transcriber-native-app/meeting-discard.swift` | Shared | line 104: MeetingStopPhase decides whether a processing stop can still be discarded |
