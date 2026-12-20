@@ -37,7 +37,7 @@ The menu lists the actions by label: "My next steps", "Decisions", "Draft follow
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meeting-chat-quick-action.swift` | Shared | line 14: MeetingChatQuickAction declares the prepared prompts and their labels |
 | `transcriber-native/sources/transcriber-native-app/meeting-chat-view.swift` | Handler | line 390: prepare fills the composer from the selected action |
-| `transcriber-native/sources/transcriber-native-app/meeting-chat-coordinator.swift` | Handler | line 714: applyPreparedPrompt applies the prompt scope and text to the composer |
+| `transcriber-native/sources/transcriber-native-app/meeting-chat-coordinator.swift` | Handler | line 716: applyPreparedPrompt applies the prompt scope and text to the composer |
 
 ### Validation And Tests
 

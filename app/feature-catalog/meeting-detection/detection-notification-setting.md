@@ -38,7 +38,7 @@ The control in that row is `settingsControl("meeting_detection")`. The definitio
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2184: showMeetingDetectionNotification holds the saved value |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | line 37: toggle declares the setting id and its label |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 206: settingsCompactRow draws the row and hosts the control |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 2488: syncMeetingDetectionMonitor stops the monitor when nothing needs it |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 2477: syncMeetingDetectionMonitor stops the monitor when nothing needs it |
 
 ### Validation And Tests
 

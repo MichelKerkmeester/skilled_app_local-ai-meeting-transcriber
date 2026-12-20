@@ -39,13 +39,13 @@ A live switch calls `setActiveMeetingCaptureMode`. `MeetingCaptureModeSwitchStat
 | `transcriber-native/sources/transcriber-native-app/meeting-capture-mode-control.swift` | Handler | line 16: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal |
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-capture-mode-switch.swift` | Component | line 150: MeetingCaptureModeSwitch draws the icon and named styles with visible Live meeting and In person segments |
 | `transcriber-native/sources/transcriber-native-app/meetings-today-overview.swift` | Handler | line 621: timeLine puts the control at the end of a card's time line |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 5141: setCaptureMode keeps an event's choice; line 1325: setActiveMeetingCaptureMode switches the live meeting |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 5130: setCaptureMode keeps an event's choice; line 1325: setActiveMeetingCaptureMode switches the live meeting |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 1176: liveCaptureMode feeds the recording bar and the page state |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 2279: liveCaptureMode feeds the header control and the recording tag |
 | `transcriber-native/sources/transcriber-native-app/meeting-capture-mode-control.swift` | Handler | line 16: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal; line 157: MeetingCaptureModeSwitch draws the control |
 | `transcriber-native/sources/transcriber-native-app/floating-meeting-transcript-panel.swift` | Handler | line 55: action returns the panel's hit zones for the two segments of the capture mode control |
 | `transcriber-native/sources/transcriber-native-app/meeting-notification-controller.swift` | Handler | line 75: captureModeMenuEntries builds the Record as section |
-| `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Shared | line 562: setCaptureMode switches the tap and writes the boundary |
+| `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Shared | line 566: setCaptureMode switches the tap and writes the boundary |
 | `transcriber-native/sources/transcriber-core/meeting-capture-mode.swift` | Shared | line 12: MeetingCaptureMode, its default and its ledger |
 
 ### Validation And Tests

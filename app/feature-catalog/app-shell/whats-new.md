@@ -35,7 +35,7 @@ The tour shows a step at a time and lets the user move through it or skip it. Be
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 1769: showWhatsNew starts the latest tour from the menu command |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 1758: showWhatsNew starts the latest tour from the menu command |
 | `transcriber-native/sources/transcriber-native-app/feature-tour.swift` | Shared | line 172: FeatureTourCatalog declares the latest tour steps |
 | `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | line 194: showWhatsNew forwards the application menu command |
 | `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | Adds the menu bar menu item that calls the controller |
