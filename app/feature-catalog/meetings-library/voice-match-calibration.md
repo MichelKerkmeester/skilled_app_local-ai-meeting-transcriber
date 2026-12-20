@@ -35,7 +35,7 @@ The row whose threshold sits within a small tolerance of the current automatic n
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 1080: calibrationSection draws the "Calibration" card, its notes and the rate grid |
+| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 1079: calibrationSection draws the "Calibration" card, its notes and the rate grid |
 | `transcriber-native/sources/transcriber-native-app/people-view-model.swift` | Handler | line 600: loadCalibration replays the thresholds over every confirmed sample off the main actor and keeps only the summary |
 | `transcriber-native/sources/transcriber-native-app/people-view-model.swift` | Handler | line 139: calibrationSteps lists the thresholds the table replays |
 | `transcriber-native/sources/transcriber-core/speaker-threshold-calibration.swift` | Shared | line 80: leaveOneMeetingOut holds each meeting out in turn and counts the right, wrong and unnamed samples of every step |
