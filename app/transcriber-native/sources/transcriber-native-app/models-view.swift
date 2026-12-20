@@ -1731,7 +1731,7 @@ struct ModelsView: View {
 
             if selectedOption.supportsWhisperLanguageSelection {
                 inspectorField("language") {
-                    ModelsLanguageField(controller: controller, id: "whisper_language",
+                    TranscriberSettingControl(controller: controller, id: "whisper_language",
                                         allowedChoiceIDs: Set(WhisperKitLanguage.choices(for: selectedOption.model).map(\.rawValue)))
                         .frame(maxWidth: rem(220), alignment: .leading)
                         .disabled(incompatibilityReason != nil)
@@ -2075,7 +2075,7 @@ struct ModelsView: View {
     private func parakeetLanguageControls(for option: BackendOption) -> some View {
         if option.backend == BackendOption.parakeetMultilingual.backend {
             inspectorField("language") {
-                ModelsLanguageField(controller: controller, id: "parakeet_language")
+                TranscriberSettingControl(controller: controller, id: "parakeet_language")
                     .frame(maxWidth: rem(220), alignment: .leading)
                     .disabled(option.incompatibilityReason() != nil)
                     .accessibilityIdentifier(paneControlID("language"))
@@ -2138,7 +2138,7 @@ struct ModelsView: View {
 
             if option.backend == BackendOption.cohereTranscribe.backend {
                 inspectorField("language") {
-                    ModelsLanguageField(controller: controller, id: "cohere_language")
+                    TranscriberSettingControl(controller: controller, id: "cohere_language")
                         .frame(maxWidth: rem(220), alignment: .leading)
                         .disabled(incompatibilityReason != nil)
                         .accessibilityIdentifier(paneControlID("language"))
@@ -2147,7 +2147,7 @@ struct ModelsView: View {
 
             if option.backend == BackendOption.bodhanFlex.backend {
                 inspectorField("language") {
-                    ModelsLanguageField(controller: controller, id: "bodhan_language",
+                    TranscriberSettingControl(controller: controller, id: "bodhan_language",
                                         allowedChoiceIDs: Set(BodhanLanguage.choices(for: option.model).map(\.rawValue)))
                         .frame(maxWidth: rem(220), alignment: .leading)
                         .disabled(incompatibilityReason != nil)
@@ -2195,7 +2195,7 @@ struct ModelsView: View {
 
             if option.backend == BackendOption.qwen3Asr.backend {
                 inspectorField("language") {
-                    ModelsLanguageField(controller: controller, id: "qwen_language")
+                    TranscriberSettingControl(controller: controller, id: "qwen_language")
                         .frame(maxWidth: rem(220), alignment: .leading)
                         .disabled(incompatibilityReason != nil)
                         .accessibilityIdentifier(paneControlID("language"))
@@ -2204,7 +2204,7 @@ struct ModelsView: View {
 
             if option.backend == BackendOption.appleSpeechAnalyzer.backend {
                 inspectorField("language") {
-                    ModelsLanguageField(controller: controller, id: "apple_speech_language")
+                    TranscriberSettingControl(controller: controller, id: "apple_speech_language")
                         .frame(maxWidth: rem(220), alignment: .leading)
                         .disabled(incompatibilityReason != nil)
                         .accessibilityIdentifier(paneControlID("language"))
@@ -2229,7 +2229,7 @@ struct ModelsView: View {
 
             if option.supportsWhisperLanguageSelection {
                 inspectorField("language") {
-                    ModelsLanguageField(controller: controller, id: "whisper_language",
+                    TranscriberSettingControl(controller: controller, id: "whisper_language",
                                         allowedChoiceIDs: Set(WhisperKitLanguage.choices(for: option.model).map(\.rawValue)))
                         .frame(maxWidth: rem(220), alignment: .leading)
                         .accessibilityIdentifier(paneControlID("language"))
@@ -2238,7 +2238,7 @@ struct ModelsView: View {
 
             if option.backend == BackendOption.nemotron35Multilingual.backend {
                 inspectorField("language") {
-                    ModelsLanguageField(controller: controller, id: "nemotron_language")
+                    TranscriberSettingControl(controller: controller, id: "nemotron_language")
                         .frame(maxWidth: rem(220), alignment: .leading)
                         .disabled(incompatibilityReason != nil)
                         .accessibilityIdentifier(paneControlID("language"))
@@ -2874,142 +2874,6 @@ struct ModelsView: View {
         default:
             return false
         }
-    }
-}
-
-/// A language picker of the Models pane. It opens a TranscriberActionPanel windowed through
-/// ModelsLanguageMenuLogic, so the panel opens on the checked language, shows whole rows, reports
-/// when more languages scroll and keeps focus inside until a choice or Escape.
-struct ModelsLanguageField: View {
-    let controller: TranscriberController
-    let id: String
-    var allowedChoiceIDs: Set<String>? = nil
-    @Environment(\.transcriberSettingDefinitions) private var definitions
-    @State private var menuState: ModelsLanguageMenuState?
-    @State private var isOpen = false
-    @State private var isHovering = false
-    @FocusState private var triggerFocused: Bool
-    @FocusState private var panelFocused: Bool
-
-    private func snapshot(_ setting: TranscriberSetting) -> TranscriberSetting.Snapshot {
-        let state = setting.snapshot(config: controller.appState.config, source: .manualUI)
-        guard let allowedChoiceIDs else { return state }
-        return .init(id: state.id, label: state.label, current: state.current,
-                     choices: state.choices.filter { allowedChoiceIDs.contains($0.id) },
-                     unavailable: state.unavailable)
-    }
-
-    private func displayTitle(_ title: String, choiceID: String) -> String {
-        id == "apple_speech_language" && choiceID == AppleSpeechLanguageOption.systemIdentifier
-            ? ModelsSystemLanguage.rowTitle : title
-    }
-
-    var body: some View {
-        if let setting = definitions.first(where: { $0.id == id }) {
-            let state = snapshot(setting)
-            let items = state.choices.map { choice in
-                ModelsLanguageMenuItem(id: choice.id, title: displayTitle(choice.label, choiceID: choice.id),
-                                       isChecked: choice.id == state.current)
-            }
-            let current = items.first { $0.isChecked }?.title ?? displayTitle(state.current, choiceID: state.current)
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                Button {
-                    guard !state.choices.isEmpty else { return }
-                    menuState = ModelsLanguageMenuLogic.open(items: items, checkedID: state.current)
-                    isOpen = true
-                } label: {
-                    HStack(spacing: rem(6)) {
-                        Text(current)
-                            .font(TranscriberTheme.font(size: 13))
-                            .foregroundStyle(state.choices.isEmpty ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .layoutPriority(1)
-                        Spacer(minLength: 0)
-                        TranscriberIcon(.caretUpDown, size: rem(TranscriberMenuTriggerLayout.popUpIndicatorSize))
-                            .foregroundStyle(isOpen || triggerFocused ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.leading, rem(TranscriberMenuTriggerLayout.popUpTitlePadding))
-                    .padding(.trailing, rem(TranscriberMenuTriggerLayout.popUpIndicatorPadding))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(TranscriberTriggerButtonStyle(
-                    isOpen: isOpen, isFocused: triggerFocused, isHovering: isHovering,
-                    height: TranscriberMenuTriggerLayout.popUpHeight, corner: TranscriberMenuTriggerLayout.popUpCorner,
-                    isEnabled: !state.choices.isEmpty))
-                .overlay {
-                    RoundedRectangle(cornerRadius: rem(TranscriberMenuTriggerLayout.popUpCorner))
-                        .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
-                        .allowsHitTesting(false)
-                }
-                .focused($triggerFocused)
-                .onHover { isHovering = $0 }
-                .disabled(state.choices.isEmpty)
-                .accessibilityLabel(state.label)
-                .accessibilityValue(current)
-                .accessibilityHint("Opens a menu")
-                if isOpen, let menuState {
-                    languagePanel(menuState)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func languagePanel(_ menuState: ModelsLanguageMenuState) -> some View {
-        let sections = [TranscriberActionSection(id: "models-language", actions: menuState.visibleItems.map { item in
-            TranscriberAction(id: item.id, title: item.title, symbol: "", mark: item.isChecked ? .on : .off) {
-                choose(item.id)
-            }
-        }, kind: .radio)]
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-            TranscriberActionPanel(sections: sections, selectedID: menuState.focusedID, query: .constant(""),
-                              width: 220, showsFilterField: false, onRun: { choose($0.id) })
-                .accessibilityIdentifier("models.language.panel")
-            if menuState.showsScrollIndicator {
-                HStack(spacing: TranscriberTheme.spacing4) {
-                    TranscriberIcon(.caretUpDown, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .accessibilityHidden(true)
-                    let first = menuState.offset + 1
-                    let last = min(menuState.offset + menuState.visibleRows, menuState.items.count)
-                    Text("Showing \(first) to \(last) of \(menuState.items.count)")
-                        .font(TranscriberTheme.metadata())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                }
-            }
-        }
-        .focusable(menuState.trapsFocus)
-        .focused($panelFocused)
-        .focusEffectDisabled()
-        .onAppear { panelFocused = true }
-        .onKeyPress(keys: [.upArrow, .downArrow]) { press in
-            let delta: Int = press.key == .upArrow ? -1 : 1
-            self.menuState = ModelsLanguageMenuLogic.moved(menuState, by: delta)
-            return .handled
-        }
-        .onKeyPress(keys: [.return]) { _ in
-            if let focusedID = menuState.focusedID { choose(focusedID) }
-            return .handled
-        }
-        .onKeyPress(keys: [.escape]) { _ in
-            close()
-            return .handled
-        }
-        .onKeyPress(keys: [.tab]) { _ in .handled }
-    }
-
-    private func choose(_ value: String) {
-        controller.setSettingFromUI(id, value: value)
-        close()
-    }
-
-    private func close() {
-        isOpen = false
-        menuState = nil
-        triggerFocused = true
     }
 }
 
