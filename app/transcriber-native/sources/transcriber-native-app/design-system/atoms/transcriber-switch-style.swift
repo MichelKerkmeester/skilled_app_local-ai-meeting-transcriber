@@ -105,7 +105,7 @@ struct TranscriberSwitchStyle: ToggleStyle {
 
         var body: some View {
             Capsule()
-                .fill(Color(hex: isOn ? TranscriberSwitchStyle.trackOnHex : TranscriberSwitchStyle.trackOffHex))
+                .fill(isOn ? TranscriberTheme.toggleAccent : TranscriberTheme.listBorder)
                 .frame(width: rem(metrics.width), height: rem(metrics.height))
                 .overlay {
                     if forced == .hover || forced == .pressed {
@@ -115,16 +115,16 @@ struct TranscriberSwitchStyle: ToggleStyle {
                 }
                 .overlay(alignment: isOn ? .trailing : .leading) {
                     Circle()
-                        .fill(Color(hex: TranscriberSwitchStyle.knobHex(isOn: isOn, size: size)))
+                        .fill(size == .compact && !isOn ? TranscriberTheme.listAsh : TranscriberTheme.textPrimary)
                         .frame(width: rem(metrics.knob), height: rem(metrics.knob))
                         // A hairline of shade keeps the white knob apart from the green track,
                         // as the system knob's own shadow does.
-                        .shadow(color: Color(hex: TranscriberTheme.darkInkHex).opacity(size == .compact ? 0 : 0.3),
+                        .shadow(color: TranscriberTheme.shadow.opacity(size == .compact ? 0 : 0.3),
                                 radius: rem(1), y: rem(0.5))
                         .padding(rem(metrics.inset))
                 }
                 .opacity(isActive ? 1 : TranscriberSwitchStyle.disabledOpacity)
-                .padding(rem(3))
+                .padding(TranscriberTheme.spacing3)
                 .overlay {
                     if showsFocus {
                         Capsule().strokeBorder(TranscriberTheme.accentText, lineWidth: rem(2))

@@ -168,7 +168,7 @@ struct TranscriberActionBar: View {
     }
 
     private func bar(compact: Bool) -> some View {
-        HStack(spacing: rem(10)) {
+        HStack(spacing: TranscriberTheme.spacing10) {
             if toast == nil, let notice {
                 notice
                     .layoutPriority(-1)
@@ -233,8 +233,8 @@ struct TranscriberActionBar: View {
                 barButton(closeLabel, shortcut: .escape, ink: TranscriberTheme.textTertiary, action: onClose)
             }
         }
-        .padding(.leading, rem(12))
-        .padding(.trailing, rem(6))
+        .padding(.leading, TranscriberTheme.spacing12)
+        .padding(.trailing, TranscriberTheme.spacing6)
         .frame(height: rem(barHeight))
         .frame(maxWidth: .infinity)
         .background(TranscriberTheme.backgroundRaised)
@@ -252,16 +252,16 @@ struct TranscriberActionBar: View {
 
     private func barButton(_ label: String, shortcut: TranscriberShortcut?, ink: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 Text(label)
-                    .font(TranscriberTheme.font(size: 12))
+                    .font(TranscriberTheme.caption())
                     .foregroundStyle(ink)
                     .lineLimit(1)
                 if let shortcut {
                     TranscriberShortcutHint(shortcut: shortcut)
                 }
             }
-            .padding(.horizontal, rem(4))
+            .padding(.horizontal, TranscriberTheme.spacing4)
             .frame(minHeight: rem(28))
             .contentShape(Rectangle())
         }

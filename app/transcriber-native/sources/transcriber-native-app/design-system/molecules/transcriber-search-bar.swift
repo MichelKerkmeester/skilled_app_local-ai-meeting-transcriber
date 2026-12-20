@@ -173,7 +173,7 @@ struct TranscriberSearchField: View {
 
     @ViewBuilder
     var body: some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: TranscriberTheme.spacing6) {
             if let keys {
                 PickerFieldBridge(text: $text, isFocused: isFocused, keys: keys,
                                   font: font, zoom: TranscriberTheme.zoom.factor)
@@ -430,13 +430,13 @@ struct TranscriberSearchBar<Accessory: View>: View {
     }
 
     var body: some View {
-        HStack(spacing: rem(10)) {
+        HStack(spacing: TranscriberTheme.spacing10) {
             TranscriberSearchField(placeholder, text: $text, isFocused: isFocused,
                               accessibilityLabel: accessibilityLabel,
                               accessibilityIdentifier: accessibilityIdentifier, onSubmit: onSubmit, onTab: onTab)
             if let count {
                 Text(count)
-                    .font(TranscriberTheme.font(size: 12))
+                    .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.listAsh)
                     .monospacedDigit()
                     .lineLimit(1)

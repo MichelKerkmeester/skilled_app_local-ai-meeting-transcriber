@@ -46,7 +46,7 @@ struct TranscriberListSectionHeader: View {
     }
 
     private func content(chevron: String?) -> some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: TranscriberTheme.spacing6) {
             if let chevron {
                 TranscriberStoredIcon(symbol: chevron, size: TranscriberTheme.glyphSmall)
                     .frame(width: rem(8))
@@ -64,10 +64,10 @@ struct TranscriberListSectionHeader: View {
         }
         .font(TranscriberTheme.metadata())
         .foregroundStyle(TranscriberTheme.listAsh)
-        .padding(.leading, rem(10))
-        .padding(.trailing, rem(10))
+        .padding(.leading, TranscriberTheme.spacing10)
+        .padding(.trailing, TranscriberTheme.spacing10)
         .padding(.top, Self.topInset)
-        .padding(.bottom, rem(3))
+        .padding(.bottom, TranscriberTheme.spacing3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }

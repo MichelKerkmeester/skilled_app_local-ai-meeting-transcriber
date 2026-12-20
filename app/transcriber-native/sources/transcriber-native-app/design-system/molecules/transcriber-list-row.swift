@@ -211,7 +211,7 @@ struct TranscriberListRow: View {
             .opacity(forced == .disabled ? 0.45 : 1)
             .overlay {
                 if forced == .focused {
-                    RoundedRectangle(cornerRadius: rem(7))
+                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSelection)
                         .strokeBorder(TranscriberTheme.accentText, lineWidth: rem(2))
                         .allowsHitTesting(false)
                 }
@@ -236,10 +236,10 @@ struct TranscriberListRow: View {
     }
 
     private var rowContent: some View {
-        HStack(spacing: rem(10)) {
+        HStack(spacing: TranscriberTheme.spacing10) {
             if let leadingText {
                 Text(leadingText)
-                    .font(TranscriberTheme.font(size: 12))
+                    .font(TranscriberTheme.caption())
                     .monospacedDigit()
                     .foregroundStyle(TranscriberTheme.listAsh)
                     .lineLimit(1)
@@ -312,7 +312,7 @@ struct TranscriberListRow: View {
             } else {
                 Spacer(minLength: rem(8))
             }
-            HStack(spacing: rem(8)) {
+            HStack(spacing: TranscriberTheme.spacing8) {
                 ForEach(accessories.filter { !$0.isMeter && (avatars == nil || !$0.isClockOrDuration) }, id: \.self) { accessory in
                     accessoryView(accessory)
                 }
@@ -327,7 +327,7 @@ struct TranscriberListRow: View {
             .fixedSize(horizontal: subtitleLine == nil, vertical: false)
             .layoutPriority(1)
         }
-        .padding(.horizontal, rem(10))
+        .padding(.horizontal, TranscriberTheme.spacing10)
         .padding(.vertical, metaLine == nil ? 0 : TranscriberTheme.spacing4)
         .frame(maxWidth: .infinity,
                minHeight: rem(rowHeight ?? ((avatars == nil && subtitleLine == nil) ? TranscriberListMetrics.rowHeight : TranscriberListMetrics.avatarRowHeight)),
@@ -522,7 +522,7 @@ struct TranscriberListRow: View {
         case .avatar(let name):
             TranscriberAvatar(name: name)
         case .swatch:
-            RoundedRectangle(cornerRadius: rem(4))
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny)
                 .fill(TranscriberTheme.listIron)
                 .frame(width: rem(15), height: rem(15))
                 .accessibilityHidden(true)

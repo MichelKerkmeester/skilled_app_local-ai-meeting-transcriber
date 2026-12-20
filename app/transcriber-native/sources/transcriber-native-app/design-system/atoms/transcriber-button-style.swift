@@ -150,7 +150,7 @@ struct TranscriberButtonChrome: View {
                     case .lifted:
                         // The lip is the lower edge of an opaque face lifted by a second copy of
                         // the same fill, so the face under the label keeps its exact color.
-                        shape.fill(Color.black.opacity(lipOpacity))
+                        shape.fill(TranscriberTheme.shadow.opacity(lipOpacity))
                             .allowsHitTesting(false)
                         shape.fill(baseFill)
                             .padding(.bottom, TranscriberControlDepth.lipHeight)
@@ -158,7 +158,7 @@ struct TranscriberButtonChrome: View {
                     case .edge:
                         // The highlight is the inset key-cap stroke of the Raycast style; a black
                         // lip disappears on a near-black surface, so a white top edge carries it.
-                        shape.fill(Color.white.opacity(highlightOpacity))
+                        shape.fill(TranscriberTheme.textPrimary.opacity(highlightOpacity))
                             .allowsHitTesting(false)
                         shape.fill(baseFill)
                             .padding(.top, TranscriberControlDepth.lipHeight)
@@ -256,7 +256,7 @@ struct TranscriberButtonChrome: View {
         let opacity = isRaised ? TranscriberControlDepth.rimOpacity(depth, increasedContrast: colorSchemeContrast == .increased) : 0
         switch kind {
         case .primary: return TranscriberTheme.accentStateShade.opacity(opacity)
-        case .recording: return Color.black.opacity(opacity)
+        case .recording: return TranscriberTheme.shadow.opacity(opacity)
         default: return TranscriberTheme.accent.opacity(opacity)
         }
     }
@@ -295,9 +295,9 @@ struct TranscriberButtonChrome: View {
     private var stateOverlay: Color {
         switch (kind, state) {
         case (.primary, .pressed), (.recording, .pressed):
-            return Color.black.opacity(TranscriberTheme.stateOverlayPressed)
+            return TranscriberTheme.shadow.opacity(TranscriberTheme.stateOverlayPressed)
         case (.primary, .highlighted), (.recording, .highlighted):
-            return Color.black.opacity(TranscriberTheme.stateOverlayHover)
+            return TranscriberTheme.shadow.opacity(TranscriberTheme.stateOverlayHover)
         case (.secondary, .pressed), (.raised, .pressed), (.quiet, .pressed):
             return TranscriberTheme.textPrimary.opacity(TranscriberTheme.stateOverlayPressed)
         case (.secondary, .highlighted), (.raised, .highlighted), (.quiet, .highlighted):

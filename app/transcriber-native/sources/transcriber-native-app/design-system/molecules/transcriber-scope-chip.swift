@@ -10,7 +10,7 @@ struct TranscriberScopeChipLabel: View {
 
     var body: some View {
         Text(title)
-            .font(TranscriberTheme.font(size: 12))
+            .font(TranscriberTheme.caption())
             .foregroundStyle(TranscriberTheme.textSecondary)
             .lineLimit(1)
     }
@@ -22,19 +22,19 @@ extension View {
     func transcriberScopeChip() -> some View {
         self
             .fixedSize()
-            .padding(.leading, rem(8))
-            .padding(.trailing, rem(20))
+            .padding(.leading, TranscriberTheme.spacing8)
+            .padding(.trailing, TranscriberTheme.spacing20)
             .frame(minHeight: rem(22))
             .overlay(alignment: .trailing) {
                 TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .padding(.trailing, rem(8))
+                    .padding(.trailing, TranscriberTheme.spacing8)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
-            .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(6)))
+            .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             .overlay {
-                RoundedRectangle(cornerRadius: rem(6))
+                RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
                     .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
                     .allowsHitTesting(false)
             }

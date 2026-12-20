@@ -137,12 +137,12 @@ struct TranscriberUnderlineTabButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .padding(.horizontal, rem(4))
+            .padding(.horizontal, TranscriberTheme.spacing4)
             .overlay {
                 if isFocused {
-                    RoundedRectangle(cornerRadius: rem(6))
+                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
                         .strokeBorder(TranscriberTheme.accentText, lineWidth: rem(2))
-                        .padding(.bottom, rem(4))
+                        .padding(.bottom, TranscriberTheme.spacing4)
                         .allowsHitTesting(false)
                 }
             }

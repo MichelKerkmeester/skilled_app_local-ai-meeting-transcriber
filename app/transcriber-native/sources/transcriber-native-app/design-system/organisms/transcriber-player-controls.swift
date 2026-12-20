@@ -21,7 +21,7 @@ struct TranscriberPlayerControls: View {
     var onSkipForward: () -> Void
 
     var body: some View {
-        HStack(spacing: rem(4)) {
+        HStack(spacing: TranscriberTheme.spacing4) {
             skipButton(symbol: "gobackward.15", help: "Back 15 seconds", action: onSkipBack)
             Button(action: onTogglePlayback) {
                 TranscriberIcon(isPlaying ? .pause : .play, size: TranscriberTheme.glyphMedium, weight: .state)

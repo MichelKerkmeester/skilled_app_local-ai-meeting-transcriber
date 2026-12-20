@@ -75,13 +75,13 @@ struct TranscriberKeyCap: View {
             .font(TranscriberTheme.callout())
             .foregroundStyle(TranscriberTheme.textSecondary)
             .lineLimit(1)
-            .padding(.horizontal, rem(10))
+            .padding(.horizontal, TranscriberTheme.spacing10)
             .frame(minHeight: rem(28))
             .background {
                 ZStack {
                     RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
                         .fill(TranscriberTheme.surfacePrimary)
-                        .padding(.top, rem(2))
+                        .padding(.top, TranscriberTheme.spacing2)
                 }
             }
             .overlay {
@@ -93,22 +93,22 @@ struct TranscriberKeyCap: View {
 
     private var inlineBody: some View {
         Text(glyph)
-            .font(TranscriberTheme.font(size: 11, weight: .medium))
+            .font(TranscriberTheme.metadata())
             .foregroundStyle(TranscriberTheme.textPrimary)
             .lineLimit(1)
-            .padding(.horizontal, rem(5))
+            .padding(.horizontal, TranscriberTheme.spacing5)
             .frame(minWidth: rem(18), minHeight: rem(17))
             .background {
                 ZStack {
-                    RoundedRectangle(cornerRadius: rem(4))
-                        .fill(Color.white.opacity(TranscriberControlDepth.highlightOpacity(.edge, increasedContrast: false)))
-                    RoundedRectangle(cornerRadius: rem(4))
+                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny)
+                        .fill(TranscriberTheme.textPrimary.opacity(TranscriberControlDepth.highlightOpacity(.edge, increasedContrast: false)))
+                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny)
                         .fill(TranscriberTheme.surfacePrimary)
                         .padding(.top, TranscriberControlDepth.lipHeight)
                 }
             }
             .overlay {
-                RoundedRectangle(cornerRadius: rem(4))
+                RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny)
                     .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
             }
             .fixedSize()

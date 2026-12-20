@@ -490,9 +490,9 @@ struct TranscriberActionPanel: View {
                     .textFieldStyle(.plain)
                     .focused($queryFocused)
                     .transcriberField(pageTitle.map { "\($0)…" } ?? placeholder, value: query,
-                                 isFocused: queryFocused, font: TranscriberTheme.font(size: 13),
+                                 isFocused: queryFocused, font: TranscriberTheme.callout(),
                                  accessibilityLabel: pageTitle ?? queryLabel, chrome: .bare)
-                    .padding(.horizontal, rem(10))
+                    .padding(.horizontal, TranscriberTheme.spacing10)
                     .frame(height: rem(TranscriberListMetrics.actionPanelSearchHeight))
                     .accessibilityIdentifier("actionPanel.query")
                 Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
@@ -594,16 +594,16 @@ struct TranscriberActionPanel: View {
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .padding(.horizontal, rem(10))
+                    .padding(.horizontal, TranscriberTheme.spacing10)
                     .frame(maxWidth: .infinity, minHeight: rem(TranscriberListMetrics.actionPanelFooterHeight), alignment: .leading)
             }
         }
         .frame(width: rem(width))
         .background(drawsSurface ? AnyShapeStyle(TranscriberTheme.backgroundRaised) : AnyShapeStyle(Color.clear),
-                    in: RoundedRectangle(cornerRadius: rem(12)))
+                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel))
         .overlay {
             if drawsSurface {
-                RoundedRectangle(cornerRadius: rem(12))
+                RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel)
                     .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
                     .allowsHitTesting(false)
             }
@@ -612,14 +612,14 @@ struct TranscriberActionPanel: View {
             if drawsSurface {
                 // The inset highlight runs just inside the Slate edge, as on the mockup's panel.
                 Rectangle()
-                    .fill(Color.white.opacity(TranscriberListMetrics.topHighlightOpacity))
+                    .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
                     .frame(height: 1)
-                    .padding(.top, 1)
-                    .padding(.horizontal, rem(12))
+                    .padding(.top, TranscriberTheme.hairline)
+                    .padding(.horizontal, TranscriberTheme.spacing12)
                     .allowsHitTesting(false)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: rem(12)))
+        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel))
         .shadow(color: drawsSurface ? .black.opacity(0.8) : .clear, radius: rem(25), y: rem(18))
         .onAppear { queryFocused = showsFilterField }
         .onChange(of: showsFilterField) { _, show in
@@ -638,7 +638,7 @@ struct TranscriberActionPanelBackRow: View {
 
     var body: some View {
         Button(action: onBack) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberIcon(.caretLeft, size: rem(10))
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
@@ -649,7 +649,7 @@ struct TranscriberActionPanelBackRow: View {
                     .truncationMode(.tail)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, rem(10))
+            .padding(.horizontal, TranscriberTheme.spacing10)
             .frame(maxWidth: .infinity, minHeight: rem(28), alignment: .leading)
             .background(isHovering ? TranscriberTheme.backgroundHover : Color.clear)
             .contentShape(Rectangle())
@@ -697,7 +697,7 @@ struct TranscriberActionRow: View {
             ? TranscriberTheme.textTertiary
             : (action.role == .destructive ? TranscriberTheme.destructiveText : TranscriberTheme.textSecondary)
         return Button(action: onRun) {
-            HStack(alignment: action.subtitle == nil ? .center : .top, spacing: rem(10)) {
+            HStack(alignment: action.subtitle == nil ? .center : .top, spacing: TranscriberTheme.spacing10) {
                 if showsMarkColumn {
                     markView
                         .frame(width: rem(14))
@@ -712,9 +712,9 @@ struct TranscriberActionRow: View {
                         .padding(.top, action.subtitle == nil ? 0 : rem(2))
                         .accessibilityHidden(true)
                 }
-                VStack(alignment: .leading, spacing: rem(2)) {
-                    HStack(spacing: rem(10)) {
-                        styledText(action.title, font: TranscriberTheme.font(size: 13, weight: .medium))
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                    HStack(spacing: TranscriberTheme.spacing10) {
+                        styledText(action.title, font: TranscriberTheme.calloutMedium())
                             .foregroundStyle(ink)
                             .lineLimit(1)
                             .layoutPriority(2)
@@ -729,7 +729,7 @@ struct TranscriberActionRow: View {
                         }
                     }
                     if let subtitle = action.subtitle {
-                        styledText(subtitle, font: TranscriberTheme.font(size: 12))
+                        styledText(subtitle, font: TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textTertiary)
                             .lineLimit(isSelected ? 2 : 1)
                             .truncationMode(.tail)
@@ -745,7 +745,7 @@ struct TranscriberActionRow: View {
                     accessory
                 }
             }
-            .padding(.horizontal, rem(10))
+            .padding(.horizontal, TranscriberTheme.spacing10)
             .padding(.vertical, action.subtitle == nil ? 0 : rem(6))
             .frame(maxWidth: .infinity,
                    minHeight: rem(action.subtitle == nil ? TranscriberListMetrics.actionPanelRowHeight : TranscriberListMetrics.actionPanelTwoLineRowHeight),
@@ -789,7 +789,7 @@ struct TranscriberActionRow: View {
     private var valueLabel: some View {
         if let valueText = action.valueText, !valueText.isEmpty {
             Text(valueText)
-                .font(TranscriberTheme.font(size: 13))
+                .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -806,7 +806,7 @@ struct TranscriberActionRow: View {
                 .foregroundStyle(TranscriberTheme.accentText)
                 .accessibilityHidden(true)
         case .mixed:
-            RoundedRectangle(cornerRadius: rem(1))
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMicro)
                 .fill(TranscriberTheme.accentText)
                 .frame(width: rem(8), height: rem(2))
                 .accessibilityHidden(true)
@@ -828,7 +828,7 @@ struct TranscriberActionPanelEmpty: View {
         Text(message)
             .font(TranscriberTheme.callout())
             .foregroundStyle(TranscriberTheme.textTertiary)
-            .padding(rem(10))
+            .padding(TranscriberTheme.spacing10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("actionPanel.empty")
     }
@@ -840,7 +840,7 @@ struct TranscriberActionSectionHeader: View {
     var note: String? = nil
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: rem(8)) {
+        HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
             // A title with a note reads one step brighter so the two words stay apart. A plain
             // title keeps the Menu panel's quiet header ink.
             Text(title)
@@ -848,15 +848,15 @@ struct TranscriberActionSectionHeader: View {
                 .foregroundStyle(note == nil ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
             if let note {
                 Text(note)
-                    .font(TranscriberTheme.font(size: 11))
+                    .font(TranscriberTheme.metadataRegular())
                     .foregroundStyle(TranscriberTheme.textTertiary)
             }
         }
         .lineLimit(1)
         .truncationMode(.tail)
-        .padding(.horizontal, rem(10))
-        .padding(.top, rem(6))
-        .padding(.bottom, rem(3))
+        .padding(.horizontal, TranscriberTheme.spacing10)
+        .padding(.top, TranscriberTheme.spacing6)
+        .padding(.bottom, TranscriberTheme.spacing3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -870,10 +870,10 @@ struct TranscriberActionPanelNoticeView: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: rem(10)) {
+        HStack(alignment: .top, spacing: TranscriberTheme.spacing10) {
             (Text(notice.title).foregroundStyle(TranscriberTheme.textPrimary).fontWeight(.semibold)
                 + Text(" " + notice.message).foregroundStyle(TranscriberTheme.textSecondary))
-                .font(TranscriberTheme.font(size: 12))
+                .font(TranscriberTheme.caption())
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onDismiss) {
@@ -886,7 +886,7 @@ struct TranscriberActionPanelNoticeView: View {
             .help("Dismiss tip")
             .accessibilityLabel("Dismiss tip")
         }
-        .padding(rem(10))
+        .padding(TranscriberTheme.spacing10)
         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .padding(.horizontal, rem(TranscriberListMetrics.actionPanelPadding + 2))
         .padding(.top, rem(TranscriberListMetrics.actionPanelPadding + 2))
@@ -905,12 +905,12 @@ struct TranscriberActionPanelPreview: View {
         VStack(alignment: .leading, spacing: 0) {
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
             Text(text)
-                .font(TranscriberTheme.font(size: 12))
+                .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, rem(14))
-                .padding(.vertical, rem(10))
+                .padding(.horizontal, TranscriberTheme.spacing14)
+                .padding(.vertical, TranscriberTheme.spacing10)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(TranscriberTheme.backgroundHover)
         }
@@ -944,8 +944,8 @@ struct TranscriberActionPanelOverlay: View {
                 query: $query,
                 onRun: onRun
             )
-            .padding(.trailing, rem(8))
-            .padding(.bottom, rem(6))
+            .padding(.trailing, TranscriberTheme.spacing8)
+            .padding(.bottom, TranscriberTheme.spacing6)
         }
         .onChange(of: query) { _, _ in onQueryChanged() }
     }

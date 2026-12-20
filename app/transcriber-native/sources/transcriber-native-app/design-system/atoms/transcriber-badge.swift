@@ -49,13 +49,13 @@ struct TranscriberBadge: View {
                     .accessibilityHidden(true)
             }
             Text(text)
-                .font(TranscriberTheme.font(size: 11, weight: .medium, design: monospaced ? .monospaced : .default))
+                .font(monospaced ? TranscriberTheme.metadataMonospaced() : TranscriberTheme.metadata())
                 .modifier(TranscriberBadgeDigits(tabular: tabularDigits))
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
         .foregroundStyle(toneColor)
-        .padding(.horizontal, rem(6))
+        .padding(.horizontal, TranscriberTheme.spacing6)
         .padding(.vertical, minimumHeight == nil ? rem(2) : 0)
         .frame(minHeight: minimumHeight.map { rem($0) })
         .background(drawsFill ? toneFill : Color.clear, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))

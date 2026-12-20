@@ -61,7 +61,7 @@ struct TranscriberSettingControl: View {
                 } else if setting.presentation == .discreteSlider, !state.choices.isEmpty {
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                         let index = state.choices.firstIndex { $0.id == state.current } ?? 0
-                        HStack(spacing: rem(12)) {
+                        HStack(spacing: TranscriberTheme.spacing12) {
                             Slider(value: Binding(get: { Double(index) }, set: { value in
                                 let next = min(max(Int(value.rounded()), 0), state.choices.count - 1)
                                 apply(state.choices[next].id)

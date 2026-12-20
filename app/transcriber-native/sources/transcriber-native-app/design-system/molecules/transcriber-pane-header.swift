@@ -222,7 +222,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
         HStack(alignment: .center, spacing: rem(spacing)) {
             leading
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: rem(8)) {
+                HStack(spacing: TranscriberTheme.spacing8) {
                     Text(title)
                         .font(TranscriberTheme.paneTitle())
                         .foregroundStyle(titleInk)
@@ -234,7 +234,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
                 .padding(.bottom, rem(titleBottomPadding))
                 if let subtitle {
                     Text(subtitle)
-                        .font(TranscriberTheme.font(size: 12))
+                        .font(TranscriberTheme.caption())
                         .foregroundStyle(subtitleInk)
                         .lineLimit(1)
                         .paneLineBox(12)
