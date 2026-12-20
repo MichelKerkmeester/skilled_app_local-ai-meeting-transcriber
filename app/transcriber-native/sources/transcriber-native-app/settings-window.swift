@@ -455,7 +455,7 @@ struct SettingsWindowResults: View {
         return Button { onOpenShortcut(entry) } label: {
             HStack(spacing: rem(SettingsFormMetrics.resultColumnSpacing)) {
                 VStack(alignment: .leading, spacing: rem(SettingsFormMetrics.resultLineSpacing)) {
-                    Text(SearchExcerptHighlight.attributed(entry.title, terms: SearchExcerptHighlight.terms(in: query)))
+                    Text(TranscriberSearchHighlightLogic.attributed(entry.title, terms: TranscriberSearchHighlightLogic.terms(in: query)))
                         .font(TranscriberTheme.body())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Text(entry.scope)

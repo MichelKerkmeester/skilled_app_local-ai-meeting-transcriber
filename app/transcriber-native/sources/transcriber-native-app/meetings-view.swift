@@ -2611,7 +2611,7 @@ private extension MeetingsView {
         }
         return TranscriberListRow(icon: MeetingsListLogic.icon(for: meeting), title: meeting.title,
                              accessories: shown,
-                             avatars: compact ? nil : TranscriberAvatarStack(links: links, meetingID: meeting.id),
+                             avatars: compact ? nil : AnyView(TranscriberAvatarStack(links: links, meetingID: meeting.id)),
                              isSelected: context.selection == item, accessibilityHint: "Open meeting",
                              onSelect: select, onActivate: { controller.showMeetingDocument(id: meeting.id) })
             .transcriberItemContextMenu(itemID: folderGridID(item), title: meeting.title, sections: meetingSections(meeting),

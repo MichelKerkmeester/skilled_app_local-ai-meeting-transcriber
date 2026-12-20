@@ -9,7 +9,7 @@ import SwiftUI
 /// the four notice views leaves every screen looking the same.
 struct TranscriberNotice: View {
     enum Style: Equatable {
-        case info, success, failure, progress
+        case info, success, failure, warning, progress
     }
 
     enum Presentation: Equatable {
@@ -48,36 +48,37 @@ struct TranscriberNotice: View {
         }
     }
 
+    // MARK: - Shared parts
+
+    /// The compact secondary button every notice layout offers for Retry or its action.
+    @ViewBuilder
+    private var actionButton: some View {
+        if let actionTitle, let action {
+            Button(action: action) {
+                Text(actionTitle)
+                    .font(TranscriberTheme.font(size: 11, weight: .medium))
+                    .padding(.horizontal, rem(9))
+                    .frame(minHeight: rem(22))
+            }
+            .buttonStyle(.transcriber(.secondary))
+            .fixedSize()
+            .disabled(!actionIsEnabled)
+        }
+    }
+
     // MARK: - Panel styles
 
     @ViewBuilder
     private var panel: some View {
         switch style {
         case .failure:
-            HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
-                TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state)
-                    .accessibilityHidden(true)
-                Text(message)
-                    .font(TranscriberTheme.captionMedium())
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .foregroundStyle(TranscriberTheme.destructiveText)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, TranscriberTheme.spacing16)
-            .padding(.vertical, TranscriberTheme.spacing12)
-            .background {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .fill(TranscriberTheme.backgroundBase)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                            .fill(TranscriberTheme.recording.opacity(TranscriberTheme.destructiveTintRest))
-                    }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .strokeBorder(TranscriberTheme.recording.opacity(TranscriberTheme.opacityLight), lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
+            actionPanel(ink: TranscriberTheme.destructiveText,
+                        background: TranscriberTheme.recording.opacity(TranscriberTheme.destructiveTintRest),
+                        stroke: TranscriberTheme.recording.opacity(TranscriberTheme.opacityLight))
+        case .warning:
+            actionPanel(ink: TranscriberTheme.warningText,
+                        background: TranscriberTheme.warningText.opacity(TranscriberTheme.warningTintRest),
+                        stroke: TranscriberTheme.warningBorder)
         case .info:
             Text(message)
                 .font(TranscriberTheme.font(size: 12))
@@ -124,6 +125,8 @@ struct TranscriberNotice: View {
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .lineLimit(2)
                 }
+                Spacer(minLength: TranscriberTheme.spacing8)
+                actionButton
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(TranscriberTheme.spacing12)
@@ -135,13 +138,54 @@ struct TranscriberNotice: View {
         }
     }
 
+    /// A failure or warning notice with an optional title, message, Retry action and the
+    /// warning tint and border roles. Retry repeats the failed operation without dismissing any
+    /// standing context.
+    private func actionPanel(ink: Color, background: Color, stroke: Color) -> some View {
+        HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
+            TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state)
+                .foregroundStyle(ink)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                if let title {
+                    Text(title)
+                        .font(TranscriberTheme.captionMedium())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(message)
+                    .font(TranscriberTheme.captionMedium())
+                    .foregroundStyle(ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: TranscriberTheme.spacing8)
+            actionButton
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, TranscriberTheme.spacing16)
+        .padding(.vertical, TranscriberTheme.spacing12)
+        .background {
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                .fill(TranscriberTheme.backgroundBase)
+                .overlay {
+                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                        .fill(background)
+                }
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                .strokeBorder(stroke, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+    }
+
     // MARK: - Bar styles
 
     private var barNotice: some View {
         HStack(spacing: rem(8)) {
             if let symbol {
                 TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(style == .failure ? TranscriberTheme.warningText : TranscriberTheme.textSecondary)
+                    .foregroundStyle(style == .failure || style == .warning ? TranscriberTheme.warningText : TranscriberTheme.textSecondary)
                     .accessibilityHidden(true)
             }
             titleText
@@ -149,17 +193,7 @@ struct TranscriberNotice: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .help(help ?? "")
-            if let actionTitle, let action {
-                Button(action: action) {
-                    Text(actionTitle)
-                        .font(TranscriberTheme.font(size: 11, weight: .medium))
-                        .padding(.horizontal, rem(9))
-                        .frame(minHeight: rem(22))
-                }
-                .buttonStyle(.transcriber(.secondary))
-                .fixedSize()
-                .disabled(!actionIsEnabled)
-            }
+            actionButton
             if let onDismiss {
                 ActivityNoticeCloseButton(help: dismissHelp ?? "Dismiss", action: onDismiss)
             }

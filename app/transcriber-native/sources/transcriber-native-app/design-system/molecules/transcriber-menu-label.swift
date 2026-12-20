@@ -25,6 +25,8 @@ struct TranscriberMenuLabel: ViewModifier {
         }
     }
 
+    /// The size of the chevron the label tucks after its title.
+    private static let pullDownIndicatorSize: CGFloat = 8
     var variant: Variant = .inline
     var size: Size = .regular
     var showsChevron = true
@@ -35,7 +37,7 @@ struct TranscriberMenuLabel: ViewModifier {
                 .font(TranscriberTheme.font(size: size == .compact ? 11 : 12, weight: .medium))
                 .lineLimit(1)
             if showsChevron {
-                TranscriberIcon(.caretDown, size: rem(TranscriberMenuTriggerLayout.pullDownIndicatorSize))
+                TranscriberIcon(.caretDown, size: rem(Self.pullDownIndicatorSize))
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }

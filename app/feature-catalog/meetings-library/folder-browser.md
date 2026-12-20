@@ -52,18 +52,18 @@ The views live in `meetings-folder-browser.swift` and `transcriber-person-card.s
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1532: FolderBrowserHistory keeps the back and forward stacks |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1600: FolderBrowserLogic builds entries, columns, crumbs, menus and the keyboard order |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2241: defaultView picks Columns or List from the width and zoom |
-| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 20: FolderTile draws the round-four timeline tile in three tiers and three states |
-| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 211: FolderSummaryDetail draws the folder or library preview with its facts and newest meetings |
-| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 393: TranscriberPathBar draws the one header row and opens the Menu panel per folder part |
-| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 484: FolderBrowserTodayLine draws the Up next line |
-| `transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | View | line 707: TranscriberBrowserColumns lays out the Miller columns |
-| `transcriber-native/sources/transcriber-native-app/transcriber-person-card.swift` | View | line 102: TranscriberAvatarStack draws up to three faces and the overflow count |
-| `transcriber-native/sources/transcriber-native-app/transcriber-person-card.swift` | View | line 141: TranscriberPersonTrigger opens the person card on hover or key and People on a click |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 20: FolderTile draws the round-four timeline tile in three tiers and three states |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 211: FolderSummaryDetail draws the folder or library preview with its facts and newest meetings |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 393: TranscriberPathBar draws the one header row and opens the Menu panel per folder part |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 484: FolderBrowserTodayLine draws the Up next line |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 707: TranscriberBrowserColumns lays out the Miller columns |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-person-card.swift` | View | line 102: TranscriberAvatarStack draws up to three faces and the overflow count |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-person-card.swift` | View | line 141: TranscriberPersonTrigger opens the person card on hover or key and People on a click |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1403: folderBrowserPage draws the header, search row, views and preview pane |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2158: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2484: personLinks builds each person's card, People route, filter and rename |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7127: openFolderBrowser moves the browser and keeps the selected folder in step |
-| `transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Handler | line 398: meetingsSection draws one Meetings row with no folder rows under it |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 6914: openFolderBrowser moves the browser and keeps the selected folder in step |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 398: meetingsSection draws one Meetings row with no folder rows under it |
 
 ### Validation And Tests
 
