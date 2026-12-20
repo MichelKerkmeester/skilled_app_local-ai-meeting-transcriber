@@ -164,4 +164,15 @@ struct DesignSystemMoleculeTests {
         #expect(form.contains("TranscriberFieldStyle.edges(chrome: .boxed, isFocused: isFocused, isInvalid: isInvalid)"))
         #expect(!form.contains("TranscriberFieldStyle.edge(chrome: .boxed"))
     }
+
+    @Test("a disabled segmented control keeps the selected shape")
+    func disabledSegmentedControlKeepsSelectedShape() throws {
+        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: true) == false)
+        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: false))
+        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .tinted, isEnabled: true))
+        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .tinted, isEnabled: false))
+        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: false, selectedKind: .primary, isEnabled: false) == false)
+        let source = try Self.source("transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-segmented-control.swift")
+        #expect(source.contains("TranscriberSegmentedControlLogic.showsSelectionOutline"))
+    }
 }

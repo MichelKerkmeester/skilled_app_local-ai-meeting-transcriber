@@ -30,6 +30,13 @@ enum TranscriberSegmentedControlLogic {
     static func edge<Option>(in options: [Option], last: Bool) -> Option? {
         last ? options.last : options.first
     }
+
+    /// Whether a segment draws the selection outline. A tinted selection always carries it, and
+    /// a disabled control draws it for every kind because the disabled fill drops the selected
+    /// shape, which would leave the chosen segment indistinguishable from the rest.
+    static func showsSelectionOutline(isSelected: Bool, selectedKind: TranscriberButtonStyle.Kind, isEnabled: Bool) -> Bool {
+        isSelected && (selectedKind == .tinted || !isEnabled)
+    }
 }
 
 // MARK: - 3. CONTROL
@@ -164,7 +171,7 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
             .padding(.horizontal, segmentPadding)
             .frame(height: segmentHeight)
             // A tint alone is a quiet selection cue, so the outline carries the state too.
-            .transcriberSelectionOutline(isSelected && selectedKind == .tinted, radius: segmentRadius)
+            .transcriberSelectionOutline(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: isSelected, selectedKind: selectedKind, isEnabled: isEnabled), radius: segmentRadius)
         }
         .buttonStyle(.transcriber(isSelected ? selectedKind : .quiet, shape: .rounded(segmentRadius)))
         .focused($focusedOption, equals: option)
