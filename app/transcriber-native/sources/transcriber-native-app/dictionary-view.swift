@@ -138,6 +138,30 @@ struct DictionaryView: View {
     private func page(_ state: ListState, width: CGFloat) -> some View {
         let compact = width < rem(DictionaryRowMetrics.compactBarWidth)
         let bar = VStack(spacing: 0) {
+            // The action bar is the page's first row, joined to the search row under it.
+            if !state.marked.isEmpty {
+                bulkBar(state, compact: width < rem(DictionaryRowMetrics.fullBulkBarWidth))
+            } else {
+                TranscriberActionBar(
+                    title: "Dictionary",
+                    detail: barDetail(state),
+                    toast: toast,
+                    secondaryLabel: activeCell == nil ? "Add word" : nil,
+                    secondaryShortcut: activeCell == nil ? DictionaryShortcuts.add : nil,
+                    onSecondary: startAdding,
+                    primaryLabel: activeCell != nil ? "Save" : (state.item == nil ? nil : "Edit word"),
+                    onPrimary: {
+                        if activeCell != nil {
+                            commitCell(state)
+                        } else if let item = state.item {
+                            focusCell(DictionaryCell(row: item.id, column: .word))
+                        }
+                    },
+                    primaryEscapeHint: activeCell != nil,
+                    dropsSecondaryWhenTight: true,
+                    onActions: togglePanel
+                )
+            }
             searchRow(state, compact: compact)
             listArea(state)
                 .overlay(alignment: .bottomTrailing) {
@@ -166,29 +190,6 @@ struct DictionaryView: View {
                         .padding(.trailing, TranscriberTheme.spacing24)
                     }
                 }
-            if !state.marked.isEmpty {
-                bulkBar(state, compact: width < rem(DictionaryRowMetrics.fullBulkBarWidth))
-            } else {
-                TranscriberActionBar(
-                    title: "Dictionary",
-                    detail: barDetail(state),
-                    toast: toast,
-                    secondaryLabel: activeCell == nil ? "Add word" : nil,
-                    secondaryShortcut: activeCell == nil ? DictionaryShortcuts.add : nil,
-                    onSecondary: startAdding,
-                    primaryLabel: activeCell != nil ? "Save" : (state.item == nil ? nil : "Edit word"),
-                    onPrimary: {
-                        if activeCell != nil {
-                            commitCell(state)
-                        } else if let item = state.item {
-                            focusCell(DictionaryCell(row: item.id, column: .word))
-                        }
-                    },
-                    primaryEscapeHint: activeCell != nil,
-                    dropsSecondaryWhenTight: true,
-                    onActions: togglePanel
-                )
-            }
         }
         .background(TranscriberTheme.backgroundBase)
         return bar
@@ -914,7 +915,7 @@ struct DictionaryView: View {
     }
 
     private func panelOverlay(_ root: [TranscriberActionSection]) -> some View {
-        ZStack(alignment: .bottomTrailing) {
+        ZStack(alignment: TranscriberActionBarPlacement.header.panelAlignment) {
             Color.clear
                 .contentShape(Rectangle())
                 .onTapGesture { panel.close() }
@@ -926,8 +927,7 @@ struct DictionaryView: View {
                 query: $panel.query,
                 onRun: run
             )
-            .padding(.trailing, TranscriberTheme.spacing8)
-            .padding(.bottom, TranscriberTheme.spacing6)
+            .transcriberActionPanelInset()
         }
     }
 
@@ -1215,9 +1215,6 @@ struct DictionaryView: View {
         .frame(height: rem(TranscriberActionBar.height))
         .frame(maxWidth: .infinity)
         .background(TranscriberTheme.surfacePrimary)
-        .overlay(alignment: .top) {
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).allowsHitTesting(false)
-        }
     }
 
     private var barDivider: some View {

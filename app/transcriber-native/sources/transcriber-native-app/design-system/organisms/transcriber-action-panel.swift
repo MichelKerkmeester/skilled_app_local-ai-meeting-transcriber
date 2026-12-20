@@ -920,8 +920,24 @@ struct TranscriberActionPanelPreview: View {
     }
 }
 
-/// The Command-K panel over the bottom trailing corner of a screen, with a click-away layer that
-/// closes it and a query change that clears the selection.
+/// Where a screen's Command-K panel opens: under the header action bar, so the panel drops from
+/// the Actions button that opened it, or over the foot of a panel whose bar stays at the bottom.
+extension TranscriberActionBarPlacement {
+    var panelAlignment: Alignment { isHeader ? .topTrailing : .bottomTrailing }
+}
+
+extension View {
+    /// The panel's inset from the screen edges beside the bar that opened it.
+    func transcriberActionPanelInset(_ placement: TranscriberActionBarPlacement = .header) -> some View {
+        self
+            .padding(.trailing, TranscriberTheme.spacing8)
+            .padding(placement.isHeader ? .top : .bottom, TranscriberTheme.spacing6)
+    }
+}
+
+/// The Command-K panel under the trailing end of a screen's header bar, or over the foot of a
+/// panel that keeps its bar at the bottom, with a click-away layer that closes it and a query
+/// change that clears the selection.
 struct TranscriberActionPanelOverlay: View {
     var pageTitle: String? = nil
     let sections: [TranscriberActionSection]
@@ -930,9 +946,11 @@ struct TranscriberActionPanelOverlay: View {
     var onQueryChanged: () -> Void = {}
     let onRun: (TranscriberAction) -> Void
     var onDismiss: () -> Void = {}
+    /// The bar that opened the panel, which decides the corner it opens from.
+    var placement: TranscriberActionBarPlacement = .header
 
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
+        ZStack(alignment: placement.panelAlignment) {
             Color.clear
                 .contentShape(Rectangle())
                 .onTapGesture { onDismiss() }
@@ -944,8 +962,7 @@ struct TranscriberActionPanelOverlay: View {
                 query: $query,
                 onRun: onRun
             )
-            .padding(.trailing, TranscriberTheme.spacing8)
-            .padding(.bottom, TranscriberTheme.spacing6)
+            .transcriberActionPanelInset(placement)
         }
         .onChange(of: query) { _, _ in onQueryChanged() }
     }

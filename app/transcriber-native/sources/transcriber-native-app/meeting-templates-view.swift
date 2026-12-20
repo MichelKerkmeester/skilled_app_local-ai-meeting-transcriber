@@ -774,10 +774,7 @@ struct TemplatesPage: View {
                                                   layoutErrors: currentErrorCount)
         let editingDraft = draft != nil
         return VStack(spacing: 0) {
-            pageContent
-                .overlay(alignment: .bottomTrailing) {
-                    if panel.isOpen { panelOverlay(root) }
-                }
+            // The page has no header of its own, so the action bar is its header and draws the rule.
             TranscriberActionBar(
                 title: "Templates",
                 detail: detailText,
@@ -789,8 +786,13 @@ struct TemplatesPage: View {
                 primaryShortcut: detailMode == .preview ? TranscriberShortcut("s", .command) : .returnKey,
                 onActions: { togglePanel() },
                 onClose: editingDraft ? { cancelDraft() } : nil,
-                closeLabel: "Cancel"
+                closeLabel: "Cancel",
+                placement: .headerWithRule
             )
+            pageContent
+                .overlay(alignment: .bottomTrailing) {
+                    if panel.isOpen { panelOverlay(root) }
+                }
         }
         .background(TranscriberTheme.backgroundBase)
         .transcriberKeyMonitor(
@@ -968,7 +970,7 @@ struct TemplatesPage: View {
     }
 
     private func panelOverlay(_ root: [TranscriberActionSection]) -> some View {
-        ZStack(alignment: .bottomTrailing) {
+        ZStack(alignment: TranscriberActionBarPlacement.header.panelAlignment) {
             Color.clear
                 .contentShape(Rectangle())
                 .onTapGesture { panel.close() }
@@ -980,8 +982,7 @@ struct TemplatesPage: View {
                 query: $panel.query,
                 onRun: runPanelAction
             )
-            .padding(.trailing, TranscriberTheme.spacing8)
-            .padding(.bottom, TranscriberTheme.spacing6)
+            .transcriberActionPanelInset()
         }
     }
 
