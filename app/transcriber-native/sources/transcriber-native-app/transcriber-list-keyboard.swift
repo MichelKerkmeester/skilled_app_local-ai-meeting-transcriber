@@ -119,16 +119,22 @@ struct TranscriberKeyMonitor: NSViewRepresentable {
     var onTypeSelect: ((String) -> Bool)? = nil
     var handler: (TranscriberListCommand, TranscriberKeyRouting.Focus) -> Bool
 
+    /// Whether the monitor takes keys: its page must want it active and its environment must not
+    /// be suspended under a floating panel.
+    static func isActive(_ requested: Bool, suspended: Bool) -> Bool {
+        requested && !suspended
+    }
+
     func makeNSView(context: Context) -> MonitorView {
         let view = MonitorView()
-        view.configuration = (isActive && !context.environment.transcriberKeyMonitorsSuspended, editorShortcuts,
-                              fieldTakesSpace, takesSideArrows, onTypeSelect, handler)
+        view.configuration = (Self.isActive(isActive, suspended: context.environment.transcriberKeyMonitorsSuspended),
+                              editorShortcuts, fieldTakesSpace, takesSideArrows, onTypeSelect, handler)
         return view
     }
 
     func updateNSView(_ view: MonitorView, context: Context) {
-        view.configuration = (isActive && !context.environment.transcriberKeyMonitorsSuspended, editorShortcuts,
-                              fieldTakesSpace, takesSideArrows, onTypeSelect, handler)
+        view.configuration = (Self.isActive(isActive, suspended: context.environment.transcriberKeyMonitorsSuspended),
+                              editorShortcuts, fieldTakesSpace, takesSideArrows, onTypeSelect, handler)
     }
 
     static func dismantleNSView(_ view: MonitorView, coordinator: ()) {

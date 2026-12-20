@@ -83,6 +83,8 @@ final class GlobalSearchPresentation {
     private var showingPeople = false
     var selection: String?
     var isLoading = false
+    /// True once a non-blank search has answered. The bar reads All history until then.
+    private(set) var hasCompletedSearch = false
     var hasMore = false
     var error: String?
     var unavailableKinds: Set<GlobalSearchKind> = []
@@ -126,6 +128,7 @@ final class GlobalSearchPresentation {
             try Task.checkCancellation()
             guard generation == token else { return }
             let found = hits.map(\.person)
+            hasCompletedSearch = true
             people = found
             peopleMeetingCounts = Dictionary(hits.filter { $0.meetingCount > 0 }.map { ($0.person.participantIdentifier, $0.meetingCount) },
                                              uniquingKeysWith: { first, _ in first })
@@ -154,7 +157,9 @@ final class GlobalSearchPresentation {
         showingPeople = false; people = []; peopleMeetingCounts = [:]; hasMore = false; displayedRevision = nil
         error = nil
         if request.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && request.person == nil {
-            setRanked([]); selection = nil; unavailableKinds = []; isLoading = false; return
+            setRanked([]); selection = nil; unavailableKinds = []; isLoading = false
+            hasCompletedSearch = false
+            return
         }
         isLoading = true
         if debounce { setRanked([]); selection = nil; unavailableKinds = [] }
@@ -187,6 +192,7 @@ final class GlobalSearchPresentation {
                 page = filled
             }
             setRanked(page)
+            hasCompletedSearch = true
             displayedRevision = after
             hasMore = request.person != nil && response.results.count > 100
             unavailableKinds = response.unavailableKinds
@@ -365,7 +371,9 @@ struct GlobalSearchPanel: View {
     private var contentHeight: CGFloat {
         let base = model.isLoading ? (settledHeight ?? fittedHeight) : fittedHeight
         guard actions.isOpen else { return base }
-        return GlobalSearchPanelLayout.height(withActionPanel: actionPanelHeight / TranscriberTheme.zoom.factor, over: base)
+        let measured = actionPanelHeight / TranscriberTheme.zoom.factor
+        let panel = max(measured, GlobalSearchPanelLayout.rootActionPanelHeight)
+        return GlobalSearchPanelLayout.height(withActionPanel: panel, over: base)
     }
 
     /// The height that fits what the panel lists now.
@@ -447,18 +455,23 @@ struct GlobalSearchPanel: View {
                     }
                 }
             } else if request.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && request.person == nil {
-                empty("Search your words, meetings, chats and screen history")
+                empty(GlobalSearchRowLogic.preSearchMessage)
             } else if model.results.isEmpty {
-                empty(model.isLoading ? "Searching…" : (model.unavailableKinds.isEmpty
-                    ? "No matches. Try another word or filter." : "No verified matches in the available sources."))
+                if model.isLoading {
+                    empty("Searching…")
+                } else if !model.unavailableKinds.isEmpty {
+                    empty("No verified matches in the available sources.")
+                } else {
+                    noMatchesView
+                }
             } else {
                 ScrollViewReader { proxy in
                     ScrollView {
-                        let terms = TranscriberSearchHighlightLogic.terms(in: request.text)
+                        let highlightTerms = TranscriberSearchHighlightLogic.terms(in: request.text)
                         LazyVStack(spacing: 0) {
                             ForEach(GlobalSearchRowLogic.sections(model.results), id: \.kind) { section in
                                 TranscriberListSectionHeader(title: section.kind.searchLabel)
-                                ForEach(section.results) { result in resultRow(result, terms: terms).id(result.id) }
+                                ForEach(section.results) { result in resultRow(result, highlightTerms: highlightTerms).id(result.id) }
                             }
                             if model.hasMore {
                                 Button("Show more meetings") { loadMore() }
@@ -475,7 +488,8 @@ struct GlobalSearchPanel: View {
                 title: "Search",
                 detail: GlobalSearchRowLogic.countLine(
                     count: showsPeopleList ? model.people.count : model.results.count,
-                    showsPeopleList: showsPeopleList, hasPerson: request.person != nil, hasMore: model.hasMore),
+                    showsPeopleList: showsPeopleList, hasPerson: request.person != nil, hasMore: model.hasMore,
+                    hasCompleted: showsPeopleList || request.person != nil || model.hasCompletedSearch),
                 primaryLabel: primaryLabel,
                 onPrimary: openSelection,
                 onActions: toggleActions,
@@ -612,13 +626,14 @@ struct GlobalSearchPanel: View {
         )
     }
 
-    private func resultRow(_ result: GlobalSearchResult, terms: [String]) -> some View {
+    private func resultRow(_ result: GlobalSearchResult, highlightTerms: [String]) -> some View {
         let row = GlobalSearchRowLogic.row(for: result, now: fixedNow ?? Date())
         return TranscriberListRow(
             icon: row.icon,
             title: row.title,
             subtitle: row.subtitle,
-            subtitleHighlights: terms,
+            titleHighlights: highlightTerms,
+            subtitleHighlights: highlightTerms,
             accessories: row.accessories,
             isSelected: result.id == model.selection,
             onSelect: { model.selection = result.id },
@@ -674,8 +689,37 @@ struct GlobalSearchPanel: View {
             hasPerson: request.person != nil,
             hasMore: model.hasMore,
             isPreviewing: preview.text != nil,
-            canCopyPreview: preview.error == nil
+            canCopyPreview: preview.error == nil,
+            appFilter: request.app
         )
+    }
+
+    private var hasActiveFilters: Bool {
+        GlobalSearchActionLogic.hasActiveFilters(actionContext)
+    }
+
+    /// A complete search with nothing left: a shorter term helps when the search is wide,
+    /// while a narrowed search offers the visible Clear filters action.
+    private var noMatchesView: some View {
+        VStack(spacing: TranscriberTheme.spacing12) {
+            Text(GlobalSearchRowLogic.noMatchMessage(hasFilters: hasActiveFilters))
+                .font(TranscriberTheme.body())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .multilineTextAlignment(.center)
+            if hasActiveFilters {
+                Button(GlobalSearchRowLogic.clearFiltersTitle) { clearFilters() }
+                    .buttonStyle(.transcriber(.secondary))
+            }
+        }
+        .padding(TranscriberTheme.spacing24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func clearFilters() {
+        request.kind = nil
+        request.period = .all
+        request.app = ""
+        showsAppFilter = false
     }
 
     private var actionSections: [TranscriberActionSection] {
@@ -691,13 +735,14 @@ struct GlobalSearchPanel: View {
             hasPerson: request.person != nil,
             hasMore: model.hasMore,
             isPreviewing: preview.text != nil,
-            canCopyPreview: preview.error == nil
+            canCopyPreview: preview.error == nil,
+            appFilter: request.app
         )
         return itemActionSections(for: context, title: title)
     }
 
     private func itemActionSections(for context: GlobalSearchActionContext, title: String) -> [TranscriberActionSection] {
-        var filters = [
+        var filterRows = [
             TranscriberAction(id: "scope", title: GlobalSearchActionLogic.scopeTitle,
                          symbol: "line.3.horizontal.decrease.circle",
                          children: [TranscriberActionSection(id: "scopes", actions: GlobalSearchActionLogic.scopes(context).map(action),
@@ -705,20 +750,23 @@ struct GlobalSearchPanel: View {
         ]
         let periods = GlobalSearchActionLogic.periods(context)
         if !periods.isEmpty {
-            filters.append(TranscriberAction(id: "period", title: GlobalSearchActionLogic.periodTitle, symbol: "calendar",
-                                        children: [TranscriberActionSection(id: "periods", actions: periods.map(action),
-                                                                       kind: .radio)]))
+            filterRows.append(TranscriberAction(id: "period", title: GlobalSearchActionLogic.periodTitle, symbol: "calendar",
+                                           children: [TranscriberActionSection(id: "periods", actions: periods.map(action),
+                                                                          kind: .radio)]))
         }
         if !context.showsPeopleList {
-            filters.append(TranscriberAction(id: "app-filter", title: GlobalSearchActionLogic.appFilterTitle, symbol: "app.badge") {
+            filterRows.append(TranscriberAction(id: "app-filter", title: GlobalSearchActionLogic.appFilterTitle, symbol: "app.badge") {
                 showsAppFilter = true
                 appFilterFocused = true
             })
         }
+        let filters = TranscriberAction(id: "search-filters", title: GlobalSearchActionLogic.filtersTitle,
+                                   symbol: "line.3.horizontal.decrease.circle",
+                                   children: [TranscriberActionSection(id: "search-filters-page", actions: filterRows)])
         return [
             TranscriberActionSection(id: "primary", title: title,
                                 actions: GlobalSearchActionLogic.primary(context).map(action)),
-            TranscriberActionSection(id: "filters", title: "Search", actions: filters),
+            TranscriberActionSection(id: "filters", actions: [filters]),
         ]
     }
 
@@ -781,15 +829,15 @@ struct GlobalSearchPanel: View {
         case .passThrough:
             return false
         case .move(let delta):
-            guard fieldFocused, !TranscriberSearchFieldLogic.isComposing(in: NSApp.keyWindow) else { return false }
+            guard routesListKey else { return false }
             model.move(delta)
             return true
         case .open:
-            guard fieldFocused, !TranscriberSearchFieldLogic.isComposing(in: NSApp.keyWindow) else { return false }
+            guard routesListKey else { return false }
             openSelection()
             return true
         case .escape:
-            guard fieldFocused, !TranscriberSearchFieldLogic.isComposing(in: NSApp.keyWindow) else { return false }
+            guard routesListKey else { return false }
             escape()
             return true
         case .toggleActions:
@@ -805,6 +853,11 @@ struct GlobalSearchPanel: View {
         }
     }
 
+    private var routesListKey: Bool {
+        GlobalSearchFocusLogic.routesListKey(fieldFocused: fieldFocused,
+                                             composing: TranscriberSearchFieldLogic.isComposing(in: NSApp.keyWindow))
+    }
+
     private var actionPanelOverlay: some View {
         let root = actionSections
         return ZStack(alignment: .bottomTrailing) {
@@ -817,6 +870,7 @@ struct GlobalSearchPanel: View {
                 sections: actions.visibleSections(root: root),
                 selectedID: actions.selectedID(root: root),
                 query: $actions.query,
+                maximumHeight: GlobalSearchPanelLayout.actionPanelMaximumHeight(panelHeight: contentHeight),
                 onRun: { run($0) }
             )
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionPanelHeight = $0 }
@@ -992,7 +1046,7 @@ struct GlobalSearchOverlay: View {
 // MARK: - 8. FOCUS RETURN
 /// Remembers what had the keyboard before the panel opened, then hands the caret to the search
 /// field, and gives the keyboard back to that view when the panel closes.
-private struct GlobalSearchFocusReturn: NSViewRepresentable {
+struct GlobalSearchFocusReturn: NSViewRepresentable {
     let focusField: () -> Void
 
     final class Coordinator {

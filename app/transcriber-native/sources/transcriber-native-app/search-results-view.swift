@@ -62,20 +62,20 @@ struct SearchResultsView: View {
         Button {
             TranscriberMotion.perform { selectedTab = tab }
         } label: {
-            HStack(spacing: TranscriberTheme.spacing6) {
+            HStack(spacing: rem(6)) {
                 Text(tab.rawValue)
-                    .font(TranscriberTheme.callout())
+                    .font(TranscriberTheme.font(size: 13, weight: .regular))
                     .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                 Text("\(count)")
-                    .font(TranscriberTheme.metadata())
+                    .font(TranscriberTheme.font(size: 11, weight: .medium))
                     .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
-                    .padding(.horizontal, TranscriberTheme.spacing6)
-                    .padding(.vertical, SearchResultsViewMetrics.countBadgeVerticalInset)
+                    .padding(.horizontal, rem(6))
+                    .padding(.vertical, rem(2))
                     .background(isSelected ? TranscriberTheme.accentSubtle : TranscriberTheme.backgroundRaised)
                     .clipShape(Capsule())
             }
-            .padding(.horizontal, TranscriberTheme.spacing12)
-            .padding(.vertical, TranscriberTheme.spacing8)
+            .padding(.horizontal, rem(12))
+            .padding(.vertical, rem(8))
             .background(isSelected ? TranscriberTheme.backgroundHover : Color.clear)
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             // An unselected tab has a clear fill, which would leave its padding unclickable.
@@ -164,12 +164,16 @@ private struct SearchDictationRow: View {
     @State private var isHovered = false
 
     var body: some View {
+        let terms = TranscriberSearchHighlightLogic.terms(in: query)
         HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+            VStack(alignment: .leading, spacing: rem(4)) {
                 Text(MeetingBrowserLogic.formatStartTime(record.timestamp))
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                snippetText(from: record.rawText, highlighting: query)
+                Text(TranscriberSearchHighlightLogic.attributed(
+                    GlobalSearchMatchText.excerptWindow(record.rawText, terms: terms),
+                    terms: terms, font: TranscriberTheme.callout()))
+                    .foregroundStyle(TranscriberTheme.textSecondary)
                     .font(TranscriberTheme.callout())
                     .lineLimit(3)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -183,7 +187,7 @@ private struct SearchDictationRow: View {
                 )
             }
 
-            HStack(spacing: SearchResultsViewMetrics.rowActionSpacing) {
+            HStack(spacing: rem(2)) {
                 if record.computerUseTrace != nil, let onCopyTrace {
                     Button(action: onCopyTrace) {
                         TranscriberIcon(.clipboardText, size: TranscriberTheme.glyphSmall)
@@ -227,8 +231,9 @@ private struct SearchMeetingRow: View {
     @State private var isHovered = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-            Text(record.title)
+        let terms = TranscriberSearchHighlightLogic.terms(in: query)
+        VStack(alignment: .leading, spacing: rem(4)) {
+            Text(TranscriberSearchHighlightLogic.attributed(record.title, terms: terms, font: TranscriberTheme.headline()))
                 .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .lineLimit(1)
@@ -245,7 +250,9 @@ private struct SearchMeetingRow: View {
             }
             let matchField = bestMatchField()
             if !matchField.isEmpty {
-                snippetText(from: matchField, highlighting: query)
+                Text(TranscriberSearchHighlightLogic.attributed(
+                    GlobalSearchMatchText.excerptWindow(matchField, terms: terms),
+                    terms: terms, font: TranscriberTheme.callout()))
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .lineLimit(2)
@@ -290,45 +297,6 @@ private struct SearchMeetingRow: View {
     }
 }
 
-// MARK: - 6. SNIPPET HIGHLIGHTING
-
-private func snippetText(from text: String, highlighting query: String) -> Text {
-    guard !query.isEmpty else { return Text(text) }
-
-    guard let matchRange = text.range(of: query, options: .caseInsensitive) else {
-        let truncated = text.count > 120 ? String(text.prefix(120)) + "..." : text
-        return Text(truncated).foregroundStyle(TranscriberTheme.textSecondary)
-    }
-
-    let matchStart = text.distance(from: text.startIndex, to: matchRange.lowerBound)
-    let contextChars = 60
-    let snippetStart = max(0, matchStart - contextChars)
-    let snippetStartIndex = text.index(text.startIndex, offsetBy: snippetStart)
-    let matchEnd = text.distance(from: text.startIndex, to: matchRange.upperBound)
-    let snippetEnd = min(text.count, matchEnd + contextChars)
-    let snippetEndIndex = text.index(text.startIndex, offsetBy: snippetEnd)
-    let snippet = String(text[snippetStartIndex..<snippetEndIndex])
-
-    let prefix = snippetStart > 0 ? "..." : ""
-    let suffix = snippetEnd < text.count ? "..." : ""
-
-    guard let localRange = snippet.range(of: query, options: .caseInsensitive) else {
-        return Text(prefix + snippet + suffix).foregroundStyle(TranscriberTheme.textSecondary)
-    }
-
-    let before = String(snippet[snippet.startIndex..<localRange.lowerBound])
-    let match = String(snippet[localRange])
-    let after = String(snippet[localRange.upperBound..<snippet.endIndex])
-
-    return Text(prefix + before).foregroundStyle(TranscriberTheme.textSecondary)
-        + Text(match).bold().foregroundStyle(TranscriberTheme.accentText)
-        + Text(after + suffix).foregroundStyle(TranscriberTheme.textSecondary)
-}
-
-// MARK: - 7. SEARCH RESULTS VIEW METRICS
-/// The count badge vertical inset and action row spacing beside the shared theme roles. The
-/// theme applies the window zoom when it reads a length.
-private enum SearchResultsViewMetrics {
-    static var countBadgeVerticalInset: CGFloat { rem(2) }
-    static var rowActionSpacing: CGFloat { rem(2) }
-}
+// MARK: - 6. SHARED HIGHLIGHT
+// Search results draw their matches through the shared TranscriberSearchHighlight logic, so a match
+// reads the same here as in global search and every other list.

@@ -120,6 +120,19 @@ enum TranscriberActionPanelLogic {
     /// Centers the selected row in the panel's scroll view, so keyboard movement always brings
     /// a whole row into view and never leaves the next command as a sliver at the edge.
     static let selectedRowScrollAnchor: UnitPoint = .center
+    /// The list viewport height in unzoomed points. Without a cap it keeps the shared 340 point
+    /// scroll cap, less any footer reserve. A host that bounds the whole panel passes its height so
+    /// the filter field, back row, preview and footer stay visible while only the list scrolls.
+    static func listHeight(maximumHeight: CGFloat?, showsFilterField: Bool, hasBackRow: Bool,
+                           hasPreview: Bool, footerReserved: CGFloat) -> CGFloat {
+        let sharedCap = TranscriberListMetrics.actionPanelScrollCap - footerReserved
+        guard let maximumHeight else { return sharedCap }
+        var chrome = footerReserved
+        if showsFilterField { chrome += TranscriberListMetrics.actionPanelSearchHeight + TranscriberListMetrics.actionPanelHairline }
+        if hasBackRow { chrome += TranscriberListMetrics.actionPanelBackRowHeight }
+        if hasPreview { chrome += TranscriberListMetrics.actionPanelPreviewHeight }
+        return max(TranscriberListMetrics.minimumActionPanelListHeight, maximumHeight - chrome)
+    }
 
     /// The sections whose actions match every word of the query, in their own order. An empty
     /// query keeps everything; a section left with no match is dropped.
@@ -385,6 +398,9 @@ struct TranscriberActionPanel: View {
     /// A two-column page, such as the slash inserter, whose sections are split either side of a
     /// central hairline. Nil draws the standard single-column list.
     var columnSections: [[TranscriberActionSection]]? = nil
+    /// The most height the whole panel may take in unzoomed points, or nil for the shared list cap.
+    /// A bounded panel keeps its filter field and footer and scrolls only its command list.
+    var maximumHeight: CGFloat? = nil
     /// Called when the pointer enters a row, so the pointer and the keyboard share one highlight.
     var onHover: ((String) -> Void)? = nil
     let onRun: (TranscriberAction) -> Void
@@ -402,7 +418,9 @@ struct TranscriberActionPanel: View {
     // Reserve the footer inside the same height the anchored presenter uses for placement.
     private var listHeight: CGFloat {
         let reserved = footer == nil ? 0 : TranscriberListMetrics.actionPanelFooterHeight + TranscriberListMetrics.actionPanelHairline
-        return rem(TranscriberListMetrics.actionPanelScrollCap - reserved)
+        return rem(TranscriberActionPanelLogic.listHeight(
+            maximumHeight: maximumHeight, showsFilterField: showsFilterField,
+            hasBackRow: pageTitle != nil, hasPreview: preview != nil, footerReserved: reserved))
     }
 
     private func keyHint(_ footer: String) -> String {

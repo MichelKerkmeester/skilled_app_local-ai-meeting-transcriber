@@ -245,7 +245,6 @@ readonly TEST_FILTERS=(
   ZoomPreviewBudgetTests
   ZoomMenuTests
   FeedbackWindowZoomTests
-  GranolaGuideZoomTests
   AIBubbleZoomTests
   TranscriberMetricsTests
   TranscriberColorRolesTests
@@ -381,6 +380,11 @@ readonly TEST_FILTERS=(
   FolderSectionsTests
   ActionCopyOrderTests
   ResponsiveSidebarTests
+  CleanupPresetRowTests
+  TranscriberBridgeDeviceIdentityTests
+  MeetingContactIdentityTests
+  GranolaImportTests
+  GlobalSearchPresentationTests
   OverlayDismissLayerTests
   PasteShortcutTests
   SidebarToggleShortcutTests

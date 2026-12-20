@@ -153,8 +153,9 @@ grep -Fq 'GranolaExportGuideImage' "$SRC/granola-import-view.swift" && leg_wirin
 grep -Fq 'SpeakerPickerSearchField' "$SRC/meeting-speaker-assignment-view.swift" && leg_wiring=0
 grep -Fq 'TranscriberEmptyState' "$SRC/meeting-templates-manager-view.swift" || leg_wiring=0
 grep -Fq 'TranscriberSearchField' "$SRC/meeting-speaker-assignment-view.swift" || leg_wiring=0
-grep -Fq 'TranscriberAvatar' "$SRC/meeting-speaker-assignment-view.swift" || leg_wiring=0
-grep -Fq 'TranscriberSelectionPlate' "$SRC/meeting-speaker-assignment-view.swift" || leg_wiring=0
+grep -Fq 'TranscriberListRow' "$SRC/meeting-speaker-assignment-view.swift" || leg_wiring=0
+grep -Fq 'TranscriberAvatar' "$SRC/design-system/molecules/transcriber-list-row.swift" || leg_wiring=0
+grep -Fq 'TranscriberSelectionPlate' "$SRC/design-system/molecules/transcriber-list-row.swift" || leg_wiring=0
 grep -Fq 'TranscriberSearchField' "$SRC/design-system/molecules/transcriber-search-bar.swift" || leg_wiring=0
 grep -Fq 'struct TranscriberActionPanel' "$SRC/design-system/organisms/transcriber-action-panel.swift" || leg_wiring=0
 grep -Fq 'TranscriberMatchCount.accessory' "$SRC/global-search-layout.swift" || leg_wiring=0
@@ -520,7 +521,8 @@ for term in ('barButton("Actions"', 'TranscriberShortcut("k", .command)', 'onAct
     if term not in bar:
         sys.exit(1)
 search_layout = read('global-search-layout.swift')
-for term in ('static let actions = MeetingsBottomEdge.actionsShortcut', 'case toggleActions'):
+for term in ('static let actions = MeetingsBottomEdge.actionsShortcut', 'case toggleActions',
+             'static let filtersTitle = "Search filters"'):
     if term not in search_layout:
         sys.exit(1)
 panel = read('global-search-panel.swift')
@@ -535,7 +537,7 @@ visible = {
     'new-meeting-contact-view.swift': ['Cancel', 'Save contact'],
     'transcript-cleanup-prompts-manager-view.swift': ['Duplicate', 'New preset'],
     'iphone-bridge-card.swift': ['Copy setup link', 'Close'],
-    'global-search-panel.swift': ['Clear filters', 'Search filters'],
+    'global-search-panel.swift': ['Clear filters', 'GlobalSearchActionLogic.filtersTitle'],
     'search-results-view.swift': ['Clear'],
     'people-view.swift': ['MeetingsActionBarContent('],
 }

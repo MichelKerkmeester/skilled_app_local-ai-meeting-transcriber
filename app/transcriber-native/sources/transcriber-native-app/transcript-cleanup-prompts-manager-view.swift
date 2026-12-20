@@ -5,6 +5,27 @@
 // MARK: - 1. IMPORTS
 import SwiftUI
 
+// MARK: - 1b. ROW ACTIONS AND COPY
+/// The actions a cleanup preset row offers, in the order they draw.
+enum CleanupPresetRowAction: Equatable, Hashable {
+    case use, duplicate, edit, delete
+}
+
+enum TranscriptCleanupPromptsManagerLogic {
+    static let title = "Manage cleanup presets"
+    static let detail = "Create reusable prompts for local and cloud dictation cleanup."
+    static let emptyGuidance = "Duplicate a built-in preset or start blank. New preset opens a prompt you can write from scratch."
+
+    /// Active keeps its badge and loses the dim Use control. Duplicate leads the built-in row so a
+    /// copy stays near the original, and Use is offered only on inactive presets.
+    static func actions(builtIn: Bool, isActive: Bool) -> [CleanupPresetRowAction] {
+        if builtIn {
+            return isActive ? [.duplicate] : [.duplicate, .use]
+        }
+        return isActive ? [.edit, .delete] : [.use, .edit, .delete]
+    }
+}
+
 // MARK: - 2. TRANSCRIPT CLEANUP PROMPTS MANAGER VIEW
 struct TranscriptCleanupPromptsManagerView: View {
     let appState: AppState
@@ -103,11 +124,11 @@ struct TranscriptCleanupPromptsManagerView: View {
 
     private var header: some View {
         HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                Text("Manage Cleanup Presets")
+            VStack(alignment: .leading, spacing: rem(4)) {
+                Text(TranscriptCleanupPromptsManagerLogic.title)
                     .font(TranscriberTheme.title2())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                Text("Create reusable prompts for local and cloud dictation cleanup.")
+                Text(TranscriptCleanupPromptsManagerLogic.detail)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
@@ -120,7 +141,7 @@ struct TranscriptCleanupPromptsManagerView: View {
                         resetPromptEditor()
                     }
                 } else {
-                    actionButton("New preset", systemImage: "plus") {
+                    actionButton("New preset", systemImage: "plus", kind: .primary) {
                         beginCreatingPrompt()
                     }
                 }
@@ -146,59 +167,63 @@ struct TranscriptCleanupPromptsManagerView: View {
     }
 
     private var emptyState: some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
-            TranscriberIcon(.textAlignLeft, size: TranscriberTheme.glyphSmall, badge: .plus)
-                .foregroundStyle(TranscriberTheme.textTertiary)
-            Text("No custom cleanup presets yet.")
-                .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-        }
-        .padding(.horizontal, TranscriberTheme.spacing12)
-        .padding(.vertical, TranscriberTheme.spacing8)
-        .background(TranscriberTheme.backgroundRaised)
-        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        .overlay(
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
-        )
+        Text(TranscriptCleanupPromptsManagerLogic.emptyGuidance)
+            .font(TranscriberTheme.callout())
+            .foregroundStyle(TranscriberTheme.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func builtInPresetRow(_ preset: TranscriptCleanupPromptPreset) -> some View {
-        presetRow(
+        let isActive = activePromptID == preset.id
+        return presetRow(
             name: preset.name,
             prompt: preset.prompt,
-            isActive: activePromptID == preset.id,
+            isActive: isActive,
             systemImage: "sparkles"
         ) {
-            actionButton("Use", systemImage: "checkmark") {
-                controller.selectTranscriptCleanupPrompt(id: preset.id)
-            }
-            .disabled(activePromptID == preset.id)
-
-            actionButton("Duplicate", systemImage: "doc.on.doc") {
-                beginDuplicatingPrompt(name: preset.name, prompt: preset.prompt)
+            ForEach(TranscriptCleanupPromptsManagerLogic.actions(builtIn: true, isActive: isActive), id: \.self) { action in
+                switch action {
+                case .duplicate:
+                    actionButton("Duplicate", systemImage: "doc.on.doc") {
+                        beginDuplicatingPrompt(name: preset.name, prompt: preset.prompt)
+                    }
+                case .use:
+                    actionButton("Use", systemImage: "checkmark") {
+                        controller.selectTranscriptCleanupPrompt(id: preset.id)
+                    }
+                case .edit, .delete:
+                    EmptyView()
+                }
             }
         }
     }
 
     private func customPresetRow(_ preset: CustomTranscriptCleanupPrompt) -> some View {
-        presetRow(
+        let isActive = activePromptID == preset.id
+        return presetRow(
             name: preset.name,
             prompt: preset.prompt,
-            isActive: activePromptID == preset.id,
+            isActive: isActive,
             systemImage: "text.badge.checkmark"
         ) {
-            actionButton("Use", systemImage: "checkmark") {
-                controller.selectTranscriptCleanupPrompt(id: preset.id)
-            }
-            .disabled(activePromptID == preset.id)
-
-            actionButton("Edit", systemImage: "pencil") {
-                beginEditingPrompt(preset)
-            }
-
-            actionButton("Delete", systemImage: "trash", role: .destructive) {
-                promptToDelete = preset
+            ForEach(TranscriptCleanupPromptsManagerLogic.actions(builtIn: false, isActive: isActive), id: \.self) { action in
+                switch action {
+                case .use:
+                    actionButton("Use", systemImage: "checkmark") {
+                        controller.selectTranscriptCleanupPrompt(id: preset.id)
+                    }
+                case .edit:
+                    actionButton("Edit", systemImage: "pencil") {
+                        beginEditingPrompt(preset)
+                    }
+                case .delete:
+                    actionButton("Delete", systemImage: "trash", role: .destructive) {
+                        promptToDelete = preset
+                    }
+                case .duplicate:
+                    EmptyView()
+                }
             }
         }
     }
@@ -211,34 +236,34 @@ struct TranscriptCleanupPromptsManagerView: View {
         @ViewBuilder actions: () -> Actions
     ) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                    HStack(spacing: TranscriberTheme.spacing6) {
-                        TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
+            HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
+                HStack(spacing: rem(6)) {
+                    TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.accentText)
+                    Text(name)
+                        .font(TranscriberTheme.captionMedium())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                    if isActive {
+                        Text("Active")
+                            .font(TranscriberTheme.font(size: 11, weight: .semibold))
                             .foregroundStyle(TranscriberTheme.accentText)
-                        Text(name)
-                            .font(TranscriberTheme.captionMedium())
-                            .foregroundStyle(TranscriberTheme.textPrimary)
-                        if isActive {
-                            Text("Active")
-                                .font(TranscriberTheme.sectionHeading())
-                                .foregroundStyle(TranscriberTheme.accentText)
-                                .padding(.horizontal, TranscriberTheme.spacing6)
-                                .padding(.vertical, TranscriptCleanupPromptsMetrics.activeBadgeVerticalInset)
-                                .background(TranscriberTheme.accentSubtle)
-                                .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-                        }
+                            .padding(.horizontal, rem(6))
+                            .padding(.vertical, rem(2))
+                            .background(TranscriberTheme.accentSubtle)
+                            .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                     }
-                    Text(prompt)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(2)
                 }
-                Spacer()
+                Spacer(minLength: TranscriberTheme.spacing8)
                 HStack(spacing: TranscriberTheme.spacing8) {
                     actions()
                 }
             }
+            Text(prompt)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: TranscriberTheme.metrics.readingWidth, alignment: .leading)
+                .textSelection(.enabled)
         }
         .padding(TranscriberTheme.spacing12)
         .background(TranscriberTheme.backgroundRaised)
@@ -255,7 +280,7 @@ struct TranscriptCleanupPromptsManagerView: View {
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textPrimary)
 
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+            VStack(alignment: .leading, spacing: rem(6)) {
                 Text("Name")
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
@@ -276,12 +301,12 @@ struct TranscriptCleanupPromptsManagerView: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+            VStack(alignment: .leading, spacing: rem(6)) {
                 Text("Prompt")
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 TextEditor(text: $draftPrompt)
-                    .font(TranscriberTheme.font(size: TranscriptCleanupPromptsMetrics.promptEditorFontSize, design: .monospaced))
+                    .font(.system(size: rem(12), design: .monospaced))
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .scrollContentBackground(.hidden)
                     .frame(minHeight: rem(180))
@@ -429,29 +454,21 @@ struct TranscriptCleanupPromptsManagerView: View {
         _ title: String,
         systemImage: String? = nil,
         role: ButtonRole? = nil,
+        kind: TranscriberButtonStyle.Kind = .secondary,
         action: @escaping () -> Void
     ) -> some View {
-        let isDestructive = role == .destructive
+        let style: TranscriberButtonStyle.Kind = role == .destructive ? .destructiveTinted : kind
         return Button(role: role, action: action) {
-            HStack(spacing: TranscriberTheme.spacing6) {
+            HStack(spacing: rem(6)) {
                 if let systemImage {
                     TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
                 }
                 Text(title)
-                    .font(TranscriberTheme.captionSemibold())
+                    .font(TranscriberTheme.font(size: 12, weight: .semibold))
             }
             .padding(.horizontal, TranscriberTheme.spacing12)
             .frame(height: rem(28))
         }
-        .buttonStyle(.transcriber(isDestructive ? .destructiveTinted : .secondary))
+        .buttonStyle(.transcriber(style))
     }
-}
-
-// MARK: - 3. TRANSCRIPT CLEANUP PROMPTS MANAGER METRICS
-/// The prompt editor's monospaced size and the active badge vertical inset. The theme applies
-/// the window zoom when it builds a font or reads a length.
-private enum TranscriptCleanupPromptsMetrics {
-    static let promptEditorFontSize: CGFloat = 12
-
-    static var activeBadgeVerticalInset: CGFloat { rem(2) }
 }
