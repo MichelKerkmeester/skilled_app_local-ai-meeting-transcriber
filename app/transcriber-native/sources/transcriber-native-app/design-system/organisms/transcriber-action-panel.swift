@@ -407,6 +407,13 @@ extension TranscriberActionPanelState {
 }
 
 // MARK: - 7. ACTION PANEL
+extension TranscriberListMetrics {
+    /// The floating shadow the action panel casts, the documented 25 point radius and 18 point
+    /// vertical offset shared by the Menu panel family.
+    static let actionPanelShadowRadius: CGFloat = 25
+    static let actionPanelShadowOffsetY: CGFloat = 18
+}
+
 /// The list of every action for the selected item: sections, icons and shortcuts, filtered by
 /// typing in its own field. The owner routes the arrow keys, return and escape to it.
 struct TranscriberActionPanel: View {
@@ -620,7 +627,9 @@ struct TranscriberActionPanel: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel))
-        .shadow(color: drawsSurface ? .black.opacity(0.8) : .clear, radius: rem(25), y: rem(18))
+        .shadow(color: drawsSurface ? TranscriberTheme.shadow.opacity(TranscriberTheme.opacityHeavy) : .clear,
+                radius: rem(TranscriberListMetrics.actionPanelShadowRadius),
+                y: rem(TranscriberListMetrics.actionPanelShadowOffsetY))
         .onAppear { queryFocused = showsFilterField }
         .onChange(of: showsFilterField) { _, show in
             if show { queryFocused = true }
@@ -701,7 +710,7 @@ struct TranscriberActionRow: View {
                 if showsMarkColumn {
                     markView
                         .frame(width: rem(14))
-                        .padding(.trailing, -rem(4))
+                        .padding(.trailing, -TranscriberTheme.spacing4)
                         .padding(.top, action.subtitle == nil ? 0 : rem(6))
                 }
                 // The mark column carries the choice, so a chosen row keeps its own icon.
@@ -750,7 +759,7 @@ struct TranscriberActionRow: View {
             .frame(maxWidth: .infinity,
                    minHeight: rem(action.subtitle == nil ? TranscriberListMetrics.actionPanelRowHeight : TranscriberListMetrics.actionPanelTwoLineRowHeight),
                    alignment: .leading)
-            .background(TranscriberSelectionPlate(isSelected: isSelected, radius: rem(7)))
+            .background(TranscriberSelectionPlate(isSelected: isSelected, radius: TranscriberTheme.cornerSelection))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
