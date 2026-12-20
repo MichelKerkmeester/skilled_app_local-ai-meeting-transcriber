@@ -28,7 +28,7 @@ struct DesignSystemMoleculeTests {
         for name in [
             "transcriber-list-row.swift", "transcriber-section-header.swift", "transcriber-pane-header.swift",
             "transcriber-search-bar.swift", "transcriber-scope-chip.swift", "transcriber-menu-label.swift",
-            "transcriber-notice.swift", "transcriber-empty-state.swift",
+            "transcriber-notice.swift", "transcriber-empty-state.swift", "transcriber-model-picker-header.swift",
         ] {
             #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path), "\(name)")
         }
@@ -103,7 +103,7 @@ struct DesignSystemMoleculeTests {
 
     @Test("every molecule page keeps the five headings")
     func moleculePages() throws {
-        for slug in ["pane-header", "notice", "list-row", "section-header", "search-bar", "scope-chip", "menu-label", "empty-state"] {
+        for slug in ["pane-header", "notice", "list-row", "section-header", "search-bar", "scope-chip", "menu-label", "empty-state", "model-picker-header"] {
             let page = try Self.source("design-system/components/\(slug)/README.md")
             for heading in ["**Anatomy.**", "**Variants and sizes.**", "**States.**", "**Keyboard and accessibility.**", "**Usage.**"] {
                 #expect(page.contains(heading), "\(slug) lacks \(heading)")

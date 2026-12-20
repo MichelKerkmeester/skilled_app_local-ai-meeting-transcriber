@@ -247,7 +247,7 @@ struct MeetingChatView: View {
                           placeholder: ChatModelPickerSections.placeholder, footer: ChatModelPickerSections.footer,
                           width: TranscriberListMetrics.pickerPanelWidth, notice: nil,
                           selectedID: ChatModelPickerSections.rowID(modelKey: context.currentKey),
-                          header: AnyView(ChatModelPickerHeader(name: currentName)),
+                          header: AnyView(TranscriberModelPickerHeader(label: ChatModelPickerSections.currentLabel, name: currentName)),
                           help: ChatPopoverCopy.modelHelp,
                           onOpen: { menuOpen = true }, onClose: { menuOpen = false }) {
             TranscriberMenuChipLabel(glyph: ChatModelCatalog.glyph(for: requestProvider), text: headerModelText)
@@ -875,8 +875,6 @@ struct MeetingChatView: View {
                         }
                     }
                     .frame(height: rem(30))
-                    .accessibilityIdentifier(ChatPopoverIdentifiers.scope)
-                    .accessibilityLabel("Meeting context, " + scopeLabel)
                     if requestConfig.chatSearchesLibrary {
                         HStack(spacing: TranscriberTheme.spacing4) {
                             TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphSmall)
@@ -933,7 +931,7 @@ struct MeetingChatView: View {
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: TranscriberTheme.spacing8)
-                    Text(ChatSkillsMenu.slashKeep)
+                    Text(ChatSkillsMenu.slashKeep(query.query))
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                     TranscriberKeyCap(glyph: "Esc")

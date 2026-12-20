@@ -30,8 +30,8 @@ typealias MeetingChatMarkdownBlock = AIMarkdownBlock
 extension TranscriberMetrics {
     /// The AI Elements tokens every Chat surface draws answers with at this scale: the raised
     /// surface, the hairline edge, the accent text, the notes' reading heading scale and its
-    /// inks, so a heading of each level reads as it does in notes off the page edge, and the theme's
-    /// monospaced face for code, so code follows the zoom as the text beside it does.
+    /// inks, the exported Markdown heading and block spacing roles, and the theme's monospaced
+    /// face for code, so code follows the zoom as the text beside it does.
     var chatElements: AIElementsTheme {
         AIElementsTheme(surface: TranscriberTheme.backgroundRaised, border: TranscriberTheme.surfaceBorder,
                         accent: TranscriberTheme.accentText, focus: TranscriberTheme.accentText, muted: TranscriberTheme.textSecondary,
@@ -43,7 +43,10 @@ extension TranscriberMetrics {
                         },
                         headingIsSecondary: { MeetingNotesHeadingScale.step(level: $0, onPage: false).secondaryInk },
                         codeFont: { font(size: $0, design: .monospaced) },
-                        metric: { rem($0) })
+                        metric: { rem($0) },
+                        headingSpacing: { level in markdownHeadingTop(level: level) },
+                        blockSpacing: markdownBlockSpacing,
+                        blankHeight: markdownBlankHeight)
     }
 }
 

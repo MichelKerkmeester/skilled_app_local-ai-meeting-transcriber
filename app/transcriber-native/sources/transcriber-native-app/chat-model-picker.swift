@@ -125,28 +125,3 @@ enum ChatModelPickerSections {
         return sections
     }
 }
-
-/// The pinned line above the model picker results: the model this chat uses now stays visible
-/// whichever page or filter the results show. This is page-level chat chrome rather than a
-/// general design-system component: its copy and layout belong to `ChatModelPickerSections`, and
-/// the chat window's model chip and the chat settings inspector are its only two hosts.
-struct ChatModelPickerHeader: View {
-    let name: String
-
-    var body: some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
-            Text(ChatModelPickerSections.currentLabel)
-                .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-            Text(name)
-                .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, TranscriberTheme.spacing16)
-        .frame(height: rem(28))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(ChatModelPickerSections.currentLabel + ", " + name)
-    }
-}

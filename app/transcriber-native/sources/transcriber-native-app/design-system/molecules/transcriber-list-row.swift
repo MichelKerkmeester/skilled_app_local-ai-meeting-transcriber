@@ -111,6 +111,9 @@ struct TranscriberListRow: View {
     var avatars: AnyView? = nil
     /// The title ink. A row inside a detail pane takes the pane's softer text, as Raycast draws it.
     var titleInk: Color = TranscriberTheme.textPrimary
+    /// The title weight. Rows keep the shared medium default unless a surface such as the chat
+    /// history asks for the stronger semibold title.
+    var titleWeight: Font.Weight = .medium
     let isSelected: Bool
     var accessibilityHint: String = "Open"
     let onSelect: () -> Void
@@ -137,7 +140,7 @@ struct TranscriberListRow: View {
             if let metaLine, !metaLine.isEmpty {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                     titleText(String(title))
-                        .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .semibold))
+                        .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: titleWeight))
                         .foregroundStyle(titleInk)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -149,7 +152,7 @@ struct TranscriberListRow: View {
                 }
             } else {
                 titleText(String(title))
-                    .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .semibold))
+                    .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: titleWeight))
                     .foregroundStyle(titleInk)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -207,7 +210,7 @@ struct TranscriberListRow: View {
         guard !titleHighlights.isEmpty else { return Text(title) }
         return Text(TranscriberSearchHighlightLogic.attributed(
             title, terms: titleHighlights,
-            font: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .semibold)))
+            font: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: titleWeight)))
     }
 
     private func subtitleText(_ subtitle: String) -> Text {
