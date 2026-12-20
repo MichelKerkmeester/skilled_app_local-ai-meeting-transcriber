@@ -228,22 +228,20 @@ struct ChatSkillsManagerView: View {
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack(alignment: .top, spacing: rem(8)) {
-                        TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                            .accessibilityHidden(true)
-                        Text(ChatSkillsMenu.visibilityNote(for: skill, isHidden: hidden.contains(skill.id)))
-                            .font(TranscriberTheme.callout())
-                            .foregroundStyle(TranscriberTheme.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
+                    TranscriberCard(style: .inset, inset: 0) {
+                        HStack(alignment: .top, spacing: rem(8)) {
+                            TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphSmall)
+                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .accessibilityHidden(true)
+                            Text(ChatSkillsMenu.visibilityNote(for: skill, isHidden: hidden.contains(skill.id)))
+                                .font(TranscriberTheme.callout())
+                                .foregroundStyle(TranscriberTheme.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.horizontal, TranscriberTheme.spacing12)
+                        .padding(.vertical, TranscriberTheme.spacing8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .padding(.horizontal, TranscriberTheme.spacing12)
-                    .padding(.vertical, TranscriberTheme.spacing8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-                    .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                        .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                        .allowsHitTesting(false))
                     .accessibilityElement(children: .combine)
                     VStack(alignment: .leading, spacing: rem(8)) {
                         fact("Reads") { factText(ChatSkillsMenu.reads(skill).prefix(1).uppercased() + ChatSkillsMenu.reads(skill).dropFirst()) }

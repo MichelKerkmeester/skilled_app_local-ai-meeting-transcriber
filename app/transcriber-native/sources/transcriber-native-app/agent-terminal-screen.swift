@@ -273,37 +273,33 @@ struct AgentTerminalSetupView: View {
         let layout = compact
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing8))
             : AnyLayout(HStackLayout(alignment: .center, spacing: TranscriberTheme.spacing12))
-        return layout {
-            HStack(alignment: compact ? .top : .center, spacing: TranscriberTheme.spacing12) {
-                rowIcon("link")
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                    Text("Link your entire meeting library")
-                        .font(TranscriberTheme.headline())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                    Text("This adds AGENTS.md and links the skill and all saved meetings. Agents in this folder can read every meeting.")
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+        return TranscriberCard(style: .inset, inset: 0) {
+            layout {
+                HStack(alignment: compact ? .top : .center, spacing: TranscriberTheme.spacing12) {
+                    rowIcon("link")
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                        Text("Link your entire meeting library")
+                            .font(TranscriberTheme.headline())
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                        Text("This adds AGENTS.md and links the skill and all saved meetings. Agents in this folder can read every meeting.")
+                            .font(TranscriberTheme.caption())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Button(action: onPrepare) {
+                    actionLabel("Prepare folder")
+                }
+                .buttonStyle(.transcriber(.secondary))
+                .fixedSize()
+                .disabled(!canPrepare)
+                .accessibilityLabel("Link your entire meeting library and prepare the folder")
+                .padding(.leading, compact ? Self.iconSize + TranscriberTheme.spacing12 : 0)
             }
-            Button(action: onPrepare) {
-                actionLabel("Prepare folder")
-            }
-            .buttonStyle(.transcriber(.secondary))
-            .fixedSize()
-            .disabled(!canPrepare)
-            .accessibilityLabel("Link your entire meeting library and prepare the folder")
-            .padding(.leading, compact ? Self.iconSize + TranscriberTheme.spacing12 : 0)
+            .padding(.horizontal, TranscriberTheme.spacing16)
+            .padding(.vertical, TranscriberTheme.spacing12)
         }
-        .padding(.horizontal, TranscriberTheme.spacing16)
-        .padding(.vertical, TranscriberTheme.spacing12)
-        .background(TranscriberTheme.backgroundRaised)
-        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-        .overlay(
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
-        )
     }
 
     private var rowDivider: some View {
