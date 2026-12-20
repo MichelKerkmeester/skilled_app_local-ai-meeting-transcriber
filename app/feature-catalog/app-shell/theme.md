@@ -57,7 +57,7 @@ A configuration that still holds `dark_mode`, `follow_system_appearance` or `ult
 | `transcriber-native/sources/transcriber-native-app/app-fonts.swift` | Shared | line 12: AppFonts registers the bundled Inter faces and turns on tabular figures |
 | `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Shared | line 114: DashboardContentLayout pins the sidebar column to its leading edge behind a hairline |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 2440: applyAppThemeAppearance sets `NSApp.appearance` to `TranscriberTheme.appKitAppearanceName` |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 711: settingsSection draws the "Appearance" pane with no theme or accent picker |
+| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 713: settingsSection draws the "Appearance" pane with no theme or accent picker |
 
 ### Validation And Tests
 
