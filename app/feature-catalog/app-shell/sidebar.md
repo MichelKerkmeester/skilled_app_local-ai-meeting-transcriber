@@ -45,7 +45,7 @@ While a meeting records, the "Meetings" row carries a red dot and the time since
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 54: SidebarView draws the expanded and collapsed sidebar, its surface, toggle focus and row selections |
 | `transcriber-native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the sidebar update row, count column, New tag retirement and overlay contract |
-| `transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-update-badge.swift` | Shared | line 11: TranscriberUpdateBadge draws the update capsule at its label and indicator sizes |
+| `transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-update-badge.swift` | Shared | line 12: TranscriberUpdateBadge draws the update capsule at its label and indicator sizes |
 | `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | line 114: DashboardContentLayout places the sidebar or the rail and compact overlay beside the detail content |
 | `transcriber-native/sources/transcriber-native-app/dashboard-sidebar-presentation.swift` | Shared | line 41: DashboardSidebarPresentation owns the regular or compact mode, the remembered regular collapse choice and the compact overlay open state |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/dashboard-sidebar-overlay.swift` | Shared | line 26: DashboardSidebarOverlay draws the compact overlay scrim, raised panel, shadow, motion and accessibility region |

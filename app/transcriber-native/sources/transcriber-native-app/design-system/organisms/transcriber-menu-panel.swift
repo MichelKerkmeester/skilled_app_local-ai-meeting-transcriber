@@ -1245,10 +1245,73 @@ enum TranscriberMenuTriggerLogic {
     }
 }
 
+/// One open language menu: its whole rows, the focused row, the visible scroll window and
+/// whether focus stays inside the panel until a choice or Escape.
+struct TranscriberLanguageMenuState: Equatable {
+    let items: [TranscriberLanguageMenuItem]
+    let focusedIndex: Int
+    let offset: Int
+    let visibleRows: Int
+    let showsScrollIndicator: Bool
+    let trapsFocus: Bool
+
+    var focusedID: String? {
+        items.indices.contains(focusedIndex) ? items[focusedIndex].id : nil
+    }
+
+    var visibleItems: [TranscriberLanguageMenuItem] {
+        Array(items.dropFirst(offset).prefix(visibleRows))
+    }
+}
+
+struct TranscriberLanguageMenuItem: Equatable, Identifiable {
+    let id: String
+    let title: String
+    let isChecked: Bool
+}
+
+enum TranscriberLanguageMenuLogic {
+    static let visibleRows = 8
+
+    /// The open state with focus on the checked value and the viewport scrolled so the checked
+    /// row fits whole. A selection or Escape leaves the panel and the trap stays on while open.
+    static func open(items: [TranscriberLanguageMenuItem], checkedID: String) -> TranscriberLanguageMenuState {
+        let checkedIndex = items.firstIndex { $0.id == checkedID } ?? 0
+        let maxOffset = max(items.count - visibleRows, 0)
+        let offset = min(max(checkedIndex - visibleRows / 2, 0), maxOffset)
+        return TranscriberLanguageMenuState(items: items, focusedIndex: checkedIndex, offset: offset,
+                                       visibleRows: visibleRows, showsScrollIndicator: items.count > visibleRows,
+                                       trapsFocus: true)
+    }
+
+    /// Moving focus within the panel keeps the focused row whole and never lets focus leave the
+    /// panel at either scroll limit.
+    static func moved(_ state: TranscriberLanguageMenuState, by delta: Int) -> TranscriberLanguageMenuState {
+        guard !state.items.isEmpty else { return state }
+        let nextIndex = min(max(state.focusedIndex + delta, 0), state.items.count - 1)
+        var offset = state.offset
+        let maxOffset = max(state.items.count - state.visibleRows, 0)
+        if nextIndex < offset { offset = nextIndex }
+        if nextIndex >= offset + state.visibleRows { offset = nextIndex - state.visibleRows + 1 }
+        offset = min(max(offset, 0), maxOffset)
+        return TranscriberLanguageMenuState(items: state.items, focusedIndex: nextIndex, offset: offset,
+                                       visibleRows: state.visibleRows, showsScrollIndicator: state.showsScrollIndicator,
+                                       trapsFocus: true)
+    }
+}
+
 /// The closed pop-up button: shows the current value with the up-down indicator and opens the
-/// List variant with the chosen row over the trigger. It replaces every native pop-up button
-/// and every menu-style picker.
+/// List variant with the chosen row over the trigger. Its language contract opens an inline
+/// panel on the checked row, fits whole rows, reports scrolling and traps focus until a choice
+/// or Escape. It replaces every native pop-up button and every menu-style picker.
 struct TranscriberPopUpButton: View {
+    /// How the open list is presented. The floating List variant is the standard pop-up. The
+    /// language contract keeps a long value menu in the page so the checked row opens whole.
+    enum MenuContract: Equatable {
+        case standard
+        case language
+    }
+
     let itemID: String
     /// The VoiceOver name of the control, such as the setting row's label.
     var label: String? = nil
@@ -1261,11 +1324,15 @@ struct TranscriberPopUpButton: View {
     var isEnabled = true
     /// The index of the first row of a second section, so a separator sits after the neutral row.
     var dividerBeforeIndex: Int? = nil
+    /// Whether the rows open in the floating Menu panel or in the shared language contract.
+    var menuContract: MenuContract = .standard
     let onSelect: (Int) -> Void
     @State private var anchorModel = TranscriberMenuAnchorModel()
     @State private var isOpen = false
     @State private var isHovering = false
+    @State private var languageState: TranscriberLanguageMenuState?
     @FocusState private var isFocused: Bool
+    @FocusState private var languagePanelFocused: Bool
     /// An ancestor's `.disabled` must dim the control too, not only block its clicks.
     @Environment(\.isEnabled) private var environmentEnabled
 
@@ -1279,61 +1346,70 @@ struct TranscriberPopUpButton: View {
     var body: some View {
         let closed = self.closed
         let frameWidth = TranscriberMenuTriggerLayout.popUpFrameWidth(width: width)
-        Button(action: open) {
-            HStack(spacing: TranscriberTheme.spacing6) {
-                Text(closed.title)
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(closed.dimsTitle ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .layoutPriority(1)
-                Spacer(minLength: 0)
-                TranscriberIcon(.caretUpDown, size: rem(TranscriberMenuTriggerLayout.popUpIndicatorSize))
-                    .foregroundStyle(closed.isEnabled && (isOpen || isFocused) ? TranscriberTheme.textSecondary
-                                     : TranscriberTheme.textTertiary)
-                    .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+            Button(action: open) {
+                HStack(spacing: TranscriberTheme.spacing6) {
+                    Text(closed.title)
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(closed.dimsTitle ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .layoutPriority(1)
+                    Spacer(minLength: 0)
+                    TranscriberIcon(.caretUpDown, size: rem(TranscriberMenuTriggerLayout.popUpIndicatorSize))
+                        .foregroundStyle(closed.isEnabled && (isOpen || isFocused) ? TranscriberTheme.textSecondary
+                                         : TranscriberTheme.textTertiary)
+                        .accessibilityHidden(true)
+                }
+                .padding(.leading, rem(TranscriberMenuTriggerLayout.popUpTitlePadding))
+                .padding(.trailing, rem(TranscriberMenuTriggerLayout.popUpIndicatorPadding))
+                .frame(width: frameWidth.map { rem($0) }, alignment: .leading)
+                .frame(maxWidth: frameWidth == nil ? .infinity : nil, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .padding(.leading, rem(TranscriberMenuTriggerLayout.popUpTitlePadding))
-            .padding(.trailing, rem(TranscriberMenuTriggerLayout.popUpIndicatorPadding))
-            .frame(width: frameWidth.map { rem($0) }, alignment: .leading)
-            .frame(maxWidth: frameWidth == nil ? .infinity : nil, alignment: .leading)
-            .contentShape(Rectangle())
+            .buttonStyle(TranscriberTriggerButtonStyle(isOpen: isOpen, isFocused: isFocused, isHovering: isHovering,
+                                                  height: TranscriberMenuTriggerLayout.popUpHeight,
+                                                  corner: TranscriberMenuTriggerLayout.popUpCorner,
+                                                  isEnabled: closed.isEnabled))
+            .overlay {
+                RoundedRectangle(cornerRadius: rem(TranscriberMenuTriggerLayout.popUpCorner))
+                    .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+            .overlay(alignment: .top) {
+                // The 7 percent top highlight every raised control carries.
+                RoundedRectangle(cornerRadius: rem(TranscriberMenuTriggerLayout.popUpCorner))
+                    .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
+                    .frame(height: 1)
+                    .padding(.horizontal, TranscriberMenuPanelMetrics.highlightHorizontalInset)
+                    .allowsHitTesting(false)
+            }
+            .transcriberMenuAnchor(anchorModel, itemID: itemID, onOpen: open)
+            .onHover { isHovering = $0 }
+            .focused($isFocused)
+            // Up and Down open the closed control, as on the native pop-up, and never change the
+            // value while it is closed.
+            .onKeyPress(keys: [.upArrow, .downArrow]) { _ in
+                guard closed.isEnabled else { return .ignored }
+                open()
+                return .handled
+            }
+            .disabled(!isEnabled)
+            .accessibilityLabel(label ?? currentTitle)
+            .accessibilityValue(currentTitle)
+            .accessibilityHint("Opens a menu")
+            if menuContract == .language, isOpen, let languageState {
+                languagePanel(languageState)
+            }
         }
-        .buttonStyle(TranscriberTriggerButtonStyle(isOpen: isOpen, isFocused: isFocused, isHovering: isHovering,
-                                              height: TranscriberMenuTriggerLayout.popUpHeight,
-                                              corner: TranscriberMenuTriggerLayout.popUpCorner,
-                                              isEnabled: closed.isEnabled))
-        .overlay {
-            RoundedRectangle(cornerRadius: rem(TranscriberMenuTriggerLayout.popUpCorner))
-                .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
-                .allowsHitTesting(false)
-        }
-        .overlay(alignment: .top) {
-            // The 7 percent top highlight every raised control carries.
-            RoundedRectangle(cornerRadius: rem(TranscriberMenuTriggerLayout.popUpCorner))
-                .fill(TranscriberTheme.textPrimary.opacity(TranscriberListMetrics.topHighlightOpacity))
-                .frame(height: 1)
-                .padding(.horizontal, TranscriberMenuPanelMetrics.highlightHorizontalInset)
-                .allowsHitTesting(false)
-        }
-        .transcriberMenuAnchor(anchorModel, itemID: itemID, onOpen: open)
-        .onHover { isHovering = $0 }
-        .focused($isFocused)
-        // Up and Down open the closed control, as on the native pop-up, and never change the
-        // value while it is closed.
-        .onKeyPress(keys: [.upArrow, .downArrow]) { _ in
-            guard closed.isEnabled else { return .ignored }
-            open()
-            return .handled
-        }
-        .disabled(!isEnabled)
-        .accessibilityLabel(label ?? currentTitle)
-        .accessibilityValue(currentTitle)
-        .accessibilityHint("Opens a menu")
     }
 
     private func open() {
         guard closed.isEnabled else { return }
+        if menuContract == .language {
+            openLanguageMenu()
+            return
+        }
         let sections = TranscriberMenuTriggerLogic.popUpSections(id: itemID, choices: choices, selectedIndex: selectedIndex,
                                                             dividerBeforeIndex: dividerBeforeIndex, onSelect: onSelect)
         let selectedID = TranscriberMenuTriggerLogic.selectedID(choices: choices, selectedIndex: selectedIndex)
@@ -1357,6 +1433,78 @@ struct TranscriberPopUpButton: View {
                                                  titleInset: titleInset)
         isOpen = true
         TranscriberMenuPanelHost.shared.present(request, anchor: anchor, parent: anchorModel.window)
+    }
+
+    private func openLanguageMenu() {
+        let items = choices.enumerated().map { index, choice in
+            TranscriberLanguageMenuItem(id: choice.id, title: choice.title, isChecked: index == selectedIndex)
+        }
+        let checkedID = selectedIndex.flatMap { choices.indices.contains($0) ? choices[$0].id : nil } ?? ""
+        languageState = TranscriberLanguageMenuLogic.open(items: items, checkedID: checkedID)
+        isOpen = true
+    }
+
+    @ViewBuilder
+    private func languagePanel(_ state: TranscriberLanguageMenuState) -> some View {
+        let actions = state.visibleItems.map { item in
+            let choice = choices.first { $0.id == item.id }
+            return TranscriberAction(id: item.id, title: item.title, symbol: "",
+                                isEnabled: choice?.isEnabled ?? true,
+                                mark: item.isChecked ? .on : .off) {
+                chooseLanguage(item.id)
+            }
+        }
+        let sections = [TranscriberActionSection(id: itemID + ".language", actions: actions, kind: .radio)]
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+            TranscriberActionPanel(sections: sections, selectedID: state.focusedID, query: .constant(""),
+                              width: TranscriberMenuPanelLayout.listMinWidth, showsFilterField: false,
+                              onRun: { action in chooseLanguage(action.id) })
+                .accessibilityIdentifier(itemID + ".panel")
+            if state.showsScrollIndicator {
+                HStack(spacing: TranscriberTheme.spacing4) {
+                    TranscriberIcon(.caretUpDown, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .accessibilityHidden(true)
+                    let first = state.offset + 1
+                    let last = min(state.offset + state.visibleRows, state.items.count)
+                    Text("Showing \(first) to \(last) of \(state.items.count)")
+                        .font(TranscriberTheme.metadata())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                }
+            }
+        }
+        .focusable(state.trapsFocus)
+        .focused($languagePanelFocused)
+        .focusEffectDisabled()
+        .onAppear { languagePanelFocused = true }
+        .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+            let delta: Int = press.key == .upArrow ? -1 : 1
+            if let current = languageState {
+                languageState = TranscriberLanguageMenuLogic.moved(current, by: delta)
+            }
+            return .handled
+        }
+        .onKeyPress(keys: [.return]) { _ in
+            if let focusedID = languageState?.focusedID { chooseLanguage(focusedID) }
+            return .handled
+        }
+        .onKeyPress(keys: [.escape]) { _ in
+            closeLanguageMenu()
+            return .handled
+        }
+        .onKeyPress(keys: [.tab]) { _ in .handled }
+    }
+
+    private func chooseLanguage(_ id: String) {
+        guard let index = choices.firstIndex(where: { $0.id == id }), choices[index].isEnabled else { return }
+        closeLanguageMenu()
+        onSelect(index)
+    }
+
+    private func closeLanguageMenu() {
+        isOpen = false
+        languageState = nil
+        isFocused = true
     }
 }
 

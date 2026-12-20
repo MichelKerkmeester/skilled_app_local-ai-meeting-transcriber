@@ -99,7 +99,7 @@ An empty People page shows the shared borderless `TranscriberEmptyState` with "N
 | `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1247: meetingPersonFacts reads the first email address and the strongest source of every person, read only |
 | `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1276: renamePerson stores a new name and refuses an empty, taken or Contacts name |
 | `transcriber-native/sources/transcriber-native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder keeps the saved order that decides where "People" sits |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 563: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 292: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
 | `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Routes the "People" destination to `PeopleView` and draws its action bar |
 
 ### Validation And Tests

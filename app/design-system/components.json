@@ -786,7 +786,9 @@
    "slots": [
     "control",
     "unavailable reason",
-    "error"
+    "error",
+    "label reason",
+    "inline recovery action"
    ],
    "parts": [],
    "model": [],
@@ -1357,12 +1359,14 @@
     "label",
     "indicator",
     "mark column",
-    "row"
+    "row",
+    "scroll indicator"
    ],
    "parts": [],
    "model": [
     "TranscriberMenuTriggerLayout",
-    "TranscriberMenuTriggerLogic"
+    "TranscriberMenuTriggerLogic",
+    "TranscriberLanguageMenuLogic"
    ],
    "readme": "README.md#pop-up-button",
    "html": "transcriber-design-system.html#pop-up-button",
@@ -1463,6 +1467,10 @@
     {
      "slot": "toggle",
      "swiftType": "SidebarToggleButton"
+    },
+    {
+     "slot": "update badge",
+     "swiftType": "TranscriberUpdateBadge"
     }
    ],
    "model": [
@@ -2541,10 +2549,25 @@
       "label",
       "indicator"
      ]
+    },
+    {
+     "property": "state",
+     "swiftEnum": "TranscriberUpdateBadge.State",
+     "values": [
+      "available",
+      "ready"
+     ]
+    },
+    {
+     "property": "destination",
+     "swiftEnum": "TranscriberUpdateBadge.Destination",
+     "values": [
+      "about",
+      "models"
+     ]
     }
    ],
    "slots": [
-    "glyph",
     "label"
    ],
    "parts": [],
@@ -2619,6 +2642,34 @@
    "html": "transcriber-design-system.html#model-picker-header",
    "page": "components/model-picker-header/README.md",
    "gallery": "model-picker-header"
+  },
+  {
+   "name": "Model uses",
+   "tier": 1,
+   "swiftType": "TranscriberModelUseList",
+   "file": "design-system/molecules/transcriber-model-use-list.swift",
+   "axes": [
+    {
+     "property": "use state",
+     "swiftEnum": "TranscriberModelUseList.UseState",
+     "values": [
+      "active",
+      "downloaded",
+      "notDownloaded"
+     ]
+    }
+   ],
+   "slots": [
+    "feature glyph",
+    "feature name",
+    "use state"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#model-uses",
+   "html": "transcriber-design-system.html#model-uses",
+   "page": "components/model-uses/README.md",
+   "gallery": "model-uses"
   }
  ],
  "internals": [

@@ -52,12 +52,12 @@ The flow adopts the approved Mobbin patterns per step and avoids accounts, upsel
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/onboarding-view.swift` | Handler | line 11: OnboardingView composes the Setup rail, the six views and the setup action bar, and line 2103: finishOnboarding completes setup |
+| `transcriber-native/sources/transcriber-native-app/onboarding-view.swift` | Handler | line 11: OnboardingView composes the Setup rail, the six views and the setup action bar, and line 435: finishOnboarding completes setup |
 | `transcriber-native/sources/transcriber-native-app/onboarding-setup-state.swift` | Shared | line 267: OnboardingSetupState holds the pure welcome, model, shortcut, permission, practice and finish view state |
 | `transcriber-native/sources/transcriber-native-app/onboarding-flow.swift` | Shared | line 7: OnboardingFlow orders the seven steps in six views, the shared access pair, counts and the Finish destination |
 | `transcriber-native/sources/transcriber-native-app/onboarding-progress.swift` | Shared | line 90: OnboardingProgress stores the schema five resume file and line 176: migratedStep maps old saved steps |
 | `transcriber-native/sources/transcriber-native-app/onboarding-window-controller.swift` | Handler | line 28: OnboardingWindowController builds the 800 by 560 window and hands the view the saved progress |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 6448: completeOnboarding saves the choices, meeting start choice and completion tab and opens the dashboard |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 6456: completeOnboarding saves the choices, meeting start choice and completion tab and opens the dashboard |
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-setup-steps.swift` | Shared | line 103: TranscriberSetupSteps draws the Setup rail and line 56: TranscriberSetupStepsLogic resolves its states and count |
 
 ### Validation And Tests

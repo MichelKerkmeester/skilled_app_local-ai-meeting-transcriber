@@ -67,8 +67,8 @@ At compact detail widths below 760 points the browser resolves to one List level
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1319: folderBrowserPage draws the header, search row, views and preview pane |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2106: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2475: personLinks builds each person's card, People route, filter and rename |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 6918: openFolderBrowser moves the browser and keeps the selected folder in step |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 426: meetingsSection draws one Meetings row with no folder rows under it |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 6926: openFolderBrowser moves the browser and keeps the selected folder in step |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 290: meetingsSection draws one Meetings row with no folder rows under it |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-person-card.swift` | View | line 83: TranscriberAvatarStack draws up to three faces, collapsing to the count under width pressure |
 
 ### Validation And Tests

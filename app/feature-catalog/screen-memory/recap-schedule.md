@@ -42,7 +42,7 @@ You set it in the recap settings under "Automatic recap" and "Generate at".
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/time-turner-daily-schedule.swift` | Shared | line 8: TimeTurnerDailySchedule decides the due slot and the target day |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 11846: configureRecapClock runs the minute loop and checkDailyRecap |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 1536: configureRecapClock runs the minute loop and checkDailyRecap |
 | `transcriber-native/sources/transcriber-native-app/time-turner-todos-view.swift` | Handler | line 181: RecapScheduleSettings presents the schedule controls |
 | `transcriber-native/sources/transcriber-native-app/time-turner-recap-view.swift` | Handler | TimeTurnerRecapView hosts the "Daily recap settings" popover |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | declares the "Automatic recap" choices and the "Generate at" menu |
