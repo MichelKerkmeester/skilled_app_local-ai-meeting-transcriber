@@ -47,10 +47,10 @@ The 38 point `TranscriberActionBar` foot names the open tab or mode and keeps Co
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 1691: meetingPageContent composes the path bar, header, body and action bar |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 1759: pageHeader draws the title, people control, metadata, duration and folder chip |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 1936: finishedPage lays out the player card, tabs, document and context rail |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 2226: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 2377: processingPage draws the progress banner and editable My notes |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 3143: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Shared | line 3090: TranscriptPlayback places transcript times in the saved recording |
+| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 2227: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
+| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 2381: processingPage draws the progress banner and editable My notes |
+| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 3147: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
+| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Shared | line 3094: TranscriptPlayback places transcript times in the saved recording |
 | `transcriber-native/sources/transcriber-native-app/meeting-notes-view.swift` | Handler | line 9: MeetingNotesView draws the reading surface, decision rows, action item rows and shared highlight |
 | `transcriber-native/sources/transcriber-native-app/meeting-page-models.swift` | Shared | line 14: MeetingPageLayout holds the breakpoints and narrow rules |
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-underline-tabs.swift` | Shared | line 35: TranscriberUnderlineTabs draws the document tabs with their Mist rule, key caps, tooltips and focus ring |
@@ -64,7 +64,7 @@ The 38 point `TranscriberActionBar` foot names the open tab or mode and keeps Co
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-transcript-turn.swift` | Shared | line 14: TranscriberTranscriptTurn draws a saved gutter turn or live turn |
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-recording-bar.swift` | Shared | line 35: TranscriberRecordingBar draws the recording state row and controls |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-context-rail.swift` | Shared | line 213: TranscriberContextRail draws People, Chapters and In folder sections |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-notice.swift` | Shared | line 117: TranscriberNotice draws the progress banner and status rows |
+| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-notice.swift` | Shared | line 121: TranscriberNotice draws the progress banner and status rows |
 | `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-meeting-page-metrics.swift` | Shared | line 9: MeetingPageMetrics holds the shared meeting page sizes |
 
 ### Validation And Tests
