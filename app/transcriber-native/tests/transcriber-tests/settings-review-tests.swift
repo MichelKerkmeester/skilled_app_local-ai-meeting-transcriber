@@ -271,7 +271,7 @@ struct SettingsReviewTests {
         #expect(view.contains(".accessibilityLabel(option.label)"))
         #expect(SettingsAppearanceCopy.iconGridColumns == 6)
         let options = try Self.source("transcriber-settings-options.swift")
-        let preview = try Self.source("recording-indicator-style-picker.swift")
+        let preview = try Self.source("design-system/organisms/transcriber-recording-indicator-picker.swift")
         #expect(!options.contains("previewVerticalMargin"))
         #expect(preview.contains("TranscriberTheme.spacing8"))
         #expect(view.contains("TranscriberTheme.spacing4"))
