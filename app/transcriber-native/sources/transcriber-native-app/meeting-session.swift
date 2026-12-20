@@ -213,10 +213,14 @@ final class MeetingSession {
     /// app's launch sweep must not delete another app's track mid-meeting.
     static let micDiarizationDirectoryName =
         "transcriber-meeting-mic-diarization-\(Bundle.main.bundleIdentifier ?? "unknown")"
-    /// Temp directories for the raw meeting audio chunks and repaired speech slices.
-    static let micChunkDirectoryName = "transcriber-meeting-mic-chunks"
-    static let systemChunkDirectoryName = "transcriber-meeting-system-chunks"
-    static let micRepairDirectoryName = "transcriber-meeting-mic-repair"
+    /// Temp directories for the raw meeting audio chunks and repaired speech slices, scoped to
+    /// the app identity like the diarization track so app variants never share a sweep target.
+    static let micChunkDirectoryName =
+        "transcriber-meeting-mic-chunks-\(Bundle.main.bundleIdentifier ?? "unknown")"
+    static let systemChunkDirectoryName =
+        "transcriber-meeting-system-chunks-\(Bundle.main.bundleIdentifier ?? "unknown")"
+    static let micRepairDirectoryName =
+        "transcriber-meeting-mic-repair-\(Bundle.main.bundleIdentifier ?? "unknown")"
 
     private let title: String
     private let calendarEventID: String?
