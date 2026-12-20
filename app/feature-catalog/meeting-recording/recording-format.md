@@ -56,7 +56,7 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 3015: resolvedMeetingRecordingFileFormat resolves the stored value |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | line 732: recording_format exposes the format menu |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 958: settingsRow renders the "Recording format" menu |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 11145: persistTemporaryRecordingAsync receives the resolved format on the stop path |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 11148: persistTemporaryRecordingAsync receives the resolved format on the stop path |
 
 ### Validation And Tests
 

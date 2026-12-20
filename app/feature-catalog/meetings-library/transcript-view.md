@@ -44,7 +44,7 @@ The clock time beside each bubble plays the saved recording. A click on the time
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 14: MeetingDocumentMode declares the notes and transcript modes |
 | `transcriber-native/sources/transcriber-native-app/transcript-turns.swift` | Shared | `TranscriptTurns` reads written names as speakers and splits a line of several turns, for display only |
 | `transcriber-native/sources/transcriber-native-app/transcript-bubble.swift` | Shared | The bubble surface, colors and hover copy button the live and the finished transcript share |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 3140: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
+| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 3144: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-transcript-turn.swift` | Shared | line 14: TranscriberTranscriptTurn draws one saved gutter turn or live turn with its time link and highlight slot |
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-search-highlight.swift` | Shared | line 215: TranscriberSearchHighlight and TranscriberSearchHighlightLogic draw every transcript find match |
 | `transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-time-link.swift` | Shared | line 39: TranscriberTimeLink draws the transcript time pill and seeks in place |
