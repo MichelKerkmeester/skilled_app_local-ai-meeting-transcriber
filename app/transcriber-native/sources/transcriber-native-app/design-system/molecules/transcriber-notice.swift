@@ -96,6 +96,20 @@ struct ProgressStatusRow: Equatable, Identifiable {
     }
 }
 
+/// The geometry of the titled info notice card at actual size.
+enum TranscriberNoticeMetrics {
+    static var titleSize: CGFloat { rem(15) }
+    static var messageSize: CGFloat { rem(12) }
+    static var actionSize: CGFloat { rem(13) }
+    static var rowGap: CGFloat { rem(12) }
+    static var textGap: CGFloat { TranscriberTheme.spacing4 }
+    static var actionGap: CGFloat { TranscriberTheme.spacing6 }
+    static var actionHeight: CGFloat { rem(28) }
+    static var rowPadding: CGFloat { TranscriberTheme.spacing20 }
+    static var cardRadius: CGFloat { TranscriberTheme.cornerMedium }
+    static var glyphSize: CGFloat { TranscriberTheme.glyphLarge }
+}
+
 /// One notice model for an inline update, error, success or progress state, for an action-bar
 /// invitation and for an action-bar toast. Each style keeps its existing chrome, so the move from
 /// the four notice views leaves every screen looking the same.
@@ -178,18 +192,22 @@ struct TranscriberNotice: View {
                         background: TranscriberTheme.warningText.opacity(TranscriberTheme.warningTintRest),
                         stroke: TranscriberTheme.warningBorder)
         case .info:
-            Text(message)
-                .font(TranscriberTheme.font(size: 12))
-                .foregroundStyle(TranscriberTheme.info)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, rem(9))
-                .padding(.vertical, rem(6))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(TranscriberTheme.info.opacity(0.08), in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-                .overlay {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                        .strokeBorder(TranscriberTheme.info.opacity(0.25), lineWidth: 1)
-                }
+            if title != nil {
+                infoCard
+            } else {
+                Text(message)
+                    .font(TranscriberTheme.font(size: 12))
+                    .foregroundStyle(TranscriberTheme.info)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, rem(9))
+                    .padding(.vertical, rem(6))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(TranscriberTheme.info.opacity(0.08), in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                            .strokeBorder(TranscriberTheme.info.opacity(0.25), lineWidth: 1)
+                    }
+            }
         case .success:
             HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
                 TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphSmall, weight: .state)
@@ -233,6 +251,53 @@ struct TranscriberNotice: View {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
                     .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
             }
+        }
+    }
+
+    /// A titled info notice on the raised card: a leading info glyph, the title over the message
+    /// and an optional trailing quiet action, for a standing first-run or next-step invitation.
+    private var infoCard: some View {
+        HStack(spacing: TranscriberNoticeMetrics.rowGap) {
+            TranscriberIcon(.info, size: TranscriberNoticeMetrics.glyphSize)
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: TranscriberNoticeMetrics.textGap) {
+                if let title {
+                    Text(title)
+                        .font(TranscriberTheme.font(size: TranscriberNoticeMetrics.titleSize, weight: .semibold))
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                }
+                if !message.isEmpty {
+                    Text(message)
+                        .font(TranscriberTheme.font(size: TranscriberNoticeMetrics.messageSize, weight: .medium))
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: TranscriberNoticeMetrics.rowGap)
+            if let actionTitle, let action {
+                Button(action: action) {
+                    HStack(spacing: TranscriberNoticeMetrics.actionGap) {
+                        Text(actionTitle)
+                            .font(TranscriberTheme.font(size: TranscriberNoticeMetrics.actionSize, weight: .semibold))
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                        TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                    }
+                    .frame(minHeight: TranscriberNoticeMetrics.actionHeight)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.transcriber(.quiet))
+                .fixedSize()
+                .disabled(!actionIsEnabled)
+            }
+        }
+        .padding(TranscriberNoticeMetrics.rowPadding)
+        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberNoticeMetrics.cardRadius))
+        .overlay {
+            RoundedRectangle(cornerRadius: TranscriberNoticeMetrics.cardRadius)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
+                .allowsHitTesting(false)
         }
     }
 

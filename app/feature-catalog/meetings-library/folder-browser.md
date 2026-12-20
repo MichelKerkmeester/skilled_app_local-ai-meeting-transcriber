@@ -47,7 +47,7 @@ The views live in `meetings-folder-browser.swift` and `transcriber-person-card.s
 |---|---|---|
 | `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 1739: folderMeetingRows returns every live meeting as a light row for the summaries |
 | `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1168: browserParticipants reads each meeting's people through the People identity union |
-| `transcriber-native/sources/transcriber-core/storage-models.swift` | Shared | line 995: FolderMeetingRow holds the date, length and folder a summary reads |
+| `transcriber-native/sources/transcriber-core/storage-models.swift` | Shared | line 1049: FolderMeetingRow holds the date, length and folder a summary reads |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 948: MeetingsFolderLocation names the root, All meetings, a folder and Unfiled |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1018: FolderSummaryLogic rolls the folders up and makes the library summary |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 1385: MeetingsFolderBrowserMemory stores sort, icon size and a picked view per place and migrates once |

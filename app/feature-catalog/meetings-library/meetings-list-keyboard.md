@@ -48,7 +48,7 @@ Command-K opens the action panel above the bar: 330 points wide with a 12 point 
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Shared | line 45: TranscriberKeyRouting decides which key presses a list takes |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Shared | line 112: TranscriberKeyMonitor watches key presses in its own window |
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 14: TranscriberShortcut models a shortcut and checks the menu bar for it |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-bar.swift` | Shared | line 12: TranscriberActionBar draws the bottom edge |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-bar.swift` | Shared | line 19: TranscriberActionBar draws the bottom edge |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 119: TranscriberActionPanelLogic filters the actions and matches their shortcuts |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 356: TranscriberActionPanel draws the action list and its filter field |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 245: TranscriberActionPanelState keeps the open panel's pages, filter and selection for each screen |

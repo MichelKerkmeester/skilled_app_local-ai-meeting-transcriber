@@ -38,7 +38,7 @@ A dry run runs the same plan and writes nothing. `--apply` makes one backup copy
 | `transcriber-native/sources/transcriber-native-app/meeting-split-service.swift` | Shared | line 215: MeetingSplitService plans, dry runs, applies and records the undo |
 | `transcriber-native/sources/transcriber-native-app/meeting-silence-scanner.swift` | Shared | line 28: MeetingSilenceScanner proposes cuts at long quiet stretches |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-chrome.swift` | Handler | line 143: MeetingDetailActionLogic adds the Split recording action item |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 16692: applyMeetingSplit runs the service for the app action, after previewMeetingSplit and before undoMeetingSplit |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 16696: applyMeetingSplit runs the service for the app action, after previewMeetingSplit and before undoMeetingSplit |
 | `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Script | line 964: MeetingsSplitCommand declares meetings split and its options |
 | `transcriber-native/sources/transcriber-cli/meetings-end-command.swift` | Script | MeetingsSplitRunner builds the payload for dry run and apply |
 

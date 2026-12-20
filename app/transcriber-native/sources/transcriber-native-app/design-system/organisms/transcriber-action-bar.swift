@@ -2,7 +2,14 @@
 // MODULE: Transcriber Action Bar
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AIElementsSwift
 import SwiftUI
+
+// MARK: - 0. ACTION BAR METRICS
+/// The bar's detail-line glyph and label sizes, kept as tokens so the bar adds no raw literals.
+enum TranscriberActionBarMetrics {
+    static var detailSize: CGFloat { rem(12) }
+}
 
 // MARK: - 1. ACTION BAR
 /// The bottom edge of a list screen: a count or a toast on the left, as Raycast draws it; on the
@@ -12,6 +19,8 @@ import SwiftUI
 struct TranscriberActionBar: View {
     let title: String
     var detail: String? = nil
+    /// An optional leading glyph beside the detail line, such as a lock before a privacy note.
+    var detailSymbol: AIIconName? = nil
     var toast: String? = nil
     var toastActionLabel: String? = nil
     var onToastAction: () -> Void = {}
@@ -72,26 +81,33 @@ struct TranscriberActionBar: View {
                              actionTitle: toastActionLabel,
                              action: toastActionLabel == nil ? nil : onToastAction)
             } else {
-                Text(detail ?? title)
-                    .font(TranscriberTheme.font(size: 12, weight: .medium))
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
-                if let savedStatus {
-                    HStack(spacing: rem(TranscriberTheme.spacing4)) {
-                        if savedStatusShowsCheck {
-                            TranscriberIcon(.check, size: rem(NotesEditorMetrics.savedStatusGlyphSize))
-                                .foregroundStyle(TranscriberTheme.textTertiary)
-                        }
-                        Text(savedStatus)
-                            .font(TranscriberTheme.font(size: NotesEditorMetrics.savedStatusSize))
-                            .foregroundStyle(TranscriberTheme.textTertiary)
-                            .lineLimit(1)
+                HStack(spacing: TranscriberTheme.spacing6) {
+                    if let detailSymbol {
+                        TranscriberIcon(detailSymbol, size: TranscriberTheme.glyphSmall)
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .accessibilityHidden(true)
                     }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel(savedStatus)
-                    .accessibilityIdentifier("action-bar-saved-status")
+                    Text(detail ?? title)
+                        .font(TranscriberTheme.font(size: TranscriberActionBarMetrics.detailSize, weight: .medium))
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
+                    if let savedStatus {
+                        HStack(spacing: rem(TranscriberTheme.spacing4)) {
+                            if savedStatusShowsCheck {
+                                TranscriberIcon(.check, size: rem(NotesEditorMetrics.savedStatusGlyphSize))
+                                    .foregroundStyle(TranscriberTheme.textTertiary)
+                            }
+                            Text(savedStatus)
+                                .font(TranscriberTheme.font(size: NotesEditorMetrics.savedStatusSize))
+                                .foregroundStyle(TranscriberTheme.textTertiary)
+                                .lineLimit(1)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel(savedStatus)
+                        .accessibilityIdentifier("action-bar-saved-status")
+                    }
                 }
             }
             Spacer(minLength: rem(8))

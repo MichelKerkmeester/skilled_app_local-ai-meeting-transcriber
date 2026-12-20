@@ -2,7 +2,35 @@
 // MODULE: Transcriber Pane Header
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AIElementsSwift
 import SwiftUI
+
+// MARK: - PANE HEADER METRICS
+/// The geometry of the breadcrumb header form at actual size.
+enum TranscriberPaneHeaderMetrics {
+    static var barHeight: CGFloat { rem(55) }
+    static var horizontalPadding: CGFloat { rem(20) }
+    static var gap: CGFloat { rem(12) }
+    static var crumbGap: CGFloat { rem(6) }
+    static var crumbSize: CGFloat { rem(12) }
+    static var currentCrumbSize: CGFloat { rem(13) }
+    static var separatorSize: CGFloat { rem(11) }
+    static var historyButtonSize: CGFloat { rem(28) }
+    static var historyIconSize: CGFloat { TranscriberTheme.glyphSmall }
+}
+
+/// One step of a pane header's breadcrumb trail, such as the origin list or the open page.
+struct TranscriberPaneCrumb: Equatable {
+    let title: String
+    let symbol: AIIconName
+    let isCurrentPage: Bool
+
+    init(title: String, symbol: AIIconName, isCurrentPage: Bool = false) {
+        self.title = title
+        self.symbol = symbol
+        self.isCurrentPage = isCurrentPage
+    }
+}
 
 /// The line box of a pane header: every line sets at 1.55 times its font size, so a pane title
 /// and its subtitle sit on the approved People and Models rhythm.
@@ -26,6 +54,13 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
     var titleBottomPadding: CGFloat = 2
     let leading: Leading
     let accessory: Accessory
+    /// When set, the header draws the shared breadcrumb form: history buttons, the crumb trail
+    /// and the trailing accessory on one bar above a hairline.
+    var crumbs: [TranscriberPaneCrumb]? = nil
+    var canGoBack = false
+    var canGoForward = false
+    var onBack: () -> Void = {}
+    var onForward: () -> Void = {}
 
     init(title: String,
          subtitle: String? = nil,
@@ -46,6 +81,61 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
     }
 
     var body: some View {
+        if let crumbs {
+            breadcrumbBar(crumbs)
+        } else {
+            titleBody
+        }
+    }
+
+    private func breadcrumbBar(_ crumbs: [TranscriberPaneCrumb]) -> some View {
+        HStack(spacing: TranscriberPaneHeaderMetrics.gap) {
+            historyButton(symbol: .caretLeft, label: "Back", enabled: canGoBack, action: onBack)
+            historyButton(symbol: .caretRight, label: "Forward", enabled: canGoForward, action: onForward)
+            HStack(spacing: TranscriberPaneHeaderMetrics.crumbGap) {
+                ForEach(Array(crumbs.enumerated()), id: \.offset) { index, crumb in
+                    HStack(spacing: TranscriberPaneHeaderMetrics.crumbGap) {
+                        TranscriberIcon(crumb.symbol, size: TranscriberPaneHeaderMetrics.historyIconSize)
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                        Text(crumb.title)
+                            .font(TranscriberTheme.font(size: crumb.isCurrentPage ? TranscriberPaneHeaderMetrics.currentCrumbSize : TranscriberPaneHeaderMetrics.crumbSize,
+                                                  weight: crumb.isCurrentPage ? .semibold : .medium))
+                            .foregroundStyle(crumb.isCurrentPage ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                            .lineLimit(1)
+                        if index < crumbs.count - 1 {
+                            TranscriberIcon(.caretRight, size: TranscriberPaneHeaderMetrics.separatorSize)
+                                .foregroundStyle(TranscriberTheme.textTertiary)
+                        }
+                    }
+                }
+            }
+            Spacer(minLength: TranscriberTheme.spacing8)
+            accessory
+        }
+        .padding(.horizontal, TranscriberPaneHeaderMetrics.horizontalPadding)
+        .frame(height: TranscriberPaneHeaderMetrics.barHeight)
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(TranscriberTheme.listHairline)
+                .frame(height: TranscriberTheme.hairline)
+                .allowsHitTesting(false)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func historyButton(symbol: AIIconName, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            TranscriberIcon(symbol, size: TranscriberPaneHeaderMetrics.historyIconSize)
+                .foregroundStyle(enabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                .frame(width: TranscriberPaneHeaderMetrics.historyButtonSize, height: TranscriberPaneHeaderMetrics.historyButtonSize)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.transcriber(.quiet))
+        .disabled(!enabled)
+        .accessibilityLabel(label)
+    }
+
+    private var titleBody: some View {
         HStack(alignment: .center, spacing: rem(spacing)) {
             leading
             VStack(alignment: .leading, spacing: 0) {
@@ -72,6 +162,22 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
 }
 
 extension TranscriberPaneHeader where Leading == EmptyView {
+    /// The shared breadcrumb header form: back and forward history, the crumb trail from the
+    /// originating list to the open page, and trailing accessories such as period and save controls.
+    init(crumbs: [TranscriberPaneCrumb],
+         canGoBack: Bool = true,
+         canGoForward: Bool = false,
+         onBack: @escaping () -> Void = {},
+         onForward: @escaping () -> Void = {},
+         @ViewBuilder accessory: () -> Accessory) {
+        self.init(title: crumbs.last?.title ?? "", subtitle: nil, leading: { EmptyView() }, accessory: accessory)
+        self.crumbs = crumbs
+        self.canGoBack = canGoBack
+        self.canGoForward = canGoForward
+        self.onBack = onBack
+        self.onForward = onForward
+    }
+
     init(title: String,
          subtitle: String? = nil,
          titleInk: Color = TranscriberTheme.textPrimary,
