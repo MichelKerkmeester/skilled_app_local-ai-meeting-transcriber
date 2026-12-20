@@ -478,7 +478,7 @@ struct TranscriberBarChart: View {
         hideTask?.cancel()
         hoveredIndex = index
         if !tooltipVisible {
-            withAnimation(TranscriberChartMotion.morphAnimation(reduceMotion: reduceMotion)) {
+            withAnimation(TranscriberMotion.animation(.easeOut(duration: TranscriberChartMotion.tooltipFadeIn), reduceMotion: reduceMotion)) {
                 tooltipVisible = true
             }
         }
@@ -489,7 +489,7 @@ struct TranscriberBarChart: View {
         hideTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(TranscriberChartMotion.tooltipFadeOutDelay * 1_000_000_000))
             guard !Task.isCancelled else { return }
-            withAnimation(TranscriberChartMotion.morphAnimation(reduceMotion: reduceMotion)) {
+            withAnimation(TranscriberMotion.animation(.easeOut(duration: TranscriberChartMotion.tooltipFadeOut), reduceMotion: reduceMotion)) {
                 tooltipVisible = false
             }
             hoveredIndex = nil
