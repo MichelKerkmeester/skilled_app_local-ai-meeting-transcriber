@@ -619,6 +619,16 @@ final class TranscriberMenuPanelModel {
                 closePanel()
                 return true
             }
+            // Command-Return runs the highlighted row's secondary command, such as making a
+            // model the default, and closes the panel the same way a leaf choice does.
+            if shortcut == TranscriberShortcut(key: .returnKey, [.command]),
+               let selected = selectedID,
+               let action = TranscriberActionPanelLogic.flattened(visibleSections).first(where: { $0.id == selected }),
+               action.isEnabled, let alternate = action.alternate {
+                closePanel()
+                alternate.perform()
+                return true
+            }
             if let action = TranscriberActionPanelLogic.action(for: shortcut, in: currentSections) {
                 run(action)
                 return true
