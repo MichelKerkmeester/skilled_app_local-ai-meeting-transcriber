@@ -155,4 +155,13 @@ struct DesignSystemMoleculeTests {
         let saved = ProgressStatusRow.recordingSaved(audioSeconds: .nan)
         #expect(saved.detail == "00:00 of audio")
     }
+
+    @Test("the text area well draws every field edge at once")
+    func textAreaWellDrawsAllFieldEdges() throws {
+        let simultaneous = TranscriberFieldStyle.edges(chrome: .boxed, isFocused: true, isInvalid: true)
+        #expect(simultaneous.count == 2)
+        let form = try Self.source("transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-form-parts.swift")
+        #expect(form.contains("TranscriberFieldStyle.edges(chrome: .boxed, isFocused: isFocused, isInvalid: isInvalid)"))
+        #expect(!form.contains("TranscriberFieldStyle.edge(chrome: .boxed"))
+    }
 }

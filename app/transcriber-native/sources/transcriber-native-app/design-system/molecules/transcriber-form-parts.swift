@@ -478,12 +478,13 @@ struct TranscriberTextAreaChrome: ViewModifier {
     var isInvalid = false
 
     func body(content: Content) -> some View {
-        let edge = TranscriberFieldStyle.edge(chrome: .boxed, isFocused: isFocused, isInvalid: isInvalid)
         content
             .background(TranscriberTheme.backgroundBase)
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             .overlay {
-                if let edge {
+                // Every edge the field style draws at once, so a focused invalid well keeps its
+                // destructive edge together with the focus ring, as the single-line editor does.
+                ForEach(Array(TranscriberFieldStyle.edges(chrome: .boxed, isFocused: isFocused, isInvalid: isInvalid).enumerated()), id: \.offset) { _, edge in
                     RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
                         .strokeBorder(edge.color, lineWidth: edge.width)
                         .allowsHitTesting(false)
