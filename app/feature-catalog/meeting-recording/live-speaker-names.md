@@ -50,8 +50,8 @@ Live names also need the diarizer. Without a loaded diarizer no line gets a name
 | `transcriber-native/sources/transcriber-core/system-chunk-purity.swift` | Shared | line 9: SystemChunkPurity counts the chunks that carry two diarized speakers |
 | `transcriber-native/sources/transcriber-native-app/live-transcript-view.swift` | Handler | line 201: LiveProvisionalSpeakerNames keys a name to the transcript line the live bubble reads |
 | `transcriber-native/sources/transcriber-native-app/transcription-runtime.swift` | Shared | line 1743: embedSpeakerAudio embeds one chunk as a single voice through the diarizer |
-| `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Handler | line 242: begin starts live naming with the meeting, and the stop path calls finish |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 9693: onProvisionalSpeaker records the name for the running session |
+| `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Handler | line 250: begin starts live naming with the meeting, and the stop path calls finish |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 9602: onProvisionalSpeaker records the name for the running session |
 
 ### Validation And Tests
 

@@ -50,7 +50,7 @@ Command-K opens the action panel above the bar: 330 points wide with a 12 point 
 | `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 14: TranscriberShortcut models a shortcut and checks the menu bar for it |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-bar.swift` | Shared | line 44: TranscriberActionBar draws the page header row |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 123: TranscriberActionPanelLogic filters the actions and matches their shortcuts |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 412: TranscriberActionPanel draws the action list and its filter field |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 419: TranscriberActionPanel draws the action list and its filter field |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 272: TranscriberActionPanelState keeps the open panel's pages, filter and selection for each screen |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 345: MeetingsBottomEdge decides whether the action bar or the composer shows and names the list shortcuts |
 | `transcriber-native/sources/transcriber-native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the Today card row action, the hit routing and the Stop warning |
