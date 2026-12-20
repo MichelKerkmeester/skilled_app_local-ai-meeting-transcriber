@@ -58,7 +58,7 @@ struct PeopleTableRow: View {
     /// True while this name is the one being edited, drawn with its well before the field focuses.
     let isEditing: Bool
     let name: Binding<String>
-    var highlight: [String] = []
+    var searchTerms: [String] = []
     let onHover: (Bool) -> Void
     let onClick: () -> Void
     let onToggleFold: () -> Void
@@ -109,7 +109,7 @@ struct PeopleTableRow: View {
                         isEditing: isEditing,
                         isRowHovered: isHovered,
                         font: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium),
-                        restingText: TranscriberSearchHighlightLogic.attributed(person.displayName, terms: highlight),
+                        restingText: TranscriberSearchHighlightLogic.attributed(person.displayName, terms: searchTerms),
                         accessibilityLabel: "Name",
                         onSubmit: onSubmit,
                         onTab: { onTab(cell, $0) }
@@ -146,7 +146,7 @@ struct PeopleTableRow: View {
     private var lockedName: some View {
         Button(action: onLockedName) {
             HStack(spacing: TranscriberTheme.spacing6) {
-                Text(TranscriberSearchHighlightLogic.attributed(person.displayName, terms: highlight))
+                Text(TranscriberSearchHighlightLogic.attributed(person.displayName, terms: searchTerms))
                     .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
@@ -173,6 +173,9 @@ struct PeopleVoiceCell: View {
     let samples: Int
     let isPlaying: Bool
     let label: String
+    /// Decorative sample bars draw while the row has room for them and give way before the
+    /// speaker label or meeting title does.
+    var showsBars = true
     let onPlay: () -> Void
 
     var body: some View {
@@ -191,7 +194,7 @@ struct PeopleVoiceCell: View {
                 .accessibilityLabel(isPlaying ? "Stop sample of \(label)" : "Play sample of \(label)")
             }
             ViewThatFits(in: .horizontal) {
-                if samples > 0 {
+                if samples > 0, showsBars {
                     HStack(spacing: TranscriberTheme.spacing6) {
                         PeopleSampleBars()
                             .frame(width: rem(32), height: rem(12))
@@ -245,30 +248,38 @@ struct PeopleVoiceTableRow: View {
 
     @ViewBuilder
     private func cellView(_ column: PeopleSortKey, layout: TranscriberTableColumnLayout<PeopleSortKey>) -> some View {
+        let presentation = PeopleTable.unnamedVoicePresentation(voice, layout: layout)
         switch column {
         case .name:
             HStack(spacing: TranscriberTheme.spacing4) {
                 Color.clear.frame(width: TranscriberTableDisclosure.width, height: 1)
                 PeopleMonogram(name: "?", size: PeopleTableRow.monogramSize)
-                    .padding(.trailing, PeopleTableMetrics.monogramTrailingInset)
-                PeopleValueCell(text: PeopleTable.unnamedTitle(voice), ink: TranscriberTheme.textSecondary)
+                    .padding(.trailing, TranscriberTheme.spacing2)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(presentation.speakerLabel)
+                        .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .lineLimit(1)
+                    if presentation.showsMeetingLine {
+                        HStack(spacing: TranscriberTheme.spacing4) {
+                            TranscriberStoredIcon(symbol: "calendar", size: TranscriberTheme.glyphSmall)
+                                .foregroundStyle(TranscriberTheme.textTertiary)
+                                .accessibilityHidden(true)
+                            Text(presentation.meetingLine)
+                                .font(TranscriberTheme.metadata())
+                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel("Meeting \(presentation.meetingLine)")
+                    }
+                }
             }
         case .email:
-            // The meeting stands where an address would, as the one link a voice has.
-            Button(action: onOpenMeeting) {
-                Text(voice.meetingTitle)
-                    .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .underline(isHovered, color: TranscriberTheme.textTertiary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
-                    .frame(minHeight: rem(TranscriberInlineTableMetrics.cellHeight))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help("Open the meeting to name \(voice.speakerLabel)")
-            .accessibilityLabel("Open \(voice.meetingTitle) to name \(voice.speakerLabel)")
+            // The meeting title lives on the name cell's second line, so the Email column is
+            // free for what it really is.
+            Color.clear.frame(height: 1)
         case .source:
             // A voice has no source yet, and the empty cell still holds its width so the
             // columns after it line up with the people below.
@@ -279,7 +290,8 @@ struct PeopleVoiceTableRow: View {
         case .lastMet:
             PeopleValueCell(text: PeopleTable.lastMetLabel(voice.createdAt))
         case .voice:
-            PeopleVoiceCell(samples: 1, isPlaying: isPlaying, label: voice.speakerLabel, onPlay: onPlay)
+            PeopleVoiceCell(samples: 1, isPlaying: isPlaying, label: voice.speakerLabel,
+                            showsBars: presentation.showsDecorativeBars, onPlay: onPlay)
         }
     }
 }

@@ -48,6 +48,10 @@ struct DictationsView: View {
         return records.map(TimelineEntry.dictation)
     }
 
+    private var searchTerms: [String] {
+        isSearching ? TranscriberSearchHighlightLogic.terms(in: search) : []
+    }
+
     /// Everything the keyboard, the action panel and the bar read from one render.
     private struct ListState {
         let entries: [TimelineEntry]
@@ -62,7 +66,8 @@ struct DictationsView: View {
         let entries = entries
         let groups = ActivityListLogic.dayGroups(entries)
         let counts = visibleMatchCounts
-        let rows = Dictionary(entries.map { ($0.id, ActivityListLogic.row(for: $0, showsKind: false, matchCount: counts[$0.id])) },
+        let rows = Dictionary(entries.map { ($0.id, ActivityListLogic.row(for: $0, showsKind: false, matchCount: counts[$0.id],
+                                                                        searchTerms: searchTerms)) },
                               uniquingKeysWith: { first, _ in first })
         let order = groups.flatMap { $0.entries.map(\.id) }
         let selection = ActivityListLogic.effectiveSelection(list.selection, order: order)
@@ -120,7 +125,8 @@ struct DictationsView: View {
             .onChange(of: state.order) { previous, current in
                 list.selection = TranscriberListSelection.reconciled(state.selection, previousOrder: previous, newOrder: current)
             }
-            .onChange(of: barContent(count: state.entries.count, row: state.selection.flatMap { state.rows[$0] }),
+            .onChange(of: barContent(count: state.entries.count, total: appState.dictationRows.count,
+                                      row: state.selection.flatMap { state.rows[$0] }),
                       initial: true) { _, content in
                 chrome.bar = content
             }
@@ -188,9 +194,14 @@ struct DictationsView: View {
     // MARK: - 3. HEADER
 
     private var searchRow: some View {
-        TranscriberSearchBar("Search dictations…", text: $search, isFocused: $searchFocused,
-                        count: TranscriberMatchCount.total(visibleMatchCounts.values),
-                        accessibilityIdentifier: "dictations.search") {
+        let counts = visibleMatchCounts
+        let shownCount = entries.count
+        let searching = isSearching
+        return TranscriberSearchBar(
+            "Search dictations…", text: $search, isFocused: $searchFocused,
+            count: searching ? ActivityListLogic.searchCountLabel(matches: counts.values.reduce(0, +), records: shownCount) : nil,
+            accessibilityIdentifier: "dictations.search"
+        ) {
             if !appState.dictationTargetApplications.isEmpty || appState.dictationApplicationFilter != nil {
                 TargetApplicationFilterMenu(
                     applications: appState.dictationTargetApplications,
@@ -199,25 +210,50 @@ struct DictationsView: View {
                     asScopeChip: true
                 )
             }
+            dateFilterButton
         }
     }
 
-    /// The figures on the left as one gray line, the source and date filters on the right.
+    /// The period's figures: how many dictations, words dictated and average pace, in the
+    /// period-led strip so the strip is never undated.
+    private var dictationHeaderStats: [ActivityStat] {
+        let stats = appState.filteredDictationStats
+        let count = ActivityStat(value: "\(stats.totalSessions)",
+                                 label: stats.totalSessions == 1 ? "dictation" : "dictations",
+                                 section: .words, help: "Open word activity insights")
+        return [count] + Array(ActivityStatsLogic.stats(dictation: stats, meetings: appState.meetingStats,
+                                                  showsMeetings: false).dropFirst())
+    }
+
+    /// The date filter is a labelled chip beside the app filter, so the range it sets is named
+    /// and the figures below show the same period.
     private var headerLine: some View {
         HStack(spacing: TranscriberTheme.spacing12) {
             ActivityStatsLine(
-                stats: ActivityStatsLogic.stats(dictation: appState.filteredDictationStats,
-                                                meetings: appState.meetingStats, showsMeetings: false),
+                stats: dictationHeaderStats,
+                leadingPeriod: selectedFilter.label,
                 onSelect: { controller.openInsights(section: $0) }
             )
             Spacer(minLength: rem(8))
+            Button {
+                controller.openInsights(section: .words)
+            } label: {
+                HStack(spacing: TranscriberTheme.spacing4) {
+                    TranscriberStoredIcon(symbol: "chart.bar", size: TranscriberTheme.glyphSmall)
+                        .accessibilityHidden(true)
+                    Text("Open insights")
+                        .font(TranscriberTheme.captionMedium())
+                }
+                .foregroundStyle(TranscriberTheme.textSecondary)
+            }
+            .buttonStyle(.transcriber(.quiet))
+            .help("Open insights")
             if appState.showsDeviceOriginFilter {
                 RecordOriginPicker(selection: Binding(
                     get: { appState.dictationOriginFilter },
                     set: { controller.filterDictations(origin: $0) }
                 ))
             }
-            dateFilterButton
             if appState.config.resolvedOnboardingUseCase.includesVoiceNotes {
                 voiceNoteButton
             }
@@ -256,21 +292,19 @@ struct DictationsView: View {
                           }, kind: .radio)],
                           keepsSectionTitles: true, help: "Date range", variant: .list) {
             HStack(spacing: TranscriberTheme.spacing4) {
-                TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease",
-                                            ink: selectedFilter != .all ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
-                    .font(TranscriberTheme.metadataRegular())
                 if selectedFilter != .all {
-                    Text(selectedFilter.label)
-                        .font(TranscriberTheme.metadataRegular())
+                    TranscriberTheme.menuLabelSymbol("line.3.horizontal.decrease",
+                                                ink: selectedFilter != .all ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
                 }
+                dateFilterChipLabel
             }
-            .foregroundStyle(selectedFilter != .all ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
-            .padding(.horizontal, selectedFilter != .all ? rem(8) : 0)
-            .padding(.vertical, TranscriberTheme.spacing4)
-            .background(selectedFilter != .all ? TranscriberTheme.accent.opacity(TranscriberTheme.opacitySubtle) : Color.clear)
-            .clipShape(Capsule())
         }
         .fixedSize()
+    }
+
+    private var dateFilterChipLabel: some View {
+        Text(selectedFilter.label)
+            .transcriberMenuLabel(variant: .chip)
     }
 
     // MARK: - 4. LIST
@@ -373,15 +407,19 @@ struct DictationsView: View {
         var sections: [TranscriberActionSection] = []
         if let selected {
             let (row, entry) = selected
-            sections.append(TranscriberActionSection(id: "dictation", title: row.title,
+            let header = ActivityPanelLogic.selectionHeader(row: row, entry: entry) ?? row.title
+            sections.append(TranscriberActionSection(id: "dictation", title: header,
                                                 actions: list.actions(for: row, entry: entry, controller: controller, onOpen: {})))
         }
-        sections.append(TranscriberActionSection(id: "screen", title: "Dictations", actions: screenActions()))
+        sections.append(TranscriberActionSection(id: "screen", title: "Dictations",
+                                            actions: screenActions(selectedFilter: selectedFilter)))
         sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
         return sections
     }
 
-    private func screenActions() -> [TranscriberAction] {
+    /// The screen-level Dictations commands, with setup grouped one level down under Setup so
+    /// App formatting and sync stay reachable without crowding the top-level actions.
+    func screenActions(selectedFilter: HistoryDateFilter) -> [TranscriberAction] {
         var actions: [TranscriberAction] = []
         if appState.config.resolvedOnboardingUseCase.includesVoiceNotes {
             let isRecording = appState.isVoiceNoteRecording
@@ -405,24 +443,29 @@ struct DictationsView: View {
         actions.append(TranscriberAction(id: "insights", title: "Open insights", symbol: "chart.bar") {
             controller.openInsights(section: .words)
         })
-        actions.append(TranscriberAction(id: "formatting", title: "App formatting…", symbol: "textformat") {
+        let formatting = TranscriberAction(id: "formatting", title: DictationScreenLogic.formattingTitle, symbol: "textformat") {
             controller.openDictationFormattingSettings()
-        })
-        actions.append(DashboardICloudSyncAction.make(appState: appState, controller: controller))
+        }
+        let sync = DashboardICloudSyncAction.make(appState: appState, controller: controller)
+        actions.append(TranscriberAction(id: "setup", title: DictationScreenLogic.setupTitle, symbol: "gearshape", children: [
+            TranscriberActionSection(id: "setup-commands", actions: [formatting, sync]),
+        ]))
         return actions
     }
 
-    private func barContent(count: Int, row: ActivityRow?) -> MeetingsActionBarContent {
-        var parts = ["\(count) dictation\(count == 1 ? "" : "s")"]
+    private func barContent(count: Int, total: Int, row: ActivityRow?) -> MeetingsActionBarContent {
+        var parts = [ActivityListLogic.barCountLabel(shown: count, total: total, searching: isSearching)]
         if selectedFilter != .all { parts.append(selectedFilter.label) }
         if appState.dictationOriginFilter != .all { parts.append(appState.dictationOriginFilter.label) }
         if let application = appState.dictationApplicationFilter { parts.append(application.name) }
         let pastes = !(row?.text ?? "").isEmpty
         return MeetingsActionBarContent(title: "Dictations", detail: parts.joined(separator: " · "),
                                         toast: list.toast,
-                                        secondaryLabel: pastes ? "Paste to front app" : nil,
+                                        secondaryLabel: pastes ? PasteDestinationLogic.actionTitle(
+                                            destinationName: PasteDestinationLogic.currentDestinationName()) : nil,
                                         secondaryShortcut: pastes ? ActivityShortcuts.paste : nil,
-                                        primaryLabel: row?.primary.label)
+                                        primaryLabel: row?.primary.label,
+                                        dropsSecondaryWhenTight: true)
     }
 
     /// Build filter options dynamically based on the date range of actual data.

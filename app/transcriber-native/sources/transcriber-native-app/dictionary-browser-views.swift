@@ -7,8 +7,13 @@ import SwiftUI
 import TranscriberCore
 
 // MARK: - 2. DICTIONARY BROWSER METRICS
+/// The floating panel surface metrics of the Dictionary: the tag picker's arrow gutter and the
+/// reserved narrow bar width.
 enum DictionaryBrowserMetrics {
     static var selectionWidth: CGFloat { rem(22) }
+    /// The gutter between Heard as and Write as: the arrow sits in it with room to spare so it
+    /// never touches a focused field outline or its focus ring.
+    static var arrowGutterWidth: CGFloat { rem(22) }
 }
 
 // MARK: - 3. DICTIONARY BROWSER STATE
@@ -48,6 +53,29 @@ extension TranscriberController {
         guard let result = DictionaryEdits.duplicating(id: id, in: config.customWords, now: Date()) else { return nil }
         updateConfig { $0.customWords = result.words }
         return result.copyID
+    }
+}
+
+/// The reserved bulk-selection check gutter, the same width whether or not checks are drawn, so
+/// entering bulk selection never shifts the first two columns.
+extension DictionaryBrowser {
+    /// Whether the word just added is revealed in the list, or why an active filter hides it.
+    enum AddReveal: Equatable {
+        case visible(UUID)
+        case hidden(String)
+    }
+
+    static func revealAfterAdd(word: CustomWord, query: DictionaryQuery,
+                               tagCounts: [DictionaryTagCount]) -> AddReveal {
+        if DictionaryBrowser.matches(word, query: query) { return .visible(word.id) }
+        let search = query.search.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !search.isEmpty {
+            let filter = DictionaryListLogic.hasFilters(query)
+                ? " and filter \(DictionaryListLogic.scopeLabel(query, tagCounts: tagCounts))" : ""
+            return .hidden("Saved “\(word.word)”, hidden by the active search “\(search)”\(filter). Clear filters to see it.")
+        }
+        let filter = DictionaryListLogic.scopeLabel(query, tagCounts: tagCounts)
+        return .hidden("Saved “\(word.word)”, hidden by the active filter: \(filter). Clear filters to see it.")
     }
 }
 
@@ -282,6 +310,78 @@ struct DictionaryTagPickerPanel: View {
         }
         .frame(width: rem(260))
         .onAppear { fieldFocused = true }
+    }
+}
+
+// MARK: - 8b. TAGS COUNT PANEL
+/// The keyboard-accessible tags panel opened from a word's count trigger or its Actions Tags
+/// submenu: the word's full tag names with check marks, then Add tag. It draws the shared
+/// Action panel on the Menu panel surface.
+struct DictionaryTagsPanelOverlay: View {
+    let word: CustomWord
+    let allTags: [String]
+    let onToggle: (String) -> Void
+    let onAddTag: () -> Void
+    let onDismiss: () -> Void
+    @State private var panel = TranscriberActionPanelState()
+    @FocusState private var isFocused: Bool
+
+    private var rows: [DictionaryListLogic.TagPanelRow] {
+        DictionaryListLogic.tagsPanelRows(tags: word.tags, allTags: allTags)
+    }
+
+    private var actions: [TranscriberAction] {
+        rows.map { row in
+            if row.isAdd {
+                return TranscriberAction(id: "tags-add", title: row.title, symbol: "plus", perform: onAddTag)
+            }
+            return TranscriberAction(id: "tags-\(row.title)", title: row.title, symbol: "tag",
+                                mark: row.isOn ? .on : .off) {
+                onToggle(row.title)
+            }
+        }
+    }
+
+    var body: some View {
+        let panelSections = [TranscriberActionSection(id: "tags-panel", actions: actions)]
+        let selected = panel.selectedID(root: panelSections)
+        TranscriberActionPanel(
+            sections: panel.visibleSections(root: panelSections),
+            selectedID: selected,
+            query: .constant(""),
+            header: AnyView(
+                Text(DictionaryListLogic.tagsPanelTitle(for: word))
+                    .font(TranscriberTheme.captionMedium())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .padding(.horizontal, TranscriberTheme.spacing12)
+                    .padding(.vertical, TranscriberTheme.spacing8)
+            ),
+            showsFilterField: false,
+            onRun: { action in action.perform() }
+        )
+        .focusable()
+        .focused($isFocused)
+        .onAppear {
+            panel.open()
+            panel.selection = panel.selectedID(root: panelSections)
+            isFocused = true
+        }
+        .onExitCommand(perform: onDismiss)
+        .onKeyPress(.upArrow) {
+            panel.move(by: -1, root: panelSections)
+            return .handled
+        }
+        .onKeyPress(.downArrow) {
+            panel.move(by: 1, root: panelSections)
+            return .handled
+        }
+        .onKeyPress(.return) {
+            if let action = TranscriberActionPanelLogic.flattened(panelSections).first(where: { $0.id == selected }) {
+                action.perform()
+            }
+            return .handled
+        }
+        .accessibilityLabel(DictionaryListLogic.tagsPanelTitle(for: word))
     }
 }
 
