@@ -42,12 +42,12 @@ Manual notes are kept as in a manual re-transcription. A pass with a guard sends
 | `transcriber-native/sources/transcriber-native-app/meeting-full-pass-policy.swift` | Shared | line 11: MeetingFullPassGuard stores the transcript and notes the pass may replace |
 | `transcriber-native/sources/transcriber-native-app/meeting-full-pass-policy.swift` | Shared | line 22: MeetingFullPassPolicy decides when a finished meeting gets a full pass |
 | `transcriber-native/sources/transcriber-native-app/meeting-full-pass-policy.swift` | Shared | line 23: shouldStart requires the setting, a completed meeting, no pending decision and a saved recording |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7472: startAutomaticFullPassIfEnabled starts the pass after a stop |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7497: releaseAutomaticFullPasses cancels the running automatic passes |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7488: retranscribe takes the edit guard and runs the full pass |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7473: startAutomaticFullPassIfEnabled starts the pass after a stop |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7498: releaseAutomaticFullPasses cancels the running automatic passes |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7489: retranscribe takes the edit guard and runs the full pass |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 295: editedDuringPass carries the message the strip shows |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7761: enqueueOrShowMeetingCompletionNotification is skipped for a pass with a guard |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7472: startAutomaticFullPassIfEnabled starts the automatic pass on the stop path |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7762: enqueueOrShowMeetingCompletionNotification is skipped for a pass with a guard |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7473: startAutomaticFullPassIfEnabled starts the automatic pass on the stop path |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2195: autoRetranscribeAfterMeeting stores the setting and defaults to on |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | line 37: toggle exposes the auto_full_pass setting |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 204: settingsCompactRow draws "Re-transcribe after each meeting" under the recording format |
