@@ -80,7 +80,7 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 | `transcriber-native/sources/transcriber-native-app/recent-history-window-controller.swift` | Handler | line 168: applyZoom raises the main window minimum after a zoom and on a screen change |
 | `transcriber-native/sources/transcriber-native-app/agent-terminal-view.swift` | Handler | line 80: applyZoom resizes the terminal font and keeps the view and its shell |
 | `transcriber-native/sources/transcriber-native-app/insights-share-view.swift` | Handler | line 161: InsightsShareCard draws the exported card at fixed sizes |
-| `transcriber-native/sources/transcriber-native-app/notes-block-editor.swift` | Handler | line 216: scale restyles the notes editor at the live zoom factor while keeping its text, selection and undo stack |
+| `transcriber-native/sources/transcriber-native-app/notes-block-editor.swift` | Handler | line 217: scale restyles the notes editor at the live zoom factor while keeping its text, selection and undo stack |
 | `transcriber-native/sources/transcriber-native-app/floating-meeting-transcript-panel.swift` | Handler | line 352: transcriberZoomExempt keeps the floating transcript panel at 100 percent |
 
 ### Validation And Tests
