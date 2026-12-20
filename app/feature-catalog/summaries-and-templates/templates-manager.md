@@ -26,7 +26,7 @@ A user opens the Templates page from the Templates row under Library in the side
 
 ### List and detail
 
-The page uses the app's list and detail layout and sits against the sidebar like Meetings, Dictations and People, with the editor column capped at 760 points. The left column shows the "Custom" section first, in the saved array order, then the "Starters" section with the note "Read-only. Duplicate one to change it." and Auto and the five built-ins in fixed order. Up and Down walk the rows in that screen order. Rows carry a Default badge, Auto carries a neutral Fallback badge, and a custom template with an output layout carries a Layout badge. The custom context menu offers Duplicate, Move up, Move down and Delete, and drag reorder stays within the Custom section. The action bar shows the custom and starter count, "New template", the primary action and the Command-K panel with Import and Export.
+The page uses the app's list and detail layout and sits against the sidebar like Meetings, Dictations and People, with the editor column capped at 760 points. The action bar heads the page with a hairline under it. The template list takes about a quarter of the page, between 270 and 320 points, and the editor column sits centred in the space beside it, so a wide window balances its margins on both sides of the editor instead of leaving them all on the right. The left column shows the "Custom" section first, in the saved array order, then the "Starters" section with the note "Read-only. Duplicate one to change it." and Auto and the five built-ins in fixed order. Up and Down walk the rows in that screen order. Rows carry a Default badge, Auto carries a neutral Fallback badge, and a custom template with an output layout carries a Layout badge. The custom context menu offers Duplicate, Move up, Move down and Delete, and drag reorder stays within the Custom section. The action bar shows the custom and starter count, "New template", the primary action and the Command-K panel with Import and Export.
 
 ### Viewing and editing
 
@@ -58,13 +58,13 @@ The Repair and Preview boards govern the page. Template list rows carry secondar
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meeting-templates-manager-view.swift` | Handler | line 117: MeetingTemplatesManagerView draws the list, the editor and the file panels |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4429: createCustomMeetingTemplate stores a new custom template |
-| `transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift` | Handler | line 660: TemplatesPage draws the list, detail, editor, preview, file panels and banners |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4428: createCustomMeetingTemplate stores a new custom template |
+| `transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift` | Handler | line 671: TemplatesPage draws the list, detail, editor, preview, file panels and banners |
 | `transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift` | Handler | line 14: MeetingTemplatesPageLogic holds the pure duplicate, reorder, dirty, validation, selection, list order, heading and copy helpers |
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-form-parts.swift` | Handler | Shared form section header, callout, insert tag group and popover title |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift` | Handler | TranscriberMenuButton opens the Menu panel from a primary click for Start from a starter |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4495: duplicateCustomMeetingTemplate and the move helpers update the custom template array |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7046: showMeetingTemplatesManager selects the Templates destination |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4494: duplicateCustomMeetingTemplate and the move helpers update the custom template array |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7021: showMeetingTemplatesManager selects the Templates destination |
 | `transcriber-native/sources/transcriber-native-app/meeting-template-file-operations.swift` | Handler | Runs the import and export tasks and reports the result |
 | `transcriber-native/sources/transcriber-native-app/sidebar-order.swift` | Handler | line 12: SidebarOrder places Templates under Library beside Meetings |
 | `transcriber-native/sources/transcriber-native-app/meeting-templates-manager-view.swift` | Handler | line 117: MeetingTemplatesManagerView remains the Chat skill editor sheet |

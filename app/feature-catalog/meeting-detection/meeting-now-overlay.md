@@ -41,13 +41,13 @@ The card follows the approved Meeting board: a 472 point raised card with a 28 p
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/meeting-now-overlay.swift` | Shared | line 16: MeetingNowLeadTime defines the lead choices; line 53: MeetingNowCandidate holds the due event and its lines; line 96: MeetingNowLogic selects the candidate and next boundary; line 169: peopleLine caps names and hides emails |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 665: MeetingNowOverlay draws the opaque full-window field, the approved card, status line, platform, attendee stack, named Capture block and action group |
-| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | line 453: MeetingNowOverlay mounts above the dashboard, hides the background from VoiceOver and suspends key monitors |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 2430: checkMeetingNowOverlay evaluates the policy and schedules one timer; presentMeetingNowOverlay, dismissMeetingNowOverlay, snoozeMeetingNowOverlay and meetingNowOverlayDidAct own the lifecycle and panel suppression |
+| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | line 456: MeetingNowOverlay mounts above the dashboard, hides the background from VoiceOver and suspends key monitors |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 2429: checkMeetingNowOverlay evaluates the policy and schedules one timer; presentMeetingNowOverlay, dismissMeetingNowOverlay, snoozeMeetingNowOverlay and meetingNowOverlayDidAct own the lifecycle and panel suppression |
 | `transcriber-native/sources/transcriber-native-app/recent-history-window-controller.swift` | Handler | line 123: NSApplication unhides and line 122: window deminiaturizes before the dashboard is ordered front |
 | `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 284: meetingNowOverlay publishes the candidate to the window |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2180: showMeetingNowOverlay and line 2181: meetingNowLeadTime store the settings with their coding keys and defaults |
 | `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | line 37: toggle declares `meeting_now_overlay`; line 33: menu declares `meeting_now_lead_time` |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 3457: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
+| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 713: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
 
 ### Validation And Tests
 

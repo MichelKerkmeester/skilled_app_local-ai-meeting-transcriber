@@ -49,8 +49,8 @@ The suggestions row explains beside its label what turning suggestions on does (
 | `transcriber-native/sources/transcriber-native-app/dictionary-suggestion-prompt-controller.swift` | Handler | line 11: DictionarySuggestionPromptController shows the floating card and runs its countdown |
 | `transcriber-native/sources/transcriber-native-app/dictation-correction-monitor.swift` | Handler | line 976: DictationCorrectionMonitor polls focused text and emits suggestions |
 | `transcriber-native/sources/transcriber-native-app/dictation-correction-monitor.swift` | Handler | line 31: DictionaryCorrectionDetector selects the correction pairs |
-| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 579: handleDictionaryCorrectionPromptsToggle routes the switch through the controller |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 5418: addDictionarySuggestion stores a suggestion and queues the prompt |
+| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 580: handleDictionaryCorrectionPromptsToggle routes the switch through the controller |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 5417: addDictionarySuggestion stores a suggestion and queues the prompt |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 1697: DictionarySuggestion carries the observed and replacement text |
 
 ### Validation And Tests

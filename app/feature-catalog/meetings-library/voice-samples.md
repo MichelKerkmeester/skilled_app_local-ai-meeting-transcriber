@@ -35,9 +35,9 @@ The play button, Space on the selected row and "Play sample" in the Command-K pa
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/people-table.swift` | Handler | line 172: PeopleVoiceCell shows the play button, the sample bars and the sample count of a row |
-| `transcriber-native/sources/transcriber-native-app/people-view-model.swift` | Handler | line 510: firstSample finds the sample a row plays, from the open person's list or read on its own |
-| `transcriber-native/sources/transcriber-native-app/people-view-model.swift` | Handler | line 393: deleteSample removes one sample, reads the person's samples again and keeps a failure message for the page |
+| `transcriber-native/sources/transcriber-native-app/people-table.swift` | Handler | line 160: PeopleVoiceCell shows the play button, the sample bars and the sample count of a row |
+| `transcriber-native/sources/transcriber-native-app/people-view-model.swift` | Handler | line 523: firstSample finds the sample a row plays, from the open person's list or read on its own |
+| `transcriber-native/sources/transcriber-native-app/people-view-model.swift` | Handler | line 407: deleteSample removes one sample, reads the person's samples again and keeps a failure message for the page |
 | `transcriber-native/sources/transcriber-native-app/speaker-sample-player.swift` | Shared | line 89: playableRange decides from the kept recording whether a stored range can play |
 | `transcriber-native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 204: removeVoiceSample deletes a sample and rebuilds the automatic names it backed in one transaction |
 | `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 188: meetingIDsWithAutomaticNames lists the meetings where the matcher, not a user, named the person |

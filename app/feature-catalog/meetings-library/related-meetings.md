@@ -34,7 +34,7 @@ A user meets it in the right rail of the finished meeting page.
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-context-rail.swift` | Shared | line 13: ContextRailModel derives related rows, chapter markers and talk time |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-context-rail.swift` | Shared | line 213: TranscriberContextRail renders the In folder section and its 44 point list rows |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | loadContextRail reads same-folder siblings and the shared people fallback |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 2505: loadContextRail reads the related rows into the context rail and its navigation opens the chosen meeting |
+| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 2504: loadContextRail reads the related rows into the context rail and its navigation opens the chosen meeting |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `relatedMeetings` reads the rows and `showRelatedMeeting` opens the chosen one |
 | `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | The participant join, the suppression filter and the ordering |
 | `transcriber-native/sources/transcriber-core/storage-models.swift` | Shared | `RelatedMeeting` carries the identifier, the title, the start time and the shared names |

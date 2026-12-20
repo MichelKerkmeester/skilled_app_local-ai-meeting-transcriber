@@ -38,9 +38,9 @@ The table sorts by any of its five columns: "Heard as", "Write as", "Match", "Ta
 | `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 125: DictionaryQuery holds the search text, sort and filters |
 | `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 47: DictionarySort holds the sorted column and its direction and reverses on a second header click |
 | `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 157: DictionaryBrowser applies matching and sorting to the words |
-| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 271: scopedSections builds the filter chip Show, Tag, Threshold and Clear filters sections |
-| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 296: sortChip draws the sort chip, compact on a narrow page |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-editable-table.swift` | Shared | line 197: TranscriberTableSortChip names the sort and offers every column and direction |
+| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 272: scopedSections builds the filter chip Show, Tag, Threshold and Clear filters sections |
+| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 297: sortChip draws the sort chip, compact on a narrow page |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-editable-table.swift` | Shared | line 202: TranscriberTableSortChip names the sort and offers every column and direction |
 | `transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift` | Handler | line 189: scopeLabel names the active filters on the chip |
 | `transcriber-native/sources/transcriber-native-app/dictionary-browser-views.swift` | Handler | line 21: DictionaryBrowserState keeps the query in shared state |
 | `transcriber-native/sources/transcriber-native-app/dictionary-browser-views.swift` | Handler | line 191: DictionaryFilterEmptyState shows "No words match" |

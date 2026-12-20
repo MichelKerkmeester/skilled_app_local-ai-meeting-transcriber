@@ -49,9 +49,9 @@ A failed forget leaves the samples and the names as they were. The People screen
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/person-voice-detail-view.swift` | Handler | line 78: ForgetAllVoicesButton draws the "Forget all voices" button of the voice settings sheet and its confirmation |
 | `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | Lists "Forget voice…" and "Forget all voices…" in the panel, asks before each and shows the failure note |
-| `transcriber-native/sources/transcriber-native-app/people-view-model.swift` | Handler | line 429: forgetVoices runs the forget of one person off the main actor, clears the detail on success and keeps it on failure |
+| `transcriber-native/sources/transcriber-native-app/people-view-model.swift` | Handler | line 443: forgetVoices runs the forget of one person off the main actor, clears the detail on success and keeps it on failure |
 | `transcriber-native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 216: forgetVoices reads the meetings with automatic names, deletes the voice rows and matches those labels again in one transaction |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1588: forgetAllVoices deletes every voice print, every rejection and every automatic name on this Mac |
+| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1681: forgetAllVoices deletes every voice print, every rejection and every automatic name on this Mac |
 
 ### Validation And Tests
 

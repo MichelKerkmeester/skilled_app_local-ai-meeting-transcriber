@@ -37,11 +37,11 @@ Each person row starts with a `PeopleMonogram`, a round badge that shows the ini
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2169: MeetingPeopleDirectory holds the search field, the person list and the merge review that the "Meetings view" picker switches to |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2168: MeetingPeopleDirectory holds the search field, the person list and the merge review that the "Meetings view" picker switches to |
 | `transcriber-native/sources/transcriber-native-app/global-search-worker.swift` | Shared | `duplicatePeople`, `mergePeople` and `undoPeopleMerge` behind the directory |
 | `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | `searchMeetingPeople`, `duplicateMeetingPeople`, `mergeMeetingPeople` and `undoMeetingPeopleMerge` |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1618: moveSpeakerRows moves the voice prints and the speaker names onto the kept person, copies the rejections and journals the rows for the undo |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1706: restoreSpeakerRows returns the moved voice prints, names and dropped name entries to their own people when the merge is undone |
+| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1711: moveSpeakerRows moves the voice prints and the speaker names onto the kept person, copies the rejections and journals the rows for the undo |
+| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1799: restoreSpeakerRows returns the moved voice prints, names and dropped name entries to their own people when the merge is undone |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `showMeetingDocument` opens the meeting a person attended |
 
 ### Validation And Tests

@@ -56,7 +56,7 @@ A plain Stop registers a `MeetingStopInFlight` with a `MeetingStopPhase` per mee
 | `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 586: StatusBarRecordingRow orders the status menu's recording rows |
 | `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | line 281: discardMeeting routes the Meeting menu item to a live or a processing discard |
 | `transcriber-native/sources/transcriber-native-app/meeting-monitor.swift` | Shared | line 125: resumeAfterDiscard keeps the detection prompt quiet for the rest of the call |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 4657: restoreResumedMeetingIfNeeded restores a resumed meeting from its snapshot |
+| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 4663: restoreResumedMeetingIfNeeded restores a resumed meeting from its snapshot |
 
 ### Validation And Tests
 
