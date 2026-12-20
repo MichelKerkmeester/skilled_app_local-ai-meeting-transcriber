@@ -20,6 +20,7 @@ struct NotchInstructionPreview: View {
     @State private var expanded = true
     @State private var showContext = false
     @State private var response: String?
+    @State private var stageHeight: CGFloat = 340
 
     init(accent: Color, mode: String = "Quill", phase: String = "Listening") {
         self.accent = accent
@@ -34,18 +35,18 @@ struct NotchInstructionPreview: View {
     private var modeIcon: String { mode == "Quill" ? "pencil.tip" : "cursorarrow" }
 
     var body: some View {
-        VStack(spacing: 20) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
+        VStack(spacing: TranscriberTheme.fixed.spacing20) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.fixed.spacing4) {
                     Text("Expanded instruction panel").font(TranscriberTheme.fixed.headline())
-                    Text("Visual preview · sample content · no actions are executed")
-                        .font(TranscriberTheme.fixed.caption()).foregroundStyle(.secondary)
+                    Text(NotchInstructionLogic.sampleCaption)
+                        .font(TranscriberTheme.fixed.caption()).foregroundStyle(TranscriberTheme.textSecondary)
                 }
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
-            HStack {
-                // Tinted and compact: a preview option in a toolbar row beside a system menu.
+            HStack(alignment: .center) {
+                // Tinted and compact: a preview option in a toolbar row beside the state trigger.
                 HStack(spacing: TranscriberTheme.fixed.spacing8) {
                     Text("Mode").accessibilityHidden(true)
                     TranscriberSegmentedControl(
@@ -58,22 +59,41 @@ struct NotchInstructionPreview: View {
                     )
                 }
                 Spacer()
-                let states = ["Listening", "Working", "Needs approval", "Complete"]
-                TranscriberPopUpButton(itemID: "notch.preview.state", label: "State",
-                                  choices: states.map { TranscriberAction(id: $0, title: $0, symbol: "circle") },
-                                  selectedIndex: states.firstIndex(of: phase), width: 225) { index in
-                    guard states.indices.contains(index) else { return }
-                    phase = states[index]
+                // The state choices open the app's TranscriberActionPanel as a radio list with the
+                // current state checked, under the visible "Preview state" trigger label.
+                TranscriberMenuTrigger(
+                    itemID: "notch.preview.state",
+                    title: NotchInstructionLogic.previewTriggerLabel,
+                    sections: [TranscriberActionSection(id: "preview-states", actions: NotchInstructionLogic.stateChoices.map { state in
+                        TranscriberAction(id: state, title: state, symbol: "circle",
+                                     mark: state == phase ? .on : .none) {
+                            phase = state
+                        }
+                    }, kind: .radio)],
+                    keepsSectionTitles: false,
+                    width: 225,
+                    help: NotchInstructionLogic.previewTriggerLabel,
+                    variant: .list,
+                    kind: .secondary
+                ) {
+                    HStack(spacing: TranscriberTheme.fixed.spacing8) {
+                        Text(NotchInstructionLogic.previewTriggerLabel)
+                        Spacer()
+                        TranscriberIcon(.caretDown, size: TranscriberTheme.fixed.glyphSmall)
+                    }
+                    .frame(width: 190)
                 }
-                .frame(width: 225)
+                .accessibilityIdentifier("notch.preview.trigger")
             }
+            // The stage keeps its top anchor and shrinks on a short display before the caption
+            // or Done can be lost.
             ZStack(alignment: .top) {
                 LinearGradient(colors: [Color(white: 0.24), Color(white: 0.12)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
                 VStack(spacing: 0) {
                     HStack(spacing: 0) {
                         Button { expanded.toggle() } label: {
-                            TranscriberStoredIcon(symbol: modeIcon, size: TranscriberTheme.glyphLarge)
+                            TranscriberStoredIcon(symbol: modeIcon, size: TranscriberTheme.fixed.glyphLarge)
                                 .frame(width: 110, height: 34)
                         }.help(expanded ? "Collapse instruction" : "Expand instruction")
                             .accessibilityLabel(expanded ? "Collapse instruction" : "Expand instruction")
@@ -81,7 +101,7 @@ struct NotchInstructionPreview: View {
                         HStack(spacing: 14) {
                             stateIcon
                             Button { expanded.toggle() } label: {
-                                TranscriberIcon(expanded ? .caretUp : .caretDown, size: TranscriberTheme.glyphSmall)
+                                TranscriberIcon(expanded ? .caretUp : .caretDown, size: TranscriberTheme.fixed.glyphSmall)
                             }.accessibilityLabel(expanded ? "Collapse instruction" : "Expand instruction")
                         }.frame(width: 78, height: 34)
                     }
@@ -98,17 +118,30 @@ struct NotchInstructionPreview: View {
                 .frame(maxWidth: .infinity, alignment: .top)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: expanded)
             }
-            .frame(height: 340)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .frame(height: stageHeight)
+            .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerLarge))
             Text("The panel stays centered beneath the visible bar. Collapsing it keeps the instruction.")
-                .font(TranscriberTheme.fixed.caption()).foregroundStyle(.secondary)
+                .font(TranscriberTheme.fixed.caption()).foregroundStyle(TranscriberTheme.textSecondary)
         }
-        .padding(24).frame(width: 700)
+        .padding(TranscriberTheme.fixed.spacing24).frame(width: 700)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background {
+            GeometryReader { proxy in
+                Color.clear
+                    .onAppear { resizeStage(available: proxy.size.height) }
+                    .onChange(of: proxy.size.height) { _, newValue in resizeStage(available: newValue) }
+            }
+        }
         .tint(accent)
         .onChange(of: mode) { _, _ in response = nil; showContext = false }
         .onChange(of: phase) { _, _ in response = nil }
         // The shared segmented switch and button styles read this to stay at actual size.
         .environment(\.transcriberZoomExempt, true)
+    }
+
+    private func resizeStage(available: CGFloat) {
+        let height = NotchInstructionLogic.previewStageHeight(availableHeight: available)
+        if abs(height - stageHeight) > 0.5 { stageHeight = height }
     }
 
     @ViewBuilder private var stateIcon: some View {
@@ -122,7 +155,7 @@ struct NotchInstructionPreview: View {
         } else if phase == "Working" {
             ProgressView().controlSize(.small).tint(accent).accessibilityLabel("Processing")
         } else {
-            TranscriberIcon(phase == "Complete" ? .record : .chatCircleDots, size: TranscriberTheme.glyphSmall, weight: phase == "Complete" ? .state : .line, badge: phase == "Complete" ? .none : .warning, label: phase)
+            TranscriberIcon(phase == "Complete" ? .record : .chatCircleDots, size: TranscriberTheme.fixed.glyphSmall, weight: phase == "Complete" ? .state : .line, badge: phase == "Complete" ? .none : .warning, label: phase)
                 .foregroundStyle(accent)
         }
     }
@@ -152,19 +185,19 @@ struct NotchInstructionPreview: View {
                         .font(TranscriberTheme.fixed.callout()).foregroundStyle(.white.opacity(0.65)).padding(.top, 8)
                 }.font(TranscriberTheme.fixed.callout()).tint(accent)
             } else {
-                Divider().overlay(.white.opacity(0.1))
+                TranscriberDivider(tone: .surface)
                 HStack(spacing: 10) {
                     if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") {
                         Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
                             .resizable().frame(width: 24, height: 24)
-                    } else { TranscriberIcon(.calendarBlank, size: TranscriberTheme.glyphMedium).foregroundStyle(accent) }
+                    } else { TranscriberIcon(.calendarBlank, size: TranscriberTheme.fixed.glyphMedium).foregroundStyle(accent) }
                     Text("Opening Calendar").font(TranscriberTheme.fixed.callout())
                 }
             }
             if phase == "Needs approval" {
-                Divider().overlay(.white.opacity(0.1))
+                TranscriberDivider(tone: .surface)
                 HStack {
-                    TranscriberIcon(.chatCircleDots, size: TranscriberTheme.glyphMedium, badge: .warning).foregroundStyle(accent)
+                    TranscriberIcon(.chatCircleDots, size: TranscriberTheme.fixed.glyphMedium, badge: .warning).foregroundStyle(accent)
                     Text(response ?? (mode == "Quill" ? "Replace selected text?" : "Create this event?"))
                         .font(TranscriberTheme.fixed.callout())
                     Spacer()
