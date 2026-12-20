@@ -55,13 +55,13 @@ The page's Import opens a JSON file panel and reports added, updated and skipped
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meeting-templates-manager-view.swift` | Handler | line 52: MeetingTemplatesManagerView draws the list, the editor and the file panels |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4427: createCustomMeetingTemplate stores a new custom template |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4435: createCustomMeetingTemplate stores a new custom template |
 | `transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift` | Handler | line 425: TemplatesPage draws the list, detail, editor, preview, file panels and banners |
 | `transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift` | Handler | line 14: MeetingTemplatesPageLogic holds the pure duplicate, reorder, dirty, validation, selection, list order, heading and copy helpers |
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-form-parts.swift` | Handler | Shared form section header, callout, insert tag group and popover title |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift` | Handler | TranscriberMenuButton opens the Menu panel from a primary click for Start from a starter |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4493: duplicateCustomMeetingTemplate and the move helpers update the custom template array |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7020: showMeetingTemplatesManager selects the Templates destination |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4501: duplicateCustomMeetingTemplate and the move helpers update the custom template array |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7028: showMeetingTemplatesManager selects the Templates destination |
 | `transcriber-native/sources/transcriber-native-app/meeting-template-file-operations.swift` | Handler | Runs the import and export tasks and reports the result |
 | `transcriber-native/sources/transcriber-native-app/sidebar-order.swift` | Handler | line 12: SidebarOrder places Templates under Library beside Meetings |
 | `transcriber-native/sources/transcriber-native-app/meeting-templates-manager-view.swift` | Handler | line 52: MeetingTemplatesManagerView remains the Chat skill editor sheet |

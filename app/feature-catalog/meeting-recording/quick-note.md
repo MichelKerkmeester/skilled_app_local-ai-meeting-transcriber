@@ -33,7 +33,7 @@ The person presses Command-N on the "Meetings" list, picks "New meeting" in the 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 8960: startQuickNoteMeeting starts a meeting titled Meeting |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 8968: startQuickNoteMeeting starts a meeting titled Meeting |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | The "New meeting" action passes the selected folder to startQuickNoteMeeting |
 | `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | createLiveMeeting inserts the live meeting row |
 

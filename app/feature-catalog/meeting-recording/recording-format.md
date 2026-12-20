@@ -54,9 +54,9 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 | `transcriber-native/sources/transcriber-native-app/meeting-recording-transcriber.swift` | Shared | line 152: DiarizationPCMWindowReader averages or picks a channel before resampling |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2192: meetingRecordingFileFormat stores the choice and defaults to wav |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 3015: resolvedMeetingRecordingFileFormat resolves the stored value |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | line 708: recording_format exposes the format menu |
+| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | line 732: recording_format exposes the format menu |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 3353: settingsRow renders the "Recording format" menu |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 11107: persistTemporaryRecordingAsync receives the resolved format on the stop path |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 11115: persistTemporaryRecordingAsync receives the resolved format on the stop path |
 
 ### Validation And Tests
 

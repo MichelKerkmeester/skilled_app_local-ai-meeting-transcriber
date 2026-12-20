@@ -221,7 +221,7 @@ struct AboutView: View {
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    if block.title == "Update check failed" {
+                    if block.showsUpdateFallback {
                         Text("\(Self.menuBarUpdateGuidance) to try again.")
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
