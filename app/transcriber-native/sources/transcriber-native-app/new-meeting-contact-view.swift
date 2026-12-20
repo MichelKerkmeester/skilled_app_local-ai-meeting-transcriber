@@ -34,7 +34,7 @@ struct NewMeetingContactView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            VStack(alignment: .leading, spacing: rem(4)) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Text(NewMeetingContactCopy.title)
                     .font(TranscriberTheme.title2())
                 Text(NewMeetingContactCopy.detail)
@@ -72,7 +72,7 @@ struct NewMeetingContactView: View {
                     save()
                 } label: {
                     Text(NewMeetingContactCopy.save)
-                        .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                        .font(TranscriberTheme.captionSemibold())
                         .padding(.horizontal, TranscriberTheme.spacing12)
                         .frame(minHeight: rem(28))
                 }

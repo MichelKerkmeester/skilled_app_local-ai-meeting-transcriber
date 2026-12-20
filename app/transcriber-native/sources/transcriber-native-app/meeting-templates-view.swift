@@ -1372,7 +1372,7 @@ struct TemplatesPage: View {
     private func readOnlyText(_ text: String, design: Font.Design,
                               chrome: MeetingTemplatesPageLogic.StarterBlockChrome) -> some View {
         let content = Text(text)
-            .font(TranscriberTheme.font(size: 12, design: design))
+            .font(TranscriberTheme.font(size: TemplatesViewMetrics.readOnlyTextSize, design: design))
             .foregroundStyle(TranscriberTheme.textPrimary)
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
@@ -1654,7 +1654,7 @@ struct TemplatesPage: View {
                 help: MeetingTemplatesPageLogic.layoutHelp(hasLayout: normalizedSkeleton != nil)
             )
 
-            VStack(alignment: .leading, spacing: rem(6)) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                 TranscriberTagGroup(
                     title: "Filled by the app",
                     tags: placeholderTags(MeetingTemplatePlaceholder.appFilled),

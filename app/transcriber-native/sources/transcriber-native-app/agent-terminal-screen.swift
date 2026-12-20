@@ -350,9 +350,9 @@ struct AgentTerminalSetupView: View {
     }
 
     private func rowText(title: String, detail: String?, value: RowValue) -> some View {
-        VStack(alignment: .leading, spacing: rem(2)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
             Text(title)
-                .font(TranscriberTheme.font(size: 14, weight: .semibold))
+                .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
             if let detail, !detail.isEmpty {
                 Text(detail)
@@ -362,7 +362,7 @@ struct AgentTerminalSetupView: View {
             }
             if case .path(let path) = value {
                 pathLabel(path)
-                    .padding(.top, rem(2))
+                    .padding(.top, TranscriberTheme.spacing2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -377,7 +377,7 @@ struct AgentTerminalSetupView: View {
                 .foregroundStyle(TranscriberTheme.textTertiary)
         } else {
             Text((path as NSString).abbreviatingWithTildeInPath)
-                .font(TranscriberTheme.font(size: 12, design: .monospaced))
+                .font(TranscriberTheme.font(size: AgentTerminalScreenMetrics.pathFontSize, design: .monospaced))
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -399,7 +399,7 @@ struct AgentTerminalSetupView: View {
 
     private func actionLabel(_ title: String) -> some View {
         Text(title)
-            .font(TranscriberTheme.font(size: 12, weight: .medium))
+            .font(TranscriberTheme.captionMedium())
             .lineLimit(1)
             .padding(.horizontal, TranscriberTheme.spacing12)
             .frame(width: Self.actionWidth, height: rem(28))
@@ -436,10 +436,10 @@ struct AgentTerminalSetupView: View {
     private var startSection: some View {
         VStack(spacing: TranscriberTheme.spacing8) {
             Button(action: onStart) {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: TranscriberTheme.spacing6) {
                     TranscriberIcon(.play, size: TranscriberTheme.glyphSmall, weight: .state)
                     Text("Start shell")
-                        .font(TranscriberTheme.font(size: 14, weight: .medium))
+                        .font(TranscriberTheme.bodyMedium())
                 }
                 .padding(.horizontal, TranscriberTheme.spacing24)
                 .frame(minWidth: rem(128), minHeight: rem(36))
@@ -476,10 +476,10 @@ struct AgentTerminalExitedBar: View {
                 .truncationMode(.tail)
             Spacer(minLength: TranscriberTheme.spacing12)
             Button(action: onRestart) {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: TranscriberTheme.spacing6) {
                     TranscriberIcon(.arrowClockwise, size: TranscriberTheme.glyphSmall)
                     Text("Restart")
-                        .font(TranscriberTheme.font(size: 12, weight: .medium))
+                        .font(TranscriberTheme.captionMedium())
                 }
                 .padding(.horizontal, TranscriberTheme.spacing12)
                 .frame(height: rem(28))

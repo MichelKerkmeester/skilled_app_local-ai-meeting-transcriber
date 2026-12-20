@@ -543,9 +543,9 @@ private extension View {
     func playerChrome(_ active: Bool) -> some View {
         if active {
             self
-                .padding(.leading, rem(8))
-                .padding(.trailing, rem(12))
-                .padding(.vertical, rem(6))
+                .padding(.leading, TranscriberTheme.spacing8)
+                .padding(.trailing, TranscriberTheme.spacing12)
+                .padding(.vertical, TranscriberTheme.spacing6)
                 .background(TranscriberTheme.backgroundRaised)
                 .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
                 .overlay(

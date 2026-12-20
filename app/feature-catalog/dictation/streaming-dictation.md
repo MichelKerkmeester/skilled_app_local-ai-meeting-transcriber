@@ -36,7 +36,7 @@ The controller types only the new part of each update. `receiveNemotronStreaming
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/streaming-dictation-controller.swift` | Handler | line 29: StreamingDictationController records audio, transcribes chunks and reports the accumulated transcript |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 14816: receiveNemotronStreamingPartial types the new delta and startNemotronStreamingAsync builds the controller |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 14817: receiveNemotronStreamingPartial types the new delta and startNemotronStreamingAsync builds the controller |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | Lists nemotron35Multilingual as the streaming backend with the label "Nemotron 3.5 Multilingual" |
 | `transcriber-native/sources/transcriber-native-app/dictation-provider.swift` | Shared | Restricts the streaming path to the local provider |
 | `transcriber-native/sources/transcriber-native-app/paste-controller.swift` | Shared | typeText posts the text as keyboard events |

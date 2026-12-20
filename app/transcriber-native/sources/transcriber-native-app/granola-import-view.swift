@@ -88,7 +88,7 @@ struct GranolaImportView: View {
                     if index > 0 {
                         TranscriberDivider(tone: .surface)
                     }
-                    HStack(alignment: .center, spacing: rem(14)) {
+                    HStack(alignment: .center, spacing: TranscriberTheme.spacing12 + TranscriberTheme.spacing2) {
                         Text("\(index + 1)")
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textPrimary)
@@ -98,7 +98,7 @@ struct GranolaImportView: View {
                                 Circle().strokeBorder(TranscriberTheme.listIron, lineWidth: 1)
                             }
                             .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: rem(3)) {
+                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4 - TranscriberTheme.hairline) {
                             Text(step.title)
                                 .font(TranscriberTheme.headline())
                                 .foregroundStyle(TranscriberTheme.textPrimary)
@@ -125,7 +125,7 @@ struct GranolaImportView: View {
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(Array(records.prefix(50).enumerated()), id: \.offset) { _, record in
-                    VStack(alignment: .leading, spacing: rem(4)) {
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                         Text(record.title.isEmpty ? "Untitled document" : record.title)
                             .font(TranscriberTheme.headline())
                             .foregroundStyle(TranscriberTheme.textPrimary)

@@ -53,13 +53,13 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-icon.swift` | Shared | line 142: TranscriberGlyphImage returns a template NSImage for literal and stored names |
 | `transcriber-native/sources/transcriber-native-app/transcriber-glyph-translation.swift` | Shared | line 9: TranscriberGlyphDescriptor holds the translated name, weight and badge |
 | `transcriber-native/sources/transcriber-native-app/transcriber-glyph-translation.swift` | Shared | line 25: TranscriberGlyphTranslation maps 255 SF names to their Phosphor descriptors |
-| `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | line 147: glyphSmall starts the four Phosphor glyph size roles |
-| `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | line 153: glyphWeightLine starts the three fixed glyph weights |
+| `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | line 150: glyphSmall starts the four Phosphor glyph size roles |
+| `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | line 156: glyphWeightLine starts the three fixed glyph weights |
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-empty-state.swift` | Shared | line 8: TranscriberEmptyState draws its symbol at the display glyph through the translator |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 592: TranscriberActionRow routes TranscriberAction.symbol through TranscriberStoredIcon |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 560: TranscriberActionRow routes TranscriberAction.symbol through TranscriberStoredIcon |
 | `transcriber-native/sources/transcriber-native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer.make translates the stored menu bar choice to an 18 point template |
 | `transcriber-native/sources/transcriber-native-app/about-acknowledgements.swift` | Shared | line 28: AboutAcknowledgement lists Phosphor Icons with its MIT notice |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 219: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
+| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 223: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
 
 ### Validation And Tests
 

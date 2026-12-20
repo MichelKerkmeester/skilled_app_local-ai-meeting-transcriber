@@ -124,7 +124,7 @@ struct TranscriptCleanupPromptsManagerView: View {
 
     private var header: some View {
         HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: rem(4)) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Text(TranscriptCleanupPromptsManagerLogic.title)
                     .font(TranscriberTheme.title2())
                     .foregroundStyle(TranscriberTheme.textPrimary)
@@ -237,7 +237,7 @@ struct TranscriptCleanupPromptsManagerView: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: TranscriberTheme.spacing6) {
                     TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.accentText)
                     Text(name)
@@ -245,10 +245,10 @@ struct TranscriptCleanupPromptsManagerView: View {
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     if isActive {
                         Text("Active")
-                            .font(TranscriberTheme.font(size: 11, weight: .semibold))
+                            .font(TranscriberTheme.sectionHeading())
                             .foregroundStyle(TranscriberTheme.accentText)
-                            .padding(.horizontal, rem(6))
-                            .padding(.vertical, rem(2))
+                            .padding(.horizontal, TranscriberTheme.spacing6)
+                            .padding(.vertical, TranscriberTheme.spacing2)
                             .background(TranscriberTheme.accentSubtle)
                             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                     }
@@ -280,7 +280,7 @@ struct TranscriptCleanupPromptsManagerView: View {
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textPrimary)
 
-            VStack(alignment: .leading, spacing: rem(6)) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                 Text("Name")
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
@@ -301,12 +301,12 @@ struct TranscriptCleanupPromptsManagerView: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: rem(6)) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                 Text("Prompt")
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 TextEditor(text: $draftPrompt)
-                    .font(.system(size: rem(12), design: .monospaced))
+                    .font(TranscriberTheme.font(size: TranscriptCleanupPromptsMetrics.promptEditorFontSize, design: .monospaced))
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .scrollContentBackground(.hidden)
                     .frame(minHeight: rem(180))
@@ -459,16 +459,24 @@ struct TranscriptCleanupPromptsManagerView: View {
     ) -> some View {
         let style: TranscriberButtonStyle.Kind = role == .destructive ? .destructiveTinted : kind
         return Button(role: role, action: action) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 if let systemImage {
                     TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
                 }
                 Text(title)
-                    .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                    .font(TranscriberTheme.captionSemibold())
             }
             .padding(.horizontal, TranscriberTheme.spacing12)
             .frame(height: rem(28))
         }
         .buttonStyle(.transcriber(style))
     }
+}
+
+// MARK: - 4. TRANSCRIPT CLEANUP PROMPTS MANAGER METRICS
+/// The prompt editor's monospaced size and badge spacing, in unzoomed points for the theme to scale.
+private enum TranscriptCleanupPromptsMetrics {
+    static let promptEditorFontSize: CGFloat = 12
+
+    static var activeBadgeVerticalInset: CGFloat { rem(2) }
 }

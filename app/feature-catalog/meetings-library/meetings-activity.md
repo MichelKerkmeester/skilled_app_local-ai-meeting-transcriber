@@ -43,16 +43,16 @@ The search bar is the shared `TranscriberSearchBar`: only the caret on focus, no
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/activity-feed-view.swift` | Handler | line 16: ActivityFeedView declares the search row, the figure line, the day-grouped rows and the bar content |
+| `transcriber-native/sources/transcriber-native-app/activity-feed-view.swift` | Handler | line 17: ActivityFeedView declares the search row, the figure line, the day-grouped rows and the bar content |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 589: scopeMenu lists the activity scopes beside the folders and sources |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 869: MeetingsActivityScope names the scopes and the activity each asks the store for |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 908: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 930: MeetingsActivityScope names the scopes and the activity each asks the store for |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 969: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
 | `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 11: DashboardTab.restored opens Meetings for a stored or typed Timeline name |
 | `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 14: ActivityShortcuts names the list keys |
 | `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 72: ActivityListLogic builds one row per activity and groups rows by day |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 330: ActivityActionLogic lists the actions of a row |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 403: ActivityKeyLogic routes the list keys |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 450: ActivityStatsLogic writes the figures of the gray line |
+| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 332: ActivityActionLogic lists the actions of a row |
+| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 405: ActivityKeyLogic routes the list keys |
+| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 452: ActivityStatsLogic writes the figures of the gray line |
 | `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 510: ActivityNotice picks the notice of the action bar |
 | `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 18: ActivityListModel keeps the selection, the panel, the toast and the delete confirmation |
 | `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 144: ActivityRowView draws one row and its details |

@@ -258,7 +258,7 @@ struct IPhoneBridgeCard: View {
     }
 
     private var compactCard: some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: TranscriberTheme.spacing6) {
             RotatingSyncIcon(
                 systemName: bridgeIcon,
                 isAnimating: bridgeSyncIconIsAnimating,
@@ -274,7 +274,7 @@ struct IPhoneBridgeCard: View {
                 .help(bridgeSubtitle)
             Button(buttonTitle, action: primaryAction)
                 .buttonStyle(.transcriber(.quiet))
-                .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                .font(TranscriberTheme.captionSemibold())
                 .fixedSize()
                 .disabled(actionDisabled)
                 .help(buttonHelp)
@@ -295,7 +295,7 @@ struct IPhoneBridgeCard: View {
             .foregroundStyle(bridgeIconColor)
             .frame(width: rem(28))
 
-            VStack(alignment: .leading, spacing: rem(2)) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                 Text(bridgeTitle)
                     .font(TranscriberTheme.body())
                     .foregroundStyle(TranscriberTheme.textPrimary)
@@ -308,7 +308,7 @@ struct IPhoneBridgeCard: View {
             Spacer(minLength: TranscriberTheme.spacing12)
 
             Button(action: primaryAction) {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: TranscriberTheme.spacing6) {
                     Text(buttonTitle)
                     RotatingSyncIcon(
                         systemName: buttonIcon,
@@ -316,9 +316,9 @@ struct IPhoneBridgeCard: View {
                         size: TranscriberTheme.glyphSmall
                     )
                 }
-                .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                .font(TranscriberTheme.captionSemibold())
                 .foregroundStyle(TranscriberTheme.accentText)
-                .padding(.horizontal, rem(12))
+                .padding(.horizontal, TranscriberTheme.spacing12)
                 .frame(height: rem(28))
                 .background(TranscriberTheme.accentSubtle)
                 .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
@@ -680,7 +680,7 @@ struct IPhoneBridgeQRCodeSheet: View {
                         }
                     } label: {
                         Text(didCopySetupLink ? "Copied!" : "Copy setup link")
-                            .font(TranscriberTheme.font(size: 12, weight: .semibold))
+                            .font(TranscriberTheme.captionSemibold())
                             .padding(.horizontal, TranscriberTheme.spacing12)
                             .frame(minHeight: rem(28))
                     }

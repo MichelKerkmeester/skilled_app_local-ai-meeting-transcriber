@@ -49,13 +49,13 @@ The page adapts to the 740 point narrow layout: the period control sits beside O
 | `transcriber-native/sources/transcriber-native-app/insights-view.swift` | Handler | line 372: InsightsView declares the screen, its page logic, header, totals, chart, streaks, breakdowns, words and first-dictation state |
 | `transcriber-native/sources/transcriber-native-app/insights-share-view.swift` | Handler | line 89: InsightsShareRenderer draws the local aggregate PNG and the file writer saves it |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the origin tab |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 3430: insightsSnapshot builds the totals, meeting type usage, first dictation and word rankings |
-| `transcriber-native/sources/transcriber-core/storage-models.swift` | Shared | line 946: InsightsSnapshot, `InsightsTotals`, `InsightsFirstDictation` and `InsightsRange` define the snapshot |
-| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | line 699: InsightsView renders the screen for the Insights tab and wires the Ask and Open Dictations routes |
+| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 3475: insightsSnapshot builds the totals, meeting type usage, first dictation and word rankings |
+| `transcriber-native/sources/transcriber-core/storage-models.swift` | Shared | line 957: InsightsSnapshot, `InsightsTotals`, `InsightsFirstDictation` and `InsightsRange` define the snapshot |
+| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | line 708: InsightsView renders the screen for the Insights tab and wires the Ask and Open Dictations routes |
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stat-strip.swift` | Design system | line 58: TranscriberStatStrip draws the period cells and the inline All time row |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-bar-chart.swift` | Design system | line 219: TranscriberBarChart and `TranscriberBarChartLogic` draw Daily activity |
 | `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-calendar-heatmap.swift` | Design system | line 194: TranscriberCalendarHeatmap and `TranscriberCalendarHeatmapLogic` draw Dictation streaks |
-| `transcriber-native/sources/transcriber-native-app/insights-view.swift` | Handler | line 10: InsightsView declares the screen and its panels |
+| `transcriber-native/sources/transcriber-native-app/insights-view.swift` | Handler | line 372: InsightsView declares the screen and its panels |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the previous tab |
 | `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | `insightsSnapshot` builds totals, daily activity, streaks and top words |
 | `transcriber-native/sources/transcriber-core/storage-models.swift` | Shared | `InsightsSnapshot` and `InsightsRange` define the snapshot |

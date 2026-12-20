@@ -62,20 +62,20 @@ struct SearchResultsView: View {
         Button {
             TranscriberMotion.perform { selectedTab = tab }
         } label: {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: TranscriberTheme.spacing6) {
                 Text(tab.rawValue)
-                    .font(TranscriberTheme.font(size: 13, weight: .regular))
+                    .font(TranscriberTheme.callout())
                     .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                 Text("\(count)")
-                    .font(TranscriberTheme.font(size: 11, weight: .medium))
+                    .font(TranscriberTheme.metadata())
                     .foregroundStyle(isSelected ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
-                    .padding(.horizontal, rem(6))
-                    .padding(.vertical, rem(2))
+                    .padding(.horizontal, TranscriberTheme.spacing6)
+                    .padding(.vertical, TranscriberTheme.spacing2)
                     .background(isSelected ? TranscriberTheme.accentSubtle : TranscriberTheme.backgroundRaised)
                     .clipShape(Capsule())
             }
-            .padding(.horizontal, rem(12))
-            .padding(.vertical, rem(8))
+            .padding(.horizontal, TranscriberTheme.spacing12)
+            .padding(.vertical, TranscriberTheme.spacing8)
             .background(isSelected ? TranscriberTheme.backgroundHover : Color.clear)
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             // An unselected tab has a clear fill, which would leave its padding unclickable.
@@ -166,7 +166,7 @@ private struct SearchDictationRow: View {
     var body: some View {
         let terms = TranscriberSearchHighlightLogic.terms(in: query)
         HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
-            VStack(alignment: .leading, spacing: rem(4)) {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Text(MeetingBrowserLogic.formatStartTime(record.timestamp))
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
@@ -187,7 +187,7 @@ private struct SearchDictationRow: View {
                 )
             }
 
-            HStack(spacing: rem(2)) {
+            HStack(spacing: TranscriberTheme.spacing2) {
                 if record.computerUseTrace != nil, let onCopyTrace {
                     Button(action: onCopyTrace) {
                         TranscriberIcon(.clipboardText, size: TranscriberTheme.glyphSmall)
@@ -232,7 +232,7 @@ private struct SearchMeetingRow: View {
 
     var body: some View {
         let terms = TranscriberSearchHighlightLogic.terms(in: query)
-        VStack(alignment: .leading, spacing: rem(4)) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             Text(TranscriberSearchHighlightLogic.attributed(record.title, terms: terms, font: TranscriberTheme.headline()))
                 .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)

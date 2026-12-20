@@ -49,7 +49,7 @@ With recording off, the page centers "Record a Vidshot" and its narration subtit
 |---|---|---|
 | `transcriber-native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the Vidshots blocker states, central ready Start, action panel commands and picker Escape |
 | `transcriber-native/sources/transcriber-native-app/feedback-capture-view.swift` | Handler | line 11: FeedbackCaptureView renders one capture and its copy and delete actions |
-| `transcriber-native/sources/transcriber-native-app/activity-feed-view.swift` | Handler | line 524: VidshotsPage lists captures by day and opens the selected detail |
+| `transcriber-native/sources/transcriber-native-app/activity-feed-view.swift` | Handler | line 526: VidshotsPage lists captures by day and opens the selected detail |
 | `transcriber-native/sources/transcriber-native-app/feedback-capture-window-controller.swift` | Handler | line 9: FeedbackCaptureWindowController opens the view in the "Vidshot captures" window |
 | `transcriber-native/sources/transcriber-native-app/feedback-capture-controller.swift` | Handler | line 356: reload loads the records that the list and picker show |
 

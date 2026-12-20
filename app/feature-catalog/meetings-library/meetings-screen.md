@@ -51,20 +51,20 @@ A pristine library with no meetings, query or filter merges the results and prev
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the pristine Meetings pane and the compact rail decisions |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2417: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2568: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 349: MeetingsView builds the path header, the search row, the figures line, the rows, the detail pane and the action bar |
 | `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 556: statsLine draws the figures, the Privacy switch, the date menu and the privacy note |
-| `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 380: PrivacyStatlineControl binds the Privacy switch to `private_mode` |
-| `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 412: StatlineDateMenu draws the date menu at the end of the gray line |
+| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stats-line.swift` | Shared | line 76: TranscriberPrivacyControl binds the Privacy switch to `private_mode` |
+| `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 398: StatlineDateMenu draws the date menu at the end of the gray line |
 | `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic orders the selection and builds each row's accessories |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 585: MeetingsDetailPane draws the pane that follows the selection |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 484: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 786: copySummary puts the text on the pasteboard and names it in the action bar |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2477: TranscriberListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1803: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2263: sections groups the rows by day, or by week and month inside a folder |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-list-row.swift` | Shared | line 106: TranscriberListRow draws the one-line row with its accessories and selection plate |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stats-line.swift` | Shared | line 68: TranscriberPrivacyControl binds the Privacy switch to `private_mode` |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 566: MeetingsDetailPane draws the pane that follows the selection |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 520: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 803: copySummary puts the text on the pasteboard and names it in the action bar |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2580: TranscriberListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
+| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1890: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
+| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2411: sections groups the rows by day, or by week and month inside a folder |
+| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-list-row.swift` | Shared | line 138: TranscriberListRow draws the one-line row with its accessories and selection plate |
+| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stats-line.swift` | Shared | line 76: TranscriberPrivacyControl binds the Privacy switch to `private_mode` |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |
 
 ### Validation And Tests

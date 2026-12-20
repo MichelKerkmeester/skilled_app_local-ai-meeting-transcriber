@@ -1281,27 +1281,27 @@ private struct InsightsLoadingStatus: View {
 
     var body: some View {
         TranscriberCard(style: .raised, inset: rem(16)) {
-            HStack(spacing: rem(16)) {
+            HStack(spacing: TranscriberTheme.spacing16) {
                 ProgressView()
                     .controlSize(TranscriberTheme.controlSize(.small))
                     .tint(TranscriberTheme.accent)
-                VStack(alignment: .leading, spacing: rem(4)) {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                     Text("Building your Insights")
-                        .font(TranscriberTheme.font(size: 14, weight: .semibold))
+                        .font(TranscriberTheme.headline())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     ZStack(alignment: .leading) {
                         Text(InsightsLoadingCopy.messages[messageIndex])
                             .id(messageIndex)
                             .transition(.opacity)
                     }
-                    .font(TranscriberTheme.font(size: 12, weight: .medium))
+                    .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 }
                 Spacer()
                 TranscriberIcon(.shieldCheck, size: TranscriberTheme.glyphLarge, weight: .state)
                     .foregroundStyle(TranscriberTheme.accentText)
             }
-            .padding(.horizontal, rem(4))
+            .padding(.horizontal, TranscriberTheme.spacing4)
         }
         .task {
             guard !reduceMotion else { return }

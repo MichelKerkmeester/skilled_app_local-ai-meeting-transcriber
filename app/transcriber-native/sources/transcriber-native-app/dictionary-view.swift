@@ -562,7 +562,7 @@ struct DictionaryView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                 Text(DictionarySuggestionCopy.label)
-                    .font(TranscriberTheme.font(size: 12))
+                    .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .lineLimit(1)
                 Text(DictionarySuggestionCopy.description)
