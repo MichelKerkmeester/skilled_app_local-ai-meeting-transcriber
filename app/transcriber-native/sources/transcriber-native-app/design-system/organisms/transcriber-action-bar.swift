@@ -24,6 +24,12 @@ struct TranscriberActionBar: View {
     var secondaryLabel: String? = nil
     var secondaryShortcut: TranscriberShortcut? = nil
     var onSecondary: () -> Void = {}
+    /// A local saved status after the title, such as "Saved on this Mac" with its check glyph.
+    var savedStatus: String? = nil
+    /// False while the saved status still says saving, so the check glyph follows the readback.
+    var savedStatusShowsCheck = true
+    /// The ink of the standing key hint, primary when the hint is the footer's main copying action.
+    var hintInk: Color = TranscriberTheme.textTertiary
     var primaryLabel: String? = nil
     var onPrimary: () -> Void = {}
     var onAsk: (() -> Void)? = nil
@@ -72,10 +78,25 @@ struct TranscriberActionBar: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
+                if let savedStatus {
+                    HStack(spacing: rem(TranscriberTheme.spacing4)) {
+                        if savedStatusShowsCheck {
+                            TranscriberIcon(.check, size: rem(NotesEditorMetrics.savedStatusGlyphSize))
+                                .foregroundStyle(TranscriberTheme.textTertiary)
+                        }
+                        Text(savedStatus)
+                            .font(TranscriberTheme.font(size: NotesEditorMetrics.savedStatusSize))
+                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .lineLimit(1)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(savedStatus)
+                    .accessibilityIdentifier("action-bar-saved-status")
+                }
             }
             Spacer(minLength: rem(8))
             if !compact, let hintLabel, let hintShortcut {
-                barButton(hintLabel, shortcut: hintShortcut, ink: TranscriberTheme.textTertiary, action: onHint)
+                barButton(hintLabel, shortcut: hintShortcut, ink: hintInk, action: onHint)
                 barDivider
             }
             if let secondaryLabel, let secondaryShortcut {

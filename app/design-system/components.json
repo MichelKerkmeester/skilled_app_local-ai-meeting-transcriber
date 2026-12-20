@@ -810,7 +810,9 @@
     "TranscriberActionPanelLogic",
     "TranscriberMenuPanelModel",
     "TranscriberMenuPanelLayout",
-    "TranscriberTypeToSelect"
+    "TranscriberTypeToSelect",
+    "TranscriberBlockActionMenu",
+    "TranscriberSlashInserterModel"
    ],
    "readme": "README.md#component-pages",
    "html": "transcriber-design-system.html#action-panel",
@@ -1926,6 +1928,94 @@
    "html": "transcriber-design-system.html#context-rail",
    "page": "components/context-rail/README.md",
    "gallery": "context-rail"
+  },
+  {
+   "name": "Notes toolbar",
+   "tier": 2,
+   "swiftType": "TranscriberNotesToolbar",
+   "file": "design-system/organisms/transcriber-notes-toolbar.swift",
+   "axes": [],
+   "slots": [
+    "undo",
+    "redo",
+    "block type",
+    "marks",
+    "block commands",
+    "overflow",
+    "improve",
+    "ask"
+   ],
+   "parts": [],
+   "model": [
+    "NotesToolbarModel",
+    "NotesToolbarCommand",
+    "NotesToolbarBlockType"
+   ],
+   "readme": "README.md#notes-toolbar",
+   "html": "transcriber-design-system.html#notes-toolbar",
+   "page": "components/notes-toolbar/README.md",
+   "gallery": "notes-toolbar"
+  },
+  {
+   "name": "Selection bubble",
+   "tier": 2,
+   "swiftType": "TranscriberSelectionBubble",
+   "file": "design-system/organisms/transcriber-selection-bubble.swift",
+   "axes": [],
+   "slots": [
+    "block type",
+    "marks",
+    "ask",
+    "skills"
+   ],
+   "parts": [],
+   "model": [
+    "SelectionBubbleModel",
+    "SelectionBubbleMark",
+    "SelectionBubbleSkill"
+   ],
+   "readme": "README.md#selection-bubble",
+   "html": "transcriber-design-system.html#selection-bubble",
+   "page": "components/selection-bubble/README.md",
+   "gallery": "selection-bubble"
+  },
+  {
+   "name": "Block handle",
+   "tier": 1,
+   "swiftType": "TranscriberBlockHandle",
+   "file": "design-system/molecules/transcriber-block-handle.swift",
+   "axes": [],
+   "slots": [
+    "insert",
+    "block actions"
+   ],
+   "parts": [],
+   "model": [
+    "NotesBlockHandleLogic"
+   ],
+   "readme": "README.md#block-handle",
+   "html": "transcriber-design-system.html#block-handle",
+   "page": "components/block-handle/README.md",
+   "gallery": "block-handle"
+  },
+  {
+   "name": "Page actions",
+   "tier": 1,
+   "swiftType": "TranscriberPageActions",
+   "file": "design-system/molecules/transcriber-page-actions.swift",
+   "axes": [],
+   "slots": [
+    "title",
+    "actions"
+   ],
+   "parts": [],
+   "model": [
+    "TranscriberPageAction"
+   ],
+   "readme": "README.md#page-actions",
+   "html": "transcriber-design-system.html#page-actions",
+   "page": "components/page-actions/README.md",
+   "gallery": "page-actions"
   }
  ],
  "internals": [

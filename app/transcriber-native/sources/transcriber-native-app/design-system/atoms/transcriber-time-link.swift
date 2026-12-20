@@ -44,14 +44,17 @@ struct TranscriberTimeLink: View {
     var action: (() -> Void)? = nil
     var isActive = false
     var showsGlyph = true
+    /// A compact notes chip: 22 points high with a small play glyph and 12 point time.
+    var isChip = false
     @FocusState private var isFocused: Bool
 
     init(time: String, verb: Verb = .play, isActive: Bool = false, showsGlyph: Bool = true,
-         action: (() -> Void)? = nil) {
+         isChip: Bool = false, action: (() -> Void)? = nil) {
         self.time = time
         self.verb = verb
         self.isActive = isActive
         self.showsGlyph = showsGlyph
+        self.isChip = isChip
         self.action = action
     }
 
@@ -85,19 +88,22 @@ struct TranscriberTimeLink: View {
     private var pill: some View {
         HStack(spacing: TranscriberTheme.spacing4) {
             if showsGlyph, action != nil {
-                TranscriberIcon(.play, size: rem(MeetingPageMetrics.timeLinkGlyphSize), weight: .state)
+                TranscriberIcon(.play, size: rem(isChip ? NotesEditorMetrics.timestampChipGlyphSize : MeetingPageMetrics.timeLinkGlyphSize),
+                           weight: .state)
                     .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
             }
             Text(time)
-                .font(TranscriberTheme.font(size: MeetingPageMetrics.timeLinkFontSize, weight: .medium))
+                .font(TranscriberTheme.font(size: isChip ? NotesEditorMetrics.timestampChipFontSize : MeetingPageMetrics.timeLinkFontSize,
+                                        weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                 .lineLimit(1)
         }
-        .padding(.horizontal, action == nil ? 0 : rem(MeetingPageMetrics.timeLinkPaddingX))
-        .padding(.vertical, action == nil ? 0 : rem(MeetingPageMetrics.timeLinkPaddingY))
+        .padding(.horizontal, action == nil ? 0 : rem(isChip ? NotesEditorMetrics.timestampChipPaddingX : MeetingPageMetrics.timeLinkPaddingX))
+        .padding(.vertical, action == nil || isChip ? 0 : rem(MeetingPageMetrics.timeLinkPaddingY))
+        .frame(height: isChip && action != nil ? rem(NotesEditorMetrics.chipHeight) : nil)
         .background(action == nil ? Color.clear : TranscriberTheme.surfacePrimary,
-                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                    in: RoundedRectangle(cornerRadius: rem(isChip ? NotesEditorMetrics.timestampChipCorner : TranscriberTheme.cornerSmall)))
         .contentShape(Rectangle())
     }
 }
