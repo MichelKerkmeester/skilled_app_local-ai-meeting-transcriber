@@ -414,6 +414,11 @@ struct TranscriberActionPanel: View {
     var placeholder: String = "Search actions…"
     /// One line under the list that names the panel's keys, as a command menu's footer does.
     var footer: String? = nil
+    /// A fixed footer of clickable actions, such as the slash list's New, Import and Manage controls.
+    var footerActions: AnyView? = nil
+    /// Whether the highlighted row carries the Return key hint. Lists whose header or footer already
+    /// names Return turn it off so the row keeps its own source value and chevron.
+    var showsRowReturnHint: Bool = true
     /// The panel's width in unzoomed points.
     var width: CGFloat = TranscriberListMetrics.actionPanelWidth
     /// A first-run tip above the list.
@@ -452,7 +457,8 @@ struct TranscriberActionPanel: View {
 
     // Reserve the footer inside the same height the anchored presenter uses for placement.
     private var listHeight: CGFloat {
-        let reserved = footer == nil ? 0 : TranscriberListMetrics.actionPanelFooterHeight + TranscriberListMetrics.actionPanelHairline
+        let hasFooter = footer != nil || footerActions != nil
+        let reserved = hasFooter ? TranscriberListMetrics.actionPanelFooterHeight + TranscriberListMetrics.actionPanelHairline : 0
         return rem(TranscriberActionPanelLogic.listHeight(
             maximumHeight: maximumHeight, showsFilterField: showsFilterField,
             hasBackRow: pageTitle != nil, hasPreview: preview != nil, footerReserved: reserved))
@@ -492,6 +498,7 @@ struct TranscriberActionPanel: View {
                 TranscriberActionPanelNoticeView(notice: notice) {
                     noticeDismissed = true
                     notice.onDismiss()
+                    queryFocused = true
                 }
             }
             ScrollViewReader { proxy in
@@ -524,6 +531,8 @@ struct TranscriberActionPanel: View {
                                         ForEach(section.actions) { action in
                                             TranscriberActionRow(action: action, isSelected: action.id == selectedID,
                                                             showsMarkColumn: showsMarkColumn,
+                                                            highlightQuery: query,
+                                                            showsReturnHint: showsRowReturnHint,
                                                             onHover: onHover.map { hover in { hover(action.id) } }) { onRun(action) }
                                                 .id(action.id)
                                         }
@@ -550,6 +559,8 @@ struct TranscriberActionPanel: View {
                                 ForEach(section.actions) { action in
                                     TranscriberActionRow(action: action, isSelected: action.id == selectedID,
                                                     showsMarkColumn: showsMarkColumn,
+                                                    highlightQuery: query,
+                                                    showsReturnHint: showsRowReturnHint,
                                                     onHover: onHover.map { hover in { hover(action.id) } }) { onRun(action) }
                                         .id(action.id)
                                 }
@@ -568,7 +579,11 @@ struct TranscriberActionPanel: View {
             if let preview {
                 TranscriberActionPanelPreview(title: preview.title, text: preview.text)
             }
-            if let footer {
+            if let footerActions {
+                Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
+                footerActions
+                    .frame(maxWidth: .infinity, minHeight: rem(TranscriberListMetrics.actionPanelFooterHeight), alignment: .leading)
+            } else if let footer {
                 Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
                 Text(keyHint(footer))
                     .font(TranscriberTheme.metadata())

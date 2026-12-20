@@ -69,6 +69,7 @@ struct TranscriberTokenTierTests {
             ("onAccent", TranscriberTheme.onAccent),
             ("toggleAccent", TranscriberTheme.toggleAccent),
             ("searchHighlight", TranscriberTheme.searchHighlight),
+            ("chatScrim", TranscriberTheme.chatScrim),
             ("chartGrid", TranscriberTheme.chartGrid),
             ("chartAxisLabel", TranscriberTheme.chartAxisLabel),
             ("chartCrosshair", TranscriberTheme.chartCrosshair),

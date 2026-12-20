@@ -2460,7 +2460,7 @@ extension MeetingDetailView {
                     hintInk: TranscriberTheme.textPrimary,
                     onAsk: { controller.showMeetingChatWindow() },
                     onActions: { togglePanel() },
-                    barHeight: rem(NotesEditorMetrics.actionFooterHeight)
+                    barHeight: NotesEditorMetrics.actionFooterHeight
                 )
             } else {
                 TranscriberActionBar(
@@ -2477,7 +2477,7 @@ extension MeetingDetailView {
                     hintInk: TranscriberTheme.textPrimary,
                     onAsk: { controller.showMeetingChatWindow() },
                     onActions: { togglePanel() },
-                    barHeight: rem(NotesEditorMetrics.actionFooterHeight)
+                    barHeight: NotesEditorMetrics.actionFooterHeight
                 )
             }
         } else {
@@ -2491,7 +2491,7 @@ extension MeetingDetailView {
                 onPrimary: { runPrimary(for: meeting) },
                 onAsk: { controller.showMeetingChatWindow() },
                 onActions: { togglePanel() },
-                barHeight: rem(NotesEditorMetrics.actionFooterHeight)
+                barHeight: NotesEditorMetrics.actionFooterHeight
             )
         }
     }

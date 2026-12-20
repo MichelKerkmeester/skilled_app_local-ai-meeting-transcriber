@@ -154,6 +154,10 @@ struct TranscriberListRow: View {
     var subtitleLine: String? = nil
     /// Words of a search to highlight on the secondary line.
     var subtitleLineHighlights: [String] = []
+    /// A secondary meta line under the title, as chat history rows show the message count and time.
+    var metaLine: String? = nil
+    /// Words of a search to highlight on the meta line.
+    var metaLineHighlights: [String] = []
     /// A fixed title column width, as a ranking breakdown row aligns its names above the meters.
     var titleColumnWidth: CGFloat? = nil
     /// Words of a search to highlight in the title, so a reader sees why a row came back.
@@ -172,6 +176,9 @@ struct TranscriberListRow: View {
     var titleInk: Color = TranscriberTheme.textPrimary
     /// The row's height in unzoomed points when a surface needs a taller row than the list default.
     var rowHeight: CGFloat? = nil
+    /// The title weight. Rows keep the shared medium default unless a surface such as the chat
+    /// history asks for the stronger semibold title.
+    var titleWeight: Font.Weight = .medium
     let isSelected: Bool
     var accessibilityHint: String = "Open"
     /// A static row shows its content without click, double-tap, hover or button actions, for a
@@ -241,7 +248,20 @@ struct TranscriberListRow: View {
             if let icon {
                 iconView(icon)
             }
-            if let subtitleLine {
+            if let metaLine, !metaLine.isEmpty {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                    titleText(String(title))
+                        .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: titleWeight))
+                        .foregroundStyle(titleInk)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    metaText(metaLine)
+                        .font(TranscriberTheme.metadata())
+                        .foregroundStyle(TranscriberTheme.listAsh)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+            } else if let subtitleLine {
                 // The title claims its width first in the title-first form, so the faces collapse
                 // and the secondary accessories give way before the title truncates.
                 stackedTitle(String(title), subtitle: subtitleLine)
@@ -252,7 +272,7 @@ struct TranscriberListRow: View {
                         ? TranscriberListMetrics.stackedTitleSize
                         : (titleColumnWidth == nil ? TranscriberListMetrics.titleSize : TranscriberListMetrics.titleColumnSize)
                     titleText(String(title), size: size)
-                        .font(TranscriberTheme.font(size: size, weight: .medium))
+                        .font(TranscriberTheme.font(size: size, weight: titleWeight))
                         .foregroundStyle(titleInk)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -267,7 +287,7 @@ struct TranscriberListRow: View {
             } else {
                 titleText(String(title), size: titleColumnWidth == nil ? TranscriberListMetrics.titleSize : TranscriberListMetrics.titleColumnSize)
                     .font(TranscriberTheme.font(size: titleColumnWidth == nil ? TranscriberListMetrics.titleSize : TranscriberListMetrics.titleColumnSize,
-                                          weight: .medium))
+                                          weight: titleWeight))
                     .foregroundStyle(titleInk)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -308,6 +328,7 @@ struct TranscriberListRow: View {
             .layoutPriority(1)
         }
         .padding(.horizontal, rem(10))
+        .padding(.vertical, metaLine == nil ? 0 : TranscriberTheme.spacing4)
         .frame(maxWidth: .infinity,
                minHeight: rem(rowHeight ?? ((avatars == nil && subtitleLine == nil) ? TranscriberListMetrics.rowHeight : TranscriberListMetrics.avatarRowHeight)),
                alignment: .leading)
@@ -338,7 +359,7 @@ struct TranscriberListRow: View {
             }
             VStack(alignment: .leading, spacing: rem(TranscriberListMetrics.setupTextSpacing)) {
                 Text(title)
-                    .font(TranscriberTheme.font(size: TranscriberListMetrics.setupTitleSize, weight: .semibold))
+                    .font(TranscriberTheme.calloutSemibold())
                     .foregroundStyle(titleInk)
                     .lineLimit(1)
                 if let subtitle, !subtitle.isEmpty {
@@ -421,7 +442,7 @@ struct TranscriberListRow: View {
             onAccessoryAction?()
         } label: {
             Text(title)
-                .font(TranscriberTheme.font(size: TranscriberListMetrics.setupStatusSize, weight: .semibold))
+                .font(TranscriberTheme.captionSemibold())
                 .padding(.horizontal, TranscriberTheme.spacing12)
                 .frame(height: rem(TranscriberListMetrics.setupActionHeight))
         }
@@ -450,7 +471,12 @@ struct TranscriberListRow: View {
         guard !titleHighlights.isEmpty else { return Text(title) }
         return Text(TranscriberSearchHighlightLogic.attributed(
             title, terms: titleHighlights,
-            font: TranscriberTheme.font(size: size, weight: .medium)))
+            font: TranscriberTheme.font(size: size, weight: titleWeight)))
+    }
+
+    private func metaText(_ metaLine: String) -> Text {
+        guard !metaLineHighlights.isEmpty else { return Text(metaLine) }
+        return Text(TranscriberSearchHighlightLogic.attributed(metaLine, terms: metaLineHighlights, font: TranscriberTheme.metadata()))
     }
 
     /// The title-first stacked cell: the title keeps the whole first line and the secondary line
@@ -458,7 +484,7 @@ struct TranscriberListRow: View {
     private func stackedTitle(_ title: String, subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             titleText(title)
-                .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
+                .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: titleWeight))
                 .foregroundStyle(titleInk)
                 .lineLimit(1)
                 .truncationMode(.tail)

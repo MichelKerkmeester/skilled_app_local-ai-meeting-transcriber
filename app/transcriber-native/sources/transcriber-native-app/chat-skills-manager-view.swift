@@ -116,31 +116,35 @@ struct ChatSkillsManagerView: View {
 
     // MARK: Header
     private var header: some View {
-        HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
-            Text(ChatSkillsMenu.menuTitle)
-                .font(TranscriberTheme.title2())
+        HStack(alignment: .center, spacing: rem(12)) {
+            Text(ChatSkillsMenu.managerSheetTitle)
+                .font(TranscriberTheme.title3())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-            Text(ChatSkillsMenu.sheetSubtitle)
-                .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+                .help(ChatSkillsMenu.sheetSubtitle)
                 .frame(maxWidth: .infinity, alignment: .leading)
             button("Import SKILL.md…", kind: .secondary) { importSkill() }
             button("New skill", kind: .primary) { editor = SkillEditorDraft() }
             button("Done", kind: .quiet) { onClose() }
                 .keyboardShortcut(.cancelAction)
         }
-        .padding(.horizontal, TranscriberTheme.spacing16)
-        .padding(.vertical, TranscriberTheme.spacing12)
+        .padding(.horizontal, rem(16))
+        .padding(.vertical, rem(12))
     }
 
     // MARK: List
     private var list: some View {
         VStack(spacing: 0) {
-            TranscriberSearchField(ChatSkillsMenu.placeholder, text: $query, isFocused: $queryFocused,
-                              accessibilityLabel: "Search skills")
-                .padding(TranscriberTheme.spacing8)
+            HStack(spacing: TranscriberTheme.spacing8) {
+                TranscriberSearchField(ChatSkillsMenu.placeholder, text: $query, isFocused: $queryFocused,
+                                  accessibilityLabel: "Search skills")
+                Text("In menu")
+                    .font(TranscriberTheme.metadata())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .fixedSize()
+                    .accessibilityAddTraits(.isHeader)
+            }
+            .padding(rem(8))
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
             ScrollViewReader { proxy in
                 ScrollView {
@@ -172,10 +176,17 @@ struct ChatSkillsManagerView: View {
     private func listRow(_ skill: TranscriberHistoryTask, in group: ChatSkillGroup) -> some View {
         let isSelected = skill.id == selected?.id
         let isShown = !hidden.contains(skill.id)
+        let terms = TranscriberSearchHighlightLogic.terms(in: query)
         return TranscriberReorderableRow(title: skill.title, isSelected: isSelected, isDropTarget: dropTarget == skill.id,
                                     isChecked: Binding(get: { isShown }, set: { setShown(skill, $0) }),
-                                    checkLabel: "Show \(skill.title) in the menu",
-                                    handleHelp: "Drag to reorder. Option-Command-Up and Down move the selected skill.")
+                                    checkLabel: "In menu, \(skill.title)",
+                                    handleHelp: "Drag to reorder. Option-Command-Up and Down move the selected skill.",
+                                    highlightTerms: terms)
+        .focusable()
+        .onKeyPress(.return) {
+            selectedID = skill.id
+            return .handled
+        }
         .onTapGesture { selectedID = skill.id }
         .draggable(skill.id)
         .dropDestination(for: String.self) { ids, _ in
@@ -198,15 +209,15 @@ struct ChatSkillsManagerView: View {
     private var detail: some View {
         if let skill = selected {
             ScrollView {
-                VStack(alignment: .leading, spacing: ChatSkillsManagerMetrics.detailSectionSpacing) {
-                    HStack(spacing: ChatSkillsManagerMetrics.detailHeaderSpacing) {
+                VStack(alignment: .leading, spacing: rem(14)) {
+                    HStack(spacing: rem(10)) {
                         TranscriberStoredIcon(symbol: skill.icon, size: TranscriberTheme.glyphMedium)
                             .foregroundStyle(TranscriberTheme.accentText)
                             .frame(width: rem(28), height: rem(28))
                             .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                             .accessibilityHidden(true)
                         Text(skill.title)
-                            .font(TranscriberTheme.font(size: ChatSkillsManagerMetrics.detailTitleSize, weight: .semibold))
+                            .font(TranscriberTheme.font(size: 17, weight: .semibold))
                             .foregroundStyle(TranscriberTheme.textPrimary)
                             .lineLimit(1)
                             .accessibilityAddTraits(.isHeader)
@@ -217,23 +228,27 @@ struct ChatSkillsManagerView: View {
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                        fact("Shown in menu") {
-                            // The app's switch draws no label of its own, so the state sentence
-                            // sits beside it at the settings form's mini size.
-                            HStack(spacing: TranscriberTheme.spacing8) {
-                                Toggle("Show \(skill.title) in the menu",
-                                       isOn: Binding(get: { !hidden.contains(skill.id) }, set: { setShown(skill, $0) }))
-                                    .toggleStyle(.transcriberSwitch)
-                                    .controlSize(.mini)
-                                factText(ChatSkillsMenu.shownState(isHidden: hidden.contains(skill.id)))
-                            }
+                    TranscriberCard(style: .inset, inset: 0) {
+                        HStack(alignment: .top, spacing: rem(8)) {
+                            TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphSmall)
+                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .accessibilityHidden(true)
+                            Text(ChatSkillsMenu.visibilityNote(for: skill, isHidden: hidden.contains(skill.id)))
+                                .font(TranscriberTheme.callout())
+                                .foregroundStyle(TranscriberTheme.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
+                        .padding(.horizontal, TranscriberTheme.spacing12)
+                        .padding(.vertical, TranscriberTheme.spacing8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .accessibilityElement(children: .combine)
+                    VStack(alignment: .leading, spacing: rem(8)) {
                         fact("Reads") { factText(ChatSkillsMenu.reads(skill).prefix(1).uppercased() + ChatSkillsMenu.reads(skill).dropFirst()) }
                         fact("Also used for") { factText(ChatSkillsMenu.alsoUsedFor(skill)) }
                         fact("Tag") {
                             Text(ChatSkillsMenu.tag(of: skill))
-                                .font(TranscriberTheme.calloutSemibold())
+                                .font(TranscriberTheme.font(size: 13, weight: .semibold))
                                 .foregroundStyle(TranscriberTheme.textPrimary)
                                 .textSelection(.enabled)
                         }
@@ -246,21 +261,30 @@ struct ChatSkillsManagerView: View {
                     // pushing the actions below out of the pane.
                     ScrollView {
                         Text((try? skill.loadInstructions()) ?? "These instructions could not be read.")
-                            .font(TranscriberTheme.font(size: ChatSkillsManagerMetrics.instructionsFontSize, design: .monospaced))
+                            .font(TranscriberTheme.font(size: 12, design: .monospaced))
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(ChatSkillsManagerMetrics.instructionsInset)
+                            .padding(rem(10))
                     }
                     .id(skill.id)
                     .frame(height: rem(ChatSkillsManagerMetrics.instructionsHeight))
                     .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+                    .overlay(alignment: .trailing) {
+                        // A visible scroll cue shows that the read-only instructions continue below.
+                        Capsule()
+                            .fill(TranscriberTheme.borderStrong)
+                            .frame(width: rem(3), height: rem(ChatSkillsManagerMetrics.scrollCueHeight))
+                            .padding(.trailing, TranscriberTheme.spacing4)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
                     .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
                         .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
                     actions(for: skill)
                 }
-                .padding(ChatSkillsManagerMetrics.detailInset)
+                .padding(rem(18))
             }
         } else {
             Text("No skill selected")
@@ -271,7 +295,7 @@ struct ChatSkillsManagerView: View {
     }
 
     private func fact<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing12) {
+        HStack(alignment: .firstTextBaseline, spacing: rem(12)) {
             Text(label)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textTertiary)
@@ -290,8 +314,8 @@ struct ChatSkillsManagerView: View {
     }
 
     private func actions(for skill: TranscriberHistoryTask) -> some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            HStack(spacing: TranscriberTheme.spacing8) {
+        VStack(alignment: .leading, spacing: rem(8)) {
+            HStack(spacing: rem(8)) {
                 if skill.personal {
                     button("Edit…", kind: .secondary) { edit(skill, duplicate: false) }
                 }
@@ -314,9 +338,9 @@ struct ChatSkillsManagerView: View {
     private func button(_ title: String, kind: TranscriberButtonStyle.Kind, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(TranscriberTheme.captionMedium())
+                .font(TranscriberTheme.font(size: 12, weight: .medium))
                 .lineLimit(1)
-                .padding(.horizontal, ChatSkillsManagerMetrics.buttonHorizontalInset)
+                .padding(.horizontal, rem(10))
                 .frame(minHeight: TranscriberTheme.controlHeight)
         }
         .buttonStyle(.transcriber(kind))
@@ -400,17 +424,7 @@ enum ChatSkillsManagerMetrics {
     static let height: CGFloat = 600
     static let listWidth: CGFloat = 260
     static let factLabelWidth: CGFloat = 100
-    /// The instructions box: about nine lines of 12 point mono and its padding, then it scrolls.
-    static let instructionsHeight: CGFloat = 154
-
-    /// The detail pane's section and header spacing, the instructions box and its inset, the
-    /// detail inset and the button label inset, plus the title and instruction font sizes. The
-    /// theme applies the window zoom when it reads a length or builds a font.
-    static let detailTitleSize: CGFloat = 17
-    static let instructionsFontSize: CGFloat = 12
-    static var detailSectionSpacing: CGFloat { rem(14) }
-    static var detailHeaderSpacing: CGFloat { rem(10) }
-    static var instructionsInset: CGFloat { rem(10) }
-    static var detailInset: CGFloat { rem(18) }
-    static var buttonHorizontalInset: CGFloat { rem(10) }
+    /// The instructions box: a taller read-only preview that scrolls its long instructions.
+    static let instructionsHeight: CGFloat = 206
+    static let scrollCueHeight: CGFloat = 36
 }
