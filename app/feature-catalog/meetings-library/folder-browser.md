@@ -39,12 +39,15 @@ The views live in `meetings-folder-browser.swift` and `transcriber-person-card.s
 
 ---
 
+At compact detail widths below 760 points the browser resolves to one List level beside the 243 point preview: the path header names Meetings then the whole current scope with no leading ellipsis and carries the view switch, rows put the title on the first line with status, folder, time and duration below, and the footer states the count and duration then Open meeting, Ask Command-J and Actions Command-K. The preview hides before it would squeeze titles. An explicit Columns choice stays available with horizontal navigation.
+
 ## 3. SOURCE FILES
 
 ### Implementation
 
 | File | Layer | Role |
 |---|---|---|
+| `transcriber-native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the compact rail view resolution, preview hide order, path scope and footer commands |
 | `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 1739: folderMeetingRows returns every live meeting as a light row for the summaries |
 | `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1168: browserParticipants reads each meeting's people through the People identity union |
 | `transcriber-native/sources/transcriber-core/storage-models.swift` | Shared | line 1049: FolderMeetingRow holds the date, length and folder a summary reads |

@@ -2,6 +2,7 @@
 // MODULE: Transcriber Notice
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AIElementsSwift
 import Foundation
 import SwiftUI
 
@@ -129,6 +130,8 @@ struct TranscriberNotice: View {
         case toast
         /// The raised processing banner with a detail line, an action and honest status rows.
         case progressBanner
+        /// The raised reason card a blocked page shows with its one recovery action.
+        case blocker
     }
 
     var style: Style = .info
@@ -157,6 +160,8 @@ struct TranscriberNotice: View {
             toast
         case .panel:
             panel
+        case .blocker:
+            blocker
         }
     }
 
@@ -386,6 +391,78 @@ struct TranscriberNotice: View {
         }
     }
 
+    // MARK: - Blocker style
+
+    /// A blocked surface states the cause beside the one remedy that clears it, as a raised card
+    /// the page centers under its title. The glyph and ink follow the notice style so meaning is
+    /// never carried by hue alone.
+    private var blocker: some View {
+        HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
+            TranscriberIcon(blockerSymbol, size: TranscriberTheme.glyphMedium)
+                .foregroundStyle(blockerInk)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                if let title {
+                    Text(title)
+                        .font(TranscriberTheme.callout().weight(.semibold))
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(message)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: TranscriberTheme.spacing8)
+            blockerAction
+        }
+        .padding(.vertical, rem(NoticeBlockerMetrics.verticalPadding))
+        .padding(.horizontal, TranscriberTheme.spacing16)
+        .frame(width: rem(NoticeBlockerMetrics.width), alignment: .leading)
+        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+        .overlay {
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var blockerSymbol: AIIconName {
+        switch style {
+        case .warning, .failure: return .warning
+        case .success: return .checkCircle
+        case .info, .progress: return .info
+        }
+    }
+
+    private var blockerInk: Color {
+        switch style {
+        case .warning: return TranscriberTheme.warningText
+        case .failure: return TranscriberTheme.destructiveText
+        case .success: return TranscriberTheme.successText
+        case .info, .progress: return TranscriberTheme.textSecondary
+        }
+    }
+
+    @ViewBuilder
+    private var blockerAction: some View {
+        if let actionTitle, let action {
+            Button(action: action) {
+                HStack(spacing: TranscriberTheme.spacing6) {
+                    Text(actionTitle)
+                        .font(TranscriberTheme.caption().weight(.semibold))
+                    TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall)
+                }
+                .padding(.horizontal, TranscriberTheme.spacing12)
+                .frame(minHeight: TranscriberTheme.controlHeight)
+            }
+            .buttonStyle(.transcriber(.primary))
+            .fixedSize()
+            .disabled(!actionIsEnabled)
+        }
+    }
+
     // MARK: - Banner style
 
     private var banner: some View {
@@ -578,6 +655,11 @@ struct TranscriberNotice: View {
         .frame(maxWidth: .infinity)
         .accessibilityHidden(true)
     }
+}
+
+private enum NoticeBlockerMetrics {
+    static let width: CGFloat = 472
+    static let verticalPadding: CGFloat = 14
 }
 
 private struct NoticeCombineAccessibility: ViewModifier {

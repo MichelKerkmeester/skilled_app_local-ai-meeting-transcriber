@@ -266,6 +266,7 @@ readonly TEST_FILTERS=(
   OnboardingFlowTests
   OnboardingProgressTests
   OnboardingRedesignTests
+  DesignReviewExperimentalTests
   TranscriberDarkOnlyAppearanceTests
   TranscriberNeutralAccentTests
   MarkdownEditorZoomTests

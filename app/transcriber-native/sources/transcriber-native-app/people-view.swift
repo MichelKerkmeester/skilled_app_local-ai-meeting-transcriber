@@ -6,6 +6,44 @@
 import SwiftUI
 import TranscriberCore
 
+// MARK: - 1b. EMPTY PEOPLE STATE
+/// The pure decisions of the empty People page: when the collection is truly empty, the two
+/// starting points that can produce a transcript, and the optional route to a meeting whose
+/// speakers are still unnamed.
+enum PeopleEmptyStateLogic {
+    static let title = "No people yet"
+    static let detail = "Name speakers in a meeting to add them here."
+    static let unnamedMeetingTitle = "Review unnamed speakers"
+    static let voiceSampleNote = "Naming a speaker keeps a voice sample on this Mac to recognize them later."
+    static let privacyDetail = "Voice samples stay on this Mac"
+    static let commandHelp = "An agent can name speakers too, with transcriber-cli speakers assign."
+
+    static func isPristine(people: Int, unnamed: Int, loaded: Bool) -> Bool {
+        loaded && people == 0 && unnamed == 0
+    }
+
+    /// The first meeting whose transcript still holds a generic speaker label that no applied
+    /// speaker name resolves, so the empty page only routes where names still need review.
+    static func unnamedSpeakerMeeting(in meetings: [MeetingRecord],
+                                      speakerNamesByMeeting: [Int64: [String: String]] = [:]) -> Int64? {
+        meetings.first { meeting in
+            let names = speakerNamesByMeeting[meeting.id] ?? [:]
+            return SpeakerNameLayer.transcriptLabels(in: meeting.rawTranscript).contains { label in
+                SpeakerNameLayer.isGenericSpeakerLabel(label)
+                    && SpeakerNameLayer.displayName(for: label, names: names) == label
+            }
+        }?.id
+    }
+
+    static func emptyStateTitle(voiceMemoryEnabled: Bool) -> String {
+        voiceMemoryEnabled ? title : "Voice memory is off"
+    }
+
+    static func emptyStateDetail(voiceMemoryEnabled: Bool) -> String {
+        voiceMemoryEnabled ? detail : "Turn on Remember voices in Settings, under Meetings, to keep voice samples."
+    }
+}
+
 // MARK: - 2. PEOPLE VIEW
 /// Everyone with a stored voice as a Finder list: the search bar with its scope and sort chips on
 /// top, a table whose headers sort it, the voices nobody named pinned above the people, and the
@@ -90,6 +128,8 @@ struct PeopleView: View {
                 await Task.yield()
                 list.selection = PeopleListLogic.personItemID(person.personID)
                 list.scrollTarget = list.selection
+                searchFocused = false
+                cellFocus = PeopleCell(row: person.personID, column: .name)
                 if destination.rename { beginRename(person) }
                 else { fold(.person(person), open: true) }
             }
@@ -120,11 +160,21 @@ struct PeopleView: View {
             }
     }
 
+    /// The collection is truly empty when nothing has loaded a person or an unnamed voice.
+    private var isEmptyCollection: Bool {
+        PeopleEmptyStateLogic.isPristine(people: model.people.count, unnamed: model.unnamedVoices.count,
+                                         loaded: model.hasLoaded)
+    }
+
     private func content(_ state: ListState) -> some View {
         TranscriberListScreen(search: {
-            searchRow
-                .onGeometryChange(for: Bool.self) { $0.size.width < rem(DashboardWindowLayout.minimumContentWidth) }
-                    action: { compactLayout = $0 }
+            if isEmptyCollection {
+                emptyPeopleHeader
+            } else {
+                searchRow
+                    .onGeometryChange(for: Bool.self) { $0.size.width < rem(DashboardWindowLayout.minimumContentWidth) }
+                        action: { compactLayout = $0 }
+            }
         }, content: {
             tableColumn(state)
         })
@@ -248,6 +298,20 @@ struct PeopleView: View {
     // MARK: - 3. TABLE
 
     @State private var compactLayout = false
+
+    /// The page header an empty People collection carries in place of the search field and its
+    /// scope and sort chips: nothing is filtered or sorted before a first person exists.
+    private var emptyPeopleHeader: some View {
+        TranscriberPaneHeader(title: "People",
+                         fixedHeight: TranscriberPaneHeaderMetrics.pageHeight,
+                         horizontalInset: TranscriberPaneHeaderMetrics.pageInset,
+                         showsBottomHairline: true,
+                         leading: {
+                             TranscriberStoredIcon(symbol: DashboardTab.people.sidebarIcon, size: TranscriberTheme.glyphLarge)
+                                 .foregroundStyle(TranscriberTheme.textPrimary)
+                         },
+                         accessory: { EmptyView() })
+    }
 
     private var searchRow: some View {
         TranscriberSearchBar(compactLayout ? "Search" : "Search people or emails…", text: $search, isFocused: $searchFocused,
@@ -793,6 +857,11 @@ struct PeopleView: View {
         case nil: false
         }
         let hint = PeopleTable.playbackHint(available: plays, playing: isPlaying(item), query: search, editing: editing)
+        if isEmptyCollection {
+            return MeetingsActionBarContent(title: "People",
+                                            detail: PeopleEmptyStateLogic.privacyDetail,
+                                            toast: list.toast)
+        }
         let editingName: String = {
             if let cell = activeCell, let person = model.people.first(where: { $0.personID == cell.row }) {
                 return person.displayName
@@ -934,49 +1003,47 @@ struct PeopleView: View {
     }
 
     private var emptyVoices: some View {
-        VStack(spacing: TranscriberTheme.spacing16) {
-            TranscriberIcon(.userSound, size: TranscriberTheme.glyphLarge)
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .frame(width: rem(56), height: rem(56))
-                .background(TranscriberTheme.backgroundBase, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge))
-                .overlay {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerLarge)
-                        .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
-                }
-                .accessibilityHidden(true)
-            VStack(spacing: TranscriberTheme.spacing8) {
-                Text(appState.config.speakerVoiceMemoryEnabled ? "No voices yet" : "Voice memory is off")
-                    .font(TranscriberTheme.headline())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                Text(emptyVoicesNote)
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                if appState.config.speakerVoiceMemoryEnabled {
-                    Text(PeopleListLogic.emptyStateBody)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+        let voiceMemory = appState.config.speakerVoiceMemoryEnabled
+        return VStack(spacing: TranscriberTheme.spacing12) {
+            Spacer(minLength: 0)
+            TranscriberEmptyState(symbol: "person.wave.2",
+                             title: PeopleEmptyStateLogic.emptyStateTitle(voiceMemoryEnabled: voiceMemory),
+                             detail: PeopleEmptyStateLogic.emptyStateDetail(voiceMemoryEnabled: voiceMemory)) {
+                VStack(spacing: TranscriberTheme.spacing12) {
+                    TranscriberCreationActions(
+                        isNewMeetingDisabled: appState.isMeetingRecording || appState.isMeetingStarting,
+                        onNewMeeting: { controller.startQuickNoteMeeting(folderID: nil) },
+                        onImportAudio: { controller.importAudioFile(folderID: nil) }
+                    )
+                    if let meetingID = PeopleEmptyStateLogic.unnamedSpeakerMeeting(
+                        in: appState.meetingRows,
+                        speakerNamesByMeeting: model.speakerNamesByMeeting
+                    ) {
+                        Button {
+                            controller.showMeetingDocument(id: meetingID)
+                        } label: {
+                            Text(PeopleEmptyStateLogic.unnamedMeetingTitle)
+                                .font(TranscriberTheme.caption().weight(.semibold))
+                                .padding(.horizontal, TranscriberTheme.spacing12)
+                                .frame(minHeight: TranscriberTheme.controlHeight)
+                        }
+                        .buttonStyle(.transcriber(.secondary))
+                        .accessibilityHint("Opens a meeting whose speakers still need names")
+                    }
+                    if voiceMemory {
+                        Text(PeopleEmptyStateLogic.voiceSampleNote)
+                            .font(TranscriberTheme.caption())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
-            .frame(maxWidth: rem(440))
-            Button {
-                controller.showMeetingsHome()
-            } label: {
-                Text(PeopleListLogic.emptyStateActionTitle)
-                    .font(TranscriberTheme.captionMedium())
-                    .padding(.horizontal, TranscriberTheme.spacing12)
-                    .frame(minHeight: rem(28))
-            }
-            .buttonStyle(.transcriber(.secondary))
-            .help(PeopleListLogic.emptyStateActionHelp)
+            .help(PeopleEmptyStateLogic.commandHelp)
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, TranscriberTheme.spacing24)
-        .help(PeopleListLogic.emptyStateHelp)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, TranscriberTheme.spacing24)
     }
 
     private var reviewSection: some View {
