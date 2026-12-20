@@ -1600,6 +1600,7 @@ struct ModelsView: View {
                     .font(TranscriberTheme.sectionHeading())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                 TranscriberModelUseList(uses: uses)
+                changeQuillModelPopup(excluding: model)
                 SettingsDivider()
                 Text(ModelsRemovalPolicy.removeTitle)
                     .font(TranscriberTheme.captionMedium())
@@ -1616,6 +1617,65 @@ struct ModelsView: View {
                 .disabled(blocked != nil || !isDownloaded || !controller.canModifyModelFiles || appState.pendingModelFileOperations[repo] != nil)
             }
         }
+    }
+
+    /// The full-width pop-up that switches Quill to another model, drawn under the shared uses
+    /// so the removal block's switch-first instruction has its control in the same pane.
+    private func changeQuillModelPopup(excluding model: Gemma4LiteRTModel) -> some View {
+        TranscriberMenuTrigger(itemID: "models.change-quill-model", title: "Change Quill model",
+                          sections: quillModelChangeSections(excluding: model),
+                          keepsSectionTitles: true, help: "Switch Quill to another model") {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                Text("Change Quill model")
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .lineLimit(1)
+                Spacer(minLength: TranscriberTheme.spacing4)
+                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, TranscriberTheme.spacing8)
+            .frame(height: TranscriberTheme.controlHeight)
+            .frame(maxWidth: .infinity)
+            .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+            .overlay {
+                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
+                    .allowsHitTesting(false)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+        }
+        .accessibilityIdentifier("models.change-quill-model")
+    }
+
+    /// The picks the Change Quill model pop-up offers. Another installed general-purpose Gemma
+    /// can take over from this download; when none is installed the pop-up offers the missing
+    /// downloads instead, so nobody is told to switch to a model that is not on the Mac.
+    private func quillModelChangeSections(excluding model: Gemma4LiteRTModel) -> [TranscriberActionSection] {
+        let installed = Gemma4LiteRTModel.generalPurpose.filter {
+            $0 != model && downloadedModels.contains(BackendOption.gemma4LiteRT($0).model)
+        }
+        if ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: installed.count) {
+            let downloads = Gemma4LiteRTModel.generalPurpose.filter {
+                !downloadedModels.contains(BackendOption.gemma4LiteRT($0).model)
+            }.map { choice in
+                TranscriberAction(id: "quill-download-\(choice.repoID)", title: "Download \(choice.label)",
+                             symbol: "arrow.down.circle") {
+                    startDownload(BackendOption.gemma4LiteRT(choice))
+                }
+            }
+            return [TranscriberActionSection(id: "quill-model-downloads", title: "Download a model", actions: downloads)]
+        }
+        let rows = installed.map { choice in
+            TranscriberAction(id: "quill-model-\(choice.repoID)", title: choice.label, symbol: "",
+                         isChosen: appState.config.quilBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend
+                             && appState.config.quilModel == choice.repoID) {
+                selectQuillModel(backend: .gemma4LiteRT, model: choice.repoID)
+            }
+        }
+        return [TranscriberActionSection(id: "quill-model-installed", title: "Installed models",
+                                    actions: rows, kind: .radio)]
     }
 
     private func postProcModelCard(_ option: PostProcessorOption, entry: ModelsListEntry) -> some View {
