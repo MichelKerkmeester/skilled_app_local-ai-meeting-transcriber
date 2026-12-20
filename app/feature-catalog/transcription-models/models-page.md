@@ -38,7 +38,7 @@ The action bar counts the listed models and the downloaded ones, and reads "Down
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/models-view.swift` | Handler | line 31: ModelsView declares the Models screen, its list entries, actions and pane cards |
 | `transcriber-native/sources/transcriber-native-app/models-list-layout.swift` | Shared | ModelsListLogic groups, searches and labels the rows; ModelsRowChipResolver picks the row chips; ModelsListRow draws the fixed status column, glyph, name, chips and size |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 68: ModelsCategory declares the category titles and their order |
+| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 66: ModelsCategory declares the category titles and their order |
 | `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | BackendOption holds the label, the size label, the description, the installed check and the compatibility check for each model |
 | `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Shows ModelsView for the models tab |
 

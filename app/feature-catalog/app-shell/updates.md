@@ -38,11 +38,11 @@ The sidebar Settings row now carries `TranscriberUpdateBadge` at its label size 
 | File | Layer | Role |
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | line 552: SparkleUpdateDelegate reports update states and recovery guidance |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 7214: checkForUpdates starts the standard Sparkle check after menu tracking |
-| `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 252: checkForUpdates adds the status panel update command when an updater exists |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 6972: checkForUpdates starts the standard Sparkle check after menu tracking |
+| `transcriber-native/sources/transcriber-native-app/status-bar-controller.swift` | Handler | line 198: checkForUpdates adds the status panel update command when an updater exists |
 | `transcriber-native/sources/transcriber-native-app/about-view.swift` | Handler | line 207: versionCard renders the version block with the Open updater action |
 | `transcriber-native/sources/transcriber-native-app/sparkle-update-presentation.swift` | Shared | line 9: SparkleUpdatePresentation defers checks and finds updater windows |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 141: SparkleUpdateStatus declares the update states |
+| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 139: SparkleUpdateStatus declares the update states |
 
 ### Validation And Tests
 

@@ -39,7 +39,7 @@ A live switch calls `setActiveMeetingCaptureMode`. `MeetingCaptureModeSwitchStat
 | `transcriber-native/sources/transcriber-native-app/meeting-capture-mode-control.swift` | Handler | line 16: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal |
 | `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-capture-mode-switch.swift` | Component | line 150: MeetingCaptureModeSwitch draws the icon and named styles with visible Live meeting and In person segments |
 | `transcriber-native/sources/transcriber-native-app/meetings-today-overview.swift` | Handler | line 621: timeLine puts the control at the end of a card's time line |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 5131: setCaptureMode keeps an event's choice; line 1325: setActiveMeetingCaptureMode switches the live meeting |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 9685: setCaptureMode keeps an event's choice; line 1325: setActiveMeetingCaptureMode switches the live meeting |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 1176: liveCaptureMode feeds the recording bar and the page state |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 2280: liveCaptureMode feeds the header control and the recording tag |
 | `transcriber-native/sources/transcriber-native-app/meeting-capture-mode-control.swift` | Handler | line 16: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal; line 157: MeetingCaptureModeSwitch draws the control |

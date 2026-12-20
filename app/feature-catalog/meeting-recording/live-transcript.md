@@ -42,7 +42,7 @@ While a meeting records, the path bar layout chooser selects My notes only, the 
 | `transcriber-native/sources/transcriber-native-app/live-transcript-view.swift` | Handler | line 434: LiveProvisionalSpeakerNames keeps a display-only name for each remote line a voice match recognized |
 | `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 2689: LiveRecordingTranscriptPane passes the saved transcript prefix and the live text to the view |
 | `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | Appends transcribed chunks and streaming tails to the app state |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 260: liveMeetingTranscript holds the committed live text |
+| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 258: liveMeetingTranscript holds the committed live text |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Shows the "Live transcript model" row in the Meetings settings pane |
 
 ### Validation And Tests

@@ -37,7 +37,7 @@ When the system default input moves during a live recording, the recorder prepar
 |---|---|---|
 | `transcriber-native/sources/transcriber-native-app/meeting-mic-recording.swift` | Shared | line 50: MeetingMicRecording declares the recorder contract the session uses |
 | `transcriber-native/sources/transcriber-native-app/meeting-mic-recording.swift` | Shared | line 209: RouteAwareMeetingMicRecorder builds the graph for the chosen input and swaps it on route changes |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 8958: installMeetingCapture creates the recorder and assigns the meeting input route |
+| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 9191: installMeetingCapture creates the recorder and assigns the meeting input route |
 | `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Renders the "Microphone" row in the Meetings settings pane with its "Automatic" choice |
 
 ### Validation And Tests
