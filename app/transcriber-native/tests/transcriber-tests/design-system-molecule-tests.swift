@@ -174,12 +174,12 @@ struct DesignSystemMoleculeTests {
         #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: false, selectedKind: .primary, isEnabled: false) == false)
         #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: true,
                                                                   forcedInteraction: .disabled))
-        #expect(!TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: true,
-                                                                   forcedInteraction: .rest))
+        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .primary, isEnabled: true,
+                                                                  forcedInteraction: .rest) == false)
         #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: true, selectedKind: .tinted, isEnabled: true,
                                                                   forcedInteraction: .disabled))
-        #expect(!TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: false, selectedKind: .primary, isEnabled: true,
-                                                                   forcedInteraction: .disabled))
+        #expect(TranscriberSegmentedControlLogic.showsSelectionOutline(isSelected: false, selectedKind: .primary, isEnabled: true,
+                                                                  forcedInteraction: .disabled) == false)
         let source = try Self.source("transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-segmented-control.swift")
         #expect(source.contains("TranscriberSegmentedControlLogic.showsSelectionOutline"))
         #expect(source.contains("forcedInteraction: forcedInteraction"))
