@@ -11,10 +11,10 @@ version: 1.1.0.0
 
 # Component reference
 
-Head: 64a0e193c5e088f520a2037e295f31376e6861fd
+Head: 9e2ecd93ebcc3067f4506ecf3d9f70b966b3d952
 tree: the working tree at that commit, drawn in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
-pictures: 113 component galleries, grouped by tier and stored under `dark/`
+pictures: 112 component galleries, grouped by tier and stored under `dark/`
 font: Inter, bundled with the app; Phosphor icons for glyphs
 
 Each picture is one gallery of a shared component: every variant, size and state the component takes, including the forced hover, pressed, focused, disabled and selected looks read through `TranscriberForcedInteractionState`.
@@ -118,7 +118,6 @@ The component manifest in `app/design-system/components.json` names each compone
 | 22 | sidebar-overlay | Sidebar overlay | `app/transcriber-native/sources/transcriber-native-app/design-system/organisms/dashboard-sidebar-overlay.swift` | state (DashboardSidebarOverlayState): closed, open | Sidebar overlay open over a scrim | [dark](./dark/sidebar-overlay.png) |
 | 23 | tile-grid | Tile grid | `app/transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-tile-grid.swift` | state (TranscriberTileState): rest, hover, selected | Tile grid with media, label and meta slots | [dark](./dark/tile-grid.png) |
 | 24 | toolbar-tabs | Toolbar tabs | `app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-toolbar-tabs.swift` | badge (TranscriberToolbarTab.Badge): count, dot | Toolbar tabs with a count badge, a dot badge and selection | [dark](./dark/toolbar-tabs.png) |
-| 25 | vidshot-pill | Vidshot pill | `app/transcriber-native/sources/transcriber-native-app/design-system/molecules/vidshot-pill.swift` | - | Vidshot pill: the recording state with its labelled Discard control, the quiet and disconnected microphone cues, ready with enabled Copy and Open, ready with Copy dim without a callback, the retained failure with Open Vidshot and the lost failure without a recovery action | [dark](./dark/vidshot-pill.png) |
 
 ## Supporting galleries
 
