@@ -3540,7 +3540,7 @@ enum ComponentCatalog {
                     }
                 })
             },
-            gallery("action-bar", "The bottom action bar of a list, with and without a toast, with a notice, the detail glyph, the editing Escape hint and dropped secondary action, the key caps, the 71 point setup footer and rest, hover, pressed, focused, disabled and selected states", width: 900) { fixture in
+            gallery("action-bar", "The action bar as a page header, with its rule and as a raised footer, with and without a toast, with a notice, the detail glyph, the editing Escape hint and dropped secondary action, the key caps, the 71 point setup footer and rest, hover, pressed, focused, disabled and selected states", width: 900) { fixture in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("setup") {
                         TranscriberActionBar(title: "Access", style: .setup, setupLeadingLabel: "Back", onSetupLeading: {}, setupQuietLabel: "Set up later", onSetupQuiet: {}, setupPrimaryLabel: "Continue", onSetupPrimary: {}).frame(width: 604)
@@ -3549,26 +3549,26 @@ enum ComponentCatalog {
                         TranscriberActionBar(title: "Welcome", style: .setup, setupPrimaryLabel: "Continue", setupPrimaryEnabled: false, onSetupPrimary: {}).frame(width: 604)
                     }
                     row("count") {
-                        TranscriberActionBar(title: "Meetings", detail: "8 meetings", primaryLabel: "Open meeting", onAsk: {}, onActions: {})
+                        TranscriberActionBar(title: "Meetings", detail: "8 meetings", primaryLabel: "Open meeting", onAsk: {}, onActions: {}).frame(width: 700)
                     }
                     row("detail glyph") {
                         TranscriberActionBar(title: "Insights", detail: "All stats stay on this Mac.", detailSymbol: .lockSimple,
                                         secondaryLabel: "Copy summary", secondaryShortcut: TranscriberShortcut("c", .command), onSecondary: {},
-                                        onAsk: {}, onActions: {})
+                                        onAsk: {}, onActions: {}).frame(width: 700)
                     }
                     row("editing") {
                         TranscriberActionBar(title: "Dictionary", detail: "Editing fenkaru · Write as", secondaryLabel: "Add word",
                                         onSecondary: {}, primaryLabel: "Save", onPrimary: {}, primaryEscapeHint: true,
-                                        dropsSecondaryWhenTight: true, onActions: {})
+                                        dropsSecondaryWhenTight: true, onActions: {}).frame(width: 700)
                     }
                     row("toast") {
-                        TranscriberActionBar(title: "Meetings", toast: "Moved to \(SampleLibrary.clientFolderName)", primaryLabel: "Join & transcribe", onAsk: {}, onActions: {})
+                        TranscriberActionBar(title: "Meetings", toast: "Moved to \(SampleLibrary.clientFolderName)", primaryLabel: "Join & transcribe", onAsk: {}, onActions: {}).frame(width: 700)
                     }
                     row("notice") {
                         TranscriberActionBar(title: "Dictations",
                                         notice: AnyView(ActivityNotice.formatting.noticeView(appState: fixture.appState,
                                                                                              controller: fixture.controller)),
-                                        primaryLabel: "Copy", onAsk: {}, onActions: {})
+                                        primaryLabel: "Copy", onAsk: {}, onActions: {}).frame(width: 700)
                     }
                     row("key caps") {
                         HStack(spacing: 12) {
@@ -3576,6 +3576,13 @@ enum ComponentCatalog {
                                 TranscriberShortcutHint(shortcut: $0)
                             }
                         }
+                    }
+                    row("header with rule") {
+                        TranscriberActionBar(title: "Templates", detail: "2 custom, 6 starters", primaryLabel: "Edit template",
+                                        onActions: {}, placement: .headerWithRule).frame(width: 700)
+                    }
+                    row("footer") {
+                        TranscriberActionBar(title: "Search", detail: "12 results", primaryLabel: "Open", onActions: {}, placement: .footer).frame(width: 700)
                     }
                     row("states") { forcedRow("bar") {
                         TranscriberActionBar(title: "Meetings", detail: "8 meetings", primaryLabel: "Open meeting", onAsk: {}, onActions: {})
@@ -3702,7 +3709,7 @@ enum ComponentCatalog {
                     row("filter empty") { DictionaryFilterEmptyState(onClear: {}) }
                 })
             },
-            gallery("inline-table-parts", "Editable table parts: the sortable header with its active column arrow, the three cell states, the sort chip, the value meter, the pinned and plain group lines, the disclosure triangle and a folded-out child row", width: 640) { _ in
+            gallery("inline-table-parts", "Editable table parts: the sortable header with its active column arrow, the three cell states, the sort chip, the value meter, the pinned and plain group lines, the disclosure triangle, a folded-out child row with its indent guide and the show-more child row", width: 640) { _ in
                 let columns: [TranscriberTableColumn<DictionarySortKey>] = DictionaryTable.columns
                 let layout = TranscriberInlineTableLayout.layout(columns, tableWidth: 600)
                 return AnyView(VStack(alignment: .leading, spacing: 10) {
@@ -3724,7 +3731,8 @@ enum ComponentCatalog {
                     row("disclosure, folded and open") {
                         HStack { TranscriberTableDisclosure(isExpanded: false, label: "meetings") {}; TranscriberTableDisclosure(isExpanded: true, label: "meetings") {} }
                     }
-                    row("child row") { TranscriberTableChildRow(title: SampleLibrary.meetingTitles[1], detail: "11 Dec", indent: 24) {}.frame(width: 420) }
+                    row("child row") { TranscriberTableChildRow(title: SampleLibrary.meetingTitles[1], detail: "11 Dec", indent: 24, guideOffset: 8) {}.frame(width: 420) }
+                    row("show more") { TranscriberTableChildRow(title: "Show 20 more", indent: 24, guideOffset: 8, style: .showMore) {}.frame(width: 420) }
                 })
             },
             gallery("form-parts", "Guided form parts: the section header with its tag, caption and help line, the info and suggestion callouts with actions, the two insert tag groups, the popover title, the Menu panel trigger and the text area at rest, focused and invalid", width: 720) { _ in
