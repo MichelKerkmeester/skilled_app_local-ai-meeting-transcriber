@@ -80,7 +80,6 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 | `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Shared | rem scales a point literal of a view by the zoom factor |
 | `transcriber-native/sources/transcriber-native-app/recent-history-window-controller.swift` | Handler | line 168: applyZoom raises the main window minimum after a zoom and on a screen change |
 | `transcriber-native/sources/transcriber-native-app/agent-terminal-view.swift` | Handler | line 71: applyZoom resizes the terminal font and keeps the view and its shell |
-| `transcriber-native/sources/transcriber-native-app/markdown-rich-text-editor.swift` | Handler | line 244: applyZoom restyles the notes editor and keeps its text, selection and undo stack |
 | `transcriber-native/sources/transcriber-native-app/insights-share-view.swift` | Handler | line 281: InsightsShareCard draws the exported card at fixed sizes |
 | `transcriber-native/sources/transcriber-native-app/floating-meeting-transcript-panel.swift` | Handler | line 352: transcriberZoomExempt keeps the floating transcript panel at 100 percent |
 
@@ -99,7 +98,6 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 | `transcriber-native/tests/transcriber-tests/granola-guide-zoom-tests.swift` | Automated test | Checks the Granola guide widths and when it scrolls |
 | `transcriber-native/tests/transcriber-tests/ai-bubble-zoom-tests.swift` | Automated test | Checks that the bubble padding follows the theme metric and that the default metric is the identity |
 | `transcriber-native/tests/transcriber-tests/time-turner-focus-zoom-tests.swift` | Automated test | Checks the focus viewer size, its floor, its frame and that a reflow writes the new size |
-| `transcriber-native/tests/transcriber-tests/markdown-editor-zoom-tests.swift` | Automated test | Checks that rescaling the notes editor keeps its markdown, headings, selection and undo stack and waits for an input method composition to end |
 
 ---
 

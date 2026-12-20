@@ -378,6 +378,9 @@ struct TranscriberActionPanel: View {
     var onBack: (() -> Void)? = nil
     /// Drawn by the floating host, which supplies the AppKit menu roles itself.
     var drawsSurface: Bool = true
+    /// A two-column page, such as the slash inserter, whose sections are split either side of a
+    /// central hairline. Nil draws the standard single-column list.
+    var columnSections: [[TranscriberActionSection]]? = nil
     /// Called when the pointer enters a row, so the pointer and the keyboard share one highlight.
     var onHover: ((String) -> Void)? = nil
     let onRun: (TranscriberAction) -> Void
@@ -436,28 +439,67 @@ struct TranscriberActionPanel: View {
             }
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        if sections.isEmpty {
-                            TranscriberActionPanelEmpty(message: emptyMessage)
+                    if let columnSections {
+                        HStack(alignment: .top, spacing: 0) {
+                            ForEach(Array(columnSections.enumerated()), id: \.offset) { index, column in
+                                if index > 0 {
+                                    Rectangle()
+                                        .fill(TranscriberTheme.listHairline)
+                                        .frame(width: TranscriberListMetrics.actionPanelHairline)
+                                        .frame(maxHeight: .infinity)
+                                        .accessibilityHidden(true)
+                                }
+                                VStack(alignment: .leading, spacing: 0) {
+                                    let filtered = TranscriberActionPanelLogic.filtered(column, query: query)
+                                    if filtered.isEmpty && index == 0 {
+                                        TranscriberActionPanelEmpty(message: emptyMessage)
+                                    }
+                                    ForEach(Array(filtered.enumerated()), id: \.element.id) { sectionIndex, section in
+                                        if sectionIndex > 0 {
+                                            Rectangle().fill(TranscriberTheme.listHairline)
+                                                .frame(height: TranscriberListMetrics.actionPanelHairline)
+                                                .padding(.vertical, rem(TranscriberListMetrics.actionPanelPadding))
+                                                .accessibilityHidden(true)
+                                        }
+                                        if let title = section.title, !title.isEmpty {
+                                            TranscriberActionSectionHeader(title: title, note: section.note)
+                                        }
+                                        ForEach(section.actions) { action in
+                                            TranscriberActionRow(action: action, isSelected: action.id == selectedID,
+                                                            showsMarkColumn: showsMarkColumn,
+                                                            onHover: onHover.map { hover in { hover(action.id) } }) { onRun(action) }
+                                                .id(action.id)
+                                        }
+                                    }
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
                         }
-                        ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
-                            if index > 0 {
-                                Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
-                                    .padding(.vertical, rem(4))
-                                    .accessibilityHidden(true)
+                        .padding(rem(TranscriberListMetrics.actionPanelPadding))
+                    } else {
+                        VStack(alignment: .leading, spacing: 0) {
+                            if sections.isEmpty {
+                                TranscriberActionPanelEmpty(message: emptyMessage)
                             }
-                            if let title = section.title, !title.isEmpty {
-                                TranscriberActionSectionHeader(title: title, note: section.note)
-                            }
-                            ForEach(section.actions) { action in
-                                TranscriberActionRow(action: action, isSelected: action.id == selectedID,
-                                                showsMarkColumn: showsMarkColumn,
-                                                onHover: onHover.map { hover in { hover(action.id) } }) { onRun(action) }
-                                    .id(action.id)
+                            ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
+                                if index > 0 {
+                                    Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
+                                        .padding(.vertical, rem(TranscriberListMetrics.actionPanelPadding))
+                                        .accessibilityHidden(true)
+                                }
+                                if let title = section.title, !title.isEmpty {
+                                    TranscriberActionSectionHeader(title: title, note: section.note)
+                                }
+                                ForEach(section.actions) { action in
+                                    TranscriberActionRow(action: action, isSelected: action.id == selectedID,
+                                                    showsMarkColumn: showsMarkColumn,
+                                                    onHover: onHover.map { hover in { hover(action.id) } }) { onRun(action) }
+                                        .id(action.id)
+                                }
                             }
                         }
+                        .padding(rem(TranscriberListMetrics.actionPanelPadding))
                     }
-                    .padding(rem(TranscriberListMetrics.actionPanelPadding))
                 }
                 .frame(maxHeight: listHeight)
                 .fixedSize(horizontal: false, vertical: true)
@@ -811,5 +853,205 @@ struct TranscriberActionPanelOverlay: View {
             .padding(.bottom, rem(6))
         }
         .onChange(of: query) { _, _ in onQueryChanged() }
+    }
+}
+
+
+// MARK: - 8. BLOCK ACTION MENU MODEL
+/// The shared block action menu of the notes editor, expressed in `TranscriberActionSection` so it
+/// draws through `TranscriberActionPanel` like every other menu. The block-specific work stays in
+/// the editor; this model owns the rows, glyphs, keys and subpages.
+enum TranscriberBlockActionMenu {
+    static let width: CGFloat = NotesEditorMetrics.blockMenuWidth
+    static let searchPlaceholder = "Search actions"
+    static let turnIntoPanelWidth: CGFloat = NotesEditorMetrics.turnIntoPanelWidth
+
+    static let turnIntoID = "block.turnInto"
+    static let colorID = "block.color"
+    static let duplicateID = "block.duplicate"
+    static let moveToID = "block.moveTo"
+    static let copyLinkID = "block.copyLink"
+    static let deleteID = "block.delete"
+    static let askID = "block.ask"
+    static let improveID = "block.improve"
+    static let moreTypesID = "block.moreTypes"
+
+    static func turnIntoSection(perform: @escaping (String) -> Void = { _ in }) -> TranscriberActionSection {
+        let moreTypes = TranscriberActionSection(id: "turn-into-more", actions: [
+            TranscriberAction(id: "turn-into-codeBlock", title: "Code block", symbol: "chevron.left.forwardslash.chevron.right",
+                         badges: [TranscriberActionBadge(text: "```")]) { perform("turn-into-codeBlock") },
+            TranscriberAction(id: "turn-into-toggle", title: "Toggle", symbol: "arrowtriangle.right") { perform("turn-into-toggle") },
+            TranscriberAction(id: "turn-into-divider", title: "Divider", symbol: "minus",
+                         badges: [TranscriberActionBadge(text: "---")]) { perform("turn-into-divider") },
+        ])
+        let rows: [TranscriberAction] = [
+            TranscriberAction(id: "turn-into-text", title: "Text", symbol: "textformat") { perform("turn-into-text") },
+            TranscriberAction(id: "turn-into-heading1", title: "H1 Heading 1", symbol: "", badges: [TranscriberActionBadge(text: "#")]) { perform("turn-into-heading1") },
+            TranscriberAction(id: "turn-into-heading2", title: "H2 Heading 2", symbol: "", badges: [TranscriberActionBadge(text: "##")]) { perform("turn-into-heading2") },
+            TranscriberAction(id: "turn-into-heading3", title: "H3 Heading 3", symbol: "", badges: [TranscriberActionBadge(text: "###")]) { perform("turn-into-heading3") },
+            TranscriberAction(id: "turn-into-bulleted", title: "Bulleted list", symbol: "list.bullet", badges: [TranscriberActionBadge(text: "-")]) { perform("turn-into-bulleted") },
+            TranscriberAction(id: "turn-into-numbered", title: "Numbered list", symbol: "list.number", badges: [TranscriberActionBadge(text: "1.")]) { perform("turn-into-numbered") },
+            TranscriberAction(id: "turn-into-todo", title: "To-do", symbol: "checklist", badges: [TranscriberActionBadge(text: "[]")]) { perform("turn-into-todo") },
+            TranscriberAction(id: "turn-into-quote", title: "Quote", symbol: "text.quote") { perform("turn-into-quote") },
+            TranscriberAction(id: "turn-into-callout", title: "Callout", symbol: "exclamationmark.bubble") { perform("turn-into-callout") },
+            TranscriberAction(id: moreTypesID, title: "More types", symbol: "", children: [moreTypes]) { perform(moreTypesID) },
+        ]
+        return TranscriberActionSection(id: "turn-into-page", actions: rows)
+    }
+
+    static func colorSection(colors: [NotesTextColor] = NotesTextColor.allCases,
+                             perform: @escaping (String) -> Void = { _ in }) -> TranscriberActionSection {
+        let rows = colors.map { color in
+            TranscriberAction(id: "color-\(color.rawValue)", title: color.title, symbol: "circle.fill",
+                         searchTerms: "color \(color.rawValue)") { perform("color-\(color.rawValue)") }
+        }
+        return TranscriberActionSection(id: "color-page", actions: rows)
+    }
+
+    static func moveToSection(targets: [NotesBlockInteractions.MoveTarget],
+                              perform: @escaping (String) -> Void = { _ in }) -> TranscriberActionSection {
+        let rows = targets.enumerated().map { index, target in
+            TranscriberAction(id: "move-\(index)", title: target.title, symbol: target.ownerSlug == nil ? "arrow.up.arrow.down" : "person") {
+                perform("move-\(index)")
+            }
+        }
+        return TranscriberActionSection(id: "move-page", actions: rows)
+    }
+
+    static func rootSections(
+        turnInto: [TranscriberActionSection]? = nil,
+        color: [TranscriberActionSection]? = nil,
+        moveTo: [TranscriberActionSection]? = nil,
+        canTurnInto: Bool = true,
+        canColor: Bool = true,
+        canDuplicate: Bool = true,
+        canMoveTo: Bool = true,
+        canCopyLink: Bool = true,
+        canDelete: Bool = true,
+        canAsk: Bool = true,
+        canImprove: Bool = true,
+        perform: @escaping (String) -> Void = { _ in }
+    ) -> [TranscriberActionSection] {
+        let turnChildren = turnInto ?? [turnIntoSection(perform: perform)]
+        let colorChildren = color ?? [colorSection(perform: perform)]
+        let moveChildren = moveTo ?? [moveToSection(targets: [], perform: perform)]
+        let first = TranscriberActionSection(id: "block.transform", actions: [
+            TranscriberAction(id: turnIntoID, title: "Turn into", symbol: "arrow.left.arrow.right",
+                         isEnabled: canTurnInto, children: turnChildren) { perform(turnIntoID) },
+            TranscriberAction(id: colorID, title: "Color", symbol: "paintbrush",
+                         isEnabled: canColor, children: colorChildren) { perform(colorID) },
+        ])
+        let second = TranscriberActionSection(id: "block.edit", actions: [
+            TranscriberAction(id: duplicateID, title: "Duplicate", symbol: "doc.on.doc",
+                         shortcut: TranscriberShortcut("d", .command), isEnabled: canDuplicate) { perform(duplicateID) },
+            TranscriberAction(id: moveToID, title: "Move to", symbol: "arrow.turn.down.right",
+                         shortcut: TranscriberShortcut("m", [.shift, .command]), isEnabled: canMoveTo,
+                         children: moveChildren) { perform(moveToID) },
+            TranscriberAction(id: copyLinkID, title: "Copy link to block", symbol: "link",
+                         shortcut: TranscriberShortcut("l", [.option, .command]), isEnabled: canCopyLink) { perform(copyLinkID) },
+            TranscriberAction(id: deleteID, title: "Delete", symbol: "trash", shortcut: TranscriberShortcut(key: .delete),
+                         role: .destructive, isEnabled: canDelete) { perform(deleteID) },
+        ])
+        let third = TranscriberActionSection(id: "block.ask", actions: [
+            TranscriberAction(id: askID, title: "Ask about this block", symbol: "bubble.left",
+                         shortcut: TranscriberShortcut("j", .command), isEnabled: canAsk) { perform(askID) },
+            TranscriberAction(id: improveID, title: "Improve", symbol: "sparkle",
+                         shortcut: TranscriberShortcut("i", [.option, .command]), isEnabled: canImprove) { perform(improveID) },
+        ])
+        return [first, second, third]
+    }
+}
+
+// MARK: - 9. SLASH INSERTER MODEL
+/// The two-column slash inserter built on the shared action panel. Its groups, row copy and
+/// badges are shared between the editor, the tests and the component gallery.
+enum TranscriberSlashInserterModel {
+    static let width: CGFloat = NotesEditorMetrics.slashPanelWidth
+    static let searchPlaceholder = "Search blocks"
+    static let timestampID = "slash-timestamp"
+    static let actionItemID = "slash-action-item"
+    static let transcriptID = "slash-transcript"
+
+    static func leftSections(timeLabel: String,
+                             people: [String],
+                             excerptSections: [TranscriberActionSection]? = nil,
+                             perform: @escaping (String) -> Void = { _ in }) -> [TranscriberActionSection] {
+        let ownerRows = people.map { person in
+            let slug = NotesTaskMetadata.slug(for: person)
+            return TranscriberAction(id: "slash-owner-\(slug)", title: person, symbol: "person") {
+                perform("slash-owner-\(slug)")
+            }
+        }
+        let ownerChildren = [TranscriberActionSection(id: "slash-owners", title: "People", actions: ownerRows)]
+        let transcriptChildren = excerptSections ?? [TranscriberActionSection(id: "slash-excerpts", actions: [])]
+        let meeting = TranscriberActionSection(id: "slash.meeting", title: "Meeting", actions: [
+            TranscriberAction(id: timestampID, title: "Insert timestamp", symbol: "clock",
+                         valueText: timeLabel.isEmpty ? nil : timeLabel) { perform(timestampID) },
+            TranscriberAction(id: actionItemID, title: "Action item for…", symbol: "person.badge.plus",
+                         children: ownerChildren) { perform(actionItemID) },
+            TranscriberAction(id: transcriptID, title: "Insert from transcript", symbol: "waveform",
+                         children: transcriptChildren) { perform(transcriptID) },
+        ])
+        let text = TranscriberActionSection(id: "slash.text", title: "Text", actions: [
+            TranscriberAction(id: "slash-text", title: "Text", symbol: "text") { perform("slash-text") },
+            TranscriberAction(id: "slash-h1", title: "H1 Heading 1", symbol: "", badges: [TranscriberActionBadge(text: "#")]) { perform("slash-h1") },
+            TranscriberAction(id: "slash-h2", title: "H2 Heading 2", symbol: "", badges: [TranscriberActionBadge(text: "##")]) { perform("slash-h2") },
+            TranscriberAction(id: "slash-h3", title: "H3 Heading 3", symbol: "", badges: [TranscriberActionBadge(text: "###")]) { perform("slash-h3") },
+        ])
+        return [meeting, text]
+    }
+
+    static func rightSections(perform: @escaping (String) -> Void = { _ in }) -> [TranscriberActionSection] {
+        let lists = TranscriberActionSection(id: "slash.lists", title: "Lists", actions: [
+            TranscriberAction(id: "slash-bulleted", title: "Bulleted list", symbol: "list.bullet", badges: [TranscriberActionBadge(text: "-")]) { perform("slash-bulleted") },
+            TranscriberAction(id: "slash-numbered", title: "Numbered list", symbol: "list.number", badges: [TranscriberActionBadge(text: "1.")]) { perform("slash-numbered") },
+            TranscriberAction(id: "slash-todo", title: "To-do", symbol: "checklist", badges: [TranscriberActionBadge(text: "[]")]) { perform("slash-todo") },
+        ])
+        let other = TranscriberActionSection(id: "slash.other", title: "Other blocks", actions: [
+            TranscriberAction(id: "slash-quote", title: "Quote", symbol: "text.quote", badges: [TranscriberActionBadge(text: ">")]) { perform("slash-quote") },
+            TranscriberAction(id: "slash-callout", title: "Callout", symbol: "exclamationmark.bubble") { perform("slash-callout") },
+            TranscriberAction(id: "slash-code", title: "Code block", symbol: "chevron.left.forwardslash.chevron.right",
+                         badges: [TranscriberActionBadge(text: "```")]) { perform("slash-code") },
+            TranscriberAction(id: "slash-toggle", title: "Toggle", symbol: "arrowtriangle.right") { perform("slash-toggle") },
+            TranscriberAction(id: "slash-divider", title: "Divider", symbol: "minus", badges: [TranscriberActionBadge(text: "---")]) { perform("slash-divider") },
+        ])
+        return [lists, other]
+    }
+
+    static func columns(timeLabel: String,
+                        people: [String],
+                        excerptSections: [TranscriberActionSection]? = nil,
+                        query: String = "",
+                        perform: @escaping (String) -> Void = { _ in }) -> [[TranscriberActionSection]] {
+        let left = TranscriberActionPanelLogic.filtered(leftSections(timeLabel: timeLabel, people: people,
+                                                               excerptSections: excerptSections, perform: perform),
+                                                   query: query)
+        let right = TranscriberActionPanelLogic.filtered(rightSections(perform: perform), query: query)
+        return [left, right]
+    }
+
+    static func command(for actionID: String) -> NotesSlashCommand? {
+        switch actionID {
+        case timestampID: return .timestamp
+        case actionItemID: return .actionItem
+        case transcriptID: return .transcript
+        case "slash-text": return .block(.text)
+        case "slash-h1": return .block(.heading1)
+        case "slash-h2": return .block(.heading2)
+        case "slash-h3": return .block(.heading3)
+        case "slash-bulleted": return .block(.bulletedList)
+        case "slash-numbered": return .block(.numberedList)
+        case "slash-todo": return .block(.todo)
+        case "slash-quote": return .block(.quote)
+        case "slash-callout": return .block(.callout)
+        case "slash-code": return .block(.codeBlock)
+        case "slash-toggle": return .block(.toggle)
+        case "slash-divider": return .block(.divider)
+        default:
+            if actionID.hasPrefix("slash-owner-") {
+                return .actionItemFor(String(actionID.dropFirst("slash-owner-".count)))
+            }
+            return nil
+        }
     }
 }
