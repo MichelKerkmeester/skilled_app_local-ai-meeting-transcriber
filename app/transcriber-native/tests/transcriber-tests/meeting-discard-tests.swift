@@ -103,6 +103,22 @@ struct MeetingDiscardSheetTests {
         }
     }
 
+    @Test("A confirmed live discard after another stop starts becomes a processing discard")
+    func confirmedDiscardAfterStopStarted() {
+        #expect(TranscriberController.liveDiscardAction(for: .cancel, keepWrittenNotes: nil, isRecording: false) == .ignore)
+        #expect(TranscriberController.liveDiscardAction(for: .cancel, keepWrittenNotes: nil, isRecording: true) == .ignore)
+        #expect(TranscriberController.liveDiscardAction(for: .processInstead, keepWrittenNotes: nil, isRecording: false) == .ignore)
+        #expect(TranscriberController.liveDiscardAction(for: .processInstead, keepWrittenNotes: nil, isRecording: true) == .stop)
+        #expect(TranscriberController.liveDiscardAction(for: .discard, keepWrittenNotes: nil, isRecording: true)
+            == .discardLive(.discardRecording))
+        #expect(TranscriberController.liveDiscardAction(for: .discard, keepWrittenNotes: nil, isRecording: false)
+            == .discardProcessing(keepWrittenNotes: false))
+        #expect(TranscriberController.liveDiscardAction(for: .discard, keepWrittenNotes: false, isRecording: false)
+            == .discardProcessing(keepWrittenNotes: false))
+        #expect(TranscriberController.liveDiscardAction(for: .discard, keepWrittenNotes: true, isRecording: false)
+            == .discardProcessing(keepWrittenNotes: true))
+    }
+
     @Test("The Stop warning gains a plain Discard instead button that hands over to the discard sheet once")
     func stopWarningDiscardInstead() {
         let alert = TranscriberController.stopRecordingAlert(for: StopRecordingWarning(meetingTitle: "Fixture standup"))
