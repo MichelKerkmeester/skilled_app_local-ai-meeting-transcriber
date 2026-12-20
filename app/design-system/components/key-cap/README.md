@@ -1,22 +1,23 @@
 #### Key cap
 
-A key cap that shows one keyboard shortcut glyph string such as Command Shift M. Tier 1, a single component. Follows Raycast's key cap and Untitled UI's keyboard shortcut convention.
+A drawn key that names a keyboard shortcut. Tier 1, a single component with three styles. Follows Raycast's key cap and Untitled UI's keyboard shortcut convention.
 
-**Anatomy.** One slot, the glyph string, set in Inter 11 medium in `textPrimary`. The cap has a `surfacePrimary` fill, the inset top highlight, a `listBorder` edge, a 4 point radius and a minimum 18 by 17 point frame.
+**Anatomy.** Slots are the `glyph` string, an optional `name` line under the glyph and an optional preview `width`. The inline cap sets the glyph in Inter 11 medium in `textPrimary` on `surfacePrimary` with the inset top highlight, a `listBorder` edge and a 4 point radius. The chip cap sets the glyph in Inter 12 in `textPrimary` on `surfacePrimary` with a `surfaceBorder` hairline, 3 by 6 point padding and a 6 point radius. The preview cap is 56 points high with an 8 point radius, a 3 point bottom lip, an Inter 18 medium glyph over an Inter 11 medium name aligned top trailing, and takes a per-key width in unzoomed points that the view scales through `rem` alongside its height.
 
-**Variants and sizes.** No variant axis. One size, because a cap sits beside metadata text and keeps the same height on every surface. `TranscriberShortcutHint` wraps the same cap for a `TranscriberShortcut` model and reads the shortcut's text to VoiceOver.
+**Variants and sizes.** Axis `style` has `inline`, `preview` and `chip`. The inline cap is the compact metadata size used in bars and menus. The chip cap is the onboarding shortcut chip. The preview cap is the enlarged keyboard teaching cap, widths such as 76, 188, 76, 64 and 60 unzoomed points are passed per key. `TranscriberShortcutHint` wraps the same cap for a `TranscriberShortcut` model, reads the shortcut text once to VoiceOver and can space the glyphs for onboarding quick-reference caps.
 
-**States.** Rest only. A key cap is not a control. Its enclosing button owns hover, pressed and focus.
+**States.** Rest and pressed for the preview style. A resting cap uses `surfacePrimary` fill, `surfaceBorder` edge, `listBorder` lip and `textSecondary` glyph and name. A pressed cap uses `accent` fill and edge, `listAsh` lip and `onAccent` glyph and name. Inline and chip caps are static, not controls.
 
-**Keyboard and accessibility.** No widget pattern, static content. `TranscriberKeyCap` lets its glyph be read as text. `TranscriberShortcutHint` hides the glyph children and reads the full shortcut label once. The cap never handles the key it names, the panel or monitor does.
+**Keyboard and accessibility.** No widget pattern, static content. `TranscriberKeyCap` lets its glyph be read as text, while `TranscriberShortcutHint` hides the glyph children and reads the full shortcut label once. The cap never handles the key it names, the panel or monitor does.
 
 **Usage.**
 
 - Use `TranscriberShortcutHint` when the shortcut is a `TranscriberShortcut`.
-- Use `TranscriberKeyCap` for a raw glyph string such as a modifier symbol.
+- Use `TranscriberKeyCap` with `style: .chip` for a chip cap such as a held dictation shortcut.
+- Use `TranscriberKeyCap` with `style: .preview` for the onboarding keyboard preview and pass `isPressed` from the live key state.
 - Use a text hint without a cap for an inline sentence, not a fake cap.
 
-Swift: `TranscriberKeyCap(glyph:)` and `TranscriberShortcutHint(shortcut:)` in `design-system/atoms/transcriber-key-cap.swift`.
+Swift: `TranscriberKeyCap(glyph:name:width:style:isPressed:)` and `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/transcriber-key-cap.swift`.
 
 ---
 

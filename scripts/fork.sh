@@ -259,6 +259,9 @@ readonly TEST_FILTERS=(
   DesignSystemOrganismTests
   DesignSystemCatalogTests
   DesignSystemConventionTests
+  OnboardingFlowTests
+  OnboardingProgressTests
+  OnboardingRedesignTests
   TranscriberDarkOnlyAppearanceTests
   TranscriberNeutralAccentTests
   MarkdownEditorZoomTests
