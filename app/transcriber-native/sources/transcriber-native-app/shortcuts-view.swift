@@ -1030,7 +1030,7 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                 HStack(spacing: TranscriberTheme.spacing8) {
                     if !availability.isEmpty {
                         Text(availability)
-                            .font(TranscriberTheme.font(size: 12))
+                            .font(TranscriberTheme.caption())
                             .foregroundStyle(availabilityInk)
                             .lineLimit(1)
                             .help(availabilityHelp ?? availability)
