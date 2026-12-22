@@ -25,7 +25,7 @@ The page has no title. A bare 48 point search bar with the placeholder "Search d
 
 The screen reads `dictationRows` and groups them by the day of each `timestamp` under "Today", "Yesterday" or a date such as "Thursday, 9 October". Each dictation is one 36 point line: the time on the left in a 56 point column of gray tabular figures, the text as the title with no icon, and the target app on the right as a gray tag. A plain dictation names no kind; a voice note, a computer use command ("CUA" with its final status) or a Quill rewrite carries its kind as a gray tag, and a synced one its device.
 
-Up and down move the selection and the first row is selected as the page opens. Return copies the text and the action bar shows "Copied". Command-Return pastes it into the app that was in front before transcriber. Command-Y shows the whole text, and for a computer use command its trace, under the row. Control-X opens the alert titled "Delete Dictation" with the message "Are you sure you want to delete this dictation? This cannot be undone." and a "Delete" button that calls `deleteDictation`. Command-K lists these with "Copy CUA Trace" for a computer use command, then "Ask about dictations" (Command-J), "Record voice note", "Date range", "App formatting…" and "Open insights". A right click on a row offers the row's actions. Escape closes the composer first, then clears the search, and a second Escape gives the keyboard back to the list.
+Up and down move the selection and the first row is selected as the page opens. Return copies the text and the action bar shows "Copied". Command-Return pastes it into the app that was in front before Skilled Transcriber. Command-Y shows the whole text, and for a computer use command its trace, under the row. Control-X opens the alert titled "Delete Dictation" with the message "Are you sure you want to delete this dictation? This cannot be undone." and a "Delete" button that calls `deleteDictation`. Command-K lists these with "Copy CUA Trace" for a computer use command, then "Ask about dictations" (Command-J), "Record voice note", "Date range", "App formatting…" and "Open insights". A right click on a row offers the row's actions. Escape closes the composer first, then clears the search, and a second Escape gives the keyboard back to the list.
 
 The action bar heads the page, above the search field, with the count and the active filters on the left, and "Paste to front app" with Command-Return beside the Return action while the selected row has text. In place of the count it carries the notice "Tip: format words per app" with a "Set up" button and a close button until app formatting is set up or skipped, then "Sync with iPhone or iPad" with the sync flow's button until it is closed; both closes are saved. The date menu offers "All time", "Last 2 days", "Last week", "Last 2 weeks", "Last month" and "Last 3 months"; a range appears only after the oldest row reaches back far enough. A source picker with "All", "This Mac" and "From iPhone" appears when a companion device is known or synced mobile history exists, and the "All apps" chip in the search bar when the stored rows name target apps. When the list reaches the end, `loadMoreDictations` adds the next page while `hasMoreDictations` is true. With no matching row the screen shows an empty title such as "No dictations yet".
 ### Library page review
@@ -42,23 +42,23 @@ When no dictation exists yet, the page defers counts, filters and formatting tip
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/dictations-view.swift` | Handler | line 90: DictationsView declares the search row, the figure line, the rows, the empty state and the bar content |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 72: ActivityListLogic builds the one-line row of a dictation and groups rows by day |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 325: ActivityActionLogic lists copy, paste, details, trace copy and delete |
-| `transcriber-native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the empty Dictations gesture copy, configured binding, shortcut route and missing states |
-| `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 18: ActivityListModel runs the keys, the actions and the delete confirmation |
-| `transcriber-native/sources/transcriber-native-app/dictation-row-view.swift` | Handler | line 37: DictationDetailView shows the whole text and the computer use trace under a row |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `loadMoreDictations`, `searchDictations`, `filterDictations`, `deleteDictation` and `pasteToFrontApp` page, search, filter, remove and paste rows |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | `dictationRows`, `hasMoreDictations` and `dictationTargetApplications` hold the list state |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | `deleteDictation` removes a stored row and its computer use trace |
+| `native/sources/native-app/dictations-view.swift` | Handler | line 90: DictationsView declares the search row, the figure line, the rows, the empty state and the bar content |
+| `native/sources/native-app/activity-list-layout.swift` | Shared | line 72: ActivityListLogic builds the one-line row of a dictation and groups rows by day |
+| `native/sources/native-app/activity-list-layout.swift` | Shared | line 325: ActivityActionLogic lists copy, paste, details, trace copy and delete |
+| `native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the empty Dictations gesture copy, configured binding, shortcut route and missing states |
+| `native/sources/native-app/activity-list-components.swift` | Shared | line 17: ActivityListModel runs the keys, the actions and the delete confirmation |
+| `native/sources/native-app/dictation-row-view.swift` | Handler | line 37: DictationDetailView shows the whole text and the computer use trace under a row |
+| `native/sources/native-app/controller.swift` | Handler | `loadMoreDictations`, `searchDictations`, `filterDictations`, `deleteDictation` and `pasteToFrontApp` page, search, filter, remove and paste rows |
+| `native/sources/native-app/app-state.swift` | Shared | `dictationRows`, `hasMoreDictations` and `dictationTargetApplications` hold the list state |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | `deleteDictation` removes a stored row and its computer use trace |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/activity-list-layout-tests.swift` | Automated test | Checks the dictation row, its kinds and details, its actions, the keys and the notice order |
-| `transcriber-native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Checks the dictation filters and the published history rows |
-| `transcriber-native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks that `deleteDictation` removes the computer use trace and fails for a missing row |
+| `native/tests/transcriber-tests/activity-list-layout-tests.swift` | Automated test | Checks the dictation row, its kinds and details, its actions, the keys and the notice order |
+| `native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Checks the dictation filters and the published history rows |
+| `native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks that `deleteDictation` removes the computer use trace and fails for a missing row |
 
 ---
 

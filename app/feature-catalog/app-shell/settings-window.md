@@ -42,26 +42,26 @@ Each Settings pane is a stack of `settingsSection` groups, drawn as the form sty
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/settings-page.swift` | Handler | line 254: SettingsPageView draws the in-page section navigation, search field, open section and search results |
-| `transcriber-native/sources/transcriber-native-app/settings-page.swift` | Shared | line 17: SettingsTab lists the eight sections and maps a destination and a moved main window page to its section |
-| `transcriber-native/sources/transcriber-native-app/settings-page.swift` | Shared | line 127: SettingsSectionHistory keeps the section back and forward stacks |
-| `transcriber-native/sources/transcriber-native-app/settings-page.swift` | Shared | line 175: SettingsWindowSearch searches the settings index and the Shortcuts table and counts hits per section |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-toolbar-tabs.swift` | Shared | line 87: TranscriberToolbarTabs draws the tab list with its keys, badges and VoiceOver reading |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 6830: openSettings is the one route into the Settings page for every caller, and settingsPageBack and settingsPageForward step its section history |
-| `transcriber-native/sources/transcriber-native-app/settings-section-list.swift` | Shared | line 118: open selects the section, pane, Models category and heading of a destination and asks the Settings page to come forward |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 97: SettingsView draws the selected pane content in the form and the speaker rows of the "Transcription" section |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | line 90: add defines `speaker_voice_memory` with the label "Remember voices", plus `speaker_auto_naming` and `speaker_live_names` after it |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-setting-row.swift` | Shared | Draws a settings row and group in the card or the form style |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 874: settingsFootItem draws the Settings row at the foot of the sidebar with its selected state and update badge |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | Declares `SettingsPane`, `selectedSettingsPane`, `selectedSettingsTab`, `settingsSectionHistory` and the Settings page presenter |
+| `native/sources/native-app/settings-page.swift` | Handler | line 254: SettingsPageView draws the in-page section navigation, search field, open section and search results |
+| `native/sources/native-app/settings-page.swift` | Shared | line 17: SettingsTab lists the eight sections and maps a destination and a moved main window page to its section |
+| `native/sources/native-app/settings-page.swift` | Shared | line 127: SettingsSectionHistory keeps the section back and forward stacks |
+| `native/sources/native-app/settings-page.swift` | Shared | line 175: SettingsWindowSearch searches the settings index and the Shortcuts table and counts hits per section |
+| `native/sources/native-app/design-system/molecules/toolbar-tabs.swift` | Shared | line 87: TranscriberToolbarTabs draws the tab list with its keys, badges and VoiceOver reading |
+| `native/sources/native-app/controller.swift` | Handler | line 6860: openSettings is the one route into the Settings page for every caller, and settingsPageBack and settingsPageForward step its section history |
+| `native/sources/native-app/settings-section-list.swift` | Shared | line 118: open selects the section, pane, Models category and heading of a destination and asks the Settings page to come forward |
+| `native/sources/native-app/settings-view.swift` | Handler | line 97: SettingsView draws the selected pane content in the form and the speaker rows of the "Transcription" section |
+| `native/sources/native-app/settings-definitions.swift` | Shared | line 90: add defines `speaker_voice_memory` with the label "Remember voices", plus `speaker_auto_naming` and `speaker_live_names` after it |
+| `native/sources/native-app/design-system/organisms/setting-row.swift` | Shared | Draws a settings row and group in the card or the form style |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 874: settingsFootItem draws the Settings row at the foot of the sidebar with its selected state and update badge |
+| `native/sources/native-app/app-state.swift` | Shared | Declares `SettingsPane`, `selectedSettingsPane`, `selectedSettingsTab`, `settingsSectionHistory` and the Settings page presenter |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/settings-window-tests.swift` | Automated test | Suites "Settings page tabs", "Settings page routing", "Settings page search" and "Toolbar tabs keyboard": section order, destination and moved page mapping, the last section store, deep links that open the page on their section, section history, the update badge route, the page section navigation and the search hits per section |
-| `transcriber-native/tests/transcriber-tests/computer-use-settings-tests.swift` | Automated test | Checks that Settings opens without changing the main page and that a permissions request returns to the general pane |
-| `transcriber-native/tests/transcriber-tests/settings-section-list-tests.swift` | Automated test | Checks the row-level search matches by label, description and definition label, the page hit counts, that every indexed setting id names a definition, opening a result in the window, that the index names every heading and row label, and the form row height |
+| `native/tests/transcriber-tests/settings-window-tests.swift` | Automated test | Suites "Settings page tabs", "Settings page routing", "Settings page search" and "Toolbar tabs keyboard": section order, destination and moved page mapping, the last section store, deep links that open the page on their section, section history, the update badge route, the page section navigation and the search hits per section |
+| `native/tests/transcriber-tests/computer-use-settings-tests.swift` | Automated test | Checks that Settings opens without changing the main page and that a permissions request returns to the general pane |
+| `native/tests/transcriber-tests/settings-section-list-tests.swift` | Automated test | Checks the row-level search matches by label, description and definition label, the page hit counts, that every indexed setting id names a definition, opening a result in the window, that the index names every heading and row label, and the form row height |
 
 ---
 

@@ -16,7 +16,7 @@ The right-click context menu of a row or region, drawn by the app's own Menu pan
 - Use `TranscriberMenuButton` or `TranscriberMenuTrigger` for a visible trigger.
 - Never add a native `.contextMenu` or `NSMenu`.
 
-Swift: `TranscriberItemContextMenuPresenter` and `.transcriberItemContextMenu(...)` in `transcriber-item-context-menu.swift`.
+Swift: `TranscriberItemContextMenuPresenter` and `.transcriberItemContextMenu(...)` in `item-context-menu.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberItemContextMenuPresenter` and `.transcriberItemContextMenu(..
 
 ## Source
 
-- [`transcriber-item-context-menu.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift)
+- [`item-context-menu.swift`](../../../native/sources/native-app/design-system/organisms/item-context-menu.swift)

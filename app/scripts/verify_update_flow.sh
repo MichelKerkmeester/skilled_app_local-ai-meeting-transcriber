@@ -12,8 +12,8 @@ VERSION=""
 SHORT_VERSION=""
 ARTIFACT_VERSION=""
 DMG_PATH=""
-APP_NAME="Transcriber"
-EXPECTED_FEED_URL="https://transcriber-hq.github.io/transcriber/appcast.xml"
+APP_NAME="SkilledTranscriber"
+EXPECTED_FEED_URL="https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases/latest/download/appcast.xml"
 SKIP_DMG=0
 REQUIRE_NOTARIZED=0
 REQUIRE_RELEASE_NOTES=0
@@ -31,8 +31,8 @@ Options:
   --short-version <version> Require the latest short/display version. Defaults to --version.
   --artifact-version <ver>  Version string used in the DMG filename. Defaults to --version.
   --appcast <path>          Appcast XML path. Defaults to docs/appcast.xml.
-  --dmg <path>              DMG path. Defaults to dist-release/Transcriber-<version>.dmg.
-  --app-name <name>         App bundle/update artifact name. Defaults to Transcriber.
+  --dmg <path>              DMG path. Defaults to dist-release/SkilledTranscriber-<version>.dmg.
+  --app-name <name>         Update artifact name. Defaults to SkilledTranscriber.
   --feed-url <url>          Expected SUFeedURL. Defaults to the production appcast.
   --skip-dmg                Only validate appcast metadata. Suitable for CI.
   --require-release-notes   Require item-level release notes in the appcast.
@@ -158,7 +158,7 @@ if not signature:
     raise SystemExit("ERROR: latest appcast enclosure is missing sparkle:edSignature")
 
 expected_artifact_version = artifact_version or version
-expected_url = f"https://github.com/Transcriber-HQ/transcriber/releases/download/v{expected_artifact_version}/{app_name}-{expected_artifact_version}.dmg"
+expected_url = f"https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases/download/v{expected_artifact_version}/{app_name}-{expected_artifact_version}.dmg"
 if url != expected_url:
     raise SystemExit(f"ERROR: latest appcast URL is {url!r}, expected {expected_url!r}")
 
@@ -277,10 +277,10 @@ if [[ -z "$MOUNT_POINT" ]]; then
   exit 1
 fi
 
-APP_PATH="$MOUNT_POINT/${APP_NAME}.app"
+APP_PATH="$(find "$MOUNT_POINT" -maxdepth 1 -name '*.app' | head -1)"
 INFO_PLIST="$APP_PATH/Contents/Info.plist"
 if [[ ! -d "$APP_PATH" ]]; then
-  echo "ERROR: mounted DMG does not contain ${APP_NAME}.app" >&2
+  echo "ERROR: mounted DMG does not contain an app" >&2
   exit 1
 fi
 
@@ -307,7 +307,7 @@ fi
 echo "Bundle metadata OK."
 
 # SwiftPM-built bundles place Sparkle.framework under Contents/MacOS; the
-# xcodebuild path (transcriber-xcode) stages frameworks under
+# xcodebuild path (xcode) stages frameworks under
 # Contents/Frameworks. Accept either layout.
 SPARKLE_FRAMEWORK="$APP_PATH/Contents/MacOS/Sparkle.framework"
 if [[ ! -d "$SPARKLE_FRAMEWORK" ]]; then

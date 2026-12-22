@@ -16,7 +16,7 @@ The two starting points an empty library offers to produce a transcript: a prima
 - Use it when both the New meeting quick note and the Import audio route are available, never for a single button alone.
 - Never rebuild the pair page-locally or repeat its copy in page logic.
 
-Swift: `TranscriberCreationActions(isNewMeetingDisabled:newMeetingHint:importAudioHint:onNewMeeting:onImportAudio:)` in `transcriber-creation-actions.swift`.
+Swift: `TranscriberCreationActions(isNewMeetingDisabled:newMeetingHint:importAudioHint:onNewMeeting:onImportAudio:)` in `creation-actions.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberCreationActions(isNewMeetingDisabled:newMeetingHint:importAud
 
 ## Source
 
-- [`transcriber-creation-actions.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-creation-actions.swift)
+- [`creation-actions.swift`](../../../native/sources/native-app/design-system/molecules/creation-actions.swift)

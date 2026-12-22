@@ -21,17 +21,17 @@ Design review note: the floating surface scenario checks the approved copy and s
 Needs: recording, permission
 
 Preconditions:
-- Transcriber is installed and open.
-- transcriber holds the Microphone and System Audio permissions in **Settings**, **General**, **Permissions**.
+- Skilled Transcriber is installed and open.
+- Skilled Transcriber holds the Microphone and System Audio permissions in **Settings**, **General**, **Permissions**.
 - **Auto-detected meetings** is turned on in the **Meeting notifications** section of the **Meetings** pane in Settings.
 - **Stop recording when a meeting ends** is turned on in the **Recording** section.
 - No meeting is recording.
-- No calendar event in transcriber carries the fixture meeting link.
+- No calendar event in Skilled Transcriber carries the fixture meeting link.
 
 - Feature ID: MUE-254
 - Feature Name: Call-end detection for every call source
 - Scenario Objective: A reliable source stops at once with Undo, an unreliable source counts down with Keep recording and Stop now, and the diagnostic command prints the signals before and after the call ends.
-- Exact Prompt: `I want transcriber to stop each call when its own source says the call ended and show me the signals it read.`
+- Exact Prompt: `I want Skilled Transcriber to stop each call when its own source says the call ended and show me the signals it read.`
 
 ### Exact Command Sequence
 

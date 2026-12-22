@@ -16,7 +16,7 @@ The reading-type sample notes card of the Templates Preview: a raised card that 
 - Use `TranscriberCard` for plain card chrome and `TranscriberListRow` for one-line lists.
 - Never show real meeting content in a sample card.
 
-Swift: `TranscriberSampleNotesPreview(content:)` and `SampleNotesContent` in `design-system/molecules/transcriber-sample-notes-preview.swift`.
+Swift: `TranscriberSampleNotesPreview(content:)` and `SampleNotesContent` in `design-system/molecules/sample-notes-preview.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberSampleNotesPreview(content:)` and `SampleNotesContent` in `de
 
 ## Source
 
-- [`transcriber-sample-notes-preview.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-sample-notes-preview.swift)
+- [`sample-notes-preview.swift`](../../../native/sources/native-app/design-system/molecules/sample-notes-preview.swift)

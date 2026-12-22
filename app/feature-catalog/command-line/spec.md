@@ -35,15 +35,15 @@ When a caller passes an argument that the parser rejects, `TranscriberCLI.exit(w
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 389: SpecCommand declares the `spec` command and emits the payload |
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Shared | line 388: CommandSpecPayload shapes the payload and its per-command entries |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 389: SpecCommand declares the `spec` command and emits the payload |
+| `native/sources/transcriber-cli/cli.swift` | Shared | line 388: CommandSpecPayload shapes the payload and its per-command entries |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/transcriber-cli-tests.swift` | Automated test | `specPayloadIncludesCommands` checks that the payload names the command set and advertises every transcribe model |
-| `transcriber-native/tests/transcriber-tests/transcriber-history-skill-tests.swift` | Automated test | `registryAndCLIDiscoveryAgree` checks that the payload lists the skills and history commands |
+| `native/tests/transcriber-tests/cli-tests.swift` | Automated test | `specPayloadIncludesCommands` checks that the payload names the command set and advertises every transcribe model |
+| `native/tests/transcriber-tests/history-skill-tests.swift` | Automated test | `registryAndCLIDiscoveryAgree` checks that the payload lists the skills and history commands |
 
 ---
 

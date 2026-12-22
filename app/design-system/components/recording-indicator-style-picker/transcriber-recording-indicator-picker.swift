@@ -1,1 +1,0 @@
-../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-recording-indicator-picker.swift

@@ -35,17 +35,17 @@ A user selects "Anthropic" as the "Summary backend" and enters a key from the Cl
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-core/anthropic-api-settings.swift` | Shared | line 7: AnthropicAPISettings resolves the API key and workspace from an environment value or the saved value |
-| `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Shared | Resolves the Anthropic credentials and routes the request to the Messages API |
-| `transcriber-native/sources/transcriber-core/anthropic-api-request.swift` | Shared | Builds the POST request with the Anthropic headers |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Shows the "API Key", "Model", "Custom model ID" and "Workspace ID" rows |
-| `transcriber-native/sources/transcriber-cli/transcribe-command.swift` | Handler | Resolves the same key and workspace in the `transcribe` command |
+| `native/sources/transcriber-core/anthropic-api-settings.swift` | Shared | line 7: AnthropicAPISettings resolves the API key and workspace from an environment value or the saved value |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | Resolves the Anthropic credentials and routes the request to the Messages API |
+| `native/sources/transcriber-core/anthropic-api-request.swift` | Shared | Builds the POST request with the Anthropic headers |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "API Key", "Model", "Custom model ID" and "Workspace ID" rows |
+| `native/sources/transcriber-cli/transcribe-command.swift` | Handler | Resolves the same key and workspace in the `transcribe` command |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks the saved key fallback and the Anthropic request headers |
+| `native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks the saved key fallback and the Anthropic request headers |
 
 ---
 

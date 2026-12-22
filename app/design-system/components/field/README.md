@@ -17,7 +17,7 @@ The native text field chrome: a boxed form field, a bare search or filter field 
 - Use `.transcriberEditor` for multiline text areas.
 - Never draw a native field with a local background and border recipe.
 
-Swift: `.transcriberField(_:value:isFocused:isInvalid:leadingSymbol:trailingAligned:font:accessibilityLabel:chrome:restingText:leadingSymbolSize:leadingSymbolInk:contentSpacing:minHeight:horizontalPadding:)` in `design-system/atoms/transcriber-field-style.swift`.
+Swift: `.transcriberField(_:value:isFocused:isInvalid:leadingSymbol:trailingAligned:font:accessibilityLabel:chrome:restingText:leadingSymbolSize:leadingSymbolInk:contentSpacing:minHeight:horizontalPadding:)` in `design-system/atoms/field-style.swift`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `.transcriberField(_:value:isFocused:isInvalid:leadingSymbol:trailingAlig
 
 ## Source
 
-- [`transcriber-field-style.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-field-style.swift)
+- [`field-style.swift`](../../../native/sources/native-app/design-system/atoms/field-style.swift)

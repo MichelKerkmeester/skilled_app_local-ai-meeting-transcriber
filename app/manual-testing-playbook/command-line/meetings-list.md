@@ -19,11 +19,11 @@ This scenario checks that the command lists the newest meetings with the id, tit
 Needs: recording
 
 Preconditions:
-- Transcriber is installed and open.
-- The Transcriber sidebar is expanded.
+- Skilled Transcriber is installed and open.
+- The Skilled Transcriber sidebar is expanded.
 - The **Meetings** view is not filtered to a folder.
 - `transcriber-cli` runs in Terminal.
-- A fixture recording is in the library. Make one by reading the fixture script through Transcriber, or use an earlier fixture recording.
+- A fixture recording is in the library. Make one by reading the fixture script through Skilled Transcriber, or use an earlier fixture recording.
 - The fixture recording is fully transcribed and the newest meeting.
 
 - Feature ID: MUE-173
@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Transcriber and click **Meetings** in the sidebar. Note the title of the newest row, the fixture recording.
+1. Open Skilled Transcriber and click **Meetings** in the sidebar. Note the title of the newest row, the fixture recording.
 2. Open Terminal.
 3. Run `transcriber-cli meetings list`.
 4. Run `transcriber-cli meetings list --limit 1`.
@@ -56,7 +56,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Confirm the fixture recording finished transcribing in Transcriber and sits above every older meeting.
+1. Confirm the fixture recording finished transcribing in Skilled Transcriber and sits above every older meeting.
 2. Run `transcriber-cli info` and confirm `databaseExists` is `true`.
 3. Run `transcriber-cli meetings list --limit 3` and confirm the rows are newest first.
 

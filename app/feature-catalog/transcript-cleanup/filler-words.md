@@ -35,15 +35,15 @@ After the removal the filter collapses repeated spaces, trims the ends and capit
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/filler-word-filter.swift` | Shared | line 10: FillerWordFilter holds the filler lists and rewrites the text |
-| `transcriber-native/sources/transcriber-native-app/transcription-runtime.swift` | Handler | line 1784: removeFillers applies the filter to a dictation or meeting transcript and keeps the segments |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 15023: finishNemotronStreamingStop filters the final text of a streamed dictation |
+| `native/sources/native-app/filler-word-filter.swift` | Shared | line 10: FillerWordFilter holds the filler lists and rewrites the text |
+| `native/sources/native-app/transcription-runtime.swift` | Handler | line 1784: removeFillers applies the filter to a dictation or meeting transcript and keeps the segments |
+| `native/sources/native-app/controller.swift` | Handler | line 15055: finishNemotronStreamingStop filters the final text of a streamed dictation |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/filler-word-filter-tests.swift` | Automated test | Checks removal of uh, um and hmm, the surviving er, the collapsed spaces and the capitalized first letter |
+| `native/tests/transcriber-tests/filler-word-filter-tests.swift` | Automated test | Checks removal of uh, um and hmm, the surviving er, the collapsed spaces and the capitalized first letter |
 
 ---
 

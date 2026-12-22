@@ -35,16 +35,16 @@ The setting covers the ChatGPT and OpenAI cleanup sources. The Anthropic cleanup
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2303: transcriptCleanupReasoningEffort stores the chosen level on the app config |
-| `transcriber-native/sources/transcriber-native-app/transcript-cleanup-client.swift` | Shared | line 145: generate forwards the level to the hosted cleanup request |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Declares the `cleanup_thinking` setting over the levels the model accepts |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 1431: hostedCleanupSettings draws the "Thinking" row for the ChatGPT and OpenAI sources |
+| `native/sources/native-app/models.swift` | Shared | line 2299: transcriptCleanupReasoningEffort stores the chosen level on the app config |
+| `native/sources/native-app/transcript-cleanup-client.swift` | Shared | line 145: generate forwards the level to the hosted cleanup request |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `cleanup_thinking` setting over the levels the model accepts |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1431: hostedCleanupSettings draws the "Thinking" row for the ChatGPT and OpenAI sources |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the per-model defaults of `ReasoningEffortPolicy` and the config round trip of `transcriptCleanupReasoningEffort` |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the per-model defaults of `ReasoningEffortPolicy` and the config round trip of `transcriptCleanupReasoningEffort` |
 
 ---
 

@@ -16,7 +16,7 @@ The right rail of a finished meeting page, holding People with talk time, Chapte
 - Feed it a `ContextRailModel` built from speaker durations, notes markers and folder siblings. Never store derived talk time or chapters.
 - Route a chapter activation to the transcript source turn and a related row to that meeting.
 
-Swift: `TranscriberContextRail` and `ContextRailModel` in `design-system/organisms/transcriber-context-rail.swift`.
+Swift: `TranscriberContextRail` and `ContextRailModel` in `design-system/organisms/context-rail.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberContextRail` and `ContextRailModel` in `design-system/organis
 
 ## Source
 
-- [`transcriber-context-rail.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-context-rail.swift)
+- [`context-rail.swift`](../../../native/sources/native-app/design-system/organisms/context-rail.swift)

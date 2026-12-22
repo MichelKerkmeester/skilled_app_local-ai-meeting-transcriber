@@ -35,17 +35,17 @@ The `loadModel` method on `WhisperKitTranscriber` loads one model per transcribe
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/whisper-cpp-backend.swift` | Shared | line 10: WhisperKitTranscriber loads a WhisperKit model, builds the decode options and decodes audio |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | WhisperKitLanguage and BackendOption declare the language choices, the Whisper variants and the language menu rule |
-| `transcriber-native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | ManagedASRModelPlans.whisperKit resolves the install directory, the download and the delete path |
-| `transcriber-native/sources/transcriber-native-app/models-view.swift` | Handler | The "Whisper" card shows the "Variant" and "Language" menus and the download controls |
+| `native/sources/native-app/whisper-cpp-backend.swift` | Shared | line 10: WhisperKitTranscriber loads a WhisperKit model, builds the decode options and decodes audio |
+| `native/sources/native-app/models.swift` | Shared | WhisperKitLanguage and BackendOption declare the language choices, the Whisper variants and the language menu rule |
+| `native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | ManagedASRModelPlans.whisperKit resolves the install directory, the download and the delete path |
+| `native/sources/native-app/models-view.swift` | Handler | The "Whisper" card shows the "Variant" and "Language" menus and the download controls |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/backend-tests.swift` | Automated test | Suite "WhisperKitTranscriber" checks that every Whisper option uses the whisper backend and a WhisperKit variant name |
-| `transcriber-native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the decode options that WhisperKitTranscriber.makeDecodeOptions builds for multilingual models |
+| `native/tests/transcriber-tests/backend-tests.swift` | Automated test | Suite "WhisperKitTranscriber" checks that every Whisper option uses the whisper backend and a WhisperKit variant name |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the decode options that WhisperKitTranscriber.makeDecodeOptions builds for multilingual models |
 
 ---
 

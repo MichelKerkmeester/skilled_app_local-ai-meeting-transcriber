@@ -52,27 +52,27 @@ The flow adopts the approved Mobbin patterns per step and avoids accounts, upsel
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/onboarding-view.swift` | Handler | line 11: OnboardingView composes the Setup rail, the six views and the setup action bar, and line 435: finishOnboarding completes setup |
-| `transcriber-native/sources/transcriber-native-app/onboarding-setup-state.swift` | Shared | line 267: OnboardingSetupState holds the pure welcome, model, shortcut, permission, practice and finish view state |
-| `transcriber-native/sources/transcriber-native-app/onboarding-flow.swift` | Shared | line 7: OnboardingFlow orders the seven steps in six views, the shared access pair, counts and the Finish destination |
-| `transcriber-native/sources/transcriber-native-app/onboarding-progress.swift` | Shared | line 90: OnboardingProgress stores the schema five resume file and line 176: migratedStep maps old saved steps |
-| `transcriber-native/sources/transcriber-native-app/onboarding-window-controller.swift` | Handler | line 28: OnboardingWindowController builds the 800 by 560 window and hands the view the saved progress |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 6213: completeOnboarding saves the choices, meeting start choice and completion tab and opens the dashboard |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-setup-steps.swift` | Shared | line 103: TranscriberSetupSteps draws the Setup rail and line 56: TranscriberSetupStepsLogic resolves its states and count |
+| `native/sources/native-app/onboarding-view.swift` | Handler | line 11: OnboardingView composes the Setup rail, the six views and the setup action bar, and line 435: finishOnboarding completes setup |
+| `native/sources/native-app/onboarding-setup-state.swift` | Shared | line 266: OnboardingSetupState holds the pure welcome, model, shortcut, permission, practice and finish view state |
+| `native/sources/native-app/onboarding-flow.swift` | Shared | line 7: OnboardingFlow orders the seven steps in six views, the shared access pair, counts and the Finish destination |
+| `native/sources/native-app/onboarding-progress.swift` | Shared | line 90: OnboardingProgress stores the schema five resume file and line 176: migratedStep maps old saved steps |
+| `native/sources/native-app/onboarding-window-controller.swift` | Handler | line 28: OnboardingWindowController builds the 800 by 560 window and hands the view the saved progress |
+| `native/sources/native-app/controller.swift` | Handler | line 6222: completeOnboarding saves the choices, meeting start choice and completion tab and opens the dashboard |
+| `native/sources/native-app/design-system/molecules/setup-steps.swift` | Shared | line 103: TranscriberSetupSteps draws the Setup rail and line 56: TranscriberSetupStepsLogic resolves its states and count |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/onboarding-flow-tests.swift` | Automated test | Step order per use case, six-view mapping, counts, Back, Set up later, resume and completion tab |
-| `transcriber-native/tests/transcriber-tests/onboarding-progress-tests.swift` | Automated test | Progress schema five, step migration, meeting choice persistence and permission gate resume |
-| `transcriber-native/tests/transcriber-tests/onboarding-redesign-tests.swift` | Automated test | Pure welcome cards, model comparison and download formatting, shortcut key mapping, permission rows, practice phases, finish quick reference and window metrics |
-| `transcriber-native/tests/transcriber-tests/design-system-components-tests.swift` | Automated test | Setup steps model and rail state cases |
-| `transcriber-native/tests/transcriber-tests/design-system-atom-tests.swift` | Automated test | Key cap preview and chip metrics and shortcut hint cases |
-| `transcriber-native/tests/transcriber-tests/design-system-molecule-tests.swift` | Automated test | List row setup accessories and pane header setup metrics |
-| `transcriber-native/tests/transcriber-tests/design-system-organism-tests.swift` | Automated test | Action bar setup footer metrics |
-| `transcriber-native/tests/transcriber-tests/design-system-manifest-tests.swift` | Automated test | Manifest entries and axes for the changed components |
-| `transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Automated render | Six onboarding renders at 800 by 560 and the changed component galleries |
+| `native/tests/transcriber-tests/onboarding-flow-tests.swift` | Automated test | Step order per use case, six-view mapping, counts, Back, Set up later, resume and completion tab |
+| `native/tests/transcriber-tests/onboarding-progress-tests.swift` | Automated test | Progress schema five, step migration, meeting choice persistence and permission gate resume |
+| `native/tests/transcriber-tests/onboarding-redesign-tests.swift` | Automated test | Pure welcome cards, model comparison and download formatting, shortcut key mapping, permission rows, practice phases, finish quick reference and window metrics |
+| `native/tests/transcriber-tests/design-system-components-tests.swift` | Automated test | Setup steps model and rail state cases |
+| `native/tests/transcriber-tests/design-system-atom-tests.swift` | Automated test | Key cap preview and chip metrics and shortcut hint cases |
+| `native/tests/transcriber-tests/design-system-molecule-tests.swift` | Automated test | List row setup accessories and pane header setup metrics |
+| `native/tests/transcriber-tests/design-system-organism-tests.swift` | Automated test | Action bar setup footer metrics |
+| `native/tests/transcriber-tests/design-system-manifest-tests.swift` | Automated test | Manifest entries and axes for the changed components |
+| `native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Automated render | Six onboarding renders at 800 by 560 and the changed component galleries |
 
 ---
 

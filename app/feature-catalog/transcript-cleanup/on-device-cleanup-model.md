@@ -35,18 +35,18 @@ The app carries the descriptors `gemma`, `lfm`, `qwen08` and `qwen`. The local p
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/managed-cleanup-model.swift` | Shared | line 10: ManagedCleanupModel pins the repository files and validates a local copy |
-| `transcriber-native/sources/transcriber-native-app/qwen3-post-processor.swift` | Shared | line 357: loadBot validates the descriptor before it creates the LLM |
-| `transcriber-native/sources/transcriber-native-app/cleanup-model-release.swift` | Shared | line 63: artifact maps a catalog release onto a ManagedCleanupModel |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Draws the "Cleanup model" row or the "View cleanup models" button when no model fits |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | line 87: cleanupModelDefinitions builds the choices for the `cleanup_on_device_model` setting |
+| `native/sources/native-app/managed-cleanup-model.swift` | Shared | line 10: ManagedCleanupModel pins the repository files and validates a local copy |
+| `native/sources/native-app/qwen3-post-processor.swift` | Shared | line 357: loadBot validates the descriptor before it creates the LLM |
+| `native/sources/native-app/cleanup-model-release.swift` | Shared | line 63: artifact maps a catalog release onto a ManagedCleanupModel |
+| `native/sources/native-app/settings-view.swift` | Handler | Draws the "Cleanup model" row or the "View cleanup models" button when no model fits |
+| `native/sources/native-app/settings-definitions.swift` | Shared | line 87: cleanupModelDefinitions builds the choices for the `cleanup_on_device_model` setting |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/transcriber-cleanup-v2-tests.swift` | Automated test | Calls `ManagedCleanupModel.qwen08.validate` on a downloaded copy when `TRANSCRIBER_QWEN08_VERIFY_FILE` and `TRANSCRIBER_V12_GOLDEN_ROOT` are set |
-| `transcriber-native/tests/transcriber-tests/llm-generation-limit-tests.swift` | Automated test | Calls `ManagedCleanupModel.lfm.validate` on a downloaded copy when `TRANSCRIBER_V12_GOLDEN_ROOT` is set |
+| `native/tests/transcriber-tests/cleanup-v2-tests.swift` | Automated test | Calls `ManagedCleanupModel.qwen08.validate` on a downloaded copy when `TRANSCRIBER_QWEN08_VERIFY_FILE` and `TRANSCRIBER_V12_GOLDEN_ROOT` are set |
+| `native/tests/transcriber-tests/llm-generation-limit-tests.swift` | Automated test | Calls `ManagedCleanupModel.lfm.validate` on a downloaded copy when `TRANSCRIBER_V12_GOLDEN_ROOT` is set |
 
 ---
 

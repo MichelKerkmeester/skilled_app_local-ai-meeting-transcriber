@@ -1,1 +1,1 @@
-../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/meetings-folder-browser.swift
+../../../native/sources/native-app/design-system/organisms/meetings-folder-browser.swift

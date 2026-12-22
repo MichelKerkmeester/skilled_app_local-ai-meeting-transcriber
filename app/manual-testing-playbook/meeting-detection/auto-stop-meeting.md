@@ -19,24 +19,24 @@ This scenario checks the **Stop recording when a meeting ends** switch and the *
 Needs: recording, permission
 
 Preconditions:
-- Transcriber is installed and open.
-- transcriber holds the Accessibility permission, shown as **Granted** next to **Accessibility** in the **General** pane of Settings.
+- Skilled Transcriber is installed and open.
+- Skilled Transcriber holds the Accessibility permission, shown as **Granted** next to **Accessibility** in the **General** pane of Settings.
 - **Auto-detected meetings** is turned on in the **Meeting notifications** section of the **Meetings** pane in Settings.
 - Chrome is open and no tab is on a meeting link.
 - No meeting is recording.
-- No calendar event in transcriber carries the fixture meeting link.
+- No calendar event in Skilled Transcriber carries the fixture meeting link.
 
 - Feature ID: MUE-067
 - Feature Name: Stop recording when a meeting ends
 - Scenario Objective: With the switch on, losing the meeting tab raises the **Meeting signal lost** prompt and **Stop Transcribing** ends the recording.
-- Exact Prompt: `I want transcriber to notice when my call ends and offer to stop the recording.`
+- Exact Prompt: `I want Skilled Transcriber to notice when my call ends and offer to stop the recording.`
 
 ### Exact Command Sequence
 
 1. In **Settings**, click **Meetings**, scroll to the **Recording** section and note whether **Stop recording when a meeting ends** is on.
 2. Turn the **Stop recording when a meeting ends** switch on and read the description under the row.
 3. Open a Chrome tab at `https://meet.google.com/abc-defg-hij` and keep that tab in the front window.
-4. Click the Transcriber window, then click the Chrome window again and wait for a **Meeting detected** prompt.
+4. Click the Skilled Transcriber window, then click the Chrome window again and wait for a **Meeting detected** prompt.
 5. Click **Start Transcribing** in that prompt.
 6. Run `transcriber-cli meetings list --limit 3`.
 7. Run `transcriber-cli meetings signals --bundle com.google.Chrome --watch --seconds 60 --follow-log` before closing the Chrome tab and again after it closes.

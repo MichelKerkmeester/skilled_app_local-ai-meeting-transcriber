@@ -15,7 +15,7 @@ The invisible layer behind a popover, menu panel or overlay that closes it on an
 - Use it behind every floating Menu panel, date panel, chat popover and sidebar overlay.
 - Use `TranscriberOverlayDismissLayer` rather than a local clear rectangle.
 
-Swift: `TranscriberOverlayDismissLayer(trigger:...)` and `TranscriberOverlayDismissGeometry` in `transcriber-overlay-dismiss-layer.swift`.
+Swift: `TranscriberOverlayDismissLayer(trigger:...)` and `TranscriberOverlayDismissGeometry` in `overlay-dismiss-layer.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `TranscriberOverlayDismissLayer(trigger:...)` and `TranscriberOverlayDism
 
 ## Source
 
-- [`transcriber-overlay-dismiss-layer.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-overlay-dismiss-layer.swift)
+- [`overlay-dismiss-layer.swift`](../../../native/sources/native-app/design-system/molecules/overlay-dismiss-layer.swift)

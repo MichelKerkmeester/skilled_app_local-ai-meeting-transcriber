@@ -19,7 +19,7 @@ This scenario checks the Qwen3 ASR model listed under the **Dictation · Experim
 Needs: recording, model-download
 
 Preconditions:
-- Transcriber is installed and open on macOS 15 or later.
+- Skilled Transcriber is installed and open on macOS 15 or later.
 - Parakeet Unified is the active dictation model and it is downloaded.
 - The **Qwen3 ASR** row under **Dictation · Experimental** offers **Download** in its pane.
 - The **Language** menu on that card shows **Auto-detect**.

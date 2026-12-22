@@ -35,19 +35,19 @@ When the user stops, `finishStandardDictationStop` closes the delivery and `deli
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/buffered-dictation-preview-delivery.swift` | Handler | line 11: BufferedDictationPreviewDelivery keeps one pending preview per revision and delivers committed text one write at a time |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 14269: beginBufferedDictationIfNeeded captures the target app and connects the buffered session and delivery |
-| `transcriber-native/sources/transcriber-native-app/live-dictation-text-target.swift` | Shared | Writes and rewrites the owned text range in the focused editor |
-| `transcriber-native/sources/transcriber-native-app/buffered-dictation-finalizer.swift` | Shared | BufferedDictationFinalizer.deliver writes the final transcript through the live target |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | Defines the `buffered_live_dictation` switch and its model requirements |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Shows the switch beside the dictation model in the "Dictations" screen |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | Stores `enableBufferedLiveDictation` and declares `supportsBufferedLiveTranscription` |
+| `native/sources/native-app/buffered-dictation-preview-delivery.swift` | Handler | line 11: BufferedDictationPreviewDelivery keeps one pending preview per revision and delivers committed text one write at a time |
+| `native/sources/native-app/controller.swift` | Handler | line 14301: beginBufferedDictationIfNeeded captures the target app and connects the buffered session and delivery |
+| `native/sources/native-app/live-dictation-text-target.swift` | Shared | Writes and rewrites the owned text range in the focused editor |
+| `native/sources/native-app/buffered-dictation-finalizer.swift` | Shared | BufferedDictationFinalizer.deliver writes the final transcript through the live target |
+| `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `buffered_live_dictation` switch and its model requirements |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the switch beside the dictation model in the "Dictations" screen |
+| `native/sources/native-app/models.swift` | Shared | Stores `enableBufferedLiveDictation` and declares `supportsBufferedLiveTranscription` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/buffered-dictation-preview-delivery-tests.swift` | Automated test | Covers committed-only delivery, the pending queue and the close path |
+| `native/tests/transcriber-tests/buffered-dictation-preview-delivery-tests.swift` | Automated test | Covers committed-only delivery, the pending queue and the close path |
 
 ---
 

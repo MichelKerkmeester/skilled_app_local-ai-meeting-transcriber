@@ -16,7 +16,7 @@ One speaker turn of a saved or live transcript. The saved gutter gives every tur
 - Pass `highlightTerms` from the shared term extractor so matches use the shared highlight.
 - Do not build a private transcript bubble or a private time link.
 
-Swift: `TranscriberTranscriptTurn` in `design-system/molecules/transcriber-transcript-turn.swift`.
+Swift: `TranscriberTranscriptTurn` in `design-system/molecules/transcript-turn.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberTranscriptTurn` in `design-system/molecules/transcriber-trans
 
 ## Source
 
-- [`transcriber-transcript-turn.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-transcript-turn.swift)
+- [`transcript-turn.swift`](../../../native/sources/native-app/design-system/molecules/transcript-turn.swift)

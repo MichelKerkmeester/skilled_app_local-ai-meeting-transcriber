@@ -38,18 +38,18 @@ Continue stays disabled until the required permissions for the chosen use case a
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/onboarding-progress.swift` | Shared | line 18: OnboardingPermissionGate answers the per use case checks and line 72: resumeStep gates resuming past the shared view |
-| `transcriber-native/sources/transcriber-native-app/onboarding-view.swift` | Handler | line 1380: accessView draws the permission rows, requests access, polls the system state and shows the Meeting setup card |
-| `transcriber-native/sources/transcriber-native-app/onboarding-setup-state.swift` | Shared | line 569: permissionRows builds the rows, status labels and waiting state for the chosen use case |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 6213: completeOnboarding persists the meeting start choice and prepares the window before a native prompt |
+| `native/sources/native-app/onboarding-progress.swift` | Shared | line 18: OnboardingPermissionGate answers the per use case checks and line 72: resumeStep gates resuming past the shared view |
+| `native/sources/native-app/onboarding-view.swift` | Handler | line 1380: accessView draws the permission rows, requests access, polls the system state and shows the Meeting setup card |
+| `native/sources/native-app/onboarding-setup-state.swift` | Shared | line 568: permissionRows builds the rows, status labels and waiting state for the chosen use case |
+| `native/sources/native-app/controller.swift` | Handler | line 6222: completeOnboarding persists the meeting start choice and prepares the window before a native prompt |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/onboarding-progress-tests.swift` | Automated test | Requirement checks per use case, resume gate and schema migration |
-| `transcriber-native/tests/transcriber-tests/onboarding-flow-tests.swift` | Automated test | Advance, restart, Set up later destination and re-entry rules |
-| `transcriber-native/tests/transcriber-tests/onboarding-redesign-tests.swift` | Automated test | Permission row copy, status and action labels, waiting state and meeting choice mapping |
+| `native/tests/transcriber-tests/onboarding-progress-tests.swift` | Automated test | Requirement checks per use case, resume gate and schema migration |
+| `native/tests/transcriber-tests/onboarding-flow-tests.swift` | Automated test | Advance, restart, Set up later destination and re-entry rules |
+| `native/tests/transcriber-tests/onboarding-redesign-tests.swift` | Automated test | Permission row copy, status and action labels, waiting state and meeting choice mapping |
 
 ---
 

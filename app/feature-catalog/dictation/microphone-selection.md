@@ -35,17 +35,17 @@ The app lists devices that CoreAudio reports as input streams and skips the syst
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/audio-route-controller.swift` | Shared | line 58: AudioInputDeviceInfo describes an input device and the controller resolves the preferred input for dictation |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `selectDictationInputDeviceUID` stores the choice and `refreshDictationInputDevices` refreshes the device list |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | The "Microphone" row renders the `dictation_microphone` control and refreshes the device list |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Defines the "Dictation microphone" choices, readback and unavailable message |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | `dictationInputDeviceUID` stores the selected device identifier |
+| `native/sources/native-app/audio-route-controller.swift` | Shared | line 58: AudioInputDeviceInfo describes an input device and the controller resolves the preferred input for dictation |
+| `native/sources/native-app/controller.swift` | Handler | `selectDictationInputDeviceUID` stores the choice and `refreshDictationInputDevices` refreshes the device list |
+| `native/sources/native-app/settings-view.swift` | Handler | The "Microphone" row renders the `dictation_microphone` control and refreshes the device list |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Defines the "Dictation microphone" choices, readback and unavailable message |
+| `native/sources/native-app/models.swift` | Shared | `dictationInputDeviceUID` stores the selected device identifier |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/dictation-audio-route-controller-tests.swift` | Automated test | Checks the preferred input for headphone routes, a chosen device and a missing device |
+| `native/tests/transcriber-tests/dictation-audio-route-controller-tests.swift` | Automated test | Checks the preferred input for headphone routes, a chosen device and a missing device |
 
 ---
 

@@ -4,7 +4,7 @@ description: "Questions during a run ask the user to pick or type a missing choi
 trigger_phrases:
   - "questions during a run"
   - "computer use question"
-  - "transcriber asks which option"
+  - "Skilled Transcriber asks which option"
   - "answer a computer use question"
 version: 1.0.0.0
 ---
@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Questions during a run ask the user to pick or type a missing choice before the spoken command continues.
 
-A person meets the question in the floating indicator or under the notch while a spoken Transcriber settings request waits for an answer.
+A person meets the question in the floating indicator or under the notch while a spoken Skilled Transcriber settings request waits for an answer.
 
 ---
 
@@ -35,17 +35,17 @@ The presenter's `ask` method suspends the tool call with a continuation. It dism
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/computer-use-question.swift` | Handler | line 53: ComputerUseQuestionPresenter suspends a tool call until the user answers or cancels. |
-| `transcriber-native/sources/transcriber-native-app/computer-use-settings.swift` | Handler | Handles the ask_user_question call and waits for the answer. |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | Sets the waiting status and presents the question through the indicator. |
-| `transcriber-native/sources/transcriber-native-app/floating-indicator-controller.swift` | Handler | Renders the question in the floating pill and restores its earlier position. |
-| `transcriber-native/sources/transcriber-native-app/notch-indicator-controller.swift` | Handler | Renders the question under the notch with a collapse control. |
+| `native/sources/native-app/computer-use-question.swift` | Handler | line 53: ComputerUseQuestionPresenter suspends a tool call until the user answers or cancels. |
+| `native/sources/native-app/computer-use-settings.swift` | Handler | Handles the ask_user_question call and waits for the answer. |
+| `native/sources/native-app/controller.swift` | Handler | Sets the waiting status and presents the question through the indicator. |
+| `native/sources/native-app/floating-indicator-controller.swift` | Handler | Renders the question in the floating pill and restores its earlier position. |
+| `native/sources/native-app/notch-indicator-controller.swift` | Handler | Renders the question under the notch with a collapse control. |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/computer-use-settings-tests.swift` | Automated test | Checks that a question answers once, dismisses once and cancels when the run stops. |
+| `native/tests/transcriber-tests/computer-use-settings-tests.swift` | Automated test | Checks that a question answers once, dismisses once and cancels when the run stops. |
 
 ---
 

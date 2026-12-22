@@ -17,7 +17,7 @@ The Command-K panel of every list screen: a searchable, grouped command list tha
 - Use `TranscriberActionPanelOverlay` for the floating placement over a screen instead of a local wrapper.
 - Use `TranscriberActionPanelState.overlay(root:panel:)` for a screen with one root action list, so no page assembles its own overlay.
 
-Swift: `TranscriberActionPanel(pageTitle:sections:selectedID:query:placeholder:footer:width:notice:header:queryLabel:emptyMessage:showsFilterField:onBack:drawsSurface:maximumHeight:onHover:onRun:)`, `TranscriberActionPanelOverlay(...)`, `TranscriberActionPanelState.overlay(root:panel:)`, `TranscriberActionPanelState`, `TranscriberActionSection`, `TranscriberAction` and `TranscriberActionPanelLogic.listHeight(maximumHeight:showsFilterField:hasBackRow:hasPreview:footerReserved:)` in `design-system/organisms/transcriber-action-panel.swift`.
+Swift: `TranscriberActionPanel(pageTitle:sections:selectedID:query:placeholder:footer:width:notice:header:queryLabel:emptyMessage:showsFilterField:onBack:drawsSurface:maximumHeight:onHover:onRun:)`, `TranscriberActionPanelOverlay(...)`, `TranscriberActionPanelState.overlay(root:panel:)`, `TranscriberActionPanelState`, `TranscriberActionSection`, `TranscriberAction` and `TranscriberActionPanelLogic.listHeight(maximumHeight:showsFilterField:hasBackRow:hasPreview:footerReserved:)` in `design-system/organisms/action-panel.swift`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `TranscriberActionPanel(pageTitle:sections:selectedID:query:placeholder:f
 
 ## Source
 
-- [`transcriber-action-panel.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift)
+- [`action-panel.swift`](../../../native/sources/native-app/design-system/organisms/action-panel.swift)

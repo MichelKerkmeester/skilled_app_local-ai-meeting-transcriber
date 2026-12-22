@@ -43,27 +43,27 @@ The Tags board governs the page. The create row Match percentage aligns with the
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 49: DictionaryView renders the search bar, the table, the new word row, the action panel and the action bar, and saves and reverts each cell |
-| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 1348: DictionaryTableRow draws one word as a 36 point row of cells |
-| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 1461: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
-| `transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift` | Handler | line 13: DictionaryShortcuts names every key the table answers |
-| `transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift` | Handler | line 320: DictionaryTable names the columns, the cells Tab walks and what saving a cell stores |
-| `transcriber-native/sources/transcriber-native-app/transcriber-inline-table-layout.swift` | Shared | line 119: TranscriberInlineTableLayout fits the columns to the width and sorts on a header click |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-editable-table.swift` | Shared | line 123: TranscriberTableHeader draws the sortable column header |
-| `transcriber-native/sources/transcriber-native-app/dictionary-browser-views.swift` | Handler | The bulk edit calls on the controller live here |
-| `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | `DictionaryBrowser.visible` filters and sorts the rows |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `addCustomWord`, `updateCustomWord` and `removeCustomWord` write the config |
-| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Routes the `dictionary` destination to `DictionaryView` |
-| `transcriber-native/sources/transcriber-native-app/sidebar-order.swift` | Shared | Names the destination "Dictionary" and gives it a sidebar icon |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 49: DictionaryView renders the search bar, the table, the new word row, the action panel and the action bar, and saves and reverts each cell |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 1348: DictionaryTableRow draws one word as a 36 point row of cells |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 1461: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 13: DictionaryShortcuts names every key the table answers |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 320: DictionaryTable names the columns, the cells Tab walks and what saving a cell stores |
+| `native/sources/native-app/inline-table-layout.swift` | Shared | line 119: TranscriberInlineTableLayout fits the columns to the width and sorts on a header click |
+| `native/sources/native-app/design-system/organisms/editable-table.swift` | Shared | line 123: TranscriberTableHeader draws the sortable column header |
+| `native/sources/native-app/dictionary-browser-views.swift` | Handler | The bulk edit calls on the controller live here |
+| `native/sources/transcriber-core/dictionary-browser.swift` | Shared | `DictionaryBrowser.visible` filters and sorts the rows |
+| `native/sources/native-app/controller.swift` | Handler | `addCustomWord`, `updateCustomWord` and `removeCustomWord` write the config |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Routes the `dictionary` destination to `DictionaryView` |
+| `native/sources/native-app/sidebar-order.swift` | Shared | Names the destination "Dictionary" and gives it a sidebar icon |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/dictionary-browser-tests.swift` | Automated test | Checks search, filters, sort order and the count labels the list shows |
-| `transcriber-native/tests/transcriber-tests/dictionary-list-layout-tests.swift` | Automated test | Checks the keys, the threshold bands, the filter chip, click selection, the key outcomes and the edit draft |
-| `transcriber-native/tests/transcriber-tests/dictionary-table-tests.swift` | Automated test | Checks sorting by every column, saving and reverting a cell, the arrow-key threshold steps, the narrow-window columns and the Tab order |
-| `transcriber-native/tests/transcriber-tests/transcriber-inline-table-tests.swift` | Automated test | Checks the shared table's widths, header sort, cell edit, Escape and cell chrome |
+| `native/tests/transcriber-tests/dictionary-browser-tests.swift` | Automated test | Checks search, filters, sort order and the count labels the list shows |
+| `native/tests/transcriber-tests/dictionary-list-layout-tests.swift` | Automated test | Checks the keys, the threshold bands, the filter chip, click selection, the key outcomes and the edit draft |
+| `native/tests/transcriber-tests/dictionary-table-tests.swift` | Automated test | Checks sorting by every column, saving and reverting a cell, the arrow-key threshold steps, the narrow-window columns and the Tab order |
+| `native/tests/transcriber-tests/inline-table-tests.swift` | Automated test | Checks the shared table's widths, header sort, cell edit, Escape and cell chrome |
 
 ---
 

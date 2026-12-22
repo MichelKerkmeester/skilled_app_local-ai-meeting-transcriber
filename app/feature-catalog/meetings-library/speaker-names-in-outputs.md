@@ -43,32 +43,32 @@ A name belongs to the speaker label, so an applied name from one audio route nam
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-core/speaker-name-layer.swift` | Shared | line 11: SpeakerNameLayer rewrites the speaker label at the start of a transcript line into its applied name |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 774: copyContent composes the text that "Copy" puts on the clipboard |
-| `transcriber-native/sources/transcriber-native-app/meeting-exporter.swift` | Handler | line 108: buildMarkdown resolves the names into the transcript that the Markdown file and the PDF share |
-| `transcriber-native/sources/transcriber-native-app/meeting-markdown-auto-exporter.swift` | Handler | line 104: performExport writes the named text into the automatic export folder |
-| `transcriber-native/sources/transcriber-native-app/speaker-name-summary-input.swift` | Shared | line 13: SpeakerNameSummaryInput reads the names per call and returns the plain transcript when the read fails |
-| `transcriber-native/sources/transcriber-native-app/speaker-stop-naming.swift` | Shared | line 21: captureThenName names the transcript that a stopped meeting summarizes |
-| `transcriber-native/sources/transcriber-native-app/speaker-name-chat-input.swift` | Shared | line 15: attachingNames reads the applied names for each meeting a chat turn cites |
-| `transcriber-native/sources/transcriber-native-app/speaker-name-citation-text.swift` | Shared | line 15: displayedExcerpt shows the named excerpt only while the cited text sits in the current transcript |
-| `transcriber-native/sources/transcriber-native-app/speaker-name-history-sql.swift` | Shared | line 14: SpeakerNameHistorySQL names the meeting rows the history query tool exposes |
-| `transcriber-native/sources/transcriber-native-app/chat-history-sql.swift` | Handler | line 245: nameMeetingSpeakers replaces the meeting text rows before the model SQL runs |
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Script | line 301: MeetingDetailPayload resolves the names into the transcript the command line prints |
-| `transcriber-native/sources/transcriber-cli/transcribe-command.swift` | Script | line 376: summaryTranscript names the summary input only when the transcription already has a saved meeting |
+| `native/sources/transcriber-core/speaker-name-layer.swift` | Shared | line 11: SpeakerNameLayer rewrites the speaker label at the start of a transcript line into its applied name |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 773: copyContent composes the text that "Copy" puts on the clipboard |
+| `native/sources/native-app/meeting-exporter.swift` | Handler | line 108: buildMarkdown resolves the names into the transcript that the Markdown file and the PDF share |
+| `native/sources/native-app/meeting-markdown-auto-exporter.swift` | Handler | line 104: performExport writes the named text into the automatic export folder |
+| `native/sources/native-app/speaker-name-summary-input.swift` | Shared | line 13: SpeakerNameSummaryInput reads the names per call and returns the plain transcript when the read fails |
+| `native/sources/native-app/speaker-stop-naming.swift` | Shared | line 21: captureThenName names the transcript that a stopped meeting summarizes |
+| `native/sources/native-app/speaker-name-chat-input.swift` | Shared | line 15: attachingNames reads the applied names for each meeting a chat turn cites |
+| `native/sources/native-app/speaker-name-citation-text.swift` | Shared | line 15: displayedExcerpt shows the named excerpt only while the cited text sits in the current transcript |
+| `native/sources/native-app/speaker-name-history-sql.swift` | Shared | line 14: SpeakerNameHistorySQL names the meeting rows the history query tool exposes |
+| `native/sources/native-app/chat-history-sql.swift` | Handler | line 245: nameMeetingSpeakers replaces the meeting text rows before the model SQL runs |
+| `native/sources/transcriber-cli/cli.swift` | Script | line 301: MeetingDetailPayload resolves the names into the transcript the command line prints |
+| `native/sources/transcriber-cli/transcribe-command.swift` | Script | line 376: summaryTranscript names the summary input only when the transcription already has a saved meeting |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/speaker-name-layer-tests.swift` | Automated test | Checks that a numbered label resolves, a label inside a sentence stays, a reserved label never takes a name and a cleaned name adds no line |
-| `transcriber-native/tests/transcriber-tests/speaker-name-export-tests.swift` | Automated test | Checks the name in every content kind, the named line in the automatic export and no voice data in a file |
-| `transcriber-native/tests/transcriber-tests/speaker-name-cli-tests.swift` | Automated test | Checks the encoded payload, a suggestion held back, a reserved label and the summary seam |
-| `transcriber-native/tests/transcriber-tests/speaker-name-summary-input-tests.swift` | Automated test | Checks the named summary input, a failed read and the next call after a removal |
-| `transcriber-native/tests/transcriber-tests/speaker-name-chat-input-tests.swift` | Automated test | Checks the chat prompt text, a rename without reindexing and a suggestion kept out |
-| `transcriber-native/tests/transcriber-tests/speaker-name-citation-tests.swift` | Automated test | Checks the shown citation text, the stored excerpt kept for lookup and the excerpt that left the transcript |
-| `transcriber-native/tests/transcriber-tests/speaker-name-history-sql-tests.swift` | Automated test | Checks a rename in the history query result and the refusal to read voice tables |
-| `transcriber-native/tests/transcriber-tests/speaker-name-surface-tests.swift` | Automated test | Reads the view label, both exports, the command line payload and the summary input together for a rename, an undo and an address name |
-| `transcriber-native/tests/transcriber-tests/speaker-identifier-name-tests.swift` | Automated test | Checks that an address and a phone number are no name, that a digit of any script counts, that a phone-named label keeps its line, that a live name of an identifier never shows and that the store still returns the stored number |
+| `native/tests/transcriber-tests/speaker-name-layer-tests.swift` | Automated test | Checks that a numbered label resolves, a label inside a sentence stays, a reserved label never takes a name and a cleaned name adds no line |
+| `native/tests/transcriber-tests/speaker-name-export-tests.swift` | Automated test | Checks the name in every content kind, the named line in the automatic export and no voice data in a file |
+| `native/tests/transcriber-tests/speaker-name-cli-tests.swift` | Automated test | Checks the encoded payload, a suggestion held back, a reserved label and the summary seam |
+| `native/tests/transcriber-tests/speaker-name-summary-input-tests.swift` | Automated test | Checks the named summary input, a failed read and the next call after a removal |
+| `native/tests/transcriber-tests/speaker-name-chat-input-tests.swift` | Automated test | Checks the chat prompt text, a rename without reindexing and a suggestion kept out |
+| `native/tests/transcriber-tests/speaker-name-citation-tests.swift` | Automated test | Checks the shown citation text, the stored excerpt kept for lookup and the excerpt that left the transcript |
+| `native/tests/transcriber-tests/speaker-name-history-sql-tests.swift` | Automated test | Checks a rename in the history query result and the refusal to read voice tables |
+| `native/tests/transcriber-tests/speaker-name-surface-tests.swift` | Automated test | Reads the view label, both exports, the command line payload and the summary input together for a rename, an undo and an address name |
+| `native/tests/transcriber-tests/speaker-identifier-name-tests.swift` | Automated test | Checks that an address and a phone number are no name, that a digit of any script counts, that a phone-named label keeps its line, that a live name of an identifier never shows and that the store still returns the stored number |
 
 ---
 

@@ -17,7 +17,7 @@ A row of mutually exclusive choices, such as the folder browser's view modes, th
 - Use the `keyed` style where each segment shows its own key cap on a page header.
 - Use the Menu panel through `TranscriberMenuButton` for four or more choices.
 
-Swift: `TranscriberSegmentedControl(options:selection:accessibilityLabel:selectedKind:size:style:title:symbol:shortcut:accessibilityTitle:)` in `transcriber-segmented-control.swift`, with the radio group model `TranscriberSegmentedControlLogic`.
+Swift: `TranscriberSegmentedControl(options:selection:accessibilityLabel:selectedKind:size:style:title:symbol:shortcut:accessibilityTitle:)` in `segmented-control.swift`, with the radio group model `TranscriberSegmentedControlLogic`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `TranscriberSegmentedControl(options:selection:accessibilityLabel:selecte
 
 ## Source
 
-- [`transcriber-segmented-control.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-segmented-control.swift)
+- [`segmented-control.swift`](../../../native/sources/native-app/design-system/molecules/segmented-control.swift)

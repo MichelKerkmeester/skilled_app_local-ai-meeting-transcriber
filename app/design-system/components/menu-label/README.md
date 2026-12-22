@@ -16,7 +16,7 @@ The shared inline label of a menu trigger, with an optional trailing chevron. Ti
 - Use `TranscriberMenuButton` when the label is the fixed text title and `TranscriberMenuTrigger` when the label shows a current value.
 - No native SwiftUI `Menu` is used for a dropdown.
 
-Swift: `TranscriberMenuLabel(variant:size:showsChevron:)` and `.transcriberMenuLabel(...)` in `design-system/molecules/transcriber-menu-label.swift`.
+Swift: `TranscriberMenuLabel(variant:size:showsChevron:)` and `.transcriberMenuLabel(...)` in `design-system/molecules/menu-label.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberMenuLabel(variant:size:showsChevron:)` and `.transcriberMenuL
 
 ## Source
 
-- [`transcriber-menu-label.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-menu-label.swift)
+- [`menu-label.swift`](../../../native/sources/native-app/design-system/molecules/menu-label.swift)

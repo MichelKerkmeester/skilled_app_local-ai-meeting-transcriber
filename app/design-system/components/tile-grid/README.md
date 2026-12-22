@@ -15,7 +15,7 @@ A two-dimensional grid of tiles with media, label and meta slots and arrow key n
 - Use it for the folder browser tile view and any grid of media items.
 - Use `TranscriberListRow` for one-dimensional keyboard lists.
 
-Swift: `TranscriberTileGrid(...)` and `TranscriberTileGridCell` in `transcriber-tile-grid.swift`.
+Swift: `TranscriberTileGrid(...)` and `TranscriberTileGridCell` in `tile-grid.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `TranscriberTileGrid(...)` and `TranscriberTileGridCell` in `transcriber-
 
 ## Source
 
-- [`transcriber-tile-grid.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-tile-grid.swift)
+- [`tile-grid.swift`](../../../native/sources/native-app/design-system/organisms/tile-grid.swift)

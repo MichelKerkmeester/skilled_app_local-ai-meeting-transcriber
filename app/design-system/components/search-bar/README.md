@@ -16,7 +16,7 @@ The one search bar of every list screen and the global search panel. Tier 1, a s
 - Use `TranscriberSearchField` alone inside a floating panel or sheet.
 - Use `transcriberField` for a form field that is not a search.
 
-Swift: `TranscriberSearchBar(placeholder:text:isFocused:count:accessibilityLabel:accessibilityIdentifier:dragsWindow:onSubmit:onTab:accessory:)` and `TranscriberSearchField(...)` in `design-system/molecules/transcriber-search-bar.swift`.
+Swift: `TranscriberSearchBar(placeholder:text:isFocused:count:accessibilityLabel:accessibilityIdentifier:dragsWindow:onSubmit:onTab:accessory:)` and `TranscriberSearchField(...)` in `design-system/molecules/search-bar.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberSearchBar(placeholder:text:isFocused:count:accessibilityLabel
 
 ## Source
 
-- [`transcriber-search-bar.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-search-bar.swift)
+- [`search-bar.swift`](../../../native/sources/native-app/design-system/molecules/search-bar.swift)

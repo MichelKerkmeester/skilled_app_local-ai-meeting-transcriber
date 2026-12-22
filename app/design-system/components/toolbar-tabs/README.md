@@ -15,7 +15,7 @@ The icon-over-label tab row in the Settings page section navigation with optiona
 - Use it for the Settings page section navigation.
 - Use `TranscriberUnderlineTabs` for in-page tabs.
 
-Swift: `TranscriberToolbarTabs(...)` and `TranscriberToolbarTabsKeys` in `transcriber-toolbar-tabs.swift`.
+Swift: `TranscriberToolbarTabs(...)` and `TranscriberToolbarTabsKeys` in `toolbar-tabs.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `TranscriberToolbarTabs(...)` and `TranscriberToolbarTabsKeys` in `transc
 
 ## Source
 
-- [`transcriber-toolbar-tabs.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-toolbar-tabs.swift)
+- [`toolbar-tabs.swift`](../../../native/sources/native-app/design-system/molecules/toolbar-tabs.swift)

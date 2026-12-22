@@ -45,31 +45,31 @@ A meeting row opens the meeting at the place the query matched. `MeetingSearchTa
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/global-search-panel.swift` | Handler | line 313: GlobalSearchPanel declares the panel, its request state and its result rows |
-| `transcriber-native/sources/transcriber-native-app/global-search-layout.swift` | Shared | `GlobalSearchScope`, `GlobalSearchRowLogic` and `GlobalSearchActionLogic` define the scope menu, the one-line rows and the action panel |
-| `transcriber-native/sources/transcriber-native-app/global-search-worker.swift` | Shared | `GlobalSearchWorker` checks database revisions and validates chat and recap sources |
-| `transcriber-native/sources/transcriber-core/global-search-service.swift` | Shared | `GlobalSearchService` searches the index over saved records and collects the unavailable kinds |
-| `transcriber-native/sources/transcriber-core/global-search-index.swift` | Shared | `GlobalSearchIndex` maintains the full text index and quotes each query term |
-| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Floats `GlobalSearchOverlay` over the window and suspends the key monitors beneath it |
-| `transcriber-native/sources/transcriber-core/global-search-match-text.swift` | Shared | `GlobalSearchMatchText` turns the index's match marks into the count and the excerpt sentence |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-search-bar.swift` | Shared | `TranscriberSearchBar`, the panel's search line, with `TranscriberSearchFieldLogic` for Escape and the clear button and `TranscriberMatchCount` for the "N matches" accessory |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | The sidebar "Search" row opens the panel |
-| `transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Handler | The "Find" menu item calls `focusSearchField` |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | Holds `globalSearchPresented` |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `focusSearchField` opens the history window and sets `globalSearchPresented` |
+| `native/sources/native-app/global-search-panel.swift` | Handler | line 313: GlobalSearchPanel declares the panel, its request state and its result rows |
+| `native/sources/native-app/global-search-layout.swift` | Shared | `GlobalSearchScope`, `GlobalSearchRowLogic` and `GlobalSearchActionLogic` define the scope menu, the one-line rows and the action panel |
+| `native/sources/native-app/global-search-worker.swift` | Shared | `GlobalSearchWorker` checks database revisions and validates chat and recap sources |
+| `native/sources/transcriber-core/global-search-service.swift` | Shared | `GlobalSearchService` searches the index over saved records and collects the unavailable kinds |
+| `native/sources/transcriber-core/global-search-index.swift` | Shared | `GlobalSearchIndex` maintains the full text index and quotes each query term |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Floats `GlobalSearchOverlay` over the window and suspends the key monitors beneath it |
+| `native/sources/transcriber-core/global-search-match-text.swift` | Shared | `GlobalSearchMatchText` turns the index's match marks into the count and the excerpt sentence |
+| `native/sources/native-app/design-system/molecules/search-bar.swift` | Shared | `TranscriberSearchBar`, the panel's search line, with `TranscriberSearchFieldLogic` for Escape and the clear button and `TranscriberMatchCount` for the "N matches" accessory |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | The sidebar "Search" row opens the panel |
+| `native/sources/native-app/app-delegate.swift` | Handler | The "Find" menu item calls `focusSearchField` |
+| `native/sources/native-app/app-state.swift` | Shared | Holds `globalSearchPresented` |
+| `native/sources/native-app/controller.swift` | Handler | `focusSearchField` opens the history window and sets `globalSearchPresented` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/global-search-tests.swift` | Automated test | Checks multi-word matches, quoted phrases and literal operator text |
-| `transcriber-native/tests/transcriber-tests/global-search-presentation-tests.swift` | Automated test | Checks person pagination, keyboard selection and stale search rejection |
-| `transcriber-native/tests/transcriber-tests/global-search-worker-tests.swift` | Automated test | Checks source validation and screen catalog recovery |
-| `transcriber-native/tests/transcriber-tests/global-search-layout-tests.swift` | Automated test | Checks the scope menu order and its request, the one-line rows, the count line, the panel actions, the keys and that no panel key belongs to a menu item |
-| `transcriber-native/tests/transcriber-tests/transcriber-search-highlight-tests.swift` | Automated test | Checks the shared search highlight terms, ranges, accent folding, merged overlaps, explicit range and attributed content input and the tinted text |
-| `transcriber-native/tests/transcriber-tests/meeting-search-target-tests.swift` | Automated test | Checks where a meeting hit lands, which surface wins and the word that stands in for a gone phrase |
-| `transcriber-native/tests/transcriber-tests/global-search-match-text-tests.swift` | Automated test | Checks the counts without attendee lines, the excerpt sentence, the skipped list lines, the index read and the service's counted results |
-| `transcriber-native/tests/transcriber-tests/transcriber-search-bar-tests.swift` | Automated test | Checks Escape, the count labels and accessories, the sort by matches, the people counts and the fade settings |
+| `native/tests/transcriber-tests/global-search-tests.swift` | Automated test | Checks multi-word matches, quoted phrases and literal operator text |
+| `native/tests/transcriber-tests/global-search-presentation-tests.swift` | Automated test | Checks person pagination, keyboard selection and stale search rejection |
+| `native/tests/transcriber-tests/global-search-worker-tests.swift` | Automated test | Checks source validation and screen catalog recovery |
+| `native/tests/transcriber-tests/global-search-layout-tests.swift` | Automated test | Checks the scope menu order and its request, the one-line rows, the count line, the panel actions, the keys and that no panel key belongs to a menu item |
+| `native/tests/transcriber-tests/search-highlight-tests.swift` | Automated test | Checks the shared search highlight terms, ranges, accent folding, merged overlaps, explicit range and attributed content input and the tinted text |
+| `native/tests/transcriber-tests/meeting-search-target-tests.swift` | Automated test | Checks where a meeting hit lands, which surface wins and the word that stands in for a gone phrase |
+| `native/tests/transcriber-tests/global-search-match-text-tests.swift` | Automated test | Checks the counts without attendee lines, the excerpt sentence, the skipped list lines, the index read and the service's counted results |
+| `native/tests/transcriber-tests/search-bar-tests.swift` | Automated test | Checks Escape, the count labels and accessories, the sort by matches, the people counts and the fade settings |
 
 ---
 

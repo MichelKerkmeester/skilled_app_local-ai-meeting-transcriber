@@ -41,30 +41,30 @@ The clock time beside each bubble plays the saved recording. A click on the time
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 14: MeetingDocumentMode declares the notes and transcript modes |
-| `transcriber-native/sources/transcriber-native-app/transcript-turns.swift` | Shared | `TranscriptTurns` reads written names as speakers and splits a line of several turns, for display only |
-| `transcriber-native/sources/transcriber-native-app/transcript-bubble.swift` | Shared | The bubble surface, colors and hover copy button the live and the finished transcript share |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 3147: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-transcript-turn.swift` | Shared | line 14: TranscriberTranscriptTurn draws one saved gutter turn or live turn with its time link and highlight slot |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-search-highlight.swift` | Shared | line 215: TranscriberSearchHighlight and TranscriberSearchHighlightLogic draw every transcript find match |
-| `transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-time-link.swift` | Shared | line 39: TranscriberTimeLink draws the transcript time pill and seeks in place |
-| `transcriber-native/sources/transcriber-native-app/meeting-speaker-assignment-view.swift` | Handler | `MeetingSpeakerChip` draws the speaker chip and opens the person picker for a numbered label |
-| `transcriber-native/sources/transcriber-native-app/transcript-pending-view.swift` | Handler | The tabs policy and the waiting state of a processing meeting's Transcript tab |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `updateMeetingTranscript` stores transcript edits |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | `updateMeetingTranscript` writes the raw transcript column |
-| `transcriber-native/sources/transcriber-native-app/meeting-playback-model.swift` | Shared | `MeetingPlaybackModel` is the one player the header and the transcript lines share, so a line's time moves the header player |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 13: MeetingDocumentMode declares the notes and transcript modes |
+| `native/sources/native-app/transcript-turns.swift` | Shared | `TranscriptTurns` reads written names as speakers and splits a line of several turns, for display only |
+| `native/sources/native-app/transcript-bubble.swift` | Shared | The bubble surface, colors and hover copy button the live and the finished transcript share |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3146: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
+| `native/sources/native-app/design-system/molecules/transcript-turn.swift` | Shared | line 14: TranscriberTranscriptTurn draws one saved gutter turn or live turn with its time link and highlight slot |
+| `native/sources/native-app/design-system/molecules/search-highlight.swift` | Shared | line 215: TranscriberSearchHighlight and TranscriberSearchHighlightLogic draw every transcript find match |
+| `native/sources/native-app/design-system/atoms/time-link.swift` | Shared | line 39: TranscriberTimeLink draws the transcript time pill and seeks in place |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | `MeetingSpeakerChip` draws the speaker chip and opens the person picker for a numbered label |
+| `native/sources/native-app/transcript-pending-view.swift` | Handler | The tabs policy and the waiting state of a processing meeting's Transcript tab |
+| `native/sources/native-app/controller.swift` | Handler | `updateMeetingTranscript` stores transcript edits |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | `updateMeetingTranscript` writes the raw transcript column |
+| `native/sources/native-app/meeting-playback-model.swift` | Shared | `MeetingPlaybackModel` is the one player the header and the transcript lines share, so a line's time moves the header player |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/transcript-chat-message-tests.swift` | Automated test | Checks timestamp, speaker and plain line parsing |
-| `transcriber-native/tests/transcriber-tests/meeting-exporter-tests.swift` | Automated test | Checks the default document mode for meetings without structured notes |
-| `transcriber-native/tests/transcriber-tests/transcript-speaker-row-tests.swift` | Automated test | Checks when a line opens a speaker turn and when it continues the one before |
-| `transcriber-native/tests/transcriber-tests/transcript-turns-tests.swift` | Automated test | Checks the turn split (no prefix, several prefixes, a colon in speech, names with spaces, word order, citations, a long transcript), the processing tabs and waiting state, and the speaker chip |
-| `transcriber-native/tests/transcriber-tests/transcript-find-tests.swift` | Automated test | Checks the match ids, the speaker filter, the counter, the stepping, the Command F target and when an open meeting offers find |
-| `transcriber-native/tests/transcriber-tests/transcript-play-from-line-tests.swift` | Automated test | Checks the offset a line gives the player and the line the clock marks as speaking |
-| `transcriber-native/tests/transcriber-tests/meeting-page-tests.swift` | Automated test | Checks the speaker gutter, find bar, shared highlight, time seek and following playback |
+| `native/tests/transcriber-tests/transcript-chat-message-tests.swift` | Automated test | Checks timestamp, speaker and plain line parsing |
+| `native/tests/transcriber-tests/meeting-exporter-tests.swift` | Automated test | Checks the default document mode for meetings without structured notes |
+| `native/tests/transcriber-tests/transcript-speaker-row-tests.swift` | Automated test | Checks when a line opens a speaker turn and when it continues the one before |
+| `native/tests/transcriber-tests/transcript-turns-tests.swift` | Automated test | Checks the turn split (no prefix, several prefixes, a colon in speech, names with spaces, word order, citations, a long transcript), the processing tabs and waiting state, and the speaker chip |
+| `native/tests/transcriber-tests/transcript-find-tests.swift` | Automated test | Checks the match ids, the speaker filter, the counter, the stepping, the Command F target and when an open meeting offers find |
+| `native/tests/transcriber-tests/transcript-play-from-line-tests.swift` | Automated test | Checks the offset a line gives the player and the line the clock marks as speaking |
+| `native/tests/transcriber-tests/meeting-page-tests.swift` | Automated test | Checks the speaker gutter, find bar, shared highlight, time seek and following playback |
 
 ---
 

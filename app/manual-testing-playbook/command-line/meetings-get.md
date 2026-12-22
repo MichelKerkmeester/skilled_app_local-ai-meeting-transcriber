@@ -19,11 +19,11 @@ This scenario checks that the command reads one meeting by the id from the list 
 Needs: recording
 
 Preconditions:
-- Transcriber is installed and open.
-- The Transcriber sidebar is expanded.
+- Skilled Transcriber is installed and open.
+- The Skilled Transcriber sidebar is expanded.
 - The **Meetings** view is not filtered to a folder.
 - `transcriber-cli` runs in Terminal.
-- A fixture recording is in the library. Make one by reading the fixture script through Transcriber, or use an earlier fixture recording.
+- A fixture recording is in the library. Make one by reading the fixture script through Skilled Transcriber, or use an earlier fixture recording.
 - The fixture recording is fully transcribed and the newest meeting.
 
 - Feature ID: MUE-174
@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Transcriber and click **Meetings**. Note the title of the newest row, the fixture recording.
+1. Open Skilled Transcriber and click **Meetings**. Note the title of the newest row, the fixture recording.
 2. Open Terminal.
 3. Run `transcriber-cli meetings list --limit 1` and note the `id`.
 4. Run `transcriber-cli meetings get <id>` with the id from step 3.
@@ -57,7 +57,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Run `transcriber-cli meetings list --limit 3` and confirm the id used in step 4 belongs to the fixture meeting.
-2. Confirm the transcript shows in Transcriber for that meeting.
+2. Confirm the transcript shows in Skilled Transcriber for that meeting.
 3. Run `transcriber-cli meetings get <id>` again and confirm `data.id` equals the id.
 
 ---

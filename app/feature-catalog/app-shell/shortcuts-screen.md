@@ -42,18 +42,18 @@ An "Options" group under the table holds the switch of each global shortcut, the
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/shortcuts-view.swift` | Handler | line 16: ShortcutsView declares the search bar, the table, the record and save path, the Options group and the action panel |
-| `transcriber-native/sources/transcriber-native-app/shortcuts-table-layout.swift` | Shared | `ShortcutsTableLogic` builds the rows from the global shortcuts, the main menu and the list keys; `ShortcutConflictLogic` writes the conflict note |
-| `transcriber-native/sources/transcriber-native-app/hotkey-shortcut-recorder.swift` | Shared | `HotkeyShortcutRecorder` captures the key press, reports the held modifiers and a rejected chord, clears on Delete and releases the capture |
-| `transcriber-native/sources/transcriber-native-app/shortcut-assignment.swift` | Shared | `ShortcutAssignment` names each target with its setting id and its stored key |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `applySetting` verifies and stores a captured shortcut. `resetShortcutDefaults` restores the defaults |
+| `native/sources/native-app/shortcuts-view.swift` | Handler | line 16: ShortcutsView declares the search bar, the table, the record and save path, the Options group and the action panel |
+| `native/sources/native-app/shortcuts-table-layout.swift` | Shared | `ShortcutsTableLogic` builds the rows from the global shortcuts, the main menu and the list keys; `ShortcutConflictLogic` writes the conflict note |
+| `native/sources/native-app/hotkey-shortcut-recorder.swift` | Shared | `HotkeyShortcutRecorder` captures the key press, reports the held modifiers and a rejected chord, clears on Delete and releases the capture |
+| `native/sources/native-app/shortcut-assignment.swift` | Shared | `ShortcutAssignment` names each target with its setting id and its stored key |
+| `native/sources/native-app/controller.swift` | Handler | `applySetting` verifies and stores a captured shortcut. `resetShortcutDefaults` restores the defaults |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/hotkey-shortcut-recorder-tests.swift` | Automated test | Checks that the recorder takes a chord, rejects a bare modifier and cancels without saving |
-| `transcriber-native/tests/transcriber-tests/shortcuts-table-tests.swift` | Automated test | Checks the complete row set, the search, the selection kept when the screen clears a search, the conflict notes, Delete to clear and the live held modifiers |
+| `native/tests/transcriber-tests/hotkey-shortcut-recorder-tests.swift` | Automated test | Checks that the recorder takes a chord, rejects a bare modifier and cancels without saving |
+| `native/tests/transcriber-tests/shortcuts-table-tests.swift` | Automated test | Checks the complete row set, the search, the selection kept when the screen clears a search, the conflict notes, Delete to clear and the live held modifiers |
 
 ---
 

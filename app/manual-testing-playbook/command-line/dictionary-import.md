@@ -19,7 +19,7 @@ This scenario checks that import merges a dictionary file into a lane dictionary
 Needs: none
 
 Preconditions:
-- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Transcriber. Use a lane such as `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Transcriber, and its own dictionary.
+- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Skilled Transcriber. Use a lane such as `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber, and its own dictionary.
 - In one Terminal window, `S` holds the path of that lane folder. Type `S=`, drag the lane folder from Finder into the window and press Return. Every `transcriber-cli` step carries `--support-dir "$S"`, and no step runs without it.
 - `transcriber-cli dictionary --help` lists `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, so the installed tool has the dictionary commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
@@ -30,7 +30,7 @@ Preconditions:
 - Feature ID: MUE-239
 - Feature Name: Import a dictionary file
 - Scenario Objective: The exported file imports back with one added, one updated and every other word skipped, the dry run writes nothing, the write merges them with `verified` set to `true` and a dated backup, a second import changes nothing, and the missing and bad files are refused.
-- Exact Prompt: `I want to import a list of words into my transcriber dictionary from the command line and see what it adds and changes first.`
+- Exact Prompt: `I want to import a list of words into my Skilled Transcriber dictionary from the command line and see what it adds and changes first.`
 
 ### Exact Command Sequence
 
@@ -53,7 +53,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Transcriber.
+- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 3: exit status 0, `written` is `true` and `verified` is `true`.
 - Step 4: exit status 0, `written` is `true`, `outputPath` ends with `lantern-words.json` and `count` is the number of words in the lane.
 - Step 6: exit status 0, `written` is `true` and `updated` shows `Caivex` going from 85 to 90 percent.

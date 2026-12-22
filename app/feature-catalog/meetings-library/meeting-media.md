@@ -35,16 +35,16 @@ When the meeting also keeps a separate audio file, a "Media" picker switches bet
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-media-view.swift` | Handler | line 9: MeetingMediaView shows the capture controls, the clip picker and the video player |
-| `transcriber-native/sources/transcriber-native-app/meeting-screen-recording-controller.swift` | Shared | Holds the captured clips, the capture state and the file URL of a clip |
-| `transcriber-native/sources/transcriber-core/meeting-video-store.swift` | Shared | `MeetingVideoClip` with its `meetingVideo` kind |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `startMeetingScreenRecording`, `stopMeetingScreenRecording` and `toggleMeetingScreenPause` |
+| `native/sources/native-app/meeting-media-view.swift` | Handler | line 9: MeetingMediaView shows the capture controls, the clip picker and the video player |
+| `native/sources/native-app/meeting-screen-recording-controller.swift` | Shared | Holds the captured clips, the capture state and the file URL of a clip |
+| `native/sources/transcriber-core/meeting-video-store.swift` | Shared | `MeetingVideoClip` with its `meetingVideo` kind |
+| `native/sources/native-app/controller.swift` | Handler | `startMeetingScreenRecording`, `stopMeetingScreenRecording` and `toggleMeetingScreenPause` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meeting-video-store-tests.swift` | Automated test | Saves and reads back a `MeetingVideoClip` of the `meetingVideo` kind |
+| `native/tests/transcriber-tests/meeting-video-store-tests.swift` | Automated test | Saves and reads back a `MeetingVideoClip` of the `meetingVideo` kind |
 
 ---
 

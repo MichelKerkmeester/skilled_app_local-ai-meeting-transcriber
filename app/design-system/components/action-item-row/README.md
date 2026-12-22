@@ -16,7 +16,7 @@ One action item in the meeting notes reading surface, with a checkbox, fixed own
 - Route `onToggle` to the existing notes checkbox path so toggling persists in stored notes.
 - Do not build a private task row or place owner and due values in free text.
 
-Swift: `TranscriberActionItemRow` and `TranscriberActionItemRowLogic` in `design-system/molecules/transcriber-action-item-row.swift`.
+Swift: `TranscriberActionItemRow` and `TranscriberActionItemRowLogic` in `design-system/molecules/action-item-row.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberActionItemRow` and `TranscriberActionItemRowLogic` in `design
 
 ## Source
 
-- [`transcriber-action-item-row.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-action-item-row.swift)
+- [`action-item-row.swift`](../../../native/sources/native-app/design-system/molecules/action-item-row.swift)

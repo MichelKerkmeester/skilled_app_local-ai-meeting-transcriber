@@ -37,17 +37,17 @@ Applying calls `MeetingChatCoordinator.setScope`. With no conversation open the 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-chat-scope-picker.swift` | Handler | line 9: MeetingChatScopePicker collects the selection and the date range |
-| `transcriber-native/sources/transcriber-native-app/meeting-chat-view.swift` | Handler | Opens the sheet from the chat settings inspector and the plus menu and reports the active scope through `scopeLabel` |
-| `transcriber-native/sources/transcriber-native-app/meeting-chat-coordinator.swift` | Shared | `setScope` and `addMeetingToScope` store the scope on the conversation |
-| `transcriber-native/sources/transcriber-native-app/meeting-chat-scope-policy.swift` | Shared | `suggestedScope`, `validDates` and `dateBounds` bound the choice |
-| `transcriber-native/sources/transcriber-core/meeting-chat-models.swift` | Shared | `MeetingChatScope` and `MeetingChatSelection` carry the value |
+| `native/sources/native-app/meeting-chat-scope-picker.swift` | Handler | line 8: MeetingChatScopePicker collects the selection and the date range |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | Opens the sheet from the chat settings inspector and the plus menu and reports the active scope through `scopeLabel` |
+| `native/sources/native-app/meeting-chat-coordinator.swift` | Shared | `setScope` and `addMeetingToScope` store the scope on the conversation |
+| `native/sources/native-app/meeting-chat-scope-policy.swift` | Shared | `suggestedScope`, `validDates` and `dateBounds` bound the choice |
+| `native/sources/transcriber-core/meeting-chat-models.swift` | Shared | `MeetingChatScope` and `MeetingChatSelection` carry the value |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meeting-chat-navigation-tests.swift` | Automated test | Checks `MeetingChatScopePolicy.suggestedScope`, the rejected future range and `MeetingChatScopePresentation.dateLabel` |
+| `native/tests/transcriber-tests/meeting-chat-navigation-tests.swift` | Automated test | Checks `MeetingChatScopePolicy.suggestedScope`, the rejected future range and `MeetingChatScopePresentation.dateLabel` |
 
 ---
 

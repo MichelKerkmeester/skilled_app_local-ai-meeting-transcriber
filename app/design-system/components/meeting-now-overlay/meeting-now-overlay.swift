@@ -1,1 +1,1 @@
-../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/meeting-now-overlay.swift
+../../../native/sources/native-app/design-system/organisms/meeting-now-overlay.swift

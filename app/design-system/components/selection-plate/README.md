@@ -15,7 +15,7 @@ The filled plate behind a selected or hovered keyboard list row. Tier 1, a singl
 - Use `TranscriberListRow`, `TranscriberActionRow` or `TranscriberReorderableRow` rather than painting a plate by hand.
 - Use `transcriberSelectionOutline` when a selected chip or control needs a structural outline instead of a fill.
 
-Swift: `TranscriberSelectionPlate(isSelected:isHovering:radius:)` in `design-system/molecules/transcriber-list-row.swift`.
+Swift: `TranscriberSelectionPlate(isSelected:isHovering:radius:)` in `design-system/molecules/list-row.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `TranscriberSelectionPlate(isSelected:isHovering:radius:)` in `design-sys
 
 ## Source
 
-- [`transcriber-list-row.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-list-row.swift)
+- [`list-row.swift`](../../../native/sources/native-app/design-system/molecules/list-row.swift)

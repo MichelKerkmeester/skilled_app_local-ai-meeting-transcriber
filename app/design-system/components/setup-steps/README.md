@@ -16,7 +16,7 @@ The left Setup rail of the onboarding window: the coral diamond waveform mark an
 - Use `TranscriberListRow` for selectable rows inside content cards.
 - Use `TranscriberPaneHeader` with the setup style for the heading above the content column.
 
-Swift: `TranscriberSetupSteps(model:)` with `TranscriberSetupStepsModel` and `TranscriberSetupStepsLogic` in `design-system/molecules/transcriber-setup-steps.swift`.
+Swift: `TranscriberSetupSteps(model:)` with `TranscriberSetupStepsModel` and `TranscriberSetupStepsLogic` in `design-system/molecules/setup-steps.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberSetupSteps(model:)` with `TranscriberSetupStepsModel` and `Tr
 
 ## Source
 
-- [`transcriber-setup-steps.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-setup-steps.swift)
+- [`setup-steps.swift`](../../../native/sources/native-app/design-system/molecules/setup-steps.swift)

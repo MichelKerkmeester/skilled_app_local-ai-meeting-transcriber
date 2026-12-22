@@ -37,17 +37,17 @@ The search field, "Search meetings…", narrows the rows through `titleQuery`, m
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 9: MeetingBrowserFilter declares the date choices and their labels |
-| `transcriber-native/sources/transcriber-native-app/sync-origin-display.swift` | Handler | `RecordOriginFilter.label` names each source in the scope menu |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 865: screenActions holds the date range in the action panel, while viewActions offers the sort order in the View section |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `filterMeetings` stores the origin and refreshes the meeting rows |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | `meetingOriginFilter` holds the selected source |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 9: MeetingBrowserFilter declares the date choices and their labels |
+| `native/sources/native-app/sync-origin-display.swift` | Handler | `RecordOriginFilter.label` names each source in the scope menu |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 865: screenActions holds the date range in the action panel, while viewActions offers the sort order in the View section |
+| `native/sources/native-app/controller.swift` | Handler | `filterMeetings` stores the origin and refreshes the meeting rows |
+| `native/sources/native-app/app-state.swift` | Shared | `meetingOriginFilter` holds the selected source |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Exercises filter availability, date filtering, sorting, invalid dates, the title filter and the empty state actions |
+| `native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Exercises filter availability, date filtering, sorting, invalid dates, the title filter and the empty state actions |
 
 ---
 

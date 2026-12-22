@@ -37,18 +37,18 @@ Each `SpeakerLabelRow` carries `label`, `route`, `lineCount`, the applied `perso
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/speakers-command.swift` | Handler | line 920: SpeakersShowCommand declares the command and its meeting ID argument and emits the payload |
-| `transcriber-native/sources/transcriber-cli/speakers-command.swift` | Shared | line 35: SpeakerLabelRow maps one roster label to the printed fields |
-| `transcriber-native/sources/transcriber-core/speaker-roster.swift` | Shared | line 55: build lists the labels of the meeting with their names, suggestions and rejections |
-| `transcriber-native/sources/transcriber-core/speaker-roster.swift` | Shared | line 30: confidence turns a score into `high`, `medium` or `low` by the two floors |
-| `transcriber-native/sources/transcriber-core/speaker-identity-settings.swift` | Shared | line 28: load reads only the named speaker keys of the config file |
+| `native/sources/transcriber-cli/speakers-command.swift` | Handler | line 920: SpeakersShowCommand declares the command and its meeting ID argument and emits the payload |
+| `native/sources/transcriber-cli/speakers-command.swift` | Shared | line 35: SpeakerLabelRow maps one roster label to the printed fields |
+| `native/sources/transcriber-core/speaker-roster.swift` | Shared | line 55: build lists the labels of the meeting with their names, suggestions and rejections |
+| `native/sources/transcriber-core/speaker-roster.swift` | Shared | line 30: confidence turns a score into `high`, `medium` or `low` by the two floors |
+| `native/sources/transcriber-core/speaker-identity-settings.swift` | Shared | line 28: load reads only the named speaker keys of the config file |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/speaker-roster-tests.swift` | Automated test | `SpeakerRosterTests` checks the labels and line counts, the reserved labels left out, an applied name with its source and lock, the confidence at and around each floor and a rejected person |
-| `transcriber-native/tests/transcriber-tests/speaker-cli-read-tests.swift` | Automated test | `SpeakerCLIReadTests` checks the floors read from the config file, that no vector, address or audio path is printed, and the missing meeting and the missing database |
+| `native/tests/transcriber-tests/speaker-roster-tests.swift` | Automated test | `SpeakerRosterTests` checks the labels and line counts, the reserved labels left out, an applied name with its source and lock, the confidence at and around each floor and a rejected person |
+| `native/tests/transcriber-tests/speaker-cli-read-tests.swift` | Automated test | `SpeakerCLIReadTests` checks the floors read from the config file, that no vector, address or audio path is printed, and the missing meeting and the missing database |
 
 ---
 

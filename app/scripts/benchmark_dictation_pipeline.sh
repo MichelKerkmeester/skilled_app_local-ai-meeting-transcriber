@@ -15,7 +15,7 @@ output="${3:-$(mktemp -d /private/tmp/transcriber-pipeline-benchmark.XXXXXX)}"
 mkdir -p "$output/baseline"
 base_sha="$(git rev-parse "$baseline")"
 echo "$base_sha" > "$output/baseline-sha.txt"
-app="transcriber-native/sources/transcriber-native-app"
+app="native/sources/native-app"
 files=(dictation-audio-session-manager.swift app-scoped-dictation-recorder.swift route-aware-dictation-recorder.swift)
 old=(); current=()
 for file in "${files[@]}"; do

@@ -19,8 +19,8 @@ This scenario checks that the list command returns the recent dictations as JSON
 Needs: recording, permission
 
 Preconditions:
-- Transcriber is installed and open.
-- Microphone access is granted to Transcriber and a dictation model is ready, so a short dictation transcribes.
+- Skilled Transcriber is installed and open.
+- Microphone access is granted to Skilled Transcriber and a dictation model is ready, so a short dictation transcribes.
 - A dictation shortcut is set in the **Dictation** section of **Shortcuts** and a short sentence transcribes when you speak into it.
 - No dictation with the sentence used in step 3 was made today.
 - The transcriber-cli tool you run comes from the same install as the app you are testing.
@@ -32,10 +32,10 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Transcriber and click **Dictations** in the sidebar.
+1. Open Skilled Transcriber and click **Dictations** in the sidebar.
 2. Open TextEdit and click in a new document so it is the frontmost app.
 3. Press your dictation shortcut and say `The Velmoor lanterns use Kestrelite frames.` then stop the dictation.
-4. Click back in Transcriber and find the new row under **Today**.
+4. Click back in Skilled Transcriber and find the new row under **Today**.
 5. Run `transcriber-cli dictations list --limit 5`.
 
 ### Expected Signals

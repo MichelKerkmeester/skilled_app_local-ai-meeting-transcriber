@@ -6,7 +6,7 @@ The fixed footer bar at the bottom of a sheet, holding leading status and traili
 
 **Variants and sizes.** No enum axis. Callers choose the height and inset in unzoomed points: 60 points with a 24 point inset for an import sheet with status text, and 50 points with a 16 or 20 point inset for a picker or review sheet. The bar otherwise fills the sheet's width.
 
-**States.** Rest only. The bar itself is not a control and has no hover, focus or disabled state. The buttons it holds keep their own Transcriber button states.
+**States.** Rest only. The bar itself is not a control and has no hover, focus or disabled state. The buttons it holds keep their own Skilled Transcriber button states.
 
 **Keyboard and accessibility.** No widget pattern of its own. The bar is a plain container, and its buttons keep their native button roles, key equivalents and Tab order. VoiceOver reads the leading status as static text and each action by its label.
 
@@ -16,7 +16,7 @@ The fixed footer bar at the bottom of a sheet, holding leading status and traili
 - Use `TranscriberActionBar` for the top bar of a library page and `TranscriberListRow` for a list row inside the sheet body.
 - Pass the height and horizontal inset in unzoomed points so each sheet keeps its density at every zoom.
 
-Swift: `TranscriberSheetFooter(height:horizontalPadding:content:)` in `design-system/molecules/transcriber-sheet-footer.swift`.
+Swift: `TranscriberSheetFooter(height:horizontalPadding:content:)` in `design-system/molecules/sheet-footer.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberSheetFooter(height:horizontalPadding:content:)` in `design-sy
 
 ## Source
 
-- [`transcriber-sheet-footer.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-sheet-footer.swift)
+- [`sheet-footer.swift`](../../../native/sources/native-app/design-system/molecules/sheet-footer.swift)

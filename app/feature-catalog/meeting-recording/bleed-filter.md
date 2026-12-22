@@ -27,13 +27,13 @@ This entry names the microphone bleed filter for the playbook label `meeting-rec
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/microphone-bleed-filter.swift` | Shared | line 8: BleedFilterConfiguration holds the switch, threshold, padding and word floor |
+| `native/sources/native-app/microphone-bleed-filter.swift` | Shared | line 8: BleedFilterConfiguration holds the switch, threshold, padding and word floor |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/microphone-bleed-filter-tests.swift` | Automated test | Checks the filter fixture, boundary, word floor and time window |
+| `native/tests/transcriber-tests/microphone-bleed-filter-tests.swift` | Automated test | Checks the filter fixture, boundary, word floor and time window |
 
 ---
 

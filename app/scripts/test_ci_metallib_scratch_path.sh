@@ -7,7 +7,7 @@ set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d /tmp/transcriber-shard-path.XXXXXX)"
 trap 'rm -rf "$tmp"' EXIT
-mkdir -p "$tmp/scripts" "$tmp/bin" "$tmp/transcriber-native" "$tmp/output"
+mkdir -p "$tmp/scripts" "$tmp/bin" "$tmp/native" "$tmp/output"
 cp "$repo/scripts/run_ci_test_shard.sh" "$tmp/scripts/"
 cat > "$tmp/bin/swift" <<'MOCK'
 #!/bin/bash
@@ -24,8 +24,8 @@ chmod +x "$tmp/bin/swift"
 cd "$tmp"
 for mode in unset relative absolute; do
   case "$mode" in
-    unset) unset TRANSCRIBER_SWIFTPM_SCRATCH_PATH; export EXPECTED_CHECKOUT="$tmp/transcriber-native/.build/checkouts/mlx-swift" ;;
-    relative) export TRANSCRIBER_SWIFTPM_SCRATCH_PATH='cache with spaces'; export EXPECTED_CHECKOUT="$tmp/transcriber-native/cache with spaces/checkouts/mlx-swift" ;;
+    unset) unset TRANSCRIBER_SWIFTPM_SCRATCH_PATH; export EXPECTED_CHECKOUT="$tmp/native/.build/checkouts/mlx-swift" ;;
+    relative) export TRANSCRIBER_SWIFTPM_SCRATCH_PATH='cache with spaces'; export EXPECTED_CHECKOUT="$tmp/native/cache with spaces/checkouts/mlx-swift" ;;
     absolute) export TRANSCRIBER_SWIFTPM_SCRATCH_PATH="$tmp/absolute cache"; export EXPECTED_CHECKOUT="$tmp/absolute cache/checkouts/mlx-swift" ;;
   esac
   PATH="$tmp/bin:$PATH" bash scripts/run_ci_test_shard.sh core >/dev/null

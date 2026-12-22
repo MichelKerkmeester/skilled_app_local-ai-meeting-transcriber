@@ -35,17 +35,17 @@ The payload is that of every dictionary write. `updated` holds each changed word
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1112: DictionaryEditCommand declares the command, its change options and the dry run flag |
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 797: WordEdit holds the requested changes and tells an empty edit |
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 812: editing refuses the conflicting flags, renames one word and applies the replacement, threshold and tags |
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 497: commit writes the change with a backup and checks it stayed |
-| `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 294: DictionaryEdits adds and removes tags as the screen's tag menu does |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1112: DictionaryEditCommand declares the command, its change options and the dry run flag |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 797: WordEdit holds the requested changes and tells an empty edit |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 812: editing refuses the conflicting flags, renames one word and applies the replacement, threshold and tags |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 497: commit writes the change with a backup and checks it stayed |
+| `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 294: DictionaryEdits adds and removes tags as the screen's tag menu does |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/dictionary-cli-write-tests.swift` | Automated test | `DictionaryCLIWriteTests` checks the replacement, threshold and tag edits of one and many words with their ids and dates kept, a rename, a rename of one word named by text and by id, a `--remove-tag` typed with other case and runs of spaces, an unknown id with `not_found` and nothing written, and the refused rename of two words, rename onto another word, empty edit, both replacement flags and blank `--add-tag` and `--remove-tag` |
+| `native/tests/transcriber-tests/dictionary-cli-write-tests.swift` | Automated test | `DictionaryCLIWriteTests` checks the replacement, threshold and tag edits of one and many words with their ids and dates kept, a rename, a rename of one word named by text and by id, a `--remove-tag` typed with other case and runs of spaces, an unknown id with `not_found` and nothing written, and the refused rename of two words, rename onto another word, empty edit, both replacement flags and blank `--add-tag` and `--remove-tag` |
 
 ---
 

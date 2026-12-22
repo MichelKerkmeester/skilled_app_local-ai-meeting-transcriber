@@ -19,7 +19,7 @@ This scenario checks that the command prints the full MedASR terms and the prohi
 Needs: none
 
 Preconditions:
-- Transcriber is installed.
+- Skilled Transcriber is installed.
 - `transcriber-cli` runs in Terminal.
 
 - Feature ID: MUE-171

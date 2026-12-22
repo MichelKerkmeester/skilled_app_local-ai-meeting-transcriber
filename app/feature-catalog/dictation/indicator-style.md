@@ -35,14 +35,14 @@ The user meets it in Settings as the "Recording indicator style" row, and each s
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-recording-indicator-picker.swift` | Component | line 52: RecordingIndicatorStyle names the three styles, their labels and their descriptions |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | The `indicator_style` and `indicator_position` definitions save the choice and refresh visibility |
+| `native/sources/native-app/design-system/organisms/recording-indicator-picker.swift` | Component | line 52: RecordingIndicatorStyle names the three styles, their labels and their descriptions |
+| `native/sources/native-app/settings-definitions.swift` | Handler | The `indicator_style` and `indicator_position` definitions save the choice and refresh visibility |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/recording-indicator-style-tests.swift` | Automated test | Renders `RecordingIndicatorStylePicker` and checks `selectRecordingIndicatorStyle` round trips and the legacy style mapping |
+| `native/tests/transcriber-tests/recording-indicator-style-tests.swift` | Automated test | Renders `RecordingIndicatorStylePicker` and checks `selectRecordingIndicatorStyle` round trips and the legacy style mapping |
 
 ---
 

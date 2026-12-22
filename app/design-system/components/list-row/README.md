@@ -32,7 +32,7 @@ The one-line keyboard list item, the taller setup row and the display-only row: 
 - Use `TranscriberActionRow` inside a Menu panel and `TranscriberSettingRow` inside Settings.
 - Add a new accessory to the enum when the shared row needs it instead of a new row struct.
 
-Swift: `TranscriberListRow(icon:title:subtitle:subtitleBelowTitle:excerpt:titleColumnWidth:titleHighlights:subtitleLine:subtitleLineHighlights:metaLine:metaLineHighlights:subtitleHighlights:excerptHighlights:stacksSubtitle:leadingText:accessories:avatars:titleInk:rowHeight:titleWeight:isSelected:accessibilityHint:isInteractive:layout:trailing:onAccessoryAction:onSelect:onActivate:)` in `design-system/molecules/transcriber-list-row.swift`.
+Swift: `TranscriberListRow(icon:title:subtitle:subtitleBelowTitle:excerpt:titleColumnWidth:titleHighlights:subtitleLine:subtitleLineHighlights:metaLine:metaLineHighlights:subtitleHighlights:excerptHighlights:stacksSubtitle:leadingText:accessories:avatars:titleInk:rowHeight:titleWeight:isSelected:accessibilityHint:isInteractive:layout:trailing:onAccessoryAction:onSelect:onActivate:)` in `design-system/molecules/list-row.swift`.
 
 ---
 
@@ -42,4 +42,4 @@ Swift: `TranscriberListRow(icon:title:subtitle:subtitleBelowTitle:excerpt:titleC
 
 ## Source
 
-- [`transcriber-list-row.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-list-row.swift)
+- [`list-row.swift`](../../../native/sources/native-app/design-system/molecules/list-row.swift)

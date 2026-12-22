@@ -38,15 +38,15 @@ Settings lists "Recording indicator style" and writes the `notch` case of `Recor
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/notch-indicator-controller.swift` | Handler | line 186: NotchIndicatorController owns the notch panel, its geometry, its statuses and its outcomes |
-| `transcriber-native/sources/transcriber-native-app/floating-indicator-controller.swift` | Handler | Feeds the notch surface from the dictation state and takes messages back through `refreshNotchFeedbackPlacement` |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | The `indicator_style` definition selects the notch presentation |
+| `native/sources/native-app/notch-indicator-controller.swift` | Handler | line 186: NotchIndicatorController owns the notch panel, its geometry, its statuses and its outcomes |
+| `native/sources/native-app/floating-indicator-controller.swift` | Handler | Feeds the notch surface from the dictation state and takes messages back through `refreshNotchFeedbackPlacement` |
+| `native/sources/native-app/settings-definitions.swift` | Handler | The `indicator_style` definition selects the notch presentation |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/notch-indicator-tests.swift` | Automated test | Checks geometry resolution, notch notices and pointer behavior for `NotchIndicatorController` |
+| `native/tests/transcriber-tests/notch-indicator-tests.swift` | Automated test | Checks geometry resolution, notch notices and pointer behavior for `NotchIndicatorController` |
 
 ---
 

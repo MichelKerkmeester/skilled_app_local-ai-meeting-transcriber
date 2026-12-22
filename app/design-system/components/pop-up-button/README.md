@@ -17,7 +17,7 @@ The closed value control that opens the Menu panel List variant with the chosen 
 - Use `TranscriberMenuButton` for a command menu and `TranscriberMenuTrigger` for a custom label.
 - Never use a native `Picker` pop-up or `NSPopUpButton`.
 
-Swift: `TranscriberPopUpButton(itemID:label:choices:selectedIndex:width:isEnabled:dividerBeforeIndex:menuContract:onSelect:)` in `transcriber-menu-panel.swift`.
+Swift: `TranscriberPopUpButton(itemID:label:choices:selectedIndex:width:isEnabled:dividerBeforeIndex:menuContract:onSelect:)` in `menu-panel.swift`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `TranscriberPopUpButton(itemID:label:choices:selectedIndex:width:isEnable
 
 ## Source
 
-- [`transcriber-menu-panel.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-menu-panel.swift)
+- [`menu-panel.swift`](../../../native/sources/native-app/design-system/organisms/menu-panel.swift)

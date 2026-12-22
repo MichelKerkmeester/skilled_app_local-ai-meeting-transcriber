@@ -45,17 +45,17 @@ The default `--model` is `parakeet-unified`. `granite-speech-4.1` and `voxtral-m
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/transcribe-command.swift` | Handler | line 31: graniteSpeech41 declares `--model granite-speech-4.1` and voxtralMini declares `--model voxtral-mini` |
-| `transcriber-native/sources/transcriber-cli/transcribe-command.swift` | Handler | line 134: TranscribeCommand declares the options and writes the chosen format |
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Shared | line 12: CLIContext resolves the support folder and the store the pipeline writes to |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 828: countWords counts the words reported in the payload |
+| `native/sources/transcriber-cli/transcribe-command.swift` | Handler | line 31: graniteSpeech41 declares `--model granite-speech-4.1` and voxtralMini declares `--model voxtral-mini` |
+| `native/sources/transcriber-cli/transcribe-command.swift` | Handler | line 134: TranscribeCommand declares the options and writes the chosen format |
+| `native/sources/transcriber-cli/cli.swift` | Shared | line 12: CLIContext resolves the support folder and the store the pipeline writes to |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 828: countWords counts the words reported in the payload |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/transcriber-cli-tests.swift` | Automated test | `transcribeRejectsUnsupportedExtension` and `dictionaryOptionParses` exercise `TranscribeCommand` parsing |
-| `transcriber-native/tests/transcriber-tests/transcriber-cli-tests.swift` | Automated test | `transcribeEnumsAcceptDocumentedValues` checks the `--model` and `--format` values |
+| `native/tests/transcriber-tests/cli-tests.swift` | Automated test | `transcribeRejectsUnsupportedExtension` and `dictionaryOptionParses` exercise `TranscribeCommand` parsing |
+| `native/tests/transcriber-tests/cli-tests.swift` | Automated test | `transcribeEnumsAcceptDocumentedValues` checks the `--model` and `--format` values |
 
 ---
 

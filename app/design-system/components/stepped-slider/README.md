@@ -15,7 +15,7 @@ A slider that picks one of a small list of named steps, with an optional unset s
 - Use it for a small ordered choice such as model capability or creativity.
 - Use `TranscriberSlider` for a continuous value.
 
-Swift: `TranscriberSteppedSlider(label:steps:selection:unsetTitle:disabledReason:)` in `transcriber-stepped-slider.swift`.
+Swift: `TranscriberSteppedSlider(label:steps:selection:unsetTitle:disabledReason:)` in `stepped-slider.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `TranscriberSteppedSlider(label:steps:selection:unsetTitle:disabledReason
 
 ## Source
 
-- [`transcriber-stepped-slider.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stepped-slider.swift)
+- [`stepped-slider.swift`](../../../native/sources/native-app/design-system/molecules/stepped-slider.swift)

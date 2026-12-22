@@ -35,14 +35,14 @@ A built-in task returns the text of `loadInstructions` joined with `TranscriberH
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/history-command.swift` | Handler | line 84: SkillsGet declares the id argument, the markdown flag and the instruction selection |
-| `transcriber-native/sources/transcriber-core/transcriber-history-skill.swift` | Shared | Loads the task instructions and holds the shared guide and the markdown export |
+| `native/sources/transcriber-cli/history-command.swift` | Handler | line 84: SkillsGet declares the id argument, the markdown flag and the instruction selection |
+| `native/sources/transcriber-core/history-skill.swift` | Shared | Loads the task instructions and holds the shared guide and the markdown export |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/transcriber-history-skill-tests.swift` | Automated test | Parses skill ids, checks the exported markdown and checks the error for a malformed preferences file |
+| `native/tests/transcriber-tests/history-skill-tests.swift` | Automated test | Parses skill ids, checks the exported markdown and checks the error for a malformed preferences file |
 
 ---
 

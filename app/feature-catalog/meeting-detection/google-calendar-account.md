@@ -35,16 +35,16 @@ Tokens go to `CredentialFileMigration` under `access_token`, `refresh_token` and
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/google-calendar-auth-manager.swift` | Shared | line 36: GoogleCalendarAuthManager runs the sign-in, the refresh and the token storage |
-| `transcriber-native/sources/transcriber-native-app/google-calendar-credentials.swift` | Shared | line 7: GoogleCalendarCredentials loads the client values from the bundled file |
-| `transcriber-native/sources/transcriber-native-app/google-calendar-client.swift` | Shared | line 93: GoogleCalendarClient reads calendar events with the access token |
+| `native/sources/native-app/google-calendar-auth-manager.swift` | Shared | line 36: GoogleCalendarAuthManager runs the sign-in, the refresh and the token storage |
+| `native/sources/native-app/google-calendar-credentials.swift` | Shared | line 7: GoogleCalendarCredentials loads the client values from the bundled file |
+| `native/sources/native-app/google-calendar-client.swift` | Shared | line 93: GoogleCalendarClient reads calendar events with the access token |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/credential-migration-tests.swift` | Automated test | Checks that the stored Google tokens migrate into the vault and that sign out removes them |
-| `transcriber-native/tests/transcriber-tests/google-calendar-tests.swift` | Automated test | Checks the event parsing and the merge with the macOS calendar events |
+| `native/tests/transcriber-tests/credential-migration-tests.swift` | Automated test | Checks that the stored Google tokens migrate into the vault and that sign out removes them |
+| `native/tests/transcriber-tests/google-calendar-tests.swift` | Automated test | Checks the event parsing and the merge with the macOS calendar events |
 
 ---
 

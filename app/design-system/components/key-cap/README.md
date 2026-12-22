@@ -18,7 +18,7 @@ A drawn key that names a keyboard shortcut. Tier 1, a single component with thre
 - Use `TranscriberKeyCap` with `size: .prompt` for the raised binding cap inside a hold-and-speak sentence.
 - Use a text hint without a cap for an inline sentence, not a fake cap.
 
-Swift: `TranscriberKeyCap(glyph:name:width:style:isPressed:size:)` and `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/transcriber-key-cap.swift`.
+Swift: `TranscriberKeyCap(glyph:name:width:style:isPressed:size:)` and `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/key-cap.swift`.
 
 ---
 
@@ -28,4 +28,4 @@ Swift: `TranscriberKeyCap(glyph:name:width:style:isPressed:size:)` and `Transcri
 
 ## Source
 
-- [`transcriber-key-cap.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-key-cap.swift)
+- [`key-cap.swift`](../../../native/sources/native-app/design-system/atoms/key-cap.swift)

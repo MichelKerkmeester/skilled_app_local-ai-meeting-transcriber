@@ -46,29 +46,29 @@ The page adapts to the 740 point narrow layout: the period control sits beside O
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/insights-view.swift` | Handler | line 372: InsightsView declares the screen, its page logic, header, totals, chart, streaks, breakdowns, words and first-dictation state |
-| `transcriber-native/sources/transcriber-native-app/insights-share-view.swift` | Handler | line 89: InsightsShareRenderer draws the local aggregate PNG and the file writer saves it |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the origin tab |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot builds the totals, meeting type usage, first dictation and word rankings |
-| `transcriber-native/sources/transcriber-core/storage-models.swift` | Shared | line 952: InsightsSnapshot, `InsightsTotals`, `InsightsFirstDictation` and `InsightsRange` define the snapshot |
-| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | line 707: InsightsView renders the screen for the Insights tab and wires the Ask and Open Dictations routes |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stat-strip.swift` | Design system | line 58: TranscriberStatStrip draws the period cells and the inline All time row |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-bar-chart.swift` | Design system | line 219: TranscriberBarChart and `TranscriberBarChartLogic` draw Daily activity |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-calendar-heatmap.swift` | Design system | line 194: TranscriberCalendarHeatmap and `TranscriberCalendarHeatmapLogic` draw Dictation streaks |
-| `transcriber-native/sources/transcriber-native-app/insights-view.swift` | Handler | line 372: InsightsView declares the screen and its panels |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the previous tab |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | `insightsSnapshot` builds totals, daily activity, streaks and top words |
-| `transcriber-native/sources/transcriber-core/storage-models.swift` | Shared | `InsightsSnapshot` and `InsightsRange` define the snapshot |
-| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Renders the screen for the Insights tab |
-| `transcriber-native/sources/transcriber-native-app/sidebar-order.swift` | Shared | The sidebar tab is labeled "Insights" |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stats-line.swift` | Handler | `TranscriberStatsLine` figures call `onSelect` to open a section |
+| `native/sources/native-app/insights-view.swift` | Handler | line 371: InsightsView declares the screen, its page logic, header, totals, chart, streaks, breakdowns, words and first-dictation state |
+| `native/sources/native-app/insights-share-view.swift` | Handler | line 89: InsightsShareRenderer draws the local aggregate PNG and the file writer saves it |
+| `native/sources/native-app/controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the origin tab |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot builds the totals, meeting type usage, first dictation and word rankings |
+| `native/sources/transcriber-core/storage-models.swift` | Shared | line 952: InsightsSnapshot, `InsightsTotals`, `InsightsFirstDictation` and `InsightsRange` define the snapshot |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 707: InsightsView renders the screen for the Insights tab and wires the Ask and Open Dictations routes |
+| `native/sources/native-app/design-system/molecules/stat-strip.swift` | Design system | line 57: TranscriberStatStrip draws the period cells and the inline All time row |
+| `native/sources/native-app/design-system/organisms/bar-chart.swift` | Design system | line 218: TranscriberBarChart and `TranscriberBarChartLogic` draw Daily activity |
+| `native/sources/native-app/design-system/organisms/calendar-heatmap.swift` | Design system | line 193: TranscriberCalendarHeatmap and `TranscriberCalendarHeatmapLogic` draw Dictation streaks |
+| `native/sources/native-app/insights-view.swift` | Handler | line 371: InsightsView declares the screen and its panels |
+| `native/sources/native-app/controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the previous tab |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | `insightsSnapshot` builds totals, daily activity, streaks and top words |
+| `native/sources/transcriber-core/storage-models.swift` | Shared | `InsightsSnapshot` and `InsightsRange` define the snapshot |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Renders the screen for the Insights tab |
+| `native/sources/native-app/sidebar-order.swift` | Shared | The sidebar tab is labeled "Insights" |
+| `native/sources/native-app/design-system/molecules/stats-line.swift` | Handler | `TranscriberStatsLine` figures call `onSelect` to open a section |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/insights-tests.swift` | Automated test | Checks snapshot ranges, saved dictation sessions, meeting types, first dictation, heatmap paging and share rendering |
-| `transcriber-native/tests/transcriber-tests/insights-bklit-chart-tests.swift` | Automated test | Checks the header, period controls, totals, chart stagger and ticks, heatmap levels, reduced motion, range morph, session agreement, meeting types, first dictation, narrow totals and save image privacy |
+| `native/tests/transcriber-tests/insights-tests.swift` | Automated test | Checks snapshot ranges, saved dictation sessions, meeting types, first dictation, heatmap paging and share rendering |
+| `native/tests/transcriber-tests/insights-bklit-chart-tests.swift` | Automated test | Checks the header, period controls, totals, chart stagger and ticks, heatmap levels, reduced motion, range morph, session agreement, meeting types, first dictation, narrow totals and save image privacy |
 
 ---
 

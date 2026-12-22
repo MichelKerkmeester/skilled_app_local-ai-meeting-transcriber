@@ -19,9 +19,9 @@ This scenario checks that the floating recording pill opens a compact live trans
 Needs: recording, model-download, permission
 
 Preconditions:
-- Transcriber is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded with **Models**.
-- Microphone access is granted for transcriber in System Settings.
+- Microphone access is granted for Skilled Transcriber in System Settings.
 - In **Settings** under **Appearance**, the recording indicator style is **Classic**.
 - In **Settings** under **Meetings**, **Show transcript on hover** is on.
 - The fixture script is open and ready to read aloud.

@@ -35,15 +35,15 @@ A user sets the rules in the "App formatting" section of the "Dictations" settin
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/dictation-app-formatting.swift` | Shared | line 10: DictationAppFormatting defines the two styles and rewrites a text |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 14552: captureDictationFormatting freezes the active rules and the streaming mode at dictation start |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller+dictation-formatting.swift` | Handler | line 10: updateDictationFormatting stores a change and drops a rule that returns to unchanged |
+| `native/sources/native-app/dictation-app-formatting.swift` | Shared | line 10: DictationAppFormatting defines the two styles and rewrites a text |
+| `native/sources/native-app/controller.swift` | Handler | line 14584: captureDictationFormatting freezes the active rules and the streaming mode at dictation start |
+| `native/sources/native-app/controller+dictation-formatting.swift` | Handler | line 10: updateDictationFormatting stores a change and drops a rule that returns to unchanged |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/dictation-app-formatting-tests.swift` | Automated test | Checks the lowercasing cases, the kept punctuation, the exact bundle match and the buffering decision |
+| `native/tests/transcriber-tests/dictation-app-formatting-tests.swift` | Automated test | Checks the lowercasing cases, the kept punctuation, the exact bundle match and the buffering decision |
 
 ---
 

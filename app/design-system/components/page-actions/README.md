@@ -2,7 +2,7 @@
 
 The always-visible page action row with an optional 15 point title and trailing labelled action buttons, including the tinted Ask action.
 
-Tier 1, a single molecule in `design-system/molecules/transcriber-page-actions.swift`. Follows the component references named in the approved design notes.
+Tier 1, a single molecule in `design-system/molecules/page-actions.swift`. Follows the component references named in the approved design notes.
 
 **Anatomy.** The always-visible page action row with an optional 15 point title and trailing labelled action buttons, including the tinted Ask action. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
 
@@ -26,4 +26,4 @@ Tier 1, a single molecule in `design-system/molecules/transcriber-page-actions.s
 
 ## Source
 
-- [`transcriber-page-actions.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-page-actions.swift)
+- [`page-actions.swift`](../../../native/sources/native-app/design-system/molecules/page-actions.swift)

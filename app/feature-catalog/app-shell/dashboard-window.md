@@ -1,10 +1,10 @@
 ---
 title: "Dashboard window"
-description: "The dashboard window holds every transcriber screen in one resizable window and brings the app forward when it opens."
+description: "The dashboard window holds every Skilled Transcriber screen in one resizable window and brings the app forward when it opens."
 trigger_phrases:
   - "dashboard window"
-  - "open transcriber window"
-  - "main transcriber window"
+  - "open Skilled Transcriber window"
+  - "main Skilled Transcriber window"
   - "open dashboard"
 version: 1.0.0.0
 ---
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The dashboard window holds every transcriber screen in one resizable window and brings the app forward when it opens.
+The dashboard window holds every Skilled Transcriber screen in one resizable window and brings the app forward when it opens.
 
 A person meets it as the main app window. The sidebar and the selected screen live inside it.
 
@@ -35,15 +35,15 @@ A local key monitor asks `TranscriptFind.commandFTarget` where Command-F goes: t
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/recent-history-window-controller.swift` | Handler | line 68: RecentHistoryWindowController builds the window, sets its placement and tracks open and close |
-| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Provides `DashboardRootView` and the `DashboardWindowLayout` size limits |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | Opens the window and updates the activation policy for open and closed windows |
+| `native/sources/native-app/recent-history-window-controller.swift` | Handler | line 68: RecentHistoryWindowController builds the window, sets its placement and tracks open and close |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Provides `DashboardRootView` and the `DashboardWindowLayout` size limits |
+| `native/sources/native-app/controller.swift` | Handler | Opens the window and updates the activation policy for open and closed windows |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/window-appearance-tests.swift` | Automated test | Opens a live `RecentHistoryWindowController`, checks `DashboardWindowPlacement.compactTrailingFrame` against display frames and checks that the window stays dark while the app is set to the light appearance |
+| `native/tests/transcriber-tests/window-appearance-tests.swift` | Automated test | Opens a live `RecentHistoryWindowController`, checks `DashboardWindowPlacement.compactTrailingFrame` against display frames and checks that the window stays dark while the app is set to the light appearance |
 
 ---
 

@@ -19,11 +19,11 @@ This scenario checks a newer search command that reads stored meetings and never
 Needs: recording
 
 Preconditions:
-- Transcriber is installed and open.
-- The Transcriber sidebar is expanded.
+- Skilled Transcriber is installed and open.
+- The Skilled Transcriber sidebar is expanded.
 - The **Meetings** view is not filtered to a folder.
 - `transcriber-cli` runs in Terminal.
-- A fixture recording is in the library. Make one by reading the fixture script through Transcriber, or use an earlier fixture recording.
+- A fixture recording is in the library. Make one by reading the fixture script through Skilled Transcriber, or use an earlier fixture recording.
 - The fixture recording is fully transcribed and the newest meeting.
 
 - Feature ID: MUE-175
@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Transcriber and click **Meetings**. Note the title of the newest row, the fixture recording.
+1. Open Skilled Transcriber and click **Meetings**. Note the title of the newest row, the fixture recording.
 2. Click **Search** in the sidebar and type `budget`.
 3. Wait until the results show a meeting with the title noted in step 1.
 4. Open Terminal and run `transcriber-cli meetings search budget`.

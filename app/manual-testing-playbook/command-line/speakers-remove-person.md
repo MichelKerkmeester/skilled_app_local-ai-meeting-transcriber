@@ -19,7 +19,7 @@ This scenario checks that a dry run of remove-person predicts the removal of a p
 Needs: model-download
 
 Preconditions:
-- Run this scenario only against a copy of a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Transcriber.
+- Run this scenario only against a copy of a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber.
 - In the lane, the library holds one completed meeting imported from the fixture audio file: press Command-K and choose **Import audio file…**.
 - `Captain Teasel` is a person of that meeting, added in the lane with the people popover of the meeting page: **Edit people…** (Shift-Command-P), then **Add person**, then **Enter a name…**. No other person in the lane is called `Captain Teasel`.
 - `Ada Synthetic` was added to that meeting the same way and then removed from it with the remove button in its **People** row, so she is a person of the library with no place in any meeting.
@@ -49,7 +49,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: exit status 0, `databaseExists` is `true` and `databasePath` is the path of `C`. Stop here if it names the folder of your own Transcriber or the lane folder.
+- Step 1: exit status 0, `databaseExists` is `true` and `databasePath` is the path of `C`. Stop here if it names the folder of your own Skilled Transcriber or the lane folder.
 - Step 3: exit status 0 and `data` is empty, because `speakers people` lists only people with a place in a meeting.
 - Step 5: exit status 0, `ok` is `true`, `action` is `remove-person`, `dryRun` is `true`, `changed` is `true`, `removedPerson.name` is `Ada Synthetic` with a `personID` that starts with `person:`, `nameIsIdentifier` is `false`, `identifiersRemoved` holds one row with `kind` `typedName` and `count` 1, `undo` is `null` and `undoNote` starts with `No command brings back a removed person`.
 - Step 6: the checksum equals the one of step 4.

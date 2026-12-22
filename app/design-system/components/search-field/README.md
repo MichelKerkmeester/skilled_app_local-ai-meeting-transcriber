@@ -15,7 +15,7 @@ The bare search field behind a magnifying glass with a clear button and Escape h
 - Use it inside `TranscriberSearchBar` or alone in a floating panel or sheet.
 - Use `transcriberField` for a non-search field.
 
-Swift: `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:chrome:font:)` for a plain field, `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:keys:chrome:font:)` for a picker field, and `TranscriberSearchFieldPickerCoordinator` in `design-system/molecules/transcriber-search-bar.swift`.
+Swift: `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:chrome:font:)` for a plain field, `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:keys:chrome:font:)` for a picker field, and `TranscriberSearchFieldPickerCoordinator` in `design-system/molecules/search-bar.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibility
 
 ## Source
 
-- [`transcriber-search-bar.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-search-bar.swift)
+- [`search-bar.swift`](../../../native/sources/native-app/design-system/molecules/search-bar.swift)

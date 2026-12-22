@@ -19,7 +19,7 @@ This scenario checks that the show command lists the speaker labels of one fixtu
 Needs: model-download
 
 Preconditions:
-- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Transcriber.
+- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber.
 - In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `transcriber-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
 - `transcriber-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
 - In the lane, **Remember voices** is on in **Settings** under **Meetings**, and it was on when the fixture meeting was imported.
@@ -44,7 +44,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Transcriber.
+- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 2: exit status 0 and the only row is the fixture meeting.
 - Step 3: exit status 0, `data.meetingID` is the `id` from step 2 and `data.labels` lists `Speaker 1` before `Speaker 2`, each with a `lineCount` above 0, `hasVoiceprint` set to `true`, `locked` set to `false` and no `name`. No value is a list of numbers, an address or a file path.
 - Step 4: exit status 3, `ok` is `false`, `command` reads `transcriber-cli speakers show`, `error.code` is `not_found` and `error.message` reads `No meeting exists with id 999999.`

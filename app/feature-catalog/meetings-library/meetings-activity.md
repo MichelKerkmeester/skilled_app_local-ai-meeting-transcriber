@@ -29,7 +29,7 @@ The top row is the bare search bar with the placeholder "Search activity…" and
 
 The list groups rows by day under "Today", "Yesterday" or a date such as "Thursday, 9 October". Every row is one 36 point line in the grammar of a meetings row: an icon that names the kind, the text as the title, then the gray accessories on the right ending with the start time in tabular figures. A meeting is drawn exactly as the meetings face draws it, from the same `MeetingsListLogic` builders: its status glyph (a waveform when done, a record circle while recording, an hourglass while processing), a coral "Recording" or amber "Processing" tag, its folder, the speaker of a saved recording, a search's match count, the start time and the length ("25m"). Other kinds take a microphone for a dictation, a tape for a voice note, a pointer for a computer-use command, a quote bubble for Quill and a text cursor for Cotypist, with at most one gray tag such as the app before the time. A row has no buttons of its own.
 
-Up and down move the selection from the search field or from no field. Return copies a dictation, the sentences of a Cotypist run or the last answer of a Quill conversation, and the action bar shows "Copied". On a meeting it opens the meeting page in Meetings through `showMeetingDocument`, with the meetings column, the folder crumb and every meeting action, and the crumb goes back to the feed. Command-Return pastes the text into the app that was in front before transcriber: transcriber hides, waits for that app and pastes with the paste shortcut of the dictation settings. Command-Y shows the full text, the computer use trace, every sentence or the whole Quill conversation under the row. Control-X deletes a dictation or a Quill conversation, or removes a Cotypist run with "Remove from activity…", behind a confirmation. Escape closes the composer first and then clears the search. Command-K opens the action panel with those actions and, under "Activity", "Ask about activity" (Command-J), "Show activity", "Date range", "Open insights" and the iCloud sync entry; a right click on a row offers the row's actions too. None of these keys belongs to a menu item. The meetings list's own Command-K gains "Show activity" and "Open insights" beside its "Ask about meetings", "Date range" and iCloud sync entries; `MeetingsActivityActions` builds the shared ones for both faces.
+Up and down move the selection from the search field or from no field. Return copies a dictation, the sentences of a Cotypist run or the last answer of a Quill conversation, and the action bar shows "Copied". On a meeting it opens the meeting page in Meetings through `showMeetingDocument`, with the meetings column, the folder crumb and every meeting action, and the crumb goes back to the feed. Command-Return pastes the text into the app that was in front before Skilled Transcriber: Skilled Transcriber hides, waits for that app and pastes with the paste shortcut of the dictation settings. Command-Y shows the full text, the computer use trace, every sentence or the whole Quill conversation under the row. Control-X deletes a dictation or a Quill conversation, or removes a Cotypist run with "Remove from activity…", behind a confirmation. Escape closes the composer first and then clears the search. Command-K opens the action panel with those actions and, under "Activity", "Ask about activity" (Command-J), "Show activity", "Date range", "Open insights" and the iCloud sync entry; a right click on a row offers the row's actions too. None of these keys belongs to a menu item. The meetings list's own Command-K gains "Show activity" and "Open insights" beside its "Ask about meetings", "Date range" and iCloud sync entries; `MeetingsActivityActions` builds the shared ones for both faces.
 
 The action bar heads the page, as its first row above the search bar: the scope's name and the item count on the left, then on the right "Paste to front app" with Command-Return while the selected row has text, the selected row's Return action, "Ask" with Command-J and "Actions" with Command-K. The composer folds behind Command-J as on the meetings list. A failed iCloud sync shows its Retry notice; the app formatting invitation stays on the Dictations page.
 
@@ -43,32 +43,32 @@ The search bar is the shared `TranscriberSearchBar`: only the caret on focus, no
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/activity-feed-view.swift` | Handler | line 17: ActivityFeedView declares the search row, the figure line, the day-grouped rows and the bar content |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 589: scopeMenu lists the activity scopes beside the folders and sources |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 930: MeetingsActivityScope names the scopes and the activity each asks the store for |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 963: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 11: DashboardTab.restored opens Meetings for a stored or typed Timeline name |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 14: ActivityShortcuts names the list keys |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 72: ActivityListLogic builds one row per activity and groups rows by day |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 325: ActivityActionLogic lists the actions of a row |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 387: ActivityKeyLogic routes the list keys |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 434: ActivityStatsLogic writes the figures of the gray line |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Shared | line 459: ActivityNotice picks the notice of the action bar |
-| `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 18: ActivityListModel keeps the selection, the panel, the toast and the delete confirmation |
-| `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 144: ActivityRowView draws one row and its details |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `searchTimeline`, `loadMoreTimelineEntries`, `filterTimeline` and `pasteToFrontApp` fill, filter and paste |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | `timelineEntries` reads dictations, meetings, Cotypist and Quill rows |
-| `transcriber-native/sources/transcriber-core/storage-models.swift` | Shared | `TimelineEntry` defines the row cases |
+| `native/sources/native-app/activity-feed-view.swift` | Handler | line 16: ActivityFeedView declares the search row, the figure line, the day-grouped rows and the bar content |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 589: scopeMenu lists the activity scopes beside the folders and sources |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 930: MeetingsActivityScope names the scopes and the activity each asks the store for |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 963: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
+| `native/sources/native-app/app-state.swift` | Shared | line 11: DashboardTab.restored opens Meetings for a stored or typed Timeline name |
+| `native/sources/native-app/activity-list-layout.swift` | Shared | line 14: ActivityShortcuts names the list keys |
+| `native/sources/native-app/activity-list-layout.swift` | Shared | line 72: ActivityListLogic builds one row per activity and groups rows by day |
+| `native/sources/native-app/activity-list-layout.swift` | Shared | line 325: ActivityActionLogic lists the actions of a row |
+| `native/sources/native-app/activity-list-layout.swift` | Shared | line 387: ActivityKeyLogic routes the list keys |
+| `native/sources/native-app/activity-list-layout.swift` | Shared | line 434: ActivityStatsLogic writes the figures of the gray line |
+| `native/sources/native-app/activity-list-layout.swift` | Shared | line 459: ActivityNotice picks the notice of the action bar |
+| `native/sources/native-app/activity-list-components.swift` | Shared | line 17: ActivityListModel keeps the selection, the panel, the toast and the delete confirmation |
+| `native/sources/native-app/activity-list-components.swift` | Shared | line 143: ActivityRowView draws one row and its details |
+| `native/sources/native-app/controller.swift` | Handler | `searchTimeline`, `loadMoreTimelineEntries`, `filterTimeline` and `pasteToFrontApp` fill, filter and paste |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | `timelineEntries` reads dictations, meetings, Cotypist and Quill rows |
+| `native/sources/transcriber-core/storage-models.swift` | Shared | `TimelineEntry` defines the row cases |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meetings-activity-tests.swift` | Automated test | Checks the scopes and their store names, the moved Command-K entries, the stored and typed Timeline names, a saved sidebar order that names the Timeline, the View menu and the Insights return |
-| `transcriber-native/tests/transcriber-tests/activity-list-layout-tests.swift` | Automated test | Checks the rows and accessories, the actions per kind, the keys against the app menu, the figures and the notice with its saved dismissal |
-| `transcriber-native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Checks that a meeting opened from the feed opens in Meetings and keeps the feed's scope and filters, and that `TimelineSearchRequest` keeps rows for the same scope while the limit stays or grows |
-| `transcriber-native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks `timelineEntries` search text and offsets |
-| `transcriber-native/tests/transcriber-tests/transcriber-search-bar-tests.swift` | Automated test | Checks the counts `timelineSearch` returns and the count at the end of an activity row |
+| `native/tests/transcriber-tests/meetings-activity-tests.swift` | Automated test | Checks the scopes and their store names, the moved Command-K entries, the stored and typed Timeline names, a saved sidebar order that names the Timeline, the View menu and the Insights return |
+| `native/tests/transcriber-tests/activity-list-layout-tests.swift` | Automated test | Checks the rows and accessories, the actions per kind, the keys against the app menu, the figures and the notice with its saved dismissal |
+| `native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Checks that a meeting opened from the feed opens in Meetings and keeps the feed's scope and filters, and that `TimelineSearchRequest` keeps rows for the same scope while the limit stays or grows |
+| `native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks `timelineEntries` search text and offsets |
+| `native/tests/transcriber-tests/search-bar-tests.swift` | Automated test | Checks the counts `timelineSearch` returns and the count at the end of an activity row |
 
 ## 3b. DESIGN REVIEW UPDATE
 

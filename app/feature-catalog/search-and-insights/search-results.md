@@ -42,17 +42,17 @@ A meeting row shows the title with the shared query highlight, the start time an
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/search-results-view.swift` | Handler | line 13: SearchResultsView declares the two-tab results view and its rows |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `performSearch` fills the result arrays and `clearSearch` empties them |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | `searchDictations` and `searchMeetings` read the matching records |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | Holds `searchQuery`, `searchResultDictations` and `searchResultMeetings` |
-| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Shows the view while a search is active |
+| `native/sources/native-app/search-results-view.swift` | Handler | line 13: SearchResultsView declares the two-tab results view and its rows |
+| `native/sources/native-app/controller.swift` | Handler | `performSearch` fills the result arrays and `clearSearch` empties them |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | `searchDictations` and `searchMeetings` read the matching records |
+| `native/sources/native-app/app-state.swift` | Shared | Holds `searchQuery`, `searchResultDictations` and `searchResultMeetings` |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Shows the view while a search is active |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks that `searchDictations` returns matches from text and computer use traces |
+| `native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks that `searchDictations` returns matches from text and computer use traces |
 
 ---
 

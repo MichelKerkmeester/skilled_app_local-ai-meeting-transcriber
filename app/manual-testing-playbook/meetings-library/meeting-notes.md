@@ -19,7 +19,7 @@ This scenario checks how a meeting's notes are drawn from Markdown and that an e
 Needs: recording
 
 Preconditions:
-- Transcriber is open.
+- Skilled Transcriber is open.
 - The fixture recording is in the library with the title `Lantern Orchard check-in` and it is finished. Record the fixture script through the app if no such recording is there yet and set that title on the meeting.
 - That meeting was never summarized, so its notes still hold the transcript. It is one of your ten newest meetings, so step 8 lists it.
 - The `transcriber-cli` binary is available as the root playbook describes.

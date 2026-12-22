@@ -36,18 +36,18 @@ The action bar counts the listed models and the downloaded ones, and reads "Down
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/models-view.swift` | Handler | line 31: ModelsView declares the Models screen, its list entries, actions and pane cards |
-| `transcriber-native/sources/transcriber-native-app/models-list-layout.swift` | Shared | ModelsListLogic groups, searches and labels the rows; ModelsRowChipResolver picks the row chips; ModelsListRow draws the fixed status column, glyph, name, chips and size |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 66: ModelsCategory declares the category titles and their order |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | BackendOption holds the label, the size label, the description, the installed check and the compatibility check for each model |
-| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Shows ModelsView for the models tab |
+| `native/sources/native-app/models-view.swift` | Handler | line 31: ModelsView declares the Models screen, its list entries, actions and pane cards |
+| `native/sources/native-app/models-list-layout.swift` | Shared | ModelsListLogic groups, searches and labels the rows; ModelsRowChipResolver picks the row chips; ModelsListRow draws the fixed status column, glyph, name, chips and size |
+| `native/sources/native-app/app-state.swift` | Shared | line 66: ModelsCategory declares the category titles and their order |
+| `native/sources/native-app/models.swift` | Shared | BackendOption holds the label, the size label, the description, the installed check and the compatibility check for each model |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Shows ModelsView for the models tab |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/models-tests.swift` | Automated test | Suite "BackendOption" checks that BackendOption.compatibleOptions keeps only the options the running macOS supports |
-| `transcriber-native/tests/transcriber-tests/models-list-layout-tests.swift` | Automated test | Suites "Models list layout", "Models row chip resolver", "Models list row layout", "Models row chip actions" and "Models list row accessibility" check the status chips, grouping, search, resolver chip rules, fixed status column, row order, chip click routing, Language readback and row accessibility labels |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Suite "BackendOption" checks that BackendOption.compatibleOptions keeps only the options the running macOS supports |
+| `native/tests/transcriber-tests/models-list-layout-tests.swift` | Automated test | Suites "Models list layout", "Models row chip resolver", "Models list row layout", "Models row chip actions" and "Models list row accessibility" check the status chips, grouping, search, resolver chip rules, fixed status column, row order, chip click routing, Language readback and row accessibility labels |
 
 ---
 

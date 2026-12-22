@@ -24,7 +24,7 @@ Quit Dev C normally, then run:
   ./scripts/dev-dictation-fault.sh clear
     Launch normally with simulations disabled.
 
-Debug com.transcriber.dev.c only. Each fault fires once per launch. No dictation is
+Debug com.skilled.transcriber.dev.c only. Each fault fires once per launch. No dictation is
 started automatically. Fault signals stay local.
 EOF
     exit 0 ;;
@@ -35,7 +35,7 @@ python3 - "$app" <<'PY'
 import mmap, pathlib, plistlib, sys
 app=pathlib.Path(sys.argv[1])
 with (app/'Contents/Info.plist').open('rb') as f: info=plistlib.load(f)
-if info.get('CFBundleIdentifier')!='com.transcriber.dev.c':
+if info.get('CFBundleIdentifier')!='com.skilled.transcriber.dev.c':
     sys.exit('This helper requires the isolated Dev C app.')
 with (app/'Contents/MacOS/TranscriberDevC').open('rb') as f:
     with mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ) as binary:

@@ -35,16 +35,16 @@ A user selects "OpenAI" as the "Summary backend" and enters an API key in the "A
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-core/openai-api-settings.swift` | Shared | line 7: OpenAIAPISettings resolves the API key from an environment value or the saved value |
-| `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Shared | Resolves the OpenAI key and routes the request to the Responses API |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Shows the "API Key" and "Model" rows |
-| `transcriber-native/sources/transcriber-cli/transcribe-command.swift` | Handler | Resolves the same key in the `transcribe` command |
+| `native/sources/transcriber-core/openai-api-settings.swift` | Shared | line 7: OpenAIAPISettings resolves the API key from an environment value or the saved value |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | Resolves the OpenAI key and routes the request to the Responses API |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "API Key" and "Model" rows |
+| `native/sources/transcriber-cli/transcribe-command.swift` | Handler | Resolves the same key in the `transcribe` command |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks the environment key precedence for OpenAI |
+| `native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks the environment key precedence for OpenAI |
 
 ---
 

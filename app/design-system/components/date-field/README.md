@@ -15,7 +15,7 @@ A date entry control with its own calendar panel, month header, weekday row, day
 - Use it for date range filters in the Chat scope picker and any form date.
 - Use `TranscriberPopUpButton` for a closed list of options.
 
-Swift: `TranscriberDateField(...)` and `TranscriberDatePickerModel` in `transcriber-date-field.swift`.
+Swift: `TranscriberDateField(...)` and `TranscriberDatePickerModel` in `date-field.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `TranscriberDateField(...)` and `TranscriberDatePickerModel` in `transcri
 
 ## Source
 
-- [`transcriber-date-field.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-date-field.swift)
+- [`date-field.swift`](../../../native/sources/native-app/design-system/organisms/date-field.swift)

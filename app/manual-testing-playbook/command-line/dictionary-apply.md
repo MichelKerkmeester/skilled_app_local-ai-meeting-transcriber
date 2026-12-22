@@ -19,7 +19,7 @@ This scenario checks that apply runs a lane dictionary over a typed text and ove
 Needs: model-download
 
 Preconditions:
-- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Transcriber, and its own dictionary.
+- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber, and its own dictionary.
 - In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `transcriber-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
 - `transcriber-cli dictionary --help` lists `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, so the installed tool has the dictionary commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
@@ -30,7 +30,7 @@ Preconditions:
 - Feature ID: MUE-241
 - Feature Name: Try the dictionary on a text
 - Scenario Objective: The typed text turns `zentrabax` into `Zentrabox` as a fuzzy match, the changed-only list drops the exact match, two sources are refused, the fixture meeting shows `budget` turned into `Caivex` with its timestamps and speaker labels kept, a piped text with a byte order mark and Windows line breaks keeps its two lines and labels, bytes that are not UTF-8 and a file that is not a library are refused with status 4 and 6, and the meeting in the lane app still reads `budget`.
-- Exact Prompt: `I want to see what my transcriber dictionary would change in a piece of text before I rely on it in a meeting.`
+- Exact Prompt: `I want to see what my Skilled Transcriber dictionary would change in a piece of text before I rely on it in a meeting.`
 
 ### Exact Command Sequence
 
@@ -48,14 +48,14 @@ Preconditions:
 12. Look at the open transcript in the lane app without clicking anything.
 13. Run `printf '\357\273\277[00:01] Speaker 1: we met zentrabax\r\n[00:05] Speaker 2: the zentrabax budget\r\n' | transcriber-cli dictionary apply --stdin --db-path "$D" --support-dir "$S"`. The text starts with a byte order mark, has Windows line breaks and ends with one.
 14. Run `printf 'we met zentrabax \377\n' | transcriber-cli dictionary apply --stdin --db-path "$D" --support-dir "$S"`.
-15. Run `T=$(mktemp -d) && printf 'not a library\n' > "$T/broken.db"` in Terminal. This makes an empty temporary folder with a file that is not a Transcriber library. It is not the lane's folder and not your own.
+15. Run `T=$(mktemp -d) && printf 'not a library\n' > "$T/broken.db"` in Terminal. This makes an empty temporary folder with a file that is not a Skilled Transcriber library. It is not the lane's folder and not your own.
 16. Run `transcriber-cli dictionary apply --meeting 1 --db-path "$T/broken.db" --support-dir "$S"`.
 17. Run `transcriber-cli dictionary remove Zentrabox budget --dry-run --db-path "$D" --support-dir "$S"`.
 18. Run `transcriber-cli dictionary remove Zentrabox budget --db-path "$D" --support-dir "$S"`.
 
 ### Expected Signals
 
-- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Transcriber.
+- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 4: exit status 0, `written` is `true` and `verified` is `true`.
 - Step 6: exit status 0, `written` is `true` and `verified` is `true`.
 - Step 7: exit status 0, `source` is `text`, `changedLineCount` is 1 and `text` reads `we ordered the Zentrabox lanterns`. `replacements` holds one row with `line` 1, `heard` `zentrabax`, `entry` `Zentrabox`, `written` `Zentrabox`, `kind` `fuzzy`, a `similarity` below 1 and `changesText` set to `true`, and `entryID` is the id from step 4.

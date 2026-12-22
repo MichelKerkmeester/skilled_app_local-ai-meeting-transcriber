@@ -40,18 +40,18 @@ Creativity sets the request temperature only where `ChatCreativityPolicy` allows
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/chat-model-catalog.swift` | Shared | line 81: ChatModelCatalog lists the models, names and badges, and ChatRequestOverlay builds a chat request |
-| `transcriber-native/sources/transcriber-native-app/chat-model-picker.swift` | Handler | line 39: ChatModelPickerSections builds the picker rows, keys and the model settings page |
-| `transcriber-native/sources/transcriber-native-app/chat-settings-inspector.swift` | Handler | line 17: ChatSettingsInspector holds the chat settings panel |
-| `transcriber-native/sources/transcriber-native-app/meeting-chat-view.swift` | Handler | Shows the model chip, opens the picker and the panel and sends with the chat's settings |
-| `transcriber-native/sources/transcriber-native-app/meeting-chat-coordinator.swift` | Handler | Stores a chat's settings, and a new chat's on its first send |
-| `transcriber-native/sources/transcriber-core/meeting-chat-models.swift` | Shared | `MeetingChatSettings` holds one chat's settings |
+| `native/sources/native-app/chat-model-catalog.swift` | Shared | line 113: ChatModelCatalog lists the models, names and badges, and ChatRequestOverlay builds a chat request |
+| `native/sources/native-app/chat-model-picker.swift` | Handler | line 39: ChatModelPickerSections builds the picker rows, keys and the model settings page |
+| `native/sources/native-app/chat-settings-inspector.swift` | Handler | line 17: ChatSettingsInspector holds the chat settings panel |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | Shows the model chip, opens the picker and the panel and sends with the chat's settings |
+| `native/sources/native-app/meeting-chat-coordinator.swift` | Handler | Stores a chat's settings, and a new chat's on its first send |
+| `native/sources/transcriber-core/meeting-chat-models.swift` | Shared | `MeetingChatSettings` holds one chat's settings |
 
 ### Validation And Tests
 
 | File | Role |
 |---|---|
-| `transcriber-native/tests/transcriber-tests/chat-settings-and-model-selector-tests.swift` | Precedence, old chats, display names, creativity support, picker rows and keys, composer alignment and key collisions |
+| `native/tests/transcriber-tests/chat-settings-and-model-selector-tests.swift` | Precedence, old chats, display names, creativity support, picker rows and keys, composer alignment and key collisions |
 
 ---
 

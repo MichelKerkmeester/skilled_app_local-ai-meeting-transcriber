@@ -15,7 +15,7 @@ A compact chip that names the active sort and opens the shared Menu panel for so
 - Use it in the folder browser toolbar and other sortable list headers.
 - Use `TranscriberMenuButton` for a plain pull-down and `TranscriberTableSortChip` inside an editable table header.
 
-Swift: `TranscriberSortChip(itemID:title:ascending:sections:width:compact:)` with `TranscriberSortChip.announcement(title:ascending:)` and `TranscriberSortChip.help(title:ascending:)` in `transcriber-sort-chip.swift`.
+Swift: `TranscriberSortChip(itemID:title:ascending:sections:width:compact:)` with `TranscriberSortChip.announcement(title:ascending:)` and `TranscriberSortChip.help(title:ascending:)` in `sort-chip.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `TranscriberSortChip(itemID:title:ascending:sections:width:compact:)` wit
 
 ## Source
 
-- [`transcriber-sort-chip.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-sort-chip.swift)
+- [`sort-chip.swift`](../../../native/sources/native-app/design-system/organisms/sort-chip.swift)

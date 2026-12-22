@@ -78,7 +78,10 @@ case "${shard}" in
       ZoomMenuTests
       ZoomDashboardWindowTests
       GranolaGuideZoomTests
-      AIBubbleZoomTests
+      TranscriberBubbleZoomTests
+      MarkdownBlockTests
+      IconGeometryTests
+      ReasoningDurationTests
       ZoomSheetFitTests
       SpeakerPickerKeyboardTests
       SpeakerPickerAddPersonTests
@@ -315,7 +318,7 @@ if [[ "${list_filters}" == true ]]; then
   exit 0
 fi
 
-build_args=(--package-path transcriber-native --build-system native)
+build_args=(--package-path native --build-system native)
 if [[ -n "${TRANSCRIBER_SWIFTPM_SCRATCH_PATH:-}" ]]; then
   build_args+=(--scratch-path "${TRANSCRIBER_SWIFTPM_SCRATCH_PATH}")
 fi
@@ -341,7 +344,7 @@ metallib="$(find "${bin_path}" -path '*mlx-swift_Cmlx.bundle/*' -name default.me
 if [[ -z "${metallib}" || ! -f "${metallib}" ]]; then
   scratch="${TRANSCRIBER_SWIFTPM_SCRATCH_PATH:-.build}"
   if [[ "$scratch" != /* ]]; then
-    scratch="$PWD/transcriber-native/$scratch"
+    scratch="$PWD/native/$scratch"
   fi
   metallib="$bin_path/transcriber-test.metallib"
   bash scripts/build_mlx_test_metallib.sh "$scratch/checkouts/mlx-swift" "$metallib"

@@ -16,7 +16,7 @@ The transport controls of the recording player: skip back, the filled circular p
 - Use `TranscriberIconButtonStyle` for other icon buttons and `TranscriberButtonStyle(kind: .primary, shape: .circle)` for a non-media primary circle.
 - Do not add a private play button style.
 
-Swift: `TranscriberPlayerControls(isPlaying:isEnabled:onTogglePlayback:onSkipBack:onSkipForward:)` in `design-system/organisms/transcriber-player-controls.swift`.
+Swift: `TranscriberPlayerControls(isPlaying:isEnabled:onTogglePlayback:onSkipBack:onSkipForward:)` in `design-system/organisms/player-controls.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberPlayerControls(isPlaying:isEnabled:onTogglePlayback:onSkipBac
 
 ## Source
 
-- [`transcriber-player-controls.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-player-controls.swift)
+- [`player-controls.swift`](../../../native/sources/native-app/design-system/organisms/player-controls.swift)

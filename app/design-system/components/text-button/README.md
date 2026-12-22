@@ -16,7 +16,7 @@ A text-only secondary action with a 28 point target. Tier 1, a single component.
 - Use `TranscriberButtonStyle(kind: .secondary)` for a bordered action and `TranscriberButtonStyle(kind: .primary)` for the main action.
 - Keep the title to a short verb phrase.
 
-Swift: `TranscriberTextButton(_:font:color:action:)` in `design-system/atoms/transcriber-text-button.swift`.
+Swift: `TranscriberTextButton(_:font:color:action:)` in `design-system/atoms/text-button.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberTextButton(_:font:color:action:)` in `design-system/atoms/tra
 
 ## Source
 
-- [`transcriber-text-button.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-text-button.swift)
+- [`text-button.swift`](../../../native/sources/native-app/design-system/atoms/text-button.swift)

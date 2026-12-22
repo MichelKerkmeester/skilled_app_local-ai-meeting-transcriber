@@ -16,7 +16,7 @@ The shared vertical bar chart: one bar per day, week or month with a dashed grid
 - Use `TranscriberCalendarHeatmap` for a calendar of daily counts and `TranscriberStatStrip` for one row of totals.
 - Keep the aggregation, domain, tick and hover rules in `TranscriberBarChartLogic` rather than a page-local copy.
 
-Swift: `TranscriberBarChart(points:plotHeight:intervals:accessibilityLabel:emptyMessage:unitName:restingIndex:)` in `design-system/organisms/transcriber-bar-chart.swift`.
+Swift: `TranscriberBarChart(points:plotHeight:intervals:accessibilityLabel:emptyMessage:unitName:restingIndex:)` in `design-system/organisms/bar-chart.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberBarChart(points:plotHeight:intervals:accessibilityLabel:empty
 
 ## Source
 
-- [`transcriber-bar-chart.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-bar-chart.swift)
+- [`bar-chart.swift`](../../../native/sources/native-app/design-system/organisms/bar-chart.swift)

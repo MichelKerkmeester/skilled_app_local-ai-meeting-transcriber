@@ -1,6 +1,6 @@
 ---
 title: "List the dictionary words"
-description: "The dictionary list command lists the words of the Transcriber dictionary with the Dictionary screen's search, filters and sort, the shown and total counts and the tag counts."
+description: "The dictionary list command lists the words of the Skilled Transcriber dictionary with the Dictionary screen's search, filters and sort, the shown and total counts and the tag counts."
 trigger_phrases:
   - "list the dictionary words"
   - "transcriber-cli dictionary list"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The dictionary list command lists the words of the Transcriber dictionary with the Dictionary screen's search, filters and sort, the shown and total counts and the tag counts.
+The dictionary list command lists the words of the Skilled Transcriber dictionary with the Dictionary screen's search, filters and sort, the shown and total counts and the tag counts.
 
 An agent reads it to see what the dictionary holds before it adds, edits or removes a word, and again after a write to check the result. The command is read-only and writes nothing.
 
@@ -25,9 +25,9 @@ An agent reads it to see what the dictionary holds before it adds, edits or remo
 
 The command reads only the `custom_words` key of `<support-dir>/config.json` through `DictionaryConfigFile.read`. A missing file fails with `not_found` and exit 3, and the fix names `--support-dir`. `DictionaryBrowser.visible` filters and sorts the words the way the screen does, and `--limit` cuts the list after that. `shown` counts every matching word, `total` counts every word, `countLabel` is the screen's label, such as `3 of 12 words`, and `tagCounts` counts each tag over every word.
 
-Each word carries `id`, `word`, `replacement`, `thresholdPercent`, `tags` and `addedAt`, and a field with no value is left out of the JSON. `dictionaryState` reads `stored`, `absentKey` or `undecodable`. With no `custom_words` key, or a value that does not decode, the list holds Transcriber's built-in default (the one word `transcriber`), `usesBuiltInDefault` is `true` and `meta.warnings` explains it. No other key of config.json is read or printed, and a read leaves config.json byte for byte as it was and adds no file to its folder.
+Each word carries `id`, `word`, `replacement`, `thresholdPercent`, `tags` and `addedAt`, and a field with no value is left out of the JSON. `dictionaryState` reads `stored`, `absentKey` or `undecodable`. With no `custom_words` key, or a value that does not decode, the list holds Skilled Transcriber's built-in default (the one word `Skilled Transcriber`), `usesBuiltInDefault` is `true` and `meta.warnings` explains it. No other key of config.json is read or printed, and a read leaves config.json byte for byte as it was and adds no file to its folder.
 
-`main()` in `transcriber-cli.swift` runs every `dictionary` command itself, so each refusal leaves the process with its own exit code: `not_found` 3, `invalid_input` 4, `database_error` 6, `config_changed` 7 and `config_overwritten` 8, never 1. A call the parser refuses, such as an unknown flag, a missing argument or a value of the wrong type, fails with `invalid_input`, exit 4 and the fix "Run `transcriber-cli spec` for valid usage." instead of the parser's usage exit 64. `--help` prints the help with exit 0.
+`main()` in `cli.swift` runs every `dictionary` command itself, so each refusal leaves the process with its own exit code: `not_found` 3, `invalid_input` 4, `database_error` 6, `config_changed` 7 and `config_overwritten` 8, never 1. A call the parser refuses, such as an unknown flag, a missing argument or a value of the wrong type, fails with `invalid_input`, exit 4 and the fix "Run `transcriber-cli spec` for valid usage." instead of the parser's usage exit 64. `--help` prints the help with exit 0.
 
 ---
 
@@ -37,23 +37,23 @@ Each word carries `id`, `word`, `replacement`, `thresholdPercent`, `tags` and `a
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1111: DictionaryListCommand declares the command, its filter, sort and limit options and emits the payload |
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 168: query maps each flag onto the Dictionary screen's query and refuses a value outside its choices |
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 129: list filters, sorts and limits the words and builds the counts and the tag counts |
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 137: warnings explains a list that holds the built-in default |
-| `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 246: visible applies the screen's filters and order |
-| `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 279: countLabel builds the screen's count label |
-| `transcriber-native/sources/transcriber-core/dictionary-config-file.swift` | Shared | line 29: read reads the dictionary of config.json and tells a stored list from the built-in default |
-| `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 273: canonicalTag trims a tag and makes each run of spaces one, as edit stores it |
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Shared | line 401: main runs the dictionary commands itself, so each refusal exits with its own code |
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Shared | line 103: exit turns a dictionary call the parser refuses into `invalid_input` with exit 4 |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1111: DictionaryListCommand declares the command, its filter, sort and limit options and emits the payload |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 168: query maps each flag onto the Dictionary screen's query and refuses a value outside its choices |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 129: list filters, sorts and limits the words and builds the counts and the tag counts |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 137: warnings explains a list that holds the built-in default |
+| `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 246: visible applies the screen's filters and order |
+| `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 279: countLabel builds the screen's count label |
+| `native/sources/transcriber-core/dictionary-config-file.swift` | Shared | line 29: read reads the dictionary of config.json and tells a stored list from the built-in default |
+| `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 273: canonicalTag trims a tag and makes each run of spaces one, as edit stores it |
+| `native/sources/transcriber-cli/cli.swift` | Shared | line 401: main runs the dictionary commands itself, so each refusal exits with its own code |
+| `native/sources/transcriber-cli/cli.swift` | Shared | line 103: exit turns a dictionary call the parser refuses into `invalid_input` with exit 4 |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/dictionary-cli-read-tests.swift` | Automated test | `DictionaryCLIReadTests` checks each filter and sort flag against the screen's query, the counts and the tag counts, a `--tag` typed with other case and runs of spaces, a refused blank `--tag`, an empty stored list, the built-in default, a refused flag value, a missing config.json, that no other config key is printed in any error, fix or warning, and that a read leaves config.json byte for byte as it was |
-| `transcriber-native/tests/transcriber-tests/dictionary-browser-tests.swift` | Automated test | Checks the search, the filters, the sort order and the count labels the command shares with the screen |
+| `native/tests/transcriber-tests/dictionary-cli-read-tests.swift` | Automated test | `DictionaryCLIReadTests` checks each filter and sort flag against the screen's query, the counts and the tag counts, a `--tag` typed with other case and runs of spaces, a refused blank `--tag`, an empty stored list, the built-in default, a refused flag value, a missing config.json, that no other config key is printed in any error, fix or warning, and that a read leaves config.json byte for byte as it was |
+| `native/tests/transcriber-tests/dictionary-browser-tests.swift` | Automated test | Checks the search, the filters, the sort order and the count labels the command shares with the screen |
 
 ---
 

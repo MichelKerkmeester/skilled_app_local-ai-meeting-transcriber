@@ -35,21 +35,21 @@ The primary button runs the action that `resolved` picks on `MeetingJoinDefaultA
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/scheduled-meeting-notification-lead-time.swift` | Shared | line 7: ScheduledMeetingNotificationLeadTime declares the lead time choices and their seconds |
-| `transcriber-native/sources/transcriber-native-app/scheduled-meeting-notification-policy.swift` | Shared | line 53: upcomingCandidates selects the events that earn a reminder |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4781: checkUpcomingCalendarNotifications shows the reminder from the calendar refresh |
-| `transcriber-native/sources/transcriber-native-app/meeting-notification-controller.swift` | Handler | Builds the panel, its countdown and its split action button |
-| `transcriber-native/sources/transcriber-native-app/meeting-join-default-action.swift` | Shared | Supplies the action labels that the primary button and the dropdown show |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2165: scheduledMeetingNotificationLeadTime stores the chosen lead time |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Declares the `meeting_reminders` toggle and the `meeting_reminder_time` menu |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Renders the "Meeting notifications" section with the "Scheduled meetings" and "Reminder timing" rows |
+| `native/sources/native-app/scheduled-meeting-notification-lead-time.swift` | Shared | line 7: ScheduledMeetingNotificationLeadTime declares the lead time choices and their seconds |
+| `native/sources/native-app/scheduled-meeting-notification-policy.swift` | Shared | line 53: upcomingCandidates selects the events that earn a reminder |
+| `native/sources/native-app/controller.swift` | Handler | line 4790: checkUpcomingCalendarNotifications shows the reminder from the calendar refresh |
+| `native/sources/native-app/meeting-notification-controller.swift` | Handler | Builds the panel, its countdown and its split action button |
+| `native/sources/native-app/meeting-join-default-action.swift` | Shared | Supplies the action labels that the primary button and the dropdown show |
+| `native/sources/native-app/models.swift` | Shared | line 2163: scheduledMeetingNotificationLeadTime stores the chosen lead time |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `meeting_reminders` toggle and the `meeting_reminder_time` menu |
+| `native/sources/native-app/settings-view.swift` | Handler | Renders the "Meeting notifications" section with the "Scheduled meetings" and "Reminder timing" rows |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meeting-notification-controller-tests.swift` | Automated test | Checks the candidate lists for the start-time policy and for a lead time |
-| `transcriber-native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the default lead time and its round trip through the config file |
+| `native/tests/transcriber-tests/meeting-notification-controller-tests.swift` | Automated test | Checks the candidate lists for the start-time policy and for a lead time |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the default lead time and its round trip through the config file |
 
 ---
 

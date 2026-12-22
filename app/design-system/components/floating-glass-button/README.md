@@ -16,7 +16,7 @@ The limited native Liquid Glass treatment for the sidebar collapse control on ma
 - Use `TranscriberButtonStyle` or `TranscriberIconButtonStyle` everywhere else.
 - Never layer the solid bevel or a custom blur behind native glass.
 
-Swift: `TranscriberFloatingGlassButtonStyle(shape:)` in `design-system/atoms/transcriber-floating-glass-button-style.swift`.
+Swift: `TranscriberFloatingGlassButtonStyle(shape:)` in `design-system/atoms/floating-glass-button-style.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberFloatingGlassButtonStyle(shape:)` in `design-system/atoms/tra
 
 ## Source
 
-- [`transcriber-floating-glass-button-style.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-floating-glass-button-style.swift)
+- [`floating-glass-button-style.swift`](../../../native/sources/native-app/design-system/atoms/floating-glass-button-style.swift)

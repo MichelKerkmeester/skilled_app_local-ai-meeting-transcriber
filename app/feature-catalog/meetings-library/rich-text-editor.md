@@ -33,25 +33,25 @@ The earlier mode-based rich text editor and its `Edit notes` edit mode are retir
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/notes-block-editor.swift` | Handler | line 1870: NotesBlockEditor is the single TextKit 2 notes block editor with its toolbar, selection bubble, panels and suggestion card |
-| `transcriber-native/sources/transcriber-native-app/notes-block-document.swift` | Handler | line 792: NotesBlockDocument parses and serializes the lossless Markdown blocks, task metadata and editor presentation |
-| `transcriber-native/sources/transcriber-native-app/notes-block-interactions.swift` | Handler | line 9: NotesBlockInteractions holds pure block moves, drops, conversions, marks, links and slash commands |
-| `transcriber-native/sources/transcriber-native-app/notes-ai-suggestions.swift` | Handler | line 101: NotesSuggestionModel drives writing skills and summary previews through the app Ask configuration |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | Provides the notes block editor, local autosave status, page actions and action bar wiring |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-notes-toolbar.swift` | Shared | line 232: TranscriberNotesToolbar and NotesToolbarModel draw the persistent notes toolbar and compact overflow |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-block-handle.swift` | Shared | line 27: TranscriberBlockHandle draws the hover and focus insert and grip controls |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-selection-bubble.swift` | Shared | line 82: TranscriberSelectionBubble and SelectionBubbleModel draw marks, Ask and writing skills |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-page-actions.swift` | Shared | line 43: TranscriberPageActions draws the always-visible page action row |
-| `transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-notes-editor-metrics.swift` | Shared | line 9: NotesEditorMetrics holds the notes editor board geometry |
+| `native/sources/native-app/notes-block-editor.swift` | Handler | line 1870: NotesBlockEditor is the single TextKit 2 notes block editor with its toolbar, selection bubble, panels and suggestion card |
+| `native/sources/native-app/notes-block-document.swift` | Handler | line 792: NotesBlockDocument parses and serializes the lossless Markdown blocks, task metadata and editor presentation |
+| `native/sources/native-app/notes-block-interactions.swift` | Handler | line 9: NotesBlockInteractions holds pure block moves, drops, conversions, marks, links and slash commands |
+| `native/sources/native-app/notes-ai-suggestions.swift` | Handler | line 101: NotesSuggestionModel drives writing skills and summary previews through the app Ask configuration |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | Provides the notes block editor, local autosave status, page actions and action bar wiring |
+| `native/sources/native-app/design-system/organisms/notes-toolbar.swift` | Shared | line 232: TranscriberNotesToolbar and NotesToolbarModel draw the persistent notes toolbar and compact overflow |
+| `native/sources/native-app/design-system/molecules/block-handle.swift` | Shared | line 27: TranscriberBlockHandle draws the hover and focus insert and grip controls |
+| `native/sources/native-app/design-system/organisms/selection-bubble.swift` | Shared | line 82: TranscriberSelectionBubble and SelectionBubbleModel draw marks, Ask and writing skills |
+| `native/sources/native-app/design-system/molecules/page-actions.swift` | Shared | line 43: TranscriberPageActions draws the always-visible page action row |
+| `native/sources/native-app/design-system/tokens/notes-editor-metrics.swift` | Shared | line 9: NotesEditorMetrics holds the notes editor board geometry |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/notes-block-editor-tests.swift` | Automated test | Checks toolbar, handles, drag, block menu, slash inserter, selection bubble, suggestions, action items, page actions, undo, IME, VoiceOver, Reduce Motion and search highlight |
-| `transcriber-native/tests/transcriber-tests/notes-markdown-corpus-tests.swift` | Automated test | Checks the byte-identical Markdown round trip and extensions |
-| `transcriber-native/tests/transcriber-tests/notes-block-editor-spike-tests.swift` | Automated test | Checks the TextKit 2 single-view engine capabilities |
-| `transcriber-native/tests/transcriber-tests/meeting-mark-moment-tests.swift` | Automated test | Checks the clock prefix of a mark, its zero padding, its time zone and the new line it starts |
+| `native/tests/transcriber-tests/notes-block-editor-tests.swift` | Automated test | Checks toolbar, handles, drag, block menu, slash inserter, selection bubble, suggestions, action items, page actions, undo, IME, VoiceOver, Reduce Motion and search highlight |
+| `native/tests/transcriber-tests/notes-markdown-corpus-tests.swift` | Automated test | Checks the byte-identical Markdown round trip and extensions |
+| `native/tests/transcriber-tests/notes-block-editor-spike-tests.swift` | Automated test | Checks the TextKit 2 single-view engine capabilities |
+| `native/tests/transcriber-tests/meeting-mark-moment-tests.swift` | Automated test | Checks the clock prefix of a mark, its zero padding, its time zone and the new line it starts |
 
 ## 4. SOURCE METADATA
 

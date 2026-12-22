@@ -35,17 +35,17 @@ The control's help text notes that switching clears temporary chats. It also say
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-core/content-privacy.swift` | Shared | line 8: ContentPrivacy enforces local content retention |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | line 23: privateModeDefinition defines the Privacy mode control |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stats-line.swift` | Handler | line 76: TranscriberPrivacyControl renders the Privacy control in the Meetings gray line |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stats-line.swift` | Handler | line 123: TranscriberPrivacyNote renders the notice under the line |
-| `transcriber-native/sources/transcriber-native-app/cotypist-service.swift` | Shared | line 48: privacyChanged clears captured text and cancels suggestion work |
+| `native/sources/transcriber-core/content-privacy.swift` | Shared | line 8: ContentPrivacy enforces local content retention |
+| `native/sources/native-app/settings-definitions.swift` | Shared | line 23: privateModeDefinition defines the Privacy mode control |
+| `native/sources/native-app/design-system/molecules/stats-line.swift` | Handler | line 76: TranscriberPrivacyControl renders the Privacy control in the Meetings gray line |
+| `native/sources/native-app/design-system/molecules/stats-line.swift` | Handler | line 123: TranscriberPrivacyNote renders the notice under the line |
+| `native/sources/native-app/cotypist-service.swift` | Shared | line 48: privacyChanged clears captured text and cancels suggestion work |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/content-privacy-tests.swift` | Automated test | Covers session revocation, refused writes, private chat storage and the privacy mode retention rules |
+| `native/tests/transcriber-tests/content-privacy-tests.swift` | Automated test | Covers session revocation, refused writes, private chat storage and the privacy mode retention rules |
 
 ---
 

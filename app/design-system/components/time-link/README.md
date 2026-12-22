@@ -16,7 +16,7 @@ The one source-time control of the meeting page, a time pill with a play glyph t
 - Pass `action` nil when a transcript line has no saved recording to play.
 - Do not build a private time button or copy the pill.
 
-Swift: `TranscriberTimeLink` and `TranscriberTimeLinkLogic` in `design-system/atoms/transcriber-time-link.swift`.
+Swift: `TranscriberTimeLink` and `TranscriberTimeLinkLogic` in `design-system/atoms/time-link.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberTimeLink` and `TranscriberTimeLinkLogic` in `design-system/at
 
 ## Source
 
-- [`transcriber-time-link.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-time-link.swift)
+- [`time-link.swift`](../../../native/sources/native-app/design-system/atoms/time-link.swift)

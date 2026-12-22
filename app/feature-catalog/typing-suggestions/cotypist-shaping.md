@@ -41,19 +41,19 @@ The helper asks in two stages: the first word alone with `maxTokens` 4, then the
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/cotypist-shaper.swift` | Shared | line 15: CotypistShaper applies the first-word gate, the word limit and the trim rule |
-| `transcriber-native/sources/transcriber-native-app/cotypist-service.swift` | Handler | Builds the thresholds per request and sets the token budget |
-| `transcriber-native/sources/transcriber-native-app/cotypist-engine.swift` | Shared | line 131: firstWordGate maps the frequency setting to a minimum first-word log-probability |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2062: CotypistSuggestionLength sets `maxWords` for each choice |
-| `cotypist-input-method/CotypistController.m` | Handler | Sends the first-word request and then the full one |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Draws the "Suggestion length" and "How often to suggest" rows |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Declares `cotypist_length` and `cotypist_frequency` in the shared catalog |
+| `native/sources/native-app/cotypist-shaper.swift` | Shared | line 15: CotypistShaper applies the first-word gate, the word limit and the trim rule |
+| `native/sources/native-app/cotypist-service.swift` | Handler | Builds the thresholds per request and sets the token budget |
+| `native/sources/native-app/cotypist-engine.swift` | Shared | line 132: firstWordGate maps the frequency setting to a minimum first-word log-probability |
+| `native/sources/native-app/models.swift` | Shared | line 2060: CotypistSuggestionLength sets `maxWords` for each choice |
+| `native/sources/cotypist-input-method/CotypistController.m` | Handler | Sends the first-word request and then the full one |
+| `native/sources/native-app/settings-view.swift` | Handler | Draws the "Suggestion length" and "How often to suggest" rows |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Declares `cotypist_length` and `cotypist_frequency` in the shared catalog |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/cotypist-shaper-tests.swift` | Automated test | Covers the word limit and the gate from the two settings, the space rule and the complete-word rule |
+| `native/tests/transcriber-tests/cotypist-shaper-tests.swift` | Automated test | Covers the word limit and the gate from the two settings, the space rule and the complete-word rule |
 
 ---
 

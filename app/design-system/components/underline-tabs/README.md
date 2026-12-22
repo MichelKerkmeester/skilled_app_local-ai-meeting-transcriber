@@ -15,7 +15,7 @@ The underlined tab row of a page header or pane. Tier 1, a single component. Fol
 - Use it for in-page tabs such as a Settings pane or the chat inspector.
 - Use `TranscriberToolbarTabs` for the Settings page section navigation.
 
-Swift: `TranscriberUnderlineTabs(options:selection:title:shortcut:)` in `transcriber-underline-tabs.swift`.
+Swift: `TranscriberUnderlineTabs(options:selection:title:shortcut:)` in `underline-tabs.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `TranscriberUnderlineTabs(options:selection:title:shortcut:)` in `transcr
 
 ## Source
 
-- [`transcriber-underline-tabs.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-underline-tabs.swift)
+- [`underline-tabs.swift`](../../../native/sources/native-app/design-system/molecules/underline-tabs.swift)

@@ -43,26 +43,26 @@ Measured on this Mac with the Homebrew MLX shader library: Granite transcribed a
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/mlx-speech-backend.swift` | Shared | line 12: MLXSpeechModel names Granite Speech 4.1 and Voxtral Mini and maps each to its plan |
-| `transcriber-native/sources/transcriber-native-app/mlx-speech-backend.swift` | Shared | line 53: MLXShaderLibrary finds the Metal shader library or refuses before MLX loads |
-| `transcriber-native/sources/transcriber-native-app/mlx-speech-backend.swift` | Shared | line 132: MLXSpeechTranscriber holds one MLX model and transcribes audio on the GPU |
-| `transcriber-native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | line 351: graniteSpeech41 downloads the pinned Granite Speech files into the MLX speech folder |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 11: BackendOption.graniteSpeech41 declares the "Granite Speech 4.1" row in the `experimental` list, shown under the "Dictation · Experimental" heading |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 355: supportsMeetingTranscription accepts the `mlx-speech` backend |
-| `transcriber-native/sources/transcriber-native-app/transcription-runtime.swift` | Shared | line 2142: transcribeWithMLXSpeech sends the model and a nil language to MLXSpeechTranscriber |
-| `transcriber-native/sources/transcriber-native-app/models-view.swift` | Handler | line 2841: deleteModelFiles removes the Granite Speech 4.1 cache folder |
-| `transcriber-native/sources/transcriber-native-app/native-file-transcriber.swift` | Shared | line 21: graniteSpeech41 maps `granite-speech-4.1` to the MLX speech backend |
-| `transcriber-native/sources/transcriber-cli/transcribe-command.swift` | Handler | line 31: graniteSpeech41 accepts `--model granite-speech-4.1` |
-| `transcriber-native/Package.swift` | Shared | line 26: mlx pins the mlx-audio-swift package at 0.1.7, the last release that accepts mlx-swift 0.32.3 |
+| `native/sources/native-app/mlx-speech-backend.swift` | Shared | line 12: MLXSpeechModel names Granite Speech 4.1 and Voxtral Mini and maps each to its plan |
+| `native/sources/native-app/mlx-speech-backend.swift` | Shared | line 53: MLXShaderLibrary finds the Metal shader library or refuses before MLX loads |
+| `native/sources/native-app/mlx-speech-backend.swift` | Shared | line 132: MLXSpeechTranscriber holds one MLX model and transcribes audio on the GPU |
+| `native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | line 348: graniteSpeech41 downloads the pinned Granite Speech files into the MLX speech folder |
+| `native/sources/native-app/models.swift` | Shared | line 11: BackendOption.graniteSpeech41 declares the "Granite Speech 4.1" row in the `experimental` list, shown under the "Dictation · Experimental" heading |
+| `native/sources/native-app/models.swift` | Shared | line 355: supportsMeetingTranscription accepts the `mlx-speech` backend |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | line 2142: transcribeWithMLXSpeech sends the model and a nil language to MLXSpeechTranscriber |
+| `native/sources/native-app/models-view.swift` | Handler | line 2841: deleteModelFiles removes the Granite Speech 4.1 cache folder |
+| `native/sources/native-app/native-file-transcriber.swift` | Shared | line 21: graniteSpeech41 maps `granite-speech-4.1` to the MLX speech backend |
+| `native/sources/transcriber-cli/transcribe-command.swift` | Handler | line 31: graniteSpeech41 accepts `--model granite-speech-4.1` |
+| `native/Package.swift` | Shared | line 25: mlx pins the mlx-audio-swift package at 0.1.7, the last release that accepts mlx-swift 0.32.3 |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/mlx-speech-backend-tests.swift` | Automated test | Checks the pinned repositories and cache folders, the environment override, the candidate order, the missing library refusal and the model metadata |
-| `transcriber-native/tests/transcriber-tests/mlx-speech-wiring-tests.swift` | Automated test | Checks that both cards join the catalog, support meeting transcription and map the native file models |
-| `transcriber-native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks that every backend is known and that the MLX models support meeting transcription |
-| `transcriber-native/tests/transcriber-tests/transcriber-cli-tests.swift` | Automated test | Checks the `--model` values of `transcriber-cli transcribe` and the native file models on macOS 14 |
+| `native/tests/transcriber-tests/mlx-speech-backend-tests.swift` | Automated test | Checks the pinned repositories and cache folders, the environment override, the candidate order, the missing library refusal and the model metadata |
+| `native/tests/transcriber-tests/mlx-speech-wiring-tests.swift` | Automated test | Checks that both cards join the catalog, support meeting transcription and map the native file models |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks that every backend is known and that the MLX models support meeting transcription |
+| `native/tests/transcriber-tests/cli-tests.swift` | Automated test | Checks the `--model` values of `transcriber-cli transcribe` and the native file models on macOS 14 |
 
 ---
 

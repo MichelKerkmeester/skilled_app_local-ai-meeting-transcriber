@@ -19,7 +19,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-Open `transcriber-design-system.html` in a browser. It is a visual reference of the one Dark appearance. It loads the repository’s bundled Inter fonts locally; no remote font service is used. The **Dashboard & Notch Patterns** section records the UI work in PR #584, updated October 8, 2026.
+Open `design-system.html` in a browser. It is a visual reference of the one Dark appearance. It loads the repository’s bundled Inter fonts locally; no remote font service is used. The **Dashboard & Notch Patterns** section records the UI work in PR #584, updated October 8, 2026.
 
 For a local preview:
 
@@ -27,7 +27,7 @@ For a local preview:
 python3 -m http.server 8767 --bind 127.0.0.1
 ```
 
-Then open [the local preview](http://127.0.0.1:8767/design-system/transcriber-design-system.html#typography).
+Then open [the local preview](http://127.0.0.1:8767/design-system/design-system.html#typography).
 
 ---
 
@@ -112,7 +112,7 @@ token keeps its listed value bit for bit.
 ### Icons
 
 The app draws its glyphs as **Phosphor** artwork (Phosphor Icons 2.1.1, `@phosphor-icons/core`
-subset) in the SwiftUI vector form generated in `ai-elements-swift`. A Phosphor frame is
+subset) in the SwiftUI vector form generated in the design system atom `phosphor-icon.swift`. A Phosphor frame is
 **1.2 times** the SF point size it replaces, so the four semantic roles carry the optical
 size directly: `glyphSmall` 14 (menus, actions panel, list rows, badges), `glyphMedium` 16
 (sidebar, toolbar buttons, fields), `glyphLarge` 20 (headers, chat header, sheet titles)
@@ -150,7 +150,7 @@ Shortcuts symbols, `apple.logo`, other apps' icons, brand logos and native contr
 Reference: Phosphor Icons 2.1.1 for the artwork and its Bold, Fill and Regular weight
 system, with Untitled UI's Button and Badge leading-icon slots for how a glyph composes
 inside a control. The generator, the pinned subset manifest and the translation table are
-described in `ai-elements-swift/scripts/README.md` and the icon mapping.
+described in `scripts/generate_icons.py` and the icon mapping.
 
 ### Settings and copy
 
@@ -177,9 +177,9 @@ other page. The page draws its own section navigation row and a search over ever
 setting and shortcut, and it keeps section back and forward history through
 `SettingsSectionHistory`. The parts live in `settings-page.swift` (`SettingsPageView`,
 `SettingsTab`, `SettingsSectionHistory`, `SettingsWindowSearch`) and
-`transcriber-toolbar-tabs.swift` (`TranscriberToolbarTabs`, `TranscriberToolbarTabButton`,
+`toolbar-tabs.swift` (`TranscriberToolbarTabs`, `TranscriberToolbarTabButton`,
 `TranscriberToolbarTab`), and the visual reference is the **Settings Page and Section
-Navigation** entry in `transcriber-design-system.html`. The tab list follows Untitled
+Navigation** entry in `design-system.html`. The tab list follows Untitled
 UI's Tabs in its `button-gray` type, with React Aria's keys and Radix's part
 split. Nothing from the references' CSS crosses over: every value is a theme role
 or a `rem` step.
@@ -344,7 +344,7 @@ and discard…" in the app's panels and "Stop and Discard Recording…" in the
 native menus, with Option-Command-period, the Stop key with Option. The names
 live in `MeetingDiscardCopy`, the sheet in `MeetingDiscardSheet` and the panel
 order in `MeetingsMeetingActionLayout` (`meeting-discard.swift`), and the visual
-references are the **Stop and Discard** entry in `transcriber-design-system.html` and
+references are the **Stop and Discard** entry in `design-system.html` and
 the `meeting-discard-sheet` component render. Both warnings use the same component.
 
 #### Anatomy
@@ -446,7 +446,7 @@ Views never parse hex or compute contrast while rendering:
 ### Control feedback
 
 Custom buttons use `TranscriberButtonStyle` (`.transcriber(.primary | .secondary |
-.raised | .tinted | .destructive | .destructiveTinted | .success | .recording |
+.raised | .tinted | .destructive | .destructiveTinted | .recording |
 .quiet)`). The label keeps its existing padding, height, width and typography;
 the style owns fill, border, foreground and a full-shape hit area, so visible
 padding is clickable. Hover and keyboard focus raise one flat color step and
@@ -608,7 +608,7 @@ holds that boundary and shrinks its allowlist as each conversion lands. See
 
 ### Editable tables
 
-When every field of an item should show and change where it sits, a page draws an editable table instead of a list with a separate edit row, as Finder's list view and the Mac's Text Replacements table do. The Dictionary was the first and People the second. The shared parts live in `design-system/organisms/transcriber-editable-table.swift` and their rules in `transcriber-inline-table-layout.swift`, and the visual reference is the **Editable Table** entry in `transcriber-design-system.html`.
+When every field of an item should show and change where it sits, a page draws an editable table instead of a list with a separate edit row, as Finder's list view and the Mac's Text Replacements table do. The Dictionary was the first and People the second. The shared parts live in `design-system/organisms/editable-table.swift` and their rules in `inline-table-layout.swift`, and the visual reference is the **Editable Table** entry in `design-system.html`.
 
 - **Header.** 28pt on `backgroundBase` with the `listHairline` rule under it. Labels are 11 medium `textTertiary`, and the sorted column reads `textSecondary` with a small arrow. A click sorts, a second click reverses. Text columns start A to Z, numbers and dates start from the top.
 - **Rows.** 36pt, an 8pt inset and 8pt gaps, on `TranscriberSelectionPlate` at a 7pt radius.
@@ -632,7 +632,7 @@ A new table builds on `TranscriberTableColumn`, `TranscriberInlineTableLayout.la
 
 ### Guided forms
 
-When a page edits one item through several blocks of text, such as a meeting template's instructions and output layout, it reads as a guided stack: one column, each block named for what it does, with one line of help, and the rules stated once where they apply. The Templates page was the first. The shared parts live in `transcriber-form-parts.swift`, the menu trigger in `transcriber-item-context-menu.swift`, and the visual reference is the **Guided Form** entry in `transcriber-design-system.html`. Each part names the open-source component it follows under **References** below. Untitled UI comes first, and React Aria fills in where Untitled UI has no counterpart or leaves the keys to it. Anatomy, states and keys are translated into theme roles and `rem` steps, never copied web styling.
+When a page edits one item through several blocks of text, such as a meeting template's instructions and output layout, it reads as a guided stack: one column, each block named for what it does, with one line of help, and the rules stated once where they apply. The Templates page was the first. The shared parts live in `form-parts.swift`, the menu trigger in `item-context-menu.swift`, and the visual reference is the **Guided Form** entry in `design-system.html`. Each part names the open-source component it follows under **References** below. Untitled UI comes first, and React Aria fills in where Untitled UI has no counterpart or leaves the keys to it. Anatomy, states and keys are translated into theme roles and `rem` steps, never copied web styling.
 
 - **Section header.** `TranscriberFormSectionHeader`: the title in `headline` `textPrimary` and a VoiceOver heading, an optional neutral tag such as "Optional", a short caption in the metadata size and `textTertiary`, one help line in `caption` `textSecondary` under it and an optional trailing control. The help line may change with the state it explains, as the layout help does once a layout is set.
 - **Callout.** `TranscriberCallout`: a 12pt glyph, a message in `caption` `textSecondary` whose lead words may be semibold `textPrimary` (`TranscriberCallout.lead`), and up to two actions under it, on `backgroundRaised` with a 1pt `surfaceBorder` edge at `cornerMedium`. Two tones, `info` and `suggestion`, change only the glyph: a callout explains or offers and never carries a state hue, as a card does not.
@@ -653,7 +653,7 @@ When a page edits one item through several blocks of text, such as a meeting tem
 
 ### Folder browser
 
-The Meetings page is one Finder-style browser that merges the old Date and Folder modes. Column 1 always lists All meetings, Unfiled and the top level of the folder tree, and the place chosen there opens as the next column: All meetings and Unfiled as day-grouped meeting rows, a folder as its subfolders followed by its own meetings in week and month groups. It was the first user of the round-four timeline folder tile and of the shared tile grid and slider. The visual reference is the **Folder Browser** entry in `transcriber-design-system.html`, and the approved artboards are in the merged meetings browser packet's `mockups/`. The rules behind it are the pure `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, and the views are `FolderTile`, `FolderSummaryDetail`, `TranscriberPathBar`, `FolderBrowserTodayLine`, `FolderBrowserListRowView`, `FolderBrowserColumnRow` and `TranscriberBrowserColumns` in `meetings-folder-browser.swift`, with the people parts in `transcriber-person-card.swift`, over the shared `TranscriberTileGrid`, `TranscriberSlider` and `TranscriberSortChip`. The grid keys follow React Aria's GridList, the sort chip follows Untitled UI's Dropdown trigger over React Aria's MenuTrigger, the slider follows Untitled UI's Slider, and the tile plate borrows the app's own card anatomy. Nothing from those libraries' styling crosses over: every value is a theme role or a `rem` step.
+The Meetings page is one Finder-style browser that merges the old Date and Folder modes. Column 1 always lists All meetings, Unfiled and the top level of the folder tree, and the place chosen there opens as the next column: All meetings and Unfiled as day-grouped meeting rows, a folder as its subfolders followed by its own meetings in week and month groups. It was the first user of the round-four timeline folder tile and of the shared tile grid and slider. The visual reference is the **Folder Browser** entry in `design-system.html`, and the approved artboards are in the merged meetings browser packet's `mockups/`. The rules behind it are the pure `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, and the views are `FolderTile`, `FolderSummaryDetail`, `TranscriberPathBar`, `FolderBrowserTodayLine`, `FolderBrowserListRowView`, `FolderBrowserColumnRow` and `TranscriberBrowserColumns` in `meetings-folder-browser.swift`, with the people parts in `person-card.swift`, over the shared `TranscriberTileGrid`, `TranscriberSlider` and `TranscriberSortChip`. The grid keys follow React Aria's GridList, the sort chip follows Untitled UI's Dropdown trigger over React Aria's MenuTrigger, the slider follows Untitled UI's Slider, and the tile plate borrows the app's own card anatomy. Nothing from those libraries' styling crosses over: every value is a theme role or a `rem` step.
 
 - **Three views and the default.** Icons, List and Columns, switched from the header's segmented control or with Control-Command-1, 2 and 3 (Command-1, 2 and 3 already jump to sidebar rows). A place with no picked view follows the width: Columns when the width holds the 268 point places column and a 220 point ancestor column at the current zoom, List when it cannot, from `FolderBrowserLogic.defaultView(width:zoom:)`, and it is worked out again on every resize and zoom. A view the person picks for a place, and "Use as defaults" in the action panel, still win. The sort and the icon size are remembered per place as before. A one-time migration of `meetings.folderBrowser.v1` dropped the stored view choices and kept the sorts and icon sizes, and the old grouping preference is removed.
 - **Icon view.** Folders are the timeline tile, `FolderTile(summary:width:state:)`, in three tiers chosen from the unzoomed width: small under 64 points, medium 64 to 119, large 120 and up, drawn at 48, 96 and 144. The tier fixes the corner radius (`cornerSmall`, `cornerMedium`, `cornerLarge`). The plate is `backgroundRaised` with a white hairline at `opacitySubtle`. Hover lifts it to `backgroundHover` with the `surfaceBorder` edge, and selection to `surfaceSelected` with the `borderStrong` edge and a `listIron` name pill. A `Canvas` draws the lower half as a faint eight-week axis (white at `opacitySubtle`) with one bar per meeting in the window (white at `opacityMedium`, height the meeting's length capped at an hour), the newest bar in `accent`. Medium adds the newest date top left, large adds its length top right and two month marks under the axis. Empty is an unfilled plate with a dashed edge and no text on the tile, and its info line reads "0 meetings" through `FolderBrowserLogic.tileInfoLabel(_:)`. There are no tag colours. All meetings and Unfiled sit above the Folders section as 36 point place rows. Meetings never draw as tiles: inside a folder they follow the tiles as meeting rows in week groups. The icon-size slider sits in the header in icon view and has no key. Command-Plus and Command-Minus zoom the window.
@@ -724,7 +724,7 @@ There is one size on purpose, so two badges side by side always weigh the same, 
 - Use the list row's dot accessory where a row has no room for a word, with its label for VoiceOver.
 - Use the toolbar tab's badge for a count on a tab.
 
-Swift: `TranscriberBadge(text:tone:monospaced:symbol:neutralInk:)` in `transcriber-control-styles.swift`.
+Swift: `TranscriberBadge(text:tone:monospaced:symbol:neutralInk:)` in `control-styles.swift`.
 
 Component page: [Badge](./components/badge/README.md)
 
@@ -746,7 +746,7 @@ One notice model for the in-window notices and the action-bar toast, now includi
 - Use `TranscriberBadge` for a small static state label and `TranscriberCallout` for a guided-form callout with rich content.
 - Do not build a new notice view per screen.
 
-Swift: `TranscriberNotice(style:presentation:title:message:...)` in `design-system/molecules/transcriber-notice.swift`.
+Swift: `TranscriberNotice(style:presentation:title:message:...)` in `design-system/molecules/notice.swift`.
 
 Component page: [Notice](./components/notice/README.md)
 
@@ -770,7 +770,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of the four design-system size
 - Use a custom mark (`QuillIcon`) for the brand shapes that stay custom.
 - Never add `Image(systemName:)` or a native symbol image outside the allowlist: App Shortcuts, `apple.logo` and the translator fallback.
 
-Swift: `TranscriberIcon(_:size:weight:badge:label:)` in `transcriber-icon.swift`, backed by `AIIcon(_:size:weight:badge:isDecorative:)`, `AIIconShape`, `AIIconBadgedShape` and `AIIconBadgeLayout` in `ai-icon.swift`.
+Swift: `TranscriberIcon(_:size:weight:badge:label:)` in `icon.swift`, backed by `TranscriberPhosphorIcon(_:size:weight:badge:isDecorative:)`, `TranscriberPhosphorShape`, `TranscriberPhosphorBadgedShape` and `TranscriberPhosphorBadgeLayout` in `phosphor-icon.swift`.
 
 Component page: [Icon](./components/icon/README.md)
 
@@ -778,7 +778,7 @@ Component page: [Icon](./components/icon/README.md)
 
 A Phosphor glyph for an SF Symbol name that comes from stored data, an imported template, a chat skill or a shared string table. Tier 1, a single component. Follows the same references as Icon: Untitled UI's [Buttons](https://www.untitledui.com/react/components/buttons) leading-icon slot and Radix's [Accessible Icon](https://www.radix-ui.com/primitives/docs/utilities/accessible-icon) for the optional `label`.
 
-**Anatomy.** One slot: the `glyph`, drawn by `AIIcon` at the given size and the translated weight and badge. A name with no Phosphor counterpart draws the system symbol at the same optical size instead, without changing the stored value.
+**Anatomy.** One slot: the `glyph`, drawn by `TranscriberPhosphorIcon` at the given size and the translated weight and badge. A name with no Phosphor counterpart draws the system symbol at the same optical size instead, without changing the stored value.
 
 **Variants and sizes.** One axis-less component in the four sizes of Icon: `glyphSmall` 14 (default callers choose), `glyphMedium` 16, `glyphLarge` 20 and `glyphDisplay` 32. An optional `weight` override lets an empty state draw its display glyph with the Regular display weight. The translation table holds 255 SF names and composes a badge for the 17 weak matches.
 
@@ -792,7 +792,7 @@ A Phosphor glyph for an SF Symbol name that comes from stored data, an imported 
 - Use `TranscriberIcon` for a literal glyph name so the compiler checks the case.
 - Use `TranscriberGlyphImage` on AppKit surfaces. Pass `accessibilityDescription` when the image is the only thing that names its button or view, and never change a returned image in place: it is the shared cached copy.
 
-Swift: `TranscriberStoredIcon(symbol:size:weight:label:)` in `transcriber-icon.swift`, with `TranscriberGlyphTranslation.descriptor(for:)` in `transcriber-glyph-translation.swift` and `TranscriberGlyphImage` for AppKit.
+Swift: `TranscriberStoredIcon(symbol:size:weight:label:)` in `icon.swift`, with `TranscriberGlyphTranslation.descriptor(for:)` in `glyph-translation.swift` and `TranscriberGlyphImage` for AppKit.
 
 Component page: [Stored icon](./components/stored-icon/README.md)
 
@@ -815,7 +815,7 @@ A row of mutually exclusive choices, such as the folder browser's view modes, th
 - Use the `keyed` style where each segment shows its own key cap on a page header.
 - Use the Menu panel through `TranscriberMenuButton` for four or more choices.
 
-Swift: `TranscriberSegmentedControl(options:selection:accessibilityLabel:selectedKind:size:style:title:symbol:shortcut:accessibilityTitle:)` in `transcriber-segmented-control.swift`, with the radio group model `TranscriberSegmentedControlLogic`.
+Swift: `TranscriberSegmentedControl(options:selection:accessibilityLabel:selectedKind:size:style:title:symbol:shortcut:accessibilityTitle:)` in `segmented-control.swift`, with the radio group model `TranscriberSegmentedControlLogic`.
 
 Component page: [Segmented control](./components/segmented-control/README.md)
 
@@ -839,7 +839,7 @@ The icon view's grid of selectable tiles, as Finder's icon view draws one: a med
 - A new tile type plugs into the `media`, `label` and `meta` slots instead of drawing its own grid, and draws its media on `TranscriberTileState.plateFill` and `plateEdge`, so every tile lifts and selects the same way.
 - Each cell carries its item's id, so a page scrolls the chosen tile into view with a `ScrollViewReader`.
 
-Swift: `TranscriberTileGrid(items:selection:columns:itemWidth:spacing:rowSpacing:accessibilityLabel:media:label:meta:onOpen:)` in `transcriber-tile-grid.swift`. The behaviour model is `TranscriberTileGridLayout`.
+Swift: `TranscriberTileGrid(items:selection:columns:itemWidth:spacing:rowSpacing:accessibilityLabel:media:label:meta:onOpen:)` in `tile-grid.swift`. The behaviour model is `TranscriberTileGridLayout`.
 
 Component page: [Tile grid](./components/tile-grid/README.md)
 
@@ -863,7 +863,7 @@ The shared slider, in a step form and a range form. The step form is the folder 
 - A page that also routes arrows, such as the folder browser, gives them to the slider while `onFocusChange` reports it holds the keyboard. A slider that leaves the screen reports losing it.
 - Use a filter chip for an on-or-off choice.
 
-Swift: `TranscriberSlider(values:selection:label:valueLabel:trackWidth:)` and `TranscriberSlider(value:in:marks:label:valueLabel:step:trackWidth:)` in `transcriber-slider.swift`.
+Swift: `TranscriberSlider(values:selection:label:valueLabel:trackWidth:)` and `TranscriberSlider(value:in:marks:label:valueLabel:step:trackWidth:)` in `slider.swift`.
 
 Component page: [Slider](./components/slider/README.md)
 
@@ -885,7 +885,7 @@ The toolbar chip that names the current sort key and its direction and opens the
 - Use `TranscriberTableSortChip` inside an editable table beside its search field.
 - Use `TranscriberMenuButton` for a plain text menu button without a sort.
 
-Swift: `TranscriberSortChip(itemID:title:ascending:sections:width:compact:)` with `TranscriberSortChip.announcement(title:ascending:)` and `TranscriberSortChip.help(title:ascending:)` in `transcriber-sort-chip.swift`.
+Swift: `TranscriberSortChip(itemID:title:ascending:sections:width:compact:)` with `TranscriberSortChip.announcement(title:ascending:)` and `TranscriberSortChip.help(title:ascending:)` in `sort-chip.swift`.
 
 Component page: [Sort chip](./components/sort-chip/README.md)
 
@@ -963,7 +963,7 @@ The faces of a meeting's people on its row: up to three overlapping initials ava
 
 **Anatomy.** Two slots: up to three `avatar`s, each a [Person card](#person-card) trigger in its `avatar` style (a 24 point `listIron` circle with the initials in 9 point `textPrimary`, ringed by a 1 point `backgroundBase` edge), drawn 4 points over the one before, and the optional `overflow` count, a 24 point `backgroundRaised` circle with "+2" in `metadata` `textSecondary`. The stack sits between a row's folder chip and its time.
 
-**Variants and sizes.** One size, 24 points, through `TranscriberBrowserMetrics.avatar`. The limit is three faces (`TranscriberBrowserMetrics.avatarLimit`). The overflow shows only when a meeting has more than three people, from `TranscriberAvatarStack.overflow(_:)`. Under width pressure `ViewThatFits` collapses the stack to one 24 point count carrying the meeting's total people, so the faces yield before the row title truncates. The decorative reading variant is the shared part `TranscriberDecorativeAvatarStack` in `transcriber-avatar-stack-reading.swift`: it takes names alone, draws the same overlapping initials on the shared metrics with a `backgroundRaised` ring and no triggers or count, and hides itself from accessibility, for a static card that names the people beside it.
+**Variants and sizes.** One size, 24 points, through `TranscriberBrowserMetrics.avatar`. The limit is three faces (`TranscriberBrowserMetrics.avatarLimit`). The overflow shows only when a meeting has more than three people, from `TranscriberAvatarStack.overflow(_:)`. Under width pressure `ViewThatFits` collapses the stack to one 24 point count carrying the meeting's total people, so the faces yield before the row title truncates. The decorative reading variant is the shared part `TranscriberDecorativeAvatarStack` in `avatar-stack-reading.swift`: it takes names alone, draws the same overlapping initials on the shared metrics with a `backgroundRaised` ring and no triggers or count, and hides itself from accessibility, for a static card that names the people beside it.
 
 **States.** An avatar's ring turns `borderStrong` under the pointer and takes the 2 point `accentText` focus ring (`TranscriberTheme.focusRingWidth`) while its card is open. The count has no hover state of its own and shows the hidden names as a tooltip. The stack never takes a selected or disabled state.
 
@@ -976,7 +976,7 @@ The faces of a meeting's people on its row: up to three overlapping initials ava
 - Use the Person card chip style where the names should read, such as the preview pane.
 - Use the decorative reading variant inside a static card that already names its people, such as the Sample notes preview.
 
-Swift: `TranscriberAvatarStack(links:meetingID:)` in `transcriber-person-card.swift` and `TranscriberDecorativeAvatarStack(names:)` in `transcriber-avatar-stack-reading.swift`. Shared metrics live in `transcriber-browser-metrics.swift`.
+Swift: `TranscriberAvatarStack(links:meetingID:)` in `person-card.swift` and `TranscriberDecorativeAvatarStack(names:)` in `avatar-stack-reading.swift`. Shared metrics live in `browser-metrics.swift`.
 
 Component page: [Avatar stack](./components/avatar-stack/README.md)
 
@@ -999,7 +999,7 @@ A hover card for one person: who they are, what they share with the library and 
 - Rename speaker opens the People page's inline rename for that person, the same speaker rename path. Never fork a second rename.
 - Use `TranscriberMenuButton` for a menu that does not describe a person.
 
-Swift: `TranscriberPersonTrigger(link:triggerID:style:)` presents `TranscriberPersonCard(name:count:last:folders:)` in `transcriber-person-card.swift`, from a `TranscriberPersonLink` built over the shared people model.
+Swift: `TranscriberPersonTrigger(link:triggerID:style:)` presents `TranscriberPersonCard(name:count:last:folders:)` in `person-card.swift`, from a `TranscriberPersonLink` built over the shared people model.
 
 ---
 
@@ -1025,7 +1025,7 @@ The searchable command list a screen opens from its action bar or Command-K: gro
 
 References: [Untitled UI Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the parts and states, [Base UI Menu](https://base-ui.com/react/components/menu) for the anatomy, [React Aria Menu](https://react-aria.adobe.com/Menu) for the keyboard model and [Radix Primitives Dropdown Menu](https://www.radix-ui.com/primitives/docs/components/dropdown-menu) for the part names.
 
-Swift: `TranscriberActionPanel(pageTitle:sections:selectedID:query:placeholder:footer:width:notice:header:queryLabel:emptyMessage:showsFilterField:onBack:drawsSurface:maximumHeight:onHover:onRun:)`, `TranscriberActionPanelOverlay(...)`, `TranscriberActionPanelState` and `TranscriberActionPanelLogic` in `design-system/organisms/transcriber-action-panel.swift`.
+Swift: `TranscriberActionPanel(pageTitle:sections:selectedID:query:placeholder:footer:width:notice:header:queryLabel:emptyMessage:showsFilterField:onBack:drawsSurface:maximumHeight:onHover:onRun:)`, `TranscriberActionPanelOverlay(...)`, `TranscriberActionPanelState` and `TranscriberActionPanelLogic` in `design-system/organisms/action-panel.swift`.
 
 Component page: [Action panel](./components/action-panel/README.md)
 
@@ -1051,7 +1051,7 @@ The app's custom menu list for every dropdown, context menu, pop-up button list,
 
 References: [Untitled UI Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the parts and states, [Base UI Menu](https://base-ui.com/react/components/menu) for the anatomy, [React Aria Menu](https://react-aria.adobe.com/Menu) for the keyboard and typeahead model and [Radix Primitives Dropdown Menu](https://www.radix-ui.com/primitives/docs/components/dropdown-menu) for the part names.
 
-Swift: `TranscriberActionPanel(pageTitle:sections:selectedID:query:...)` in `transcriber-action-panel.swift`, with the model `TranscriberActionPanelState`, `TranscriberActionPanelLogic`, `TranscriberMenuPanelModel`, `TranscriberMenuPanelLayout`, `TranscriberTypeToSelect` and the floating host `TranscriberMenuPanelHost` plus `TranscriberMenuPanelWindow` in `transcriber-menu-panel.swift`. `TranscriberActionPanelLogic.checkedID(in:)` returns the row marked on, including the chosen flag, so an anchored choice menu seeds focus on the checked row before the first enabled row and Return keeps the current choice.
+Swift: `TranscriberActionPanel(pageTitle:sections:selectedID:query:...)` in `action-panel.swift`, with the model `TranscriberActionPanelState`, `TranscriberActionPanelLogic`, `TranscriberMenuPanelModel`, `TranscriberMenuPanelLayout`, `TranscriberTypeToSelect` and the floating host `TranscriberMenuPanelHost` plus `TranscriberMenuPanelWindow` in `menu-panel.swift`. `TranscriberActionPanelLogic.checkedID(in:)` returns the row marked on, including the chosen flag, so an anchored choice menu seeds focus on the checked row before the first enabled row and Return keeps the current choice.
 
 #### Pop-up button
 
@@ -1074,7 +1074,7 @@ The closed choice control that shows its current value and opens a radio list wi
 
 References: [Untitled UI Select](https://www.untitledui.com/react/components/select) for the trigger anatomy and states, [React Aria Select](https://react-aria.adobe.com/Select) for the keyboard and accessibility contract and [Base UI Select](https://base-ui.com/react/components/select) for placing the chosen row over the trigger.
 
-Swift: `TranscriberPopUpButton(itemID:label:choices:selectedIndex:width:isEnabled:dividerBeforeIndex:menuContract:onSelect:)` in `transcriber-menu-panel.swift`.
+Swift: `TranscriberPopUpButton(itemID:label:choices:selectedIndex:width:isEnabled:dividerBeforeIndex:menuContract:onSelect:)` in `menu-panel.swift`.
 
 Component page: [Pop-up button](./components/pop-up-button/README.md)
 
@@ -1082,9 +1082,9 @@ Component page: [Pop-up button](./components/pop-up-button/README.md)
 
 The trigger that opens a List variant below itself and shows its action or filter. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Dropdown trigger (Button, Dropdown, Menu, Section, SectionHeader, Item, Separator) and React Aria's MenuTrigger.
 
-**Anatomy.** `label` (the caller's text, chip or icon only button) and an optional `indicator` (`caretDown` at 8 points in `textTertiary`, only when the label has no glyph of its own). The `transcriberMenuButton` modifier wraps any custom label, `TranscriberMenuTrigger` is the generic form and `TranscriberMenuButton` is the plain text label in a Transcriber button kind.
+**Anatomy.** `label` (the caller's text, chip or icon only button) and an optional `indicator` (`caretDown` at 8 points in `textTertiary`, only when the label has no glyph of its own). The `transcriberMenuButton` modifier wraps any custom label, `TranscriberMenuTrigger` is the generic form and `TranscriberMenuButton` is the plain text label in a Skilled Transcriber button kind.
 
-**Variants and sizes.** No variant axis. `TranscriberMenuTrigger` picks the List variant when the trigger carries no field and the List with field variant when it carries a placeholder, footer or tip. Labels keep the chip style through `transcriberScopeChip()`, or a Transcriber button kind through the `kind` parameter.
+**Variants and sizes.** No variant axis. `TranscriberMenuTrigger` picks the List variant when the trigger carries no field and the List with field variant when it carries a placeholder, footer or tip. Labels keep the chip style through `transcriberScopeChip()`, or a Skilled Transcriber button kind through the `kind` parameter.
 
 **States.** The trigger keeps its label's own states. While its panel is open the panel draws over the anchor. Disabled follows the label's own disabled drawing.
 
@@ -1098,7 +1098,7 @@ The trigger that opens a List variant below itself and shows its action or filte
 
 References: [Untitled UI Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the trigger and its parts and [React Aria Menu](https://react-aria.adobe.com/Menu) for the menu button keyboard and accessibility contract.
 
-Swift: `TranscriberMenuButton(itemID:title:sections:kind:)`, `TranscriberMenuTrigger(itemID:title:sections:...)` and the `transcriberMenuButton(itemID:title:sections:...)` view modifier in `transcriber-item-context-menu.swift`.
+Swift: `TranscriberMenuButton(itemID:title:sections:kind:)`, `TranscriberMenuTrigger(itemID:title:sections:...)` and the `transcriberMenuButton(itemID:title:sections:...)` view modifier in `item-context-menu.swift`.
 
 Component page: [Pull-down button](./components/pull-down-button/README.md)
 
@@ -1122,7 +1122,7 @@ The custom date entry control of the Menu panel family. Tier 2, a behaviour mode
 
 References: [Untitled UI Date pickers](https://www.untitledui.com/react/components/date-pickers) for the field and panel anatomy and [React Aria DatePicker](https://react-aria.adobe.com/DatePicker) for typed entry, keyboard and accessibility.
 
-Swift: `TranscriberDateField(itemID:label:selection:range:width:locale:now:)` in `transcriber-date-field.swift`, backed by `TranscriberDatePickerModel` and `TranscriberCalendarLogic`.
+Swift: `TranscriberDateField(itemID:label:selection:range:width:locale:now:)` in `date-field.swift`, backed by `TranscriberDatePickerModel` and `TranscriberCalendarLogic`.
 
 Component page: [Date field](./components/date-field/README.md)
 
@@ -1146,7 +1146,7 @@ The month grid and typed date panel the date field opens, also shown directly fo
 
 References: [React Aria Calendar](https://react-aria.adobe.com/Calendar) for the grid, cell states and keyboard and [Untitled UI Date pickers](https://www.untitledui.com/react/components/date-pickers) for the panel.
 
-Swift: `TranscriberCalendarPanelView(model:)` in `transcriber-date-field.swift`, with the model `TranscriberDatePickerModel` and the pure rules `TranscriberCalendarLogic`.
+Swift: `TranscriberCalendarPanelView(model:)` in `date-field.swift`, with the model `TranscriberDatePickerModel` and the pure rules `TranscriberCalendarLogic`.
 
 Component page: [Calendar](./components/calendar/README.md)
 
@@ -1216,7 +1216,7 @@ The reusable interaction layer that closes an in-window overlay when the person 
 - Do not use it for a floating Menu panel, which keeps its own host monitors, or for a window or sheet.
 - Do not add a second outside-click gesture on the scrim. The layer owns dismissal.
 
-Swift: `TranscriberOverlayDismissLayer(isActive:triggers:protectedFrame:onDismiss:)` in `transcriber-overlay-dismiss-layer.swift`, with `TranscriberOverlayDismissTrigger` and `TranscriberOverlayDismissGeometry`.
+Swift: `TranscriberOverlayDismissLayer(isActive:triggers:protectedFrame:onDismiss:)` in `overlay-dismiss-layer.swift`, with `TranscriberOverlayDismissTrigger` and `TranscriberOverlayDismissGeometry`.
 
 Component page: [Overlay dismiss layer](./components/overlay-dismiss-layer/README.md)
 
@@ -1239,7 +1239,7 @@ The action control every page and sheet uses, from the one main action of a dial
 - Use `TranscriberTextButton` for a text-only action with no chrome of its own.
 - Use `TranscriberMenuButton` or `TranscriberPopUpButton` for anything that opens a menu, never a native dropdown.
 
-Swift: `TranscriberButtonStyle(kind:shape:)` through `.transcriber(_:shape:)` in `transcriber-control-styles.swift`.
+Swift: `TranscriberButtonStyle(kind:size:shape:bordered:compresses:)` through `.transcriber(_:size:shape:bordered:compresses:)` in `design-system/atoms/button-style.swift`.
 
 Component page: [Button](./components/button/README.md)
 
@@ -1261,7 +1261,7 @@ The sidebar collapse and expand control on macOS 26 and later, the one place the
 - Use `.raised` Button where the glass is unavailable or the surface is not a navigation affordance.
 - Do not place it on reading surfaces, list rows or the chat editor.
 
-Swift: `TranscriberFloatingGlassButtonStyle` through `.transcriberFloatingGlass()` in `transcriber-control-styles.swift`.
+Swift: `TranscriberFloatingGlassButtonStyle()` in `design-system/atoms/floating-glass-button-style.swift`.
 
 Component page: [Floating glass button](./components/floating-glass-button/README.md)
 
@@ -1283,7 +1283,7 @@ The shared text-only action, used where a plain word or phrase is the whole cont
 - Use `.transcriber(.quiet)` Button when the action needs a fixed height, icon or shared pressed compression.
 - Use a filter chip for an on or off state.
 
-Swift: `TranscriberTextButton` in `transcriber-control-styles.swift`.
+Swift: `TranscriberTextButton` in `control-styles.swift`.
 
 Component page: [Text button](./components/text-button/README.md)
 
@@ -1306,7 +1306,7 @@ A drawn key that names a keyboard shortcut. Tier 1, a single component with thre
 - Use `TranscriberKeyCap` with `style: .preview` for the onboarding keyboard preview and pass `isPressed` from the live key state.
 - Use a text hint without a cap for an inline sentence, not a fake cap.
 
-Swift: `TranscriberKeyCap(glyph:name:width:style:isPressed:)` and `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/transcriber-key-cap.swift`.
+Swift: `TranscriberKeyCap(glyph:name:width:style:isPressed:)` and `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/key-cap.swift`.
 
 Component page: [Key cap](./components/key-cap/README.md)
 
@@ -1329,7 +1329,7 @@ A key cap naming one shortcut, used in tooltips, bar hints, menu rows and the on
 - Use a single `TranscriberKeyCap` where only a raw key label is shown.
 - Never make the caps the only way to discover an action.
 
-Swift: `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/transcriber-key-cap.swift`.
+Swift: `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/key-cap.swift`.
 
 Component page: [Shortcut hint](./components/shortcut-hint/README.md)
 
@@ -1351,7 +1351,7 @@ The rounded fill behind a selected, hovered or highlighted row, menu item or til
 - Use `TranscriberInlineCellState` for an editable table cell's own hover and focus chrome.
 - Do not use it as a board or card fill. A card takes `transcriberCard(inset:)`.
 
-Swift: `TranscriberSelectionPlate(isSelected:isHovering:radius:)` in `transcriber-list-components.swift`.
+Swift: `TranscriberSelectionPlate(isSelected:isHovering:radius:)` in `list-components.swift`.
 
 Component page: [Selection plate](./components/selection-plate/README.md)
 
@@ -1373,7 +1373,7 @@ The left Setup rail of the onboarding window: the coral diamond waveform mark an
 - Use `TranscriberListRow` for selectable rows inside content cards.
 - Use `TranscriberPaneHeader` with the setup style for the heading above the content column.
 
-Swift: `TranscriberSetupSteps(model:)` with `TranscriberSetupStepsModel` and `TranscriberSetupStepsLogic` in `design-system/molecules/transcriber-setup-steps.swift`.
+Swift: `TranscriberSetupSteps(model:)` with `TranscriberSetupStepsModel` and `TranscriberSetupStepsLogic` in `design-system/molecules/setup-steps.swift`.
 
 Component page: [Setup steps](./components/setup-steps/README.md)
 
@@ -1396,7 +1396,7 @@ The native text field chrome: a boxed form field, a bare search or filter field 
 - Use `.transcriberEditor` for multiline text areas.
 - Never draw a native field with a local background and border recipe.
 
-Swift: `.transcriberField(_:value:isFocused:isInvalid:leadingSymbol:trailingAligned:font:accessibilityLabel:chrome:restingText:leadingSymbolSize:leadingSymbolInk:contentSpacing:minHeight:horizontalPadding:)` in `design-system/atoms/transcriber-field-style.swift`.
+Swift: `.transcriberField(_:value:isFocused:isInvalid:leadingSymbol:trailingAligned:font:accessibilityLabel:chrome:restingText:leadingSymbolSize:leadingSymbolInk:contentSpacing:minHeight:horizontalPadding:)` in `design-system/atoms/field-style.swift`.
 
 Component page: [Field](./components/field/README.md)
 
@@ -1419,7 +1419,7 @@ The top of a detail pane or onboarding view: an optional leading glyph, the titl
 - Use `TranscriberListSectionHeader` inside a list and `PageHeader` at the top of a whole page.
 - Pass the item's status through `titleInk` instead of a local styled Text.
 
-Swift: `TranscriberPaneHeader(title:subtitle:titleInk:subtitleInk:spacing:titleBottomPadding:style:leading:accessory:)` in `design-system/molecules/transcriber-pane-header.swift`.
+Swift: `TranscriberPaneHeader(title:subtitle:titleInk:subtitleInk:spacing:titleBottomPadding:style:leading:accessory:)` in `design-system/molecules/pane-header.swift`.
 
 Component page: [Pane header](./components/pane-header/README.md)
 
@@ -1455,7 +1455,7 @@ The one-line keyboard list item, the taller setup row and the display-only row: 
 - Use `TranscriberActionRow` inside a Menu panel and `TranscriberSettingRow` inside Settings.
 - Add a new accessory to the enum when the shared row needs it instead of a new row struct.
 
-Swift: `TranscriberListRow(icon:title:subtitle:subtitleBelowTitle:excerpt:titleColumnWidth:titleHighlights:subtitleLine:subtitleLineHighlights:metaLine:metaLineHighlights:subtitleHighlights:excerptHighlights:stacksSubtitle:leadingText:accessories:avatars:titleInk:rowHeight:titleWeight:isSelected:accessibilityHint:isInteractive:layout:trailing:onAccessoryAction:onSelect:onActivate:)` in `design-system/molecules/transcriber-list-row.swift`.
+Swift: `TranscriberListRow(icon:title:subtitle:subtitleBelowTitle:excerpt:titleColumnWidth:titleHighlights:subtitleLine:subtitleLineHighlights:metaLine:metaLineHighlights:subtitleHighlights:excerptHighlights:stacksSubtitle:leadingText:accessories:avatars:titleInk:rowHeight:titleWeight:isSelected:accessibilityHint:isInteractive:layout:trailing:onAccessoryAction:onSelect:onActivate:)` in `design-system/molecules/list-row.swift`.
 
 Component page: [List row](./components/list-row/README.md)
 
@@ -1477,7 +1477,7 @@ A person's initials in a neutral circle, used in list rows and meeting rows wher
 - Use `TranscriberAvatarStack` when several meeting participants need faces in one row.
 - Use a Person card chip when the person is named and clickable in reading text.
 
-Swift: `TranscriberListAvatar(name:size:)` in `transcriber-list-components.swift`.
+Swift: `TranscriberListAvatar(name:size:)` in `list-components.swift`.
 
 Component page: [Avatar](./components/avatar/README.md)
 
@@ -1499,7 +1499,7 @@ The quiet label over a group of list rows, with an optional count and fold contr
 - Use `TranscriberFormSectionHeader` inside a guided form block, where a help line and trailing control belong.
 - Use `TranscriberTableGroupHeader` inside an editable table.
 
-Swift: `TranscriberListSectionHeader(title:count:disclosure:)` in `transcriber-list-components.swift`.
+Swift: `TranscriberListSectionHeader(title:count:disclosure:)` in `list-components.swift`.
 
 Component page: [List section header](./components/section-header/README.md)
 
@@ -1521,7 +1521,7 @@ The compact chip that names a filter scope or opens a small choice list from a t
 - Use `TranscriberPanelButton` to wrap it so the panel opens anchored beneath it.
 - Use a plain Button for an action that runs at once, with no list.
 
-Swift: `TranscriberScopeChipLabel` with `.transcriberScopeChip()` in `transcriber-list-components.swift`.
+Swift: `TranscriberScopeChipLabel` with `.transcriberScopeChip()` in `list-components.swift`.
 
 Component page: [Scope chip](./components/scope-chip/README.md)
 
@@ -1546,7 +1546,7 @@ The header row of a list page, joined to the page header under it, the foot of a
 - Use `TranscriberNotice` for a toast or invitation inside the list bar.
 - Use `TranscriberActionPanel` for the full Command-K commands.
 
-Swift: `TranscriberActionBar(title:detail:detailSymbol:toast:toastActionLabel:onToastAction:notice:hintLabel:hintShortcut:onHint:secondaryLabel:secondaryShortcut:onSecondary:savedStatus:savedStatusShowsCheck:hintInk:primaryLabel:onPrimary:onAsk:onActions:onClose:closeLabel:actionsShortcut:style:placement:setupLeadingLabel:setupLeadingShowsArrow:setupLeadingEnabled:onSetupLeading:setupQuietLabel:setupQuietEnabled:onSetupQuiet:setupPrimaryLabel:setupPrimaryShowsArrow:setupPrimaryEnabled:onSetupPrimary:allowsCompactActions:barHeight:)` in `design-system/organisms/transcriber-action-bar.swift`.
+Swift: `TranscriberActionBar(title:detail:detailSymbol:toast:toastActionLabel:onToastAction:notice:hintLabel:hintShortcut:onHint:secondaryLabel:secondaryShortcut:onSecondary:savedStatus:savedStatusShowsCheck:hintInk:primaryLabel:onPrimary:onAsk:onActions:onClose:closeLabel:actionsShortcut:style:placement:setupLeadingLabel:setupLeadingShowsArrow:setupLeadingEnabled:onSetupLeading:setupQuietLabel:setupQuietEnabled:onSetupQuiet:setupPrimaryLabel:setupPrimaryShowsArrow:setupPrimaryEnabled:onSetupPrimary:allowsCompactActions:barHeight:)` in `design-system/organisms/action-bar.swift`.
 
 Component page: [Action bar](./components/action-bar/README.md)
 
@@ -1558,7 +1558,7 @@ The fixed footer bar at the bottom of a sheet, with leading status or trailing a
 
 **Variants and sizes.** No enum axis. Callers choose the height and inset in unzoomed points: 60 points with a 24 point inset for an import sheet with status text, and 50 points with a 16 or 20 point inset for a picker or review sheet. The bar otherwise fills the sheet width.
 
-**States.** Rest only. The bar is not a control and has no hover, focus or disabled state. The buttons it holds keep their own Transcriber button states.
+**States.** Rest only. The bar is not a control and has no hover, focus or disabled state. The buttons it holds keep their own Skilled Transcriber button states.
 
 **Keyboard and accessibility.** No widget pattern of its own. The bar is a plain container, and its buttons keep their native button roles, key equivalents and Tab order. VoiceOver reads the leading status as static text and each action by its label.
 
@@ -1568,7 +1568,7 @@ The fixed footer bar at the bottom of a sheet, with leading status or trailing a
 - Use `TranscriberActionBar` for the top bar of a library page and `TranscriberListRow` for a list row inside the sheet body.
 - Pass the height and horizontal inset in unzoomed points so each sheet keeps its density at every zoom.
 
-Swift: `TranscriberSheetFooter(height:horizontalPadding:content:)` in `transcriber-sheet-footer.swift`.
+Swift: `TranscriberSheetFooter(height:horizontalPadding:content:)` in `sheet-footer.swift`.
 
 Component page: [Sheet footer](./components/sheet-footer/README.md)
 
@@ -1590,7 +1590,7 @@ The heading of one block in a guided editing form, with an optional tag, caption
 - Use `TranscriberListSectionHeader` above a list of rows or cards.
 - Use `TranscriberFormSectionHeader` with a trailing value label inside `TranscriberSteppedSlider`.
 
-Swift: `TranscriberFormSectionHeader(_:tag:caption:help:trailing:)` in `transcriber-form-parts.swift`.
+Swift: `TranscriberFormSectionHeader(_:tag:caption:help:trailing:)` in `form-parts.swift`.
 
 Component page: [Form section header](./components/form-section-header/README.md)
 
@@ -1612,7 +1612,7 @@ An inline note inside a form, detail pane or panel that explains a rule or offer
 - Use a `TranscriberFormSectionHeader` help line for one sentence tied to a field.
 - Use `NSAlert` or a sheet for a confirmation that needs an explicit choice.
 
-Swift: `TranscriberCallout(_:tone:actions:)` with `TranscriberCallout.lead` in `transcriber-form-parts.swift`.
+Swift: `TranscriberCallout(_:tone:actions:)` with `TranscriberCallout.lead` in `form-parts.swift`.
 
 Component page: [Callout](./components/callout/README.md)
 
@@ -1636,7 +1636,7 @@ A labelled set of tags in one of three styles: insert tags that put a token at t
 - Use `TranscriberBadge` for static status or metadata words, not for interactive tags.
 - Use `TranscriberActionPanel` with checkbox groups for a long multi-select list.
 
-Swift: `TranscriberTagGroup(title:tags:onInsert:)`, `TranscriberTagGroup(title:tags:style:onRemove:onAdd:showsAdd:visibleLimit:)` or `TranscriberTagGroup(tags:onOpen:)` with `TranscriberTagGroup.Tag`, `TranscriberInsertTag`, `TranscriberRemovableTag` and the model `TranscriberTagGroupLogic` in `transcriber-form-parts.swift`.
+Swift: `TranscriberTagGroup(title:tags:onInsert:)`, `TranscriberTagGroup(title:tags:style:onRemove:onAdd:showsAdd:visibleLimit:)` or `TranscriberTagGroup(tags:onOpen:)` with `TranscriberTagGroup.Tag`, `TranscriberInsertTag`, `TranscriberRemovableTag` and the model `TranscriberTagGroupLogic` in `form-parts.swift`.
 
 Component page: [Tag group](./components/tag-group/README.md)
 
@@ -1658,7 +1658,7 @@ The heading of a popover that holds a picker, such as the icon grid, so VoiceOve
 - Use `TranscriberMenuTrigger` for a menu panel, whose page title is built into the panel.
 - Do not use it as a page heading. Page titles use `PageTitle` or `TranscriberActionBar`.
 
-Swift: `TranscriberPopoverTitle(title:detail:)` in `transcriber-form-parts.swift`.
+Swift: `TranscriberPopoverTitle(title:detail:)` in `form-parts.swift`.
 
 Component page: [Popover title](./components/popover-title/README.md)
 
@@ -1680,7 +1680,7 @@ Tabs over a document, in the ghost link treatment: Notes and Transcript directly
 - Use `TranscriberToolbarTabs` for the Settings page's in-page section navigation.
 - Use `TranscriberSegmentedControl` for a mode switch that changes the whole page.
 
-Swift: `TranscriberUnderlineTabs(options:selection:accessibilityLabel:title:shortcut:)` in `transcriber-underline-tabs.swift`, with the model `TranscriberUnderlineTabsLogic`.
+Swift: `TranscriberUnderlineTabs(options:selection:accessibilityLabel:title:shortcut:)` in `underline-tabs.swift`, with the model `TranscriberUnderlineTabsLogic`.
 
 Component page: [Underline tabs](./components/underline-tabs/README.md)
 
@@ -1702,7 +1702,7 @@ The tab list the Settings page draws as its in-page section navigation: an icon 
 - Use `TranscriberUnderlineTabs` for tabs directly over a document.
 - Use `TranscriberSegmentedControl` for an inline mode switch inside a page.
 
-Swift: `TranscriberToolbarTabs(tabs:selection:accessibilityLabel:)` with `TranscriberToolbarTab`, `TranscriberToolbarTabButton` and the model `TranscriberToolbarTabsKeys` in `transcriber-toolbar-tabs.swift`.
+Swift: `TranscriberToolbarTabs(tabs:selection:accessibilityLabel:)` with `TranscriberToolbarTab`, `TranscriberToolbarTabButton` and the model `TranscriberToolbarTabsKeys` in `toolbar-tabs.swift`.
 
 Component page: [Toolbar tabs](./components/toolbar-tabs/README.md)
 
@@ -1724,7 +1724,7 @@ A slider over a few named steps, such as None, Low, Medium, High and Maximum for
 - Use `TranscriberSlider` for a compact step or range control in a toolbar or a popover.
 - Use `TranscriberSwitchStyle` for an on or off setting.
 
-Swift: `TranscriberSteppedSlider(label:steps:selection:unsetTitle:disabledReason:)` in `transcriber-stepped-slider.swift`, sharing `TranscriberSliderTrack` with `TranscriberSlider` and the model `TranscriberSteppedSliderLogic`.
+Swift: `TranscriberSteppedSlider(label:steps:selection:unsetTitle:disabledReason:)` in `stepped-slider.swift`, sharing `TranscriberSliderTrack` with `TranscriberSlider` and the model `TranscriberSteppedSliderLogic`.
 
 Component page: [Stepped slider](./components/stepped-slider/README.md)
 
@@ -1746,7 +1746,7 @@ The bare one-line search field of every list screen, with its magnifier, optiona
 - Use `TranscriberSearchBar` when the count and scope chip sit beside the field.
 - Use the Menu panel's filter field for a menu search, because the panel owns its keys.
 
-Swift: `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:chrome:font:)` for a plain field, `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:keys:chrome:font:)` for a picker field, `TranscriberSearchFieldLogic` and `TranscriberSearchFieldPickerCoordinator` in `transcriber-search-bar.swift`.
+Swift: `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:chrome:font:)` for a plain field, `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:keys:chrome:font:)` for a picker field, `TranscriberSearchFieldLogic` and `TranscriberSearchFieldPickerCoordinator` in `search-bar.swift`.
 
 Component page: [Search field](./components/search-field/README.md)
 
@@ -1768,7 +1768,7 @@ The one search bar of every list screen and global search panel: the search fiel
 - Use `TranscriberSearchField` alone in a smaller surface.
 - Use `TranscriberTableSortChip` beside it for a sortable table's sort.
 
-Swift: `TranscriberSearchBar` in `transcriber-search-bar.swift`.
+Swift: `TranscriberSearchBar` in `search-bar.swift`.
 
 Component page: [Search bar](./components/search-bar/README.md)
 
@@ -1790,7 +1790,7 @@ The one search highlight of the app, with one term extractor, one range merger a
 - Use `TranscriberMatchCount` for `1 match` and `N matches`.
 - Never add a private tint helper or a second search background.
 
-Swift: `TranscriberSearchHighlight` and `TranscriberSearchHighlightLogic` in `design-system/molecules/transcriber-search-highlight.swift`.
+Swift: `TranscriberSearchHighlight` and `TranscriberSearchHighlightLogic` in `design-system/molecules/search-highlight.swift`.
 
 Component page: [Search highlight](./components/search-highlight/README.md)
 
@@ -1812,7 +1812,7 @@ The line-numbered source editor of the Templates Output layout: a gutter of line
 - Use `TranscriberTextAreaChrome` for a plain field without line numbers.
 - Pair it with `TranscriberNotice` for the error and its repair action.
 
-Swift: `TranscriberLineNumberedEditor` and `TranscriberLineNumberedEditorLogic` in `design-system/molecules/transcriber-line-numbered-editor.swift`.
+Swift: `TranscriberLineNumberedEditor` and `TranscriberLineNumberedEditorLogic` in `design-system/molecules/line-numbered-editor.swift`.
 
 Component page: [Line-numbered editor](./components/line-numbered-editor/README.md)
 
@@ -1834,7 +1834,7 @@ The reading-type sample notes card of Templates Preview. Tier 1, a single compon
 - Use `TranscriberCard` for plain card chrome and `TranscriberListRow` for one-line lists.
 - Never show real meeting content in a sample card.
 
-Swift: `TranscriberSampleNotesPreview` and `SampleNotesContent` in `design-system/molecules/transcriber-sample-notes-preview.swift`.
+Swift: `TranscriberSampleNotesPreview` and `SampleNotesContent` in `design-system/molecules/sample-notes-preview.swift`.
 
 Component page: [Sample notes preview](./components/sample-notes-preview/README.md)
 
@@ -1856,7 +1856,7 @@ The shared figures line of the meetings area, with the quiet Insights links and 
 - Use `TranscriberPrivacyControl` and `TranscriberPrivacyNote` together, never a private copy of the switch or the explanation.
 - Keep the explanation naming Cotypist so the pause is warned before toggling.
 
-Swift: `TranscriberStatsLine`, `TranscriberPrivacyControl`, `TranscriberPrivacyNote` and `TranscriberPrivacyLogic` in `design-system/molecules/transcriber-stats-line.swift`.
+Swift: `TranscriberStatsLine`, `TranscriberPrivacyControl`, `TranscriberPrivacyNote` and `TranscriberPrivacyLogic` in `design-system/molecules/stats-line.swift`.
 
 Component page: [Stats line](./components/stats-line/README.md)
 
@@ -1879,7 +1879,7 @@ The main window's empty and no-match state, centered in the content area with an
 - Use `TranscriberActionPanelEmpty` inside a menu panel when a filter matches nothing.
 - Never use `ContentUnavailableView` in the main window.
 
-Swift: `TranscriberEmptyState(symbol:title:detail:showsGlyph:action:)` and `TranscriberEmptyState(symbol:title:detail:showsGlyph:)` in `transcriber-empty-state.swift`.
+Swift: `TranscriberEmptyState(symbol:title:detail:showsGlyph:action:)` and `TranscriberEmptyState(symbol:title:detail:showsGlyph:)` in `empty-state.swift`.
 
 Component page: [Empty state](./components/empty-state/README.md)
 
@@ -1901,7 +1901,7 @@ The two starting points an empty library offers to produce a transcript: a prima
 - Use it when both the New meeting quick note and the Import audio route are available, never for a single button alone.
 - Never rebuild the pair page-locally or repeat its copy in page logic.
 
-Swift: `TranscriberCreationActions(isNewMeetingDisabled:newMeetingHint:importAudioHint:onNewMeeting:onImportAudio:)` in `transcriber-creation-actions.swift`.
+Swift: `TranscriberCreationActions(isNewMeetingDisabled:newMeetingHint:importAudioHint:onNewMeeting:onImportAudio:)` in `creation-actions.swift`.
 
 Component page: [Creation actions](./components/creation-actions/README.md)
 
@@ -1923,7 +1923,7 @@ The one on and off control of the app, a native `Toggle` with the app's track an
 - Use a filter chip or a segmented control for a two-way choice that changes a view mode.
 - Use a Menu panel checkbox row for a boolean inside a menu list.
 
-Swift: `TranscriberSwitchStyle` through `.toggleStyle(.transcriberSwitch)` in `transcriber-switch-style.swift`.
+Swift: `TranscriberSwitchStyle` through `.toggleStyle(.transcriberSwitch)` in `switch-style.swift`.
 
 Component page: [Switch](./components/switch/README.md)
 
@@ -1946,7 +1946,7 @@ The one notice model for the four in-window notices and the action-bar toast. Ti
 - Use `TranscriberBadge` for a small static state label and `TranscriberCallout` for a guided-form callout with rich content.
 - Do not build a new notice view per screen.
 
-Swift: `TranscriberNotice(style:title:message:...)` in `design-system/molecules/transcriber-notice.swift`.
+Swift: `TranscriberNotice(style:title:message:...)` in `design-system/molecules/notice.swift`.
 
 Component page: [Notice](./components/notice/README.md)
 
@@ -1968,7 +1968,7 @@ The one list of every feature sharing a downloaded model file. Tier 1, a single 
 - Use `TranscriberBadge` for the active state and quiet text for the downloaded and absent states.
 - Never copy a feature-use row into a screen-private list.
 
-Swift: `TranscriberModelUseList` in `design-system/molecules/transcriber-model-use-list.swift`.
+Swift: `TranscriberModelUseList` in `design-system/molecules/model-use-list.swift`.
 
 Component page: [Model uses](./components/model-uses/README.md)
 
@@ -1990,7 +1990,7 @@ The one update capsule of the app: a compact text badge that sits beside the sid
 - Set `destination` to `about` for an app update and `models` for a cleanup model update, and route its action to the same page.
 - Never add a glyph to the compact badge and never draw a second update capsule in a screen.
 
-Swift: `TranscriberUpdateBadge(state:destination:action:)` in `design-system/atoms/transcriber-update-badge.swift`.
+Swift: `TranscriberUpdateBadge(state:destination:action:)` in `design-system/atoms/update-badge.swift`.
 
 Component page: [Update badge](./components/update-badge/README.md)
 
@@ -2013,7 +2013,7 @@ The one renderer of a settings row's control, driven by the canonical setting de
 - Use `TranscriberPopUpButton` directly when a finite choice appears outside Settings.
 - Never build a per-screen switch or menu binding for a setting already in the definitions.
 
-Swift: `TranscriberSettingControl(controller:id:allowedChoiceIDs:onShortcutCapture:showsUnavailableReason:)` in `transcriber-setting-control.swift`.
+Swift: `TranscriberSettingControl(controller:id:allowedChoiceIDs:onShortcutCapture:showsUnavailableReason:)` in `setting-control.swift`.
 
 Component page: [Setting control](./components/setting-control/README.md)
 
@@ -2035,7 +2035,7 @@ The pinned line above the model picker results: the model the surface uses now s
 - Use `TranscriberActionSection` titles for provider group headings and keep this header for the current model only.
 - Do not add a page-local copy of the pinned header, and do not place a menu row in it.
 
-Swift: `TranscriberModelPickerHeader(label:name:)` in `design-system/molecules/transcriber-model-picker-header.swift`.
+Swift: `TranscriberModelPickerHeader(label:name:)` in `design-system/molecules/model-picker-header.swift`.
 
 Component page: [Model picker header](./components/model-picker-header/README.md)
 
@@ -2045,7 +2045,7 @@ The Menu panel's generic pull-down trigger: any label that opens the List or Lis
 
 **Anatomy.** Slots: the `label`, any view the caller supplies such as a value chip, an icon button, a field label or a scope chip, an optional `indicator` (`caretDown` in `textTertiary`) when the label has no glyph of its own, an optional `header` above the panel list such as the model picker's pinned current model, the optional `selected row` highlighted when the panel opens, and optional `footer actions` of clickable buttons fixed in the panel footer. The trigger passes the same `TranscriberActionSection` rows, width, footer, notice, placeholder and empty message to the shared `TranscriberMenuPanelHost`.
 
-**Variants and sizes.** No visual axis. The trigger picks the `list` variant when it carries no field and the `listWithField` variant when it carries a placeholder, footer or tip. A caller may pass a wider width in unzoomed points, `footerActions` for the fixed clickable footer, `selectedID` for the row highlighted on open, and `header` for content above the list. The label keeps its own chip, field or button styling, with an optional Transcriber button kind applied through the modifier.
+**Variants and sizes.** No visual axis. The trigger picks the `list` variant when it carries no field and the `listWithField` variant when it carries a placeholder, footer or tip. A caller may pass a wider width in unzoomed points, `footerActions` for the fixed clickable footer, `selectedID` for the row highlighted on open, and `header` for content above the list. The label keeps its own chip, field or button styling, with an optional Skilled Transcriber button kind applied through the modifier.
 
 **States.** The trigger keeps its label's own rest, hover, pressed, focused and disabled states. While its panel is open, the panel draws over the anchor and the surface keeps its trigger drawn. Disabled follows the label's own disabled drawing. The opened rows carry the Menu panel states.
 
@@ -2058,7 +2058,7 @@ The Menu panel's generic pull-down trigger: any label that opens the List or Lis
 - Use `TranscriberPopUpButton` when the closed control must show a current choice and open its list over the trigger.
 - Never use a native SwiftUI `Menu`, `Picker`, `NSPopUpButton` or `.popover` for a choice list.
 
-Swift: `TranscriberMenuTrigger(itemID:title:sections:keepsSectionTitles:placeholder:footer:footerActions:width:notice:selectedID:header:queryLabel:emptyMessage:help:variant:onOpen:onClose:kind:label:)` and the `transcriberMenuButton(...)` modifier in `transcriber-item-context-menu.swift`, over the models `TranscriberMenuPanelModel` and `TranscriberMenuPanelLayout`.
+Swift: `TranscriberMenuTrigger(itemID:title:sections:keepsSectionTitles:placeholder:footer:footerActions:width:notice:selectedID:header:queryLabel:emptyMessage:help:variant:onOpen:onClose:kind:label:)` and the `transcriberMenuButton(...)` modifier in `item-context-menu.swift`, over the models `TranscriberMenuPanelModel` and `TranscriberMenuPanelLayout`.
 
 Component page: [Menu trigger](./components/menu-trigger/README.md)
 
@@ -2080,7 +2080,7 @@ The right-click menu of a row, region or item, drawn on the Menu panel's Context
 - Use `TranscriberMenuTrigger` or `TranscriberMenuButton` for a visible trigger button.
 - Use `NSAlert` or a sheet for a destructive confirmation that needs a full sentence.
 
-Swift: `transcriberItemContextMenu(itemID:title:sections:onSelect:onClose:)` in `transcriber-item-context-menu.swift`, with the models `TranscriberContextMenuCoordinator`, `TranscriberContextMenuLayout` and `TranscriberMenuPanelModel`.
+Swift: `transcriberItemContextMenu(itemID:title:sections:onSelect:onClose:)` in `item-context-menu.swift`, with the models `TranscriberContextMenuCoordinator`, `TranscriberContextMenuLayout` and `TranscriberMenuPanelModel`.
 
 Component page: [Context menu](./components/context-menu/README.md)
 
@@ -2102,7 +2102,7 @@ A Finder-style table whose fields show and change in place, such as the Dictiona
 - Use `TranscriberListRow` for a read-only list or a navigation list.
 - Use the shared cell, header, sort chip, meter, group header, disclosure and child row parts rather than drawing page-local copies.
 
-Swift: `TranscriberEditableTable(columns:layout:rows:...)` with the parts above in `design-system/organisms/transcriber-editable-table.swift`, the behaviour models `TranscriberInlineEdit`, `TranscriberInlineTableFocus`, `TranscriberInlineTableLayout`, `TranscriberTableMeasurement` and `TranscriberTableSortMemory` in `transcriber-inline-table-layout.swift`.
+Swift: `TranscriberEditableTable(columns:layout:rows:...)` with the parts above in `design-system/organisms/editable-table.swift`, the behaviour models `TranscriberInlineEdit`, `TranscriberInlineTableFocus`, `TranscriberInlineTableLayout`, `TranscriberTableMeasurement` and `TranscriberTableSortMemory` in `inline-table-layout.swift`.
 
 Component page: [Editable table](./components/editable-table/README.md)
 
@@ -2124,7 +2124,7 @@ The well of a multi-line field and of read-only text shown in its place, such as
 - Use `transcriberField(_:value:isFocused:...)` for a one-line field.
 - Use `TranscriberFormSectionHeader` for the label and help above the well.
 
-Swift: `TranscriberTextAreaChrome` applied with `.transcriberTextArea(isFocused:isInvalid:)` in `transcriber-form-parts.swift`.
+Swift: `TranscriberTextAreaChrome` applied with `.transcriberTextArea(isFocused:isInvalid:)` in `form-parts.swift`.
 
 Component page: [Text area](./components/text-area/README.md)
 
@@ -2146,7 +2146,7 @@ The trigger button that opens a Menu panel from a chip, a filter or a bar action
 - Use `TranscriberMenuButton` for a plain text pull-down with a chevron and `TranscriberPopUpButton` for a closed choice control.
 - Render a scope chip inside it rather than using a bare chip label as a click target.
 
-Swift: `TranscriberPanelButton(title:sections:kind:label:)` in `transcriber-item-context-menu.swift`.
+Swift: `TranscriberPanelButton(title:sections:kind:label:)` in `item-context-menu.swift`.
 
 Component page: [Panel button](./components/panel-button/README.md)
 
@@ -2156,7 +2156,7 @@ The Command-K and Menu panel of every list screen: a searchable, grouped command
 
 **Keyboard and accessibility.** Returns run the highlighted row, Command-Return runs its alternate command, Escape backs out or closes, and the fixed header and footer keep common actions visible and clickable. The slash list suppresses Send while open and keeps Return for inserting a choice for review.
 
-Swift: `TranscriberActionPanel`, `TranscriberActionPanelState`, `TranscriberActionSection` and `TranscriberAction` in `design-system/organisms/transcriber-action-panel.swift`.
+Swift: `TranscriberActionPanel`, `TranscriberActionPanelState`, `TranscriberActionSection` and `TranscriberAction` in `design-system/organisms/action-panel.swift`.
 
 Component page: [Action panel](./components/action-panel/README.md)
 
@@ -2178,7 +2178,7 @@ The side panel of the chat window: a titled panel at the trailing edge with a cl
 - Use `TranscriberDialog` or a sheet for a scoped modal task.
 - Use `TranscriberFormSectionHeader` inside the body for each setting block.
 
-Swift: `TranscriberSidePanel(title:closeLabel:docks:onClose:content:footer:)` in `transcriber-side-panel.swift`.
+Swift: `TranscriberSidePanel(title:closeLabel:docks:onClose:content:footer:)` in `side-panel.swift`.
 
 Component page: [Side panel](./components/side-panel/README.md)
 
@@ -2200,7 +2200,7 @@ The shared vertical bar chart for a measure over time. Tier 2, a behaviour model
 - Use `TranscriberCalendarHeatmap` for a calendar of daily counts and `TranscriberStatStrip` for rows of totals.
 - Keep aggregation, domain, tick and hover rules in `TranscriberBarChartLogic`.
 
-Swift: `TranscriberBarChart(points:plotHeight:intervals:accessibilityLabel:emptyMessage:unitName:restingIndex:)` in `transcriber-bar-chart.swift`.
+Swift: `TranscriberBarChart(points:plotHeight:intervals:accessibilityLabel:emptyMessage:unitName:restingIndex:)` in `bar-chart.swift`.
 
 Component page: [Bar chart](./components/bar-chart/README.md)
 
@@ -2222,7 +2222,7 @@ A numbered calendar of daily counts. Tier 2, a behaviour model and a Root with n
 - Use `TranscriberBarChart` for a bar series and `TranscriberStatStrip` for streak figures.
 - Keep week rows, paging, levels and streaks in `TranscriberCalendarHeatmapLogic`.
 
-Swift: `TranscriberCalendarHeatmap(days:now:calendar:size:showsLegend:width:restingDate:accessibilityLabel:unitName:singularUnitName:)` in `transcriber-calendar-heatmap.swift`.
+Swift: `TranscriberCalendarHeatmap(days:now:calendar:size:showsLegend:width:restingDate:accessibilityLabel:unitName:singularUnitName:)` in `calendar-heatmap.swift`.
 
 Component page: [Calendar heatmap](./components/calendar-heatmap/README.md)
 
@@ -2243,7 +2243,7 @@ One raised card of totals: four equal cells or one inline row under a span name.
 - Use it for the period totals and the lifetime All time row on Insights.
 - Use `TranscriberCard` for a free-form panel and `TranscriberListRow` for a ranked breakdown.
 
-Swift: `TranscriberStatStrip(items:size:layout:title:titleSymbol:accessibilityLabel:)` in `transcriber-stat-strip.swift`.
+Swift: `TranscriberStatStrip(items:size:layout:title:titleSymbol:accessibilityLabel:)` in `stat-strip.swift`.
 
 Component page: [Stat strip](./components/stat-strip/README.md)
 
@@ -2265,7 +2265,7 @@ The top of a detail pane or a main-window page. Tier 1, a single component. Foll
 - Use `TranscriberListSectionHeader` inside a list and `PageHeader` for a simple page title.
 - Pass the item status through `titleInk` rather than a local styled Text.
 
-Swift: `TranscriberPaneHeader(title:subtitle:titleInk:subtitleInk:spacing:titleBottomPadding:leading:accessory:)` and `TranscriberPaneHeader(crumbs:canGoBack:canGoForward:onBack:onForward:accessory:)` in `transcriber-pane-header.swift`.
+Swift: `TranscriberPaneHeader(title:subtitle:titleInk:subtitleInk:spacing:titleBottomPadding:leading:accessory:)` and `TranscriberPaneHeader(crumbs:canGoBack:canGoForward:onBack:onForward:accessory:)` in `pane-header.swift`.
 
 Component page: [Pane header](./components/pane-header/README.md)
 
@@ -2353,20 +2353,20 @@ Each shared component has a standalone page under [`components/`](./components/)
 
 The native implementation owns behavior and token values. Browser specimens illustrate the design and cannot substitute for AppKit/SwiftUI rendering checks. One CSS pixel represents one layout point in the examples, not one physical Retina pixel.
 
-| Pattern | Native source under `transcriber-native/sources/transcriber-native-app/` |
+| Pattern | Native source under `native/sources/native-app/` |
 | --- | --- |
-| Adaptive colors, typography, spacing, reading width | `design-system/tokens/transcriber-theme.swift`, `design-system/tokens/transcriber-palette.swift` |
-| Main window zoom steps, rem scale, exempt surfaces, zoomed window minimum | `transcriber-zoom.swift`, `design-system/tokens/transcriber-theme.swift` |
-| Accent-derived foreground roles and contrast math | `transcriber-accent-palette.swift` |
-| Shared button feedback, resting depth, motion policy, gesture-row activation | `transcriber-control-styles.swift` |
+| Adaptive colors, typography, spacing, reading width | `design-system/tokens/theme.swift`, `design-system/tokens/palette.swift` |
+| Main window zoom steps, rem scale, exempt surfaces, zoomed window minimum | `zoom.swift`, `design-system/tokens/theme.swift` |
+| Accent-derived foreground roles and contrast math | `accent-palette.swift` |
+| Shared button feedback, resting depth, motion policy, gesture-row activation | `control-styles.swift` |
 | Sidebar width, compact layout, global tint | `dashboard-root-view.swift`, `sidebar-view.swift` |
 | Header statistics as one line of gray accessories that open Insights | `activity-list-layout.swift` |
 | Prominent, labeled Insights Share action and adaptive range controls | `insights-view.swift` |
 | History rows of one line, details under a row on Command-Y | `activity-list-components.swift`, `dictation-row-view.swift`, `timeline-view.swift`, `dictations-view.swift` |
-| Keyboard list rows, action bar, action panel and key caps | `transcriber-list-components.swift`, `transcriber-list-keyboard.swift`, `meetings-view.swift`, `meeting-detail-chrome.swift`, `activity-list-layout.swift` |
+| Keyboard list rows, action bar, action panel and key caps | `list-components.swift`, `list-keyboard.swift`, `meetings-view.swift`, `meeting-detail-chrome.swift`, `activity-list-layout.swift` |
 | Notes and transcript reading columns | `meeting-notes-view.swift`, `meeting-detail-view.swift` |
-| Accent swatches, account and maintenance actions | `transcriber-settings-options.swift`, `settings-view.swift` |
-| Centered indicator choice captions | `design-system/organisms/transcriber-recording-indicator-picker.swift` |
+| Accent swatches, account and maintenance actions | `settings-options.swift`, `settings-view.swift` |
+| Centered indicator choice captions | `design-system/organisms/recording-indicator-picker.swift` |
 | Single-line notch, aligned expansion, and compact computer-use tool responses | `notch-indicator-controller.swift` |
 | Image-only notification close button | `notification-dismiss-button.swift` |
 | Provider marks, sharing, and sync invitation | `models-view.swift`, `about-view.swift`, `iphone-bridge-card.swift` |
@@ -2390,7 +2390,7 @@ The app/model rankings in `DictationStore.insightsUsage` count one saved, non-de
 
 App rankings group by destination bundle ID, falling back to the app name. Model rankings group by backend, model, and recorded endpoint. Rankings sort by session count, then word count. Counts describe saved records, not time spent in an application or model invocations/retries.
 
-The overview's `dictationSessions` currently uses the broader daily cache and includes saved Quill/computer-use records. That inconsistency is documented here, not corrected as part of this visual reference update. The aggregation source is `transcriber-native/sources/transcriber-core/dictation-store.swift`.
+The overview's `dictationSessions` currently uses the broader daily cache and includes saved Quill/computer-use records. That inconsistency is documented here, not corrected as part of this visual reference update. The aggregation source is `native/sources/transcriber-core/dictation-store.swift`.
 
 ---
 
@@ -2402,17 +2402,17 @@ Show the latest three tool summaries under the working status, using 10pt text a
 
 Active dictation, processing, and computer-use sessions own the indicator until they finish. Background loading callbacks and cursor feedback must not hide or replace their presentation or cancellation controls. Loading may use the shared floating surface while idle; starting an activity retires that loading presentation so its later completion cannot reset the session.
 
-Custom button focus uses a non-hit-testing 2pt readable-accent outline; sidebar navigation uses subtle selected/hover fills without outlines; appearance choices retain their neutral selection outline. Sidebar rings are reserved for keyboard focus. Composer focus has its own host-supplied color through AIElementsTheme. Native text-editing and recording behavior remain unchanged.
+Custom button focus uses a non-hit-testing 2pt readable-accent outline; sidebar navigation uses subtle selected/hover fills without outlines; appearance choices retain their neutral selection outline. Sidebar rings are reserved for keyboard focus. Composer focus has its own host-supplied color through TranscriberChatTheme. Native text-editing and recording behavior remain unchanged.
 
 ### Pickers, steps and side panels
 
 The shared Menu panel follows Untitled UI's select with a combobox. The first use is the chat model picker. See **Model Picker and Side Panel** in the HTML specimen.
 
-- **Menu trigger.** `TranscriberMenuTrigger` in `transcriber-item-context-menu.swift` anchors the panel to a `TranscriberMenuChipLabel`, `TranscriberMenuFieldLabel` or `TranscriberMenuIconLabel`. The chat uses the 16pt chip, a control-height field and a 24pt plus. The registration owns the open callback for pointer and keyboard activation.
-- **Grouped list with a field.** `TranscriberActionPanel` in `transcriber-list-components.swift` takes a prompt, sections and an optional key footer inside the height limit. The picker uses `pickerPanelWidth` at 420pt. Each `TranscriberAction` can add search terms and two neutral `TranscriberBadge` labels. The model search includes provider and ID.
+- **Menu trigger.** `TranscriberMenuTrigger` in `item-context-menu.swift` anchors the panel to a `TranscriberMenuChipLabel`, `TranscriberMenuFieldLabel` or `TranscriberMenuIconLabel`. The chat uses the 16pt chip, a control-height field and a 24pt plus. The registration owns the open callback for pointer and keyboard activation.
+- **Grouped list with a field.** `TranscriberActionPanel` in `list-components.swift` takes a prompt, sections and an optional key footer inside the height limit. The picker uses `pickerPanelWidth` at 420pt. Each `TranscriberAction` can add search terms and two neutral `TranscriberBadge` labels. The model search includes provider and ID.
 - **Second command and detail page.** Command-Return runs `alternate`. With an empty query, Right opens `detail` and Left returns to the highlighted model. While typing, these arrows move the caret. Escape backs out of a page before closing the menu.
 - **Stepped slider.** `TranscriberSteppedSlider` takes named steps, selection, unset title and disabled reason. The 24pt target holds the shared `TranscriberSliderTrack`, a 4pt track with marks, a secondary fill and a 14pt thumb. Provider default is a real unset state with a hollow thumb, and the chat inspector shows the slider only under Custom. Endpoint labels use secondary ink.
-- **Side panel.** `TranscriberSidePanel` in `transcriber-side-panel.swift` takes a title, close label and action, an optional scope badge such as This chat, an optional Esc key cap, docking state, content and footer. It fits up to 300pt with 44pt header and footer. Only the raised overlay background casts a shadow over the light chat scrim. `ChatSettingsInspector` supplies the form and actions. Its host docks only when 268pt history, 420pt reading and 300pt panel fit, at 988pt and wider, and orders Escape after find.
+- **Side panel.** `TranscriberSidePanel` in `side-panel.swift` takes a title, close label and action, an optional scope badge such as This chat, an optional Esc key cap, docking state, content and footer. It fits up to 300pt with 44pt header and footer. Only the raised overlay background casts a shadow over the light chat scrim. `ChatSettingsInspector` supplies the form and actions. Its host docks only when 268pt history, 420pt reading and 300pt panel fit, at 988pt and wider, and orders Escape after find.
 
 **Menu trigger and labels**
 [Untitled UI Select](https://www.untitledui.com/react/components/select) supplies the icon, value and chevron in the field and chip. [React Aria Menu](https://react-aria.adobe.com/Menu) supplies the named trigger, open and disabled states and keyboard activation. Space or Return opens the list. The icon variant gives the composer plus a full square target and a spoken name.
@@ -2431,7 +2431,7 @@ The shared Menu panel follows Untitled UI's select with a combobox. The first us
 
 ### Described lists and the skills menu
 
-A list whose rows need a word about what each one does, such as Chat's skills, is the Menu panel's list variant with its filter field and four more parts: a description line per row, a note after each group title, a notice above the list and a preview footer. Search, the arrow keys, Return, Escape and VoiceOver come from the shared panel, so a surface that uses it writes no key or accessibility code of its own. The chat skills menu was the first. The parts live in `transcriber-list-components.swift` (`TranscriberActionRow`, `TranscriberActionSectionHeader`, `TranscriberActionPanelNoticeView`, `TranscriberActionPanelPreview`, `TranscriberActionPanelEmpty` and `TranscriberReorderableRow`) and `transcriber-item-context-menu.swift` (the trigger and the height estimate), and the visual reference is the **Described List and Skills Menu** entry in `transcriber-design-system.html`. Nothing from the references' CSS crosses over: every value is a theme role or a `rem` step.
+A list whose rows need a word about what each one does, such as Chat's skills, is the Menu panel's list variant with its filter field and four more parts: a description line per row, a note after each group title, a notice above the list and a preview footer. Search, the arrow keys, Return, Escape and VoiceOver come from the shared panel, so a surface that uses it writes no key or accessibility code of its own. The chat skills menu was the first. The parts live in `list-components.swift` (`TranscriberActionRow`, `TranscriberActionSectionHeader`, `TranscriberActionPanelNoticeView`, `TranscriberActionPanelPreview`, `TranscriberActionPanelEmpty` and `TranscriberReorderableRow`) and `item-context-menu.swift` (the trigger and the height estimate), and the visual reference is the **Described List and Skills Menu** entry in `design-system.html`. Nothing from the references' CSS crosses over: every value is a theme role or a `rem` step.
 
 Each part follows an open-source reference, Untitled UI first:
 
@@ -2532,7 +2532,7 @@ The light-blue-on-site-ink lockup uses `#6AA0F4` over `#080E16`. The primary tra
 > The icon system moved to Phosphor after this audit. The SF Symbol names below are the
 > historical names, each translated one to one by the icon mapping (see **Icons** above).
 
-Audited against `origin/main` at `e1b52117ffb1ab6980f7266b72d9cb9e706a5afb`. Sources: `sidebar-view.swift`, `m-waveform-icon.swift`, `floating-indicator-controller.swift`, `indicator-waveform-dynamics.swift`, `notch-indicator-controller.swift`, and `recording-indicator-style-picker.swift` under `transcriber-native/sources/transcriber-native-app/`.
+Audited against `origin/main` at `e1b52117ffb1ab6980f7266b72d9cb9e706a5afb`. Sources: `sidebar-view.swift`, `m-waveform-icon.swift`, `floating-indicator-controller.swift`, `indicator-waveform-dynamics.swift`, `notch-indicator-controller.swift`, and `recording-indicator-style-picker.swift` under `native/sources/native-app/`.
 
 Corrected the missing Chat destination, Meetings symbols (`person.wave.2` expanded, `person.2` collapsed), preparing size/timing, waveform count/geometry/smoothing, waiting animation, and explicit meeting controls. Section 05 now distinguishes Classic, Minimal and Notch behavior. Browser emoji remain illustrative placeholders, not actual SF Symbols. This source audit does not certify pixel fidelity or all other component specifications; native visual and interaction checks still apply.
 
@@ -2566,7 +2566,7 @@ Only a completed drop changes the locally saved order. Right-click Move up / Mov
 down and VoiceOver actions offer alternatives; Reset sidebar order restores defaults.
 Reordering does not select a destination or reset the composer draft.
 
-The custom sidebar drag type (`com.transcriber.sidebar-tab`) must be declared in the
+The custom sidebar drag type (`com.skilled.transcriber.sidebar-tab`) must be declared in the
 packaged app’s `UTExportedTypeDeclarations`, not just constructed in Swift.
 Without that declaration macOS can start a drag but fail to recognize its drop targets.
 Verify registration and actual pointer drops in the installed app, not only order logic.
@@ -2737,7 +2737,7 @@ One notice model for the four in-window notices, the action-bar toast and the me
 - Use `ProgressStatusRow` factories so the determinate or indeterminate rule stays in one place.
 - Do not build a private notice view or fabricate a progress fraction.
 
-Swift: `TranscriberNotice` and `ProgressStatusRow` in `design-system/molecules/transcriber-notice.swift`.
+Swift: `TranscriberNotice` and `ProgressStatusRow` in `design-system/molecules/notice.swift`.
 
 #### Time link
 
@@ -2757,7 +2757,7 @@ The one source-time control of the meeting page. Tier 1, a single atom. Follows 
 - Pass no action when a transcript line has no saved recording.
 - Never add a private time button.
 
-Swift: `TranscriberTimeLink` and `TranscriberTimeLinkLogic` in `design-system/atoms/transcriber-time-link.swift`.
+Swift: `TranscriberTimeLink` and `TranscriberTimeLinkLogic` in `design-system/atoms/time-link.swift`.
 
 #### Decision row
 
@@ -2777,7 +2777,7 @@ A numbered decision in the meeting notes reading surface. Tier 1, a single molec
 - Route `onSeek` to the transcript source turn.
 - Never number decisions with a private row.
 
-Swift: `TranscriberDecisionRow` in `design-system/molecules/transcriber-decision-row.swift`.
+Swift: `TranscriberDecisionRow` in `design-system/molecules/decision-row.swift`.
 
 #### Action item row
 
@@ -2797,7 +2797,7 @@ One action item in the meeting notes reading surface. Tier 1, a single molecule.
 - Route `onToggle` to the existing notes checkbox path.
 - Never build a private task row.
 
-Swift: `TranscriberActionItemRow` and `TranscriberActionItemRowLogic` in `design-system/molecules/transcriber-action-item-row.swift`.
+Swift: `TranscriberActionItemRow` and `TranscriberActionItemRowLogic` in `design-system/molecules/action-item-row.swift`.
 
 #### Transcript turn
 
@@ -2817,7 +2817,7 @@ One speaker turn of a saved or live transcript. Tier 1, a single molecule. Follo
 - Pass shared highlight terms from `TranscriberSearchHighlightLogic`.
 - Never add a private transcript bubble.
 
-Swift: `TranscriberTranscriptTurn` in `design-system/molecules/transcriber-transcript-turn.swift`.
+Swift: `TranscriberTranscriptTurn` in `design-system/molecules/transcript-turn.swift`.
 
 #### Recording bar
 
@@ -2837,7 +2837,7 @@ The live recording state row of the meeting page. Tier 1, a single molecule. Fol
 - Keep the capture mode switch, mark moment, screen record and discard in the page action panel.
 - Never build a private recording row.
 
-Swift: `TranscriberRecordingBar` and `TranscriberRecordingBarLogic` in `design-system/molecules/transcriber-recording-bar.swift`.
+Swift: `TranscriberRecordingBar` and `TranscriberRecordingBarLogic` in `design-system/molecules/recording-bar.swift`.
 
 #### Context rail
 
@@ -2857,7 +2857,7 @@ The right rail of a finished meeting page. Tier 2, an organism with slots and th
 - Build its model from speaker durations, notes markers and folder siblings read-only.
 - Route chapter activation to the transcript and related rows to that meeting.
 
-Swift: `TranscriberContextRail` and `ContextRailModel` in `design-system/organisms/transcriber-context-rail.swift`.
+Swift: `TranscriberContextRail` and `ContextRailModel` in `design-system/organisms/context-rail.swift`.
 
 #### Notes toolbar
 
@@ -2877,7 +2877,7 @@ The persistent formatting toolbar above the always-editable notes document. Tier
 - Use `NotesToolbarModel` to compute the compact overflow and active marks.
 - Never add a second formatting bar or hide a common action behind a shortcut menu.
 
-Swift: `TranscriberNotesToolbar` and `NotesToolbarModel` in `design-system/organisms/transcriber-notes-toolbar.swift`.
+Swift: `TranscriberNotesToolbar` and `NotesToolbarModel` in `design-system/organisms/notes-toolbar.swift`.
 
 #### Selection bubble
 
@@ -2897,7 +2897,7 @@ The floating formatting bubble above selected notes text. Tier 2, a data-driven 
 - Route marks through `NotesBlockInteractions` so each toggle is one undo step.
 - Keep the selection plate a separate neutral role and never imitate a search match.
 
-Swift: `TranscriberSelectionBubble` and `SelectionBubbleModel` in `design-system/organisms/transcriber-selection-bubble.swift`.
+Swift: `TranscriberSelectionBubble` and `SelectionBubbleModel` in `design-system/organisms/selection-bubble.swift`.
 
 #### Block handle
 
@@ -2917,7 +2917,7 @@ The hover and keyboard-focus strip at the left of a notes block. Tier 1, a singl
 - Route `+` to the slash inserter and the grip to `TranscriberActionPanel` block actions.
 - Never attach a private hover control to a notes row.
 
-Swift: `TranscriberBlockHandle` and `NotesBlockHandleLogic` in `design-system/molecules/transcriber-block-handle.swift`.
+Swift: `TranscriberBlockHandle` and `NotesBlockHandleLogic` in `design-system/molecules/block-handle.swift`.
 
 #### Page actions
 
@@ -2937,7 +2937,7 @@ The always-visible page action row beside a meeting title or tab line and in a l
 - Pass always-visible actions such as Template, Regenerate summary, Copy, Export and Ask.
 - Never replace the row with a shortcut-only or overflow-only menu.
 
-Swift: `TranscriberPageActions` and `TranscriberPageAction` in `design-system/molecules/transcriber-page-actions.swift`.
+Swift: `TranscriberPageActions` and `TranscriberPageAction` in `design-system/molecules/page-actions.swift`.
 
 #### Call notice
 
@@ -2951,7 +2951,7 @@ The floating call notice card for the call-end countdown, the post-stop Undo not
 
 **Keyboard and accessibility.** No widget pattern. The title is a header, the actions are native buttons and the close control reads Close notice. The countdown announces each second without taking focus and the close hit space stays outside the card corner.
 
-**Usage.** Use `TranscriberCallNotice` for floating call notices and `TranscriberNotice` for in-window notices. Never draw a second AppKit notice card. Swift: `TranscriberCallNotice(model:onPrimary:onSecondary:onDismiss:)` in `design-system/organisms/transcriber-call-notice.swift`.
+**Usage.** Use `TranscriberCallNotice` for floating call notices and `TranscriberNotice` for in-window notices. Never draw a second AppKit notice card. Swift: `TranscriberCallNotice(model:onPrimary:onSecondary:onDismiss:)` in `design-system/organisms/call-notice.swift`.
 
 #### Capture mode switch
 
@@ -2965,7 +2965,7 @@ The one control that picks how a meeting listens, Live meeting or In person. Tie
 
 **Keyboard and accessibility.** Two radio-like buttons with Space or Return activation, the selected trait on the selected segment and VoiceOver reading Capture mode, its value and each segment label.
 
-**Usage.** Use `MeetingCaptureModeSwitch` on Today cards, the meeting header, the floating transcript and the Meeting now overlay. Use the named style in the overlay. Never use an icon-only wave selector in the overlay. Swift: `MeetingCaptureModeSwitch(mode:size:style:modes:notice:onSelect:)` in `design-system/molecules/transcriber-capture-mode-switch.swift`.
+**Usage.** Use `MeetingCaptureModeSwitch` on Today cards, the meeting header, the floating transcript and the Meeting now overlay. Use the named style in the overlay. Never use an icon-only wave selector in the overlay. Swift: `MeetingCaptureModeSwitch(mode:size:style:modes:notice:onSelect:)` in `design-system/molecules/capture-mode-switch.swift`.
 
 #### Meeting now overlay
 
@@ -3021,7 +3021,260 @@ The Settings picker that chooses the floating recording indicator style. Tier 2,
 
 **Keyboard and accessibility.** A radio group with Space selecting the focused row. VoiceOver reads the style name, Selected or Not selected and the description as the hint. The previews are hidden and the state labels appear once in the shared header.
 
-**Usage.** Use `RecordingIndicatorStylePicker` in Settings for the indicator style. Use `TranscriberSegmentedControl` for a compact inline choice. Swift: `RecordingIndicatorStylePicker(selection:accent:onSelect:)` in `design-system/organisms/transcriber-recording-indicator-picker.swift`.
+**Usage.** Use `RecordingIndicatorStylePicker` in Settings for the indicator style. Use `TranscriberSegmentedControl` for a compact inline choice. Swift: `RecordingIndicatorStylePicker(selection:accent:onSelect:)` in `design-system/organisms/recording-indicator-picker.swift`.
+
+#### Phosphor icon
+
+A Phosphor glyph drawn directly as a SwiftUI vector at a final frame size, with an optional composed badge. Tier 1, a single atom. The artwork comes from the pinned Phosphor Icons 2.1.1 subset, generated into `phosphor-icon.swift` by `scripts/generate_icons.py`, and the file carries the Phosphor MIT notice.
+
+**Anatomy.** Two slots in drawing order: the `glyph`, a filled Phosphor path on a 256 unit grid scaled into the square `size` frame, and the optional `badge`, a small second glyph at the lower trailing corner. With a badge the main glyph takes 84 percent of the frame at the top leading corner and the badge 54 percent at the bottom trailing corner, and a gap of 8 percent of the frame is cut out of the main glyph around the badge's convex outline, so the two strokes never run together. `size` is the final frame in points, already at the design system's 1.2 times optical scale.
+
+**Variants and sizes.** Two axes. `weight` has `bold`, `fill` and `regular`, the three Phosphor weights, with `bold` the default. `badge` has the twelve composed badges: `plus`, `gear`, `warning`, `questionMark`, `arrowRight`, `microphone`, `magnifyingGlass`, `check`, `record`, `waveform`, `text` and `chat`, or none. One frame size per call, 16 points by default.
+
+**States.** No interaction states. The glyph takes the surrounding foreground style, and the enclosing control supplies any hover, pressed, focused or disabled change of ink.
+
+**Keyboard and accessibility.** Decorative by default: `isDecorative` true hides the glyph from VoiceOver, and the enclosing control carries the accessible label. Pass `isDecorative` false only inside a control that announces the glyph itself.
+
+**Usage.**
+
+- Use `TranscriberPhosphorIcon` for a Phosphor glyph drawn in SwiftUI at an arbitrary frame size.
+- Use `TranscriberIcon` for the four design-system glyph sizes and weight roles, and `TranscriberStoredIcon` for a symbol name from stored data.
+- Do not hand-draw a path or substitute an SF Symbol where a Phosphor name exists.
+
+Swift: `TranscriberPhosphorIcon(_:size:weight:badge:isDecorative:)` in `design-system/atoms/phosphor-icon.swift`.
+
+Component page: [Phosphor icon](./components/phosphor-icon/README.md)
+
+#### Shimmer
+
+A readable status label with a subtle highlight sweep. Tier 1, a single atom. It owns no timer and communicates no progress beyond the host's supplied text.
+
+**Anatomy.** One slot: the `label`, drawn as verbatim text in the enclosing ink. A masked gradient sweep crosses the text, 65 percent of its width, once every 1.8 seconds after a 0.25 second delay.
+
+**Variants and sizes.** One size, set by the enclosing font. The only input is the text.
+
+**States.** Sweeping, and still under Reduce Motion, which removes the animated layer and leaves the baseline text readable.
+
+**Keyboard and accessibility.** VoiceOver reads the baseline text once. The sweep is hidden from accessibility and takes no hits.
+
+**Usage.**
+
+- Use `TranscriberShimmer` for a waiting label such as the Thinking… trigger of `TranscriberReasoning`.
+- Do not use it as a progress indicator. Supply real state through `TranscriberActivityRow` or `TranscriberTool`.
+
+Swift: `TranscriberShimmer(_:)` in `design-system/atoms/shimmer.swift`.
+
+Component page: [Shimmer](./components/shimmer/README.md)
+
+#### Disclosure
+
+Progressive disclosure for tool activity, provider summaries or sources. Tier 1, a single molecule. It does not invent reasoning or infer execution state.
+
+**Anatomy.** A `trigger` slot with an optional 13 point Phosphor icon and a 12 point medium title in muted ink, a trailing caret that rotates 180 degrees when open, and a `content` slot drawn below with 8 points of top padding.
+
+**Variants and sizes.** One size. `initiallyExpanded` sets the starting state and the icon is optional.
+
+**States.** Collapsed and expanded. The caret rotates, the content appears, and the trigger announces Expanded or Collapsed as its accessibility value.
+
+**Keyboard and accessibility.** The trigger is a plain button with the shared focus ring, operable with Space and Return, and carries the expanded value for VoiceOver.
+
+**Usage.**
+
+- Use `TranscriberDisclosure` for host-supplied progressive disclosure with no execution state of its own.
+- Use `TranscriberTool` or `TranscriberReasoning` when the disclosure carries a tool invocation or a provider summary.
+
+Swift: `TranscriberDisclosure(title:icon:initiallyExpanded:content:)` in `design-system/molecules/disclosure.swift`.
+
+Component page: [Disclosure](./components/disclosure/README.md)
+
+#### Activity row
+
+A row that displays an explicit execution state supplied by the host. Tier 1, a single molecule.
+
+**Anatomy.** An `indicator` slot holding the shared 16 point state dot, a `title` slot in 12 point medium, and an optional `detail` slot in muted 12 point ink that wraps.
+
+**Variants and sizes.** One axis, `state`, with four values: `pending`, `running`, `completed` and `failed`. One size.
+
+**States.** The four state values draw through the shared `TranscriberExecutionIndicator`: a muted circle for pending, an accent clock for running, a muted check circle for completed and a red x circle for failed.
+
+**Keyboard and accessibility.** One combined accessibility element reads the title and detail with the state as its value, such as Running. The indicator is hidden.
+
+**Usage.**
+
+- Use `TranscriberActivityRow` for one explicit activity state in a list.
+- Never infer the state from output text. The execution layer supplies it.
+
+Swift: `TranscriberActivityRow(title:detail:state:)` in `design-system/molecules/activity-row.swift`.
+
+Component page: [Activity row](./components/activity-row/README.md)
+
+#### Reasoning
+
+A disclosure that displays only provider-visible reasoning summaries supplied by the host. Tier 1, a single organism, because it embeds the Markdown response organism. It never synthesizes reasoning, requests hidden chain of thought or runs a timer.
+
+**Anatomy.** A `trigger` slot with a 16 point brain glyph, a state label and an optional monospaced `duration`, and a `summary` slot that renders the host's summary as Markdown in muted 12 point ink with links stripped, selectable and wrapping.
+
+**Variants and sizes.** One axis, `state`, with three values: `waiting`, `streaming` and `completed`. The label reads Thinking… while waiting or streaming and Reasoning when completed. `elapsedSeconds` is optional and host-supplied, drawn as a duration such as 1m 34s and capped at one year against erroneous values.
+
+**States.** Collapsed and expanded across the three state values. Waiting and streaming draw the label through `TranscriberShimmer`, completed draws it plain, and manual expansion survives text and state updates with a stable view identity.
+
+**Keyboard and accessibility.** The trigger combines its label and duration into one element, and the duration announces Elapsed 1m 34s. The summary is selectable text and its links are stripped, because reasoning is explanatory content and not a source of executable links.
+
+**Usage.**
+
+- Use `TranscriberReasoning` for a provider-visible reasoning summary in a chat answer.
+- Never synthesize a summary, request hidden chain of thought or start a timer of your own.
+
+Swift: `TranscriberReasoning(summary:state:elapsedSeconds:initiallyExpanded:)` in `design-system/organisms/reasoning.swift`.
+
+Component page: [Reasoning](./components/reasoning/README.md)
+
+#### Source passage
+
+A passage within a source group, with the original citation number, readable metadata, a preview and the action that opens the source. Tier 1, a single molecule.
+
+**Anatomy.** A `number` slot in a monospaced 11 point plate of at least 22 points on the theme surface with a 5 point corner radius, a `metadata` slot in muted 11 point medium, a `preview` slot in 12 point ink limited to three lines, and a trailing 12 point open glyph.
+
+**Variants and sizes.** One size. The caller supplies the original citation number, so numbering stays stable across groups.
+
+**States.** Rest, hover and pressed from the plain button style, and focused with the shared focus ring.
+
+**Keyboard and accessibility.** One combined button announces the number, metadata and preview with the hint Open source passage. The trailing glyph is hidden.
+
+**Usage.**
+
+- Use `TranscriberSourcePassage` for every passage in a chat citations group.
+- Pass the action that opens the source. The component never builds a URL itself.
+
+Swift: `TranscriberSourcePassage(number:metadata:preview:action:)` in `design-system/molecules/source-passage.swift`.
+
+Component page: [Source passage](./components/source-passage/README.md)
+
+#### Message
+
+A message layout: a restrained surface for the user and flat assistant content. Tier 1, a single molecule. Content, Markdown parsing, identity labels and message actions belong to the host.
+
+**Anatomy.** One `content` slot. The user role draws the content on the theme surface with 14 point horizontal and 10 point vertical padding and a 14 point corner radius, trailing-aligned behind a 24 point minimum leading spacer. The assistant role draws the content flat, leading-aligned and full width.
+
+**Variants and sizes.** One axis, `role`, with two values: `user` and `assistant`. Padding and corners follow the chat theme's metric, so they zoom with the host.
+
+**States.** One rest state. The host supplies any streaming or error look inside the content slot.
+
+**Keyboard and accessibility.** One accessibility container that holds the content's own elements.
+
+**Usage.**
+
+- Use `TranscriberMessage` for every chat message bubble.
+- Put Markdown through `TranscriberMarkdownResponse` inside the content slot, not beside it.
+
+Swift: `TranscriberMessage(role:content:)` in `design-system/molecules/message.swift`.
+
+Component page: [Message](./components/message/README.md)
+
+#### Attachment
+
+A compact removable context attachment. Tier 1, a single molecule. Removal semantics belong to the host.
+
+**Anatomy.** An `icon` slot with a 12 point Phosphor glyph in muted ink, a one-line `title` slot in 12 point ink, and a `remove` slot with an 18 point x button, on the theme surface with a 7 point corner radius and a hairline border.
+
+**Variants and sizes.** One size. The icon defaults to `fileText` and takes any Phosphor name.
+
+**States.** Rest, hover and pressed on the remove button, and focused with the shared focus ring.
+
+**Keyboard and accessibility.** The remove button announces Remove <title>. The leading glyph is hidden.
+
+**Usage.**
+
+- Use `TranscriberAttachment` for a file or context chip beside the composer.
+- Pass `onRemove`. The component never deletes anything itself.
+
+Swift: `TranscriberAttachment(title:icon:onRemove:)` in `design-system/molecules/attachment.swift`.
+
+Component page: [Attachment](./components/attachment/README.md)
+
+#### Attachment preview
+
+A host-supplied, transient file preview. Tier 1, a single molecule. The component never reads files.
+
+**Anatomy.** A `preview` slot 160 by 96 points on the theme surface with a 6 point corner radius, a `title` slot in 13 point ink limited to two lines, a `detail` slot in muted 12 point ink limited to one line, and an optional `remove` slot with a 20 point x button, all on a 160 point wide card with a 9 point corner radius.
+
+**Variants and sizes.** One size, 160 points wide. `showsPreview` false hides the preview area, and `preview` takes a host-drawn image, falling back to the icon glyph at 28 points.
+
+**States.** Rest, hover and pressed on the remove button when present, and focused with the shared focus ring.
+
+**Keyboard and accessibility.** The preview area is hidden from VoiceOver. The remove button announces Remove <title>.
+
+**Usage.**
+
+- Use `TranscriberAttachmentPreview` for a transient preview above the composer.
+- Supply the image and the removal action. The component never touches the file system.
+
+Swift: `TranscriberAttachmentPreview(title:detail:icon:preview:showsPreview:onRemove:)` in `design-system/molecules/attachment-preview.swift`.
+
+Component page: [Attachment preview](./components/attachment-preview/README.md)
+
+#### Tool
+
+A native disclosure card for a real tool invocation. Tier 1, a single molecule. The host owns execution, redaction and truncation of potentially sensitive or large input and output.
+
+**Anatomy.** A `trigger` slot with a 14 point wrench glyph, the title in 12 point medium and a `state` slot pairing the shared state dot with its 11 point label, and `input`, `output` and `error` slots drawn as monospaced selectable 12 point sections inside the expanded card, on the theme surface with a 10 point corner radius and a hairline border.
+
+**Variants and sizes.** One axis, `state`, with five values: `pending`, `running`, `completed`, `failed` and `cancelled`, labelled Pending, Running, Completed, Failed and Cancelled. Empty sections draw nothing.
+
+**States.** Collapsed and expanded across the five state values. The running dot takes the accent ink and the failed dot red.
+
+**Keyboard and accessibility.** The trigger combines title and state into one element. Each section is selectable text. Keep the view identity stable so manual expansion survives updates.
+
+**Usage.**
+
+- Use `TranscriberTool` for a real tool invocation in a chat answer.
+- Redact and truncate input and output before passing them, and take the state from the execution layer, never inferred from text.
+
+Swift: `TranscriberTool(title:state:input:output:error:initiallyExpanded:)` in `design-system/molecules/tool.swift`.
+
+Component page: [Tool](./components/tool/README.md)
+
+#### Markdown box
+
+A code block or a table on a raised surface with one hairline edge. Tier 1, a single organism. Wider content scrolls sideways inside the box with no scroll bar, and a fade at the trailing edge shows that more is there.
+
+**Anatomy.** One `content` slot, drawn once as it fits and once inside the scroller. The surface and the edge sit outside the scroll view, so the rounded edge stays whole while the content moves, and room as wide as the fade follows the content so the last column clears the fade at the scroll end.
+
+**Variants and sizes.** One size set by the theme. `fillsWidth` chooses a box that spans the full width, as a code block does, or hugs its content, as a table does. `surface`, `edge`, `edgeWidth`, `cornerRadius` and `fadeWidth` take the theme's values.
+
+**States.** Fitting, drawn as it is, and overflowing, drawn in the sideways scroller under the trailing fade.
+
+**Keyboard and accessibility.** The content keeps its own accessibility, and the fade overlay never takes hits.
+
+**Usage.**
+
+- Use `TranscriberMarkdownBox` for code blocks and tables inside `TranscriberMarkdownResponse`.
+- Do not rebuild the surface and scroller in a page.
+
+Swift: `TranscriberMarkdownBox(surface:edge:edgeWidth:cornerRadius:fadeWidth:fillsWidth:content:)` in `design-system/organisms/markdown-layout.swift`.
+
+Component page: [Markdown box](./components/markdown-box/README.md)
+
+#### Markdown response
+
+Native Markdown responses with headings, nested and task lists, quotes that hold any block, rules, code and GFM-style tables with aligned columns. Tier 1, a single organism.
+
+**Anatomy.** A `blocks` slot rendering the parsed document: headings by level, paragraphs, list items with bullet, number or task marks, quotes with bars, rules, code in a `TranscriberMarkdownBox` and tables on one. Spacing, fonts, indents and quote bars come from the chat theme, and a layout cache keeps the last eight documents so an unchanged answer is not parsed again.
+
+**Variants and sizes.** One size, set by the theme. `inlineContent` overrides inline attribution, so a host enforces its link policy or renders citations. Links otherwise follow the openURL environment, and the view loads no remote media.
+
+**States.** One rest state per block. A streamed answer parses once per new piece of text, since each piece makes a new document.
+
+**Keyboard and accessibility.** The whole answer is selectable text. Task marks read Done or Not done as static text and stay out of the tab order. Quote bars and list marks are hidden from VoiceOver.
+
+**Usage.**
+
+- Use `TranscriberMarkdownResponse` for every Markdown answer in chat and for host notes that share the rhythm.
+- Pass `inlineContent` to strip or rewrite links, as `TranscriberReasoning` does.
+
+Swift: `TranscriberMarkdownResponse(_:inlineContent:)` in `design-system/organisms/markdown-response.swift`.
+
+Component page: [Markdown response](./components/markdown-response/README.md)
 
 #### Floating surface references
 

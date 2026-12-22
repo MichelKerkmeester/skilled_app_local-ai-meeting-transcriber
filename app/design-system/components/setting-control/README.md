@@ -15,9 +15,9 @@ The rendered control for one persistent setting definition. Tier 1, a single com
 - Use it in Settings, settings search, Models and Shortcuts rows for every persistent setting.
 - Use `SettingsRow` for the label and layout around it, passing `TranscriberSettingControl.availability(forSettingID:definitions:config:)` as its `availability` when the reason belongs in the label column.
 - Pass `showsUnavailableReason: false` when the row draws the same availability slots itself so they are never read twice.
-- Declare the setting once in `transcriber-settings-definitions.swift` and mark a language definition with `presentation: .languageMenu`.
+- Declare the setting once in `settings-definitions.swift` and mark a language definition with `presentation: .languageMenu`.
 
-Swift: `TranscriberSettingControl(controller:id:allowedChoiceIDs:onShortcutCapture:showsUnavailableReason:)` in `transcriber-setting-control.swift`.
+Swift: `TranscriberSettingControl(controller:id:allowedChoiceIDs:onShortcutCapture:showsUnavailableReason:)` in `setting-control.swift`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `TranscriberSettingControl(controller:id:allowedChoiceIDs:onShortcutCaptu
 
 ## Source
 
-- [`transcriber-setting-control.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-setting-control.swift)
+- [`setting-control.swift`](../../../native/sources/native-app/design-system/organisms/setting-control.swift)

@@ -16,7 +16,7 @@ A glyph and a title set as one label from a shared control size. Tier 1, a singl
 - Use `.labelStyle(.transcriberIconLabel(size:))` rather than per-site glyph frames.
 - Use `TranscriberIconButtonStyle` for an icon-only action.
 
-Swift: `TranscriberIconLabelStyle(size:spacing:showsTitle:)` in `design-system/atoms/transcriber-icon-button.swift`.
+Swift: `TranscriberIconLabelStyle(size:spacing:showsTitle:)` in `design-system/atoms/icon-button.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberIconLabelStyle(size:spacing:showsTitle:)` in `design-system/a
 
 ## Source
 
-- [`transcriber-icon-button.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-icon-button.swift)
+- [`icon-button.swift`](../../../native/sources/native-app/design-system/atoms/icon-button.swift)

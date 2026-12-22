@@ -80,46 +80,46 @@ An empty People page shows the shared borderless `TranscriberEmptyState` with "N
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 52: PeopleView draws the search bar with its scope and sort chips, the table, the panel and the dialogs, and publishes the action bar |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 290: table draws the header, the pinned and the named groups, the rows and the folded meetings |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 600: commit saves an edited name through the store or says why it cannot |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 749: play plays or stops the selected row's voice on Space or its play button |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 799: toggleFold folds a person's meetings out or in |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 838: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 1073: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 1178: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
-| `transcriber-native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the empty People starting points, unnamed meeting route, hidden chips and keyboard focus contract |
-| `transcriber-native/sources/transcriber-native-app/people-table-layout.swift` | Shared | line 60: PeopleTable holds the columns and the order they give way in, the sort, the cell words and the keys |
-| `transcriber-native/sources/transcriber-native-app/people-table-layout.swift` | Shared | line 30: PeopleSort is the column and direction, kept per page in the user defaults |
-| `transcriber-native/sources/transcriber-native-app/people-table.swift` | Handler | line 54: PeopleTableRow draws a person's row with the fold triangle, the name field or its Contacts lock, and every field |
-| `transcriber-native/sources/transcriber-native-app/people-table.swift` | Handler | line 160: PeopleVoiceCell draws the play button, the sample bars and the sample count |
-| `transcriber-native/sources/transcriber-native-app/people-table.swift` | Handler | line 249: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
-| `transcriber-native/sources/transcriber-native-app/people-list-layout.swift` | Shared | line 66: PeopleListLogic builds the sections and filters them by search and scope |
-| `transcriber-native/sources/transcriber-native-app/people-list-layout.swift` | Shared | line 13: PeopleShortcuts names the keys the table answers itself |
-| `transcriber-native/sources/transcriber-native-app/people-view-model.swift` | Shared | line 103: PeopleViewModel reads the people with their email, source and meeting counts and the unnamed voices, folds out meetings, finds the sample a row plays, and renames and merges |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-editable-table.swift` | Shared | The shared header, sort chip, text cell, group line, disclosure triangle and folded-out row the table is built from |
-| `transcriber-native/sources/transcriber-native-app/person-voice-detail-view.swift` | Handler | line 78: ForgetAllVoicesButton holds the "Forget all voices" control and its confirmation |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1224: meetingCountsByPerson counts the meetings of each person |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1304: meetingPersonFacts reads the first email address and the strongest source of every person, read only |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 334: MeetingPersonEmail checks a typed address and names the hand-set identifier |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1244: lastMeetingStartByPerson reads the newest meeting of each person by every route |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1339: setManualEmail stores, replaces or clears the hand-set email of a person |
-| `transcriber-native/sources/transcriber-native-app/people-view.swift` | Handler | line 673: commitEmail saves a typed email or keeps the field open with the format error |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1369: renamePerson stores a new name and refuses an empty, taken or Contacts name |
-| `transcriber-native/sources/transcriber-native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder keeps the saved order that decides where "People" sits |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 823: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
-| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Routes the "People" destination to `PeopleView` and draws its action bar |
+| `native/sources/native-app/people-view.swift` | Handler | line 52: PeopleView draws the search bar with its scope and sort chips, the table, the panel and the dialogs, and publishes the action bar |
+| `native/sources/native-app/people-view.swift` | Handler | line 290: table draws the header, the pinned and the named groups, the rows and the folded meetings |
+| `native/sources/native-app/people-view.swift` | Handler | line 600: commit saves an edited name through the store or says why it cannot |
+| `native/sources/native-app/people-view.swift` | Handler | line 749: play plays or stops the selected row's voice on Space or its play button |
+| `native/sources/native-app/people-view.swift` | Handler | line 799: toggleFold folds a person's meetings out or in |
+| `native/sources/native-app/people-view.swift` | Handler | line 838: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
+| `native/sources/native-app/people-view.swift` | Handler | line 1073: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
+| `native/sources/native-app/people-view.swift` | Handler | line 1178: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
+| `native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the empty People starting points, unnamed meeting route, hidden chips and keyboard focus contract |
+| `native/sources/native-app/people-table-layout.swift` | Shared | line 60: PeopleTable holds the columns and the order they give way in, the sort, the cell words and the keys |
+| `native/sources/native-app/people-table-layout.swift` | Shared | line 30: PeopleSort is the column and direction, kept per page in the user defaults |
+| `native/sources/native-app/people-table.swift` | Handler | line 54: PeopleTableRow draws a person's row with the fold triangle, the name field or its Contacts lock, and every field |
+| `native/sources/native-app/people-table.swift` | Handler | line 160: PeopleVoiceCell draws the play button, the sample bars and the sample count |
+| `native/sources/native-app/people-table.swift` | Handler | line 249: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
+| `native/sources/native-app/people-list-layout.swift` | Shared | line 66: PeopleListLogic builds the sections and filters them by search and scope |
+| `native/sources/native-app/people-list-layout.swift` | Shared | line 13: PeopleShortcuts names the keys the table answers itself |
+| `native/sources/native-app/people-view-model.swift` | Shared | line 103: PeopleViewModel reads the people with their email, source and meeting counts and the unnamed voices, folds out meetings, finds the sample a row plays, and renames and merges |
+| `native/sources/native-app/design-system/organisms/editable-table.swift` | Shared | The shared header, sort chip, text cell, group line, disclosure triangle and folded-out row the table is built from |
+| `native/sources/native-app/person-voice-detail-view.swift` | Handler | line 78: ForgetAllVoicesButton holds the "Forget all voices" control and its confirmation |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1224: meetingCountsByPerson counts the meetings of each person |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1304: meetingPersonFacts reads the first email address and the strongest source of every person, read only |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 334: MeetingPersonEmail checks a typed address and names the hand-set identifier |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1244: lastMeetingStartByPerson reads the newest meeting of each person by every route |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1339: setManualEmail stores, replaces or clears the hand-set email of a person |
+| `native/sources/native-app/people-view.swift` | Handler | line 673: commitEmail saves a typed email or keeps the field open with the format error |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1369: renamePerson stores a new name and refuses an empty, taken or Contacts name |
+| `native/sources/native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder keeps the saved order that decides where "People" sits |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 823: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Routes the "People" destination to `PeopleView` and draws its action bar |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/people-table-tests.swift` | Automated test | Checks every column's sort both ways, the empty email last, the unnamed voices pinned above the sort, the header clicks, the kept sort, the name commit and revert, Return, Space and the side arrows, Tab over the names, the columns a narrow window drops, the email search, the cell words, and the email and source read of each person |
-| `transcriber-native/tests/transcriber-tests/people-list-layout-tests.swift` | Automated test | Checks the two sections, unnamed first, the scope, the search, the bar words, Return and the first selection, the keys against the app menu, the bottom edge, the meeting counts, the rename rules and the model's rename and merge |
-| `transcriber-native/tests/transcriber-tests/action-bar-header-tests.swift` | Automated test | Checks that the action bar heads the page with the smaller title and that the panel drops from it |
-| `transcriber-native/tests/transcriber-tests/people-view-model-tests.swift` | Automated test | Checks the people list with its sample counts, an unnamed voice row, a forgotten voice, the calibration summary and that each switch writes the same config field as Settings |
-| `transcriber-native/tests/transcriber-tests/people-sidebar-order-tests.swift` | Automated test | Checks that "People" sits between "Meetings" and "Chat", that an older saved order gains it at the end and that it moves like any other destination |
-| `transcriber-native/tests/transcriber-tests/speaker-people-page-tests.swift` | Automated test | Checks the failed first read, the sample read error that clears on a new selection, the 20 row limit on unnamed voices, a failed forget that keeps the selection, and a failed forget that keeps the calibration summary |
+| `native/tests/transcriber-tests/people-table-tests.swift` | Automated test | Checks every column's sort both ways, the empty email last, the unnamed voices pinned above the sort, the header clicks, the kept sort, the name commit and revert, Return, Space and the side arrows, Tab over the names, the columns a narrow window drops, the email search, the cell words, and the email and source read of each person |
+| `native/tests/transcriber-tests/people-list-layout-tests.swift` | Automated test | Checks the two sections, unnamed first, the scope, the search, the bar words, Return and the first selection, the keys against the app menu, the bottom edge, the meeting counts, the rename rules and the model's rename and merge |
+| `native/tests/transcriber-tests/action-bar-header-tests.swift` | Automated test | Checks that the action bar heads the page with the smaller title and that the panel drops from it |
+| `native/tests/transcriber-tests/people-view-model-tests.swift` | Automated test | Checks the people list with its sample counts, an unnamed voice row, a forgotten voice, the calibration summary and that each switch writes the same config field as Settings |
+| `native/tests/transcriber-tests/people-sidebar-order-tests.swift` | Automated test | Checks that "People" sits between "Meetings" and "Chat", that an older saved order gains it at the end and that it moves like any other destination |
+| `native/tests/transcriber-tests/speaker-people-page-tests.swift` | Automated test | Checks the failed first read, the sample read error that clears on a new selection, the 20 row limit on unnamed voices, a failed forget that keeps the selection, and a failed forget that keeps the calibration summary |
 
 ---
 

@@ -42,19 +42,19 @@ The Appearance settings pane shows a "Meeting countdown audio" row once `maraude
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/marauders-map-detector.swift` | Shared | line 9: MaraudersMapDetector matches the activation phrase in dictation text |
-| `transcriber-native/sources/transcriber-native-app/marauders-map-countdown-controller.swift` | Shared | Runs the poll, the clip playback and the one second countdown |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | Unlocks the feature, feeds the next meeting and resets it |
-| `transcriber-native/sources/transcriber-native-app/sound-controller.swift` | Shared | Holds the preset clips and plays or imports the audio |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Renders the audio row, the preview button and the reset button |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Defines the `marauders_audio` setting for the shared catalog |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | Stores the unlock flag, the clip ID and the custom path in the config |
+| `native/sources/native-app/marauders-map-detector.swift` | Shared | line 9: MaraudersMapDetector matches the activation phrase in dictation text |
+| `native/sources/native-app/marauders-map-countdown-controller.swift` | Shared | Runs the poll, the clip playback and the one second countdown |
+| `native/sources/native-app/controller.swift` | Handler | Unlocks the feature, feeds the next meeting and resets it |
+| `native/sources/native-app/sound-controller.swift` | Shared | Holds the preset clips and plays or imports the audio |
+| `native/sources/native-app/settings-view.swift` | Handler | Renders the audio row, the preview button and the reset button |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Defines the `marauders_audio` setting for the shared catalog |
+| `native/sources/native-app/models.swift` | Shared | Stores the unlock flag, the clip ID and the custom path in the config |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/dictation-app-formatting-tests.swift` | Automated test | Expects `maraudersMapUnlocked` to be set after the spoken phrase |
+| `native/tests/transcriber-tests/dictation-app-formatting-tests.swift` | Automated test | Expects `maraudersMapUnlocked` to be set after the spoken phrase |
 
 ---
 

@@ -21,7 +21,7 @@ A caller reads it to find a dictation ID before a detailed read. The rows carry 
 
 ## 2. HOW IT WORKS
 
-The `list` subcommand takes `--limit`, which defaults to 10. A value of zero or less fails with "--limit must be greater than zero." When no database exists at the resolved path, the command returns an empty `data` array with the warning "No transcriber database exists at the resolved path." and reads no dictation rows.
+The `list` subcommand takes `--limit`, which defaults to 10. A value of zero or less fails with "--limit must be greater than zero." When no database exists at the resolved path, the command returns an empty `data` array with the warning "No Skilled Transcriber database exists at the resolved path." and reads no dictation rows.
 
 Otherwise `recentDictations` selects non-deleted rows ordered by `timestamp` and `id` descending. `DictationListRow` keeps `id`, `timestamp`, `durationSeconds`, `wordCount` and `appContext`. It drops `rawText`, `source` and the target app fields.
 
@@ -35,15 +35,15 @@ The global `--db-path` and `--support-dir` options choose the database. `TRANSCR
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 841: DictationsListCommand declares the subcommand, the limit option and the response rows |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 1234: recentDictations reads the most recent dictation records |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 857: DictationsListCommand declares the subcommand, the limit option and the response rows |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 1234: recentDictations reads the most recent dictation records |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/transcriber-cli-tests.swift` | Automated test | Checks that `DictationListRow` omits target app metadata from the encoded payload |
-| `transcriber-native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Exercises `recentDictations` ordering, limits and origin filters |
+| `native/tests/transcriber-tests/cli-tests.swift` | Automated test | Checks that `DictationListRow` omits target app metadata from the encoded payload |
+| `native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Exercises `recentDictations` ordering, limits and origin filters |
 
 ---
 

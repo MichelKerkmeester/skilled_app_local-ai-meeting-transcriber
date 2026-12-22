@@ -16,7 +16,7 @@ The trigger button that opens a Menu panel from a chip, a filter or a bar action
 - Use `TranscriberMenuButton` for a plain text pull-down with a chevron and `TranscriberPopUpButton` for a closed choice control.
 - Render a scope chip inside it rather than using a bare chip label as a click target.
 
-Swift: `TranscriberPanelButton(title:sections:kind:label:)` in `transcriber-item-context-menu.swift`.
+Swift: `TranscriberPanelButton(title:sections:kind:label:)` in `item-context-menu.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberPanelButton(title:sections:kind:label:)` in `transcriber-item
 
 ## Source
 
-- [`transcriber-item-context-menu.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift)
+- [`item-context-menu.swift`](../../../native/sources/native-app/design-system/organisms/item-context-menu.swift)

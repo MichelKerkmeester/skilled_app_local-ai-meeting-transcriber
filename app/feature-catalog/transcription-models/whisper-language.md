@@ -35,17 +35,17 @@ When a decode starts, `makeDecodeOptions` asks `preferenceForLoadedModel` for th
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2148: whisperLanguage stores the chosen code in the config |
-| `transcriber-native/sources/transcriber-native-app/whisper-cpp-backend.swift` | Shared | line 135: makeDecodeOptions turns the choice into WhisperKit decode options |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Registers the "Whisper language" setting and its choices |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 1410: whisperLanguageMenu limits the control to the languages the loaded model can decode |
+| `native/sources/native-app/models.swift` | Shared | line 2146: whisperLanguage stores the chosen code in the config |
+| `native/sources/native-app/whisper-cpp-backend.swift` | Shared | line 135: makeDecodeOptions turns the choice into WhisperKit decode options |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Registers the "Whisper language" setting and its choices |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1410: whisperLanguageMenu limits the control to the languages the loaded model can decode |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks which models offer the setting and that the decode options carry the pinned code |
-| `transcriber-native/tests/transcriber-tests/computer-use-settings-tests.swift` | Automated test | Checks that the `whisper_language` setting lists every `WhisperKitLanguage` case |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks which models offer the setting and that the decode options carry the pinned code |
+| `native/tests/transcriber-tests/computer-use-settings-tests.swift` | Automated test | Checks that the `whisper_language` setting lists every `WhisperKitLanguage` case |
 
 ---
 

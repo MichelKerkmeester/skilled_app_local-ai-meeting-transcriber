@@ -2,7 +2,7 @@
 
 The persistent formatting toolbar above the always-editable notes document. It keeps Undo, Redo, block type, marks, block commands, Insert timestamp, Improve and Ask visible. At the narrow 624 point column the hidden block commands move into the More formatting panel.
 
-Tier 2, a data-driven Root over `NotesToolbarModel` in `design-system/organisms/transcriber-notes-toolbar.swift`. Follows the component references named in the approved design notes.
+Tier 2, a data-driven Root over `NotesToolbarModel` in `design-system/organisms/notes-toolbar.swift`. Follows the component references named in the approved design notes.
 
 **Anatomy.** The persistent formatting toolbar above the always-editable notes document. It keeps Undo, Redo, block type, marks, block commands, Insert timestamp, Improve and Ask visible. At the narrow 624 point column the hidden block commands move into the More formatting panel. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
 
@@ -26,4 +26,4 @@ Tier 2, a data-driven Root over `NotesToolbarModel` in `design-system/organisms/
 
 ## Source
 
-- [`transcriber-notes-toolbar.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-notes-toolbar.swift)
+- [`notes-toolbar.swift`](../../../native/sources/native-app/design-system/organisms/notes-toolbar.swift)

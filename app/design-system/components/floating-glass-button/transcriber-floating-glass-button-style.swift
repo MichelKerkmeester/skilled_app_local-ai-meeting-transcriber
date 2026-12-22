@@ -1,1 +1,0 @@
-../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-floating-glass-button-style.swift

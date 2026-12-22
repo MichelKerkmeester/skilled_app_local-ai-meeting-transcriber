@@ -35,14 +35,14 @@ The rows come from `TranscriberHistoryTask.catalog`, which holds the built-in ta
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/history-command.swift` | Handler | line 84: SkillsList declares the command and the preference lookup |
-| `transcriber-native/sources/transcriber-core/transcriber-history-skill.swift` | Shared | Declares the built-in tasks and builds the catalog that adds the meeting templates |
+| `native/sources/transcriber-cli/history-command.swift` | Handler | line 84: SkillsList declares the command and the preference lookup |
+| `native/sources/transcriber-core/history-skill.swift` | Shared | Declares the built-in tasks and builds the catalog that adds the meeting templates |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/transcriber-history-skill-tests.swift` | Automated test | Checks the task catalog and that the spec payload lists the skills commands |
+| `native/tests/transcriber-tests/history-skill-tests.swift` | Automated test | Checks the task catalog and that the spec payload lists the skills commands |
 
 ---
 

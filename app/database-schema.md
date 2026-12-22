@@ -32,9 +32,9 @@ This document is the contributor and coding-agent map of Skilled Transcriber's l
 
 ### Key Sources
 
-- [`DictationStore.migrateIfNeeded()`](transcriber-native/sources/transcriber-core/dictation-store.swift): creates the schema and runs migrations.
-- [`MeetingChatSQL`](transcriber-native/sources/transcriber-core/meeting-chat-sql.swift): chat tables, triggers and deletion invariants.
-- [`MeetingVideoStore`](transcriber-native/sources/transcriber-core/meeting-video-store.swift): local meeting video rows and cleanup.
+- [`DictationStore.migrateIfNeeded()`](native/sources/transcriber-core/dictation-store.swift): creates the schema and runs migrations.
+- [`MeetingChatSQL`](native/sources/transcriber-core/meeting-chat-sql.swift): chat tables, triggers and deletion invariants.
+- [`MeetingVideoStore`](native/sources/transcriber-core/meeting-video-store.swift): local meeting video rows and cleanup.
 
 Retrieval initializes its FTS index lazily, and `importGranola` creates import provenance on demand. Update this guide whenever these schemas change.
 
@@ -45,7 +45,7 @@ Retrieval initializes its FTS index lazily, and `importGranola` creates import p
 The database filename is `transcriber.db` inside the active app's Application
 Support directory. Common locations are:
 
-- Stable: `~/Library/Application Support/Transcriber/transcriber.db`
+- Stable: `~/Library/Application Support/Skilled Transcriber/transcriber.db`
 - Default development app: `~/Library/Application Support/TranscriberDev/transcriber.db`
 - Fixed development lanes: `TranscriberDevA`, `TranscriberDevB`, or `TranscriberDevC` in the
   corresponding Application Support directory
@@ -166,7 +166,7 @@ leaves the legacy copy intact for retry; new secret saves never fall back to
 plaintext. Existing valid Keychain data takes precedence over stale files.
 Credential writes fail visibly rather than silently losing a new key. These
 credentials are local-only, not SQLite rows, CloudKit fields, chat exports or
-telemetry. See [credential storage](../references/app/credential-storage.md).
+telemetry. See [credential storage](../sk-cli--skilled-transcriber/references/app/credential-storage.md).
 Failed config credential reads leave the stored item unmodified: an existing
 item must be successfully hydrated before a later save may replace or clear it.
 Observer reads cannot hydrate the owner's save baseline. The standalone CLI reads stored
@@ -234,7 +234,7 @@ discard, or history clearing; no automatic expiry is implied.
 
 ### Appearance preferences outside SQLite
 
-transcriber is always dark. An older configuration may still carry `dark_mode`,
+Skilled Transcriber is always dark. An older configuration may still carry `dark_mode`,
 `follow_system_appearance` or `ultra_dark_appearance`; the decoder ignores
 them and the next save drops them. An older build that reads a newer config
 finds no `dark_mode` and falls back to its default, Dark. Nothing about
@@ -242,13 +242,13 @@ appearance is synced.
 
 ### Model license acknowledgements outside SQLite
 
-`MedASRLicense` owns `~/Library/Application Support/Transcriber/ModelLicenses/medasr.json`,
+`MedASRLicense` owns `~/Library/Application Support/Skilled Transcriber/ModelLicenses/medasr.json`,
 a per-Mac-user record shared by the app and CLI, including dev lanes. It contains
 only a terms `version` and an ISO-8601 `acceptedAt` date. Missing, malformed or
 unrecognized versions require explicit acceptance again. Removing model weights
 preserves this acknowledgement. It is local-only and does not enter SQLite,
 CloudKit, telemetry, transcripts or exports. Complete terms ship as resources;
-see [MedASR setup](../references/app/medasr.md).
+see [MedASR setup](../sk-cli--skilled-transcriber/references/app/medasr.md).
 
 ---
 
@@ -491,7 +491,7 @@ There are no new SQLite columns, sync fields, telemetry or exported tool payload
 
 A thread is independent of a meeting: one meeting can have multiple chats, and a
 chat can use multiple meetings. All chat tables are local-only. The full harness
-and context-budget policy is documented in [meeting chat architecture](../references/app/meeting-chat-architecture.md).
+and context-budget policy is documented in [meeting chat architecture](../sk-cli--skilled-transcriber/references/app/meeting-chat-architecture.md).
 
 | Table | Purpose and constraints |
 |---|---|

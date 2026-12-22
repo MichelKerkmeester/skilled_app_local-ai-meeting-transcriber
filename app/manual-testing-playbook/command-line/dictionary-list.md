@@ -19,7 +19,7 @@ This scenario checks that list returns the words of a lane dictionary with the D
 Needs: none
 
 Preconditions:
-- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Transcriber. Use a lane such as `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Transcriber, and its own dictionary.
+- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Skilled Transcriber. Use a lane such as `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber, and its own dictionary.
 - In one Terminal window, `S` holds the path of that lane folder. Type `S=`, drag the lane folder from Finder into the window and press Return. Every `transcriber-cli` step carries `--support-dir "$S"`, and no step runs without it.
 - `transcriber-cli dictionary --help` lists `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, so the installed tool has the dictionary commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
@@ -28,7 +28,7 @@ Preconditions:
 - Feature ID: MUE-234
 - Feature Name: List dictionary words
 - Scenario Objective: The three invented words come back with the tag filter in the screen's order and count label, each other filter and sort gives the screen's rows, an unknown tag is dropped with a warning, a tag typed with other case and spaces still names its tag, and the bad limit, the missing folder, the blank tag and the unknown flag are refused with their own exit status.
-- Exact Prompt: `I want to see the words in my transcriber dictionary from the command line, filtered and sorted the way the Dictionary screen does it.`
+- Exact Prompt: `I want to see the words in my Skilled Transcriber dictionary from the command line, filtered and sorted the way the Dictionary screen does it.`
 
 ### Exact Command Sequence
 
@@ -54,8 +54,8 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Transcriber.
-- Step 2: exit status 0 and `countLabel` reads your start total. `dictionaryState` is `stored`, or, when the lane never stored a word, `absentKey` with `usesBuiltInDefault` set to `true`, the one word `transcriber` and a line in `meta.warnings` that these are Transcriber's built-in default words.
+- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
+- Step 2: exit status 0 and `countLabel` reads your start total. `dictionaryState` is `stored`, or, when the lane never stored a word, `absentKey` with `usesBuiltInDefault` set to `true`, the one word `Skilled Transcriber` and a line in `meta.warnings` that these are Skilled Transcriber's built-in default words.
 - Step 3: exit status 0, `dryRun` is `true`, `changed` is `true`, `written` is `false` and there is no `backupPath`. `added` lists `Caivex` and `Plinthwick`, each with `thresholdPercent` 90 and `tags` holding `lantern`.
 - Step 4: exit status 0, `written` is `true`, `verified` is `true` and `backupPath` names a `config-backup-<yyyy-MM-dd-HHmmss>.json` file in the lane folder.
 - Step 5: exit status 0, `dryRun` is `true` and `added` lists `Zentrabox` with `replacement` `Zentrabox` and `thresholdPercent` 75.

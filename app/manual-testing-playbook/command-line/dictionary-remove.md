@@ -19,7 +19,7 @@ This scenario checks that remove takes words out of a lane dictionary by id and 
 Needs: none
 
 Preconditions:
-- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Transcriber. Use a lane such as `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Transcriber, and its own dictionary.
+- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Skilled Transcriber. Use a lane such as `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber, and its own dictionary.
 - In one Terminal window, `S` holds the path of that lane folder. Type `S=`, drag the lane folder from Finder into the window and press Return. Every `transcriber-cli` step carries `--support-dir "$S"`, and no step runs without it.
 - `transcriber-cli dictionary --help` lists `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, so the installed tool has the dictionary commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
@@ -29,7 +29,7 @@ Preconditions:
 - Feature ID: MUE-238
 - Feature Name: Remove dictionary words
 - Scenario Objective: The dry run predicts the removal of `Zentrabox` and `Plinthwick` and writes nothing, the write leaves `Caivex` alone with `verified` set to `true` and a dated backup, the open lane app drops both rows, the unknown word fails with `not_found` and exit status 3, a call without a word fails with `invalid_input` and exit status 4, and an add brings both words back.
-- Exact Prompt: `I want to remove words from my transcriber dictionary from the command line and know I can get them back.`
+- Exact Prompt: `I want to remove words from my Skilled Transcriber dictionary from the command line and know I can get them back.`
 
 ### Exact Command Sequence
 
@@ -49,7 +49,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Transcriber.
+- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 3: exit status 0, `written` is `true` and `verified` is `true`.
 - Step 4: exit status 0, `dryRun` is `true`, `changed` is `true`, `written` is `false` and there is no `backupPath` and no `verified`. `removed` lists `Plinthwick` and `Zentrabox`, and `after` still holds `Caivex`.
 - Step 5: exit status 0 and `word.id` is the id from step 3, so the dry run removed nothing.

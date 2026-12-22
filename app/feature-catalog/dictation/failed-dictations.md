@@ -35,18 +35,18 @@ The section is titled "Recordings to recover". It explains that failed recording
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/failed-dictations-view.swift` | Handler | line 7: FailedDictationsView lists each recovery with retry, discard and audio controls |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `retryFailedDictation`, `discardFailedDictation` and `cancelDictationRecovery` run the recovery actions |
-| `transcriber-native/sources/transcriber-native-app/dictation-recovery-store.swift` | Shared | `DictationRecoveryStore` saves, lists and removes recovery folders and `DictationRecoveryRetry` runs a retry |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | `failedDictations` and `recoveringDictationID` hold the visible recovery state |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | `insertRecoveredDictation` writes recovered text into history |
+| `native/sources/native-app/failed-dictations-view.swift` | Handler | line 7: FailedDictationsView lists each recovery with retry, discard and audio controls |
+| `native/sources/native-app/controller.swift` | Handler | `retryFailedDictation`, `discardFailedDictation` and `cancelDictationRecovery` run the recovery actions |
+| `native/sources/native-app/dictation-recovery-store.swift` | Shared | `DictationRecoveryStore` saves, lists and removes recovery folders and `DictationRecoveryRetry` runs a retry |
+| `native/sources/native-app/app-state.swift` | Shared | `failedDictations` and `recoveringDictationID` hold the visible recovery state |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | `insertRecoveredDictation` writes recovered text into history |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/dictation-recovery-tests.swift` | Automated test | Covers saving, listing, partial transcripts and the failure policy |
-| `transcriber-native/tests/transcriber-tests/dictation-streaming-recovery-integration-tests.swift` | Automated test | Checks that an incomplete stream creates a recovery and that a retry saves text and removes it |
+| `native/tests/transcriber-tests/dictation-recovery-tests.swift` | Automated test | Covers saving, listing, partial transcripts and the failure policy |
+| `native/tests/transcriber-tests/dictation-streaming-recovery-integration-tests.swift` | Automated test | Checks that an incomplete stream creates a recovery and that a retry saves text and removes it |
 
 ---
 

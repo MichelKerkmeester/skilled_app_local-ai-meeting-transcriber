@@ -16,7 +16,7 @@ The pinned line above the model picker results: the model the surface uses now s
 - Use `TranscriberActionSection` titles for provider group headings and keep this header for the current model only.
 - Do not add a page-local copy of the pinned header, and do not place a menu row in it.
 
-Swift: `TranscriberModelPickerHeader(label:name:)` in `design-system/molecules/transcriber-model-picker-header.swift`.
+Swift: `TranscriberModelPickerHeader(label:name:)` in `design-system/molecules/model-picker-header.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberModelPickerHeader(label:name:)` in `design-system/molecules/t
 
 ## Source
 
-- [`transcriber-model-picker-header.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-model-picker-header.swift)
+- [`model-picker-header.swift`](../../../native/sources/native-app/design-system/molecules/model-picker-header.swift)

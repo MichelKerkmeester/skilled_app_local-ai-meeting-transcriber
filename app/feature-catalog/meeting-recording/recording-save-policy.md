@@ -35,18 +35,18 @@ A keep answer reaches `persistTemporaryRecordingAsync`. That function checks the
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2178: meetingRecordingSavePolicy stores the choice and defaults to never |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | line 148: settingsDefinitions declares the "Save meeting recordings" menu |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10431: shouldRetainMeetingRecording maps the policy and the file state to a keep or discard answer |
-| `transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Handler | line 1578: setupRetainedRecordingWriterIfNeeded opens the retained track only when the policy is not never |
-| `transcriber-native/sources/transcriber-native-app/meeting-recording-writer.swift` | Shared | line 201: persistTemporaryRecordingAsync validates the temporary audio and writes the recording file |
+| `native/sources/native-app/models.swift` | Shared | line 2176: meetingRecordingSavePolicy stores the choice and defaults to never |
+| `native/sources/native-app/settings-definitions.swift` | Handler | line 148: settingsDefinitions declares the "Save meeting recordings" menu |
+| `native/sources/native-app/controller.swift` | Handler | line 11036: shouldRetainMeetingRecording maps the policy and the file state to a keep or discard answer |
+| `native/sources/native-app/meeting-session.swift` | Handler | line 1578: setupRetainedRecordingWriterIfNeeded opens the retained track only when the policy is not never |
+| `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 201: persistTemporaryRecordingAsync validates the temporary audio and writes the recording file |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Calls `shouldRetainMeetingRecording` for the `prompt` and `never` policies and sets `meetingRecordingSavePolicy` before a stop |
-| `transcriber-native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the default of `meetingRecordingSavePolicy` and its round trip through the stored config |
+| `native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Calls `shouldRetainMeetingRecording` for the `prompt` and `never` policies and sets `meetingRecordingSavePolicy` before a stop |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks the default of `meetingRecordingSavePolicy` and its round trip through the stored config |
 
 ---
 

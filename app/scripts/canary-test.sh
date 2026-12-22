@@ -7,7 +7,7 @@ set -euo pipefail
 
 # Builds and launches an isolated "TranscriberCanary" app for Canary CoreML testing.
 #
-# - Separate bundle ID (com.transcriber.canary)
+# - Separate bundle ID (com.skilled.transcriber.canary)
 # - Separate support directory (~/Library/Application Support/TranscriberCanary/)
 # - Optional onboarding reset / clean wipe
 # - Optional local model seeding from the sibling stt-quantize-coreml repo
@@ -162,9 +162,10 @@ configure_postproc_override
 
 log "Building TranscriberCanary (debug, signed)..."
 TRANSCRIBER_APP_NAME=TranscriberCanary \
-TRANSCRIBER_BUNDLE_ID=com.transcriber.canary \
+TRANSCRIBER_BUNDLE_ID=com.skilled.transcriber.canary \
+TRANSCRIBER_EXECUTABLE_NAME=TranscriberCanary \
 TRANSCRIBER_SUPPORT_DIR_NAME=TranscriberCanary \
-TRANSCRIBER_DISPLAY_NAME="TranscriberCanary" \
+TRANSCRIBER_DISPLAY_NAME="transcriberCanary" \
 TRANSCRIBER_SPARKLE_FEED_URL="" \
 "$ROOT/scripts/build_native_app.sh" debug
 

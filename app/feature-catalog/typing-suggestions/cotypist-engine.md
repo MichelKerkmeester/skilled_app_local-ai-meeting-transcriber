@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Cotypist runs a local base model on this Mac to continue the text before the caret, with a prompt cache that survives between keystrokes.
 
-The model runs inside Transcriber rather than in the input method, so the helper that handles keys holds no weights. The user meets the choice under "Model" in the "Cotypist" section of Settings.
+The model runs inside Skilled Transcriber rather than in the input method, so the helper that handles keys holds no weights. The user meets the choice under "Model" in the "Cotypist" section of Settings.
 
 ---
 
@@ -43,17 +43,17 @@ When the user paused inside a word the request carries the half-typed word as `h
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/cotypist-engine.swift` | Shared | line 162: CotypistEngine loads the model and generates the continuation |
-| `transcriber-native/sources/transcriber-native-app/cotypist-service.swift` | Handler | Keeps one engine per model, warms it and drops it when another model is selected |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | Holds `cotypistModel` and `cotypistFrequency` in `AppConfig` |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Shows the model in use with a "Change" button |
+| `native/sources/native-app/cotypist-engine.swift` | Shared | line 163: CotypistEngine loads the model and generates the continuation |
+| `native/sources/native-app/cotypist-service.swift` | Handler | Keeps one engine per model, warms it and drops it when another model is selected |
+| `native/sources/native-app/models.swift` | Shared | Holds `cotypistModel` and `cotypistFrequency` in `AppConfig` |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the model in use with a "Change" button |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/cotypist-shaper-tests.swift` | Automated test | Checks that every model has a pinned, hashed download and that the frequency setting moves the first-word gate |
-| `transcriber-native/tests/transcriber-tests/cotypist-model-comparison-tests.swift` | Automated test | When `TRANSCRIBER_COTYPIST_COMPARISON_REPORT` is set, runs the models over a synthetic corpus, or over the dictations of `TRANSCRIBER_COTYPIST_COMPARISON_DB` |
+| `native/tests/transcriber-tests/cotypist-shaper-tests.swift` | Automated test | Checks that every model has a pinned, hashed download and that the frequency setting moves the first-word gate |
+| `native/tests/transcriber-tests/cotypist-model-comparison-tests.swift` | Automated test | When `TRANSCRIBER_COTYPIST_COMPARISON_REPORT` is set, runs the models over a synthetic corpus, or over the dictations of `TRANSCRIBER_COTYPIST_COMPARISON_DB` |
 
 ---
 

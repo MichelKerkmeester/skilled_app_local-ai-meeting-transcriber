@@ -16,7 +16,7 @@ One raised card of totals: four equal cells with a label, a large tabular value 
 - Use `TranscriberCard` for a free-form panel and `TranscriberListRow` for a ranked breakdown.
 - Pass formatted values and captions from the page's logic rather than formatting inside the strip.
 
-Swift: `TranscriberStatStrip(items:size:layout:title:titleSymbol:accessibilityLabel:)` in `design-system/molecules/transcriber-stat-strip.swift`.
+Swift: `TranscriberStatStrip(items:size:layout:title:titleSymbol:accessibilityLabel:)` in `design-system/molecules/stat-strip.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberStatStrip(items:size:layout:title:titleSymbol:accessibilityLa
 
 ## Source
 
-- [`transcriber-stat-strip.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stat-strip.swift)
+- [`stat-strip.swift`](../../../native/sources/native-app/design-system/molecules/stat-strip.swift)

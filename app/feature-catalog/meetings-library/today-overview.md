@@ -50,22 +50,22 @@ The band is the first section of the keyboard selection: active cards in time or
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meetings-today-overview.swift` | Handler | line 38: TodayOverviewLogic groups the day into recorded, live and upcoming cards and builds the count line and the day line |
-| `transcriber-native/sources/transcriber-native-app/meetings-today-overview.swift` | Handler | line 276: TodayOverviewBand draws the header, the active cards, the finished disclosure and rows, and the day line |
-| `transcriber-native/sources/transcriber-native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the footer row action and hit routing of a Today card |
-| `transcriber-native/sources/transcriber-native-app/today-card-action.swift` | Handler | line 152: StopRecordingWarning names the meeting and says the recording will be finalized before a stop |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2546: historyRows draws the Up next line from the same overview above the All meetings day groups |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1990: folderJoinNext runs the armed join or Add to meetings for the next event on Command-T |
-| `transcriber-native/sources/transcriber-native-app/today-finished-group.swift` | Handler | line 31: TodayFinishedGroupLogic splits active and finished cards, caps the expanded rows and resolves the Command-T target |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic orders active cards, the finished disclosure, expanded finished rows and the list rows and resolves Command-T |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | `visibleUpcomingCalendarEvents` holds the calendar events the band reads |
+| `native/sources/native-app/meetings-today-overview.swift` | Handler | line 38: TodayOverviewLogic groups the day into recorded, live and upcoming cards and builds the count line and the day line |
+| `native/sources/native-app/meetings-today-overview.swift` | Handler | line 276: TodayOverviewBand draws the header, the active cards, the finished disclosure and rows, and the day line |
+| `native/sources/native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the footer row action and hit routing of a Today card |
+| `native/sources/native-app/today-card-action.swift` | Handler | line 152: StopRecordingWarning names the meeting and says the recording will be finalized before a stop |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2557: historyRows draws the Up next line from the same overview above the All meetings day groups |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2001: folderJoinNext runs the armed join or Add to meetings for the next event on Command-T |
+| `native/sources/native-app/today-finished-group.swift` | Handler | line 31: TodayFinishedGroupLogic splits active and finished cards, caps the expanded rows and resolves the Command-T target |
+| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic orders active cards, the finished disclosure, expanded finished rows and the list rows and resolves Command-T |
+| `native/sources/native-app/app-state.swift` | Shared | `visibleUpcomingCalendarEvents` holds the calendar events the band reads |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meetings-list-layout-tests.swift` | Automated test | Checks the grouping, finished status classification, active-first order, zero upcoming and seven-finished days, just-ended transition, selection order, disclosure toggle, focus return, Command-T, accessibility labels, the count line, the empty day, the day boundary at local midnight, a live recording across midnight and a busy day, the row action for every card state, the hit routing and the stop warning presenter |
-| `transcriber-native/tests/transcriber-tests/meeting-detail-chrome-tests.swift` | Automated test | Checks where the band shows: the library, a folder with a meeting today, and never during a search |
+| `native/tests/transcriber-tests/meetings-list-layout-tests.swift` | Automated test | Checks the grouping, finished status classification, active-first order, zero upcoming and seven-finished days, just-ended transition, selection order, disclosure toggle, focus return, Command-T, accessibility labels, the count line, the empty day, the day boundary at local midnight, a live recording across midnight and a busy day, the row action for every card state, the hit routing and the stop warning presenter |
+| `native/tests/transcriber-tests/meeting-detail-chrome-tests.swift` | Automated test | Checks where the band shows: the library, a folder with a meeting today, and never during a search |
 
 ---
 

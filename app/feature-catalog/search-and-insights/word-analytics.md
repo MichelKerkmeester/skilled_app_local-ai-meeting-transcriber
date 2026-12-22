@@ -32,17 +32,17 @@ The count appears in the Dictations list, the Meetings figures line and the Insi
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/dictation-word-analytics.swift` | Shared | line 50: DictationWordAnalytics declares the worker and its persisted local state |
-| `transcriber-native/sources/transcriber-native-app/telemetry-privacy.swift` | Shared | line 16: TranscriberTelemetry is a local-only no-op |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot reads the local totals, meeting type usage and first dictation for Insights |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot reads the local totals for Insights |
+| `native/sources/native-app/dictation-word-analytics.swift` | Shared | line 50: DictationWordAnalytics declares the worker and its persisted local state |
+| `native/sources/native-app/telemetry-privacy.swift` | Shared | line 16: TranscriberTelemetry is a local-only no-op |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot reads the local totals, meeting type usage and first dictation for Insights |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3471: insightsSnapshot reads the local totals for Insights |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/dictation-word-analytics-tests.swift` | Automated test | Checks baseline, daily deltas, consent changes and a corrupt checkpoint |
-| `transcriber-native/tests/transcriber-tests/insights-tests.swift` | Automated test | Checks the local Insights totals and word analysis |
+| `native/tests/transcriber-tests/dictation-word-analytics-tests.swift` | Automated test | Checks baseline, daily deltas, consent changes and a corrupt checkpoint |
+| `native/tests/transcriber-tests/insights-tests.swift` | Automated test | Checks the local Insights totals and word analysis |
 
 ---
 

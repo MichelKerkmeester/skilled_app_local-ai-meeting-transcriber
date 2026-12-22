@@ -17,7 +17,7 @@ A hover card for one person: who they are, what they share with the library and 
 - Rename speaker opens the People page's inline rename for that person, the same speaker rename path. Never fork a second rename.
 - Use `TranscriberMenuButton` for a menu that does not describe a person.
 
-Swift: `TranscriberPersonTrigger(link:triggerID:style:)` presents `TranscriberPersonCard(name:count:last:folders:)` in `transcriber-person-card.swift`, from a `TranscriberPersonLink` built over the shared people model.
+Swift: `TranscriberPersonTrigger(link:triggerID:style:)` presents `TranscriberPersonCard(name:count:last:folders:)` in `person-card.swift`, from a `TranscriberPersonLink` built over the shared people model.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `TranscriberPersonTrigger(link:triggerID:style:)` presents `TranscriberPe
 
 ## Source
 
-- [`transcriber-person-card.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-person-card.swift)
+- [`person-card.swift`](../../../native/sources/native-app/design-system/organisms/person-card.swift)

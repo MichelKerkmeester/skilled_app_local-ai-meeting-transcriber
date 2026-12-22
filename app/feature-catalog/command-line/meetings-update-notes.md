@@ -37,15 +37,15 @@ The command reads the meeting's applied speaker names and the fresh payload reso
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 567: MeetingsUpdateNotesCommand declares the command, its ID argument and its notes source options and emits a fresh payload with the meeting's applied speaker names |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 4366: updateMeetingNotes writes `formatted_notes` for the meeting row |
-| `transcriber-native/sources/transcriber-core/transcriber-paths.swift` | Shared | line 22: postDataDidChange posts the local data-change notification after the write |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 583: MeetingsUpdateNotesCommand declares the command, its ID argument and its notes source options and emits a fresh payload with the meeting's applied speaker names |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 4366: updateMeetingNotes writes `formatted_notes` for the meeting row |
+| `native/sources/transcriber-core/paths.swift` | Shared | line 46: postDataDidChange posts the local data-change notification after the write |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks that `updateMeetingNotes` changes `formattedNotes` and keeps the meeting title |
+| `native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks that `updateMeetingNotes` changes `formattedNotes` and keeps the meeting title |
 
 ---
 

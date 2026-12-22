@@ -1,6 +1,6 @@
 #### Stats line
 
-The shared Stats line family of the meetings area: the quiet figures line and the Privacy switch with its explanation and persistent note. Tier 1. Follows the app's existing Notice and Switch references, keeping the gray line under the search row. It lands `TranscriberStatsLine`, `TranscriberPrivacyControl`, `TranscriberPrivacyNote` and the pure `TranscriberPrivacyLogic` wording in `design-system/molecules/transcriber-stats-line.swift`.
+The shared Stats line family of the meetings area: the quiet figures line and the Privacy switch with its explanation and persistent note. Tier 1. Follows the app's existing Notice and Switch references, keeping the gray line under the search row. It lands `TranscriberStatsLine`, `TranscriberPrivacyControl`, `TranscriberPrivacyNote` and the pure `TranscriberPrivacyLogic` wording in `design-system/molecules/stats-line.swift`.
 
 **Anatomy.** `TranscriberStatsLine` draws the figures as one row of quiet buttons, each a value in `textPrimary` at medium weight followed by its label in `textTertiary`. `TranscriberPrivacyControl` draws the `Privacy` label with its eye-slash glyph beside the Privacy switch. `TranscriberPrivacyNote` draws the persistent explanation under the figures line while Privacy is on. `TranscriberPrivacyLogic` holds the explanation sentence and the change announcement VoiceOver hears.
 
@@ -17,7 +17,7 @@ The shared Stats line family of the meetings area: the quiet figures line and th
 - Keep `TranscriberPrivacyLogic.explanation` as the one warning that names Cotypist before toggling.
 - Never hide the Privacy explanation behind a native tooltip.
 
-Swift: `TranscriberStatsLine`, `TranscriberPrivacyControl`, `TranscriberPrivacyNote` and `TranscriberPrivacyLogic` in `design-system/molecules/transcriber-stats-line.swift`.
+Swift: `TranscriberStatsLine`, `TranscriberPrivacyControl`, `TranscriberPrivacyNote` and `TranscriberPrivacyLogic` in `design-system/molecules/stats-line.swift`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `TranscriberStatsLine`, `TranscriberPrivacyControl`, `TranscriberPrivacyN
 
 ## Source
 
-- [`transcriber-stats-line.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stats-line.swift)
+- [`stats-line.swift`](../../../native/sources/native-app/design-system/molecules/stats-line.swift)

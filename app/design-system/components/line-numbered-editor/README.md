@@ -16,7 +16,7 @@ The one line-numbered text editor of the app: a trailing-aligned gutter of line 
 - Use `TranscriberTextAreaChrome` for a plain multi-line field without line numbers.
 - Use `TranscriberNotice` above it for the error message and its repair action.
 
-Swift: `TranscriberLineNumberedEditor(text:highlightedLine:minHeight:placeholder:accessibilityLabel:focusRequest:)` and `TranscriberLineNumberedEditorLogic` in `design-system/molecules/transcriber-line-numbered-editor.swift`.
+Swift: `TranscriberLineNumberedEditor(text:highlightedLine:minHeight:placeholder:accessibilityLabel:focusRequest:)` and `TranscriberLineNumberedEditorLogic` in `design-system/molecules/line-numbered-editor.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberLineNumberedEditor(text:highlightedLine:minHeight:placeholder
 
 ## Source
 
-- [`transcriber-line-numbered-editor.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-line-numbered-editor.swift)
+- [`line-numbered-editor.swift`](../../../native/sources/native-app/design-system/molecules/line-numbered-editor.swift)

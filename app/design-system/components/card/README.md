@@ -16,7 +16,7 @@ The one card chrome of the main window: a rounded surface with a hairline edge a
 - Use `TranscriberCard(style: .inset)` for a Settings group, a People card or a clickable stat tile.
 - Never paint a raised fill and a `strokeBorder` in a rounded rectangle in a screen. Add a card style or a parameter instead.
 
-Swift: `TranscriberCard(style:inset:fill:border:showsBorder:content:)` and `TranscriberCardStyle` in `design-system/organisms/transcriber-card.swift`.
+Swift: `TranscriberCard(style:inset:fill:border:showsBorder:content:)` and `TranscriberCardStyle` in `design-system/organisms/card.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberCard(style:inset:fill:border:showsBorder:content:)` and `Tran
 
 ## Source
 
-- [`transcriber-card.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-card.swift)
+- [`card.swift`](../../../native/sources/native-app/design-system/organisms/card.swift)

@@ -19,7 +19,7 @@ This scenario checks that the Dictionary screen writes every word to a JSON file
 Needs: none
 
 Preconditions:
-- Transcriber is installed and open.
+- Skilled Transcriber is installed and open.
 - No dictionary word is spelled `Velmoor`.
 - A folder the tester can write to is open, for example the Desktop.
 - The Dictionary screen shows no active filter.
@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Transcriber and click **Dictionary** in the sidebar.
+1. Open Skilled Transcriber and click **Dictionary** in the sidebar.
 2. Note how many rows the word list shows.
 3. Press Command-N, type `Velmoor` into the **New word** field and press Return.
 4. Press Command-K, choose **Export dictionary…**, choose the Desktop and keep the name `transcriber-dictionary.json`, then click **Export** in the panel.

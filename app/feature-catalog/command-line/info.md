@@ -4,8 +4,8 @@ description: "The info command reports the support folder and the database file 
 trigger_phrases:
   - "show resolved paths"
   - "transcriber-cli info"
-  - "where is the transcriber database"
-  - "transcriber support folder"
+  - "where is the Skilled Transcriber database"
+  - "Skilled Transcriber support folder"
 version: 1.0.0.0
 ---
 
@@ -35,14 +35,14 @@ A caller runs it before a read command to learn which library that command will 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 406: InfoCommand declares the command, the Payload and the print call |
-| `transcriber-native/sources/transcriber-core/transcriber-paths.swift` | Shared | line 8: defaultSupportDirectoryURL returns the fallback support folder |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 406: InfoCommand declares the command, the Payload and the print call |
+| `native/sources/transcriber-core/paths.swift` | Shared | line 34: defaultSupportDirectoryURL returns the fallback support folder |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/transcriber-cli-tests.swift` | Automated test | `makeSearchDatabase` builds `CLIContext(dbPath:supportDir:)` with a database path and a support folder |
+| `native/tests/transcriber-tests/cli-tests.swift` | Automated test | `makeSearchDatabase` builds `CLIContext(dbPath:supportDir:)` with a database path and a support folder |
 
 ---
 

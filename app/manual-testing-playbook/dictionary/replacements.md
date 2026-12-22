@@ -19,7 +19,7 @@ This scenario checks the **Write as** cell of a saved dictionary word and the ru
 Needs: none
 
 Preconditions:
-- Transcriber is installed and open.
+- Skilled Transcriber is installed and open.
 - No word in the dictionary is spelled `lantern`.
 - A folder you can write to is open in Finder for the exported file.
 
@@ -58,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Click **OK** and read the **Write as** cell of the `lantern` row once more.
-2. Quit and reopen Transcriber, open **Dictionary** and check that the row still holds `lantern frame`.
+2. Quit and reopen Skilled Transcriber, open **Dictionary** and check that the row still holds `lantern frame`.
 3. Check that the file from step 3 was saved before you typed the replacement in step 5.
 
 ---

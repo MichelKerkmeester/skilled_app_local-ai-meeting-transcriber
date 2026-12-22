@@ -35,16 +35,16 @@ Each `SpeakerPersonRow` carries `personID`, `displayName`, `identifierOnly` and 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/speakers-command.swift` | Handler | line 920: SpeakersPeopleCommand declares the command with its query and limit options and emits the rows |
-| `transcriber-native/sources/transcriber-cli/speakers-command.swift` | Shared | line 86: people checks the limit, reads the people and their sample counts and builds each `SpeakerPersonRow` |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 2160: searchMeetingPeople reads the people who take part in a meeting that is not deleted |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1162: peopleWithVoices counts the confirmed voice samples of each person |
+| `native/sources/transcriber-cli/speakers-command.swift` | Handler | line 920: SpeakersPeopleCommand declares the command with its query and limit options and emits the rows |
+| `native/sources/transcriber-cli/speakers-command.swift` | Shared | line 86: people checks the limit, reads the people and their sample counts and builds each `SpeakerPersonRow` |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 2160: searchMeetingPeople reads the people who take part in a meeting that is not deleted |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1162: peopleWithVoices counts the confirmed voice samples of each person |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/speaker-cli-read-tests.swift` | Automated test | `SpeakerCLIReadTests` checks the sample count, that a person named by an address prints no name and no `@`, the query filter and the refused limits 0 and 101 |
+| `native/tests/transcriber-tests/speaker-cli-read-tests.swift` | Automated test | `SpeakerCLIReadTests` checks the sample count, that a person named by an address prints no name and no `@`, the query filter and the refused limits 0 and 101 |
 
 ---
 

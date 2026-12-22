@@ -25,7 +25,7 @@ An agent uses it when the operator says no to a whole batch. One label at a time
 
 The `SpeakerReviewDecisionPayload` carries `action`, `batchID`, `dryRun`, `changed`, `items`, `undo` and `undoNote`. Each item carries `meetingID`, `label`, `personID`, `name` and `result`, which reads `rejected`, `would reject` in a dry run or one of the skip results. `changed` counts the rejected items, and in a dry run the items it would take. `undo` is `transcriber-cli speakers review undo <batch>`, followed by the `--db-path` and `--support-dir` the call was given. That undo removes the rejections made on the labels of the batch since it began, and also the rest of the batch, including any names accepted from it. `undo` and `undoNote` always print, as `null` when they hold nothing. `undo` is printed only when the reject changed something. A dry run has `undo` `null` and the `undoNote` "A dry run writes nothing, so there is nothing to undo.", and a run that changed nothing has `undo` `null` and "Nothing changed, so there is nothing to undo."
 
-Each rejection is its own store transaction, and the command posts `com.transcriber.speakerNamesChanged` once when it changed anything, also when a later row fails and ends the command. A store failure after at least one rejection fails with `database_error`, "<n> suggestion(s) was/were rejected before a store failure stopped the rest: ...", and a fix that names `transcriber-cli speakers review show <batch>` and `transcriber-cli speakers review undo <batch>`, each with the same `--db-path` and `--support-dir`. Any other store failure exits 6 with `database_error`, and when the schema upgrade at the start failed, that failure is its fix. With `--dry-run` the command opens the database read-only, does not upgrade the schema and writes and posts nothing. Against a database without the speaker tables or columns a dry run fails with `database_error` and the fix that says a dry run does not upgrade the schema. A refusal prints the JSON failure envelope with exit status 3, 4, 5 or 6, and its `command` reads `transcriber-cli speakers review reject`.
+Each rejection is its own store transaction, and the command posts `com.skilled.transcriber.speakerNamesChanged` once when it changed anything, also when a later row fails and ends the command. A store failure after at least one rejection fails with `database_error`, "<n> suggestion(s) was/were rejected before a store failure stopped the rest: ...", and a fix that names `transcriber-cli speakers review show <batch>` and `transcriber-cli speakers review undo <batch>`, each with the same `--db-path` and `--support-dir`. Any other store failure exits 6 with `database_error`, and when the schema upgrade at the start failed, that failure is its fix. With `--dry-run` the command opens the database read-only, does not upgrade the schema and writes and posts nothing. Against a database without the speaker tables or columns a dry run fails with `database_error` and the fix that says a dry run does not upgrade the schema. A refusal prints the JSON failure envelope with exit status 3, 4, 5 or 6, and its `command` reads `transcriber-cli speakers review reject`.
 
 ---
 
@@ -35,16 +35,16 @@ Each rejection is its own store transaction, and the command posts `com.transcri
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/speakers-review-command.swift` | Handler | line 709: SpeakersReviewRejectCommand declares the command, its batch argument and the dry run flag |
-| `transcriber-native/sources/transcriber-cli/speakers-review-command.swift` | Shared | line 570: reviewDecide rejects each undecided suggestion of the batch and reports each result |
-| `transcriber-native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 95: reject records one rejection |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 758: rejectSpeaker records the rejection with its time and removes the suggestion in one transaction |
+| `native/sources/transcriber-cli/speakers-review-command.swift` | Handler | line 709: SpeakersReviewRejectCommand declares the command, its batch argument and the dry run flag |
+| `native/sources/transcriber-cli/speakers-review-command.swift` | Shared | line 570: reviewDecide rejects each undecided suggestion of the batch and reports each result |
+| `native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 95: reject records one rejection |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 758: rejectSpeaker records the rejection with its time and removes the suggestion in one transaction |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/speaker-cli-review-tests.swift` | Automated test | `SpeakerCLIReviewTests` checks that rejecting a review records a rejection, so the person is not proposed again |
+| `native/tests/transcriber-tests/speaker-cli-review-tests.swift` | Automated test | `SpeakerCLIReviewTests` checks that rejecting a review records a rejection, so the person is not proposed again |
 
 ---
 

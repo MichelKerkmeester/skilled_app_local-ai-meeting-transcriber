@@ -16,7 +16,7 @@ The label and chrome of a scope menu or pull-down trigger in a search bar. Tier 
 - Use `TranscriberMenuButton` for a pull-down with a fixed text title and `TranscriberMenuTrigger` for any custom label.
 - Apply `.transcriberMenuLabel` to a menu trigger label that needs the shared inline label treatment.
 
-Swift: `TranscriberScopeChipLabel(title:)`, `.transcriberScopeChip()` and `.transcriberPanelChip()` in `design-system/molecules/transcriber-scope-chip.swift`.
+Swift: `TranscriberScopeChipLabel(title:)`, `.transcriberScopeChip()` and `.transcriberPanelChip()` in `design-system/molecules/scope-chip.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberScopeChipLabel(title:)`, `.transcriberScopeChip()` and `.tran
 
 ## Source
 
-- [`transcriber-scope-chip.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-scope-chip.swift)
+- [`scope-chip.swift`](../../../native/sources/native-app/design-system/molecules/scope-chip.swift)

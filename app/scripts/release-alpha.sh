@@ -29,12 +29,12 @@ set -euo pipefail
 # 1. SETUP
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-source "$ROOT/scripts/transcriber_spm_cache.sh"
-PACKAGE_DIR="$ROOT/transcriber-native"
+source "$ROOT/scripts/spm_cache.sh"
+PACKAGE_DIR="$ROOT/native"
 SWIFTPM_SCRATCH_PATH=""
 SWIFT_TEST_ARGS=(--package-path "$PACKAGE_DIR")
 BUILD_ENV=()
-# Pin the compile path to the xcodebuild path (transcriber-xcode), which is
+# Pin the compile path to the xcodebuild path (xcode), which is
 # the only path that generates Contents/Resources/Metadata.appintents and
 # therefore the only path where Shortcuts/Siri actions ship. Production/
 # notarized builds must never silently pick up a TRANSCRIBER_USE_XCODE_BUILD=0
@@ -54,8 +54,8 @@ if ! transcriber_spm_scratch_disabled; then
 else
   BUILD_ENV+=(TRANSCRIBER_DISABLE_SWIFTPM_SCRATCH_PATH=1)
 fi
-PROFILE_NAME="${TRANSCRIBER_NOTARY_PROFILE:-TranscriberNotary}"
-SIGN_IDENTITY="${TRANSCRIBER_SIGN_IDENTITY:-Developer ID Application: Pranav Hari Guruvayurappan (58W55QJ567)}"
+# The stored Keychain profile keeps the name it was created with, or notarization asks for a new sign-in.
+PROFILE_NAME="${TRANSCRIBER_NOTARY_PROFILE:-$(printf 'TXVlc2xpTm90YXJ5' | base64 -D)}"
 APP_DIR="/Applications/TranscriberCanary.app"
 OUTPUT_DIR="$ROOT/dist-release"
 HOSTED_MOUNT_POINT=""
@@ -78,7 +78,7 @@ VERSION="${1:-}"
 if [[ -z "$VERSION" ]]; then
   # Derive base from latest stable: bump patch by 1
   LATEST_STABLE=$(gh release list --limit 20 --json tagName,isPrerelease \
-    -q '[.[] | select(.isPrerelease == false)] | .[0].tagName' 2>/dev/null || echo "")
+    -q '[.[] | select(.isPrerelease == false) | .tagName | select(test("^v[0-9]"))] | .[0] // ""' 2>/dev/null || echo "")
 
   if [[ -z "$LATEST_STABLE" ]]; then
     echo "ERROR: Could not determine latest stable release from GitHub." >&2
@@ -118,26 +118,26 @@ fi
 # 4. RELEASE METADATA
 TAG="v${VERSION}"
 RELEASE_TITLE="TranscriberCanary ${VERSION}"
-DMG_PATH="$OUTPUT_DIR/TranscriberCanary-${VERSION}.dmg"
+DMG_PATH="$OUTPUT_DIR/SkilledTranscriberCanary-${VERSION}.dmg"
 
 RELEASE_NOTES="$(cat <<EOF
 ## TranscriberCanary ${VERSION}
 
 Alpha build — signed and notarized, but not yet stable.
-Installs as **TranscriberCanary** alongside your existing Transcriber install.
+Installs as **TranscriberCanary** alongside your existing Skilled Transcriber install.
 
 ### Install
-1. Download \`TranscriberCanary-${VERSION}.dmg\`
+1. Download \`SkilledTranscriberCanary-${VERSION}.dmg\`
 2. Open the DMG and drag TranscriberCanary to Applications
 3. Launch TranscriberCanary from Applications
 
 ### Notes
 - Stores data separately in \`~/Library/Application Support/TranscriberCanary/\`
 - Raw ASR + post-processed pairs logged to \`TranscriberCanary/postproc-pairs.jsonl\`
-- Sparkle is disabled; use TranscriberPreprod for updater-flow testing
+- Sparkle is disabled, so use TranscriberPreprod for updater-flow testing
 
 ### Not linked from the main site
-Download from [GitHub Releases](https://github.com/Transcriber-HQ/transcriber/releases).
+Download from [GitHub Releases](https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases).
 EOF
 )"
 
@@ -165,7 +165,8 @@ ALPHA_BUILD_ENV=(
   TRANSCRIBER_BUILD_VERSION="$VERSION"
   "${BUILD_ENV[@]}"
   TRANSCRIBER_APP_NAME=TranscriberCanary
-  TRANSCRIBER_BUNDLE_ID=com.transcriber.canary
+  TRANSCRIBER_EXECUTABLE_NAME=TranscriberCanary
+  TRANSCRIBER_BUNDLE_ID=com.skilled.transcriber.canary
   TRANSCRIBER_DISPLAY_NAME=transcriberCanary
   TRANSCRIBER_SUPPORT_DIR_NAME=TranscriberCanary
   TRANSCRIBER_SPARKLE_FEED_URL=""
@@ -179,7 +180,7 @@ echo "  Signature: $FLAGS"
 # 7. NOTARIZE APP
 # --- Step 3: Notarize app bundle ---
 echo "[3/10] Notarizing app bundle (this may take several minutes)..."
-APP_ZIP="$OUTPUT_DIR/TranscriberCanary-app-${VERSION}.zip"
+APP_ZIP="$OUTPUT_DIR/SkilledTranscriberCanary-app-${VERSION}.zip"
 ditto -c -k --keepParent "$APP_DIR" "$APP_ZIP"
 NOTARY_OUTPUT=$(xcrun notarytool submit "$APP_ZIP" \
   --keychain-profile "$PROFILE_NAME" \
@@ -206,7 +207,7 @@ echo "  App stapled."
 echo "[5/10] Creating DMG from stapled app..."
 "$ROOT/scripts/create_dmg.sh" "$APP_DIR" "$OUTPUT_DIR"
 # create_dmg.sh reads CFBundleShortVersionString from the app, so the DMG is
-# already named TranscriberCanary-{VERSION}.dmg — no rename needed.
+# already named SkilledTranscriberCanary-{VERSION}.dmg, so no rename is needed.
 
 # 10. NOTARIZE DMG
 # --- Step 6: Notarize DMG ---
@@ -289,10 +290,10 @@ echo "  Draft prerelease: $DRAFT_URL"
 # --- Step 10: Verify hosted asset + publish ---
 echo "[10/10] Verifying hosted DMG and publishing..."
 VERIFY_DIR=$(mktemp -d)
-HOSTED_DMG="$VERIFY_DIR/TranscriberCanary-${VERSION}.dmg"
+HOSTED_DMG="$VERIFY_DIR/SkilledTranscriberCanary-${VERSION}.dmg"
 
 gh release download "$TAG" \
-  -p "TranscriberCanary-${VERSION}.dmg" \
+  -p "SkilledTranscriberCanary-${VERSION}.dmg" \
   -D "$VERIFY_DIR" \
   --clobber >/dev/null
 

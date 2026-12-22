@@ -19,7 +19,7 @@ This scenario checks that a meeting transcript does not print the far side of a 
 Needs: recording, model-download, permission
 
 Preconditions:
-- Transcriber is installed and open.
+- Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and selected in Settings.
 - Microphone and System Audio access are granted.
 - The fixture recordings and audio files below are ready and contain invented sentences only.

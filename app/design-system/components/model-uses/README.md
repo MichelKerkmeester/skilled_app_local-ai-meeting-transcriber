@@ -16,7 +16,7 @@ The one list of every feature sharing a downloaded model file: one row per use w
 - Use `TranscriberBadge` for the active state and quiet text for the downloaded and absent states.
 - Never copy a feature-use row into a screen-private list.
 
-Swift: `TranscriberModelUseList` in `design-system/molecules/transcriber-model-use-list.swift`.
+Swift: `TranscriberModelUseList` in `design-system/molecules/model-use-list.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberModelUseList` in `design-system/molecules/transcriber-model-u
 
 ## Source
 
-- [`transcriber-model-use-list.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-model-use-list.swift)
+- [`model-use-list.swift`](../../../native/sources/native-app/design-system/molecules/model-use-list.swift)

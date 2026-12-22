@@ -17,7 +17,7 @@ One notice model for the four in-window notices and the action-bar toast. Tier 1
 - Use `TranscriberBadge` for a small static state label and `TranscriberCallout` for a guided-form callout with rich content.
 - Do not build a new notice view per screen.
 
-Swift: `TranscriberNotice(style:title:message:...)` in `design-system/molecules/transcriber-notice.swift`.
+Swift: `TranscriberNotice(style:title:message:...)` in `design-system/molecules/notice.swift`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `TranscriberNotice(style:title:message:...)` in `design-system/molecules/
 
 ## Source
 
-- [`transcriber-notice.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-notice.swift)
+- [`notice.swift`](../../../native/sources/native-app/design-system/molecules/notice.swift)

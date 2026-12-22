@@ -40,18 +40,18 @@ Hiding a skill removes it from the menu, the "/" list and the plus menu only. Ch
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/chat-skills-menu.swift` | Shared | line 18: ChatSkillsMenu groups, orders, hides and matches skills and writes the preview |
-| `transcriber-native/sources/transcriber-native-app/chat-skills-manager-view.swift` | Handler | line 42: ChatSkillsManagerView holds the Manage skills sheet |
-| `transcriber-native/sources/transcriber-native-app/meeting-chat-view.swift` | Handler | Opens the skills menu from the sparkle, shows the "/" list and presents the sheet |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 677: TranscriberActionRow draws a Menu panel row with its description line |
-| `transcriber-native/sources/transcriber-core/transcriber-history-skill.swift` | Shared | line 51: catalog gives each skill its source, line and origin |
-| `transcriber-native/sources/transcriber-core/meeting-templates.swift` | Shared | Holds the built-in template lines and a custom template's description and origin |
+| `native/sources/native-app/chat-skills-menu.swift` | Shared | line 18: ChatSkillsMenu groups, orders, hides and matches skills and writes the preview |
+| `native/sources/native-app/chat-skills-manager-view.swift` | Handler | line 42: ChatSkillsManagerView holds the Manage skills sheet |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | Opens the skills menu from the sparkle, shows the "/" list and presents the sheet |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 677: TranscriberActionRow draws a Menu panel row with its description line |
+| `native/sources/transcriber-core/history-skill.swift` | Shared | line 51: catalog gives each skill its source, line and origin |
+| `native/sources/transcriber-core/meeting-templates.swift` | Shared | Holds the built-in template lines and a custom template's description and origin |
 
 ### Validation And Tests
 
 | File | Role |
 |---|---|
-| `transcriber-native/tests/transcriber-tests/chat-skills-menu-tests.swift` | Grouping, order, moves and drops, hiding, "/" matching on the description, config and template coding, the import, the panel filter and heights, the sheet keys and no native menu |
+| `native/tests/transcriber-tests/chat-skills-menu-tests.swift` | Grouping, order, moves and drops, hiding, "/" matching on the description, config and template coding, the import, the panel filter and heights, the sheet keys and no native menu |
 
 ---
 

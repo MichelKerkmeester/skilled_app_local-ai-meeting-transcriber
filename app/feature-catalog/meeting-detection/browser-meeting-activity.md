@@ -1,6 +1,6 @@
 ---
 title: "Browser call detection"
-description: "transcriber reads the page URL of a browser window or tab and reports a call that runs there."
+description: "Skilled Transcriber reads the page URL of a browser window or tab and reports a call that runs there."
 trigger_phrases:
   - "browser call detection"
   - "detect a call in a browser"
@@ -13,9 +13,9 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-transcriber reads the page URL of a browser window or tab and reports a call that runs there.
+Skilled Transcriber reads the page URL of a browser window or tab and reports a call that runs there.
 
-A person who joins a call in Safari, Chrome, Brave, Arc, Edge or Aside meets it as a detected meeting in transcriber.
+A person who joins a call in Safari, Chrome, Brave, Arc, Edge or Aside meets it as a detected meeting in Skilled Transcriber.
 
 ---
 
@@ -33,15 +33,15 @@ A person who joins a call in Safari, Chrome, Brave, Arc, Edge or Aside meets it 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/browser-meeting-activity-collector.swift` | Shared | line 22: BrowserMeetingActivityCollector probes browser windows and tabs |
-| `transcriber-native/sources/transcriber-native-app/meeting-candidate-resolver.swift` | Shared | line 190: MeetingURLNormalizer decides which URLs are meetings |
-| `transcriber-native/sources/transcriber-native-app/meeting-monitor.swift` | Shared | line 371: MeetingSignalCollector calls collect on each pass |
+| `native/sources/native-app/browser-meeting-activity-collector.swift` | Shared | line 22: BrowserMeetingActivityCollector probes browser windows and tabs |
+| `native/sources/native-app/meeting-candidate-resolver.swift` | Shared | line 190: MeetingURLNormalizer decides which URLs are meetings |
+| `native/sources/native-app/meeting-monitor.swift` | Shared | line 371: MeetingSignalCollector calls collect on each pass |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/browser-meeting-activity-collector-tests.swift` | Automated test | Covers the probe results and the browser allowlist |
+| `native/tests/transcriber-tests/browser-meeting-activity-collector-tests.swift` | Automated test | Covers the probe results and the browser allowlist |
 
 ---
 

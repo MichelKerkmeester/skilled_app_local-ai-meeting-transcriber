@@ -18,7 +18,7 @@ The header row of a list page, joined to the page header under it, the foot of a
 - Use `TranscriberNotice` for a toast or invitation inside the list bar.
 - Use `TranscriberActionPanel` for the full Command-K commands.
 
-Swift: `TranscriberActionBar(title:detail:detailSymbol:toast:toastActionLabel:onToastAction:notice:hintLabel:hintShortcut:onHint:secondaryLabel:secondaryShortcut:onSecondary:savedStatus:savedStatusShowsCheck:hintInk:primaryLabel:onPrimary:onAsk:onActions:onClose:closeLabel:actionsShortcut:style:placement:setupLeadingLabel:setupLeadingShowsArrow:setupLeadingEnabled:onSetupLeading:setupQuietLabel:setupQuietEnabled:onSetupQuiet:setupPrimaryLabel:setupPrimaryShowsArrow:setupPrimaryEnabled:onSetupPrimary:allowsCompactActions:barHeight:)` in `design-system/organisms/transcriber-action-bar.swift`.
+Swift: `TranscriberActionBar(title:detail:detailSymbol:toast:toastActionLabel:onToastAction:notice:hintLabel:hintShortcut:onHint:secondaryLabel:secondaryShortcut:onSecondary:savedStatus:savedStatusShowsCheck:hintInk:primaryLabel:onPrimary:onAsk:onActions:onClose:closeLabel:actionsShortcut:style:placement:setupLeadingLabel:setupLeadingShowsArrow:setupLeadingEnabled:onSetupLeading:setupQuietLabel:setupQuietEnabled:onSetupQuiet:setupPrimaryLabel:setupPrimaryShowsArrow:setupPrimaryEnabled:onSetupPrimary:allowsCompactActions:barHeight:)` in `design-system/organisms/action-bar.swift`.
 
 ---
 
@@ -28,4 +28,4 @@ Swift: `TranscriberActionBar(title:detail:detailSymbol:toast:toastActionLabel:on
 
 ## Source
 
-- [`transcriber-action-bar.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-bar.swift)
+- [`action-bar.swift`](../../../native/sources/native-app/design-system/organisms/action-bar.swift)

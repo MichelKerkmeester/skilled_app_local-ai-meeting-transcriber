@@ -16,7 +16,7 @@ The one hairline rule between sections, rows and columns. Tier 1, a single compo
 - Use `SettingsDivider` inside settings rows so the form style keeps its list hairline.
 - Use a `Rectangle` only for a decorative rule that is not a section divider, with a named local token.
 
-Swift: `TranscriberDivider(orientation:tone:)` in `design-system/atoms/transcriber-divider.swift`.
+Swift: `TranscriberDivider(orientation:tone:)` in `design-system/atoms/divider.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberDivider(orientation:tone:)` in `design-system/atoms/transcrib
 
 ## Source
 
-- [`transcriber-divider.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-divider.swift)
+- [`divider.swift`](../../../native/sources/native-app/design-system/atoms/divider.swift)

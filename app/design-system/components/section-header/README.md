@@ -16,7 +16,7 @@ A small gray section heading for a keyboard list, with an optional count and fol
 - Use `TranscriberPaneHeader` for a detail pane and `SettingsSectionHeading` inside Settings cards.
 - Do not add a fourth header style for one screen.
 
-Swift: `TranscriberListSectionHeader(title:count:countLabel:isCollapsed:onToggle:)` in `design-system/molecules/transcriber-section-header.swift`.
+Swift: `TranscriberListSectionHeader(title:count:countLabel:isCollapsed:onToggle:)` in `design-system/molecules/section-header.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberListSectionHeader(title:count:countLabel:isCollapsed:onToggle
 
 ## Source
 
-- [`transcriber-section-header.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-section-header.swift)
+- [`section-header.swift`](../../../native/sources/native-app/design-system/molecules/section-header.swift)

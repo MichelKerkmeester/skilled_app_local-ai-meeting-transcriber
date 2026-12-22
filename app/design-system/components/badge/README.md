@@ -25,7 +25,7 @@ A small label that names a status, a source or a tag beside the content it descr
 - Use the list row's dot accessory where a row has no room for a word, with its label for VoiceOver.
 - Use the toolbar tab's badge for a count on a tab.
 
-Swift: `TranscriberBadge(text:tone:monospaced:symbol:dot:drawsFill:neutralInk:)` in `design-system/atoms/transcriber-badge.swift`.
+Swift: `TranscriberBadge(text:tone:monospaced:symbol:dot:drawsFill:neutralInk:)` in `design-system/atoms/badge.swift`.
 
 ---
 
@@ -35,4 +35,4 @@ Swift: `TranscriberBadge(text:tone:monospaced:symbol:dot:drawsFill:neutralInk:)`
 
 ## Source
 
-- [`transcriber-badge.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-badge.swift)
+- [`badge.swift`](../../../native/sources/native-app/design-system/atoms/badge.swift)

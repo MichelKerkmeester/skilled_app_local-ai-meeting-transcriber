@@ -25,7 +25,7 @@ The user meets it in Settings, in the "iCloud sync" section, in the row "Sync wi
 
 "Set up sync" and "Continue setup" present `IPhoneBridgeQRCodeSheet` and start `beginIPhoneBridgeDeviceDiscovery`. In this fork the build signs the app without the iCloud entitlements, so that function turns sync off and returns before discovery starts. The sheet holds the QR code built from `IPhoneBridgeLinks.iOSSyncDeepLinkURL` and lists "Same iCloud account", "Text sync only" and "Audio stays local". It also offers "Copy setup link" with the note that the copied link opens on the iPhone or iPad, shows a visible Copied confirmation in the waiting area, counts down a timed waiting status with a Retry once setup expires, and closes when a companion device appears. Escape closes the sheet. The link to upstream's iPhone app page is gone, because this fork has no iPhone companion of its own.
 
-Discovery asks for a bridge device refresh every `retryInterval` until `timeout`. When the wait expires, the Settings row and the full card state "Couldn't find your device. Open transcriber there, then try again."
+Discovery asks for a bridge device refresh every `retryInterval` until `timeout`. When the wait expires, the Settings row and the full card state "Couldn't find your device. Open Skilled Transcriber there, then try again."
 
 ---
 
@@ -35,16 +35,16 @@ Discovery asks for a bridge device refresh every `retryInterval` until `timeout`
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/iphone-bridge-card.swift` | Handler | line 102: ICloudSyncFlowPolicy selects the sync button for the bridge state |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 765: syncSettingsPane repeats the flow in Settings |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 2472: beginIPhoneBridgeDeviceDiscovery waits for the device |
-| `transcriber-native/sources/transcriber-native-app/iphone-bridge-links.swift` | Shared | line 7: IPhoneBridgeLinks builds the deep link the QR code carries |
+| `native/sources/native-app/iphone-bridge-card.swift` | Handler | line 102: ICloudSyncFlowPolicy selects the sync button for the bridge state |
+| `native/sources/native-app/settings-view.swift` | Handler | line 765: syncSettingsPane repeats the flow in Settings |
+| `native/sources/native-app/controller.swift` | Handler | line 2477: beginIPhoneBridgeDeviceDiscovery waits for the device |
+| `native/sources/native-app/iphone-bridge-links.swift` | Shared | line 7: IPhoneBridgeLinks builds the deep link the QR code carries |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/icloud-sync-callback-deadline-tests.swift` | Automated test | Checks the flow action chosen for each bridge state and the linked device copy |
+| `native/tests/transcriber-tests/icloud-sync-callback-deadline-tests.swift` | Automated test | Checks the flow action chosen for each bridge state and the linked device copy |
 
 ---
 

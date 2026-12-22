@@ -7,12 +7,11 @@ set -euo pipefail
 
 # Builds and launches an isolated dev app for end-to-end testing.
 #
-# - Separate bundle ID (com.transcriber.dev*) — won't interfere with production Transcriber
+# - Separate bundle ID (com.skilled.transcriber.dev*), so dev builds never interfere with the production app
 # - Separate data directory (~/Library/Application Support/TranscriberDev*/)
 # - Preserves existing dev config and database by default
-# - Dev builds default to local-only entitlements to preserve existing TCC
+# - Dev builds use local-only entitlements to preserve existing TCC
 #   permissions and avoid requiring Apple Developer profiles
-# - CloudKit/APNs dev signing is opt-in with --cloud-entitlements
 # - External contributors can set TRANSCRIBER_SKIP_SIGN=1 to build without the
 #   maintainer signing certificate
 # - Uses a shared, worktree-isolated SwiftPM scratch path by default; set
@@ -22,11 +21,7 @@ set -euo pipefail
 # Usage:
 #   ./scripts/dev-test.sh                         # Build and launch TranscriberDev
 #   ./scripts/dev-test.sh --lane A                # Build and launch TranscriberDevA
-#   ./scripts/dev-test.sh --lane A --local-only   # Omit iCloud/APNs entitlements
 #   ./scripts/dev-test.sh --reset                 # Reset onboarding only (keeps data)
-#   TRANSCRIBER_PROVISIONING_PROFILE=/path/to/profile.provisionprofile \
-#   TRANSCRIBER_SIGN_IDENTITY="Apple Development: Name (TEAMID)" \
-#   TRANSCRIBER_CODESIGN_TIMESTAMP=none ./scripts/dev-test.sh --cloud-entitlements
 
 # 1. SETUP
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -38,27 +33,14 @@ Build and launch a local Transcriber dev app.
 
 Options:
   --lane A|B|C            Build a fixed reusable dev lane: TranscriberDevA/B/C.
-  --local-only            Sign without iCloud/APNs entitlements.
-                          Alias: --without-cloud-entitlements.
-  --cloud-entitlements    Sign with the default cloud entitlements file.
-                          Alias: --with-cloud-entitlements.
   --reset                 Reset onboarding only for the selected lane.
   --release               Build optimized (Release) instead of Debug, e.g. to judge
                           on-device model latency. Uses its own build cache.
   --help                  Show this help text.
 
 Default behavior without --lane is unchanged for the app identity: TranscriberDev,
-com.transcriber.dev, ~/Library/Application Support/TranscriberDev, and
-/Applications/TranscriberDev.app. Dev builds use local-only entitlements unless
---cloud-entitlements is provided.
-
-Cloud-entitled dev builds require a provisioning profile whose app identifier
-matches the selected bundle ID and a signing identity included by that profile.
-Cloud-entitled TranscriberDev builds always use the CloudKit Development environment;
-only production/preproduction release builds may use CloudKit Production.
-For the maintainer's plain TranscriberDev lane, this script auto-selects the local
-com.transcriber.dev CloudKit profile from ../transcriber-ios/secrets when
---cloud-entitlements is provided and the profile exists.
+com.skilled.transcriber.dev, ~/Library/Application Support/TranscriberDev, and
+/Applications/TranscriberDev.app. Dev builds always use local-only entitlements.
 EOF
 }
 
@@ -67,8 +49,6 @@ EOF
 RESET=0
 BUILD_CONFIG="debug"
 LANE=""
-ENTITLEMENTS_MODE=""
-ENTITLEMENTS_MODE_EXPLICIT=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --clean)
@@ -93,16 +73,6 @@ while [[ $# -gt 0 ]]; do
       LANE="${1#--lane=}"
       shift
       ;;
-    --local-only|--without-cloud-entitlements)
-      ENTITLEMENTS_MODE="local-only"
-      ENTITLEMENTS_MODE_EXPLICIT=1
-      shift
-      ;;
-    --cloud-entitlements|--with-cloud-entitlements)
-      ENTITLEMENTS_MODE="cloud"
-      ENTITLEMENTS_MODE_EXPLICIT=1
-      shift
-      ;;
     --help|-h)
       usage
       exit 0
@@ -119,13 +89,13 @@ done
 case "$LANE" in
   "")
     DEV_APP_NAME="TranscriberDev"
-    DEV_BUNDLE_ID="com.transcriber.dev"
+    DEV_BUNDLE_ID="com.skilled.transcriber.dev"
     ;;
   A|a|B|b|C|c)
     LANE_UPPER="$(printf '%s' "$LANE" | tr '[:lower:]' '[:upper:]')"
     LANE_LOWER="$(printf '%s' "$LANE" | tr '[:upper:]' '[:lower:]')"
     DEV_APP_NAME="TranscriberDev${LANE_UPPER}"
-    DEV_BUNDLE_ID="com.transcriber.dev.${LANE_LOWER}"
+    DEV_BUNDLE_ID="com.skilled.transcriber.dev.${LANE_LOWER}"
     ;;
   *)
     echo "Error: unsupported lane '$LANE'. Allowed lanes: A, B, C." >&2
@@ -134,19 +104,10 @@ case "$LANE" in
 esac
 
 # 5. IDENTITY
-if [[ -z "$ENTITLEMENTS_MODE" ]]; then
-  ENTITLEMENTS_MODE="local-only"
-fi
-
 DEV_SUPPORT_DIR="$HOME/Library/Application Support/$DEV_APP_NAME"
 DEV_APP="/Applications/$DEV_APP_NAME.app"
 ONBOARDING_PROGRESS_FILE="$DEV_SUPPORT_DIR/onboarding-progress.json"
-DEFAULT_DEV_CLOUD_PROFILE="$ROOT/../transcriber-ios/secrets/transcribermacosdevcloudkitcomtranscriberdev.provisionprofile"
-DEFAULT_DEV_CLOUD_SIGN_IDENTITY="Apple Development: Pranav Hari Guruvayurappan (59WTZW55XG)"
-RESOLVED_PROVISIONING_PROFILE="${TRANSCRIBER_PROVISIONING_PROFILE:-}"
-RESOLVED_SIGN_IDENTITY="${TRANSCRIBER_SIGN_IDENTITY:-}"
-RESOLVED_CODESIGN_TIMESTAMP="${TRANSCRIBER_CODESIGN_TIMESTAMP:-}"
-# Build the app via xcodebuild (transcriber-xcode) by default so App Intents
+# Build the app via xcodebuild (xcode) by default so App Intents
 # metadata is generated and Shortcuts/Siri actions are actually discoverable
 # in dev builds. Requires xcodegen (brew install xcodegen). Set
 # TRANSCRIBER_USE_XCODE_BUILD=0 to fall back to the plain `swift build` path if
@@ -167,68 +128,11 @@ if [[ -n "$LANE" ]]; then
 fi
 
 # 7. ENTITLEMENTS
-use_local_only_entitlements() {
-  RESOLVED_PROVISIONING_PROFILE=""
-  RESOLVED_SIGN_IDENTITY=""
-  RESOLVED_CODESIGN_TIMESTAMP=""
-  BUILD_ENV+=(
-    TRANSCRIBER_ENTITLEMENTS="$ROOT/scripts/TranscriberLocalOnly.entitlements"
-    TRANSCRIBER_PROVISIONING_PROFILE=""
-    TRANSCRIBER_APS_ENVIRONMENT=""
-  )
-}
-
-case "$ENTITLEMENTS_MODE" in
-  local-only)
-    use_local_only_entitlements
-    ;;
-  cloud)
-    REQUESTED_CLOUDKIT_ENVIRONMENT="${TRANSCRIBER_ICLOUD_CONTAINER_ENVIRONMENT:-Development}"
-    if [[ "$(printf '%s' "$REQUESTED_CLOUDKIT_ENVIRONMENT" | tr '[:upper:]' '[:lower:]')" != "development" ]]; then
-      echo "Error: TranscriberDev builds must use the CloudKit Development environment." >&2
-      echo "Use the production Transcriber release workflow for CloudKit Production." >&2
-      exit 2
-    fi
-    BUILD_ENV+=(TRANSCRIBER_ICLOUD_CONTAINER_ENVIRONMENT="Development")
-    if [[ -z "$RESOLVED_PROVISIONING_PROFILE" && "$DEV_BUNDLE_ID" == "com.transcriber.dev" && -f "$DEFAULT_DEV_CLOUD_PROFILE" ]]; then
-      RESOLVED_PROVISIONING_PROFILE="$DEFAULT_DEV_CLOUD_PROFILE"
-      if [[ -z "$RESOLVED_SIGN_IDENTITY" ]]; then
-        RESOLVED_SIGN_IDENTITY="$DEFAULT_DEV_CLOUD_SIGN_IDENTITY"
-      fi
-      if [[ -z "$RESOLVED_CODESIGN_TIMESTAMP" ]]; then
-        RESOLVED_CODESIGN_TIMESTAMP="none"
-      fi
-    fi
-    if [[ -z "$RESOLVED_PROVISIONING_PROFILE" ]]; then
-      if [[ "$ENTITLEMENTS_MODE_EXPLICIT" -eq 1 ]]; then
-        echo "Error: cloud-entitled dev builds require TRANSCRIBER_PROVISIONING_PROFILE." >&2
-        echo "The profile must match bundle ID '$DEV_BUNDLE_ID' and include the signing identity." >&2
-        echo "Use --local-only for a dev build that does not need iCloud/APNs entitlements." >&2
-        exit 2
-      fi
-      echo "No local CloudKit profile found for $DEV_BUNDLE_ID; building local-only dev app."
-      ENTITLEMENTS_MODE="local-only"
-      use_local_only_entitlements
-    else
-      if [[ -z "$RESOLVED_SIGN_IDENTITY" ]]; then
-        echo "Error: cloud-entitled dev builds require TRANSCRIBER_SIGN_IDENTITY." >&2
-        echo "Use the Apple Development identity included by the selected provisioning profile." >&2
-        exit 2
-      fi
-      BUILD_ENV+=(
-        TRANSCRIBER_PROVISIONING_PROFILE="$RESOLVED_PROVISIONING_PROFILE"
-        TRANSCRIBER_SIGN_IDENTITY="$RESOLVED_SIGN_IDENTITY"
-      )
-      if [[ -n "$RESOLVED_CODESIGN_TIMESTAMP" ]]; then
-        BUILD_ENV+=(TRANSCRIBER_CODESIGN_TIMESTAMP="$RESOLVED_CODESIGN_TIMESTAMP")
-      fi
-    fi
-    ;;
-  *)
-    echo "Error: internal unsupported entitlements mode '$ENTITLEMENTS_MODE'." >&2
-    exit 2
-    ;;
-esac
+BUILD_ENV+=(
+  TRANSCRIBER_ENTITLEMENTS="$ROOT/scripts/LocalOnly.entitlements"
+  TRANSCRIBER_PROVISIONING_PROFILE=""
+  TRANSCRIBER_APS_ENVIRONMENT=""
+)
 
 # 8. BUILD AND LAUNCH
 # Kill any running dev instance
@@ -258,13 +162,7 @@ fi
 echo "Building $DEV_APP_NAME ($BUILD_CONFIG, signed)..."
 echo "  Bundle ID:    $DEV_BUNDLE_ID"
 echo "  Data:         $DEV_SUPPORT_DIR"
-echo "  Entitlements: $ENTITLEMENTS_MODE"
-if [[ -n "$RESOLVED_PROVISIONING_PROFILE" ]]; then
-  echo "  Profile:      $RESOLVED_PROVISIONING_PROFILE"
-fi
-if [[ -n "$RESOLVED_SIGN_IDENTITY" ]]; then
-  echo "  Sign identity: $RESOLVED_SIGN_IDENTITY"
-fi
+echo "  Entitlements: local-only"
 env "${BUILD_ENV[@]}" "$ROOT/scripts/build_native_app.sh" "$BUILD_CONFIG"
 
 echo ""

@@ -25,4 +25,4 @@ Swift: `FolderTile(summary:width:state:)` in `meetings-folder-browser.swift`, wi
 
 ## Source
 
-- [`meetings-folder-browser.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/meetings-folder-browser.swift)
+- [`meetings-folder-browser.swift`](../../../native/sources/native-app/design-system/organisms/meetings-folder-browser.swift)

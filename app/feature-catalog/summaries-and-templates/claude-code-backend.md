@@ -35,18 +35,18 @@ The "Model" row follows the Claude Code model preference by default. "Advanced" 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-core/claude-code-summarizer.swift` | Shared | line 79: ClaudeCodeSummarizer locates and runs the CLI and parses its result |
-| `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Shared | Routes the `claude_code` backend to `ClaudeCodeSummarizer.run` |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Shows the "Account" status, the sign-in action and the executable path picker |
-| `transcriber-native/sources/transcriber-native-app/claude-code-sign-in-launcher.swift` | Shared | Opens Terminal with the CLI `auth login` command for the sign-in |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | Declares the `claudeCode` option with the label "Claude Code" |
+| `native/sources/transcriber-core/claude-code-summarizer.swift` | Shared | line 79: ClaudeCodeSummarizer locates and runs the CLI and parses its result |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | Routes the `claude_code` backend to `ClaudeCodeSummarizer.run` |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Account" status, the sign-in action and the executable path picker |
+| `native/sources/native-app/claude-code-sign-in-launcher.swift` | Shared | Opens Terminal with the CLI `auth login` command for the sign-in |
+| `native/sources/native-app/models.swift` | Shared | Declares the `claudeCode` option with the label "Claude Code" |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/claude-code-summarizer-tests.swift` | Automated test | Checks the CLI run, sign-in status, error parsing and instruction limits |
-| `transcriber-native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Checks that a Claude Code failure leaves the saved notes unchanged |
+| `native/tests/transcriber-tests/claude-code-summarizer-tests.swift` | Automated test | Checks the CLI run, sign-in status, error parsing and instruction limits |
+| `native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Checks that a Claude Code failure leaves the saved notes unchanged |
 
 ---
 

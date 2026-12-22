@@ -16,7 +16,7 @@ The live recording state row of the meeting page: the recording dot, state word,
 - Keep capture mode switch, mark moment, screen record and discard in the page action panel and their existing keys.
 - Do not draw a private recording row or a second stop button style.
 
-Swift: `TranscriberRecordingBar` and `TranscriberRecordingBarLogic` in `design-system/molecules/transcriber-recording-bar.swift`.
+Swift: `TranscriberRecordingBar` and `TranscriberRecordingBarLogic` in `design-system/molecules/recording-bar.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberRecordingBar` and `TranscriberRecordingBarLogic` in `design-s
 
 ## Source
 
-- [`transcriber-recording-bar.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-recording-bar.swift)
+- [`recording-bar.swift`](../../../native/sources/native-app/design-system/molecules/recording-bar.swift)

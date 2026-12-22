@@ -18,7 +18,7 @@ The one empty state of the main window: an optional glyph, a title, a secondary 
 - Use `TranscriberNotice` for a failure notice above content that still exists.
 - Never draw a one-off empty view or `ContentUnavailableView`.
 
-Swift: `TranscriberEmptyState(symbol:title:detail:showsGlyph:action:)` and `TranscriberEmptyState(symbol:title:detail:showsGlyph:)` in `design-system/molecules/transcriber-empty-state.swift`.
+Swift: `TranscriberEmptyState(symbol:title:detail:showsGlyph:action:)` and `TranscriberEmptyState(symbol:title:detail:showsGlyph:)` in `design-system/molecules/empty-state.swift`.
 
 ---
 
@@ -28,4 +28,4 @@ Swift: `TranscriberEmptyState(symbol:title:detail:showsGlyph:action:)` and `Tran
 
 ## Source
 
-- [`transcriber-empty-state.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-empty-state.swift)
+- [`empty-state.swift`](../../../native/sources/native-app/design-system/molecules/empty-state.swift)

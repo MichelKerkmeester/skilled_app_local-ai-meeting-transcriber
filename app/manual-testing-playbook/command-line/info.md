@@ -19,7 +19,7 @@ This scenario checks that the command prints the support folder, the database fi
 Needs: none
 
 Preconditions:
-- Transcriber is installed and has been opened at least once, so a library exists.
+- Skilled Transcriber is installed and has been opened at least once, so a library exists.
 - `transcriber-cli` runs in Terminal.
 - No folder named `transcriber-playbook-empty` exists on the Desktop.
 

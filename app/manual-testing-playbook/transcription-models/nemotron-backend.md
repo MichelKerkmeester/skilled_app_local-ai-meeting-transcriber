@@ -19,7 +19,7 @@ This scenario checks the **Nemotron 3.5 Multilingual** card under **Live meeting
 Needs: model-download, recording
 
 Preconditions:
-- Transcriber is installed and open.
+- Skilled Transcriber is installed and open.
 - macOS is version 15 or later.
 - The **Nemotron 3.5 Multilingual** card in **Models**, **Live meetings** is downloaded.
 - A fixture audio file of the fixture script is saved in a folder you choose.

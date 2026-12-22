@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Build from the repository root with
 // swiftc -O -whole-module-optimization \
-//   transcriber-native/sources/transcriber-native-app/dictation-recording-cleanup.swift \
+//   native/sources/native-app/dictation-recording-cleanup.swift \
 //   scripts/benchmark-dictation-recovery.swift -o /tmp/benchmark-dictation-recovery
 // /tmp/benchmark-dictation-recovery [iterations]
 //

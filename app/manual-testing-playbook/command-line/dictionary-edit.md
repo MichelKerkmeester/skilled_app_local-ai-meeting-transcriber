@@ -19,7 +19,7 @@ This scenario checks that edit changes a word of a lane dictionary and keeps its
 Needs: none
 
 Preconditions:
-- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Transcriber. Use a lane such as `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Transcriber, and its own dictionary.
+- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Skilled Transcriber. Use a lane such as `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber, and its own dictionary.
 - In one Terminal window, `S` holds the path of that lane folder. Type `S=`, drag the lane folder from Finder into the window and press Return. Every `transcriber-cli` step carries `--support-dir "$S"`, and no step runs without it.
 - `transcriber-cli dictionary --help` lists `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, so the installed tool has the dictionary commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
@@ -29,7 +29,7 @@ Preconditions:
 - Feature ID: MUE-237
 - Feature Name: Edit dictionary words
 - Scenario Objective: The dry run predicts `Caivex` at 90 percent with the tag `orchard` and writes nothing, the write keeps its id with `verified` set to `true` and a dated backup, the open lane app shows the new tag, a repeated edit writes nothing, eight bad edits are refused, one word named by text and by id renames, a tag typed with other case and spaces is removed and a rename keeps the id.
-- Exact Prompt: `I want to change the threshold, tags and spelling of a word in my transcriber dictionary from the command line.`
+- Exact Prompt: `I want to change the threshold, tags and spelling of a word in my Skilled Transcriber dictionary from the command line.`
 
 ### Exact Command Sequence
 
@@ -57,7 +57,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Transcriber.
+- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 3: exit status 0, `written` is `true` and `verified` is `true`.
 - Step 4: exit status 0, `dryRun` is `true`, `changed` is `true`, `written` is `false` and there is no `backupPath` and no `verified`. `updated` holds one entry whose `before` has `thresholdPercent` 85 and `tags` `lantern`, and whose `after` has `thresholdPercent` 90 and `tags` `lantern` and `orchard`. Both carry the id of `Caivex` from step 3.
 - Step 5: exit status 0, `word.thresholdPercent` is still 85 and `word.tags` holds `lantern` alone.

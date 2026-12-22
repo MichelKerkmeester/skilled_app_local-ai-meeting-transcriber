@@ -35,17 +35,17 @@ The `transcribe` method requires a loaded manager, resamples the file with `Audi
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/qwen3-asr-backend.swift` | Shared | line 66: Qwen3AsrTranscriber loads the Core ML model, warms it up and transcribes audio |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | BackendOption.qwen3Asr declares the card and Qwen3AsrLanguage declares the automatic and pinned choices |
-| `transcriber-native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | ManagedASRModelPlans.qwen3ASRInt8 gives the install plan and the installed check |
-| `transcriber-native/sources/transcriber-native-app/transcription-runtime.swift` | Shared | transcribeWithQwen3 selects the backend and passes the pinned language code |
-| `transcriber-native/sources/transcriber-native-app/models-view.swift` | Handler | The "Qwen3 ASR" card shows the "Language" menu and the download controls |
+| `native/sources/native-app/qwen3-asr-backend.swift` | Shared | line 66: Qwen3AsrTranscriber loads the Core ML model, warms it up and transcribes audio |
+| `native/sources/native-app/models.swift` | Shared | BackendOption.qwen3Asr declares the card and Qwen3AsrLanguage declares the automatic and pinned choices |
+| `native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | ManagedASRModelPlans.qwen3ASRInt8 gives the install plan and the installed check |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | transcribeWithQwen3 selects the backend and passes the pinned language code |
+| `native/sources/native-app/models-view.swift` | Handler | The "Qwen3 ASR" card shows the "Language" menu and the download controls |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/qwen3-vendor-tests.swift` | Automated test | Checks the install directory against the managed plan and the Qwen3AsrLanguage parsing, labels and stored round-trip |
+| `native/tests/transcriber-tests/qwen3-vendor-tests.swift` | Automated test | Checks the install directory against the managed plan and the Qwen3AsrLanguage parsing, labels and stored round-trip |
 
 ---
 

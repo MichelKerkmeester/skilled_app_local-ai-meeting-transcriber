@@ -2,7 +2,7 @@
 
 The 460 point floating bubble above selected notes text with the block type, inline marks, Ask and the four writing skills Improve writing, Proofread, Shorten and Make action item.
 
-Tier 2, a data-driven Root over `SelectionBubbleModel` in `design-system/organisms/transcriber-selection-bubble.swift`. Follows the component references named in the approved design notes.
+Tier 2, a data-driven Root over `SelectionBubbleModel` in `design-system/organisms/selection-bubble.swift`. Follows the component references named in the approved design notes.
 
 **Anatomy.** The 460 point floating bubble above selected notes text with the block type, inline marks, Ask and the four writing skills Improve writing, Proofread, Shorten and Make action item. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
 
@@ -26,4 +26,4 @@ Tier 2, a data-driven Root over `SelectionBubbleModel` in `design-system/organis
 
 ## Source
 
-- [`transcriber-selection-bubble.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-selection-bubble.swift)
+- [`selection-bubble.swift`](../../../native/sources/native-app/design-system/organisms/selection-bubble.swift)

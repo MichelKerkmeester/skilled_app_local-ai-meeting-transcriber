@@ -35,16 +35,16 @@ The people popover of a meeting, opened with "Edit people…" (Shift-Command-P),
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-contact-creator.swift` | Shared | line 48: MeetingContactCreator writes the contact and returns the participant draft |
-| `transcriber-native/sources/transcriber-native-app/new-meeting-contact-view.swift` | Handler | The "Create New Contact" sheet with its three fields and its save button |
-| `transcriber-native/sources/transcriber-native-app/meeting-participants-view.swift` | Handler | The "Add person" menu and the attach call that adds the new person to the meeting |
-| `transcriber-native/sources/transcriber-native-app/meeting-contact-identity.swift` | Shared | Builds the participant snapshot from the saved contact |
+| `native/sources/native-app/meeting-contact-creator.swift` | Shared | line 48: MeetingContactCreator writes the contact and returns the participant draft |
+| `native/sources/native-app/new-meeting-contact-view.swift` | Handler | The "Create New Contact" sheet with its three fields and its save button |
+| `native/sources/native-app/meeting-participants-view.swift` | Handler | The "Add person" menu and the attach call that adds the new person to the meeting |
+| `native/sources/native-app/meeting-contact-identity.swift` | Shared | Builds the participant snapshot from the saved contact |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meeting-contact-identity-tests.swift` | Automated test | Checks that `NewMeetingContactDraft` requires a name and trims the saved fields |
+| `native/tests/transcriber-tests/meeting-contact-identity-tests.swift` | Automated test | Checks that `NewMeetingContactDraft` requires a name and trims the saved fields |
 
 ---
 

@@ -26,4 +26,4 @@ Swift: `NotchLiveInstructionView(instruction:status:appName:appIcon:accent:requi
 
 ## Source
 
-- [`notch-instruction.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/notch-instruction.swift)
+- [`notch-instruction.swift`](../../../native/sources/native-app/design-system/organisms/notch-instruction.swift)

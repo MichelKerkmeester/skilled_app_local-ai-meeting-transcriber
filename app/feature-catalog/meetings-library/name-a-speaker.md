@@ -51,24 +51,24 @@ The item that reads "Not" and then the shown name says the person is not that sp
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-speaker-assignment-view.swift` | Handler | `MeetingSpeakerChip` draws the speaker chip and owns the popover it opens |
-| `transcriber-native/sources/transcriber-native-app/meeting-speaker-assignment-view.swift` | Shared | line 13: MeetingSpeakerNamesModel reads the names of one meeting and runs the three changes off the main actor |
-| `transcriber-native/sources/transcriber-native-app/meeting-speaker-assignment-view.swift` | Handler | line 538: addRowName decides when the picker offers the Add row, and performAdd runs the write and turns a failure into the error line |
-| `transcriber-native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 32: assign refuses a reserved or unnumbered label and hands the chosen person to the store |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 884: confirmSpeaker writes the applied and locked name, records the voice print as teaching evidence and drops the same label on other routes |
-| `transcriber-native/sources/transcriber-core/speaker-name-layer.swift` | Shared | line 18: isGenericSpeakerLabel decides which labels the layer can name |
-| `transcriber-native/sources/transcriber-core/speaker-name-layer.swift` | Shared | line 63: newPersonNameProblem refuses an address, a number, a speaker label or a reserved label as a new person's name, for the Add row and for the command line's `--create` |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 919: confirmSpeakerAsNewPerson adds the typed name to the meeting's people and names the label in one transaction, and refuses a name someone has |
-| `transcriber-native/sources/transcriber-native-app/meeting-speaker-assignment-view.swift` | Handler | line 755: MeetingSpeakerChip sits on the speaker line of a transcript bubble beside the time of day |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | `MeetingSpeakerChip` draws the speaker chip and owns the popover it opens |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Shared | line 13: MeetingSpeakerNamesModel reads the names of one meeting and runs the three changes off the main actor |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 538: addRowName decides when the picker offers the Add row, and performAdd runs the write and turns a failure into the error line |
+| `native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 32: assign refuses a reserved or unnumbered label and hands the chosen person to the store |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 884: confirmSpeaker writes the applied and locked name, records the voice print as teaching evidence and drops the same label on other routes |
+| `native/sources/transcriber-core/speaker-name-layer.swift` | Shared | line 18: isGenericSpeakerLabel decides which labels the layer can name |
+| `native/sources/transcriber-core/speaker-name-layer.swift` | Shared | line 63: newPersonNameProblem refuses an address, a number, a speaker label or a reserved label as a new person's name, for the Add row and for the command line's `--create` |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 919: confirmSpeakerAsNewPerson adds the typed name to the meeting's people and names the label in one transaction, and refuses a name someone has |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 755: MeetingSpeakerChip sits on the speaker line of a transcript bubble beside the time of day |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/speaker-assignment-service-tests.swift` | Automated test | Checks that a chosen name is applied and locked, that it teaches the voice, and that a reserved or unnumbered label is refused |
-| `transcriber-native/tests/transcriber-tests/speaker-meeting-view-tests.swift` | Automated test | Checks that a confirmed name reaches the meeting view and follows a rename |
-| `transcriber-native/tests/transcriber-tests/speaker-view-render-tests.swift` | Automated test | Checks that the picker draws its empty state and a stored person after its search |
-| `transcriber-native/tests/transcriber-tests/speaker-picker-add-person-tests.swift` | Automated test | Checks when the Add row shows and hides, that the keys and a click reach it, that Return never chooses it from stale rows, the write and its refusal of a taken name, the error line and that an empty field draws the picker as before |
+| `native/tests/transcriber-tests/speaker-assignment-service-tests.swift` | Automated test | Checks that a chosen name is applied and locked, that it teaches the voice, and that a reserved or unnumbered label is refused |
+| `native/tests/transcriber-tests/speaker-meeting-view-tests.swift` | Automated test | Checks that a confirmed name reaches the meeting view and follows a rename |
+| `native/tests/transcriber-tests/speaker-view-render-tests.swift` | Automated test | Checks that the picker draws its empty state and a stored person after its search |
+| `native/tests/transcriber-tests/speaker-picker-add-person-tests.swift` | Automated test | Checks when the Add row shows and hides, that the keys and a click reach it, that Return never chooses it from stale rows, the write and its refusal of a taken name, the error line and that an empty field draws the picker as before |
 
 ---
 

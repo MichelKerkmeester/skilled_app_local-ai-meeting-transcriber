@@ -35,20 +35,20 @@ The card's "Language" menu lists a system language entry and the locales that th
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/apple-speech-analyzer-backend.swift` | Shared | line 280: AppleSpeechAnalyzerTranscriber prepares locales, runs the system analyzer and accumulates results |
-| `transcriber-native/sources/transcriber-native-app/models-view.swift` | Handler | Draws the "Apple Speech" card and its "Language" menu |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Shows "Set in Models → Apple Speech" for the final transcript language |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | Defines `BackendOption.appleSpeechAnalyzer` and `MeetingLiveCaptionBackend` |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `selectAppleSpeechLanguage` saves the chosen locale identifier |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Defines the `apple_speech_language` setting |
-| `transcriber-native/sources/transcriber-native-app/meeting-streaming-partial-session.swift` | Shared | Builds the Apple Speech meeting engines with retained locale leases |
-| `transcriber-native/sources/transcriber-native-app/transcription-runtime.swift` | Shared | Prepares and transcribes with Apple Speech and manages use leases |
+| `native/sources/native-app/apple-speech-analyzer-backend.swift` | Shared | line 280: AppleSpeechAnalyzerTranscriber prepares locales, runs the system analyzer and accumulates results |
+| `native/sources/native-app/models-view.swift` | Handler | Draws the "Apple Speech" card and its "Language" menu |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows "Set in Models → Apple Speech" for the final transcript language |
+| `native/sources/native-app/models.swift` | Shared | Defines `BackendOption.appleSpeechAnalyzer` and `MeetingLiveCaptionBackend` |
+| `native/sources/native-app/controller.swift` | Handler | `selectAppleSpeechLanguage` saves the chosen locale identifier |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Defines the `apple_speech_language` setting |
+| `native/sources/native-app/meeting-streaming-partial-session.swift` | Shared | Builds the Apple Speech meeting engines with retained locale leases |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | Prepares and transcribes with Apple Speech and manages use leases |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/apple-speech-analyzer-backend-tests.swift` | Automated test | Checks `AppleSpeechTranscriptAccumulator` result handling, `AppleSpeechLanguageOption` locale rules and `AppleSpeechInitialReservationPolicy` |
+| `native/tests/transcriber-tests/apple-speech-analyzer-backend-tests.swift` | Automated test | Checks `AppleSpeechTranscriptAccumulator` result handling, `AppleSpeechLanguageOption` locale rules and `AppleSpeechInitialReservationPolicy` |
 
 ---
 

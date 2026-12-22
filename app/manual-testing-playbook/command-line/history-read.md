@@ -20,8 +20,8 @@ It also checks that meetings are refused by name, so a caller uses the meeting c
 Needs: recording, model-download, permission
 
 Preconditions:
-- Transcriber is open and dictation works in this install, with a local dictation model downloaded.
-- Transcriber holds the Microphone, Accessibility and Input Monitoring permissions.
+- Skilled Transcriber is open and dictation works in this install, with a local dictation model downloaded.
+- Skilled Transcriber holds the Microphone, Accessibility and Input Monitoring permissions.
 
 - Feature ID: MUE-180
 - Feature Name: Read a history record

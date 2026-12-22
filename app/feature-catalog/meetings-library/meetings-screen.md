@@ -50,30 +50,30 @@ A pristine library with no meetings, query or filter merges the results and prev
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the pristine Meetings pane and the compact rail decisions |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2595: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 349: MeetingsView builds the path header, the search row, the figures line, the rows, the detail pane and the action bar |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 556: statsLine draws the figures, the Privacy switch, the date menu and the privacy note |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stats-line.swift` | Shared | line 76: TranscriberPrivacyControl binds the Privacy switch to `private_mode` |
-| `transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Shared | line 381: StatlineDateMenu draws the date menu at the end of the gray line |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic orders the selection and builds each row's accessories |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 616: MeetingsDetailPane draws the pane that follows the selection |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 515: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 803: copySummary puts the text on the pasteboard and names it in the action bar |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2579: TranscriberListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1890: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 2406: sections groups the rows by day, or by week and month inside a folder |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-list-row.swift` | Shared | line 138: TranscriberListRow draws the one-line row with its accessories and selection plate |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stats-line.swift` | Shared | line 76: TranscriberPrivacyControl binds the Privacy switch to `private_mode` |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |
+| `native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the pristine Meetings pane and the compact rail decisions |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2595: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 349: MeetingsView builds the path header, the search row, the figures line, the rows, the detail pane and the action bar |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 556: statsLine draws the figures, the Privacy switch, the date menu and the privacy note |
+| `native/sources/native-app/design-system/molecules/stats-line.swift` | Shared | line 76: TranscriberPrivacyControl binds the Privacy switch to `private_mode` |
+| `native/sources/native-app/activity-list-components.swift` | Shared | line 380: StatlineDateMenu draws the date menu at the end of the gray line |
+| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic orders the selection and builds each row's accessories |
+| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 616: MeetingsDetailPane draws the pane that follows the selection |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 515: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 803: copySummary puts the text on the pasteboard and names it in the action bar |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2590: TranscriberListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 1901: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2406: sections groups the rows by day, or by week and month inside a folder |
+| `native/sources/native-app/design-system/molecules/list-row.swift` | Shared | line 138: TranscriberListRow draws the one-line row with its accessories and selection plate |
+| `native/sources/native-app/design-system/molecules/stats-line.swift` | Shared | line 76: TranscriberPrivacyControl binds the Privacy switch to `private_mode` |
+| `native/sources/native-app/controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Checks browser defaults, the route into a meeting document, the day groups, the title filter, the empty state actions and selection reconcile when the browser moves from All meetings into a folder |
-| `transcriber-native/tests/transcriber-tests/meetings-list-layout-tests.swift` | Automated test | Checks the selection order, the row accessories, that the Meetings list trades the docked composer for the action bar, the text Copy summary takes, its fallback to the whole notes and its Shift-Command-C key |
-| `transcriber-native/tests/transcriber-tests/meeting-detail-chrome-tests.swift` | Automated test | Checks the saved recording symbol on a row |
+| `native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Checks browser defaults, the route into a meeting document, the day groups, the title filter, the empty state actions and selection reconcile when the browser moves from All meetings into a folder |
+| `native/tests/transcriber-tests/meetings-list-layout-tests.swift` | Automated test | Checks the selection order, the row accessories, that the Meetings list trades the docked composer for the action bar, the text Copy summary takes, its fallback to the whole notes and its Shift-Command-C key |
+| `native/tests/transcriber-tests/meeting-detail-chrome-tests.swift` | Automated test | Checks the saved recording symbol on a row |
 
 ## 3b. DESIGN REVIEW UPDATE
 

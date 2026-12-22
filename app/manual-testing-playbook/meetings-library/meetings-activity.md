@@ -19,7 +19,7 @@ This scenario checks that the Meetings page's activity scope shows the fixture r
 Needs: recording
 
 Preconditions:
-- Transcriber is installed and open.
+- Skilled Transcriber is installed and open.
 - The fixture recording exists: record the fixture script through the app, or use an earlier fixture recording that is still in the library.
 - The fixture meeting shows **Completed** in **Meetings**.
 - A dictation exists that holds the word `lantern`.
@@ -32,7 +32,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Transcriber, read the **Capture** section of the sidebar and click **Meetings**.
+1. Open Skilled Transcriber, read the **Capture** section of the sidebar and click **Meetings**.
 2. Open the scope menu that shows **All meetings** and choose **All activity** under **Activity**.
 3. Read the day header above the fixture meeting row.
 4. Type `Kestrelite` into the field whose placeholder reads **Search activity…**.

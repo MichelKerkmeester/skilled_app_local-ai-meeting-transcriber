@@ -19,7 +19,7 @@ This scenario checks that accept turns the waiting suggestion of one label into 
 Needs: model-download
 
 Preconditions:
-- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Transcriber.
+- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber.
 - In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `transcriber-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
 - `transcriber-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
@@ -31,7 +31,7 @@ Preconditions:
 - Feature ID: MUE-226
 - Feature Name: Accept a speaker suggestion
 - Scenario Objective: The dry run predicts `Captain Teasel` and writes nothing, an accept on another route is refused, the accept makes a locked user name of the suggestion and prints no undo, and a second accept changes nothing.
-- Exact Prompt: `I want to accept the name transcriber suggests for one speaker from the command line.`
+- Exact Prompt: `I want to accept the name Skilled Transcriber suggests for one speaker from the command line.`
 
 ### Exact Command Sequence
 
@@ -46,7 +46,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Transcriber.
+- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 3: that label has one suggestion with `name` `Captain Teasel`, a `score`, a `confidence` of `high`, `medium` or `low` and no `name` of its own.
 - Step 4: exit status 0, `dryRun` is `true`, `before.state` is `suggested` and `after.name` is `Captain Teasel` with `after.locked` set to `true`.
 - Step 5: exit status 4, `ok` is `false`, `command` reads `transcriber-cli speakers accept`, `error.code` is `invalid_input` and the message says the suggestion is on the route of step 3.

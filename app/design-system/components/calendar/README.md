@@ -15,7 +15,7 @@ The month calendar panel of the date field: month header, weekday row, day grid 
 - Use it through `TranscriberDateField` rather than mounting the panel alone.
 - The floating host is shared with the other Menu panel surfaces.
 
-Swift: `TranscriberCalendarPanelView(...)` in `transcriber-date-field.swift`.
+Swift: `TranscriberCalendarPanelView(...)` in `date-field.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `TranscriberCalendarPanelView(...)` in `transcriber-date-field.swift`.
 
 ## Source
 
-- [`transcriber-date-field.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-date-field.swift)
+- [`date-field.swift`](../../../native/sources/native-app/design-system/organisms/date-field.swift)

@@ -35,17 +35,17 @@ The badge appears in the dictation rows, in the meeting list and in the header o
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/sync-origin-display.swift` | Shared | line 8: SyncOriginDisplay maps a source to its badge label and help text |
-| `transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Handler | line 72: ActivityListLogic adds the label as a tag on an activity feed or Dictations row |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic adds the label as a tag on a meeting list row |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | Shows the badge in the header of an open meeting |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 320: showsDeviceOriginFilter decides when the picker is offered |
+| `native/sources/native-app/sync-origin-display.swift` | Shared | line 8: SyncOriginDisplay maps a source to its badge label and help text |
+| `native/sources/native-app/activity-list-layout.swift` | Handler | line 72: ActivityListLogic adds the label as a tag on an activity feed or Dictations row |
+| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic adds the label as a tag on a meeting list row |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | Shows the badge in the header of an open meeting |
+| `native/sources/native-app/app-state.swift` | Shared | line 322: showsDeviceOriginFilter decides when the picker is offered |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks the iOS badge label for a dictation source and a meeting source |
+| `native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks the iOS badge label for a dictation source and a meeting source |
 
 ---
 

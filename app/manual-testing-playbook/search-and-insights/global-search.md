@@ -19,7 +19,7 @@ This scenario checks that the global search panel finds the fixture meeting from
 Needs: recording
 
 Preconditions:
-- Transcriber is installed and open.
+- Skilled Transcriber is installed and open.
 - The fixture recording exists: record the fixture script through the app, or use an earlier fixture recording that is still in the library.
 - The fixture meeting shows **Completed** in **Meetings**, so its transcript is stored.
 - No other meeting or dictation in the library holds `Kestrelite` or `south`.
@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Transcriber and click **Search** in the sidebar.
+1. Open Skilled Transcriber and click **Search** in the sidebar.
 2. Type `Kestrelite south` into the field whose placeholder reads **Search all history…**.
 3. Read the meeting row in the list.
 4. Select the query text and replace it with `"Kestrelite south"`, typing both quote marks.
@@ -42,7 +42,7 @@ Preconditions:
 9. Click the scope chip, choose **Matches** under **Sort by** and read the chip.
 10. Press Command-K, read the panel, then press Escape and Return.
 11. Read the meeting page.
-12. Open System Settings, go to **Accessibility** > **Display** and turn on **Reduce motion**. Go back to Transcriber and click **Search** in the sidebar.
+12. Open System Settings, go to **Accessibility** > **Display** and turn on **Reduce motion**. Go back to Skilled Transcriber and click **Search** in the sidebar.
 13. Press Tab, then Shift-Tab, then type `Kestrelite`.
 14. Press Escape twice, then turn **Reduce motion** off again in System Settings.
 15. Click **Search** in the sidebar, press Command-K, choose **Filter by app…** and read the filter field.

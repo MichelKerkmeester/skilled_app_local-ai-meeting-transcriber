@@ -37,15 +37,15 @@ When no live meeting has that id the command fails with a not found error. The `
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 594: MeetingsGetCommand takes the id, reads the applied speaker names and emits the detail payload |
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Shared | line 301: MeetingDetailPayload maps a MeetingRecord to the response fields and resolves the transcript through the applied speaker names |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 38: meeting returns one meeting that is not deleted |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 610: MeetingsGetCommand takes the id, reads the applied speaker names and emits the detail payload |
+| `native/sources/transcriber-cli/cli.swift` | Shared | line 301: MeetingDetailPayload maps a MeetingRecord to the response fields and resolves the transcript through the applied speaker names |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 38: meeting returns one meeting that is not deleted |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/transcriber-cli-tests.swift` | Automated test | `meetingPayloadIncludesTemplateMetadata` checks that `MeetingDetailPayload` carries `selectedTemplatePrompt` |
+| `native/tests/transcriber-tests/cli-tests.swift` | Automated test | `meetingPayloadIncludesTemplateMetadata` checks that `MeetingDetailPayload` carries `selectedTemplatePrompt` |
 
 ---
 

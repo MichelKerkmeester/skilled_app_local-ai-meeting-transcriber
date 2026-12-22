@@ -17,7 +17,7 @@ A key cap naming one shortcut, used in tooltips, bar hints, menu rows and the on
 - Use a single `TranscriberKeyCap` where only a raw key label is shown.
 - Never make the caps the only way to discover an action.
 
-Swift: `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/transcriber-key-cap.swift`.
+Swift: `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/key-cap.swift`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms
 
 ## Source
 
-- [`transcriber-key-cap.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-key-cap.swift)
+- [`key-cap.swift`](../../../native/sources/native-app/design-system/atoms/key-cap.swift)

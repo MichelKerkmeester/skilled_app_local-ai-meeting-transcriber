@@ -35,14 +35,14 @@ Reading never grants acceptance. With `--accept` the command calls `MedASRLicens
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/model-terms-command.swift` | Handler | line 9: ModelTermsCommand parses the model name and `--accept` and prints the terms |
-| `transcriber-native/sources/transcriber-core/med-asr-license.swift` | Shared | line 9: MedASRLicense loads the bundled agreement and stores the acceptance record |
+| `native/sources/transcriber-cli/model-terms-command.swift` | Handler | line 9: ModelTermsCommand parses the model name and `--accept` and prints the terms |
+| `native/sources/transcriber-core/med-asr-license.swift` | Shared | line 9: MedASRLicense loads the bundled agreement and stores the acceptance record |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/med-asr-tests.swift` | Automated test | `cliAcceptance` checks that reading records nothing and that `--accept` stores the acceptance |
+| `native/tests/transcriber-tests/med-asr-tests.swift` | Automated test | `cliAcceptance` checks that reading records nothing and that `--accept` stores the acceptance |
 
 ---
 

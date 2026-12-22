@@ -16,7 +16,7 @@ A numbered decision in the meeting notes reading surface, with the decision text
 - Pass `onSeek` so activation switches to the Transcript tab and seeks the turn.
 - Do not number decisions with a private row or a plain list item.
 
-Swift: `TranscriberDecisionRow` in `design-system/molecules/transcriber-decision-row.swift`.
+Swift: `TranscriberDecisionRow` in `design-system/molecules/decision-row.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberDecisionRow` in `design-system/molecules/transcriber-decision
 
 ## Source
 
-- [`transcriber-decision-row.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-decision-row.swift)
+- [`decision-row.swift`](../../../native/sources/native-app/design-system/molecules/decision-row.swift)

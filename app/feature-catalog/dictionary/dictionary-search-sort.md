@@ -35,24 +35,24 @@ The table sorts by any of its five columns: "Heard as", "Write as", "Match", "Ta
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 125: DictionaryQuery holds the search text, sort and filters |
-| `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 47: DictionarySort holds the sorted column and its direction and reverses on a second header click |
-| `transcriber-native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 157: DictionaryBrowser applies matching and sorting to the words |
-| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 272: scopedSections builds the filter chip Show, Tag, Threshold and Clear filters sections |
-| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 297: sortChip draws the sort chip, compact on a narrow page |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-editable-table.swift` | Shared | line 202: TranscriberTableSortChip names the sort and offers every column and direction |
-| `transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift` | Handler | line 189: scopeLabel names the active filters on the chip |
-| `transcriber-native/sources/transcriber-native-app/dictionary-browser-views.swift` | Handler | line 21: DictionaryBrowserState keeps the query in shared state |
-| `transcriber-native/sources/transcriber-native-app/dictionary-browser-views.swift` | Handler | line 191: DictionaryFilterEmptyState shows "No words match" |
-| `transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Handler | line 110: listState applies the query to the word list |
+| `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 125: DictionaryQuery holds the search text, sort and filters |
+| `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 47: DictionarySort holds the sorted column and its direction and reverses on a second header click |
+| `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 157: DictionaryBrowser applies matching and sorting to the words |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 272: scopedSections builds the filter chip Show, Tag, Threshold and Clear filters sections |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 297: sortChip draws the sort chip, compact on a narrow page |
+| `native/sources/native-app/design-system/organisms/editable-table.swift` | Shared | line 202: TranscriberTableSortChip names the sort and offers every column and direction |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 189: scopeLabel names the active filters on the chip |
+| `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 21: DictionaryBrowserState keeps the query in shared state |
+| `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 191: DictionaryFilterEmptyState shows "No words match" |
+| `native/sources/native-app/dictionary-view.swift` | Handler | line 110: listState applies the query to the word list |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/dictionary-browser-tests.swift` | Automated test | Checks search, sort order, each filter, combined filters and clearing |
-| `transcriber-native/tests/transcriber-tests/dictionary-list-layout-tests.swift` | Automated test | Checks that the search tint covers the same text in a word and its replacement that the filter matched |
-| `transcriber-native/tests/transcriber-tests/dictionary-table-tests.swift` | Automated test | Checks sorting by every column with missing values last and the header click direction |
+| `native/tests/transcriber-tests/dictionary-browser-tests.swift` | Automated test | Checks search, sort order, each filter, combined filters and clearing |
+| `native/tests/transcriber-tests/dictionary-list-layout-tests.swift` | Automated test | Checks that the search tint covers the same text in a word and its replacement that the filter matched |
+| `native/tests/transcriber-tests/dictionary-table-tests.swift` | Automated test | Checks sorting by every column with missing values last and the header click direction |
 
 ---
 

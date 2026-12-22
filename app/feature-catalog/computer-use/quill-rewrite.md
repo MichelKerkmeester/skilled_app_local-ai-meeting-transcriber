@@ -41,17 +41,17 @@ The user meets it in a writing request. The app sends the spoken instruction and
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/quil-transformation.swift` | Shared | line 46: QuilTransformationPrompt builds the rewrite payload and states the output contract |
-| `transcriber-native/sources/transcriber-native-app/transcription-runtime.swift` | Shared | `transformSelectedTextForQuil` validates, generates and retries once |
-| `transcriber-native/sources/transcriber-native-app/writing-service.swift` | Shared | `WritingService` runs the writing path with the Quill backend and model |
-| `transcriber-native/sources/transcriber-native-app/computer-use-planner-runtime.swift` | Handler | Calls `prepare` for the `edit_text` action of a computer use run |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Declares the `quill_source` and `quill_local_model` controls and the `quill` toggle that sets `enableQuilMode` |
+| `native/sources/native-app/quil-transformation.swift` | Shared | line 46: QuilTransformationPrompt builds the rewrite payload and states the output contract |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | `transformSelectedTextForQuil` validates, generates and retries once |
+| `native/sources/native-app/writing-service.swift` | Shared | `WritingService` runs the writing path with the Quill backend and model |
+| `native/sources/native-app/computer-use-planner-runtime.swift` | Handler | Calls `prepare` for the `edit_text` action of a computer use run |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `quill_source` and `quill_local_model` controls and the `quill` toggle that sets `enableQuilMode` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/quil-transformation-tests.swift` | Automated test | Checks `QuilTransformationPrompt`, `QuilModelPolicy` and `QuilTransformationOutput` |
+| `native/tests/transcriber-tests/quil-transformation-tests.swift` | Automated test | Checks `QuilTransformationPrompt`, `QuilModelPolicy` and `QuilTransformationOutput` |
 
 ---
 

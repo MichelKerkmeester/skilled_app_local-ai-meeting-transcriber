@@ -57,26 +57,26 @@ The Repair and Preview boards govern the page. Template list rows carry secondar
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-templates-manager-view.swift` | Handler | line 117: MeetingTemplatesManagerView draws the list, the editor and the file panels |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4207: createCustomMeetingTemplate stores a new custom template |
-| `transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift` | Handler | line 673: TemplatesPage draws the list, detail, editor, preview, file panels and banners |
-| `transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift` | Handler | line 14: MeetingTemplatesPageLogic holds the pure duplicate, reorder, dirty, validation, selection, list order, heading and copy helpers |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-form-parts.swift` | Handler | Shared form section header, callout, insert tag group and popover title |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift` | Handler | TranscriberMenuButton opens the Menu panel from a primary click for Start from a starter |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4273: duplicateCustomMeetingTemplate and the move helpers update the custom template array |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 6804: showMeetingTemplatesManager selects the Templates destination |
-| `transcriber-native/sources/transcriber-native-app/meeting-template-file-operations.swift` | Handler | Runs the import and export tasks and reports the result |
-| `transcriber-native/sources/transcriber-native-app/sidebar-order.swift` | Handler | line 12: SidebarOrder places Templates under Library beside Meetings |
-| `transcriber-native/sources/transcriber-native-app/meeting-templates-manager-view.swift` | Handler | line 117: MeetingTemplatesManagerView remains the Chat skill editor sheet |
+| `native/sources/native-app/meeting-templates-manager-view.swift` | Handler | line 117: MeetingTemplatesManagerView draws the list, the editor and the file panels |
+| `native/sources/native-app/controller.swift` | Handler | line 4216: createCustomMeetingTemplate stores a new custom template |
+| `native/sources/native-app/meeting-templates-view.swift` | Handler | line 673: TemplatesPage draws the list, detail, editor, preview, file panels and banners |
+| `native/sources/native-app/meeting-templates-view.swift` | Handler | line 14: MeetingTemplatesPageLogic holds the pure duplicate, reorder, dirty, validation, selection, list order, heading and copy helpers |
+| `native/sources/native-app/design-system/molecules/form-parts.swift` | Handler | Shared form section header, callout, insert tag group and popover title |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | TranscriberMenuButton opens the Menu panel from a primary click for Start from a starter |
+| `native/sources/native-app/controller.swift` | Handler | line 4282: duplicateCustomMeetingTemplate and the move helpers update the custom template array |
+| `native/sources/native-app/controller.swift` | Handler | line 6813: showMeetingTemplatesManager selects the Templates destination |
+| `native/sources/native-app/meeting-template-file-operations.swift` | Handler | Runs the import and export tasks and reports the result |
+| `native/sources/native-app/sidebar-order.swift` | Handler | line 12: SidebarOrder places Templates under Library beside Meetings |
+| `native/sources/native-app/meeting-templates-manager-view.swift` | Handler | line 117: MeetingTemplatesManagerView remains the Chat skill editor sheet |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meeting-templates-page-tests.swift` | Automated test | Checks the Templates sidebar row, duplicate naming, reorder bounds, dirty guard, save validation, default reset, selection reconciliation, import banners and narrow threshold |
-| `transcriber-native/tests/transcriber-tests/meeting-templates-guided-stack-tests.swift` | Automated test | Checks the custom-first order and keyboard order, the level-two and level-three heading reader, the section count and helper note, the status line, the default switch copy, the help lines and the chip groups |
-| `transcriber-native/tests/transcriber-tests/meeting-template-file-operations-tests.swift` | Automated test | Checks the import message, the export file and a refused file |
-| `transcriber-native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Checks that the Manage Templates entry opens the Templates page and keeps the meetings context |
+| `native/tests/transcriber-tests/meeting-templates-page-tests.swift` | Automated test | Checks the Templates sidebar row, duplicate naming, reorder bounds, dirty guard, save validation, default reset, selection reconciliation, import banners and narrow threshold |
+| `native/tests/transcriber-tests/meeting-templates-guided-stack-tests.swift` | Automated test | Checks the custom-first order and keyboard order, the level-two and level-three heading reader, the section count and helper note, the status line, the default switch copy, the help lines and the chip groups |
+| `native/tests/transcriber-tests/meeting-template-file-operations-tests.swift` | Automated test | Checks the import message, the export file and a refused file |
+| `native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Checks that the Manage Templates entry opens the Templates page and keeps the meetings context |
 
 ---
 

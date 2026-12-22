@@ -16,7 +16,7 @@ The one control that picks how a meeting listens, Live meeting or In person. Tie
 - Use the `named` style in the Meeting now overlay so the source decision is never left to an icon alone.
 - Do not build an icon-only mode selector for the overlay.
 
-Swift: `MeetingCaptureModeSwitch(mode:size:style:modes:notice:onSelect:)` in `design-system/molecules/transcriber-capture-mode-switch.swift`. Models: `MeetingCaptureModeControl` in `design-system/molecules/transcriber-capture-mode-switch.swift`.
+Swift: `MeetingCaptureModeSwitch(mode:size:style:modes:notice:onSelect:)` in `design-system/molecules/capture-mode-switch.swift`. Models: `MeetingCaptureModeControl` in `design-system/molecules/capture-mode-switch.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `MeetingCaptureModeSwitch(mode:size:style:modes:notice:onSelect:)` in `de
 
 ## Source
 
-- [`transcriber-capture-mode-switch.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-capture-mode-switch.swift)
+- [`capture-mode-switch.swift`](../../../native/sources/native-app/design-system/molecules/capture-mode-switch.swift)

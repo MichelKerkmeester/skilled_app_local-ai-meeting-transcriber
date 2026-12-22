@@ -15,7 +15,7 @@ The title line of a popover or panel header with an optional detail. Tier 1, a s
 - Use it at the top of a popover or small sheet.
 - Use `TranscriberPaneHeader` for a detail pane and `PageHeader` for a page.
 
-Swift: `TranscriberPopoverTitle(title:detail:)` in `transcriber-form-parts.swift`.
+Swift: `TranscriberPopoverTitle(title:detail:)` in `form-parts.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `TranscriberPopoverTitle(title:detail:)` in `transcriber-form-parts.swift
 
 ## Source
 
-- [`transcriber-form-parts.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-form-parts.swift)
+- [`form-parts.swift`](../../../native/sources/native-app/design-system/molecules/form-parts.swift)

@@ -16,7 +16,7 @@ The side panel of the chat window: a titled panel at the trailing edge with a cl
 - Use `TranscriberDialog` or a sheet for a scoped modal task.
 - Use `TranscriberFormSectionHeader` inside the body for each setting block.
 
-Swift: `TranscriberSidePanel(title:closeLabel:docks:onClose:content:footer:)` in `transcriber-side-panel.swift`.
+Swift: `TranscriberSidePanel(title:closeLabel:docks:onClose:content:footer:)` in `side-panel.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberSidePanel(title:closeLabel:docks:onClose:content:footer:)` in
 
 ## Source
 
-- [`transcriber-side-panel.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-side-panel.swift)
+- [`side-panel.swift`](../../../native/sources/native-app/design-system/organisms/side-panel.swift)

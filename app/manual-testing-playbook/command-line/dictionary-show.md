@@ -19,7 +19,7 @@ This scenario checks that show finds one word of a lane dictionary by its id and
 Needs: none
 
 Preconditions:
-- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Transcriber. Use a lane such as `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Transcriber, and its own dictionary.
+- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Skilled Transcriber. Use a lane such as `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber, and its own dictionary.
 - In one Terminal window, `S` holds the path of that lane folder. Type `S=`, drag the lane folder from Finder into the window and press Return. Every `transcriber-cli` step carries `--support-dir "$S"`, and no step runs without it.
 - `transcriber-cli dictionary --help` lists `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, so the installed tool has the dictionary commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
@@ -27,8 +27,8 @@ Preconditions:
 
 - Feature ID: MUE-235
 - Feature Name: Show a dictionary word
-- Scenario Objective: `Caivex` comes back by its id and by `  CAIVEX `, `Zentrabox Arch` comes back by `zentrabox   arch`, `Quillmere` fails with `not_found` and a fix that names both list commands, and a temporary folder whose dictionary cannot be read refuses `Caivex` with `invalid_input` and still shows `transcriber`.
-- Exact Prompt: `I want to look up one word in my transcriber dictionary from the command line and see its replacement, threshold and tags.`
+- Scenario Objective: `Caivex` comes back by its id and by `  CAIVEX `, `Zentrabox Arch` comes back by `zentrabox   arch`, `Quillmere` fails with `not_found` and a fix that names both list commands, and a temporary folder whose dictionary cannot be read refuses `Caivex` with `invalid_input` and still shows `Skilled Transcriber`.
+- Exact Prompt: `I want to look up one word in my Skilled Transcriber dictionary from the command line and see its replacement, threshold and tags.`
 
 ### Exact Command Sequence
 
@@ -41,21 +41,21 @@ Preconditions:
 7. Run `transcriber-cli dictionary show Quillmere --support-dir "$S"`.
 8. Run `T=$(mktemp -d) && printf '{"custom_words": 5}\n' > "$T/config".json` in Terminal. This makes an empty temporary folder whose settings file holds a dictionary that cannot be read. It is not the lane's folder and not your own.
 9. Run `transcriber-cli dictionary show Caivex --support-dir "$T"`.
-10. Run `transcriber-cli dictionary show transcriber --support-dir "$T"`.
+10. Run `transcriber-cli dictionary show Skilled Transcriber --support-dir "$T"`.
 11. Run `transcriber-cli dictionary remove Caivex "Zentrabox Arch" --dry-run --support-dir "$S"`.
 12. Run `transcriber-cli dictionary remove Caivex "Zentrabox Arch" --support-dir "$S"`.
 
 ### Expected Signals
 
-- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Transcriber.
+- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 2: exit status 0, `dryRun` is `true`, `written` is `false` and `added` lists `Caivex` and `Zentrabox Arch`.
 - Step 3: exit status 0, `written` is `true` and `verified` is `true`.
 - Step 4: exit status 0, `word.id` is the id from step 3, `word.word` is `Caivex`, there is no `word.replacement`, `word.thresholdPercent` is 90, `word.tags` holds `lantern`, `word.addedAt` is set and `dictionaryState` is `stored`.
 - Step 5: exit status 0 and the same word as step 4.
 - Step 6: exit status 0 and `word.word` is `Zentrabox Arch`.
 - Step 7: exit status 3, `error.code` is `not_found` and `error.fix` names `transcriber-cli dictionary list` to see every word with its id and `transcriber-cli dictionary list --query <text>` to find a word by its text.
-- Step 9: exit status 4, not 3, `error.code` is `invalid_input`, the message says the stored dictionary cannot be read, so Transcriber shows its built-in default instead, and `error.fix` says to restore a backup or correct the dictionary by hand.
-- Step 10: exit status 0, `word.word` is `transcriber`, `dictionaryState` is `undecodable`, `usesBuiltInDefault` is `true` and `meta.warnings` says the stored words cannot be read, so these are Transcriber's built-in default words.
+- Step 9: exit status 4, not 3, `error.code` is `invalid_input`, the message says the stored dictionary cannot be read, so Skilled Transcriber shows its built-in default instead, and `error.fix` says to restore a backup or correct the dictionary by hand.
+- Step 10: exit status 0, `word.word` is `Skilled Transcriber`, `dictionaryState` is `undecodable`, `usesBuiltInDefault` is `true` and `meta.warnings` says the stored words cannot be read, so these are Skilled Transcriber's built-in default words.
 - Step 11: exit status 0, `dryRun` is `true` and `removed` lists both words.
 - Step 12: exit status 0, `written` is `true` and `verified` is `true`.
 

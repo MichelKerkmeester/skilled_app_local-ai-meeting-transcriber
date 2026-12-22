@@ -44,30 +44,30 @@ Command-K opens the action panel above the bar: 330 points wide with a 12 point 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Shared | line 12: TranscriberListSelection moves the selection and keeps it through a refresh |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Shared | line 45: TranscriberKeyRouting decides which key presses a list takes |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Shared | line 112: TranscriberKeyMonitor watches key presses in its own window |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Shared | line 14: TranscriberShortcut models a shortcut and checks the menu bar for it |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-bar.swift` | Shared | line 44: TranscriberActionBar draws the page header row |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 123: TranscriberActionPanelLogic filters the actions and matches their shortcuts |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 419: TranscriberActionPanel draws the action list and its filter field |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 272: TranscriberActionPanelState keeps the open panel's pages, filter and selection for each screen |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 345: MeetingsBottomEdge decides whether the action bar or the composer shows and names the list shortcuts |
-| `transcriber-native/sources/transcriber-native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the Today card row action, the hit routing and the Stop warning |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 1890: folderActionSections builds the actions of the selected item and the screen |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2105: handleFolderKey routes the list keys, the panel keys and the shortcuts |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic orders active cards, the finished disclosure, expanded finished rows and the list rows and resolves Command-T |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-search-bar.swift` | Shared | `TranscriberSearchBar` draws the search line, and `TranscriberSearchFieldLogic` decides what Escape does |
-| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | `bottomEdge` keeps the one composer mounted, folds it on the Meetings list and a meeting page, floats it as a panel and draws the action bar under it |
-| `transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Shared | line 433: MeetingsListChrome shares the bar, the chat panel and the bar requests between the list and the dashboard |
+| `native/sources/native-app/list-keyboard.swift` | Shared | line 12: TranscriberListSelection moves the selection and keeps it through a refresh |
+| `native/sources/native-app/list-keyboard.swift` | Shared | line 45: TranscriberKeyRouting decides which key presses a list takes |
+| `native/sources/native-app/list-keyboard.swift` | Shared | line 112: TranscriberKeyMonitor watches key presses in its own window |
+| `native/sources/native-app/list-components.swift` | Shared | line 14: TranscriberShortcut models a shortcut and checks the menu bar for it |
+| `native/sources/native-app/design-system/organisms/action-bar.swift` | Shared | line 43: TranscriberActionBar draws the page header row |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 123: TranscriberActionPanelLogic filters the actions and matches their shortcuts |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 419: TranscriberActionPanel draws the action list and its filter field |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 272: TranscriberActionPanelState keeps the open panel's pages, filter and selection for each screen |
+| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 345: MeetingsBottomEdge decides whether the action bar or the composer shows and names the list shortcuts |
+| `native/sources/native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the Today card row action, the hit routing and the Stop warning |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 1901: folderActionSections builds the actions of the selected item and the screen |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2116: handleFolderKey routes the list keys, the panel keys and the shortcuts |
+| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic orders active cards, the finished disclosure, expanded finished rows and the list rows and resolves Command-T |
+| `native/sources/native-app/design-system/molecules/search-bar.swift` | Shared | `TranscriberSearchBar` draws the search line, and `TranscriberSearchFieldLogic` decides what Escape does |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | `bottomEdge` keeps the one composer mounted, folds it on the Meetings list and a meeting page, floats it as a panel and draws the action bar under it |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 433: MeetingsListChrome shares the bar, the chat panel and the bar requests between the list and the dashboard |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meetings-list-layout-tests.swift` | Automated test | Checks the selection, the key routing, that no list shortcut collides with the app menu or another list key, that `listShortcuts` excludes the Stop key, the Today card row action and hit routing, the stop warning presenter, the panel filter and shortcuts, that Copy summary's key reaches the list from the search field, and that the composer stays reachable |
-| `transcriber-native/tests/transcriber-tests/transcriber-search-bar-tests.swift` | Automated test | Checks Escape, the count labels and the count at the end of a meeting row's accessories |
-| `transcriber-native/tests/transcriber-tests/meeting-detail-chrome-tests.swift` | Automated test | Checks that the composer panel floats and folds back into the one composer, and the panel page stack |
+| `native/tests/transcriber-tests/meetings-list-layout-tests.swift` | Automated test | Checks the selection, the key routing, that no list shortcut collides with the app menu or another list key, that `listShortcuts` excludes the Stop key, the Today card row action and hit routing, the stop warning presenter, the panel filter and shortcuts, that Copy summary's key reaches the list from the search field, and that the composer stays reachable |
+| `native/tests/transcriber-tests/search-bar-tests.swift` | Automated test | Checks Escape, the count labels and the count at the end of a meeting row's accessories |
+| `native/tests/transcriber-tests/meeting-detail-chrome-tests.swift` | Automated test | Checks that the composer panel floats and folds back into the one composer, and the panel page stack |
 
 ---
 

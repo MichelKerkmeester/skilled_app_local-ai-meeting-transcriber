@@ -16,7 +16,7 @@ The shell of a keyboard list screen: a search bar on top, the list content below
 - Use `TranscriberListRow`, `TranscriberSearchBar`, `TranscriberEmptyState` and `TranscriberActionBar` inside its slots.
 - Do not rebuild the search row, background and fill in a screen body.
 
-Swift: `TranscriberListScreen(search:content:footer:)` in `design-system/organisms/transcriber-list-screen.swift`.
+Swift: `TranscriberListScreen(search:content:footer:)` in `design-system/organisms/list-screen.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberListScreen(search:content:footer:)` in `design-system/organis
 
 ## Source
 
-- [`transcriber-list-screen.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-list-screen.swift)
+- [`list-screen.swift`](../../../native/sources/native-app/design-system/organisms/list-screen.swift)

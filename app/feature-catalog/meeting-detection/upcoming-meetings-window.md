@@ -33,18 +33,18 @@ The choices are "Next 6 hours", "Next 12 hours", "Today only", "Two days" and "T
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/upcoming-meetings-window.swift` | Shared | line 7: UpcomingMeetingsWindow defines the choices, labels and end date |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | `upcomingMeetingsDayCount`, `upcomingMeetingsHourCount` and `upcomingMeetingsWindow` hold the selection |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `updateUpcomingMeetingsWindow` saves the choice and refreshes calendar data |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | Defines the `upcoming_meetings` setting |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Shows the "Upcoming meetings" row in the "Calendars" section |
-| `transcriber-native/sources/transcriber-native-app/calendar-monitor.swift` | Shared | `upcomingEvents` uses the window end date for the event query |
+| `native/sources/native-app/upcoming-meetings-window.swift` | Shared | line 7: UpcomingMeetingsWindow defines the choices, labels and end date |
+| `native/sources/native-app/models.swift` | Shared | `upcomingMeetingsDayCount`, `upcomingMeetingsHourCount` and `upcomingMeetingsWindow` hold the selection |
+| `native/sources/native-app/controller.swift` | Handler | `updateUpcomingMeetingsWindow` saves the choice and refreshes calendar data |
+| `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `upcoming_meetings` setting |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Upcoming meetings" row in the "Calendars" section |
+| `native/sources/native-app/calendar-monitor.swift` | Shared | `upcomingEvents` uses the window end date for the event query |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/upcoming-meetings-window-tests.swift` | Automated test | Covers hour and day windows, invalid values and config decoding |
+| `native/tests/transcriber-tests/upcoming-meetings-window-tests.swift` | Automated test | Covers hour and day windows, invalid values and config decoding |
 
 ---
 

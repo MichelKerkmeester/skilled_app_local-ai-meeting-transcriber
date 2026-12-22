@@ -18,7 +18,7 @@ The one filled, tinted, bordered or quiet action control. Tier 1, a single compo
 - Use `TranscriberIconButtonStyle` for an icon-only action and `TranscriberTextButton` for a text link action.
 - Never add a private `ButtonStyle` in a screen.
 
-Swift: `TranscriberButtonStyle(kind:size:shape:bordered:compresses:)` and `.transcriber(_:size:shape:bordered:compresses:)` in `design-system/atoms/transcriber-button-style.swift`.
+Swift: `TranscriberButtonStyle(kind:size:shape:bordered:compresses:)` and `.transcriber(_:size:shape:bordered:compresses:)` in `design-system/atoms/button-style.swift`.
 
 ---
 
@@ -28,4 +28,4 @@ Swift: `TranscriberButtonStyle(kind:size:shape:bordered:compresses:)` and `.tran
 
 ## Source
 
-- [`transcriber-button-style.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-button-style.swift)
+- [`button-style.swift`](../../../native/sources/native-app/design-system/atoms/button-style.swift)

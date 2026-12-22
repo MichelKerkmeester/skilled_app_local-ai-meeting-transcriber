@@ -15,7 +15,7 @@ An informational or suggestion callout inside a guided form, with optional actio
 - Use it for guidance inside a form or editor.
 - Use `TranscriberNotice` for a page-level status, warning or progress notice.
 
-Swift: `TranscriberCallout(_:tone:actions:)` in `transcriber-form-parts.swift`.
+Swift: `TranscriberCallout(_:tone:actions:)` in `form-parts.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `TranscriberCallout(_:tone:actions:)` in `transcriber-form-parts.swift`.
 
 ## Source
 
-- [`transcriber-form-parts.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-form-parts.swift)
+- [`form-parts.swift`](../../../native/sources/native-app/design-system/molecules/form-parts.swift)

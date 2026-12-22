@@ -41,19 +41,19 @@ Beside the play button sit a back button and a forward button that move the reco
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-recording-player-view.swift` | Handler | line 329: MeetingRecordingPlayerView runs the transport, the waveform and the time readout |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-recording-bar.swift` | Shared | line 35: TranscriberRecordingBar draws the live recording state row and controls |
-| `transcriber-native/sources/transcriber-native-app/meeting-media-view.swift` | Handler | Places the player where the saved audio plays in the meeting media area |
-| `transcriber-native/sources/transcriber-native-app/meeting-recording-player-view.swift` | Shared | line 563: MeetingPlayerLayout splits played from unplayed bars, places the pointer and words the times |
-| `transcriber-native/sources/transcriber-native-app/meeting-recording-player-view.swift` | Handler | line 617: RecordingWaveformView draws the bars, the playhead and the hover line with its time |
-| `transcriber-native/sources/transcriber-native-app/meeting-playback-model.swift` | Shared | `MeetingPlaybackModel` keeps the player, the speed and the skip target of the open recording |
+| `native/sources/native-app/meeting-recording-player-view.swift` | Handler | line 329: MeetingRecordingPlayerView runs the transport, the waveform and the time readout |
+| `native/sources/native-app/design-system/molecules/recording-bar.swift` | Shared | line 35: TranscriberRecordingBar draws the live recording state row and controls |
+| `native/sources/native-app/meeting-media-view.swift` | Handler | Places the player where the saved audio plays in the meeting media area |
+| `native/sources/native-app/meeting-recording-player-view.swift` | Shared | line 563: MeetingPlayerLayout splits played from unplayed bars, places the pointer and words the times |
+| `native/sources/native-app/meeting-recording-player-view.swift` | Handler | line 617: RecordingWaveformView draws the bars, the playhead and the hover line with its time |
+| `native/sources/native-app/meeting-playback-model.swift` | Shared | `MeetingPlaybackModel` keeps the player, the speed and the skip target of the open recording |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Checks that `RecordingWaveformCacheFiles` drops the waveform cache with the saved recording |
-| `transcriber-native/tests/transcriber-tests/meeting-playback-model-tests.swift` | Automated test | Checks the skip bounds, the speed labels, the rule that Space belongs to a text view, and the played split, pointer clamp and time words of the player row |
+| `native/tests/transcriber-tests/meetings-navigation-tests.swift` | Automated test | Checks that `RecordingWaveformCacheFiles` drops the waveform cache with the saved recording |
+| `native/tests/transcriber-tests/meeting-playback-model-tests.swift` | Automated test | Checks the skip bounds, the speed labels, the rule that Space belongs to a text view, and the played split, pointer clamp and time words of the player row |
 
 ---
 

@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that add puts new words into a lane dictionary, that its dry run writes nothing, that the write makes a dated backup and shows the words in the open lane app without a reload, that the words stay when the lane app saves another setting, and that it refuses a word already present, a threshold outside 70 to 95, a blank word and a threshold that is not a number. In a temporary folder of its own it checks that an add over Transcriber's built-in default names the word to edit and stores the list. It matters because the command writes the settings the running app also writes.
+This scenario checks that add puts new words into a lane dictionary, that its dry run writes nothing, that the write makes a dated backup and shows the words in the open lane app without a reload, that the words stay when the lane app saves another setting, and that it refuses a word already present, a threshold outside 70 to 95, a blank word and a threshold that is not a number. In a temporary folder of its own it checks that an add over Skilled Transcriber's built-in default names the word to edit and stores the list. It matters because the command writes the settings the running app also writes.
 
 ---
 
@@ -19,7 +19,7 @@ This scenario checks that add puts new words into a lane dictionary, that its dr
 Needs: none
 
 Preconditions:
-- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Transcriber. Use a lane such as `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Transcriber, and its own dictionary.
+- Run this scenario only against the dictionary of a fixed dev lane of this fork, never against your own Skilled Transcriber. Use a lane such as `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber, and its own dictionary.
 - In one Terminal window, `S` holds the path of that lane folder. Type `S=`, drag the lane folder from Finder into the window and press Return. Every `transcriber-cli` step carries `--support-dir "$S"`, and no step runs without it.
 - `transcriber-cli dictionary --help` lists `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, so the installed tool has the dictionary commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
@@ -28,8 +28,8 @@ Preconditions:
 
 - Feature ID: MUE-236
 - Feature Name: Add dictionary words
-- Scenario Objective: The dry run predicts `Caivex` and `Plinthwick` and writes nothing, the write adds them with `verified` set to `true` and a dated backup, the open lane app shows them without a reload, four bad adds are refused with status 4, `Caivex` is still found after the lane app saved another setting, and in a temporary folder with no dictionary the add of the default word names `transcriber` in its fix and a write stores the list.
-- Exact Prompt: `I want to add words to my transcriber dictionary from the command line, even while transcriber is open, without losing my other settings.`
+- Scenario Objective: The dry run predicts `Caivex` and `Plinthwick` and writes nothing, the write adds them with `verified` set to `true` and a dated backup, the open lane app shows them without a reload, four bad adds are refused with status 4, `Caivex` is still found after the lane app saved another setting, and in a temporary folder with no dictionary the add of the default word names `Skilled Transcriber` in its fix and a write stores the list.
+- Exact Prompt: `I want to add words to my Skilled Transcriber dictionary from the command line, even while Skilled Transcriber is open, without losing my other settings.`
 
 ### Exact Command Sequence
 
@@ -47,17 +47,17 @@ Preconditions:
 12. Run `transcriber-cli dictionary show Caivex --support-dir "$S"`.
 13. Run `transcriber-cli dictionary remove Caivex Plinthwick --dry-run --support-dir "$S"`.
 14. Run `transcriber-cli dictionary remove Caivex Plinthwick --support-dir "$S"`, then look at the **Dictionary** page of the lane app.
-15. Run `T=$(mktemp -d) && printf '{}\n' > "$T/config".json` in Terminal. This makes an empty temporary folder whose settings file holds no dictionary, so it shows Transcriber's built-in default word `transcriber`. It is not the lane's folder and not your own.
+15. Run `T=$(mktemp -d) && printf '{}\n' > "$T/config".json` in Terminal. This makes an empty temporary folder whose settings file holds no dictionary, so it shows Skilled Transcriber's built-in default word `Skilled Transcriber`. It is not the lane's folder and not your own.
 16. Run `transcriber-cli dictionary add TRANSCRIBER --dry-run --support-dir "$T"`.
 17. Run `transcriber-cli dictionary add Caivex --dry-run --support-dir "$T"`.
 18. Run `transcriber-cli dictionary add Caivex --support-dir "$T"`.
 
 ### Expected Signals
 
-- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Transcriber.
+- Step 1: exit status 0 and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 3: exit status 0, `dryRun` is `true`, `changed` is `true`, `written` is `false` and there is no `backupPath` and no `verified`. `added` lists `Caivex` and `Plinthwick`, each with `thresholdPercent` 90 and `tags` holding `lantern`. `after` holds two words more than `before`.
 - Step 4: exit status 0 and `total` is still your start total.
-- Step 5: exit status 0, `dryRun` is `false`, `written` is `true`, `verified` is `true`, `noticePosted` is `true` and `retried` is `false`. `configPath` is in the lane folder and `backupPath` names a `config-backup-<yyyy-MM-dd-HHmmss>.json` file beside it. `transcriberRunning` is `false` while only the lane app is open, because the command looks for a process named exactly `Transcriber` and a lane app has another name, so the command does not wait and read again. The lane app still takes the notice in. With your own Transcriber open as well, `transcriberRunning` is `true` and the command waits 1.5 seconds first.
+- Step 5: exit status 0, `dryRun` is `false`, `written` is `true`, `verified` is `true`, `noticePosted` is `true` and `retried` is `false`. `configPath` is in the lane folder and `backupPath` names a `config-backup-<yyyy-MM-dd-HHmmss>.json` file beside it. `transcriberRunning` is `false` while only the lane app is open, because the command looks for a process named exactly `Transcriber` and a lane app has another name, so the command does not wait and read again. The lane app still takes the notice in. With your own Skilled Transcriber open as well, `transcriberRunning` is `true` and the command waits 1.5 seconds first.
 - Step 6: within a few seconds and without a restart, the list shows a `Caivex` row and a `Plinthwick` row, each with a `lantern` chip, and the count label is two higher than your start total.
 - Step 7: exit status 4, `error.code` is `invalid_input`, the message says `caivex` is already in the dictionary as `Caivex` with its id, and `error.fix` points to `transcriber-cli dictionary edit <id>`.
 - Step 8: exit status 4, `error.code` is `invalid_input` and the message says 99 percent is outside 70 to 95 percent. Nothing is clamped.
@@ -66,9 +66,9 @@ Preconditions:
 - Step 12: exit status 0, `word.word` is `Caivex` and `word.thresholdPercent` is 90.
 - Step 13: exit status 0, `dryRun` is `true` and `removed` lists `Caivex` and `Plinthwick`.
 - Step 14: exit status 0, `written` is `true` and `verified` is `true`. Within a few seconds the lane's **Dictionary** page shows neither word.
-- Step 16: exit status 4, `error.code` is `invalid_input`, the message says `TRANSCRIBER` is already in the dictionary as `transcriber`, and `error.fix` reads ``Use `transcriber-cli dictionary edit 'transcriber'` to change it.``, naming the word and not an id, because the built-in default word gets a new id on every run.
-- Step 17: exit status 0, `dryRun` is `true`, `dictionaryState` is `absentKey`, `usesBuiltInDefault` is `true` and `after` holds `transcriber` and `Caivex`.
-- Step 18: exit status 0, `written` is `true`, `verified` is `true`, `dictionaryState` is `stored` and `usesBuiltInDefault` is `false`. `backupPath` names a `config-backup-<yyyy-MM-dd-HHmmss>.json` file in the temporary folder, and `meta.warnings` says this change was made to Transcriber's built-in default words and the result is now stored.
+- Step 16: exit status 4, `error.code` is `invalid_input`, the message says `TRANSCRIBER` is already in the dictionary as `Skilled Transcriber`, and `error.fix` reads ``Use `transcriber-cli dictionary edit 'Skilled Transcriber'` to change it.``, naming the word and not an id, because the built-in default word gets a new id on every run.
+- Step 17: exit status 0, `dryRun` is `true`, `dictionaryState` is `absentKey`, `usesBuiltInDefault` is `true` and `after` holds `Skilled Transcriber` and `Caivex`.
+- Step 18: exit status 0, `written` is `true`, `verified` is `true`, `dictionaryState` is `stored` and `usesBuiltInDefault` is `false`. `backupPath` names a `config-backup-<yyyy-MM-dd-HHmmss>.json` file in the temporary folder, and `meta.warnings` says this change was made to Skilled Transcriber's built-in default words and the result is now stored.
 
 ### Evidence
 
@@ -76,7 +76,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key, 
 
 ### Pass/Fail Criteria
 
-- PASS when the dry run changes nothing, the write adds both words with `verified` set to `true` and a dated backup, the open lane app shows them without a reload, the four bad adds are refused with status 4, `Caivex` is still found after the other setting changed, and in the temporary folder the add of the default word names `transcriber` in its fix and the write reports the list as stored.
+- PASS when the dry run changes nothing, the write adds both words with `verified` set to `true` and a dated backup, the open lane app shows them without a reload, the four bad adds are refused with status 4, `Caivex` is still found after the other setting changed, and in the temporary folder the add of the default word names `Skilled Transcriber` in its fix and the write reports the list as stored.
 - FAIL when the dry run writes or makes a backup, `verified` is not `true`, the lane app lacks the words after step 5 until you reopen it, a bad add is accepted or exits with a status other than 4, a threshold is clamped, `Caivex` is gone after step 11, the fix of step 16 names an id, or step 18 still reports `absentKey`.
 
 ### Failure Triage

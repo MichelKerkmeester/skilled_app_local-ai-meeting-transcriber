@@ -2,7 +2,7 @@
 
 The hover and keyboard-focus strip at the left of a notes block with a 28 point Insert block control and a grip that opens block actions or starts a drag.
 
-Tier 1, a single molecule in `design-system/molecules/transcriber-block-handle.swift`. Follows the component references named in the approved design notes.
+Tier 1, a single molecule in `design-system/molecules/block-handle.swift`. Follows the component references named in the approved design notes.
 
 **Anatomy.** The hover and keyboard-focus strip at the left of a notes block with a 28 point Insert block control and a grip that opens block actions or starts a drag. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
 
@@ -26,4 +26,4 @@ Tier 1, a single molecule in `design-system/molecules/transcriber-block-handle.s
 
 ## Source
 
-- [`transcriber-block-handle.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-block-handle.swift)
+- [`block-handle.swift`](../../../native/sources/native-app/design-system/molecules/block-handle.swift)

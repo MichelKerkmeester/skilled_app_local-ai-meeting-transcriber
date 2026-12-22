@@ -20,8 +20,8 @@ It also checks the two refusals a caller meets first, an unknown source name and
 Needs: recording, model-download, permission
 
 Preconditions:
-- Transcriber is open and dictation works in this install, with a local dictation model downloaded.
-- Transcriber holds the Microphone, Accessibility and Input Monitoring permissions.
+- Skilled Transcriber is open and dictation works in this install, with a local dictation model downloaded.
+- Skilled Transcriber holds the Microphone, Accessibility and Input Monitoring permissions.
 - Note the day of your dictation. In every command below, replace `2026-02-01` with the day before it and `2026-02-04` with the day after it.
 
 - Feature ID: MUE-179

@@ -19,17 +19,17 @@ This scenario checks that the **Record Voice Note** button records a spoken note
 Needs: recording, model-download, permission
 
 Preconditions:
-- The Transcriber setup chose voice notes, so **Dictations** shows **Record Voice Note**. Without that button record `SKIP`.
-- Transcriber is installed and open.
+- The Skilled Transcriber setup chose voice notes, so **Dictations** shows **Record Voice Note**. Without that button record `SKIP`.
+- Skilled Transcriber is installed and open.
 - The app was set up with an onboarding choice that includes voice notes, for example **Everything**.
 - A local dictation model is downloaded from **Models**.
-- Microphone is granted to transcriber in System Settings.
+- Microphone is granted to Skilled Transcriber in System Settings.
 - The **Privacy** switch on the **Meetings** page is off.
 
 - Feature ID: MUE-018
 - Feature Name: Voice notes
 - Scenario Objective: The button records a note, reads **Stop Voice Note** while it runs and leaves one transcript row under **Today**.
-- Exact Prompt: `I want to say a quick note out loud and have transcriber keep the words for me.`
+- Exact Prompt: `I want to say a quick note out loud and have Skilled Transcriber keep the words for me.`
 
 ### Exact Command Sequence
 

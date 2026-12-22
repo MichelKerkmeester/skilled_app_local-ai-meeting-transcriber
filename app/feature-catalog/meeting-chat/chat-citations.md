@@ -35,20 +35,20 @@ Under the answer, `MeetingChatSourcesView` groups the citations by meeting throu
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-chat-citation-view.swift` | Handler | line 34: MeetingChatCitationView shows one cited passage and its open action |
-| `transcriber-native/sources/transcriber-native-app/speaker-name-citation-text.swift` | Shared | line 53: followShownExcerpts of `SpeakerNameCitationText` keeps the shown excerpts named until the view closes |
-| `transcriber-native/sources/transcriber-native-app/meeting-chat-view.swift` | Handler | Sends answer links to the popover and lists the sources under the answer |
-| `transcriber-native/sources/transcriber-native-app/meeting-chat-response-view.swift` | Shared | `attributedAnswer` rewrites markers and drops links that are not citations |
-| `transcriber-native/sources/transcriber-core/meeting-chat-models.swift` | Shared | `MeetingChatCitation` and `MeetingChatSourceKind` hold the evidence |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `showMeetingChatSource` opens the meeting at the cited passage |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | Highlights the passage and reports a passage that changed |
+| `native/sources/native-app/meeting-chat-citation-view.swift` | Handler | line 33: MeetingChatCitationView shows one cited passage and its open action |
+| `native/sources/native-app/speaker-name-citation-text.swift` | Shared | line 53: followShownExcerpts of `SpeakerNameCitationText` keeps the shown excerpts named until the view closes |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | Sends answer links to the popover and lists the sources under the answer |
+| `native/sources/native-app/meeting-chat-response-view.swift` | Shared | `attributedAnswer` rewrites markers and drops links that are not citations |
+| `native/sources/transcriber-core/meeting-chat-models.swift` | Shared | `MeetingChatCitation` and `MeetingChatSourceKind` hold the evidence |
+| `native/sources/native-app/controller.swift` | Handler | `showMeetingChatSource` opens the meeting at the cited passage |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | Highlights the passage and reports a passage that changed |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meeting-chat-notes-action-tests.swift` | Automated test | Checks `MeetingChatSourceGroup` grouping, numbering and label text |
-| `transcriber-native/tests/transcriber-tests/meeting-chat-presentation-tests.swift` | Automated test | Checks that `MeetingChatView.attributedAnswer` keeps only real citation links |
+| `native/tests/transcriber-tests/meeting-chat-notes-action-tests.swift` | Automated test | Checks `MeetingChatSourceGroup` grouping, numbering and label text |
+| `native/tests/transcriber-tests/meeting-chat-presentation-tests.swift` | Automated test | Checks that `MeetingChatView.attributedAnswer` keeps only real citation links |
 
 ---
 

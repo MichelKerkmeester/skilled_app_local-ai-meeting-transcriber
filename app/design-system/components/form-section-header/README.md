@@ -15,7 +15,7 @@ The heading of a guided form section with an optional tag, caption, help line an
 - Use it for a section inside a guided form, template editor or settings sheet.
 - Use `TranscriberListSectionHeader` in a list and `TranscriberPaneHeader` in a detail pane.
 
-Swift: `TranscriberFormSectionHeader(_:tag:caption:help:trailing:)` in `transcriber-form-parts.swift`.
+Swift: `TranscriberFormSectionHeader(_:tag:caption:help:trailing:)` in `form-parts.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `TranscriberFormSectionHeader(_:tag:caption:help:trailing:)` in `transcri
 
 ## Source
 
-- [`transcriber-form-parts.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-form-parts.swift)
+- [`form-parts.swift`](../../../native/sources/native-app/design-system/molecules/form-parts.swift)

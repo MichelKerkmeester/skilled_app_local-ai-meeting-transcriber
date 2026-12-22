@@ -16,7 +16,7 @@ The anchored Menu panel trigger around any custom label, such as a scope chip, a
 - Use `TranscriberMenuButton` when the fixed button label is enough.
 - Apply `.transcriberMenuLabel` to its label where the shared label treatment fits.
 
-Swift: `TranscriberMenuTrigger(itemID:title:sections:keepsSectionTitles:placeholder:footer:footerActions:width:notice:selectedID:header:queryLabel:emptyMessage:help:variant:onOpen:onClose:kind:label:)` in `transcriber-item-context-menu.swift`.
+Swift: `TranscriberMenuTrigger(itemID:title:sections:keepsSectionTitles:placeholder:footer:footerActions:width:notice:selectedID:header:queryLabel:emptyMessage:help:variant:onOpen:onClose:kind:label:)` in `item-context-menu.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberMenuTrigger(itemID:title:sections:keepsSectionTitles:placehol
 
 ## Source
 
-- [`transcriber-item-context-menu.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift)
+- [`item-context-menu.swift`](../../../native/sources/native-app/design-system/organisms/item-context-menu.swift)

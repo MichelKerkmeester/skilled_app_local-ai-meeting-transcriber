@@ -16,7 +16,7 @@ The Settings picker that chooses the floating recording indicator style. Tier 2,
 - Use `TranscriberSegmentedControl` for a compact inline choice.
 - Do not lay the styles in an adaptive grid with a spare slot.
 
-Swift: `RecordingIndicatorStylePicker(selection:accent:onSelect:)` in `design-system/organisms/transcriber-recording-indicator-picker.swift`. Model: `RecordingIndicatorStyleLogic` in `design-system/organisms/transcriber-recording-indicator-picker.swift`.
+Swift: `RecordingIndicatorStylePicker(selection:accent:onSelect:)` in `design-system/organisms/recording-indicator-picker.swift`. Model: `RecordingIndicatorStyleLogic` in `design-system/organisms/recording-indicator-picker.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `RecordingIndicatorStylePicker(selection:accent:onSelect:)` in `design-sy
 
 ## Source
 
-- [`transcriber-recording-indicator-picker.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-recording-indicator-picker.swift)
+- [`recording-indicator-picker.swift`](../../../native/sources/native-app/design-system/organisms/recording-indicator-picker.swift)

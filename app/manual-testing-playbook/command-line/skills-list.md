@@ -20,7 +20,7 @@ It also checks that a template created in the app appears under a template id, w
 Needs: none
 
 Preconditions:
-- Transcriber is open.
+- Skilled Transcriber is open.
 - No meeting template is named `Lantern Orchard`.
 
 - Feature ID: MUE-181
@@ -56,7 +56,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Open **Manage Templates…** again and check that `Lantern Orchard` is still there.
-2. Quit and reopen Transcriber, then run `transcriber-cli skills list` again.
+2. Quit and reopen Skilled Transcriber, then run `transcriber-cli skills list` again.
 3. Check that the command reads the install you edited, since a dev lane needs `--support-dir`.
 
 ---

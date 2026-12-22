@@ -1,7 +1,7 @@
 # Test dictation failures in Dev C
 
 These controls require a Debug build of `/Applications/TranscriberDevC.app`
-(`com.transcriber.dev.c`, dev telemetry channel). They are compiled out of Release
+(`com.skilled.transcriber.dev.c`, dev telemetry channel). They are compiled out of Release
 builds and do not change persistent preferences, microphone permissions, or
 CoreAudio. They start no dictation automatically. Each simulation fires once per
 launch; the next matching take uses the ordinary path.
@@ -36,7 +36,7 @@ normally. If you choose
 Keep Waiting, the simulation remains pending until you cancel; no real mic opens.
 
 Production also observes selected-device availability and abnormal I/O-stop
-events, plus unexpected running-to-stopped notifications on Transcriber’s AudioQueue.
+events, plus unexpected running-to-stopped notifications on Skilled Transcriber’s AudioQueue.
 Those confirmed failures terminate capture independently of the capture queue.
 Unknown/unsupported properties, silence, the initial stopped queue state, and
 ordinary stop/cancel do not count as failures. Default-input changes rebind the

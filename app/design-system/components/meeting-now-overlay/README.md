@@ -26,4 +26,4 @@ Swift: `MeetingNowOverlay(candidate:defaultAction:captureMode:captureModeNotice:
 
 ## Source
 
-- [`meeting-now-overlay.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/meeting-now-overlay.swift)
+- [`meeting-now-overlay.swift`](../../../native/sources/native-app/design-system/organisms/meeting-now-overlay.swift)

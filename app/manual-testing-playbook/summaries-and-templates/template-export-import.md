@@ -19,7 +19,7 @@ The Templates page exports custom meeting templates to a versioned JSON file and
 Needs: none
 
 Preconditions:
-- Transcriber is installed and open.
+- Skilled Transcriber is installed and open.
 - No custom template named `Lantern Recap` exists.
 - No file named `transcriber-templates.json` exists on the Desktop.
 - The Desktop is available for the exported file.

@@ -35,18 +35,18 @@ On stop `finishStandardDictationStop` calls `finish` on the hosted session. When
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/hosted-dictation-session.swift` | Shared | line 46: HostedDictationFallbackPolicy decides which hosted failures allow a local fallback |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | `beginHostedDictationIfNeeded` starts the hosted session and `finishStandardDictationStop` runs the local fallback |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | `supportsHostedDictationFallback` and `resolveHostedDictationFallback` choose the local model |
-| `transcriber-native/sources/transcriber-native-app/dictation-provider.swift` | Shared | `DictationProvider` names the provider choices and `isHosted` |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | The "Fallback model" row shows the fallback control for a hosted provider |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Defines the "Hosted dictation fallback model" control and its unavailable message |
+| `native/sources/native-app/hosted-dictation-session.swift` | Shared | line 46: HostedDictationFallbackPolicy decides which hosted failures allow a local fallback |
+| `native/sources/native-app/controller.swift` | Handler | `beginHostedDictationIfNeeded` starts the hosted session and `finishStandardDictationStop` runs the local fallback |
+| `native/sources/native-app/models.swift` | Shared | `supportsHostedDictationFallback` and `resolveHostedDictationFallback` choose the local model |
+| `native/sources/native-app/dictation-provider.swift` | Shared | `DictationProvider` names the provider choices and `isHosted` |
+| `native/sources/native-app/settings-view.swift` | Handler | The "Fallback model" row shows the fallback control for a hosted provider |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Defines the "Hosted dictation fallback model" control and its unavailable message |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/hosted-dictation-policy-tests.swift` | Automated test | Checks fallback for network errors, cancellation, stale sessions and the activation policy |
+| `native/tests/transcriber-tests/hosted-dictation-policy-tests.swift` | Automated test | Checks fallback for network errors, cancellation, stale sessions and the activation policy |
 
 ---
 

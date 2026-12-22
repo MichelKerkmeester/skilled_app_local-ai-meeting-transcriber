@@ -18,7 +18,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of the four design-system size
 - Use a custom mark for brand shapes that stay custom.
 - Never add `Image(systemName:)` or a native symbol image outside the allowlist.
 
-Swift: `TranscriberIcon(_:size:weight:badge:label:)` in `transcriber-icon.swift`.
+Swift: `TranscriberIcon(_:size:weight:badge:label:)` in `icon.swift`.
 
 ---
 
@@ -28,4 +28,4 @@ Swift: `TranscriberIcon(_:size:weight:badge:label:)` in `transcriber-icon.swift`
 
 ## Source
 
-- [`transcriber-icon.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-icon.swift)
+- [`icon.swift`](../../../native/sources/native-app/design-system/atoms/icon.swift)

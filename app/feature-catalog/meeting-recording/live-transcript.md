@@ -37,21 +37,21 @@ While a meeting records, the path bar layout chooser selects My notes only, the 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/live-transcript-view.swift` | Handler | line 230: LiveTranscriptView renders the live caption list and its copy control |
-| `transcriber-native/sources/transcriber-native-app/live-transcript-view.swift` | Handler | line 124: LiveTranscriptPresentationModel appends new captions to the message rows |
-| `transcriber-native/sources/transcriber-native-app/live-transcript-view.swift` | Handler | line 434: LiveProvisionalSpeakerNames keeps a display-only name for each remote line a voice match recognized |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 2689: LiveRecordingTranscriptPane passes the saved transcript prefix and the live text to the view |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | Appends transcribed chunks and streaming tails to the app state |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 258: liveMeetingTranscript holds the committed live text |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | Shows the "Live transcript model" row in the Meetings settings pane |
+| `native/sources/native-app/live-transcript-view.swift` | Handler | line 230: LiveTranscriptView renders the live caption list and its copy control |
+| `native/sources/native-app/live-transcript-view.swift` | Handler | line 124: LiveTranscriptPresentationModel appends new captions to the message rows |
+| `native/sources/native-app/live-transcript-view.swift` | Handler | line 434: LiveProvisionalSpeakerNames keeps a display-only name for each remote line a voice match recognized |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2688: LiveRecordingTranscriptPane passes the saved transcript prefix and the live text to the view |
+| `native/sources/native-app/controller.swift` | Handler | Appends transcribed chunks and streaming tails to the app state |
+| `native/sources/native-app/app-state.swift` | Shared | line 260: liveMeetingTranscript holds the committed live text |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Live transcript model" row in the Meetings settings pane |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/recording-ux-tests.swift` | Automated test | Checks that the Live view holds its viewport while updates wait |
-| `transcriber-native/tests/transcriber-tests/qol-tests.swift` | Automated test | Checks that copy text includes committed lines and both partial tails |
-| `transcriber-native/tests/transcriber-tests/recording-side-by-side-tests.swift` | Automated test | Checks the content width that splits the recording pane, the width below it and the zoom that moves the threshold |
+| `native/tests/transcriber-tests/recording-ux-tests.swift` | Automated test | Checks that the Live view holds its viewport while updates wait |
+| `native/tests/transcriber-tests/qol-tests.swift` | Automated test | Checks that copy text includes committed lines and both partial tails |
+| `native/tests/transcriber-tests/recording-side-by-side-tests.swift` | Automated test | Checks the content width that splits the recording pane, the width below it and the zoom that moves the threshold |
 
 ---
 

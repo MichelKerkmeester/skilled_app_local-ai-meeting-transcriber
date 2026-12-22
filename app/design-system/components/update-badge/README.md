@@ -16,7 +16,7 @@ The one update capsule of the app: a compact text badge that sits beside the sid
 - Set `destination` to `about` for an app update and `models` for a cleanup model update, and route its action to the same page.
 - Never add a glyph to the compact badge and never draw a second update capsule in a screen.
 
-Swift: `TranscriberUpdateBadge(state:destination:action:)` in `design-system/atoms/transcriber-update-badge.swift`.
+Swift: `TranscriberUpdateBadge(state:destination:action:)` in `design-system/atoms/update-badge.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberUpdateBadge(state:destination:action:)` in `design-system/ato
 
 ## Source
 
-- [`transcriber-update-badge.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-update-badge.swift)
+- [`update-badge.swift`](../../../native/sources/native-app/design-system/atoms/update-badge.swift)

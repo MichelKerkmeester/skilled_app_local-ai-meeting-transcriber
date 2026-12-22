@@ -19,8 +19,8 @@ This scenario checks that the get command returns one dictation with its stored 
 Needs: recording, permission
 
 Preconditions:
-- Transcriber is installed and open.
-- Microphone access is granted to Transcriber and a dictation model is ready, so a short dictation transcribes.
+- Skilled Transcriber is installed and open.
+- Microphone access is granted to Skilled Transcriber and a dictation model is ready, so a short dictation transcribes.
 - A dictation shortcut is set in the **Dictation** section of **Shortcuts** and a short sentence transcribes when you speak into it.
 - The transcriber-cli tool you run comes from the same install as the app you are testing.
 
@@ -33,7 +33,7 @@ Preconditions:
 
 1. Open TextEdit and click in a new document so it is the frontmost app.
 2. Press your dictation shortcut and say `The Velmoor lanterns use Kestrelite frames.` then stop the dictation.
-3. Open Transcriber, click **Dictations** in the sidebar and find the new row under **Today**.
+3. Open Skilled Transcriber, click **Dictations** in the sidebar and find the new row under **Today**.
 4. Run `transcriber-cli dictations list --limit 1` and note the `id` of the only row.
 5. Run `transcriber-cli dictations get <id>` with the `id` from step 4.
 6. Run `transcriber-cli dictations get 0`.

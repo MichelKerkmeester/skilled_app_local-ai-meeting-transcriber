@@ -1,6 +1,6 @@
 ---
 title: "Meeting detection"
-description: "transcriber combines microphone, camera, app, browser and audio signals to decide that a meeting is taking place."
+description: "Skilled Transcriber combines microphone, camera, app, browser and audio signals to decide that a meeting is taking place."
 trigger_phrases:
   - "meeting detection"
   - "meeting detector"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-transcriber combines microphone, camera, app, browser and audio signals to decide that a meeting is taking place.
+Skilled Transcriber combines microphone, camera, app, browser and audio signals to decide that a meeting is taking place.
 
 Anyone who joins a call in a meeting app or in a browser tab meets it as the "Meeting detected" card.
 
@@ -35,18 +35,18 @@ One pass builds a `MeetingSignalSnapshot` from the microphone flag, the camera f
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-detector.swift` | Shared | line 68: MeetingDetector scores the signals and returns one detection |
-| `transcriber-native/sources/transcriber-native-app/meeting-monitor.swift` | Shared | line 13: MeetingMonitor owns the sensors and runs the evaluation passes |
-| `transcriber-native/sources/transcriber-native-app/meeting-candidate-resolver.swift` | Shared | line 299: MeetingCandidateResolver turns a signal snapshot into one candidate |
-| `transcriber-native/sources/transcriber-native-app/meeting-prompt-state-machine.swift` | Shared | line 42: MeetingPromptStateMachine decides when the card may appear |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 12073: presentMeetingDetection shows the detection for a candidate |
+| `native/sources/native-app/meeting-detector.swift` | Shared | line 68: MeetingDetector scores the signals and returns one detection |
+| `native/sources/native-app/meeting-monitor.swift` | Shared | line 13: MeetingMonitor owns the sensors and runs the evaluation passes |
+| `native/sources/native-app/meeting-candidate-resolver.swift` | Shared | line 299: MeetingCandidateResolver turns a signal snapshot into one candidate |
+| `native/sources/native-app/meeting-prompt-state-machine.swift` | Shared | line 42: MeetingPromptStateMachine decides when the card may appear |
+| `native/sources/native-app/controller.swift` | Handler | line 12105: presentMeetingDetection shows the detection for a candidate |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meeting-detector-tests.swift` | Automated test | Drives the detector through each signal priority |
-| `transcriber-native/tests/transcriber-tests/meeting-candidate-resolver-tests.swift` | Automated test | Drives candidate resolution from a signal snapshot |
+| `native/tests/transcriber-tests/meeting-detector-tests.swift` | Automated test | Drives the detector through each signal priority |
+| `native/tests/transcriber-tests/meeting-candidate-resolver-tests.swift` | Automated test | Drives candidate resolution from a signal snapshot |
 
 ---
 

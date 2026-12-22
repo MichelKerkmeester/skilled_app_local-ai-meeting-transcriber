@@ -25,7 +25,7 @@ It does what **Undo this review** does on the review sheet of the app, from a ba
 
 A rejection row carries no batch id, so that time rule stands in for the list the app keeps in memory. Its cost: a rejection the operator made later, in the app or with `speakers reject`, on one of those labels is removed too. That only lets the matcher propose that person on that label again, and no name is written.
 
-`deleteSpeakerRows` then removes, in one transaction, the prints of the batch, every name row that carries its batch id, which includes the names accepted from it, and the collected rejections. The meetings of the batch then hold no print of it and are offered to the next review again. The command posts `com.transcriber.speakerNamesChanged` for the running app. The `SpeakerReviewUndoPayload` carries `batchID`, `dryRun`, `removedVoicePrints`, `removedAssignments` and `removedRejections`, each with `meetingID`, `label`, `personID` and `name`. A `name` that is only an address or a number is left out. With `--dry-run` it opens the database read-only, does not upgrade the schema, prints what it would remove and writes and posts nothing. Against a database without the speaker tables or columns a dry run fails with `database_error` and the fix that says a dry run does not upgrade the schema. A store failure exits 6 with `database_error`, and when the schema upgrade at the start failed, that failure is its fix. A refusal prints the JSON failure envelope with exit status 3, 4, 5 or 6, and its `command` reads `transcriber-cli speakers review undo`.
+`deleteSpeakerRows` then removes, in one transaction, the prints of the batch, every name row that carries its batch id, which includes the names accepted from it, and the collected rejections. The meetings of the batch then hold no print of it and are offered to the next review again. The command posts `com.skilled.transcriber.speakerNamesChanged` for the running app. The `SpeakerReviewUndoPayload` carries `batchID`, `dryRun`, `removedVoicePrints`, `removedAssignments` and `removedRejections`, each with `meetingID`, `label`, `personID` and `name`. A `name` that is only an address or a number is left out. With `--dry-run` it opens the database read-only, does not upgrade the schema, prints what it would remove and writes and posts nothing. Against a database without the speaker tables or columns a dry run fails with `database_error` and the fix that says a dry run does not upgrade the schema. A store failure exits 6 with `database_error`, and when the schema upgrade at the start failed, that failure is its fix. A refusal prints the JSON failure envelope with exit status 3, 4, 5 or 6, and its `command` reads `transcriber-cli speakers review undo`.
 
 ---
 
@@ -35,17 +35,17 @@ A rejection row carries no batch id, so that time rule stands in for the list th
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/speakers-review-command.swift` | Handler | line 709: SpeakersReviewUndoCommand declares the command, its batch argument and the dry run flag |
-| `transcriber-native/sources/transcriber-cli/speakers-review-command.swift` | Shared | line 667: reviewUndo collects the batch's labels and the rejections the time rule covers and removes them |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 2242: speakerRejectionRecords reads the rejections of a meeting with the time each was made |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1425: deleteSpeakerRows removes the batch rows and the given rejections in one transaction |
+| `native/sources/transcriber-cli/speakers-review-command.swift` | Handler | line 709: SpeakersReviewUndoCommand declares the command, its batch argument and the dry run flag |
+| `native/sources/transcriber-cli/speakers-review-command.swift` | Shared | line 667: reviewUndo collects the batch's labels and the rejections the time rule covers and removes them |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 2242: speakerRejectionRecords reads the rejections of a meeting with the time each was made |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1425: deleteSpeakerRows removes the batch rows and the given rejections in one transaction |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/speaker-cli-review-tests.swift` | Automated test | `SpeakerCLIReviewTests` checks that undo removes the batch, the names it applied and the rejections made since it began, and keeps older rejections |
-| `transcriber-native/tests/transcriber-tests/speaker-roster-tests.swift` | Automated test | `SpeakerReviewStoreReadTests` checks that rejection records carry the time they were made |
+| `native/tests/transcriber-tests/speaker-cli-review-tests.swift` | Automated test | `SpeakerCLIReviewTests` checks that undo removes the batch, the names it applied and the rejections made since it began, and keeps older rejections |
+| `native/tests/transcriber-tests/speaker-roster-tests.swift` | Automated test | `SpeakerReviewStoreReadTests` checks that rejection records carry the time they were made |
 
 ---
 

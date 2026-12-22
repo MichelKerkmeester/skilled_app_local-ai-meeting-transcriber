@@ -43,26 +43,26 @@ Meetings rows and the Up next line, the Activity and Dictations rows, People row
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift` | Shared | line 50: TranscriberContextMenuLayout computes below, flip and clamp with place |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift` | Shared | line 150: register keeps one visible region and its press closure for the window registry |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift` | Shared | line 208: trigger opens the item menu from its Show actions accessibility action |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift` | Shared | line 267: TranscriberSecondaryClickRegion reports a secondary click without taking hit tests |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift` | Handler | line 348: TranscriberContextMenuCoordinator holds one request and one TranscriberActionPanelState |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift` | Handler | line 607: TranscriberItemContextMenuPresenter draws the catcher and the anchored action panel |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift` | Shared | line 710: transcriberItemContextMenu attaches the anchored menu to an item view |
-| `transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-list-row.swift` | Shared | line 22: actionPanelWidth holds the panel width in TranscriberListMetrics |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Shared | line 419: TranscriberActionPanel draws the shared panel and its section headers |
-| `transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift` | Handler | line 39: TranscriberListCommand carries the context menu command |
-| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | line 485: TranscriberItemContextMenuPresenter mounts once over the window |
-| `transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Handler | line 2572: transcriberItemContextMenu attaches the meeting item actions to a row |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 49: TranscriberContextMenuLayout computes below, flip and clamp with place |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 149: register keeps one visible region and its press closure for the window registry |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 207: trigger opens the item menu from its Show actions accessibility action |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 266: TranscriberSecondaryClickRegion reports a secondary click without taking hit tests |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | line 347: TranscriberContextMenuCoordinator holds one request and one TranscriberActionPanelState |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | line 606: TranscriberItemContextMenuPresenter draws the catcher and the anchored action panel |
+| `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Shared | line 709: transcriberItemContextMenu attaches the anchored menu to an item view |
+| `native/sources/native-app/design-system/molecules/list-row.swift` | Shared | line 22: actionPanelWidth holds the panel width in TranscriberListMetrics |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 419: TranscriberActionPanel draws the shared panel and its section headers |
+| `native/sources/native-app/list-keyboard.swift` | Handler | line 39: TranscriberListCommand carries the context menu command |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 485: TranscriberItemContextMenuPresenter mounts once over the window |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 2583: transcriberItemContextMenu attaches the meeting item actions to a row |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/item-context-menu-tests.swift` | Automated test | Checks placement, the region registry, the command mapping and the coordinator state cases |
-| `transcriber-native/tests/transcriber-tests/item-context-menu-convention-tests.swift` | Automated test | Checks the native menu scan and the 22 surveyed surfaces with probe cases |
-| `transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Automated test | Draws the six anchored context menu fixture pictures |
+| `native/tests/transcriber-tests/item-context-menu-tests.swift` | Automated test | Checks placement, the region registry, the command mapping and the coordinator state cases |
+| `native/tests/transcriber-tests/item-context-menu-convention-tests.swift` | Automated test | Checks the native menu scan and the 22 surveyed surfaces with probe cases |
+| `native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Automated test | Draws the six anchored context menu fixture pictures |
 
 ---
 

@@ -33,16 +33,16 @@ An agent reads it before it accepts or rejects a batch, so the operator sees eve
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/speakers-review-command.swift` | Handler | line 708: SpeakersReviewShowCommand declares the command and its batch argument and emits the payload |
-| `transcriber-native/sources/transcriber-cli/speakers-review-command.swift` | Shared | line 556: reviewShow finds the batch and builds its rows with their confidence |
-| `transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 2226: speakerBatchAssignments reads the name rows of one batch |
+| `native/sources/transcriber-cli/speakers-review-command.swift` | Handler | line 708: SpeakersReviewShowCommand declares the command and its batch argument and emits the payload |
+| `native/sources/transcriber-cli/speakers-review-command.swift` | Shared | line 556: reviewShow finds the batch and builds its rows with their confidence |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 2226: speakerBatchAssignments reads the name rows of one batch |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/speaker-roster-tests.swift` | Automated test | `SpeakerReviewStoreReadTests` checks that a batch lists its rows with their state |
-| `transcriber-native/tests/transcriber-tests/speaker-cli-review-tests.swift` | Automated test | `SpeakerCLIReviewTests` checks that list and show read a review back from the store |
+| `native/tests/transcriber-tests/speaker-roster-tests.swift` | Automated test | `SpeakerReviewStoreReadTests` checks that a batch lists its rows with their state |
+| `native/tests/transcriber-tests/speaker-cli-review-tests.swift` | Automated test | `SpeakerCLIReviewTests` checks that list and show read a review back from the store |
 
 ---
 

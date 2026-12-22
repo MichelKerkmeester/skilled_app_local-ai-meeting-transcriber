@@ -44,7 +44,7 @@ def main():
     if sys.argv[1:]:
         raise SystemExit("usage: diagnose_core_crash.py [--list-groups]")
 
-    build_args = ["--package-path", "transcriber-native", "--build-system", "native"]
+    build_args = ["--package-path", "native", "--build-system", "native"]
     scratch = os.environ.get("TRANSCRIBER_SWIFTPM_SCRATCH_PATH")
     if scratch:
         build_args += ["--scratch-path", scratch]

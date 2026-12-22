@@ -25,9 +25,9 @@ A person uses it to add a second part to a meeting that already ended. The recor
 
 A completed meeting lists "Resume recording" (Shift-Command-R) in its Command-K panel when no other recording or editing workflow is active. Return never resumes; it copies what the page shows. `canResumeFinishedMeeting` combines `MeetingResumePolicy` and an empty retranscription queue. The policy allows only the completed status, so a meeting that is recording, processing, note only or failed shows no resume control.
 
-`resumeFinishedMeeting` requires a transcription model. It calls `prepareMeetingForResume`, which saves a resume snapshot, deletes the live transcript checkpoints and sets the row back to recording. transcriber reuses the existing row and does not create a new meeting.
+`resumeFinishedMeeting` requires a transcription model. It calls `prepareMeetingForResume`, which saves a resume snapshot, deletes the live transcript checkpoints and sets the row back to recording. Skilled Transcriber reuses the existing row and does not create a new meeting.
 
-At stop, `mergedResumeResult` joins the earlier transcript and the new one with `resumeSeparator`, adds the new duration to the stored duration and merges the visual context. `SpeakerResumeLabels.setApart` renumbers the new session's labels before the join, so a new `Speaker 1` takes a number the earlier transcript does not use. A fresh label keeps an earlier label only when its voice print matches that label's stored print, and without voice memory no voices are compared. When `hasNewTranscriptContent` is true, transcriber regenerates the summary from the combined transcript. When nothing new was captured, the earlier notes stay unchanged.
+At stop, `mergedResumeResult` joins the earlier transcript and the new one with `resumeSeparator`, adds the new duration to the stored duration and merges the visual context. `SpeakerResumeLabels.setApart` renumbers the new session's labels before the join, so a new `Speaker 1` takes a number the earlier transcript does not use. A fresh label keeps an earlier label only when its voice print matches that label's stored print, and without voice memory no voices are compared. When `hasNewTranscriptContent` is true, Skilled Transcriber regenerates the summary from the combined transcript. When nothing new was captured, the earlier notes stay unchanged.
 
 ### Edge cases
 
@@ -41,17 +41,17 @@ At stop, `mergedResumeResult` joins the earlier transcript and the new one with 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-resume-policy.swift` | Shared | line 13: MeetingResumePolicy declares the resume gate and the transcript merge |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | resumeFinishedMeeting reopens the meeting and merges the result |
-| `transcriber-native/sources/transcriber-native-app/speaker-resume-labels.swift` | Shared | line 24: setApart of `SpeakerResumeLabels` moves the new session's labels past the numbers the earlier transcript uses |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | The "Resume" button calls resumeFinishedMeeting |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | prepareMeetingForResume snapshots the row and reopens it for recording |
+| `native/sources/native-app/meeting-resume-policy.swift` | Shared | line 13: MeetingResumePolicy declares the resume gate and the transcript merge |
+| `native/sources/native-app/controller.swift` | Handler | resumeFinishedMeeting reopens the meeting and merges the result |
+| `native/sources/native-app/speaker-resume-labels.swift` | Shared | line 24: setApart of `SpeakerResumeLabels` moves the new session's labels past the numbers the earlier transcript uses |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | The "Resume" button calls resumeFinishedMeeting |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | prepareMeetingForResume snapshots the row and reopens it for recording |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meeting-resume-policy-tests.swift` | Automated test | Checks the completed-only gate, the separator and the visual context merge |
+| `native/tests/transcriber-tests/meeting-resume-policy-tests.swift` | Automated test | Checks the completed-only gate, the separator and the visual context merge |
 
 ---
 

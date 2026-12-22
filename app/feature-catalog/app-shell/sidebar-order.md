@@ -35,16 +35,16 @@ Rows outside `SidebarOrder.defaults` get no drag source and no reorder menu thro
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder stores the saved order and computes moves and insertions |
-| `transcriber-native/sources/transcriber-native-app/design-system/organisms/sidebar-view.swift` | Handler | Reads the saved order and applies the drag and context menu modifiers |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | Declares the `DashboardTab` ids that the order stores |
+| `native/sources/native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder stores the saved order and computes moves and insertions |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | Reads the saved order and applies the drag and context menu modifiers |
+| `native/sources/native-app/app-state.swift` | Shared | Declares the `DashboardTab` ids that the order stores |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/window-appearance-tests.swift` | Automated test | Checks `SidebarOrder` restoration, moves, insertion boundaries and persistence |
-| `transcriber-native/tests/transcriber-tests/sidebar-layout-tests.swift` | Automated test | Checks that a drop and a move stay within a section and that the neighbours come from the same section |
+| `native/tests/transcriber-tests/window-appearance-tests.swift` | Automated test | Checks `SidebarOrder` restoration, moves, insertion boundaries and persistence |
+| `native/tests/transcriber-tests/sidebar-layout-tests.swift` | Automated test | Checks that a drop and a move stay within a section and that the neighbours come from the same section |
 
 ---
 

@@ -16,7 +16,7 @@ The well of a multi-line field and of read-only text shown in its place, such as
 - Use `transcriberField(_:value:isFocused:...)` for a one-line field.
 - Use `TranscriberFormSectionHeader` for the label and help above the well.
 
-Swift: `TranscriberTextAreaChrome` applied with `.transcriberTextArea(isFocused:isInvalid:)` in `transcriber-form-parts.swift`.
+Swift: `TranscriberTextAreaChrome` applied with `.transcriberTextArea(isFocused:isInvalid:)` in `form-parts.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberTextAreaChrome` applied with `.transcriberTextArea(isFocused:
 
 ## Source
 
-- [`transcriber-form-parts.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-form-parts.swift)
+- [`form-parts.swift`](../../../native/sources/native-app/design-system/molecules/form-parts.swift)

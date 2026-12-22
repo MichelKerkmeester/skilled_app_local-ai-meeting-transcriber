@@ -16,7 +16,7 @@ A numbered calendar of daily counts: Monday to Sunday weekday columns, week rows
 - Use `TranscriberBarChart` for a bar series over time and `TranscriberStatStrip` for the streak figures above it.
 - Keep the week rows, paging, level scale and streak calculations in `TranscriberCalendarHeatmapLogic`.
 
-Swift: `TranscriberCalendarHeatmap(days:now:calendar:size:showsLegend:width:restingDate:accessibilityLabel:unitName:singularUnitName:)` in `design-system/organisms/transcriber-calendar-heatmap.swift`.
+Swift: `TranscriberCalendarHeatmap(days:now:calendar:size:showsLegend:width:restingDate:accessibilityLabel:unitName:singularUnitName:)` in `design-system/organisms/calendar-heatmap.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberCalendarHeatmap(days:now:calendar:size:showsLegend:width:rest
 
 ## Source
 
-- [`transcriber-calendar-heatmap.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-calendar-heatmap.swift)
+- [`calendar-heatmap.swift`](../../../native/sources/native-app/design-system/organisms/calendar-heatmap.swift)

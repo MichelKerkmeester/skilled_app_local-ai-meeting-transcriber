@@ -15,7 +15,7 @@ A continuous slider with a track, fill, marks and thumb. Tier 1, a single compon
 - Use it for the folder browser icon size slider and the Dictionary threshold slider.
 - Use `TranscriberSteppedSlider` for a small set of named steps.
 
-Swift: `TranscriberSlider(...)` and `TranscriberSliderTrack` in `transcriber-slider.swift`.
+Swift: `TranscriberSlider(...)` and `TranscriberSliderTrack` in `slider.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `TranscriberSlider(...)` and `TranscriberSliderTrack` in `transcriber-sli
 
 ## Source
 
-- [`transcriber-slider.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-slider.swift)
+- [`slider.swift`](../../../native/sources/native-app/design-system/molecules/slider.swift)

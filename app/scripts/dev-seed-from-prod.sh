@@ -8,7 +8,7 @@ set -euo pipefail
 # Safely seed TranscriberDev from production data without touching production files.
 #
 # Default behavior:
-# - Reads from ~/Library/Application Support/Transcriber
+# - Reads from ~/Library/Application Support/Skilled Transcriber
 # - Writes to ~/Library/Application Support/TranscriberDev
 # - Stages the current dev support dir first so unrelated dev-only files are preserved
 # - Overlays production transcriber.db / sidecars and config.json into the staged temp directory
@@ -19,11 +19,11 @@ set -euo pipefail
 # Usage:
 #   ./scripts/dev-seed-from-prod.sh
 #   ./scripts/dev-seed-from-prod.sh --db-only
-#   ./scripts/dev-seed-from-prod.sh --prod-dir "/path/to/Transcriber" --dev-dir "/path/to/TranscriberDev"
+#   ./scripts/dev-seed-from-prod.sh --prod-dir "/path/to/Skilled Transcriber" --dev-dir "/path/to/TranscriberDev"
 #   ./scripts/dev-seed-from-prod.sh --dry-run
 
 # 1. CONFIGURATION
-PROD_SUPPORT_DIR="${TRANSCRIBER_PROD_SUPPORT_DIR:-$HOME/Library/Application Support/Transcriber}"
+PROD_SUPPORT_DIR="${TRANSCRIBER_PROD_SUPPORT_DIR:-$HOME/Library/Application Support/Skilled Transcriber}"
 DEV_SUPPORT_DIR="${TRANSCRIBER_DEV_SUPPORT_DIR:-$HOME/Library/Application Support/TranscriberDev}"
 COPY_CONFIG=1
 DRY_RUN=0
@@ -41,7 +41,7 @@ Options:
   --dev-dir PATH    Override the dev support directory.
   --db-only         Copy only transcriber.db, not config.json.
   --dry-run         Print the planned actions without modifying files.
-  --force           Continue even if Transcriber or TranscriberDev appears to be running.
+  --force           Continue even if Skilled Transcriber or TranscriberDev appears to be running.
   --help            Show this help text.
 EOF
 }
@@ -192,7 +192,7 @@ trap cleanup EXIT
 # 7. PREFLIGHT
 if [[ "$FORCE" -ne 1 ]]; then
   if running="$(running_processes)" && [[ -n "$running" ]]; then
-    printf 'Refusing to seed while Transcriber or TranscriberDev is running:\n%s\n' "$running" >&2
+    printf 'Refusing to seed while Skilled Transcriber or TranscriberDev is running:\n%s\n' "$running" >&2
     die "Quit both apps or rerun with --force."
   fi
 fi

@@ -37,20 +37,20 @@ The "You" fallback is what made microphone bleed read as the local user. `Transc
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/speaker-attribution.swift` | Shared | line 11: SpeakerAttribution matches a recognized segment to a diarized speaker and decides when the microphone channel holds several voices |
-| `transcriber-native/sources/transcriber-native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter turns diarizer IDs into the labels written on each transcript line |
-| `transcriber-native/sources/transcriber-native-app/transcript-reconciler.swift` | Shared | line 26: TranscriptReconciler keeps microphone turns apart when the local speaker changes |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | line 2925: TranscriptChatMessage splits each stored line into the speaker and the text the meeting screen shows |
-| `transcriber-native/sources/transcriber-native-app/meeting-speaker-assignment-view.swift` | Handler | `MeetingSpeakerChip` shows the name assigned to a label and opens the person picker |
-| `transcriber-native/sources/transcriber-native-app/audio-file-import-controller.swift` | Handler | Passes the conservative attribution mode when it builds the transcript of an imported file |
+| `native/sources/native-app/speaker-attribution.swift` | Shared | line 11: SpeakerAttribution matches a recognized segment to a diarized speaker and decides when the microphone channel holds several voices |
+| `native/sources/native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter turns diarizer IDs into the labels written on each transcript line |
+| `native/sources/native-app/transcript-reconciler.swift` | Shared | line 26: TranscriptReconciler keeps microphone turns apart when the local speaker changes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2924: TranscriptChatMessage splits each stored line into the speaker and the text the meeting screen shows |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | `MeetingSpeakerChip` shows the name assigned to a label and opens the person picker |
+| `native/sources/native-app/audio-file-import-controller.swift` | Handler | Passes the conservative attribution mode when it builds the transcript of an imported file |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/speaker-attribution-tests.swift` | Automated test | Names `SpeakerAttribution` in overlap, tie, nearest speaker and significant speaker checks |
-| `transcriber-native/tests/transcriber-tests/transcript-formatter-tests.swift` | Automated test | Names `TranscriptFormatter` and checks the "Speaker 1", "You" and "Others" labels |
-| `transcriber-native/tests/transcriber-tests/transcript-reconciler-tests.swift` | Automated test | Names `TranscriptReconciler` and checks that local speaker turns keep separate labels |
+| `native/tests/transcriber-tests/speaker-attribution-tests.swift` | Automated test | Names `SpeakerAttribution` in overlap, tie, nearest speaker and significant speaker checks |
+| `native/tests/transcriber-tests/transcript-formatter-tests.swift` | Automated test | Names `TranscriptFormatter` and checks the "Speaker 1", "You" and "Others" labels |
+| `native/tests/transcriber-tests/transcript-reconciler-tests.swift` | Automated test | Names `TranscriptReconciler` and checks that local speaker turns keep separate labels |
 
 ---
 

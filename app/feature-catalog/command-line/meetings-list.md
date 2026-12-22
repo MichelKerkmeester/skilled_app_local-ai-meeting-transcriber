@@ -23,7 +23,7 @@ A caller uses it to find the id that `meetings get` and `meetings update-notes` 
 
 `transcriber-cli meetings list` builds a `CLIContext` from the global options. `--limit` defaults to 10 and must be greater than zero. `--folder-id` narrows the result to one folder and the folders below it.
 
-When the database file is absent the command still succeeds. It prints an empty list and the warning "No transcriber database exists at the resolved path."
+When the database file is absent the command still succeeds. It prints an empty list and the warning "No Skilled Transcriber database exists at the resolved path."
 
 Otherwise it runs `recentMeetings(limit:folderID:)` inside `withMigration` and maps each `MeetingRecord` to a `MeetingListRow`. The store skips deleted meetings and orders rows by start time, newest first. A row also carries `manualNotes`, `notesState` and the applied template as `selectedTemplateID`, `selectedTemplateName` and `selectedTemplateKind`.
 
@@ -35,15 +35,15 @@ Otherwise it runs `recentMeetings(limit:folderID:)` inside `withMigration` and m
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Handler | line 571: MeetingsListCommand declares the options and emits the rows |
-| `transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Shared | line 260: MeetingListRow shapes one meeting for the envelope |
-| `transcriber-native/sources/transcriber-core/dictation-store.swift` | Shared | line 1649: recentMeetings reads live meeting rows ordered by start time |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 587: MeetingsListCommand declares the options and emits the rows |
+| `native/sources/transcriber-cli/cli.swift` | Shared | line 260: MeetingListRow shapes one meeting for the envelope |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 1649: recentMeetings reads live meeting rows ordered by start time |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/transcriber-cli-tests.swift` | Automated test | `meetingPayloadIncludesTemplateMetadata` checks that `MeetingListRow` carries the applied template fields |
+| `native/tests/transcriber-tests/cli-tests.swift` | Automated test | `meetingPayloadIncludesTemplateMetadata` checks that `MeetingListRow` carries the applied template fields |
 
 ---
 

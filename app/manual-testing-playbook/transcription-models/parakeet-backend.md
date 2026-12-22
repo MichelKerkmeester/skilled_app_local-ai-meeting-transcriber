@@ -19,7 +19,7 @@ This scenario checks that the **Parakeet** row's pane chooses a variant, install
 Needs: recording, model-download
 
 Preconditions:
-- Transcriber is installed and open.
+- Skilled Transcriber is installed and open.
 - Parakeet Unified is the active dictation model and it is downloaded.
 - Parakeet v3 is not downloaded on this Mac.
 - The fixture audio file is recorded and saved in your home folder as `fixture-audio.m4a`.

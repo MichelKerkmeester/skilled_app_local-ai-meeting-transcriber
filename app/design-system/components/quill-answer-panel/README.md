@@ -26,4 +26,4 @@ Swift: `QuillAssistantView(answer:question:contentHeight:onFollowUp:onDismiss:)`
 
 ## Source
 
-- [`quill-answer-panel.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/quill-answer-panel.swift)
+- [`quill-answer-panel.swift`](../../../native/sources/native-app/design-system/organisms/quill-answer-panel.swift)

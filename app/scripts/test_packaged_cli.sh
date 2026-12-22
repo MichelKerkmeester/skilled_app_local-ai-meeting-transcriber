@@ -21,7 +21,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-LOCALVQE_LIB_DIR="${TRANSCRIBER_LOCALVQE_LIB_DIR:-$ROOT/transcriber-native/local-vqe/lib}"
+LOCALVQE_LIB_DIR="${TRANSCRIBER_LOCALVQE_LIB_DIR:-$ROOT/native/local-vqe/lib}"
 if ! transcriber_localvqe_runtime_is_complete "$LOCALVQE_LIB_DIR"; then
   echo "Building LocalVQE runtime for packaging smoke test..."
   "$ROOT/scripts/build_localvqe.sh"

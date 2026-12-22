@@ -8,16 +8,16 @@ set -euo pipefail
 # Reset macOS TCC permissions for the dev app bundle without touching app data.
 #
 # Default behavior:
-# - Resets all permissions for com.transcriber.dev using tccutil
+# - Resets all permissions for com.skilled.transcriber.dev using tccutil
 # - Refuses to run while TranscriberDev appears to be running unless forced
 # - Prints the manual next steps required to re-grant permissions
 #
 # Usage:
 #   ./scripts/dev-reset-permissions.sh
-#   ./scripts/dev-reset-permissions.sh --bundle-id com.transcriber.dev
+#   ./scripts/dev-reset-permissions.sh --bundle-id com.skilled.transcriber.dev
 #   ./scripts/dev-reset-permissions.sh --dry-run
 
-BUNDLE_ID="${TRANSCRIBER_DEV_BUNDLE_ID:-com.transcriber.dev}"
+BUNDLE_ID="${TRANSCRIBER_DEV_BUNDLE_ID:-com.skilled.transcriber.dev}"
 APP_PROCESS_NAME="${TRANSCRIBER_DEV_PROCESS_NAME:-TranscriberDev}"
 APP_BUNDLE_PATH="${TRANSCRIBER_DEV_APP_PATH:-/Applications/TranscriberDev.app}"
 DRY_RUN=0

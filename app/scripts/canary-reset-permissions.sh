@@ -9,10 +9,10 @@ set -euo pipefail
 #
 # Usage:
 #   ./scripts/canary-reset-permissions.sh
-#   ./scripts/canary-reset-permissions.sh --bundle-id com.transcriber.canary
+#   ./scripts/canary-reset-permissions.sh --bundle-id com.skilled.transcriber.canary
 #   ./scripts/canary-reset-permissions.sh --dry-run
 
-BUNDLE_ID="${TRANSCRIBER_CANARY_BUNDLE_ID:-com.transcriber.canary}"
+BUNDLE_ID="${TRANSCRIBER_CANARY_BUNDLE_ID:-com.skilled.transcriber.canary}"
 APP_PROCESS_NAME="${TRANSCRIBER_CANARY_PROCESS_NAME:-TranscriberCanary}"
 DRY_RUN=0
 FORCE=0

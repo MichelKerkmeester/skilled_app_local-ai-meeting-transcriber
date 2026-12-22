@@ -19,7 +19,7 @@ This scenario checks that reject removes the suggestion of one label and records
 Needs: model-download
 
 Preconditions:
-- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Transcriber.
+- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber.
 - In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `transcriber-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
 - `transcriber-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
@@ -31,7 +31,7 @@ Preconditions:
 - Feature ID: MUE-227
 - Feature Name: Reject a speaker suggestion
 - Scenario Objective: The dry run changes nothing, the reject removes the suggestion, lists `Captain Teasel` as rejected and prints no undo, and an assign to the same person names the label and clears the rejection.
-- Exact Prompt: `I want to tell transcriber that a suggested speaker is not that person, from the command line.`
+- Exact Prompt: `I want to tell Skilled Transcriber that a suggested speaker is not that person, from the command line.`
 
 ### Exact Command Sequence
 
@@ -46,7 +46,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Transcriber.
+- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 3: that label has one suggestion with `name` `Captain Teasel`.
 - Step 4: exit status 0, `dryRun` is `true`, `before.state` is `suggested` and `after` has no `state`.
 - Step 5: exit status 0, `undo` is `null` and `undoNote` reads `No command removes a rejection once it is recorded or restores the suggestion it retracted.`

@@ -15,7 +15,7 @@ The inline editable table of the Dictionary and People pages: a sortable header,
 - Use it for the Dictionary table and the People table.
 - Use `TranscriberListRow` for a one-line keyboard list and `TranscriberTableChildRow` for nested items.
 
-Swift: `TranscriberTableHeader`, `TranscriberTableSortChip`, `TranscriberInlineEdit`, `TranscriberInlineTableLayout` and `TranscriberTableGroupHeader` in `transcriber-editable-table.swift` and `transcriber-inline-table-layout.swift`.
+Swift: `TranscriberTableHeader`, `TranscriberTableSortChip`, `TranscriberInlineEdit`, `TranscriberInlineTableLayout` and `TranscriberTableGroupHeader` in `editable-table.swift` and `inline-table-layout.swift`.
 
 ---
 
@@ -25,4 +25,4 @@ Swift: `TranscriberTableHeader`, `TranscriberTableSortChip`, `TranscriberInlineE
 
 ## Source
 
-- [`transcriber-editable-table.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-editable-table.swift)
+- [`editable-table.swift`](../../../native/sources/native-app/design-system/organisms/editable-table.swift)

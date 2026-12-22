@@ -19,7 +19,7 @@ This scenario checks that one command prints the whole command list as JSON, wit
 Needs: none
 
 Preconditions:
-- Transcriber is installed.
+- Skilled Transcriber is installed.
 - `transcriber-cli` runs in Terminal.
 
 - Feature ID: MUE-169

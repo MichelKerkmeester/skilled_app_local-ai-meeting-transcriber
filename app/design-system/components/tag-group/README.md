@@ -17,7 +17,7 @@ A titled group of tags in insert, removable or count-trigger style, from the ins
 - Use the count trigger style when three or more tags would clip at a narrow or zoomed width.
 - Use `TranscriberBadge` for a static tag and a filter chip for a toggled filter.
 
-Swift: `TranscriberTagGroup(title:tags:onInsert:)`, `TranscriberTagGroup(title:tags:style:onRemove:onAdd:showsAdd:visibleLimit:)` or `TranscriberTagGroup(tags:onOpen:)` in `transcriber-form-parts.swift`.
+Swift: `TranscriberTagGroup(title:tags:onInsert:)`, `TranscriberTagGroup(title:tags:style:onRemove:onAdd:showsAdd:visibleLimit:)` or `TranscriberTagGroup(tags:onOpen:)` in `form-parts.swift`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `TranscriberTagGroup(title:tags:onInsert:)`, `TranscriberTagGroup(title:t
 
 ## Source
 
-- [`transcriber-form-parts.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-form-parts.swift)
+- [`form-parts.swift`](../../../native/sources/native-app/design-system/molecules/form-parts.swift)

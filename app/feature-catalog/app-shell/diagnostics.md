@@ -35,19 +35,19 @@ The buttons are "Not Now" and "Open GitHub Issue". "Open GitHub Issue" calls `op
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/diagnostic-incident-report-view.swift` | Handler | line 7: DiagnosticIncidentReportView renders the report sheet |
-| `transcriber-native/sources/transcriber-native-app/diagnostic-incident-reporter.swift` | Shared | line 8: DiagnosticIncidentReporter records incidents and queues prompts |
-| `transcriber-native/sources/transcriber-native-app/diagnostic-incident.swift` | Shared | line 129: DiagnosticIncident builds the issue body and URL |
-| `transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Handler | Presents the report view as a sheet |
-| `transcriber-native/sources/transcriber-native-app/app-state.swift` | Shared | line 332: pendingDiagnosticIncident holds the incident shown in the sheet |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 10278: openDiagnosticIncidentIssue opens the prefilled issue |
-| `transcriber-native/sources/transcriber-native-app/about-view.swift` | Handler | Offers the manual report action and the automatic prompt toggle |
+| `native/sources/native-app/diagnostic-incident-report-view.swift` | Handler | line 7: DiagnosticIncidentReportView renders the report sheet |
+| `native/sources/native-app/diagnostic-incident-reporter.swift` | Shared | line 8: DiagnosticIncidentReporter records incidents and queues prompts |
+| `native/sources/native-app/diagnostic-incident.swift` | Shared | line 129: DiagnosticIncident builds the issue body and URL |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | Presents the report view as a sheet |
+| `native/sources/native-app/app-state.swift` | Shared | line 334: pendingDiagnosticIncident holds the incident shown in the sheet |
+| `native/sources/native-app/controller.swift` | Handler | line 10309: openDiagnosticIncidentIssue opens the prefilled issue |
+| `native/sources/native-app/about-view.swift` | Handler | Offers the manual report action and the automatic prompt toggle |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/diagnostic-incident-tests.swift` | Automated test | Covers incident fingerprints, issue body redaction and reporter throttling |
+| `native/tests/transcriber-tests/diagnostic-incident-tests.swift` | Automated test | Covers incident fingerprints, issue body redaction and reporter throttling |
 
 ---
 

@@ -19,7 +19,7 @@ This scenario checks that a stored transcript with repeated far-side speech unde
 Needs: none
 
 Preconditions:
-- Transcriber is installed and its database is readable.
+- Skilled Transcriber is installed and its database is readable.
 - A fixture meeting holds an invented transcript with one repeated You line over a matching Speaker line.
 - No meeting is recording.
 

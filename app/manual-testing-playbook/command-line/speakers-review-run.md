@@ -19,7 +19,7 @@ This scenario checks that the review run counts the older fixture meeting in a d
 Needs: recording, model-download
 
 Preconditions:
-- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Transcriber.
+- Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `TranscriberDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Skilled Transcriber.
 - In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `transcriber-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
 - `transcriber-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
@@ -31,7 +31,7 @@ Preconditions:
 - Feature ID: MUE-228
 - Feature Name: Run the older meetings speaker review
 - Scenario Objective: The dry run counts one meeting and its audio and writes nothing, the run reviews that meeting with one progress line and stores one suggestion of `Captain Teasel`, no label is named, the printed undo removes the batch and a `--limit` of 0 is refused.
-- Exact Prompt: `I want transcriber to check my older meetings for speakers it already knows, from the command line, without naming anyone yet.`
+- Exact Prompt: `I want Skilled Transcriber to check my older meetings for speakers it already knows, from the command line, without naming anyone yet.`
 
 ### Exact Command Sequence
 
@@ -46,7 +46,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Transcriber.
+- Step 1: exit status 0, `databaseExists` is `true` and `supportDirectory` ends with the lane name, such as `TranscriberDevB`. Stop here if it names the folder of your own Skilled Transcriber.
 - Step 2: exit status 0, `dryRun` is `true`, `candidateCount` and `selectedCount` are 1, `audioSeconds` is above 0, `speakerModelCached` is `true`, `batchID` and `undo` are `null` and `undoNote` reads `A dry run writes nothing, so there is nothing to undo.`
 - Step 3: exit status 0 and `data` holds no row for the review of this run.
 - Step 4: exit status 0, stderr shows one line `speakers review: meeting 1 of 1 (id <id>)`, `reviewedMeetings` holds that id, `batchID` starts with `review-`, `suggestions` holds one row with `name` `Captain Teasel` and `state` `suggested`, `undo` reads `transcriber-cli speakers review undo <batchID>` followed by `--db-path` and `--support-dir` with the paths of `D` and `S`, and `undoNote` is `null`.

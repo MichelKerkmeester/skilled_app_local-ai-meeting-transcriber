@@ -17,7 +17,7 @@ The one search highlight of the app: a shared component and matching logic that 
 - Never add a private tint helper, a private highlight function or a second background colour.
 - Keep selection, citation and playback tints separate from search matches.
 
-Swift: `TranscriberSearchHighlight` and `TranscriberSearchHighlightLogic` in `design-system/molecules/transcriber-search-highlight.swift`.
+Swift: `TranscriberSearchHighlight` and `TranscriberSearchHighlightLogic` in `design-system/molecules/search-highlight.swift`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `TranscriberSearchHighlight` and `TranscriberSearchHighlightLogic` in `de
 
 ## Source
 
-- [`transcriber-search-highlight.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-search-highlight.swift)
+- [`search-highlight.swift`](../../../native/sources/native-app/design-system/molecules/search-highlight.swift)

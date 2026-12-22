@@ -17,7 +17,7 @@ A square icon-only control with a shared hit target and the shared button chrome
 - Use `TranscriberButtonStyle` for a text action and `TranscriberSwitchStyle` for an on and off setting.
 - Use `TranscriberPlayerButtonStyle` for a circular media play control over a waveform.
 
-Swift: `TranscriberIconButtonStyle(size:tone:shape:)` and `.transcriberIcon(size:tone:shape:)` in `design-system/atoms/transcriber-icon-button.swift`.
+Swift: `TranscriberIconButtonStyle(size:tone:shape:)` and `.transcriberIcon(size:tone:shape:)` in `design-system/atoms/icon-button.swift`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `TranscriberIconButtonStyle(size:tone:shape:)` and `.transcriberIcon(size
 
 ## Source
 
-- [`transcriber-icon-button.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-icon-button.swift)
+- [`icon-button.swift`](../../../native/sources/native-app/design-system/atoms/icon-button.swift)

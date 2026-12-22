@@ -51,21 +51,21 @@ For a prompt-only template, `summaryInstructions` closes the system prompt with 
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-core/meeting-templates.swift` | Shared | line 149: MeetingTemplates declares the auto template, the built-ins, the skeletons and the resolution rules |
-| `transcriber-native/sources/transcriber-core/meeting-template-skeleton.swift` | Shared | line 373: MeetingTemplateSkeleton owns the placeholder engine, validation, instruction block and fixture preview |
-| `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Shared | line 681: summaryInstructions places the prompt or the structured skeleton block in the summary instructions |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 4207: createCustomMeetingTemplate stores a new template with its optional skeleton |
-| `transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Handler | Shows the template menu on a recording meeting |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Handler | Declares the `meeting_template` default setting |
+| `native/sources/transcriber-core/meeting-templates.swift` | Shared | line 149: MeetingTemplates declares the auto template, the built-ins, the skeletons and the resolution rules |
+| `native/sources/transcriber-core/meeting-template-skeleton.swift` | Shared | line 373: MeetingTemplateSkeleton owns the placeholder engine, validation, instruction block and fixture preview |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 681: summaryInstructions places the prompt or the structured skeleton block in the summary instructions |
+| `native/sources/native-app/controller.swift` | Handler | line 4216: createCustomMeetingTemplate stores a new template with its optional skeleton |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | Shows the template menu on a recording meeting |
+| `native/sources/native-app/settings-definitions.swift` | Handler | Declares the `meeting_template` default setting |
 
 ### Validation And Tests
 
 | File | Type | Automated test |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meeting-template-placeholder-tests.swift` | Automated test | Checks the placeholder grammar, escapes, app fill, model legend, validation errors, size limit and fixture previews |
-| `transcriber-native/tests/transcriber-tests/meeting-templates-default-fallback-tests.swift` | Automated test | Checks the resolution order, stored snapshot skeleton, built-in starter skeletons and duplicate and reorder logic |
-| `transcriber-native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks prompt-only instructions, structured block order, skeleton-only templates and language preservation |
-| `transcriber-native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks `selected_template_skeleton` round trips through insert, summary update and transcript update |
+| `native/tests/transcriber-tests/meeting-template-placeholder-tests.swift` | Automated test | Checks the placeholder grammar, escapes, app fill, model legend, validation errors, size limit and fixture previews |
+| `native/tests/transcriber-tests/meeting-templates-default-fallback-tests.swift` | Automated test | Checks the resolution order, stored snapshot skeleton, built-in starter skeletons and duplicate and reorder logic |
+| `native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks prompt-only instructions, structured block order, skeleton-only templates and language preservation |
+| `native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks `selected_template_skeleton` round trips through insert, summary update and transcript update |
 
 ---
 

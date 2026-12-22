@@ -35,15 +35,15 @@ The chat window's sidebar lists saved sessions under a "Recent" heading and a "S
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-core/meeting-chat-store.swift` | Shared | line 12: MeetingChatStore creates, lists, updates and deletes chat sessions |
-| `transcriber-native/sources/transcriber-native-app/meeting-chat-coordinator.swift` | Handler | line 623: selectChat switches to a session and reloads its turns |
-| `transcriber-native/sources/transcriber-native-app/chat-popover-chrome.swift` | Handler | Draws the "Recent" window sidebar list and its "Rename…" and "Delete chat…" actions |
+| `native/sources/transcriber-core/meeting-chat-store.swift` | Shared | line 12: MeetingChatStore creates, lists, updates and deletes chat sessions |
+| `native/sources/native-app/meeting-chat-coordinator.swift` | Handler | line 623: selectChat switches to a session and reloads its turns |
+| `native/sources/native-app/chat-popover-chrome.swift` | Handler | Draws the "Recent" window sidebar list and its "Rename…" and "Delete chat…" actions |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meeting-chat-store-tests.swift` | Automated test | Checks that a session, its turn and an edited draft round trip through the store |
+| `native/tests/transcriber-tests/meeting-chat-store-tests.swift` | Automated test | Checks that a session, its turn and an edited draft round trip through the store |
 
 ---
 

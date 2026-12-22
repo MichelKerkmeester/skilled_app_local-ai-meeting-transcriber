@@ -42,19 +42,19 @@ Every refusal is `invalid_input` with exit 4:
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1113: DictionaryExportCommand declares the command, its output option and the dry run flag |
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 920: export encodes the words, refuses an existing file and writes or returns them |
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 973: writeNewFile writes a temporary file and moves it into place only when no file is there |
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 954: takenTarget refuses a taken path and names a folder as one |
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 967: folderProblem finds the missing, wrong or unwritable folder a dry run refuses |
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 443: DictionaryPortableRow is one entry of the portable file, with the same keys and no id |
-| `transcriber-native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 116: encode builds the portable array the screen exports |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1113: DictionaryExportCommand declares the command, its output option and the dry run flag |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 920: export encodes the words, refuses an existing file and writes or returns them |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 973: writeNewFile writes a temporary file and moves it into place only when no file is there |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 954: takenTarget refuses a taken path and names a folder as one |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 967: folderProblem finds the missing, wrong or unwritable folder a dry run refuses |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 443: DictionaryPortableRow is one entry of the portable file, with the same keys and no id |
+| `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 116: encode builds the portable array the screen exports |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/dictionary-cli-write-tests.swift` | Automated test | `DictionaryCLIWriteTests` checks that export returns the screen's portable array, writes its exact bytes to a new file through a temporary file it removes, links or creates the file on a volume without the exclusive move, never overwrites a file, takes the longest file name the volume allows, refuses a folder, an output ending in a slash and an unreadable dictionary, and that a dry run refuses a missing, wrong or unwritable folder, a dangling link, a name over the volume's limit and a path too long, as the real run does |
+| `native/tests/transcriber-tests/dictionary-cli-write-tests.swift` | Automated test | `DictionaryCLIWriteTests` checks that export returns the screen's portable array, writes its exact bytes to a new file through a temporary file it removes, links or creates the file on a volume without the exclusive move, never overwrites a file, takes the longest file name the volume allows, refuses a folder, an output ending in a slash and an unreadable dictionary, and that a dry run refuses a missing, wrong or unwritable folder, a dangling link, a name over the volume's limit and a path too long, as the real run does |
 
 ---
 

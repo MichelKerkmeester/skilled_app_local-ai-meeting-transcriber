@@ -35,17 +35,17 @@ The row is registered as `bodhan_language` and lists every case of `BodhanLangua
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/bodhan-backend.swift` | Shared | line 77: BodhanLanguage declares the language cases, the per-model choices and the fallback |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2146: bodhanLanguage stores the chosen code in the config |
-| `transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Shared | Registers the "Bodhan language" setting with an activation that checks model support |
-| `transcriber-native/sources/transcriber-native-app/settings-view.swift` | Handler | line 1424: indicLanguageMenu shows the control with the choices for the selected model |
-| `transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Handler | line 3843: selectBodhanLanguage writes the choice into the config |
+| `native/sources/native-app/bodhan-backend.swift` | Shared | line 77: BodhanLanguage declares the language cases, the per-model choices and the fallback |
+| `native/sources/native-app/models.swift` | Shared | line 2144: bodhanLanguage stores the chosen code in the config |
+| `native/sources/native-app/settings-definitions.swift` | Shared | Registers the "Bodhan language" setting with an activation that checks model support |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1424: indicLanguageMenu shows the control with the choices for the selected model |
+| `native/sources/native-app/controller.swift` | Handler | line 3852: selectBodhanLanguage writes the choice into the config |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/bodhan-backend-tests.swift` | Automated test | Checks the per-model choice lists, the Flex-only fallback and the default `hindi` |
+| `native/tests/transcriber-tests/bodhan-backend-tests.swift` | Automated test | Checks the per-model choice lists, the Flex-only fallback and the default `hindi` |
 
 ---
 

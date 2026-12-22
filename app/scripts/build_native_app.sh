@@ -7,30 +7,35 @@ set -euo pipefail
 
 # 1. CONFIGURATION
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$ROOT/scripts/transcriber_spm_cache.sh"
+source "$ROOT/scripts/spm_cache.sh"
 source "$ROOT/scripts/localvqe_runtime.sh"
-PACKAGE_DIR="$ROOT/transcriber-native"
+PACKAGE_DIR="$ROOT/native"
 DIST_DIR="$ROOT/dist-native"
 INSTALL_DIR="${TRANSCRIBER_INSTALL_DIR:-/Applications}"
 BUILD_CONFIG="${1:-release}"
-APP_BINARY="TranscriberNativeApp"
+APP_BINARY="TranscriberApp"
 CLI_BINARY="transcriber-cli"
 APP_NAME="${TRANSCRIBER_APP_NAME:-Skilled Transcriber}"
 DEFAULT_APP_DISPLAY_NAME="$APP_NAME"
 APP_DISPLAY_NAME="${TRANSCRIBER_DISPLAY_NAME:-$DEFAULT_APP_DISPLAY_NAME}"
 APP_BUNDLE_NAME="${TRANSCRIBER_APP_BUNDLE_NAME:-$APP_NAME.app}"
 APP_EXECUTABLE_NAME="${TRANSCRIBER_EXECUTABLE_NAME:-Transcriber}"
-APP_SUPPORT_DIR_NAME="${TRANSCRIBER_SUPPORT_DIR_NAME:-Transcriber}"
-BUNDLE_ID="${TRANSCRIBER_BUNDLE_ID:-com.transcriber.app}"
+APP_SUPPORT_DIR_NAME="${TRANSCRIBER_SUPPORT_DIR_NAME:-Skilled Transcriber}"
+BUNDLE_ID="${TRANSCRIBER_BUNDLE_ID:-com.skilled.transcriber}"
 DEFAULT_APP_VERSION="0.1.1.0"
 APP_VERSION="${TRANSCRIBER_BUILD_VERSION:-$DEFAULT_APP_VERSION}"
 APP_BUNDLE_VERSION="${TRANSCRIBER_BUNDLE_VERSION:-$APP_VERSION}"
 APP_SHORT_VERSION="${TRANSCRIBER_SHORT_VERSION:-$APP_VERSION}"
-SPARKLE_FEED_URL="${TRANSCRIBER_SPARKLE_FEED_URL-https://transcriber-hq.github.io/transcriber/appcast.xml}"
-SPARKLE_EDKEY="${TRANSCRIBER_SPARKLE_EDKEY-ok9CQBJ3f0MJ2GXuGBubc6VyeWyb5exmqP2b9DceqH4=}"
+SPARKLE_FEED_URL="${TRANSCRIBER_SPARKLE_FEED_URL-https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases/latest/download/appcast.xml}"
+SPARKLE_EDKEY="${TRANSCRIBER_SPARKLE_EDKEY-qzeP+ieopcASU1dNM8MRqMFtv0YHRJ6Hg3bTj7qa/cw=}"
 STAGED_APP_DIR="$DIST_DIR/$APP_BUNDLE_NAME"
 APP_DIR="$INSTALL_DIR/$APP_BUNDLE_NAME"
-DEFAULT_SIGN_IDENTITY="Developer ID Application: Pranav Hari Guruvayurappan (58W55QJ567)"
+# The signing default resolves a team identity at run time, so no personal
+# certificate name is tracked and a machine without the team certificate stops
+# with a fix instead of falling back to another team's identity.
+SIGN_TEAM_ID="${TRANSCRIBER_SIGN_TEAM_ID:-PYJLSWYJ2N}"
+DEFAULT_SIGN_IDENTITY="$(security find-identity -v -p codesigning | sed -n "s/.*\"\(Developer ID Application: .* (${SIGN_TEAM_ID})\)\"$/\\1/p")"
+DEFAULT_SIGN_IDENTITY="${DEFAULT_SIGN_IDENTITY%%$'\n'*}"
 SIGN_IDENTITY="${TRANSCRIBER_SIGN_IDENTITY:-$DEFAULT_SIGN_IDENTITY}"
 SKIP_SIGN="${TRANSCRIBER_SKIP_SIGN:-0}"
 PROVISIONING_PROFILE="${TRANSCRIBER_PROVISIONING_PROFILE:-}"
@@ -39,7 +44,7 @@ if [[ "$CODESIGN_TIMESTAMP" == "none" ]]; then
   CODESIGN_TIMESTAMP="--timestamp=none"
 fi
 BUNDLE_THIN_ARCH="${TRANSCRIBER_BUNDLE_THIN_ARCH:-arm64}"
-# Compile path switch: xcodebuild against transcriber-xcode (1) vs plain
+# Compile path switch: xcodebuild against xcode (1) vs plain
 # `swift build` (0). Only the xcodebuild path generates
 # Contents/Resources/Metadata.appintents (App Intents metadata extraction
 # runs for real Xcode Application targets, not SwiftPM executables), so all
@@ -48,7 +53,7 @@ BUNDLE_THIN_ARCH="${TRANSCRIBER_BUNDLE_THIN_ARCH:-arm64}"
 # so bare contributor invocations don't require xcodegen; set
 # TRANSCRIBER_USE_XCODE_BUILD=1 explicitly when testing Shortcuts by hand.
 USE_XCODE_BUILD="${TRANSCRIBER_USE_XCODE_BUILD:-0}"
-XCODE_PROJECT_DIR="$ROOT/transcriber-xcode"
+XCODE_PROJECT_DIR="$ROOT/xcode"
 XCODE_PRODUCT_NAME="Transcriber"
 
 # 2. ARCH THINNING HELPER
@@ -243,7 +248,7 @@ fi
 # Bundle LocalVQE runtime (default meeting AEC). The .gguf model is committed;
 # the shared libraries under local-vqe/lib/ are gitignored and produced by
 # scripts/build_localvqe.sh. Without them the app silently falls back to DTLN.
-LOCALVQE_LIB_DIR="${TRANSCRIBER_LOCALVQE_LIB_DIR:-$ROOT/transcriber-native/local-vqe/lib}"
+LOCALVQE_LIB_DIR="${TRANSCRIBER_LOCALVQE_LIB_DIR:-$ROOT/native/local-vqe/lib}"
 ALLOW_MISSING_LOCALVQE="${TRANSCRIBER_ALLOW_MISSING_LOCALVQE:-0}"
 REQUIRE_LOCALVQE="${TRANSCRIBER_REQUIRE_LOCALVQE:-0}"
 BUILD_LOCALVQE="${TRANSCRIBER_BUILD_LOCALVQE:-0}"
@@ -312,7 +317,7 @@ else
   done
   echo "Bundled LocalVQE runtime (${#LOCALVQE_RUNTIME_FILES[@]} files) from $LOCALVQE_LIB_DIR"
 fi
-LOCALVQE_MODEL_PATH="${TRANSCRIBER_LOCALVQE_MODEL_PATH:-$ROOT/transcriber-native/local-vqe/models/localvqe-v1.2-1.3M-f32.gguf}"
+LOCALVQE_MODEL_PATH="${TRANSCRIBER_LOCALVQE_MODEL_PATH:-$ROOT/native/local-vqe/models/localvqe-v1.2-1.3M-f32.gguf}"
 if [[ -f "$LOCALVQE_MODEL_PATH" ]]; then
   mkdir -p "$STAGED_APP_DIR/Contents/Resources/Models/localvqe"
   cp "$LOCALVQE_MODEL_PATH" "$STAGED_APP_DIR/Contents/Resources/Models/localvqe/localvqe-v1.2-1.3M-f32.gguf"
@@ -321,7 +326,7 @@ fi
 # 10. BUNDLE ASSETS
 # Bundle assets
 cp "$ROOT/assets/menu_m_template.png" "$STAGED_APP_DIR/Contents/Resources/menu_m_template.png"
-cp "$ROOT/assets/transcriber.icns" "$STAGED_APP_DIR/Contents/Resources/transcriber.icns"
+cp "$ROOT/assets/app.icns" "$STAGED_APP_DIR/Contents/Resources/app.icns"
 cp "$ROOT/assets/zoom-app.png" "$STAGED_APP_DIR/Contents/Resources/zoom-app.png"
 cp "$ROOT/assets/Google_Meet_icon_(2020).svg.png" "$STAGED_APP_DIR/Contents/Resources/google-meet.png"
 cp "$ROOT/assets/Microsoft_Office_Teams_(2025–present).svg.png" "$STAGED_APP_DIR/Contents/Resources/teams.png"
@@ -337,9 +342,9 @@ cp "$ROOT/assets/google-logo.svg" "$STAGED_APP_DIR/Contents/Resources/google-log
 cp "$ROOT/assets/x-logo.png" "$STAGED_APP_DIR/Contents/Resources/x-logo.png"
 cp "$ROOT/assets/linkedin-logo.png" "$STAGED_APP_DIR/Contents/Resources/linkedin-logo.png"
 cp "$ROOT/assets/insights-share-background.png" "$STAGED_APP_DIR/Contents/Resources/insights-share-background.png"
-cp "$ROOT/assets/transcriber_app_icon.png" "$STAGED_APP_DIR/Contents/Resources/transcriber_app_icon.png"
+cp "$ROOT/assets/app_icon.png" "$STAGED_APP_DIR/Contents/Resources/app_icon.png"
 cp "$ROOT/assets/quill-icon.svg" "$STAGED_APP_DIR/Contents/Resources/quill-icon.svg"
-# App typography ships in the TranscriberNativeApp SwiftPM resource bundle. Do not
+# App typography ships in the TranscriberApp SwiftPM resource bundle. Do not
 # also ship the retired Inter assets; no native surface loads them anymore.
 if [[ -d "$ROOT/assets/audio" ]]; then
   ditto "$ROOT/assets/audio" "$STAGED_APP_DIR/Contents/Resources/audio"
@@ -371,15 +376,15 @@ cat > "$STAGED_APP_DIR/Contents/Info.plist" <<PLIST
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
-      <string>com.transcriber.sidebar-tab</string>
+      <string>com.skilled.transcriber.sidebar-tab</string>
       <key>UTTypeConformsTo</key>
       <array><string>public.data</string></array>
       <key>UTTypeDescription</key>
-      <string>transcriber sidebar navigation item</string>
+      <string>Skilled Transcriber sidebar navigation item</string>
     </dict>
   </array>
   <key>CFBundleIconFile</key>
-  <string>transcriber.icns</string>
+  <string>app.icns</string>
   <key>TranscriberSupportDirectoryName</key>
   <string>$APP_SUPPORT_DIR_NAME</string>
   <key>LSUIElement</key>
@@ -413,7 +418,7 @@ PLIST
 # uses FP16 activations; retain its regression checks when updating this policy.
 /usr/libexec/PlistBuddy -c 'Add :LSEnvironment dict' "$STAGED_APP_DIR/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Add :LSEnvironment:MLX_ENABLE_TF32 string 0' "$STAGED_APP_DIR/Contents/Info.plist"
-if [[ "$BUNDLE_ID" == com.transcriber.dev* ]]; then
+if [[ "$BUNDLE_ID" == com.skilled.transcriber.dev* ]]; then
   # Legacy name is still read by Gemma4LiteRTLogging for saved diagnostic tooling.
   /usr/bin/plutil -insert LSEnvironment.TRANSCRIBER_GEMMA4_LITERT_PROFILE_PATH -string "$HOME/Library/Application Support/$APP_SUPPORT_DIR_NAME/gemma-native-audio-profile.log" "$STAGED_APP_DIR/Contents/Info.plist"
 fi
@@ -423,7 +428,7 @@ bash "$ROOT/scripts/verify_no_litert.sh" "$STAGED_APP_DIR" "$APP_EXECUTABLE_NAME
 
 # 12. COTYPIST INPUT METHOD
 # Cotypist (experimental): the typeahead input method lives inside the app and is registered by
-# Transcriber at launch. It owns keys and the inline ghost; Transcriber does the rest. Transcriber enables the
+# The app at launch. It owns keys and the inline ghost; the app does the rest. The app enables the
 # feature only when this helper is bundled. Include it in all builds by default; users still
 # enable Cotypist in Settings. TRANSCRIBER_INCLUDE_COTYPIST=0 explicitly omits the helper.
 # Release helpers use the app's Developer ID signing, hardened runtime and notarization.
@@ -434,7 +439,7 @@ if [[ "$INCLUDE_COTYPIST" == 1 ]]; then
   mkdir -p "$COTYPIST_DIR/Contents/MacOS" "$COTYPIST_DIR/Contents/Resources"
   xcrun clang -fobjc-arc -O2 -arch arm64 -mmacosx-version-min=14.2 \
     -framework Cocoa -framework InputMethodKit -framework Security \
-    "$ROOT/cotypist-input-method/main.m" "$ROOT/cotypist-input-method/CotypistController.m" \
+    "$ROOT/native/sources/cotypist-input-method/main.m" "$ROOT/native/sources/cotypist-input-method/CotypistController.m" \
     -o "$COTYPIST_DIR/Contents/MacOS/TranscriberCotypist"
   # The white Transcriber mark the menu bar uses, as a template: macOS tints it for the menu bar and the
   # input-switch indicator, like other keyboard icons, instead of showing the blue app icon.
@@ -510,6 +515,11 @@ xattr -cr "$APP_DIR" 2>/dev/null || true
 
 # 14. CODESIGN
 if [[ "$SKIP_SIGN" != "1" ]]; then
+  if [[ -z "$SIGN_IDENTITY" ]]; then
+    echo "No Developer ID Application signing identity on team $SIGN_TEAM_ID was found." >&2
+    echo "Install the team certificate or set TRANSCRIBER_SIGN_IDENTITY. Local builds can run with TRANSCRIBER_SKIP_SIGN=1." >&2
+    exit 1
+  fi
   if ! security find-identity -v -p codesigning | grep -Fq "$SIGN_IDENTITY"; then
     echo "Signing identity not found: $SIGN_IDENTITY" >&2
     echo "For local contributor builds without this certificate, run: TRANSCRIBER_SKIP_SIGN=1 ./scripts/dev-test.sh" >&2
@@ -580,12 +590,10 @@ if [[ "$SKIP_SIGN" != "1" ]]; then
   fi
 
   # Sign the app bundle with hardened runtime, secure timestamp, and entitlements
-  ENTITLEMENTS="${TRANSCRIBER_ENTITLEMENTS:-$ROOT/scripts/Transcriber.entitlements}"
+  ENTITLEMENTS="${TRANSCRIBER_ENTITLEMENTS:-$ROOT/scripts/App.entitlements}"
   CODESIGN_ENTITLEMENTS="$ENTITLEMENTS"
   TEMP_ENTITLEMENTS=""
   APS_ENVIRONMENT="${TRANSCRIBER_APS_ENVIRONMENT:-}"
-  ICLOUD_CONTAINER_ENVIRONMENT="${TRANSCRIBER_ICLOUD_CONTAINER_ENVIRONMENT:-}"
-  ICLOUD_CONTAINER_ID="${TRANSCRIBER_ICLOUD_CONTAINER_ID:-iCloud.com.transcriberhq.transcriber}"
   PROFILE_PLIST=""
   SIGN_TEMP_FILES=()
   cleanup_sign_temp_files() {
@@ -609,7 +617,7 @@ if [[ "$SKIP_SIGN" != "1" ]]; then
     fi
     if [[ -n "$PROFILE_APP_IDENTIFIER" ]]; then
       PROFILE_BUNDLE_ID="${PROFILE_APP_IDENTIFIER#*.}"
-      # shellcheck disable=SC2053 # Intentionally glob-match wildcard App IDs such as com.transcriber.*.
+      # shellcheck disable=SC2053 # Intentionally glob-match wildcard App IDs such as com.skilled.transcriber.*.
       if [[ "$BUNDLE_ID" != $PROFILE_BUNDLE_ID ]]; then
         echo "ERROR: provisioning profile app identifier '$PROFILE_APP_IDENTIFIER' does not match bundle ID '$BUNDLE_ID'." >&2
         exit 1
@@ -622,13 +630,6 @@ if [[ "$SKIP_SIGN" != "1" ]]; then
       if [[ -z "$APS_ENVIRONMENT" ]]; then
         APS_ENVIRONMENT="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:aps-environment' "$PROFILE_PLIST" 2>/dev/null || true)"
       fi
-    fi
-
-    if /usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.developer.icloud-container-environment' "$PROFILE_PLIST" >/dev/null 2>&1 \
-      && [[ -z "$ICLOUD_CONTAINER_ENVIRONMENT" ]]; then
-      echo "ERROR: CloudKit provisioning profiles require an explicit TRANSCRIBER_ICLOUD_CONTAINER_ENVIRONMENT." >&2
-      echo "Set it to Development or Production; signed builds may not silently use an unspecified environment." >&2
-      exit 1
     fi
   fi
 
@@ -646,32 +647,9 @@ if [[ "$SKIP_SIGN" != "1" ]]; then
         /usr/libexec/PlistBuddy -c "Add :$key string $value" "$TEMP_ENTITLEMENTS"
       fi
     }
-    copy_explicit_icloud_container_environment_entitlement() {
-      local key="$1"
-      local value
-      [[ -n "$PROFILE_PLIST" ]] || return 0
-      [[ -n "$ICLOUD_CONTAINER_ENVIRONMENT" ]] || return 0
-      /usr/libexec/PlistBuddy -c "Print :Entitlements:$key" "$PROFILE_PLIST" >/dev/null 2>&1 || return 0
-      value="$(printf '%s' "$ICLOUD_CONTAINER_ENVIRONMENT" | tr '[:upper:]' '[:lower:]')"
-      case "$value" in
-        development) value="Development" ;;
-        production) value="Production" ;;
-        *)
-          echo "ERROR: unsupported iCloud container environment '$value'. Expected development or production." >&2
-          exit 1
-          ;;
-      esac
-      ICLOUD_CONTAINER_ENVIRONMENT="$value"
-      /usr/libexec/PlistBuddy -c "Delete :$key" "$TEMP_ENTITLEMENTS" >/dev/null 2>&1 || true
-      /usr/libexec/PlistBuddy -c "Add :$key string $value" "$TEMP_ENTITLEMENTS"
-      echo "Using iCloud entitlement: $key=$value"
-    }
     copy_profile_string_entitlement "com.apple.application-identifier"
     copy_profile_string_entitlement "application-identifier"
     copy_profile_string_entitlement "com.apple.developer.team-identifier"
-    # Do not copy this profile entitlement by default: Apple profiles may store
-    # it as an array, while the signed app requires one case-sensitive value.
-    copy_explicit_icloud_container_environment_entitlement "com.apple.developer.icloud-container-environment"
     if [[ -n "$APS_ENVIRONMENT" ]]; then
       if ! /usr/libexec/PlistBuddy -c "Set :com.apple.developer.aps-environment $APS_ENVIRONMENT" "$TEMP_ENTITLEMENTS" 2>/dev/null; then
         /usr/libexec/PlistBuddy -c "Add :com.apple.developer.aps-environment string $APS_ENVIRONMENT" "$TEMP_ENTITLEMENTS"
@@ -701,22 +679,11 @@ if [[ "$SKIP_SIGN" != "1" ]]; then
     exit 1
   fi
   echo "  Deep signature valid."
-  if [[ -n "$ICLOUD_CONTAINER_ENVIRONMENT" ]]; then
-    if [[ -z "$APS_ENVIRONMENT" ]]; then
-      echo "ERROR: CloudKit signed builds require an APNs environment from the profile or TRANSCRIBER_APS_ENVIRONMENT." >&2
-      exit 1
-    fi
-    "$ROOT/scripts/verify_signed_cloud_entitlements.sh" \
-      "$APP_DIR" \
-      "$ICLOUD_CONTAINER_ENVIRONMENT" \
-      "$BUNDLE_ID" \
-      "$ICLOUD_CONTAINER_ID" \
-      "$APS_ENVIRONMENT"
-  fi
+  "$ROOT/scripts/verify_local_only_entitlements.sh" "$APP_DIR"
 else
   # No Developer ID certificate: ad-hoc sign for local dev instead of leaving the
   # bundle with SwiftPM's incoherent per-binary signature. An ad-hoc *bundle* signature
-  # binds Info.plist and adopts the bundle's CFBundleIdentifier (com.transcriber.*) as the
+  # binds Info.plist and adopts the bundle's CFBundleIdentifier (com.skilled.transcriber.*) as the
   # signing identity, which macOS TCC needs to attribute Accessibility / Input-Monitoring
   # grants to the running process. Without it, AXIsProcessTrusted()/CGPreflightListenEventAccess()
   # keep returning false even after the user grants permission, so onboarding stalls.
@@ -737,7 +704,7 @@ else
   else
     echo "Ad-hoc signing for local dev (TRANSCRIBER_SKIP_SIGN=1; no Developer ID)..."
   fi
-  ENTITLEMENTS="${TRANSCRIBER_ENTITLEMENTS:-$ROOT/scripts/Transcriber.entitlements}"
+  ENTITLEMENTS="${TRANSCRIBER_ENTITLEMENTS:-$ROOT/scripts/App.entitlements}"
 
   find "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Frameworks" -maxdepth 1 -name "*.framework" -type d | while read -r framework; do
     # Sign every nested standalone Mach-O (e.g. Sparkle's Versions/B/Autoupdate),

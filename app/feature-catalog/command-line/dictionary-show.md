@@ -1,6 +1,6 @@
 ---
 title: "Show a dictionary word"
-description: "The dictionary show command prints one word of the Transcriber dictionary, found by its id or by its text."
+description: "The dictionary show command prints one word of the Skilled Transcriber dictionary, found by its id or by its text."
 trigger_phrases:
   - "show a dictionary word"
   - "transcriber-cli dictionary show"
@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The dictionary show command prints one word of the Transcriber dictionary, found by its id or by its text.
+The dictionary show command prints one word of the Skilled Transcriber dictionary, found by its id or by its text.
 
 An agent reads it to check one word before it edits or removes it. The command is read-only and writes nothing.
 
@@ -25,7 +25,7 @@ An agent reads it to check one word before it edits or removes it. The command i
 
 The payload carries `word` with `id`, `word`, `replacement`, `thresholdPercent`, `tags` and `addedAt`, and `dictionaryState` and `usesBuiltInDefault` as `dictionary list` gives them. The command reads only the `custom_words` key of config.json, and a missing file fails with `not_found`.
 
-When the stored `custom_words` value does not decode, the words searched are the built-in default. A word the default holds, `transcriber`, is shown with `dictionaryState` `undecodable` and the warning. Any other word fails with `invalid_input` and exit 4, the message "The dictionary stored in config.json cannot be read, so Transcriber shows its built-in default instead." and the fix to restore a backup, as every write is refused, because `not_found` would say the word was never added.
+When the stored `custom_words` value does not decode, the words searched are the built-in default. A word the default holds, `Skilled Transcriber`, is shown with `dictionaryState` `undecodable` and the warning. Any other word fails with `invalid_input` and exit 4, the message "The dictionary stored in config.json cannot be read, so Skilled Transcriber shows its built-in default instead." and the fix to restore a backup, as every write is refused, because `not_found` would say the word was never added.
 
 ---
 
@@ -35,16 +35,16 @@ When the stored `custom_words` value does not decode, the words searched are the
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1111: DictionaryShowCommand declares the command and its word or id argument and emits the payload |
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 106: show reads the dictionary and builds the payload of one word |
-| `transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 152: resolve finds a word by id or by its text and refuses a text two words share |
-| `transcriber-native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 131: normalizedWordKey ignores case and runs of spaces, as the import does |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1111: DictionaryShowCommand declares the command and its word or id argument and emits the payload |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 106: show reads the dictionary and builds the payload of one word |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 152: resolve finds a word by id or by its text and refuses a text two words share |
+| `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 131: normalizedWordKey ignores case and runs of spaces, as the import does |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/dictionary-cli-read-tests.swift` | Automated test | `DictionaryCLIReadTests` checks a word found by id, by an id in upper case and by text, an unknown word with `not_found`, exit 3 and the fix naming both list commands, a text two stored words share refused with both ids, and a dictionary that does not decode refusing a word the default lacks while it still shows a default word |
+| `native/tests/transcriber-tests/dictionary-cli-read-tests.swift` | Automated test | `DictionaryCLIReadTests` checks a word found by id, by an id in upper case and by text, an unknown word with `not_found`, exit 3 and the fix naming both list commands, a text two stored words share refused with both ids, and a dictionary that does not decode refusing a word the default lacks while it still shows a default word |
 
 ---
 

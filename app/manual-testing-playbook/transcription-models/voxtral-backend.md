@@ -19,7 +19,7 @@ This scenario checks the "Voxtral Mini" model listed under the **Dictation · Ex
 Needs: recording, model-download
 
 Preconditions:
-- Transcriber is installed and open on macOS 15 or later.
+- Skilled Transcriber is installed and open on macOS 15 or later.
 - Parakeet Unified is the active dictation model and it is downloaded.
 - The **Voxtral Mini** row under **Dictation · Experimental** offers **Download** in its pane.
 - The MLX shader library is present: `mlx.metallib` sits in `~/.cache/transcriber/models/mlx-speech/`.

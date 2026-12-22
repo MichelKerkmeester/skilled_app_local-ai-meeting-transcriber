@@ -16,7 +16,7 @@ A button that opens the Menu panel List variant below itself on click, Return or
 - Use `TranscriberMenuTrigger` for a label that shows a current value and `TranscriberPopUpButton` for a settings value picker.
 - Never use a native SwiftUI `Menu`.
 
-Swift: `TranscriberMenuButton(itemID:title:sections:kind:keepsSectionTitles:)` in `transcriber-item-context-menu.swift`.
+Swift: `TranscriberMenuButton(itemID:title:sections:kind:keepsSectionTitles:)` in `item-context-menu.swift`.
 
 ---
 
@@ -26,4 +26,4 @@ Swift: `TranscriberMenuButton(itemID:title:sections:kind:keepsSectionTitles:)` i
 
 ## Source
 
-- [`transcriber-item-context-menu.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-item-context-menu.swift)
+- [`item-context-menu.swift`](../../../native/sources/native-app/design-system/organisms/item-context-menu.swift)

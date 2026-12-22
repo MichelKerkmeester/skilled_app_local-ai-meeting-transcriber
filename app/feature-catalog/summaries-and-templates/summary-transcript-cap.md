@@ -35,16 +35,16 @@ When the transcript is longer than the limit, the function keeps the start and t
 
 | File | Layer | Role |
 |---|---|---|
-| `transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Shared | line 253: transcriptCap cuts the transcript and counts the omitted characters |
-| `transcriber-native/sources/transcriber-native-app/models.swift` | Shared | line 2268: meetingSummaryMaxTranscriptCharacters declares the key and its decoding |
-| `transcriber-native/sources/transcriber-native-app/config-store.swift` | Shared | Reads and writes `config.json` |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 253: transcriptCap cuts the transcript and counts the omitted characters |
+| `native/sources/native-app/models.swift` | Shared | line 2266: meetingSummaryMaxTranscriptCharacters declares the key and its decoding |
+| `native/sources/native-app/config-store.swift` | Shared | Reads and writes `config.json` |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `transcriber-native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks the head and tail split, the minimum limit, the marker count and the closing notice |
-| `transcriber-native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks that the key round trips through the stored config |
+| `native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks the head and tail split, the minimum limit, the marker count and the closing notice |
+| `native/tests/transcriber-tests/models-tests.swift` | Automated test | Checks that the key round trips through the stored config |
 
 ---
 

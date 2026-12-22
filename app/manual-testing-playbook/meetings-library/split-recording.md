@@ -19,7 +19,7 @@ This scenario checks **Split a stored long recording**: `transcriber-cli meeting
 Needs: recording
 
 Preconditions:
-- Transcriber is installed and open.
+- Skilled Transcriber is installed and open.
 - A fixture meeting with one recording of more than two minutes and at least three transcript lines exists in the library; note its id.
 - Note the fixture recording path shown by `transcriber-cli meetings get ID`.
 - No meeting is recording.
@@ -27,7 +27,7 @@ Preconditions:
 - Feature ID: MUE-253
 - Feature Name: Split a stored long recording
 - Scenario Objective: Dry run writes nothing and matches the apply plan, apply writes one backup, keeps the original audio and moves transcript lines by clock time, and each refusal names its fix sentence.
-- Exact Prompt: `I want transcriber to split one long recording into the separate meetings it holds.`
+- Exact Prompt: `I want Skilled Transcriber to split one long recording into the separate meetings it holds.`
 
 ### Exact Command Sequence
 

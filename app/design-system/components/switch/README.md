@@ -17,7 +17,7 @@ The one switch style of the app. Tier 1, a single component. Follows the platfor
 - Keep the native `.checkbox` style for a checkbox.
 - Never give a plain switch a hue other than the shared toggle accent.
 
-Swift: `TranscriberSwitchStyle(size:)` and the `.transcriberSwitch` and `.transcriberCompactSwitch` shorthands in `design-system/atoms/transcriber-switch-style.swift`.
+Swift: `TranscriberSwitchStyle(size:)` and the `.transcriberSwitch` and `.transcriberCompactSwitch` shorthands in `design-system/atoms/switch-style.swift`.
 
 ---
 
@@ -27,4 +27,4 @@ Swift: `TranscriberSwitchStyle(size:)` and the `.transcriberSwitch` and `.transc
 
 ## Source
 
-- [`transcriber-switch-style.swift`](../../../transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-switch-style.swift)
+- [`switch-style.swift`](../../../native/sources/native-app/design-system/atoms/switch-style.swift)

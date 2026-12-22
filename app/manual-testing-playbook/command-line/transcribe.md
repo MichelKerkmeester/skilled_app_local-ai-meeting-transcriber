@@ -19,11 +19,11 @@ This scenario checks that the command turns the fixture audio file into a transc
 Needs: recording, model-download
 
 Preconditions:
-- Transcriber is installed and open.
-- The Transcriber sidebar is expanded.
+- Skilled Transcriber is installed and open.
+- The Skilled Transcriber sidebar is expanded.
 - The **Meetings** view is not filtered to a folder.
 - `transcriber-cli` runs in Terminal.
-- The fixture script is recorded outside Transcriber and saved as `lantern-orchard.m4a` on the Desktop.
+- The fixture script is recorded outside Skilled Transcriber and saved as `lantern-orchard.m4a` on the Desktop.
 - **Parakeet Unified** is downloaded on the **Models** page.
 - No meeting titled `Lantern Orchard CLI import` is in the library.
 
@@ -37,7 +37,7 @@ Preconditions:
 1. Open Terminal.
 2. Run `transcriber-cli transcribe ~/Desktop/lantern-orchard.m4a`.
 3. Run `transcriber-cli transcribe ~/Desktop/lantern-orchard.m4a --format json --save-meeting --title "Lantern Orchard CLI import"`.
-4. Click **Meetings** in Transcriber and open the meeting titled `Lantern Orchard CLI import`.
+4. Click **Meetings** in Skilled Transcriber and open the meeting titled `Lantern Orchard CLI import`.
 5. Click **Transcript** above the text.
 6. Run `transcriber-cli meetings list --limit 50`.
 7. Run `transcriber-cli transcribe ~/Desktop/lantern-orchard.m4a --format markdown --output ~/Desktop/lantern-orchard.md --title "Lantern Orchard CLI import"`.
