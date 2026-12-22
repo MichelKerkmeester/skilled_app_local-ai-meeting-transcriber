@@ -324,3 +324,15 @@ components	notch-instruction	dark	components/dark/notch-instruction.png	460	348	
 components	quill-answer-panel	dark	components/dark/quill-answer-panel.png	500	173	stable	Quill answer panel: the question, a two-line content-fitted answer, Copy with inline Copied feedback, the labelled New conversation control and the bordered Follow up capsule
 components	recording-indicator-style-picker	dark	components/dark/recording-indicator-style-picker.png	592	622	stable	Recording indicator style picker: the Recording indicator title, the shared Style, At rest and Recording headers and three full-width radio rows with dark preview fields and Classic selected
 components	model-uses	dark	components/dark/model-uses.png	520	185	stable	Model use list for one shared download: an active feature and two downloaded features, and a not downloaded use
+components	phosphor-icon	dark	components/dark/phosphor-icon.png	640	148	stable	Phosphor icon atom: the Bold, Fill and Regular weights, the four sizes, composed badges and badged glyphs
+components	shimmer	dark	components/dark/shimmer.png	640	82	moving	Shimmer atom: a readable status label carrying its highlight sweep
+components	disclosure	dark	components/dark/disclosure.png	640	104	stable	Disclosure molecule: a collapsed disclosure and an expanded one with its content, both with a leading glyph
+components	activity-row	dark	components/dark/activity-row.png	640	185	stable	Activity row molecule: pending, running, completed and failed states, with and without a detail line
+components	reasoning	dark	components/dark/reasoning.png	640	133	moving	Reasoning molecule: a streaming summary with its shimmer label, a completed summary with elapsed time, and an expanded summary
+components	source-passage	dark	components/dark/source-passage.png	640	163	stable	Source passage molecule: a numbered passage with metadata, a preview and its open action, short and wrapping previews
+components	message	dark	components/dark/message.png	640	118	stable	Message molecule: the user bubble on its raised surface and the flat assistant content
+components	attachment	dark	components/dark/attachment.png	640	102	stable	Attachment molecule: a removable context chip with a file glyph and a notes glyph
+components	attachment-preview	dark	components/dark/attachment-preview.png	640	250	stable	Attachment preview molecule: the glyph fallback tile, and the compact row with the preview turned off
+components	tool	dark	components/dark/tool.png	640	311	stable	Tool molecule: a running tool card, a completed card expanded with input and output, and a failed card with its error
+components	markdown-box	dark	components/dark/markdown-box.png	640	144	stable	Markdown box organism: a code block on the raised surface, and wide content that scrolls sideways under the edge fade
+components	markdown-response	dark	components/dark/markdown-response.png	640	1618	stable	Markdown response organism: a rendered answer with a heading, a paragraph, a task list, a quote, a rule, a code block and a table
