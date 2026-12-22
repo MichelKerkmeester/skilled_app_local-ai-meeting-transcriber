@@ -16,13 +16,13 @@ _memory:
     blockers:
       - "Manual and VoiceOver rows need the installed app when nothing is recording"
     key_files:
-      - "app/transcriber-native/sources/transcriber-native-app/transcriber-inline-table-layout.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/transcriber-segmented-control.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/transcriber-slider.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/transcriber-form-parts.swift"
+      - "app/native/sources/native-app/inline-table-layout.swift"
+      - "app/native/sources/native-app/segmented-control.swift"
+      - "app/native/sources/native-app/slider.swift"
+      - "app/native/sources/native-app/form-parts.swift"
       - "app/design-system/components.json"
       - "app/design-system/README.md"
-      - "app/design-system/transcriber-design-system.html"
+      - "app/design-system/design-system.html"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "b110-2026-12-18"
@@ -68,7 +68,7 @@ Checked every held item against the landed code at `5e1fcf6d`. The 088 header so
 
 ### Merged segmented control
 
-`TranscriberSegmentedControl` in `transcriber-segmented-control.swift` replaces `TranscriberSegmentedSwitch` and `TranscriberKeyedSegments`, both files deleted. It has the `style` axis (`switch`, `keyed`), `size` (`regular`, `compact`) and `selectedKind`, the keyed `matchedGeometryEffect` accent indicator, the existing switch styling and every call site converted. `TranscriberSegmentedControlLogic` owns the wrapped arrow targets and Home and End edges, and each segment handles Left, Right, Up, Down, Home and End through one shared modifier.
+`TranscriberSegmentedControl` in `segmented-control.swift` replaces `TranscriberSegmentedSwitch` and `TranscriberKeyedSegments`, both files deleted. It has the `style` axis (`switch`, `keyed`), `size` (`regular`, `compact`) and `selectedKind`, the keyed `matchedGeometryEffect` accent indicator, the existing switch styling and every call site converted. `TranscriberSegmentedControlLogic` owns the wrapped arrow targets and Home and End edges, and each segment handles Left, Right, Up, Down, Home and End through one shared modifier.
 
 ### Content-aware table columns
 
@@ -106,7 +106,7 @@ The main session did all the work with no subagents or CLIs. The code, tests, do
 ## Verification
 
 - Build: `TRANSCRIBER_FORK_CACHE=$HOME/Library/Caches/transcriber-fork-b110 bash scripts/fork.sh build` at `42bec4028a91766dead3c65a1ff4955ee670f62e`, log `scratch/build.log` with `head=42bec4028a91766dead3c65a1ff4955ee670f62e`, prints the fork `ok` line with signature, LocalVQE, fork settings and fork markers, and `build exit=0`.
-- Gate 1: `TRANSCRIBER_FORK_CACHE=$HOME/Library/Caches/transcriber-fork-recovery-app bash ~/transcriber-recovery/q061-work/bin/gate.sh /Users/michelkerkmeester/transcriber-recovery/lanes/b110/src <log>` at `42bec402`, `scratch/gate1.log`, 3182 tests in 291 suites passed, zero failures, `gate exit=0`. `DESIGN-SYSTEM-MANIFEST parity: 0 finding(s)` and `DESIGN-SYSTEM-MANIFEST unlisted: 0 finding(s)`. `Design system components`, `Design system manifest`, `Design token export` and `Transcriber inline table` suites passed.
+- Gate 1: `TRANSCRIBER_FORK_CACHE=$HOME/Library/Caches/transcriber-fork-recovery-app bash ~/transcriber-recovery/q061-work/bin/gate.sh /Users/michelkerkmeester/transcriber-recovery/lanes/b110/src <log>` at `42bec402`, `scratch/gate1.log`, 3182 tests in 291 suites passed, zero failures, `gate exit=0`. `DESIGN-SYSTEM-MANIFEST parity: 0 finding(s)` and `DESIGN-SYSTEM-MANIFEST unlisted: 0 finding(s)`. `Design system components`, `Design system manifest`, `Design token export` and `Skilled Transcriber inline table` suites passed.
 - Gate 2: `scratch/gate2.log` at `42bec402`, 3182 tests in 291 suites passed, zero failures, `gate exit=0`, equal count to Gate 1. Against the `5e1fcf6d` baseline of 3173 tests in 290 suites this is plus 9 tests and plus 1 suite.
 - Renders: the screenshot harness at `0fc4258f` with a synthetic `CFFIXED_USER_HOME` and `TRANSCRIBER_SCREENSHOT_RENDER=1` wrote `SCREENSHOT-RENDER wrote 223 pictures`, `render exit=0`, `clean code at 0fc4258f`. Eighteen changed pictures were taken into `42bec402`: screens `01l-meetings-grouped-collapsed`, `12-people`, `12b-people-action-panel`, `12c-people-editing`, `12d-people-200`, `12e-people-min`, `17-dictionary`, `17b-dictionary-editing`, `17c-dictionary-action-panel`, `17d-dictionary-bulk`, `17e-dictionary-search`, `17f-dictionary-200`, `17g-dictionary-min`, `context-menu-dictionary`, `context-menu-people`, and components `segmented-switch`, `dictionary-parts`, `inline-table-parts`. The small clock, shimmer and antialiasing differences in `19b`, `19d`, `19e`, `19f`, `19g`, `19j` and `23-about-full` were left untouched. Both indexes and the contact sheet name `0fc4258f` and the 22:49 to 23:02 UTC run. `python3 specs/system/010-app-fork-improvements/110-design-system-conformance/scripts/check_set.py app/assets/screenshots` printed `pngs=223 linked=223 missing_links=0 unlinked=0`, `contact_sheet_images=223 contact_sheet_missing=0`, `blank=0`, `RESULT: PASS`.
 - Checkers on the final tree: catalog 281 entries and 1109 anchors with violations=1 (the known `agent-terminal` row), playbook 281 scenarios and 281 entries with violations=0, convention violations=0, README images `RESULT: PASS`.

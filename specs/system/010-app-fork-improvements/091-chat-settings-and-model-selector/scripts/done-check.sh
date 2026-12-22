@@ -26,18 +26,18 @@ SCRATCH="$PKT/scratch"
 BASE_COMMIT="5d53b507"
 MIN_TESTS=2928
 RENDER_COUNT=202
-SRC="app/transcriber-native/sources/transcriber-native-app"
-CORE="app/transcriber-native/sources/transcriber-core"
-TESTS="app/transcriber-native/tests/transcriber-tests"
+SRC="app/native/sources/native-app"
+CORE="app/native/sources/transcriber-core"
+TESTS="app/native/tests/transcriber-tests"
 VIEW="$SRC/meeting-chat-view.swift"
 CHROME="$SRC/chat-popover-chrome.swift"
 METRICS="$SRC/chat-popover-metrics.swift"
 CATALOG="$SRC/chat-model-catalog.swift"
 PICKER="$SRC/chat-model-picker.swift"
 PANEL="$SRC/chat-settings-inspector.swift"
-SLIDER="$SRC/transcriber-stepped-slider.swift"
-LIST="$SRC/transcriber-list-components.swift"
-MENU="$SRC/transcriber-item-context-menu.swift"
+SLIDER="$SRC/stepped-slider.swift"
+LIST="$SRC/list-components.swift"
+MENU="$SRC/item-context-menu.swift"
 NEW_TESTS="$TESTS/chat-settings-and-model-selector-tests.swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
 
@@ -143,7 +143,7 @@ if [ -n "$CODE" ]; then
   has "$CODE" app/design-system/README.md "### Pickers, steps and side panels" || leg=0
   has "$CODE" app/design-system/README.md "- **Stepped slider.** \`TranscriberSteppedSlider\`" || leg=0
   has "$CODE" app/design-system/README.md "Untitled UI's select with a combobox" || leg=0
-  has "$CODE" app/design-system/transcriber-design-system.html '<h3 id="model-picker">Model Picker and Side Panel</h3>' || leg=0
+  has "$CODE" app/design-system/design-system.html '<h3 id="model-picker">Model Picker and Side Panel</h3>' || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Command menu, as a model picker" || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Slider, as a stepped slider" || leg=0
   # The additions add no color: the role map is unchanged from the base.
@@ -195,7 +195,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/transcriber-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 8. Build log.

@@ -51,12 +51,12 @@ The approved mockup (`search.html`) gives the panel numbers: `.dim` black at 60 
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
 
-- `transcriber-search-bar.swift` (new): `TranscriberSearchBar`, `TranscriberSearchField`, `TranscriberSearchFieldLogic`, `TranscriberMatchCount`, the preset search environment and the caret-at-end helper.
+- `search-bar.swift` (new): `TranscriberSearchBar`, `TranscriberSearchField`, `TranscriberSearchFieldLogic`, `TranscriberMatchCount`, the preset search environment and the caret-at-end helper.
 - `global-search-match-text.swift` (new, TranscriberCore): `GlobalSearchMatchSummary` and `GlobalSearchMatchText`, which read FTS5 match marks into a count and an excerpt sentence.
 - `global-search-index.swift`, `global-search-service.swift`: `matchSummaries` for one page in one query; the service sets `matchCount` and the excerpt on each result, and counts screen history in its OCR text.
 - `dictation-store.swift`, `storage-models.swift`: `timelineSearch` returns counts from the pass that filters; `searchMeetingPeopleWithMeetingCounts` and `MeetingPersonSearchHit`; `TimelineSearchPage`.
 - `global-search-panel.swift`, `global-search-layout.swift`: `GlobalSearchOverlay` with the fade, `GlobalSearchTransition`, `GlobalSearchSort`, people counts, Escape and the caret-only native field.
-- `dashboard-root-view.swift`, `transcriber-list-keyboard.swift`: the overlay replaces the sheet, and `transcriberKeyMonitorsSuspended` keeps the screens beneath from taking keys.
+- `dashboard-root-view.swift`, `list-keyboard.swift`: the overlay replaces the sheet, and `transcriberKeyMonitorsSuspended` keeps the screens beneath from taking keys.
 - Adoption: Meetings, Timeline, Dictations, People, Settings and the Chat index field; counts in the Meetings, Timeline and Dictations rows.
 <!-- /ANCHOR:architecture -->
 

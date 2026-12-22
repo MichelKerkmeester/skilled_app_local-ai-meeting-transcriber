@@ -57,7 +57,7 @@ The root README is one document written once from a settled outline and a settle
 
 ### Definition of Ready
 - [ ] 074 has landed: `app/` exists, `transcriber-app/` does not, the screenshot library lives at `app/assets/screenshots/`
-- [ ] 078 tier 1 has landed: the re-rendered screenshots show `Skilled Transcriber` and no `transcriber` wordmark
+- [ ] 078 tier 1 has landed: the re-rendered screenshots show `Skilled Transcriber` and no `Skilled Transcriber` wordmark
 - [ ] 072, 073, 076 and 079 state recorded, so the README and doc targets are known
 - [ ] Q1 to Q4 answered, with the picked tagline and the hero decision
 - [ ] Baseline of `validate_document.py`, `check_readme_references.py` and the markdown link checker captured
@@ -91,7 +91,7 @@ Markdown or centered `<img>` references point straight at `app/assets/screenshot
 - `missing`: the local path does not resolve from the document folder.
 - `unlisted`: the image is outside the screenshot library or its shot is not linked from `screens/index.md`.
 - `moving`: the index marks the shot as moving.
-- `stale`: the `Head:` commit in `screens/index.md` is not the same as or a descendant of `git rev-list -1 HEAD -- app/transcriber-native/sources/transcriber-native-app`.
+- `stale`: the `Head:` commit in `screens/index.md` is not the same as or a descendant of `git rev-list -1 HEAD -- app/native/sources/native-app`.
 
 Output is one summary line and one `RESULT: PASS` or `RESULT: FAIL` line, with each failing row printed under it. The check runs in the gate's checker step and in the doc-check CI job from 079 Q7. The rule also goes into the docs-alignment reference of the local `sk-code` mode from 077 and into the PR template.
 
@@ -141,7 +141,7 @@ Run `/local-skilled-alignment` report-only from the repository root on the lande
 - Anchor check: every nav-line anchor equals a heading anchor in the rendered README.
 - `check_readme_images.py` self-test: a fixture README with a good image passes, a deleted file fails `missing`, a shot absent from the index fails `unlisted`, a moving shot fails `moving`, and a temporary commit touching the UI source after `Head:` fails `stale`. The temporary commit is created in a scratch clone, never in the main tree.
 - GitHub preview: render the README in a markdown previewer or on a branch of a scratch repository before the operator sees it. No push to the public repository without approval.
-- Brand scan: `rg -n 'Transcriber-HQ|transcriber\.works|buymeacoffee\.com/phequals7' README.md app/README.md` returns only the credit line allowed by 078 Q7 and 079.
+- Brand scan: `rg -n 'Skilled Transcriber-HQ|Skilled Transcriber\.works|buymeacoffee\.com/phequals7' README.md app/README.md` returns only the credit line allowed by 078 Q7 and 079.
 <!-- /ANCHOR:testing -->
 
 ---

@@ -5,7 +5,7 @@ trigger_phrases:
   - "mode restyle"
   - "phase 38 mode restyle"
   - "granola raycast warp"
-  - "transcriber style references"
+  - "Skilled Transcriber style references"
 importance_tier: "normal"
 contextType: "general"
 ---
@@ -37,7 +37,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the color values of `TranscriberTheme`, one comment in the notification controller, the new `design-system/styles/` folder, one new test file and an edit to the color roles tests, the gate and CI shard lists, the design reference, the design rules in `transcriber-app/AGENTS.md`, the theme catalog entry and playbook scenario, the fork records and the history file. Nothing is committed on main, pushed or installed, and Transcriber is not quit or launched.
+**Scope Boundary**: the color values of `TranscriberTheme`, one comment in the notification controller, the new `design-system/styles/` folder, one new test file and an edit to the color roles tests, the gate and CI shard lists, the design reference, the design rules in `transcriber-app/AGENTS.md`, the theme catalog entry and playbook scenario, the fork records and the history file. Nothing is committed on main, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main at `cb13941`, the commit 037 drew the screenshot reference from.
@@ -93,12 +93,12 @@ At `cb13941` the Light tertiary text reads 4.45:1 on `surfaceSelected` `#D6DFFE`
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-theme.swift` | Modify | Mode values and default accents |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-notification-controller.swift` | Modify | Comment names the new contrast |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/transcriber-mode-style-tests.swift` | Create | Pinning and contrast suite |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/transcriber-color-roles-tests.swift` | Modify | Ultra Dark surfaces read from the theme |
+| `transcriber-app/native/sources/native-app/theme.swift` | Modify | Mode values and default accents |
+| `transcriber-app/native/sources/native-app/meeting-notification-controller.swift` | Modify | Comment names the new contrast |
+| `transcriber-app/native/tests/transcriber-tests/mode-style-tests.swift` | Create | Pinning and contrast suite |
+| `transcriber-app/native/tests/transcriber-tests/color-roles-tests.swift` | Modify | Ultra Dark surfaces read from the theme |
 | `transcriber-app/design-system/styles/` | Create | Three references and `mapping.md` |
-| `transcriber-app/design-system/transcriber-design-system.html`, `README.md`, `transcriber-app/AGENTS.md` | Modify | Reference values and pointers to the mapping |
+| `transcriber-app/design-system/design-system.html`, `README.md`, `transcriber-app/AGENTS.md` | Modify | Reference values and pointers to the mapping |
 | `scripts/fork.sh`, `transcriber-app/scripts/run_ci_test_shard.sh` | Modify | Register the new suite |
 | `transcriber-app/feature-catalog/`, `transcriber-app/manual-testing-playbook/`, `transcriber-app/fork/`, `references/history-and-open-items.md` | Modify | Catalog, playbook, fork and history records |
 <!-- /ANCHOR:scope -->

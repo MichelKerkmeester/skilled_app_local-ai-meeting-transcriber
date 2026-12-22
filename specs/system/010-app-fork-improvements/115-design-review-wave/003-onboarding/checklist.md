@@ -15,7 +15,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 
 ## Window, rail and flow
 
-- [x] CHK-001 The onboarding window opens at 800 by 560 with the 196 point Setup rail and 604 point content column, still follows zoom and clamps to the screen with scrolling. Proof: window metric tests, `rg -n 'width: 800, height: 560' app/transcriber-native/sources/transcriber-native-app/onboarding-window-controller.swift`.
+- [x] CHK-001 The onboarding window opens at 800 by 560 with the 196 point Setup rail and 604 point content column, still follows zoom and clamps to the screen with scrolling. Proof: window metric tests, `rg -n 'width: 800, height: 560' app/native/sources/native-app/onboarding-window-controller.swift`.
 - [x] CHK-002 The rail is the shared `TranscriberSetupSteps` component with the coral diamond waveform mark, `Transcriber` wordmark, `Setup` header and count, seven named step rows with completion marks and current states and the persistent `On this Mac` privacy block. Proof: `DesignSystemComponentsTests`, `OnboardingRedesignTests`.
 - [x] CHK-003 The seven steps run in six views, the shared Permissions and Meetings view counts `4–5 of 7`, active steps follow the chosen use case, and Back preserves choices. Proof: `OnboardingFlowTests`, `OnboardingRedesignTests`.
 - [x] CHK-004 `Set up later` on the Access view skips ungranted permissions without starting a recording and continues to the next active step or Finish. Proof: `OnboardingFlowTests`, `OnboardingRedesignTests`.
@@ -51,7 +51,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 - [x] CHK-025 No raw colour, radius, spacing, type or motion literal is added above the ratchet, tokens only, and no native dropdown or menu is added. Proof: `DesignSystemConventionTests`, `TranscriberModeStyleTests`, T018 scan.
 - [x] CHK-026 Accessibility, keyboard, focus, IME, undo and Reduce Motion are preserved on every new control, states read in words and not by hue alone, and the live waveform and transitions honour `accessibilityReduceMotion`. Proof: `OnboardingRedesignTests` and component tests, operator VoiceOver row.
 - [x] CHK-027 Comments explain the durable why only and name no packet, task, requirement or acceptance id. Proof: T025 comment review and done-check comment scan.
-- [x] CHK-028 Onboarding adds no search highlight call site and no private search tinting, and the parent 115 ledger's call sites stay untouched. Proof: `rg -n -i 'highlight|searchMatch|tint' app/transcriber-native/sources/transcriber-native-app/onboarding*.swift` returns only the existing `.tinted` button style calls, which are not search highlights.
+- [x] CHK-028 Onboarding adds no search highlight call site and no private search tinting, and the parent 115 ledger's call sites stay untouched. Proof: `rg -n -i 'highlight|searchMatch|tint' app/native/sources/native-app/onboarding*.swift` returns only the existing `.tinted` button style calls, which are not search highlights.
 
 ## Tests, renders and verification
 

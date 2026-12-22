@@ -17,7 +17,7 @@ _memory:
     key_files:
       - "scripts/fork.sh"
       - "transcriber-app/scripts/build_native_app.sh"
-      - "transcriber-app/native/transcriber-xcode/project.yml"
+      - "transcriber-app/native/xcode/project.yml"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-029-app-intents-build"
@@ -25,7 +25,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "c2a0d5b8-6ca1-43b3-9270-872970d69744"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Transcriber Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-09T00:35:02Z"
       locatorKind: "transcript_path"
       version: 1
@@ -57,7 +57,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-`bash scripts/fork.sh build` now builds the app through xcodebuild. The staged app holds `Contents/Resources/Metadata.appintents` with the six transcriber actions, and `verify_app` fails when the metadata is missing or lacks one of them. Nothing was installed.
+`bash scripts/fork.sh build` now builds the app through xcodebuild. The staged app holds `Contents/Resources/Metadata.appintents` with the six Skilled Transcriber actions, and `verify_app` fails when the metadata is missing or lacks one of them. Nothing was installed.
 
 ### Files Changed
 

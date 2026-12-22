@@ -17,7 +17,7 @@ _memory:
     key_files:
       - "transcriber-app/fork/README.md"
       - "references/history-and-open-items.md"
-      - "transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/settings-view.swift"
+      - "transcriber-app/native/TranscriberNative/Sources/TranscriberApp/settings-view.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-019-app-sources-n-w"
@@ -25,7 +25,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "F6115EF1-15AD-48E7-8464-6A06B708E6B7"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Transcriber Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-07T13:04:12Z"
       locatorKind: "transcript_path"
       version: 1
@@ -73,7 +73,7 @@ The 108 files of the app target whose file names start with n to w follow the co
 
 | File | Action | Purpose |
 |------|--------|---------|
-| 108 Swift files under `transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp` | Changed, not staged | Headers, dividers, comment form and comment hygiene. The list is `scratch/files.txt` |
+| 108 Swift files under `transcriber-app/native/TranscriberNative/Sources/TranscriberApp` | Changed, not staged | Headers, dividers, comment form and comment hygiene. The list is `scratch/files.txt` |
 | `transcriber-app/fork/README.md` | Changed, not staged | The row for this phase in the change table |
 | `references/history-and-open-items.md` | Changed, not staged | One dated timeline line |
 | `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md`, `implementation-summary.md` and `goal.md` of this folder | Updated | The built state, the evidence and the deviations. The packet docs are git-ignored |
@@ -176,7 +176,7 @@ At most 7 writers ran at once in wave 1, then 6 in wave 2. Wave 2 started five m
 | Logic and checker, tree | `logic_changes=0 files_checked=108` from `logic_diff.py --repo . --base HEAD --worktree` after landing 1 and after landing 2. `violations=0` over the 108 files. Whole app `violations=562`. A second pass of the tool over the tree prints `changed=0` |
 | Gate, tree | `Test run with 906 tests in 43 suites passed after 22.883 seconds.`, `gate exit=0`, 904 names. `scratch/gate-names-diff.txt` is empty. After landing 2: `Test run with 906 tests in 43 suites passed after 21.428 seconds.`, `gate exit=0`, 904 names, equal |
 | Scope | 0 changed files outside the list and the fork README. `git diff --name-only` equals the 110 paths of `scratch/commit-paths.txt`. Nothing is staged |
-| Build | `build exit=0` and the last line `ok    ~/Library/Caches/transcriber-fork/stage/Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers`, after landing 1 and after landing 2 |
+| Build | `build exit=0` and the last line `ok    ~/Library/Caches/transcriber-fork/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers`, after landing 1 and after landing 2 |
 | License guard, tree | 0 on the tree diff after landing 1 and after landing 2. The 5 lines with a license or provenance word in the 108 files are identical before and after |
 | Edge cases | Recorded in `scratch/baseline.txt`: empty input, maximum input and failure path |
 | Hygiene | 0 added lines hold a spec id, a spec path or a phase number. 0 changed lines hold a mail address. CHK-030 prints 0 |
@@ -234,6 +234,6 @@ Of the six gate review findings, three were fixed through landing 2 and three we
 
 ### Closing record (2026-12-18)
 
-Closed in the recA lane after the 2026-12-18 audit. The 108 converted app files are present at HEAD under `app/transcriber-native/sources/transcriber-native-app/`, and a read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`, with the remaining violations all `spdx-missing` from the later licensing rule. Four files that had grown past 200 lines without numbered dividers, `settings-row-layout.swift`, `speaker-retranscription-naming.swift`, `time-turner-focus-presenter.swift` and `time-turner-todos-view.swift`, got numbered `// MARK:` dividers in comments only. Packets 074, 076, 079, 080 and 108 superseded the patch-era paths, tools and commit ids on purpose. The two earlier gate-review questions are moot: `transcription-engine-artifacts-filter.swift` carries dividers and the upstream `P3` comment is gone from `post-install-checker.swift`. The recA lane changed no logic in this packet.
+Closed in the recA lane after the 2026-12-18 audit. The 108 converted app files are present at HEAD under `app/native/sources/native-app/`, and a read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`, with the remaining violations all `spdx-missing` from the later licensing rule. Four files that had grown past 200 lines without numbered dividers, `settings-row-layout.swift`, `speaker-retranscription-naming.swift`, `time-turner-focus-presenter.swift` and `time-turner-todos-view.swift`, got numbered `// MARK:` dividers in comments only. Packets 074, 076, 079, 080 and 108 superseded the patch-era paths, tools and commit ids on purpose. The two earlier gate-review questions are moot: `transcription-engine-artifacts-filter.swift` carries dividers and the upstream `P3` comment is gone from `post-install-checker.swift`. The recA lane changed no logic in this packet.
 
 Operator items: confirm the push of the landed conversion from the working repository. No manual app check belongs to this packet.

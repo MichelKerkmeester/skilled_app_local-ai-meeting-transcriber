@@ -11,7 +11,7 @@
   "folderSlug": "conversation-scenarios",
   "parentChain": [
     "personal",
-    "transcriber",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 2,

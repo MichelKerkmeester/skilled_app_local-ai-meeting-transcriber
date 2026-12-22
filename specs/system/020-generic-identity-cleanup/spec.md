@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Generic identity cleanup"
-description: "Replace organization names, operator names, branded fixtures and personal paths across the public Transcriber skill repository with generic wording, local settings and neutral examples."
+description: "Replace organization names, operator names, branded fixtures and personal paths across the public Skilled Transcriber skill repository with generic wording, local settings and neutral examples."
 trigger_phrases:
   - "generic identity cleanup"
   - "repository name cleanup"
@@ -78,7 +78,7 @@ meeting= 80
 | `scripts/file_new_meeting.py`, `local-settings.json` | Modify | Rule 9 folder configurable locally |
 | `assets/config-snapshot/custom-words.json`, `assets/config-snapshot/README.md` | Modify | Neutral example vocabulary snapshot |
 | `specs/system/` historical packets, `specs/system/020-generic-identity-cleanup/` | Modify, Create | Generic mirror names, fixtures, paths and cleanup record |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/dictionary-browser-tests.swift` | Modify | Neutral test fixture |
+| `transcriber-app/native/tests/transcriber-tests/dictionary-browser-tests.swift` | Modify | Neutral test fixture |
 | `references/history-and-open-items.md`, `changelog/` | Modify, Create | Timeline and release record |
 <!-- /ANCHOR:scope -->
 

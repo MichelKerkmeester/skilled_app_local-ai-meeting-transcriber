@@ -81,16 +81,16 @@ Give the rest of the day the visual weight. Finished meetings (defined in Q1 as 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 
-Read statically on 2026-12-16 from the current tree, planning only. No app command was run, no Transcriber library or database was read, and the operator's screenshot was not available as a file. The findings are citations to the cited lines.
+Read statically on 2026-12-16 from the current tree, planning only. No app command was run, no Skilled Transcriber library or database was read, and the operator's screenshot was not available as a file. The findings are citations to the cited lines.
 
 | Fact | Evidence |
 |------|----------|
-| A card's kinds are recorded(status), live and upcoming | `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meetings-today-overview.swift:16-21` |
-| Recorded statuses are recording, processing, completed, noteOnly and failed | `transcriber-app/native/transcriber-native/sources/transcriber-core/storage-models.swift:15-21` |
+| A card's kinds are recorded(status), live and upcoming | `transcriber-app/native/sources/native-app/meetings-today-overview.swift:16-21` |
+| Recorded statuses are recording, processing, completed, noteOnly and failed | `transcriber-app/native/sources/transcriber-core/storage-models.swift:15-21` |
 | Status labels are "Notes ready", "Processing", "Recording", "Note", "Failed" | `meetings-today-overview.swift:143-151` |
-| The current tree still has Command-T jump to the first Today card | `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift:46-48`; `meetings-view.swift:1403-1407`; `meetings-today-overview.swift:331-337` |
+| The current tree still has Command-T jump to the first Today card | `transcriber-app/native/sources/native-app/meetings-list-layout.swift:46-48`; `meetings-view.swift:1403-1407`; `meetings-today-overview.swift:331-337` |
 | The 059 next-meeting patch is not applied in the current tree | `git` working tree read plus `scratch/takeover-state.md:183`, `:190` |
-| The Today band fixture pages are 01, 01d, 02, 02b, 02c and 02d | `transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift:1034`, `:1047`, `:1060-1077` |
+| The Today band fixture pages are 01, 01d, 02, 02b, 02c and 02d | `transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift:1034`, `:1047`, `:1060-1077` |
 | Existing screenshot index describes 121 states in Dark only | `transcriber-app/assets/screenshots/screens/index.md:23` |
 
 N/A: no app command was run. This packet plans only; the running app, its library and the operator's screenshot file are out of bounds, and the static reads above are the whole evidence.
@@ -168,7 +168,7 @@ The operator chose "Command-T select next meeting" on 2026-12-14 (`scratch/takeo
 ### 3.5 Relationship with 068 click actions and 064 overlay
 
 - **068 today-card-click-actions** makes the live footer Stop row and the upcoming footer join row real quiet buttons with hover, pressed, disabled and focus feedback, keeps the card body select-only, keeps the capture mode control's hit area separate, and adds a Stop warning sheet (`068/spec.md:198-213`, `:236-254`). Its files are `meetings-today-overview.swift`, `meetings-view.swift`, a new `today-card-action.swift`, tests, renders, catalogs, playbook and changelog (`068/spec.md:215-228`). 082 changes only the band's presentation and selection of finished meetings, so those full-card action rows stay untouched. Finished rows are new compact rows with no action row, so a finished meeting never gains Stop or join, and a click on it selects and a double click or Return opens the meeting as today. 082 must rebase after 068 lands or coordinate if 068's files are still in flight.
-- **064 meeting-now-overlay** is a full-window overlay inside transcriber for the meeting starting in a minute or already running, built from `TodayEventPrimary` and the capture switch, and it explicitly leaves the Today band out of scope (`064/spec.md:42`, `:135`, `:148-150`). 082 does not touch the overlay, its settings or its scheduler. Both changes make the imminent meeting louder in different surfaces; they share only read-only rules such as `TodayEventPrimary`.
+- **064 meeting-now-overlay** is a full-window overlay inside Skilled Transcriber for the meeting starting in a minute or already running, built from `TodayEventPrimary` and the capture switch, and it explicitly leaves the Today band out of scope (`064/spec.md:42`, `:135`, `:148-150`). 082 does not touch the overlay, its settings or its scheduler. Both changes make the imminent meeting louder in different surfaces; they share only read-only rules such as `TodayEventPrimary`.
 - **069-item-context-menus** and **062-capture-mode-switch** are out of scope. The capture mode control on full cards must stay as it is (`meeting-capture-mode-control.swift:158-226`).
 
 ### 3.6 Design system rules this must follow
@@ -176,8 +176,8 @@ The operator chose "Command-T select next meeting" on 2026-12-14 (`scratch/takeo
 | Reference | Rule | How it lands here |
 |-----------|------|-------------------|
 | `transcriber-app/design-system/README.md:275-279` | Status labels use `TranscriberBadge(text:tone:)` and a card takes `transcriberCard(inset:)` with `backgroundRaised`, `cornerMedium` and a `surfaceBorder` hairline | Finished rows use the shared `TranscriberListRow` with the list's waveform, import or note icon, title and trailing time and short duration, no status badge, the note icon marking note-only meetings, and drop the card surface, while the disclosure line uses existing quiet control treatment (revised by the UI review fixes, 2026-12-17) |
-| `transcriber-app/design-system/README.md:582-587` | The Today band spans the page under the search bar, one row of cards when the day fits; meetings list rows are one line at 36pt | Compact finished rows follow the one-line list rhythm at or below the 36pt `TranscriberListMetrics.rowHeight` (`transcriber-list-components.swift:159`), not a new visual language |
-| `transcriber-app/design-system/styles/mapping.md:134-138`, `:186`, `:236`, `:240` | The interface is achromatic; coral marks live state and destructive actions only; badges are 6 point rounded tags; selection uses the neutral plate, not coral | No new hue, no coral on finished rows or disclosure; selection uses `TranscriberSelectionPlate` or the existing hover and selection colors (`transcriber-list-components.swift:189-209`) |
+| `transcriber-app/design-system/README.md:582-587` | The Today band spans the page under the search bar, one row of cards when the day fits; meetings list rows are one line at 36pt | Compact finished rows follow the one-line list rhythm at or below the 36pt `TranscriberListMetrics.rowHeight` (`list-components.swift:159`), not a new visual language |
+| `transcriber-app/design-system/styles/mapping.md:134-138`, `:186`, `:236`, `:240` | The interface is achromatic; coral marks live state and destructive actions only; badges are 6 point rounded tags; selection uses the neutral plate, not coral | No new hue, no coral on finished rows or disclosure; selection uses `TranscriberSelectionPlate` or the existing hover and selection colors (`list-components.swift:189-209`) |
 | `transcriber-app/design-system/README.md:86`, `:541`, `:636`; `time-turner-todos-view.swift:12`, `:33` | Optional detail sits in disclosures; Time Turner already hides completed to-dos behind `DisclosureGroup("Completed (N)", isExpanded:)` with local state | The Finished (N) disclosure follows the same local expansion pattern and shared helper styles |
 | `transcriber-app/design-system/styles/raycast/DESIGN.md:153-161` | Ghost actions are quiet at rest and change on hover; key caps are tactile | The disclosure row is quiet at rest with hover and focus feedback from shared styles; no new token, no `mapping.md` or `DESIGN.md` edit |
 
@@ -191,7 +191,7 @@ The operator chose "Command-T select next meeting" on 2026-12-14 (`scratch/takeo
 
 ### 4.1 Option A: Collapsed Finished (N) disclosure with compact expanded rows (recommended)
 
-**Shape**: full-size active cards (live, upcoming, and per Q1 processing and failed) stay in their existing grid at the top of the band, time ordered. Below them sits one quiet single-line disclosure, "Finished (N)" with a chevron. Collapsed is the default. Activating it expands N compact single-line rows, one per finished meeting, in a plain full-width stack in the shared meetings list row layout with the list icon, title, trailing time and short duration and no status badge, using the list's 36pt rhythm or slightly tighter (`transcriber-list-components.swift:159`), with hover and a selection plate but no card surface, no border and no action row (revised by the UI review fixes, 2026-12-17).
+**Shape**: full-size active cards (live, upcoming, and per Q1 processing and failed) stay in their existing grid at the top of the band, time ordered. Below them sits one quiet single-line disclosure, "Finished (N)" with a chevron. Collapsed is the default. Activating it expands N compact single-line rows, one per finished meeting, in a plain full-width stack in the shared meetings list row layout with the list icon, title, trailing time and short duration and no status badge, using the list's 36pt rhythm or slightly tighter (`list-components.swift:159`), with hover and a selection plate but no card surface, no border and no action row (revised by the UI review fixes, 2026-12-17).
 
 **Trade-offs**: strongest visual priority for the upcoming and live meetings because they are the only card-sized surfaces left; one extra click to see finished titles, though every finished meeting is still in the list below; needs clear keyboard, VoiceOver, selection and Command-T handling and an overflow cap for busy days; expansion state can be local and transient.
 
@@ -266,12 +266,12 @@ Adopt **Option A**, reusing Option B's compact single-line row as the expanded c
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meetings-today-overview.swift` | Modify | Add the Finished disclosure and compact finished row views; band takes finished expansion state and renders active cards first, then disclosure and expanded rows, then day line; active `TodayCardView` and its action rows stay unchanged |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/today-finished-group.swift` | Create | Pure grouping rule: finished status classification, active and finished arrays, disclosure label, capped expanded rows, overflow count, Command-T target with expand flag |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Modify | Selection order gains the disclosure stop and expanded finished row stops; pending 059 `nextMeetingItem` fallback adapted for the collapsed group |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Modify | Local expanded state keyed to the day, passed to the band and order; selection reconciliation and Command-T expansion flow; no controller change |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/meetings-list-layout-tests.swift` | Modify | Grouping, edge cases, selection order and Command-T tests in `TodayOverviewTests` and `TranscriberListSelectionTests` |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | Fixture-only pages for collapsed, expanded, zero upcoming, many finished and narrow states; existing Today pages re-rendered where their fixtures contain finished meetings |
+| `transcriber-app/native/sources/native-app/meetings-today-overview.swift` | Modify | Add the Finished disclosure and compact finished row views; band takes finished expansion state and renders active cards first, then disclosure and expanded rows, then day line; active `TodayCardView` and its action rows stay unchanged |
+| `transcriber-app/native/sources/native-app/today-finished-group.swift` | Create | Pure grouping rule: finished status classification, active and finished arrays, disclosure label, capped expanded rows, overflow count, Command-T target with expand flag |
+| `transcriber-app/native/sources/native-app/meetings-list-layout.swift` | Modify | Selection order gains the disclosure stop and expanded finished row stops; pending 059 `nextMeetingItem` fallback adapted for the collapsed group |
+| `transcriber-app/native/sources/native-app/meetings-view.swift` | Modify | Local expanded state keyed to the day, passed to the band and order; selection reconciliation and Command-T expansion flow; no controller change |
+| `transcriber-app/native/tests/transcriber-tests/meetings-list-layout-tests.swift` | Modify | Grouping, edge cases, selection order and Command-T tests in `TodayOverviewTests` and `TranscriberListSelectionTests` |
+| `transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | Fixture-only pages for collapsed, expanded, zero upcoming, many finished and narrow states; existing Today pages re-rendered where their fixtures contain finished meetings |
 | `transcriber-app/feature-catalog/meetings-library/today-overview.md` | Modify | Describe finished collapse, expansion state, zero-upcoming and many-finished behavior, day line and source table |
 | `transcriber-app/feature-catalog/meetings-library/meetings-list-keyboard.md` | Modify | Selection stops with the disclosure and expanded rows; Command-T fallback after 059 |
 | `transcriber-app/feature-catalog/feature-catalog.md` | Modify | Only if the Today overview row's one-line description needs the finished group |

@@ -27,13 +27,13 @@ SCRATCH="$PKT/scratch"
 BASE_COMMIT="418aa70b"
 MIN_TESTS=2928
 RENDER_COUNT=203
-SRC="app/transcriber-native/sources/transcriber-native-app"
-CORE="app/transcriber-native/sources/transcriber-core"
-TESTS="app/transcriber-native/tests/transcriber-tests"
+SRC="app/native/sources/native-app"
+CORE="app/native/sources/transcriber-core"
+TESTS="app/native/tests/transcriber-tests"
 WINDOW="$SRC/settings-window.swift"
-TABS="$SRC/transcriber-toolbar-tabs.swift"
+TABS="$SRC/toolbar-tabs.swift"
 LIST="$SRC/settings-section-list.swift"
-CONTROLLER="$SRC/transcriber-controller.swift"
+CONTROLLER="$SRC/controller.swift"
 SIDEBAR="$SRC/sidebar-view.swift"
 ORDER="$SRC/sidebar-order.swift"
 NEW_TESTS="$TESTS/settings-window-tests.swift"
@@ -145,7 +145,7 @@ if [ -n "$CODE" ]; then
   leg=1
   has "$CODE" app/design-system/README.md "### Settings window and toolbar tabs" || leg=0
   has "$CODE" app/design-system/README.md "Untitled UI's Tabs in its" || leg=0
-  has "$CODE" app/design-system/transcriber-design-system.html '<h3 id="settings-window">Settings Window and Toolbar Tabs</h3>' || leg=0
+  has "$CODE" app/design-system/design-system.html '<h3 id="settings-window">Settings Window and Toolbar Tabs</h3>' || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Settings window, as toolbar tabs" || leg=0
   # The additions add no color: the role map is unchanged from the base.
   [ "$(blob "$BASE_COMMIT" app/design-system/styles/mapping.md | sed -n '/role-map:start/,/role-map:end/p')" \
@@ -194,7 +194,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/transcriber-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 8. Build log.

@@ -1,14 +1,14 @@
 ---
-title: "Feature Specification: Graph loop for iterative Transcriber UI and UX improvement"
-description: "The open Raycast UI and UX items of the Transcriber fork are worked by in-session agents with no bound, no shared verdict rule and no record. This packet holds a /deep:loop graph that iterates each item with an Opus medium designer and an Opus high reviewer until it lands, then audits the whole app."
+title: "Feature Specification: Graph loop for iterative Skilled Transcriber UI and UX improvement"
+description: "The open Raycast UI and UX items of the Skilled Transcriber fork are worked by in-session agents with no bound, no shared verdict rule and no record. This packet holds a /deep:loop graph that iterates each item with an Opus medium designer and an Opus high reviewer until it lands, then audits the whole app."
 trigger_phrases:
   - "ui ux improvement loop"
-  - "graph loop for iterative transcriber ui and ux"
+  - "graph loop for iterative Skilled Transcriber ui and ux"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Graph loop for iterative Transcriber UI and UX improvement
+# Feature Specification: Graph loop for iterative Skilled Transcriber UI and UX improvement
 
 <!-- SPECKIT_LEVEL: 2 -->
 ---
@@ -41,7 +41,7 @@ A bounded `/deep:loop` graph, with one child loop per item, drives each item fro
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ git -C "AI Systems/Transcriber Meeting Transcriptions" log origin/main --oneline -2
+$ git -C "AI Systems/Skilled Transcriber Meeting Transcriptions" log origin/main --oneline -2
 85782c0 feat(transcriber-app): give Chat a searchable index with full-width rows
 40385e5 feat(transcriber-app): give Settings and Models a Raycast section list and form rows
 $ bash .../059-ui-ux-improvement-loop/scripts/node-check.sh design-done 050
@@ -130,7 +130,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - **NFR-P01**: Each verify finishes inside the runner's 120 s ceiling; it runs no build and no test suite.
 
 ### Security
-- **NFR-S01**: No verify reads `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Transcriber`.
+- **NFR-S01**: No verify reads `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber`.
 
 ### Reliability
 - **NFR-R01**: A verify writes no file, so rerunning it changes nothing.

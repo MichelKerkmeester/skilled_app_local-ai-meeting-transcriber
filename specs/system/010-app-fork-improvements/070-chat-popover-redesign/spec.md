@@ -46,7 +46,7 @@ It does **not** change what the chat does. The coordinator, the store, the retri
 
 **Dependencies**:
 - `ai-elements-swift` at `transcriber-app/native/ai-elements-swift`, whose `AIPromptInput` and `AIMessage` draw the composer and the message frame today.
-- The shared list pieces in `transcriber-list-components.swift` (the 48 point page bar at `:403`, the scope chip at `:387-449`, the hairline) and `transcriber-theme.swift` for every token.
+- The shared list pieces in `list-components.swift` (the 48 point page bar at `:403`, the scope chip at `:387-449`, the hairline) and `theme.swift` for every token.
 - `design-system/styles/raycast/DESIGN.md` and `design-system/styles/mapping.md`, which hold the tokens and the rule ledger. The chat window's anatomy is not in `DESIGN.md`, so its proportions come from the reference window in the operator's screenshot plus those tokens, as section 3 says.
 - `scripts/fork.sh` `TEST_FILTERS`, because a suite that is not listed never runs in the gate.
 <!-- /ANCHOR:phase-context -->
@@ -68,26 +68,26 @@ Four gaps, each read in the tree:
 
 1. **Two frames.** The floating panel draws an outer card with the raised fill, a 16 point corner, a strong hairline, a shadow and 6 points of padding (`dashboard-root-view.swift:461-471`). Inside it the chat draws a second card with its own 20 point corner, its own `surfaceBorder` ring, 16 by 12 points of padding, and a page fill behind it (`meeting-chat-view.swift:158-169`). The result is a panel inside a panel with two edges and two gutters, which is why the panel reads as padded out rather than compact.
 2. **A crowded header.** One row holds a clock, a sparkles Skills menu, the title with a subtitle, an open-in-window arrow, a chevron, and New chat with a label (`meeting-chat-view.swift:239-279`). The controls are 32 points in 12 points of vertical padding, so the row is 56 points tall while it carries two text sizes and a menu whose label is a word.
-3. **A boxed composer with a ring.** `AIPromptInput` draws a 24 point radius and a 2 point Mist ring when focused (`ai-prompt-input.swift:39-40`), inside a panel that already draws an edge. The reference draws a single-line bar with no ring, a plus button, a placeholder and one small square button. Transcriber's bar instead carries `@`, a scope chip, the model name with a chevron, a second quick-action plus, a paperclip and a circular send button (`meeting-chat-view.swift:630-698`), plus a hint line under it (`:621-626`).
+3. **A boxed composer with a ring.** `AIPromptInput` draws a 24 point radius and a 2 point Mist ring when focused (`ai-prompt-input.swift:39-40`), inside a panel that already draws an edge. The reference draws a single-line bar with no ring, a plus button, a placeholder and one small square button. Skilled Transcriber's bar instead carries `@`, a scope chip, the model name with a chevron, a second quick-action plus, a paperclip and a circular send button (`meeting-chat-view.swift:630-698`), plus a hint line under it (`:621-626`).
 4. **A waiting label instead of a stream.** A pending turn prints a gray phrase that cycles through four strings, among them "Preparing your answer" (`meeting-chat-view.swift:1108-1116`, `:1596-1602`), where the reference streams the answer text with a fade on its newest text.
 
 ### Purpose
 
-Draw one compact window in the reference's proportions, built from Transcriber's own tokens, symbols and words: one frame, a 44 point header whose two-line title carries the chat title and the model, a gray pill for the question on plain answer text, and one single-line composer that grows to six lines and holds everything else behind a plus menu. Then draw the same components in the separate chat window the decisions name, and retire the page they replace, so a conversation no longer hides the library.
+Draw one compact window in the reference's proportions, built from Skilled Transcriber's own tokens, symbols and words: one frame, a 44 point header whose two-line title carries the chat title and the model, a gray pill for the question on plain answer text, and one single-line composer that grows to six lines and holds everything else behind a plus menu. Then draw the same components in the separate chat window the decisions name, and retire the page they replace, so a conversation no longer hides the library.
 
-No Raycast logo, icon, wordmark, font file or image is copied. The reference supplies proportions and the order of controls; every value comes from `TranscriberTheme`, every glyph from SF Symbols or `AIIcon`, and every word from Transcriber's own copy.
+No Raycast logo, icon, wordmark, font file or image is copied. The reference supplies proportions and the order of controls; every value comes from `TranscriberTheme`, every glyph from SF Symbols or `AIIcon`, and every word from Skilled Transcriber's own copy.
 
 ### Operator Decisions (2026-12-14)
 
 | Decision | Verbatim | Consequence |
 |----------|----------|-------------|
-| The look | "the chat pop over should mimic raycast chat 1:1, our current popover is badly designed in some places" | The reference's layout and proportions apply to both chat surfaces, with Transcriber's tokens, icons and copy, and no brand asset. |
-| The home | "lets not have it be a page but let it on click always open a popover chat window exactly like raycast so you can still navigate transcriber" | The Chat page retires as a destination. The sidebar Chat item and Command-J open a separate, non-modal chat window, so the library stays reachable behind it. |
+| The look | "the chat pop over should mimic raycast chat 1:1, our current popover is badly designed in some places" | The reference's layout and proportions apply to both chat surfaces, with Skilled Transcriber's tokens, icons and copy, and no brand asset. |
+| The home | "lets not have it be a page but let it on click always open a popover chat window exactly like raycast so you can still navigate Skilled Transcriber" | The Chat page retires as a destination. The sidebar Chat item and Command-J open a separate, non-modal chat window, so the library stays reachable behind it. |
 
 These two decisions change the shape of this packet, not its component work. Section 3
 already measured the reference, and the same one-frame chrome, message views and composer
 serve the panel and the window. What changes is where the conversation draws: a window that
-floats beside transcriber, not a page that replaces it.
+floats beside Skilled Transcriber, not a page that replaces it.
 
 <!-- /ANCHOR:problem -->
 
@@ -98,20 +98,20 @@ floats beside transcriber, not a page that replaces it.
 N/A: planning only. No command's behavior changed. The reads below are the anchors
 this packet cites, taken on 2026-12-14 from transcriber-app/native.
 
-$ grep -n "strokeBorder(TranscriberTheme.surfaceBorder\|padding(.horizontal, docked\|padding(.vertical, docked" transcriber-native/sources/transcriber-native-app/meeting-chat-view.swift
+$ grep -n "strokeBorder(TranscriberTheme.surfaceBorder\|padding(.horizontal, docked\|padding(.vertical, docked" native/sources/native-app/meeting-chat-view.swift
 163:                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1)
 167:        .padding(.horizontal, docked && expanded ? rem(16) : 0)
 168:        .padding(.vertical, docked && expanded ? rem(12) : 0)
-$ grep -n "padding(floats\|borderStrong" transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift
+$ grep -n "padding(floats\|borderStrong" native/sources/native-app/dashboard-root-view.swift
 461:                    .padding(floats ? rem(6) : 0)
 466:                            .strokeBorder(TranscriberTheme.borderStrong.opacity(floats ? 1 : 0), lineWidth: 1)
 $ grep -n "cornerRadius: 24\|isFocused ? 2 : 1" ai-elements-swift/sources/ai-elements-swift/ai-prompt-input.swift
 39:        .background(theme.surface, in: RoundedRectangle(cornerRadius: 24))
 40:        .overlay(RoundedRectangle(cornerRadius: 24).stroke(isFocused ? theme.focus : theme.border, lineWidth: isFocused ? 2 : 1).allowsHitTesting(false))
 $ wc -l
-    1666 transcriber-native/sources/transcriber-native-app/meeting-chat-view.swift
-      92 transcriber-native/sources/transcriber-native-app/meeting-chat-model-picker.swift
-     134 transcriber-native/sources/transcriber-native-app/chat-index-layout.swift
+    1666 native/sources/native-app/meeting-chat-view.swift
+      92 native/sources/native-app/meeting-chat-model-picker.swift
+     134 native/sources/native-app/chat-index-layout.swift
       42 ai-elements-swift/sources/ai-elements-swift/ai-prompt-input.swift
       39 ai-elements-swift/sources/ai-elements-swift/ai-message.swift
     1973 total
@@ -131,7 +131,7 @@ The operator's four captures sit in `context/` beside this packet, with their ow
 
 ### 3.1 The reference, as the four captures show it
 
-| Part | Reference | Transcriber value | Token or rule |
+| Part | Reference | Skilled Transcriber value | Token or rule |
 |------|-----------|--------------|---------------|
 | Frame | one window, one edge, no inner panel | one card, `cornerLarge`, one `surfaceBorder` hairline | mapping.md §6: cards 16, edges are hairlines, no shadow on panels |
 | Panel width | a wide, short window | 560 point maximum, clamped to the visible column less a 16 point gutter at the 520 point minimum, subject to OQ-8 (revised by the UI review fixes, 2026-12-17) | `meetings-list-layout.swift:211` |
@@ -148,7 +148,7 @@ The operator's four captures sit in `context/` beside this packet, with their ow
 | Composer focus | no ring | no focus ring; the caret is the focus mark | mapping.md §6: "Raycast draws no focus ring", caret only |
 | Hint line | none | none; the key goes in the send button's tooltip | |
 
-The reference's own window controls at the leading edge are macOS traffic lights. Transcriber's panel is not a window, so that slot holds the history toggle, which is the panel's nearest equivalent, and New chat follows it.
+The reference's own window controls at the leading edge are macOS traffic lights. Skilled Transcriber's panel is not a window, so that slot holds the history toggle, which is the panel's nearest equivalent, and New chat follows it.
 
 ### 3.2 The panel and the page as they draw today
 
@@ -208,7 +208,7 @@ They already share the coordinator, the draft, the editor, the turn view and the
 - Additive options on `AIPromptInput` so the host sets the corner and the ring, with the package's porting notes updated; no host that does not pass them changes.
 - Find in chat, opened by the header's search button and one key.
 - Tests, five renders and their review beside the reference, the design system note, the catalog, the playbook and the pending changelog entry.
-- Nothing is committed, pushed or installed, and Transcriber is not quit or launched.
+- Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 ### 4.2 Out of Scope
 - Any change to the coordinator, the store, retrieval, providers, citations, scope rules, skills, attachments, export or persistence.
@@ -319,7 +319,7 @@ Four things, each replaced rather than lost: the inner card (`#2`), the hint lin
 - **SC-002**: The panel reads as one frame at 100, 150 and 200 percent zoom, and at the 520 point window minimum.
 - **SC-003**: The inventory in section 4.3 is fully reachable in the built app: each row has a manual check that names the control.
 - **SC-004**: The gate passes twice and the build prints `ok`, with the suite and test counts of the final tree recorded against the baseline.
-- **SC-005**: The window opens beside transcriber at its remembered size, Command-J toggles it, Escape closes it, and the library behind it is still clickable.
+- **SC-005**: The window opens beside Skilled Transcriber at its remembered size, Command-J toggles it, Escape closes it, and the library behind it is still clickable.
 - **SC-006**: No sidebar item and no command lands on the Chat page, and the window's sidebar lists the same sessions the retired index did.
 <!-- /ANCHOR:success-criteria -->
 
@@ -336,7 +336,7 @@ Four things, each replaced rather than lost: the inner card (`#2`), the hint lin
 | Risk | The model and scope share one subtitle line | One tap target would make both unreachable by keyboard and VoiceOver | Draw them as two buttons in an `HStack`, not one `Text` with two tap gestures |
 | Risk | The streaming fade costs a mask on every frame | Render cost during a stream; Reduce Motion | One mask on the streaming block only, removed on completion, and Reduce Motion removes it |
 | Risk | Two surfaces, one set of components | A panel-only tweak drifts the window again | Both call `ChatHeaderBar`, `ChatMessageView` and `ChatComposerBar`; a source test forbids a second header or footer in the chat files |
-| Risk | A window that floats over transcriber can cover the library it was meant to keep reachable | The person trades a page for a floating blocker | One remembered size, a narrow default, no full-screen mode, and the window never draws over the menu bar; the library stays usable beside it |
+| Risk | A window that floats over Skilled Transcriber can cover the library it was meant to keep reachable | The person trades a page for a floating blocker | One remembered size, a narrow default, no full-screen mode, and the window never draws over the menu bar; the library stays usable beside it |
 | Risk | The Chat page is removed while someone still uses it | A lost destination and a lost Terminal face | The sidebar item and Command-J open the window first, the page retires in the same commit, and OQ-9 settles Terminal before the page is deleted |
 | Dependency | `ai-elements-swift` in `Package.resolved` | The options must exist before the composer adopts them | Phase 1 lands the additive options first |
 | Dependency | `TranscriberTheme` metrics and `rem` | The 44 point header and composer rows must scale with zoom | Read every length through `TranscriberTheme` or `rem`, and test at 0.67, 1 and 2 |
@@ -373,7 +373,7 @@ Decisions taken on 2026-12-16 under the parent loop's recommended-default rule (
 Each question names a recommendation, so a "yes" answer is one word.
 
 - **OQ-1: Which key opens find in chat?** The header's search button needs a key that no menu item owns; Command-F is the sidebar's global search (`sidebar-order.swift:114`) and Command-Option-F is the meetings column's filter (`meetings-column.swift:42`). Recommended: Shift-Command-F, proven free by the main-menu collision test, with the key cap on the search button.
-- **OQ-2: Does the window float above other apps, or only above transcriber?** The reference is a floating window. Recommended: above transcriber only, with one remembered size and position, because a window over every app would repeat the screen-blocking behavior the meeting overlay packet already declined.
+- **OQ-2: Does the window float above other apps, or only above Skilled Transcriber?** The reference is a floating window. Recommended: above Skilled Transcriber only, with one remembered size and position, because a window over every app would repeat the screen-blocking behavior the meeting overlay packet already declined.
 - **OQ-3: Does the empty, unfocused docked bar keep its compact fold?** Today it folds to one slim row (`design-system/README.md:426-438`), which is close to the reference's single line. Recommended: keep the fold and make the folded row the same 44 points, so folding and unfolding no longer change the height.
 - **OQ-4: What does the scope read when it is "All saved meetings"?** Recommended: draw nothing on the title line for the default, so the subtitle reads only the model, and show the scope only when it is a meeting, a folder or a date range. The plus menu always names the current scope.
 - **OQ-5: Does the streaming fade run on a completed answer?** Recommended: no. The fade marks the leading edge of a live stream only, and it is removed when the turn ends, so a finished answer is plain text.

@@ -30,7 +30,7 @@ contextType: "implementation"
 
 ### Overview
 
-The repository is already public (`PUBLIC`, created 2026-12-02) and its root license is MIT, Copyright (c) 2026 Michel Kerkmeester. Upstream Transcriber is MIT, Copyright (c) 2026 Pranav Hari; the Apache-2.0 obligations come from vendored third-party code (FluidAudio Qwen3 ASR, AI Elements Swift, the Hugging Face Gemma audio port). The plan therefore corrects the premise, builds one authoritative inventory and notice file, adds per-file SPDX identifiers, shows the upstream and third-party credits in About, scans the public history for private data, and only then performs the optional rewrites whose value is product plus ownership, followed by a release with our own identity after `078`. This plan is engineering planning, not legal advice; a lawyer confirms the list in `spec.md` section 13 before distribution.
+The repository is already public (`PUBLIC`, created 2026-12-02) and its root license is MIT, Copyright (c) 2026 Michel Kerkmeester. The upstream project is MIT, Copyright (c) 2026 Pranav Hari; the Apache-2.0 obligations come from vendored third-party code (FluidAudio Qwen3 ASR, AI Elements Swift, the Hugging Face Gemma audio port). The plan therefore corrects the premise, builds one authoritative inventory and notice file, adds per-file SPDX identifiers, shows the upstream and third-party credits in About, scans the public history for private data, and only then performs the optional rewrites whose value is product plus ownership, followed by a release with our own identity after `078`. This plan is engineering planning, not legal advice; a lawyer confirms the list in `spec.md` section 13 before distribution.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -66,17 +66,17 @@ repo root
   LICENSE                         MIT (Michel Kerkmeester) + upstream MIT notice block (Pranav Hari)
   THIRD-PARTY-NOTICES             one list of every component, license, change statement and notice text
   CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md
-  README.md                       credits upstream Transcriber, links LICENSE and THIRD-PARTY-NOTICES
+  README.md                       credits the upstream project, links LICENSE and THIRD-PARTY-NOTICES
   app/  (flattened; the 2026-12-14 measurement used transcriber-app/)
     LICENSE                       upstream MIT file, unchanged
     NOTICE                        upstream notices; path lines and product labels only may follow 074/078
-    transcriber-native/.../qwen3-asr/  Apache-2.0 LICENSE-Apache-2.0 and SPDX Apache-2.0 headers
+    native/.../qwen3-asr/  Apache-2.0 LICENSE-Apache-2.0 and SPDX Apache-2.0 headers
     ai-elements-swift/            Apache-2.0 LICENSE, NOTICE, licenses/ and SPDX headers
-    transcriber-native/.../gemma-audio-evaluation/  Apache-2.0 LICENSE and SPDX headers
-    transcriber-native/.../transcriber-llm/ MIT LICENSE from eastriver and SPDX MIT headers
-    transcriber-native/.../resources/licenses/ bundled package licenses and notices
-    transcriber-native/.../resources/fonts/ Inter OFL.txt
-    transcriber-native/.../resources/med-asr/ Google HAI-DEF terms and prohibited-use policy
+    native/.../gemma-audio-evaluation/  Apache-2.0 LICENSE and SPDX headers
+    native/.../transcriber-llm/ MIT LICENSE from eastriver and SPDX MIT headers
+    native/.../resources/licenses/ bundled package licenses and notices
+    native/.../resources/fonts/ Inter OFL.txt
+    native/.../resources/med-asr/ Google HAI-DEF terms and prohibited-use policy
 ```
 
 ### Policy Rules

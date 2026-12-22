@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 4** of the Transcriber app fork improvements specification. It covers research items 7 and 8 and ships as one fork patch.
+This is **Phase 4** of the Skilled Transcriber app fork improvements specification. It covers research items 7 and 8 and ships as one fork patch.
 
 **Scope Boundary**: The template model in `TranscriberCore`, the templates manager view and two new files that mirror the dictionary codec and the dictionary file operations. `AppState.swift` and `TranscriberController.swift` stay untouched.
 
@@ -81,8 +81,8 @@ Custom templates can be exported to a JSON file and imported from one, and a sto
 ```text
 $ sed -n 376p transcriber-app/native/TranscriberNative/Sources/TranscriberCore/MeetingTemplates.swift
         if !storedID.isEmpty, !storedName.isEmpty, !storedPrompt.isEmpty {
-$ grep -rc 'exportTemplates\|importTemplates' transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingTemplatesManagerView.swift
-transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingTemplatesManagerView.swift:0
+$ grep -rc 'exportTemplates\|importTemplates' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingTemplatesManagerView.swift
+transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingTemplatesManagerView.swift:0
 $ ls transcriber-app/native/TranscriberNative/Sources/TranscriberCore | grep -c TemplateCodec
 0
 ```
@@ -112,8 +112,8 @@ Source paths are relative to the system folder. `$S` is `transcriber-app/native/
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | `$S/TranscriberCore/CustomMeetingTemplateCodec.swift` | Create | Codec with `decode`, `encode` and `merge`, shaped like `CustomWordDictionaryCodec` |
-| `$S/TranscriberNativeApp/MeetingTemplateFileOperations.swift` | Create | `TranscriberController` extension with `importTemplates(from:)` and `exportTemplates(to:)` |
-| `$S/TranscriberNativeApp/MeetingTemplatesManagerView.swift` | Modify | Lines 63-80, two buttons, two file panels and a message alert |
+| `$S/TranscriberApp/MeetingTemplateFileOperations.swift` | Create | `TranscriberController` extension with `importTemplates(from:)` and `exportTemplates(to:)` |
+| `$S/TranscriberApp/MeetingTemplatesManagerView.swift` | Modify | Lines 63-80, two buttons, two file panels and a message alert |
 | `$S/TranscriberCore/MeetingTemplates.swift` | Modify | Lines 368-389, keep a stored prompt when the name is missing |
 | `$T/CustomMeetingTemplateCodecTests.swift` | Create | Round trip, config shape, merge counts and bad input |
 | `$T/MeetingTemplateFileOperationsTests.swift` | Create | Import and export messages through the controller |

@@ -24,7 +24,7 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/transcriber-native`, targets `TranscriberCore` and `TranscriberNativeApp` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice from the build lane |
 | **Clone** | `~/transcriber-recovery/lanes/design-002/src`, branch `design-002` at the parent head `bb70798c` |
 | **Design source** | `mockups/project/Wide.dc.html`, `FirstView.dc.html`, `FirstDictation.dc.html`, `Narrow.dc.html` and `mockups/DESIGN-NOTES.md` |
@@ -32,7 +32,7 @@ contextType: "implementation"
 
 ### Overview
 
-`insights-view.swift` becomes the composed Insights page: the shared `TranscriberPaneHeader` breadcrumb header, Overview range and period `TranscriberStatStrip`, the `TranscriberBarChart` Daily activity card, the `TranscriberCalendarHeatmap` Dictation streaks card, paired `TranscriberListRow` breakdown cards, separate word chip rows, the first-dictation `TranscriberNotice` and the shared `TranscriberActionBar`. `transcriber-bar-chart.swift` and `transcriber-calendar-heatmap.swift` are new design-system organisms with pure behaviour models. `transcriber-stat-strip.swift` is a new design-system molecule (tier 1) at `design-system/molecules/transcriber-stat-strip.swift`. The chart motion and component metrics join the theme tokens and `tokens.json`. `dictation-store.swift` and `storage-models.swift` gain meeting type usage, first-dictation destination and reconciled saved-dictation session counts. `insights-share-view.swift` becomes the local aggregate PNG renderer only. Tests live in `insights-bklit-chart-tests.swift`, added to `scripts/fork.sh`.
+`insights-view.swift` becomes the composed Insights page: the shared `TranscriberPaneHeader` breadcrumb header, Overview range and period `TranscriberStatStrip`, the `TranscriberBarChart` Daily activity card, the `TranscriberCalendarHeatmap` Dictation streaks card, paired `TranscriberListRow` breakdown cards, separate word chip rows, the first-dictation `TranscriberNotice` and the shared `TranscriberActionBar`. `bar-chart.swift` and `calendar-heatmap.swift` are new design-system organisms with pure behaviour models. `stat-strip.swift` is a new design-system molecule (tier 1) at `design-system/molecules/stat-strip.swift`. The chart motion and component metrics join the theme tokens and `tokens.json`. `dictation-store.swift` and `storage-models.swift` gain meeting type usage, first-dictation destination and reconciled saved-dictation session counts. `insights-share-view.swift` becomes the local aggregate PNG renderer only. Tests live in `insights-bklit-chart-tests.swift`, added to `scripts/fork.sh`.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -63,7 +63,7 @@ contextType: "implementation"
 ### View and components
 
 - **Header.** `TranscriberPaneHeader` gains a breadcrumb form with back and forward history, the origin crumb from `insightsReturnTab` (Meetings or Dictations), the Insights crumb and accessories for the period `TranscriberSegmentedControl`, refresh and Save image. The page-local Back label, kicker and subtitle leave `insights-view.swift` and `app-state.swift`.
-- **Period and lifetime totals.** `TranscriberStatStrip` is a tier 1 molecule at `design-system/molecules/transcriber-stat-strip.swift` that draws one raised `TranscriberCard` with four equal cells, dividers, a small icon and label, a large tabular number and a caption. Period totals use the Overview range heading. Lifetime totals use the All time row.
+- **Period and lifetime totals.** `TranscriberStatStrip` is a tier 1 molecule at `design-system/molecules/stat-strip.swift` that draws one raised `TranscriberCard` with four equal cells, dividers, a small icon and label, a large tabular number and a caption. Period totals use the Overview range heading. Lifetime totals use the All time row.
 - **Daily activity.** `TranscriberBarChart` is a tier 2 organism with `TranscriberBarChartLogic`: bar layout from daily points, aggregation to week or month for long spans, bar reveal order and stagger delay, hover index hit testing, other-bar dimming, crosshair and tooltip placement, y domain interpolation for the 500 ms morph, reduced-motion snapping and accessible labels. The view draws the grid, bars, crosshair, dot, date pill and tooltip on the card.
 - **Dictation streaks.** `TranscriberCalendarHeatmap` is a tier 2 organism with `TranscriberCalendarHeatmapLogic`: week rows and weekday columns, numbered cells, five-step sequential level mapping, today outline, month paging for long ranges, focus and hover count, dimming other cells and streak calculations. It uses the chart scale tokens from 011.
 - **Breakdowns.** `TranscriberListRow` gains a `meter` accessory for the 6 point track and fill, count and percentage trailing columns. `InsightsSnapshot` gains `meetingTypeUsage: [InsightsUsage]`, derived from the applied template name with Unclassified as the fallback. Its `dictationSessions` uses the same saved non-deleted dictation rule as `appUsage`, excluding Quill and computer use.
@@ -103,8 +103,8 @@ contextType: "implementation"
 
 | Test Type | Scope | Command |
 |-----------|-------|---------|
-| Unit | Chart geometry, aggregation, stagger timing, hover index, morph interpolation, heatmap levels, paging, counts, first-dictation rule | `swift test --package-path app/transcriber-native --filter InsightsBklitChartTests` |
-| Store | Saved-dictation session count, meeting type usage and first-dictation destination | `swift test --package-path app/transcriber-native --filter InsightsTests` |
+| Unit | Chart geometry, aggregation, stagger timing, hover index, morph interpolation, heatmap levels, paging, counts, first-dictation rule | `swift test --package-path app/native --filter InsightsBklitChartTests` |
+| Store | Saved-dictation session count, meeting type usage and first-dictation destination | `swift test --package-path app/native --filter InsightsTests` |
 | Design system | Manifest entries, component tests, token export and convention ratchet | Gate via `scripts/fork.sh` |
 | Visual | Four board-sized renders and the existing Insights states plus `check_set.py` | Render suite and `python3 specs/system/010-app-fork-improvements/115-design-review-wave/002-insights-bklit-charts/scripts/check_set.py app/assets/screenshots` |
 <!-- /ANCHOR:testing -->

@@ -85,7 +85,7 @@ in `41b688d2`, and the build, the screenshot render and both gate runs at the la
 commit are run by the orchestrator on this records commit, with counts added in an
 evidence commit afterwards. The hidden install is deferred to the operator because
 `fork.sh install` targets `/Applications/Skilled Transcriber.app` beside the old
-`/Applications/Transcriber.app` with the same bundle ID `com.transcriber.app`, and the operator
+`/Applications/Skilled Transcriber.app` with the same bundle ID `com.skilled.transcriber`, and the operator
 decides at 06:00. Manual checks in the running app are the operator's and stay
 unticked in `scratch/manual.md`. The closing `/local-skilled-alignment` report-only
 run is waived by the overnight directive default, 2026-12-17, with the P0 and P1

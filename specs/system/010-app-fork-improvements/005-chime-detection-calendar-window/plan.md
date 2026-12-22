@@ -119,7 +119,7 @@ The one command is `gate 'MeetingCandidateResolverTests|MeetingNotificationContr
 | Unit | Window, end bound and unchanged prompt in `MeetingNotificationControllerTests` | Swift Testing |
 | Regression | `MeetingCandidateResolverTests`, unchanged, as a guard that detection is left alone | Swift Testing |
 | Integration | `GoogleCalendarTests`, which already calls `autoRecordCandidates` at line 575 | Swift Testing |
-| Manual | Late app start and one Slack huddle after install point B | Transcriber |
+| Manual | Late app start and one Slack huddle after install point B | Skilled Transcriber |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -130,9 +130,9 @@ The one command is `gate 'MeetingCandidateResolverTests|MeetingNotificationContr
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Swift toolchain and `swift test` | External | Green | No test can run and the phase stops |
-| Network access to `github.com/Transcriber-HQ/transcriber` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
+| Network access to `github.com/the upstream project` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
-| Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
 | Patch 0001 and phase 001 | Internal | Green | This patch cannot be saved on the right base |
 <!-- /ANCHOR:dependencies -->
 
@@ -142,7 +142,7 @@ The one command is `gate 'MeetingCandidateResolverTests|MeetingNotificationContr
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: A recording starts for a meeting the operator did not join, or a Slack huddle no longer auto-records.
-- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0007-late-calendar-auto-record.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. No later phase changes these lines. Dropping this patch needs no other patch to be saved again.
+- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0007-late-calendar-auto-record.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Skilled Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. No later phase changes these lines. Dropping this patch needs no other patch to be saved again.
 <!-- /ANCHOR:rollback -->
 
 ---

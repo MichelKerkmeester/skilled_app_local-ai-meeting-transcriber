@@ -78,7 +78,7 @@ File list, then mechanical layer in the work copy, then slices, then one worker 
 
 The names and the wording below are binding.
 
-- **Scope.** `scratch/files.txt` is the output of `python3 -I "$K/plan_slices.py" list "$A" 'native/TranscriberNative/Sources/TranscriberNativeApp/[n-z]*.swift'`. It must hold 108 paths. The exclusion list of phase 013 is applied by the tool.
+- **Scope.** `scratch/files.txt` is the output of `python3 -I "$K/plan_slices.py" list "$A" 'native/TranscriberNative/Sources/TranscriberApp/[n-z]*.swift'`. It must hold 108 paths. The exclusion list of phase 013 is applied by the tool.
 - **Mechanical layer first.** `python3 -I "$K/apply_mechanical.py" --repo "$A" --files scratch/files.txt --renames "$K/renames.json"` runs in the work copy and is committed there as `wip-mechanical`, so every slice worktree starts from it. Before `land`, `git -C "$A" reset --soft HEAD~1` folds that commit back into the index, so one diff holds both layers.
 - **Header name.** The `// MODULE:` name is the main type of the file. For a file that phase 015 renamed it is read from `renames.json`: the old stem. `apply_mechanical.py --renames` reads the map since 2026-12-07, so no copy staged under the old names is needed. The tool prints `header <path>: <name>` for each header it writes.
 - **Slices.** `python3 -I "$K/plan_slices.py" slices scratch/files.txt --max-lines 3000 --executors vibe,go > scratch/slices.tsv`. Each row is slice id, executor, line total and the paths. A file longer than the limit is a slice of its own. Slices alternate between the executors by descending size, so both get the same load.
@@ -202,7 +202,7 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
-| `native/TranscriberNative/Sources/TranscriberNativeApp/[n-z]*.swift` | Source of the fork, renamed by phase 015 | comments and blank lines change | `logic_diff.py` prints `logic_changes=0` |
+| `native/TranscriberNative/Sources/TranscriberApp/[n-z]*.swift` | Source of the fork, renamed by phase 015 | comments and blank lines change | `logic_diff.py` prints `logic_changes=0` |
 | Vendored and generated files of the exclusion list | Third-party text with license lines | unchanged | `git -C "$A" diff --cached --name-only HEAD` names none of them |
 | `scripts/fork.sh` `TEST_FILTERS` | The gate list | unchanged | `gate_list` equals the list in `scratch/baseline.txt` of phase 013 |
 | `transcriber-app/fork/conversion/fork-delta.txt` | The code files whose logic differs from the upstream base | unchanged | `delta_check` prints `delta=same` |
@@ -246,7 +246,7 @@ The gate is `gate "$(gate_list)"`, the whole list of `scripts/fork.sh` with the 
 | Phase 013 tools and conventions file | Internal | Planned | No slice can be checked and the phase stops |
 | `vibe` 3.2.1 with the sign-in key and `opencode` 2 with the opencode-go login | External | Green on 2026-12-06 | The slices of that executor move to the other one |
 | `codex-cli` with `gpt-6-luna` for the second reader | External | Read-only canary green on 2026-12-06 | No slice with a reworded comment can merge, and the phase stops and reports |
-| Network access to `github.com/Transcriber-HQ/transcriber` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
+| Network access to `github.com/the upstream project` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
 
 <!-- /ANCHOR:dependencies -->

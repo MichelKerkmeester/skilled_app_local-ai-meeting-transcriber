@@ -133,7 +133,7 @@ The recipe below was written for the commit task. The commits landed on 2026-12-
 | First commit | In the clone 712 lines `R100`, 0 others. At `37f1289` the same, read on 2026-12-07 |
 | Second commit | In the clone 43 files, and the clone tree equalled the working tree. `737fbfe` holds 46 files: the 43 and the brand list change in `kebab_names.py`, `test_kebab_names.py` and the tool `README.md` |
 | File name criterion | 0 base names with a capital or an underscore, in the clone and at `737fbfe` |
-| History | `git log --follow` prints 7 lines for `transcriber-controller.swift` |
+| History | `git log --follow` prints 7 lines for `controller.swift` |
 | Logic comparison, code folders | `logic_changes=2 files_checked=722`: one workflow file and the test with the built name. The same over the pushed commits on 2026-12-07 |
 | Old names left | 1511 lines, all in files that hold old names by design. See `scratch/old-names-left.txt`. The same counts per file at `737fbfe`, and `dangling=105` |
 | Acceptance | 8 criteria, 8 Met, none waived. AC-003, AC-004 and AC-008 were reworded by the operator's answers of 2026-12-07. Checklist: P0 8 of 8, P1 9 of 9, P2 1 of 1. See `acceptance-criteria.md` |

@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 5** of the Transcriber app fork improvements specification. It covers research item 10 and ships as one fork patch. Research item 9, Amazon Chime detection, was dropped by the operator's decision of 2026-12-05, because the operator does not join Chime calls. `decision-record.md` holds it as ADR-001. The folder and the patch keep their names, which still say Chime.
+This is **Phase 5** of the Skilled Transcriber app fork improvements specification. It covers research item 10 and ships as one fork patch. Research item 9, Amazon Chime detection, was dropped by the operator's decision of 2026-12-05, because the operator does not join Chime calls. `decision-record.md` holds it as ADR-001. The folder and the patch keep their names, which still say Chime.
 
 **Scope Boundary**: The scheduled meeting policy and three places in `TranscriberController.swift`: the two call sites and one line in the recording branch of the calendar check. The platform enum, the URL normalizer and the notification controller are not touched.
 
@@ -56,7 +56,7 @@ This is **Phase 5** of the Transcriber app fork improvements specification. It c
 
 **Repin conflict risk**: Medium. `TranscriberController.swift` is in #642, #644 and #648, and this patch stacks on 0001 and on phase 001 in that file. `ScheduledMeetingNotificationPolicy.swift` is absent from those file lists as read on 2026-12-05. If upstream ships #801, the fork README says to return to the upstream app, and this patch goes with 0001.
 
-**User-visible check after install**: With calendar auto-record on, open Transcriber three minutes after a calendar meeting with a join link began: the confirmation prompt appears or the recording starts. A Slack huddle still starts recording at once, which proves patch 0001 still works.
+**User-visible check after install**: With calendar auto-record on, open Skilled Transcriber three minutes after a calendar meeting with a join link began: the confirmation prompt appears or the recording starts. A Slack huddle still starts recording at once, which proves patch 0001 still works.
 
 **Worth patching**: Yes, when calendar auto-record is on. The Chime half is dropped by decision.
 <!-- /ANCHOR:phase-context -->
@@ -81,12 +81,12 @@ Calendar auto-record still acts when the app sees the event up to ten minutes la
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ grep -c chime transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/CalendarMonitor.swift transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingCandidateResolver.swift
-transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/CalendarMonitor.swift:2
-transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingCandidateResolver.swift:0
-$ sed -n 22p transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/ScheduledMeetingNotificationPolicy.swift
+$ grep -c chime transcriber-app/native/TranscriberNative/Sources/TranscriberApp/CalendarMonitor.swift transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingCandidateResolver.swift
+transcriber-app/native/TranscriberNative/Sources/TranscriberApp/CalendarMonitor.swift:2
+transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingCandidateResolver.swift:0
+$ sed -n 22p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/ScheduledMeetingNotificationPolicy.swift
     static let startPromptGracePeriod: TimeInterval = 90
-$ sed -n 4863p transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriberController.swift
+$ sed -n 4863p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift
         let cutoff = now.addingTimeInterval(-3600)
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -113,8 +113,8 @@ Source paths are relative to the system folder. `$S` is `transcriber-app/native/
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/TranscriberNativeApp/ScheduledMeetingNotificationPolicy.swift` | Modify | Lines 21-22 new constant, 55-71 grace parameter, 83-91 end-date bound, new helper `lateAutoRecordEvents` |
-| `$S/TranscriberNativeApp/TranscriberController.swift` | Modify | Lines 4876-4880 and 4897-4899 pass the auto-record window. One statement in the `if isMeetingRecording()` branch near line 4852 marks late events as handled |
+| `$S/TranscriberApp/ScheduledMeetingNotificationPolicy.swift` | Modify | Lines 21-22 new constant, 55-71 grace parameter, 83-91 end-date bound, new helper `lateAutoRecordEvents` |
+| `$S/TranscriberApp/TranscriberController.swift` | Modify | Lines 4876-4880 and 4897-4899 pass the auto-record window. One statement in the `if isMeetingRecording()` branch near line 4852 marks late events as handled |
 | `$T/MeetingNotificationControllerTests.swift` | Modify | Tests for the late window, the end bound, the unchanged prompt window and `lateAutoRecordEvents` |
 | `scripts/fork.sh` | Modify | Three suites added to the test filter list. `MeetingCandidateResolverTests` stays in it as a guard that detection is left alone |
 | `transcriber-app/fork/README.md` | Modify | Patch row and patch count |
@@ -155,7 +155,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## 5. SUCCESS CRITERIA
 
 - **SC-001**: `gate 'MeetingCandidateResolverTests|MeetingNotificationControllerTests|GoogleCalendarTests'` exits 0 and ends with a `passed` line.
-- **SC-002**: After install point B, Transcriber opened three minutes into a calendar meeting acts on it, and a Slack huddle still auto-records.
+- **SC-002**: After install point B, Skilled Transcriber opened three minutes into a calendar meeting acts on it, and a Slack huddle still auto-records.
 <!-- /ANCHOR:success-criteria -->
 
 ---

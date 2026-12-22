@@ -1,11 +1,11 @@
 ---
 title: "Feature Specification: Phase 37: screenshot-reference"
-description: "A redrawable picture of every screen, panel and shared component of the installed Transcriber build, drawn from invented fixture data in Light, Dark and Ultra Dark and kept in the app's assets folder."
+description: "A redrawable picture of every screen, panel and shared component of the installed Skilled Transcriber build, drawn from invented fixture data in Light, Dark and Ultra Dark and kept in the app's assets folder."
 trigger_phrases:
   - "screenshot reference"
   - "phase 37 screenshot reference"
-  - "transcriber screenshots"
-  - "transcriber component pictures"
+  - "Skilled Transcriber screenshots"
+  - "Skilled Transcriber component pictures"
 importance_tier: "normal"
 contextType: "general"
 ---
@@ -87,7 +87,7 @@ The only earlier renders were the 035 build's private check pictures under `~/tr
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Create | The render harness |
+| `transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Create | The render harness |
 | `scripts/fork.sh` | Modify | `ScreenshotReferenceRenderTests` in `TEST_FILTERS` |
 | `transcriber-app/assets/screenshots/` | Create | Pictures, indexes and the contact sheet |
 <!-- /ANCHOR:scope -->

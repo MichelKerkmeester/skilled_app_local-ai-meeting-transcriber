@@ -82,7 +82,7 @@ Added by the final review of 2026-12-05, so the implementation needs no guesswor
 - **Service.** `GlobalSearchService` gets no read-only switch. Its only change is the title tier at lines 112 to 117: a result is in the top tier when its title holds every term of `GlobalSearchIndex.searchTerms(for: text)`, compared case-insensitively. With no term, no result is in the top tier. `excerpt` stays as it is, because it serves screen history, which still matches a phrase.
 - **CLI row.** `struct MeetingSearchRow: Encodable` with `let id: Int64`, `let title: String`, `let startTime: String` in ISO-8601 and `let excerpt: String`.
 - **CLI command.** `struct MeetingsSearchCommand: ParsableCommand` with the command name `search`, `@OptionGroup var global: GlobalOptions`, `@Argument var query: String`, `@Option var limit: Int = 10`, `@Option var from: String?` and `@Option var until: String?`. The work is in `static func rows(context: CLIContext, query: String, limit: Int, from: Date?, until: Date?) throws -> [MeetingSearchRow]`, so a test can call it with a temp context. `run()` parses the two dates as ISO-8601, calls `rows` and prints with `emitSuccess(command: "transcriber-cli meetings search", ...)`.
-- **`rows`.** A limit outside 1 to 50 or an empty trimmed query throws `CLIError.invalidInput`. A missing database file returns no rows. Otherwise it opens `GlobalSearchIndex(databaseURL: context.databaseURL, readOnly: true)` and searches the kind `.meeting` only. Any error from the open or the search becomes `CLIError.notFound("The search index is not available.", fix: "Open Transcriber once so it builds the index, then retry.")`, the case that carries a `fix` text. `rows` never calls `withMigration`, `migrationWarnings` or `migrateIfNeeded`.
+- **`rows`.** A limit outside 1 to 50 or an empty trimmed query throws `CLIError.invalidInput`. A missing database file returns no rows. Otherwise it opens `GlobalSearchIndex(databaseURL: context.databaseURL, readOnly: true)` and searches the kind `.meeting` only. Any error from the open or the search becomes `CLIError.notFound("The search index is not available.", fix: "Open Skilled Transcriber once so it builds the index, then retry.")`, the case that carries a `fix` text. `rows` never calls `withMigration`, `migrationWarnings` or `migrateIfNeeded`.
 - **Spec row.** Name `meetings search`, usage `transcriber-cli meetings search <query> [--limit <1-50>] [--from <ISO8601>] [--until <ISO8601>]`, summary `Search meetings by words. Read-only.`
 - **Tests in `GlobalSearchTests.swift`**, on the suite's own `Fixture`:
   - `multiWordQueryMatchesNonAdjacentTerms`: a meeting whose text holds `alpha beta gamma` is found by `alpha gamma`. Fails before the change.
@@ -136,7 +136,7 @@ The one command is `gate 'GlobalSearchTests|GlobalSearchWorkerTests|TranscriberC
 |-----------|-------|-------|
 | Unit | Expression builder, phrase, escaping and title tier in `GlobalSearchTests` | Swift Testing |
 | Integration | CLI command, envelope, missing index and untouched database in `TranscriberCLITests`. Query plan in `ForkQueryPlanTests` | Swift Testing with a temporary database |
-| Manual | Two-word search in the app and one CLI search after install point B | Transcriber and `transcriber-cli` |
+| Manual | Two-word search in the app and one CLI search after install point B | Skilled Transcriber and `transcriber-cli` |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -147,9 +147,9 @@ The one command is `gate 'GlobalSearchTests|GlobalSearchWorkerTests|TranscriberC
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Swift toolchain and `swift test` | External | Green | No test can run and the phase stops |
-| Network access to `github.com/Transcriber-HQ/transcriber` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
+| Network access to `github.com/the upstream project` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
-| Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
 | System SQLite with FTS5 | External | Green | The tests cannot build the index |
 <!-- /ANCHOR:dependencies -->
 
@@ -159,7 +159,7 @@ The one command is `gate 'GlobalSearchTests|GlobalSearchWorkerTests|TranscriberC
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: The app's search returns clearly worse results for the operator, or the CLI search changes the database file.
-- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0005-global-search-terms-and-cli-search.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. No later phase touches these files.
+- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0005-global-search-terms-and-cli-search.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Skilled Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. No later phase touches these files.
 <!-- /ANCHOR:rollback -->
 
 ---

@@ -41,7 +41,7 @@ contextType: "implementation"
 
 - [x] T004 `DashboardSidebarPresentation` with the `inline`, `rail`, `overlay` style, the `closed`, `open` overlay state, the mode and focus target enums, the regular-mode memory and the overlay transitions. Evidence: `dashboard-sidebar-presentation.swift`, `ResponsiveSidebarTests`
 - [x] T005 Breakpoint, inline width and detail width maths in `DashboardWindowLayout`, compared in unzoomed points through `rem(760)`. Evidence: `dashboard-root-view.swift`, `ResponsiveSidebarTests`
-- [x] T006 `TranscriberOverlayDismissLayer` with protected frame geometry, outside-click consumption, host-window Escape monitoring and inactive pass-through. Evidence: `transcriber-overlay-dismiss-layer.swift`, `OverlayDismissLayerTests`
+- [x] T006 `TranscriberOverlayDismissLayer` with protected frame geometry, outside-click consumption, host-window Escape monitoring and inactive pass-through. Evidence: `overlay-dismiss-layer.swift`, `OverlayDismissLayerTests`
 - [x] T007 `DashboardSidebarOverlay` with scrim, raised panel, trailing edge, top highlight, shadow, slide and fade motion, Reduce Motion and the labelled modal accessibility region. Evidence: `dashboard-sidebar-overlay.swift`
 - [x] T008 `DashboardContentLayout` rewritten to read the presentation, lay out the inline column or the rail plus overlay, protect the detail while open and move focus in and back to the rail toggle. Evidence: `dashboard-root-view.swift`
 - [x] T009 `SidebarView` surface colour, toggle focus binding and destination callback, and `DashboardRootView` wiring including the width update on layout. Evidence: `sidebar-view.swift`, `dashboard-root-view.swift`
@@ -74,7 +74,7 @@ contextType: "implementation"
 ## Phase 5: Operator shortcut and refinement (branch r109)
 
 - [x] T018 `DashboardSidebarCommand` with the Control-Command-S constant, the Show and Hide words, the animated toggle and the Command-K row, the View menu item and its validation, the tooltips, the window controller as the model owner and the environment for the pages' panels. Evidence: `dashboard-sidebar-presentation.swift`, `app-delegate.swift`, `recent-history-window-controller.swift`, `SidebarToggleShortcutTests`
-- [x] T019 Refinements: the motion token in place of the raw toggle curve, the hidden sidebar guard, Escape for a composing or editing text input inside the overlay and the folder rename cancel. Evidence: `dashboard-sidebar-presentation.swift`, `transcriber-overlay-dismiss-layer.swift`, `sidebar-view.swift`, `OverlayDismissLayerTests`
+- [x] T019 Refinements: the motion token in place of the raw toggle curve, the hidden sidebar guard, Escape for a composing or editing text input inside the overlay and the folder rename cancel. Evidence: `dashboard-sidebar-presentation.swift`, `overlay-dismiss-layer.swift`, `sidebar-view.swift`, `OverlayDismissLayerTests`
 - [x] T020 `SidebarToggleShortcutTests` registered in `TEST_FILTERS`, and the toggle words in `WindowAppearanceTests` follow the new label. Evidence: `responsive-sidebar-tests.swift`, `scripts/fork.sh`
 - [x] T021 Design-system entries and specimens link their references and name the key, `components.json` lists the toggle command, and the catalog, playbook, changelog, ARCHITECTURE and app README name the key. Evidence: done-check legs 6 and 7
 - [x] T022 Build, two gates and the full render at the r109 code head, `check_set.py` with plain `python3`, and the done-check. Evidence: `scratch/build.log`, `scratch/gate1.log`, `scratch/gate2.log`, `scratch/render.log`, `scratch/check-set.log`, `scratch/done-check.log`
@@ -171,7 +171,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [x] CHK-150 [P1] New shared components live in `app/transcriber-native/sources/transcriber-native-app/`
+- [x] CHK-150 [P1] New shared components live in `app/native/sources/native-app/`
 - [x] CHK-151 [P1] Packet docs, scripts, scratch logs and research live in the packet folder
 <!-- /ANCHOR:file-org -->
 

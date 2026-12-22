@@ -45,7 +45,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Commit `55cb2cb9` splits the shared styles into `design-system/atoms/`: `transcriber-button-style.swift` with `Size` (compact 22, regular 28, large 36) and destructive role mapping, `transcriber-floating-glass-button-style.swift`, `transcriber-icon-button.swift` with `TranscriberIconButtonStyle`, `TranscriberIconLabelStyle` and `TranscriberPlayerButtonStyle`, `transcriber-text-button.swift`, `transcriber-field-style.swift` with `transcriberField` and the new `transcriberEditor` TextEditor chrome, `transcriber-badge.swift` with the optional status dot and fill switch, `transcriber-key-cap.swift`, `transcriber-avatar.swift` (TranscriberAvatar), `transcriber-divider.swift`, the landed and reconciled `transcriber-switch-style.swift`, and `transcriber-screen-control-styles.swift` for the screen chrome button styles.
+Commit `55cb2cb9` splits the shared styles into `design-system/atoms/`: `button-style.swift` with `Size` (compact 22, regular 28, large 36) and destructive role mapping, `floating-glass-button-style.swift`, `icon-button.swift` with `TranscriberIconButtonStyle`, `TranscriberIconLabelStyle` and `TranscriberPlayerButtonStyle`, `text-button.swift`, `field-style.swift` with `transcriberField` and the new `transcriberEditor` TextEditor chrome, `badge.swift` with the optional status dot and fill switch, `key-cap.swift`, `avatar.swift` (TranscriberAvatar), `divider.swift`, the landed and reconciled `switch-style.swift`, and `screen-control-styles.swift` for the screen chrome button styles.
 
 `ModelsStatusChip` now draws `TranscriberBadge` with a dot, `TranscriberListAvatar` becomes `TranscriberAvatar`, and `SettingsDivider` forwards to `TranscriberDivider`. No ButtonStyle or ToggleStyle remains outside `design-system/`. Atom pages under `app/design-system/components/` follow the 107 entry template, and the manifest, README and HTML catalogue list them.
 <!-- /ANCHOR:what-built -->
@@ -68,7 +68,7 @@ Rebased onto the integration head `c65d86fb` in the `rc061` lane as `33885fd0` (
 | Decision | Why |
 |----------|-----|
 | Keep the existing `TranscriberButtonStyle` call sites unchanged | `Size` is optional and the regular geometry stays with the label, so no screen moves a pixel |
-| Move screen chrome button styles into `design-system/atoms/transcriber-screen-control-styles.swift` | The convention rule bans any ButtonStyle or ToggleStyle outside the design-system folder |
+| Move screen chrome button styles into `design-system/atoms/screen-control-styles.swift` | The convention rule bans any ButtonStyle or ToggleStyle outside the design-system folder |
 | Keep the switch on `TranscriberTheme.toggleAccent` (Success Green) | The theme role and `TranscriberNeutralAccentTests` reconcile the track colour; the stale Ash wording in the old goal is superseded by that role |
 <!-- /ANCHOR:decisions -->
 

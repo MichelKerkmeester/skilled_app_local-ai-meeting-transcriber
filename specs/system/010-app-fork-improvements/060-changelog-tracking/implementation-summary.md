@@ -47,7 +47,7 @@ _memory:
 
 The skill now has its v1.1.4.0 entry for the work since v1.1.3.0. The forked app has its own changelog folder, and its first entry covers the Raycast redesign.
 
-### Start tracking changelogs for the sk-transcriber-meetings skill and the Transcriber fork app
+### Start tracking changelogs for the sk-cli-skilled-transcriber skill and the Skilled Transcriber fork app
 
 The skill entry is compact, like the five before it. It covers the fork build script, the fork's CLI commands in the references, the guide, the catalog and playbook additions, the privacy cleanup and three script fixes. The app entry is expanded. It covers the Dark-only look, the shared list pieces, Meetings, meeting detail, Timeline and Dictations, search and the sidebar, People, Settings and Models, Chat, the review fixes and calendar calls that record without asking.
 

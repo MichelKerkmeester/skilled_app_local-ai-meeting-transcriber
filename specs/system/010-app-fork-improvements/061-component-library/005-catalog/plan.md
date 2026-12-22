@@ -1,8 +1,8 @@
 ---
 title: "Implementation Plan: Phase 5: Catalog"
-description: "Outline plan for phase 5 of the Transcriber component library: A render sheet that shows every component in every variant, size and state, grouped by tier on the contact sheet, and a test that fails when a component lacks a gallery or a doc page."
+description: "Outline plan for phase 5 of the Skilled Transcriber component library: A render sheet that shows every component in every variant, size and state, grouped by tier on the contact sheet, and a test that fails when a component lacks a gallery or a doc page."
 trigger_phrases:
-  - "transcriber component render sheet plan"
+  - "Skilled Transcriber component render sheet plan"
 importance_tier: "normal"
 contextType: "planning"
 ---
@@ -21,7 +21,7 @@ contextType: "planning"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift (package tools version 5.9), SwiftUI and AppKit on macOS |
-| **Framework** | SwiftUI style protocols, Swift Package Manager target `TranscriberNativeApp` |
+| **Framework** | SwiftUI style protocols, Swift Package Manager target `TranscriberApp` |
 | **Storage** | None |
 | **Testing** | Swift Testing (`swift test`), the opt-in screenshot reference render suite |
 
@@ -74,7 +74,7 @@ Follow the ordered tasks in `tasks.md`: setup captures the before state, impleme
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-`swift test` from `transcriber-app/native/transcriber-native` must exit 0. A screenshot reference render (`TRANSCRIBER_SCREENSHOT_RENDER=1`, a synthetic `CFFIXED_USER_HOME`) before and after the phase must show no unapproved changed picture.
+`swift test` from `transcriber-app/native` must exit 0. A screenshot reference render (`TRANSCRIBER_SCREENSHOT_RENDER=1`, a synthetic `CFFIXED_USER_HOME`) before and after the phase must show no unapproved changed picture.
 <!-- /ANCHOR:testing -->
 
 ---

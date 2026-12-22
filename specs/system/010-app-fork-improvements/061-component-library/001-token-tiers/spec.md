@@ -2,7 +2,7 @@
 title: "Feature Specification: Phase 1: Token tiers"
 description: "TranscriberTheme mixes 24 raw hex primitives with the semantic roles and has no component tier, so components hard-code their own sizes. This phase splits the tiers, adds the missing roles, makes the convention readers recursive and captures the ratchet baseline, with no rendered change."
 trigger_phrases:
-  - "transcriber token tiers"
+  - "Skilled Transcriber token tiers"
   - "primitive semantic component tokens"
 importance_tier: "normal"
 contextType: "planning"
@@ -35,7 +35,7 @@ contextType: "planning"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 1** of the Transcriber component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
+This is **Phase 1** of the Skilled Transcriber component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
 
 **Scope Boundary**: Tokens, folder layout and the baseline only. No component API changes and no screen migration.
 
@@ -63,7 +63,7 @@ This is **Phase 1** of the Transcriber component library and design system setup
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-`transcriber-theme.swift` declares its 24 raw hex primitives inline beside the semantic roles, and there is no component-token tier, so components such as `TranscriberKeyCap`, `TranscriberBadge` and the scope chip hard-code radii, padding and sizes that no test can tell apart from a one-off. Screens repeat roles the ramp lacks (a 15 pt title at 9 main-window sites, four of them pane headers), and the 28 pt control height is a literal inside both `transcriberField` and `TranscriberTextButton`. The convention suites list only the top folder of the app target, so any later move into a subfolder would hide files from every rule.
+`theme.swift` declares its 24 raw hex primitives inline beside the semantic roles, and there is no component-token tier, so components such as `TranscriberKeyCap`, `TranscriberBadge` and the scope chip hard-code radii, padding and sizes that no test can tell apart from a one-off. Screens repeat roles the ramp lacks (a 15 pt title at 9 main-window sites, four of them pane headers), and the 28 pt control height is a literal inside both `transcriberField` and `TranscriberTextButton`. The convention suites list only the top folder of the app target, so any later move into a subfolder would hide files from every rule.
 
 ### Purpose
 Three explicit token tiers over `TranscriberTheme`, recursive convention readers and a recorded ratchet baseline, with an empty screenshot diff.
@@ -71,9 +71,9 @@ Three explicit token tiers over `TranscriberTheme`, recursive convention readers
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-Run from `transcriber-app/native/transcriber-native/sources/transcriber-native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
+Run from `transcriber-app/native/sources/native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
 ```text
-$ grep -cE "static let [A-Za-z]+Hex = 0x" transcriber-theme.swift
+$ grep -cE "static let [A-Za-z]+Hex = 0x" theme.swift
 24
 $ grep -n "contentsOfDirectory" ../../tests/transcriber-tests/ui-polish-convention-tests.swift
 67:        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
@@ -100,11 +100,11 @@ $ grep -n "contentsOfDirectory" ../../tests/transcriber-tests/ui-polish-conventi
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-theme.swift` | Modify | Alias primitives, add missing roles |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-palette.swift` | Create | Primitive palette |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/ui-polish-convention-tests.swift` | Modify | Recursive source reader |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/transcriber-mode-style-tests.swift` | Modify | Read palette values through the new enum |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/design-system-baseline.tsv` | Create | Ratchet baseline |
+| `transcriber-app/native/sources/native-app/theme.swift` | Modify | Alias primitives, add missing roles |
+| `transcriber-app/native/sources/native-app/design-system/tokens/palette.swift` | Create | Primitive palette |
+| `transcriber-app/native/tests/transcriber-tests/ui-polish-convention-tests.swift` | Modify | Recursive source reader |
+| `transcriber-app/native/tests/transcriber-tests/mode-style-tests.swift` | Modify | Read palette values through the new enum |
+| `transcriber-app/native/tests/transcriber-tests/design-system-baseline.tsv` | Create | Ratchet baseline |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -117,7 +117,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-001 | Primitives live in one enum and only the semantic tier reads them | `rg -n 'Hex = 0x' transcriber-app/native/transcriber-native/sources/transcriber-native-app` lists only the palette file |
+| REQ-001 | Primitives live in one enum and only the semantic tier reads them | `rg -n 'Hex = 0x' transcriber-app/native/sources/native-app` lists only the palette file |
 | REQ-002 | No rendered change | Screenshot reference render of all screens and components shows zero changed pictures against the pre-phase set |
 | REQ-003 | Convention suites see subfolders | A deliberate offender placed in a subfolder makes `swift test --filter UIPolishConventionTests` fail, then is removed |
 | REQ-004 | Baseline recorded | `design-system-baseline.tsv` exists with one row per rule and file, and its totals match the counts in research.md section 2.4 |

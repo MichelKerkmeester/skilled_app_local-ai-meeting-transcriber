@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 1: skill-loading-proof"
-description: "Nobody has shown that claude, opencode and pi each find the Transcriber skill from one prepared folder. This phase proves it with no Swift, so the terminal screen is not built on a skill route that does not work."
+description: "Nobody has shown that claude, opencode and pi each find the Skilled Transcriber skill from one prepared folder. This phase proves it with no Swift, so the terminal screen is not built on a skill route that does not work."
 trigger_phrases:
   - "skill loading proof"
   - "phase 1 skill loading proof"
@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 1** of the Transcriber Agent terminal. It writes no Swift and changes no file of the repository. It prepares one folder outside the repository and launches each agent CLI there through Terminal.app.
+This is **Phase 1** of the Skilled Transcriber Agent terminal. It writes no Swift and changes no file of the repository. It prepares one folder outside the repository and launches each agent CLI there through Terminal.app.
 
 **Scope Boundary**: One prepared folder, three skill links, three launches and one result file. The folder is not part of the app yet. Phase 002 turns the recipe into a Swift folder preparer.
 
@@ -58,7 +58,7 @@ This is **Phase 1** of the Transcriber Agent terminal. It writes no Swift and ch
 The skill is a folder at the root of this repository. The three CLIs each look for skills in their own project folder: the design read infers `.claude/skills/`, `.opencode/skills/` and `.pi/skills/`, and none of those paths was confirmed by a run. If a CLI does not follow a linked skill folder, the terminal screen of phase 002 would open an agent that cannot see the skill, and the operator would find out only after the Swift work.
 
 ### Purpose
-Each of claude, opencode and pi, started in one prepared folder through Terminal.app, lists the Transcriber skill by its name, `sk-transcriber-meetings`.
+Each of claude, opencode and pi, started in one prepared folder through Terminal.app, lists the Skilled Transcriber skill by its name, `sk-cli-skilled-transcriber`.
 <!-- /ANCHOR:problem -->
 
 <!-- ANCHOR:measured-behavior -->
@@ -69,7 +69,7 @@ claude
 opencode
 pi
 $ sed -n 2p SKILL.md
-name: sk-transcriber-meetings
+name: sk-cli-skilled-transcriber
 $ ls -d .claude
 ls: .claude: No such file or directory
 $ ls -l .opencode .pi
@@ -87,7 +87,7 @@ The skill root has no `.claude` folder, and its `.opencode` and `.pi` links lead
 ### In Scope
 - Create a folder outside the repository that holds `AGENTS.md`, a `CLAUDE.md` that imports it with `@AGENTS.md`, and the skill linked, not copied, into `.claude/skills/`, `.opencode/skills/` and `.pi/skills/`
 - Launch each of claude, opencode and pi in that folder through Terminal.app, with a typescript log of each session
-- Ask each agent only for the names of its skills, and record whether `sk-transcriber-meetings` is among them
+- Ask each agent only for the names of its skills, and record whether `sk-cli-skilled-transcriber` is among them
 - For a CLI that does not list the skill, try its documented fallback and record the result
 - Write the recipe as `scratch/prepare-folder.sh` so phase 002 repeats it
 
@@ -118,8 +118,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | With `F` as the prepared folder, `for d in .claude .opencode .pi; do test -f "$F/$d/skills/sk-transcriber-meetings/SKILL.md" \|\| echo MISSING $d; done` prints nothing, `rg -c '^@AGENTS.md$' "$F/CLAUDE.md"` prints 1, and each of the three skill entries is a symbolic link (`test -L`). |
-| REQ-002 | Each CLI was started in `F` through Terminal.app, and `rg -ac 'sk-transcriber-meetings' scratch/proof-claude.log scratch/proof-opencode.log scratch/proof-pi.log` prints a count above 0 for each file, or `result.txt` names the CLI as `not-listed` with its fallback. |
+| REQ-001 | With `F` as the prepared folder, `for d in .claude .opencode .pi; do test -f "$F/$d/skills/sk-cli-skilled-transcriber/SKILL.md" \|\| echo MISSING $d; done` prints nothing, `rg -c '^@AGENTS.md$' "$F/CLAUDE.md"` prints 1, and each of the three skill entries is a symbolic link (`test -L`). |
+| REQ-002 | Each CLI was started in `F` through Terminal.app, and `rg -ac 'sk-cli-skilled-transcriber' scratch/proof-claude.log scratch/proof-opencode.log scratch/proof-pi.log` prints a count above 0 for each file, or `result.txt` names the CLI as `not-listed` with its fallback. |
 | REQ-003 | No meeting content was sent. The prompt of each launcher asks for skill names only, `find "$F" \( -name meeting-notes -o -name local-settings.json \)` prints nothing, and no session ran the skill. |
 
 ### P1 - Required (complete OR user-approved deferral)

@@ -101,7 +101,7 @@ The names and the wording below are binding.
   7. Fidelity check. `logic_diff.py --old-dir <upstream at the target> --new-dir <copy> --renames <new map> --write <rehearsal>/delta-after.txt`. Every line of that list must be in `fork-delta.txt` or be a file of the report. Any other line means an upstream change was lost or mangled, and the run dies with the path. Lines that left the list are printed: upstream took in what the fork had changed.
   8. In the copy: move `tag`, `commit` and `pinned_on` in `UPSTREAM.json`, save the new `renames.json` and save `delta-after.txt` as `fork-delta.txt`.
   9. Swap the copy into `transcriber-app/` with `swap_tree`, which comes back for this.
-  10. Run the gate list unless `--no-test` was given. Print the next steps: `convention_check.py` for the count of new comment lines to convert, `fork.sh build`, `fork.sh install` with Transcriber closed, then commit.
+  10. Run the gate list unless `--no-test` was given. Print the next steps: `convention_check.py` for the count of new comment lines to convert, `fork.sh build`, `fork.sh install` with Skilled Transcriber closed, then commit.
 - **What does not change in `fork.sh`.** `sync_build_src`, `run_tests`, `verify_app`, `verify_markers`, `cmd_build`, `cmd_install` and `cmd_status` but for one line: a newer release prints `fork.sh repin latest` again.
 - **Three fixes moved here from phase 014, by the operator on 2026-12-06.** They are the exceptions to the bullet above. `status` prints the `upstream  unknown` line and exits 0 when upstream cannot be reached, where listing the tags fails under `set -euo pipefail` today. The comment in `verify_app` that says `or the patch did not land` is reworded, the one change in that function. `logic_diff.py` in folder mode finds `UPSTREAM.json` under `fork/`, and `fork-delta.txt` loses its `only-old` line for the script under `skills/`.
 - **What the build proves after an update.** The marker check reads the built binary for the literal of each fork feature. After a merge it is the proof that no feature was merged away. The settings check does the same for the fork's settings.
@@ -111,7 +111,7 @@ The names and the wording below are binding.
   3. Run `bash scripts/fork.sh repin <tag> --resume`. It names the new files, rewrites file names in upstream's new lines, runs the fidelity check, moves the base and swaps the tree in.
   4. Convert the comments upstream brought: `convention_check.py` counts them, `apply_mechanical.py` does the mechanical layer and one swarm slice does the rest, proven by `logic_diff.py`.
   5. Write the READMEs of folders whose files changed again.
-  6. `bash scripts/fork.sh build`, then quit Transcriber and `bash scripts/fork.sh install`, then commit.
+  6. `bash scripts/fork.sh build`, then quit Skilled Transcriber and `bash scripts/fork.sh install`, then commit.
 - **What stays manual.** Resolving conflict hunks. Upstream documents and scripts that mention a file in a way the rewrite cannot see. A new upstream target in `Package.swift`, which needs its README and its `exclude` entry. An upstream change to a vendored file whose license line moved.
 - **Three `repin` runs of this phase.** To the current base: `bash scripts/fork.sh repin v0.8.6` prints `Already at v0.8.6.` On a dirty tree: one byte appended to a file under `transcriber-app/` and restored afterwards, exit 2. In a scratch copy of this repository, with `TRANSCRIBER_FORK_CACHE` set to a scratch folder: `repin v0.8.5`, which merges backwards and is run only to see the rehearsal, the report and the exit code. The copy is deleted afterwards. The real tree never takes a merge in this phase.
 - **Tool authorship.** Each file is written in a scratch git folder outside every checkout. The test writer gets the Design Contract and not the tool. The orchestrator copies the files in after the tests pass.
@@ -245,7 +245,7 @@ The tool is tested with `python3 -I -m unittest discover -s transcriber-app/fork
 |------------|------|--------|-------------------|
 | Phases 013 to 015: tools, model and rename map | Internal | Planned | The phase cannot start |
 | `vibe` 3.2.1 with the sign-in key and `opencode` 2 with the opencode-go login | External | Green on 2026-12-06 | The slices of that executor move to the other one |
-| Network access to `github.com/Transcriber-HQ/transcriber` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
+| Network access to `github.com/the upstream project` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
 
 <!-- /ANCHOR:dependencies -->

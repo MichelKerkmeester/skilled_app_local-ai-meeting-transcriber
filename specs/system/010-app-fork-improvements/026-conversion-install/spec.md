@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 26** of the Transcriber app fork improvements specification. It is the last of the eleven conversion phases. It changes no file of the app tree. It proves the whole conversion in one pass, measures on real upstream what an update costs and ends with the one install of this block.
+This is **Phase 26** of the Skilled Transcriber app fork improvements specification. It is the last of the eleven conversion phases. It changes no file of the app tree. It proves the whole conversion in one pass, measures on real upstream what an update costs and ends with the one install of this block.
 
 **Scope Boundary**: Checks, one drill in a scratch copy, two documentation edits and the operator's install. No file of the app tree changes and no upstream release is taken.
 
@@ -116,7 +116,7 @@ upstream_merge.py on real upstream: never run. Phase 025 tests it on synthetic r
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `transcriber-app/native/transcriber-native/sources` and `$T` is `transcriber-app/native/transcriber-native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/sources` and `$T` is `transcriber-app/native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
@@ -176,7 +176,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Risk | The full unfiltered run fails tests for reasons of this Mac, such as locale or a missing model | Medium | It is compared with the baseline of phase 013 test by test. Only a test that passed there and fails here counts |
 | Risk | The drill shows far more conflicts than the simulation | High | That is the cost the operator accepted, now as a number. The README states it plainly, and the open question below asks whether it is acceptable |
 | Risk | The drill writes into this repository or the shared cache | Medium | It runs the tool on a copy made with `rsync` in a scratch folder and never calls `fork.sh repin` |
-| Dependency | The operator, to quit Transcriber and run the install | Install point E stays open | Every other task is done first and the phase reports what is left |
+| Dependency | The operator, to quit Skilled Transcriber and run the install | Install point E stays open | Every other task is done first and the phase reports what is left |
 <!-- /ANCHOR:risks -->
 
 ---

@@ -15,11 +15,11 @@ _memory:
     blockers:
       - "Manual and VoiceOver rows need the installed app when nothing is recording"
     key_files:
-      - "app/transcriber-native/sources/transcriber-native-app/meetings-view.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/transcriber-person-card.swift"
-      - "app/transcriber-native/tests/transcriber-tests/meetings-folder-browser-tests.swift"
+      - "app/native/sources/native-app/meetings-view.swift"
+      - "app/native/sources/native-app/meetings-list-layout.swift"
+      - "app/native/sources/native-app/meetings-folder-browser.swift"
+      - "app/native/sources/native-app/person-card.swift"
+      - "app/native/tests/transcriber-tests/meetings-folder-browser-tests.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "q112-2026-12-18"
@@ -69,7 +69,7 @@ An earlier run stopped mid-way and left its work uncommitted in this clone. Its 
 
 ### Header, sidebar and people
 
-`TranscriberPathBar` is the one 40 point header with back, forward, the full path whose parts open the Menu panel, the meta figure, the icon slider in icon view and the view switch. The location row and the foot path bar are gone. The figures line with the Privacy switch stays under the search row, and the Up next line replaces the Today band. The sidebar's folder tree is removed, and folder drops land on the browser's folder rows. `transcriber-person-card.swift` adds `TranscriberBrowserMetrics`, `TranscriberAvatarStack` (three avatars and +N), `TranscriberPersonTrigger` in avatar and chip styles, and `TranscriberPersonCard` with Open in People, Meetings with the person and Rename speaker, opened after a 500 ms hover, from the Show person card accessibility action or with Control-Command-P. A click opens People.
+`TranscriberPathBar` is the one 40 point header with back, forward, the full path whose parts open the Menu panel, the meta figure, the icon slider in icon view and the view switch. The location row and the foot path bar are gone. The figures line with the Privacy switch stays under the search row, and the Up next line replaces the Today band. The sidebar's folder tree is removed, and folder drops land on the browser's folder rows. `person-card.swift` adds `TranscriberBrowserMetrics`, `TranscriberAvatarStack` (three avatars and +N), `TranscriberPersonTrigger` in avatar and chip styles, and `TranscriberPersonCard` with Open in People, Meetings with the person and Rename speaker, opened after a 500 ms hover, from the Show person card accessibility action or with Control-Command-P. A click opens People.
 
 ### Review refinement
 

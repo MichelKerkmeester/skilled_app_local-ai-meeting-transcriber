@@ -52,7 +52,7 @@ The theme already routes nearly every surface through seven tokens, so the chang
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
 
-- `TranscriberPalette` holds the seven warm primitives (`app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-palette.swift:15-27`) and `TranscriberTheme` maps `backgroundDeepHex`, `backgroundBaseHex`, `backgroundRaisedHex`, `backgroundHoverHex`, `surfacePrimaryHex`, `surfaceSelectedHex`, `listHairlineHex` and `backgroundRaisedNSColor` (`app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift:203-237`).
+- `TranscriberPalette` holds the seven warm primitives (`app/native/sources/native-app/design-system/tokens/palette.swift:15-27`) and `TranscriberTheme` maps `backgroundDeepHex`, `backgroundBaseHex`, `backgroundRaisedHex`, `backgroundHoverHex`, `surfacePrimaryHex`, `surfaceSelectedHex`, `listHairlineHex` and `backgroundRaisedNSColor` (`app/native/sources/native-app/design-system/tokens/theme.swift:203-237`).
 - AppKit and SwiftUI windows and panels that hard-coded a near-black now read the tokens: onboarding window, meeting notification card, dictionary suggestion card, Cotypist and accessibility guides, floating indicator tints.
 - Sheets already paint `backgroundBase` or `backgroundRaised`, and the floating composer paints `backgroundRaised`, so they follow without code changes.
 <!-- /ANCHOR:architecture -->

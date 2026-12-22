@@ -45,7 +45,7 @@ chunk clock. The meeting row carries the result.
 - [x] The clock hazard found before writing code: a paused tap does not advance the sample-count tracker
 
 ### Definition of Done
-- [x] `swift build` in `transcriber-app/native/transcriber-native` exits 0
+- [x] `swift build` in `transcriber-app/native` exits 0
 - [x] The gate passes twice from this tree
 - [x] `TRANSCRIBER_FORK_CACHE=~/Library/Caches/transcriber-fork-recovery-cm bash scripts/fork.sh build` prints its ok line
 - [x] The three suites are in `TEST_FILTERS`
@@ -110,10 +110,10 @@ A Pause during an in-person stretch leaves the tap quiet: the paused phase consu
 |-------|------|-------|
 | 1 | The mode, its default and its ledger | `transcriber-core/meeting-capture-mode.swift`, tests |
 | 2 | The columns, the store methods and the record fields | `transcriber-core/dictation-store.swift`, `storage-models.swift` |
-| 3 | The setting | `transcriber-native-app/models.swift`, `transcriber-settings-definitions.swift` |
+| 3 | The setting | `native-app/models.swift`, `settings-definitions.swift` |
 | 4 | The tap gate and the switch | `meeting-capture-lifecycle.swift`, `meeting-session.swift`, `meeting-chunk-timing-tracker.swift` |
-| 5 | The event choice, the hook and the persistence | `meeting-capture-mode-choices.swift`, `transcriber-controller.swift`, `app-state.swift`, `speaker-resume-labels.swift` |
-| 6 | The CLI fields, the gate filter, the evidence | `transcriber-cli/transcriber-cli.swift`, `scripts/fork.sh`, this packet |
+| 5 | The event choice, the hook and the persistence | `meeting-capture-mode-choices.swift`, `controller.swift`, `app-state.swift`, `speaker-resume-labels.swift` |
+| 6 | The CLI fields, the gate filter, the evidence | `transcriber-cli/cli.swift`, `scripts/fork.sh`, this packet |
 <!-- /ANCHOR:phases -->
 
 ---
@@ -157,7 +157,7 @@ Reruns: known timing flakes get the `--rerun` form of `gate.sh`.
 <!-- ANCHOR:dependencies -->
 ## 7. DEPENDENCIES
 
-- `transcriber-app/native/transcriber-native/Package.swift` unchanged.
+- `transcriber-app/native/Package.swift` unchanged.
 - `MeetingRecord` gains two fields with defaults, so every existing Codable and test fixture still decodes.
 - `transcriber-cli` reads the new columns through `MeetingRecord`; no new CLI command.
 <!-- /ANCHOR:dependencies -->

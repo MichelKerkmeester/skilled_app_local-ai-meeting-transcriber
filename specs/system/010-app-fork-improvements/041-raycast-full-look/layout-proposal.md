@@ -1,29 +1,29 @@
 ---
-title: "Layout proposal: Raycast-style screens for transcriber"
-description: "A proposal, not built: which transcriber screens could take the Raycast app's list, accessory, shortcut-hint, action bar and action panel layout, with effort, risk and open questions per screen and a recommended order."
+title: "Layout proposal: Raycast-style screens for Skilled Transcriber"
+description: "A proposal, not built: which Skilled Transcriber screens could take the Raycast app's list, accessory, shortcut-hint, action bar and action panel layout, with effort, risk and open questions per screen and a recommended order."
 trigger_phrases:
   - "raycast layout proposal"
-  - "transcriber action panel"
+  - "Skilled Transcriber action panel"
   - "compact list rows"
 importance_tier: "normal"
 contextType: "general"
 ---
-# Layout proposal: Raycast-style screens for transcriber
+# Layout proposal: Raycast-style screens for Skilled Transcriber
 
 This is a proposal only. Nothing in it is built. Packet 041 changed the look (color, type, controls, the sidebar column) and kept every screen layout as it was; this document is about the layout step that would come next.
 
 It is grounded in two sources:
 
-- the transcriber screens as the test harness draws them, in `transcriber-app/assets/screenshots/screens/dark/` (01 meetings list, 02 coming up, 04 notes, 05 transcript, 12 people, 14 timeline, 15 dictations, 19 chat, 26 to 30 settings, 31 to 35 models, 46 global search) and `components/dark/` (meeting-row, dictation-row, sidebar, buttons, segmented-switch, settings-rows);
+- the Skilled Transcriber screens as the test harness draws them, in `transcriber-app/assets/screenshots/screens/dark/` (01 meetings list, 02 coming up, 04 notes, 05 transcript, 12 people, 14 timeline, 15 dictations, 19 chat, 26 to 30 settings, 31 to 35 models, 46 global search) and `components/dark/` (meeting-row, dictation-row, sidebar, buttons, segmented-switch, settings-rows);
 - how the Raycast macOS app is built: one window with a search field on top, a keyboard-driven list of rows below it (icon, title, subtitle, right-aligned accessories), section headers in small gray capitals, one selected row, an action bar along the bottom edge that names the selected row's primary action with its key (`↵`) and opens an action panel (`⌘K`) listing every action with its shortcut. Lists can show a detail pane on the right. Forms end in the same bottom bar with a submit shortcut. `Esc` goes back. Feedback appears as a toast in the bottom bar, not a banner.
 
-Effort is in working days for one engineer, including tests and screenshot updates. Risk is what could break for the person using transcriber.
+Effort is in working days for one engineer, including tests and screenshot updates. Risk is what could break for the person using Skilled Transcriber.
 
 ---
 
 ## 1. WHAT RAYCAST'S LAYOUT WOULD CHANGE, IN ONE PARAGRAPH
 
-Today transcriber's pages are documents: a big page title, cards of stats and promotions, then a list whose rows are 56 to 110 points tall and carry their actions as small icons on the right (the folder icon on every meeting row, the copy box on every dictation row). Raycast's pages are lists: no page title beyond the search field, rows of one fixed height around 40 points, everything about a row on one line, and every action reachable from the keyboard through `↵`, `⌘K` and a visible shortcut. Moving transcriber that way makes the library denser and faster to drive by keyboard, and it removes most per-row icon buttons. It also changes muscle memory, so it is worth doing screen by screen.
+Today Skilled Transcriber's pages are documents: a big page title, cards of stats and promotions, then a list whose rows are 56 to 110 points tall and carry their actions as small icons on the right (the folder icon on every meeting row, the copy box on every dictation row). Raycast's pages are lists: no page title beyond the search field, rows of one fixed height around 40 points, everything about a row on one line, and every action reachable from the keyboard through `↵`, `⌘K` and a visible shortcut. Moving Skilled Transcriber that way makes the library denser and faster to drive by keyboard, and it removes most per-row icon buttons. It also changes muscle memory, so it is worth doing screen by screen.
 
 ---
 
@@ -86,14 +86,14 @@ These are needed by every screen below. Build them first and behind the screens 
 
 ### 3.7 Settings and Models (26 to 35)
 
-- **Change:** Raycast's settings is a separate window with a list of sections on the left and a form on the right. transcriber could keep settings in the main window but replace the segmented tab strip with a left list inside the page (General, Dictations, Meetings, Appearance, Experimental, then Models as its own group), with rows as Raycast form rows: label left, control right, one line, hairline between.
+- **Change:** Raycast's settings is a separate window with a list of sections on the left and a form on the right. Skilled Transcriber could keep settings in the main window but replace the segmented tab strip with a left list inside the page (General, Dictations, Meetings, Appearance, Experimental, then Models as its own group), with rows as Raycast form rows: label left, control right, one line, hairline between.
 - **Why:** the segmented strip in 26 to 30 is the widest and most chromatic-looking control left on the page, and the five long pages scroll past 2,500 points.
 - **Effort:** 3 for Settings, 2 more for Models. **Risk:** medium: Settings has many tested layouts (the 540 point breakpoint, stacked rows).
 - **Open questions:** should Settings become its own window (`⌘,`), as on Raycast and most Mac apps?
 
 ### 3.8 Sidebar
 
-- **Change:** keep it; Raycast has none, but transcriber is a library with many destinations. Make it denser: 32 point rows, section headers in 11 point gray capitals ("Library", "Capture", "App"), counts as gray accessories, shortcut hints `⌘1` to `⌘9` on hover.
+- **Change:** keep it; Raycast has none, but Skilled Transcriber is a library with many destinations. Make it denser: 32 point rows, section headers in 11 point gray capitals ("Library", "Capture", "App"), counts as gray accessories, shortcut hints `⌘1` to `⌘9` on hover.
 - **Effort:** 1. **Risk:** low.
 - **Open questions:** do the "New" badges stay, or move into a "What's new" row?
 

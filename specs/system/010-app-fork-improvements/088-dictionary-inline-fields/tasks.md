@@ -39,7 +39,7 @@ contextType: "implementation"
 ## Phase 2: Sort model and table rules
 
 - [x] T003 `DictionarySortKey` and `DictionarySort` with key and direction in `dictionary-browser.swift`, CLI sort names unchanged
-- [x] T004 `transcriber-inline-table-layout.swift`: metrics, columns, layout with drop order, header click, sort words, focus order, edit model
+- [x] T004 `inline-table-layout.swift`: metrics, columns, layout with drop order, header click, sort words, focus order, edit model
 - [x] T005 `TranscriberInlineTableTests` with 10 tests and `DictionaryTableTests` with 10 tests, both in `TEST_FILTERS`
 <!-- /ANCHOR:phase-2 -->
 

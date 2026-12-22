@@ -99,13 +99,13 @@ shared timestamps         several You lines start on a system line's timestamp
 Code evidence from the tree, run before this packet was written:
 
 ```text
-$ grep -rn "setVoiceProcessingEnabled" native/transcriber-native/sources
+$ grep -rn "setVoiceProcessingEnabled" native/sources
 (no matches)
 
-$ grep -rn "setPrefersEchoCancelledInput\|isVoiceProcessing" -i native/transcriber-native/sources
+$ grep -rn "setPrefersEchoCancelledInput\|isVoiceProcessing" -i native/sources
 (no matches)
 
-$ grep -rn "trigram\|bleed" -i native/transcriber-native/sources
+$ grep -rn "trigram\|bleed" -i native/sources
 cohere-transcribe-backend.swift:14   trigram index inside the ASR token merge, not a route filter
 audio-route-controller.swift:96      ducking comment about speaker bleed, not a transcript filter
 (no transcript-level bleed filter)
@@ -203,7 +203,7 @@ With continuous bleed the mic never falls silent for 2 seconds, so three minutes
 
 ### 4.5 The mic route is labelled You unless diarization finds two local voices
 
-`diarizeMicrophoneAudio` defaults to `false` (`models.swift:2343`) and is turned on by the "Identify in-room speakers" toggle (`transcriber-settings-definitions.swift:643`). When it is on, the session records a whole-meeting copy of the **cleaned** mic (`meeting-session.swift:1410-1421` and `1538`) and diarizes it after capture (`meeting-session.swift:977-995`). Its segments reach the formatter only when more than one speaker has at least 5 seconds (`speaker-attribution.swift:18-40`), otherwise `localDiarization` is nil and every mic line is You.
+`diarizeMicrophoneAudio` defaults to `false` (`models.swift:2343`) and is turned on by the "Identify in-room speakers" toggle (`settings-definitions.swift:643`). When it is on, the session records a whole-meeting copy of the **cleaned** mic (`meeting-session.swift:1410-1421` and `1538`) and diarizes it after capture (`meeting-session.swift:977-995`). Its segments reach the formatter only when more than one speaker has at least 5 seconds (`speaker-attribution.swift:18-40`), otherwise `localDiarization` is nil and every mic line is You.
 
 So a mic route of remote bleed is mislabelled twice: first as the local user, then as one person, because the bleed is the far side and there is no local speaker change to find. Running diarization on the mic cannot fix this transcript: it would either find the remote voices and label them as local speakers, or find one mixed voice and keep You. The fix has to remove the bleed before attribution, or attribute by route.
 

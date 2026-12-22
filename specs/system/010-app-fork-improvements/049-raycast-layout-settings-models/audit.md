@@ -37,7 +37,7 @@ Mockup, before and after at one height, in `~/transcriber-recovery/049-work/sbs/
 
 - Switch 36 by 16 with a white off thumb against 30 by 18 with a gray thumb: native switch sizes and colors.
 - A 28 point slot left of "Granted" for the hover System Settings link: kept so the link stays reachable.
-- A "Restart transcriber…" row and a Data group show below the mockup's last row: real settings the mockup leaves out.
+- A "Restart Skilled Transcriber…" row and a Data group show below the mockup's last row: real settings the mockup leaves out.
 - Section icons are SF Symbols, not the mockup's placeholder squares, as in the sidebar.
 - The Models group lists the app's categories (Dictation, Live meetings, Cleanup, Quill, Cotypist), not the mockup's placeholder names.
 - Model groups keep several lines each; there is no Models mockup, and turning each model into one row would move its variant, language and progress controls.

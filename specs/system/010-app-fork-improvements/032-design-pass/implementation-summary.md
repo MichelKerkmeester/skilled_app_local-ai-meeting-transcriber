@@ -25,7 +25,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "71283804-784e-44b8-aa38-7af3b7cd352c"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Transcriber Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-10T17:24:57Z"
       locatorKind: "transcript_path"
       version: 1
@@ -67,9 +67,9 @@ On the People page the voices and the unnamed voices come first, and the switche
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-segmented-switch.swift` | Created | The shared switch |
-| 18 Swift files in `transcriber-app/native/transcriber-native/sources/transcriber-native-app/` | Modified | People, Dictionary, Chat / Terminal, record source and the 11 pickers |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/feedback-capture-lifecycle-tests.swift` | Modified | Presses the segment by its accessibility label |
+| `transcriber-app/native/sources/native-app/transcriber-segmented-switch.swift` | Created | The shared switch |
+| 18 Swift files in `transcriber-app/native/sources/native-app/` | Modified | People, Dictionary, Chat / Terminal, record source and the 11 pickers |
+| `transcriber-app/native/tests/transcriber-tests/feedback-capture-lifecycle-tests.swift` | Modified | Presses the segment by its accessibility label |
 | `transcriber-app/fork/conversion/fork-delta.txt` | Modified | 13 design-pass lines |
 | 44 catalog files and 8 playbook files | Modified | Stale sentences and moved line anchors |
 | `references/history-and-open-items.md` | Modified | One timeline row |
@@ -86,7 +86,7 @@ The View menu gained "Zoom In" (Command = or Command Shift =), "Zoom Out" (Comma
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-zoom.swift` | Created | The zoom model and the clamped window sizes |
+| `transcriber-app/native/sources/native-app/zoom.swift` | Created | The zoom model and the clamped window sizes |
 | 88 more source files | Modified | `rem` sizes, the View menu, the exempt surfaces, the People UI patch |
 | 8 zoom and picker test files, `speaker-surface-state-tests.swift`, `onboarding-flow-tests.swift` | Created and modified | Ladder, persistence, menu, metrics, editor, process-wide state, dashboard window, picker keyboard, onboarding scroll rule |
 | `scripts/fork.sh`, `transcriber-app/scripts/run_ci_test_shard.sh` | Modified | The zoom suites join the gate and the CI core shard |
@@ -156,7 +156,7 @@ The one open doc item from the audit of this packet was closed in the fixA lane.
 1. **The redesign has not been seen in the installed app with the switch change.** The installed build has the People and Dictionary redesign without the 11 switches. The operator installs with `bash scripts/fork.sh install` when they choose to.
 2. **`fork-delta.txt` was retired on purpose.** The file and `logic_diff.py` were deleted by 076-retire-upstream-repin, so the delta the limitation tracked no longer exists and nothing regenerates it
 3. **`features.tsv` names no catalog entry for `agent-terminal`.** The catalog anchor checker reports it until the agent terminal phase adds that entry.
-4. **The six P2 findings from the review were fixed after this packet.** Verified in the fixA lane on 2026-12-18: the fixed-pixel thumbnail decode budget and the sheet minimums against the presenting window in `app/transcriber-native/sources/transcriber-native-app/transcriber-zoom.swift:70-90`, the feedback window default size at high zoom in `feedback-capture-window-controller.swift:19-37`, the Granola guide bitmap size in `granola-import-view.swift:22-30` (rem-based), the message bubble padding in `transcript-bubble.swift:45-46` (rem-based), and the Time Turner focus panel on a zoom change in `time-turner-focus-presenter.swift:66,106-108`. The onboarding scroll fix and the Q013 timing-test fix landed with them. The second review lens was the reviewer's own read, not an Opus run, as the brief directed
+4. **The six P2 findings from the review were fixed after this packet.** Verified in the fixA lane on 2026-12-18: the fixed-pixel thumbnail decode budget and the sheet minimums against the presenting window in `app/native/sources/native-app/zoom.swift:70-90`, the feedback window default size at high zoom in `feedback-capture-window-controller.swift:19-37`, the Granola guide bitmap size in `granola-import-view.swift:22-30` (rem-based), the message bubble padding in `transcript-bubble.swift:45-46` (rem-based), and the Time Turner focus panel on a zoom change in `time-turner-focus-presenter.swift:66,106-108`. The onboarding scroll fix and the Q013 timing-test fix landed with them. The second review lens was the reviewer's own read, not an Opus run, as the brief directed
 5. **Four weaker forms of zoom are accepted.** Native AppKit controls step through control sizes, the window minimum stops at 90 percent of the screen, a zoom change clears an Agent terminal selection, and scroll offsets stay while the top row shifts (ADR-002).
 6. **`app/fork/README.md` had no zoom rows.** Fixed in the fixA lane on 2026-12-18: the `main-window-zoom` row was added to the Fork features table and to the Change phases table. The table still lags for later features, which is not this packet's alone
 <!-- /ANCHOR:limitations -->

@@ -80,7 +80,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 
 ### In Scope
 - A plain 48 point search bar ("Search 6 words…", no focus ring) with one scope chip holding Show, Threshold, Tag and Sort and naming the active filter.
-- A one-line suggestions switch (with a "Suggestions" header and one line per pending suggestion only when transcriber has some), also in Command-K.
+- A one-line suggestions switch (with a "Suggestions" header and one line per pending suggestion only when Skilled Transcriber has some), also in Command-K.
 - 36 point word lines: a W tile, the word, an arrow and the replacement in gray (a faint dash when empty), the threshold band and up to two tags as chips; hover swaps the chips for edit, tags and more.
 - Return edits in place (word, Tab to replacement, threshold beside them), Return saves and Escape cancels; Command-N adds a word the same way.
 - A Command-K panel per word: Edit word, Set threshold (presets and custom), Edit tags, Duplicate, Select, Delete word in coral with a confirmation; a Dictionary section with Add word, Import, Export, the suggestions switch and Clear filters.

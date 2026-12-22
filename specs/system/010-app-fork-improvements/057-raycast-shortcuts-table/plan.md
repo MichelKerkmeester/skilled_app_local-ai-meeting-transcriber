@@ -55,7 +55,7 @@ The recorder and the verified setters keep every behavior, so the page is rebuil
 - `shortcuts-table-layout.swift` (new): `ShortcutsArea`, `ShortcutsTableEntry`, `ShortcutsTableLogic` (rows from the assignments, the main menu and the list keys; search with spelled chords), `ShortcutConflictLogic`, `ShortcutsTableMetrics` (36 point rows, column split) and the table titles, switches and defaults of `ShortcutAssignment`.
 - `shortcuts-view.swift`: search bar, pinned column header, table rows, recorder cell, Options group, action bar, Command-K, key routing, the menu source and the harness-only preview value.
 - `hotkey-shortcut-recorder.swift`: additive `heldModifiers` and an optional `clear` action for Delete pressed alone.
-- `transcriber-list-components.swift`: additive `closeLabel` on `TranscriberActionBar` (default "Close").
+- `list-components.swift`: additive `closeLabel` on `TranscriberActionBar` (default "Close").
 - `ActivityListModel`, `TranscriberActionPanel`, `TranscriberKeyCap`, `TranscriberSelectionPlate`, `TranscriberListSectionHeader` and the shared search pieces reused unchanged.
 <!-- /ANCHOR:architecture -->
 

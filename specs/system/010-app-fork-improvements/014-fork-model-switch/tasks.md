@@ -42,7 +42,7 @@ Rules for the orchestrating session:
 - **`land` refuses an empty change and a tree that moved.** It commits in the work copy, applies that one diff to `transcriber-app/` with `git apply` and compares the two folders. A later fix goes through a slice and one more `land`. If it prints an error, mark the task `[B]` with the output and stop.
 - **Nothing is committed in this repository before the commit task.** `land` changes the working tree only. The carried artifact of the phase is the commit that the last task makes on `main`.
 - **Dispatch prompts hold no private data.** A brief names source paths of the app and the convention rules. It never holds meeting content, a personal name, an email address or a key.
-- **Operator steps are not yours.** A task that starts with `Operator step` stays unchecked. Never run `bash scripts/fork.sh install`. Never read `~/Library/Application Support/Transcriber`, `meeting-notes/` or `local-settings.json`.
+- **Operator steps are not yours.** A task that starts with `Operator step` stays unchecked. Never run `bash scripts/fork.sh install`. Never read `~/Library/Application Support/Skilled Transcriber`, `meeting-notes/` or `local-settings.json`.
 - **The commit task waits for a go-ahead.** Do every other task that is yours first, then report and stop. The next phase starts after this commit, so the tree never holds the uncommitted work of two phases.
 - **Stop instead of guessing.** When a Setup task prints something else than its Verify states, mark it `[B]` with the output and stop.
 
@@ -66,7 +66,7 @@ work_copy() {
 
 upstream_base() {
   rm -rf "$U"
-  git -c advice.detachedHead=false clone -q --depth 1 --branch "$(sed -n 's/.*"tag": "\(.*\)".*/\1/p' transcriber-app/fork/UPSTREAM.json)" https://github.com/Transcriber-HQ/transcriber.git "$U"
+  git -c advice.detachedHead=false clone -q --depth 1 --branch "$(sed -n 's/.*"tag": "\(.*\)".*/\1/p' transcriber-app/fork/UPSTREAM.json)" https://github.com/the upstream project.git "$U"
 }
 
 gate() {
@@ -136,7 +136,7 @@ slice_merge() {
 
 - [x] T001 Confirm phase 013 is committed and the tree is clean (`transcriber-app`). Verify: `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/013-code-conventions/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok` and `git status --short -- transcriber-app scripts/fork.sh` prints nothing. Observed 2026-12-06: `prev-ok` and 0 lines. `scratch/commit.txt` of phase 013 does not exist, so the check ran with its commit id `5b973c9`. `HEAD` and `origin/main` were at `c5f9dd3`.
 - [x] T002 Run the executor preflight (`vibe`, `opencode`, `devin`, `codex`). Verify: `devin models list </dev/null | grep -c 'deepseek-v4-1-flash-1017-max'` prints 1 or more, `codex --version` prints a line that starts with `codex-cli`, `vibe --version </dev/null` prints `vibe 3.2.1` and `opencode --version` prints a line that starts with `opencode v2`. Observed 2026-12-06: `devin models list` 1, `codex-cli 0.174.0`, `vibe 3.2.1`, `opencode v2.4.5`. `devin` did no work here and the LLM Gateway was not used.
-- [x] T003 Run the provenance check (`scratch/provenance.txt`). Verify: `rm -rf "$C/prov" && git -c advice.detachedHead=false clone -q --depth 1 --branch v0.8.6 https://github.com/Transcriber-HQ/transcriber.git "$C/prov" && for p in transcriber-app/fork/patches/*.patch; do git -C "$C/prov" apply --3way "$PWD/$p" || echo "failed $p"; done; rm -rf "$C/prov/CLAUDE.md" "$C/prov/skills"; diff -rq -x .git -x fork "$C/prov" transcriber-app | wc -l` prints 0 and no `failed` line. Write the result and `git rev-parse HEAD` into `scratch/provenance.txt`. Any other output marks the task `[B]`. Observed 2026-12-06: 16 patch files applied, no `failed` line, `diff lines: 0`. The tag was read from `UPSTREAM.json` and the clone stood at the pinned commit. Fourteen patches reversed one at a time gave 1 to 9 diff lines each, so the comparison can fail. `scratch/provenance.txt` holds it with commit `c5f9dd3a445c022dee38649e7e7ab648b611831b`.
+- [x] T003 Run the provenance check (`scratch/provenance.txt`). Verify: `rm -rf "$C/prov" && git -c advice.detachedHead=false clone -q --depth 1 --branch v0.8.6 https://github.com/the upstream project.git "$C/prov" && for p in transcriber-app/fork/patches/*.patch; do git -C "$C/prov" apply --3way "$PWD/$p" || echo "failed $p"; done; rm -rf "$C/prov/CLAUDE.md" "$C/prov/skills"; diff -rq -x .git -x fork "$C/prov" transcriber-app | wc -l` prints 0 and no `failed` line. Write the result and `git rev-parse HEAD` into `scratch/provenance.txt`. Any other output marks the task `[B]`. Observed 2026-12-06: 16 patch files applied, no `failed` line, `diff lines: 0`. The tag was read from `UPSTREAM.json` and the clone stood at the pinned commit. Fourteen patches reversed one at a time gave 1 to 9 diff lines each, so the comparison can fail. `scratch/provenance.txt` holds it with commit `c5f9dd3a445c022dee38649e7e7ab648b611831b`.
 - [x] T004 Record the status output of the old model (`scratch/provenance.txt`). Verify: `bash scripts/fork.sh status | head -n 1` prints a line that starts with `pin` and holds the patch count, which equals the `patches=` value of `specs/system/010-app-fork-improvements/013-code-conventions/scratch/counts.txt`. Append it to the file. Observed 2026-12-06: `pin       v0.8.6 (ecc2af265409), 16 patch(es), 2 removed path(s)`. The counts file says `patches=16`.
 - [x] T005 Record the gate baseline from the tree (`scripts/fork.sh`). Verify: `gate "$(gate_list)"` prints the result line that `specs/system/010-app-fork-improvements/013-code-conventions/scratch/baseline.txt` holds and then `gate exit=0`. Observed 2026-12-06: `Test run with 906 tests in 43 suites passed`, `gate exit=0`.
 <!-- /ANCHOR:phase-1 -->
@@ -249,7 +249,7 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 <!-- ANCHOR:security -->
 ## Security
 
-- [x] CHK-030 [P0] No agent ran `bash scripts/fork.sh install` and none read the Transcriber support folder Observed 2026-12-06: no install ran. `fork.sh` ran as `status`, `repin` and `build` only.
+- [x] CHK-030 [P0] No agent ran `bash scripts/fork.sh install` and none read the Skilled Transcriber support folder Observed 2026-12-06: no install ran. `fork.sh` ran as `status`, `repin` and `build` only.
 - [x] CHK-031 [P0] The refusal ran before any network call: `sed -n '/^cmd_repin() {/,/^}/p' scripts/fork.sh | grep -c 'git \|curl\|mkdir'` prints 0 Observed 2026-12-06: 0.
 - [x] CHK-032 [P1] No brief holds private data Observed 2026-12-06: the three briefs hold source paths and rules. They also hold the absolute path of the cache folder, which contains the account name of this Mac. The dispatch shapes of the plan need that path.
 <!-- /ANCHOR:security -->

@@ -46,8 +46,8 @@ contextType: "general"
 
 - [x] T010 Compute the role map and its contrast table (`scratch/contrast.py`). Verify: `scratch/contrast-table.tsv` has 301 rows and 6 FAIL rows, all the Amber and Green preset fills on Light surfaces.
 - [x] T011 Copy the three `DESIGN.md` and `source.md` files to `transcriber-app/design-system/styles/` with em dashes turned into colons, and write `mapping.md`. Verify: `grep -rc` of the em dash prints 0 for all seven files.
-- [x] T012 [P] Worker A writes `transcriber-mode-style-tests.swift` and moves the color roles tests off hard-coded Ultra Dark surfaces. Verify: both files pass `swiftc -parse`.
-- [x] T013 [P] Worker C updates `transcriber-design-system.html`; four stale blue references it reported were fixed by hand. Verify: no `6BA3F7`, `2563EB` or `107,163,247` left; em dash count 5 as before.
+- [x] T012 [P] Worker A writes `mode-style-tests.swift` and moves the color roles tests off hard-coded Ultra Dark surfaces. Verify: both files pass `swiftc -parse`.
+- [x] T013 [P] Worker C updates `design-system.html`; four stale blue references it reported were fixed by hand. Verify: no `6BA3F7`, `2563EB` or `107,163,247` left; em dash count 5 as before.
 - [x] T014 Register `TranscriberModeStyleTests` in `TEST_FILTERS` and the core CI shard; add the new test file and the upstream `TranscriberColorRolesTests.swift` to `fork-delta.txt`.
 - [x] T015 Run the two suites on the old theme. Verify: `W/logs/gate-tests-first.log` fails with 33 issues, 31 in the role map test and 2 in the text contrast test.
 - [x] T016 Apply the theme values and the notification comment. Verify: `W/logs/gate-after-theme.log` prints `20 tests in 2 suites passed`.
@@ -140,7 +140,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, private path or real name in the code, docs or pictures; the render uses invented fixtures and a temporary home
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Transcriber`; Transcriber was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

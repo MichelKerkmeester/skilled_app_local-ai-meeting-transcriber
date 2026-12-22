@@ -160,8 +160,8 @@ The 58-item mapping in `spec.md` section 3 remains the authority for this folder
 
 | Group | Files | Mode and template | Conforms | Work |
 |-------|-------|-------------------|----------|------|
-| `transcriber-app/native/transcriber-native/README.md` and 15 folder READMEs | 16 | `readme-code-template.md` | 13 carry frontmatter with `version`, 3 have none: `sources/gemma-audio-evaluation`, `sources/transcriber-llm`, `sources/transcriber-native-app/resources/fonts` | conform the 3, spot check the 13 |
-| `transcriber-app/native/transcriber-native/sources/transcriber-core/resources/skills/*/SKILL.md` | 5 | No fitting sk-doc template: these are skills the app ships to its own users, not documents of this skill | 6 to 17 lines each | keep in place, open question Q12 |
+| `transcriber-app/native/README.md` and 15 folder READMEs | 16 | `readme-code-template.md` | 13 carry frontmatter with `version`, 3 have none: `sources/gemma-audio-evaluation`, `sources/transcriber-llm`, `sources/native-app/resources/fonts` | conform the 3, spot check the 13 |
+| `transcriber-app/native/sources/transcriber-core/resources/skills/*/SKILL.md` | 5 | No fitting sk-doc template: these are skills the app ships to its own users, not documents of this skill | 6 to 17 lines each | keep in place, open question Q12 |
 | `transcriber-app/native/ai-elements-swift/**` | 5 | Excluded, vendored | - | none |
 | `transcriber-app/native/cotypist-input-method/README.md` | 1 | Excluded, vendored | - | none |
 

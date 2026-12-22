@@ -1,5 +1,5 @@
 ---
-title: "Implementation Plan: Graph loop for iterative Transcriber UI and UX improvement"
+title: "Implementation Plan: Graph loop for iterative Skilled Transcriber UI and UX improvement"
 description: "Drafts a /deep:loop graph with one rotation child loop per UI node and a bash verify helper, checked by loop.cjs check and strict spec validation."
 trigger_phrases:
   - "ui ux improvement loop plan"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Graph loop for iterative Transcriber UI and UX improvement
+# Implementation Plan: Graph loop for iterative Skilled Transcriber UI and UX improvement
 
 <!-- SPECKIT_LEVEL: 2 -->
 

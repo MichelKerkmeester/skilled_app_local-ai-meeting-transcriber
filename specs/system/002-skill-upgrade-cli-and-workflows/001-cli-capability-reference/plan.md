@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 1: cli-capability-reference"
-description: "Write one on-demand reference from the installed CLI's spec and help output and Transcriber's own agent skill, then point the system map and the router at it."
+description: "Write one on-demand reference from the installed CLI's spec and help output and Skilled Transcriber's own agent skill, then point the system map and the router at it."
 trigger_phrases:
   - "cli capability reference plan"
 importance_tier: "normal"
@@ -21,12 +21,12 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Markdown skill references |
-| **Framework** | sk-doc skill format, Transcriber 0.8.6 `transcriber-cli` |
+| **Framework** | sk-doc skill format, Skilled Transcriber 0.8.6 `transcriber-cli` |
 | **Storage** | None |
 | **Testing** | `validate_skill_package.py --strict`, a Python check against `transcriber-cli spec` |
 
 ### Overview
-Create `references/cli-capabilities.md` from `transcriber-cli spec`, `transcribe --help` and Transcriber's `transcriber-agent` skill. Shorten `references/system-map.md` §5 to the everyday commands and a pointer. Prove it with a script that compares the spec's command names and the help text's model names with the reference.
+Create `references/cli-capabilities.md` from `transcriber-cli spec`, `transcribe --help` and Skilled Transcriber's `transcriber-agent` skill. Shorten `references/system-map.md` §5 to the everyday commands and a pointer. Prove it with a script that compares the spec's command names and the help text's model names with the reference.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -83,7 +83,7 @@ The coverage check reads `transcriber-cli spec` and `transcriber-cli transcribe 
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
 
-`transcriber-cli` from Transcriber 0.8.6 and `python3` from macOS. No new package.
+`transcriber-cli` from Skilled Transcriber 0.8.6 and `python3` from macOS. No new package.
 <!-- /ANCHOR:dependencies -->
 
 ---

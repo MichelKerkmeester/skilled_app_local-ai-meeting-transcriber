@@ -60,7 +60,7 @@ The overlay is a new in-window SwiftUI surface, fed by a pure policy that answer
 - `MeetingNowLeadTime` enum and its seconds, modelled on `ScheduledMeetingNotificationLeadTime` (`scheduled-meeting-notification-lead-time.swift:6-24`).
 - `MeetingNowLogic.candidate(events:now:leadTime:hiddenEventIDs:dismissedKeys:snoozedUntil:isRecording:isStarting:)`. It reads the same visible-event contract as the rest of the app: all-day and hidden events are out (`app-state.swift:266-275`, `meetings-today-overview.swift:101`), and an event with no link resolves to Transcribe only through `MeetingJoinDefaultAction.resolved(hasJoinAndRecord:hasJoinOnly:)` (`meeting-join-default-action.swift:41-52`).
 - `MeetingNowLogic.nextBoundary(...)` returns the next lead, start or end instant for the one timer.
-- `occurrenceKey(id:startDate:)` copies the controller's `id|epoch` dedup key (`transcriber-controller.swift:4887-4893`) so dismiss, snooze and reschedule agree with the existing notification path.
+- `occurrenceKey(id:startDate:)` copies the controller's `id|epoch` dedup key (`controller.swift:4887-4893`) so dismiss, snooze and reschedule agree with the existing notification path.
 - `peopleLine(attendees:)` reads `CalendarAttendee.displayName` (`calendar-monitor.swift:12-30`) and caps the line at four names plus a count. Emails are never formatted.
 
 ### New: `meeting-now-overlay-view.swift`
@@ -68,7 +68,7 @@ The overlay is a new in-window SwiftUI surface, fed by a pure policy that answer
 - The split button follows `MeetingJoinDefaultAction.buttonLabel` and `availableAlternatives` (`meeting-join-default-action.swift:19-70`), the same rules the panel uses (`meeting-notification-controller.swift:99-109`).
 - The countdown is its own `TimelineView` or leaf state, so the list and the sidebar do not invalidate each second.
 - The card uses the shared tokens and shapes from `TranscriberTheme` and the type hierarchy in `transcriber-app/AGENTS.md:145-197`. No new color, radius or font.
-- Reduce Motion uses `TranscriberMotion.animation` and `TranscriberMotion.prefersReducedMotion` (`transcriber-control-styles.swift:19-37`).
+- Reduce Motion uses `TranscriberMotion.animation` and `TranscriberMotion.prefersReducedMotion` (`control-styles.swift:19-37`).
 - Accessibility mirrors global search: the base content takes `.accessibilityHidden` and the key monitors are suspended (`dashboard-root-view.swift:352-360`). Focus is set to the title or the primary button on appear. Escape is a local key monitor that only runs while the overlay is up.
 
 ### Mount: `dashboard-root-view.swift`
@@ -76,16 +76,16 @@ The overlay is a new in-window SwiftUI surface, fed by a pure policy that answer
 - Publish the overlay state through `AppState` so the root view does not reach into the controller.
 - The overlay is inside the window, so it covers the sidebar and the bottom edge and cannot cover a sheet or another app.
 
-### Controller: `transcriber-controller.swift`
+### Controller: `controller.swift`
 - Add `meetingNowOverlay` state and handlers: `presentMeetingNowOverlay`, `dismissMeetingNowOverlay`, `snoozeMeetingNowOverlay`, `meetingNowOverlayDidAct`.
-- Call `checkMeetingNowOverlay()` from the same places the calendar prompt check runs (`transcriber-controller.swift:3546`, `4755`, `4769`, `4783`), and from one `meetingNowTimer` rescheduled to `nextBoundary`.
-- Include `config.showMeetingNowOverlay` in `shouldRunMeetingFeatureMonitors` (`transcriber-controller.swift:4825-4829`) and in `shouldRunCalendarMonitor` (`transcriber-controller.swift:4831-4833`), so the calendar snapshot is refreshed when the overlay is the only meeting feature that is on. Without this, turning scheduled notifications off would also silence the overlay.
-- Reveal: reuse `RecentHistoryWindowController.show` (`recent-history-window-controller.swift:99-127`), which already orders the window front and activates the app. Add a deminiaturize step before `makeKeyAndOrderFront`, because the window can be miniaturized today and `show()` does not deminiaturize it. Guard the reveal with `ensureOnboardingBeforeDashboard` (`transcriber-controller.swift:6373-6376`); when it refuses, leave the scheduled-meeting panel as the fallback.
-- Suppression: in `handleUpcomingMeeting` (`transcriber-controller.swift:15664`), when the policy says the overlay owns this occurrence, set the overlay state and return before `meetingNotification.show` (`transcriber-controller.swift:15691`). Keep `isShowingCalendarNotification` false while the overlay owns it, so the completion notification path is not blocked. Every other caller of `meetingNotification.show` is unchanged.
-- Auto-record and an active recording keep their current guards (`transcriber-controller.swift:15670-15673`); the overlay never competes with a live recording.
+- Call `checkMeetingNowOverlay()` from the same places the calendar prompt check runs (`controller.swift:3546`, `4755`, `4769`, `4783`), and from one `meetingNowTimer` rescheduled to `nextBoundary`.
+- Include `config.showMeetingNowOverlay` in `shouldRunMeetingFeatureMonitors` (`controller.swift:4825-4829`) and in `shouldRunCalendarMonitor` (`controller.swift:4831-4833`), so the calendar snapshot is refreshed when the overlay is the only meeting feature that is on. Without this, turning scheduled notifications off would also silence the overlay.
+- Reveal: reuse `RecentHistoryWindowController.show` (`recent-history-window-controller.swift:99-127`), which already orders the window front and activates the app. Add a deminiaturize step before `makeKeyAndOrderFront`, because the window can be miniaturized today and `show()` does not deminiaturize it. Guard the reveal with `ensureOnboardingBeforeDashboard` (`controller.swift:6373-6376`); when it refuses, leave the scheduled-meeting panel as the fallback.
+- Suppression: in `handleUpcomingMeeting` (`controller.swift:15664`), when the policy says the overlay owns this occurrence, set the overlay state and return before `meetingNotification.show` (`controller.swift:15691`). Keep `isShowingCalendarNotification` false while the overlay owns it, so the completion notification path is not blocked. Every other caller of `meetingNotification.show` is unchanged.
+- Auto-record and an active recording keep their current guards (`controller.swift:15670-15673`); the overlay never competes with a live recording.
 
-### Settings: `transcriber-settings-definitions.swift`
-- Add `toggle("meeting_now_overlay", "Meeting overlay", \.showMeetingNowOverlay)` and `menu("meeting_now_lead_time", "Meeting overlay lead time", MeetingNowLeadTime.allCases, \.meetingNowLeadTime)`, beside the meeting reminder controls at `transcriber-settings-definitions.swift:636-665`.
+### Settings: `settings-definitions.swift`
+- Add `toggle("meeting_now_overlay", "Meeting overlay", \.showMeetingNowOverlay)` and `menu("meeting_now_lead_time", "Meeting overlay lead time", MeetingNowLeadTime.allCases, \.meetingNowLeadTime)`, beside the meeting reminder controls at `settings-definitions.swift:636-665`.
 - Add the two config fields where `meetingJoinDefaultAction` lives (`models.swift:2329`), their coding keys (`models.swift:2557`) and their decodes (`models.swift:2796-2798`), so the definition readback and `publishConfig()` stay consistent.
 
 ### Capture switch (062 dependency)
@@ -100,13 +100,13 @@ The overlay is a new in-window SwiftUI surface, fed by a pure policy that answer
 
 | Surface | File | Change | Risk |
 |---------|------|--------|------|
-| Overlay policy | `sources/transcriber-native-app/meeting-now-overlay-logic.swift` | New pure logic | Low |
-| Overlay view | `sources/transcriber-native-app/meeting-now-overlay-view.swift` | New SwiftUI surface | Medium, visual |
-| Dashboard root | `sources/transcriber-native-app/dashboard-root-view.swift` | Mount the overlay, hide the background from VoiceOver | Medium, modal focus |
-| Controller | `sources/transcriber-native-app/transcriber-controller.swift` | Scheduler, reveal, dismiss, snooze, panel suppression | High, timing |
-| Window | `sources/transcriber-native-app/recent-history-window-controller.swift` | Deminiaturize before show | Low |
-| Settings | `sources/transcriber-native-app/transcriber-settings-definitions.swift` | Toggle and lead time menu | Low |
-| Config | `sources/transcriber-native-app/models.swift` | Two keys, coding keys and decodes | Low |
+| Overlay policy | `sources/native-app/meeting-now-overlay-logic.swift` | New pure logic | Low |
+| Overlay view | `sources/native-app/meeting-now-overlay-view.swift` | New SwiftUI surface | Medium, visual |
+| Dashboard root | `sources/native-app/dashboard-root-view.swift` | Mount the overlay, hide the background from VoiceOver | Medium, modal focus |
+| Controller | `sources/native-app/controller.swift` | Scheduler, reveal, dismiss, snooze, panel suppression | High, timing |
+| Window | `sources/native-app/recent-history-window-controller.swift` | Deminiaturize before show | Low |
+| Settings | `sources/native-app/settings-definitions.swift` | Toggle and lead time menu | Low |
+| Config | `sources/native-app/models.swift` | Two keys, coding keys and decodes | Low |
 | Tests | `tests/transcriber-tests/meeting-now-overlay-tests.swift` | New suite | Low |
 | Renders | `tests/transcriber-tests/screenshot-reference-render-tests.swift` | Four pages | Low |
 | Docs | `feature-catalog/meeting-detection/`, `manual-testing-playbook/meeting-detection/`, `changelog/` | Entry, scenario and note | Low |
@@ -163,7 +163,7 @@ Add the four render pages, the catalog entry, the playbook scenario and the chan
 ## 7. DEPENDENCIES
 
 - Packet 062 for the capture switch and its hook API.
-- The calendar snapshot from `refreshUpcomingCalendarEvents` (`transcriber-controller.swift:4646`) and the existing event window setting.
+- The calendar snapshot from `refreshUpcomingCalendarEvents` (`controller.swift:4646`) and the existing event window setting.
 - The screenshot harness and its synthetic home requirement.
 - No new package, model or permission.
 <!-- /ANCHOR:dependencies -->

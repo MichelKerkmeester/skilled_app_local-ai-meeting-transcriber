@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 22: feature-catalog"
-description: "Write a feature catalog for the whole Transcriber app in transcriber-app/feature-catalog, every entry anchored to a file and line of the converted tree, with fork features marked."
+description: "Write a feature catalog for the whole Skilled Transcriber app in transcriber-app/feature-catalog, every entry anchored to a file and line of the converted tree, with fork features marked."
 trigger_phrases:
   - "feature catalog"
   - "phase 22 feature catalog"
@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 22** of the Transcriber app fork improvements specification. The operator asked on 2026-12-06 for feature catalogs, and answered that coverage is "The whole Transcriber app": every feature, upstream's and the fork's own from the feature patches, with fork features marked. This phase writes that catalog. It comes before the playbook, because every test scenario links to a catalog entry.
+This is **Phase 22** of the Skilled Transcriber app fork improvements specification. The operator asked on 2026-12-06 for feature catalogs, and answered that coverage is "The whole Skilled Transcriber app": every feature, upstream's and the fork's own from the feature patches, with fork features marked. This phase writes that catalog. It comes before the playbook, because every test scenario links to a catalog entry.
 
 **Scope Boundary**: New Markdown files under `transcriber-app/feature-catalog/`, one checker with its tests under `transcriber-app/fork/conversion/` and two lines in existing documents. No Swift file, no manifest, no patch and no test changes. The root `feature-catalog/`, which describes the skill, is not touched here.
 
@@ -136,7 +136,7 @@ Existing catalogs: root `feature-catalog/` holds 15 files for the skill. `transc
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `transcriber-app/native/transcriber-native/sources` and `$T` is `transcriber-app/native/transcriber-native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/sources` and `$T` is `transcriber-app/native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|

@@ -47,7 +47,7 @@ contextType: "general"
 - [x] T011 List logic, scope and keys (`people-list-layout.swift`).
 - [x] T012 View model: counts, Contacts flag, meetings, merge candidates, rename, merge (`people-view-model.swift`).
 - [x] T013 Screen, panel, dialogs and the voice settings sheet (`people-view.swift`, `dashboard-root-view.swift`, `meetings-list-layout.swift`).
-- [x] T014 Pane and its pieces (`person-voice-detail-view.swift`); Iron token, 22 point avatar and the swatch icon (`transcriber-theme.swift`, `transcriber-list-components.swift`).
+- [x] T014 Pane and its pieces (`person-voice-detail-view.swift`); Iron token, 22 point avatar and the swatch icon (`theme.swift`, `list-components.swift`).
 - [x] T015 Tests: `people-list-layout-tests.swift` (two suites, added to `TEST_FILTERS`), the render and screenshot tests updated.
 - [x] T016 Catalog, playbook, user guide, fork README and the `people-page` build marker; anchors moved only where this change shifted them.
 - [x] T018 Design review fixes: pane title ink, Ash labels, empty state, rename wording and tests, selection after a merge, sequential sheets, switches in Settings only (`review.md`).
@@ -135,7 +135,7 @@ contextType: "general"
 ## Security
 
 - [x] CHK-030 [P0] No secret, real person or real meeting in the code, docs or pictures; fixture names only
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Transcriber`; no screen capture; Transcriber was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; no screen capture; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

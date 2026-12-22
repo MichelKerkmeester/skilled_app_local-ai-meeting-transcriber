@@ -35,9 +35,9 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 21** of the Transcriber app fork improvements specification. It adds the code-folder READMEs and the architecture document that sk-doc asks for. It adds new files and a few `exclude` entries in two package manifests, and lands as one commit.
+This is **Phase 21** of the Skilled Transcriber app fork improvements specification. It adds the code-folder READMEs and the architecture document that sk-doc asks for. It adds new files and a few `exclude` entries in two package manifests, and lands as one commit.
 
-**Scope Boundary**: 19 new `README.md` files, one new `transcriber-app/ARCHITECTURE.md` and the `exclude` lists of `native/transcriber-native/Package.swift` and `native/ai-elements-swift/Package.swift`. No source file changes. The three READMEs upstream ships stay as they are.
+**Scope Boundary**: 19 new `README.md` files, one new `transcriber-app/ARCHITECTURE.md` and the `exclude` lists of `native/Package.swift` and `native/ai-elements-swift/Package.swift`. No source file changes. The three READMEs upstream ships stay as they are.
 
 **Dependencies**:
 - Phase 015 for the final file names, which the READMEs name
@@ -67,7 +67,7 @@ This is **Phase 21** of the Transcriber app fork improvements specification. It 
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-A reader who opens `sources/transcriber-native-app` finds 363 Swift files and no orientation. 25 folders of the forked app hold code, and 3 of them have a README. The app has no architecture document: `docs/meeting-chat-architecture.md` covers one feature.
+A reader who opens `sources/native-app` finds 363 Swift files and no orientation. 25 folders of the forked app hold code, and 3 of them have a README. The app has no architecture document: `docs/meeting-chat-architecture.md` covers one feature.
 
 ### Purpose
 Every code folder of the forked app has a README in the sk-doc code-folder shape, and `transcriber-app/ARCHITECTURE.md` explains the targets, the dependency direction and the main flows.
@@ -89,7 +89,7 @@ folders that hold code files: 25
 of those with a README: 3 (native/AIElementsSwift, Sources/GemmaAudioEvaluation, Sources/TranscriberLLM)
 include folders with one header each, covered by the folder above: 3
 folders that get a README in this phase: 19
-largest folders: Sources/TranscriberNativeApp 363 Swift files, Tests/TranscriberTests 238
+largest folders: Sources/TranscriberApp 363 Swift files, Tests/TranscriberTests 238
 targets in native/TranscriberNative/Package.swift that already exclude README.md: 2
 ARCHITECTURE.md at the app root: none. docs/meeting-chat-architecture.md covers one feature
 ```
@@ -116,13 +116,13 @@ ARCHITECTURE.md at the app root: none. docs/meeting-chat-architecture.md covers 
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `transcriber-app/native/transcriber-native/sources` and `$T` is `transcriber-app/native/transcriber-native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/sources` and `$T` is `transcriber-app/native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | `transcriber-app/<folder>/README.md` for the 19 folders listed in `plan.md` | Create | Code-folder README in the sk-doc shape |
 | `transcriber-app/ARCHITECTURE.md` | Create | The eight fixed sections for the whole app |
-| `transcriber-app/native/transcriber-native/Package.swift` | Modify | `exclude` entries for the new READMEs of nine targets |
+| `transcriber-app/native/Package.swift` | Modify | `exclude` entries for the new READMEs of nine targets |
 | `transcriber-app/native/ai-elements-swift/Package.swift` | Modify | `exclude` entries for two targets |
 | `transcriber-app/fork/conversion/fork-delta.txt` | Modify | The two manifests join the list, if they are not in it |
 | `transcriber-app/fork/README.md` | Modify | One line in the change table |
@@ -178,7 +178,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Risk | A README inside a target makes SwiftPM warn or ships in the app bundle | Medium | Each target that gains one gets an `exclude` entry, the form upstream uses for two targets. The gate log is searched for `unhandled`, and the staged app is searched for the new files |
 | Risk | The `exclude` lines conflict when upstream edits `Package.swift` | Medium | The lines are single entries per target. An upstream update resolves them in the three-way merge or adds them again from the folder list |
 | Risk | The documents go stale at the next upstream update | Medium | Phase 025 puts the refresh into the update procedure |
-| Risk | The xcodegen project lists `sources/transcriber-native-app-shell` as a source folder, so a README there would join an Xcode build | Low | The fork builds with `TRANSCRIBER_USE_XCODE_BUILD=0`. The architecture document says so |
+| Risk | The xcodegen project lists `sources/native-app-shell` as a source folder, so a README there would join an Xcode build | Low | The fork builds with `TRANSCRIBER_USE_XCODE_BUILD=0`. The architecture document says so |
 <!-- /ANCHOR:risks -->
 
 ---

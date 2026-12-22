@@ -1,5 +1,5 @@
 ---
-title: "Implementation Plan: Transcriber canonical Meeting summary format"
+title: "Implementation Plan: Skilled Transcriber canonical Meeting summary format"
 description: "Build a deterministic Python renderer for the canonical Meeting layout, update the default template prompt snapshot, start the renderer from the post-meeting hook and convert the live summaries."
 trigger_phrases:
   - "summary template format plan"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Transcriber canonical Meeting summary format
+# Implementation Plan: Skilled Transcriber canonical Meeting summary format
 
 <!-- SPECKIT_LEVEL: 1 -->
 
@@ -21,12 +21,12 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Python 3.9+, Markdown, bash |
-| **Framework** | Transcriber skill scripts and `transcriber-cli` |
-| **Storage** | Transcriber SQLite library through `transcriber-cli` only |
+| **Framework** | Skilled Transcriber skill scripts and `transcriber-cli` |
+| **Storage** | Skilled Transcriber SQLite library through `transcriber-cli` only |
 | **Testing** | `unittest` synthetic fixtures and the live `--all --dry-run` check |
 
 ### Overview
-`scripts/render_summary.py` parses `formattedNotes`, maps speaker labels through `transcriber-cli speakers show`, renders the canonical body or full reference document, and writes through `update-notes` after a notes backup. The Meeting prompt and snapshot are updated with Transcriber closed, and the hook starts a detached waiter after each meeting. The live library is converted with `--all --write` and checked idempotent with `--all --dry-run`.
+`scripts/render_summary.py` parses `formattedNotes`, maps speaker labels through `transcriber-cli speakers show`, renders the canonical body or full reference document, and writes through `update-notes` after a notes backup. The Meeting prompt and snapshot are updated with Skilled Transcriber closed, and the hook starts a detached waiter after each meeting. The live library is converted with `--all --write` and checked idempotent with `--all --dry-run`.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -51,7 +51,7 @@ contextType: "general"
 ## 3. ARCHITECTURE
 
 ### Pattern
-Pipeline renderer over Transcriber CLI reads with a guarded CLI write.
+Pipeline renderer over Skilled Transcriber CLI reads with a guarded CLI write.
 
 ### Key Components
 - **`scripts/render_summary.py`**: parses sections, maps speakers, renders canonical body/document, writes notes after backup and waits for a meeting to settle.
@@ -83,7 +83,7 @@ Run `python3 tests/test_render_summary.py`, then `python3 scripts/render_summary
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
 
-Python 3 standard library, `/Applications/Transcriber.app/Contents/MacOS/transcriber-cli`, and `osascript` for closing and relaunching Transcriber during the template change. No new package.
+Python 3 standard library, `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli`, and `osascript` for closing and relaunching Skilled Transcriber during the template change. No new package.
 <!-- /ANCHOR:dependencies -->
 
 ---
@@ -91,5 +91,5 @@ Python 3 standard library, `/Applications/Transcriber.app/Contents/MacOS/transcr
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-Restore `config.json` from `config-backup-2026-12-15-1757.json` with Transcriber closed and relaunch. Restore each meeting's summary with `transcriber-cli meetings update-notes ID --file` using its `notes-backup-ID-2026-12-15.md` beside `transcriber.db`. Remove `scripts/render_summary.py` and the hook's `start_summary_format` call to revert the skill change.
+Restore `config.json` from `config-backup-2026-12-15-1757.json` with Skilled Transcriber closed and relaunch. Restore each meeting's summary with `transcriber-cli meetings update-notes ID --file` using its `notes-backup-ID-2026-12-15.md` beside `transcriber.db`. Remove `scripts/render_summary.py` and the hook's `start_summary_format` call to revert the skill change.
 <!-- /ANCHOR:rollback -->

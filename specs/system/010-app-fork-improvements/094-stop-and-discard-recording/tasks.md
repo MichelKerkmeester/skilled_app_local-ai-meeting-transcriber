@@ -167,7 +167,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [x] CHK-150 [P1] New shared components live in `app/transcriber-native/sources/transcriber-native-app/`
+- [x] CHK-150 [P1] New shared components live in `app/native/sources/native-app/`
 - [x] CHK-151 [P1] Packet docs, scripts, scratch logs and design rounds live in the packet folder
 <!-- /ANCHOR:file-org -->
 

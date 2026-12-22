@@ -354,7 +354,7 @@ def page_panel():
 
 # ---------------------------------------------------------------- 06 sheets
 def sheets():
-    icon = f'<img src="{ASSETS}/design-system/assets/brand/transcriber-icon.png">'
+    icon = f'<img src="{ASSETS}/design-system/assets/brand/icon.png">'
     discard = (f'<div><div class="alert">{icon}<div class="ttl">Stop and discard “Fixture standup”?</div>'
                '<div class="msg">Recording stops now and nothing is processed: no transcript, no summary, no notes export, no filing hook. The audio and live transcript are deleted. This cannot be undone.</div>'
                '<div class="chk"><i></i>Keep my written notes as a note-only meeting</div>'

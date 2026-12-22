@@ -66,7 +66,7 @@ The rules live in a pure type: `ChatSkillsMenu` groups the catalog by source, ap
 | Chat view | `MeetingChatView`, `ChatSkillsButtonLabel` | Sparkle trigger, "/" list, plus page, sheet |
 | Sheet | `ChatSkillsManagerView`, `ChatSkillsManagerKeys` | List, detail pane, drag and keys, edit, duplicate, delete, open in Templates |
 | Editor | `SkillEditorDraft`, `MeetingTemplatesManagerView`, `TranscriberController` | Description field, import keeps the description, origin on create |
-| Design system | `README.md`, `transcriber-design-system.html`, `styles/mapping.md` | The Described List and Skills Menu entry |
+| Design system | `README.md`, `design-system.html`, `styles/mapping.md` | The Described List and Skills Menu entry |
 <!-- /ANCHOR:architecture -->
 
 ---

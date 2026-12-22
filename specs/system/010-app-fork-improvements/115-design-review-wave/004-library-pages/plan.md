@@ -25,7 +25,7 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/transcriber-native`, targets `TranscriberCore` and `TranscriberNativeApp` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice by the gate wrapper at the build head |
 | **Design source** | `builds/audit-library/` with `AUDIT.md`, `DESIGN-NOTES.md`, `png/` and `project/` |
 | **Shared foundation** | Phase 011 shared search highlight, theme token, match count style and design-system components |

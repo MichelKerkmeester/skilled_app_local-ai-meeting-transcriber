@@ -1,12 +1,12 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/058-transcriber-cli-ui-inspection",
-  "description": "Agents checked the real Transcriber window with macOS computer-use tools",
+  "description": "Agents checked the real Skilled Transcriber window with macOS computer-use tools",
   "keywords": [
     "agents",
     "checked",
     "real",
-    "transcriber",
+    "Skilled Transcriber",
     "window",
     "macos",
     "computer-use",

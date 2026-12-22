@@ -33,7 +33,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Add an Agent terminal tab to the Transcriber fork, beside the meeting chat, that opens a login shell in a prepared folder only when the operator clicks Start.
+**Objective:** Add an Agent terminal tab to the Skilled Transcriber fork, beside the meeting chat, that opens a login shell in a prepared folder only when the operator clicks Start.
 
 ### Decisions
 

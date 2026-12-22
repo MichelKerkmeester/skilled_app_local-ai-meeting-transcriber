@@ -2,7 +2,7 @@
 title: "Tasks: Phase 58: transcriber-cli-ui-inspection"
 description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
 trigger_phrases:
-  - "transcriber cli ui inspection tasks"
+  - "Skilled Transcriber cli ui inspection tasks"
 importance_tier: "normal"
 contextType: "general"
 ---
@@ -43,9 +43,9 @@ contextType: "general"
 ## Phase 2: Implementation
 
 - [x] T010 Shared types, gate and parsing (`transcriber-core/ui-inspection.swift`).
-- [x] T011 In-app server and inspector (`transcriber-native-app/ui-inspection-server.swift`), started in `app-delegate.swift`.
-- [x] T012 Commands and client (`transcriber-cli/ui-command.swift`), registered in `transcriber-cli.swift`.
-- [x] T013 Tests (`ui-inspection-tests.swift`) and the suite in `scripts/fork.sh`. Verify: the suite alone prints `16 tests in 1 suite passed`. Evidence: 16 tests at the hand-back, review round 1 added two more and the suite holds 18 `@Test` cases at HEAD (`app/transcriber-native/tests/transcriber-tests/ui-inspection-tests.swift:48-370`), listed at `scripts/fork.sh:334`.
+- [x] T011 In-app server and inspector (`native-app/ui-inspection-server.swift`), started in `app-delegate.swift`.
+- [x] T012 Commands and client (`transcriber-cli/ui-command.swift`), registered in `cli.swift`.
+- [x] T013 Tests (`ui-inspection-tests.swift`) and the suite in `scripts/fork.sh`. Verify: the suite alone prints `16 tests in 1 suite passed`. Evidence: 16 tests at the hand-back, review round 1 added two more and the suite holds 18 `@Test` cases at HEAD (`app/native/tests/transcriber-tests/ui-inspection-tests.swift:48-370`), listed at `scripts/fork.sh:334`.
 - [x] T014 Registries: `features.tsv`, `markers.json`, `fork-delta.txt`; five shifted app-delegate anchors moved.
 - [x] T015 App catalog entry and MUE-270 scenario; root catalog entry and IMP-005 scenario; `references/cli-capabilities.md`; CLI README, app README, ARCHITECTURE, root README counts, user guide; both changelogs.
 <!-- /ANCHOR:phase-2 -->
@@ -56,7 +56,7 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T030 Gate twice from the final tree. Verify: `W/loop/gate1.log` and `W/loop/gate2.log` print gate 1 `Test run with 2115 tests in 195 suites failed after 376.669 seconds with 19 issues.` in 7 load-flake suites, all passing alone in `loop/gate1-flakes.log` (190 tests in 7 suites passed); gate 2 `Test run with 2115 tests in 195 suites failed after 98.263 seconds with 7 issues.` in 3 load-flake suites, all passing alone in `loop/gate2-flakes.log` (72 tests in 3 suites passed).
-- [x] T031 `fork.sh build`. Verify: `W/build.log` prints `ok    .../transcriber-fork-recovery-058/stage/Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`.
+- [x] T031 `fork.sh build`. Verify: `W/build.log` prints `ok    .../transcriber-fork-recovery-058/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`.
 - [x] T032 Checkers. Verify: anchors 41 with the same findings as the base, playbook 0, convention 0; sk-doc playbook validator PASS for both playbooks.
 - [x] T033 Write `scratch/058.patch`. Verify: `git apply --check` on a clean `d81a564` exits 0.
 <!-- /ANCHOR:phase-3 -->
@@ -121,7 +121,7 @@ contextType: "general"
 - [x] CHK-020 [P0] All acceptance criteria met (`acceptance-criteria.md`)
 - [x] CHK-021 [P0] The gate ran twice from the final tree
 - [x] CHK-022 [P1] Edge cases: gate off, wrong bundle id, a second reply, a bad reply path, an existing snapshot file, no reply within the timeout
-- [ ] CHK-023 [P2] Live run against the installed app: not done, launching Transcriber is barred, MUE-270 and IMP-005 describe it. Operator item: run MUE-270 on a fixed dev lane (`TranscriberDevB`, `com.transcriber.dev.b`) and IMP-005 after switching UI inspection on with `defaults write` and relaunching, and record it unticked in `scratch/user-check.txt` (listed in `implementation-summary.md`)
+- [ ] CHK-023 [P2] Live run against the installed app: not done, launching Skilled Transcriber is barred, MUE-270 and IMP-005 describe it. Operator item: run MUE-270 on a fixed dev lane (`TranscriberDevB`, `com.skilled.transcriber.dev.b`) and IMP-005 after switching UI inspection on with `defaults write` and relaunching, and record it unticked in `scratch/user-check.txt` (listed in `implementation-summary.md`)
 <!-- /ANCHOR:testing -->
 
 ---
@@ -130,7 +130,7 @@ contextType: "general"
 ## Security
 
 - [x] CHK-030 [P0] No secret or real person added; fixtures only
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Transcriber`; Transcriber was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] Off by default; replies never travel in a notice; no port opens
 <!-- /ANCHOR:security -->
 

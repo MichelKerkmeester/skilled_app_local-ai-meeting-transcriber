@@ -1,5 +1,5 @@
 ---
-title: "Implementation Plan: Transcriber app improvement research"
+title: "Implementation Plan: Skilled Transcriber app improvement research"
 description: "Run a two-lineage deep-research fan-out over the transcriber-app source and synthesize a ranked list."
 trigger_phrases:
   - "app improvement research plan"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Transcriber app improvement research
+# Implementation Plan: Skilled Transcriber app improvement research
 
 <!-- SPECKIT_LEVEL: 1 -->
 

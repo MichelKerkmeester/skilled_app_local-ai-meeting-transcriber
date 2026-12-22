@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 15** of the Transcriber app fork improvements specification. It applies the kebab-case file rule to every Swift file of the fork. It runs before the comment phases, so the swarm of those phases works on final paths and never edits a file that is being renamed. It is the costliest phase for later upstream merges, and the operator chose it knowing that.
+This is **Phase 15** of the Skilled Transcriber app fork improvements specification. It applies the kebab-case file rule to every Swift file of the fork. It runs before the comment phases, so the swarm of those phases works on final paths and never edits a file that is being renamed. It is the costliest phase for later upstream merges, and the operator chose it knowing that.
 
 **Scope Boundary**: The names of 712 Swift files under `transcriber-app/`, and every place that names one of them: the package manifest, tests that open source files, build scripts, docs, CI workflows, the fork README and one reference file of this system. No type, function or other identifier is renamed. No file content changes besides those names.
 
@@ -93,8 +93,8 @@ case-only renames: 2 (LLM.swift, Models.swift)
 names the brand list changes: 12 (ChatGPT 4, ICloud 3, OpenAI 2, CoreML 1, LiteRT 1, RoPE 1)
 the same run without the list: 710 renamed, 0 collisions
 with the two corpus test files of the dictionary work, not committed yet that day: 715 files, 712 renamed, 0 collisions
-renames per target: TranscriberNativeApp 363, TranscriberTests 238, TranscriberCore 61, AIElementsSwift 17, TranscriberNativeAppShell 10, TranscriberCLI 6, scripts 6, others 9
-$ swift build   # scratch package with qwen3-asr-config.swift and transcriber-controller+dictation-formatting.swift
+renames per target: TranscriberApp 363, TranscriberTests 238, TranscriberCore 61, AIElementsSwift 17, TranscriberAppShell 10, TranscriberCLI 6, scripts 6, others 9
+$ swift build   # scratch package with qwen3-asr-config.swift and controller+dictation-formatting.swift
 Build complete. #filePath printed qwen3-asr-config.swift. Two private types of one name in two files compiled
 $ git mv Models.swift models.swift && git diff -M100% --name-status HEAD~1 HEAD   # scratch folder on this APFS disk
 R100 Models.swift models.swift
@@ -182,7 +182,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## 5. SUCCESS CRITERIA
 
 - **SC-001**: `git ls-files 'transcriber-app/*.swift' | sed 's#.*/##' | grep -vxE 'main\.swift|Package\.swift' | grep -c '[A-Z_]'` prints 0.
-- **SC-002**: `git log --follow --oneline -- transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/transcriber-controller.swift | wc -l` prints more than 2, so the history of the largest file reads through the rename.
+- **SC-002**: `git log --follow --oneline -- transcriber-app/native/TranscriberNative/Sources/TranscriberApp/controller.swift | wc -l` prints more than 2, so the history of the largest file reads through the rename.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -222,7 +222,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## L2: EDGE CASES
 
 - Empty input: a file that already has its kebab-case name is not in the map. Planning found none.
-- Maximum input: 363 files move in the folder `Sources/TranscriberNativeApp` alone.
+- Maximum input: 363 files move in the folder `Sources/TranscriberApp` alone.
 - Failure path: a collision makes `kebab_names.py check` end with `collisions=<n>` and exit 1, and no file moves.
 <!-- /ANCHOR:edge-cases -->
 

@@ -48,7 +48,7 @@ The old public repository was deleted and replaced by `MichelKerkmeester/skilled
 
 ### Purpose
 
-The tracked tree carries no real meeting title, folder name, meeting id or transcript quote, the filing hook keeps its exact behaviour with the operator's settings, and every first-party license claim says Apache 2.0 while the upstream Transcriber MIT notice survives verbatim.
+The tracked tree carries no real meeting title, folder name, meeting id or transcript quote, the filing hook keeps its exact behaviour with the operator's settings, and every first-party license claim says Apache 2.0 while the upstream MIT notice survives verbatim.
 <!-- /ANCHOR:problem -->
 
 ---
@@ -120,7 +120,7 @@ The tracked tree carries no real meeting title, folder name, meeting id or trans
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
 | Risk | The live hook runs with no `filing_rules` until the real settings file is installed | New meetings stay unfiled, which is the safe outcome | The main session installs `pub-local-settings.json` as `local-settings.json` |
-| Risk | Files that grew from upstream Transcriber now carry an Apache-2.0 SPDX line | A reader may read the line as upstream's license | `NOTICE` and `app/LICENSE` keep the upstream MIT notice, and the operator decides whether to use `Apache-2.0 AND MIT` instead |
+| Risk | Files that grew from the upstream project now carry an Apache-2.0 SPDX line | A reader may read the line as upstream's license | `NOTICE` and `app/LICENSE` keep the upstream MIT notice, and the operator decides whether to use `Apache-2.0 AND MIT` instead |
 <!-- /ANCHOR:risks -->
 
 ---

@@ -24,16 +24,16 @@ PKT="specs/system/010-app-fork-improvements/088-dictionary-inline-fields"
 SCRATCH="$PKT/scratch"
 BASE_COMMIT="b57d455b"
 MIN_TESTS=2928
-SRC="app/transcriber-native/sources"
-TESTS="app/transcriber-native/tests/transcriber-tests"
-VIEW="$SRC/transcriber-native-app/dictionary-view.swift"
-LAYOUT="$SRC/transcriber-native-app/dictionary-list-layout.swift"
+SRC="app/native/sources"
+TESTS="app/native/tests/transcriber-tests"
+VIEW="$SRC/native-app/dictionary-view.swift"
+LAYOUT="$SRC/native-app/dictionary-list-layout.swift"
 CORE="$SRC/transcriber-core/dictionary-browser.swift"
-TABLE_RULES="$SRC/transcriber-native-app/transcriber-inline-table-layout.swift"
-TABLE_VIEWS="$SRC/transcriber-native-app/transcriber-inline-table.swift"
-FIELD="$SRC/transcriber-native-app/transcriber-control-styles.swift"
+TABLE_RULES="$SRC/native-app/inline-table-layout.swift"
+TABLE_VIEWS="$SRC/native-app/transcriber-inline-table.swift"
+FIELD="$SRC/native-app/control-styles.swift"
 TABLE_TESTS="$TESTS/dictionary-table-tests.swift"
-SHARED_TESTS="$TESTS/transcriber-inline-table-tests.swift"
+SHARED_TESTS="$TESTS/inline-table-tests.swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
 
 # Reads a file from a commit, or nothing.
@@ -102,7 +102,7 @@ if [ -n "$CODE" ]; then
               "func narrowWindowKeepsTheEditableCells" "func tabWalksTheTable" "func cellKeys" "func addedLabels"; do
     has "$CODE" "$TABLE_TESTS" "$want" || leg=0
   done
-  for want in '@Suite("Transcriber inline table")' "func wideTableSharesTheSpareWidth" "func narrowTableDropsInOrder" \
+  for want in '@Suite("Skilled Transcriber inline table")' "func wideTableSharesTheSpareWidth" "func narrowTableDropsInOrder" \
               "func headerClickSortsAndReverses" "func tabOrder" "func commitSavesChangedText" "func emptyCells" \
               "func escapeRevertsThenLeaves" "func cellChrome"; do
     has "$CODE" "$SHARED_TESTS" "$want" || leg=0
@@ -120,7 +120,7 @@ if [ -n "$CODE" ]; then
   leg=1
   has "$CODE" app/design-system/README.md "### Editable tables" || leg=0
   has "$CODE" app/design-system/README.md "transcriber-inline-table.swift" || leg=0
-  has "$CODE" app/design-system/transcriber-design-system.html 'id="editable-table"' || leg=0
+  has "$CODE" app/design-system/design-system.html 'id="editable-table"' || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Inset input field, as a table cell" || leg=0
   # The component adds no color: the role map is unchanged from the base.
   [ "$(blob "$BASE_COMMIT" app/design-system/styles/mapping.md | sed -n '/role-map:start/,/role-map:end/p')" \
@@ -172,7 +172,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/transcriber-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 7. Build log.
@@ -192,7 +192,7 @@ for n in 1 2; do
     count="$(sed -E 's/Test run with ([0-9]+) tests.*/\1/' <<< "$line")"
     if [[ "$count" =~ ^[0-9]+$ ]] && [ "$count" -ge "$MIN_TESTS" ] \
        && ! grep -qE 'Test run with [0-9]+ tests? in [0-9]+ suites? failed|issue[s]? recorded' "$log" \
-       && grep -q 'Suite "Dictionary table" passed' "$log" && grep -q 'Suite "Transcriber inline table" passed' "$log"; then
+       && grep -q 'Suite "Dictionary table" passed' "$log" && grep -q 'Suite "Skilled Transcriber inline table" passed' "$log"; then
       leg=1
     fi
   fi

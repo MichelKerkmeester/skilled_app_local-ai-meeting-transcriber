@@ -15,11 +15,11 @@ _memory:
     blockers:
       - "Manual checks need the installed app"
     key_files:
-      - "app/transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-bar.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/people-view.swift"
-      - "app/transcriber-native/sources/transcriber-core/speaker-identity-store.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift"
+      - "app/native/sources/native-app/design-system/organisms/action-bar.swift"
+      - "app/native/sources/native-app/dashboard-root-view.swift"
+      - "app/native/sources/native-app/people-view.swift"
+      - "app/native/sources/transcriber-core/speaker-identity-store.swift"
+      - "app/native/sources/native-app/meeting-templates-view.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "n118-2026-12-20"

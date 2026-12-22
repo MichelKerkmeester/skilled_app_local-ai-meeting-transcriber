@@ -37,7 +37,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the color primitives in `app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-palette.swift` and their roles in `transcriber-theme.swift`, the hard-coded near-black panel and window colors that stand for those tokens, the role map and ledger in `app/design-system/styles/mapping.md`, the Transcriber extension of `app/design-system/styles/raycast/DESIGN.md`, the token swatch page, the theme playbook wording, two tests and the redrawn screenshots. No layout, size or text color changes. This packet landed on main. The fixB lane closed the remaining review nits in the clone and pushed and installed nothing.
+**Scope Boundary**: the color primitives in `app/native/sources/native-app/design-system/tokens/palette.swift` and their roles in `theme.swift`, the hard-coded near-black panel and window colors that stand for those tokens, the role map and ledger in `app/design-system/styles/mapping.md`, the Skilled Transcriber extension of `app/design-system/styles/raycast/DESIGN.md`, the token swatch page, the theme playbook wording, two tests and the redrawn screenshots. No layout, size or text color changes. This packet landed on main. The fixB lane closed the remaining review nits in the clone and pushed and installed nothing.
 
 **Dependencies**:
 - Main of the nested repo at `e04239f` (Chat and 052 landed); the change was first built on `40385e5` and rebased.
@@ -72,11 +72,11 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 ## 3. SCOPE
 
 ### In Scope
-- The warm ladder at HEAD is `#0B0908` for the window, `#0F0D0B` for the page and sidebar, `#181513` raised, `#1C1916` hover, `#201C19` chip fill, `#26221F` selected row and `#24201E` list hairline, held as `TranscriberPalette` primitives and mapped by `TranscriberTheme` (`app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-palette.swift:15-27`, `app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift:203-237`). The original 053 ladder was two levels lighter per channel and the operator later asked for every step a tad darker.
+- The warm ladder at HEAD is `#0B0908` for the window, `#0F0D0B` for the page and sidebar, `#181513` raised, `#1C1916` hover, `#201C19` chip fill, `#26221F` selected row and `#24201E` list hairline, held as `TranscriberPalette` primitives and mapped by `TranscriberTheme` (`app/native/sources/native-app/design-system/tokens/palette.swift:15-27`, `app/native/sources/native-app/design-system/tokens/theme.swift:203-237`). The original 053 ladder was two levels lighter per channel and the operator later asked for every step a tad darker.
 - A WCAG check of every text role on every surface, with a one-step lift only where a role falls under 4.5:1.
 - Hard-coded near-black window and panel colors routed to the tokens: onboarding window, meeting notification and dictionary suggestion cards, Cotypist and accessibility guides, the floating indicator tints, and the computer-use question card and Vidshot pill when they float.
 - Every sheet, the Vidshot captures window and the screen source picker window paint the page step at their root.
-- Role map, ledger and contrast table in `mapping.md`; a warm ladder table in the Transcriber extension of `DESIGN.md`; the swatch page.
+- Role map, ledger and contrast table in `mapping.md`; a warm ladder table in the Skilled Transcriber extension of `DESIGN.md`; the swatch page.
 - Two tests, the redrawn screenshots and six before and after images.
 
 ### Out of Scope
@@ -104,7 +104,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 
 | ID | Requirement |
 |----|-------------|
-| REQ-004 | `mapping.md` and the Transcriber extension of `DESIGN.md` change with the theme, so `TranscriberModeStyleTests` ties them |
+| REQ-004 | `mapping.md` and the Skilled Transcriber extension of `DESIGN.md` change with the theme, so `TranscriberModeStyleTests` ties them |
 | REQ-005 | The changed screenshots are redrawn and copied; six screens shown before and after |
 | REQ-006 | The checkers hold the baseline |
 

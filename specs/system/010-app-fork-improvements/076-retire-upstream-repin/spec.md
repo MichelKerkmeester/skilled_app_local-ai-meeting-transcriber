@@ -41,7 +41,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: everything that exists for repinning or merging upstream Transcriber, and the documents that describe that flow. It covers `transcriber-app/fork/UPSTREAM.json`, the repin-only tools and tests under `transcriber-app/fork/conversion/`, the `repin` and upstream-base parts of `scripts/fork.sh`, the fork docs, the skill references, the catalog and playbook entries that mention the fork build or the upstream base, and the set of legal notices that must stay. It adds one light `references/upstream-ideas.md` note for reviewing upstream changes for ideas.
+**Scope Boundary**: everything that exists for repinning or merging the upstream project, and the documents that describe that flow. It covers `transcriber-app/fork/UPSTREAM.json`, the repin-only tools and tests under `transcriber-app/fork/conversion/`, the `repin` and upstream-base parts of `scripts/fork.sh`, the fork docs, the skill references, the catalog and playbook entries that mention the fork build or the upstream base, and the set of legal notices that must stay. It adds one light `references/upstream-ideas.md` note for reviewing upstream changes for ideas.
 
 It does **not** change app behavior, Swift source code, tests of the app, the database, models, settings, the installed app or any meeting. It does not rewrite completed spec packets or timeline rows. It does not change the validators that stay: `convention_check.py`, `check_catalog_anchors.py`, `check_playbook_scenarios.py`, their tests, `fork/markers.json`, `fork/features.tsv` or `fork/settings.json`. It does not duplicate the version work of 073 or the docs deletion work of 072.
 
@@ -201,7 +201,7 @@ The repin code in `scripts/fork.sh` is about 240 lines of the 816-line file. The
 | `transcriber-app/README.md:249-250`, `:265-267` | attribution and license lines | Keep |
 | `transcriber-app/fork/README.md:27`, `:298-299`, `:311-313` | upstream licence, notice and attribution statements | Keep the legal sentences and links through the rewrite |
 | `transcriber-app/native/ai-elements-swift/` | `LICENSE`, `NOTICE`, `licenses/*`, `sources/.../resources/NOTICE`, `licenses/*` | Keep byte-identical |
-| `transcriber-app/native/transcriber-native/sources/transcriber-core/qwen3-asr/LICENSE-Apache-2.0` | Apache-2.0 notice | Keep byte-identical |
+| `transcriber-app/native/sources/transcriber-core/qwen3-asr/LICENSE-Apache-2.0` | Apache-2.0 notice | Keep byte-identical |
 | Other tracked licences | `transcriber-app/native/**/LICENSE*`, `NOTICE*`, `resources/licenses/*` | Keep byte-identical |
 
 #### D. Rewrite: docs, catalog and playbook entries
@@ -209,7 +209,7 @@ The repin code in `scripts/fork.sh` is about 240 lines of the 816-line file. The
 | File and line | What it says today | Verdict |
 |---------------|--------------------|---------|
 | `scripts/README.md:26`, `:50` | `fork.sh` shows the upstream base; `repin` refuses; exit 2 is every repin | Rewrite to `status`, `build`, `install` and exit codes without `repin` |
-| `USER-GUIDE.md:75` | A new Transcriber release is taken with `fork.sh repin latest` | Replace with an "upstream is an ideas reference" sentence; no merge command |
+| `USER-GUIDE.md:75` | A new Skilled Transcriber release is taken with `fork.sh repin latest` | Replace with an "upstream is an ideas reference" sentence; no merge command |
 | `references/system-map.md:41` | Build paragraph names `UPSTREAM.json`, `remove` list and `fork.sh repin` | Rewrite: tree is the source, upstream is an ideas reference, base `v0.8.6` noted once |
 | `references/history-and-open-items.md:81-83`, `:123-126`, `:136`, `:146-151`, `:161-163` | History rows about repin and the pin | Keep the rows; append one dated row for this retirement and any settled open item |
 | `transcriber-app/fork/README.md:1-313` | Whole file describes upstream base, `repin`, `markers`, conversion tools, merge procedure, conflicts, upkeep | Rewrite: fork source tree, `features.tsv`, `markers.json`, `settings.json`, commands `status`/`build`/`install`, validators, legal notices, one link to the upstream-ideas note; keep the phase-history rows as history |
@@ -323,7 +323,7 @@ If the operator prefers 074 first, 076 must re-read the inventory's file paths a
 
 ### Decisions
 
-- **2026-12-16, operator decision: "Mixed".** The exclusions list keeps its five paths, and its two comment lines now say only that `convention_check.py` leaves them out. `done-check.sh` no longer requires `exclusions.txt` to be byte-identical to base and keeps the other six conversion files in that check. Its leftover search excludes `changelog/v1.1.4.0.md` and `transcriber-app/native/transcriber-native/tests/transcriber-tests/fork-query-plan-tests.swift`, an old release note and test comments kept unchanged.
+- **2026-12-16, operator decision: "Mixed".** The exclusions list keeps its five paths, and its two comment lines now say only that `convention_check.py` leaves them out. `done-check.sh` no longer requires `exclusions.txt` to be byte-identical to base and keeps the other six conversion files in that check. Its leftover search excludes `changelog/v1.1.4.0.md` and `transcriber-app/native/tests/transcriber-tests/fork-query-plan-tests.swift`, an old release note and test comments kept unchanged.
 <!-- /ANCHOR:questions -->
 
 ---
@@ -358,5 +358,5 @@ If the operator prefers 074 first, 076 must re-read the inventory's file paths a
 | History rows naming repin | `references/history-and-open-items.md:81-83`, `:123-126`, `:136`, `:146-151`, `:161-163` |
 | Legal notices | Root and app `LICENSE`, `NOTICE`, `DCO`, native licence and notice files; all stay |
 
-No screenshot or meeting sample sits in this packet. Every fact above comes from a path, a line or a command in this repository. The packet reads nothing under `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Transcriber`.
+No screenshot or meeting sample sits in this packet. Every fact above comes from a path, a line or a command in this repository. The packet reads nothing under `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber`.
 <!-- /ANCHOR:context -->

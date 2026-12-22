@@ -211,7 +211,7 @@ The operator asked for browser-style zoom of the whole main window with Command 
 ### Implementation
 
 **What changes**:
-- `transcriber-zoom.swift` is new, `transcriber-theme.swift` reads the factor, 88 more source files change, most of them to `rem` sizes, and `app-delegate.swift` adds the View menu items
+- `zoom.swift` is new, `theme.swift` reads the factor, 88 more source files change, most of them to `rem` sizes, and `app-delegate.swift` adds the View menu items
 
 **How to roll back**: `git apply -R scratch/032.patch`, which also removes the design pass
 <!-- /ANCHOR:adr-002-impl -->

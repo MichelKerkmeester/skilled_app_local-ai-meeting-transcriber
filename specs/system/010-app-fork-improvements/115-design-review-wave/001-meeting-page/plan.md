@@ -23,8 +23,8 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/transcriber-native`, targets `TranscriberCore` and `TranscriberNativeApp` |
-| **Design system** | `app/design-system`, `app/transcriber-native/sources/transcriber-native-app/design-system` and `app/design-system/DESIGN.md` created by 011 |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
+| **Design system** | `app/design-system`, `app/native/sources/native-app/design-system` and `app/design-system/DESIGN.md` created by 011 |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice through `gate.sh` with the shared cache |
 | **Branch** | `design-001`, built in its own lane after 011-component-library-and-search-highlight lands |
 | **Sources** | `mockups/project/*.dc.html`, `mockups/DESIGN-NOTES.md` and the five approved board PNGs under `/Users/michelkerkmeester/transcriber-recovery/proposals/astra-2026-12-19/meeting/png/` |

@@ -58,7 +58,7 @@ _memory:
 
 ### Closure in the recC lane (2026-12-18)
 
-All eight proposals are at HEAD under `app/`: the non-timeout hook test configs use 60 s at `app/transcriber-native/tests/transcriber-tests/meeting-hook-runner-tests.swift` with `meetingHookTimeoutSeconds = 5` gone. The dictionary relay seam sits in `app/transcriber-native/sources/transcriber-native-app/dictionary-external-change-relay.swift` with the `Poster` seam at `app/transcriber-native/sources/transcriber-cli/dictionary-command.swift:396-397`. The stdin writer in `app/transcriber-native/sources/transcriber-native-app/meeting-hook-runner.swift:176` uses `.userInitiated`, with the new test at `meeting-hook-runner-tests.swift:371`. The per-tree cache sits at `scripts/fork.sh:44-46` with the same default in `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh:26-37`. The injected VAD clock and timer sit at `app/transcriber-native/sources/transcriber-native-app/streaming-vad-controller.swift:12,22,109,141,151-152` and the speaker tests use `CapturingDistributedCenter` at `app/transcriber-native/tests/transcriber-tests/speaker-cross-process-tests.swift:113`. The count check at `app/transcriber-native/tests/transcriber-tests/feedback-capture-transcript-tests.swift:783-787` is now a non-empty `allSatisfy` guard, and `app/transcriber-native/tests/transcriber-tests/update-failure-guidance-tests.swift:317` holds the single `source(_ file:)` helper. The generated graph metadata and description were regenerated from the current packet docs on 2026-12-18 and `validate.sh --strict` printed `Summary: Errors: 0  Warnings: 0` and `RESULT: PASSED`. The records now agree: T016 is ticked with the passing validator evidence, T015 is unticked as an operator item, and the baseline count is reconciled as 2321 before the change to 2320 after it, a net minus one from two tests added and three deleted.
+All eight proposals are at HEAD under `app/`: the non-timeout hook test configs use 60 s at `app/native/tests/transcriber-tests/meeting-hook-runner-tests.swift` with `meetingHookTimeoutSeconds = 5` gone. The dictionary relay seam sits in `app/native/sources/native-app/dictionary-external-change-relay.swift` with the `Poster` seam at `app/native/sources/transcriber-cli/dictionary-command.swift:396-397`. The stdin writer in `app/native/sources/native-app/meeting-hook-runner.swift:176` uses `.userInitiated`, with the new test at `meeting-hook-runner-tests.swift:371`. The per-tree cache sits at `scripts/fork.sh:44-46` with the same default in `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh:26-37`. The injected VAD clock and timer sit at `app/native/sources/native-app/streaming-vad-controller.swift:12,22,109,141,151-152` and the speaker tests use `CapturingDistributedCenter` at `app/native/tests/transcriber-tests/speaker-cross-process-tests.swift:113`. The count check at `app/native/tests/transcriber-tests/feedback-capture-transcript-tests.swift:783-787` is now a non-empty `allSatisfy` guard, and `app/native/tests/transcriber-tests/update-failure-guidance-tests.swift:317` holds the single `source(_ file:)` helper. The generated graph metadata and description were regenerated from the current packet docs on 2026-12-18 and `validate.sh --strict` printed `Summary: Errors: 0  Warnings: 0` and `RESULT: PASSED`. The records now agree: T016 is ticked with the passing validator evidence, T015 is unticked as an operator item, and the baseline count is reconciled as 2321 before the change to 2320 after it, a net minus one from two tests added and three deleted.
 
 Operator items left unticked:
 
@@ -72,7 +72,7 @@ Operator items left unticked:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-All eight proposals of `scratch/report.md` were implemented except proposal 5, which was dropped with the reason recorded below. The work landed in two commits on fork `origin/main`: `28f1723 test(transcriber): make the gate flaky tests deterministic` (16 files, 711 insertions and 610 deletions) and `3672ef0 fix(transcriber): mark the deliverOnMain work closure escaping` (2 lines in `streaming-vad-controller.swift`). The first focused run failed to compile at 21:36 (`scratch/run-compile-fail.out`), and the compile fix in `3672ef0` cleared it. The logs ran at `head=57b00d0`; `scratch/tree-equivalence.txt` records that `57b00d0` was amended to `3672ef0` for the message only and that tree `f15ef2352f80ae59b5a66c814f5b29a6ba5d123f` is identical.
+All eight proposals of `scratch/report.md` were implemented except proposal 5, which was dropped with the reason recorded below. The work landed in two commits on fork `origin/main`: `28f1723 test(Skilled Transcriber): make the gate flaky tests deterministic` (16 files, 711 insertions and 610 deletions) and `3672ef0 fix(Skilled Transcriber): mark the deliverOnMain work closure escaping` (2 lines in `streaming-vad-controller.swift`). The first focused run failed to compile at 21:36 (`scratch/run-compile-fail.out`), and the compile fix in `3672ef0` cleared it. The logs ran at `head=57b00d0`; `scratch/tree-equivalence.txt` records that `57b00d0` was amended to `3672ef0` for the message only and that tree `f15ef2352f80ae59b5a66c814f5b29a6ba5d123f` is identical.
 
 ### Proposals 1 to 8
 
@@ -97,20 +97,20 @@ Baseline before the change: 2321 tests in 213 suites at the previous landings (`
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/dictionary-external-change-relay.swift` | Modified | Relay subscription seam |
-| `transcriber-app/native/transcriber-native/sources/transcriber-cli/dictionary-command.swift` | Modified | `live(through:)` Poster seam |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-hook-runner.swift` | Modified | Stdin write at `.userInitiated`, still asynchronous |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/streaming-vad-controller.swift` | Modified | Injected clock, timer and main executor; escape fix in `3672ef0` |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/dictionary-cli-write-tests.swift` | Modified | Deleted `liveEnvironmentPostsTheRelayNotice` |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/dictionary-external-change-tests.swift` | Modified | Synchronous relay tests, Poster seam test, deleted startup tripwire |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/feedback-capture-transcript-tests.swift` | Modified | Dropped count check, non-empty `allSatisfy` guard |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/meeting-hook-runner-tests.swift` | Modified | 60 s non-timeout configs, new stdin priority test |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/meeting-recording-writer-tests.swift` | Modified | Deleted source-order check |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/models-tests.swift` | Modified | Deleted `DictationStateTests` |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/transcriber-zoom-tests.swift` | Modified | Kept persisted key, removed in-process notification name |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-cross-process-tests.swift` | Modified | Capturing center and single opt-in live test |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/streaming-vad-controller-tests.swift` | Modified | Fake clock and manual timer |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/update-failure-guidance-tests.swift` | Modified | One `source(_ file:)` helper |
+| `transcriber-app/native/sources/native-app/dictionary-external-change-relay.swift` | Modified | Relay subscription seam |
+| `transcriber-app/native/sources/transcriber-cli/dictionary-command.swift` | Modified | `live(through:)` Poster seam |
+| `transcriber-app/native/sources/native-app/meeting-hook-runner.swift` | Modified | Stdin write at `.userInitiated`, still asynchronous |
+| `transcriber-app/native/sources/native-app/streaming-vad-controller.swift` | Modified | Injected clock, timer and main executor; escape fix in `3672ef0` |
+| `transcriber-app/native/tests/transcriber-tests/dictionary-cli-write-tests.swift` | Modified | Deleted `liveEnvironmentPostsTheRelayNotice` |
+| `transcriber-app/native/tests/transcriber-tests/dictionary-external-change-tests.swift` | Modified | Synchronous relay tests, Poster seam test, deleted startup tripwire |
+| `transcriber-app/native/tests/transcriber-tests/feedback-capture-transcript-tests.swift` | Modified | Dropped count check, non-empty `allSatisfy` guard |
+| `transcriber-app/native/tests/transcriber-tests/meeting-hook-runner-tests.swift` | Modified | 60 s non-timeout configs, new stdin priority test |
+| `transcriber-app/native/tests/transcriber-tests/meeting-recording-writer-tests.swift` | Modified | Deleted source-order check |
+| `transcriber-app/native/tests/transcriber-tests/models-tests.swift` | Modified | Deleted `DictationStateTests` |
+| `transcriber-app/native/tests/transcriber-tests/zoom-tests.swift` | Modified | Kept persisted key, removed in-process notification name |
+| `transcriber-app/native/tests/transcriber-tests/speaker-cross-process-tests.swift` | Modified | Capturing center and single opt-in live test |
+| `transcriber-app/native/tests/transcriber-tests/streaming-vad-controller-tests.swift` | Modified | Fake clock and manual timer |
+| `transcriber-app/native/tests/transcriber-tests/update-failure-guidance-tests.swift` | Modified | One `source(_ file:)` helper |
 | `scripts/fork.sh` | Modified | Per-tree cache with `TRANSCRIBER_FORK_CACHE` override |
 | `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` | Modified | Same per-tree cache default and override |
 | `transcriber-app/fork/README.md` | Modified | Review P2 item 2: per-tree cache default and override in build docs, inline gate command and table |
@@ -136,8 +136,8 @@ The review in `scratch/review.md` returned LAND with P0 none and P1 none. Its th
 | Decision | Why |
 |----------|-----|
 | Drop proposal 5 (second serial test run) | Proposals 1, 2, 6 and 7 remove the wall-clock, bus and timer waits it covered; a second run would add about 15 s with no flaky suite left to isolate, and both final gates passed on the first try (`scratch/worker-report.md` T008, `scratch/review.md`) |
-| Accept the `startBuildsTheRelay` tripwire | `start()` builds status bar, preferences and history windows, arms hotkeys and touches real support and audio state, so a unit test cannot observe it without a `makeDictionaryRelay` factory in `transcriber-controller.swift`, which is not in Files to Change. Production wiring stays at `transcriber-controller.swift:1371-1374` and is covered by review (`scratch/worker-report.md` T011, allowed by `spec.md` section 4) |
-| Keep `DictionaryChanges.crossProcessDidChange.rawValue == "com.transcriber.dictionaryChanged"` | Cross-process contract; moved under `noticeIsPostedForImmediateDelivery` |
+| Accept the `startBuildsTheRelay` tripwire | `start()` builds status bar, preferences and history windows, arms hotkeys and touches real support and audio state, so a unit test cannot observe it without a `makeDictionaryRelay` factory in `controller.swift`, which is not in Files to Change. Production wiring stays at `controller.swift:1371-1374` and is covered by review (`scratch/worker-report.md` T011, allowed by `spec.md` section 4) |
+| Keep `DictionaryChanges.crossProcessDidChange.rawValue == "com.skilled.transcriber.dictionaryChanged"` | Cross-process contract; moved under `noticeIsPostedForImmediateDelivery` |
 | Keep `TranscriberZoom.preferenceKey == "dashboard.zoom.v1"` | Persisted UserDefaults contract |
 | Delete `TranscriberZoom.didChangeNotification.rawValue == "TranscriberZoomDidChange"` | In-process NotificationCenter name only, not persisted and not cross-process |
 | Delete `DictationState` raw values with `DictationStateTests.rawValues` | Transient in-memory app state with no UserDefaults, disk, database or CLI encoding; the separate idle-state behavioral test in `qol-tests.swift` remains |

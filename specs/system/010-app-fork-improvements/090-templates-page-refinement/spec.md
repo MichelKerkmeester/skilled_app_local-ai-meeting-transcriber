@@ -53,7 +53,7 @@ Put the operator's templates first, name each block for what it does with one li
 ### Measured Behavior
 
 ```text
-$ git show 51f7b1a2:app/transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift | grep -n 'hasPrefix("## ")\|TranscriberListSectionHeader(title:\|transcriberPage(wide: true)'
+$ git show 51f7b1a2:app/native/sources/native-app/meeting-templates-view.swift | grep -n 'hasPrefix("## ")\|TranscriberListSectionHeader(title:\|transcriberPage(wide: true)'
 181:            guard trimmed.hasPrefix("## ") else { return nil }
 475:            .transcriberPage(wide: true)
 608:                TranscriberListSectionHeader(title: "Starters")
@@ -97,14 +97,14 @@ At the base the heading helper reads `## ` only, the page centres in the wide ca
 
 | File | Change |
 |------|--------|
-| `app/transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift` | List order and note, Fallback tag, page alignment, the guided editor, chips, heading helper, outline preview, starter callouts, icon popover, Start from a starter on the Menu panel, and the pure helpers in `MeetingTemplatesPageLogic` |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-form-parts.swift` | New: `TranscriberFormSectionHeader`, `TranscriberCallout`, `TranscriberTagGroup`, `TranscriberInsertTag`, `TranscriberPopoverTitle` |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-item-context-menu.swift` | New `TranscriberMenuButton`, the Menu panel opened from a primary click |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | New `editorColumnMaxWidth` token, 760 points through `rem` |
-| `app/transcriber-native/tests/transcriber-tests/meeting-templates-guided-stack-tests.swift` | New `MeetingTemplatesGuidedStackTests` |
-| `app/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | New `57g` screen and `form-parts` gallery, updated 57 descriptions |
+| `app/native/sources/native-app/meeting-templates-view.swift` | List order and note, Fallback tag, page alignment, the guided editor, chips, heading helper, outline preview, starter callouts, icon popover, Start from a starter on the Menu panel, and the pure helpers in `MeetingTemplatesPageLogic` |
+| `app/native/sources/native-app/form-parts.swift` | New: `TranscriberFormSectionHeader`, `TranscriberCallout`, `TranscriberTagGroup`, `TranscriberInsertTag`, `TranscriberPopoverTitle` |
+| `app/native/sources/native-app/item-context-menu.swift` | New `TranscriberMenuButton`, the Menu panel opened from a primary click |
+| `app/native/sources/native-app/design-system/tokens/theme.swift` | New `editorColumnMaxWidth` token, 760 points through `rem` |
+| `app/native/tests/transcriber-tests/meeting-templates-guided-stack-tests.swift` | New `MeetingTemplatesGuidedStackTests` |
+| `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | New `57g` screen and `form-parts` gallery, updated 57 descriptions |
 | `scripts/fork.sh` | `MeetingTemplatesGuidedStackTests` in `TEST_FILTERS` |
-| `app/design-system/README.md`, `transcriber-design-system.html`, `styles/mapping.md` | The Guided Form entry |
+| `app/design-system/README.md`, `design-system.html`, `styles/mapping.md` | The Guided Form entry |
 | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/changelog/v0.1.1.0.md`, `references/templates-and-vocabulary.md` | Docs aligned with the page |
 | `app/assets/screenshots/` | Templates renders, the new `57g` screen and `form-parts` gallery |
 <!-- /ANCHOR:scope -->

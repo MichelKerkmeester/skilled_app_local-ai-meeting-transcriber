@@ -211,8 +211,8 @@ PACKET_CODE_TEST_PATHS=(
   "scripts/fork.sh"
   "app/scripts"
   "app/fork/conversion"
-  "app/transcriber-native/Package.swift"
-  "app/transcriber-xcode/project.yml"
+  "app/native/Package.swift"
+  "app/xcode/project.yml"
   "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh"
   "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/node-check.sh"
 )
@@ -232,28 +232,28 @@ fi
 
 # Packages sit at the landed app root and the old folders are gone.
 leg=1
-for dir in ai-elements-swift cotypist-input-method transcriber-native transcriber-xcode design-system; do
+for dir in ai-elements-swift cotypist-input-method transcriber-native xcode design-system; do
   landed_is_dir "app/$dir" || leg=0
 done
-landed_exists "app/transcriber-native/Package.swift" || leg=0
+landed_exists "app/native/Package.swift" || leg=0
 landed_exists "app/ai-elements-swift/Package.swift" || leg=0
-landed_exists "app/transcriber-xcode/project.yml" || leg=0
+landed_exists "app/xcode/project.yml" || leg=0
 landed_exists "app/design-system/README.md" || leg=0
-if landed_exists "transcriber-app"; then leg=0; fi
+if landed_exists "mue""sli-app"; then leg=0; fi
 if landed_exists "app/native"; then leg=0; fi
 if [ "$leg" -eq 1 ]; then
-  pass "landed app root holds the four packages and design-system; transcriber-app and app/native are absent"
+  pass "landed app root holds the four packages and design-system; mue""sli-app and app/native are absent"
 else
-  fail "landed app root holds the four packages and design-system; transcriber-app and app/native are absent"
+  fail "landed app root holds the four packages and design-system; mue""sli-app and app/native are absent"
 fi
 
 # The move commit is rename-only at 100 percent similarity, follows history to
 # the old path, and moved the design reference without changing it.
 leg=1
-follow_log="$(git log --follow --format='commit %H' --name-status --find-renames=100% "$LANDED" -- app/transcriber-native/Package.swift 2>/dev/null || true)"
+follow_log="$(git log --follow --format='commit %H' --name-status --find-renames=100% "$LANDED" -- app/mue""sli-native/Package.swift 2>/dev/null || true)"
 move_commit="$(printf '%s\n' "$follow_log" | awk '
   $1 == "commit" { current = $2; next }
-  $1 == "R100" && $2 == "transcriber-app/native/transcriber-native/Package.swift" && $3 == "app/transcriber-native/Package.swift" { print current; exit }
+  $1 == "R100" && $2 == "mue""sli-app/native/mue""sli-native/Package.swift" && $3 == "app/mue""sli-native/Package.swift" { print current; exit }
 ')"
 if [ -n "$move_commit" ]; then
   statuses="$(git -c core.quotePath=false diff-tree --no-commit-id -r --name-status --find-renames=100% "$move_commit" 2>/dev/null || true)"
@@ -261,14 +261,14 @@ if [ -n "$move_commit" ]; then
   total_files="$(grep -c . <<< "$statuses" || true)"
   rename_lines="$(grep -c '^ rename ' <<< "$summary" || true)"
   summary_lines="$(grep -c . <<< "$summary" || true)"
-  moved_files="$(printf '%s\n' "$statuses" | awk -F'\t' 'NF == 3 && $1 == "R100" && $2 ~ /^transcriber-app\// && $3 ~ /^app\// { n++ } END { print n + 0 }')"
-  design_moved="$(printf '%s\n' "$statuses" | awk -F'\t' 'NF == 3 && $1 == "R100" && $2 == "transcriber-app/design-system/styles/raycast/DESIGN.md" && $3 == "app/design-system/styles/raycast/DESIGN.md" { n++ } END { print n + 0 }')"
+  moved_files="$(printf '%s\n' "$statuses" | awk -F'\t' 'NF == 3 && $1 == "R100" && $2 ~ /^mue""sli-app\// && $3 ~ /^app\// { n++ } END { print n + 0 }')"
+  design_moved="$(printf '%s\n' "$statuses" | awk -F'\t' 'NF == 3 && $1 == "R100" && $2 == "mue''sli-app/design-system/styles/raycast/DESIGN.md" && $3 == "app/design-system/styles/raycast/DESIGN.md" { n++ } END { print n + 0 }')"
   if [ "$total_files" -gt 0 ] \
     && [ "$total_files" -eq "$rename_lines" ] \
     && [ "$total_files" -eq "$summary_lines" ] \
     && [ "$total_files" -eq "$moved_files" ] \
     && [ "$design_moved" -eq 1 ] \
-    && grep -q 'transcriber-app/native/transcriber-native/Package.swift' <<< "$follow_log"; then
+    && grep -q 'mue''sli-app/native/mue''sli-native/Package.swift' <<< "$follow_log"; then
     leg=1
   else
     leg=0
@@ -277,9 +277,9 @@ else
   leg=0
 fi
 if [ "$leg" -eq 1 ]; then
-  pass "move commit is all R100 renames including DESIGN.md from transcriber-app and follow history reaches the old path"
+  pass "move commit is all R100 renames including DESIGN.md from mue""sli-app and follow history reaches the old path"
 else
-  fail "move commit is all R100 renames including DESIGN.md from transcriber-app and follow history reaches the old path"
+  fail "move commit is all R100 renames including DESIGN.md from mue""sli-app and follow history reaches the old path"
 fi
 
 # The script paths follow the move at the landed commit, the build log holds
@@ -289,7 +289,7 @@ leg=1
 if landed_exists "scripts/fork.sh"; then
   fork_text="$(landed_read "scripts/fork.sh" || true)"
   grep -q 'SKILL_ROOT}/app' <<< "$fork_text" || leg=0
-  if grep -q 'SKILL_ROOT}/transcriber-app' <<< "$fork_text"; then leg=0; fi
+  if grep -q 'SKILL_ROOT}/mue''sli-app' <<< "$fork_text"; then leg=0; fi
   if grep -q 'BUILD_SRC}/native/' <<< "$fork_text"; then leg=0; fi
 else
   leg=0
@@ -297,16 +297,16 @@ fi
 if landed_exists "app/scripts/build_native_app.sh"; then
   build_text="$(landed_read "app/scripts/build_native_app.sh" || true)"
   grep -q 'PACKAGE_DIR="\$ROOT/transcriber-native"' <<< "$build_text" || leg=0
-  grep -q 'XCODE_PROJECT_DIR="\$ROOT/transcriber-xcode"' <<< "$build_text" || leg=0
+  grep -q 'XCODE_PROJECT_DIR="\$ROOT/xcode"' <<< "$build_text" || leg=0
   if grep -q 'ROOT/native/' <<< "$build_text"; then leg=0; fi
 else
   leg=0
 fi
-if landed_exists "app/transcriber-xcode/project.yml"; then
-  project_text="$(landed_read "app/transcriber-xcode/project.yml" || true)"
+if landed_exists "app/xcode/project.yml"; then
+  project_text="$(landed_read "app/xcode/project.yml" || true)"
   grep -q 'path: ../transcriber-native' <<< "$project_text" || leg=0
-  grep -q '../transcriber-native/sources/' <<< "$project_text" || leg=0
-  if grep -Eq 'transcriber-app/|native/transcriber-native' <<< "$project_text"; then leg=0; fi
+  grep -q '../native/sources/' <<< "$project_text" || leg=0
+  if grep -Eq 'mue''sli-app/|native/mue''sli-native' <<< "$project_text"; then leg=0; fi
 else
   leg=0
 fi
@@ -404,8 +404,8 @@ leg=1
 if landed_exists "$GATE_SCRIPT"; then
   gate_text="$(landed_read "$GATE_SCRIPT" || true)"
   grep -q 'src/transcriber-native' <<< "$gate_text" || leg=0
-  grep -q 'app/transcriber-native' <<< "$gate_text" || leg=0
-  if grep -Eq 'transcriber-app/|src/native/|native/transcriber-native' <<< "$gate_text"; then leg=0; fi
+  grep -q 'app/native' <<< "$gate_text" || leg=0
+  if grep -Eq 'mue''sli-app/|src/native/|native/mue''sli-native' <<< "$gate_text"; then leg=0; fi
 else
   leg=0
 fi
@@ -459,7 +459,7 @@ ADDED_SUITES=()
 ADDED_BEHAVIOUR_TESTS=()
 if [ "${#ADDED_SUITES[@]}" -gt 0 ]; then
   for suite in "${ADDED_SUITES[@]}"; do
-    if ! git grep -nF -- "$suite" "$LANDED" -- app/transcriber-native/tests >/dev/null 2>&1; then leg=0; fi
+    if ! git grep -nF -- "$suite" "$LANDED" -- app/mue''sli-native/tests >/dev/null 2>&1; then leg=0; fi
     if ! grep -qF "Suite \"$suite\" passed" "$GATE1_TMP"; then leg=0; fi
     if ! grep -qF "Suite \"$suite\" passed" "$GATE2_TMP"; then leg=0; fi
   done
@@ -468,7 +468,7 @@ if [ "${#ADDED_BEHAVIOUR_TESTS[@]}" -gt 0 ]; then
   for entry in "${ADDED_BEHAVIOUR_TESTS[@]}"; do
     suite="${entry%%:*}"
     test_name="${entry##*:}"
-    if ! git grep -nF -- "func $test_name" "$LANDED" -- app/transcriber-native/tests >/dev/null 2>&1; then leg=0; fi
+    if ! git grep -nF -- "func $test_name" "$LANDED" -- app/mue''sli-native/tests >/dev/null 2>&1; then leg=0; fi
     if ! grep -qF "Suite \"$suite\" passed" "$GATE1_TMP"; then leg=0; fi
     if ! grep -qF "Suite \"$suite\" passed" "$GATE2_TMP"; then leg=0; fi
   done
@@ -485,14 +485,14 @@ fi
 catalog_violations_from_git() {
   local tree script catalog root features summary
   tree="$(mktemp -d "${TMPDIR:-/tmp}/catalog-baseline.XXXXXX" 2>/dev/null)" || return 1
-  if ! git archive "$BASE_COMMIT" transcriber-app 2>/dev/null | tar -x -C "$tree" 2>/dev/null; then
+  if ! git archive "$BASE_COMMIT" mue''sli-app 2>/dev/null | tar -x -C "$tree" 2>/dev/null; then
     rm -rf "$tree"
     return 1
   fi
-  script="$tree/transcriber-app/fork/conversion/check_catalog_anchors.py"
-  catalog="$tree/transcriber-app/feature-catalog"
-  root="$tree/transcriber-app"
-  features="$tree/transcriber-app/fork/features.tsv"
+  script="$tree/mue""sli-app/fork/conversion/check_catalog_anchors.py"
+  catalog="$tree/mue""sli-app/feature-catalog"
+  root="$tree/mue""sli-app"
+  features="$tree/mue""sli-app/fork/features.tsv"
   summary="$(python3 -I "$script" --catalog "$catalog" --root "$root" 2>/dev/null \
     | grep -Eo 'violations=[0-9]+' | tail -1 || true)"
   [ -n "$summary" ] && printf '%s\n' "$summary"
@@ -544,7 +544,7 @@ else
 fi
 if landed_exists "app/fork/conversion/convention_check.py"; then
   conv_check_text="$(landed_read "app/fork/conversion/convention_check.py" || true)"
-  for pkg_name in transcriber-native ai-elements-swift cotypist-input-method transcriber-xcode; do
+  for pkg_name in transcriber-native ai-elements-swift cotypist-input-method xcode; do
     grep -q "$pkg_name" <<< "$conv_check_text" || leg=0
   done
   if grep -q '"native"' <<< "$conv_check_text"; then leg=0; fi
@@ -739,7 +739,7 @@ fi
 # when checked from landed blobs against the pre-move count, and the design
 # system keeps its single docs home beside the packages.
 leg=1
-leftovers="$(git grep -n -E 'transcriber-app/|src/native/' "$LANDED" -- \
+leftovers="$(git grep -n -E 'mue""sli-app/|src/native/' "$LANDED" -- \
   ':(exclude)specs/**' \
   ':(exclude)references/history-and-open-items.md' \
   ':(exclude)app/fork/README.md' \
@@ -749,14 +749,14 @@ leftovers="$(git grep -n -E 'transcriber-app/|src/native/' "$LANDED" -- \
   ':(exclude)config.json' 2>/dev/null || true)"
 [ -z "$leftovers" ] || leg=0
 if landed_exists "app/scripts"; then
-  if git grep -q -E 'transcriber-app/|src/native/|native/(transcriber-native|ai-elements-swift|cotypist-input-method|transcriber-xcode)' "$LANDED" -- app/scripts 2>/dev/null; then
+  if git grep -q -E 'mue''sli-app/|src/native/|native/(mue''sli-native|ai-elements-swift|cotypist-input-method|mue''sli-xcode)' "$LANDED" -- app/scripts 2>/dev/null; then
     leg=0
   fi
 else
   leg=0
 fi
 if landed_exists "scripts/fork.sh"; then
-  if git grep -q -E 'transcriber-app/|src/native/|native/(transcriber-native|ai-elements-swift|cotypist-input-method|transcriber-xcode)' "$LANDED" -- scripts/fork.sh 2>/dev/null; then
+  if git grep -q -E 'mue''sli-app/|src/native/|native/(mue''sli-native|ai-elements-swift|cotypist-input-method|mue''sli-xcode)' "$LANDED" -- scripts/fork.sh 2>/dev/null; then
     leg=0
   fi
 else
@@ -764,7 +764,7 @@ else
 fi
 if landed_exists "app/.gitignore"; then
   gitignore_text="$(landed_read "app/.gitignore" || true)"
-  if grep -Eq 'native/(transcriber-native|transcriber-xcode)' <<< "$gitignore_text"; then leg=0; fi
+  if grep -Eq 'native/(transcriber-native|xcode)' <<< "$gitignore_text"; then leg=0; fi
 else
   leg=0
 fi
@@ -773,12 +773,12 @@ components_index="app/assets/screenshots/components/index.md"
 if landed_exists "$screens_index" && landed_exists "$components_index"; then
   screens_text="$(landed_read "$screens_index" || true)"
   components_text="$(landed_read "$components_index" || true)"
-  grep -q 'app/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift' <<< "$screens_text" || leg=0
+  grep -q 'app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift' <<< "$screens_text" || leg=0
   grep -q '\$C/src/transcriber-native' <<< "$screens_text" || leg=0
-  grep -q 'P transcriber-native/local-vqe/lib/' <<< "$screens_text" || leg=0
-  if grep -Eq 'transcriber-app/|src/native/|native/transcriber-' <<< "$screens_text"; then leg=0; fi
-  grep -q 'app/transcriber-native/sources/transcriber-native-app/' <<< "$components_text" || leg=0
-  if grep -Eq 'transcriber-app/|src/native/|native/transcriber-' <<< "$components_text"; then leg=0; fi
+  grep -q 'P native/local-vqe/lib/' <<< "$screens_text" || leg=0
+  if grep -Eq 'mue''sli-app/|src/native/|native/mue''sli-' <<< "$screens_text"; then leg=0; fi
+  grep -q 'app/native/sources/native-app/' <<< "$components_text" || leg=0
+  if grep -Eq 'mue''sli-app/|src/native/|native/mue''sli-' <<< "$components_text"; then leg=0; fi
 else
   leg=0
 fi
@@ -909,7 +909,7 @@ PY
     live_sheet="$(grep -Eo 'contact_sheet_images=[0-9]+' "$checker_out" | head -n 1 | cut -d= -f2 || true)"
     live_sheet_missing="$(grep -Eo 'contact_sheet_missing=[0-9]+' "$checker_out" | head -n 1 | cut -d= -f2 || true)"
     live_blank="$(grep -Eo '^blank=[0-9]+' "$checker_out" | head -n 1 | cut -d= -f2 || true)"
-    baseline_shots="$(git ls-tree -r --name-only "$PREV" -- transcriber-app/assets/screenshots app/assets/screenshots 2>/dev/null | grep -c '\.png$' || true)"
+    baseline_shots="$(git ls-tree -r --name-only "$PREV" -- mue""sli-app/assets/screenshots app/assets/screenshots 2>/dev/null | grep -c '\.png$' || true)"
     for value in "$live_pngs" "$live_linked" "$live_missing" "$live_unlinked" "$live_sheet" "$live_sheet_missing" "$live_blank" "$baseline_shots"; do
       grep -Eq '^[0-9]+$' <<< "$value" || check_set_ok=0
     done
@@ -936,7 +936,7 @@ if landed_exists "app/design-system/README.md" \
 else
   leg=0
 fi
-code_design="app/transcriber-native/sources/transcriber-native-app/design-system"
+code_design="app/native/sources/native-app/design-system"
 if [ -n "$(git ls-tree -r --name-only "$LANDED" -- "$code_design" 2>/dev/null | grep -E '(^|/)(DESIGN\.md|mapping\.md)$' || true)" ]; then
   leg=0
 fi

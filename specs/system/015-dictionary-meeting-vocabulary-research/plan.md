@@ -20,7 +20,7 @@ contextType: "general"
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Swift 6, the `TranscriberCore` and `TranscriberNativeApp` targets of `transcriber-app/native/TranscriberNative` |
+| **Language/Stack** | Swift 6, the `TranscriberCore` and `TranscriberApp` targets of `transcriber-app/native/TranscriberNative` |
 | **Framework** | Swift Testing, run through the gate list of `scripts/fork.sh` |
 | **Storage** | None new. Optional fields on a dictionary entry only, and only in C14, C15 and C17 |
 | **Testing** | Two inline corpora with a per-class report, unit tests per change and the whole gate list |
@@ -62,17 +62,17 @@ Corpus-gated small changes.
 
 ### Key Components
 - **`CustomWordMatcher`** in `S/TranscriberCore/CustomWordMatcher.swift`: the match step. Without the rewrite it replaces whole tokens. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift:141-182]
-- **`MeetingVocabulary`** in `S/TranscriberNativeApp/MeetingVocabulary.swift`: the per-line wrapper for meetings. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingVocabulary.swift:26-42]
+- **`MeetingVocabulary`** in `S/TranscriberApp/MeetingVocabulary.swift`: the per-line wrapper for meetings. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingVocabulary.swift:26-42]
 - **`CustomWordDictionaryCodec`** in `S/TranscriberCore/CustomWordDictionary.swift`: import, export and merge. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordDictionary.swift:121-194]
 - **Two corpus suites**, new. Without them no change to the matcher can be told from a regression, because the 73 existing tests cover none of the weak points.
 
 `S/` is `transcriber-app/native/TranscriberNative/Sources/` and `T/` is `transcriber-app/native/TranscriberNative/Tests/TranscriberTests/`. Line numbers are those of commit `dce2325`.
 
 ### Data Flow
-Text reaches the matcher from five places: dictation, live captions, the saved transcript, an audio import and a re-transcription, plus the command line tool. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriptionRuntime.swift:2007] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriberController.swift:9088] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingSession.swift:1035] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/AudioFileImportController.swift:218] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriberController.swift:7207] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCLI/TranscribeCommand.swift:339] All of them call `CustomWordMatcher.apply(text:customWords:)`, so a fix in the matcher reaches every path and the public signature stays as it is.
+Text reaches the matcher from five places: dictation, live captions, the saved transcript, an audio import and a re-transcription, plus the command line tool. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriptionRuntime.swift:2007] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift:9088] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSession.swift:1035] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberApp/AudioFileImportController.swift:218] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift:7207] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCLI/TranscribeCommand.swift:339] All of them call `CustomWordMatcher.apply(text:customWords:)`, so a fix in the matcher reaches every path and the public signature stays as it is.
 
 ### Invented Words
-Tests, briefs and documents use these and no others: `Zorvanta`, `Sorvanta`, `Bekkerhuis`, `Halvern`, `Q-Lenko`, `Mira`, `Bex`, `Öla`, `Marvelijn`, `Tolvaren`, `Quistgaarde`, `Nemvork`, `Dralingen`, `transcriber`, `museli`, `kubernetes` and the domain `halvern.example`.
+Tests, briefs and documents use these and no others: `Zorvanta`, `Sorvanta`, `Bekkerhuis`, `Halvern`, `Q-Lenko`, `Mira`, `Bex`, `Öla`, `Marvelijn`, `Tolvaren`, `Quistgaarde`, `Nemvork`, `Dralingen`, `Skilled Transcriber`, `museli`, `kubernetes` and the domain `halvern.example`.
 
 ### Change Catalog
 
@@ -98,7 +98,7 @@ Each change is one commit. "Field" says whether it adds an optional dictionary f
 #### Group 2, low-risk fixes
 
 **C03 Whitespace-safe tokens.**
-- Files: `CustomWordMatcher.apply` and its join. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift:110] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift:121-125] `MeetingVocabulary.apply`. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingVocabulary.swift:32-41]
+- Files: `CustomWordMatcher.apply` and its join. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift:110] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift:121-125] `MeetingVocabulary.apply`. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingVocabulary.swift:32-41]
 - Before: the text is split on single spaces. `- call Zorvanta`, a line break, `we ship friday` becomes `- call Zorvanta ship friday`. A delete leaves two spaces. A replacement that holds a line break adds a transcript line with no timestamp. After: any run of whitespace separates tokens and is written back unchanged, a delete removes one neighbouring space, and on the meeting path a line break inside a replacement is written as a space.
 - Tests: corpus class `whitespace` and `delete`. A unit test for a tab and for a line break.
 - Fails when: the split goes back to `components(separatedBy: " ")`.
@@ -119,7 +119,7 @@ Each change is one commit. "Field" says whether it adds an optional dictionary f
 - Risk: low. Rollback: revert. Field: none. The file format does not change.
 
 **C06 Recovery applies the dictionary.**
-- Files: the two recovery functions gain a text transform that defaults to no change. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/DictationStore.swift:4063-4110] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/DictationStore.swift:4425-4464] The call site passes `MeetingVocabulary.apply`. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriberController.swift:2121]
+- Files: the two recovery functions gain a text transform that defaults to no change. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/DictationStore.swift:4063-4110] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/DictationStore.swift:4425-4464] The call site passes `MeetingVocabulary.apply`. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift:2121]
 - Before: a meeting recovered after a crash holds raw text. A resumed recovery joins a replaced first part to a raw second part. After: checkpoint text passes through the dictionary before it is written. In a resumed recovery only the checkpoint part is transformed. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/DictationStore.swift:4431] The first part was replaced when the meeting first stopped, and a second pass would double an expansion.
 - Tests: a unit test on a store in a temporary folder with invented checkpoint rows, for both functions.
 - Fails when: the transform is applied to the joined text.
@@ -141,7 +141,7 @@ Each change is one commit. "Field" says whether it adds an optional dictionary f
 #### Group 3, the matcher rewrite
 
 **C09 Compare without accents.**
-- Files: entry and candidate normalisation. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift:93-96] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift:154] The fold helper moves from the app target to the core module so both use one. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/DictionaryBrowser.swift:91-93]
+- Files: entry and candidate normalisation. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift:93-96] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift:154] The fold helper moves from the app target to the core module so both use one. [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryBrowser.swift:91-93]
 - Before: entry `Öla` leaves `Ola zei` unchanged at score 0.7778. After: both sides are folded before the compare, so it is an exact match and the output is `Öla zei`.
 - Tests: corpus class `accent`, with a row where two entries differ only by an accent and dictionary order decides.
 - Fails when: only one side is folded.
@@ -165,11 +165,11 @@ Each change is one commit. "Field" says whether it adds an optional dictionary f
 
 | Change | Question | What it would do | Files | Field |
 |---|---|---|---|---|
-| C12 One dictionary per meeting | Q7 | The saved pass reads the dictionary through a provider at stop time, like the notes provider | [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingSession.swift:1035] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriberController.swift:9035-9040] | none |
-| C13 A record of what was replaced | Q3 | The matcher returns each replacement with the original text, the entry and the score. A file per meeting lists them and is removed with the meeting | [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift:134-137] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriberController.swift:10520-10533] | none |
-| C14 Model-side help | Q8 | Whisper: the prompt reaches the live preview and an optional flag orders the terms. Parakeet: a trial of the FluidAudio rescoring step | [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/WhisperCppBackend.swift:185-194] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingVocabulary.swift:54-68] | `priority`, optional |
+| C12 One dictionary per meeting | Q7 | The saved pass reads the dictionary through a provider at stop time, like the notes provider | [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSession.swift:1035] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift:9035-9040] | none |
+| C13 A record of what was replaced | Q3 | The matcher returns each replacement with the original text, the entry and the score. A file per meeting lists them and is removed with the meeting | [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift:134-137] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift:10520-10533] | none |
+| C14 Model-side help | Q8 | Whisper: the prompt reaches the live preview and an optional flag orders the terms. Parakeet: a trial of the FluidAudio rescoring step | [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberApp/WhisperCppBackend.swift:185-194] [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingVocabulary.swift:54-68] | `priority`, optional |
 | C15 Aliases | Q5 | One entry holds several spellings | [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordDictionary.swift:121-131] | `aliases`, optional |
-| C16 Re-render captions | Q4 | The last caption line is rebuilt from raw text when a new segment arrives | [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriberController.swift:9052-9095] | none |
+| C16 Re-render captions | Q4 | The last caption line is rebuilt from raw text when a new segment arrives | [SOURCE: transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift:9052-9095] | none |
 | C17 A language field | Q6 | An entry applies only to lines of its language | the four meeting call sites of the Data Flow | `language`, optional |
 
 None of the six is planned in detail. Each gets its own tasks once its question is answered, and C13, C15 and C17 start from the corpus numbers after C11.
@@ -231,7 +231,7 @@ Executors, each with the command form its own skill file gives:
 3. The files it may write, as an exact list. Every other path is read-only.
 4. The files and symbols to read, with paths.
 5. The invented word list and the rule that no other name, no meeting text and no email address may appear.
-6. What is forbidden: `git commit`, `git push`, any branch or stash command, any install, `fork.sh build`, `fork.sh install`, running Transcriber or `transcriber-cli`, and reading `meeting-notes/`, `local-settings.json`, `config.json` or the Transcriber support folder.
+6. What is forbidden: `git commit`, `git push`, any branch or stash command, any install, `fork.sh build`, `fork.sh install`, running Skilled Transcriber or `transcriber-cli`, and reading `meeting-notes/`, `local-settings.json`, `config.json` or the Skilled Transcriber support folder.
 7. The comment rule: a comment says why the code is so. It never names a packet, a phase, a requirement or a task.
 8. The fork model in force and the conventions file to follow.
 9. The shape of the return: the changed paths, the test command it ran with the last lines of output and the exit status, a `file:line` for every claim and a list of doubts.

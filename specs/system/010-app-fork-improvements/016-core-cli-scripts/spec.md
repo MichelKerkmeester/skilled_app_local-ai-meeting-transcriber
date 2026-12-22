@@ -35,9 +35,9 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 16** of the Transcriber app fork improvements specification. It converts the core library, the CLI, the app shell, the icon library, the C and Objective-C bridges and the build scripts to the sk-code conventions for headers, sections and comments. It edits the tree, which is the source since phase 014, and lands as one commit. It changes comments and blank lines only.
+This is **Phase 16** of the Skilled Transcriber app fork improvements specification. It converts the core library, the CLI, the app shell, the icon library, the C and Objective-C bridges and the build scripts to the sk-code conventions for headers, sections and comments. It edits the tree, which is the source since phase 014, and lands as one commit. It changes comments and blank lines only.
 
-**Scope Boundary**: The 170 files matched by `native/TranscriberNative/Sources/TranscriberCore/**`, `Sources/TranscriberCLI/**`, `Sources/TranscriberNativeAppShell/**`, `Sources/AudioGraphExceptionBridge/**`, `Sources/LocalVQEBridge/**`, `native/TranscriberNative/Package.swift`, `native/AIElementsSwift/**` without its tests, `native/CotypistInputMethod/**` and `scripts/**`, 35,292 lines. Shell and Python scripts get the header and divider lines as pure insertions. No existing script line changes, no `set -euo pipefail` is added and no docstring is added, because each of those can change what a script does. `Package.swift` keeps `// swift-tools-version: 5.9` as its first line. Vendored and generated files are out, by the exclusion list of phase 013. No file is renamed, created or deleted here: phase 015 renamed them already.
+**Scope Boundary**: The 170 files matched by `native/TranscriberNative/Sources/TranscriberCore/**`, `Sources/TranscriberCLI/**`, `Sources/TranscriberAppShell/**`, `Sources/AudioGraphExceptionBridge/**`, `Sources/LocalVQEBridge/**`, `native/TranscriberNative/Package.swift`, `native/AIElementsSwift/**` without its tests, `native/CotypistInputMethod/**` and `scripts/**`, 35,292 lines. Shell and Python scripts get the header and divider lines as pure insertions. No existing script line changes, no `set -euo pipefail` is added and no docstring is added, because each of those can change what a script does. `Package.swift` keeps `// swift-tools-version: 5.9` as its first line. Vendored and generated files are out, by the exclusion list of phase 013. No file is renamed, created or deleted here: phase 015 renamed them already.
 
 **Dependencies**:
 - Phase 013 for the conventions file, the tools and the baseline
@@ -129,7 +129,7 @@ Source paths are relative to the system folder. `$S` is `transcriber-app/native/
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `native/TranscriberNative/Sources/TranscriberCore/**`, `Sources/TranscriberCLI/**`, `Sources/TranscriberNativeAppShell/**`, `Sources/AudioGraphExceptionBridge/**`, `Sources/LocalVQEBridge/**`, `native/TranscriberNative/Package.swift`, `native/AIElementsSwift/**` without its tests, `native/CotypistInputMethod/**` and `scripts/**` | Modify | 170 files: header, comment form and hygiene, dividers from 200 lines |
+| `native/TranscriberNative/Sources/TranscriberCore/**`, `Sources/TranscriberCLI/**`, `Sources/TranscriberAppShell/**`, `Sources/AudioGraphExceptionBridge/**`, `Sources/LocalVQEBridge/**`, `native/TranscriberNative/Package.swift`, `native/AIElementsSwift/**` without its tests, `native/CotypistInputMethod/**` and `scripts/**` | Modify | 170 files: header, comment form and hygiene, dividers from 200 lines |
 | `transcriber-app/fork/README.md` | Modify | One line in the change table |
 | `references/history-and-open-items.md` | Modify | One dated timeline line |
 <!-- /ANCHOR:scope -->

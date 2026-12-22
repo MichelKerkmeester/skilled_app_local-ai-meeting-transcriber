@@ -22,7 +22,7 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, Swift Testing, AVFoundation, FluidAudio, SQLite through `DictationStore`, ArgumentParser for the CLI |
-| **Where** | `transcriber-app/native/transcriber-native/sources/transcriber-native-app`, `sources/transcriber-core`, `sources/transcriber-cli`, `tests/transcriber-tests` |
+| **Where** | `transcriber-app/native/sources/native-app`, `sources/transcriber-core`, `sources/transcriber-cli`, `tests/transcriber-tests` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, then `bash scripts/fork.sh build` |
 | **Build** | The signed fork build from the repository root; the LocalVQE runtime must be complete before a signed build |
 | **Records** | The app feature catalog, the manual playbook, the changelog and `fork/markers.json`, then this skill's references |
@@ -89,7 +89,7 @@ Ranked by impact per unit of risk, highest first. Each item names its design, it
 
 **Design**
 
-New file `transcriber-native-app/microphone-bleed-filter.swift`:
+New file `native-app/microphone-bleed-filter.swift`:
 
 ```text
 struct BleedFilterConfiguration {
@@ -124,7 +124,7 @@ Rules, in order:
 5. Drop the sentence when it has at least `minimumSentenceWords` words, at least `minimumSharedTrigrams` shared trigrams, and shared over total is at or above `overlapThreshold`. Otherwise keep it.
 6. Count the drops. A kept sentence keeps its own interpolated times.
 
-**Wiring**: `TranscriptReconciler.reconcile` gains `bleedFilter: BleedFilterConfiguration = .default` and calls the filter after `normalizedMicTurns` is built and before `buildWindows` (`transcript-reconciler.swift:52-57`). `ReconciledTranscriptInputs` gains `bleedFilter: BleedFilterResult` so both callers can report. Both callers pass the configuration resolved from `AppConfig`: the live session (`meeting-session.swift:1050`) and the saved stereo pass (`stereo-recording-full-pass.swift:47-59`, which gains the parameter). The parameter default exists so tests and any third caller keep compiling. The re-transcription path uses that same pass (`transcriber-controller.swift:7247-7293`), so the filter reaches re-transcription without a second wiring.
+**Wiring**: `TranscriptReconciler.reconcile` gains `bleedFilter: BleedFilterConfiguration = .default` and calls the filter after `normalizedMicTurns` is built and before `buildWindows` (`transcript-reconciler.swift:52-57`). `ReconciledTranscriptInputs` gains `bleedFilter: BleedFilterResult` so both callers can report. Both callers pass the configuration resolved from `AppConfig`: the live session (`meeting-session.swift:1050`) and the saved stereo pass (`stereo-recording-full-pass.swift:47-59`, which gains the parameter). The parameter default exists so tests and any third caller keep compiling. The re-transcription path uses that same pass (`controller.swift:7247-7293`), so the filter reaches re-transcription without a second wiring.
 
 **Guard rails**
 
@@ -158,7 +158,7 @@ Rules, in order:
 
 **Design**
 
-- Extract the sentence splitter from `MicTurnNormalizer.sentenceSplit` (`mic-turn-normalizer.swift:118-148`) into `transcriber-native-app/sentence-timeline.swift` as `SentenceTimeline.split(text:start:end:)`, keeping the proportional weights and the minimum 0.05 second per unit. `MicTurnNormalizer.sentenceSegments` and the filter both call it; behavior is unchanged, which the existing normalizer tests prove.
+- Extract the sentence splitter from `MicTurnNormalizer.sentenceSplit` (`mic-turn-normalizer.swift:118-148`) into `native-app/sentence-timeline.swift` as `SentenceTimeline.split(text:start:end:)`, keeping the proportional weights and the minimum 0.05 second per unit. `MicTurnNormalizer.sentenceSegments` and the filter both call it; behavior is unchanged, which the existing normalizer tests prove.
 - `TranscriptFormatter.consolidate` (`transcript-formatter.swift:100-133`) gains two constants, `maxLineCharacters = 600` and `maxLineSeconds = 90`. Before appending a segment, if the combined visible length or the combined duration would exceed either, flush the current line and start a new one. If one segment alone exceeds the cap, split it with `SentenceTimeline` and append the pieces.
 - The timestamp stays the start of the new line, so a long block becomes several readable lines with interpolated starts. The join of all lines equals the text before the split.
 - The formatter is shared with audio import (`audio-file-import-controller.swift:478`), so a long imported line is capped too. That is intended: one formatter rule for every transcript, and one test case covers it.
@@ -200,7 +200,7 @@ Split into a1 and a2. a1 is logic and low risk; a2 is the audio-graph experiment
 
 **Why fourth**: it needs the filter and it writes the only copy of a transcript, so it comes after the deterministic pieces exist and after Q4 and Q5 are answered.
 
-**CLI**: `transcriber-cli meetings repair-transcript <id> (--dry-run | --apply) [--mode filter|recording] [--threshold 0.4-0.9] [--force]`, added to `MeetingsCommand` (`transcriber-cli.swift:573`) and to the `spec` help table (`transcriber-cli.swift:495-498`).
+**CLI**: `transcriber-cli meetings repair-transcript <id> (--dry-run | --apply) [--mode filter|recording] [--threshold 0.4-0.9] [--force]`, added to `MeetingsCommand` (`cli.swift:573`) and to the `spec` help table (`cli.swift:495-498`).
 
 ```
 filter mode      parse raw_transcript lines into [SpeechSegment] by label
@@ -243,7 +243,7 @@ output           JSON with applied, mode, keptLines, droppedLines, droppedWords,
 
 **Why last**: it is a different scenario, it does not fix this meeting, and it cannot land before packet 062.
 
-- Packet 062 adds `MeetingCaptureMode` and resolves the mode at start. The resolution point already exists in `transcriber-controller.swift` where the session snapshot is built (`transcriber-controller.swift:7291` shows the same `diarizeMicrophoneAudio` value for the full pass).
+- Packet 062 adds `MeetingCaptureMode` and resolves the mode at start. The resolution point already exists in `controller.swift` where the session snapshot is built (`controller.swift:7291` shows the same `diarizeMicrophoneAudio` value for the full pass).
 - The change: when the resolved mode is `inPerson` and the operator has not turned the toggle on, pass an effective `diarizeMicrophone` of true for that meeting only. The stored global setting stays as it is, and the diagnostics record that the default was applied.
 - A one-time prompt is the alternative if Q6 asks for it; that is the visual lane.
 - Tests: a resolution test in the 062 suite only. Add the case to `MeetingCaptureModeTests` (062's suite) with a test name that says in person defaults the mic diarization on. No new suite is needed here.

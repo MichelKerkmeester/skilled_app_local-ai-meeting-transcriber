@@ -55,7 +55,7 @@ contextType: "implementation"
   cannot start before it lands.
 - `078-fork-rebrand-and-sponsor-removal`, which names the app Skilled Transcriber and renames the
   app folder to `app/` with 074. Track B waits for that rename so its paths are written once under
-  `app/`; internal `Transcriber*` identifiers stay until 078 tier 3 decides on them.
+  `app/`; internal `Skilled Transcriber*` identifiers stay until 078 tier 3 decides on them.
 - The Skilled checkout at `~/MEGA/Development/Skilled`, read only for this packet.
 <!-- /ANCHOR:phase-context -->
 
@@ -72,7 +72,7 @@ contextType: "implementation"
 
 > "I do not expext to ever repin from source and only take ideas / logic from upstream if they improve a feature we use or add something new we want too"
 
-Upstream Transcriber is no longer tracked as a source to repin or merge; it is a reference for ideas only. Upstream-derived code is now our own code and follows the rules in this packet, like every other fork source file. No code tree is excluded to avoid an upstream merge conflict. Legal notices stay: `LICENSE`, `NOTICE`, `DCO` and attribution lines are untouched. Retirement of the repin tooling is planned in `076-retire-upstream-repin`.
+The upstream project is no longer tracked as a source to repin or merge; it is a reference for ideas only. Upstream-derived code is now our own code and follows the rules in this packet, like every other fork source file. No code tree is excluded to avoid an upstream merge conflict. Legal notices stay: `LICENSE`, `NOTICE`, `DCO` and attribution lines are untouched. Retirement of the repin tooling is planned in `076-retire-upstream-repin`.
 
 ### New Operator Decisions (verbatim, 2026-12-14)
 
@@ -103,8 +103,8 @@ Three costs follow:
 2. **The rules can drift.** `app/fork/code-conventions.md` restates rules whose authority is
    the skill. A change to the shared comment rules leaves the repo copy stale, and nothing compares
    the two.
-3. **The enforcement is partial.** `convention_check.py` covers `app/transcriber-native/sources` and
-   `tests` only after 074 (measured today at `native/transcriber-native/Sources` and `Tests`,
+3. **The enforcement is partial.** `convention_check.py` covers `app/native/sources` and
+   `tests` only after 074 (measured today at `native/Sources` and `Tests`,
    `059-ui-ux-improvement-loop/scripts/node-check.sh:159-164`). `ai-elements-swift`,
    `cotypist-input-method` and the repository's own `scripts/` are outside the ratchet, so 6 further
    violations sit where no gate looks (section 4.1).
@@ -200,7 +200,7 @@ Read on 2026-12-14, planning only. No code was edited and no app was run. Comman
 pre-rename `transcriber-app/` paths they were read from; Track B runs after the `app/` rename.
 
 ```text
-$ cd transcriber-app && python3 -I fork/conversion/convention_check.py native/transcriber-native/Sources | tail -7
+$ cd transcriber-app && python3 -I fork/conversion/convention_check.py native/Sources | tail -7
 header-missing=11
 comment-lowercase=1
 comment-trailing=9
@@ -209,7 +209,7 @@ comment-history=90 (advice)
 files=529 skipped=0
 violations=21
 
-$ python3 -I fork/conversion/convention_check.py native/transcriber-native/Tests | tail -7
+$ python3 -I fork/conversion/convention_check.py native/Tests | tail -7
 header-missing=0
 comment-lowercase=0
 comment-trailing=0
@@ -253,8 +253,8 @@ $ find transcriber-app -type f -name "*.swift" | wc -l        936
 $ for d in transcriber-app/native/*/; do printf '%s ' "$d"; find "$d" -type f -name "*.swift" | wc -l; done
 transcriber-app/native/ai-elements-swift/ 23
 transcriber-app/native/cotypist-input-method/ 0
-transcriber-app/native/transcriber-native/ 907
-transcriber-app/native/transcriber-xcode/ 0
+transcriber-app/native/ 907
+transcriber-app/native/xcode/ 0
 $ for ext in m h c py sh json yml; do printf '%s ' "$ext"; find transcriber-app -type f -name "*.$ext" | wc -l; done
 m 5
 h 4
@@ -282,7 +282,7 @@ new violation in those two trees fails the gate. The 21 split by rule and folder
 | `Sources/transcriber-native-app` | 1 | 0 | 0 |
 | `Sources/transcriber-llm` | 1 | 0 | 0 |
 
-Produced by `cd transcriber-app && python3 -I fork/conversion/convention_check.py native/transcriber-native/Sources --verbose`, with each finding grouped by rule and folder.
+Produced by `cd transcriber-app && python3 -I fork/conversion/convention_check.py native/Sources --verbose`, with each finding grouped by rule and folder.
 
 `comment-history` is advice only and never changes the exit status: `convention_check.py:851-858`
 sums the four violation rules alone.
@@ -298,12 +298,12 @@ sums the four violation rules alone.
 | Stack | Files | sk-code-skilled support | What is missing |
 |-------|-------|-------------------------|-----------------|
 | Swift (app, core, CLI, tests) | 936 under `transcriber-app` (907 in `transcriber-native`, 23 in `ai-elements-swift`, 6 standalone benchmark scripts under `transcriber-app/scripts` from `find transcriber-app/scripts -type f -name "*.swift" \| wc -l`) | **None.** `../shared/references/universal/code-quality-standards.md:161` excludes it; no `references/swift`, no checklist, no `SWIFT` intent, no `.swift` marker in `mode-registry.json:82`, no `swift` in `verify_stack_folders.py:15` | The whole surface: trio, checklist, router, detection, leafs, playbook, changelog. Plus SwiftUI, concurrency, swift-testing and a lint choice, which no existing language covers either |
-| SwiftUI and `@Observable` state | 79 files named `*view*.swift` and 107 files declaring `struct .*: View` under `transcriber-native` (`find transcriber-app/native/transcriber-native -type f -name "*view*.swift" \| wc -l` and `grep -rl --include="*.swift" "struct .*: View" transcriber-app/native/transcriber-native \| wc -l`) | None | No surface owns declarative UI state, view decomposition, or a value-ownership rule. `sk-code-frontend` covers web markup and CSS only |
+| SwiftUI and `@Observable` state | 79 files named `*view*.swift` and 107 files declaring `struct .*: View` under `transcriber-native` (`find transcriber-app/native -type f -name "*view*.swift" \| wc -l` and `grep -rl --include="*.swift" "struct .*: View" transcriber-app/native \| wc -l`) | None | No surface owns declarative UI state, view decomposition, or a value-ownership rule. `sk-code-frontend` covers web markup and CSS only |
 | Objective-C and C | 5 `.m`, 4 `.h`, 1 `.c`: `cotypist-input-method`, the `audio-graph-exception-bridge` and `local-vqe-bridge` sources with their `include/` headers, and the `audio-graph-test-support` and `headless-presentation-test-support` tests | **None.** No `references/c` or `references/objc`; `verify_stack_folders.py:15` knows neither | A header and comment form, a nullability and ARC rule, and whether this is its own surface or a sub-scope of the Swift one (Q2) |
 | Python | 33 under `transcriber-app` (16 in `fork/conversion`, `find transcriber-app/fork/conversion -type f -name "*.py" \| wc -l`), 5 Python files at the repo root in `scripts/` (7 checker files there counting 2 `.sh`, `find scripts -type f -name "*.py" \| wc -l` on 2026-12-14. Commit `4a9e42c` added 2 Python scripts and 3 tests, so today `find scripts -type f -name "*.py" \| wc -l` prints 7 and `find tests -type f -name "*.py" \| wc -l` prints 3) | **Full.** `references/python/` trio, `python-checklist.md`, `OC-002` | Nothing structural. The repo's own header form (`# MODULE:`) already matches the checker (`convention_check.py:638`), while the 5 root Python scripts carry `# COMPONENT:` headers where the checker expects `# MODULE:` |
 | Shell | 39 under `transcriber-app`, of which `transcriber-app/scripts` is clean | **Full.** `references/shell/` six parts, `shell-checklist.md`, `OC-003` | Nothing structural. The repo deliberately omits `set -euo pipefail` from 6 of 41 scripts (`013-code-conventions/spec.md:107`) and `convention_check.py` checks only the shell header (`643-645`) |
 | JSON | 11 under `transcriber-app` plus spec-folder descriptors | **Full** as config: `references/config/` trio, `config-checklist.md` | Nothing. Descriptors are validated by system-spec-kit, not by sk-code, which is the documented split |
-| YAML | 1 | Partly: config covers `.yaml`/`.yml` | Nothing for this repo; the one file is `transcriber-xcode/project.yml`, an XcodeGen project spec |
+| YAML | 1 | Partly: config covers `.yaml`/`.yml` | Nothing for this repo; the one file is `xcode/project.yml`, an XcodeGen project spec |
 | JavaScript and TypeScript | 0 | **Full** | Nothing. The stack is absent, so the six-part sets go unused here |
 
 ### 4.2 What a Swift surface needs, by analogy
@@ -313,12 +313,12 @@ contents, each one anchored to what this repository already does:
 
 | Part | Swift content | Evidence in this repo |
 |------|---------------|-----------------------|
-| `references/swift/style-guide/` | File names in kebab-case; the `// MODULE: <Name>` banner between two rule lines; `// MARK: - N. NAME` dividers, only in files of 200 lines or more, numbering restarting per file; one type per file named after it; imports grouped, then shortcuts, then types, then logic; `UpperCamelCase` types, `lowerCamelCase` members, no `UPPER_SNAKE` constants | `transcriber-app/native/transcriber-native/Sources/transcriber-native-app/models-list-layout.swift:1-7` (banner, then `// MARK: - 1. IMPORTS`), dividers at `:11, :23, :76, :113`; the kebab rule and the 200-line threshold at `013-code-conventions/spec.md:89-90, 101` |
+| `references/swift/style-guide/` | File names in kebab-case; the `// MODULE: <Name>` banner between two rule lines; `// MARK: - N. NAME` dividers, only in files of 200 lines or more, numbering restarting per file; one type per file named after it; imports grouped, then shortcuts, then types, then logic; `UpperCamelCase` types, `lowerCamelCase` members, no `UPPER_SNAKE` constants | `transcriber-app/native/Sources/native-app/models-list-layout.swift:1-7` (banner, then `// MARK: - 1. IMPORTS`), dividers at `:11, :23, :76, :113`; the kebab rule and the 200-line threshold at `013-code-conventions/spec.md:89-90, 101` |
 | `references/swift/quality-standards/` | Optionals and force unwrap, access control, value versus reference types, error handling, `async`/`await` and actor isolation, `@MainActor` on view models, sendability | No repo document covers this today; `fork/code-conventions.md` stops at comments, headers and names |
 | `references/swift/quick-reference/` | Snippets: the banner, the divider set, a test skeleton, a SwiftUI view skeleton, the lint commands | None exists |
 | `assets/checklists/swift-checklist.md` | P0: header, divider form, no `print` in app code, no force unwrap outside tests. P1: naming, one type per file, `@MainActor` placement. P2: file length, import order | The header and comment rules already have a machine form in `convention_check.py` |
 | `assets/checklists/` (UI part or a section) | SwiftUI: view decomposition, `@State` versus `@Binding` versus `@Observable`, environment use, no layout literal without a token, previews | `061-component-library` will hold the repo-side token rules; the surface holds the general rule |
-| Testing | swift-testing (`@Test`, `#expect`, `#require`, suites), fixtures, no network, naming a suite after the file | 381 Swift files under `Tests` (`find transcriber-app/native/transcriber-native/Tests -type f -name "*.swift" \| wc -l`), 764 tests in 35 suites cited from `013-code-conventions`, not re-run here |
+| Testing | swift-testing (`@Test`, `#expect`, `#require`, suites), fixtures, no network, naming a suite after the file | 381 Swift files under `Tests` (`find transcriber-app/native/Tests -type f -name "*.swift" \| wc -l`), 764 tests in 35 suites cited from `013-code-conventions`, not re-run here |
 | Lint tool choice | One, recommended (Q1) | No config exists today (`013-code-conventions/spec.md:103, 122`) |
 | Automated checker | The five rules of `convention_check.py`, generalised: `header-missing`, `comment-lowercase`, `comment-trailing`, `comment-issue-id`, `comment-history` (advice) | `transcriber-app/fork/conversion/convention_check.py:24-27` (banner, suffixes, skip set), `:58-64` (rule order), `:641-642` (header test), `:602-621` (lowercase), `:660-666` (trailing), `:667-670` (issue id, history), `:851-858` (exit status) |
 
@@ -475,7 +475,7 @@ reading, not a baseline to hold.
 | Risk | A code-convention edit touches a licence or attribution line | A legal notice changes | Keep `LICENSE`, `NOTICE`, `DCO` and all attribution texts byte-identical; editing is limited to headers and comments in code, and the checker's skip set stays for third-party notices only |
 | Dependency | `061-component-library` | Rewrites the views Track B would touch | Track B starts after its migration phase |
 | Dependency | `074-flatten-app-layout` | Moves and renames the same Swift files | Track B starts after it, and re-captures its counts |
-| Dependency | `078-fork-rebrand-and-sponsor-removal` | Names the product Skilled Transcriber and renames the app folder to `app/` with 074 | Track B waits for the rename and writes planned paths under `app/`; internal `Transcriber*` identifiers stay until tier 3 |
+| Dependency | `078-fork-rebrand-and-sponsor-removal` | Names the product Skilled Transcriber and renames the app folder to `app/` with 074 | Track B waits for the rename and writes planned paths under `app/`; internal `Skilled Transcriber*` identifiers stay until tier 3 |
 <!-- /ANCHOR:risks -->
 
 ---

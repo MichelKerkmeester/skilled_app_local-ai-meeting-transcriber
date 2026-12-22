@@ -18,8 +18,8 @@ _memory:
     key_files:
       - "app/design-system/components.json"
       - "app/design-system/tokens/tokens.json"
-      - "app/transcriber-native/tests/transcriber-tests/design-token-export-tests.swift"
-      - "app/transcriber-native/tests/transcriber-tests/design-system-manifest-tests.swift"
+      - "app/native/tests/transcriber-tests/design-token-export-tests.swift"
+      - "app/native/tests/transcriber-tests/design-system-manifest-tests.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "q107s-2026-12-17"
@@ -54,7 +54,7 @@ _memory:
 <!-- ANCHOR:baseline -->
 ## Baseline
 
-At `9cbcaefb` the 094 Step A gates passed with 3033 tests in 268 suites. The checkers read catalog 277 entries and 1037 anchors with the one known agent-terminal finding, playbook 277 and 0, convention 0 with 109 comment-history advice lines, and README images PASS. 49 shared `Transcriber` view and style types existed, with no manifest and no token export.
+At `9cbcaefb` the 094 Step A gates passed with 3033 tests in 268 suites. The checkers read catalog 277 entries and 1037 anchors with the one known agent-terminal finding, playbook 277 and 0, convention 0 with 109 comment-history advice lines, and README images PASS. 49 shared `Skilled Transcriber` view and style types existed, with no manifest and no token export.
 <!-- /ANCHOR:baseline -->
 
 ---
@@ -68,8 +68,8 @@ The build adds the contract scaffold of the analysis's migration step 3:
 
 1. **Component manifest.** `app/design-system/components.json` lists 31 components: 23 in tier 1 and 8 in tier 2. Each names its Swift type and file, its enum axes with their values (the Figma variant property values), its slots, its parts, its behaviour model and its README and HTML anchors. Three internals (`TranscriberControlShape`, `TranscriberPressCompression`, `TranscriberKeyMonitor`) carry the reason they are not components. Together they cover all 49 shared types.
 2. **Token export.** `app/design-system/tokens/tokens.json` holds three Figma variable collections in the W3C design tokens format. Primitives has the 20 palette colours. Roles has 37 colour roles and 17 opacities: a role whose resolved value is an opaque palette colour aliases it, and a translucent or derived role carries its resolved value with its alpha. Metrics has 24 lengths at actual size and the type scale with Inter, 12 text styles, each a size and a weight.
-3. **Golden test.** `DesignTokenExportTests` resolves the theme, builds the file, compares it byte for byte and prints the regenerate command on a difference. A coverage test parses `transcriber-palette.swift` and `transcriber-theme.swift` and fails when a palette value, colour role, opacity, length or text style is left out.
-4. **Guard tests.** `DesignSystemManifestTests` asserts the manifest is well formed. Parity and the unlisted Transcriber view check print their findings and pass while `enforced` is false. A checker self-test proves each finding kind on synthetic input.
+3. **Golden test.** `DesignTokenExportTests` resolves the theme, builds the file, compares it byte for byte and prints the regenerate command on a difference. A coverage test parses `palette.swift` and `theme.swift` and fails when a palette value, colour role, opacity, length or text style is left out.
+4. **Guard tests.** `DesignSystemManifestTests` asserts the manifest is well formed. Parity and the unlisted Skilled Transcriber view check print their findings and pass while `enforced` is false. A checker self-test proves each finding kind on synthetic input.
 5. **Template and entry.** `app/design-system/component-entry-template.md` sets the five headings and the rule to read Untitled UI first. The README gains a Component manifest and entries section with a full Badge entry, and the HTML catalogue a Component Manifest and Tokens entry with a Badge specimen.
 6. **Docs.** The theme catalog entry, the pending changelog and ARCHITECTURE.md describe the contract.
 <!-- /ANCHOR:what-built -->
@@ -92,7 +92,7 @@ The manifest was written from the Swift sources by reading each shared type's de
 | Swift stays the source, the JSON is an export checked by a golden test | The analysis recommends it for a one-person team: no build step and no second language |
 | One file, one top-level object per Figma collection. **Default, pending operator** | One file is one diff and one golden. Figma's own export writes one file per collection, so an importer may want the file split |
 | Lengths, sizes and weights export as `number`. **Default, pending operator** | Figma variables hold numbers, not the DTCG `dimension` object. The values are points at actual size |
-| The type scale is parsed from `transcriber-theme.swift` | A SwiftUI `Font` does not give its size back, and parsing keeps the export tied to the source line |
+| The type scale is parsed from `theme.swift` | A SwiftUI `Font` does not give its size back, and parsing keeps the export tied to the source line |
 | Badge is the worked example entry. **Default, pending operator** | A tier 1 component with one axis whose every claim could be read from its code |
 | A component with no doc entry has a null anchor and the parity report names it. **Default, pending operator** | Pointing at a loose section would make the report quiet about a missing entry |
 | Segmented switch and Keyed segments stay two entries | The merge the operator chose is a later packet. Both entries carry a note |
@@ -115,7 +115,7 @@ The manifest was written from the Swift sources by reading each shared type's de
 | Drift canary | One hex digit changed: the golden test failed with the regenerate command. Restored: passed |
 | Checkers | Catalog 277 entries, 1037 anchors, the one known finding. Playbook 277 and 0. Convention 0 with 109 advice lines, as at the base. README images PASS |
 | `check_set.py` with plain python3 | 207 linked, 207 on the contact sheet, 0 blank, PASS (`scratch/check-set.log`) |
-| No app source changed | `git diff 9cbcaefb ad4f7264 -- app/transcriber-native/sources` is empty |
+| No app source changed | `git diff 9cbcaefb ad4f7264 -- app/native/sources` is empty |
 | Spec validator `--strict` | `Summary: Errors: 0  Warnings: 0`, `RESULT: PASSED` |
 <!-- /ANCHOR:verification -->
 
@@ -126,6 +126,6 @@ The manifest was written from the Swift sources by reading each shared type's de
 
 - No Figma file exists, so the import is untested. The layout follows Figma's export as far as public sources show, and Figma's importer is UNKNOWN until the operator row runs.
 - Parity reads enum cases from source text with a brace counter, so a brace inside a string literal in an enum body would miscount. No such enum is in the manifest today.
-- The README says `.transcriber(... .success ...)` is a button kind, but `TranscriberButtonStyle.Kind` has no `success` case. This is drift in the base README that the manifest's Button axis now records correctly. It was left for the entry that rewrites Button.
+- The README says `.Skilled Transcriber(... .success ...)` is a button kind, but `TranscriberButtonStyle.Kind` has no `success` case. This is drift in the base README that the manifest's Button axis now records correctly. It was left for the entry that rewrites Button.
 - The parent `010-app-fork-improvements/graph-metadata.json` still does not list 107 in `children_ids`, as in the research phase.
 <!-- /ANCHOR:limitations -->

@@ -1,5 +1,5 @@
 ---
-title: "Implementation Plan: Transcriber batch resummarize workflow"
+title: "Implementation Plan: Skilled Transcriber batch resummarize workflow"
 description: "Add a batch helper script, workflow reference, route intent, tests, catalog and playbook entry for re-summarizing meetings from updated templates."
 trigger_phrases:
   - "batch resummarize workflow plan"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Transcriber batch resummarize workflow
+# Implementation Plan: Skilled Transcriber batch resummarize workflow
 
 <!-- SPECKIT_LEVEL: 1 -->
 
@@ -21,8 +21,8 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Python 3.9+, Markdown |
-| **Framework** | Transcriber skill scripts and `transcriber-cli` |
-| **Storage** | Transcriber SQLite via CLI for notes; direct DB transaction only for template metadata with app closed |
+| **Framework** | Skilled Transcriber skill scripts and `transcriber-cli` |
+| **Storage** | Skilled Transcriber SQLite via CLI for notes; direct DB transaction only for template metadata with app closed |
 | **Testing** | `unittest` synthetic suite, `--list` live check, strict spec validator, changelog shape check |
 
 ### Overview
@@ -90,5 +90,5 @@ Python standard library, `transcriber-cli`, optional `claude` or `opencode` exec
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-Revert the scoped skill doc/script/test changes; the helper is inert unless called. This change modifies no Transcriber data or template config.
+Revert the scoped skill doc/script/test changes; the helper is inert unless called. This change modifies no Skilled Transcriber data or template config.
 <!-- /ANCHOR:rollback -->

@@ -64,21 +64,22 @@
   },
   "derived": {
     "trigger_phrases": [
-      "sk code transcriber local mode",
-      "phase 77 local transcriber",
+      "sk code Skilled Transcriber local mode",
+      "phase 77 local Skilled Transcriber",
       "local-skilled-transcriber",
-      "transcriber sk-code surface",
+      "Skilled Transcriber sk-code surface",
       "local mode like local-webflow",
-      "sk code transcriber local mode plan",
+      "sk code Skilled Transcriber local mode plan",
       "local-skilled-transcriber plan",
       "phase 77 plan",
-      "sk code transcriber local mode tasks",
+      "sk code Skilled Transcriber local mode tasks",
       "local-skilled-transcriber tasks",
-      "sk code transcriber local mode acceptance criteria",
+      "sk code Skilled Transcriber local mode acceptance criteria",
       "local-skilled-transcriber acceptance criteria"
     ],
     "key_topics": [
       "code",
+      "skilled",
       "transcriber",
       "local",
       "mode",
@@ -88,8 +89,7 @@
       "surface",
       "like",
       "local-webflow",
-      "plan",
-      "tasks"
+      "plan"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
@@ -100,13 +100,25 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "scripts/done-check.sh"
+      "app/AGENTS.md",
+      "app/CONTRIBUTING.md",
+      "manual-testing-playbook/manual-testing-playbook.md",
+      "benchmark/reports/README.md",
+      "scripts/done-check.sh",
+      "specs/system/010-app-fork-improvements/077-sk-code-transcriber-local-mode/spec.md",
+      "app/assets/screenshots/screens/index.md",
+      "app/design-system/README.md",
+      "app/README.md",
+      "app/design-system/styles/mapping.md",
+      "app/native/Package.swift",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+      "specs/system/010-app-fork-improvements/wednesday-queue.md"
     ],
     "entities": [
       {
         "name": "spec.md",
         "kind": "doc",
-        "path": "spec.md",
+        "path": "specs/system/010-app-fork-improvements/077-sk-code-transcriber-local-mode/spec.md",
         "source": "derived"
       },
       {
@@ -140,9 +152,63 @@
         "source": "derived"
       },
       {
+        "name": "AGENTS.md",
+        "kind": "doc",
+        "path": "app/AGENTS.md",
+        "source": "derived"
+      },
+      {
+        "name": "CONTRIBUTING.md",
+        "kind": "doc",
+        "path": "app/CONTRIBUTING.md",
+        "source": "derived"
+      },
+      {
+        "name": "manual-testing-playbook.md",
+        "kind": "doc",
+        "path": "manual-testing-playbook/manual-testing-playbook.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "benchmark/reports/README.md",
+        "source": "derived"
+      },
+      {
         "name": "done-check.sh",
         "kind": "script",
         "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/screens/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "mapping.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/mapping.md",
+        "source": "derived"
+      },
+      {
+        "name": "Package.swift",
+        "kind": "file",
+        "path": "app/native/Package.swift",
+        "source": "derived"
+      },
+      {
+        "name": "gate.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+        "source": "derived"
+      },
+      {
+        "name": "wednesday-queue.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/wednesday-queue.md",
         "source": "derived"
       },
       {
@@ -192,65 +258,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Reminder This",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "App Intents",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Skilled Transcriber Swift",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Application Support",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Ask Meetings",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Acceptance Criteria",
-        "kind": "proper_noun",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "This repository has a second body of code beside the meeting-library operator skill: the Skilled Transcriber app under `app/`, its Swift packages, its build, test gate, install and land procedure, the 061 component library, the 059 loop scripts and the repo's Python and shell scripts",
     "created_at": "2026-12-14T21:30:00.000Z",
-    "last_save_at": "2026-12-18T21:23:54.756Z",
+    "last_save_at": "2026-12-21T23:51:07.274Z",
     "save_lineage": "graph_only",
     "last_accessed_at": "2026-12-14T21:30:00.000Z",
     "source_docs": [
@@ -261,13 +273,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:114a83b24c8b1b50c469726f2ae074004524870ae79f3dff9cec448cc61446a4",
+    "source_fingerprint": "sha256:1e383594406a254fc9a1ad7466e739086aeff2e8a9e6b2972bfb7fc4d107f4c6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "226ee3e84794ac1f585c938a555e667a91dc6af9ae022ca87b61ff54e188cef0",
-      "plan.md": "ff37814f2c0a6e24600d7b183e85b20fe5a51d86a3639282325b3f692550d097",
-      "tasks.md": "a0039dc6ae77de3bfee07bd5c1a8b33f666d7327ee0f46f551a1889643aa7ef7",
-      "implementation-summary.md": "19601e9c090dcc91ce4fea0ec53c68acac802126d7b57512b1b903a25bb5c9b3"
+      "spec.md": "990c058e79afbe043955ca77ce6a924929dea8d2e1bf13e2e56196add4fbad67",
+      "plan.md": "310cd17e9c7705c3cf91e8d1c542e67a58eba68c5483670b612180de778cdfbf",
+      "tasks.md": "b54e8e9d238ec83ba09c505df98f54997a563d06985e86e1973b09a077244694",
+      "implementation-summary.md": "7c2c2871cb4cb5a20d05bb2e96d47712a544dc288858c4f6342e769b2678d659"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -22,7 +22,7 @@ contextType: "general"
 |--------|-------|
 | **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `transcriber-app/native/TranscriberNative`, bash for `scripts/fork.sh` |
 | **Framework** | Foundation `FileManager`, POSIX `open` with `O_EXCL` as today |
-| **Storage** | `meeting-markdown-export-index.json` and `meeting-markdown-export.log.1` in the Transcriber support directory, beside the existing log |
+| **Storage** | `meeting-markdown-export-index.json` and `meeting-markdown-export.log.1` in the Skilled Transcriber support directory, beside the existing log |
 | **Testing** | Swift Testing suites in `TranscriberTests`, run with `swift test --filter 'MeetingMarkdownAutoExporterTests'` |
 
 ### Overview
@@ -126,7 +126,7 @@ The one command is `gate 'MeetingMarkdownAutoExporterTests'`. It must exit 0 and
 |-----------|-------|-------|
 | Unit | Replace, cross-meeting safety, moved file, bad index, index shape and rotation in `MeetingMarkdownAutoExporterTests` | Swift Testing with a temporary folder |
 | Integration | None beyond the exporter's own file system tests | N/A |
-| Manual | Record, stop, resume and stop one meeting after install point B | Transcriber and the export folder |
+| Manual | Record, stop, resume and stop one meeting after install point B | Skilled Transcriber and the export folder |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -137,9 +137,9 @@ The one command is `gate 'MeetingMarkdownAutoExporterTests'`. It must exit 0 and
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Swift toolchain and `swift test` | External | Green | No test can run and the phase stops |
-| Network access to `github.com/Transcriber-HQ/transcriber` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
+| Network access to `github.com/the upstream project` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
-| Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
 
 <!-- /ANCHOR:dependencies -->
 
@@ -149,7 +149,7 @@ The one command is `gate 'MeetingMarkdownAutoExporterTests'`. It must exit 0 and
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: An export replaces a file that belongs to another meeting, or the filing hook stops finding the notes export.
-- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. After the rollback, delete `meeting-markdown-export-index.json` from the support directory with Transcriber closed. The upstream exporter ignores it, so leaving it is harmless.
+- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Skilled Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. After the rollback, delete `meeting-markdown-export-index.json` from the support directory with Skilled Transcriber closed. The upstream exporter ignores it, so leaving it is harmless.
 <!-- /ANCHOR:rollback -->
 
 ---

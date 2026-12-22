@@ -1,5 +1,5 @@
 ---
-title: "Tasks: Start tracking changelogs for the sk-transcriber-meetings skill and the Transcriber fork app"
+title: "Tasks: Start tracking changelogs for the sk-cli-skilled-transcriber skill and the Skilled Transcriber fork app"
 description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
 trigger_phrases:
   - "changelog tracking tasks"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
-# Tasks: Start tracking changelogs for the sk-transcriber-meetings skill and the Transcriber fork app
+# Tasks: Start tracking changelogs for the sk-cli-skilled-transcriber skill and the Skilled Transcriber fork app
 
 <!-- SPECKIT_LEVEL: 1 -->
 

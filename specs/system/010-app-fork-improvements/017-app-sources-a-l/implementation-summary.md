@@ -24,7 +24,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "c5167304-9675-48b7-b80c-705f38b45874"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Transcriber Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-07T09:11:23Z"
       locatorKind: "transcript_path"
       version: 1
@@ -73,7 +73,7 @@ The 148 files of the app target whose file names start with a to l follow the co
 
 | File | Action | Purpose |
 |------|--------|---------|
-| 148 Swift files under `transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp` | Changed, not staged | Headers, dividers, comment form and comment hygiene. The list is `scratch/files.txt` |
+| 148 Swift files under `transcriber-app/native/TranscriberNative/Sources/TranscriberApp` | Changed, not staged | Headers, dividers, comment form and comment hygiene. The list is `scratch/files.txt` |
 | `transcriber-app/fork/README.md` | Changed, not staged | The row for this phase in the change table |
 | `references/history-and-open-items.md` | Changed, not staged | One dated timeline line |
 | `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md`, `implementation-summary.md` and `goal.md` of this folder | Updated | The built state, the evidence and the worker ceiling ruling. The packet docs are git-ignored |
@@ -141,7 +141,7 @@ The review ran in a scratch clone at `7bb6259` with the phase diff applied, with
 | Logic and checker, tree | `logic_changes=0 files_checked=148` in worktree mode with the two `--path` flags. `violations=0` over the 148 files. Whole app `violations=834` |
 | Gate, tree | `Test run with 906 tests in 43 suites passed after 20.224 seconds.`, `gate exit=0`, 904 names. After the last landing: `Test run with 906 tests in 43 suites passed after 20.238 seconds.`, `gate exit=0`, 904 names. `scratch/gate-names-diff.txt` is empty |
 | Scope | 0 changed files outside the list and the fork README. `git status` shows 150 modified paths and 0 staged |
-| Build | `build exit=0` and the last line `ok    ~/Library/Caches/transcriber-fork/stage/Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers`, after the first and after the last landing |
+| Build | `build exit=0` and the last line `ok    ~/Library/Caches/transcriber-fork/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers`, after the first and after the last landing |
 | Whole change after the last landing | `logic_changes=0 files_checked=148` in the work copy and on the tree, `violations=0`, license guard 0, 148 files with 1,069 insertions and 123 deletions |
 | Review | Part `013-phase-reviews-pt-10`: two lineages, three iterations each, verdict FAIL from the `coverage` gate, P0 0, P1 0, P2 4. Gate review: 2 P1 and 7 P2. Triage in `scratch/review-triage.txt` |
 | Links | `ls -la .skilled .opencode .pi .vibe` prints the same lines before the phase and after the clone was deleted |
@@ -166,6 +166,6 @@ The review ran in a scratch clone at `7bb6259` with the phase diff applied, with
 
 ### Closing record (2026-12-18)
 
-Closed in the recA lane after the 2026-12-18 audit. The 148 converted app source files are present at HEAD under `app/transcriber-native/sources/transcriber-native-app/`, and a read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`, with the remaining violations all `spdx-missing` from the later licensing rule. The two files that had grown past 200 lines without numbered dividers, `about-acknowledgements.swift` and `chat-popover-metrics.swift`, got numbered `// MARK:` dividers in comments only. Packets 074, 076, 079, 080 and 108 superseded the patch-era paths, tools and commit ids on purpose. The recA lane changed no logic in this packet.
+Closed in the recA lane after the 2026-12-18 audit. The 148 converted app source files are present at HEAD under `app/native/sources/native-app/`, and a read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`, with the remaining violations all `spdx-missing` from the later licensing rule. The two files that had grown past 200 lines without numbered dividers, `about-acknowledgements.swift` and `chat-popover-metrics.swift`, got numbered `// MARK:` dividers in comments only. Packets 074, 076, 079, 080 and 108 superseded the patch-era paths, tools and commit ids on purpose. The recA lane changed no logic in this packet.
 
-Operator items: decide whether the sample mail address in `app/transcriber-native/sources/transcriber-native-app/calendar-monitor.swift:71` may stay in the public repository. Confirm the push of the landed conversion from the working repository. AC-002, AC-005 and AC-006 are Superseded by ADR-001 in `decision-record.md`.
+Operator items: decide whether the sample mail address in `app/native/sources/native-app/calendar-monitor.swift:71` may stay in the public repository. Confirm the push of the landed conversion from the working repository. AC-002, AC-005 and AC-006 are Superseded by ADR-001 in `decision-record.md`.

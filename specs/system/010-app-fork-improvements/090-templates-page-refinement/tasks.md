@@ -49,8 +49,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Shared parts and design system
 
-- [x] T007 `transcriber-form-parts.swift`: `TranscriberFormSectionHeader`, `TranscriberCallout`, `TranscriberTagGroup`, `TranscriberInsertTag`, `TranscriberPopoverTitle`
-- [x] T008 `TranscriberMenuButton` in `transcriber-item-context-menu.swift`, and the `editorColumnMaxWidth` token
+- [x] T007 `form-parts.swift`: `TranscriberFormSectionHeader`, `TranscriberCallout`, `TranscriberTagGroup`, `TranscriberInsertTag`, `TranscriberPopoverTitle`
+- [x] T008 `TranscriberMenuButton` in `item-context-menu.swift`, and the `editorColumnMaxWidth` token
 - [x] T009 Design system README Guided forms section, the HTML Guided Form entry and two mapping rows
 <!-- /ANCHOR:phase-3 -->
 

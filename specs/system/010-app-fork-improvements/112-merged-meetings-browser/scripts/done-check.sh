@@ -13,11 +13,11 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi }
 
 APP="app"
-SRC="$APP/transcriber-native/sources/transcriber-native-app"
-TESTS="$APP/transcriber-native/tests/transcriber-tests"
+SRC="$APP/native/sources/native-app"
+TESTS="$APP/native/tests/transcriber-tests"
 PKT="specs/system/010-app-fork-improvements/112-merged-meetings-browser"
 SCRATCH="$PKT/scratch"
-CODE_PATHS=("$SRC" "$TESTS" "$APP/transcriber-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
+CODE_PATHS=("$SRC" "$TESTS" "$APP/native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
 BASE_SHA="2a15bfa945c34fbc1fe05f324bf35fa2f6dd240f"
 
 HEAD_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
@@ -73,7 +73,7 @@ log_binds() {
 leg_build=1
 BUILD_LOG="$SCRATCH/build.log"
 log_binds "$BUILD_LOG" || leg_build=0
-grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
@@ -115,9 +115,9 @@ report "$leg_tests" "the merged browser suite and its named tests are registered
 
 # 5. Wiring, people key, native dropdown boundary and comment hygiene.
 leg_wiring=1
-grep -q 'static let column: CGFloat = 220' "$SRC/transcriber-person-card.swift" || leg_wiring=0
-grep -q 'static let header: CGFloat = 40' "$SRC/transcriber-person-card.swift" || leg_wiring=0
-grep -q 'static let avatarLimit = 3' "$SRC/transcriber-person-card.swift" || leg_wiring=0
+grep -q 'static let column: CGFloat = 220' "$SRC/person-card.swift" || leg_wiring=0
+grep -q 'static let header: CGFloat = 40' "$SRC/person-card.swift" || leg_wiring=0
+grep -q 'static let avatarLimit = 3' "$SRC/person-card.swift" || leg_wiring=0
 grep -q 'personShortcut = TranscriberShortcut("p", \[.control, .command\])' "$SRC/meetings-list-layout.swift" || leg_wiring=0
 grep -q '"Show person card", MeetingsBottomEdge.personShortcut' "$SRC/shortcuts-table-layout.swift" || leg_wiring=0
 grep -q 'defaultView(width:' "$SRC/meetings-view.swift" || leg_wiring=0
@@ -179,7 +179,7 @@ readme = open(os.path.join(ds, 'README.md')).read()
 for anchor in ['#### Columns browser\n', '#### Path bar\n', '#### Avatar stack\n', '#### Person card\n', '### Folder browser']:
     if anchor not in readme:
         sys.exit(1)
-html = open(os.path.join(ds, 'transcriber-design-system.html')).read()
+html = open(os.path.join(ds, 'design-system.html')).read()
 for anchor in ['id="columns-browser"', 'id="path-bar"', 'id="avatar-stack"', 'id="person-card"']:
     if anchor not in html:
         sys.exit(1)

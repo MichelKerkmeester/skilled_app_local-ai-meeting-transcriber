@@ -1,10 +1,10 @@
 ---
-title: "Feature Specification: Transcriber skill upgrade: CLI capabilities and improvement workflows"
-description: "The Transcriber operator skill documents six transcriber-cli commands and has no workflow for improving a meeting after it is recorded. This phased packet adds the full CLI capability reference and dedicated workflows for transcripts, summaries, speaker names, vocabulary and the folder structure."
+title: "Feature Specification: Skilled Transcriber skill upgrade: CLI capabilities and improvement workflows"
+description: "The Skilled Transcriber operator skill documents six transcriber-cli commands and has no workflow for improving a meeting after it is recorded. This phased packet adds the full CLI capability reference and dedicated workflows for transcripts, summaries, speaker names, vocabulary and the folder structure."
 trigger_phrases:
   - "skill upgrade cli and workflows phase parent spec"
-  - "transcriber skill upgrade"
-  - "transcriber improvement workflows"
+  - "Skilled Transcriber skill upgrade"
+  - "Skilled Transcriber improvement workflows"
 importance_tier: "important"
 contextType: "implementation"
 _memory:
@@ -28,7 +28,7 @@ _memory:
 
 <!-- SPECKIT_LEVEL: 2 -->
 
-# Feature Specification: Transcriber skill upgrade: CLI capabilities and improvement workflows
+# Feature Specification: Skilled Transcriber skill upgrade: CLI capabilities and improvement workflows
 
 <!-- ANCHOR:metadata -->
 ## 1. METADATA
@@ -42,7 +42,7 @@ _memory:
 | **Branch** | none (private folder, local git with no commits) |
 | **Parent Spec** | `../spec.md` |
 | **Parent Packet** | system/002-skill-upgrade-cli-and-workflows |
-| **Predecessor** | system/001-transcriber-meetings-skill |
+| **Predecessor** | system/001-skilled-transcriber-meetings-skill |
 | **Successor** | None |
 | **Handoff Criteria** | Each child validates under `validate.sh --strict` and the skill package validator passes on the upgraded skill |
 <!-- /ANCHOR:metadata -->
@@ -53,10 +53,10 @@ _memory:
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-The `sk-transcriber-meetings` skill names nine of the twenty commands the installed `transcriber-cli` offers and none of `transcribe`'s `--model` or `--dictionary` options, so a session does not know it can transcribe a saved recording with another model, apply the custom vocabulary through `--dictionary`, read Transcriber's own templates or check dictations. The skill also has no workflow for improving a meeting after it is recorded: speaker names, summary corrections, vocabulary misses and the shape of the folder tree are each handled ad hoc. On 2026-12-01 a session found that custom words are not applied to meeting transcripts at all, while the vocabulary reference implies they are.
+The `sk-cli-skilled-transcriber` skill names nine of the twenty commands the installed `transcriber-cli` offers and none of `transcribe`'s `--model` or `--dictionary` options, so a session does not know it can transcribe a saved recording with another model, apply the custom vocabulary through `--dictionary`, read Skilled Transcriber's own templates or check dictations. The skill also has no workflow for improving a meeting after it is recorded: speaker names, summary corrections, vocabulary misses and the shape of the folder tree are each handled ad hoc. On 2026-12-01 a session found that custom words are not applied to meeting transcripts at all, while the vocabulary reference implies they are.
 
 ### Purpose
-A session that opens the Transcriber Meetings folder knows every CLI capability and its limits, and can improve a meeting's transcript reading, summary, speaker names, the vocabulary and the folder structure through one checked procedure each.
+A session that opens the Skilled Transcriber Meetings folder knows every CLI capability and its limits, and can improve a meeting's transcript reading, summary, speaker names, the vocabulary and the folder structure through one checked procedure each.
 
 > **Phase-parent note:** This spec.md is the ONLY authored document at the parent level. All detailed planning, task breakdowns, checklists, and decisions live in the child phase folders listed in the Phase Documentation Map below. This keeps the parent from drifting stale as phases execute and pivot.
 <!-- /ANCHOR:problem -->
@@ -73,7 +73,7 @@ A session that opens the Transcriber Meetings folder knows every CLI capability 
 - Router, skill, catalog, playbook, changelog and guide updates that make the new workflows reachable and tested.
 
 ### Out of Scope
-- Changing Transcriber itself, its settings, templates or vocabulary values. The workflows describe how; this packet changes no library data.
+- Changing Skilled Transcriber itself, its settings, templates or vocabulary values. The workflows describe how; this packet changes no library data.
 - Rewriting `raw_transcript`. The skill's boundary forbids it and stays.
 - Turning on Time Turner, screen capture or Vidshot. Settled decision of 2026-11-28.
 
@@ -123,7 +123,7 @@ A session that opens the Transcriber Meetings folder knows every CLI capability 
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
-- None. Transcriber applying custom words to meeting transcripts is upstream issue #414, outside this packet.
+- None. Skilled Transcriber applying custom words to meeting transcripts is upstream issue #414, outside this packet.
 <!-- /ANCHOR:questions -->
 
 ---

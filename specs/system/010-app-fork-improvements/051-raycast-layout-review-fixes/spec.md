@@ -4,7 +4,7 @@ description: "Fixes for the gaps an independent design review found in the lande
 trigger_phrases:
   - "raycast layout review fixes"
   - "phase 51 raycast"
-  - "transcriber design review fixes"
+  - "Skilled Transcriber design review fixes"
   - "selection plate ash accessories"
   - "search panel 620"
 importance_tier: "normal"
@@ -38,7 +38,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the gaps listed in `047-raycast-layout-fidelity/review.md`, in the shared list pieces, the sidebar, the dashboard layout, the Meetings list and Today band, the meeting page, Timeline, Dictations and the global search panel; their tests, screenshots and records. People, Settings and Models, and Chat are built in parallel by other designers and are not restyled here. Nothing is committed, pushed or installed, and Transcriber is not quit or launched.
+**Scope Boundary**: the gaps listed in `047-raycast-layout-fidelity/review.md`, in the shared list pieces, the sidebar, the dashboard layout, the Meetings list and Today band, the meeting page, Timeline, Dictations and the global search panel; their tests, screenshots and records. People, Settings and Models, and Chat are built in parallel by other designers and are not restyled here. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `855f64e` (rewritten history; the same tree as People plus the calendar crop), which carries the fidelity pass and People.

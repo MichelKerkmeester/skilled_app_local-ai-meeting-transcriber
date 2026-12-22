@@ -1,11 +1,11 @@
 ---
-title: "Acceptance Criteria: Fork Transcriber so a detected Slack huddle starts recording without a click"
-description: "The checks a forked Transcriber build must pass before this packet may close: config tests, a signed staged build, a working LocalVQE runtime, the live Slack huddle test, an unchanged bundle ID and support folder, an empty Sparkle feed, and a written rollback."
+title: "Acceptance Criteria: Fork Skilled Transcriber so a detected Slack huddle starts recording without a click"
+description: "The checks a forked Skilled Transcriber build must pass before this packet may close: config tests, a signed staged build, a working LocalVQE runtime, the live Slack huddle test, an unchanged bundle ID and support folder, an empty Sparkle feed, and a written rollback."
 trigger_phrases:
   - "slack huddle auto record acceptance criteria"
-  - "fork transcriber so a detected slack call starts recording"
+  - "fork Skilled Transcriber so a detected slack call starts recording"
   - "auto_record_detected_meeting_platforms checks"
-  - "transcriber fork install read back and rollback"
+  - "Skilled Transcriber fork install read back and rollback"
 importance_tier: "important"
 contextType: "implementation"
 _memory:
@@ -26,7 +26,7 @@ _memory:
     answered_questions: []
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: acceptance-criteria | v2.4 -->
-# Acceptance Criteria: Fork Transcriber so a detected Slack huddle starts recording without a click
+# Acceptance Criteria: Fork Skilled Transcriber so a detected Slack huddle starts recording without a click
 
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
 
@@ -43,7 +43,7 @@ _memory:
 **Level:** 2
 **Status:** In Progress
 **Date:** 2026-12-04
-**Branch:** `auto-record-detected` in `~/Developer/transcriber` (fork clone). The Transcriber system folder has no branch.
+**Branch:** `auto-record-detected` in `~/Developer/Skilled Transcriber` (fork clone). The Skilled Transcriber system folder has no branch.
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -59,11 +59,11 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-002 | REQ-007 | Given a release build directed at a staging folder, When `scripts/build_native_app.sh release` finishes and `codesign --verify --deep --strict` runs on the staged app, Then the app packages and the signature verifies | `TRANSCRIBER_INSTALL_DIR` points at the staging folder, so nothing lands in `/Applications`; `codesign --verify --deep --strict` runs on the staged app. No result recorded yet | Pending | - |
 | AC-003 | REQ-007 | Given the staged bundle, When the LocalVQE runtime check runs against it, Then it passes, so the signed package does not fail closed | LocalVQE built from source with `scripts/build_localvqe.sh` into `~/Developer/LocalVQE`; runtime check on the staged bundle. No result recorded yet | Pending | - |
 | AC-004 | REQ-001, REQ-006 | Given the fork installed with `auto_record_detected_meeting_platforms` set to `["slack"]`, When the operator starts a Slack huddle and later leaves it, Then recording starts with no click, stops when the call ends, the meeting appears in `transcriber-cli` and the post-meeting filing hook files it | The live Slack huddle test by the operator, read back through the `transcriber-cli` listing and the filed meeting. No result recorded yet | Pending | - |
-| AC-005 | REQ-008 | Given the installed fork, When the app bundle and its support folder are read, Then the bundle ID is still `com.transcriber.app` and the support folder is still `Transcriber`, so the meeting database, `transcriber-cli` and the filing hook keep working | `defaults read /Applications/Transcriber.app/Contents/Info.plist CFBundleIdentifier` prints the bundle ID, and the support folder name is read beside it. No result recorded yet | Pending | - |
+| AC-005 | REQ-008 | Given the installed fork, When the app bundle and its support folder are read, Then the bundle ID is still `com.skilled.transcriber` and the support folder is still `Skilled Transcriber`, so the meeting database, `transcriber-cli` and the filing hook keep working | `defaults read /Applications/Skilled Transcriber.app/Contents/Info.plist CFBundleIdentifier` prints the bundle ID, and the support folder name is read beside it. No result recorded yet | Pending | - |
 | AC-006 | REQ-010 | Given the installed fork, When the installed app's Sparkle feed is read, Then `SUFeedURL` is empty, so the app never starts its updater and the next upstream release cannot replace the fork | The fork build is packaged with `TRANSCRIBER_SPARKLE_FEED_URL=""`, so `SUFeedURL` is empty and `AppDelegate.hasConfiguredSparkleFeed` is false. The proof is `SUFeedURL` read back empty from the staged or installed app. No result recorded yet | Pending | - |
-| AC-007 | REQ-009 | Given the install step, When the rollback text and the backup app are checked before the fork is copied into `/Applications`, Then both exist | A written rollback, and `ls ~/Developer/backups` listing `Transcriber-0.8.6-upstream-<date>.app`. Neither seen yet | Pending | - |
+| AC-007 | REQ-009 | Given the install step, When the rollback text and the backup app are checked before the fork is copied into `/Applications`, Then both exist | A written rollback, and `ls ~/Developer/backups` listing `Skilled Transcriber-0.8.6-upstream-<date>.app`. Neither seen yet | Pending | - |
 | AC-008 | REQ-002, REQ-003, REQ-004 | Given the fork diff in `scratch/fork-source.diff`, When `autoRecordDetectedMeetingIfEnabled` is read, Then its guard requires a listed platform, one automatic attempt per `suppressionID`, no calendar notification showing, no recording running and no recording starting, and When `presentMeetingDetection` is read, Then the pop-up path for a platform not in the list is unchanged | Read the two `TranscriberController.swift` hunks in `scratch/fork-source.diff`: the guard clause in `autoRecordDetectedMeetingIfEnabled` names those five conditions, and `presentMeetingDetection` keeps its own guard and prompt body. No result recorded yet | Pending | - |
-| AC-009 | REQ-011 | Given the install is done, When the Transcriber system docs are read, Then the history timeline names the fork build, `references/system-map.md` section 2 names it and `USER-GUIDE.md` line 59 names it | Read `references/history-and-open-items.md`, `references/system-map.md` section 2 and `USER-GUIDE.md` line 59 in the Transcriber system folder. None written yet | Pending | - |
+| AC-009 | REQ-011 | Given the install is done, When the Skilled Transcriber system docs are read, Then the history timeline names the fork build, `references/system-map.md` section 2 names it and `USER-GUIDE.md` line 59 names it | Read `references/history-and-open-items.md`, `references/system-map.md` section 2 and `USER-GUIDE.md` line 59 in the Skilled Transcriber system folder. None written yet | Pending | - |
 
 ### Status values
 

@@ -42,13 +42,13 @@ Rules for the orchestrating session:
 - **`land` refuses an empty change and a tree that moved.** It commits in the work copy, applies that one diff to `transcriber-app/` with `git apply` and compares the two folders. A later fix goes through a slice and one more `land`. If it prints an error, mark the task `[B]` with the output and stop.
 - **Nothing is committed in this repository before the commit task.** `land` changes the working tree only. The carried artifact of the phase is the commit that the last task makes on `main`.
 - **Dispatch prompts hold no private data.** A brief names source paths of the app and the convention rules. It never holds meeting content, a personal name, an email address or a key.
-- **Operator steps are not yours.** A task that starts with `Operator step` stays unchecked. Never run `bash scripts/fork.sh install`. Never read `~/Library/Application Support/Transcriber`, `meeting-notes/` or `local-settings.json`.
+- **Operator steps are not yours.** A task that starts with `Operator step` stays unchecked. Never run `bash scripts/fork.sh install`. Never read `~/Library/Application Support/Skilled Transcriber`, `meeting-notes/` or `local-settings.json`.
 - **The commit task waits for a go-ahead.** Do every other task that is yours first, then report and stop. The next phase starts after this commit, so the tree never holds the uncommitted work of two phases.
 - **Stop instead of guessing.** When a Setup task prints something else than its Verify states, mark it `[B]` with the output and stop.
 
 ```bash
-S=transcriber-app/native/transcriber-native/sources
-T=transcriber-app/native/transcriber-native/tests/transcriber-tests
+S=transcriber-app/native/sources
+T=transcriber-app/native/tests/transcriber-tests
 C="$HOME/Library/Caches/transcriber-fork"
 A="$C/work/src"
 W="$C/work/wt"
@@ -66,13 +66,13 @@ work_copy() {
 
 upstream_base() {
   rm -rf "$U"
-  git -c advice.detachedHead=false clone -q --depth 1 --branch "$(sed -n 's/.*"tag": "\(.*\)".*/\1/p' transcriber-app/fork/UPSTREAM.json)" https://github.com/Transcriber-HQ/transcriber.git "$U"
+  git -c advice.detachedHead=false clone -q --depth 1 --branch "$(sed -n 's/.*"tag": "\(.*\)".*/\1/p' transcriber-app/fork/UPSTREAM.json)" https://github.com/the upstream project.git "$U"
 }
 
 gate() {
   mkdir -p "$C/src"
-  rsync -a --delete --filter='P native/transcriber-native/local-vqe/lib/' --exclude=/fork/ --exclude=/.git/ "${2:-transcriber-app}/" "$C/src/" || return 1
-  swift test --package-path "$C/src/native/transcriber-native" --scratch-path "$C/spm/test" --filter "$1" > "$C/gate-last.log" 2>&1
+  rsync -a --delete --filter='P native/local-vqe/lib/' --exclude=/fork/ --exclude=/.git/ "${2:-transcriber-app}/" "$C/src/" || return 1
+  swift test --package-path "$C/src/native" --scratch-path "$C/spm/test" --filter "$1" > "$C/gate-last.log" 2>&1
   gate_rc=$?
   grep -E ': error:|recorded an issue|Test .* failed after' "$C/gate-last.log" | sort -u | head -n 40
   tail -n 1 "$C/gate-last.log"
@@ -150,7 +150,7 @@ slice_merge() {
 - [x] T004 Read the skill and write the rule list, one row per scenario with the rule's file and section, the existing id prefix and the catalog entry to link (`specs/system/010-app-fork-improvements/024-conversation-scenarios/scratch/rules.tsv`). Verify: `wc -l < specs/system/010-app-fork-improvements/024-conversation-scenarios/scratch/rules.tsv` prints 13 with the header.
   Evidence: `scratch/rules.tsv` has 13 lines.
 - [x] T005 Make the scratch git folder with a copy of the tracked files `AGENTS.md`, `SKILL.md`, `ROUTER.md`, `references/`, `manual-testing-playbook/` and `feature-catalog/` (`$C/work/skill`). Verify: `git -C "$C/work/skill" status --porcelain | wc -l` prints 0 and the folder holds no `meeting-notes`, no `local-settings.json` and no `specs`.
-  Evidence: The copy sits at `/private/tmp/transcriber-024/skill`, not under `$C/work`, so no brief holds an account name. `scripts/` was added to it.
+  Evidence: The copy sits at `/private/tmp/Skilled Transcriber-024/skill`, not under `$C/work`, so no brief holds an account name. `scripts/` was added to it.
 <!-- /ANCHOR:phase-1 -->
 
 ---

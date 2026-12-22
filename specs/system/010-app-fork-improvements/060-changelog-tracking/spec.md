@@ -1,15 +1,15 @@
 ---
-title: "Feature Specification: Start tracking changelogs for the sk-transcriber-meetings skill and the Transcriber fork app"
+title: "Feature Specification: Start tracking changelogs for the sk-cli-skilled-transcriber skill and the Skilled Transcriber fork app"
 description: "The skill changelog stopped at v1.1.3.0 while the skill and its docs kept changing, and the forked app had no changelog at all. This packet writes the pending skill entry and starts an app changelog."
 trigger_phrases:
   - "changelog tracking"
-  - "transcriber fork changelog"
-  - "sk-transcriber-meetings v1.1.4.0"
+  - "Skilled Transcriber fork changelog"
+  - "sk-cli-skilled-transcriber v1.1.4.0"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Start tracking changelogs for the sk-transcriber-meetings skill and the Transcriber fork app
+# Feature Specification: Start tracking changelogs for the sk-cli-skilled-transcriber skill and the Skilled Transcriber fork app
 
 <!-- SPECKIT_LEVEL: 1 -->
 ---
@@ -47,7 +47,7 @@ $ ls changelog
 README.md v1.0.0.0.md v1.1.0.0.md v1.1.1.0.md v1.1.2.0.md v1.1.3.0.md
 $ ls transcriber-app/changelog
 ls: transcriber-app/changelog: No such file or directory
-$ defaults read /Applications/Transcriber.app/Contents/Info CFBundleShortVersionString
+$ defaults read /Applications/Skilled Transcriber.app/Contents/Info CFBundleShortVersionString
 0.8.6
 ```
 <!-- /ANCHOR:measured-behavior -->

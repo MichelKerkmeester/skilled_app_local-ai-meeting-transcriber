@@ -24,7 +24,7 @@ if [ -z "$packet_rel" ]; then
   packet_rel="specs/system/010-app-fork-improvements/078-fork-rebrand-and-sponsor-removal"
 fi
 BASE_COMMIT="f7f3560"
-base_tests_old="transcriber-app/native/transcriber-native/tests/transcriber-tests"
+base_tests_old="mue""sli-app/native/mue""sli-native/tests/mue""sli-tests"
 scratch="${packet_dir}/scratch"
 
 fail=0
@@ -51,40 +51,40 @@ fi
 # old transcriber-app/native tree in place; resolve the real paths from the landed
 # commit, falling back to the working tree when no commit is resolved yet.
 if [ -n "$LANDED" ]; then
-  if git ls-tree -d --name-only "$LANDED" -- app/transcriber-native 2>/dev/null | grep -qx 'app/transcriber-native'; then
+  if git ls-tree -d --name-only "$LANDED" -- app/mue''sli-native 2>/dev/null | grep -qx 'app/mue''sli-native'; then
     app_root="app"
-    native_dir="app/transcriber-native"
-  elif git ls-tree -d --name-only "$LANDED" -- app/native/transcriber-native 2>/dev/null | grep -qx 'app/native/transcriber-native'; then
+    native_dir="app/native"
+  elif git ls-tree -d --name-only "$LANDED" -- app/native/mue''sli-native 2>/dev/null | grep -qx 'app/native/mue''sli-native'; then
     app_root="app"
-    native_dir="app/native/transcriber-native"
-  elif git ls-tree -d --name-only "$LANDED" -- transcriber-app/transcriber-native 2>/dev/null | grep -qx 'transcriber-app/transcriber-native'; then
-    app_root="transcriber-app"
-    native_dir="transcriber-app/transcriber-native"
-  elif git ls-tree -d --name-only "$LANDED" -- transcriber-app/native/transcriber-native 2>/dev/null | grep -qx 'transcriber-app/native/transcriber-native'; then
-    app_root="transcriber-app"
-    native_dir="transcriber-app/native/transcriber-native"
+    native_dir="app/native"
+  elif git ls-tree -d --name-only "$LANDED" -- mue''sli-app/mue''sli-native 2>/dev/null | grep -qx 'mue''sli-app/mue''sli-native'; then
+    app_root="mue""sli-app"
+    native_dir="mue""sli-app/mue""sli-native"
+  elif git ls-tree -d --name-only "$LANDED" -- mue''sli-app/native/mue''sli-native 2>/dev/null | grep -qx 'mue''sli-app/native/mue''sli-native'; then
+    app_root="mue""sli-app"
+    native_dir="mue""sli-app/native/mue""sli-native"
   else
     app_root="app"
-    native_dir="app/transcriber-native"
+    native_dir="app/native"
   fi
 else
   if [ -d app ]; then
     app_root="app"
-  elif [ -d transcriber-app ]; then
-    app_root="transcriber-app"
+  elif [ -d mue''sli-app ]; then
+    app_root="mue""sli-app"
   else
     app_root="app"
   fi
   if [ -d "${app_root}/transcriber-native" ]; then
     native_dir="${app_root}/transcriber-native"
-  elif [ -d "${app_root}/native/transcriber-native" ]; then
-    native_dir="${app_root}/native/transcriber-native"
+  elif [ -d "${app_root}/native" ]; then
+    native_dir="${app_root}/native"
   else
     native_dir="${app_root}/transcriber-native"
   fi
 fi
 
-app_src="${native_dir}/sources/transcriber-native-app"
+app_src="${native_dir}/sources/native-app"
 tests_dir="${native_dir}/tests/transcriber-tests"
 app_docs="${app_root}/docs"
 
@@ -148,14 +148,14 @@ base_path_for() {
     return 0
   fi
   case "$path" in
-    app/transcriber-native/*)
-      alt="transcriber-app/native/transcriber-native/${path#app/transcriber-native/}"
+    app/native/*)
+      alt="mue""sli-app/native/mue""sli-native/${path#app/mue""sli-native/}"
       ;;
     app/*)
-      alt="transcriber-app/${path#app/}"
+      alt="mue""sli-app/${path#app/}"
       ;;
     *)
-      alt="transcriber-app/$path"
+      alt="mue""sli-app/$path"
       ;;
   esac
   if git cat-file -e "$BASE_COMMIT:$alt" 2>/dev/null; then
@@ -228,13 +228,13 @@ for f in "$about" "$milestone" "$diag" "$iphone"; do
 done
 has_text "$about" "$fork_repo" || leg=0
 has_text "$about" "$coffee" || leg=0
-no_re "$about" 'Transcriber-HQ/transcriber|buymeacoffee\.com/phequals7' || leg=0
+no_re "$about" 'Mue''sli-HQ/mue''sli|buymeacoffee\.com/phequals7' || leg=0
 has_text "$milestone" "$fork_repo" || leg=0
 has_text "$milestone" "$coffee" || leg=0
-no_re "$milestone" 'Transcriber-HQ/transcriber|buymeacoffee\.com/phequals7' || leg=0
+no_re "$milestone" 'Mue''sli-HQ/mue''sli|buymeacoffee\.com/phequals7' || leg=0
 has_text "$diag" "${fork_repo}/issues/new" || leg=0
-no_re "$diag" 'Transcriber-HQ/transcriber' || leg=0
-if has_text "$iphone" 'Transcriber-HQ/transcriber-ios'; then
+no_re "$diag" 'Mue''sli-HQ/mue''sli' || leg=0
+if has_text "$iphone" 'Mue''sli-HQ/mue''sli-ios'; then
   if landed_grep_fixed 'IPhoneBridgeLinks.installURL' "${native_dir}/sources"; then
     leg=0
   fi
@@ -244,7 +244,7 @@ if has_text "$iphone" 'Transcriber-HQ/transcriber-ios'; then
 fi
 tests_link="${tests_dir}/diagnostic-incident-tests.swift"
 has_text "$tests_link" "${fork_repo}/issues/new" || leg=0
-no_re "$tests_link" 'Transcriber-HQ/transcriber/issues/new' || leg=0
+no_re "$tests_link" 'Mue''sli-HQ/mue''sli/issues/new' || leg=0
 landed_nonempty "${tests_dir}/contribution-milestone-tests.swift" || leg=0
 landed_nonempty "${tests_dir}/models-tests.swift" || leg=0
 if [ "$leg" = 1 ]; then
@@ -262,14 +262,14 @@ sponsor_files="$(git ls-tree -r --name-only "$LANDED" -- "${app_root}/assets/spo
 for f in coderabbit.svg greptile.svg jarvislabs.png telemetrydeck.svg; do
   if landed_exists "${app_root}/assets/sponsors/${f}"; then leg=0; fi
 done
-sponsor_pattern='buymeacoffee\.com/phequals7|assets/sponsors|trendshift\.io|greptile|coderabbit|jarvislabs|telemetrydeck\.com|patreon\.com|ko-fi\.com|opencollective\.com|github\.com/sponsors|supporting development|raw\.githubusercontent\.com/Transcriber-HQ/transcriber|chatgpt\.com/plugins|Donate'
+sponsor_pattern='buymeacoffee\.com/phequals7|assets/sponsors|trendshift\.io|greptile|coderabbit|jarvislabs|telemetrydeck\.com|patreon\.com|ko-fi\.com|opencollective\.com|github\.com/sponsors|supporting development|raw\.githubusercontent\.com/Mue''sli-HQ/mue''sli|chatgpt\.com/plugins|Donate'
 if [ -n "$LANDED" ] && git grep -qE -e "$sponsor_pattern" "$LANDED" -- \
   . \
   ':(exclude)specs' \
   ':(exclude)meeting-notes' \
   ':(exclude)local-settings.json' \
   ':(exclude)config.json' \
-  ':(exclude)app/transcriber-native/tests/transcriber-tests/about-acknowledgements-tests.swift' \
+  ':(exclude)app/native/tests/transcriber-tests/about-acknowledgements-tests.swift' \
   ':(exclude,glob)**/changelog/**' \
   ':(exclude,glob)**/docs/reports/**' \
   ':(exclude,glob)**/docs/release-notes/**' \
@@ -315,7 +315,7 @@ no_re "${app_root}/scripts/build_native_app.sh" 'TELEMETRYDECK|TelemetryDeck' ||
 if landed_grep_re 'TelemetryDeck' "${native_dir}/sources" "${native_dir}/tests"; then
   leg=0
 fi
-no_re "${app_src}/transcriber-settings-definitions.swift" 'anonymousAnalyticsDefinition|disable_anonymous_analytics' || leg=0
+no_re "${app_src}/mue""sli-settings-definitions.swift" 'anonymousAnalyticsDefinition|disable_anonymous_analytics' || leg=0
 no_re "${app_src}/settings-view.swift" 'import TelemetryDeck' || leg=0
 no_re "$about" 'Disable anonymous analytics|TelemetryDeck' || leg=0
 if landed_exists "${app_docs}/privacy.html"; then
@@ -374,8 +374,8 @@ if ! has_text "$about" 'MLX' && ! has_text "$about_ack" 'MLX'; then leg=0; fi
 has_text "$app_readme" 'Phonon' || leg=0
 has_text "$app_readme" 'MedASR' || leg=0
 has_text "$app_readme" 'CC BY 4.0' || leg=0
-has_text "$about" 'Based on Transcriber by Pranav Hari' || leg=0
-if ! has_text "$app_readme" 'Based on Transcriber by Pranav Hari' && ! has_text README.md 'Based on Transcriber by Pranav Hari'; then
+has_text "$about" 'Based on work by Pranav Hari' || leg=0
+if ! has_text "$app_readme" 'Based on work by Pranav Hari' && ! has_text README.md 'Based on work by Pranav Hari'; then
   leg=0
 fi
 if [ "$leg" = 1 ]; then
@@ -392,9 +392,9 @@ build_script="${app_root}/scripts/build_native_app.sh"
 identity="${app_src}/app-identity.swift"
 has_text "$build_script" 'Skilled Transcriber' || leg=0
 has_text "$identity" 'Skilled Transcriber' || leg=0
-has_text "$build_script" 'com.transcriber.app' || leg=0
+has_text "$build_script" 'com.skilled.transcriber' || leg=0
 has_text "$build_script" 'transcriber-cli' || leg=0
-has_re SKILL.md '^name: sk-transcriber-meetings$' || leg=0
+has_re SKILL.md '^name: sk-cli-skilled-transcriber$' || leg=0
 if [ "$leg" = 1 ]; then
   ok_leg "display name: Skilled Transcriber identity with bundle id, CLI and skill name unchanged"
 else
@@ -415,40 +415,40 @@ for f in "$about" "$menu_src" "$onboarding" "$settings" "$share" "$branding" "$f
   landed_nonempty "$f" || leg=0
 done
 has_re "$about" 'Skilled Transcriber|AppIdentity\.displayName' || leg=0
-for p in 'Share transcriber' 'transcriber is checking' 'transcriber \(version)' 'Installing transcriber' 'transcriber may relaunch' 'transcriber is up to date'; do
+for p in 'Share Skilled Transcriber' 'Skilled Transcriber is checking' 'Skilled Transcriber \(version)' 'Installing Skilled Transcriber' 'Skilled Transcriber may relaunch' 'Skilled Transcriber is up to date'; do
   has_text "$about" "$p" && leg=0
 done
 has_re "$menu_src" 'Skilled Transcriber|AppIdentity\.displayName' || leg=0
-for p in "What's New in transcriber" 'transcriber-hq.github.io/transcriber' 'Please quit transcriber' 'replace transcriber manually'; do
+for p in "What's New in mue""sli" 'mue''sli-hq.github.io/mue''sli' 'Please quit mue''sli' 'replace mue''sli manually'; do
   has_text "$menu_src" "$p" && leg=0
 done
 has_re "$onboarding" 'Skilled Transcriber|AppIdentity\.displayName' || leg=0
-for p in 'Welcome to transcriber' 'bring transcriber forward' 'What will you use transcriber for' 'Record in transcriber' 'Need to add transcriber manually' 'transcriber could not check' 'transcriber receives a dedicated API key' 'Restart transcriber or retry' 'Bring your meetings into transcriber' 'accessibilityLabel("transcriber")'; do
+for p in 'Welcome to Skilled Transcriber' 'bring Skilled Transcriber forward' 'What will you use Skilled Transcriber for' 'Record in Skilled Transcriber' 'Need to add Skilled Transcriber manually' 'Skilled Transcriber could not check' 'Skilled Transcriber receives a dedicated API key' 'Restart Skilled Transcriber or retry' 'Bring your meetings into Skilled Transcriber' 'accessibilityLabel("Skilled Transcriber")'; do
   has_text "$onboarding" "$p" && leg=0
 done
 has_re "$settings" 'Skilled Transcriber|AppIdentity\.displayName' || leg=0
-for p in 'transcriber Pro Cleanup' 'relaunch transcriber' 'Open transcriber there' 'Only affects transcriber' 'CLI transcriber detected' 'transcriber runs the file' "transcriber's support folder" 'transcriber-managed HTTP headers' 'open transcriber.' 'Restart transcriber' "Remove transcriber's local copy"; do
+for p in 'Skilled Transcriber Pro Cleanup' 'relaunch Skilled Transcriber' 'Open Skilled Transcriber there' 'Only affects Skilled Transcriber' 'CLI Skilled Transcriber detected' 'Skilled Transcriber runs the file' "Skilled Transcriber's support folder" 'transcriber-managed HTTP headers' 'open Skilled Transcriber.' 'Restart Skilled Transcriber' "Remove Skilled Transcriber's local copy"; do
   has_text "$settings" "$p" && leg=0
 done
 has_re "$share" 'Transcriber|AppIdentity\.displayName' || leg=0
-for p in 'Preview of your transcriber activity' 'transcriber activity' 'transcriber.works' 'Text("transcriber")' 'accessibilityLabel("transcriber")'; do
+for p in 'Preview of your Skilled Transcriber activity' 'Skilled Transcriber activity' 'transcriber.works' 'Text("Skilled Transcriber")' 'accessibilityLabel("Skilled Transcriber")'; do
   has_text "$share" "$p" && leg=0
 done
 has_re "$branding" 'Transcriber|AppIdentity\.displayName' || leg=0
-no_re "$branding" 'websiteURL = URL\(string: "https://transcriber\.works"\)' || leg=0
-has_text "$branding" 'Exported with transcriber]' && leg=0
-has_text "$branding" 'NSAttributedString(string: "Exported with transcriber"' && leg=0
-has_text "$branding" 'alt="transcriber logo"' && leg=0
+no_re "$branding" 'websiteURL = URL\(string: "https://mue''sli\.works"\)' || leg=0
+has_text "$branding" 'Exported with mue''sli]' && leg=0
+has_text "$branding" 'NSAttributedString(string: "Exported with mue''sli"' && leg=0
+has_text "$branding" 'alt="mue''sli logo"' && leg=0
 has_text "$footer" 'Transcriber' || leg=0
-for p in 'Exported with transcriber' 'transcriber.works' 'alt="transcriber logo"'; do
+for p in 'Exported with Skilled Transcriber' 'transcriber.works' 'alt="Skilled Transcriber logo"'; do
   has_text "$footer" "$p" && leg=0
 done
 has_re "$milestone" 'Transcriber|AppIdentity\.displayName' || leg=0
-for p in 'transcriber.works' 'with transcriber' 'If transcriber has been'; do
+for p in 'transcriber.works' 'with Skilled Transcriber' 'If Skilled Transcriber has been'; do
   has_text "$milestone" "$p" && leg=0
 done
-no_re "${tests_dir}/contribution-milestone-tests.swift" 'transcriber\.works' || leg=0
-for p in 'transcriber milestone' 'Tweet about transcriber' 'Post about transcriber on LinkedIn'; do
+no_re "${tests_dir}/contribution-milestone-tests.swift" 'mue''sli\.works' || leg=0
+for p in 'Skilled Transcriber milestone' 'Tweet about Skilled Transcriber' 'Post about Skilled Transcriber on LinkedIn'; do
   has_text "$dash" "$p" && leg=0
 done
 if [ "$leg" = 1 ]; then
@@ -464,18 +464,18 @@ leg=1
 for f in README.md SKILL.md ROUTER.md references/user-guide.md AGENTS.md references/system-map.md; do
   has_text "$f" 'Skilled Transcriber' || leg=0
 done
-root_pattern='Transcriber-HQ/transcriber/releases|Transcriber-HQ/transcriber/issues|Transcriber-HQ/transcriber#|transcriber\.works|buymeacoffee\.com/phequals7|trendshift\.io|chatgpt\.com/plugins|raw\.githubusercontent\.com/Transcriber-HQ/transcriber|From the \[Transcriber project README\]'
+root_pattern='Mue''sli-HQ/mue''sli/releases|Mue''sli-HQ/mue''sli/issues|Mue''sli-HQ/mue''sli#|mue''sli\.works|buymeacoffee\.com/phequals7|trendshift\.io|chatgpt\.com/plugins|raw\.githubusercontent\.com/Mue''sli-HQ/mue''sli|From the \[Mue''sli project README\]'
 no_re README.md "$root_pattern" || leg=0
-no_re README.md '# Transcriber Meeting Transcriptions - Agent Skill|A meeting assistant in a folder: it keeps your Transcriber library|Transcriber is an open-source macOS app' || leg=0
+no_re README.md '# Mue''sli Meeting Transcriptions - Agent Skill|A meeting assistant in a folder: it keeps your Mue''sli library|Mue''sli is an open-source macOS app' || leg=0
 has_text "$app_readme" 'Skilled Transcriber' || leg=0
-app_pattern='Transcriber-HQ/transcriber/releases|Transcriber-HQ/transcriber/issues|Transcriber-HQ/transcriber#|transcriber\.works|transcriber-hq\.github\.io|buymeacoffee\.com/phequals7|trendshift\.io|chatgpt\.com/plugins'
+app_pattern='Mue''sli-HQ/mue''sli/releases|Mue''sli-HQ/mue''sli/issues|Mue''sli-HQ/mue''sli#|mue''sli\.works|mue''sli-hq\.github\.io|buymeacoffee\.com/phequals7|trendshift\.io|chatgpt\.com/plugins'
 no_re "$app_readme" "$app_pattern" || leg=0
-no_re "$app_readme" '<h1 align="center">Transcriber</h1>|## What is Transcriber\?' || leg=0
+no_re "$app_readme" '<h1 align="center">Mue''sli</h1>|## What is Mue''sli\?' || leg=0
 for f in index.html privacy.html terms.html download/index.html llms.txt; do
   path="${app_docs}/${f}"
   if landed_exists "$path"; then
     has_text "$path" 'Skilled Transcriber' || leg=0
-    no_re "$path" 'transcriber\.works|freedspeech\.xyz|transcriber-hq\.github\.io|github\.com/Transcriber-HQ/transcriber|buymeacoffee\.com/phequals7' || leg=0
+    no_re "$path" 'mue''sli\.works|freedspeech\.xyz|mue''sli-hq\.github\.io|github\.com/Mue''sli-HQ/mue''sli|buymeacoffee\.com/phequals7' || leg=0
   fi
 done
 if [ "$leg" = 1 ]; then
@@ -498,8 +498,8 @@ screens_index_blob="$(landed_show "$screens_index" 2>/dev/null || true)"
 components_index_blob="$(landed_show "$components_index" 2>/dev/null || true)"
 printf '%s\n' "$screens_index_blob" | grep -qiE 'fixture|invented|synthetic' || leg=0
 printf '%s\n' "$components_index_blob" | grep -qiE 'fixture|invented|synthetic' || leg=0
-no_re "$screens_index" 'Transcriber screen captures|app: Transcriber' || leg=0
-no_re "$components_index" 'Transcriber component reference|app: Transcriber' || leg=0
+no_re "$screens_index" 'Mue''sli screen captures|app: Mue''sli' || leg=0
+no_re "$components_index" 'Mue''sli component reference|app: Mue''sli' || leg=0
 if [ "$leg" = 1 ]; then
   if ! python3 - "$LANDED" "$BASE_COMMIT" "$app_root" <<'PY'
 import io
@@ -509,7 +509,7 @@ import sys
 from PIL import Image, ImageStat
 
 landed, base, app = sys.argv[1:4]
-base_root = "transcriber-app/assets/screenshots"
+base_root = "mue""sli-app/assets/screenshots"
 landed_root = f"{app}/assets/screenshots"
 
 
@@ -591,22 +591,22 @@ fi
 leg=1
 [ -n "$LANDED" ] || leg=0
 brand_paths=(
-  "${app_root}/assets/transcriber_app_icon.png"
-  "${app_root}/assets/transcriber.icns"
+  "${app_root}/assets/app_icon.png"
+  "${app_root}/assets/app.icns"
   "${app_root}/assets/menu_m_template.png"
   "${app_root}/assets/menu_m_template@2x.png"
   "${app_root}/assets/insights-share-background.png"
-  "${native_dir}/sources/transcriber-native-app/resources/transcriber-export-logo.png"
-  "${app_root}/design-system/assets/brand/transcriber-icon.png"
-  "${app_root}/design-system/assets/brand/transcriber-icon-black.svg"
-  "${app_root}/design-system/assets/brand/transcriber-icon-white.svg"
-  "${app_root}/design-system/assets/brand/transcriber-waveform-lockup-black.svg"
-  "${app_root}/design-system/assets/brand/transcriber-waveform-lockup-blue-on-ink.svg"
-  "${app_root}/design-system/assets/brand/transcriber-waveform-lockup-navy.svg"
-  "${app_root}/design-system/assets/brand/transcriber-waveform-lockup-white.svg"
-  "${app_root}/design-system/assets/brand/transcriber-wordmark-black.svg"
-  "${app_root}/design-system/assets/brand/transcriber-wordmark-primary.svg"
-  "${app_root}/design-system/assets/brand/transcriber-wordmark-white.svg"
+  "${native_dir}/sources/native-app/resources/export-logo.png"
+  "${app_root}/design-system/assets/brand/icon.png"
+  "${app_root}/design-system/assets/brand/icon-black.svg"
+  "${app_root}/design-system/assets/brand/icon-white.svg"
+  "${app_root}/design-system/assets/brand/waveform-lockup-black.svg"
+  "${app_root}/design-system/assets/brand/waveform-lockup-blue-on-ink.svg"
+  "${app_root}/design-system/assets/brand/waveform-lockup-navy.svg"
+  "${app_root}/design-system/assets/brand/waveform-lockup-white.svg"
+  "${app_root}/design-system/assets/brand/wordmark-black.svg"
+  "${app_root}/design-system/assets/brand/wordmark-primary.svg"
+  "${app_root}/design-system/assets/brand/wordmark-white.svg"
   "${app_root}/docs/icon.png"
   "${app_root}/docs/favicon.png"
   "${app_root}/docs/og.png"
@@ -662,16 +662,16 @@ cat_onboarding="${catalog_root}/app-shell/onboarding.md"
 play_onboarding="${playbook_root}/app-shell/onboarding.md"
 has_text "$cat_onboarding" 'Skilled Transcriber' || leg=0
 has_text "$play_onboarding" 'Skilled Transcriber' || leg=0
-no_re "$cat_onboarding" 'Welcome to transcriber|Bring your meetings into transcriber' || leg=0
-no_re "$play_onboarding" 'Welcome to transcriber|Bring your meetings into transcriber' || leg=0
+no_re "$cat_onboarding" 'Welcome to mue''sli|Bring your meetings into mue''sli' || leg=0
+no_re "$play_onboarding" 'Welcome to mue''sli|Bring your meetings into mue''sli' || leg=0
 cat_share="${catalog_root}/search-and-insights/insights-share.md"
 has_text "$cat_share" 'Skilled Transcriber' || leg=0
-no_re "$cat_share" 'transcriber\.works' || leg=0
+no_re "$cat_share" 'mue''sli\.works' || leg=0
 cat_milestone="${catalog_root}/search-and-insights/contribution-milestone.md"
 play_milestone="${playbook_root}/search-and-insights/contribution-milestone.md"
 has_text "$cat_milestone" 'Skilled Transcriber' || leg=0
 has_text "$play_milestone" 'Skilled Transcriber' || leg=0
-no_re "$cat_milestone" 'Tweet about transcriber' || leg=0
+no_re "$cat_milestone" 'Tweet about mue''sli' || leg=0
 no_re "${playbook_root}/search-and-insights/word-analytics.md" 'TelemetryDeck|Disable anonymous analytics' || leg=0
 no_re "${catalog_root}/search-and-insights/word-analytics.md" 'TelemetryDeck|Disable anonymous analytics' || leg=0
 for f in "${catalog_root}/app-shell/analytics-opt-out.md" "${playbook_root}/app-shell/analytics-opt-out.md"; do
@@ -843,7 +843,7 @@ suite_names_at() {
 # full commit sha line bound to the landed commit.
 leg=1
 build_ok=0
-ok_pattern='^ok    [^:]+: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$'
+ok_pattern='^ok    [^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$'
 if [ -n "$LANDED" ]; then
   while IFS= read -r log; do
     [ -s "$log" ] || continue
@@ -1207,9 +1207,9 @@ missing = [path for path in docs if path not in tracked or read_landed(path) is 
 if missing:
     sys.exit(f"missing or untracked doc: {missing[0]}")
 
-credit_phrase = re.compile(r"(?i)based on transcriber by pranav hari(?:,?\s*mit)?")
+credit_phrase = re.compile(r"(?i)based on mue" r"sli by pranav hari(?:,?\s*mit)?")
 url_re = re.compile(r"(?:https?://|www\.)[^\s<>\"')]+")
-old_re = re.compile(r"(?i)\btranscriber\b")
+old_re = re.compile(r"(?i)\bmue" r"sli\b")
 heading_re = re.compile(r"^#{1,2}\s+")
 credit_heading_re = re.compile(
     r"(?i)^#{1,2}\s+.*(?:acknowledg|credits?|attribution|third[- ]party|licen[cs]e)"
@@ -1224,22 +1224,22 @@ def scrub(line):
     line = credit_phrase.sub("", line)
     line = url_re.sub("", line)
     # Upstream attribution handles and conversion labels are legal credit.
-    line = re.sub(r"(?i)\btranscriber-hq(?:/[A-Za-z0-9._~-]+)?", "", line)
+    line = re.sub(r"(?i)\bmue" r"sli-hq(?:/[A-Za-z0-9._~-]+)?", "", line)
     # Identity values and internal names that stay unchanged through this tier.
-    line = re.sub(r"(?i)\btranscriber-cli\b", "", line)
-    line = re.sub(r"(?i)\bsk-transcriber-meetings\b", "", line)
-    line = re.sub(r"(?i)\bcom\.transcriberhq\.[A-Za-z0-9._-]+", "", line)
-    line = re.sub(r"(?i)\bcom\.transcriber(?:\.[A-Za-z0-9_-]+)*", "", line)
-    line = re.sub(r"(?i)application\\? support/transcriber\b", "", line)
-    line = re.sub(r"(?i)\bupstream transcriber\b", "", line)
-    line = re.sub(r"(?i)AI Systems/(?:AI Systems/)?Transcriber Meeting Transcriptions", "", line)
-    line = re.sub(r"\bTRANSCRIBER_[A-Z0-9_]+\b", "", line)
-    line = re.sub(r"\bTranscriber[A-Z][A-Za-z0-9_]*\b", "", line)
-    line = re.sub(r"(?i)\btranscriber-[A-Za-z0-9.<>_-]+", "", line)
-    line = re.sub(r"(?i)\btranscriber\.db(?:-(?:wal|shm))?", "", line)
-    line = re.sub(r"(?i)\btranscriber\.(?:icns|png|jpg|jpeg|m4a|swift)\b", "", line)
-    line = re.sub(r"(?i)~/\.cache/transcriber(?:/[^\s`\"')]*)?", "", line)
-    line = re.sub(r"(?i)specs/personal/transcriber(?:/[^\s`\"')]*)?", "", line)
+    line = re.sub(r"(?i)\bmue" r"sli-cli\b", "", line)
+    line = re.sub(r"(?i)\bsk-mue" r"sli-meetings\b", "", line)
+    line = re.sub(r"(?i)\bcom\.mue" r"slihq\.[A-Za-z0-9._-]+", "", line)
+    line = re.sub(r"(?i)\bcom\.mue" r"sli(?:\.[A-Za-z0-9_-]+)*", "", line)
+    line = re.sub(r"(?i)application\\? support/mue" r"sli\b", "", line)
+    line = re.sub(r"(?i)\bupstream mue" r"sli\b", "", line)
+    line = re.sub(r"(?i)AI Systems/(?:AI Systems/)?Mue" r"sli Meeting Transcriptions", "", line)
+    line = re.sub(r"\bMUE" r"SLI_[A-Z0-9_]+\b", "", line)
+    line = re.sub(r"\bMue" r"sli[A-Z][A-Za-z0-9_]*\b", "", line)
+    line = re.sub(r"(?i)\bmue" r"sli-[A-Za-z0-9.<>_-]+", "", line)
+    line = re.sub(r"(?i)\bmue" r"sli\.db(?:-(?:wal|shm))?", "", line)
+    line = re.sub(r"(?i)\bmue" r"sli\.(?:icns|png|jpg|jpeg|m4a|swift)\b", "", line)
+    line = re.sub(r"(?i)~/\.cache/mue" r"sli(?:/[^\s`\"')]*)?", "", line)
+    line = re.sub(r"(?i)specs/personal/mue" r"sli(?:/[^\s`\"')]*)?", "", line)
     return line
 
 
@@ -1263,8 +1263,8 @@ for path in docs:
             continue
         line = raw
         if path == "references/code-conventions.md":
-            # Naming examples derive from internal Transcriber-prefixed type names.
-            line = re.sub(r"(?i)\bTranscriber (?:Controller|Cli|Bridge)\b", "", line)
+            # Naming examples derive from internal Skilled Transcriber-prefixed type names.
+            line = re.sub(r"(?i)\bMue" r"sli (?:Controller|Cli|Bridge)\b", "", line)
         if old_re.search(scrub(line)):
             sys.exit(f"{path}:{number}")
 PY

@@ -2,8 +2,8 @@
 title: "Feature Specification: Phase 4: Organisms"
 description: "The card modifier is used once while 18 views in the main-window set paint their own rounded surfaces and six custom card structs exist; the player has its own button style. This phase makes the action bar, action panel, player controls, list screen shell and cards one source each."
 trigger_phrases:
-  - "transcriber organism components"
-  - "transcriber action panel player cards"
+  - "Skilled Transcriber organism components"
+  - "Skilled Transcriber action panel player cards"
 importance_tier: "normal"
 contextType: "planning"
 ---
@@ -35,7 +35,7 @@ contextType: "planning"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 4** of the Transcriber component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
+This is **Phase 4** of the Skilled Transcriber component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
 
 **Scope Boundary**: Organisms and the list screen template. Catalog and enforcement follow in phases 005 and 006.
 
@@ -71,7 +71,7 @@ Cards, the action bar, the action panel, the player controls and the list screen
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-Run from `transcriber-app/native/transcriber-native/sources/transcriber-native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
+Run from `transcriber-app/native/sources/native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
 ```text
 $ grep -n "\.transcriberCard(" *.swift | grep -v "func transcriberCard"
 about-view.swift:206:        .transcriberCard(inset: TranscriberTheme.spacing20)
@@ -99,11 +99,11 @@ $ grep -nE "struct (StatCard|InsightsStatTile|TodayCardView|DictationFormattingS
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-control-styles.swift` | Modify | `transcriberCard` forwards to `TranscriberCard` until its last caller moves |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/insights-view.swift` | Modify | Cards onto `TranscriberCard` |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-chat-view.swift` | Modify | Hand-built card onto `TranscriberCard` |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-recording-player-view.swift` | Modify | Player controls |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/stats-header-view.swift` | Modify | Stat cards onto `TranscriberCard` |
+| `transcriber-app/native/sources/native-app/control-styles.swift` | Modify | `transcriberCard` forwards to `TranscriberCard` until its last caller moves |
+| `transcriber-app/native/sources/native-app/insights-view.swift` | Modify | Cards onto `TranscriberCard` |
+| `transcriber-app/native/sources/native-app/meeting-chat-view.swift` | Modify | Hand-built card onto `TranscriberCard` |
+| `transcriber-app/native/sources/native-app/meeting-recording-player-view.swift` | Modify | Player controls |
+| `transcriber-app/native/sources/native-app/stats-header-view.swift` | Modify | Stat cards onto `TranscriberCard` |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -117,7 +117,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
 | REQ-001 | One card | The card look-alike rule (raised fill plus `strokeBorder` in a large rounded rectangle) reports zero main-window sites |
-| REQ-002 | One player control set | `rg -n MeetingPlayButtonStyle transcriber-app/native/transcriber-native/sources/transcriber-native-app` prints nothing |
+| REQ-002 | One player control set | `rg -n MeetingPlayButtonStyle transcriber-app/native/sources/native-app` prints nothing |
 | REQ-003 | Action bar and panel from one source | No screen wraps or re-implements the panel; `ActivityActionPanelOverlay` is gone or is a thin use of the panel API |
 
 ### P1 - Required (complete OR user-approved deferral)

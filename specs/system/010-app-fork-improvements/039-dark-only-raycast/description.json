@@ -1,11 +1,11 @@
 {
   "specFolder": "system/010-app-fork-improvements/039-dark-only-raycast",
-  "description": "Make Transcriber Dark-only and make Dark follow the Raycast Style Reference",
+  "description": "Make Skilled Transcriber Dark-only and make Dark follow the Raycast Style Reference",
   "keywords": [
     "dark",
     "only",
     "raycast",
-    "transcriber",
+    "Skilled Transcriber",
     "appearance",
     "theme",
     "style",
@@ -16,7 +16,7 @@
   "folderSlug": "dark-only-raycast",
   "parentChain": [
     "personal",
-    "transcriber",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

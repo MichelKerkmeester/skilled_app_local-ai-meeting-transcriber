@@ -16,7 +16,7 @@ _memory:
     blockers: []
     key_files:
       - "transcriber-app/ARCHITECTURE.md"
-      - "transcriber-app/native/transcriber-native/Package.swift"
+      - "transcriber-app/native/Package.swift"
       - "transcriber-app/fork/conversion/fork-delta.txt"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
@@ -55,7 +55,7 @@ Each of the 19 folders under `transcriber-app/` that hold source code and had no
 
 - The READMEs: 19 files, written by DeepSeek workers on the routes `go`, `vibe` and `devin` from a listing of each folder. The orchestrator read each one against the code of its folder and made 20 small edits before the merge.
 - The architecture document: 8 numbered sections, written by one `vibe` worker and read against the two manifests by a `codex` reader.
-- The manifests: 11 targets gained an `exclude` argument, 9 in `native/transcriber-native/Package.swift` and 2 in `native/ai-elements-swift/Package.swift`. The arguments name 13 README files. The operator allowed this on 2026-12-07 with `Allow the excludes`.
+- The manifests: 11 targets gained an `exclude` argument, 9 in `native/Package.swift` and 2 in `native/ai-elements-swift/Package.swift`. The arguments name 13 README files. The operator allowed this on 2026-12-07 with `Allow the excludes`.
 - The delta file grew from 69 to 70 lines. The new line is the main package manifest, under its upstream path.
 - The hand-written additions: the row of this phase and the delta count in the fork README, a `Code map` row in the system map and a dated timeline line.
 
@@ -64,7 +64,7 @@ Each of the 19 folders under `transcriber-app/` that hold source code and had no
 | File | Action | Purpose |
 |------|--------|---------|
 | 19 `README.md` files and `transcriber-app/ARCHITECTURE.md`, listed in `scratch/landed-paths.txt` | Created, not staged | The code documentation |
-| `transcriber-app/native/transcriber-native/Package.swift`, `transcriber-app/native/ai-elements-swift/Package.swift` | Changed, not staged | README `exclude` arguments and nothing else |
+| `transcriber-app/native/Package.swift`, `transcriber-app/native/ai-elements-swift/Package.swift` | Changed, not staged | README `exclude` arguments and nothing else |
 | `transcriber-app/fork/conversion/fork-delta.txt` | Changed, not staged | 70 lines |
 | `transcriber-app/fork/README.md`, `references/system-map.md`, `references/history-and-open-items.md` | Changed, not staged | The row of the phase, the delta count, the pointer and the timeline line |
 <!-- /ANCHOR:what-built -->

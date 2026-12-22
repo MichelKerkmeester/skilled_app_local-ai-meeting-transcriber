@@ -83,7 +83,7 @@ Added by the final review of 2026-12-05, so the implementation needs no guesswor
   2. The entries are the top-level array, or the array under the key `custom_words` of a top-level object. Anything else throws `Error.invalidFormat`.
   3. For each entry at zero-based index i: it must be an object, else `invalidEntry(index: i, field: "entry")`. `word` must be a string, else `invalidEntry(index: i, field: "word")`. `replacement`, when present and not null, must be a string, else field `replacement`. `matching_threshold`, when present, must be a number, else field `matching_threshold`. A number outside `CustomWord.thresholdRange` adds 1 to the count. The bounds 0.70 and 0.95 are inside the range.
   4. Decode the words with the two existing `JSONDecoder` paths. If both fail, throw `Error.invalidFormat`.
-- **Error text.** `notJSON` reads `The file is not valid JSON.` `invalidFormat` keeps `The file is not a valid transcriber dictionary.` `invalidEntry` reads `Entry <i + 1> has a missing or invalid <field>.` The number in the text is one-based.
+- **Error text.** `notJSON` reads `The file is not valid JSON.` `invalidFormat` keeps `The file is not a valid Skilled Transcriber dictionary.` `invalidEntry` reads `Entry <i + 1> has a missing or invalid <field>.` The number in the text is one-based.
 - **Import message.** The `read` parameter of `importDictionary` becomes `@escaping @Sendable (URL) throws -> CustomWordDictionaryCodec.DecodeResult`, with the default `{ try CustomWordDictionaryCodec.decodeReportingAdjustments(Data(contentsOf: $0)) }`. When `adjustedThresholdCount` is above 0, append ` Adjusted <n> thresholds to the 70% to 95% range.` to whichever of the three success messages is set. One count, never one line per entry.
 - **Tests.**
   - `thresholdRangeIsSeventyToNinetyFive` in `CustomWordMatcherTests.swift`: the bounds are 0.70 and 0.95, and `CustomWord(word: "x", replacement: nil, matchingThreshold: 0.99).matchingThreshold` is 0.95.
@@ -103,7 +103,7 @@ Added by the final review of 2026-12-05, so the implementation needs no guesswor
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
 | `CustomWord.clampedThreshold` | Producer of the stored value | update to use the range | Test `thresholdRangeIsSeventyToNinetyFive` |
-| `ThresholdEditor` in `DictionaryView.swift` | Consumer that shows the range | update | `grep -c '0.99' $S/TranscriberNativeApp/DictionaryView.swift` prints 0 |
+| `ThresholdEditor` in `DictionaryView.swift` | Consumer that shows the range | update | `grep -c '0.99' $S/TranscriberApp/DictionaryView.swift` prints 0 |
 | `TranscribeCommand.swift:451` | Consumer of `decode` | unchanged | The build compiles it |
 | `DictionaryFileOperationsTests` | Consumer of the `read` closure | update | The suite passes |
 <!-- /ANCHOR:affected-surfaces -->
@@ -129,7 +129,7 @@ The one command is `gate 'CustomWordDictionaryTests|CustomWordMatcherTests|Dicti
 |-----------|-------|-------|
 | Unit | Range, error cases and adjusted count in `CustomWordMatcherTests` and `CustomWordDictionaryTests` | Swift Testing |
 | Integration | Import message in `DictionaryFileOperationsTests` | Swift Testing |
-| Manual | Threshold popover and two imports after install point A | Transcriber |
+| Manual | Threshold popover and two imports after install point A | Skilled Transcriber |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -140,9 +140,9 @@ The one command is `gate 'CustomWordDictionaryTests|CustomWordMatcherTests|Dicti
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Swift toolchain and `swift test` | External | Green | No test can run and the phase stops |
-| Network access to `github.com/Transcriber-HQ/transcriber` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
+| Network access to `github.com/the upstream project` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
-| Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
 
 <!-- /ANCHOR:dependencies -->
 
@@ -152,7 +152,7 @@ The one command is `gate 'CustomWordDictionaryTests|CustomWordMatcherTests|Dicti
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: An import of a file that worked before now fails, or the slider cannot reach a value the operator used.
-- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. No later phase touches these files.
+- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Skilled Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. No later phase touches these files.
 <!-- /ANCHOR:rollback -->
 
 ---

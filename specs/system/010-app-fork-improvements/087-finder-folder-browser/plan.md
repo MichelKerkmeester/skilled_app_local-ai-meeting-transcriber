@@ -23,7 +23,7 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/transcriber-native`, targets `TranscriberCore` and `TranscriberNativeApp` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run by `~/transcriber-recovery/q061-work/bin/gate.sh` |
 | **Clone** | `~/transcriber-recovery/land/q087/src`, branch `q087` from `bc920348` |
 

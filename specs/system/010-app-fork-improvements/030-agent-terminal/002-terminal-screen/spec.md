@@ -35,9 +35,9 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 2** of the Transcriber Agent terminal. It is the only phase that writes Swift for the screen. Chat mode of the Chat page is the meeting chat exactly as before, and Terminal mode of the same page shows the agent shell.
+This is **Phase 2** of the Skilled Transcriber Agent terminal. It is the only phase that writes Swift for the screen. Chat mode of the Chat page is the meeting chat exactly as before, and Terminal mode of the same page shows the agent shell.
 
-> **Later history.** Packet 070-chat-popover-redesign retired the Chat page and hosts the same screen as the Terminal face of the separate chat window (`app/transcriber-native/sources/transcriber-native-app/chat-window-controller.swift:153`), with the sidebar Terminal item at `app/transcriber-native/sources/transcriber-native-app/sidebar-view.swift:861`. The screen and its tests still hold.
+> **Later history.** Packet 070-chat-popover-redesign retired the Chat page and hosts the same screen as the Terminal face of the separate chat window (`app/native/sources/native-app/chat-window-controller.swift:153`), with the sidebar Terminal item at `app/native/sources/native-app/sidebar-view.swift:861`. The screen and its tests still hold.
 
 > **Amendment 2026-12-09.** The first build added the screen as its own sidebar tab. The operator saw that build and decided against it: "nah it needs to be part of chat page not seperate page", then chose a "Chat / Terminal switch", "similar to orca.dev" where "you can switch between chat and terminal mode". The tab case, its sidebar row and its route are removed. One compact segmented switch (Chat | Terminal) sits at the top of the Chat page. The shell keeps running while the page is in Chat mode, and switching back shows the same shell and its output. The decision-record of this packet carries the operator's answers, which the orchestrator saves. Text below that names the tab is amended in place and marked.
 
@@ -62,15 +62,15 @@ This is **Phase 2** of the Transcriber Agent terminal. It is the only phase that
 The operator works with `claude`, `opencode` and `pi` in separate terminal windows, away from the meeting the question is about. The app's chat cannot run those agents, and replacing the chat would lose its citations, saved sessions, scope picker and on-device option. A terminal mode in the app is the smallest change that puts an agent next to the meeting. Amended 2026-12-09: a separate sidebar tab was built first and rejected, because the operator wants chat and terminal in the same page and switchable at any time.
 
 ### Purpose
-Terminal mode of the Chat page opens a login shell in the prepared folder, so one command starts any of the three agents with the Transcriber skill already linked. The operator moves between the meeting chat and the agent in one pane.
+Terminal mode of the Chat page opens a login shell in the prepared folder, so one command starts any of the three agents with the Skilled Transcriber skill already linked. The operator moves between the meeting chat and the agent in one pane.
 <!-- /ANCHOR:problem -->
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ grep -c "SwiftTerm" transcriber-app/native/transcriber-native/Package.swift
+$ grep -c "SwiftTerm" transcriber-app/native/Package.swift
 0
-$ sed -n 10,23p transcriber-app/native/transcriber-native/sources/transcriber-native-app/app-state.swift
+$ sed -n 10,23p transcriber-app/native/sources/native-app/app-state.swift
 enum DashboardTab: String, CaseIterable {
     case timeline
     case timeTurner
@@ -86,14 +86,14 @@ enum DashboardTab: String, CaseIterable {
     case settings
     case about
 }
-$ grep -rln 'DashboardTab' transcriber-app/native/transcriber-native/sources --include='*.swift' | wc -l
+$ grep -rln 'DashboardTab' transcriber-app/native/sources --include='*.swift' | wc -l
 9
-$ grep -rn 'Process()' transcriber-app/native/transcriber-native/sources --include='*.swift' | wc -l
+$ grep -rn 'Process()' transcriber-app/native/sources --include='*.swift' | wc -l
 9
-$ grep -c "app-sandbox" transcriber-app/scripts/TranscriberLocalOnly.entitlements
+$ grep -c "app-sandbox" transcriber-app/scripts/LocalOnly.entitlements
 0
 ```
-The enum has 13 cases and 9 source files name it. The app already starts child processes in 9 places. The fork build signs with `TranscriberLocalOnly.entitlements`, which holds no sandbox key, so a child process can run.
+The enum has 13 cases and 9 source files name it. The app already starts child processes in 9 places. The fork build signs with `LocalOnly.entitlements`, which holds no sandbox key, so a child process can run.
 <!-- /ANCHOR:measured-behavior -->
 
 ---
@@ -120,22 +120,22 @@ The enum has 13 cases and 9 source files name it. The app already starts child p
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `transcriber-app/native/transcriber-native/sources` and `$T` is `transcriber-app/native/transcriber-native/tests/transcriber-tests`. Line numbers were read at commit `ff66b23`. Exact names of the new files are the proposal of this plan.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/sources` and `$T` is `transcriber-app/native/tests/transcriber-tests`. Line numbers were read at commit `ff66b23`. Exact names of the new files are the proposal of this plan.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/transcriber-native-app/agent-terminal-launch-plan.swift` | Create | Pure value that builds the executable, arguments, folder and environment, and refuses a missing folder |
-| `$S/transcriber-native-app/agent-terminal-folder-preparer.swift` | Create | Idempotent folder and link preparer, the Swift form of the phase 001 recipe |
-| `$S/transcriber-native-app/agent-terminal-view.swift` | Create | `NSViewRepresentable` around the library's local-process terminal view |
-| `$S/transcriber-native-app/agent-terminal-screen.swift` | Create | The Terminal mode content: folder state, Start button, running and exited states |
-| `$S/transcriber-native-app/chat-terminal-page.swift` | Create | Amended 2026-12-09: `ChatPageMode` (Chat, Terminal) and the Chat page view that hosts the switch, the meeting chat and the terminal screen |
+| `$S/native-app/agent-terminal-launch-plan.swift` | Create | Pure value that builds the executable, arguments, folder and environment, and refuses a missing folder |
+| `$S/native-app/agent-terminal-folder-preparer.swift` | Create | Idempotent folder and link preparer, the Swift form of the phase 001 recipe |
+| `$S/native-app/agent-terminal-view.swift` | Create | `NSViewRepresentable` around the library's local-process terminal view |
+| `$S/native-app/agent-terminal-screen.swift` | Create | The Terminal mode content: folder state, Start button, running and exited states |
+| `$S/native-app/chat-terminal-page.swift` | Create | Amended 2026-12-09: `ChatPageMode` (Chat, Terminal) and the Chat page view that hosts the switch, the meeting chat and the terminal screen |
 | `$T/agent-terminal-launch-plan-tests.swift`, `$T/agent-terminal-folder-preparer-tests.swift`, `$T/chat-page-mode-tests.swift` | Create | Suites `AgentTerminalLaunchPlanTests`, `AgentTerminalFolderPreparerTests` and `ChatPageModeTests` (the third is the amendment) |
-| `$S/transcriber-native-app/app-state.swift` | Modify | Amended 2026-12-09: one property, `chatPageMode`, beside `selectedTab`. The first build also added a `DashboardTab` case, which is removed again |
-| `$S/transcriber-native-app/dashboard-root-view.swift` (Chat route at lines 299-300) | Modify | Amended 2026-12-09: the Chat route shows the Chat page view instead of the chat view. The docked chat at line 112 stays as it is |
-| `$S/transcriber-native-app/transcriber-controller.swift` (`showMeetingChat`, `showMeetingChatIndex`) | Modify | Amended 2026-12-09: an intent entry sets Chat mode, and the index entry keeps the mode |
-| `$S/transcriber-native-app/sidebar-view.swift`, `sidebar-order.swift`, `feature-tour.swift`, `new-feature-badge.swift`, `onboarding-flow.swift`, `meeting-chat-scope-policy.swift` | None | Amended 2026-12-09: the first build changed `sidebar-order.swift` for the tab. That change is reverted, so the file is byte-identical to the start commit |
-| `$S/transcriber-native-app/models.swift` (the config model) | Modify | The two folder settings, empty by default |
-| `transcriber-app/native/transcriber-native/Package.swift` | Modify | One dependency with an `exact:` pin and one product on the app target |
+| `$S/native-app/app-state.swift` | Modify | Amended 2026-12-09: one property, `chatPageMode`, beside `selectedTab`. The first build also added a `DashboardTab` case, which is removed again |
+| `$S/native-app/dashboard-root-view.swift` (Chat route at lines 299-300) | Modify | Amended 2026-12-09: the Chat route shows the Chat page view instead of the chat view. The docked chat at line 112 stays as it is |
+| `$S/native-app/controller.swift` (`showMeetingChat`, `showMeetingChatIndex`) | Modify | Amended 2026-12-09: an intent entry sets Chat mode, and the index entry keeps the mode |
+| `$S/native-app/sidebar-view.swift`, `sidebar-order.swift`, `feature-tour.swift`, `new-feature-badge.swift`, `onboarding-flow.swift`, `meeting-chat-scope-policy.swift` | None | Amended 2026-12-09: the first build changed `sidebar-order.swift` for the tab. That change is reverted, so the file is byte-identical to the start commit |
+| `$S/native-app/models.swift` (the config model) | Modify | The two folder settings, empty by default |
+| `transcriber-app/native/Package.swift` | Modify | One dependency with an `exact:` pin and one product on the app target |
 | `transcriber-app/NOTICE` and a license file for the library | Modify | License notice |
 | `scripts/fork.sh` (gate list at line 133), `transcriber-app/fork/features.tsv`, `transcriber-app/fork/markers.json`, `transcriber-app/fork/conversion/fork-delta.txt` | Modify | Three suites, one feature row with `-` as its number, one marker of 16 bytes or more and the `only-new` lines |
 <!-- /ANCHOR:scope -->
@@ -154,8 +154,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-002 | The launch plan for a folder that exists returns the executable `$SHELL` with arguments `["-l", "-i"]`, the folder as working directory and a `PATH` whose first entry is the app's `Contents/MacOS` folder. For a missing folder it throws an error that names the folder. `swift test --filter AgentTerminalLaunchPlanTests` exits 0. |
 | REQ-003 | The launch plan carries no meeting text: no argument and no environment value differs from the app's own environment except `PATH`, and a test fails if a value holds a transcript fixture string. |
 | REQ-004 | The folder preparer creates the folder, `AGENTS.md`, `CLAUDE.md` and three skill links, run twice it changes nothing the first run made and it never overwrites an existing `AGENTS.md` or `CLAUDE.md`. `swift test --filter AgentTerminalFolderPreparerTests` exits 0. |
-| REQ-005 | The folder is a setting with an empty default. `rg -n '/Users/' $S/transcriber-native-app/agent-terminal-*.swift` prints nothing, and an empty setting shows a choose-folder state with no shell started. |
-| REQ-006 | One terminal library is pinned with `exact:` in `Package.swift`, and `NOTICE` and a license file name it. `rg -n 'exact:' transcriber-app/native/transcriber-native/Package.swift` lists the new line. |
+| REQ-005 | The folder is a setting with an empty default. `rg -n '/Users/' $S/native-app/agent-terminal-*.swift` prints nothing, and an empty setting shows a choose-folder state with no shell started. |
+| REQ-006 | One terminal library is pinned with `exact:` in `Package.swift`, and `NOTICE` and a license file name it. `rg -n 'exact:' transcriber-app/native/Package.swift` lists the new line. |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -174,7 +174,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: In the built app the operator opens the Chat page, switches to Terminal, clicks Start and types `claude`, and the agent lists the Transcriber skill. Switching to Chat and back shows the same shell, and Chat mode is the meeting chat unchanged. (Amended 2026-12-09, was: opens the tab.)
+- **SC-001**: In the built app the operator opens the Chat page, switches to Terminal, clicks Start and types `claude`, and the agent lists the Skilled Transcriber skill. Switching to Chat and back shows the same shell, and Chat mode is the meeting chat unchanged. (Amended 2026-12-09, was: opens the tab.)
 - **SC-002**: The gate runs the baseline test count plus the new tests and passes, so the change is covered and the rest is not disturbed.
 <!-- /ANCHOR:success-criteria -->
 
@@ -190,7 +190,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Risk | Amended 2026-12-09: nine files name `DashboardTab`, and the first build added a case to it. No case is added now, so no switch changes | Low | The mode lives in app state and the enum is byte-identical to the start commit |
 | Risk | A programmatic jump to the Chat page, such as the docked chat's Open Chat button, could land in Terminal mode and hide the chat the operator asked for | Medium | `showMeetingChat` sets Chat mode, and a test covers it |
 | Risk | An app opened from Finder does not get the shell's `PATH`, so `claude` may not resolve | Medium | A login shell reads the operator's profile. The launch plan never starts an agent binary directly |
-| Risk | Edits to `app-state.swift`, `dashboard-root-view.swift` and `transcriber-controller.swift` conflict with upstream changes at the next `repin` | Low | Each edit is one line or one short block, and no chat file changes |
+| Risk | Edits to `app-state.swift`, `dashboard-root-view.swift` and `controller.swift` conflict with upstream changes at the next `repin` | Low | Each edit is one line or one short block, and no chat file changes |
 <!-- /ANCHOR:risks -->
 
 ---

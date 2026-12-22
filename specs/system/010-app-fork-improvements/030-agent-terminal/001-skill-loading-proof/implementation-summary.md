@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: skill-loading-proof"
-description: "claude, opencode and pi each list the Transcriber skill from a prepared folder outside the repository, so the Agent terminal can start any of the three there."
+description: "claude, opencode and pi each list the Skilled Transcriber skill from a prepared folder outside the repository, so the Agent terminal can start any of the three there."
 trigger_phrases:
   - "skill loading proof implementation summary"
 importance_tier: "normal"
@@ -10,7 +10,7 @@ _memory:
     packet_pointer: "system/010-app-fork-improvements/030-agent-terminal/001-skill-loading-proof"
     last_updated_at: "2026-12-09T08:35:00Z"
     last_updated_by: "skill-loading-proof"
-    recent_action: "All three CLIs listed sk-transcriber-meetings from the prepared folder"
+    recent_action: "All three CLIs listed sk-cli-skilled-transcriber from the prepared folder"
     next_safe_action: "Plan phase 002, the terminal screen"
     blockers: []
     key_files:
@@ -47,7 +47,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-claude, opencode and pi each list `sk-transcriber-meetings` when started in `~/transcriber-agent-folder`, a folder outside the repository. The Agent terminal can start any of the three there and expect the skill, with no Swift written yet.
+claude, opencode and pi each list `sk-cli-skilled-transcriber` when started in `~/transcriber-agent-folder`, a folder outside the repository. The Agent terminal can start any of the three there and expect the skill, with no Swift written yet.
 
 ### Phase 1: skill-loading-proof
 
@@ -92,7 +92,7 @@ The help came first, then the recipe, the folder and the launchers. The operator
 
 | Check | Result |
 |-------|--------|
-| `rg -ac 'sk-transcriber-meetings'` per log | claude 1, opencode 1, pi 1 |
+| `rg -ac 'sk-cli-skilled-transcriber'` per log | claude 1, opencode 1, pi 1 |
 | `result.txt` | 3 lines, all `listed`, 0 fallback lines |
 | `find "$F" \( -name meeting-notes -o -name local-settings.json \)` | Prints nothing |
 | `rg -ac 'transcriber-cli\|status.sh'` per log | 0 in every log, the credit-limit log included |

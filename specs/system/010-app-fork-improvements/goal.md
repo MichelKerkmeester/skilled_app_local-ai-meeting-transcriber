@@ -1,5 +1,5 @@
 ---
-title: "Goal: Transcriber app fork improvements"
+title: "Goal: Skilled Transcriber app fork improvements"
 description: "The durable directive this packet executes against and the criteria that decide when it is done."
 trigger_phrases:
   - "packet goal"
@@ -25,7 +25,7 @@ _memory:
     open_questions: []
     answered_questions: []
 ---
-# Goal: Transcriber app fork improvements
+# Goal: Skilled Transcriber app fork improvements
 
 <!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
@@ -48,7 +48,7 @@ Frozen choices. Changing one is an amendment.
 | D3 | Each feature phase adds its test filter to `fork.sh` |
 | D4 | A research claim the source does not confirm is a test or note, never a patch |
 | D6 | Phases 013 to 028 change comments, labels, file and folder names, paths and docs only. License text stays |
-| D7 | Upstream Transcriber is an ideas source only and is never repinned |
+| D7 | The upstream project is an ideas source only and is never repinned |
 | D8 | Open questions take the packet's recommended default, recorded as default pending operator. The loop never stops to ask. The 080 history option is decided (no rewrite). Pushes and any deletion of user data still wait for the operator |
 | D9 | An item lands in full in the integration branch: verified clone, landed commits, closed records, strict validation and a gated head. Installs run without asking while no meeting is recording. The public push and the AI Systems mirror follow at the final head on a fresh operator yes |
 | D10 | Workers are DeepSeek V4.1 Flash max through cli-opencode on opencode-go (pool go-a, then go-b) and Mistral 5 Flash max through cli-mistral-vibe (pools vibe-a, vibe-b), run in parallel lanes, each in its own clone. The orchestrator verifies, gates and lands one lane at a time |
@@ -144,7 +144,7 @@ and findings belong here.
 | Install point D moved | The parent grew from eleven to twelve phases by the operator's decision of 2026-12-05. Install point D now follows phase 012 and closes phases 011 and 012. The goal of phase 011 says `installs at point D`, which stays true, and was not edited |
 | D1 amended | The fix phase of packet 011 saves review fixes into patches 0003 to 0008 by the operator's decision of 2026-12-05. The patch count and every criterion stay as they are |
 | Fork model changed | The operator answered on 2026-12-06 that the tree becomes the source and that every Swift file gets a kebab-case name. D1 used to end with `transcriber-app/ takes no hand edit` and D2 used to say `The pin stays` and `no new fork.sh command`. Both were written again. The parent grew from twelve to twenty-three phases and install point E follows phase 023. The patch count stays at fourteen and the two criteria on patches 0003 to 0014 stay as they were |
-| Wording cut for the budget | The first column of the binding table holds the phase number only and the targets lost their code ticks. D1 lost its sentence on review fixes, which the fix phase of packet 011 holds. D2 lost the note that Chime detection and the chat cap disclosure are dropped, which the docs of phases 005 and 010 hold. D3 lost the README row rule, which criterion three still checks. D5 lost `after the operator quits Transcriber`, which `fork.sh install` enforces by refusing while the app runs. The build and test criteria were joined into one, the criterion on the filter list lost its clause on naming every phase's suites and the installed-line check moved to the goal of phase 023. D6 does not name the two kept file names, `main.swift` and `Package.swift`, which the goal of phase 015 holds |
+| Wording cut for the budget | The first column of the binding table holds the phase number only and the targets lost their code ticks. D1 lost its sentence on review fixes, which the fix phase of packet 011 holds. D2 lost the note that Chime detection and the chat cap disclosure are dropped, which the docs of phases 005 and 010 hold. D3 lost the README row rule, which criterion three still checks. D5 lost `after the operator quits Skilled Transcriber`, which `fork.sh install` enforces by refusing while the app runs. The build and test criteria were joined into one, the criterion on the filter list lost its clause on naming every phase's suites and the installed-line check moved to the goal of phase 023. D6 does not name the two kept file names, `main.swift` and `Package.swift`, which the goal of phase 015 holds |
 | Third brief | On 2026-12-06 the operator added feature catalogs, manual testing scenarios and conversation scenarios as phases 022 to 024, and four worker routes with up to 20 workers. The upstream update and the install moved to 025 and 026. The objective gained one sentence, and D5 and D6 name phase 026 |
 | Criterion cut for the budget | The criterion that counted the twelve patch names in the fork README was removed to stay within 4,000 characters. Phase 014 still checks that README. The operator's sample run at install point E joined the whole-app criterion. More wording was cut: the objective lost `the` and `Swift`, D2 says `date` for `added-date`, D5 lost `for it`, D6 says `labels` and `file names` and no longer names the workers, whose routes stand in `spec.md` and in each phase goal, D3 says `fork.sh`, and two criteria lost `whole` and `a ... line` |
 | Patch folder deleted | The operator answered on 2026-12-06: `Delete the old patches`. D1 said the patches are a frozen record and now says the folder is deleted in phase 014 and stays in git history. The first criterion listed the folder and now reads the commit that phase 014 records in `UPSTREAM.json`. The same day the operator chose six brand words for the kebab rule, a sample of 40 scenarios and 6 conversations and `gpt-6-luna`, which change phase goals and no line of this one. Wording cut for the budget: D1 lost `on main` and `there`, D2 says `merges ... three ways`, and two criteria lost `bash scripts/` and a joining `and` |

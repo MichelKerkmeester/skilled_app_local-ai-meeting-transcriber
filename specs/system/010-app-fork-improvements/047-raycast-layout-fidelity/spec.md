@@ -1,10 +1,10 @@
 ---
 title: "Feature Specification: Phase 47: raycast-layout-fidelity"
-description: "Fidelity pass of the Raycast redesign of transcriber: the sidebar, search bars, Today band, list rows, action bar, action panel, meeting header and notes and the global search panel are brought to the sizes, spacing, type and colors of the approved mockups, checked picture by picture."
+description: "Fidelity pass of the Raycast redesign of Skilled Transcriber: the sidebar, search bars, Today band, list rows, action bar, action panel, meeting header and notes and the global search panel are brought to the sizes, spacing, type and colors of the approved mockups, checked picture by picture."
 trigger_phrases:
   - "raycast layout fidelity"
   - "phase 47 raycast"
-  - "transcriber mockup fidelity"
+  - "Skilled Transcriber mockup fidelity"
   - "one key cap per shortcut"
   - "today band one row"
 importance_tier: "normal"
@@ -38,7 +38,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: every gap the Phase 1 audit (`audit.md`) found between the approved mockups (option A of the 041 layout proposal) and what transcriber draws, in the shared list pieces, the sidebar, the Meetings list and Today band, the meeting page, Timeline, Dictations and the global search panel; their tests, screenshots and records. Nothing is committed, pushed or installed, and Transcriber is not quit or launched.
+**Scope Boundary**: every gap the Phase 1 audit (`audit.md`) found between the approved mockups (option A of the 041 layout proposal) and what Skilled Transcriber draws, in the shared list pieces, the sidebar, the Meetings list and Today band, the meeting page, Timeline, Dictations and the global search panel; their tests, screenshots and records. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `459bdae`, which carries the search and sidebar step.

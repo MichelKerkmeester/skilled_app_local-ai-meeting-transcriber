@@ -23,13 +23,13 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/transcriber-native`, targets `TranscriberCore` and `TranscriberNativeApp` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice by `~/transcriber-recovery/q061-work/bin/gate.sh` |
 | **Clone** | `~/transcriber-recovery/land/q094b/src`, branch `q094b` from the q095 head `5a5d227e` |
 
 ### Overview
 
-`transcriber-menu-panel.swift` holds the variant, placement, keyboard, accessibility, model, window and host of the Menu panel v2, plus `TranscriberPopUpButton`. `transcriber-date-field.swift` adds the custom date field, calendar logic, model, panel view and host. `transcriber-custom-panel.swift` and `transcriber-folder-sections.swift` serve the custom picker content and the one folder list. `status-panel-menu.swift` builds the status panel pages. Every call site in the conversion map is converted in its B commit, the guard test's allowlist shrinks after each commit, and the final docs and renders pass closes the packet.
+`menu-panel.swift` holds the variant, placement, keyboard, accessibility, model, window and host of the Menu panel v2, plus `TranscriberPopUpButton`. `date-field.swift` adds the custom date field, calendar logic, model, panel view and host. `custom-panel.swift` and `folder-sections.swift` serve the custom picker content and the one folder list. `status-panel-menu.swift` builds the status panel pages. Every call site in the conversion map is converted in its B commit, the guard test's allowlist shrinks after each commit, and the final docs and renders pass closes the packet.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -55,14 +55,14 @@ contextType: "implementation"
 ## 3. ARCHITECTURE
 
 ```text
-TranscriberActionPanel (transcriber-list-components.swift)
+TranscriberActionPanel (list-components.swift)
   TranscriberAction, TranscriberActionSection, TranscriberActionMark, TranscriberActionGroupKind
   TranscriberActionPanelState, TranscriberActionPanelLogic, TranscriberTypeToSelect
   Mark column, back row, value on a row, chevron beside key cap, accentText check
         |
 TranscriberMenuPanelModel + TranscriberMenuPanelLayout + TranscriberMenuPanelKeyboard
   + TranscriberMenuPanelAccessibilityView + TranscriberMenuPanelWindow + TranscriberMenuPanelHost
-  (transcriber-menu-panel.swift, floating borderless non-activating NSPanel at popUpMenu)
+  (menu-panel.swift, floating borderless non-activating NSPanel at popUpMenu)
         |
 Triggers: TranscriberPopUpButton | TranscriberMenuButton | TranscriberMenuTrigger | transcriberMenuButton | transcriberScopeChip
         |
@@ -71,7 +71,7 @@ Surfaces: Command-K panels (in-window) | context menus (floating) | status panel
   speaker and icon panels (TranscriberCustomPanelHost)
         |
 Date family: TranscriberCalendarLogic + TranscriberDatePickerModel + TranscriberCalendarPanelView
-  + TranscriberDatePanelHost + TranscriberDateField (transcriber-date-field.swift)
+  + TranscriberDatePanelHost + TranscriberDateField (date-field.swift)
         |
 NativeDropdownGuardTests: scans sources, allowlist shrinks to the menu bar and content popovers
 ```

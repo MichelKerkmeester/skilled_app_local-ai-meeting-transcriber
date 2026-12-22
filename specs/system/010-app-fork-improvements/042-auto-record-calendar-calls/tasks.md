@@ -44,7 +44,7 @@ contextType: "general"
 
 - [x] T010 Write the tests first in `meeting-notification-controller-tests.swift`, `google-calendar-tests.swift` and `meeting-candidate-resolver-tests.swift`. Verify: `W/red-tests-first.log` (the three suites over the `250fa18` sources) fails to build with no member `shouldAutoRecordDetectedCall`, no member `recordDetectedCall` and extra argument `detectedCallMatchesEvent`.
 - [x] T011 Add `recordDetectedCall` and `shouldAutoRecordDetectedCall` (`scheduled-meeting-notification-policy.swift`).
-- [x] T012 Wire both auto-record paths to the policy, with one attempt per detected session and a prompt fallback (`transcriber-controller.swift`).
+- [x] T012 Wire both auto-record paths to the policy, with one attempt per detected session and a prompt fallback (`controller.swift`).
 - [x] T013 Add `at.studio.AsideBrowser` to the detector, resolver, ScriptingBridge and mute option lists.
 <!-- /ANCHOR:phase-2 -->
 
@@ -128,7 +128,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, private path, real person or meeting content in code or docs; test rooms are invented
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Transcriber`; Transcriber was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] Aside URL reading uses the existing Automation consent path; a denied probe invents no meeting
 <!-- /ANCHOR:security -->
 

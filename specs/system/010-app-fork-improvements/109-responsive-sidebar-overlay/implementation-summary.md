@@ -17,11 +17,11 @@ _memory:
     blockers:
       - "Manual and VoiceOver rows wait for the installed app"
     key_files:
-      - "app/transcriber-native/sources/transcriber-native-app/dashboard-sidebar-presentation.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/dashboard-sidebar-overlay.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/transcriber-overlay-dismiss-layer.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift"
-      - "app/transcriber-native/tests/transcriber-tests/responsive-sidebar-tests.swift"
+      - "app/native/sources/native-app/dashboard-sidebar-presentation.swift"
+      - "app/native/sources/native-app/dashboard-sidebar-overlay.swift"
+      - "app/native/sources/native-app/overlay-dismiss-layer.swift"
+      - "app/native/sources/native-app/dashboard-root-view.swift"
+      - "app/native/tests/transcriber-tests/responsive-sidebar-tests.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "q109-2026-12-18"
@@ -77,7 +77,7 @@ At `53f49548` the q094b gates passed with 3115 tests in 286 suites. The checkers
 
 ### Design system and docs
 
-`components.json` registers Sidebar (`SidebarView`, tier 2, `presentation`: `inline`, `rail`, `overlay`), Sidebar overlay (`DashboardSidebarOverlay`, tier 2, `state`: `closed`, `open`) and Overlay dismiss layer (`TranscriberOverlayDismissLayer`, tier 1, `trigger`: `outsideClick`, `escape`). `README.md` gains the Responsive sidebar subsection and the three five-heading entries naming shadcn/ui Sidebar, Untitled UI sidebar navigation, React Aria overlays and Radix Primitives DismissableLayer. `transcriber-design-system.html` gains the `#sidebar`, `#sidebar-overlay` and `#overlay-dismiss-layer` specimens. `styles/mapping.md` gains a component ledger row.
+`components.json` registers Sidebar (`SidebarView`, tier 2, `presentation`: `inline`, `rail`, `overlay`), Sidebar overlay (`DashboardSidebarOverlay`, tier 2, `state`: `closed`, `open`) and Overlay dismiss layer (`TranscriberOverlayDismissLayer`, tier 1, `trigger`: `outsideClick`, `escape`). `README.md` gains the Responsive sidebar subsection and the three five-heading entries naming shadcn/ui Sidebar, Untitled UI sidebar navigation, React Aria overlays and Radix Primitives DismissableLayer. `design-system.html` gains the `#sidebar`, `#sidebar-overlay` and `#overlay-dismiss-layer` specimens. `styles/mapping.md` gains a component ledger row.
 
 The catalog entry `app-shell/sidebar-overlay.md`, the updated `app-shell/sidebar.md` entry, the root catalog section and fork table row, `app/fork/features.tsv` row, playbook MUE-281 and root playbook entry, the pending `Responsive Sidebar Overlay` changelog section, the ARCHITECTURE paragraph and the app target README are aligned. The reference render suite adds the 600 point compact rail and open overlay shots and the full set is re-taken.
 <!-- /ANCHOR:what-built -->

@@ -4,7 +4,7 @@ description: "Every app/docs item (today transcriber-app/docs) gets one verdict 
 trigger_phrases:
   - "app docs to skill references"
   - "phase 72 app docs"
-  - "transcriber app references"
+  - "Skilled Transcriber app references"
   - "references app folder"
   - "docs audit verdicts"
   - "app docs move"
@@ -88,7 +88,7 @@ Source: `../059-ui-ux-improvement-loop/scratch/takeover-state.md:175`.
 
 > "I do not expext to ever repin from source and only take ideas / logic from upstream if they improve a feature we use or add something new we want too"
 
-Upstream Transcriber is no longer tracked as a source to repin or merge. It is a reference for ideas and logic only. Constraints that existed only to keep repins and merges working are gone. The 22 `KEEP-IN-PLACE` rows kept for upstream merges or the upstream website are re-judged here: only the paths a fork script or test still needs, or the fork's own release flow uses, stay. Retirement of the repin tooling is planned in `076-retire-upstream-repin`.
+The upstream project is no longer tracked as a source to repin or merge. It is a reference for ideas and logic only. Constraints that existed only to keep repins and merges working are gone. The 22 `KEEP-IN-PLACE` rows kept for upstream merges or the upstream website are re-judged here: only the paths a fork script or test still needs, or the fork's own release flow uses, stay. Retirement of the repin tooling is planned in `076-retire-upstream-repin`.
 
 ### New Operator Decisions (verbatim, 2026-12-14)
 
@@ -98,7 +98,7 @@ Upstream Transcriber is no longer tracked as a source to repin or merge. It is a
 
 > "And ofcourse update all path references"
 
-The product is Skilled Transcriber, its short label is Transcriber and its CLI is `skilled-transcriber`; the bundle ID, the `transcriber-cli` binary, the skill name and the repository names stay open (078 Q2 to Q5). The app folder becomes `app/` with every path reference updated (074 and 078). Every future-state path in this packet is therefore written under `app/` and uses the flattened package paths (`app/transcriber-native/...`); the measured blocks below keep the `transcriber-app/` paths they were read from on 2026-12-14. This packet waits for 074 and 078 so paths are written once.
+The product is Skilled Transcriber, its short label is Transcriber and its CLI is `skilled-transcriber`; the bundle ID, the `transcriber-cli` binary, the skill name and the repository names stay open (078 Q2 to Q5). The app folder becomes `app/` with every path reference updated (074 and 078). Every future-state path in this packet is therefore written under `app/` and uses the flattened package paths (`app/native/...`); the measured blocks below keep the `transcriber-app/` paths they were read from on 2026-12-14. This packet waits for 074 and 078 so paths are written once.
 
 ### Scope Rule That Follows (2026-12-14)
 
@@ -134,11 +134,11 @@ Read on 2026-12-14, planning only, nothing moved:
 $ find transcriber-app/docs -type f | wc -l
 58
 
-$ python3 .../package_skill.py "AI Systems/Transcriber Meeting Transcriptions" --check
-FAIL: Frontmatter name 'sk-transcriber-meetings' must match folder name 'Transcriber Meeting Transcriptions'
+$ python3 .../package_skill.py "AI Systems/Skilled Transcriber Meeting Transcriptions" --check
+FAIL: Frontmatter name 'sk-cli-skilled-transcriber' must match folder name 'Skilled Transcriber Meeting Transcriptions'
 Result: FAIL
 
-$ python3 .../package_skill.py <copy named sk-transcriber-meetings> --check
+$ python3 .../package_skill.py <copy named sk-cli-skilled-transcriber> --check
 Result: PASS
    92 findings: 81 non-kebab paths, 9 docs without a version, 2 render citations
 
@@ -206,10 +206,10 @@ The folder count is 58, which is 8 Reference plus 48 Delete plus 2 Keep. The one
 | `README.md` | Modify | H2 titles lose the emoji prefix, sections mapped to the front-page scaffold |
 | `app/CONTRIBUTING.md` | Modify | Rewrite to the contributing scaffold |
 | `USER-GUIDE.md`, `app/REVIEW.md`, `app/fork/code-conventions.md` | Modify or move | Q8 to Q10 decide the target |
-| `app/transcriber-native/README.md` and 15 folder READMEs | Modify | Three gain frontmatter, thirteen are checked |
+| `app/native/README.md` and 15 folder READMEs | Modify | Three gain frontmatter, thirteen are checked |
 | `changelog/README.md`, `changelog/*.md`, `app/changelog/*` | Modify | Follow 073, then one entry for this change |
-| `app/transcriber-native/sources/transcriber-native-app/models.swift` | Modify | One comment at line 1245 |
-| `app/transcriber-native/sources/transcriber-native-app/settings-row-layout.swift` | Modify | One comment at line 6 |
+| `app/native/sources/native-app/models.swift` | Modify | One comment at line 1245 |
+| `app/native/sources/native-app/settings-row-layout.swift` | Modify | One comment at line 6 |
 | `app/scripts/cleanup_model_catalog.py` | Modify | One docstring line at line 8 |
 
 ### Item Mapping
@@ -335,7 +335,7 @@ One row per item, 58 in total. `Reference` builds from `assets/skill/skill-refer
 
 The 704 are existing files. The 29 Delete rows are the 18 earlier markdown deletes plus the 11 upstream release notes that the new decision turns into deletes. The 9 excluded are the 8 vendored files and `docs/dictation-recovery-dev-testing.md`, the one docs markdown keep. Beyond them this packet creates 9 files under `references/app/` and one changelog entry after 073.
 
-The four documents with no template and an open target are `USER-GUIDE.md`, `app/REVIEW.md`, `app/database-schema.md` and `app/fork/code-conventions.md`. The five app-bundled `SKILL.md` files under `app/transcriber-native/sources/transcriber-core/resources/skills/`, the two `AGENTS.md` files, the pull request template and the two design-system documents are keeps. Q8 to Q12 decide each one.
+The four documents with no template and an open target are `USER-GUIDE.md`, `app/REVIEW.md`, `app/database-schema.md` and `app/fork/code-conventions.md`. The five app-bundled `SKILL.md` files under `app/native/sources/transcriber-core/resources/skills/`, the two `AGENTS.md` files, the pull request template and the two design-system documents are keeps. Q8 to Q12 decide each one.
 
 **Live re-count on 2026-12-17.** After the flattened layout, packets 074, 076, 078 and 081, and phases 2 and 3 of this packet, `git ls-files '*.md'` prints 1372 tracked markdown files, 688 outside `specs/`. The catalog trees hold 290 files (skill 19 = root + 18 leaves; app 271 = root + 270 leaves) and the playbook trees hold 302 files (skill 31 = root + 30 leaves; app 271 = root + 270 leaves, 300 leaf scenarios). The target table above keeps the 2026-12-14 baseline record; packet 078 removed the app `analytics-opt-out` catalog leaf and scenario (each app tree 272 to 271 files), and later packets added 2 skill catalog leaves and 2 skill playbook leaves. `inventory.md` section 13 records the live counts, the Q9 playbook adaptation and the `MUE-221` gap fix; no work-class row changed class.
 <!-- /ANCHOR:scope -->
@@ -362,7 +362,7 @@ The four documents with no template and an open target are `USER-GUIDE.md`, `app
 | ID | Requirement |
 |----|-------------|
 | REQ-008 | No file under `app/fork/` is edited and no `remove` entry is added; the repin tooling is retired by `076-retire-upstream-repin` |
-| REQ-009 | `package_skill.py --check` on a copy named `sk-transcriber-meetings` reports no new finding past the recorded baseline, and each new doc clears `validate_document.py` |
+| REQ-009 | `package_skill.py --check` on a copy named `sk-cli-skilled-transcriber` reports no new finding past the recorded baseline, and each new doc clears `validate_document.py` |
 | REQ-010 | The catalog anchor, playbook scenario and convention checkers print the same counts as the baseline, and the changelog shape checker passes on the new file |
 | REQ-011 | `SKILL.md` reaches the version packet 073 sets, and the one release entry this packet creates follows 073's file naming, with `changelog/README.md` listing it |
 
@@ -400,7 +400,7 @@ The four documents with no template and an open target are `USER-GUIDE.md`, `app
 - **SC-003**: `ROUTER.md` section 3 returns `references/app/README.md` for a phrase such as "where are my API keys stored" and returns no app reference for "daily recap".
 - **SC-004**: `node .skilled/skills/system-spec-kit/runtime/cli/check-markdown-links.cjs` resolves every link in the edited files, and `app/README.md` line 48, `database-schema.md` line 139 and the chat note's own two `database-schema.md` links all reach a file that exists.
 - **SC-005**: The three conversion checkers print `violations=0`, or the same finding count as the baseline, and `check_changelog_shape.py` prints `fail=0`.
-- **SC-006**: `package_skill.py --check` on the `sk-transcriber-meetings` copy prints `Result: PASS` with no finding that the baseline does not already carry.
+- **SC-006**: `package_skill.py --check` on the `sk-cli-skilled-transcriber` copy prints `Result: PASS` with no finding that the baseline does not already carry.
 - **SC-007**: `inventory.md` holds 704 files across its rows and groups, and its excluded groups read 8 vendored trees and 1 docs keep.
 - **SC-008**: `ARCHITECTURE.md` still holds the eight fixed sections in order after its link edit, and a fresh front page and contributing guide carry the numbered section shape of their scaffolds.
 - **SC-009**: Every rewritten or created markdown file adds no `render_*` warning, and the catalog, playbook and convention checkers print the same counts as the baseline.
@@ -420,7 +420,7 @@ The four documents with no template and an open target are `USER-GUIDE.md`, `app
 | Risk | A repin constraint is preserved by mistake | Work is spent keeping merge compatibility for a flow the operator retired | The decision of 2026-12-14 removes it, this packet edits no fork tooling, and 076 retires the tooling |
 | Risk | A moved reference repeats the doc it came from | The copy doubles the maintenance surface and drifts | Each rewrite keeps the current facts and cuts the upstream history, per `plan.md` section 5 |
 | Risk | The eight references grow into a second app manual | Context cost on every load, and a second source of truth beside `app/ARCHITECTURE.md` and the app's catalog | Each reference names its app-side source in Key Sources and points there rather than copying it |
-| Risk | `package_skill.py` cannot pass on the folder as named | The gate looks red for a reason unrelated to this change | The baseline is recorded in `plan.md` section 4.7, and the gate runs on a copy named `sk-transcriber-meetings` |
+| Risk | `package_skill.py` cannot pass on the folder as named | The gate looks red for a reason unrelated to this change | The baseline is recorded in `plan.md` section 4.7, and the gate runs on a copy named `sk-cli-skilled-transcriber` |
 | Risk | A reference copies a value that has since changed | A session states a stale fact with confidence | Each note's facts are re-read against the source before the rewrite, and the audit's line numbers are re-checked first |
 | Risk | The widened scope turns into a 695-file rewrite that changes no behaviour | Weeks of edits, a large diff and a second drift surface | Work is grouped by target, the 636 catalog and playbook files are a spot check plus their checkers, and only the 5 rewrites and 317 conforms are edited |
 | Risk | A conformance edit to a catalog or playbook leaf breaks the app's own checker | A red lane for a formatting change | `check_catalog_anchors.py`, `check_playbook_scenarios.py` and `convention_check.py` run after each tree, and the baseline counts are recorded first |
@@ -504,8 +504,8 @@ All twelve questions are answered. Q3 is retired by the operator decision of 202
 | Tracked markdown files | 1267, of which 704 outside `specs/` and 695 in rewrite scope |
 | Frontmatter coverage by group | catalog and playbook trees 100 percent, `references/` 9 of 9, `transcriber-app/` root 1 of 6, 3 of 16 native READMEs without frontmatter |
 | `transcriber-app/docs` items | 58 files, 1.3 MB, `find` count confirmed |
-| `package_skill.py --check` on a copy named `sk-transcriber-meetings` | `Result: PASS`, 92 findings: 81 non-kebab paths under `transcriber-app/scripts`, 9 docs without `version`, 2 render citations in `references/history-and-open-items.md` |
-| `package_skill.py --check` on this folder | `Result: FAIL`, one line: the frontmatter name `sk-transcriber-meetings` does not match the folder name `Transcriber Meeting Transcriptions` |
+| `package_skill.py --check` on a copy named `sk-cli-skilled-transcriber` | `Result: PASS`, 92 findings: 81 non-kebab paths under `transcriber-app/scripts`, 9 docs without `version`, 2 render citations in `references/history-and-open-items.md` |
+| `package_skill.py --check` on this folder | `Result: FAIL`, one line: the frontmatter name `sk-cli-skilled-transcriber` does not match the folder name `Skilled Transcriber Meeting Transcriptions` |
 | `SKILL.md` size | 1584 words, 163 lines, `SMART ROUTING` 6 non-blank lines and 114 words |
 | Repin tooling | Retired by the operator decision of 2026-12-14; `076-retire-upstream-repin` owns the removal, and no merge test is a gate here |
 | `transcriber-app/feature-catalog/` and `transcriber-app/manual-testing-playbook/` references to the eight notes | none |

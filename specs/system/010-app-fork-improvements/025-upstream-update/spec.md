@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 25** of the Transcriber app fork improvements specification. It gives the fork its way to take an upstream release again. The tree is the source, its Swift files are renamed and its comments are converted, so an update is a three-way merge per file through the rename map. This phase builds that as a tool and a command. Phase 026 runs it as a drill against upstream `main`.
+This is **Phase 25** of the Skilled Transcriber app fork improvements specification. It gives the fork its way to take an upstream release again. The tree is the source, its Swift files are renamed and its comments are converted, so an update is a three-way merge per file through the rename map. This phase builds that as a tool and a command. Phase 026 runs it as a drill against upstream `main`.
 
 **Scope Boundary**: One new tool and its test file in `transcriber-app/fork/conversion/`, the `cmd_repin` function and one helper of `scripts/fork.sh`, one line of `cmd_status` and the fork README. No file of the app tree changes, and no upstream release is taken.
 
@@ -120,7 +120,7 @@ not simulated: the judgement layer of the swarm, which rewrites and deletes comm
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `transcriber-app/native/transcriber-native/sources` and `$T` is `transcriber-app/native/transcriber-native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/sources` and `$T` is `transcriber-app/native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
@@ -188,7 +188,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Risk | A file is merged under the wrong name because the rename map is stale | High | The tool refuses when a path of the map does not exist in the tree. Every added and renamed file updates the map in the same run |
 | Risk | The tool is tested on synthetic repositories only and meets something else on real upstream | Medium | Phase 026 runs it against upstream `main` in a scratch copy and records the result before the block is closed |
 | Risk | `git merge-file` reports a conflict where two edits are next to each other, so comment conversions conflict more than they must | Medium | Measured in planning: 25 more files than today. The procedure says how to resolve a comment conflict in a minute. A smarter merge is not built |
-| Dependency | Network access to `github.com/Transcriber-HQ/transcriber` | A rehearsal cannot clone | `repin` dies before it changes a file, as today |
+| Dependency | Network access to `github.com/the upstream project` | A rehearsal cannot clone | `repin` dies before it changes a file, as today |
 <!-- /ANCHOR:risks -->
 
 ---

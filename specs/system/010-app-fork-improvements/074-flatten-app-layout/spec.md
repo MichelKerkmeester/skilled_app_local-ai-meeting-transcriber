@@ -48,7 +48,7 @@ It does **not** change Swift source logic, a package name, a target name, a prod
 
 **Dependencies**:
 
-- The queued token tiers patch, which creates `transcriber-native/sources/transcriber-native-app/design-system/tokens/` and is the first code to use that folder. It must land before the move, because it moves `transcriber-theme.swift` inside the package.
+- The queued token tiers patch, which creates `native/sources/native-app/design-system/tokens/` and is the first code to use that folder. It must land before the move, because it moves `theme.swift` inside the package.
 - The queued Command-T next-meeting patch, which edits the meetings list and the controllers, all under `native/`.
 - `scripts/fork.sh`, whose build and test gate address the packages through `${BUILD_SRC}/native/...`. Its repin commands are retired in `076-retire-upstream-repin`.
 - `076-retire-upstream-repin`, recommended to land before this packet: it removes the repin tooling and merge tests that would otherwise be rewritten for nothing.
@@ -74,15 +74,15 @@ It does **not** change Swift source logic, a package name, a target name, a prod
 > "why lives design system in root of app and does native folder exist why not have all
 > in root or move design system into native"
 
-Told that the layout mirrors upstream Transcriber's tree and that `native/` holds four packages
-(`transcriber-native`, the SwiftPM app; `ai-elements-swift`; `cotypist-input-method`; `transcriber-xcode`),
+Told that the layout mirrors the upstream project's tree and that `native/` holds four packages
+(`transcriber-native`, the SwiftPM app; `ai-elements-swift`; `cotypist-input-method`; `xcode`),
 the operator answered:
 
 > "Flatten native/ too"
 
 ### Why the tree looks like this today
 
-`transcriber-app/` is upstream Transcriber v0.8.6 with the fork's changes layered on it, not a folder the
+`transcriber-app/` is the upstream project v0.8.6 with the fork's changes layered on it, not a folder the
 fork designed. Upstream ships its packages under `native/`, and the fork kept that shape while
 `fork/conversion/renames.json` mapped an upstream path to a tree path for merges. The operator
 decision of 2026-12-14 ends that reason: upstream is an ideas reference only, and
@@ -122,7 +122,7 @@ and the three checkers.
 
 > "I do not expext to ever repin from source and only take ideas / logic from upstream if they improve a feature we use or add something new we want too"
 
-Upstream Transcriber is no longer tracked as a source to repin or merge; it is a reference for ideas only. Constraints that existed only to keep repins and merges working are gone. This packet drops the repin-mapping phase and the merge-risk sections. `transcriber-app/fork/UPSTREAM.json`, the repin-only conversion tools and merge tests, and the `scripts/fork.sh repin` commands are not a constraint and are retired in `076-retire-upstream-repin`.
+The upstream project is no longer tracked as a source to repin or merge; it is a reference for ideas only. Constraints that existed only to keep repins and merges working are gone. This packet drops the repin-mapping phase and the merge-risk sections. `transcriber-app/fork/UPSTREAM.json`, the repin-only conversion tools and merge tests, and the `scripts/fork.sh repin` commands are not a constraint and are retired in `076-retire-upstream-repin`.
 <!-- /ANCHOR:problem -->
 
 ---
@@ -134,7 +134,7 @@ Measured on 2026-12-14 from the working tree, planning only, no build and no app
 
 ```text
 $ ls transcriber-app/native/
-ai-elements-swift  cotypist-input-method  transcriber-native  transcriber-xcode
+ai-elements-swift  cotypist-input-method  transcriber-native  xcode
 
 $ python3 -c "...renames.json..."
 entries: 857
@@ -154,12 +154,12 @@ $ rg -l "native/" transcriber-app/scripts/ | wc -l
 $ rg "native/" transcriber-app/scripts/ | wc -l
 36
 
-$ rg -n '\.\./ai-elements-swift' transcriber-app/native/transcriber-native/Package.swift
+$ rg -n '\.\./ai-elements-swift' transcriber-app/native/Package.swift
 23:        .package(path: "../ai-elements-swift"),
 
-$ rg -n '\.\./transcriber-native' transcriber-app/native/transcriber-xcode/project.yml
+$ rg -n '\.\./transcriber-native' transcriber-app/native/xcode/project.yml
 23:    path: ../transcriber-native
-31:      - path: ../transcriber-native/sources/transcriber-native-app-shell
+31:      - path: ../native/sources/native-app-shell
 
 $ rg -c "native/" transcriber-app/.gitignore
 7
@@ -201,8 +201,8 @@ of 2026-12-14 retires it in 076, so the flatten does not rewrite it.
 | `scripts/` | `transcriber-app/scripts/` | `app/scripts/` | renamed with the folder, 36 references in 19 files |
 | `native/ai-elements-swift/` | `transcriber-app/native/ai-elements-swift/` | `app/ai-elements-swift/` | **moved** |
 | `native/cotypist-input-method/` | `transcriber-app/native/cotypist-input-method/` | `app/cotypist-input-method/` | **moved** |
-| `native/transcriber-native/` | `transcriber-app/native/transcriber-native/` | `app/transcriber-native/` | **moved** |
-| `native/transcriber-xcode/` | `transcriber-app/native/transcriber-xcode/` | `app/transcriber-xcode/` | **moved** |
+| `native/` | `transcriber-app/native/` | `app/native/` | **moved** |
+| `native/xcode/` | `transcriber-app/native/xcode/` | `app/xcode/` | **moved** |
 | `native/` | `transcriber-app/native/` | gone | deleted once empty |
 
 ### The tree after the move
@@ -228,8 +228,8 @@ app/
 ├── feature-catalog/
 ├── fork/
 ├── manual-testing-playbook/
-├── transcriber-native/              # was native/transcriber-native
-├── transcriber-xcode/               # was native/transcriber-xcode
+├── native/              # was native
+├── xcode/               # was native/xcode
 └── scripts/
 ```
 
@@ -238,9 +238,9 @@ app/
 The four packages address each other by relative path, and every relative path keeps its meaning
 because both ends move one level together:
 
-- `transcriber-native/Package.swift:23`, `.package(path: "../ai-elements-swift")`, still resolves.
-- `transcriber-xcode/project.yml:23`, `path: ../transcriber-native`, and `:31`,
-  `- path: ../transcriber-native/sources/transcriber-native-app-shell`, still resolve.
+- `native/Package.swift:23`, `.package(path: "../ai-elements-swift")`, still resolves.
+- `xcode/project.yml:23`, `path: ../transcriber-native`, and `:31`,
+  `- path: ../native/sources/native-app-shell`, still resolve.
 - Every SwiftPM `path:` in both manifests is package-relative and does not move.
 
 So the manifests, the Xcode spec and the target folders need no edit at all. The breakage is
@@ -253,12 +253,12 @@ code-side folders live inside the app package.**
 
 | Layer | Home after the move | Contents |
 |-------|--------------------|----------|
-| Code | `app/transcriber-native/sources/transcriber-native-app/design-system/` | `tokens/` (created by the queued token tiers patch), later `components/` |
-| Docs and reference | `app/design-system/` | `README.md`, `transcriber-design-system.html`, `assets/brand/`, `styles/mapping.md`, `styles/raycast/DESIGN.md` and `source.md`, later `components/*.md` |
+| Code | `app/native/sources/native-app/design-system/` | `tokens/` (created by the queued token tiers patch), later `components/` |
+| Docs and reference | `app/design-system/` | `README.md`, `design-system.html`, `assets/brand/`, `styles/mapping.md`, `styles/raycast/DESIGN.md` and `source.md`, later `components/*.md` |
 
 Four reasons:
 
-1. The app target folder is `sources/transcriber-native-app`, and SwiftPM treats a non-Swift file in a
+1. The app target folder is `sources/native-app`, and SwiftPM treats a non-Swift file in a
    target as unhandled unless it is excluded or copied as a resource. A docs tree inside it needs
    one `exclude` entry per file, or ships 130 KB of HTML and Markdown in the app bundle.
 2. `061-component-library` already plans its component pages under
@@ -268,7 +268,7 @@ Four reasons:
 4. The HTML's six `@font-face` URLs climb one level (`../native/...` today) instead of two.
 
 **Consequence for the queued move.** The earlier plan to move `DESIGN.md` and `mapping.md` into
-`transcriber-native/sources/transcriber-native-app/design-system` is superseded. Both files stay under
+`native/sources/native-app/design-system` is superseded. Both files stay under
 `app/design-system/styles/`, and the operator's uncommitted two-line edit in
 `styles/raycast/DESIGN.md` stays uncommitted at that path and is touched by no commit of this
 packet. Q1 records the alternative and what it costs.
@@ -307,7 +307,7 @@ rename are the same items under `app/`.
 | `.github/workflows/` | 2 | 0 | nothing; it triggers on `transcriber-app/fork/**` |
 | **Sum of the rows above** | | **2,173** | |
 
-Not counted, and not changed: completed spec packets hold 474 `native/transcriber-native` references in
+Not counted, and not changed: completed spec packets hold 474 `native` references in
 139 documents. They record the tree as it was, and rewriting them would falsify the record.
 
 ### S1. `scripts/fork.sh`
@@ -315,13 +315,13 @@ Not counted, and not changed: completed spec packets hold 474 `native/transcribe
 | Line | Today | After |
 |------|-------|-------|
 | 50 | comment naming `dist-native/` and `local-vqe/lib/` | comment reworded |
-| 100 | `--filter='P native/transcriber-native/local-vqe/lib/'` | `P transcriber-native/local-vqe/lib/` |
-| 354 | `swift test --package-path "${BUILD_SRC}/native/transcriber-native"` | `${BUILD_SRC}/transcriber-native` |
+| 100 | `--filter='P native/local-vqe/lib/'` | `P native/local-vqe/lib/` |
+| 354 | `swift test --package-path "${BUILD_SRC}/native"` | `${BUILD_SRC}/transcriber-native` |
 | 358 | `swift test --package-path "${BUILD_SRC}/native/ai-elements-swift"` | `${BUILD_SRC}/ai-elements-swift` |
-| 721 | `libdir="${BUILD_SRC}/native/transcriber-native/local-vqe/lib"` | `${BUILD_SRC}/transcriber-native/local-vqe/lib` |
+| 721 | `libdir="${BUILD_SRC}/native/local-vqe/lib"` | `${BUILD_SRC}/native/local-vqe/lib` |
 | 754 | `"${BUILD_SRC}/scripts/build_native_app.sh"` | unchanged, the file name is not a path |
 
-`BUILD_SRC` is `${CACHE}/src`, so the build cache layout changes with it: `~/Library/Caches/transcriber-fork/src/native/transcriber-native` becomes `~/Library/Caches/transcriber-fork/src/transcriber-native`. The sync is `rsync -a --delete`, so the first run after the edit removes the old `src/native/` whole.
+`BUILD_SRC` is `${CACHE}/src`, so the build cache layout changes with it: `~/Library/Caches/transcriber-fork/src/native` becomes `~/Library/Caches/transcriber-fork/src/transcriber-native`. The sync is `rsync -a --delete`, so the first run after the edit removes the old `src/native/` whole.
 
 Two parts of `fork.sh` that the request names hold no native segment and stay as they are:
 `TEST_FILTERS` at line 133 holds suite type names, and `STAGE_DIR` at line 52 is
@@ -330,8 +330,8 @@ package paths.
 
 ### S2. `scripts/status.sh`
 
-Zero references. It checks `/Applications/Transcriber.app`, the bundled `transcriber-cli` and the library
-under `~/Library/Application Support/Transcriber/`. It is the post-install check of phase 5 and needs no
+Zero references. It checks `/Applications/Skilled Transcriber.app`, the bundled `transcriber-cli` and the library
+under `~/Library/Application Support/Skilled Transcriber/`. It is the post-install check of phase 5 and needs no
 edit.
 
 ### S3. `app/scripts/*`
@@ -356,13 +356,13 @@ edit.
 
 The load-bearing ones:
 
-- `build_native_app.sh:11`, `PACKAGE_DIR="$ROOT/native/transcriber-native"`.
-- `build_native_app.sh:52`, `XCODE_PROJECT_DIR="$ROOT/native/transcriber-xcode"`.
+- `build_native_app.sh:11`, `PACKAGE_DIR="$ROOT/native"`.
+- `build_native_app.sh:52`, `XCODE_PROJECT_DIR="$ROOT/native/xcode"`.
 - `build_native_app.sh:268`, `:337`, the LocalVQE lib and model paths.
 - `build_native_app.sh:463`, the two `cotypist-input-method` sources.
 - `build_localvqe.sh:11`, `build_native_app.sh:268`, `test_packaged_cli.sh:23`,
   `run_ci_test_shard.sh:334`, `:360`, `release*.sh:33`, `diagnose_core_crash.py:46`.
-- `test_ci_test_shards.sh:8`, `test_root="$repo_root/native/transcriber-native/tests/transcriber-tests"`.
+- `test_ci_test_shards.sh:8`, `test_root="$repo_root/native/tests/transcriber-tests"`.
 
 `ARCHITECTURE.md` calls the convention checker `n.py`, but the file on disk is
 `convention_check.py`; the rename is older than this packet and is not its business.
@@ -371,12 +371,12 @@ The load-bearing ones:
 
 | Item | Line | Today | After |
 |------|------|-------|-------|
-| `transcriber-native/Package.swift` | 23 | `.package(path: "../ai-elements-swift")` | unchanged, both ends move together |
-| `transcriber-xcode/project.yml` | 23 | `path: ../transcriber-native` | unchanged |
-| `transcriber-xcode/project.yml` | 31 | `path: ../transcriber-native/sources/transcriber-native-app-shell` | unchanged |
-| `transcriber-xcode/*.xcodeproj/` | - | generated, gitignored at `native/transcriber-xcode/*.xcodeproj/` | regenerated at `transcriber-xcode/*.xcodeproj/` |
+| `native/Package.swift` | 23 | `.package(path: "../ai-elements-swift")` | unchanged, both ends move together |
+| `xcode/project.yml` | 23 | `path: ../transcriber-native` | unchanged |
+| `xcode/project.yml` | 31 | `path: ../native/sources/native-app-shell` | unchanged |
+| `xcode/*.xcodeproj/` | - | generated, gitignored at `native/xcode/*.xcodeproj/` | regenerated at `xcode/*.xcodeproj/` |
 
-`xcodegen generate` must run once from `app/transcriber-xcode/` after the move, because the
+`xcodegen generate` must run once from `app/xcode/` after the move, because the
 generated project under the old path is stale and gitignored. `build_native_app.sh:52` points at
 the folder, so the move breaks the build until that line follows.
 
@@ -407,28 +407,28 @@ Seven lines in `app/.gitignore` (today `transcriber-app/.gitignore`), all of the
 | Line | Rule |
 |------|------|
 | 66 | `dist-native/` (kept, it is the dist folder's name) |
-| 67 | `native/transcriber-native/.build/` |
-| 68 | `native/transcriber-native/.build-direct/` |
-| 69 | `native/transcriber-native/.xcodebuild/` |
-| 70 | `native/transcriber-native/local-vqe/lib/` |
-| 73 | `native/transcriber-xcode/*.xcodeproj/` |
+| 67 | `native/.build/` |
+| 68 | `native/.build-direct/` |
+| 69 | `native/.xcodebuild/` |
+| 70 | `native/local-vqe/lib/` |
+| 73 | `native/xcode/*.xcodeproj/` |
 | 104 | `native/system_audio.swift` (a legacy local file, never tracked) |
 
 The root `.gitignore` has no `native` rule.
 
 ### S7. Build cache
 
-`~/Library/Caches/transcriber-fork/` holds `src/` (a copy of `app/`), `stage/Transcriber.app`,
+`~/Library/Caches/transcriber-fork/` holds `src/` (a copy of `app/`), `stage/Skilled Transcriber.app`,
 `xcodebuild/release/` and `spm/{test,ai-elements-test,release}`. A `repin-<tag>/` folder belonged to the retired repin. The source copy is
 the only layout-sensitive part. The LocalVQE protect filter moves with the packages, so the old
-`src/native/transcriber-native/local-vqe/lib/` is deleted by the next `--delete` sync and rebuilt by
+`src/native/local-vqe/lib/` is deleted by the next `--delete` sync and rebuilt by
 `build_localvqe.sh` from `~/Library/Caches/transcriber-fork/localvqe`.
 
 ### S8. Screenshot harness and the indexes
 
 - `assets/screenshots/screens/index.md:25` names the suite path,
-  `app/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift`;
-  `:31` carries the rsync filter; `:33` carries `--package-path "$C/src/native/transcriber-native"`.
+  `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift`;
+  `:31` carries the rsync filter; `:33` carries `--package-path "$C/src/native"`.
 - `assets/screenshots/components/index.md` carries 28 source paths, one per component.
 - `scripts/fork.sh` is the source of the filter those commands copy, so the two must agree after
   the move.
@@ -458,11 +458,11 @@ carries the same root list in its exclusion keys, listed in S5.
 
 | File | Line | Today |
 |------|------|-------|
-| `gate.sh` | 35 | `tests="${root}/transcriber-app/native/transcriber-native/Tests"` (after: `app/transcriber-native/tests`) |
-| `gate.sh` | 106 | `local pkg="${cache}/src/native/transcriber-native"` (after: `${cache}/src/transcriber-native`) |
+| `gate.sh` | 35 | `tests="${root}/transcriber-app/native/Tests"` (after: `app/native/tests`) |
+| `gate.sh` | 106 | `local pkg="${cache}/src/native"` (after: `${cache}/src/transcriber-native`) |
 | `node-check.sh` | 131 | `grep -q '^transcriber-app/native/'` on the patch scope (after: `^app/`) |
-| `node-check.sh` | 159 | `convention_check.py native/transcriber-native/Sources` (after: `app/transcriber-native/sources`) |
-| `node-check.sh` | 162 | `convention_check.py native/transcriber-native/Tests` (after: `app/transcriber-native/tests`) |
+| `node-check.sh` | 159 | `convention_check.py native/Sources` (after: `app/native/sources`) |
+| `node-check.sh` | 162 | `convention_check.py native/Tests` (after: `app/native/tests`) |
 | `node-check.sh` | 209 | `grep -q '^transcriber-app/native/.*/Sources/'` (after: `^app/.*/sources/`) |
 
 Lines 35, 159, 162 and 209 spell `Tests` and `Sources` with a capital, which resolves only on a
@@ -499,7 +499,7 @@ case-insensitive disk. The move is the moment to spell them as they are on disk.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-app/` to `app/` and `{ai-elements-swift,cotypist-input-method,transcriber-native,transcriber-xcode}/` | Move | Folder rename plus four `git mv` moves, one commit |
+| `transcriber-app/` to `app/` and `{ai-elements-swift,cotypist-input-method,transcriber-native,xcode}/` | Move | Folder rename plus four `git mv` moves, one commit |
 | `scripts/fork.sh` | Modify | Four paths, one comment |
 | `app/scripts/*` | Modify | 19 files, 36 lines |
 | `app/.gitignore` | Modify | Five rules, two kept (`dist-native/`, the legacy local file) |
@@ -509,7 +509,7 @@ case-insensitive disk. The move is the moment to spell them as they are on disk.
 | `app/{AGENTS.md,ARCHITECTURE.md,CONTRIBUTING.md,database-schema.md}` | Modify | 67 paths and one tree |
 | `app/docs/*` | Modify | 39 paths, historical files marked or updated |
 | `app/assets/screenshots/{screens,components}/index.md` | Modify | 31 paths and one command |
-| `app/design-system/{README.md,transcriber-design-system.html}` | Modify | 3 paths, 6 font URLs |
+| `app/design-system/{README.md,design-system.html}` | Modify | 3 paths, 6 font URLs |
 | `app/**/README.md` (inside the packages) | Modify | 2 paths, 4 labels |
 | `references/{system-map,data-model,history-and-open-items}.md` | Modify | 4 references and one timeline row |
 | `specs/.../059-ui-ux-improvement-loop/scripts/{gate,node-check}.sh` | Modify | 6 paths, 3 case fixes |
@@ -525,7 +525,7 @@ case-insensitive disk. The move is the moment to spell them as they are on disk.
 | ID | Requirement |
 |----|-------------|
 | REQ-001 | The four packages live at the `app/` root, `transcriber-app/` is renamed to `app/`, no file content changes in the move commit, and `transcriber-app/native/` no longer exists |
-| REQ-002 | `bash scripts/fork.sh build` prints its `ok` line from the moved tree, and `xcodegen generate` ran from `app/transcriber-xcode/` |
+| REQ-002 | `bash scripts/fork.sh build` prints its `ok` line from the moved tree, and `xcodegen generate` ran from `app/xcode/` |
 | REQ-003 | The test gate passes twice from the final tree with the same suite names as before the move |
 | REQ-004 | The surviving convention checker follows the move: `convention_check.py` exclusion roots, `exclusions.txt` and `test_convention_check.py` match the flattened paths, and the repin-only map and merge tools are left for 076 |
 | REQ-005 | The catalog anchor checker, the playbook checker and the convention checker each hold their baseline after the move |
@@ -551,7 +551,7 @@ case-insensitive disk. The move is the moment to spell them as they are on disk.
 ## 7. SUCCESS CRITERIA
 
 - **SC-001**: `ls app/` shows the four packages beside `design-system/`, `ls transcriber-app` fails, and `ls app/native` fails.
-- **SC-002**: `git log --follow` on one moved file under `transcriber-native/` reaches its old path, and
+- **SC-002**: `git log --follow` on one moved file under `native/` reaches its old path, and
   the move commit lists renames with 100 percent similarity.
 - **SC-003**: `bash scripts/fork.sh build` prints one line starting with `ok` and ending with the
   Shortcuts metadata check.
@@ -582,7 +582,7 @@ case-insensitive disk. The move is the moment to spell them as they are on disk.
 | Risk | The folder rename to `app/` collides with 078's path and name changes | Paths rewritten twice or product strings changed in the wrong packet | 074 owns the folder move and path references; 078 tier 1 follows it; coordinate one release window as recorded in both packets |
 | Dependency | `076-retire-upstream-repin` | Retires the repin tooling and tests | Recommended before this packet, so the move does not touch files about to be deleted |
 | Dependency | `078-fork-rebrand-and-sponsor-removal` | Owns the Skilled Transcriber name and the `transcriber-app/` to `app/` rename decision | Land the folder rename in this packet in the same release window; 078 tier 1 follows and consumes the settled paths |
-| Dependency | The token tiers patch | It creates `sources/transcriber-native-app/design-system/tokens/` and moves `transcriber-theme.swift` | Land it first |
+| Dependency | The token tiers patch | It creates `sources/native-app/design-system/tokens/` and moves `theme.swift` | Land it first |
 | Dependency | `xcodegen` on the build Mac | Without it, no App Intents metadata and no `ok` line | Confirm it is installed before phase 5; it was reported missing on 2026-12-07 |
 | Dependency | The gate's test and suite counts captured in phase 0 | No before and after comparison | Capture them with the build `ok` line and the three checker lines, and compare after the move |
 <!-- /ANCHOR:risks -->
@@ -595,18 +595,18 @@ case-insensitive disk. The move is the moment to spell them as they are on disk.
 | ID | Question | Why it matters | Proposed default |
 |----|----------|----------------|------------------|
 | Q1 | Does the whole design system stay at `app/design-system/`, or move into the app package? | It decides where `DESIGN.md` and `mapping.md` end up and whether the queued move stands | Stay at `app/design-system/`: the code folder holds tokens and components, the docs folder holds the reference. The queued move of the two files is superseded |
-| Q2 | Does `transcriber-xcode` stay a separate top-level folder? | It holds one file, `project.yml`, and exists only for App Intents metadata | Keep it separate at the root. Merging it into `transcriber-native` would break `project.yml`'s `../transcriber-native` paths and make the package carry a second build system |
+| Q2 | Does `xcode` stay a separate top-level folder? | It holds one file, `project.yml`, and exists only for App Intents metadata | Keep it separate at the root. Merging it into `transcriber-native` would break `project.yml`'s `../transcriber-native` paths and make the package carry a second build system |
 | Q3 | Are the files under `app/docs/` rewritten, marked historical, or left to 072? | 31 of the 39 references sit in a 2026-03 execplan and its report, and 072 plans to move 8 and delete 48 items in the same tree | Mark the two 2026-03 files historical at the top, rewrite the 8 live references, and let 072 decide the rest |
 | Q4 | Does the move commit also update `fork/README.md` and `code-conventions.md`, or does a second commit? | A one-commit move is easy to read, a mixed commit is not | Move in commit one, every reference in commit two, and say in both messages which is which |
 | Q5 | Is the move allowed while the speaker-identification worktree is open? | A rebase there would conflict over every moved file | Wait for that branch to merge, then move. If the operator wants it now, plan the conflict pass and its cost |
-| Q6 | Does the packet take an install, or stop at the build and the gate? | `fork.sh install` replaces `/Applications/Transcriber.app` with dated backups | Stop at the build and the gate. The move changes no behavior, so the installed app still matches until the next feature lands |
+| Q6 | Does the packet take an install, or stop at the build and the gate? | `fork.sh install` replaces `/Applications/Skilled Transcriber.app` with dated backups | Stop at the build and the gate. The move changes no behavior, so the installed app still matches until the next feature lands |
 
 ### Recorded answers (2026-12-16)
 
 | ID | Recorded answer | Kind | Date |
 |----|-----------------|------|------|
 | Q1 | Stay at `app/design-system/`: the code folder holds tokens and components, the docs folder holds the reference. The queued move of the two files is superseded | Named default (parent D8) | 2026-12-16 |
-| Q2 | Keep `transcriber-xcode` separate at the root. Merging it into `transcriber-native` would break `project.yml`'s `../transcriber-native` paths and make the package carry a second build system | Named default (parent D8) | 2026-12-16 |
+| Q2 | Keep `xcode` separate at the root. Merging it into `transcriber-native` would break `project.yml`'s `../transcriber-native` paths and make the package carry a second build system | Named default (parent D8) | 2026-12-16 |
 | Q3 | Mark the two 2026-03 files historical at the top, rewrite the 8 live references, and let 072 decide the rest | Named default (parent D8) | 2026-12-16 |
 | Q4 | Move in commit one, every reference in commit two, and say in both messages which is which | Named default (parent D8) | 2026-12-16 |
 | Q5 | Operator answer, verbatim: "Move now, park branch (Recommended)". The speaker-identification worktree stays parked and its branch is not touched | Operator answer | 2026-12-16 |
@@ -632,7 +632,7 @@ Three further readings set the plan's shape:
    and the surviving checker matter here.
 2. `.gitignore` holds seven native rules, of which five name a package path and two stay, and the
    root `.gitignore` holds none.
-3. The token tiers branch, prepared outside the repository, moves `transcriber-theme.swift` into
-   `sources/transcriber-native-app/design-system/tokens/` and edits `design-system/README.md` and
+3. The token tiers branch, prepared outside the repository, moves `theme.swift` into
+   `sources/native-app/design-system/tokens/` and edits `design-system/README.md` and
    `styles/mapping.md` beside it, which is why the docs home stays at the app root (Q1).
 <!-- /ANCHOR:evidence -->

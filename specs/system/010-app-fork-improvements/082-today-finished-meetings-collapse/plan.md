@@ -23,7 +23,7 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI on macOS, Swift Testing |
-| **Tree** | `transcriber-app/native/transcriber-native`, built with `scripts/fork.sh` from the repository root, per `transcriber-app/AGENTS.md` |
+| **Tree** | `transcriber-app/native`, built with `scripts/fork.sh` from the repository root, per `transcriber-app/AGENTS.md` |
 | **Cache** | `$HOME/Library/Caches/transcriber-spm`, one channel per agent or build; never two builds into one scratch path |
 | **Files** | `meetings-today-overview.swift`, `today-finished-group.swift` (new pure logic), `meetings-list-layout.swift`, `meetings-view.swift`, the two existing test files, the catalog, playbook, screenshot library and changelog |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`: `TodayOverviewTests` (`:312`), `TranscriberListSelectionTests` (`:309`), `ScreenshotReferenceRenderTests` (`:308`); then `bash scripts/fork.sh build` |
@@ -31,7 +31,7 @@ contextType: "implementation"
 | **Testing** | Pure grouping, selection and Command-T tests in the already filtered suites; fixture-only renders in `ScreenshotReferenceRenderTests`; manual keyboard and VoiceOver pass on a dev lane |
 | **Rendering** | `CFFIXED_USER_HOME` pointing at a mirrored temp tree, `TRANSCRIBER_SCREENSHOT_RENDER=1`, `TRANSCRIBER_SCREENSHOT_ROOT` set to `.../screens`, per `transcriber-app/assets/screenshots/screens/index.md:27-34` |
 | **Owners** | DeepSeek for logic, state, selection, accessibility wiring, tests, docs and records; Opus medium for visual UI design and fixture render pages only |
-| **Out of bounds** | The running app and its data, `meeting-notes/`, `config.json`, `local-settings.json`, `~/Library/Application Support/Transcriber`, `~/Library/Application Support/CleanShot`, and `transcriber-app/design-system/` (read only) |
+| **Out of bounds** | The running app and its data, `meeting-notes/`, `config.json`, `local-settings.json`, `~/Library/Application Support/Skilled Transcriber`, `~/Library/Application Support/CleanShot`, and `transcriber-app/design-system/` (read only) |
 | **Prerequisite** | Land or rebase the 059 next-meeting patch first; coordinate with 068 so its card action rows are untouched |
 
 ### Overview

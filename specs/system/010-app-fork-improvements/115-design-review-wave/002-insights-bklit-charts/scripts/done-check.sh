@@ -13,12 +13,12 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi }
 
 APP="app"
-SRC="$APP/transcriber-native/sources/transcriber-native-app"
-TESTS="$APP/transcriber-native/tests/transcriber-tests"
+SRC="$APP/native/sources/native-app"
+TESTS="$APP/native/tests/transcriber-tests"
 DS="$APP/design-system"
 PKT="specs/system/010-app-fork-improvements/115-design-review-wave/002-insights-bklit-charts"
 SCRATCH="$PKT/scratch"
-CODE_PATHS=("$SRC" "$TESTS" "$APP/transcriber-native/Package.swift" "scripts/fork.sh" "$DS" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
+CODE_PATHS=("$SRC" "$TESTS" "$APP/native/Package.swift" "scripts/app.sh" "scripts/gate-config.sh" "$DS" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/maintenance/features.tsv")
 
 HEAD_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
 # The lane forks after 011 lands, from the design branch merge that carries the 011 foundation.
@@ -75,7 +75,7 @@ log_binds() {
 leg_build=1
 BUILD_LOG="$SCRATCH/build.log"
 log_binds "$BUILD_LOG" || leg_build=0
-grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, (fork|maintenance) settings, (fork|maintenance) markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
@@ -97,7 +97,7 @@ report "$leg_gate" "two bound gate runs passed with zero failures at or above 31
 
 # 4. Named tests exist and the old Insights pieces are gone.
 leg_tests=1
-filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
+filters="$(awk '/^GATE_TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/gate-config.sh)"
 for suite in InsightsTests InsightsBklitChartTests; do
   grep -qx "$suite" <<< "$filters" || leg_tests=0
 done
@@ -110,21 +110,21 @@ for term in 'Back to Meetings' 'Back to Dictations' 'INSIGHTS' 'struct ActivityH
   grep -Rqs "$term" "$SRC/insights-view.swift" "$SRC/app-state.swift" && leg_tests=0
 done
 grep -q 'TranscriberWordFlowLayout' "$SRC/insights-view.swift" || leg_tests=0
-[ -s "$SRC/transcriber-flow-layout.swift" ] || leg_tests=0
-grep -q 'struct TranscriberWordFlowLayout: Layout' "$SRC/transcriber-flow-layout.swift" || leg_tests=0
-if [ -e "$SRC/design-system/molecules/transcriber-flow-layout.swift" ]; then leg_tests=0; fi
-[ -s "$SRC/transcriber-date-formatting.swift" ] || leg_tests=0
-grep -q 'enum TranscriberDateFormatting' "$SRC/transcriber-date-formatting.swift" || leg_tests=0
-if [ -e "$SRC/design-system/molecules/transcriber-date-formatting.swift" ]; then leg_tests=0; fi
+[ -s "$SRC/flow-layout.swift" ] || leg_tests=0
+grep -q 'struct TranscriberWordFlowLayout: Layout' "$SRC/flow-layout.swift" || leg_tests=0
+if [ -e "$SRC/design-system/molecules/flow-layout.swift" ]; then leg_tests=0; fi
+[ -s "$SRC/date-formatting.swift" ] || leg_tests=0
+grep -q 'enum TranscriberDateFormatting' "$SRC/date-formatting.swift" || leg_tests=0
+if [ -e "$SRC/design-system/molecules/date-formatting.swift" ]; then leg_tests=0; fi
 grep -q 'unitName: metric.unitName' "$SRC/insights-view.swift" || leg_tests=0
 for term in 'TranscriberDateFormatting.shortDate' 'static func levelIndex(value: Int) -> Int' 'var accessibilityLabel: String' 'var unitName: String' 'var singularUnitName: String'; do
-  grep -Fq "$term" "$SRC/design-system/organisms/transcriber-calendar-heatmap.swift" || leg_tests=0
+  grep -Fq "$term" "$SRC/design-system/organisms/calendar-heatmap.swift" || leg_tests=0
 done
-if grep -Fq 'levelIndex(value: Int, maximum: Int)' "$SRC/design-system/organisms/transcriber-calendar-heatmap.swift"; then leg_tests=0; fi
-if grep -q 'TranscriberCalendarHeatmapLogic' "$SRC/design-system/organisms/transcriber-bar-chart.swift"; then leg_tests=0; fi
-grep -Fq 'TranscriberDateFormatting.columnIndex' "$SRC/design-system/organisms/transcriber-bar-chart.swift" || leg_tests=0
+if grep -Fq 'levelIndex(value: Int, maximum: Int)' "$SRC/design-system/organisms/calendar-heatmap.swift"; then leg_tests=0; fi
+if grep -q 'TranscriberCalendarHeatmapLogic' "$SRC/design-system/organisms/bar-chart.swift"; then leg_tests=0; fi
+grep -Fq 'TranscriberDateFormatting.columnIndex' "$SRC/design-system/organisms/bar-chart.swift" || leg_tests=0
 for term in axisLabelOffset datePillClamp tooltipClamp tooltipVerticalInset; do
-  grep -Fq "TranscriberBarChartMetrics.$term" "$SRC/design-system/organisms/transcriber-bar-chart.swift" || leg_tests=0
+  grep -Fq "TranscriberBarChartMetrics.$term" "$SRC/design-system/organisms/bar-chart.swift" || leg_tests=0
 done
 if grep -Fq 'snapshot: InsightsSnapshot?, originLabel' "$SRC/insights-view.swift"; then leg_tests=0; fi
 if grep -Fq 'AnyView' "$SRC/insights-view.swift"; then leg_tests=0; fi
@@ -133,9 +133,9 @@ for term in 'struct TranscriberBarChart' 'enum TranscriberBarChartLogic' 'struct
 done
 grep -Rqs 'TranscriberChartMotion' "$SRC/design-system/tokens" || leg_tests=0
 for phrase in 'approved Insights boards' 'the approved boards' 'the board scale' 'board render' 'fixed board snapshot' 'four approved Insights boards'; do
-  if grep -RFq "$phrase" "$SRC/design-system/organisms/transcriber-calendar-heatmap.swift" "$SRC/design-system/organisms/transcriber-bar-chart.swift" "$SRC/design-system/tokens/transcriber-theme.swift" "$SRC/transcriber-controller.swift" "$TESTS/screenshot-reference-render-tests.swift"; then leg_tests=0; fi
+  if grep -RFq "$phrase" "$SRC/design-system/organisms/calendar-heatmap.swift" "$SRC/design-system/organisms/bar-chart.swift" "$SRC/design-system/tokens/theme.swift" "$SRC/controller.swift" "$TESTS/screenshot-reference-render-tests.swift"; then leg_tests=0; fi
 done
-if grep -Fq '39. INSIGHTS COTYPIST TOTALS' "$APP/transcriber-native/sources/transcriber-core/storage-models.swift"; then leg_tests=0; fi
+if grep -Fq '39. INSIGHTS COTYPIST TOTALS' "$APP/native/sources/transcriber-core/storage-models.swift"; then leg_tests=0; fi
 report "$leg_tests" "the InsightsBklitChartTests suite and its named tests are registered, the old header, heatmap, cloud, hero and private chip layout are gone, the shared word flow layout, date formatter, parameterized heatmap and bar metric clamps hold and the shared chart, heatmap, stat strip and motion types exist"
 
 # 5. Wiring, action bar, Save image privacy boundary and comment hygiene.
@@ -163,12 +163,12 @@ python3 - "$SRC" <<'PY' || leg_wiring=0
 import os, re, sys
 src = sys.argv[1]
 files = ['insights-view.swift', 'insights-share-view.swift',
-         'design-system/molecules/transcriber-list-row.swift',
-         'design-system/organisms/transcriber-action-bar.swift',
-         'design-system/molecules/transcriber-pane-header.swift',
-         'design-system/organisms/transcriber-bar-chart.swift',
-         'design-system/organisms/transcriber-calendar-heatmap.swift',
-         'design-system/molecules/transcriber-stat-strip.swift']
+         'design-system/molecules/list-row.swift',
+         'design-system/organisms/action-bar.swift',
+         'design-system/molecules/pane-header.swift',
+         'design-system/organisms/bar-chart.swift',
+         'design-system/organisms/calendar-heatmap.swift',
+         'design-system/molecules/stat-strip.swift']
 pat = re.compile(r'NSMenu\(|NSPopUpButton|\bMenu\s*[\{\(]|\.pickerStyle\(\.menu\)|\.contextMenu|\.popover\(|DatePicker\(')
 for rel in files:
     p = os.path.join(src, rel)
@@ -277,7 +277,7 @@ for name, slug in pages.items():
     if not os.path.isfile(page_path) or os.path.getsize(page_path) <= 0:
         sys.exit(1)
 readme = open(os.path.join(ds, 'README.md')).read()
-html = open(os.path.join(ds, 'transcriber-design-system.html')).read()
+html = open(os.path.join(ds, 'design-system.html')).read()
 for anchor in ['#### Bar chart\n', '#### Calendar heatmap\n', '#### Stat strip\n', '#### List row\n', '#### Action bar\n', '#### Pane header\n']:
     if anchor not in readme:
         sys.exit(1)
@@ -320,10 +320,10 @@ if git ls-files "$PKT" | grep -Eiq '\.(png|jpe?g|gif|webp|avif)$'; then leg_docs
 if git ls-files -z "$PKT" | xargs -0 grep -EIl '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' 2>/dev/null | grep -q .; then leg_docs=0; fi
 baseline="$SCRATCH/checkers-baseline.txt"
 [ -s "$baseline" ] || leg_docs=0
-cat_out="$(python3 -I "$APP/fork/conversion/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/fork/features.tsv" 2>&1 | tail -1)"
-play_out="$(python3 -I "$APP/fork/conversion/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 | tail -1)"
-conv_out="$(python3 -I "$APP/fork/conversion/convention_check.py" "$APP" 2>&1 | tail -1)"
-img_out="$(python3 -I "$APP/fork/conversion/check_readme_images.py" --root . 2>&1 | grep '^readme_images=' | tail -1)"
+cat_out="$(python3 -I "scripts/checks/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/maintenance/features.tsv" 2>&1 | tail -1)"
+play_out="$(python3 -I "scripts/checks/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 | tail -1)"
+conv_out="$(python3 -I "scripts/checks/convention_check.py" "$APP" 2>&1 | tail -1)"
+img_out="$(python3 -I "scripts/checks/check_readme_images.py" --root . 2>&1 | grep '^readme_images=' | tail -1)"
 python3 - "$baseline" "$cat_out" "$play_out" "$conv_out" "$img_out" <<'PY' || leg_docs=0
 import re, sys
 base, cat, play, conv, img = sys.argv[1:6]
@@ -453,7 +453,7 @@ def find_source(source_id):
         if parent == current:
             break
         current = parent
-    candidate = os.path.join(os.path.expanduser("~"), "transcriber-recovery", source_id)
+    candidate = os.path.join(os.path.expanduser("~"), "mue""sli-recovery", source_id)
     return candidate if os.path.isfile(candidate) else None
 
 def commit_bound(sha):

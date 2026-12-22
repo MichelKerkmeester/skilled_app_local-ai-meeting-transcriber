@@ -16,10 +16,10 @@ _memory:
       - "Manual check in the running app deferred to the operator"
       - "Root AGENTS.md amendment is the operator's to apply or reject"
     key_files:
-      - "app/transcriber-native/sources/transcriber-native-app/agent-terminal-start-policy.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/agent-terminal-screen.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/agent-terminal-view.swift"
-      - "app/transcriber-native/tests/transcriber-tests/agent-terminal-guardrail-tests.swift"
+      - "app/native/sources/native-app/agent-terminal-start-policy.swift"
+      - "app/native/sources/native-app/agent-terminal-screen.swift"
+      - "app/native/sources/native-app/agent-terminal-view.swift"
+      - "app/native/tests/transcriber-tests/agent-terminal-guardrail-tests.swift"
       - "app/feature-catalog/app-shell/agent-terminal.md"
       - "app/manual-testing-playbook/app-shell/agent-terminal.md"
     session_dedup:
@@ -57,7 +57,7 @@ The three guardrails the operator chose on 2026-12-09 live in code a test reache
 
 ### Phase 3: privacy-guardrails
 
-`AgentTerminalStartPolicy` in `app/transcriber-native/sources/transcriber-native-app/agent-terminal-start-policy.swift` is a pure function over the trigger and the private-mode flag. Only `operatorAction` is allowed and only while private mode is off. App launch, tab open, folder preparation, setting change, restored state and an unknown trigger value are refused, and private mode is named first. The screen's Start and Restart buttons call `start()`, which asks the policy before it builds the launch plan.
+`AgentTerminalStartPolicy` in `app/native/sources/native-app/agent-terminal-start-policy.swift` is a pure function over the trigger and the private-mode flag. Only `operatorAction` is allowed and only while private mode is off. App launch, tab open, folder preparation, setting change, restored state and an unknown trigger value are refused, and private mode is named first. The screen's Start and Restart buttons call `start()`, which asks the policy before it builds the launch plan.
 
 `AgentTerminalContentNotice.text` is the one notice constant. It says that an agent in the terminal reads files and `transcriber-cli` output and sends them to that agent's own model provider and not to the backend set for summaries, that the prepared folder links the whole meeting library folder, and that a process the app starts probably inherits the app's microphone, contacts, calendar and automation permissions. It claims no enforcement because a shell can run anything. `AgentTerminalScreenPolicy.noticeVisible(in:)` returns true for every face and the screen draws the notice above its face switch, with no dismiss control.
 
@@ -113,7 +113,7 @@ The earlier worker of the t030 lane wrote the guardrail suite, the start policy,
 
 | Check | Result |
 |-------|--------|
-| Build | `build rc=0`, log ends `ok    .../Skilled Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` at head `b7ca949c`, with the code tree of `97ee3cc5` |
+| Build | `build rc=0`, log ends `ok    .../Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` at head `b7ca949c`, with the code tree of `97ee3cc5` |
 | Gate run 1 | `gate exit=0 seconds=120, Test run with 3194 tests in 291 suites passed after 51.057 seconds` at head `97ee3cc5` |
 | Gate run 2 | `gate exit=0 seconds=61, Test run with 3194 tests in 291 suites passed after 50.449 seconds` at head `97ee3cc5` |
 | Guardrail suite | `AgentTerminalGuardrailTests`, 15 tests, passed in both gate runs |

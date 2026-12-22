@@ -246,7 +246,7 @@ The gate is `gate "$(gate_list)"`, the whole list of `scripts/fork.sh` with the 
 | Phase 013 tools and conventions file | Internal | Planned | No slice can be checked and the phase stops |
 | `vibe` 3.2.1 with the sign-in key and `opencode` 2 with the opencode-go login | External | Green on 2026-12-06 | The slices of that executor move to the other one |
 | `codex-cli` with `gpt-6-luna` for the second reader | External | Read-only canary green on 2026-12-06 | No slice with a reworded comment can merge, and the phase stops and reports |
-| Network access to `github.com/Transcriber-HQ/transcriber` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
+| Network access to `github.com/the upstream project` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
 
 <!-- /ANCHOR:dependencies -->

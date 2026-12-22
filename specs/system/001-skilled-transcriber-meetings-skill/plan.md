@@ -1,13 +1,13 @@
 ---
-title: "Implementation Plan: Transcriber Meetings system and operator skill"
-description: "Build a private system folder modelled on HolyArrs NAS, with one standalone operator skill that reads Transcriber through its CLI and database, files meetings with a guarded script, and writes recaps from a read-only collector."
+title: "Implementation Plan: Skilled Transcriber Meetings system and operator skill"
+description: "Build a private system folder modelled on HolyArrs NAS, with one standalone operator skill that reads Skilled Transcriber through its CLI and database, files meetings with a guarded script, and writes recaps from a read-only collector."
 trigger_phrases:
-  - "transcriber meetings skill plan"
+  - "Skilled Transcriber meetings skill plan"
 importance_tier: "normal"
 contextType: "implementation"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Transcriber Meetings system and operator skill
+# Implementation Plan: Skilled Transcriber Meetings system and operator skill
 
 <!-- SPECKIT_LEVEL: 2 -->
 
@@ -22,11 +22,11 @@ contextType: "implementation"
 |--------|-------|
 | **Language/Stack** | Markdown skill docs, bash and Python 3 (standard library only) |
 | **Framework** | Skilled `sk-create-skill` standalone skill shape, mirrored from `sk-holyarrs-nas` |
-| **Storage** | Transcriber's `~/Library/Application Support/Transcriber/transcriber.db` (SQLite) and `config.json`, read through `transcriber-cli` where it can |
+| **Storage** | Skilled Transcriber's `~/Library/Application Support/Skilled Transcriber/transcriber.db` (SQLite) and `config.json`, read through `transcriber-cli` where it can |
 | **Testing** | `validate_skill_package.py --strict`, the scripts run against the live library, a manual testing playbook |
 
 ### Overview
-The system folder copies the HolyArrs NAS layout: an `AGENTS.md` entry point, an operator guide, a private context folder and a local spec track. The skill routes each request to one reference, reads Transcriber through `transcriber-cli`, and uses three scripts for the work the CLI cannot do: a status check, a meeting collector for recaps and a guarded folder move.
+The system folder copies the HolyArrs NAS layout: an `AGENTS.md` entry point, an operator guide, a private context folder and a local spec track. The skill routes each request to one reference, reads Skilled Transcriber through `transcriber-cli`, and uses three scripts for the work the CLI cannot do: a status check, a meeting collector for recaps and a guarded folder move.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -41,7 +41,7 @@ The system folder copies the HolyArrs NAS layout: an `AGENTS.md` entry point, an
 
 ### Definition of Done
 - [ ] All acceptance criteria met
-- [ ] `validate_skill_package.py sk-transcriber-meetings --strict` prints `PASS (exit 0)` and `validate.sh <packet> --strict` prints `RESULT: PASSED`
+- [ ] `validate_skill_package.py sk-cli-skilled-transcriber --strict` prints `PASS (exit 0)` and `validate.sh <packet> --strict` prints `RESULT: PASSED`
 - [ ] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
@@ -60,7 +60,7 @@ Routed reference skill.
 - **`scripts/move_meetings.py`**: the only folder write; the CLI has no folder command, and a hand-written UPDATE while the app runs can be lost.
 
 ### Data Flow
-A request routes to a reference. Reads go through `transcriber-cli` or the read-only collector. A note rewrite goes through `transcriber-cli meetings update-notes`. A folder move goes through `move_meetings.py`, which checks the app is closed, backs up the database, updates `folder_id`, and is followed by relaunching Transcriber and reading the result back through the CLI.
+A request routes to a reference. Reads go through `transcriber-cli` or the read-only collector. A note rewrite goes through `transcriber-cli meetings update-notes`. A folder move goes through `move_meetings.py`, which checks the app is closed, backs up the database, updates `folder_id`, and is followed by relaunching Skilled Transcriber and reading the result back through the CLI.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -78,7 +78,7 @@ Follow the ordered tasks in `tasks.md`. Setup creates the private folder, its gi
 
 | Test Type | Scope | Tools |
 |-----------|-------|-------|
-| Unit | Script argument handling and refusals: Transcriber running, unknown folder, unknown id | bash, python3, a copy of the database under `scratch/` |
+| Unit | Script argument handling and refusals: Skilled Transcriber running, unknown folder, unknown id | bash, python3, a copy of the database under `scratch/` |
 | Integration | `status.sh`, `collect_meetings.py` and a move on a database copy | the live library and `transcriber-cli` |
 | Manual | The playbook scenarios: status, recap, filing, action items | a fresh session in the folder |
 <!-- /ANCHOR:testing -->
@@ -90,7 +90,7 @@ Follow the ordered tasks in `tasks.md`. Setup creates the private folder, its gi
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| Transcriber 0.8.6 and its bundled `transcriber-cli` | External | Green | No reads or note writes; the skill reports it and stops |
+| Skilled Transcriber 0.8.6 and its bundled `transcriber-cli` | External | Green | No reads or note writes; the skill reports it and stops |
 | `sqlite3` and `python3` from macOS | External | Green | No collector or move; reads fall back to the CLI |
 | `vibe` 3.1.2 with the `deepseek-flash` row | External | Green | No independent review; recorded as a deviation |
 <!-- /ANCHOR:dependencies -->
@@ -101,7 +101,7 @@ Follow the ordered tasks in `tasks.md`. Setup creates the private folder, its gi
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: a script corrupts or loses a folder assignment, or the folder leaks into the AI Systems repository.
-- **Procedure**: quit Transcriber and copy the dated `transcriber-backup-*.db` over `transcriber.db`; remove the `.gitignore` line and the folder to undo the system itself.
+- **Procedure**: quit Skilled Transcriber and copy the dated `transcriber-backup-*.db` over `transcriber.db`; remove the `.gitignore` line and the folder to undo the system itself.
 <!-- /ANCHOR:rollback -->
 
 ---

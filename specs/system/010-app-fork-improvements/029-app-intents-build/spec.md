@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 29: app-intents-build"
-description: "The fork build is made with SwiftPM and ships without Metadata.appintents, so the Shortcuts app lists none of Transcriber's six actions. By the operator's decisions of 2026-12-08 this phase makes fork.sh build use xcodebuild always and makes verify_app fail when the metadata is missing."
+description: "The fork build is made with SwiftPM and ships without Metadata.appintents, so the Shortcuts app lists none of Skilled Transcriber's six actions. By the operator's decisions of 2026-12-08 this phase makes fork.sh build use xcodebuild always and makes verify_app fail when the metadata is missing."
 trigger_phrases:
   - "app intents build"
   - "phase 29 app intents build"
@@ -36,13 +36,13 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 29** of the Transcriber app fork improvements specification. It makes the fork build carry the App Intents metadata, so the Shortcuts app can list the six transcriber actions. The phase has the number 29 because it was added last. It runs right after phase 025 and before phase 026, so install point E at phase 026 carries Shortcuts and the sample run of phase 026 can run scenario MUE-228.
+This is **Phase 29** of the Skilled Transcriber app fork improvements specification. It makes the fork build carry the App Intents metadata, so the Shortcuts app can list the six Skilled Transcriber actions. The phase has the number 29 because it was added last. It runs right after phase 025 and before phase 026, so install point E at phase 026 carries Shortcuts and the sample run of phase 026 can run scenario MUE-228.
 
 **Scope Boundary**: `scripts/fork.sh` (the build command, the app check and one comment) and five documents that state the old behavior. No file under `transcriber-app/native` or `transcriber-app/scripts` changes. `build_native_app.sh` already has the xcodebuild path, and this phase only selects it. No Swift source, test, filter or setting changes.
 
 **Dependencies**:
 - Phase 025 committed, because both phases edit `scripts/fork.sh`
-- Phase 028 for the kebab-case paths in `transcriber-app/native/transcriber-xcode/project.yml`
+- Phase 028 for the kebab-case paths in `transcriber-app/native/xcode/project.yml`
 - Xcode 26.6 and `xcodegen` 2.49.0 on the build Mac, both present on 2026-12-08
 
 **Deliverables**:
@@ -58,7 +58,7 @@ This is **Phase 29** of the Transcriber app fork improvements specification. It 
 
 **Upstream update cost**: None added. No file of the merge changes. A later upstream line in `build_native_app.sh` or `project.yml` merges as before.
 
-**User-visible check after install**: After install point E the Shortcuts app lists six actions under transcriber: Start Dictation, Stop Dictation, Start Meeting Recording, Stop Meeting Recording, Get Last Dictation and Get Last Meeting Notes. Scenario MUE-228 runs in the sample of phase 026.
+**User-visible check after install**: After install point E the Shortcuts app lists six actions under Skilled Transcriber: Start Dictation, Stop Dictation, Start Meeting Recording, Stop Meeting Recording, Get Last Dictation and Get Last Meeting Notes. Scenario MUE-228 runs in the sample of phase 026.
 
 **Worth doing**: The operator's call of 2026-12-08, `Plan a phase for it`. The fork is the only install, and today it has no Shortcuts or Siri entry point at all.
 <!-- /ANCHOR:phase-context -->
@@ -88,13 +88,13 @@ Read on 2026-12-08 at commit `10cea73`, with the tree clean for `scripts/fork.sh
 ```text
 transcriber-app/scripts/build_native_app.sh
   43-51   comment and default: USE_XCODE_BUILD="${TRANSCRIBER_USE_XCODE_BUILD:-0}". "Only the xcodebuild path generates Contents/Resources/Metadata.appintents"
-  52-53   XCODE_PROJECT_DIR="$ROOT/native/transcriber-xcode", XCODE_PRODUCT_NAME="Transcriber"
+  52-53   XCODE_PROJECT_DIR="$ROOT/native/xcode", XCODE_PRODUCT_NAME="Skilled Transcriber"
   113-117 with the switch on and no xcodegen: "TRANSCRIBER_USE_XCODE_BUILD=1 requires xcodegen. Install with: brew install xcodegen", exit 1
-  125-131 DerivedData is TRANSCRIBER_XCODEBUILD_DERIVED_DATA, or <spm cache root>/release/xcodebuild/Transcriber-release
-          the default cache root is $HOME/Library/Caches/transcriber-spm (transcriber_spm_cache.sh lines 23-30), not the fork cache
-  133-134 xcodegen generate, run in native/transcriber-xcode of the build copy
-  146-152 xcodebuild build -scheme Transcriber -configuration Release -destination 'platform=macOS' -skipMacroValidation -derivedDataPath
-  161-165 the product is <DerivedData>/Build/Products/Release/Transcriber.app, or the script exits 1
+  125-131 DerivedData is TRANSCRIBER_XCODEBUILD_DERIVED_DATA, or <spm cache root>/release/xcodebuild/Skilled Transcriber-release
+          the default cache root is $HOME/Library/Caches/transcriber-spm (spm_cache.sh lines 23-30), not the fork cache
+  133-134 xcodegen generate, run in native/xcode of the build copy
+  146-152 xcodebuild build -scheme Skilled Transcriber -configuration Release -destination 'platform=macOS' -skipMacroValidation -derivedDataPath
+  161-165 the product is <DerivedData>/Build/Products/Release/Skilled Transcriber.app, or the script exits 1
   178-187 the CLI is still built with swift build, into the SwiftPM scratch path, so the xcodebuild path builds twice
   192-193 APP_BIN is <product>/Contents/MacOS/Transcriber, copied to Contents/MacOS/$APP_EXECUTABLE_NAME (line 201)
   211-227 SwiftPM frameworks and loose dylibs go to Contents/MacOS on the SwiftPM path only
@@ -106,9 +106,9 @@ transcriber-app/scripts/build_native_app.sh
   742-807 TRANSCRIBER_SKIP_SIGN=1: frameworks and dylibs in Contents/MacOS and Contents/Frameworks, transcriber-cli, the Cotypist helper, then the bundle with TRANSCRIBER_ENTITLEMENTS and TRANSCRIBER_SIGN_IDENTITY
   USE_XCODE_BUILD appears on 8 lines, the last at line 239. No line after 262 uses it, so signing is the same on both paths
 
-transcriber-app/native/transcriber-xcode/project.yml (58 lines)
-  23, 31  paths ../transcriber-native and ../transcriber-native/sources/transcriber-native-app-shell, the kebab-case names of phase 028
-  34      the product TranscriberNativeAppCore, which Package.swift line 18 declares as .library with no type
+transcriber-app/native/xcode/project.yml (58 lines)
+  23, 31  paths ../transcriber-native and ../native/sources/native-app-shell, the kebab-case names of phase 028
+  34      the product TranscriberAppCore, which Package.swift line 18 declares as .library with no type
   47-48   CODE_SIGNING_ALLOWED: NO, ENABLE_HARDENED_RUNTIME: NO. The script signs, the project does not
   58      ENABLE_DEBUG_DYLIB: NO
 
@@ -120,14 +120,14 @@ scripts/fork.sh
   244-272 cmd_build: line 260 is the comment "The SwiftPM build path needs no xcodegen" and line 262 is TRANSCRIBER_USE_XCODE_BUILD=0
   271 and 278 verify_app runs after the build and again in cmd_install, so install refuses a staged app that fails the new check
 
-$ transcriber-app/native/transcriber-native/sources/transcriber-native-app-shell/app-intents/transcriber-app-shortcuts.swift
+$ transcriber-app/native/sources/native-app-shell/app-intents/app-shortcuts.swift
   7       struct TranscriberAppShortcuts: AppShortcutsProvider, with six AppShortcut( entries at lines 9, 15, 21, 27, 33 and 39
   six intent structs: StartDictationIntent, StopDictationIntent, StartMeetingIntent, StopMeetingIntent, GetLastDictationIntent, GetLastMeetingIntent
   their titles are the six action names of MUE-228
 
-$ ls ~/Library/Caches/transcriber-fork/stage/Transcriber.app/Contents/Resources | grep -c appintents
+$ ls ~/Library/Caches/transcriber-fork/stage/Skilled Transcriber.app/Contents/Resources | grep -c appintents
 0
-$ ls /Applications/Transcriber.app/Contents/Resources | grep -c appintents
+$ ls /Applications/Skilled Transcriber.app/Contents/Resources | grep -c appintents
 0
 $ xcode-select -p
 /Applications/Xcode.app/Contents/Developer
@@ -163,7 +163,7 @@ Not measured. Phase 028 ran `xcodegen generate` on a copy of the renamed tree an
 - Record the build time before and after, and the operator's by-hand check of MUE-228
 
 ### Out of Scope
-- `transcriber-app/scripts/build_native_app.sh` and `transcriber-app/native/transcriber-xcode/project.yml` - the xcodebuild path exists and is selected by an environment variable
+- `transcriber-app/scripts/build_native_app.sh` and `transcriber-app/native/xcode/project.yml` - the xcodebuild path exists and is selected by an environment variable
 - The SwiftPM path for other callers - `dev-test.sh` and the release scripts keep their own settings
 - Any Swift source or test change, including a test for the intents. The catalog says no test names the symbols, and a new test needs its own decision
 - A way to switch back to SwiftPM from `fork.sh build`. The operator chose `Always xcodebuild`, so rollback is a revert
@@ -220,7 +220,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: `ls ~/Library/Caches/transcriber-fork/stage/Transcriber.app/Contents/Resources | grep -c appintents` prints 1 after the build.
+- **SC-001**: `ls ~/Library/Caches/transcriber-fork/stage/Skilled Transcriber.app/Contents/Resources | grep -c appintents` prints 1 after the build.
 - **SC-002**: `bash scripts/fork.sh build 2>&1 | tail -n 1` prints a line that starts with `ok` and ends with `Shortcuts metadata`.
 <!-- /ANCHOR:success-criteria -->
 
@@ -233,7 +233,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |------|------|--------|------------|
 | Risk | `xcodebuild` fails where `swift build` passes, for example on a package plugin, a macro or a Metal shader of the MLX packages | High | The measure tasks run the xcodebuild path first in a probe folder, with the log kept. A failure stops the phase before `fork.sh` changes. The first build also resolves packages over the network, since no DerivedData exists |
 | Risk | A signing difference resets macOS permission grants | High | Source says no. Signing runs after staging and does not read the build path (lines 538 to 807). The probe compares the designated requirement and the entitlements with the build of today. The operator checks the grants at install point E. Not confirmed by source: how macOS treats the changed binary |
-| Risk | The fork markers and settings are not in `Contents/MacOS/Transcriber` on this path, because `TranscriberNativeAppCore` is a library with no declared type and may become a framework in `Contents/Frameworks`. `verify_app` reads only `Contents/MacOS` | High | The probe greps both folders. If the strings are only in `Contents/Frameworks`, `verify_markers` and the settings check read that folder too, and that change is part of this phase |
+| Risk | The fork markers and settings are not in `Contents/MacOS/Transcriber` on this path, because `TranscriberAppCore` is a library with no declared type and may become a framework in `Contents/Frameworks`. `verify_app` reads only `Contents/MacOS` | High | The probe greps both folders. If the strings are only in `Contents/Frameworks`, `verify_markers` and the settings check read that folder too, and that change is part of this phase |
 | Risk | The build is slower. It compiles the app target with xcodebuild and the CLI again with SwiftPM | Medium | The time is measured before and after, cold and warm, and written down. The operator accepted a cost with `Always xcodebuild`, and the number goes to the operator |
 | Risk | Another Mac has no `xcodegen` or no full Xcode | Medium | The build script stops with its install line (lines 113 to 117). The fork README names both as requirements. The phase adds no preflight, because the script's own message is clear |
 | Risk | The Shortcuts app does not list the actions after install, for a reason outside the bundle, such as registration or an app outside `/Applications` | Medium | MUE-228 is the by-hand test. Its triage step reopens the Shortcuts app. The result is recorded either way |
@@ -255,7 +255,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - **NFR-S01**: No document, log copy or brief holds the name of the signing identity, meeting content, a personal name, an email address or a key. The probe compares signatures by `diff` and prints only `same` or `different`.
 
 ### Reliability
-- **NFR-R01**: The phase never reads `~/Library/Application Support/Transcriber`, `meeting-notes/`, `local-settings.json` or `config.json`. It never runs `bash scripts/fork.sh install` and never opens an installed app.
+- **NFR-R01**: The phase never reads `~/Library/Application Support/Skilled Transcriber`, `meeting-notes/`, `local-settings.json` or `config.json`. It never runs `bash scripts/fork.sh install` and never opens an installed app.
 
 ---
 
@@ -296,13 +296,13 @@ Level 2 was used because the phase changes the build path of the only install an
 Decided on 2026-12-09 during the build. Each one was taken as recommended under the operator's overnight instruction.
 
 - **The xcodebuild path did not build as planned, and the phase did not stop.** The probe failed twice, which task T008 says stops the phase. Both causes were removed inside `scripts/fork.sh`, with a settings file named by `XCODE_XCCONFIG_FILE` and no change to a frozen file.
-- **The app shell READMEs are left out of the Xcode build.** The two READMEs of phase 021 in `transcriber-native-app-shell/` both copy to `Resources/README.md`. The fix at the source is an `excludes` line in `project.yml`, which D5 freezes. Proposed for a later phase: add it there and drop the pattern from `fork.sh`. `dev-test.sh` and the release scripts fail on this tree for the same reason today.
+- **The app shell READMEs are left out of the Xcode build.** The two READMEs of phase 021 in `native-app-shell/` both copy to `Resources/README.md`. The fix at the source is an `excludes` line in `project.yml`, which D5 freezes. Proposed for a later phase: add it there and drop the pattern from `fork.sh`. `dev-test.sh` and the release scripts fail on this tree for the same reason today.
 - **The Metal Toolchain was not installed.** An install needs the operator. The MLX `.metal` files are left out, so the app carries no MLX shader library, as every earlier build of this fork carried none. Adding the toolchain and removing `*.metal` is the operator's call.
-- **The build unregisters Xcode's intermediate app.** xcodebuild registers `com.transcriber.build.intermediate`, which holds the same six actions, with Launch Services.
+- **The build unregisters Xcode's intermediate app.** xcodebuild registers `com.skilled.transcriber.build.intermediate`, which holds the same six actions, with Launch Services.
 - **The review is the short deep review of the parent**, because this plan names none. The `go` lineage ran through `cli-pi`, which this run's brief names for that route.
 - **A lane check** is read as one by-hand run of MUE-228 on the staged build. No dev lane was installed.
 - **Phase 026 documents were not edited.** The run is limited to this phase's folder.
-- **Two verification commands were wrong and are corrected here.** `grep -c 'Transcriber.app'` also counts `Transcriber.app.dSYM`. The search for the old statement also finds `transcriber-app/AGENTS.md`, which this spec keeps unchanged.
+- **Two verification commands were wrong and are corrected here.** `grep -c 'Skilled Transcriber.app'` also counts `Skilled Transcriber.app.dSYM`. The search for the old statement also finds `transcriber-app/AGENTS.md`, which this spec keeps unchanged.
 - **Task T021 ran after T023**, because its checks need a staged app that holds the metadata.
 <!-- /ANCHOR:questions -->
 

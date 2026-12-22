@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 20** of the Transcriber app fork improvements specification. It converts the test targets to the sk-code conventions for headers, sections and comments. It edits the tree, which is the source since phase 014, and lands as one commit. It changes comments and blank lines only.
+This is **Phase 20** of the Skilled Transcriber app fork improvements specification. It converts the test targets to the sk-code conventions for headers, sections and comments. It edits the tree, which is the source since phase 014, and lands as one commit. It changes comments and blank lines only.
 
 **Scope Boundary**: The files matched by `native/TranscriberNative/Tests/**` and `native/AIElementsSwift/Tests/**`. The planning count of 2026-12-06 was 245 files and 102,303 lines. The run on 2026-12-07 measured 247 files and 103,127 lines: 245 Swift, 1 Objective-C and 1 header. The dictionary corpora commit added two test files after the planning count. Vendored and generated files are out, by the exclusion list of phase 013. No file is renamed, created or deleted here: phase 015 renamed them already.
 

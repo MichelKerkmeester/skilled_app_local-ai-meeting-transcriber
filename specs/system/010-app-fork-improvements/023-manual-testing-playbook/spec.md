@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 23: manual-testing-playbook"
-description: "Write a manual testing playbook for the whole Transcriber app in transcriber-app/manual-testing-playbook, one scenario per catalog entry, each with preconditions, steps, expected result, fail condition and needs."
+description: "Write a manual testing playbook for the whole Skilled Transcriber app in transcriber-app/manual-testing-playbook, one scenario per catalog entry, each with preconditions, steps, expected result, fail condition and needs."
 trigger_phrases:
   - "manual testing playbook"
   - "phase 23 manual testing playbook"
@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 23** of the Transcriber app fork improvements specification. The operator asked on 2026-12-06 for manual testing scenarios for the whole app. This phase writes one scenario per entry of the catalog of phase 022. The operator runs a sample of them by hand at install point E, in phase 026.
+This is **Phase 23** of the Skilled Transcriber app fork improvements specification. The operator asked on 2026-12-06 for manual testing scenarios for the whole app. This phase writes one scenario per entry of the catalog of phase 022. The operator runs a sample of them by hand at install point E, in phase 026.
 
 **Scope Boundary**: New Markdown files under `transcriber-app/manual-testing-playbook/`, one checker with its tests under `transcriber-app/fork/conversion/` and two lines in existing documents. No Swift file changes. No scenario is run in this phase, since the converted app is installed only at point E.
 
@@ -143,7 +143,7 @@ Existing playbooks: root `manual-testing-playbook/` holds 16 files for the skill
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `transcriber-app/native/transcriber-native/sources` and `$T` is `transcriber-app/native/transcriber-native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/sources` and `$T` is `transcriber-app/native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|

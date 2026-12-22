@@ -56,7 +56,7 @@ for symbol, name, weight, badge in rows:
     lines.append(f'        "{symbol}": TranscriberGlyphDescriptor(name: .{name}, weight: .{weight}{extra}),')
 
 body = '''// ───────────────────────────────────────────────────────────────
-// MODULE: Transcriber Glyph Translation
+// MODULE: Skilled Transcriber Glyph Translation
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: MIT
 import AIElementsSwift

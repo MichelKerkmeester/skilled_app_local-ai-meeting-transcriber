@@ -28,7 +28,7 @@ _memory:
       parent_session_id: null
     completion_pct: 90
     open_questions:
-      - "Does the AGENTS.md database write boundary change for the speakers commands while Transcriber runs?"
+      - "Does the AGENTS.md database write boundary change for the speakers commands while Skilled Transcriber runs?"
       - "Should rejection rows carry a batch id so review undo no longer needs the time rule?"
     answered_questions:
       - "Review route: OpenScale, by the operator's change relayed on 2026-12-09"
@@ -75,7 +75,7 @@ _memory:
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 4** of the speaker identification build for the forked Transcriber app.
+This is **Phase 4** of the speaker identification build for the forked Skilled Transcriber app.
 
 **Scope Boundary**: the `transcriber-cli` target, the two speaker services and their value types moved into `TranscriberCore`, four read-only store calls, an optional name check inside two store writes (ADR-008), one cross-process notice with its relay in the app and one diarizer wrapper. No schema change, no new table and no change to what the app shows.
 
@@ -87,7 +87,7 @@ This is **Phase 4** of the speaker identification build for the forked Transcrib
 **Deliverables**:
 - `transcriber-cli speakers` with 13 commands in four groups, each in `transcriber-cli spec` with usage and examples
 - The speaker services in `TranscriberCore`, called by both the app and the CLI
-- The cross-process notice `com.transcriber.speakerNamesChanged` and its relay in the app
+- The cross-process notice `com.skilled.transcriber.speakerNamesChanged` and its relay in the app
 - Six new test suites and an extended `transcriber-cli spec` test, 13 catalog entries and 13 playbook scenarios, and the skill reference for agents
 <!-- /ANCHOR:phase-context -->
 
@@ -105,15 +105,15 @@ An agent can list the people and the speaker labels of a meeting, name or clear 
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-N/A: `transcriber-cli spec` filtered to speaker commands has nothing to show, because no speaker command exists. The source of `transcriber-cli spec` is `specPayload` in `transcriber-app/native/transcriber-native/sources/transcriber-cli/transcriber-cli.swift`, read at 02883c7 with the uncommitted terminal phase in the tree, with `S=transcriber-app/native/transcriber-native/sources`.
+N/A: `transcriber-cli spec` filtered to speaker commands has nothing to show, because no speaker command exists. The source of `transcriber-cli spec` is `specPayload` in `transcriber-app/native/sources/transcriber-cli/cli.swift`, read at 02883c7 with the uncommitted terminal phase in the tree, with `S=transcriber-app/native/sources`.
 ```text
-$ grep -n "static func specPayload" $S/transcriber-cli/transcriber-cli.swift
+$ grep -n "static func specPayload" $S/transcriber-cli/cli.swift
 431:    static func specPayload() -> CommandSpecPayload {
-$ sed -n 431,456p $S/transcriber-cli/transcriber-cli.swift | grep -c "\.init(name:"
+$ sed -n 431,456p $S/transcriber-cli/cli.swift | grep -c "\.init(name:"
 21
-$ sed -n 431,456p $S/transcriber-cli/transcriber-cli.swift | grep -ci speaker
+$ sed -n 431,456p $S/transcriber-cli/cli.swift | grep -ci speaker
 0
-$ grep -n "speakerDisplayNames" $S/transcriber-cli/transcriber-cli.swift
+$ grep -n "speakerDisplayNames" $S/transcriber-cli/cli.swift
 539:        let speakerNames = (try? context.store.speakerDisplayNames(meetingID: meeting.id)) ?? [:]
 679:        let speakerNames = (try? context.store.speakerDisplayNames(meetingID: updated.id)) ?? [:]
 ```
@@ -141,7 +141,7 @@ $ grep -n "speakerDisplayNames" $S/transcriber-cli/transcriber-cli.swift
 
 ### Files to Change
 
-`S` is `transcriber-app/native/transcriber-native/sources` and `T` is `transcriber-app/native/transcriber-native/tests/transcriber-tests`.
+`S` is `transcriber-app/native/sources` and `T` is `transcriber-app/native/tests/transcriber-tests`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
@@ -152,18 +152,18 @@ $ grep -n "speakerDisplayNames" $S/transcriber-cli/transcriber-cli.swift
 | `S/transcriber-core/speaker-roster.swift` | Create | The read model behind `speakers show` |
 | `S/transcriber-core/speaker-identity-store.swift` | Modify | Four read-only calls, `speakerReviewBatches()`, `speakerBatchAssignments`, `speakerRejectionRecords(meetingID:)` and `personDisplayNames()`, the cross-process post and `SpeakerNameExpectation`, checked inside `confirmSpeaker` and `clearSpeakerName` |
 | `S/transcriber-core/speaker-name-layer.swift` | Modify | `transcriptLabels(in:)` moves here |
-| `S/transcriber-native-app/speaker-assignment-service.swift`, `speaker-backfill-service.swift` | Delete | Moved to core |
-| `S/transcriber-native-app/speaker-print-accumulator.swift` | Modify | Loses `SpeakerPrint` |
-| `S/transcriber-native-app/speaker-identity-capture.swift` | Modify | `transcriptLabels(in:)` calls the core one |
-| `S/transcriber-native-app/speaker-core-bridge.swift` | Create | Two initializers over `() -> AppConfig` and `SpeakerIdentitySettings.init(config:)`, so every caller and test compiles unchanged |
-| `S/transcriber-native-app/speaker-name-change-relay.swift` | Create | Observes `com.transcriber.speakerNamesChanged` and posts `SpeakerNameChanges.didChange` in-process |
-| `S/transcriber-native-app/native-recording-diarizer.swift` | Create | Public wrapper over `TranscriptionCoordinator` that returns `SpeakerBackfillDiarization` |
-| `S/transcriber-native-app/transcriber-controller.swift` | Modify | One line starts the relay beside `dataDidChangeObserver` |
+| `S/native-app/speaker-assignment-service.swift`, `speaker-backfill-service.swift` | Delete | Moved to core |
+| `S/native-app/speaker-print-accumulator.swift` | Modify | Loses `SpeakerPrint` |
+| `S/native-app/speaker-identity-capture.swift` | Modify | `transcriptLabels(in:)` calls the core one |
+| `S/native-app/speaker-core-bridge.swift` | Create | Two initializers over `() -> AppConfig` and `SpeakerIdentitySettings.init(config:)`, so every caller and test compiles unchanged |
+| `S/native-app/speaker-name-change-relay.swift` | Create | Observes `com.skilled.transcriber.speakerNamesChanged` and posts `SpeakerNameChanges.didChange` in-process |
+| `S/native-app/native-recording-diarizer.swift` | Create | Public wrapper over `TranscriptionCoordinator` that returns `SpeakerBackfillDiarization` |
+| `S/native-app/controller.swift` | Modify | One line starts the relay beside `dataDidChangeObserver` |
 | `S/transcriber-cli/speakers-command.swift` | Create | The `speakers` command group: read and single-label write commands |
 | `S/transcriber-cli/speakers-review-command.swift` | Create | The six `speakers review` commands, split out of `speakers-command.swift` during the build |
-| `S/transcriber-cli/transcriber-cli.swift` | Modify | Registers `speakers` and adds 13 `spec` entries |
+| `S/transcriber-cli/cli.swift` | Modify | Registers `speakers` and adds 13 `spec` entries |
 | `T/speaker-roster-tests.swift`, `speaker-cli-read-tests.swift`, `speaker-cli-write-tests.swift`, `speaker-cli-review-tests.swift`, `speaker-cross-process-tests.swift`, `speaker-cli-support.swift` | Create | Six suites (the roster file holds two) and a shared fixture. Synthetic fixtures only |
-| `T/transcriber-cli-tests.swift` | Modify | The `spec` test names the 13 speaker commands |
+| `T/cli-tests.swift` | Modify | The `spec` test names the 13 speaker commands |
 | `scripts/fork.sh`, `transcriber-app/fork/features.tsv`, `markers.json`, `conversion/fork-delta.txt`, `transcriber-app/fork/README.md` | Modify | Gate list, feature row, marker, delta lines |
 | `transcriber-app/feature-catalog/`, `transcriber-app/manual-testing-playbook/` | Create | Catalog entries and playbook scenarios for the four groups |
 | `S/transcriber-cli/README.md`, `references/cli-capabilities.md`, `references/improving-meetings.md`, `references/history-and-open-items.md` | Modify | Usage for agents, the dry-run-first rule, the procedure for past meetings, one dated history line and the boundary open item |
@@ -190,11 +190,11 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-008 | `--person` takes a person id or an exact display name, case-insensitive. Two people with that name exit 4 with `invalid_input` and list both ids. A meeting with no such label exits 3 with `not_found`. Proved by `SpeakerCLIWriteTests` |
 | REQ-009 | No command output carries an embedding, a voice print, an e-mail address or an audio path. Proved by a privacy test in `SpeakerCLIReadTests` and `SpeakerCLIReviewTests` that runs every command over a fixture holding all four and searches the JSON |
 | REQ-010 | A CLI write lands while another connection holds the write lock, as long as the lock clears inside the 5 s busy timeout. Proved by `SpeakerCrossProcessTests`, which holds the lock from a second connection, runs `speakers assign`, releases the lock and reads the row back |
-| REQ-011 | After every write the CLI posts `com.transcriber.speakerNamesChanged`, and the app's relay posts `SpeakerNameChanges.didChange` in-process. Proved by `SpeakerCrossProcessTests`, and a mutant that drops the post fails it |
+| REQ-011 | After every write the CLI posts `com.skilled.transcriber.speakerNamesChanged`, and the app's relay posts `SpeakerNameChanges.didChange` in-process. Proved by `SpeakerCrossProcessTests`, and a mutant that drops the post fails it |
 | REQ-012 | `speakers review run` listens again to kept recordings, stores suggestions only and names nothing: every row it writes is `suggested`. stdout holds one JSON envelope, and stderr holds one line per meeting, `speakers review: meeting <n> of <total> (id <id>)`. Proved by `SpeakerCLIReviewTests` with a fake diarizer |
 | REQ-013 | SIGINT during `speakers review run` removes every row of that run's batch, prints an envelope with `cancelled: true` and exits 130. Proved by `SpeakerCLIReviewTests` with a blocking diarizer and `raise(SIGINT)` |
 | REQ-014 | `speakers review run --limit N` reviews the newest N candidates only. `--dry-run` prints the meeting count and the sum of the stored durations, loads no model and writes nothing. Proved by `SpeakerCLIReviewTests` |
-| REQ-015 | With the speaker model cache not `complete`, `speakers review run` exits 3 with `not_found` and the fix "Open Transcriber once so it downloads the speaker model, or pass --allow-download". Only `--allow-download` starts a download. Proved by `SpeakerCLIReviewTests` with an absent cache |
+| REQ-015 | With the speaker model cache not `complete`, `speakers review run` exits 3 with `not_found` and the fix "Open Skilled Transcriber once so it downloads the speaker model, or pass --allow-download". Only `--allow-download` starts a download. Proved by `SpeakerCLIReviewTests` with an absent cache |
 | REQ-016 | `speakers review list`, `show`, `accept`, `reject` and `undo` take a batch id read from the store. `undo` removes the batch rows and the rejections on its labels made at or after the batch's first print time. Proved by `SpeakerCLIReviewTests` |
 
 ### P1 - Required (complete OR user-approved deferral)
@@ -247,7 +247,7 @@ The review of 2026-12-09 found defects that hold against the code. Each fix belo
 | Dependency | The app target's `TranscriptionCoordinator` is internal | The CLI cannot diarize | `NativeRecordingDiarizer`, one public wrapper in the app target, returns the plain `SpeakerBackfillDiarization` |
 | Risk | A CLI write while the app runs | Medium | Every speaker write is one transaction with a 5 s busy timeout, and the app reads fresh on every call. `SpeakerCrossProcessTests` proves a write under a held lock |
 | Risk | The move to core changes a rule by accident | High | The bodies move unchanged except `config()` to `settings()`. Every existing speaker suite runs before and after T003 |
-| Risk | `AGENTS.md` says a database write other than `meetings update-notes` waits until Transcriber is closed | High | The skill reference tells agents to run `--dry-run` first, write only on the operator's yes and, until the operator answers, quit Transcriber and take a dated backup first. Amending `AGENTS.md` is the operator's (ADR-007) |
+| Risk | `AGENTS.md` says a database write other than `meetings update-notes` waits until Skilled Transcriber is closed | High | The skill reference tells agents to run `--dry-run` first, write only on the operator's yes and, until the operator answers, quit Skilled Transcriber and take a dated backup first. Amending `AGENTS.md` is the operator's (ADR-007) |
 <!-- /ANCHOR:risks -->
 
 ---
@@ -337,7 +337,7 @@ The review of 2026-12-09 found defects that hold against the code. Each fix belo
 
 Open for the operator:
 
-- Does the `AGENTS.md` boundary change for these commands? It says a database write other than `meetings update-notes` waits until Transcriber is closed and a dated backup exists. The commands can write while Transcriber runs, as the app's own menu does. Until the operator answers, the agent reference follows the boundary as written: quit Transcriber and take a dated backup before an approved write (ADR-007, open item 2 of `references/history-and-open-items.md`)
+- Does the `AGENTS.md` boundary change for these commands? It says a database write other than `meetings update-notes` waits until Skilled Transcriber is closed and a dated backup exists. The commands can write while Skilled Transcriber runs, as the app's own menu does. Until the operator answers, the agent reference follows the boundary as written: quit Skilled Transcriber and take a dated backup before an approved write (ADR-007, open item 2 of `references/history-and-open-items.md`)
 - Should rejection rows carry a batch id? Today `speakers review undo` removes every rejection made on the batch's labels since the batch began, so a later rejection the operator made on the same label goes too. `--dry-run` lists them first. A batch id on rejection rows is a schema change and would remove the time rule (ADR-004)
 
 Settled during the build:

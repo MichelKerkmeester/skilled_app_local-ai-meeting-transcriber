@@ -24,7 +24,7 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/transcriber-native`, targets `TranscriberCore` and `TranscriberNativeApp` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice by `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` with the shared build cache |
 | **Clone** | This clone on branch `design-006`, from the design wave base `bb70798c` |
 | **Build order** | Child 011 lands first as a tested foundation commit, then children 001 to 010 build in parallel from that commit. Child 006 consumes that commit, the shared design-system foundation and the A1 component folder layout, and does not duplicate them |
@@ -67,7 +67,7 @@ The audit finds six floating surfaces share too little: three call notices draw 
 
 ### Shared models and views
 
-- **Call notice.** New `TranscriberCallNotice` and `TranscriberCallNoticeLogic` in `design-system/organisms/transcriber-call-notice.swift` own the countdown, undo and advisory notice copy, strip state, close visibility, remaining-time label and action placement. `MeetingNotificationController` keeps its panel host, frame clamping, hover pause, auto-dismiss deadline, announcements and Escape-free behaviour, and renders the card content through the shared view. `MeetingCountdownNoticeState` and `MeetingPostStopUndoNotice` keep their tested pure rules and gain the board copy, singular second, remaining-time label and notice kind. `transcriber-controller.swift` passes the signal-lost and scheduled-end copy and returns focus after the undo notice retires.
+- **Call notice.** New `TranscriberCallNotice` and `TranscriberCallNoticeLogic` in `design-system/organisms/call-notice.swift` own the countdown, undo and advisory notice copy, strip state, close visibility, remaining-time label and action placement. `MeetingNotificationController` keeps its panel host, frame clamping, hover pause, auto-dismiss deadline, announcements and Escape-free behaviour, and renders the card content through the shared view. `MeetingCountdownNoticeState` and `MeetingPostStopUndoNotice` keep their tested pure rules and gain the board copy, singular second, remaining-time label and notice kind. `controller.swift` passes the signal-lost and scheduled-end copy and returns focus after the undo notice retires.
 - **Meeting now overlay.** `MeetingNowOverlay` composes one ordered card: status line, title, platform or no-link line, avatar stack and names, divider, capture block and action group. `MeetingNowLogic` gains the status line, source explanation, no-link presentation and action fit rules. `MeetingCaptureModeSwitch` gains a `style` axis with `icon` and `named`. The `named` style draws visible Live meeting and In person labels at 132 and 112 points wide and 26 points high. The narrow layout places the capture block before the join action. Escape first closes an open `TranscriberActionPanel` and otherwise dismisses only the overlay window.
 - **Notch instruction.** New `NotchInstructionLogic` owns the working and review copy, state transition and focus handoff rules. `NotchLiveInstructionView` draws the approved Review board layout, the textSecondary spinner, the latest operation summary and the quiet collapse control. `NotchInstructionPreview` moves the state trigger to `TranscriberActionPanel` with the "Preview state" label, keeps the sample-only caption and lets the stage shrink before losing the caption or Done.
 - **Recording indicator style picker.** `RecordingIndicatorStylePicker` becomes three radio rows with shared column headers. New `RecordingIndicatorStyleLogic` owns the row labels, descriptions and preview pairs. `RecordingIndicatorPreview` draws token-only dark preview fields and keeps the Classic and Minimal recording previews even where they match.
@@ -94,7 +94,7 @@ The ordered work and the verify clause for each task live in `tasks.md`.
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-New `FloatingSurfacesTests` in `app/transcriber-native/tests/transcriber-tests/floating-surfaces-tests.swift` covers the cross-surface copy, state, sizing, focus and boundary rules through pure models and fixture hosts:
+New `FloatingSurfacesTests` in `app/native/tests/transcriber-tests/floating-surfaces-tests.swift` covers the cross-surface copy, state, sizing, focus and boundary rules through pure models and fixture hosts:
 
 - Call notices: `countdownNoticeCopyAndSingularSecond`, `signalLostNoticeCopyAndStopRecording`, `undoNoticeRemainingTime`, final amber state, close visibility and hit space outside the clamped card.
 - Meeting now: `meetingNowStatusLineAndSources`, `meetingNowNoLinkVariant`, `meetingNowNarrowOrder`, before and started action position stability, announcement suppression per tick and Escape panel-first layering.
@@ -115,7 +115,7 @@ Existing suites are extended and registered: `MeetingNotificationControllerTests
 - Child 011: `app/design-system/DESIGN.md` and the shared design-system token and component conventions. Child 006 updates only the sections it touches.
 - Parent 115: the phase map, call-site ledger, cross-cutting rules including CC-13 board ledger and CC-14 common actions, and the wave `board-ledger.json`.
 - Existing shared components: `TranscriberButtonStyle`, `TranscriberIcon`, `TranscriberIconButtonStyle`, `TranscriberDivider`, `TranscriberCard`, `TranscriberKeyCap`, `TranscriberAvatarStack`, `TranscriberSegmentedControl`, `TranscriberMenuTrigger`, `TranscriberActionPanel` and the `TranscriberNotice` surface roles.
-- Existing controllers: `MeetingNotificationController`, `MeetingNowOverlay` hosting in `transcriber-controller.swift`, `NotchIndicatorController`, `FloatingIndicatorController` and `FeedbackCaptureController`.
+- Existing controllers: `MeetingNotificationController`, `MeetingNowOverlay` hosting in `controller.swift`, `NotchIndicatorController`, `FloatingIndicatorController` and `FeedbackCaptureController`.
 - Existing render harness: `ScreenshotReferenceRenderTests`, `NoticeCatalog`, the screenshot indexes and `build_index.py`.
 <!-- /ANCHOR:dependencies -->
 

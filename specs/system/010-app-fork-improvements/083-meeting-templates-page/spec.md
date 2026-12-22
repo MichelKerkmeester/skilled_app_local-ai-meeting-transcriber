@@ -43,7 +43,7 @@ contextType: "implementation"
 
 **Scope Boundary**: the meeting template surface of the app: the custom template model and snapshot, the templates page that replaces the Manage Templates modal as the template management surface, structured output skeletons with placeholders, the placeholder engine, versioned import and export, the built-in starter definitions, and the tests, renders, docs, skill reference alignment and changelog line that follow.
 
-It does **not** change how a summary is generated beyond appending the validated skeleton block to the summarisation instructions. It does not change providers, transports, retries, transcript handling, notes storage, the Chat skill editor sheet that reuses the current modal, or the live skill library. It does not convert existing prompt-only templates in place, touch `meeting-notes/`, read `config.json`, `local-settings.json` or `~/Library/Application Support/Transcriber`, and it does not edit `transcriber-app/design-system/styles/raycast/DESIGN.md` or any other packet.
+It does **not** change how a summary is generated beyond appending the validated skeleton block to the summarisation instructions. It does not change providers, transports, retries, transcript handling, notes storage, the Chat skill editor sheet that reuses the current modal, or the live skill library. It does not convert existing prompt-only templates in place, touch `meeting-notes/`, read `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`, and it does not edit `transcriber-app/design-system/styles/raycast/DESIGN.md` or any other packet.
 
 Paths in this packet are read from the tree on 2026-12-16 with `transcriber-app/` present. If packet `074-flatten-app-layout` has landed before the build starts, the same paths sit under `app/`; re-read the line anchors at build start.
 
@@ -54,7 +54,7 @@ Paths in this packet are read from the tree on 2026-12-16 with `transcriber-app/
 - `specs/system/010-app-fork-improvements/065-meetings-folders-navigation/spec.md:44-50` and `:184-186`: the operator chose C for folders and rejected a new sidebar destination that duplicates navigation.
 - `specs/system/018-batch-resummarize-workflow` and `specs/system/019-generic-template-names`: the skill's Meeting and Daily templates, the canonical Meeting layout and the batch re-summarize workflow.
 - `scripts/fork.sh:133-149`: the gated `TEST_FILTERS` that must list any new suite.
-- `transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift:1-121`: fixture-only renders, `TRANSCRIBER_SCREENSHOT_RENDER=1`, a synthetic `CFFIXED_USER_HOME` and `TRANSCRIBER_SCREENSHOT_ROOT`.
+- `transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift:1-121`: fixture-only renders, `TRANSCRIBER_SCREENSHOT_RENDER=1`, a synthetic `CFFIXED_USER_HOME` and `TRANSCRIBER_SCREENSHOT_ROOT`.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -68,7 +68,7 @@ Paths in this packet are read from the tree on 2026-12-16 with `transcriber-app/
 
 ### Screenshot Context
 
-The operator's screenshot, described and not available to this packet, shows the current "Manage Templates" modal with Import, Export, New template and Done buttons at the top and two templates listed below. That matches the 760 by 520 point sheet at `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-templates-manager-view.swift:63-101` and `:175-181`.
+The operator's screenshot, described and not available to this packet, shows the current "Manage Templates" modal with Import, Export, New template and Done buttons at the top and two templates listed below. That matches the 760 by 520 point sheet at `transcriber-app/native/sources/native-app/meeting-templates-manager-view.swift:63-101` and `:175-181`.
 
 ### Problem Statement
 
@@ -118,7 +118,7 @@ meetings-view.swift:1252                      Meetings action panel: Meeting tem
 meeting-detail-view.swift:1291-1368            recording template menu and Manage Templates...
 meeting-detail-view.swift:2970-2996            action panel template page and Manage templates...
 meeting-chat-view.swift:177-186                same modal reused as Chat skill editor sheet
-transcriber-history-skill.swift:33-38               custom templates also appear as Chat skills
+history-skill.swift:33-38               custom templates also appear as Chat skills
 ```
 
 ```text
@@ -134,11 +134,11 @@ meeting-summary-client.swift:241-251          templateSnapshot appends "Write th
 meeting-summary-client.swift:682-705          summaryInstructions appends "Follow this note template exactly:" + template.prompt
 meeting-summary-client.swift:707-752          summaryUserPrompt carries title, participants, context, notes, transcript
 meeting-summary-client.swift:386, 905, 980, 1039, 1090, 1316, 1390   every backend uses summaryInstructions
-transcriber-controller.swift:7030-7049             selectRecordingTemplate stores chosen snapshot on the meeting
-transcriber-controller.swift:7059-7120             resummarize uses snapshot and saves selectedTemplate* fields
-transcriber-controller.swift:8549, 8962            new recordings start from defaultMeetingTemplate()
+controller.swift:7030-7049             selectRecordingTemplate stores chosen snapshot on the meeting
+controller.swift:7059-7120             resummarize uses snapshot and saves selectedTemplate* fields
+controller.swift:8549, 8962            new recordings start from defaultMeetingTemplate()
 audio-file-import-controller.swift:140, 251-256, 287-290   import uses snapshot for summary and storage
-transcriber-controller.swift:7377, 10543           retranscription and resume regenerate with saved snapshot
+controller.swift:7377, 10543           retranscription and resume regenerate with saved snapshot
 ```
 
 ```text
@@ -148,7 +148,7 @@ assets/config-snapshot/meeting-templates.json:4-16   two custom entries with id,
 scripts/render_summary.py:68-120               DIVIDER, SECTION_ORDER, SECTION_ALIASES, canonical Meeting layout
 app-state.swift:10-29, 45-63, 210              DashboardTab, SettingsPane, isMeetingTemplatesManagerPresented
 sidebar-order.swift:11-13, 49, 90-110          SidebarOrder defaults and footer, SidebarSection library/capture/app
-transcriber-settings-definitions.swift:748-753      meeting_template setting choices and updateDefaultMeetingTemplate
+settings-definitions.swift:748-753      meeting_template setting choices and updateDefaultMeetingTemplate
 design-system/README.md:89-91, 455-466         Settings tab order, sidebar section order and row density
 ```
 
@@ -190,21 +190,21 @@ Facts that shape the design:
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-core/meeting-templates.swift` | Modify | Optional `skeleton` on `CustomMeetingTemplate`, `MeetingTemplateDefinition` and `MeetingTemplateSnapshot`; built-in starter skeletons; snapshot fallback carries skeleton |
-| `transcriber-app/native/transcriber-native/sources/transcriber-core/meeting-template-skeleton.swift` | Create | Placeholder registry, tokenizer, validator, app-fill renderer, model-placeholder legend, instruction composer, preview renderer |
-| `transcriber-app/native/transcriber-native/sources/transcriber-core/custom-meeting-template-codec.swift` | Modify | Versioned v2 encode and decode, legacy array and config shape decoding, unknown-version refusal, merge comparing skeleton |
-| `transcriber-app/native/transcriber-native/sources/transcriber-core/storage-models.swift` | Modify | Optional `selectedTemplateSkeleton` on `MeetingRecord` |
-| `transcriber-app/native/transcriber-native/sources/transcriber-core/dictation-store.swift` | Modify | Migration adding nullable `selected_template_skeleton`, read and write on the meeting paths, legacy nil read |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/models.swift` | Modify | Config decode and encode of optional `skeleton` on `custom_meeting_templates`, no change for old configs |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Modify | Create and update accept skeleton; duplicate and reorder helpers; default and delete rules; page navigation; pass template context to summarisation |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift` | Modify | `summaryInstructions` appends skeleton block when present; prompt-only output unchanged; `templateSnapshot` preserves skeleton; accept title, date and attendees context |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-session.swift`, `audio-file-import-controller.swift` | Modify | Pass meeting title, start date and participant names into summarisation template context |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/app-state.swift`, `sidebar-order.swift`, `sidebar-view.swift` | Modify | Templates destination under Library, page state, sidebar row and order test updates |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift` | Create | The dedicated page: list, detail, editor, preview, empty states, import and export actions |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-templates-manager-view.swift`, `meeting-template-file-operations.swift` | Modify | Remove template management from the old modal path or keep it only as Chat skill editor; import and export messages cover skeleton |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/settings-view.swift`, `meetings-view.swift`, `meeting-detail-view.swift` | Modify | Manage Templates entries open the page; Settings keeps Default template |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/*` | Create, Modify | Model, codec, file operation, placeholder, instruction and page logic tests; add new suites to `scripts/fork.sh` `TEST_FILTERS` |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | Fixture templates and the new Templates page shots |
+| `transcriber-app/native/sources/transcriber-core/meeting-templates.swift` | Modify | Optional `skeleton` on `CustomMeetingTemplate`, `MeetingTemplateDefinition` and `MeetingTemplateSnapshot`; built-in starter skeletons; snapshot fallback carries skeleton |
+| `transcriber-app/native/sources/transcriber-core/meeting-template-skeleton.swift` | Create | Placeholder registry, tokenizer, validator, app-fill renderer, model-placeholder legend, instruction composer, preview renderer |
+| `transcriber-app/native/sources/transcriber-core/custom-meeting-template-codec.swift` | Modify | Versioned v2 encode and decode, legacy array and config shape decoding, unknown-version refusal, merge comparing skeleton |
+| `transcriber-app/native/sources/transcriber-core/storage-models.swift` | Modify | Optional `selectedTemplateSkeleton` on `MeetingRecord` |
+| `transcriber-app/native/sources/transcriber-core/dictation-store.swift` | Modify | Migration adding nullable `selected_template_skeleton`, read and write on the meeting paths, legacy nil read |
+| `transcriber-app/native/sources/native-app/models.swift` | Modify | Config decode and encode of optional `skeleton` on `custom_meeting_templates`, no change for old configs |
+| `transcriber-app/native/sources/native-app/controller.swift` | Modify | Create and update accept skeleton; duplicate and reorder helpers; default and delete rules; page navigation; pass template context to summarisation |
+| `transcriber-app/native/sources/native-app/meeting-summary-client.swift` | Modify | `summaryInstructions` appends skeleton block when present; prompt-only output unchanged; `templateSnapshot` preserves skeleton; accept title, date and attendees context |
+| `transcriber-app/native/sources/native-app/meeting-session.swift`, `audio-file-import-controller.swift` | Modify | Pass meeting title, start date and participant names into summarisation template context |
+| `transcriber-app/native/sources/native-app/app-state.swift`, `sidebar-order.swift`, `sidebar-view.swift` | Modify | Templates destination under Library, page state, sidebar row and order test updates |
+| `transcriber-app/native/sources/native-app/meeting-templates-view.swift` | Create | The dedicated page: list, detail, editor, preview, empty states, import and export actions |
+| `transcriber-app/native/sources/native-app/meeting-templates-manager-view.swift`, `meeting-template-file-operations.swift` | Modify | Remove template management from the old modal path or keep it only as Chat skill editor; import and export messages cover skeleton |
+| `transcriber-app/native/sources/native-app/settings-view.swift`, `meetings-view.swift`, `meeting-detail-view.swift` | Modify | Manage Templates entries open the page; Settings keeps Default template |
+| `transcriber-app/native/tests/transcriber-tests/*` | Create, Modify | Model, codec, file operation, placeholder, instruction and page logic tests; add new suites to `scripts/fork.sh` `TEST_FILTERS` |
+| `transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | Fixture templates and the new Templates page shots |
 | `transcriber-app/feature-catalog/summaries-and-templates/*`, `feature-catalog.md`, `transcriber-app/manual-testing-playbook/summaries-and-templates/*`, `transcriber-app/database-schema.md` | Modify | Document the page, skeleton, placeholders, v2 format and snapshot column |
 | `transcriber-app/assets/screenshots/screens/index.md` and `dark/` | Modify | Generated shot rows and PNGs from the render run |
 | `transcriber-app/changelog/` pending fork file | Modify | One line naming the Templates page and structured templates, following the current version scheme |
@@ -259,9 +259,9 @@ Templates page
 | Create | "New template" selects an unsaved draft in the detail pane named empty; Save validates a non-empty name and at least one of prompt or skeleton; a new UUID is assigned on save. A "Start from a starter" option copies a built-in or existing template into the draft |
 | Duplicate | Copies a starter or custom template to a new custom draft named "<Name> Copy" with a unique suffix, fresh UUID, same icon, prompt and skeleton, never the default flag; opens the draft for editing before saving |
 | Edit | Selecting a custom row loads it into the detail pane. Changes stay local until Save. Save trims the name and both texts, validates placeholders and writes through `updateConfig`; existing meetings keep their saved snapshot |
-| Delete | Destructive action with the existing confirmation alert wording about saved meeting snapshots; deleting the default resets `defaultMeetingTemplateID` to Auto as today (`transcriber-controller.swift:4437-4444`) |
+| Delete | Destructive action with the existing confirmation alert wording about saved meeting snapshots; deleting the default resets `defaultMeetingTemplateID` to Auto as today (`controller.swift:4437-4444`) |
 | Reorder | Drag and drop within the Custom section only, plus Move up and Move down in the context menu and team action panel for keyboard and accessibility. Order is the array order of `customMeetingTemplates` in `config.json`; starters stay fixed |
-| Default template | Default badge in the list and detail. Setting it calls the existing `updateDefaultMeetingTemplate(id:)` path (`transcriber-controller.swift:4408-4413`). The Settings picker and the page read the same value and stay in sync |
+| Default template | Default badge in the list and detail. Setting it calls the existing `updateDefaultMeetingTemplate(id:)` path (`controller.swift:4408-4413`). The Settings picker and the page read the same value and stay in sync |
 | Import | Opens the existing JSON panel. Keeps merge-by-name semantics and the running-import guard. A result banner or alert reports added, updated and skipped counts and names updated templates, including skeleton changes. Unknown newer-version files are refused with a clear message |
 | Export | Exports all custom templates in the v2 format through the save panel, suggested name `transcriber-templates.json`. Starters are not exported. Reports the count |
 | Preview against a fixture meeting | Deterministic local render, no provider call and no network. The person picks one of two invented fixture meetings, for example "Fixture Planning Session" with participants "Fixture Owner, Fixture Reviewer" and date 2026-10-14, or "Fixture Customer Call" with one participant and no date. The preview fills app placeholders with the fixture values, shows model placeholders as labelled sample content from the fixture, and displays the final system-prompt tail that would be sent. The fixture data lives in code or tests, never in the live library |
@@ -355,7 +355,7 @@ Output skeleton:
 ```
 
 - The model-filled placeholders stay visible as `{{summary}}`, `{{action_items}}` and `{{decisions}}` in the skeleton so the model knows where each block goes, and the short legend tells it what to write. The model returns the completed markdown; the app does not post-process it beyond existing manual-note retention and transcript cap notices.
-- The app receives one new context value (`title`, `date`, `attendees`) through `summarize` and `summaryInstructions`. Callers that already have the meeting (`transcriber-controller.swift` resummarize, regenerate, retranscription and resume; `meeting-session.swift`; `audio-file-import-controller.swift`) pass title, start date and participant names. Defaults keep existing tests compiling.
+- The app receives one new context value (`title`, `date`, `attendees`) through `summarize` and `summaryInstructions`. Callers that already have the meeting (`controller.swift` resummarize, regenerate, retranscription and resume; `meeting-session.swift`; `audio-file-import-controller.swift`) pass title, start date and participant names. Defaults keep existing tests compiling.
 - `templateSnapshot(_:outputLanguage:)` (`meeting-summary-client.swift:241-251`) preserves the skeleton field and still appends the language sentence at the end.
 - The skill renderer's section aliases (`scripts/render_summary.py:72-90`) stay the canonical Meeting and Daily layout. Starter skeletons and the skill snapshot use those same section names so a structured template's output still renders through `render_summary.py`.
 
@@ -386,8 +386,8 @@ Output skeleton:
 ```
 
 - v2 fields per entry: `name` (required), `icon` (optional, normalised as today), `prompt` (required unless skeleton is present), `skeleton` (optional; omitted for prompt-only entries).
-- Decoder checks `format` and `version` when the root is an object with `version`; version 1 or a bare array is read as legacy; a version above 2 is refused with a message such as "This template file was made with a newer version of Transcriber."
-- The app config shape `{ "custom_meeting_templates": [...] }` stays readable and can carry the optional `skeleton` key once Transcriber saves it.
+- Decoder checks `format` and `version` when the root is an object with `version`; version 1 or a bare array is read as legacy; a version above 2 is refused with a message such as "This template file was made with a newer version of Skilled Transcriber."
+- The app config shape `{ "custom_meeting_templates": [...] }` stays readable and can carry the optional `skeleton` key once Skilled Transcriber saves it.
 - `CustomMeetingTemplateCodec` tests cover v2 round trip, v1 array import, config shape import, unknown version refusal, merge with skeleton change, and no-change re-import.
 
 ### 5.8 How App Templates and Skill Templates Relate Today and After
@@ -579,7 +579,7 @@ After this packet, both sides share one explicit vocabulary. App templates gain 
 <!-- ANCHOR:context -->
 ## 14. CONTEXT
 
-This packet was written on 2026-12-16 from the repository tree only. It read app source, tests, design-system documentation, feature catalog, skill references and the two skill packets 018 and 019. It did not read `meeting-notes/`, `config.json`, `local-settings.json`, `~/Library/Application Support/Transcriber` or `~/Library/Application Support/CleanShot`. The screenshot described by the operator was not available and is recorded only as a description. Every example template, fixture meeting and person in this packet is invented ("Fixture Follow-up", "Fixture Planning Session", "Fixture Customer Call", "Fixture Owner", "Fixture Reviewer"). No local screenshot or mockup exists in this packet folder.
+This packet was written on 2026-12-16 from the repository tree only. It read app source, tests, design-system documentation, feature catalog, skill references and the two skill packets 018 and 019. It did not read `meeting-notes/`, `config.json`, `local-settings.json`, `~/Library/Application Support/Skilled Transcriber` or `~/Library/Application Support/CleanShot`. The screenshot described by the operator was not available and is recorded only as a description. Every example template, fixture meeting and person in this packet is invented ("Fixture Follow-up", "Fixture Planning Session", "Fixture Customer Call", "Fixture Owner", "Fixture Reviewer"). No local screenshot or mockup exists in this packet folder.
 
 Related documents outside this packet: `specs/system/010-app-fork-improvements/065-meetings-folders-navigation/spec.md` (navigation decision), `specs/system/010-app-fork-improvements/071-models-list-row-fields/` (packet shape), `specs/system/018-batch-resummarize-workflow/spec.md` and `specs/system/019-generic-template-names/spec.md` (skill template history), `transcriber-app/design-system/README.md` and `transcriber-app/assets/screenshots/screens/index.md` (visual rules and the current 38/40 sheet shots).
 <!-- /ANCHOR:context -->

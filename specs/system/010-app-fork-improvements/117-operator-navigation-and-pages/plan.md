@@ -25,13 +25,13 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/transcriber-native`, targets `TranscriberCore` and `TranscriberNativeApp` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice by `~/transcriber-recovery/q061-work/bin/gate.sh` through `heavy-slot` |
 | **Clone** | `/Users/michelkerkmeester/transcriber-recovery/lanes/n117/src`, branch `land` from the integration head `4f407c7c` |
 
 ### Overview
 
-One packet carries six operator fixes across navigation and pages. `page-history-routing.swift` holds the pure mouse, swipe, page and action table that one app-level monitor in `transcriber-controller.swift` routes. `sidebar-view.swift` restores the folder tree under the Meetings row with the design-system tokens and reuse of `FolderDropDelegate`. `sidebar-order.swift` adds Insights to the Capture defaults. `settings-page.swift` replaces the separate Settings window with a main window page carrying its own section navigation and `SettingsSectionHistory`. `chat-window-controller.swift` adds the root window drag strip behind its content. `transcriber-menu-panel.swift`, `transcriber-custom-panel.swift` and `transcriber-date-field.swift` share live anchor frames, zoom-scaled placement math and anchor-screen visible frames. Docs, renders, build and two gates close the packet.
+One packet carries six operator fixes across navigation and pages. `page-history-routing.swift` holds the pure mouse, swipe, page and action table that one app-level monitor in `controller.swift` routes. `sidebar-view.swift` restores the folder tree under the Meetings row with the design-system tokens and reuse of `FolderDropDelegate`. `sidebar-order.swift` adds Insights to the Capture defaults. `settings-page.swift` replaces the separate Settings window with a main window page carrying its own section navigation and `SettingsSectionHistory`. `chat-window-controller.swift` adds the root window drag strip behind its content. `menu-panel.swift`, `custom-panel.swift` and `date-field.swift` share live anchor frames, zoom-scaled placement math and anchor-screen visible frames. Docs, renders, build and two gates close the packet.
 <!-- /ANCHOR:summary -->
 
 ---

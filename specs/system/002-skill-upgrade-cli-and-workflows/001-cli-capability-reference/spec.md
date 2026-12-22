@@ -4,7 +4,7 @@ description: "The skill's system map names nine of the twenty transcriber-cli co
 trigger_phrases:
   - "cli capability reference"
   - "phase 1 cli capability reference"
-  - "transcriber cli capabilities"
+  - "Skilled Transcriber cli capabilities"
 importance_tier: "normal"
 contextType: "implementation"
 ---
@@ -36,13 +36,13 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 1** of the Transcriber skill upgrade: CLI capabilities and improvement workflows specification.
+This is **Phase 1** of the Skilled Transcriber skill upgrade: CLI capabilities and improvement workflows specification.
 
 **Scope Boundary**: The CLI reference and its routing. Workflows that use the CLI belong to phases 2 and 3.
 
 **Dependencies**:
-- The installed `transcriber-cli` (Transcriber 0.8.6) and its `spec` output, the authority over any document.
-- Transcriber's own `transcriber-agent` skill and `cli-contract.md` in the Transcriber repository.
+- The installed `transcriber-cli` (Skilled Transcriber 0.8.6) and its `spec` output, the authority over any document.
+- Skilled Transcriber's own `transcriber-agent` skill and `cli-contract.md` in the Skilled Transcriber repository.
 
 **Deliverables**:
 - `references/cli-capabilities.md`, a CLI section in `references/system-map.md` that points to it, and a `CLI` intent in `ROUTER.md`.
@@ -54,7 +54,7 @@ This is **Phase 1** of the Transcriber skill upgrade: CLI capabilities and impro
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-`references/system-map.md` names nine of the twenty commands `transcriber-cli spec` prints, and its `transcribe` row shows neither `--model` nor `--dictionary`. A session therefore cannot tell that it may re-transcribe a saved recording with any of 24 local models, apply the custom vocabulary to the result, read Transcriber's built-in templates, or which commands this setup must not run.
+`references/system-map.md` names nine of the twenty commands `transcriber-cli spec` prints, and its `transcribe` row shows neither `--model` nor `--dictionary`. A session therefore cannot tell that it may re-transcribe a saved recording with any of 24 local models, apply the custom vocabulary to the result, read Skilled Transcriber's built-in templates, or which commands this setup must not run.
 
 ### Purpose
 One reference tells an agent every CLI capability, its output contract, its risk and whether this setup allows it.
@@ -140,7 +140,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | The installed CLI version | A later Transcriber release adds or renames commands | The reference says `transcriber-cli spec` is the authority and records the version it was checked against |
+| Dependency | The installed CLI version | A later Skilled Transcriber release adds or renames commands | The reference says `transcriber-cli spec` is the authority and records the version it was checked against |
 | Risk | An agent runs `--summarize` and sends a transcript to the summary backend unasked | Med | Mark it ask first and name the data it sends |
 <!-- /ANCHOR:risks -->
 

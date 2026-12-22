@@ -1,5 +1,5 @@
 ---
-title: "Decision Record: Graph loop for iterative Transcriber UI and UX improvement"
+title: "Decision Record: Graph loop for iterative Skilled Transcriber UI and UX improvement"
 description: "The operator decision of 2026-12-18 that closes this packet as superseded, with the packet decisions that record the replaced vehicle, the retired helper scripts and the corrected records."
 trigger_phrases:
   - "ui ux improvement loop decisions"
@@ -24,7 +24,7 @@ _memory:
     answered_questions:
       - "Closure decided 2026-12-18: close as superseded, retire the helper scripts, restart nothing"
 ---
-# Decision Record: Graph loop for iterative Transcriber UI and UX improvement
+# Decision Record: Graph loop for iterative Skilled Transcriber UI and UX improvement
 
 <!-- SPECKIT_TEMPLATE_SOURCE: decision-record | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->

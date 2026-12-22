@@ -54,10 +54,10 @@ It does **not** run the scan now, install a tool, rewrite history, force push, d
 - `078-fork-rebrand-and-sponsor-removal`, which owns the app name Skilled Transcriber, the `app/` folder rename with 074, and the open repository-name question Q5.
 - `079-public-release-and-licensing`, whose phase 4 names the privacy history scan and whose phase 6 release waits for this decision. This packet is the detailed plan for that scan.
 - `specs/system/privacy-scan.md`, the earlier current-tree scan of 755 files under `specs/system/` only. It gives the blocklist method and the report shape, but it did not read git history.
-- The live CLI at `/Applications/Transcriber.app/Contents/MacOS/transcriber-cli` for building the blocklist at run time from `transcriber-cli speakers people` and `transcriber-cli meetings list`.
+- The live CLI at `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli` for building the blocklist at run time from `transcriber-cli speakers people` and `transcriber-cli meetings list`.
 - `gitleaks` or `trufflehog` for the secret scan, both read-only, with the install choice in Q1. Neither was on `PATH` on 2026-12-14.
 - `git filter-repo` for option (b), present on the machine on 2026-12-14; BFG as the alternative.
-- The AI Systems mirror `AI Systems/Transcriber Meeting Transcriptions`, a separate repository with its own history and policy. Its history also carries these files. This packet records that risk and plans no AI Systems rewrite without its own decision.
+- The AI Systems mirror `AI Systems/Skilled Transcriber Meeting Transcriptions`, a separate repository with its own history and policy. Its history also carries these files. This packet records that risk and plans no AI Systems rewrite without its own decision.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -136,7 +136,7 @@ The history holds 154 commits on `HEAD`, with a speaker-identification worktree 
 - A read-only scan of every commit, branch, tag, remote ref and file version in the nested repository's git history, plus the current tracked tree, including diffs, commit messages, deleted paths, binary screenshots and audio.
 - Secret scan with `gitleaks` or `trufflehog`, both read-only, with all output written outside the repository.
 - Email address scan across file contents, diffs and commit author and committer headers.
-- Person name, meeting title and company domain scan with a blocklist built at run time from `/Applications/Transcriber.app/Contents/MacOS/transcriber-cli` output into temporary files outside the repository.
+- Person name, meeting title and company domain scan with a blocklist built at run time from `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli` output into temporary files outside the repository.
 - Triage of each finding class: private, harmless, or operator review.
 - Three decision options: (a) accept, (b) rewrite history with `git filter-repo` or BFG, (c) archive this repository and start a fresh public repository from a clean tree under the new name Skilled Transcriber.
 - Rollback, verification, and ordering relative to `078-fork-rebrand-and-sponsor-removal` and `079-public-release-and-licensing`.
@@ -146,7 +146,7 @@ The history holds 154 commits on `HEAD`, with a speaker-identification worktree 
 
 - Running the scan or installing gitleaks, trufflehog, BFG or any package in this planning packet.
 - Writing any real person name, meeting title, email address, secret value, local path, blocklist entry or raw hit into any tracked file.
-- Reading `meeting-notes/`, `local-settings.json`, `config.json` under the skill, or anything under `~/Library/Application Support/Transcriber`. The blocklist comes only from the documented `transcriber-cli` output.
+- Reading `meeting-notes/`, `local-settings.json`, `config.json` under the skill, or anything under `~/Library/Application Support/Skilled Transcriber`. The blocklist comes only from the documented `transcriber-cli` output.
 - Rewriting git history, force pushing, deleting or archiving branches, tags or the repository, changing visibility, or creating a repository in this packet.
 - Any AI Systems mirror rewrite or rewrite plan. The AI Systems mirror is a separate repository with its own policy and needs its own decision.
 - Licensing layout and notices, which belong to `079-public-release-and-licensing`; the rebrand and `app/` rename, which belong to `078` and `074`.
@@ -176,7 +176,7 @@ Added after the draft: `goal.md`, `decision-record.md`, `implementation-summary.
 1. Scanning is read-only on the repository. No branch, tag, ref, index, worktree or config is changed. Record `git status --porcelain` and `git rev-parse HEAD` before and after.
 2. Every tool output, raw hit list and blocklist lives in a temporary folder outside the repository, for example under `${TMPDIR}`. Nothing is copied into a tracked file.
 3. The tracked report holds counts, commit ids, dates, rule ids, file path categories and role placeholders only. It never holds a raw match, a person name, a meeting title, an email address, a secret value, a password, a token, a key or a private local path.
-4. The blocklist is built at run time from the installed CLI at `/Applications/Transcriber.app/Contents/MacOS/transcriber-cli`, using `transcriber-cli speakers people` and `transcriber-cli meetings list` (and only what Q3 approves). The output is parsed straight into temporary files outside the repository; the temp files are deleted after the report is accepted, or kept outside the repository only if Q3 says so.
+4. The blocklist is built at run time from the installed CLI at `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli`, using `transcriber-cli speakers people` and `transcriber-cli meetings list` (and only what Q3 approves). The output is parsed straight into temporary files outside the repository; the temp files are deleted after the report is accepted, or kept outside the repository only if Q3 says so.
 5. A live secret is never copied into the report. The report names the rule id, commit id and file path category; the operator rotates the credential through its provider before any rewrite.
 
 ### Scan Steps
@@ -248,7 +248,7 @@ Rewrite every branch and tag to remove the private paths, blobs or strings, then
 - a dated full backup mirror or `git clone --mirror` bundle outside the repository before any rewrite, and a tested restore path;
 - a force push over every affected branch and tag, which requires the operator's explicit go-ahead;
 - a GitHub support request to purge cached views, because force pushing does not clear GitHub's cached commit views or existing forks;
-- coordination with the AI Systems mirror `AI Systems/Transcriber Meeting Transcriptions`: its own history also carries these files under its separate repository and policy. This packet notes it and plans no AI Systems rewrite without a separate AI Systems decision;
+- coordination with the AI Systems mirror `AI Systems/Skilled Transcriber Meeting Transcriptions`: its own history also carries these files under its separate repository and policy. This packet notes it and plans no AI Systems rewrite without a separate AI Systems decision;
 - rotation of any live credential first, because rewriting history does not retract a secret that was already public.
 
 ### Option (c): Archive This Repository and Start a Fresh Public Repository
@@ -318,7 +318,7 @@ The operator may still choose (a) if triage finds only harmless items and no liv
 | REQ-001 | The packet records that the repository is already PUBLIC since 2026-12-02 and that earlier commits contain private content later redacted, including two real meeting titles in `references/history-and-open-items.md`, with no real titles or names in this packet |
 | REQ-002 | The scan plan is read-only over the whole history, all branches and tags plus the current tracked tree, with before and after repository state proof and all raw output outside the repository |
 | REQ-003 | Secret scanning uses gitleaks or trufflehog, both read-only, with the install choice in Q1 and no installation in this packet |
-| REQ-004 | Email address, person name, meeting title and company domain scanning uses a blocklist built at run time from `/Applications/Transcriber.app/Contents/MacOS/transcriber-cli` into temporary files outside the repository; no blocklist entry is written to a tracked file |
+| REQ-004 | Email address, person name, meeting title and company domain scanning uses a blocklist built at run time from `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli` into temporary files outside the repository; no blocklist entry is written to a tracked file |
 | REQ-005 | Triage classifies every finding as private or harmless, including public GitHub handles and `example.com` fixtures as harmless, with borderline rows decided by Q5 |
 | REQ-006 | The three options (a) accept, (b) rewrite history with `git filter-repo` or BFG, and (c) archive and start a fresh public repository under the new name Skilled Transcriber are each described with their costs, force push, clone and fork impact, GitHub cached-view support request, rollback and verification |
 | REQ-007 | The AI Systems mirror history is noted as a separate repository with its own policy; no AI Systems rewrite is planned without its own decision |
@@ -363,7 +363,7 @@ The operator may still choose (a) if triage finds only harmless items and no liv
 | Dependency | Operator facts of 2026-12-14 | Repository already public and history has redacted private content | Treat as HIGH urgency and run scan early |
 | Dependency | `078-fork-rebrand-and-sponsor-removal` | New name Skilled Transcriber and repository name Q5 affect option (c) | Decision informs 078 Q5; fresh repository waits for rename answer |
 | Dependency | `079-public-release-and-licensing` | Release phase 6 waits for this decision | 079 phase 4 links here; release after chosen option completes |
-| Dependency | `transcriber-cli` live path | Blocklist built at run time | Use `/Applications/Transcriber.app/Contents/MacOS/transcriber-cli`; never read the database or meeting-notes directly |
+| Dependency | `transcriber-cli` live path | Blocklist built at run time | Use `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli`; never read the database or meeting-notes directly |
 <!-- /ANCHOR:risks -->
 
 ---
@@ -380,7 +380,7 @@ The operator may still choose (a) if triage finds only harmless items and no liv
 | Q5 | How are borderline findings classed: personal emails in commit headers, public handles that look like names, historical screenshots, public company names or domains? | Private versus harmless changes the option and the report count | Personal emails outside public GitHub noreply are private; public GitHub handles are harmless; historical screenshots without visible people are harmless unless the operator says otherwise; public company names and domains are harmless unless blocklisted |
 | Q6 | Which option does the operator choose: (a) accept, (b) rewrite history with `git filter-repo` or BFG, or (c) archive this repository and start a fresh public repository under the new name? | It decides whether history changes, clones and links break, and which repository is public | Option (c): fresh public repository from the clean tree under Skilled Transcriber, old repository made private or deleted after verification; AI Systems mirror decided separately |
 | Q7 | When does the chosen option land relative to 078 (rename) and 079 (release)? | Rewriting before or after 078 commits changes SHA history and links; 079 release waits on the decision | Scan and decide first; option (c) creates the fresh repo after 078 rename; option (b) rewrites once, before 078 commits or after all of them; 079 phase 6 after either completes |
-| Q8 | How does the AI Systems mirror `AI Systems/Transcriber Meeting Transcriptions` handle its own history? | Its history also carries these files under a separate repository and policy; a rewrite there is outside this repo's decision | Note the risk here and open a separate AI Systems-policy decision; do not rewrite or touch the AI Systems mirror in this packet |
+| Q8 | How does the AI Systems mirror `AI Systems/Skilled Transcriber Meeting Transcriptions` handle its own history? | Its history also carries these files under a separate repository and policy; a rewrite there is outside this repo's decision | Note the risk here and open a separate AI Systems-policy decision; do not rewrite or touch the AI Systems mirror in this packet |
 | Q9 | If a live secret is found, who rotates it and before which step? | Rotation is the only step that stops a leaked credential; a rewrite does not retract it | Operator or credential owner rotates through the provider first, before any rewrite, archive or fresh repository; report records only that rotation completed |
 
 ### Answers
@@ -406,6 +406,6 @@ The operator may still choose (a) if triage finds only harmless items and no liv
 - The earlier scan `specs/system/privacy-scan.md` covered 755 files under `specs/system/` in the current tree and reported zero hits; it is the method and report shape to reuse, not evidence that history is clean.
 - The live repository facts on 2026-12-14: `gh repo view` reports name `meeting-transcription_agent-skill` and visibility PUBLIC; `git rev-list --count HEAD` is 154; branches include `main`, the speaker-identification worktree and remote worktree refs; `git tag -l` is empty; gitleaks and trufflehog are not on PATH; `git-filter-repo` is present.
 - Known history leads: commit `aa87809` replaced colleague names, commit `fad49d6` imported upstream `.github/`, 152 screenshots and sample audio later removed, and older `references/history-and-open-items.md` held two real meeting titles later redacted. No real names or titles are copied here.
-- Nothing under `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Transcriber` was read; the blocklist is built at run time through `transcriber-cli` during the later scan.
+- Nothing under `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber` was read; the blocklist is built at run time through `transcriber-cli` during the later scan.
 - The task numbering follows sibling 071: `L` is logic and docs (DeepSeek), `W` is the later builder's work folder.
 <!-- /ANCHOR:context -->

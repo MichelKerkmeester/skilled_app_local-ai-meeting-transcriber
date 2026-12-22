@@ -14,12 +14,12 @@ _memory:
     next_safe_action: "Operator checks the warm ladder and the two changed fields in the running app"
     blockers: []
     key_files:
-      - "app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-palette.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift"
+      - "app/native/sources/native-app/design-system/tokens/palette.swift"
+      - "app/native/sources/native-app/design-system/tokens/theme.swift"
       - "app/design-system/styles/mapping.md"
       - "app/design-system/styles/raycast/DESIGN.md"
-      - "app/transcriber-native/sources/transcriber-native-app/recording-indicator-style-picker.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/onboarding-view.swift"
+      - "app/native/sources/native-app/recording-indicator-style-picker.swift"
+      - "app/native/sources/native-app/onboarding-view.swift"
     completion_pct: 95
     open_questions: []
     answered_questions:
@@ -48,15 +48,15 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-**The ladder at HEAD.** The primitives live in `app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-palette.swift:15-27` and the `TranscriberTheme` roles map them in `app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift:203-237`, with `backgroundRaisedNSColor` at `:217`. The window and recessed wells are `#0B0908`, the page and sidebar `#0F0D0B`, raised `#181513` (action bar, panels, floating cards and input wells), hover `#1C1916`, chip fill `#201C19`, selected row `#26221F` and list hairline `#24201E`. The original 053 handoff was two levels lighter per channel and the operator later asked for every step a tad darker. Hover stays halfway between raised and chip fill. `surfaceBorder` stays white at 0.19, which reads `#3D3B39` over the page.
+**The ladder at HEAD.** The primitives live in `app/native/sources/native-app/design-system/tokens/palette.swift:15-27` and the `TranscriberTheme` roles map them in `app/native/sources/native-app/design-system/tokens/theme.swift:203-237`, with `backgroundRaisedNSColor` at `:217`. The window and recessed wells are `#0B0908`, the page and sidebar `#0F0D0B`, raised `#181513` (action bar, panels, floating cards and input wells), hover `#1C1916`, chip fill `#201C19`, selected row `#26221F` and list hairline `#24201E`. The original 053 handoff was two levels lighter per channel and the operator later asked for every step a tad darker. Hover stays halfway between raised and chip fill. `surfaceBorder` stays white at 0.19, which reads `#3D3B39` over the page.
 
 **Contrast.** No text color moved. Lowest ratios at HEAD in `app/design-system/styles/mapping.md` section 7: white 15.78, secondary `#B4B4B5` 7.62, Ash `#9C9C9D` 5.75, tertiary `#8C8D8D` 4.74 (on the selected row, it was 4.55), accent Mist on the six surfaces and its tints over deep, base and raised 6.71, coral on the six surfaces and red tints over deep, base and raised 5.02, the field edge 3.28. Secondary stays 1.61 times tertiary.
 
 **Windows and panels.** The main and history windows already read `backgroundDeepNSColor`, and the floating composer paints `backgroundRaised`. Every sheet now paints the page step at its root: seven that painted none (formatting template, chat scope picker, Time Turner settings and setup, screen source picker, new contact, recap history preview) gained `backgroundBase`, as did the Vidshot captures window and the screen source picker window. The Insights share sheet keeps its material behind the exported card. Hard-coded blacks now read the tokens: the onboarding window (`backgroundRaisedNSColor`, new), the meeting notification and dictionary suggestion cards and the Cotypist and accessibility guides (raised at their old opacities), and the floating indicator tints (chip fill, and raised for the hover handle). The computer-use question card and the Vidshot capture pill stay black under the notch and take the raised step when they float.
 
-**Records.** `mapping.md` role map (now with `listHairline`, Slate and Iron, which `TranscriberModeStyleTests` checks), sources, ledger rows, the card and selected-row rows, and a contrast table worded to the surfaces measured. A warm ladder table sits at the end of the Transcriber extension in `DESIGN.md`, the swatch page and the theme playbook say warm off-black, and `app/AGENTS.md` gives the hairline value. Three catalog anchors moved one line with the source.
+**Records.** `mapping.md` role map (now with `listHairline`, Slate and Iron, which `TranscriberModeStyleTests` checks), sources, ledger rows, the card and selected-row rows, and a contrast table worded to the surfaces measured. A warm ladder table sits at the end of the Skilled Transcriber extension in `DESIGN.md`, the swatch page and the theme playbook say warm off-black, and `app/AGENTS.md` gives the hairline value. Three catalog anchors moved one line with the source.
 
-**fixB closure.** The fixB lane closed the two visual review nits left after landing. The recording-indicator style preview at rest now paints `TranscriberTheme.surfacePrimary` (`app/transcriber-native/sources/transcriber-native-app/recording-indicator-style-picker.swift:146`), matching the real idle pill's chip-fill tint. The onboarding name field now uses the design system's `transcriberField` instead of the system rounded bezel (`app/transcriber-native/sources/transcriber-native-app/onboarding-view.swift:651`). The four affected reference pictures were retaken: `29-settings-appearance.png`, `29-settings-appearance-full.png`, `36-onboarding-welcome.png` and `51-recording-indicator-styles.png`.
+**fixB closure.** The fixB lane closed the two visual review nits left after landing. The recording-indicator style preview at rest now paints `TranscriberTheme.surfacePrimary` (`app/native/sources/native-app/recording-indicator-style-picker.swift:146`), matching the real idle pill's chip-fill tint. The onboarding name field now uses the design system's `transcriberField` instead of the system rounded bezel (`app/native/sources/native-app/onboarding-view.swift:651`). The four affected reference pictures were retaken: `29-settings-appearance.png`, `29-settings-appearance-full.png`, `36-onboarding-welcome.png` and `51-recording-indicator-styles.png`.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -89,7 +89,7 @@ Closed in the fixB lane at head `c2dbdb473d9f95625592bd9db72756f19fa15eaf`, whos
 
 | Check | Result |
 |-------|--------|
-| Build | `TRANSCRIBER_FORK_CACHE=$HOME/Library/Caches/transcriber-fork-fixB bash scripts/fork.sh build` printed `ok    /Users/michelkerkmeester/Library/Caches/transcriber-fork-fixB/stage/Skilled Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` and `build exit=0` |
+| Build | `TRANSCRIBER_FORK_CACHE=$HOME/Library/Caches/transcriber-fork-fixB bash scripts/fork.sh build` printed `ok    /Users/michelkerkmeester/Library/Caches/transcriber-fork-fixB/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` and `build exit=0` |
 | Gate 1 | `Test run with 3179 tests in 290 suites passed after 50.936 seconds.` and `gate exit=0 seconds=172` |
 | Gate 2 | `Test run with 3179 tests in 290 suites passed after 54.807 seconds.` and `gate exit=0 seconds=840` |
 | Checkers | Catalog anchors 147 before and 147 after (the clone's baseline has that many stale anchors and this lane added none), playbook `violations=0` before and after, convention `violations=55` before and after, README images `RESULT: PASS` with `stale=0` after the index Head update. The expected catalog baseline of one agent-terminal row is not what this clone's `2a15bfa9` parent held |

@@ -1,14 +1,14 @@
 ---
-title: "Feature Specification: Transcriber app improvement research"
-description: "Research packet that ranks fork-patch and upstream-issue ideas for the Transcriber macOS app by value against patch size."
+title: "Feature Specification: Skilled Transcriber app improvement research"
+description: "Research packet that ranks fork-patch and upstream-issue ideas for the Skilled Transcriber macOS app by value against patch size."
 trigger_phrases:
   - "app improvement research"
-  - "transcriber app improvement research"
+  - "Skilled Transcriber app improvement research"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Transcriber app improvement research
+# Feature Specification: Skilled Transcriber app improvement research
 
 <!-- SPECKIT_LEVEL: 1 -->
 ---
@@ -33,7 +33,7 @@ contextType: "general"
 <!-- FILL: State the problem in two sentences: what breaks, and for whom. GOOD: The rotate-logs script never deletes old archives, so a host that copies `logs/archive` fills its disk. WEAK: The script has issues with output. -->
 
 ### Problem Statement
-The fork carries few patches and nobody has ranked what else in the Transcriber app is worth patching. Candidate fixes sit across detection, transcription, summaries, vocabulary, hooks, search and the CLI, and some are already tracked upstream.
+The fork carries few patches and nobody has ranked what else in the Skilled Transcriber app is worth patching. Candidate fixes sit across detection, transcription, summaries, vocabulary, hooks, search and the CLI, and some are already tracked upstream.
 
 ### Purpose
 A ranked list of ideas, each with value, patch size, risk, upstream status and file:line evidence.

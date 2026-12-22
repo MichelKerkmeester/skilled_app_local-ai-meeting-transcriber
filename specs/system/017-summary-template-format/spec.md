@@ -1,14 +1,14 @@
 ---
-title: "Feature Specification: Transcriber canonical Meeting summary format"
-description: "Make the reference Meeting layout the default Transcriber meeting summary format with a deterministic renderer, an updated template prompt and a post-meeting wait."
+title: "Feature Specification: Skilled Transcriber canonical Meeting summary format"
+description: "Make the reference Meeting layout the default Skilled Transcriber meeting summary format with a deterministic renderer, an updated template prompt and a post-meeting wait."
 trigger_phrases:
   - "summary template format"
-  - "transcriber canonical meeting summary format"
+  - "Skilled Transcriber canonical meeting summary format"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Transcriber canonical Meeting summary format
+# Feature Specification: Skilled Transcriber canonical Meeting summary format
 
 <!-- SPECKIT_LEVEL: 1 -->
 ---
@@ -31,7 +31,7 @@ contextType: "general"
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-Transcriber meeting summaries followed the template prompt loosely: heading levels, section order and owner or speaker grouping varied by meeting, and the Meeting prompt still used the old sections. A reference document in the operator's tool needed one exact canonical markdown layout for every meeting.
+Skilled Transcriber meeting summaries followed the template prompt loosely: heading levels, section order and owner or speaker grouping varied by meeting, and the Meeting prompt still used the old sections. A reference document in the operator's tool needed one exact canonical markdown layout for every meeting.
 
 ### Purpose
 Every meeting summary follows the canonical Meeting layout through a deterministic renderer, the default prompt matches that layout, and the post-meeting hook formats each new summary after the automatic full pass settles.
@@ -54,14 +54,14 @@ dry run: 0 changed, 0 errors
 
 ### In Scope
 - Add `scripts/render_summary.py` to render a canonical notes body or full reference document, map speaker labels to names, group action items and quotes, convert bold discussion topics to subheadings, write through `update-notes` after a backup and verify the read-back.
-- Update the Meeting prompt in `config.json` and `assets/config-snapshot/meeting-templates.json` with Transcriber closed and a dated backup.
+- Update the Meeting prompt in `config.json` and `assets/config-snapshot/meeting-templates.json` with Skilled Transcriber closed and a dated backup.
 - Start `render_summary.py --wait-for ID` detached from `scripts/file_new_meeting.py` after each meeting.
 - Convert the live library's summaries with `--all --write` and a per-meeting notes backup.
 - Add synthetic unit tests, a feature catalog entry, a playbook scenario, the references, the history line and the v1.1.5.0 changelog.
 
 ### Out of Scope
 - Changing Daily's sections - the canonical layout targets the default Meeting template.
-- Changing `meeting-notes/` export headers or the fork app - the renderer and Transcriber notes are the scope.
+- Changing `meeting-notes/` export headers or the fork app - the renderer and Skilled Transcriber notes are the scope.
 
 ### Files to Change
 

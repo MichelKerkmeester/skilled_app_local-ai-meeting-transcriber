@@ -2,10 +2,10 @@
   "specFolder": "system/010-app-fork-improvements/061-component-library/001-token-tiers",
   "description": "Phase 1: Token tiers. Three explicit token tiers over `TranscriberTheme`, recursive convention readers and a recorded ratchet baseline, with an empty screenshot diff.",
   "keywords": [
-    "transcriber",
+    "Skilled Transcriber",
     "token",
     "tiers",
-    "transcriber",
+    "Skilled Transcriber",
     "component",
     "library"
   ],
@@ -14,7 +14,7 @@
   "folderSlug": "token-tiers",
   "parentChain": [
     "personal",
-    "transcriber",
+    "Skilled Transcriber",
     "010-app-fork-improvements",
     "061-component-library"
   ],

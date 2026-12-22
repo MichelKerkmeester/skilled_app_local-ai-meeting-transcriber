@@ -29,7 +29,7 @@ Nine libraries were read. Untitled UI is the base the operator named, and it is 
 
 ## 2. Recommended architecture for the design system
 
-Adopt Untitled UI's split for the app: **a styled layer of `Transcriber*` components that reads a behaviour layer of shared models.** SwiftUI and AppKit play the role React Aria plays on the web.
+Adopt Untitled UI's split for the app: **a styled layer of `Skilled Transcriber*` components that reads a behaviour layer of shared models.** SwiftUI and AppKit play the role React Aria plays on the web.
 
 1. **Parts, not monoliths.** Each component is a Root view plus named part views, for example `TranscriberMenu` with `.Section`, `.Item`, `.Separator`, or a data model the Root renders. The Root owns state and passes it to the parts through a private `EnvironmentKey`. A part outside its Root fails a debug assertion.
 2. **Data-driven collections.** Menus, pop-up buttons, comboboxes, context menus and the status panel render one row model (`TranscriberActionSection` and `TranscriberAction`, extended with a mark, a group kind and child pages). Search, keyboard, type-to-select and VoiceOver all walk that same array.
@@ -38,7 +38,7 @@ Adopt Untitled UI's split for the app: **a styled layer of `Transcriber*` compon
 5. **One surface, two hosts.** Every popup surface (menu, pop-up list, popover, date popover, combobox list) draws the same Menu panel surface. The in-window layer hosts Command-K. The floating `NSPanel` host from 094 hosts everything that must cross a window edge. Placement is one pure function with tests.
 6. **Behaviour from the platform first.** Where SwiftUI or AppKit already carries the WAI-ARIA contract (`Toggle`, `DatePicker`, `.help()`, `TextField`, `.sheet`), wrap it in app chrome. Build custom behaviour only where the platform has none or the operator ruled it out (menus, per 094).
 7. **Accessibility as a part.** Where SwiftUI has no role (menu, menu item, grid cell), the host adds an `NSAccessibilityElement` tree. Every component's doc entry lists its WAI-ARIA pattern and the VoiceOver reading.
-8. **Anatomy, variants, sizes and states documented per component.** Each `DS/README.md` component entry follows the same five headings as `research/component-reference.md`, and `transcriber-design-system.html` section 06 draws the state matrix.
+8. **Anatomy, variants, sizes and states documented per component.** Each `DS/README.md` component entry follows the same five headings as `research/component-reference.md`, and `design-system.html` section 06 draws the state matrix.
 9. **Untitled UI is the anatomy reference, not the visual one.** Its slots, variant lists and state lists set the checklist. Colour, type, radius and spacing stay the app's own roles under the Raycast ledger in `DS/styles/mapping.md`.
 10. **Grow by use.** Add a variant or a size only when a screen needs it. Untitled UI's six avatar sizes and twelve badge hues are a menu to choose from, not a target.
 

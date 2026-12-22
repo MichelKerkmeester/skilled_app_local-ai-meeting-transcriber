@@ -17,11 +17,11 @@ _memory:
     blockers:
       - "Manual and VoiceOver rows wait for the installed app"
     key_files:
-      - "app/transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/meetings-view.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/transcriber-tile-grid.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/transcriber-path-bar.swift"
+      - "app/native/sources/native-app/meetings-folder-browser.swift"
+      - "app/native/sources/native-app/meetings-list-layout.swift"
+      - "app/native/sources/native-app/meetings-view.swift"
+      - "app/native/sources/native-app/tile-grid.swift"
+      - "app/native/sources/native-app/transcriber-path-bar.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "q087-2026-12-17"
@@ -129,7 +129,7 @@ Commands: `bash scripts/fork.sh build`, `bash ~/transcriber-recovery/q061-work/b
 | Build at `b74e9d43` (app tree = `f236384b`) | `scratch/build.log`: the fork.sh `ok` line for the staged app, `build exit=0` |
 | Gate 1 | `scratch/gate1.log`: 3065 tests in 274 suites passed, gate exit=0 (333 s) |
 | Gate 2 | `scratch/gate2.log`: 3065 tests in 274 suites passed, gate exit=0 (145 s) |
-| New suites in both gates | Folder summaries, Folder browser, Transcriber tile grid, Folder meeting rows all passed. 24 tests in 4 suites |
+| New suites in both gates | Folder summaries, Folder browser, Skilled Transcriber tile grid, Folder meeting rows all passed. 24 tests in 4 suites |
 | Checkers at HEAD | Catalog 278 entries, 1063 anchors and the one known agent-terminal finding. Playbook 278 scenarios, 278 entries, 0 violations. Convention 0. README images PASS |
 | Renders | `scratch/render.log`: `SCREENSHOT-RENDER wrote 214 pictures`, render exit=0, one run at `f236384b` |
 | check_set.py with plain python3 | `pngs=214 linked=214 missing_links=0 unlinked=0`, `contact_sheet_images=214`, `blank=0`, `RESULT: PASS` |

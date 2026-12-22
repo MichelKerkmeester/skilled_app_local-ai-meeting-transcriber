@@ -62,7 +62,7 @@ The table rules that are People's own live in one pure file: the columns and the
 | Row views | `PeopleTableRow`, `PeopleVoiceCell`, `PeopleVoiceTableRow` | Shared cells, theme roles and `rem` only |
 | Page | `PeopleView`, `PeopleViewModel` | Inline name edit, Space playback, folds, keys, bar |
 | Shared component | `TranscriberTableGroupHeader`, `TranscriberTableDisclosure`, `TranscriberTableChildRow`, `TranscriberTableSortMemory`, side arrows on the key monitor | Added once for every table |
-| Design system | `README.md`, `transcriber-design-system.html`, `styles/mapping.md` | People parts of the Editable Table |
+| Design system | `README.md`, `design-system.html`, `styles/mapping.md` | People parts of the Editable Table |
 <!-- /ANCHOR:architecture -->
 
 ---

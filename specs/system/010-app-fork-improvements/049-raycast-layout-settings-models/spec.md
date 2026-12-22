@@ -38,7 +38,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the Settings screens (26 to 30) and the Models screens (31 to 35) of the approved mockup (`settings.png` and section 3.7 of the 041 layout proposal), their tests, screenshots and records. People and Chat are built in parallel by other designers and are not touched. Nothing is committed, pushed or installed, and Transcriber is not quit or launched.
+**Scope Boundary**: the Settings screens (26 to 30) and the Models screens (31 to 35) of the approved mockup (`settings.png` and section 3.7 of the 041 layout proposal), their tests, screenshots and records. People and Chat are built in parallel by other designers and are not touched. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `4391285`: the fidelity pass, People (855f64e after the history rewrite) and the review-fix pass with the 196 point sidebar.

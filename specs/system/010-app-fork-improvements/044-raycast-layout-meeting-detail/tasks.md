@@ -45,8 +45,8 @@ contextType: "general"
 
 - [x] T010 Slim header, page keys, panel, pages and alerts; old header removed (`meeting-detail-view.swift`).
 - [x] T011 Player row and key cap; a people popover a key can open (`meeting-recording-player-view.swift`, `meeting-participants-view.swift`).
-- [x] T012 Floating composer, shared panel state, saved recording symbol, folder band, chevron, card actions (`dashboard-root-view.swift`, `meeting-chat-view.swift`, `meetings-view.swift`, `meetings-list-layout.swift`, `transcriber-list-components.swift`, `meetings-today-overview.swift`).
-- [x] T013 Today wording (`settings-view.swift`, `meeting-join-default-action.swift`, `transcriber-controller.swift` comments).
+- [x] T012 Floating composer, shared panel state, saved recording symbol, folder band, chevron, card actions (`dashboard-root-view.swift`, `meeting-chat-view.swift`, `meetings-view.swift`, `meetings-list-layout.swift`, `list-components.swift`, `meetings-today-overview.swift`).
+- [x] T013 Today wording (`settings-view.swift`, `meeting-join-default-action.swift`, `controller.swift` comments).
 - [x] T014 Screenshot fixtures and three new shots (`screenshot-reference-render-tests.swift`).
 - [x] T015 Catalog: meeting detail rewritten, 30 more entries edited, origin row moved to the new feature, anchors repointed.
 - [x] T016 Playbook: MUE-082 rewritten and 70 more files edited by hand and by two reviewed replacement passes; index summaries synced.
@@ -136,7 +136,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, private path or real person in the code, docs or pictures; fixtures are invented and the render uses a temporary home
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Transcriber`; Transcriber was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

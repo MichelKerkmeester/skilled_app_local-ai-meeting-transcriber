@@ -37,7 +37,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the calendar auto-record decision, the detected-call auto-record path, the browser allowlists used for meeting detection, and the tests that pin them. The 15 second prompt, the suppression rules for calls that match no calendar event, theme and colors are untouched. Nothing is committed, pushed or installed, and Transcriber is not quit or launched.
+**Scope Boundary**: the calendar auto-record decision, the detected-call auto-record path, the browser allowlists used for meeting detection, and the tests that pin them. The 15 second prompt, the suppression rules for calls that match no calendar event, theme and colors are untouched. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Nested repo main at `250fa18`.
@@ -50,7 +50,7 @@ contextType: "general"
 ## 2. PROBLEM AND PURPOSE
 
 ### Problem Statement
-A call in the Aside browser started about ten minutes after its calendar event. Transcriber did not know Aside as a browser, so it raised a generic "Meeting" candidate with no room URL and asked. The prompt dismissed itself after 15 seconds, the calendar suppression held for good, and the call went unrecorded. "Auto-record calendar meetings" only starts on its own when no call is detected and only within 600 seconds of the event start, so a call that is already running always asks.
+A call in the Aside browser started about ten minutes after its calendar event. Skilled Transcriber did not know Aside as a browser, so it raised a generic "Meeting" candidate with no room URL and asked. The prompt dismissed itself after 15 seconds, the calendar suppression held for good, and the call went unrecorded. "Auto-record calendar meetings" only starts on its own when no call is detected and only within 600 seconds of the event start, so a call that is already running always asks.
 
 ### Purpose
 When the operator turns on calendar auto-record, a call that is the calendar meeting records on its own, whatever the platform and however late it joins, while calls that match no event still ask.
@@ -86,8 +86,8 @@ At `250fa18`, `autoRecordDecision` returns `askBeforeRecording` whenever a call 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | `scheduled-meeting-notification-policy.swift` | Modify | `recordDetectedCall` decision and `shouldAutoRecordDetectedCall` |
-| `transcriber-controller.swift` | Modify | Both auto-record paths use the policy |
-| `meeting-detector.swift`, `meeting-candidate-resolver.swift`, `browser-meeting-activity-collector.swift`, `transcriber-settings-options.swift` | Modify | Aside listed as a meeting browser |
+| `controller.swift` | Modify | Both auto-record paths use the policy |
+| `meeting-detector.swift`, `meeting-candidate-resolver.swift`, `browser-meeting-activity-collector.swift`, `settings-options.swift` | Modify | Aside listed as a meeting browser |
 | Three test files | Modify | Policy, late join and Aside tests |
 <!-- /ANCHOR:scope -->
 
@@ -135,7 +135,7 @@ At `250fa18`, `autoRecordDecision` returns `askBeforeRecording` whenever a call 
 |------|------|--------|------------|
 | Risk | A call in another room while an event runs records by mistake | An unwanted recording | Matching needs the call's room URL to equal the event's room; a call without a URL never matches |
 | Risk | Reading Aside's tab URL needs macOS Automation consent | Without consent the call stays URL-less and keeps the prompt | Same consent path as Chrome; a denied probe already reports a failure and invents no meeting |
-| Dependency | The theme clone edits `transcriber-settings-options.swift` near the accent presets | A merge conflict | The Aside line sits beside Brave, eight lines above the presets |
+| Dependency | The theme clone edits `settings-options.swift` near the accent presets | A merge conflict | The Aside line sits beside Brave, eight lines above the presets |
 <!-- /ANCHOR:risks -->
 
 ---

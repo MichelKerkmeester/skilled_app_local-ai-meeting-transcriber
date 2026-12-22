@@ -43,7 +43,7 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T010 Write the render suite (`transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift`): fixture, capture, screens, floating surfaces, component galleries. Verify: `W/logs/v1.log` prints `Test run with 1 test in 1 suite passed`.
+- [x] T010 Write the render suite (`transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift`): fixture, capture, screens, floating surfaces, component galleries. Verify: `W/logs/v1.log` prints `Test run with 1 test in 1 suite passed`.
 - [x] T011 Review every Dark picture and fix what drew wrong: sheets clipped at a forced width now draw at their own size, the speaker sheet gets the height its list settles at, the search shot runs the real search, the sidebar gallery is wide enough for its labels. Verify: `W/out/v2` montages.
 - [x] T012 Add full-height pictures of the long pages, heights measured from where each page's content ends in a 3000 point render (`W/out/v2`).
 - [x] T013 Fix a theme leak found in the rehearsal: the first gallery of Ultra Dark kept the Dark background because a background reads its color when the view is built. The suite now sets the theme before it builds each shot.
@@ -136,7 +136,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, path of the operator's library or real name in the harness or the pictures; every fixture name is invented
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Transcriber`; `status.sh` was not run because it opens the library, and the installed app was read from its bundle the way `status.sh` reads it
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; `status.sh` was not run because it opens the library, and the installed app was read from its bundle the way `status.sh` reads it
 - [x] CHK-032 [P1] N/A: the harness has no auth surface
 <!-- /ANCHOR:security -->
 

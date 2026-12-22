@@ -39,7 +39,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Shared part and design system
 
-- [x] T004 `TranscriberToolbarTabs`, `TranscriberToolbarTabButton`, `TranscriberToolbarTab` with count and dot badges, and `TranscriberToolbarTabsKeys` in `transcriber-toolbar-tabs.swift`
+- [x] T004 `TranscriberToolbarTabs`, `TranscriberToolbarTabButton`, `TranscriberToolbarTab` with count and dot badges, and `TranscriberToolbarTabsKeys` in `toolbar-tabs.swift`
 - [x] T005 Design system README section "Settings window and toolbar tabs", the HTML Settings Window and Toolbar Tabs entry and a mapping row, with Untitled UI, React Aria and Radix named
 <!-- /ANCHOR:phase-2 -->
 

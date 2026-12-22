@@ -18,9 +18,9 @@ _memory:
     key_files:
       - "app/ai-elements-swift/scripts/generate_icons.py"
       - "app/ai-elements-swift/sources/ai-elements-swift/ai-icon.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/transcriber-icon.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/transcriber-glyph-translation.swift"
-      - "app/transcriber-native/tests/transcriber-tests/phosphor-icon-tests.swift"
+      - "app/native/sources/native-app/icon.swift"
+      - "app/native/sources/native-app/glyph-translation.swift"
+      - "app/native/tests/transcriber-tests/phosphor-icon-tests.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "q095-2026-12-18"
@@ -74,7 +74,7 @@ The Phosphor MIT licence, `Copyright (c) 2023 Phosphor Icons`, ships verbatim in
 
 ### Slice 3, the translation
 
-`scripts/generate_translation.py` builds `transcriber-glyph-translation.swift` from `mapping.tsv`: 255 SF names mapped to a `TranscriberGlyphDescriptor` with its Phosphor name, line or state weight and optional badge, with exactly 17 composed badges. `TranscriberStoredIcon` translates on read and an unknown name falls back to `Image(systemName:)` without rewriting stored data. The menu bar choices stay 18 point template images through `MenuBarIconRenderer`, and `menuLabelSymbol` translates at 14 points.
+`scripts/generate_translation.py` builds `glyph-translation.swift` from `mapping.tsv`: 255 SF names mapped to a `TranscriberGlyphDescriptor` with its Phosphor name, line or state weight and optional badge, with exactly 17 composed badges. `TranscriberStoredIcon` translates on read and an unknown name falls back to `Image(systemName:)` without rewriting stored data. The menu bar choices stay 18 point template images through `MenuBarIconRenderer`, and `menuLabelSymbol` translates at 14 points.
 
 ### Slice 4, the shared renderers
 
@@ -88,7 +88,7 @@ The chat views and AI Elements point at Phosphor: `AIIcon(.caretDown)`, `AIIcon(
 
 ### The design system
 
-`components.json` registers Icon (`TranscriberIcon`, Tier 1, axes `weight` with `line`, `state`, `display` and `badge` with `none` plus twelve badges, slots `glyph` and `badge`) and Stored icon (`TranscriberStoredIcon`, Tier 1, slot `glyph`), and lists `TranscriberGlyphImage` as an internal helper. `README.md` gains the Icons section and the Icon and Stored icon entries under the five headings, naming Phosphor Icons 2.1.1 and Untitled UI's Button and Badge leading-icon slots. `transcriber-design-system.html` gains the Icons section generated from `mapping.tsv` by `scripts/render_design_system_icons.py` and the `#icon` and `#stored-icon` entries. `styles/mapping.md` gains the ledger row and the glyph token rows.
+`components.json` registers Icon (`TranscriberIcon`, Tier 1, axes `weight` with `line`, `state`, `display` and `badge` with `none` plus twelve badges, slots `glyph` and `badge`) and Stored icon (`TranscriberStoredIcon`, Tier 1, slot `glyph`), and lists `TranscriberGlyphImage` as an internal helper. `README.md` gains the Icons section and the Icon and Stored icon entries under the five headings, naming Phosphor Icons 2.1.1 and Untitled UI's Button and Badge leading-icon slots. `design-system.html` gains the Icons section generated from `mapping.tsv` by `scripts/render_design_system_icons.py` and the `#icon` and `#stored-icon` entries. `styles/mapping.md` gains the ledger row and the glyph token rows.
 
 ### Docs and screenshots
 
@@ -103,7 +103,7 @@ A design review of the built result found five defects, fixed in `83dc5ed3` with
 - **Icon-only buttons.** The search result Copy button and the iPhone pairing Close button gained labels and help.
 - **AppKit descriptions.** The dictionary prompt, Computer use, meeting app and menu bar images lost their spoken names. `TranscriberGlyphImage` takes `accessibilityDescription` and returns a copy, so the shared cached image is never changed in place, which `describedGlyphImageIsACopy` checks. The status bar fallback no longer resizes the cached waveform image.
 
-The Icon and Stored icon entries in `README.md` and `transcriber-design-system.html` now link Untitled UI Buttons, Radix Accessible Icon and Phosphor Icons and say what each gave. Two stale passages that still described SF symbol sizes, the sidebar paragraph in the HTML and the empty-state lines in the README, now describe the Phosphor glyphs.
+The Icon and Stored icon entries in `README.md` and `design-system.html` now link Untitled UI Buttons, Radix Accessible Icon and Phosphor Icons and say what each gave. Two stale passages that still described SF symbol sizes, the sidebar paragraph in the HTML and the empty-state lines in the README, now describe the Phosphor glyphs.
 ### Second refinement on branch o095
 
 An independent review of the refinement found one more defect. The menu label glyphs were all inked in the `textSecondary` role, but two of them sit on an accent fill: the chevron of the Join and transcribe split button in the meeting now overlay and the chevron of the Resume split button in the meeting header. There the grey chevron all but vanished on the light accent (pixel value 185 on a 230 fill in `56-meeting-now-before-start`). `menuLabelSymbol` now takes an `ink` colour role, secondary text by default. The two split chevrons pass `onAccent`, and the Export menu and the narrowed date filters pass `accentText`, so each glyph matches the label it sits in. `menuLabelGlyphTakesItsLabelInk` checks the ink, and the catalog entry, the README Icons section, playbook MUE-279 and the pending changelog name the rule.
@@ -144,7 +144,7 @@ The work followed the eight slices of `decision.md`. Code, tests, design system 
 - Renders: `scratch/render.log`, head `272042a2`, `SCREENSHOT-RENDER wrote 215 pictures`, `render exit=0` at the code commit. `check_set.py` with plain `python3`: `pngs=215 linked=215 missing_links=0 unlinked=0`, `contact_sheet_images=215 contact_sheet_missing=0`, `blank=0 floor=20.0 lowest=198.6 (screens/dark/16-dictations-empty.png)`, `RESULT: PASS` (`scratch/check-set.log`).
 - Done-check: `bash specs/system/010-app-fork-improvements/095-phosphor-icons/scripts/done-check.sh` at HEAD passes every automated leg and fails only the manual and VoiceOver rows in `scratch/manual.md`.
 - Refinement on `r095`: the build log at head `2c18496c` (app tree `83dc5ed3`, cache `transcriber-fork-r095`) prints the `ok` line and `build exit=0`. Gate 1 and gate 2 each pass 3077 tests in 275 suites with `gate exit=0` and no recorded issue, 4 more than the 3073 above: `labelledGlyphsAreRead`, `menuLabelGlyphIsInked`, `describedGlyphImageIsACopy` and `glyphLabelsGoThroughTheIcon`. `IconGeometryTests` passes 26 tests with the new `testBadgeKeepsAClearGapFromTheMainGlyph`. One full render drew 215 pictures at `83dc5ed3`, 62 changed pictures are committed and `check_set.py` passes. The checkers keep their baselines. The done-check now binds to the newest feat, fix or style app commit and passes 15 legs, with only the 7 manual and VoiceOver rows failing.
-- Second refinement on `o095`: the build log at head `23c62dcb` (app tree `55d430c6`, cache `transcriber-fork-o095`) prints the `ok` line and `build exit=0`. Gate 1 and gate 2 each pass 3078 tests in 275 suites with `gate exit=0` and no recorded issue, one more than r095: `menuLabelGlyphTakesItsLabelInk`. One full render drew 215 pictures at `55d430c6`. Only `56-meeting-now-before-start`, `56b-meeting-now-started` and `56d-meeting-now-narrow` changed, and `check_set.py` passes. Two catalog anchors into `transcriber-theme.swift` moved to the shifted lines, so the catalog checker keeps its one known violation. The done-check binds to `55d430c6` and fails only the 7 manual and VoiceOver rows.
+- Second refinement on `o095`: the build log at head `23c62dcb` (app tree `55d430c6`, cache `transcriber-fork-o095`) prints the `ok` line and `build exit=0`. Gate 1 and gate 2 each pass 3078 tests in 275 suites with `gate exit=0` and no recorded issue, one more than r095: `menuLabelGlyphTakesItsLabelInk`. One full render drew 215 pictures at `55d430c6`. Only `56-meeting-now-before-start`, `56b-meeting-now-started` and `56d-meeting-now-narrow` changed, and `check_set.py` passes. Two catalog anchors into `theme.swift` moved to the shifted lines, so the catalog checker keeps its one known violation. The done-check binds to `55d430c6` and fails only the 7 manual and VoiceOver rows.
 <!-- /ANCHOR:verification -->
 
 ---
@@ -153,6 +153,6 @@ The work followed the eight slices of `decision.md`. Code, tests, design system 
 ## Known Limitations
 
 - The manual and VoiceOver rows need the installed app when nothing is recording and are left for the operator.
-- The `phosphor-icons` component gallery is a static gallery rather than a per-glyph catalogue. The generated Icons table in `transcriber-design-system.html` lists all 303 SF and Lucide rows.
+- The `phosphor-icons` component gallery is a static gallery rather than a per-glyph catalogue. The generated Icons table in `design-system.html` lists all 303 SF and Lucide rows.
 - An unknown stored SF Symbol name still draws the system symbol through the translator fallback, as designed, so a foreign imported template can show a raw SF Symbol without failing the convention guard.
 <!-- /ANCHOR:limitations -->

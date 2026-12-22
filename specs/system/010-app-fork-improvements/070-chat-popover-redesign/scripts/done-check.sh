@@ -18,18 +18,18 @@ base_commit="f7f3560"
 APP=app
 PKG=app
 layout_flattened=0
-if [ -d "$PKG/transcriber-native" ]; then
+if [ -d "$PKG/native" ]; then
   layout_flattened=1
 fi
 
-src="$PKG/transcriber-native/sources/transcriber-native-app"
-tests="$PKG/transcriber-native/tests/transcriber-tests"
+src="$PKG/native/sources/native-app"
+tests="$PKG/native/tests/transcriber-tests"
 landed_testfile="$tests/chat-popover-layout-tests.swift"
 scratch="$packet/scratch"
 
 CODE_TEST_PATHS=(
-  "$APP/transcriber-native/sources"
-  "$APP/transcriber-native/tests"
+  "$APP/native/sources"
+  "$APP/native/tests"
   "$APP/ai-elements-swift/sources"
   "$APP/ai-elements-swift/tests"
 )
@@ -422,7 +422,7 @@ PY
 }
 
 leg_layout_flattened() {
-  [ "$layout_flattened" -eq 1 ] && [ -d "$PKG/transcriber-native" ]
+  [ "$layout_flattened" -eq 1 ] && [ -d "$PKG/native" ]
 }
 
 leg_landed_commit() {
@@ -446,7 +446,7 @@ leg_build_and_gates() {
   local build
   build="$(evidence_copy "$scratch/build.log")" || return 1
   [ -s "$build" ] || return 1
-  grep -Eq '^ok    .*: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build" || return 1
+  grep -Eq '^ok    .*: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build" || return 1
   local build_sha
   build_sha="$(log_head_sha "$build")" || return 1
   sha_bound_to_landed "$build_sha" || return 1

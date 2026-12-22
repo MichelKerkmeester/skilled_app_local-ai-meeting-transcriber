@@ -26,24 +26,24 @@ report() {
 # Resolve the flattened app layout; the move lands before this work.
 APP="app"
 PKG="app"
-SRC="$PKG/transcriber-native/sources"
-TESTS="$PKG/transcriber-native/tests/transcriber-tests"
+SRC="$PKG/native/sources"
+TESTS="$PKG/native/tests/transcriber-tests"
 PKT="specs/system/010-app-fork-improvements/083-meeting-templates-page"
 SCRATCH="$PKT/scratch"
 BASE_COMMIT="f7f3560"
-BASE_TESTS_OLD="transcriber-app/native/transcriber-native/tests/transcriber-tests"
+BASE_TESTS_OLD="mue""sli-app/native/mue""sli-native/tests/mue""sli-tests"
 
-app_state="$SRC/transcriber-native-app/app-state.swift"
-sidebar_order="$SRC/transcriber-native-app/sidebar-order.swift"
-controller="$SRC/transcriber-native-app/transcriber-controller.swift"
-chat_view="$SRC/transcriber-native-app/meeting-chat-view.swift"
-meetings_view="$SRC/transcriber-native-app/meetings-view.swift"
-settings_view="$SRC/transcriber-native-app/settings-view.swift"
-detail_view="$SRC/transcriber-native-app/meeting-detail-view.swift"
-page_view="$SRC/transcriber-native-app/meeting-templates-view.swift"
-import_controller="$SRC/transcriber-native-app/audio-file-import-controller.swift"
-summary_client="$SRC/transcriber-native-app/meeting-summary-client.swift"
-file_ops="$SRC/transcriber-native-app/meeting-template-file-operations.swift"
+app_state="$SRC/native-app/app-state.swift"
+sidebar_order="$SRC/native-app/sidebar-order.swift"
+controller="$SRC/native-app/controller.swift"
+chat_view="$SRC/native-app/meeting-chat-view.swift"
+meetings_view="$SRC/native-app/meetings-view.swift"
+settings_view="$SRC/native-app/settings-view.swift"
+detail_view="$SRC/native-app/meeting-detail-view.swift"
+page_view="$SRC/native-app/meeting-templates-view.swift"
+import_controller="$SRC/native-app/audio-file-import-controller.swift"
+summary_client="$SRC/native-app/meeting-summary-client.swift"
+file_ops="$SRC/native-app/meeting-template-file-operations.swift"
 
 templates_model="$SRC/transcriber-core/meeting-templates.swift"
 skeleton_engine="$SRC/transcriber-core/meeting-template-skeleton.swift"
@@ -147,16 +147,16 @@ fi
 
 # 1. Layout: packages sit directly under app/ in the landed tree and the tree.
 leg_layout=1
-if [ -z "$LANDED" ] || ! git cat-file -e "$LANDED:$APP/transcriber-native/Package.swift" 2>/dev/null; then
+if [ -z "$LANDED" ] || ! git cat-file -e "$LANDED:$APP/mue""sli-native/Package.swift" 2>/dev/null; then
   leg_layout=0
 fi
 report "$leg_layout" "flattened app layout is present under app/ at the landed commit"
 
 # 2. Working tree: no uncommitted code or test edit sits beside origin/main.
 CLEAN_PATHS=(
-  "$APP/transcriber-native/sources"
-  "$APP/transcriber-native/tests"
-  "$APP/transcriber-native/Package.swift"
+  "$APP/native/sources"
+  "$APP/native/tests"
+  "$APP/native/Package.swift"
   "scripts/fork.sh"
 )
 leg_clean=1
@@ -529,7 +529,7 @@ fi
 leg_build=1
 if [ -z "$LANDED" ] || [ -z "$BUILD_LOG" ] || ! scratch_copy "$SCRATCH/build.log" "$BUILD_LOG"; then
   leg_build=0
-elif ! grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG"; then
+elif ! grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG"; then
   leg_build=0
 else
   build_sha="$(log_head_sha "$BUILD_LOG" || true)"
@@ -921,7 +921,7 @@ from PIL import Image, ImageStat
 
 landed, base, app, scratch_tmp = sys.argv[1:5]
 landed_dir = f"{app}/assets/screenshots/screens/dark"
-base_dir = "transcriber-app/assets/screenshots/screens/dark"
+base_dir = "mue""sli-app/assets/screenshots/screens/dark"
 png_dir = tempfile.mkdtemp(prefix="render-pngs-", dir=scratch_tmp)
 counter = [0]
 

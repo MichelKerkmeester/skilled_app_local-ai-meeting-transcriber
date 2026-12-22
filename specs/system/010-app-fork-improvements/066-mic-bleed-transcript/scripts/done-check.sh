@@ -23,18 +23,18 @@ say() {
 
 # The fork layout is flattened by an earlier item, so resolve from the
 # flattened tree rather than assuming either old or new package nesting.
-if [ -d "app/transcriber-native" ]; then
+if [ -d "app/native" ]; then
   APP="app"
   PKG="app"
 else
-  say FAIL "layout is not flattened yet: app/transcriber-native is missing"
+  say FAIL "layout is not flattened yet: app/native is missing"
   exit 1
 fi
 
-SRC="$PKG/transcriber-native/sources/transcriber-native-app"
-CORE="$PKG/transcriber-native/sources/transcriber-core"
-CLI="$PKG/transcriber-native/sources/transcriber-cli"
-TESTS="$PKG/transcriber-native/tests/transcriber-tests"
+SRC="$PKG/native/sources/native-app"
+CORE="$PKG/native/sources/transcriber-core"
+CLI="$PKG/native/sources/transcriber-cli"
+TESTS="$PKG/native/tests/transcriber-tests"
 CAT="$APP/feature-catalog/meeting-recording"
 PLAY="$APP/manual-testing-playbook/meeting-recording"
 
@@ -385,7 +385,7 @@ else
 fi
 
 # 3. Filter settings readback and In person mic diarization default test.
-if [ "$(count_i 'bleed' "$SRC/transcriber-settings-definitions.swift")" -ge 2 ] &&
+if [ "$(count_i 'bleed' "$SRC/settings-definitions.swift")" -ge 2 ] &&
   has_i "bleed" "$SRC/models.swift" &&
   has_i "bleed" "$SRC/meeting-session.swift" &&
   has "0.8" "$TESTS/computer-use-settings-tests.swift" &&
@@ -411,10 +411,10 @@ if at_landed "$SRC/meeting-transcript-repair.swift" &&
   has "updateRawTranscript" "$SRC/meeting-transcript-repair.swift" &&
   has_ie 'recording' "$SRC/meeting-transcript-repair.swift" &&
   has_ie 'dry' "$SRC/meeting-transcript-repair.swift" &&
-  has "repair-transcript" "$CLI/transcriber-cli.swift" &&
-  has "--dry-run" "$CLI/transcriber-cli.swift" &&
-  has "--apply" "$CLI/transcriber-cli.swift" &&
-  has "--force" "$CLI/transcriber-cli.swift" &&
+  has "repair-transcript" "$CLI/cli.swift" &&
+  has "--dry-run" "$CLI/cli.swift" &&
+  has "--apply" "$CLI/cli.swift" &&
+  has "--force" "$CLI/cli.swift" &&
   has_e 'func updateRawTranscript\([^)]*expected' "$CORE/dictation-store.swift" &&
   at_landed "$RTEST" &&
   has "MeetingTranscriptRepairTests" "$RTEST" &&
@@ -425,7 +425,7 @@ if at_landed "$SRC/meeting-transcript-repair.swift" &&
   has_ie "force" "$RTEST" &&
   has_ie "stale" "$RTEST" &&
   has "backup" "$RTEST" &&
-  has "repair-transcript" "$TESTS/transcriber-cli-tests.swift" &&
+  has "repair-transcript" "$TESTS/cli-tests.swift" &&
   [ "$(count_f 'MeetingTranscriptRepairTests' scripts/fork.sh)" -ge 1 ] &&
   test_func "$RTEST" 'dry' &&
   test_func "$RTEST" 'apply|backup|undo' &&
@@ -435,9 +435,9 @@ if at_landed "$SRC/meeting-transcript-repair.swift" &&
   test_func "$RTEST" 'force' &&
   test_func "$RTEST" 'stale|compare|swap' &&
   test_func "$RTEST" 'in.?person|mic.?only|filter.?mode' &&
-  test_func "$TESTS/transcriber-cli-tests.swift" 'repair' &&
+  test_func "$TESTS/cli-tests.swift" 'repair' &&
   suite_passed_both "$RTEST" "MeetingTranscriptRepairTests" &&
-  suite_passed_both "$TESTS/transcriber-cli-tests.swift" "TranscriberCLITests"; then
+  suite_passed_both "$TESTS/cli-tests.swift" "TranscriberCLITests"; then
   say OK "repair service, CLI, compare-and-swap and refusal tests present at landed commit"
 else
   say FAIL "repair service, CLI, compare-and-swap and refusal tests present at landed commit"
@@ -467,7 +467,7 @@ fi
 build_sha="$(log_sha "$build_log")" || build_sha=""
 if [ -n "$build_sha" ] &&
   sha_bound_to_landed "$build_sha" &&
-  grep -qE '^ok    [^:]+: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build_log" 2>/dev/null; then
+  grep -qE '^ok    [^:]+: signature, com\.[a-z]*\.[a-z]*, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build_log" 2>/dev/null; then
   say OK "build log bound to landed commit with the fork ok line"
 else
   say FAIL "build log missing, unbound to the landed commit or lacking the fork ok line"

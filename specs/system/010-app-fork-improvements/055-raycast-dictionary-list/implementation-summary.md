@@ -15,9 +15,9 @@ _memory:
     next_safe_action: "Operator runs the Dictionary manual and VoiceOver checks (088)"
     blockers: []
     key_files:
-      - "transcriber-app/native/transcriber-native/sources/transcriber-native-app/dictionary-view.swift"
-      - "transcriber-app/native/transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift"
-      - "transcriber-app/native/transcriber-native/sources/transcriber-native-app/dictionary-browser-views.swift"
+      - "transcriber-app/native/sources/native-app/dictionary-view.swift"
+      - "transcriber-app/native/sources/native-app/dictionary-list-layout.swift"
+      - "transcriber-app/native/sources/native-app/dictionary-browser-views.swift"
     completion_pct: 95
     open_questions: []
     answered_questions: []
@@ -50,7 +50,7 @@ _memory:
 
 The page title, the Import, Export and Add new buttons, the Suggestions card and the boxed table are gone. The page opens on the plain 48 point search bar ("Search 6 words…", bare field, no focus ring) with one scope chip. The chip menu holds Show (All words, With replacement, Plain words), Threshold (the four bands), Tag (All tags, Untagged, each tag with its count) and Sort, plus Clear filters while one is on. The chip names the one active filter, or counts them.
 
-Under the bar, the suggestions switch is one 36 point line. A "Suggestions" header and one line per pending suggestion (heard, arrow, correction, "Seen 3x · Notes", Add and Dismiss, ten at a time) appear only when transcriber has some. The "Words" header carries the count on the right ("6", or "3 of 35" under a filter). Each word is one 36 point line: a W tile, the word in 13 point medium, an arrow, the replacement in gray or a faint dash, then the threshold band (Strict, Default, Loose) and up to two tags as badges with "+N". Hover swaps the chips for edit, tags and more.
+Under the bar, the suggestions switch is one 36 point line. A "Suggestions" header and one line per pending suggestion (heard, arrow, correction, "Seen 3x · Notes", Add and Dismiss, ten at a time) appear only when Skilled Transcriber has some. The "Words" header carries the count on the right ("6", or "3 of 35" under a filter). Each word is one 36 point line: a W tile, the word in 13 point medium, an arrow, the replacement in gray or a faint dash, then the threshold band (Strict, Default, Loose) and up to two tags as badges with "+N". Hover swaps the chips for edit, tags and more.
 
 Return edits in place: word and replacement fields, the threshold control beside them, "Save ↵ Cancel esc". Tab moves to the replacement, Return saves, Escape cancels. A click on another line saves first. Command-N opens the same editor for a new word. The action bar reads "6 words", Add word ⌘N, Edit word ↵, Actions ⌘K, and while editing "Editing brenix labs", Save ↵, Actions ⌘K.
 
@@ -105,7 +105,7 @@ Built in the clone at `40385e5`, then rebased after review onto `d81a564` in `~/
 | Delta against 2099 in 194 at `85782c0` | +8 tests, +0 suites, all in `DictionaryBrowserTests` |
 | Gate, loop round 1 | `loop/r1-gate2.log`: `2107 tests in 194 suites passed`, clean. `loop/r1-gate1.log` failed in three timing suites that pass in `r1-gate1-flakes.log` (68 tests in 3 suites). AC-003 is Met on the clean run |
 | Build, loop round 1 | `loop/r1-build.log`: the `ok` line, built last from the final tree |
-| Build | `ok ... Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` (`loop/build.log`) |
+| Build | `ok ... Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` (`loop/build.log`) |
 | Loop node check | `OK: seed design for 055 is built, gated twice and applies to main` |
 | Checkers | anchors 42 with the same findings as `85782c0`, playbook 0, convention 21 and 0 |
 | Patch | `git apply --check` on a clean `d81a564` clone: exit 0 (47 files) |

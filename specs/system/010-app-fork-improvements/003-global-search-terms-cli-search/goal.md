@@ -46,7 +46,7 @@ Frozen choices. Changing one is an amendment.
 | ID | Decision |
 |----|----------|
 | D1 | Each query term is quoted and required, and a part in double quotes stays one phrase. Operator characters such as `OR`, `*` and `-` read as plain words and never raise an FTS syntax error |
-| D2 | The CLI opens the database `SQLITE_OPEN_READONLY`, installs no schema and never builds the index. A missing index is an error whose `fix` tells the user to open Transcriber once |
+| D2 | The CLI opens the database `SQLITE_OPEN_READONLY`, installs no schema and never builds the index. A missing index is an error whose `fix` tells the user to open Skilled Transcriber once |
 | D3 | `DictationStore.swift` gets no hunk, because the existing index already serves the folder order and that research claim is refuted. The guard is a new `ForkQueryPlanTests.swift` |
 | D4 | The phase ends with a commit and push of its patch, which waits for the operator's go-ahead for this phase |
 

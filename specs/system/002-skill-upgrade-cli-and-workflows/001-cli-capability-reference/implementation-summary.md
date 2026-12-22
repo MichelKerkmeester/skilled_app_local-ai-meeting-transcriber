@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The Transcriber skill now carries every transcriber-cli command, flag, model and limit in one reference, so a session knows what it may run before it runs it."
+description: "The Skilled Transcriber skill now carries every transcriber-cli command, flag, model and limit in one reference, so a session knows what it may run before it runs it."
 trigger_phrases:
   - "cli capability reference implementation summary"
 importance_tier: "normal"
@@ -68,7 +68,7 @@ Ask "which transcription models does transcriber-cli have" or "can the CLI re-tr
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The phase first copied the three files it edits into `scratch/` and captured `transcriber-cli spec` and `transcribe --help` from the installed Transcriber 0.8.6. The reference was written from that output, then a script compared the two again and the router ran on a CLI request.
+The phase first copied the three files it edits into `scratch/` and captured `transcriber-cli spec` and `transcribe --help` from the installed Skilled Transcriber 0.8.6. The reference was written from that output, then a script compared the two again and the router ran on a CLI request.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -78,7 +78,7 @@ The phase first copied the three files it edits into `scratch/` and captured `tr
 
 | Decision | Why |
 |----------|-----|
-| The installed CLI is named the authority over the reference | A Transcriber release can add or rename commands, and the reference records the version it was checked against |
+| The installed CLI is named the authority over the reference | A Skilled Transcriber release can add or rename commands, and the reference records the version it was checked against |
 | `--summarize` and `--save-meeting` are ask first | Each one sends meeting content out or replaces stored data, which is the operator's call |
 | Time Turner and capture commands are documented, not hidden | A session that meets them must know they are off by the 2026-11-28 decision |
 <!-- /ANCHOR:decisions -->
@@ -94,7 +94,7 @@ The phase first copied the three files it edits into `scratch/` and captured `tr
 | Router on "which transcription models does transcriber-cli have" | Selects `references/cli-capabilities.md` |
 | `validate_skill_package.py --strict` on a copy | PASS, exit 0 |
 | `validate_document.py` on the edited docs | 0 issues |
-| DeepSeek review round 1 | The `CLI` keyword "the cli" also matched "the client", so "what did the client say about pricing" loaded this reference. It is now "transcriber cli", and that request no longer routes here |
+| DeepSeek review round 1 | The `CLI` keyword "the cli" also matched "the client", so "what did the client say about pricing" loaded this reference. It is now "Skilled Transcriber cli", and that request no longer routes here |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -102,7 +102,7 @@ The phase first copied the three files it edits into `scratch/` and captured `tr
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The reference ages with Transcriber.** A new release can change commands or models. Rerun the coverage comparison after an update and fix the reference where it differs.
+1. **The reference ages with Skilled Transcriber.** A new release can change commands or models. Rerun the coverage comparison after an update and fix the reference where it differs.
 <!-- /ANCHOR:limitations -->
 
 ---

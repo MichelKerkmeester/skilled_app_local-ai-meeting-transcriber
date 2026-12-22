@@ -1,9 +1,9 @@
 ---
 title: "Implementation Summary"
-description: "A render suite in the test target draws every page, sheet, floating surface and shared component of the installed Transcriber build from invented fixtures, in three themes, into transcriber-app/assets/screenshots with indexes and a contact sheet."
+description: "A render suite in the test target draws every page, sheet, floating surface and shared component of the installed Skilled Transcriber build from invented fixtures, in three themes, into transcriber-app/assets/screenshots with indexes and a contact sheet."
 trigger_phrases:
   - "screenshot reference implementation summary"
-  - "transcriber screenshot reference"
+  - "Skilled Transcriber screenshot reference"
 importance_tier: "normal"
 contextType: "general"
 _memory:
@@ -15,7 +15,7 @@ _memory:
     next_safe_action: "Operator reviews and commits the new files"
     blockers: []
     key_files:
-      - "transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift"
+      - "transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift"
       - "transcriber-app/assets/screenshots/screens/index.md"
       - "transcriber-app/assets/screenshots/components/index.md"
     completion_pct: 100
@@ -54,7 +54,7 @@ _memory:
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Created | The render suite, off unless `TRANSCRIBER_SCREENSHOT_RENDER=1` |
+| `transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Created | The render suite, off unless `TRANSCRIBER_SCREENSHOT_RENDER=1` |
 | `scripts/fork.sh` | Modified | `ScreenshotReferenceRenderTests` added to `TEST_FILTERS` |
 | `transcriber-app/assets/screenshots/screens/` | Created | `index.md`, `contact-sheet.html`, `light/`, `dark/`, `ultra-dark/` |
 | `transcriber-app/assets/screenshots/components/` | Created | `index.md`, `light/`, `dark/`, `ultra-dark/` |
@@ -77,7 +77,7 @@ The suite grew out of the 035 build's private render harness. It was written and
 | Decision | Why |
 |----------|-----|
 | Draw in a hosted window, never the running app | The running app shows the operator's meetings, and this repo is public |
-| Theme folders `light/`, `dark/`, `ultra-dark/` in place of `desktop/` and `mobile/` | Transcriber has no phone layout; three themes are its real variants |
+| Theme folders `light/`, `dark/`, `ultra-dark/` in place of `desktop/` and `mobile/` | Skilled Transcriber has no phone layout; three themes are its real variants |
 | Full-height pictures beside the window-size ones for eleven long pages | A 1225 by 800 window hides most of Settings and Models; heights come from measuring where each page's content ends |
 | Keep the index writer in the spec folder | The brief allows only the suite and its filter line in the main tree; the Skilled bots set keeps its renderer the same way |
 | Read the installed app from its bundle instead of running `status.sh` | `status.sh` opens the library database and config, which this task may not read; its app line reads the same bundle version |

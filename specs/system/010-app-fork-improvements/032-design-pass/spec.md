@@ -4,7 +4,7 @@ description: "The People page, the Dictionary page and the segmented switches of
 trigger_phrases:
   - "design pass"
   - "phase 32 design pass"
-  - "transcriber segmented switch"
+  - "Skilled Transcriber segmented switch"
   - "people page redesign"
   - "dictionary page redesign"
   - "main window zoom"
@@ -42,7 +42,7 @@ contextType: "general"
 
 This is **Phase 32** of the `010-app-fork-improvements` specification: it lands the design pass for the People page, the Dictionary page and a shared segmented switch.
 
-**Scope Boundary**: The design-pass code files, `transcriber-app/fork/conversion/fork-delta.txt`, the catalog and playbook files the redesign made stale, one timeline row in `references/history-and-open-items.md`, this packet and the parent's phase map. The zoom reopening adds the main window's view and theme files, `app-delegate.swift`, the new `transcriber-zoom.swift` and its tests, the zoom suites in `scripts/fork.sh` and `transcriber-app/scripts/run_ci_test_shard.sh`, the fork bookkeeping, the zoom docs, and the four files of the approved People UI patch. Every other uncommitted file of the earlier phases stays byte for byte as it was.
+**Scope Boundary**: The design-pass code files, `transcriber-app/fork/conversion/fork-delta.txt`, the catalog and playbook files the redesign made stale, one timeline row in `references/history-and-open-items.md`, this packet and the parent's phase map. The zoom reopening adds the main window's view and theme files, `app-delegate.swift`, the new `zoom.swift` and its tests, the zoom suites in `scripts/fork.sh` and `transcriber-app/scripts/run_ci_test_shard.sh`, the fork bookkeeping, the zoom docs, and the four files of the approved People UI patch. Every other uncommitted file of the earlier phases stays byte for byte as it was.
 
 **Dependencies**:
 - The design clone `/private/tmp/transcriber-ui-people/repo` at `6da9dc3` and the patch `/private/tmp/transcriber-ui-switches/switches.patch`
@@ -72,7 +72,7 @@ The zoom reopening adds browser-style zoom: Command =, Command - and Command 0 s
 ```text
 $ swift test ... --filter "$F"   (main tree before the merge, main cache)
 Test run with 1535 tests in 125 suites failed after 30.382 seconds with 2 issues.
-$ bash /private/tmp/transcriber-015/r9/bin/names.sh gate-before.log
+$ bash /private/tmp/Skilled Transcriber-015/r9/bin/names.sh gate-before.log
 baseline names: 1547 missing: 0 new: 284
 $ git apply --check <diff d8171b7 c33dcc7>   (People and Dictionary)
 exit 0
@@ -94,7 +94,7 @@ The two issues were timing waits at `speaker-sources-refresh-tests.swift:158` an
 - Apply the approved People UI patch (picker height and keyboard, label chevron, chip weight, "Voice samples" heading) and convert those files to rem
 
 ### Out of Scope
-- Installing, starting or quitting Transcriber - the operator decides installs
+- Installing, starting or quitting Skilled Transcriber - the operator decides installs
 - Running any manual playbook scenario - this phase changes no data and the operator runs scenarios
 - The missing catalog entry for the `agent-terminal` marker - it predates this phase and belongs to the agent terminal phase
 - An "Add person" row in the speaker picker - the orchestrating session builds it later
@@ -104,15 +104,15 @@ The two issues were timing waits at `speaker-sources-refresh-tests.swift:158` an
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-segmented-switch.swift` | Create | The shared switch drawn from the app's own buttons |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/` (18 more Swift files) | Modify | People, Dictionary, Chat / Terminal, record source and the 11 pickers |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/feedback-capture-lifecycle-tests.swift` | Modify | Presses the segment by its accessibility label |
+| `transcriber-app/native/sources/native-app/transcriber-segmented-switch.swift` | Create | The shared switch drawn from the app's own buttons |
+| `transcriber-app/native/sources/native-app/` (18 more Swift files) | Modify | People, Dictionary, Chat / Terminal, record source and the 11 pickers |
+| `transcriber-app/native/tests/transcriber-tests/feedback-capture-lifecycle-tests.swift` | Modify | Presses the segment by its accessibility label |
 | `transcriber-app/fork/conversion/fork-delta.txt` | Modify | 13 lines added |
 | `transcriber-app/feature-catalog/`, `transcriber-app/manual-testing-playbook/` | Modify | Stale sentences and line anchors |
 | `references/history-and-open-items.md` | Modify | One timeline row |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-zoom.swift` | Create | The zoom model, the ladder and the clamped window sizes |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/` (88 files beside the new one) | Modify | Sizes converted to `rem`, the View menu items, the exempt surfaces, the People UI patch |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/` (6 new zoom test files) | Create | Ladder, persistence, menu, metrics, editor and process-wide state tests |
+| `transcriber-app/native/sources/native-app/zoom.swift` | Create | The zoom model, the ladder and the clamped window sizes |
+| `transcriber-app/native/sources/native-app/` (88 files beside the new one) | Modify | Sizes converted to `rem`, the View menu items, the exempt surfaces, the People UI patch |
+| `transcriber-app/native/tests/transcriber-tests/` (6 new zoom test files) | Create | Ladder, persistence, menu, metrics, editor and process-wide state tests |
 | `scripts/fork.sh`, `transcriber-app/scripts/run_ci_test_shard.sh` | Modify | The zoom suites join the gate and the CI core shard |
 | `transcriber-app/feature-catalog/app-shell/zoom.md`, `transcriber-app/manual-testing-playbook/app-shell/zoom.md` | Create | The zoom entry and its scenario |
 

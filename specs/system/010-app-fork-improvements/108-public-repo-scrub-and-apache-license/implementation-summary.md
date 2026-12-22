@@ -51,7 +51,7 @@ The filing reference, user guide, history, model comparison, vocabulary and syst
 
 ### Relicense
 
-The root `LICENSE` is the Apache text from the repository's first commit. The new root `NOTICE` names Skilled Transcriber, Copyright 2026 Michel Kerkmeester, and Transcriber by Pranav Hari under the MIT License, with the upstream notice reproduced verbatim. It is the same bytes as `app/LICENSE`, which is unchanged. 1022 first-party SPDX lines say `Apache-2.0`, and the convention checker expects that by default while the two ported third-party files keep `MIT`. The READMEs, the contributing guide, the first-party lines of `THIRD-PARTY-NOTICES`, the About screen, its notices text, its tests, the branding test, `check_licenses.sh`, the MedASR and Phonon notes, the About catalog and playbook entries and the two pending changelogs say Apache 2.0. `check_licenses.sh` now fails when `NOTICE` stops holding `app/LICENSE` verbatim, which a run on a copy with one word removed proved (`missing=1`).
+The root `LICENSE` is the Apache text from the repository's first commit. The new root `NOTICE` names Skilled Transcriber, Copyright 2026 Michel Kerkmeester, and Skilled Transcriber by Pranav Hari under the MIT License, with the upstream notice reproduced verbatim. It is the same bytes as `app/LICENSE`, which is unchanged. 1022 first-party SPDX lines say `Apache-2.0`, and the convention checker expects that by default while the two ported third-party files keep `MIT`. The READMEs, the contributing guide, the first-party lines of `THIRD-PARTY-NOTICES`, the About screen, its notices text, its tests, the branding test, `check_licenses.sh`, the MedASR and Phonon notes, the About catalog and playbook entries and the two pending changelogs say Apache 2.0. `check_licenses.sh` now fails when `NOTICE` stops holding `app/LICENSE` verbatim, which a run on a copy with one word removed proved (`missing=1`).
 
 ### Screenshots
 
@@ -75,7 +75,7 @@ The work is done and landed through commit `6ebeae95`, which published the tree 
 
 | Check | Result |
 |-------|--------|
-| Build at `04d3e39` | `ok` line with signature, `com.transcriber.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, exit 0 |
+| Build at `04d3e39` | `ok` line with signature, `com.skilled.transcriber`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, exit 0 |
 | Gate 1 at `04d3e39` | 2928 tests in 249 suites passed, 0 failures, `gate exit=0`, 78 seconds |
 | Gate 2 at `04d3e39` | 2928 tests in 249 suites passed, 0 failures, `gate exit=0`, 57 seconds |
 | Root Python tests | 28 tests OK, baseline 17 |
@@ -117,10 +117,10 @@ No meeting title, folder name, colleague name, email address or company name fro
 
 | Item | Default |
 |------|---------|
-| SPDX line on app sources that grew from upstream Transcriber | `Apache-2.0`, with the upstream MIT notice in `NOTICE` and `app/LICENSE`. `Apache-2.0 AND MIT` is the alternative. Default, pending operator |
+| SPDX line on app sources that grew from the upstream project | `Apache-2.0`, with the upstream MIT notice in `NOTICE` and `app/LICENSE`. `Apache-2.0 AND MIT` is the alternative. Default, pending operator |
 | The upstream block taken for `NOTICE` | Lines 23 to 45 of the old LICENSE. The brief named lines 18 to 45, but lines 18 to 21 are the end of the first-party MIT grant. Lines 25 to 45 equal `app/LICENSE` byte for byte. Default, pending operator |
 | The `Communities` and `Random` folders | `Communities` became the invented `Partnerships` everywhere and its rule moved into `filing_rules` too. `Random` stays, as a generic word. Default, pending operator |
-| The upstream URL in `NOTICE` | `https://github.com/Transcriber-HQ/transcriber`, the URL the tree already credits. Default, pending operator |
+| The upstream URL in `NOTICE` | `https://github.com/the upstream project`, the URL the tree already credits. Default, pending operator |
 | The custom word `ZenChef` in the config snapshot | Kept: it is a public product name and the snapshot mirrors the live config. Default, pending operator |
 | The full reference set | All 191 pictures re-taken from one commit rather than only the About ones, so the index head claim stays true. Default, pending operator |
 | An older line of the pending app changelog that still says About shows the MIT license | Left as written, and one new line added, as the brief asked. Default, pending operator |

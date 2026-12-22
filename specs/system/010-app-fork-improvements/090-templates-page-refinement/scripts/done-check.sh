@@ -24,12 +24,12 @@ PKT="specs/system/010-app-fork-improvements/090-templates-page-refinement"
 SCRATCH="$PKT/scratch"
 BASE_COMMIT="51f7b1a2"
 MIN_TESTS=2928
-SRC="app/transcriber-native/sources/transcriber-native-app"
-TESTS="app/transcriber-native/tests/transcriber-tests"
+SRC="app/native/sources/native-app"
+TESTS="app/native/tests/transcriber-tests"
 VIEW="$SRC/meeting-templates-view.swift"
-PARTS="$SRC/transcriber-form-parts.swift"
-MENU="$SRC/transcriber-item-context-menu.swift"
-THEME="$SRC/design-system/tokens/transcriber-theme.swift"
+PARTS="$SRC/form-parts.swift"
+MENU="$SRC/item-context-menu.swift"
+THEME="$SRC/design-system/tokens/theme.swift"
 GUIDED_TESTS="$TESTS/meeting-templates-guided-stack-tests.swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
 
@@ -81,7 +81,7 @@ if [ -n "$CODE" ]; then
   s="$(grep -n 'TranscriberListSectionHeader(title: "Starters")' <<< "$view" | head -1 | cut -d: -f1)"
   { [ -n "$c" ] && [ -n "$s" ] && [ "$c" -lt "$s" ]; } || leg=0
   # The wide-page frame, the native menus and the placeholder table are gone from the page.
-  grep -Eq 'transcriberPage\(wide: true\)|Menu \{|\.menuStyle\(|Grid\(alignment:|DisclosureGroup\(isExpanded: \$showIconPicker' <<< "$view" && leg=0
+  grep -Eq 'mue''sliPage\(wide: true\)|Menu \{|\.menuStyle\(|Grid\(alignment:|DisclosureGroup\(isExpanded: \$showIconPicker' <<< "$view" && leg=0
 fi
 report "$leg" "page lists Custom first, sits against the sidebar, reads ## and ### headings and uses the shared parts with no native menu"
 
@@ -114,8 +114,8 @@ if [ -n "$CODE" ]; then
   for part in "Section header" "Callout" "Insert tag group" "Popover title" "Menu button" "Text area"; do
     grep -Eq "^- \*\*$part\*\* follows .*\]\(https://" <<< "$(blob "$CODE" app/design-system/README.md)" || leg=0
   done
-  has "$CODE" app/design-system/transcriber-design-system.html '<tr><th>Part</th><th>Tokens and values</th><th>Reference</th></tr>' || leg=0
-  has "$CODE" app/design-system/transcriber-design-system.html '<h3 id="guided-form">Guided Form</h3>' || leg=0
+  has "$CODE" app/design-system/design-system.html '<tr><th>Part</th><th>Tokens and values</th><th>Reference</th></tr>' || leg=0
+  has "$CODE" app/design-system/design-system.html '<h3 id="guided-form">Guided Form</h3>' || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Badge tag, as an insert chip" || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Edge-highlight card, as an inline callout" || leg=0
   # The additions add no color: the role map is unchanged from the base.
@@ -170,7 +170,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/transcriber-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 7. Build log.

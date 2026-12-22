@@ -53,9 +53,9 @@ Show every field of every person on the row, sort by any field the Finder way, e
 ### Measured Behavior
 
 ```text
-$ git grep -n 'struct PersonVoiceDetailView\|struct PeopleSectionHero' f207cbc5 -- app/transcriber-native/sources
-f207cbc5:app/transcriber-native/sources/transcriber-native-app/people-view.swift:912:struct PeopleSectionHero: View {
-f207cbc5:app/transcriber-native/sources/transcriber-native-app/person-voice-detail-view.swift:13:struct PersonVoiceDetailView: View {
+$ git grep -n 'struct PersonVoiceDetailView\|struct PeopleSectionHero' f207cbc5 -- app/native/sources
+f207cbc5:app/native/sources/native-app/people-view.swift:912:struct PeopleSectionHero: View {
+f207cbc5:app/native/sources/native-app/person-voice-detail-view.swift:13:struct PersonVoiceDetailView: View {
 ```
 
 At the base the page draws a hero block over each section and a detail pane for the selected person. REQ-001 and REQ-002 are met when the same search at the code commit finds neither, because the fields sit on the row and the pane is gone.
@@ -91,20 +91,20 @@ At the base the page draws a hero block over each section and a detail pane for 
 
 | File | Change |
 |------|--------|
-| `app/transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | `MeetingPersonSource`, `MeetingPersonFacts` and the read-only `meetingPersonFacts()` |
-| `app/transcriber-native/sources/transcriber-native-app/people-table-layout.swift` | New: sort keys, `PeopleSort` with memory, `PeopleTable` columns, sort, cell words, fold and key rules |
-| `app/transcriber-native/sources/transcriber-native-app/people-table.swift` | New: the person row, the voice cell and the unnamed voice row |
-| `app/transcriber-native/sources/transcriber-native-app/people-view.swift` | The table, inline name editing, playback, folding, keys and bar. The hero and the rename alert are gone |
-| `app/transcriber-native/sources/transcriber-native-app/people-view-model.swift` | Email and source per person, unnamed voice sample ranges, folded meetings and the sample a row plays |
-| `app/transcriber-native/sources/transcriber-native-app/people-list-layout.swift` | Search by email, the Return words, the render environment for a mid-edit name and a fold. Hero and accessory words removed |
-| `app/transcriber-native/sources/transcriber-native-app/person-voice-detail-view.swift` | The pane retired. The sample bars, the pane pieces the Models pane borrows and Forget all voices stay |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-inline-table.swift`, `transcriber-inline-table-layout.swift` | Shared group line, disclosure, child row and sort memory |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-list-keyboard.swift`, `transcriber-list-components.swift` | Opt-in side arrows and a Space key cap |
-| `app/transcriber-native/sources/transcriber-native-app/shortcuts-table-layout.swift` | The new People keys in the shortcut reference |
-| `app/transcriber-native/tests/transcriber-tests/people-table-tests.swift` | New `PeopleTableTests` and `PeopleFactsReadTests` |
-| `app/transcriber-native/tests/transcriber-tests/` other files | Updated People, routing, shared table and render tests |
+| `app/native/sources/transcriber-core/speaker-identity-store.swift` | `MeetingPersonSource`, `MeetingPersonFacts` and the read-only `meetingPersonFacts()` |
+| `app/native/sources/native-app/people-table-layout.swift` | New: sort keys, `PeopleSort` with memory, `PeopleTable` columns, sort, cell words, fold and key rules |
+| `app/native/sources/native-app/people-table.swift` | New: the person row, the voice cell and the unnamed voice row |
+| `app/native/sources/native-app/people-view.swift` | The table, inline name editing, playback, folding, keys and bar. The hero and the rename alert are gone |
+| `app/native/sources/native-app/people-view-model.swift` | Email and source per person, unnamed voice sample ranges, folded meetings and the sample a row plays |
+| `app/native/sources/native-app/people-list-layout.swift` | Search by email, the Return words, the render environment for a mid-edit name and a fold. Hero and accessory words removed |
+| `app/native/sources/native-app/person-voice-detail-view.swift` | The pane retired. The sample bars, the pane pieces the Models pane borrows and Forget all voices stay |
+| `app/native/sources/native-app/transcriber-inline-table.swift`, `inline-table-layout.swift` | Shared group line, disclosure, child row and sort memory |
+| `app/native/sources/native-app/list-keyboard.swift`, `list-components.swift` | Opt-in side arrows and a Space key cap |
+| `app/native/sources/native-app/shortcuts-table-layout.swift` | The new People keys in the shortcut reference |
+| `app/native/tests/transcriber-tests/people-table-tests.swift` | New `PeopleTableTests` and `PeopleFactsReadTests` |
+| `app/native/tests/transcriber-tests/` other files | Updated People, routing, shared table and render tests |
 | `scripts/fork.sh` | `PeopleTableTests` and `PeopleFactsReadTests` in `TEST_FILTERS` |
-| `app/design-system/README.md`, `transcriber-design-system.html`, `styles/mapping.md` | The People parts of the Editable Table |
+| `app/design-system/README.md`, `design-system.html`, `styles/mapping.md` | The People parts of the Editable Table |
 | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/changelog/v0.1.1.0.md`, `README.md`, `app/fork/README.md` | Docs aligned with the table |
 | `app/assets/screenshots/` | People renders, three new screens and two galleries |
 <!-- /ANCHOR:scope -->

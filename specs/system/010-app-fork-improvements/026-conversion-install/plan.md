@@ -77,7 +77,7 @@ Whole-app comparison, then delta and convention checks, then full test delta, th
 
 The names and the wording below are binding.
 
-- **Whole-app comparison.** The base is `last_generated_commit` of `UPSTREAM.json`, the commit at which the tree still equalled the tag plus the patches. `python3 -I "$K/logic_diff.py" --repo "$PWD" --base <that commit> --head HEAD --path transcriber-app/native --path transcriber-app/scripts --renames "$K/renames.json"` must name only the two manifests. The tool prints each under its path at the base, `native/TranscriberNative/Package.swift` and `native/AIElementsSwift/Package.swift`. In the tree they are `native/transcriber-native/Package.swift` and `native/ai-elements-swift/Package.swift`. Their differing lines must be `exclude` entries, in the first the eleven test file names of the `sources:` list and in the second the two `path:` arguments that phase 028 adds. `scratch/whole-app.txt` holds the last line and the two file names.
+- **Whole-app comparison.** The base is `last_generated_commit` of `UPSTREAM.json`, the commit at which the tree still equalled the tag plus the patches. `python3 -I "$K/logic_diff.py" --repo "$PWD" --base <that commit> --head HEAD --path transcriber-app/native --path transcriber-app/scripts --renames "$K/renames.json"` must name only the two manifests. The tool prints each under its path at the base, `native/TranscriberNative/Package.swift` and `native/AIElementsSwift/Package.swift`. In the tree they are `native/Package.swift` and `native/ai-elements-swift/Package.swift`. Their differing lines must be `exclude` entries, in the first the eleven test file names of the `sources:` list and in the second the two `path:` arguments that phase 028 adds. `scratch/whole-app.txt` holds the last line and the two file names.
 - **Delta and coverage.** `delta_check | tail -n 1` prints `delta=same`. `python3 -I "$K/convention_check.py" transcriber-app | tail -n 1` prints `violations=0`. The file also lists every path that a phase left with the mechanical layer only, read from the `slices.tsv` of phases 016 to 020.
 - **Names.** `git ls-files 'transcriber-app/*.swift' | sed 's#.*/##' | grep -vxE 'main\.swift|Package\.swift' | grep -c '[A-Z_]'` prints 0 and `python3 -I "$K/kebab_names.py" refs "$K/renames.json" . | grep -vc 'fork/patches/\|history-and-open-items.md'` prints 0.
 - **Full test delta.** One `swift test` with no filter, as in phase 013. `scratch/whole-app.txt` holds its result line and the list of tests that fail here and passed there. That list must be empty.
@@ -86,7 +86,7 @@ The names and the wording below are binding.
 - **Three timed fixes.** One file of kind `comment`, one of kind `feature` and one test file. One worker each, in a scratch git folder that holds the conflicted file, the base version and upstream's version. The worker resolves the markers. The orchestrator checks that no marker line is left and that `logic_diff.py` finds no logic difference from upstream's version for the `comment` file. The minutes per file go into the record. The drill resolves no other conflict.
 - **Cost text for the fork README.** The number of files upstream changed, the number the tool merged with no conflict, the conflicted files by kind, the minutes per kind and the estimate that follows for a whole update. It says plainly what the conversion and the renames add over the feature conflicts the fork had before.
 - **Discard.** The scratch folder is deleted. `git status --short -- transcriber-app scripts/fork.sh` prints nothing and `git diff --quiet HEAD -- transcriber-app/fork/UPSTREAM.json transcriber-app/fork/conversion/renames.json transcriber-app/fork/conversion/fork-delta.txt` exits 0.
-- **Install point E.** The operator quits Transcriber and runs `bash scripts/fork.sh install`. No agent runs it. The undo line returns to the state of install D, because the conversion adds no setting and no data.
+- **Install point E.** The operator quits Skilled Transcriber and runs `bash scripts/fork.sh install`. No agent runs it. The undo line returns to the state of install D, because the conversion adds no setting and no data.
 - **Timeline.** One dated line with the measured cost.
 - **Proof without patch files.** The whole-app task also runs `test ! -e transcriber-app/fork/patches` and the reader search of phase 014 again, so a later phase cannot have brought a reader back.
 
@@ -177,7 +177,7 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 | `upstream_merge.py` | The merge tool of phase 025, tested on synthetic repositories | run on a scratch copy against upstream `main` | Its last line is in `scratch/repin-drill.txt` |
 | `fork.sh repin` | Rehearses, merges, checks and swaps | not called by the drill | `git diff --quiet HEAD -- scripts/fork.sh` exits 0 |
 | `transcriber-app/fork/README.md` section 4 | States the update procedure | gains the measured cost | `grep -c 'measured' transcriber-app/fork/README.md` prints 1 or more |
-| `/Applications/Transcriber.app` | The installed fork build of install D | replaced by the operator at install E | `bash scripts/fork.sh status` prints `fork build` |
+| `/Applications/Skilled Transcriber.app` | The installed fork build of install D | replaced by the operator at install E | `bash scripts/fork.sh status` prints `fork build` |
 | `~/Library/Caches/transcriber-fork` | The shared cache of every fork command | not used by the drill | The drill works in a folder from `mktemp -d` |
 <!-- /ANCHOR:affected-surfaces -->
 
@@ -204,7 +204,7 @@ Three runs count: `gate "$(gate_list)"` from the tree, the full unfiltered `swif
 | Proof | The tree against the upstream base | `delta_check` |
 | Regression | The whole filter list and the full unfiltered suite against its baseline | Swift Testing |
 | Drill | The merge tool against upstream `main` and three timed fixes | `upstream_merge.py`, the three DeepSeek routes |
-| Manual | Start, one dictation and one recorded meeting after install point E | Transcriber |
+| Manual | Start, one dictation and one recorded meeting after install point E | Skilled Transcriber |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -214,9 +214,9 @@ Three runs count: `gate "$(gate_list)"` from the tree, the full unfiltered `swif
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user check waits |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user check waits |
 | `vibe` 3.2.1 with the sign-in key and `opencode` 2 with the opencode-go login | External | Green on 2026-12-06 | The slices of that executor move to the other one |
-| Network access to `github.com/Transcriber-HQ/transcriber` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
+| Network access to `github.com/the upstream project` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
 
 <!-- /ANCHOR:dependencies -->
@@ -227,7 +227,7 @@ Three runs count: `gate "$(gate_list)"` from the tree, the full unfiltered `swif
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: The installed app misbehaves, or the operator judges the measured cost of an upstream update too high.
-- **Procedure**: For the install: the operator quits Transcriber and the session runs the undo line of `scratch/install-E.txt`, which restores the dated app backup and the config backup. For the conversion as a whole: on the operator's go-ahead revert the commits newest first with `git revert --no-edit`, from phase 021 down to the two commits of phase 015, then run the gate and `bash scripts/fork.sh build`. The ids are in each phase's `scratch/commit.txt`. The source-tree model of phase 014, the tools of phase 013 and the merge of phase 025 can stay.
+- **Procedure**: For the install: the operator quits Skilled Transcriber and the session runs the undo line of `scratch/install-E.txt`, which restores the dated app backup and the config backup. For the conversion as a whole: on the operator's go-ahead revert the commits newest first with `git revert --no-edit`, from phase 021 down to the two commits of phase 015, then run the gate and `bash scripts/fork.sh build`. The ids are in each phase's `scratch/commit.txt`. The source-tree model of phase 014, the tools of phase 013 and the merge of phase 025 can stay.
 <!-- /ANCHOR:rollback -->
 
 ---

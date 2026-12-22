@@ -53,9 +53,9 @@ Show every field of every word at rest and let each change where it sits, sort b
 ### Measured Behavior
 
 ```text
-$ git grep -n 'struct DictionaryEditRow\|enum DictionarySort' b57d455b -- app/transcriber-native/sources
-b57d455b:app/transcriber-native/sources/transcriber-core/dictionary-browser.swift:9:public enum DictionarySort: String, CaseIterable, Identifiable, Sendable {
-b57d455b:app/transcriber-native/sources/transcriber-native-app/dictionary-view.swift:1186:private struct DictionaryEditRow: View {
+$ git grep -n 'struct DictionaryEditRow\|enum DictionarySort' b57d455b -- app/native/sources
+b57d455b:app/native/sources/transcriber-core/dictionary-browser.swift:9:public enum DictionarySort: String, CaseIterable, Identifiable, Sendable {
+b57d455b:app/native/sources/native-app/dictionary-view.swift:1186:private struct DictionaryEditRow: View {
 ```
 
 At the base the sort is a four-case enum and editing goes through one `DictionaryEditRow` at a time. REQ-002 and REQ-003 are met when the same search at the code commit finds neither, because the sort became a key and a direction and every cell edits in place.
@@ -93,18 +93,18 @@ At the base the sort is a four-case enum and editing goes through one `Dictionar
 
 | File | Change |
 |------|--------|
-| `app/transcriber-native/sources/transcriber-core/dictionary-browser.swift` | `DictionarySortKey` and `DictionarySort` as a column and a direction, sorting with missing values last |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-inline-table-layout.swift` | New shared rules: metrics, columns, widths and drop order, header click, sort chip words, Tab order, cell edit |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-inline-table.swift` | New shared views: cell chrome, text cell, sortable header, sort chip, meter |
-| `app/transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift` | `DictionaryTable` columns and cell rules, key outcomes for a focused cell, filter chip label without the sort |
-| `app/transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | The table, rows, Match and Tags cells, new word row, editing and keys, Match popover |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-control-styles.swift` | Optional `restingText` on `transcriberField`, so a resting cell keeps the search tint |
-| `app/transcriber-native/tests/transcriber-tests/dictionary-table-tests.swift` | New `DictionaryTableTests` |
-| `app/transcriber-native/tests/transcriber-tests/transcriber-inline-table-tests.swift` | New `TranscriberInlineTableTests` |
-| `app/transcriber-native/tests/transcriber-tests/dictionary-browser-tests.swift`, `dictionary-list-layout-tests.swift` | Updated for the new sort titles, filter chip and key outcomes |
-| `app/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Dictionary shots updated, `17f-dictionary-200`, `17g-dictionary-min` and the `inline-table-parts` gallery added |
+| `app/native/sources/transcriber-core/dictionary-browser.swift` | `DictionarySortKey` and `DictionarySort` as a column and a direction, sorting with missing values last |
+| `app/native/sources/native-app/inline-table-layout.swift` | New shared rules: metrics, columns, widths and drop order, header click, sort chip words, Tab order, cell edit |
+| `app/native/sources/native-app/transcriber-inline-table.swift` | New shared views: cell chrome, text cell, sortable header, sort chip, meter |
+| `app/native/sources/native-app/dictionary-list-layout.swift` | `DictionaryTable` columns and cell rules, key outcomes for a focused cell, filter chip label without the sort |
+| `app/native/sources/native-app/dictionary-view.swift` | The table, rows, Match and Tags cells, new word row, editing and keys, Match popover |
+| `app/native/sources/native-app/control-styles.swift` | Optional `restingText` on `transcriberField`, so a resting cell keeps the search tint |
+| `app/native/tests/transcriber-tests/dictionary-table-tests.swift` | New `DictionaryTableTests` |
+| `app/native/tests/transcriber-tests/inline-table-tests.swift` | New `TranscriberInlineTableTests` |
+| `app/native/tests/transcriber-tests/dictionary-browser-tests.swift`, `dictionary-list-layout-tests.swift` | Updated for the new sort titles, filter chip and key outcomes |
+| `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Dictionary shots updated, `17f-dictionary-200`, `17g-dictionary-min` and the `inline-table-parts` gallery added |
 | `scripts/fork.sh` | `DictionaryTableTests` and `TranscriberInlineTableTests` in `TEST_FILTERS` |
-| `app/design-system/README.md`, `transcriber-design-system.html`, `styles/mapping.md` | The Editable Table component |
+| `app/design-system/README.md`, `design-system.html`, `styles/mapping.md` | The Editable Table component |
 | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/changelog/v0.1.1.0.md`, `README.md` | Docs aligned with the table |
 | `app/assets/screenshots/` | Dictionary renders, two new screens and one new gallery |
 <!-- /ANCHOR:scope -->
@@ -169,7 +169,7 @@ The layout follows `mockups/option-a-table.html`. Values come from the design sy
 | Cell with the caret | `backgroundRaised` and a 1 point `borderStrong` edge at `cornerMedium`, the existing Dictionary field well |
 | Sort chip | The `transcriberScopeChip` look, "Sort: Heard as, A to Z", compact "Heard as ↑" when the full label does not fit |
 | Meter | 36 by 4 points, `surfacePrimary` track, `textSecondary` fill, no hue |
-| Match popover | Percent field, `ThresholdSlider`, presets as `.transcriber(.primary)` for the one in use and `.secondary` for the others |
+| Match popover | Percent field, `ThresholdSlider`, presets as `.Skilled Transcriber(.primary)` for the one in use and `.secondary` for the others |
 | Columns | Heard as 1.2 over 96, Write as 1.2 over 96, Match 0.2 over 128, Tags 0.9 over 96 dropping second, Added 0.2 over 84 dropping first |
 
 Keyboard: the shared key monitor already sees Return and Escape in a one-line field, so a focused cell takes Return to save and Escape to revert, and leaves the arrows to the caret. Tab is read by `onKeyPress` on each cell, as the search bar does. Every cell is a native `TextField`, so dictation, paste, input methods and undo work in it.

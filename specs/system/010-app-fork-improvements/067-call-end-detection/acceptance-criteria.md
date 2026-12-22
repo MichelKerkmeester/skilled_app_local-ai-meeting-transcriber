@@ -44,7 +44,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-007 | REQ-003 | Given a browser source with no tracked mic client and a cleared assertion, When the decision runs, Then the source is classified unreliable and the countdown runs before any stop | `MeetingCallEndPolicyTests` and the countdown case in `MeetingNotificationControllerTests` | Met | - |
 | AC-008 | REQ-003 | Given a call on another audio device with no process and no assertion, When the streams go quiet past the threshold, Then the countdown shows and the silence net stops it | `MeetingSilenceAutoStopTests` and the device case in `MeetingCallEndPolicyTests` | Met | - |
 | AC-009 | REQ-002 | Given a reliable stop, When the recording stops, Then a post-stop notice offers Undo and the stop never waited for it | `MeetingNotificationControllerTests` and the timestamp order in `MeetingAutoStopPolicyTests` | Met | - |
-| AC-010 | REQ-003 | Given an unreliable end, When the notice shows, Then the count is live, Keep recording cancels the stop and Stop now stops at once | `MeetingNotificationControllerTests` and the countdown wiring in `transcriber-controller.swift` | Met | - |
+| AC-010 | REQ-003 | Given an unreliable end, When the notice shows, Then the count is live, Keep recording cancels the stop and Stop now stops at once | `MeetingNotificationControllerTests` and the countdown wiring in `controller.swift` | Met | - |
 | AC-011 | REQ-002 | Given the same call with the setting off, When its end is decided, Then only the existing warning shows and the recording continues | `MeetingAutoStopPolicyTests`, off case | Met | - |
 | AC-012 | REQ-004 | Given the final tree, When the policy suite runs, Then it prints eleven named source cases, one per row of `spec.md` 3.13 | `MeetingCallEndPolicyTests` | Met | - |
 | AC-013 | REQ-005 | Given three fake huddles separated by more than the split threshold, When the boundary policy runs, Then three meetings exist and the first is transcribed before the second starts | `MeetingCallBoundaryPolicyTests` and the shared pending switch handoff | Met | - |
@@ -76,17 +76,17 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 |-------|---------------------------------|
 | `AC-001` | Commit `63d3cd60` adds `meeting-end-signals.swift` and its reader tests. The reader reports the tracked client input, assertion, camera and room state for the armed source only, and an unavailable observation stays `.unknown` (`unavailableSignalIsUnknown` in `MeetingCallEndPolicyTests`). |
 | `AC-002` | `trackedRecheckWithoutFullEnumeration` in `MeetingCallEndPolicyTests` proves one tracked recheck and zero full enumerations while recording. `meeting-signal-refresh-policy.swift` allows the tracked refresh only behind the source liveness mode. |
-| `AC-003` | `slackDesktop` and `releasePastGraceEnds` in `MeetingCallEndPolicyTests` plus `reliableEndStopsOnceWithoutPrompt` in `MeetingAutoStopPolicyTests` prove the stop once, no pre-stop prompt and the `Meeting stopped` Undo notice. `transcriber-controller.swift` logs `meeting_call_end action=stop_now` with the source, class and signal. |
+| `AC-003` | `slackDesktop` and `releasePastGraceEnds` in `MeetingCallEndPolicyTests` plus `reliableEndStopsOnceWithoutPrompt` in `MeetingAutoStopPolicyTests` prove the stop once, no pre-stop prompt and the `Meeting stopped` Undo notice. `controller.swift` logs `meeting_call_end action=stop_now` with the source, class and signal. |
 | `AC-004` | `releaseShorterThanGraceDoesNotEnd` and `liveReadCancelsRelease` in `MeetingCallEndPolicyTests`. |
 | `AC-005` | `staleSensorPositiveLosesToRelease` and `staleAssertionCannotKeepReleasedClientAlive` in `MeetingCallEndPolicyTests` prove the release wins and the log names the ignored assertion and sensor attribution. |
 | `AC-006` | `browserReleaseWinsOverStalePositives` in `MeetingCallEndPolicyTests` proves the browser mic release wins while both stale positives read positive and the log names `input_release` with the ignored positives. |
 | `AC-007` | `browserWithoutTrackedClientIsUnreliable` in `MeetingCallEndPolicyTests` classifies the browser unreliable and selects `.countdown`, and `MeetingNotificationControllerTests` covers the countdown state. |
 | `AC-008` | `otherAudioDevice` in `MeetingCallEndPolicyTests` and `MeetingSilenceAutoStopTests` cover the countdown and the silence net for unreliable sources after both streams stay quiet past the threshold. |
 | `AC-009` | `postStopUndoShowsAfterStop` and `undoNeverDelaysStopTimestampOrder` in `MeetingNotificationControllerTests` plus `reliableEndStopsOnceWithoutPrompt` in `MeetingAutoStopPolicyTests`. |
-| `AC-010` | `countdownLiveCountAndKeep`, `keepRecordingCancelsCountdown` and `stopNowStopsAtOnce` in `MeetingNotificationControllerTests`, with the countdown task wiring in `transcriber-controller.swift` from `63d3cd60`. |
+| `AC-010` | `countdownLiveCountAndKeep`, `keepRecordingCancelsCountdown` and `stopNowStopsAtOnce` in `MeetingNotificationControllerTests`, with the countdown task wiring in `controller.swift` from `63d3cd60`. |
 | `AC-011` | `settingOffKeepsWarningOnly` in `MeetingAutoStopPolicyTests` proves `meeting_auto_stop` off returns `.warnOnly` and the recording continues. |
 | `AC-012` | `MeetingCallEndPolicyTests` holds eleven named source tests, one for each row of `spec.md` 3.13: `slackDesktop`, `slackBrowser`, `meetBrowser`, `zoomApp`, `zoomWeb`, `teamsApp`, `teamsWeb`, `webexApp`, `webexWeb`, `faceTime` and `otherAudioDevice`. |
-| `AC-013` | `threeHuddlesHandoff` in `MeetingCallBoundaryPolicyTests` proves three meetings with transcribe-before-start ordering, and `transcriber-controller.swift` uses the shared pending recording switch. |
+| `AC-013` | `threeHuddlesHandoff` in `MeetingCallBoundaryPolicyTests` proves three meetings with transcribe-before-start ordering, and `controller.swift` uses the shared pending recording switch. |
 | `AC-014` | `mergeUnderFloor` and `betweenFloorAndThresholdMerges` in `MeetingCallBoundaryPolicyTests`. |
 | `AC-015` | `failedStopKeepsOldRecording` in `MeetingCallBoundaryPolicyTests` proves `shouldStartNextMeeting` is false when the stop failed, and the controller only starts the next meeting after the pending switch stops the old one. |
 | `AC-016` | `bothStreamsQuietPastThresholdStops` and `keepRecordingCancelsStop` in `MeetingSilenceAutoStopTests`. |
@@ -116,7 +116,7 @@ copied into `scratch/` and their counts added in an evidence commit afterwards.
 The baseline before this batch is `Test run with 2329 tests in 218 suites passed`.
 The hidden install is deferred to the operator because `fork.sh install` targets
 `/Applications/Skilled Transcriber.app` beside the old
-`/Applications/Transcriber.app` with the same bundle ID `com.transcriber.app`, and the
+`/Applications/Skilled Transcriber.app` with the same bundle ID `com.skilled.transcriber`, and the
 operator decides at 06:00. Manual app checks and the six Phase 0 live captures
 are deferred to the operator in `scratch/manual.md`. The two waived rows are
 AC-021 for the live capture and AC-023 for the four dedicated notice renders.

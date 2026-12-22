@@ -107,7 +107,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [x] CHK-150 [P1] New shared components live in `app/transcriber-native/sources/transcriber-native-app/`
+- [x] CHK-150 [P1] New shared components live in `app/native/sources/native-app/`
 - [x] CHK-151 [P1] Packet docs, scripts, scratch logs and research live in the packet folder
 <!-- /ANCHOR:file-org -->
 

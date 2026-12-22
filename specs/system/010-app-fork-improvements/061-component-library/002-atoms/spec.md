@@ -2,8 +2,8 @@
 title: "Feature Specification: Phase 2: Atoms"
 description: "Buttons, toggles, fields, key caps, badges, avatars and dividers exist partly as shared styles and partly as hand-drawn copies: 76 plain-style buttons, 4 private button or toggle styles, an unlanded switch style and a badge clone. This phase makes each atom one style or view with variant and size enums."
 trigger_phrases:
-  - "transcriber atom components"
-  - "transcriber button toggle field styles"
+  - "Skilled Transcriber atom components"
+  - "Skilled Transcriber button toggle field styles"
 importance_tier: "normal"
 contextType: "planning"
 ---
@@ -35,7 +35,7 @@ contextType: "planning"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 2** of the Transcriber component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
+This is **Phase 2** of the Skilled Transcriber component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
 
 **Scope Boundary**: Atoms and their direct look-alikes. Rows, headers, notices and cards wait for phases 003 and 004.
 
@@ -65,7 +65,7 @@ This is **Phase 2** of the Transcriber component library and design system setup
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-Only 165 button sites name a Transcriber style, 76 use `.buttonStyle(.plain)` and draw their own chrome, and three private button styles plus a private toggle style live in screen files. There is no icon-button style, the switch style sits unlanded in the recovery tree with a stale track color, three in-window text fields skip the field style, and `ModelsStatusChip` repeats the badge recipe. 60 raw `Divider()` calls sit beside a `SettingsDivider` used only in Settings.
+Only 165 button sites name a Skilled Transcriber style, 76 use `.buttonStyle(.plain)` and draw their own chrome, and three private button styles plus a private toggle style live in screen files. There is no icon-button style, the switch style sits unlanded in the recovery tree with a stale track color, three in-window text fields skip the field style, and `ModelsStatusChip` repeats the badge recipe. 60 raw `Divider()` calls sit beside a `SettingsDivider` used only in Settings.
 
 ### Purpose
 Every atom is one SwiftUI style or small view with `Kind` and `Size` enums, a gallery and a doc page, and its look-alikes are moved onto it.
@@ -73,7 +73,7 @@ Every atom is one SwiftUI style or small view with `Kind` and `Size` enums, a ga
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-Run from `transcriber-app/native/transcriber-native/sources/transcriber-native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
+Run from `transcriber-app/native/sources/native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
 ```text
 $ grep -n "\.buttonStyle(\.plain)" *.swift | wc -l
       76
@@ -95,7 +95,7 @@ timeline-view.swift:861:struct TimelineStatlineSwitchStyle: ToggleStyle {
 - Add a `Size` enum and `ButtonRole` mapping to `TranscriberButtonStyle` and split it into its own file.
 - Create an icon-button style and label style and move icon-only `.plain` buttons onto them.
 - Land `TranscriberSwitchStyle`, fix its track color comment and value against `TranscriberTheme.toggleAccent`, and replace `TimelineStatlineSwitchStyle` with its compact size.
-- Move the private sidebar, insights and player button styles onto Transcriber kinds or new variants.
+- Move the private sidebar, insights and player button styles onto Skilled Transcriber kinds or new variants.
 - Move `ModelsStatusChip`, raw in-window fields and raw `Divider()` calls onto the shared atoms.
 
 ### Out of Scope
@@ -106,11 +106,11 @@ timeline-view.swift:861:struct TimelineStatlineSwitchStyle: ToggleStyle {
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-control-styles.swift` | Split | Button, field, badge styles to one file each |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-switch-style.swift` | Create | Landed switch style |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-icon-button.swift` | Create | Icon button and label style |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Modify | Drop private button styles |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/models-list-layout.swift` | Modify | Status chip onto `TranscriberBadge` |
+| `transcriber-app/native/sources/native-app/control-styles.swift` | Split | Button, field, badge styles to one file each |
+| `transcriber-app/native/sources/native-app/design-system/atoms/switch-style.swift` | Create | Landed switch style |
+| `transcriber-app/native/sources/native-app/design-system/atoms/icon-button.swift` | Create | Icon button and label style |
+| `transcriber-app/native/sources/native-app/sidebar-view.swift` | Modify | Drop private button styles |
+| `transcriber-app/native/sources/native-app/models-list-layout.swift` | Modify | Status chip onto `TranscriberBadge` |
 | `transcriber-app/design-system/components/` | Create | Atom doc pages |
 <!-- /ANCHOR:scope -->
 
@@ -124,7 +124,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-001 | No private button or toggle styles outside the design-system folder | `rg -n ': (Primitive)?ButtonStyle|: ToggleStyle' transcriber-app/native/transcriber-native/sources/transcriber-native-app` lists only design-system files |
+| REQ-001 | No private button or toggle styles outside the design-system folder | `rg -n ': (Primitive)?ButtonStyle|: ToggleStyle' transcriber-app/native/sources/native-app` lists only design-system files |
 | REQ-002 | Every atom has `Kind` or `Size` enums where it has more than one look, a gallery and a doc page | Render sheet and `ls transcriber-app/design-system/components/` list each atom |
 | REQ-003 | Plain-style buttons fall | The ratchet count for `.buttonStyle(.plain)` drops from 76 and every remaining site is on the allowlist with a reason |
 

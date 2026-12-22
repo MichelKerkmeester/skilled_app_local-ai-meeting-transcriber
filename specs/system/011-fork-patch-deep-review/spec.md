@@ -1,15 +1,15 @@
 ---
-title: "Feature Specification: Deep review of the shipped Transcriber fork patches 0003 to 0008"
-description: "Six Transcriber fork patches shipped without an independent audit. A read-only deep review reported their defects. A fix phase now repairs the one P1 and the verified P2 findings inside those six patches."
+title: "Feature Specification: Deep review of the shipped Skilled Transcriber fork patches 0003 to 0008"
+description: "Six Skilled Transcriber fork patches shipped without an independent audit. A read-only deep review reported their defects. A fix phase now repairs the one P1 and the verified P2 findings inside those six patches."
 trigger_phrases:
   - "fork patch deep review"
-  - "deep review of the shipped transcriber fork patches"
+  - "deep review of the shipped Skilled Transcriber fork patches"
   - "fork patch review fix phase"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Deep review of the shipped Transcriber fork patches 0003 to 0008
+# Feature Specification: Deep review of the shipped Skilled Transcriber fork patches 0003 to 0008
 
 <!-- SPECKIT_LEVEL: 2 -->
 ---
@@ -32,7 +32,7 @@ contextType: "general"
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-Six fork patches, `0003` to `0008`, are committed and applied to the Transcriber app that holds the operator's settings, custom dictionary and meeting files. The review run of this packet read them together and reported one P1 and 32 P2 findings in `review/review-report.md`. The P1 is F-001: a hook that leaves a child process running keeps the stderr pipe open, so the hook runner never writes its outcome line and parks a worker task. Thirteen P2 findings were read against the committed code and confirmed. Nothing is fixed yet.
+Six fork patches, `0003` to `0008`, are committed and applied to the Skilled Transcriber app that holds the operator's settings, custom dictionary and meeting files. The review run of this packet read them together and reported one P1 and 32 P2 findings in `review/review-report.md`. The P1 is F-001: a hook that leaves a child process running keeps the stderr pipe open, so the hook runner never writes its outcome line and parks a worker task. Thirteen P2 findings were read against the committed code and confirmed. Nothing is fixed yet.
 
 ### Purpose
 The review run produced one ranked, evidence-backed list of defects without changing a reviewed file. The fix phase repairs F-001 and the verified P2 findings inside the six patches that own the code, each with a failing test first. It records every other finding as a note.
@@ -129,15 +129,15 @@ Fix phase, planned:
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/TranscriberNativeApp/MeetingHookRunner.swift` | Modify | F-001 and F-002 |
+| `$S/TranscriberApp/MeetingHookRunner.swift` | Modify | F-001 and F-002 |
 | `$T/MeetingHookRunnerTests.swift`, `$T/MeetingHookIntegrationTests.swift` | Modify | F-001, F-002 and F-008 tests |
 | `$S/TranscriberCore/CustomWordDictionary.swift`, `$T/CustomWordDictionaryTests.swift` | Modify | F-009 |
-| `$S/TranscriberNativeApp/DictionaryFileOperations.swift`, `$T/DictionaryFileOperationsTests.swift` | Modify | F-010 |
-| `$S/TranscriberNativeApp/TranscriberController.swift` | Modify | `updateConfig` returns the save result (F-010), one method for the late marking (F-024) |
+| `$S/TranscriberApp/DictionaryFileOperations.swift`, `$T/DictionaryFileOperationsTests.swift` | Modify | F-010 |
+| `$S/TranscriberApp/TranscriberController.swift` | Modify | `updateConfig` returns the save result (F-010), one method for the late marking (F-024) |
 | `$S/TranscriberCLI/TranscriberCLI.swift`, `$T/TranscriberCLITests.swift`, `$T/ForkQueryPlanTests.swift` | Modify | F-019 and F-022 |
-| `$S/TranscriberCore/CustomMeetingTemplateCodec.swift`, `$S/TranscriberNativeApp/MeetingTemplateFileOperations.swift` and their two test files | Modify | F-015, F-016 and F-010 |
+| `$S/TranscriberCore/CustomMeetingTemplateCodec.swift`, `$S/TranscriberApp/MeetingTemplateFileOperations.swift` and their two test files | Modify | F-015, F-016 and F-010 |
 | `$T/MeetingNotificationControllerTests.swift` | Modify | F-024 test |
-| `$S/TranscriberNativeApp/MeetingSummaryClient.swift`, `$T/MeetingSummaryClientTests.swift` | Modify | F-027 and F-028 |
+| `$S/TranscriberApp/MeetingSummaryClient.swift`, `$T/MeetingSummaryClientTests.swift` | Modify | F-027 and F-028 |
 | `transcriber-app/fork/patches/0003-*` to `0008-*` | Modify | Written again by the restack. `0007` is renamed |
 | `scripts/fork.sh` | Modify | F-032, four gaps |
 | `transcriber-app/fork/markers.json` | Create | One marker string per covered patch |
@@ -198,7 +198,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Dependency | Phase 007 of packet 010 is committed, patch `0009` included | High: the restack needs a clean tree and a committed stack | Setup task T009 stops when `git status --short -- transcriber-app scripts/fork.sh` prints a path |
 | Dependency | Four goal amendments, written out in `plan.md` | High: the goals of this packet, of packet 010 and of its phases 005 and 006 forbid parts of this phase as written today | Task T010 puts them to the operator in one question and applies them before any edit |
 | Risk | A fix collides with a frozen line of a closed child goal or with an upstream test | High: the final review found four such collisions in the first plan | `plan.md` lists the child criteria that stay true, T015 confirms that the upstream test `preservesExplicitEmptyReplacement` exists and the gate of T032 must pass with no upstream test edited |
-| Risk | A group kill that hits the wrong group would end Transcriber itself | High | The kill goes to the negative pid only when `getpgid(pid)` equals the pid and the pid is above 1. A pure function decides it and a test and a mutant cover it |
+| Risk | A group kill that hits the wrong group would end Skilled Transcriber itself | High | The kill goes to the negative pid only when `getpgid(pid)` equals the pid and the pid is above 1. A pure function decides it and a test and a mutant cover it |
 | Risk | The restack changes a patch it should not | Med | `0001`, `0002` and `0009` are compared byte for byte, the clone tree must equal the tree of before the restack and a fresh `author_clone` must apply the whole stack |
 | Risk | Two executors run `swift test` in the one shared cache | Med | Executors only write files. The main session runs every gate, one at a time |
 | Risk | LLM Gateway credit for the `cli-pi` work | Med | Move the workstream to `cli-mistral-vibe` and record it |

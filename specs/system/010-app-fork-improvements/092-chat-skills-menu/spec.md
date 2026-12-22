@@ -53,8 +53,8 @@ Explain skills where they are used: a searchable popover grouped by source with 
 ### Measured Behavior
 
 ```text
-$ git show 11c23777:app/transcriber-native/sources/transcriber-native-app/meeting-chat-view.swift | grep -n 'Menu { skillMenuItems }\|Button(skill.title)'
-$ git show 11c23777:app/transcriber-native/sources/transcriber-core/transcriber-history-skill.swift | grep -n 'template.category ?? "Meeting template"'
+$ git show 11c23777:app/native/sources/native-app/meeting-chat-view.swift | grep -n 'Menu { skillMenuItems }\|Button(skill.title)'
+$ git show 11c23777:app/native/sources/transcriber-core/history-skill.swift | grep -n 'template.category ?? "Meeting template"'
 ```
 
 At the base the sparkle is `Menu { skillMenuItems }` with `Button(skill.title)` rows, and a template skill's summary is its category word. REQ-001, REQ-002 and REQ-005 are met when the code commit opens the sparkle through `TranscriberMenuTrigger`, every row carries a description line and the catalog gives each skill a source.
@@ -90,19 +90,19 @@ At the base the sparkle is `Menu { skillMenuItems }` with `Button(skill.title)` 
 
 | File | Change |
 |------|--------|
-| `app/transcriber-native/sources/transcriber-core/transcriber-history-skill.swift` | `Source`, `imported` and the template lines in `catalog(custom:)` |
-| `app/transcriber-native/sources/transcriber-core/meeting-templates.swift` | `summary` on definitions, the built-in lines, `summary` and `origin` on a custom template |
-| `app/transcriber-native/sources/transcriber-core/custom-meeting-template-codec.swift` | A merge keeps a description and origin |
-| `app/transcriber-native/sources/transcriber-native-app/models.swift` | `chatHiddenSkillIDs` and `chatSkillOrder` |
-| `app/transcriber-native/sources/transcriber-native-app/chat-skills-menu.swift` | New: groups, order, moves, drops, hiding, matching, preview, badges, editor draft |
-| `app/transcriber-native/sources/transcriber-native-app/chat-skills-manager-view.swift` | New: the Manage skills sheet and its keys |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift`, `transcriber-item-context-menu.swift` | Description line, group note, search-only rows, notice and preview parts, shared row and header, estimate and height cap |
-| `app/transcriber-native/sources/transcriber-native-app/meeting-chat-view.swift`, `chat-popover-chrome.swift`, `chat-popover-metrics.swift` | Sparkle trigger and label, "/" list, plus page, sheet, render draft key |
-| `app/transcriber-native/sources/transcriber-native-app/meeting-templates-manager-view.swift`, `transcriber-controller.swift`, `transcriber-skill-query.swift` | Description field and import, description on create, duplicate and set, description match |
-| `app/transcriber-native/tests/transcriber-tests/chat-skills-menu-tests.swift` | New suites `ChatSkillsCatalogTests`, `ChatSkillsSlashTests`, `ChatSkillsPanelTests` |
-| `app/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Three new chat renders and a skills fixture |
+| `app/native/sources/transcriber-core/history-skill.swift` | `Source`, `imported` and the template lines in `catalog(custom:)` |
+| `app/native/sources/transcriber-core/meeting-templates.swift` | `summary` on definitions, the built-in lines, `summary` and `origin` on a custom template |
+| `app/native/sources/transcriber-core/custom-meeting-template-codec.swift` | A merge keeps a description and origin |
+| `app/native/sources/native-app/models.swift` | `chatHiddenSkillIDs` and `chatSkillOrder` |
+| `app/native/sources/native-app/chat-skills-menu.swift` | New: groups, order, moves, drops, hiding, matching, preview, badges, editor draft |
+| `app/native/sources/native-app/chat-skills-manager-view.swift` | New: the Manage skills sheet and its keys |
+| `app/native/sources/native-app/list-components.swift`, `item-context-menu.swift` | Description line, group note, search-only rows, notice and preview parts, shared row and header, estimate and height cap |
+| `app/native/sources/native-app/meeting-chat-view.swift`, `chat-popover-chrome.swift`, `chat-popover-metrics.swift` | Sparkle trigger and label, "/" list, plus page, sheet, render draft key |
+| `app/native/sources/native-app/meeting-templates-manager-view.swift`, `controller.swift`, `skill-query.swift` | Description field and import, description on create, duplicate and set, description match |
+| `app/native/tests/transcriber-tests/chat-skills-menu-tests.swift` | New suites `ChatSkillsCatalogTests`, `ChatSkillsSlashTests`, `ChatSkillsPanelTests` |
+| `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Three new chat renders and a skills fixture |
 | `scripts/fork.sh` | The three suites in `TEST_FILTERS` |
-| `app/design-system/README.md`, `transcriber-design-system.html`, `styles/mapping.md` | The Described List and Skills Menu entry |
+| `app/design-system/README.md`, `design-system.html`, `styles/mapping.md` | The Described List and Skills Menu entry |
 | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md`, `app/fork/features.tsv` | Docs aligned with the skills menu |
 | `app/assets/screenshots/` | Chat renders and the three new ones |
 <!-- /ANCHOR:scope -->

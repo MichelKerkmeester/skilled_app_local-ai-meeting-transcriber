@@ -25,16 +25,16 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI on macOS, Swift Testing |
-| **Tree** | `transcriber-app/native/transcriber-native`, edited directly in a worktree and built with `scripts/fork.sh` from the repository root, per `transcriber-app/AGENTS.md` |
+| **Tree** | `transcriber-app/native`, edited directly in a worktree and built with `scripts/fork.sh` from the repository root, per `transcriber-app/AGENTS.md` |
 | **Cache** | `$HOME/Library/Caches/transcriber-spm`, a channel per `transcriber-app/AGENTS.md`; never two builds into one scratch path |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, then `scripts/fork.sh build` |
 | **Checkers** | `transcriber-app/fork/conversion/check_catalog_anchors.py`, the playbook checker and the convention source checker |
 | **Testing** | Pure resolver and hit-routing tests in the already filtered `TodayOverviewTests`, plus `ScreenshotReferenceRenderTests` |
-| **Out of bounds** | The running app, `~/Library/Application Support/Transcriber`, `meeting-notes/`, `config.json`, `local-settings.json` |
+| **Out of bounds** | The running app, `~/Library/Application Support/Skilled Transcriber`, `meeting-notes/`, `config.json`, `local-settings.json` |
 
 ### Overview
 
-The defect is small and exact: the upcoming footer is not a button at all, and the live footer is one that draws no state. The fix adds one button shape to both footers, one resolver that names the action per card state, and one routing rule that keeps the row, the capture mode switch and the card body apart. Nothing behind the buttons changes: Stop still calls `stopMeetingRecording`, and the join row still calls `performJoinAction` and the controller entry points it already uses (`joinAndRecord` at `transcriber-controller.swift:9508-9531`, `recordOnly` at `:9533-9553`, `joinOnly` at `:9642-9649`). The card body stays a selection target, because a body click that stops a meeting cannot be undone and a body click that joins can start a recording.
+The defect is small and exact: the upcoming footer is not a button at all, and the live footer is one that draws no state. The fix adds one button shape to both footers, one resolver that names the action per card state, and one routing rule that keeps the row, the capture mode switch and the card body apart. Nothing behind the buttons changes: Stop still calls `stopMeetingRecording`, and the join row still calls `performJoinAction` and the controller entry points it already uses (`joinAndRecord` at `controller.swift:9508-9531`, `recordOnly` at `:9533-9553`, `joinOnly` at `:9642-9649`). The card body stays a selection target, because a body click that stops a meeting cannot be undone and a body click that joins can start a recording.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -95,8 +95,8 @@ struct TodayCardRowAction: Equatable {
 
 - The band takes `rowAction: (TodayCard) -> TodayCardRowAction?` in place of `primaryLabel`, so the label and the action cannot disagree. The current call site is `meetings-view.swift:999-1001`; the footer use is `meetings-today-overview.swift:512-520`.
 - The live row builds `.stop` with the word "Stop" and `MeetingsBottomEdge.stopShortcut` (`meetings-list-layout.swift:220`). The upcoming row builds the action from `TodayEventPrimary.resolve` (`meetings-today-overview.swift:213-225`), whose label is already what the card draws.
-- One private `rowButton` helper draws `Text` and `TranscriberShortcutHint` inside a `Button`, with `.padding(.horizontal, rem(4)).padding(.vertical, rem(1))`, `.buttonStyle(.transcriber(.quiet, shape: .rounded(rem(5))))`, and `.help(...)`. The key cap sits inside the button, so clicking the cap runs the action, which is true for Stop today (`:539`) and would become true for the join row.
-- The quiet style supplies all four states from the system, not from the row: hover is a 6 percent white overlay, press 11 percent, the disabled label dims to 45 percent, and keyboard focus draws a 2 point Mist ring (`transcriber-control-styles.swift:438-441`, `:346-348`, `:325-329`). It also compresses the drawn control by 2 percent on press and keeps the full shape clickable (`:188-197`, `:338-341`).
+- One private `rowButton` helper draws `Text` and `TranscriberShortcutHint` inside a `Button`, with `.padding(.horizontal, rem(4)).padding(.vertical, rem(1))`, `.buttonStyle(.Skilled Transcriber(.quiet, shape: .rounded(rem(5))))`, and `.help(...)`. The key cap sits inside the button, so clicking the cap runs the action, which is true for Stop today (`:539`) and would become true for the join row.
+- The quiet style supplies all four states from the system, not from the row: hover is a 6 percent white overlay, press 11 percent, the disabled label dims to 45 percent, and keyboard focus draws a 2 point Mist ring (`control-styles.swift:438-441`, `:346-348`, `:325-329`). It also compresses the drawn control by 2 percent on press and keeps the full shape clickable (`:188-197`, `:338-341`).
 - No coral on either row. The live badge keeps coral (`meetings-today-overview.swift:529`), and `mapping.md:514-516` reserves coral for live state and destructive actions; the Stop word is an ordinary action label. This keeps `mapping.md` unchanged.
 - The `ViewThatFits` sequence on the live card (`:507-511`) stays: full tag and word, then short tag and word, then short tag and cap. In the third variant the button holds only the cap and keeps its hover plate, so the narrow card still shows a target.
 
@@ -119,7 +119,7 @@ Q1 is still a recommendation; Q2 is answered.
 ### 4.4 Item (d): accessibility and keyboard parity
 
 - The card is one combined element today (`meetings-today-overview.swift:451-461`), so a nested row button is not a separate VoiceOver stop. Keep that model and add one named action that mirrors the row, beside the existing capture mode action (`:455-461`). Name the action with the action and its spoken shortcut, for example "Stop recording, Command-period" or "Join Only, Return". Mark the visible row `.accessibilityHidden(true)` so it is not read twice, and leave the card's label as title, time and status (`:495-499`) so the action is not repeated in it.
-- The spoken shortcut is words, not glyphs: `TranscriberShortcut.label` is the glyph string (`transcriber-list-components.swift:45-63`), which VoiceOver reads poorly, so the row carries `spokenShortcut` for its own label and the card's named action. The key cap keeps its glyph and its own label (`:145-152`).
+- The spoken shortcut is words, not glyphs: `TranscriberShortcut.label` is the glyph string (`list-components.swift:45-63`), which VoiceOver reads poorly, so the row carries `spokenShortcut` for its own label and the card's named action. The key cap keeps its glyph and its own label (`:145-152`).
 - Keyboard: the row is a real button, so Full Keyboard Access reaches it and Space or Return activates it, with the focus ring the shared style draws. Return on the card keeps its per-state primary (live: open notes, upcoming: the armed join, recorded: open meeting) and does not become destructive. Command-period stays menu-owned: it is absent from `listShortcuts` (`meetings-list-layout.swift:229-232`) and the action panel marks it menu-owned (`meetings-view.swift:1158-1160`). No key is added.
 - The row's `.help` names the action and the spoken shortcut, so the tooltip and VoiceOver agree.
 
@@ -164,7 +164,7 @@ TodayOverviewBand
 | Which target a click hits | `today-card-action.swift` | Pure, testable with three enum values |
 | What the row draws and how it feels | `meetings-today-overview.swift` | The card owns its layout and the shared button style owns the states |
 | What the action does | `meetings-view.swift` | It already owns `runPrimary`, `performJoinAction` and the controller calls |
-| When a join or a stop enters the engine | `transcriber-controller.swift` | Unchanged entry points; this packet only calls them |
+| When a join or a stop enters the engine | `controller.swift` | Unchanged entry points; this packet only calls them |
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -176,7 +176,7 @@ TodayOverviewBand
 Capture the band as it is on a dev lane: a live card and an upcoming card at rest, and a screenshot after a click on each row. Record that the harness cannot hover. One manual click on a disposable live recording settles verdict item 6. Records: the baseline gate counts, the before images, the click note.
 
 ### Phase 2: The row and its states (visual owner, Opus medium)
-Add `TodayCardRowAction` and the `rowButton` helper, apply `.transcriber(.quiet, shape: .rounded(rem(5)))`, move the key cap inside the button on the upcoming row, keep the three live variants, set the disabled state and the help text. Render rest, hover and pressed for both rows, and draw the Stop warning sheet from the shared confirmation style. No controller call yet beyond the Stop the live row already makes. Records: `ScreenshotReferenceRenderTests` pages, rest/hover/pressed images, the warning sheet render.
+Add `TodayCardRowAction` and the `rowButton` helper, apply `.Skilled Transcriber(.quiet, shape: .rounded(rem(5)))`, move the key cap inside the button on the upcoming row, keep the three live variants, set the disabled state and the help text. Render rest, hover and pressed for both rows, and draw the Stop warning sheet from the shared confirmation style. No controller call yet beyond the Stop the live row already makes. Records: `ScreenshotReferenceRenderTests` pages, rest/hover/pressed images, the warning sheet render.
 
 ### Phase 3: Action resolution and routing (logic owner, DeepSeek)
 Add `TodayCardActionLogic.resolve` and `TodayCardHitRouting.resolve`; replace `primaryLabel` with `rowAction`; add `runTodayAction` in `meetings-view.swift` and pass it from `todayBand`; keep `onActivate` for double click and Return. The Stop path becomes a request that a warning presenter answers (confirm or cancel) before it calls the controller. Records: the resolver, routing and presenter tests.
@@ -202,7 +202,7 @@ Gate twice, build, checkers, the final render, the manual click and VoiceOver pa
 |-------|-------|--------------|
 | `TodayOverviewTests` | Exists, extended | Present (`scripts/fork.sh:312`) |
 | `ScreenshotReferenceRenderTests` | Exists, extended | Present (`:308`) |
-| `UIPolishConventionTests` | Exists, unchanged | Present; the new row uses `.transcriber(...)`, so `mainWindowButtonsUseTranscriberStyles` stays green (`ui-polish-convention-tests.swift:84-88`) |
+| `UIPolishConventionTests` | Exists, unchanged | Present; the new row uses `.Skilled Transcriber(...)`, so `mainWindowButtonsUseTranscriberStyles` stays green (`ui-polish-convention-tests.swift:84-88`) |
 
 ### What is a test
 

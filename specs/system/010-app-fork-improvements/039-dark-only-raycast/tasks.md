@@ -45,7 +45,7 @@ contextType: "general"
 
 - [x] T010 Compute the text hierarchy, border and accent pairs (`scratch/contrast.py`). Verify: `scratch/contrast-table.tsv` has 107 rows and 0 FAIL rows.
 - [x] T011 Rewrite `transcriber-app/design-system/styles/mapping.md` as a one-column role map with the Raycast rule ledger; delete the Granola and Warp folders.
-- [x] T012 Worker A1 writes `transcriber-dark-only-appearance-tests.swift` against the old API. Verify: `W/logs/gate-tests-first.log` fails with 35 issues in 4 tests.
+- [x] T012 Worker A1 writes `dark-only-appearance-tests.swift` against the old API. Verify: `W/logs/gate-tests-first.log` fails with 35 issues in 4 tests.
 - [x] T013 Register `TranscriberDarkOnlyAppearanceTests` in `TEST_FILTERS`, the core CI shard and `fork-delta.txt`.
 - [x] T014 Apply the prepared theme and palette (`W/theme/after.swift`, `palette-after.swift`) by hand.
 - [x] T015 [P] Worker B removes the mode from the sources and applies the Raycast component changes. Verify: `swift build` of the sources completes.
@@ -139,7 +139,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, private path or real person in the code, docs or pictures; fixtures are invented and the render uses a temporary home
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Transcriber`; Transcriber was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

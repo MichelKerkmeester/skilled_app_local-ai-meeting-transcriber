@@ -22,7 +22,7 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift 5.9, SwiftUI and AppKit on macOS, Swift Testing, JSON, Markdown and HTML |
-| **Framework** | SwiftPM package `app/transcriber-native`, design system under `app/design-system` |
+| **Framework** | SwiftPM package `app/native`, design system under `app/design-system` |
 | **Storage** | `app/design-system/components.json`, `app/design-system/tokens/tokens.json` (unchanged), packet records |
 | **Testing** | `TranscriberInlineTableTests`, `DesignSystemComponentsTests`, `DesignSystemManifestTests`, `DesignTokenExportTests`, the fork build, two gate runs and `scripts/done-check.sh` |
 
@@ -105,7 +105,7 @@ The ordered task checkboxes live in `tasks.md`.
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
 
-The existing SwiftPM target compiles every source in `app/transcriber-native/sources/transcriber-native-app`, the test target already reads repo files through `#filePath`, and the screenshot harness writes under a synthetic `CFFIXED_USER_HOME`. No new package, script or build step is added beyond the test suite listed in `scripts/fork.sh` `TEST_FILTERS`.
+The existing SwiftPM target compiles every source in `app/native/sources/native-app`, the test target already reads repo files through `#filePath`, and the screenshot harness writes under a synthetic `CFFIXED_USER_HOME`. No new package, script or build step is added beyond the test suite listed in `scripts/fork.sh` `TEST_FILTERS`.
 <!-- /ANCHOR:dependencies -->
 
 ---

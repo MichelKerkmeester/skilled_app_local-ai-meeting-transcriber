@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 9** of the Transcriber app fork improvements specification. It covers research items the words split mid-transcript item and ships as one fork patch.
+This is **Phase 9** of the Skilled Transcriber app fork improvements specification. It covers research items the words split mid-transcript item and ships as one fork patch.
 
 **Scope Boundary**: `StreamingVadController.swift` and its test file. The three text join helpers and `MeetingSession.swift` stay untouched.
 
@@ -80,12 +80,12 @@ A forced chunk cut waits for the next end of speech, within a hard limit, so a w
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ sed -n -e 40p -e 42p transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/StreamingVadController.swift
+$ sed -n -e 40p -e 42p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/StreamingVadController.swift
             minChunkDuration: 3.0,
             maxChunkDuration: 5.0,
-$ grep -c 'speechStart' transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/StreamingVadController.swift
+$ grep -c 'speechStart' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/StreamingVadController.swift
 0
-$ grep -rn 'private static func joinText' transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp | cut -d: -f1 | sed 's#.*/##'
+$ grep -rn 'private static func joinText' transcriber-app/native/TranscriberNative/Sources/TranscriberApp | cut -d: -f1 | sed 's#.*/##'
 TranscriptReconciler.swift
 TranscriptFormatter.swift
 MicTurnNormalizer.swift
@@ -115,7 +115,7 @@ Source paths are relative to the system folder. `$S` is `transcriber-app/native/
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/TranscriberNativeApp/StreamingVadController.swift` | Modify | Lines 17-25 state, 32-60 hard limit value, 139-153 deferred cut, 196-218 speech tracking and cut at speech end |
+| `$S/TranscriberApp/StreamingVadController.swift` | Modify | Lines 17-25 state, 32-60 hard limit value, 139-153 deferred cut, 196-218 speech tracking and cut at speech end |
 | `$T/StreamingVadControllerTests.swift` | Modify | Tests for the deferred cut, the hard limit, the silent case and speech tracking |
 | `scripts/fork.sh` | Modify | `StreamingVadControllerTests` added to the test filter list |
 | `transcriber-app/fork/README.md` | Modify | Patch row and patch count |

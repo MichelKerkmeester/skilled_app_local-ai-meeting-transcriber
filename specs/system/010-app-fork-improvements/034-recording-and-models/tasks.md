@@ -22,7 +22,7 @@ contextType: "general"
 | `[x]` | Completed |
 | `[B]` | Blocked |
 
-`C` is the clone `~/transcriber-recovery/034`, `W` the work folder `~/transcriber-recovery/034-work`, `S` is `transcriber-app/native/transcriber-native/sources` and `T` is `transcriber-app/native/transcriber-native/tests/transcriber-tests`. Every Swift run is `W/gate.sh [filter]`.
+`C` is the clone `~/transcriber-recovery/034`, `W` the work folder `~/transcriber-recovery/034-work`, `S` is `transcriber-app/native/sources` and `T` is `transcriber-app/native/tests/transcriber-tests`. Every Swift run is `W/gate.sh [filter]`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -39,13 +39,13 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T003 S1 Channel-aware WAV header and repair (`S/transcriber-native-app/wav-writer.swift`). Verify: the new suite fails before and passes after. Evidence: Done in `fc4985c`. Red: `error: extra argument 'channels' in call`. Green in the stage run and both gates. Mutants m1, m2, m4 caught.
-- [x] T004 S2 Two-channel meeting writer (`S/transcriber-native-app/meeting-recording-writer.swift`, `meeting-session.swift`). Verify: the interleave test fails before and passes after. Evidence: Done in `fc4985c`. Red as T003. Mutants m3, m6, m6b caught.
+- [x] T003 S1 Channel-aware WAV header and repair (`S/native-app/wav-writer.swift`). Verify: the new suite fails before and passes after. Evidence: Done in `fc4985c`. Red: `error: extra argument 'channels' in call`. Green in the stage run and both gates. Mutants m1, m2, m4 caught.
+- [x] T004 S2 Two-channel meeting writer (`S/native-app/meeting-recording-writer.swift`, `meeting-session.swift`). Verify: the interleave test fails before and passes after. Evidence: Done in `fc4985c`. Red as T003. Mutants m3, m6, m6b caught.
 - [x] T005 S3 Explicit AAC bitrate (`meeting-recording-writer.swift`). Verify: the bitrate suite fails before and passes after. Evidence: Done in `fc4985c`. Mutants m12, m13, m14 caught.
 - [x] T006 S4 WAV default and fork setting (`models.swift`, `meeting-recording-writer.swift`, `transcriber-app/fork/settings.json`). Verify: the absent-key test resolves to WAV and the stored-`m4a` test keeps M4A. Evidence: Done in `04b20ee`. Red: `Test run with 57 tests in 2 suites failed ... with 6 issues`. Mutants m5, m15 caught.
 - [x] T007 S5 Mono replay chunks (`meeting-recording-transcriber.swift`). Verify: a two-channel source gives one-channel chunks with the selected channel's samples. Evidence: Done in `fc4985c`. Mutants m7, m8, m9, m10, m10b, m11 caught.
-- [x] T008 S6 Per-channel full pass (`transcriber-controller.swift` and a new helper). Verify: a fake two-channel run gives "You" and "Speaker" lines. Evidence: Done in `f2d295b`. Red: `error: extra argument 'routes' in call`. Mutants m16 to m21 caught; m18 survived once and a test for microphone diarization was added, after which it is caught.
-- [x] T009 S7 Automatic pass and the edit guard (`transcriber-controller.swift`, `models.swift`, settings definitions). Verify: the guard test keeps an edited transcript. Evidence: Done in `53e2907`. Red: `error: cannot find 'MeetingFullPassGuard' in scope`. Mutants m22 to m25 caught. The editor already greys its pencil during a pass, so the guard is a backstop (D15).
+- [x] T008 S6 Per-channel full pass (`controller.swift` and a new helper). Verify: a fake two-channel run gives "You" and "Speaker" lines. Evidence: Done in `f2d295b`. Red: `error: extra argument 'routes' in call`. Mutants m16 to m21 caught; m18 survived once and a test for microphone diarization was added, after which it is caught.
+- [x] T009 S7 Automatic pass and the edit guard (`controller.swift`, `models.swift`, settings definitions). Verify: the guard test keeps an edited transcript. Evidence: Done in `53e2907`. Red: `error: cannot find 'MeetingFullPassGuard' in scope`. Mutants m22 to m25 caught. The editor already greys its pencil during a pass, so the guard is a backstop (D15).
 - [x] T010 S8 Models: smoke test on real weights, then backends or blockers. Verify: a printed transcript per model, or the recorded failure. Evidence: Granite Speech 4.1 and Voxtral Mini done in `18301d2`, `be0684f`, `29959bb`. Red: `type 'ManagedASRModelPlans' has no member 'graniteSpeech41'` and `type 'BackendOption' has no member 'graniteSpeech41'`. Mutants m26 to m31 caught. Canary-Qwen 2.5B blocked (D12).
 <!-- /ANCHOR:phase-2 -->
 
@@ -55,7 +55,7 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T011 Docs and bookkeeping for every behavior change. Verify: `check_catalog_anchors.py` and `check_playbook_scenarios.py` print `violations=0`. Evidence: Done in `0beeab3`. `entries=267 anchors=810 violations=1` (the baseline `agent-terminal` finding only), `scenarios=267 entries=267 violations=0`, convention check `violations=0`.
-- [x] T012 Gate twice and build. Verify: two `gate exit=0` runs with every baseline name present, and the build's `ok` line. Evidence: Gate 1: `Test run with 1853 tests in 151 suites passed after 44.169 seconds.` Gate 2: `... passed after 41.939 seconds.` Both `gate exit=0`, no baseline test name missing. Build: `ok ... signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, exit 0.
+- [x] T012 Gate twice and build. Verify: two `gate exit=0` runs with every baseline name present, and the build's `ok` line. Evidence: Gate 1: `Test run with 1853 tests in 151 suites passed after 44.169 seconds.` Gate 2: `... passed after 41.939 seconds.` Both `gate exit=0`, no baseline test name missing. Build: `ok ... signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, exit 0.
 - [x] T013 Write `scratch/034.files` and `scratch/034.patch`. Verify: `git apply --check` on the main tree exits 0. Evidence: `scratch/034.patch` (120 files, `git diff a46e415 HEAD`) and `scratch/034.files`. `git apply --check` on the main tree at `a46e415` exits 0.
 <!-- /ANCHOR:phase-3 -->
 
@@ -139,7 +139,7 @@ contextType: "general"
 
 - [x] CHK-030 [P0] No hardcoded secrets. Evidence: the diff adds no key, token or credential.
 - [x] CHK-031 [P0] Logs carry no transcript text. Evidence: the new MLX result log prints `.text.count`, and the log privacy test passes with the count raised to 8.
-- [x] CHK-032 [P1] The real library was never read. Evidence: every test uses fixtures and temp folders, and no command opened `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Transcriber`.
+- [x] CHK-032 [P1] The real library was never read. Evidence: every test uses fixtures and temp folders, and no command opened `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`.
 <!-- /ANCHOR:security -->
 
 ---

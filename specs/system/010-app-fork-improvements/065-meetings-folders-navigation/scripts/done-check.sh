@@ -23,18 +23,18 @@ trap cleanup EXIT
 
 # The layout is flattened by an earlier item, so resolve paths from the
 # flattened tree rather than the old package nesting.
-if [ -d "app/transcriber-native" ]; then
+if [ -d "app/native" ]; then
   APP="app"
   PKG="app"
 else
-  say_fail "layout is not flattened yet: app/transcriber-native is missing"
+  say_fail "layout is not flattened yet: app/native is missing"
   exit 1
 fi
 
 base_commit="f7f3560"
 pkt="specs/system/010-app-fork-improvements/065-meetings-folders-navigation"
-app_src="$PKG/transcriber-native/sources/transcriber-native-app"
-app_tests="$PKG/transcriber-native/tests/transcriber-tests"
+app_src="$PKG/native/sources/native-app"
+app_tests="$PKG/native/tests/transcriber-tests"
 scratch="$pkt/scratch"
 summary_rel="$pkt/implementation-summary.md"
 layout_rel="$app_src/meetings-list-layout.swift"
@@ -686,9 +686,9 @@ leg5() {
   playbook_out="$(python3 -I "$check_dir/$APP/fork/conversion/check_playbook_scenarios.py" \
     --playbook "$check_dir/$APP/manual-testing-playbook" --catalog "$check_dir/$APP/feature-catalog" 2>/dev/null | tail -n 1 || true)"
   conv_src_out="$(python3 -I "$check_dir/$APP/fork/conversion/convention_check.py" \
-    "$check_dir/$APP/transcriber-native/sources" 2>/dev/null | tail -n 1 || true)"
+    "$check_dir/$APP/native/sources" 2>/dev/null | tail -n 1 || true)"
   conv_tests_out="$(python3 -I "$check_dir/$APP/fork/conversion/convention_check.py" \
-    "$check_dir/$APP/transcriber-native/tests" 2>/dev/null | tail -n 1 || true)"
+    "$check_dir/$APP/native/tests" 2>/dev/null | tail -n 1 || true)"
   rm -rf "$check_dir"
   python3 - "$baseline_path" "$catalog_out" "$playbook_out" "$conv_src_out" "$conv_tests_out" <<'PY' || return 1
 import re
@@ -833,7 +833,7 @@ gate_log_ok() {
   while IFS= read -r name; do
     [ -n "$name" ] || continue
     case "$name" in
-      "Transcriber list selection"|"Transcriber key routing"|"Transcriber action panel"|"Today overview"|"Meetings bottom edge"|"Meetings preview copy"|"Meetings figures line")
+      "Skilled Transcriber list selection"|"Skilled Transcriber key routing"|"Skilled Transcriber action panel"|"Today overview"|"Meetings bottom edge"|"Meetings preview copy"|"Meetings figures line")
         ;;
       *)
         grep -qF "Suite \"$name\" passed" "$log" || return 1
@@ -866,7 +866,7 @@ leg6() {
   materialize_scratch "$scratch/gate1.log" "$gate1" || return 1
   materialize_scratch "$scratch/gate2.log" "$gate2" || return 1
   [ -s "$build" ] || return 1
-  grep -Eq '^ok    .*: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build" || return 1
+  grep -Eq '^ok    .*: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build" || return 1
   log_head_valid "$build" || return 1
   gate_log_ok "$gate1" || return 1
   gate_log_ok "$gate2" || return 1

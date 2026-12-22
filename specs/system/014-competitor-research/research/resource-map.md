@@ -1,5 +1,5 @@
 ---
-title: "Resource Map, What the Transcriber meeting app and its Transcriber Meetings skill can learn from competing open-source meeting apps: Biscotti, Meetily, Anarlog, Minutes, Humla, Shiyin and Meeting Transcriber (clones in specs/system/context/repositories/). Compare features, logic and architecture: meeting detection, recording, transcription models, diarization and persistent speaker identity, summaries and templates, custom vocabulary, search and retrieval, MCP servers, CLIs and automation APIs, export and storage, and privacy. For each idea name the repo and file:line that shows it, how Transcriber does it today (transcriber-app/ source, file:line), the user value, the effort to bring it into Transcriber as a fork patch or a skill change, and licence constraints (Biscotti uses PolyForm Perimeter: learn from it, never copy code). Rank ideas by value against effort. Read only specs/system/context/repositories/, transcriber-app/ and this folder's git-tracked docs. Never read meeting-notes/, local-settings.json, specs/personal/ or ~/Library/Application Support/Transcriber, and never run transcriber-cli or any Transcriber database command."
+title: "Resource Map, What the Skilled Transcriber meeting app and its Skilled Transcriber Meetings skill can learn from competing open-source meeting apps: Biscotti, Meetily, Anarlog, Minutes, Humla, Shiyin and Meeting Transcriber (clones in specs/system/context/repositories/). Compare features, logic and architecture: meeting detection, recording, transcription models, diarization and persistent speaker identity, summaries and templates, custom vocabulary, search and retrieval, MCP servers, CLIs and automation APIs, export and storage, and privacy. For each idea name the repo and file:line that shows it, how Skilled Transcriber does it today (transcriber-app/ source, file:line), the user value, the effort to bring it into Skilled Transcriber as a fork patch or a skill change, and licence constraints (Biscotti uses PolyForm Perimeter: learn from it, never copy code). Rank ideas by value against effort. Read only specs/system/context/repositories/, transcriber-app/ and this folder's git-tracked docs. Never read meeting-notes/, local-settings.json, specs/personal/ or ~/Library/Application Support/Skilled Transcriber, and never run transcriber-cli or any Skilled Transcriber database command."
 description: "Auto-generated research resource map from convergence evidence."
 ---
 # Resource Map
@@ -60,43 +60,43 @@ description: "Auto-generated research resource map from convergence evidence."
 | transcriber-app/native/TranscriberNative/Sources/TranscriberCore/TranscriberModelMirrorManifestResolver.swift | Cited | OK | Citations=1; Iterations=1 |
 | transcriber-app/native/TranscriberNative/Sources/TranscriberCore/ParakeetRuntimePolicy.swift | Cited | OK | Citations=1; Iterations=1 |
 | transcriber-app/native/TranscriberNative/Sources/TranscriberCore/StorageModels.swift | Cited | OK | Citations=4; Iterations=4 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/AboutView.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/BodhanBackend.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/BufferedTranscriptionSession.swift | Cited | OK | Citations=3; Iterations=3 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/CohereTranscribeBackend.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/CoreAudioSystemRecorder.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/DiarizerRuntimePolicy.swift | Cited | OK | Citations=3; Iterations=3 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/LiveDictationTextTarget.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/LocalVQEProcessor.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingAssertionAutoStop.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingAudioRecoveryDeadlines.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingCandidateResolver.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingCaptureLifecycle.swift | Cited | OK | Citations=3; Iterations=3 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingCaptureShutdown.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingDetailView.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingDetector.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingExporter.swift | Cited | OK | Citations=3; Iterations=3 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingMarkdownAutoExporter.swift | Cited | OK | Citations=4; Iterations=4 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingMicRecording.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingMonitor.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingNeuralAec.swift | Cited | OK | Citations=2; Iterations=2 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingRecordingTranscriber.swift | Cited | OK | Citations=4; Iterations=4 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingSession.swift | Cited | OK | Citations=4; Iterations=4 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingSignalRefreshPolicy.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingSummaryClient.swift | Cited | OK | Citations=3; Iterations=3 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingTranscriptHealthMonitor.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/Models.swift | Cited | OK | Citations=5; Iterations=5 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriberController.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriberSettingsDefinitions.swift | Cited | OK | Citations=3; Iterations=3 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/ParakeetUnifiedBackend.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/SpeakerAttribution.swift | Cited | OK | Citations=3; Iterations=3 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/SystemAudioRecorder.swift | Cited | OK | Citations=2; Iterations=2 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TelemetryPrivacy.swift | Cited | OK | Citations=1; Iterations=1 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriptFormatter.swift | Cited | OK | Citations=7; Iterations=7 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriptionRuntime.swift | Cited | OK | Citations=3; Iterations=3 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriptReconciler.swift | Cited | OK | Citations=2; Iterations=2 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/WhisperCppBackend.swift | Cited | OK | Citations=3; Iterations=3 |
-| transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/WhisperPreviewSegmentSeeker.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/AboutView.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/BodhanBackend.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/BufferedTranscriptionSession.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/CohereTranscribeBackend.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/CoreAudioSystemRecorder.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DiarizerRuntimePolicy.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/LiveDictationTextTarget.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/LocalVQEProcessor.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingAssertionAutoStop.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingAudioRecoveryDeadlines.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingCandidateResolver.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingCaptureLifecycle.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingCaptureShutdown.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingDetailView.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingDetector.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingExporter.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingMarkdownAutoExporter.swift | Cited | OK | Citations=4; Iterations=4 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingMicRecording.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingMonitor.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingNeuralAec.swift | Cited | OK | Citations=2; Iterations=2 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingRecordingTranscriber.swift | Cited | OK | Citations=4; Iterations=4 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSession.swift | Cited | OK | Citations=4; Iterations=4 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSignalRefreshPolicy.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSummaryClient.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingTranscriptHealthMonitor.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/Models.swift | Cited | OK | Citations=5; Iterations=5 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberSettingsDefinitions.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/ParakeetUnifiedBackend.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/SpeakerAttribution.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/SystemAudioRecorder.swift | Cited | OK | Citations=2; Iterations=2 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TelemetryPrivacy.swift | Cited | OK | Citations=1; Iterations=1 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriptFormatter.swift | Cited | OK | Citations=7; Iterations=7 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriptionRuntime.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriptReconciler.swift | Cited | OK | Citations=2; Iterations=2 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/WhisperCppBackend.swift | Cited | OK | Citations=3; Iterations=3 |
+| transcriber-app/native/TranscriberNative/Sources/TranscriberApp/WhisperPreviewSegmentSeeker.swift | Cited | OK | Citations=1; Iterations=1 |
 | transcriber-app/native/TranscriberNative/Sources/TranscriberNativeCLI/TranscribeCommand.swift | Cited | MISSING | Citations=1; Iterations=1 |
 | transcriber-app/native/TranscriberNative/Tests/TranscriberTests/CleanupMLXEvaluationTests.swift | Cited | OK | Citations=1; Iterations=1 |
 | transcriber-app/NOTICE | Cited | OK | Citations=1; Iterations=1 |

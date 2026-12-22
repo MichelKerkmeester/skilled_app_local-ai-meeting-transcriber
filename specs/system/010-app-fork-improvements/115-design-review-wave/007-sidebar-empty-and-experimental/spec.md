@@ -63,31 +63,31 @@ Turn the six approved audit-experimental boards and all 23 findings into one Lev
 Read at the planning head `bb70798c` on 2026-12-19:
 
 ```text
-$ rg -n 'private func updateBadge|The badge keeps its whole word' app/transcriber-native/sources/transcriber-native-app/sidebar-view.swift
+$ rg -n 'private func updateBadge|The badge keeps its whole word' app/native/sources/native-app/sidebar-view.swift
 525:    private func updateBadge(_ updateCTA: UpdateCTA) -> some View {
 537:        // The badge keeps its whole word, so the row's label gives way first.
 
-$ rg -n 'Choose another day|No captures on this day' app/transcriber-native/sources/transcriber-native-app/time-turner-view.swift
+$ rg -n 'Choose another day|No captures on this day' app/native/sources/native-app/time-turner-view.swift
 484:                TimeTurnerEmptyState(title: "No captures on this day", symbol: "calendar",
 485:                                     detail: "Choose another day to browse your screen history.")
 
-$ rg -n 'No Vidshots yet|Record a window or screen region' app/transcriber-native/sources/transcriber-native-app/activity-feed-view.swift
+$ rg -n 'No Vidshots yet|Record a window or screen region' app/native/sources/native-app/activity-feed-view.swift
 472:                            title: "No Vidshots yet",
 473:                            detail: "Record a window or screen region to create a Vidshot."
 
-$ rg -n 'No voices yet|transcriber-cli speakers assign' app/transcriber-native/sources/transcriber-native-app/people-view.swift
+$ rg -n 'No voices yet|transcriber-cli speakers assign' app/native/sources/native-app/people-view.swift
 915:                Text(appState.config.speakerVoiceMemoryEnabled ? "No voices yet" : "Voice memory is off")
 925:                    Text("An agent can name speakers too, with transcriber-cli speakers assign.")
 
-$ rg -n 'Dictionary suggestions' app/transcriber-native/sources/transcriber-native-app/dictionary-view.swift
+$ rg -n 'Dictionary suggestions' app/native/sources/native-app/dictionary-view.swift
 476:            Text("Dictionary suggestions")
 483:                "Dictionary suggestions",
 
-$ rg -n 'Nothing selected|No meetings yet' app/transcriber-native/sources/transcriber-native-app/meetings-view.swift
+$ rg -n 'Nothing selected|No meetings yet' app/native/sources/native-app/meetings-view.swift
 1213:            return appState.selectedFolderID == nil ? "No meetings yet" : "No meetings in this folder"
 1620:            Text("Nothing selected")
 
-$ rg -n 'collapsedSidebarWidth|sidebarOverlayBreakpoint' app/transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift
+$ rg -n 'collapsedSidebarWidth|sidebarOverlayBreakpoint' app/native/sources/native-app/dashboard-root-view.swift
 23:    static let collapsedSidebarWidth: CGFloat = 68
 26:    static let sidebarOverlayBreakpoint: CGFloat = 760
 ```
@@ -128,25 +128,25 @@ The doc checkers at the planning head read: catalog anchors `entries=280 anchors
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `app/transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-update-badge.swift` | Create | New `TranscriberUpdateBadge` atom with label and indicator sizes |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/atoms/transcriber-key-cap.swift` | Modify | Add the prompt size variant beside the inline default |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-notice.swift` | Modify | Add the blocker presentation for blocked recording reasons |
-| `app/transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Modify | Settings update row, update badge use, stable count column and focus hint |
-| `app/transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Modify | Pass meetings chrome to Time Turner and Vidshots and draw their action bar |
-| `app/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Modify | Bottom edge eligibility, compact rail layout logic and action bar content helpers |
-| `app/transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Modify | Pristine empty Meetings pane, compact single list level, footer and hidden tools |
-| `app/transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | Modify | Compact path keeping the scope and list row presentation |
-| `app/transcriber-native/sources/transcriber-native-app/time-turner-page.swift` | Modify | Pristine setup state, chip header, populated header row and action bar wiring |
-| `app/transcriber-native/sources/transcriber-native-app/time-turner-view.swift` | Modify | Setup sheet focus return, permission recheck, search and expand omission |
-| `app/transcriber-native/sources/transcriber-native-app/time-turner-setup-card.swift` | Create | The 564 point setup card built from shared card, row and button components |
-| `app/transcriber-native/sources/transcriber-native-app/activity-feed-view.swift` | Modify | Vidshots blocker, central Start, recovery states, action bar content and picker Escape |
-| `app/transcriber-native/sources/transcriber-native-app/people-view.swift` | Modify | Borderless empty People state, unnamed meeting route, hidden controls |
-| `app/transcriber-native/sources/transcriber-native-app/dictations-view.swift` | Modify | Empty Dictations gesture row, real binding, Change shortcut and missing states |
-| `app/transcriber-native/sources/transcriber-native-app/dictionary-view.swift` | Modify | Suggestions description and VoiceOver pairing, centered empty state, focus ring |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Modify | Any shared role the new components need, exported through tokens.json |
-| `app/transcriber-native/tests/transcriber-tests/design-review-experimental-tests.swift` | Create | New suite covering every requirement and finding |
-| `app/transcriber-native/tests/transcriber-tests/responsive-sidebar-tests.swift`, `sidebar-layout-tests.swift`, `screenshot-reference-render-tests.swift` | Modify | Overlay, count, New tag, compact rail and render coverage |
-| `app/design-system/components.json`, `README.md`, `transcriber-design-system.html`, `DESIGN.md`, `components/update-badge/README.md`, `components/key-cap/README.md`, `components/notice/README.md`, `components/empty-state/README.md`, `components/sidebar/README.md`, `tokens/tokens.json` | Modify/Create | Manifest, five-heading component folder READMEs, HTML catalogue, style reference and token export |
+| `app/native/sources/native-app/design-system/atoms/update-badge.swift` | Create | New `TranscriberUpdateBadge` atom with label and indicator sizes |
+| `app/native/sources/native-app/design-system/atoms/key-cap.swift` | Modify | Add the prompt size variant beside the inline default |
+| `app/native/sources/native-app/design-system/molecules/notice.swift` | Modify | Add the blocker presentation for blocked recording reasons |
+| `app/native/sources/native-app/sidebar-view.swift` | Modify | Settings update row, update badge use, stable count column and focus hint |
+| `app/native/sources/native-app/dashboard-root-view.swift` | Modify | Pass meetings chrome to Time Turner and Vidshots and draw their action bar |
+| `app/native/sources/native-app/meetings-list-layout.swift` | Modify | Bottom edge eligibility, compact rail layout logic and action bar content helpers |
+| `app/native/sources/native-app/meetings-view.swift` | Modify | Pristine empty Meetings pane, compact single list level, footer and hidden tools |
+| `app/native/sources/native-app/meetings-folder-browser.swift` | Modify | Compact path keeping the scope and list row presentation |
+| `app/native/sources/native-app/time-turner-page.swift` | Modify | Pristine setup state, chip header, populated header row and action bar wiring |
+| `app/native/sources/native-app/time-turner-view.swift` | Modify | Setup sheet focus return, permission recheck, search and expand omission |
+| `app/native/sources/native-app/time-turner-setup-card.swift` | Create | The 564 point setup card built from shared card, row and button components |
+| `app/native/sources/native-app/activity-feed-view.swift` | Modify | Vidshots blocker, central Start, recovery states, action bar content and picker Escape |
+| `app/native/sources/native-app/people-view.swift` | Modify | Borderless empty People state, unnamed meeting route, hidden controls |
+| `app/native/sources/native-app/dictations-view.swift` | Modify | Empty Dictations gesture row, real binding, Change shortcut and missing states |
+| `app/native/sources/native-app/dictionary-view.swift` | Modify | Suggestions description and VoiceOver pairing, centered empty state, focus ring |
+| `app/native/sources/native-app/design-system/tokens/theme.swift` | Modify | Any shared role the new components need, exported through tokens.json |
+| `app/native/tests/transcriber-tests/design-review-experimental-tests.swift` | Create | New suite covering every requirement and finding |
+| `app/native/tests/transcriber-tests/responsive-sidebar-tests.swift`, `sidebar-layout-tests.swift`, `screenshot-reference-render-tests.swift` | Modify | Overlay, count, New tag, compact rail and render coverage |
+| `app/design-system/components.json`, `README.md`, `design-system.html`, `DESIGN.md`, `components/update-badge/README.md`, `components/key-cap/README.md`, `components/notice/README.md`, `components/empty-state/README.md`, `components/sidebar/README.md`, `tokens/tokens.json` | Modify/Create | Manifest, five-heading component folder READMEs, HTML catalogue, style reference and token export |
 | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md` | Modify | Catalog and playbook entries for touched surfaces, changelog and architecture |
 | `app/assets/screenshots/screens/`, `app/assets/screenshots/components/` | Modify | Re-rendered screens and updated component gallery shots, indexes and contact sheets |
 | `scripts/fork.sh` | Modify | Register `DesignReviewExperimentalTests` in `TEST_FILTERS` |
@@ -245,7 +245,7 @@ Counts by source: 6 mockup boards, 6 High, 10 Medium and 7 Low findings, a total
 
 ### 4.4 Search highlight call-site boundary
 
-The parent ledger at `../spec.md` section 5.1 lists every call site from `rg -n -i 'highlight|searchMatch|tint' app/transcriber-native/sources`. This child owns none of them. It edits `people-view.swift`, `dictations-view.swift`, `dictionary-view.swift`, `meetings-view.swift`, `activity-feed-view.swift` and `sidebar-view.swift` for other reasons, and it leaves every existing search highlight call site in those files for its owning child: 004 owns People, Dictations and Dictionary match tint, 008 owns Meetings search and activity rows, 009 owns chat find and answers, 010 owns settings and Shortcuts search, and 011 owns the shared component, token and test. The child adds no `highlighted`, `highlightTerms`, `snippetText`, `subtitleHighlights`, `searchMatch` or `TranscriberMatchCount` use of its own.
+The parent ledger at `../spec.md` section 5.1 lists every call site from `rg -n -i 'highlight|searchMatch|tint' app/native/sources`. This child owns none of them. It edits `people-view.swift`, `dictations-view.swift`, `dictionary-view.swift`, `meetings-view.swift`, `activity-feed-view.swift` and `sidebar-view.swift` for other reasons, and it leaves every existing search highlight call site in those files for its owning child: 004 owns People, Dictations and Dictionary match tint, 008 owns Meetings search and activity rows, 009 owns chat find and answers, 010 owns settings and Shortcuts search, and 011 owns the shared component, token and test. The child adds no `highlighted`, `highlightTerms`, `snippetText`, `subtitleHighlights`, `searchMatch` or `TranscriberMatchCount` use of its own.
 
 ### 4.5 Board notes
 
@@ -303,7 +303,7 @@ Defaults taken in this non-interactive planning run, pending the operator:
 1. Child number 007 is phase 7 of 11, builds after 006 and before 008, and keeps the parent map row text "Planned: child planned in the design wave on 2026-12-19, build not started".
 2. A full Level 2 packet includes `acceptance-criteria.md` in addition to the files listed in the dispatch brief, because the parent spec requires it and the closure gate reads it.
 3. The component plan is `TranscriberUpdateBadge` as a new atom, the prompt size on `TranscriberKeyCap`, the blocker presentation on `TranscriberNotice` and reuse of `TranscriberEmptyState`. If 011 lands an overlapping shared component first, this child consumes 011's name and records the mapping in its implementation summary.
-4. No new exported global token is required at planning: the boards use existing colour, type, spacing and radius roles. Any shared role the build finds necessary is added to `app/design-system/tokens/transcriber-theme.swift` and exported to `tokens.json`, while component-local metrics stay in design-system component files.
+4. No new exported global token is required at planning: the boards use existing colour, type, spacing and radius roles. Any shared role the build finds necessary is added to `app/design-system/tokens/theme.swift` and exported to `tokens.json`, while component-local metrics stay in design-system component files.
 5. The new suite is `DesignReviewExperimentalTests` in `design-review-experimental-tests.swift`, registered in `scripts/fork.sh` `TEST_FILTERS`.
 6. The test floor is 3234 tests from the last recorded full gate on the integration line, pending the two build gates.
 7. At 740 points the Rail board keeps the 243 point preview beside one list level. Below that, when the preview would squeeze titles, the preview hides first and List remains selected. This covers the 600 point audit render and hands the compact rail contract to 008.

@@ -25,7 +25,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "4f3cb37d-6792-43db-9db8-c4088f251047"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Transcriber Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-09T13:07:29Z"
       locatorKind: "transcript_path"
       version: 1
@@ -84,39 +84,39 @@ The `land-2*.diff` files in `scratch/` plus the registry and the test follow-up.
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-core/speaker-name-layer.swift` | Created | 2A name layer |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-name-layer-tests.swift` | Created | 2A tests |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/speaker-assignment-service.swift` | Created | 2B assignment service |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-assignment-service-tests.swift` | Created | 2B tests |
-| `transcriber-app/native/transcriber-native/sources/transcriber-core/speaker-backfill-alignment.swift` | Created | 2C alignment |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-backfill-alignment-tests.swift` | Created | 2C tests |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/speaker-sample-player.swift` | Created | 2D sample player |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-sample-player-tests.swift` | Created | 2D tests |
-| `transcriber-app/native/transcriber-native/sources/transcriber-core/speaker-threshold-calibration.swift` | Created | 2E calibration |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-threshold-calibration-tests.swift` | Created | 2E tests |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/speaker-name-summary-input.swift` | Created | 2F summary input helper |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-name-summary-input-tests.swift` | Created | 2F tests |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Modified | 2F accessors and summary calls, +44 -3. 2F second pass, one line |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/people-view-model.swift` | Created | 2G view model |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/people-view.swift` | Created | 2G People page |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/person-voice-detail-view.swift` | Created | 2G person detail |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/people-view-model-tests.swift` | Created | 2G view model tests |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/people-sidebar-order-tests.swift` | Created | 2G sidebar order tests |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/app-state.swift` | Modified | 2G `people` tab, +1 |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/sidebar-order.swift` | Modified | 2G default order, +3 -1 |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Modified | 2G routes to the page, +2 |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-speaker-assignment-view.swift` | Created | 2H person picker |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Modified | 2H label, menu, chips and names on export and copy, +34 -9 |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/speaker-backfill-service.swift` | Created | 2I backfill service |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/speaker-backfill-review-view.swift` | Created | 2I review view |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-backfill-service-tests.swift` | Created | 2I tests |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-exporter.swift` | Modified | 2J names in export |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-markdown-auto-exporter.swift` | Modified | 2J names in the automatic export |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-name-export-tests.swift` | Created | 2J tests |
-| `transcriber-app/native/transcriber-native/sources/transcriber-cli/transcriber-cli.swift` | Modified | 2K names in the CLI payload, +6 -4 |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-name-cli-tests.swift` | Created | 2K tests |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-name-surface-tests.swift` | Created | 2M cross-surface tests |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/window-appearance-tests.swift` | Modified | Expects `.people` after the saved order, suffix 3 |
+| `transcriber-app/native/sources/transcriber-core/speaker-name-layer.swift` | Created | 2A name layer |
+| `transcriber-app/native/tests/transcriber-tests/speaker-name-layer-tests.swift` | Created | 2A tests |
+| `transcriber-app/native/sources/native-app/speaker-assignment-service.swift` | Created | 2B assignment service |
+| `transcriber-app/native/tests/transcriber-tests/speaker-assignment-service-tests.swift` | Created | 2B tests |
+| `transcriber-app/native/sources/transcriber-core/speaker-backfill-alignment.swift` | Created | 2C alignment |
+| `transcriber-app/native/tests/transcriber-tests/speaker-backfill-alignment-tests.swift` | Created | 2C tests |
+| `transcriber-app/native/sources/native-app/speaker-sample-player.swift` | Created | 2D sample player |
+| `transcriber-app/native/tests/transcriber-tests/speaker-sample-player-tests.swift` | Created | 2D tests |
+| `transcriber-app/native/sources/transcriber-core/speaker-threshold-calibration.swift` | Created | 2E calibration |
+| `transcriber-app/native/tests/transcriber-tests/speaker-threshold-calibration-tests.swift` | Created | 2E tests |
+| `transcriber-app/native/sources/native-app/speaker-name-summary-input.swift` | Created | 2F summary input helper |
+| `transcriber-app/native/tests/transcriber-tests/speaker-name-summary-input-tests.swift` | Created | 2F tests |
+| `transcriber-app/native/sources/native-app/controller.swift` | Modified | 2F accessors and summary calls, +44 -3. 2F second pass, one line |
+| `transcriber-app/native/sources/native-app/people-view-model.swift` | Created | 2G view model |
+| `transcriber-app/native/sources/native-app/people-view.swift` | Created | 2G People page |
+| `transcriber-app/native/sources/native-app/person-voice-detail-view.swift` | Created | 2G person detail |
+| `transcriber-app/native/tests/transcriber-tests/people-view-model-tests.swift` | Created | 2G view model tests |
+| `transcriber-app/native/tests/transcriber-tests/people-sidebar-order-tests.swift` | Created | 2G sidebar order tests |
+| `transcriber-app/native/sources/native-app/app-state.swift` | Modified | 2G `people` tab, +1 |
+| `transcriber-app/native/sources/native-app/sidebar-order.swift` | Modified | 2G default order, +3 -1 |
+| `transcriber-app/native/sources/native-app/dashboard-root-view.swift` | Modified | 2G routes to the page, +2 |
+| `transcriber-app/native/sources/native-app/meeting-speaker-assignment-view.swift` | Created | 2H person picker |
+| `transcriber-app/native/sources/native-app/meeting-detail-view.swift` | Modified | 2H label, menu, chips and names on export and copy, +34 -9 |
+| `transcriber-app/native/sources/native-app/speaker-backfill-service.swift` | Created | 2I backfill service |
+| `transcriber-app/native/sources/native-app/speaker-backfill-review-view.swift` | Created | 2I review view |
+| `transcriber-app/native/tests/transcriber-tests/speaker-backfill-service-tests.swift` | Created | 2I tests |
+| `transcriber-app/native/sources/native-app/meeting-exporter.swift` | Modified | 2J names in export |
+| `transcriber-app/native/sources/native-app/meeting-markdown-auto-exporter.swift` | Modified | 2J names in the automatic export |
+| `transcriber-app/native/tests/transcriber-tests/speaker-name-export-tests.swift` | Created | 2J tests |
+| `transcriber-app/native/sources/transcriber-cli/cli.swift` | Modified | 2K names in the CLI payload, +6 -4 |
+| `transcriber-app/native/tests/transcriber-tests/speaker-name-cli-tests.swift` | Created | 2K tests |
+| `transcriber-app/native/tests/transcriber-tests/speaker-name-surface-tests.swift` | Created | 2M cross-surface tests |
+| `transcriber-app/native/tests/transcriber-tests/window-appearance-tests.swift` | Modified | Expects `.people` after the saved order, suffix 3 |
 | `scripts/fork.sh` | Modified | 12 suites added to `TEST_FILTERS` |
 | `transcriber-app/fork/README.md` | Modified | Rows for speaker-identification and people-page |
 | `transcriber-app/fork/features.tsv` | Modified | Feature `people-page 0018` |
@@ -155,7 +155,7 @@ The round 5 review gave 1 P1 and 3 P2. The P1 was rejected, one P2 was fixed wit
 Round 6 built the operator's overnight decisions of 2026-12-08 to 2026-12-09 on base ff5c4ac of branch `worktrees/001-speaker-identification`. The source is `../scratch/round6/evidence.md`. Nothing is committed, staged, pushed or installed.
 
 - **An open sources list refreshes its names.** The list updates while it stays open. A new notification `SpeakerNameChanges` is posted by the speaker store writes and by the people merge and undo (`speaker-identity-store.swift`, `dictation-store.swift`). `SpeakerNameCitationText.followShownExcerpts` reads again on it and on a participants change (`speaker-name-citation-text.swift`, `meeting-chat-citation-view.swift`). Suite "Speaker sources list refresh", 3 tests.
-- **A resumed stop sends exactly one summary request.** The request comes from the resume join, after the labels are set apart. `MeetingSession.summaryLeftToCaller` in `meeting-session.swift` is set by `TranscriberController.attachStopSummaryHooks` in `transcriber-controller.swift`. A resume with no new speech sends none. Suite "Speaker resume stop summary", 3 tests.
+- **A resumed stop sends exactly one summary request.** The request comes from the resume join, after the labels are set apart. `MeetingSession.summaryLeftToCaller` in `meeting-session.swift` is set by `TranscriberController.attachStopSummaryHooks` in `controller.swift`. A resume with no new speech sends none. Suite "Speaker resume stop summary", 3 tests.
 - **The controller call that applies the resume rule is tested.** `mergedResumeResult` and `pendingResumePriorTranscript` are internal. With the rule call removed in a copy, the test fails and the earlier label takes the later words.
 - **The history SQL tool reads all applied names in one query.** The query runs from the attached source (`speaker-name-history-sql.swift`, `chat-history-sql.swift`). With 200 synthetic meetings, the median of 7 runs was 90.959 ms before and 25.105 ms after. Suite "Speaker names in history SQL over many meetings", 1 test.
 - **The chat export reads names off the main thread.** The text is the same (`meeting-chat-exporter.swift`). Suite "Speaker names in chat export off the main thread", 2 tests.
@@ -281,7 +281,7 @@ All result lines come from `scratch/evidence.md`.
 | Whole gate after wave 2 | 1064 tests in 60 suites passed, `gate exit=0` |
 | 2G People page | 37 tests in 5 suites passed (12 new), `gate exit=0` |
 | Whole gate after phase 2 | `Test run with 1076 tests in 62 suites passed`, `gate exit=0`. No baseline test name missing |
-| Build | `ok .../transcriber-fork-015/stage/Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers` |
+| Build | `ok .../transcriber-fork-015/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers` |
 | Privacy and surface run | 28 tests in 5 suites passed, `gate exit=0` |
 | convention_check over the worktree `transcriber-app` | `violations=0` |
 | Checkpoint | `phase-2.patch` and `phase-2.files` (57 files) reverse cleanly |
@@ -303,7 +303,7 @@ All result lines come from `scratch/evidence.md`.
 | Round 4 b974ffe control, runs 1 to 5 | Each `Test run with 1203 tests in 75 suites passed`, gate exit=0 |
 | Round 4 per commit | After commit 1, 1210 tests in 76 suites passed. After commit 2, 1224 in 79. After commit 3, 1230 in 81 |
 | Round 4 privacy run | `Test run with 277 tests in 38 suites passed after 8.064 seconds.` |
-| Round 4 build | `ok    .../transcriber-fork-015/stage/Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers`, rc=0 |
+| Round 4 build | `ok    .../transcriber-fork-015/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers`, rc=0 |
 | Round 4 convention_check over the worktree `transcriber-app` | `violations=0`, `comment-history=91 (advice)`, the same 91 as b974ffe |
 | Round 4 checkpoints | `round4.patch` (25 files) reverses cleanly. The four commit patches applied in order on a clean b974ffe export give 0 differing files |
 | Round 5 baseline, 287b412 | `Test run with 1234 tests in 83 suites passed after 25.609 seconds.` All 1393 names of the last gate present |
@@ -313,7 +313,7 @@ All result lines come from `scratch/evidence.md`.
 | Round 5 per commit | After commit 1, 1237 tests in 84 suites passed. After commit 2, 1241 in 85. After commit 3, 1246 in 86. After commit 4, 1249 in 87. Each `gate exit=0` |
 | Round 5 whole gate, three runs on the final worktree | Each `Test run with 1256 tests in 88 suites passed`, after 24.946, 24.607 and 24.981 seconds, `gate exit=0`. 1393 names checked, 1 missing, the retired one. No "No two renders" line |
 | Round 5 privacy run | `Test run with 299 tests in 43 suites passed after 9.405 seconds.` `gate exit=0` |
-| Round 5 build | `ok ... signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers`, cache `~/Library/Caches/transcriber-fork-015` |
+| Round 5 build | `ok ... signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers`, cache `~/Library/Caches/transcriber-fork-015` |
 | Round 5 convention_check over the worktree `transcriber-app` | `violations=0`, `comment-history=91 (advice)`, the same 91 as before |
 | Round 5 hygiene grep | 1935 added lines, 0 hits |
 | Round 5 checkpoints | `round5.patch` (19 files) reverses cleanly. The five commit patches (5, 5, 4, 3, 7 files) applied to 287b412 rebuild the worktree with 0 differing files |
@@ -343,7 +343,7 @@ All result lines come from `scratch/evidence.md`.
 | Round 9 baseline, ff66b23 | `Test run with 1388 tests in 110 suites passed after 31.633 seconds.` 0 of 1547 baseline names missing |
 | Round 9 red runs, each fix reverted with its test in place | Iteration 1: 14 tests, 11 failed at the expectation of their fix. Iteration 2: 3 of 14 failed. Iteration 3: 1 of 26 failed. Iteration 4: 2 of 17 failed. The reverts are also the mutants. A separate follow-loop mutant failed both follow tests |
 | Round 9 whole gate after each iteration | 1400, 1403, 1404, 1406, 1406 and 1406 tests in 111 suites passed, `gate exit=0`, 0 of 1547 baseline names missing. The last run, on the final source, took 31.367 seconds |
-| Round 9 build | `ok ... signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, exit 0, not installed |
+| Round 9 build | `ok ... signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, exit 0, not installed |
 | Round 9 privacy run, the 65 speaker suites of `TEST_FILTERS` | `Test run with 438 tests in 65 suites passed after 13.132 seconds.` `gate exit=0` |
 | Round 9 convention_check, catalog checker with `--features`, playbook checker, tool tests | `violations=0`, `entries=241 anchors=603 violations=0`, `scenarios=241 entries=241 violations=0`, 318 `OK` |
 | Round 9 hygiene scan | 759 added lines, 0 emails, 0 ids or spec paths, 0 hits for the operator's name or domain, 0 em dashes |

@@ -1,10 +1,10 @@
 ---
-title: "Implementation Summary: Transcriber improvement research"
+title: "Implementation Summary: Skilled Transcriber improvement research"
 description: "Five small fixes landed: a success-only export move, a complete rollback rule, a warning for unread action sections, a safe export folder path and a database-safe gitignore. Each one was proven against a throwaway fixture."
 trigger_phrases:
-  - "transcriber quick wins summary"
-  - "transcriber quick wins"
-  - "transcriber export move fix"
+  - "Skilled Transcriber quick wins summary"
+  - "Skilled Transcriber quick wins"
+  - "Skilled Transcriber export move fix"
 importance_tier: "normal"
 contextType: "general"
 _memory:

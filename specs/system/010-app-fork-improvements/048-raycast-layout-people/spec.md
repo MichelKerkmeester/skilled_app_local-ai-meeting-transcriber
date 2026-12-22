@@ -1,10 +1,10 @@
 ---
 title: "Feature Specification: Phase 48: raycast-layout-people"
-description: "The People screen of the transcriber Raycast layout: one keyboard list of named and unnamed voices under a search bar with a scope chip, the selected person in a 330 point pane with samples and meetings, the action bar, and Play sample, Rename, Merge and Forget voice in the Command-K panel, matched to the approved mockup's numbers."
+description: "The People screen of the Skilled Transcriber Raycast layout: one keyboard list of named and unnamed voices under a search bar with a scope chip, the selected person in a 330 point pane with samples and meetings, the action bar, and Play sample, Rename, Merge and Forget voice in the Command-K panel, matched to the approved mockup's numbers."
 trigger_phrases:
   - "raycast layout people"
   - "phase 48 raycast"
-  - "transcriber people list"
+  - "Skilled Transcriber people list"
   - "people detail pane"
   - "unnamed voices section"
 importance_tier: "normal"
@@ -38,7 +38,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the People screen of option A of the 041 layout proposal (section 3.4 and the People mockup), the store reads and the rename it needs, the shared list avatar and a plain list icon the mockup draws, their tests, screenshots and records. Nothing is committed, pushed or installed, and Transcriber is not quit or launched.
+**Scope Boundary**: the People screen of option A of the 041 layout proposal (section 3.4 and the People mockup), the store reads and the rename it needs, the shared list avatar and a plain list icon the mockup draws, their tests, screenshots and records. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `31e36ad`, which carries the fidelity pass and its shared list pieces.

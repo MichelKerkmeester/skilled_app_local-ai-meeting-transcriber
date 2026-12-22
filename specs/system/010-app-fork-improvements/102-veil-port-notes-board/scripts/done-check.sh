@@ -42,8 +42,8 @@ report "$leg" "the 086 research names $folder in the phased port plan"
 
 # 4. Build leg. Planned, not built.
 leg=0
-[ -s app/transcriber-native/sources/transcriber-native-app/board/board-store.swift ] && leg=1
-report "$leg" "the board store exists at app/transcriber-native/sources/transcriber-native-app/board/board-store.swift (planned, not built)"
+[ -s app/native/sources/native-app/board/board-store.swift ] && leg=1
+report "$leg" "the board store exists at app/native/sources/native-app/board/board-store.swift (planned, not built)"
 
 # 5. Build leg. Planned, not built.
 leg=0

@@ -98,13 +98,13 @@ The installed app's `mlx-swift_Cmlx.bundle` holds no `default.metallib`, which t
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/wav-writer.swift` | Modify | Channel-aware header and repair |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-recording-writer.swift` | Modify | Two-channel writer, WAV default, explicit AAC bitrate |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Modify | The meeting writer is two-channel |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-recording-transcriber.swift` | Modify | Mono chunks and channel selection |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Modify | Per-channel full pass and the automatic pass after a meeting |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/models.swift`, `transcriber-settings-definitions.swift` | Modify | Defaults and the new setting |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/` | Create/Modify | One suite per behavior |
+| `transcriber-app/native/sources/native-app/wav-writer.swift` | Modify | Channel-aware header and repair |
+| `transcriber-app/native/sources/native-app/meeting-recording-writer.swift` | Modify | Two-channel writer, WAV default, explicit AAC bitrate |
+| `transcriber-app/native/sources/native-app/meeting-session.swift` | Modify | The meeting writer is two-channel |
+| `transcriber-app/native/sources/native-app/meeting-recording-transcriber.swift` | Modify | Mono chunks and channel selection |
+| `transcriber-app/native/sources/native-app/controller.swift` | Modify | Per-channel full pass and the automatic pass after a meeting |
+| `transcriber-app/native/sources/native-app/models.swift`, `settings-definitions.swift` | Modify | Defaults and the new setting |
+| `transcriber-app/native/tests/transcriber-tests/` | Create/Modify | One suite per behavior |
 | `scripts/fork.sh` | Modify | New suites join `TEST_FILTERS` |
 | `transcriber-app/fork/settings.json`, `features.tsv`, `markers.json`, `conversion/fork-delta.txt` | Modify | Fork bookkeeping |
 | `transcriber-app/feature-catalog/`, `transcriber-app/manual-testing-playbook/`, `references/history-and-open-items.md` | Modify | Docs for every behavior change |

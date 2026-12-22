@@ -21,8 +21,8 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `transcriber-app/native/TranscriberNative`, bash for `scripts/fork.sh` |
-| **Framework** | `Codable` in `TranscriberCore`, SwiftUI in `TranscriberNativeApp`, `Date.ISO8601FormatStyle` for the date string |
-| **Storage** | `custom_words` in the Transcriber `config.json`. Each entry may gain `added_at` and `tags`. No new key at the top of the config, no `UserDefaults` key and no new file |
+| **Framework** | `Codable` in `TranscriberCore`, SwiftUI in `TranscriberApp`, `Date.ISO8601FormatStyle` for the date string |
+| **Storage** | `custom_words` in the Skilled Transcriber `config.json`. Each entry may gain `added_at` and `tags`. No new key at the top of the config, no `UserDefaults` key and no new file |
 | **Testing** | Swift Testing suites in `TranscriberTests`, run with `swift test --filter 'CustomWordMetadataTests\|DictionaryBrowserTests\|CustomWordDictionaryTests\|CustomWordMatcherTests\|DictionaryFileOperationsTests'` |
 
 ### Overview
@@ -50,7 +50,7 @@ The entry type gains two optional fields that decode leniently and are left out 
 ### Definition of Ready
 - [ ] `ls transcriber-app/fork/patches | wc -l` prints 13, so every earlier patch is saved
 - [ ] `grep -c 'thresholdRange' transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift` prints 1 or more, so patch 0004 of phase 002 is in the tree
-- [ ] `ls transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingVocabulary.swift` prints the path, so patch 0013 of phase 011 is in the tree
+- [ ] `ls transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingVocabulary.swift` prints the path, so patch 0013 of phase 011 is in the tree
 - [ ] The anchor checks in `tasks.md` Phase 1 print the lines this plan quotes
 - [ ] `git status --short -- transcriber-app scripts/fork.sh` prints nothing, because every earlier phase is committed
 
@@ -84,7 +84,7 @@ The config holds the word list. The screen reads it, asks `DictionaryBrowser.vis
 
 Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so the implementation needs no guesswork. The names, the wording and the code blocks below are binding.
 
-**What was run.** A scratch folder outside the repository held the tree's `CustomWordMatcher.swift` and `CustomWordDictionary.swift` with the changes below, the new `CustomWordMetadata.swift` and the new `DictionaryBrowser.swift`, each as the code blocks below give them. `swiftc` 6.3.3 compiled them and a scratch program checked 70 values, which are the values of tests 1 to 12 of the first suite and tests 1 to 10 of the second. All 70 held. A second scratch build of the two unchanged tree files gave the before values for the byte comparison. `scripts/vocabulary.py export` ran on a fixture config in the scratch folder. Nothing here read the Transcriber support folder, `meeting-notes/` or `local-settings.json`, and `transcriber-cli` was not run.
+**What was run.** A scratch folder outside the repository held the tree's `CustomWordMatcher.swift` and `CustomWordDictionary.swift` with the changes below, the new `CustomWordMetadata.swift` and the new `DictionaryBrowser.swift`, each as the code blocks below give them. `swiftc` 6.3.3 compiled them and a scratch program checked 70 values, which are the values of tests 1 to 12 of the first suite and tests 1 to 10 of the second. All 70 held. A second scratch build of the two unchanged tree files gave the before values for the byte comparison. `scripts/vocabulary.py export` ran on a fixture config in the scratch folder. Nothing here read the Skilled Transcriber support folder, `meeting-notes/` or `local-settings.json`, and `transcriber-cli` was not run.
 
 **What the final review ran.** On 2026-12-05 the review applied this whole contract to a scratch copy of the tree with patches 0001 to 0006, outside the repository and outside the shared cache, and built the test bundle with `swift build --build-tests` on Swift 6.3.3. Each test file failed to compile before its sources, as tasks T010 and T016 expect. With the sources in place `CustomWordMetadataTests` and `DictionaryBrowserTests` passed with 12 tests each and the phase filter passed with 65 tests in 6 suites. No changed or new file gave a warning and `TranscriberController.swift` kept its 9. With the controller line taken out again, `acceptedSuggestionGetsAnAddedDate` failed and the 11 other tests of its suite passed. Every `grep` and `numstat` value in `tasks.md` and `acceptance-criteria.md` was read from that scratch tree. The views were compiled and not looked at, because no screen was opened.
 
@@ -157,7 +157,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
   4. The new word at lines 170-174 gains `addedAt: normalizedWord.addedAt ?? now` and `tags: normalizedWord.tags`.
   5. `PortableCustomWord` at lines 196-212 gains `let addedAt: String?` and `let tags: [String]?`, the coding keys `case addedAt = "added_at"` and `case tags`, and in its initializer `self.addedAt = word.addedAt.map(CustomWord.addedAtString(from:))` and `self.tags = word.tags.isEmpty ? nil : word.tags`. Its synthesized encoder leaves out a `nil`, so an entry without date and tags exports the same three keys as before.
   6. `decodeReportingAdjustments`, the error cases and the doc comments get no change. A wrong type in a new field is not an import error: the field reads as absent.
-- **New logic file.** `$S/TranscriberNativeApp/DictionaryBrowser.swift` holds exactly this. The planner's scratch build compiled it in one module with the core files, so it ran without the `import TranscriberCore` line. The final review built it with that line, inside the app module:
+- **New logic file.** `$S/TranscriberApp/DictionaryBrowser.swift` holds exactly this. The planner's scratch build compiled it in one module with the core files, so it ran without the `import TranscriberCore` line. The final review built it with that line, inside the app module:
 
   ```swift
   import Foundation
@@ -381,7 +381,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
       }
   }
   ```
-- **New view file.** `$S/TranscriberNativeApp/DictionaryBrowserViews.swift` holds exactly the block below, 322 lines. The final review wrote it from the planned interface and built it, so copy it as it stands. Each view is internal, not private, because `DictionaryView.swift` uses it. The state object follows `CotypistSetup.shared` at `ModelsView.swift:117`. It lives for the app session and writes nothing.
+- **New view file.** `$S/TranscriberApp/DictionaryBrowserViews.swift` holds exactly the block below, 322 lines. The final review wrote it from the planned interface and built it, so copy it as it stands. Each view is internal, not private, because `DictionaryView.swift` uses it. The state object follows `CotypistSetup.shared` at `ModelsView.swift:117`. It lives for the app session and writes nothing.
 
   ```swift
   import SwiftUI
@@ -444,7 +444,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
                   .padding(.horizontal, TranscriberTheme.spacing8)
                   .padding(.vertical, TranscriberTheme.spacing4)
           }
-          .buttonStyle(.transcriber(.secondary))
+          .buttonStyle(.Skilled Transcriber(.secondary))
       }
 
       var body: some View {
@@ -700,7 +700,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
                       .padding(.horizontal, TranscriberTheme.spacing8)
                       .padding(.vertical, TranscriberTheme.spacing4)
               }
-              .buttonStyle(.transcriber(.secondary))
+              .buttonStyle(.Skilled Transcriber(.secondary))
           }
           .frame(maxWidth: .infinity)
           .padding(TranscriberTheme.spacing32)
@@ -716,7 +716,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
   | `DictionaryTagsCell` | A cell `tagsWidth` wide. The first `visibleChipLimit` tags as chips on one line, each cut with an ellipsis when too long, then `+N` for the rest. With no tag it shows a `tag` symbol. The whole cell is a button with the help text and accessibility label `Edit tags` that opens the tag editor, and its accessibility value names the tags |
   | `DictionaryTagEditor` | A popover body 240 points wide. The word's tags, each with an `xmark` button whose accessibility label is `Remove tag` followed by the tag. A `New tag` field that adds on Return and ignores a blank entry. Under the caption `Existing tags` one button per tag in use that the word does not carry, compared without regard to case, in a list that scrolls past seven entries. The caption and the list are left out when no such tag exists |
   | `DictionaryFilterEmptyState` | The symbol `line.3.horizontal.decrease.circle`, the text `No words match`, the caption `Change the search or clear the filters.` and a button `Clear filters`, laid out like `emptyState` at `DictionaryView.swift:301-315` |
-- **View hunk 1, state.** In `$S/TranscriberNativeApp/DictionaryView.swift`, after `@State private var suggestionPage = 0` at line 23:
+- **View hunk 1, state.** In `$S/TranscriberApp/DictionaryView.swift`, after `@State private var suggestionPage = 0` at line 23:
 
   ```swift
       @ObservedObject private var browser = DictionaryBrowserState.shared
@@ -872,7 +872,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
               )
   ```
   With the six hunks in place `git diff --numstat` reads 95 added and 9 removed lines for `DictionaryView.swift`, the count of the review's scratch build.
-- **Controller line.** In `$S/TranscriberNativeApp/TranscriberController.swift` the line `config.customWords.append(suggestion.customWord)`, near line 5289, becomes `config.customWords.append(suggestion.customWord.stamped(at: Date()))`. Both ways to accept a suggestion pass this line: the screen through `acceptDictionarySuggestion(id:)` and the prompt at line 5320. No other line of the controller changes. `addCustomWord`, `updateCustomWord` and `removeCustomWord` stay as they are.
+- **Controller line.** In `$S/TranscriberApp/TranscriberController.swift` the line `config.customWords.append(suggestion.customWord)`, near line 5289, becomes `config.customWords.append(suggestion.customWord.stamped(at: Date()))`. Both ways to accept a suggestion pass this line: the screen through `acceptDictionarySuggestion(id:)` and the prompt at line 5320. No other line of the controller changes. `addCustomWord`, `updateCustomWord` and `removeCustomWord` stay as they are.
 - **Not built.** No stored preference, no hunk in `Models.swift` or `AppState.swift`, no change to `DictionaryFileOperations.swift`, no tag rename and no change to the single delete button of a row.
 - **Tests, first file.** `$T/CustomWordMetadataTests.swift` with `import Foundation`, `import Testing` and `@testable import TranscriberCore`. One suite, `@Suite("Custom word metadata") struct CustomWordMetadataTests`. It holds no comment. `t0` is `Date(timeIntervalSince1970: 1_800_000_000)`, whose string is `2027-01-15T08:00:00Z`. `one` is `UUID(uuidString: "00000000-0000-0000-0000-000000000001")!`. `sorted` is a `JSONEncoder` with `outputFormatting = [.sortedKeys]` and `decoder` a plain `JSONDecoder`. Both are built inside the tests that use them. `rich` is `CustomWord(id: one, word: "a", replacement: "b", addedAt: Date(timeIntervalSince1970: 1_800_000_000.75), tags: ["Client"])`. `x` in tests 9 and 10 is a `UUID()` made inside the test. The JSON texts are written as raw strings, `#"..."#`, and decoded with `JSONDecoder().decode(CustomWord.self, from: Data(text.utf8))`.
   1. `legacyEntryDecodesWithoutMetadata`: `{"word":"a"}` decodes to an entry with `addedAt == nil` and `tags == []`.
@@ -880,14 +880,14 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
   3. `badMetadataNeverFailsDecoding`: each of `{"word":"a","added_at":12,"tags":"client"}`, `{"word":"a","added_at":"yesterday","tags":[1,2]}` and `{"word":"a","added_at":null,"tags":null}` decodes with `addedAt == nil` and `tags == []`. The list `[{"word":"a","tags":7},{"word":"b","added_at":false}]` decodes as `[CustomWord]` with the words `["a", "b"]`.
   4. `legacyEntryEncodesAsBefore`: `sorted` on `CustomWord(id: one, word: "a", replacement: nil)` gives the string `{"id":"00000000-0000-0000-0000-000000000001","matching_threshold":0.85,"word":"a"}`. The scratch build of the unchanged tree file gave the same string.
   5. `metadataEncodesAsStringAndList`: `rich.addedAt == t0`. `sorted` on `rich` gives `{"added_at":"2027-01-15T08:00:00Z","id":"00000000-0000-0000-0000-000000000001","matching_threshold":0.85,"replacement":"b","tags":["Client"],"word":"a"}`. Decoding that string gives a value equal to `rich`.
-  6. `readerWithFixedKeysDropsMetadata`: the test declares `struct PinShaped: Codable` with `var id: UUID`, `var word: String`, `var replacement: String?` and `var matching_threshold: Double`. It decodes the string of test 5 without an error, and `sorted` on the result gives `{"id":"00000000-0000-0000-0000-000000000001","matching_threshold":0.85,"replacement":"b","word":"a"}`. This is what a build without the patch and upstream Transcriber do: they read the entry and write it back without date and tags.
-  7. `portableExportCarriesMetadataOnlyWhenPresent`: `CustomWordDictionaryCodec.encode` on `[CustomWord(word: "museli", replacement: "transcriber", matchingThreshold: 0.9)]` gives exactly the seven lines `[`, `  {`, `    "matching_threshold" : 0.9,`, `    "replacement" : "transcriber",`, `    "word" : "museli"`, `  }` and `]`, followed by one line break. `encode` on `[rich]` gives a text that holds `"added_at" : "2027-01-15T08:00:00Z"` and `"tags"` and does not hold `"id"`.
+  6. `readerWithFixedKeysDropsMetadata`: the test declares `struct PinShaped: Codable` with `var id: UUID`, `var word: String`, `var replacement: String?` and `var matching_threshold: Double`. It decodes the string of test 5 without an error, and `sorted` on the result gives `{"id":"00000000-0000-0000-0000-000000000001","matching_threshold":0.85,"replacement":"b","word":"a"}`. This is what a build without the patch and the upstream project do: they read the entry and write it back without date and tags.
+  7. `portableExportCarriesMetadataOnlyWhenPresent`: `CustomWordDictionaryCodec.encode` on `[CustomWord(word: "museli", replacement: "Skilled Transcriber", matchingThreshold: 0.9)]` gives exactly the seven lines `[`, `  {`, `    "matching_threshold" : 0.9,`, `    "replacement" : "Skilled Transcriber",`, `    "word" : "museli"`, `  }` and `]`, followed by one line break. `encode` on `[rich]` gives a text that holds `"added_at" : "2027-01-15T08:00:00Z"` and `"tags"` and does not hold `"id"`.
   8. `portableAndConfigShapesCarryMetadata`: `decode` on the export of `[rich]` gives one entry with `addedAt == t0`, `tags == ["Client"]`, the word `a` and the replacement `b`. `decode` on `{"custom_words":[{"word":"a","tags":["t"],"added_at":"2027-01-15T08:00:00Z"}],"other":true}` gives `tags == ["t"]` and `addedAt == t0`. `decodeReportingAdjustments` on `[{"word":"a","tags":"x","added_at":5,"matching_threshold":0.99}]` gives an adjusted count of 1 and `tags == []`.
-  9. `mergeStampsNewEntriesAndKeepsExistingMetadata`: `existing` is `[CustomWord(id: x, word: "Transcriber", replacement: "Transcriber", tags: ["Brand"])]`. `imported` is `CustomWord(word: " transcriber ", replacement: "Transcriber", addedAt: t0, tags: ["brand", "Food"])`, `CustomWord(word: "kubernete", replacement: "Kubernetes")` and `CustomWord(word: "dated", replacement: nil, addedAt: t0.addingTimeInterval(-50), tags: ["Old"])`. `merge(imported, into: existing, now: t0.addingTimeInterval(500.9))` gives the counts added 2, updated 1 and skipped 0. Word 0 keeps the id `x`, has `addedAt == t0` and `tags == ["Brand", "Food"]`. Word 1 has `addedAt == t0.addingTimeInterval(500)` and no tag. Word 2 has `addedAt == t0.addingTimeInterval(-50)` and `tags == ["Old"]`.
+  9. `mergeStampsNewEntriesAndKeepsExistingMetadata`: `existing` is `[CustomWord(id: x, word: "Skilled Transcriber", replacement: "Skilled Transcriber", tags: ["Brand"])]`. `imported` is `CustomWord(word: " Skilled Transcriber ", replacement: "Skilled Transcriber", addedAt: t0, tags: ["brand", "Food"])`, `CustomWord(word: "kubernete", replacement: "Kubernetes")` and `CustomWord(word: "dated", replacement: nil, addedAt: t0.addingTimeInterval(-50), tags: ["Old"])`. `merge(imported, into: existing, now: t0.addingTimeInterval(500.9))` gives the counts added 2, updated 1 and skipped 0. Word 0 keeps the id `x`, has `addedAt == t0` and `tags == ["Brand", "Food"]`. Word 1 has `addedAt == t0.addingTimeInterval(500)` and no tag. Word 2 has `addedAt == t0.addingTimeInterval(-50)` and `tags == ["Old"]`.
   10. `legacyReimportKeepsMetadata`: `kept` is `[CustomWord(id: x, word: "a", replacement: nil, addedAt: t0, tags: ["x"])]`. Merging `[CustomWord(word: "a", replacement: nil)]` into it gives skipped 1, updated 0 and `words == kept`. Merging `[CustomWord(word: "a", replacement: nil, addedAt: t0.addingTimeInterval(900))]` gives skipped 1 and `addedAt == t0`.
-  11. `matcherIgnoresMetadata`: `plain` is `[CustomWord(word: "Caivex", replacement: "Caivex"), CustomWord(word: "transcriber native", replacement: "Transcriber Native", matchingThreshold: 0.9)]`. `tagged` holds the same four values per entry plus `addedAt: t0` and `tags: ["Caivex", "transcriber"]`. `CustomWordMatcher.apply` on `"we talked to caivex, Kvex and museli native today."` gives `"we talked to Caivex, Kvex and Transcriber Native today."` with `plain` and the same string with `tagged`.
+  11. `matcherIgnoresMetadata`: `plain` is `[CustomWord(word: "Caivex", replacement: "Caivex"), CustomWord(word: "Skilled Transcriber native", replacement: "Skilled Transcriber Native", matchingThreshold: 0.9)]`. `tagged` holds the same four values per entry plus `addedAt: t0` and `tags: ["Caivex", "Skilled Transcriber"]`. `CustomWordMatcher.apply` on `"we talked to caivex, Kvex and museli native today."` gives `"we talked to Caivex, Kvex and Skilled Transcriber Native today."` with `plain` and the same string with `tagged`.
   12. `stampSetsOnlyAMissingDate`: `CustomWord(word: "a", replacement: nil).stamped(at: t0.addingTimeInterval(500.9)).addedAt == t0.addingTimeInterval(500)`. A word with `addedAt: t0` keeps `t0` after `stamped(at:)`. `CustomWord.normalizedTags(["  a  b ", "A B", "", "c"]) == ["a b", "c"]`.
-- **Tests, second file.** `$T/DictionaryBrowserTests.swift` with `import Foundation`, `import Testing`, `import TranscriberCore` and `@testable import TranscriberNativeApp`. One suite, `@MainActor @Suite("Dictionary browser") struct DictionaryBrowserTests`. It holds no comment. The suite declares these members, and tests 1 to 10 use `words` and `shown`:
+- **Tests, second file.** `$T/DictionaryBrowserTests.swift` with `import Foundation`, `import Testing`, `import TranscriberCore` and `@testable import TranscriberApp`. One suite, `@MainActor @Suite("Dictionary browser") struct DictionaryBrowserTests`. It holds no comment. The suite declares these members, and tests 1 to 10 use `words` and `shown`:
 
   ```swift
       private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
@@ -924,7 +924,7 @@ Written with the plan on 2026-12-05 by the rules of `review/final-review.md`, so
                                   dictationStore: database, configStore: store), store, root)
       }
   ```
-  `fixture` follows the one in `DictionaryFileOperationsTests.swift:10-19`. Its config store and its database live in a temp folder, so no test reads the Transcriber support folder.
+  `fixture` follows the one in `DictionaryFileOperationsTests.swift:10-19`. Its config store and its database live in a temp folder, so no test reads the Skilled Transcriber support folder.
   1. `sortByDateTreatsUndatedWordsAsOldest`: the words of `DictionaryBrowser.sorted(words, by: .oldest)` are `["zebra", "Caivex", "beacon deal", "éclair", "Beacon"]` and by `.newest` `["Beacon", "éclair", "beacon deal", "Caivex", "zebra"]`. `DictionaryQuery().sort == .newest`. The titles of `DictionarySort.allCases` are `["Recently added", "Oldest first", "A to Z", "Z to A"]`.
   2. `sortByLetterIgnoresCaseAndDiacritics`: by `.alphabetical` the words are `["Beacon", "beacon deal", "Caivex", "éclair", "zebra"]` and by `.reverseAlphabetical` `["zebra", "éclair", "Caivex", "beacon deal", "Beacon"]`. The two words `Echo` and `echo` in that list order come back as `["Echo", "echo"]` in both letter sorts.
   3. `searchMatchesWordAndReplacement`: `shown { $0.search = "BEAC" }` is `["beacon deal", "Beacon"]`. With `" eclair "` it is `["éclair"]`. With `"Beacon"` it is `["beacon deal", "Beacon"]`. With three spaces it holds 5 words. With `"nomatch"` it is empty.
@@ -1029,7 +1029,7 @@ The one command is `gate 'CustomWordMetadataTests|DictionaryBrowserTests|CustomW
 | Fail first | Each test file is added before its source, so the clone gate ends in a compile error that names the test file | `gate` on the clone |
 | Regression | The three dictionary suites of phase 002 and `MeetingVocabularyTests` with no test changed. `AppConfigTests`, `TranscriberCLITests` and the two suggestion suites as a guard outside the phase filter | Swift Testing |
 | Format | `scripts/vocabulary.py export` on a fixture config with both fields, in a temp folder | `python3 -I` and `grep` |
-| Manual | The operator's check in the Dictionary screen after install point D | Transcriber |
+| Manual | The operator's check in the Dictionary screen after install point D | Skilled Transcriber |
 
 **How the tests account for phases 002 and 011.** No existing test file changes, so the 41 tests of phase 002 and the 11 of phase 011 run as their phases left them. The clone gate runs them after the last source edit and must print the baseline count. Test 5 of the second suite builds entries at 0.70 and 0.92, which the clamp of patch 0004 leaves as they are.
 <!-- /ANCHOR:testing -->
@@ -1042,9 +1042,9 @@ The one command is `gate 'CustomWordMetadataTests|DictionaryBrowserTests|CustomW
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Swift toolchain and `swift test` | External | Green | No test can run and the phase stops |
-| Network access to `github.com/Transcriber-HQ/transcriber` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
+| Network access to `github.com/the upstream project` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
-| Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
 | Patch 0004 of phase 002 | Internal | Committed | Three hunks land on other lines and the threshold filter loses its range |
 | Patch 0013 of phase 011 | Internal | Planned | Patch order only. The guard suite `MeetingVocabularyTests` does not exist without it |
 | The operator's amendment of parent decision D2 | Internal | Given on 2026-12-05 | Without it no field may be added to a dictionary entry |
@@ -1056,7 +1056,7 @@ The one command is `gate 'CustomWordMetadataTests|DictionaryBrowserTests|CustomW
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: The dictionary loads with fewer words than before. A word matches differently than before the patch. The screen does not open or a row cannot be saved. A bulk delete removes a word that was not shown.
-- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0014-dictionary-sort-filter-tags.patch`, delete that patch file, remove this phase's two entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Transcriber and runs the undo line that `fork.sh install` printed at install point D, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. Install point D holds patches 0013 and 0014, so that undo returns to the state of install point C and takes the meeting vocabulary of phase 011 with it. To drop this patch alone, reverse it as above, build and let the operator install again. No later patch depends on this one. A build without the patch reads every entry and ignores `added_at` and `tags`. It writes the entries back without them at its next save, so dates and tags are lost from then on, and no word, replacement or threshold is. An export made before the rollback keeps both fields.
+- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0014-dictionary-sort-filter-tags.patch`, delete that patch file, remove this phase's two entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Skilled Transcriber and runs the undo line that `fork.sh install` printed at install point D, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. Install point D holds patches 0013 and 0014, so that undo returns to the state of install point C and takes the meeting vocabulary of phase 011 with it. To drop this patch alone, reverse it as above, build and let the operator install again. No later patch depends on this one. A build without the patch reads every entry and ignores `added_at` and `tags`. It writes the entries back without them at its next save, so dates and tags are lost from then on, and no word, replacement or threshold is. An export made before the rollback keeps both fields.
 <!-- /ANCHOR:rollback -->
 
 ---

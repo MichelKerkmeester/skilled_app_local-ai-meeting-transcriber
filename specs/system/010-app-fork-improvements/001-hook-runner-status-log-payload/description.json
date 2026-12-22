@@ -11,7 +11,7 @@
   "folderSlug": "hook-runner-status-log-payload",
   "parentChain": [
     "personal",
-    "transcriber",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 1,

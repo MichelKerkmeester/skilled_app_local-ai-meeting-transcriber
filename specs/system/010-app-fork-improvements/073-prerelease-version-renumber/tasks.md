@@ -158,7 +158,7 @@ The work landed in this clone as `6fe413e` renumber, `2d0cf16` review fixes, `82
 ## Security
 
 - [x] CHK-030 [P0] No meeting title, id, participant name, email address or key is added to a tracked file. Met: diff review of commits `6fe413e`, `2d0cf16`, `8246495`, `f582d21` and this records commit found none, and done-check leg 8 checks email and key patterns at the landed commit.
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Transcriber`, and the app was not quit, launched or installed. Met: this records worker read only repository files and git history, and the hidden install is deferred to the operator.
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`, and the app was not quit, launched or installed. Met: this records worker read only repository files and git history, and the hidden install is deferred to the operator.
 - [x] CHK-032 [P1] No new permission, network call or dependency. Met: the packet changes docs, the version value, one file-reading test suite in commit `6fe413e` and one CI shard entry in `2d0cf16`, with no permission, network call or dependency added.
 <!-- /ANCHOR:security -->
 

@@ -1,5 +1,5 @@
 ---
-title: "Implementation Plan: Start tracking changelogs for the sk-transcriber-meetings skill and the Transcriber fork app"
+title: "Implementation Plan: Start tracking changelogs for the sk-cli-skilled-transcriber skill and the Skilled Transcriber fork app"
 description: "Write the pending skill changelog entry and start an app changelog in a scratch clone, check each file with the sk-doc shape checker and hand back one patch."
 trigger_phrases:
   - "changelog tracking plan"
@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Start tracking changelogs for the sk-transcriber-meetings skill and the Transcriber fork app
+# Implementation Plan: Start tracking changelogs for the sk-cli-skilled-transcriber skill and the Skilled Transcriber fork app
 
 <!-- SPECKIT_LEVEL: 1 -->
 

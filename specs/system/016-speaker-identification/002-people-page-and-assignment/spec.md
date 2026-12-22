@@ -65,7 +65,7 @@ After phase 1 the app stores prints and assignments but shows none of them. This
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 2** of the speaker identification build for the forked Transcriber app.
+This is **Phase 2** of the speaker identification build for the forked Skilled Transcriber app.
 
 **Scope Boundary**: UI, services and the read-time name layer over phase 1's store and matcher. No change to diarization or capture, and no change to the stored transcript.
 
@@ -94,15 +94,15 @@ The operator names a speaker once, sees that name on every surface that reads th
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-Run in the build worktree at `e5ec3d2`, with `S=transcriber-app/native/transcriber-native/sources`.
+Run in the build worktree at `e5ec3d2`, with `S=transcriber-app/native/sources`.
 ```text
-$ sed -n 13,15p $S/transcriber-native-app/sidebar-order.swift
+$ sed -n 13,15p $S/native-app/sidebar-order.swift
     static let defaults: [DashboardTab] = [
         .timeline, .timeTurner, .dictations, .vidshots, .meetings, .meetingChat, .dictionary
     ]
-$ grep -n "private struct MeetingPeopleDirectory" $S/transcriber-native-app/meetings-view.swift
+$ grep -n "private struct MeetingPeopleDirectory" $S/native-app/meetings-view.swift
 1089:private struct MeetingPeopleDirectory: View {
-$ grep -n "parts.append(meeting.rawTranscript)" $S/transcriber-native-app/meeting-exporter.swift
+$ grep -n "parts.append(meeting.rawTranscript)" $S/native-app/meeting-exporter.swift
 125:                parts.append(meeting.rawTranscript)
 130:            parts.append(meeting.rawTranscript)
 147:            parts.append(meeting.rawTranscript)
@@ -138,57 +138,57 @@ $ grep -n "parts.append(meeting.rawTranscript)" $S/transcriber-native-app/meetin
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | `S/transcriber-core/speaker-name-layer.swift` | Create | Pure label to display name and transcript resolve |
-| `S/transcriber-native-app/speaker-name-summary-input.swift` | Create | Resolves a saved meeting's transcript before it goes to the summary step |
-| `S/transcriber-native-app/speaker-assignment-service.swift` | Create | Assign, confirm, reject, lock, matcher pass for one meeting |
+| `S/native-app/speaker-name-summary-input.swift` | Create | Resolves a saved meeting's transcript before it goes to the summary step |
+| `S/native-app/speaker-assignment-service.swift` | Create | Assign, confirm, reject, lock, matcher pass for one meeting |
 | `S/transcriber-core/speaker-backfill-alignment.swift` | Create | Pure: map re-diarized speakers to transcript labels by time overlap |
-| `S/transcriber-native-app/speaker-backfill-service.swift` | Create | Find meetings, diarize, align, suggest, batch, undo |
-| `S/transcriber-native-app/speaker-backfill-review-view.swift` | Create | Review list with apply and undo |
-| `S/transcriber-native-app/speaker-sample-player.swift` | Create | Play a clamped range of a kept recording |
+| `S/native-app/speaker-backfill-service.swift` | Create | Find meetings, diarize, align, suggest, batch, undo |
+| `S/native-app/speaker-backfill-review-view.swift` | Create | Review list with apply and undo |
+| `S/native-app/speaker-sample-player.swift` | Create | Play a clamped range of a kept recording |
 | `S/transcriber-core/speaker-threshold-calibration.swift` | Create | Pure leave-one-out counts |
-| `S/transcriber-native-app/people-view.swift`, `person-voice-detail-view.swift`, `people-view-model.swift` | Create | The People page with its header switches |
-| `S/transcriber-native-app/meeting-speaker-assignment-view.swift` | Create | Person picker for "who is this" |
-| `S/transcriber-native-app/meeting-detail-view.swift` | Modify | Names through the layer, menu on the label, chips, names passed to export and copy |
-| `S/transcriber-native-app/meeting-exporter.swift` | Modify | `buildMarkdown` and `export` take `speakerNames` and resolve the transcript |
-| `S/transcriber-native-app/meeting-markdown-auto-exporter.swift` | Modify | Automatic export takes `speakerNames` and passes them on |
-| `S/transcriber-cli/transcriber-cli.swift` | Modify | `MeetingDetailPayload` resolves `rawTranscript` with the store's names |
-| `S/transcriber-native-app/app-state.swift`, `sidebar-order.swift`, `sidebar-view.swift`, `dashboard-root-view.swift`, `feature-tour.swift`, `feature-tour-view.swift` | Modify | The `people` tab and every switch over it |
-| `S/transcriber-native-app/transcriber-controller.swift` | Modify | Accessors the services need, names for regenerated summaries and for automatic export |
+| `S/native-app/people-view.swift`, `person-voice-detail-view.swift`, `people-view-model.swift` | Create | The People page with its header switches |
+| `S/native-app/meeting-speaker-assignment-view.swift` | Create | Person picker for "who is this" |
+| `S/native-app/meeting-detail-view.swift` | Modify | Names through the layer, menu on the label, chips, names passed to export and copy |
+| `S/native-app/meeting-exporter.swift` | Modify | `buildMarkdown` and `export` take `speakerNames` and resolve the transcript |
+| `S/native-app/meeting-markdown-auto-exporter.swift` | Modify | Automatic export takes `speakerNames` and passes them on |
+| `S/transcriber-cli/cli.swift` | Modify | `MeetingDetailPayload` resolves `rawTranscript` with the store's names |
+| `S/native-app/app-state.swift`, `sidebar-order.swift`, `sidebar-view.swift`, `dashboard-root-view.swift`, `feature-tour.swift`, `feature-tour-view.swift` | Modify | The `people` tab and every switch over it |
+| `S/native-app/controller.swift` | Modify | Accessors the services need, names for regenerated summaries and for automatic export |
 | `T/` twelve new test files | Create | Synthetic fixtures only |
-| `S/transcriber-native-app/meeting-dropped-speaker-names-view.swift` | Create | Round 4. The dropped-name list with its model, reassign to a label and dismiss |
-| `S/transcriber-native-app/speaker-name-citation-text.swift` | Create | Round 4. Names for a citation popover while its excerpt is still in the current transcript |
-| `S/transcriber-native-app/speaker-name-history-sql.swift` | Create | Round 4. Names for the `meetings` text of the history SQL tool |
+| `S/native-app/meeting-dropped-speaker-names-view.swift` | Create | Round 4. The dropped-name list with its model, reassign to a label and dismiss |
+| `S/native-app/speaker-name-citation-text.swift` | Create | Round 4. Names for a citation popover while its excerpt is still in the current transcript |
+| `S/native-app/speaker-name-history-sql.swift` | Create | Round 4. Names for the `meetings` text of the history SQL tool |
 | `S/transcriber-core/speaker-identity-store.swift` | Modify | Round 4. The `meeting_speaker_dropped_names` table and its reads, the journal rewrite in the replace, the merge move |
-| `S/transcriber-native-app/speaker-retranscription-remap.swift`, `speaker-retranscription-naming.swift` | Modify | Round 4. The plan lists dropped people and the label each old label follows to |
-| `S/transcriber-native-app/meeting-detail-view.swift` | Modify | Round 4. Shows the dropped-name list |
-| `S/transcriber-native-app/meeting-chat-citation-view.swift`, `chat-history-sql.swift` | Modify | Round 4. Hunks that call the two new name files |
-| `S/transcriber-native-app/speaker-backfill-review-view.swift` | Modify | Round 4. Start waits for a cancelled run's undo, also across a reopened sheet |
-| `S/transcriber-native-app/speaker-identity-capture.swift`, `speaker-stop-naming.swift`, `meeting-session.swift`, `transcriber-controller.swift` | Modify | Round 4. The stop step names in memory, the save stores once (parent ADR-008) |
+| `S/native-app/speaker-retranscription-remap.swift`, `speaker-retranscription-naming.swift` | Modify | Round 4. The plan lists dropped people and the label each old label follows to |
+| `S/native-app/meeting-detail-view.swift` | Modify | Round 4. Shows the dropped-name list |
+| `S/native-app/meeting-chat-citation-view.swift`, `chat-history-sql.swift` | Modify | Round 4. Hunks that call the two new name files |
+| `S/native-app/speaker-backfill-review-view.swift` | Modify | Round 4. Start waits for a cancelled run's undo, also across a reopened sheet |
+| `S/native-app/speaker-identity-capture.swift`, `speaker-stop-naming.swift`, `meeting-session.swift`, `controller.swift` | Modify | Round 4. The stop step names in memory, the save stores once (parent ADR-008) |
 | `transcriber-app/database-schema.md` | Modify | Round 4. The fifth speaker table |
 | `T/` eight new test files and one changed | Create, Modify | Round 4. Synthetic fixtures only |
-| `S/transcriber-native-app/speaker-resume-labels.swift` | Create | Round 5. The resume label rule, run before the two resumed transcripts are joined |
-| `S/transcriber-native-app/transcriber-controller.swift` | Modify | Round 5. The one-line call to the resume rule inside `mergedResumeResult` |
-| `S/transcriber-native-app/speaker-identity-capture.swift` | Modify | Round 5. `SpeakerRoutePrints` carries `relabels` so the prints follow the renumbered lines, and `confirmedLabels` marks the confirmed prints |
+| `S/native-app/speaker-resume-labels.swift` | Create | Round 5. The resume label rule, run before the two resumed transcripts are joined |
+| `S/native-app/controller.swift` | Modify | Round 5. The one-line call to the resume rule inside `mergedResumeResult` |
+| `S/native-app/speaker-identity-capture.swift` | Modify | Round 5. `SpeakerRoutePrints` carries `relabels` so the prints follow the renumbered lines, and `confirmedLabels` marks the confirmed prints |
 | `S/transcriber-core/speaker-identity-store.swift` | Modify | Round 5. The `meeting_people_merge_dropped_names` table, written by the merge and consumed by the undo in the same transaction, deleted with its meeting and by clear meetings. Six speaker tables now |
 | `transcriber-app/database-schema.md` | Modify | Round 5. The sixth speaker table |
-| `S/transcriber-native-app/meeting-dropped-speaker-names-view.swift` | Modify | Round 5. Unnamed labels only, the menu drops names applied while it is open, reassign reads again before it writes |
-| `S/transcriber-native-app/speaker-name-citation-text.swift` | Modify | Round 5. `shownExcerpts` and one read per meeting for the other citation surfaces |
-| `S/transcriber-native-app/meeting-chat-citation-view.swift`, `meeting-detail-view.swift`, `meeting-chat-exporter.swift`, `meeting-chat-view.swift` | Modify | Round 5. Names in the source list previews, the Referenced passage banner and the export Sources |
-| `S/transcriber-native-app/speaker-backfill-service.swift` | Modify | Round 5. Skips the labels capture skips |
+| `S/native-app/meeting-dropped-speaker-names-view.swift` | Modify | Round 5. Unnamed labels only, the menu drops names applied while it is open, reassign reads again before it writes |
+| `S/native-app/speaker-name-citation-text.swift` | Modify | Round 5. `shownExcerpts` and one read per meeting for the other citation surfaces |
+| `S/native-app/meeting-chat-citation-view.swift`, `meeting-detail-view.swift`, `meeting-chat-exporter.swift`, `meeting-chat-view.swift` | Modify | Round 5. Names in the source list previews, the Referenced passage banner and the export Sources |
+| `S/native-app/speaker-backfill-service.swift` | Modify | Round 5. Skips the labels capture skips |
 | `T/` new tests for five suites and one changed file | Create, Modify | Round 5. Synthetic fixtures only |
 | `S/transcriber-core/speaker-identity-store.swift`, `dictation-store.swift` | Modify | Round 6. A store write, a merge and an undo post `SpeakerNameChanges` |
-| `S/transcriber-native-app/speaker-name-citation-text.swift`, `meeting-chat-citation-view.swift` | Modify | Round 6. `followShownExcerpts` reads again on a name change and on a participants change |
-| `S/transcriber-native-app/meeting-session.swift` | Modify | Round 6. `summaryLeftToCaller` holds the one summary request of a resumed stop |
-| `S/transcriber-native-app/transcriber-controller.swift` | Modify | Round 6. `attachStopSummaryHooks` sets the flag. The covered test reads `mergedResumeResult` and `pendingResumePriorTranscript` |
-| `S/transcriber-native-app/speaker-name-history-sql.swift`, `chat-history-sql.swift` | Modify | Round 6. Read all applied names in one query from the attached source |
-| `S/transcriber-native-app/meeting-chat-exporter.swift` | Modify | Round 6. Reads names off the main thread and keeps the same text |
+| `S/native-app/speaker-name-citation-text.swift`, `meeting-chat-citation-view.swift` | Modify | Round 6. `followShownExcerpts` reads again on a name change and on a participants change |
+| `S/native-app/meeting-session.swift` | Modify | Round 6. `summaryLeftToCaller` holds the one summary request of a resumed stop |
+| `S/native-app/controller.swift` | Modify | Round 6. `attachStopSummaryHooks` sets the flag. The covered test reads `mergedResumeResult` and `pendingResumePriorTranscript` |
+| `S/native-app/speaker-name-history-sql.swift`, `chat-history-sql.swift` | Modify | Round 6. Read all applied names in one query from the attached source |
+| `S/native-app/meeting-chat-exporter.swift` | Modify | Round 6. Reads names off the main thread and keeps the same text |
 | `transcriber-app/database-schema.md` | Modify | Round 6. The wrong sentence about forgetting voices, fixed |
 | `T/` new tests for the round 6 suites and 21 strengthened files | Create, Modify | Round 6. Synthetic fixtures only |
 | `scripts/fork.sh`, `transcriber-app/fork/README.md` | Modify | Orchestrator only |
 | `S/transcriber-core/speaker-identity-store.swift` | Modify | Round 7. A confirmation made after a merge stays when that merge is undone |
-| `S/transcriber-native-app/speaker-assignment-service.swift` | Modify | Round 7. `SpeakerNameTransaction` holds a sample removal and its matcher rerun |
-| `S/transcriber-native-app/speaker-sample-player.swift` | Modify | Round 7. The file open, the player build and the play call run off the main actor |
-| `S/transcriber-native-app/speaker-backfill-review-view.swift` | Modify | Round 7. A failed undo takes the batch rows and its rejections together, and the sheet close reads through a seam |
-| `S/transcriber-native-app/meeting-detail-view.swift` | Modify | Round 7. The notes pane fallback and the late names load read through a seam, and a rename during the first names read reaches the view |
+| `S/native-app/speaker-assignment-service.swift` | Modify | Round 7. `SpeakerNameTransaction` holds a sample removal and its matcher rerun |
+| `S/native-app/speaker-sample-player.swift` | Modify | Round 7. The file open, the player build and the play call run off the main actor |
+| `S/native-app/speaker-backfill-review-view.swift` | Modify | Round 7. A failed undo takes the batch rows and its rejections together, and the sheet close reads through a seam |
+| `S/native-app/meeting-detail-view.swift` | Modify | Round 7. The notes pane fallback and the late names load read through a seam, and a rename during the first names read reaches the view |
 | `T/` new tests for the round 7 suites | Create, Modify | Round 7. `SpeakerMergeConfirmUndoTests`, `SpeakerSampleRemovalAtomicTests`, `SpeakerResumeEmptyNotesTests`, `SpeakerViewWiringTests`, `SpeakerDetailWiringTests`, `SpeakerPlaybackExportTests`, and strengthened files. Synthetic fixtures only |
 <!-- /ANCHOR:scope -->
 

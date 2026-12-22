@@ -2,8 +2,8 @@
 title: "Feature Specification: Phase 3: Molecules"
 description: "Rows, headers, search bars, menus, notices and empty states are shared in some screens and rewritten in others: 14 custom row structs, two drifting pane headers and four separate notice views. This phase gives each molecule one shared form."
 trigger_phrases:
-  - "transcriber molecule components"
-  - "transcriber rows headers notices"
+  - "Skilled Transcriber molecule components"
+  - "Skilled Transcriber rows headers notices"
 importance_tier: "normal"
 contextType: "planning"
 ---
@@ -35,7 +35,7 @@ contextType: "planning"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 3** of the Transcriber component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
+This is **Phase 3** of the Skilled Transcriber component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
 
 **Scope Boundary**: Molecules only. The action bar, action panel, player and cards wait for phase 004.
 
@@ -72,7 +72,7 @@ One shared row, section header, pane header, search bar, scope chip, menu label,
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-Run from `transcriber-app/native/transcriber-native/sources/transcriber-native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
+Run from `transcriber-app/native/sources/native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
 ```text
 $ grep -nE "struct (ModelsPaneHeader|PeoplePaneHeader|ModelsStatusChip|ActivityNoticeView|ModelsUpdateNotice|PeopleErrorNotice)\b" *.swift
 activity-list-layout.swift:430:struct ActivityNoticeView: View {
@@ -104,11 +104,11 @@ people-view.swift:1060:struct PeopleErrorNotice: View {
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Split | Row, headers, scope chip to their own files |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/models-list-layout.swift` | Modify | Pane header, notice, row onto shared molecules |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/person-voice-detail-view.swift` | Modify | Pane header onto `TranscriberPaneHeader` |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Modify | Notice onto `TranscriberNotice` |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/people-view.swift` | Modify | Error notice onto `TranscriberNotice` |
+| `transcriber-app/native/sources/native-app/list-components.swift` | Split | Row, headers, scope chip to their own files |
+| `transcriber-app/native/sources/native-app/models-list-layout.swift` | Modify | Pane header, notice, row onto shared molecules |
+| `transcriber-app/native/sources/native-app/person-voice-detail-view.swift` | Modify | Pane header onto `TranscriberPaneHeader` |
+| `transcriber-app/native/sources/native-app/activity-list-layout.swift` | Modify | Notice onto `TranscriberNotice` |
+| `transcriber-app/native/sources/native-app/people-view.swift` | Modify | Error notice onto `TranscriberNotice` |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -121,8 +121,8 @@ REQ ids run in one sequence across the P0 and P1 tables.
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-001 | One pane header | `rg -n 'struct (ModelsPaneHeader|PeoplePaneHeader)' transcriber-app/native/transcriber-native/sources/transcriber-native-app` prints nothing |
-| REQ-002 | One notice model | `rg -n 'struct (ActivityNoticeView|ModelsUpdateNotice|PeopleErrorNotice)' transcriber-app/native/transcriber-native/sources/transcriber-native-app` prints nothing |
+| REQ-001 | One pane header | `rg -n 'struct (ModelsPaneHeader|PeoplePaneHeader)' transcriber-app/native/sources/native-app` prints nothing |
+| REQ-002 | One notice model | `rg -n 'struct (ActivityNoticeView|ModelsUpdateNotice|PeopleErrorNotice)' transcriber-app/native/sources/native-app` prints nothing |
 | REQ-003 | Custom rows accounted for | Each of the 14 custom row structs either uses `TranscriberListRow` or is listed in the row doc page with the reason it stays custom |
 
 ### P1 - Required (complete OR user-approved deferral)

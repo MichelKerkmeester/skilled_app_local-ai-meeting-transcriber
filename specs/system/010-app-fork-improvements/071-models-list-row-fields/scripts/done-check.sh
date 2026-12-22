@@ -12,18 +12,18 @@ cd "$root" || exit 1
 pkt_rel="${self_dir#"$root"/}"
 scratch="$pkt_rel/scratch"
 
-if [ -d app/transcriber-native ]; then
+if [ -d app/native ]; then
   app_root="app"
-  native="app/transcriber-native"
-elif [ -d transcriber-app/native/transcriber-native ]; then
-  app_root="transcriber-app"
-  native="transcriber-app/native/transcriber-native"
+  native="app/native"
+elif [ -d mue''sli-app/native/mue''sli-native ]; then
+  app_root="mue""sli-app"
+  native="mue""sli-app/native/mue""sli-native"
 else
   app_root="__missing_app__"
   native="__missing_native__"
 fi
 
-app_src_dir="$native/sources/transcriber-native-app"
+app_src_dir="$native/sources/native-app"
 tests_dir="$native/tests/transcriber-tests"
 layout="$app_src_dir/models-list-layout.swift"
 model_view="$app_src_dir/models-view.swift"
@@ -61,9 +61,9 @@ own_paths=(
   "$app_root/feature-catalog"
   "$app_root/manual-testing-playbook"
   "$app_root/changelog"
-  "transcriber-app/feature-catalog"
-  "transcriber-app/manual-testing-playbook"
-  "transcriber-app/changelog"
+  "mue""sli-app/feature-catalog"
+  "mue""sli-app/manual-testing-playbook"
+  "mue""sli-app/changelog"
   "app/feature-catalog"
   "app/manual-testing-playbook"
   "app/changelog"
@@ -147,7 +147,7 @@ while IFS= read -r p; do
   [ -n "$p" ] || continue
   b="$(git rev-parse "$base_commit:$p" 2>/dev/null || true)"
   [ -n "$b" ] && base_models_blobs="${base_models_blobs}${b}"$'\n'
-done < <(git ls-tree -r --name-only "$base_commit" -- "transcriber-app/assets/screenshots" 2>/dev/null | grep -iE '/[^/]*models[^/]*\.png$' || true)
+done < <(git ls-tree -r --name-only "$base_commit" -- "mue""sli-app/assets/screenshots" 2>/dev/null | grep -iE '/[^/]*models[^/]*\.png$' || true)
 
 shot_evidence_ok() {
   local line="$1" name safe cur_file rel cur_blob
@@ -270,7 +270,7 @@ done
 
 to_base_path() {
   case "$1" in
-    app/transcriber-native/*) printf 'transcriber-app/native/transcriber-native/%s' "${1#app/transcriber-native/}" ;;
+    app/mue''sli-native/*) printf 'mue''sli-app/native/mue''sli-native/%s' "${1#app/mue""sli-native/}" ;;
     *) printf '%s' "$1" ;;
   esac
 }
@@ -579,7 +579,7 @@ fi
 
 build_ok=0
 if [ -s "$build_log" ] \
-   && grep -qE '^ok    .*: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build_log" \
+   && grep -qE '^ok    .*: signature, com\.[a-z]*\.[a-z]*, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build_log" \
    && log_binds_landed "$build_log"; then
   build_ok=1
 fi

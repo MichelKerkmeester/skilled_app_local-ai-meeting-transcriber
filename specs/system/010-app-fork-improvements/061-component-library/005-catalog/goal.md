@@ -55,9 +55,9 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] Every interactive component gallery shows rest, hover, pressed, focused and disabled states, plus selected where it applies.
-- [x] Removing one gallery shot or one doc page makes `swift test --filter DesignSystemCatalogTests` in `transcriber-app/native/transcriber-native` fail.
+- [x] Removing one gallery shot or one doc page makes `swift test --filter DesignSystemCatalogTests` in `transcriber-app/native` fail.
 - [x] `transcriber-app/assets/screenshots/components/index.md` shows every component gallery grouped by tier and its link checker passes.
-- [x] `rg -n TranscriberForcedInteractionState transcriber-app/native/transcriber-native/sources/transcriber-native-app` shows only design-system chrome and the debug screen.
+- [x] `rg -n TranscriberForcedInteractionState transcriber-app/native/sources/native-app` shows only design-system chrome and the debug screen.
 - [x] The component picture count rises from 27 to one per component, `swift test` exits 0, and the screenshot diff is reviewed and approved.
 <!-- /ANCHOR:completion -->
 

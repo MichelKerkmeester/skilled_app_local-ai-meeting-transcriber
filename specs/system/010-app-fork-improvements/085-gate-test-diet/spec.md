@@ -112,12 +112,12 @@ Baseline at HEAD 5056175: 213 filters, 2,321 tests in 213 suites.
 - Parallel `--num-workers` process splitting. The report recommends against it before proposals 2.1 to 2.3 land.
 - Filter splitting for speed and measuring the AIElementsSwift package time. Not in this phase.
 - A full per-test redundancy pass over all 2,321 gate tests. The report did not assess it.
-- The kept-on-purpose checks: `ui-polish-convention-tests.swift`, `transcriber-neutral-accent-tests.swift`, `fork-query-plan-tests.swift`, and the exclusivity scan and UI-to-catalog completeness check at `computer-use-settings-tests.swift:902, 990`.
+- The kept-on-purpose checks: `ui-polish-convention-tests.swift`, `neutral-accent-tests.swift`, `fork-query-plan-tests.swift`, and the exclusivity scan and UI-to-catalog completeness check at `computer-use-settings-tests.swift:902, 990`.
 - Any change to the meeting library, its database or the operator's settings.
 
 ### Files to Change
 
-Path note: `S` is `transcriber-app/native/transcriber-native/sources/transcriber-native-app/`, `C` is `transcriber-app/native/transcriber-native/sources/transcriber-cli/` and `T` is `transcriber-app/native/transcriber-native/tests/transcriber-tests/`.
+Path note: `S` is `transcriber-app/native/sources/native-app/`, `C` is `transcriber-app/native/sources/transcriber-cli/` and `T` is `transcriber-app/native/tests/transcriber-tests/`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
@@ -135,7 +135,7 @@ Path note: `S` is `transcriber-app/native/transcriber-native/sources/transcriber
 | `T/meeting-recording-writer-tests.swift` | Modify | Proposal 8 replaces the source-order check at line 107 |
 | `T/feedback-capture-transcript-tests.swift` | Modify | Proposal 8 drops `resultLogs.count == 8` at line 785 and keeps the `allSatisfy` guard |
 | `T/update-failure-guidance-tests.swift` | Modify | Proposal 8 folds the five `...Source()` helpers at lines 258-320 into one `source(_ file:)` |
-| `T/models-tests.swift`, `T/transcriber-zoom-tests.swift` | Modify | Proposal 8 removes only raw value literal checks that are not persisted or cross-process contracts |
+| `T/models-tests.swift`, `T/zoom-tests.swift` | Modify | Proposal 8 removes only raw value literal checks that are not persisted or cross-process contracts |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -171,7 +171,7 @@ Path note: `S` is `transcriber-app/native/transcriber-native/sources/transcriber
 | `sessionRetainsCleanedMicAndFlushesBeforeFinalization` at `T/meeting-recording-writer-tests.swift:107` | Raw mic reaches the recording, or pause and stop finalize before the cleaned stream flushes | New behavioral test on a fake writer, or the existing test right after it, `recording mixes delayed cleaned mic and retains partial AEC frames across pause and stop` at `T/meeting-recording-writer-tests.swift:130`, after it is read and confirmed to cover the order |
 | `resultLogs.count == 8` at `T/feedback-capture-transcript-tests.swift:785` | Transcript text appears in result logs | The same test `transcriptionResultLogsDoNotIncludeText` keeps its `allSatisfy` guard |
 | Five `...Source()` helpers at `T/update-failure-guidance-tests.swift:258-320` | A shipped update-failure bug returns | One `source(_ file:)` helper keeps the shipped-bug guard tests, among them `Sparkle focus handling activates without manually ordering app windows` and `Sparkle delegate cannot leave the About UI checking forever` |
-| Raw value literals at `T/models-tests.swift:3934-3937`, `T/dictionary-external-change-tests.swift:77` and `T/transcriber-zoom-tests.swift:54` | A persisted or cross-process raw value changes without notice | Keep every value that is a persisted or cross-process contract. The notice name at `T/dictionary-external-change-tests.swift:77` stays under `noticeIsPostedForImmediateDelivery`. Delete only values that are not contracts and record each decision in `implementation-summary.md` |
+| Raw value literals at `T/models-tests.swift:3934-3937`, `T/dictionary-external-change-tests.swift:77` and `T/zoom-tests.swift:54` | A persisted or cross-process raw value changes without notice | Keep every value that is a persisted or cross-process contract. The notice name at `T/dictionary-external-change-tests.swift:77` stays under `noticeIsPostedForImmediateDelivery`. Delete only values that are not contracts and record each decision in `implementation-summary.md` |
 <!-- /ANCHOR:requirements -->
 
 ---

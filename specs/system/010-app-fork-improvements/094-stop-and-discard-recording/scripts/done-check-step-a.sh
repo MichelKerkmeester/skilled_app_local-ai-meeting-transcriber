@@ -28,10 +28,10 @@ SCRATCH="$PKT/scratch"
 BASE_COMMIT="35f430ca"
 MIN_TESTS=2928
 RENDER_COUNT=207
-SRC="app/transcriber-native/sources/transcriber-native-app"
-TESTS="app/transcriber-native/tests/transcriber-tests"
+SRC="app/native/sources/native-app"
+TESTS="app/native/tests/transcriber-tests"
 DISCARD="$SRC/meeting-discard.swift"
-CONTROLLER="$SRC/transcriber-controller.swift"
+CONTROLLER="$SRC/controller.swift"
 SESSION="$SRC/meeting-session.swift"
 NEW_TESTS="$TESTS/meeting-discard-tests.swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
@@ -108,7 +108,7 @@ if [ -n "$CODE" ]; then
   leg=1
   has "$CODE" "$CONTROLLER" 'actions: .discard(sheet)' || leg=0
   has "$CODE" "$CONTROLLER" 'actions: .stop' || leg=0
-  controller="$(blob "$CODE" "$CONTROLLER")$(blob "$CODE" "$SRC/transcriber-recording-confirmation.swift")"
+  controller="$(blob "$CODE" "$CONTROLLER")$(blob "$CODE" "$SRC/recording-confirmation.swift")"
   for want in 'buttons.first?.keyEquivalent = "\r"' 'buttons.last?.keyEquivalent = "\u{8}"' \
               "buttons.last?.keyEquivalentModifierMask = [.command]" "buttons.last?.hasDestructiveAction = true" \
               "let discard = alert.addButton(withTitle: StopRecordingWarning.discardTitle)" \
@@ -145,8 +145,8 @@ if [ -n "$CODE" ]; then
   leg=1
   has "$CODE" app/design-system/README.md "### Stop and discard and the destructive group" || leg=0
   has "$CODE" app/design-system/README.md "destructive modal, a warning, a title that names the object" || leg=0
-  has "$CODE" app/design-system/transcriber-design-system.html '<h3 id="stop-and-discard">Stop and Discard</h3>' || leg=0
-  has "$CODE" app/design-system/transcriber-design-system.html "<tr><td>Stop and Discard Recording&hellip;</td>" || leg=0
+  has "$CODE" app/design-system/design-system.html '<h3 id="stop-and-discard">Stop and Discard</h3>' || leg=0
+  has "$CODE" app/design-system/design-system.html "<tr><td>Stop and Discard Recording&hellip;</td>" || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Destructive confirmation, as stop and discard" || leg=0
   # The additions add no color: the role map is unchanged from the base.
   [ "$(blob "$BASE_COMMIT" app/design-system/styles/mapping.md | sed -n '/role-map:start/,/role-map:end/p')" \
@@ -196,7 +196,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/transcriber-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 8. Build log.

@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 39: dark-only-raycast"
-description: "transcriber keeps only its Dark appearance, removes Light, Follow System and Ultra Dark with their setting, config keys, branches and references, and makes Dark follow the Raycast Style Reference beyond its colors."
+description: "Skilled Transcriber keeps only its Dark appearance, removes Light, Follow System and Ultra Dark with their setting, config keys, branches and references, and makes Dark follow the Raycast Style Reference beyond its colors."
 trigger_phrases:
   - "dark only raycast"
   - "phase 39 dark only"
@@ -37,7 +37,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the appearance modes, their setting, config keys and theme branches in the native app; the theme values, shared control shapes and depth that the Raycast reference governs; the tests that pin them; the design-system folder, reference page and rules; the catalog, playbook, fork records, schema note and history; and the screenshot set. Nothing is committed on main, pushed or installed, and Transcriber is not quit or launched.
+**Scope Boundary**: the appearance modes, their setting, config keys and theme branches in the native app; the theme values, shared control shapes and depth that the Raycast reference governs; the tests that pin them; the design-system folder, reference page and rules; the catalog, playbook, fork records, schema note and history; and the screenshot set. Nothing is committed on main, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main at `c0cfee8` (the installed build is `238dac2`, the same app code).
@@ -53,7 +53,7 @@ contextType: "general"
 The operator asked to "delete all modes except dark mode" and to "make sure dark mode is designed with raycast design md". The app still carries three other modes with their picker, settings values, branches and two style references, and the earlier restyle took only Raycast's colors: secondary and tertiary text sit about 1.2:1 apart, and the shapes, borders and depth do not follow the reference.
 
 ### Purpose
-Leave one Dark appearance, keep old configs loading as Dark, and make Dark follow the Raycast reference wherever it maps onto transcriber's shared components, with each Raycast rule recorded as applied, adapted or not applied.
+Leave one Dark appearance, keep old configs loading as Dark, and make Dark follow the Raycast reference wherever it maps onto Skilled Transcriber's shared components, with each Raycast rule recorded as applied, adapted or not applied.
 <!-- /ANCHOR:problem -->
 
 <!-- ANCHOR:measured-behavior -->
@@ -78,7 +78,7 @@ At `c0cfee8` Dark text is `#E6E6E6`, `#9C9C9D` and `#8C8D8D`: the secondary and 
 ### In Scope
 - Remove Light, Follow System and Ultra Dark: `AppAppearanceMode`, the `appearance` setting and its pickers, the three `AppConfig` keys, the Ultra Dark flag, every Light and Ultra Dark token and branch, the Granola and Warp folders, and their screenshot folders.
 - An old config naming any removed mode loads as Dark with every other setting kept.
-- Apply the Raycast reference to colors, text hierarchy, borders, radii, depth, badges, fields, cards and title weight, within transcriber's rules; record a rule ledger in `mapping.md`.
+- Apply the Raycast reference to colors, text hierarchy, borders, radii, depth, badges, fields, cards and title weight, within Skilled Transcriber's rules; record a rule ledger in `mapping.md`.
 - Tests first, mutants, gate twice, build, checkers, screenshot redraw and review, records.
 
 ### Out of Scope
@@ -90,10 +90,10 @@ At `c0cfee8` Dark text is `#E6E6E6`, `#9C9C9D` and `#8C8D8D`: the secondary and 
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-theme.swift`, `transcriber-accent-palette.swift` | Modify | One fixed Dark palette, Raycast values, one accent derivation |
-| `models.swift`, `transcriber-settings-definitions.swift`, `transcriber-controller.swift`, `recent-history-window-controller.swift` | Modify | Mode, setting and config keys removed; the app always takes dark |
-| `settings-view.swift`, `sidebar-view.swift`, `transcriber-setting-control.swift` | Modify | Theme row, sidebar switcher and appearance grid removed |
-| `transcriber-control-styles.swift` and seven small call sites | Modify | Raycast radii, badge, card, button highlight; Ultra Dark branches removed |
+| `theme.swift`, `accent-palette.swift` | Modify | One fixed Dark palette, Raycast values, one accent derivation |
+| `models.swift`, `settings-definitions.swift`, `controller.swift`, `recent-history-window-controller.swift` | Modify | Mode, setting and config keys removed; the app always takes dark |
+| `settings-view.swift`, `sidebar-view.swift`, `setting-control.swift` | Modify | Theme row, sidebar switcher and appearance grid removed |
+| `control-styles.swift` and seven small call sites | Modify | Raycast radii, badge, card, button highlight; Ultra Dark branches removed |
 | Tests: one new suite, eight edited Swift test files and the tests README | Create / Modify | Migration, removed options, role map, contrast, hierarchy, metrics |
 | `design-system/`, `transcriber-app/AGENTS.md`, catalog, playbook, fork records, `database-schema.md`, history, screenshots | Modify / Delete | Records and the Dark-only reference |
 <!-- /ANCHOR:scope -->

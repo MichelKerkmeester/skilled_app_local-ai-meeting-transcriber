@@ -45,7 +45,7 @@ Three commits of work and one records commit, on branch `pub` in the scrub clone
 
 ### License layout
 
-The root `LICENSE` is the Apache text from the repository's first commit. The root `NOTICE` names the product and its copyright holder and reproduces the upstream Transcriber MIT notice, the same bytes as `app/LICENSE`. `scripts/check_licenses.sh` checks both, and fails when `NOTICE` no longer holds `app/LICENSE` verbatim. The convention checker expects `Apache-2.0` on first-party sources, `MIT` on the two ported third-party files and the old values on vendored folders.
+The root `LICENSE` is the Apache text from the repository's first commit. The root `NOTICE` names the product and its copyright holder and reproduces the upstream MIT notice, the same bytes as `app/LICENSE`. `scripts/check_licenses.sh` checks both, and fails when `NOTICE` no longer holds `app/LICENSE` verbatim. The convention checker expects `Apache-2.0` on first-party sources, `MIT` on the two ported third-party files and the old values on vendored folders.
 <!-- /ANCHOR:architecture -->
 
 ---

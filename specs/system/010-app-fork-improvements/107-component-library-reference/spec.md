@@ -46,7 +46,7 @@ This is **Phase 107** of the app fork improvements specification. It started as 
 
 **Dependencies**:
 - 094 Step A landed at `9cbcaefb`, which this branch starts from.
-- The theme under `app/transcriber-native/sources/transcriber-native-app/design-system/tokens/` and the shared components named in the manifest.
+- The theme under `app/native/sources/native-app/design-system/tokens/` and the shared components named in the manifest.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -64,8 +64,8 @@ Give the design system a reference base and one adopted architecture (done in th
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-At 9cbcaefb, app/transcriber-native/sources/transcriber-native-app/:
-  shared Transcriber views and styles (not private) ...... 49 types
+At 9cbcaefb, app/native/sources/native-app/:
+  shared Skilled Transcriber views and styles (not private) ...... 49 types
   of which named at least once in design-system/README.md .. 27
   component manifest ................................ none
   token export for design tools ..................... none
@@ -81,11 +81,11 @@ Research phase: 9 repositories plus 25 Untitled UI doc files, 89M, all MIT or Ap
 
 ### In Scope
 - Research phase, delivered and kept as is: the downloads, `research/libraries.md`, `research/component-reference.md`, `research/architecture-analysis.md` and `decision.md`.
-- `app/design-system/components.json`: every current shared Transcriber component with its tier, Swift type, file, enum axes with their values, slots, parts, behaviour model and README and HTML anchors, plus the internal types the unlisted check skips with their reason.
+- `app/design-system/components.json`: every current shared Skilled Transcriber component with its tier, Swift type, file, enum axes with their values, slots, parts, behaviour model and README and HTML anchors, plus the internal types the unlisted check skips with their reason.
 - `app/design-system/component-entry-template.md`: the five headings and the rules for writing an entry, and a written **Badge** entry in `README.md`.
 - `app/design-system/tokens/tokens.json`: the Swift theme in the W3C design tokens format, as three Figma variable collections.
 - `DesignTokenExportTests`: the golden test, plus a coverage check that no palette value or theme role is left out.
-- `DesignSystemManifestTests`: well-formedness, manifest parity and unlisted Transcriber view, the last two in report mode.
+- `DesignSystemManifestTests`: well-formedness, manifest parity and unlisted Skilled Transcriber view, the last two in report mode.
 - The design-system README and HTML catalogue, the theme catalog entry, the changelog and ARCHITECTURE.md.
 
 ### Out of Scope
@@ -102,9 +102,9 @@ Research phase: 9 repositories plus 25 Untitled UI doc files, 89M, all MIT or Ap
 | `app/design-system/tokens/tokens.json` | Create | The token export |
 | `app/design-system/component-entry-template.md` | Create | The five-heading entry template |
 | `app/design-system/README.md` | Modify | Token export paragraph, Component manifest and entries section, the Badge entry |
-| `app/design-system/transcriber-design-system.html` | Modify | Component Manifest and Tokens entry with a Badge specimen |
-| `app/transcriber-native/tests/transcriber-tests/design-token-export-tests.swift` | Create | Golden and coverage tests |
-| `app/transcriber-native/tests/transcriber-tests/design-system-manifest-tests.swift` | Create | Manifest guard tests |
+| `app/design-system/design-system.html` | Modify | Component Manifest and Tokens entry with a Badge specimen |
+| `app/native/tests/transcriber-tests/design-token-export-tests.swift` | Create | Golden and coverage tests |
+| `app/native/tests/transcriber-tests/design-system-manifest-tests.swift` | Create | Manifest guard tests |
 | `scripts/fork.sh` | Modify | The two suites in `TEST_FILTERS` |
 | `app/feature-catalog/app-shell/theme.md`, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md` | Modify | Describe the contract |
 <!-- /ANCHOR:scope -->
@@ -125,7 +125,7 @@ Research phase: 9 repositories plus 25 Untitled UI doc files, 89M, all MIT or Ap
 | REQ-007 | Each manifest entry carries tier, Swift type, enum axes with values, README anchor and HTML anchor | Parity reports no missing type, part, model or axis mismatch, only missing doc entries |
 | REQ-008 | Tokens are exported from the Swift theme in the Figma variables layout and a golden test fails on drift | `DesignTokenExportTests` passes on the committed file and failed on a one-digit canary |
 | REQ-009 | The guard tests run in report mode | They print their findings and pass, and `enforced` is false |
-| REQ-010 | No component behaviour or look changes | `git diff 9cbcaefb <code> -- app/transcriber-native/sources` is empty |
+| REQ-010 | No component behaviour or look changes | `git diff 9cbcaefb <code> -- app/native/sources` is empty |
 
 ### P1 - Required (complete OR user-approved deferral)
 

@@ -42,7 +42,7 @@ contextType: "general"
 
 It does **not** draw anything. No card control, no pill control, no settings screen work beyond the definition: a designer builds those on the hook API this packet documents in `plan.md` under "UI hook for the designer". It does not touch meeting detection, the auto-stop policy, the summary prompt or the meeting chat.
 
-**Closure note (recC lane, 2026-12-18):** the engine half landed first, and the UI step built on that hook landed later in the same packet (`tasks.md` T030-T039 and the UI section of `checklist.md`, all checked). At HEAD the control exists at `app/transcriber-native/sources/transcriber-native-app/meeting-capture-mode-control.swift:182` with its static copy helpers, the Today band uses it at `meetings-today-overview.swift:590`, Command-K and Command-L at `meeting-detail-chrome.swift:36,199-200`, the live header summary at `meeting-detail-view.swift:2402,2432`, the settings definition at `transcriber-settings-definitions.swift:699`, and the catalog and playbook at `app/feature-catalog/meeting-recording/capture-mode.md` and `app/manual-testing-playbook/meeting-recording/capture-mode.md` (MUE-221).
+**Closure note (recC lane, 2026-12-18):** the engine half landed first, and the UI step built on that hook landed later in the same packet (`tasks.md` T030-T039 and the UI section of `checklist.md`, all checked). At HEAD the control exists at `app/native/sources/native-app/meeting-capture-mode-control.swift:182` with its static copy helpers, the Today band uses it at `meetings-today-overview.swift:590`, Command-K and Command-L at `meeting-detail-chrome.swift:36,199-200`, the live header summary at `meeting-detail-view.swift:2402,2432`, the settings definition at `settings-definitions.swift:699`, and the catalog and playbook at `app/feature-catalog/meeting-recording/capture-mode.md` and `app/manual-testing-playbook/meeting-recording/capture-mode.md` (MUE-221).
 
 **Dependencies**:
 
@@ -76,7 +76,7 @@ runs, with the meeting itself storing what it recorded.
 Current tree, before this change:
 
 ```
-$ grep -n "useCoreAudioTap\|CoreAudioSystemRecorder()" sources/transcriber-native-app/meeting-session.swift
+$ grep -n "useCoreAudioTap\|CoreAudioSystemRecorder()" sources/native-app/meeting-session.swift
 360:        } else if config.useCoreAudioTap {
 361:            self.systemAudioRecorder = CoreAudioSystemRecorder()
 ```
@@ -100,13 +100,13 @@ $ grep -c "capture_mode" sources/transcriber-core/dictation-store.swift
 
 - `sources/transcriber-core/meeting-capture-mode.swift`: the mode, the configured default, the segment and the trace.
 - `sources/transcriber-core/dictation-store.swift` and `storage-models.swift`: `capture_mode` and `capture_mode_segments`, the create, complete and live-update methods, the record fields.
-- `sources/transcriber-native-app/models.swift`: `meetingCaptureModeDefault`.
-- `sources/transcriber-native-app/transcriber-settings-definitions.swift`: one menu definition.
-- `sources/transcriber-native-app/meeting-capture-lifecycle.swift`: no tap for in person, and a tap toggle inside a live capture.
-- `sources/transcriber-native-app/meeting-capture-mode-choices.swift`: the per-event memory.
-- `sources/transcriber-native-app/meeting-session.swift`, `meeting-chunk-timing-tracker.swift`: the switch, the ledger, the clock skip.
-- `sources/transcriber-native-app/transcriber-controller.swift`, `app-state.swift`, `speaker-resume-labels.swift`: resolution, hook API, persistence.
-- `sources/transcriber-cli/transcriber-cli.swift`: the mode and the ledger in the JSON output.
+- `sources/native-app/models.swift`: `meetingCaptureModeDefault`.
+- `sources/native-app/settings-definitions.swift`: one menu definition.
+- `sources/native-app/meeting-capture-lifecycle.swift`: no tap for in person, and a tap toggle inside a live capture.
+- `sources/native-app/meeting-capture-mode-choices.swift`: the per-event memory.
+- `sources/native-app/meeting-session.swift`, `meeting-chunk-timing-tracker.swift`: the switch, the ledger, the clock skip.
+- `sources/native-app/controller.swift`, `app-state.swift`, `speaker-resume-labels.swift`: resolution, hook API, persistence.
+- `sources/transcriber-cli/cli.swift`: the mode and the ledger in the JSON output.
 - `tests/transcriber-tests/meeting-capture-mode-tests.swift` and three lines in `scripts/fork.sh`.
 
 **Out of scope**
@@ -140,7 +140,7 @@ $ grep -c "capture_mode" sources/transcriber-core/dictation-store.swift
 
 **Constraints**
 
-- The settings definition follows `transcriber-settings-definitions.swift`: one `menu` with stable ids and readback through `AppConfig`.
+- The settings definition follows `settings-definitions.swift`: one `menu` with stable ids and readback through `AppConfig`.
 - The store guards every write with `GlobalSearchIndex.stepSourceWrite`, like its neighbours.
 <!-- /ANCHOR:requirements -->
 

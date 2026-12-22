@@ -3,14 +3,14 @@
 // it names are gone. Kept as a record, not maintained.
 export const meta = {
   name: 'transcriber-loop-node-rotation',
-  description: 'Drive graph loop child rotations (Opus high review, Opus medium fixes) for the given Transcriber nodes until land as is',
-  whenToUse: 'Transcriber UI loop nodes whose seed is verified; args: {nodes: ["056", ...]}',
+  description: 'Drive graph loop child rotations (Opus high review, Opus medium fixes) for the given Skilled Transcriber nodes until land as is',
+  whenToUse: 'Skilled Transcriber UI loop nodes whose seed is verified; args: {nodes: ["056", ...]}',
   phases: [
     { title: 'Rotate', detail: 'per node: review then design, state-driven from loop.cjs, cap 4 rounds' },
   ],
 }
 
-const REPO = `${process.env.HOME}/MEGA/Development/AI Systems/AI Systems/Transcriber Meeting Transcriptions`
+const REPO = `${process.env.HOME}/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions`
 const LOOP = 'specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop'
 const LOOPCJS = '.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs'
 const CAP = 4
@@ -21,7 +21,7 @@ const NODES = {
   '055': { pkt: '055-raycast-dictionary-list', what: 'Dictionary as a Raycast one-line list: inline edit, threshold and tag chips (Default chip shown as approved), Command-K with filters, sort, tags, bulk actions, Select all', ref: 'approved option 2A in specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html section 2' },
   '056': { pkt: '056-raycast-models-list', what: 'Models as one grouped searchable list with a detail pane and status chips; every update that deletes files first asks; an active model with an update keeps its Active mark', ref: 'approved option 3A in specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html section 3' },
   '057': { pkt: '057-raycast-shortcuts-table', what: 'Shortcuts as one grouped table with key-cap recorder cells, conflict notes, Fixed rows, search by action or key; no default shortcut or hotkey registration changed', ref: 'approved option 4A in specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html section 4' },
-  '058': { pkt: '058-transcriber-cli-ui-inspection', what: 'transcriber-cli ui commands (windows, navigate, snapshot, tree, focus, key, click) where Transcriber draws and drives its own window, off by default, local only, snapshots private (0600) at the given path; this is tooling, so review it as code with sk-code, not as visual design', ref: 'the packet spec and the security rules above', code: true },
+  '058': { pkt: '058-transcriber-cli-ui-inspection', what: 'transcriber-cli ui commands (windows, navigate, snapshot, tree, focus, key, click) where Skilled Transcriber draws and drives its own window, off by default, local only, snapshots private (0600) at the given path; this is tooling, so review it as code with sk-code, not as visual design', ref: 'the packet spec and the security rules above', code: true },
 }
 
 const STEP = {
@@ -50,7 +50,7 @@ const NEXT = {
 }
 
 const COMMON = `Repo (nested public git repo, cwd for every command): ${REPO}. Build against current nested main (git log -1).
-Never stage or commit in the main tree, never reset --hard, never launch or quit the installed Transcriber, never capture the real screen. Renders use fixture data only; view every PNG you add. No em dashes or semicolons in prose you write; never put packet, task or spec ids in code comments.
+Never stage or commit in the main tree, never reset --hard, never launch or quit the installed Skilled Transcriber, never capture the real screen. Renders use fixture data only; view every PNG you add. No em dashes or semicolons in prose you write; never put packet, task or spec ids in code comments.
 Nested main moves while nodes land: git -C <repo> rev-parse --short main is the truth when you write a patch. gate.sh serializes gates machine-wide with a lock, so a gate may wait before it starts: run gates in the background and wait for them. Run builds and renders with nice -n 10.
 Loop runner: node ${LOOPCJS} (from the repo root). Gate runner: bash ${LOOP}/scripts/gate.sh <clone> <log> <cache>; for a run that fails only in timing suites: bash ${LOOP}/scripts/gate.sh --rerun <clone> <failed log> <same path with -flakes before .log> <cache>.`
 

@@ -1,11 +1,11 @@
 ---
-title: "Feature Specification: Transcriber component library and design system setup"
+title: "Feature Specification: Skilled Transcriber component library and design system setup"
 description: "Turn the app's scattered buttons, fields, pills, cards and rows into one tiered SwiftUI component library with a living catalog and convention tests, so a shared look is edited in one place and one-off look-alikes stop appearing."
 trigger_phrases:
-  - "transcriber component library"
-  - "transcriber design system setup"
+  - "Skilled Transcriber component library"
+  - "Skilled Transcriber design system setup"
   - "swiftui component catalog"
-  - "design token tiers transcriber"
+  - "design token tiers Skilled Transcriber"
 importance_tier: "important"
 contextType: "planning"
 _memory:
@@ -38,7 +38,7 @@ _memory:
 
 <!-- SPECKIT_LEVEL: 2 -->
 
-# Feature Specification: Transcriber component library and design system setup
+# Feature Specification: Skilled Transcriber component library and design system setup
 
 <!-- ANCHOR:metadata -->
 ## 1. METADATA
@@ -63,7 +63,7 @@ _memory:
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-The Transcriber fork already has a token file (`transcriber-theme.swift`) and a shared style layer (`transcriber-control-styles.swift`, `transcriber-list-components.swift`, `transcriber-search-bar.swift` and a few more), but most screens draw around it. An audit of the 70 main-window screen and layout files (91 files declare a View or ViewModifier; the theme, shared style files and exempt surfaces are removed) found 1,299 raw layout and type literals: 415 fixed font sizes, 75 corner-radius literals, 335 padding literals, 444 stack-spacing literals and 30 raw color expressions. The 16 distinct font sizes stand against 9 named sizes; 12 distinct radii against 4 tokens. 58 hand-drawn `.buttonStyle(.plain)` buttons remain in those files (76 app-wide), with 3 private button styles and 1 private toggle style. The shared card modifier has exactly one call site while 18 views in the same set paint their own rounded surface (28 app-wide). Changing how a badge or a card looks today means finding every look-alike by hand, and new screens keep adding more. The full counts, method and file:line offenders are in `research.md` section 2.
+The Skilled Transcriber fork already has a token file (`theme.swift`) and a shared style layer (`control-styles.swift`, `list-components.swift`, `search-bar.swift` and a few more), but most screens draw around it. An audit of the 70 main-window screen and layout files (91 files declare a View or ViewModifier; the theme, shared style files and exempt surfaces are removed) found 1,299 raw layout and type literals: 415 fixed font sizes, 75 corner-radius literals, 335 padding literals, 444 stack-spacing literals and 30 raw color expressions. The 16 distinct font sizes stand against 9 named sizes; 12 distinct radii against 4 tokens. 58 hand-drawn `.buttonStyle(.plain)` buttons remain in those files (76 app-wide), with 3 private button styles and 1 private toggle style. The shared card modifier has exactly one call site while 18 views in the same set paint their own rounded surface (28 app-wide). Changing how a badge or a card looks today means finding every look-alike by hand, and new screens keep adding more. The full counts, method and file:line offenders are in `research.md` section 2.
 
 ### Purpose
 Give the app one tiered component library (tokens, atoms, molecules, organisms) that every screen consumes, a catalog that renders every component in every state, and convention tests that stop raw values and look-alikes from coming back.
@@ -95,12 +95,12 @@ Give the app one tiered component library (tokens, atoms, molecules, organisms) 
 
 | File Path | Change Type | Phase | Description |
 |-----------|-------------|-------|-------------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-theme.swift` | Modify | 001-token-tiers | Separate primitive palette from semantic roles; add missing component tokens |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-control-styles.swift` | Modify/Split | 002-atoms | Button, field and badge styles move into one file per component |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Modify/Split | 003-molecules, 004-organisms | Rows, headers, action bar and action panel split per component |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/*-view.swift` | Modify | 002 to 006 | Screens consume shared components instead of look-alikes |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | 005-catalog | Component render sheet with forced interaction states |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/design-system-convention-tests.swift` | Create | 006-enforcement-and-migration | Raw-value and look-alike rules with a ratchet baseline |
+| `transcriber-app/native/sources/native-app/theme.swift` | Modify | 001-token-tiers | Separate primitive palette from semantic roles; add missing component tokens |
+| `transcriber-app/native/sources/native-app/control-styles.swift` | Modify/Split | 002-atoms | Button, field and badge styles move into one file per component |
+| `transcriber-app/native/sources/native-app/list-components.swift` | Modify/Split | 003-molecules, 004-organisms | Rows, headers, action bar and action panel split per component |
+| `transcriber-app/native/sources/native-app/*-view.swift` | Modify | 002 to 006 | Screens consume shared components instead of look-alikes |
+| `transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | 005-catalog | Component render sheet with forced interaction states |
+| `transcriber-app/native/tests/transcriber-tests/design-system-convention-tests.swift` | Create | 006-enforcement-and-migration | Raw-value and look-alike rules with a ratchet baseline |
 | `transcriber-app/design-system/components/*.md` | Create | 002 to 005 | One page per component |
 <!-- /ANCHOR:scope -->
 

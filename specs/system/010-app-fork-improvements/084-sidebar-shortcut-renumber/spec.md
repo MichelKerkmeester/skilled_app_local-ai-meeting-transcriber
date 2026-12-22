@@ -91,12 +91,12 @@ as the second row.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/sidebar-order.swift` | Modify | Keys from the saved order |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Modify | Pass the saved order to hints and tooltips |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/app-delegate.swift` | Modify | Rebuild View menu items on an order change |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/sidebar-layout-tests.swift` | Modify | Position and renumber tests |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/meetings-activity-tests.swift` | Modify | Command-3 now opens the third row only |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/zoom-menu-tests.swift`, `standard-menu-shortcut-tests.swift` | Modify | Dictations and Meetings keys follow the saved order |
+| `transcriber-app/native/sources/native-app/sidebar-order.swift` | Modify | Keys from the saved order |
+| `transcriber-app/native/sources/native-app/sidebar-view.swift` | Modify | Pass the saved order to hints and tooltips |
+| `transcriber-app/native/sources/native-app/app-delegate.swift` | Modify | Rebuild View menu items on an order change |
+| `transcriber-app/native/tests/transcriber-tests/sidebar-layout-tests.swift` | Modify | Position and renumber tests |
+| `transcriber-app/native/tests/transcriber-tests/meetings-activity-tests.swift` | Modify | Command-3 now opens the third row only |
+| `transcriber-app/native/tests/transcriber-tests/zoom-menu-tests.swift`, `standard-menu-shortcut-tests.swift` | Modify | Dictations and Meetings keys follow the saved order |
 | `transcriber-app/feature-catalog/`, `transcriber-app/manual-testing-playbook/`, `transcriber-app/design-system/README.md`, `transcriber-app/changelog/v0.8.6-fork.1.md` | Modify | Describe the new numbering |
 <!-- /ANCHOR:scope -->
 

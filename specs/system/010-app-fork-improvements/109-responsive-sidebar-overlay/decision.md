@@ -99,7 +99,7 @@ final class DashboardSidebarPresentation {
 
 ### 3.3 Overlay and dismiss layer
 
-`dashboard-sidebar-overlay.swift` holds `DashboardSidebarOverlay` and its metrics enum. The overlay draws the scrim, the leading panel at `sidebarWidth` with the surface and shadow, the motion transitions, the VoiceOver region wrapper and the dismiss layer. `transcriber-overlay-dismiss-layer.swift` holds `TranscriberOverlayDismissLayer`, `TranscriberOverlayDismissTrigger`, `TranscriberOverlayDismissGeometry` and the private AppKit view that performs hit testing, mouse dismissal and Escape monitoring.
+`dashboard-sidebar-overlay.swift` holds `DashboardSidebarOverlay` and its metrics enum. The overlay draws the scrim, the leading panel at `sidebarWidth` with the surface and shadow, the motion transitions, the VoiceOver region wrapper and the dismiss layer. `overlay-dismiss-layer.swift` holds `TranscriberOverlayDismissLayer`, `TranscriberOverlayDismissTrigger`, `TranscriberOverlayDismissGeometry` and the private AppKit view that performs hit testing, mouse dismissal and Escape monitoring.
 
 ### 3.4 Details kept
 
@@ -112,7 +112,7 @@ final class DashboardSidebarPresentation {
 
 ## 4. Tests
 
-New Swift Testing suites in `app/transcriber-native/tests/transcriber-tests/responsive-sidebar-tests.swift` and registered in `TEST_FILTERS`:
+New Swift Testing suites in `app/native/tests/transcriber-tests/responsive-sidebar-tests.swift` and registered in `TEST_FILTERS`:
 
 - `ResponsiveSidebarTests`: breakpoint maths in unzoomed points at 100 and 200 percent, compact start state whatever the wide choice, opening the overlay, each close path as model transitions (outside interaction, collapse button, Escape, destination chosen, window growing past the breakpoint), wide-mode memory across a compact round trip, and detail width unchanged while the overlay is open.
 - `OverlayDismissLayerTests`: the protected frame check and the trigger set default.

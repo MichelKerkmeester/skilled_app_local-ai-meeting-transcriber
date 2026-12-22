@@ -25,7 +25,7 @@ contextType: "implementation"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`CLI` is `/Applications/Transcriber.app/Contents/MacOS/transcriber-cli`. `REF` is `references/cli-capabilities.md`.
+`CLI` is `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli`. `REF` is `references/cli-capabilities.md`.
 <!-- /ANCHOR:notation -->
 
 ---

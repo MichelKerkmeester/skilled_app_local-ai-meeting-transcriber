@@ -26,7 +26,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "5562E1EE-0AAE-4166-9D8B-0EF03B7B9AD5"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Transcriber Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-05T11:31:30Z"
       locatorKind: "transcript_path"
       version: 1
@@ -127,7 +127,7 @@ Review notes left open as P2: an all function word foreign question falls back t
 
 ### Closing record (2026-12-18)
 
-Closed in the recA lane after the 2026-12-18 audit. The per-language stop word functions, the 0.6 confidence threshold, the Dutch list and all six tests are present at HEAD at `app/transcriber-native/sources/transcriber-core/meeting-chat-retrieval.swift:33`, `app/transcriber-native/sources/transcriber-core/insights-word-analyzer.swift:14`, `app/transcriber-native/tests/transcriber-tests/meeting-chat-retrieval-tests.swift:425` and `app/transcriber-native/tests/transcriber-tests/insights-tests.swift:777`. The patch file and install point C were retired on purpose by packets 076 and 078. The documented P2 notes remain design notes: the 28 word literal sits in the source and the language detection depends on the macOS recognizer.
+Closed in the recA lane after the 2026-12-18 audit. The per-language stop word functions, the 0.6 confidence threshold, the Dutch list and all six tests are present at HEAD at `app/native/sources/transcriber-core/meeting-chat-retrieval.swift:33`, `app/native/sources/transcriber-core/insights-word-analyzer.swift:14`, `app/native/tests/transcriber-tests/meeting-chat-retrieval-tests.swift:425` and `app/native/tests/transcriber-tests/insights-tests.swift:777`. The patch file and install point C were retired on purpose by packets 076 and 078. The documented P2 notes remain design notes: the 28 word literal sits in the source and the language detection depends on the macOS recognizer.
 
 Operator items: run the Dutch and English question checks in the installed Skilled Transcriber app and record the outcome. Confirm the phase commit was pushed from the working repository.
 <!-- /ANCHOR:limitations -->

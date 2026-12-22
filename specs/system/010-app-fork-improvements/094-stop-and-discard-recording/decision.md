@@ -9,7 +9,7 @@ contextType: "decision"
 ---
 # Stop and discard: decision and build plan
 
-> Design and plan only. No app source was changed. Line numbers were read on 2026-12-17 from `app/transcriber-native/sources/transcriber-native-app/` unless another root is named. The code map behind every reference is in the packet's local research notes (`research/research.md`, kept out of the published tree), and the mockups are in [`mockups/`](./mockups/index.html).
+> Design and plan only. No app source was changed. Line numbers were read on 2026-12-17 from `app/native/sources/native-app/` unless another root is named. The code map behind every reference is in the packet's local research notes (`research/research.md`, kept out of the published tree), and the mockups are in [`mockups/`](./mockups/index.html).
 
 ---
 
@@ -33,11 +33,11 @@ The app already has a working live discard, inherited from upstream. It is not i
 | Status bar menu | "Discard Meeting Recording...", at the bottom of the recording group | `status-bar-controller.swift:197` |
 | Notch and floating pill | "Discard meeting…" button | `notch-indicator-controller.swift:880-881`, `floating-indicator-controller.swift:1918` |
 
-All of them call `TranscriberController.discardMeetingWithConfirmation()` (`transcriber-controller.swift:10048`), which already skips the whole pipeline: it calls `MeetingSession.discard()` (`meeting-session.swift:850`) instead of `stop()`, so no transcript, summary, hook or export ever starts. Three defects stand in its way:
+All of them call `TranscriberController.discardMeetingWithConfirmation()` (`controller.swift:10048`), which already skips the whole pipeline: it calls `MeetingSession.discard()` (`meeting-session.swift:850`) instead of `stop()`, so no transcript, summary, hook or export ever starts. Three defects stand in its way:
 
 1. It is absent from the panel the operator uses and has no key.
-2. Its alert puts the destructive button first (`transcriber-controller.swift:10071-10073`), and the first `NSAlert` button answers Return. A stray Return discards. The 068 Stop warning was fixed for exactly this (`transcriber-controller.swift:16370-16376`: Cancel takes Return, Stop needs Command-Backspace). Discard never got the same fix.
-3. Once a plain Stop is confirmed there is no way back. The stop runs in an unretained `Task` (`transcriber-controller.swift:10489`), and `canDeleteMeeting` refuses a meeting in `.processing` (`transcriber-controller.swift:8598`). The operator waits for the full pipeline, including the summary call to the backend and the filing hook, and only then can use Delete meeting, which leaves the notes export behind.
+2. Its alert puts the destructive button first (`controller.swift:10071-10073`), and the first `NSAlert` button answers Return. A stray Return discards. The 068 Stop warning was fixed for exactly this (`controller.swift:16370-16376`: Cancel takes Return, Stop needs Command-Backspace). Discard never got the same fix.
+3. Once a plain Stop is confirmed there is no way back. The stop runs in an unretained `Task` (`controller.swift:10489`), and `canDeleteMeeting` refuses a meeting in `.processing` (`controller.swift:8598`). The operator waits for the full pipeline, including the summary call to the backend and the filing hook, and only then can use Delete meeting, which leaves the notes export behind.
 
 ---
 
@@ -126,24 +126,24 @@ enum MeetingStopPhase: Equatable {
 4. `app-delegate.swift:355-361`: retitle the Meeting menu item "Stop and Discard Recording…", set `keyEquivalent: "."` and `keyEquivalentModifierMask = [.command, .option]`. `validateMenuItem` (`:172-176`) and `meetingCommandsEnabled` (`:220-224`) already gate it on recording and on no open sheet. Extend the enable rule so the item is also enabled while a stop is before its persist gate, routing to the processing discard.
 5. `status-bar-controller.swift:187-197`: move the discard item to sit right after "Stop Meeting Recording" and retitle it "Stop and Discard Recording…". Status bar items cannot show the key reliably, so the key stays in the app menu only.
 6. `notch-indicator-controller.swift:880-881`, `:970-971` and `floating-indicator-controller.swift:1918`: change the help and accessibility text to "Stop and discard…". No behavior change.
-7. `transcriber-controller.swift` `discardMeetingWithConfirmation()` (`:10048-10076`):
+7. `controller.swift` `discardMeetingWithConfirmation()` (`:10048-10076`):
    - Message: `Stop and discard “<title>”?`. Informative text: "Recording stops now and nothing is processed: no transcript, no summary, no notes export, no filing hook. The audio and live transcript are deleted. This cannot be undone."
    - Buttons in this order: "Cancel" (Return), "Stop and discard" (`hasDestructiveAction`, Command-Backspace, `keyEquivalent = "\u{8}"` with `.command`), then "Stop and process instead". This mirrors `stopRecordingAlert(for:)` (`:16365-16378`), and the response mapping in `discardResolution(for:deleteManualNotes:)` (`:10155-10161`) moves from `.alertFirstButtonReturn` to `.alertSecondButtonReturn`, with `.alertThirdButtonReturn` calling `stopMeetingRecording()`.
    - Keep the manual-notes accessory (`makeDiscardMeetingAccessoryView`, `:10078-10101`) and relabel its checkbox "Keep my written notes as a note-only meeting", with the meaning inverted so the box is off and the default deletes the draft, as today.
    - Add an `isPresentingDiscardWarning` guard like `isPresentingStopRecordingWarning` (`:16353`), because the panel path does not pass `meetingCommandsEnabled` and two quick presses could stack sheets.
    - Add the Escape monitor `beginStopRecordingAlert` installs (`:16385-16392`) so Escape cancels on this sheet too.
-8. `today-card-action.swift` section 3 (`:140-170`): add `case discard` to `StopRecordingConfirmation`, `static let discardTitle = "Discard instead…"` to `StopRecordingWarning`, and a `discardMeetingRecording` closure to `StopRecordingWarningPresenter` that runs on `.discard`. In `transcriber-controller.swift` `stopRecordingAlert(for:)` add the third button, and in `stopWarningConfirmation(for:)` (`:16380-16382`) map `.alertThirdButtonReturn` to `.discard`. `beginStopRecordingAlert` (`:16393-16401`) presents the discard sheet on the next main-actor turn, after the Stop sheet has ended, so the two never stack.
-9. `finishDiscardMeetingRecording()` (`:10199-10208`): today it calls `meetingMonitor.resumeAfterCooldown()`, which re-arms detection after 15 seconds (`meeting-monitor.swift:488-491`) while the call is still running. When the discarded capture came from a detected call or a calendar event, call `meetingMonitor.suppress(for:)` (`meeting-monitor.swift:102`) for the rest of the event, as `joinOnly(meetingURL:endDate:)` does (`transcriber-controller.swift:10014-10016`), or the 120 second default when no end is known. The calendar key in `autoRecordedCalendarEventIDs` and `autoRecordAttemptedSuppressionID` already stop an automatic second start for the same event or detected session (`transcriber-controller.swift:5206`, `:12216`). The suppression stops the "Record this meeting?" prompt from coming back seconds after a deliberate discard.
+8. `today-card-action.swift` section 3 (`:140-170`): add `case discard` to `StopRecordingConfirmation`, `static let discardTitle = "Discard instead…"` to `StopRecordingWarning`, and a `discardMeetingRecording` closure to `StopRecordingWarningPresenter` that runs on `.discard`. In `controller.swift` `stopRecordingAlert(for:)` add the third button, and in `stopWarningConfirmation(for:)` (`:16380-16382`) map `.alertThirdButtonReturn` to `.discard`. `beginStopRecordingAlert` (`:16393-16401`) presents the discard sheet on the next main-actor turn, after the Stop sheet has ended, so the two never stack.
+9. `finishDiscardMeetingRecording()` (`:10199-10208`): today it calls `meetingMonitor.resumeAfterCooldown()`, which re-arms detection after 15 seconds (`meeting-monitor.swift:488-491`) while the call is still running. When the discarded capture came from a detected call or a calendar event, call `meetingMonitor.suppress(for:)` (`meeting-monitor.swift:102`) for the rest of the event, as `joinOnly(meetingURL:endDate:)` does (`controller.swift:10014-10016`), or the 120 second default when no end is known. The calendar key in `autoRecordedCalendarEventIDs` and `autoRecordAttemptedSuppressionID` already stop an automatic second start for the same event or detected session (`controller.swift:5206`, `:12216`). The suppression stops the "Record this meeting?" prompt from coming back seconds after a deliberate discard.
 
 **Mistaken-Stop discard (processing already started)**
 
-10. `transcriber-controller.swift` `stopMeetingRecording(...)` (`:10439-10643`): keep the stop task and its phase per meeting.
+10. `controller.swift` `stopMeetingRecording(...)` (`:10439-10643`): keep the stop task and its phase per meeting.
     - Add `private var meetingStopsInFlight: [Int64: MeetingStopInFlight]`, where `MeetingStopInFlight` holds the `Task`, the `processingID` and a `MeetingStopPhase`.
     - Store the task created at `:10489` under `liveMeetingID`, phase `.processing(.stoppingCapture)`. The `onProgress` closure at `:10466-10476` also updates the phase stage.
     - Before the persist step at `:10565`, inside the same `MainActor.run` that persists, check the phase: if `.discardRequested`, throw `MeetingLifecycleError.discardedDuringProcessing` instead of persisting. Otherwise set `.committed` and persist. Because the check and the commit run in one main-actor turn, a discard can never land between them.
     - In the final `MainActor.run` (`:10614-10641`), remove the entry.
 11. `meeting-session.swift`: add `var shouldAbandonStop: (() async -> Bool)?` beside `summaryLeftToCaller` (`:328`). In `stop(template:onRecordingReady:)` (`:903`), check it and throw `MeetingLifecycleError.discardedDuringProcessing` at four gates: before `onRecordingReady` (`:988`, so the retained audio is never saved), before diarization (`:1086`), before title generation (`:1180`), and before the summary call (`:1208-1226`). The summary gate is the one that matters most: it is the only step that sends meeting content to the outside backend. On a throw, the session's existing `defer` blocks already delete the streaming mic file and the diarization temp file.
-12. New `transcriber-controller.swift` entry `discardProcessingMeetingWithConfirmation(id:)`: the same sheet as 7, titled "Discard “<title>” and stop processing?", saying "Processing stops before notes are saved. The audio and transcript are deleted." On confirm, set the phase to `.discardRequested` and also `task.cancel()`, so any `Task.isCancelled` check in the summary client stops early. If the phase is already `.committed`, show nothing and let the row turn into Delete meeting.
+12. New `controller.swift` entry `discardProcessingMeetingWithConfirmation(id:)`: the same sheet as 7, titled "Discard “<title>” and stop processing?", saying "Processing stops before notes are saved. The audio and transcript are deleted." On confirm, set the phase to `.discardRequested` and also `task.cancel()`, so any `Task.isCancelled` check in the summary client stops early. If the phase is already `.committed`, show nothing and let the row turn into Delete meeting.
 13. Catch branch of the stop task (`:10589-10612`): when the error is `.discardedDuringProcessing`, do not record a diagnostic incident and do not show an error alert. Call a new `resolveProcessingMeetingAfterDiscard(id:earlyRecordingPath:resolution:)` instead of `resolveLiveMeetingAfterStopFailure` (`:10307`). It:
     - deletes the early saved recording if `onRecordingReady` already ran (`earlyRecordingSave?.path`), its recovery reference (`MeetingRecordingRecoveryReference.url(for:)`, used at `:10577`) and its waveform cache (through `deleteSavedMeetingRecording(at:)`, `:11310`).
     - deletes the screen clips through `visualMemory.discardSession(_:)` (`visual-memory-controller.swift:435`), because `visualMemory.stopRecording()` at `:10504` already ran.
@@ -178,7 +178,7 @@ Nothing goes to the macOS Trash. This matches Delete meeting today, which remove
 
 ### 4.6 Tests to add
 
-All in `app/transcriber-native/tests/transcriber-tests/`, Swift Testing, pure values where possible.
+All in `app/native/tests/transcriber-tests/`, Swift Testing, pure values where possible.
 
 1. `meetings-list-layout-tests.swift`
    - The live meeting actions include `"discard"` directly after `"stop"`, destructive, menu-owned, with `MeetingsBottomEdge.discardShortcut`.
@@ -242,11 +242,11 @@ Rules and their HIG basis (Human Interface Guidelines, Menus):
 
 ### 5.2 Native or custom: the finding
 
-- **The status bar menu is a native `NSMenu`.** `status-bar-controller.swift:48` holds `private let menu = NSMenu()`, `rebuildMenu()` (`:171`) fills it with plain `NSMenuItem`s, and `build()` sets `statusItem.menu = menu` (`:127`). There is no custom panel. It is dark because `applyAppThemeAppearance()` (`transcriber-controller.swift:2441-2448`) sets `NSApp.appearance` to `.darkAqua`.
+- **The status bar menu is a native `NSMenu`.** `status-bar-controller.swift:48` holds `private let menu = NSMenu()`, `rebuildMenu()` (`:171`) fills it with plain `NSMenuItem`s, and `build()` sets `statusItem.menu = menu` (`:127`). There is no custom panel. It is dark because `applyAppThemeAppearance()` (`controller.swift:2441-2448`) sets `NSApp.appearance` to `.darkAqua`.
 - **The app Meeting menu is a native `NSMenu`** in the main menu (`app-delegate.swift:346-364`).
-- **Both confirmation sheets are native `NSAlert`s** (`discardMeetingWithConfirmation`, `transcriber-controller.swift:10048`, and `stopRecordingAlert(for:)`, `:16365`). The app's own reference render of the Stop warning (`app/assets/screenshots/components/dark/today-card-stop-warning.png`) shows the AppKit layout.
+- **Both confirmation sheets are native `NSAlert`s** (`discardMeetingWithConfirmation`, `controller.swift:10048`, and `stopRecordingAlert(for:)`, `:16365`). The app's own reference render of the Stop warning (`app/assets/screenshots/components/dark/today-card-stop-warning.png`) shows the AppKit layout.
 - **The notch and the floating pill are custom panels** (SwiftUI in `notch-indicator-controller.swift`, AppKit in `floating-indicator-controller.swift`). Neither has a menu: each is a pair of icon buttons, with Discard (x) on the left and Stop on the right.
-- **The two actions panels are custom SwiftUI** (`TranscriberActionPanel`, `transcriber-list-components.swift:809`) and already draw in design-system tokens.
+- **The two actions panels are custom SwiftUI** (`TranscriberActionPanel`, `list-components.swift:809`) and already draw in design-system tokens.
 
 What round one got wrong in its frame 4: it drew one menu that mixed the status bar menu and the Meeting menu, showed key equivalents the status menu does not have, and drew the confirmation sheet with custom buttons and key caps that `NSAlert` never draws. The blue highlight is real, but it is the person's system accent colour, not the app's. The app has no accent colour asset (no `NSAccentColorName`, no `.xcassets`), and a Mist accent would fail contrast under the white text macOS draws on a highlighted row.
 
@@ -328,7 +328,7 @@ Three findings change earlier rounds:
    - It cannot control the highlight colour, which is the person's system accent. It also cannot control row metrics, material or shadow.
    - Inter is not forced onto native menus through `NSMenu.font`, because the system would still draw keys and checkmarks in SF.
 4. **Design-system docs.**
-   - A Menus subsection goes into `README.md` and a Menu panel entry into `transcriber-design-system.html`.
+   - A Menus subsection goes into `README.md` and a Menu panel entry into `design-system.html`.
    - The shadow row of `styles/mapping.md` is corrected.
    - The stale Status Bar Menu table in the HTML is rewritten.
 

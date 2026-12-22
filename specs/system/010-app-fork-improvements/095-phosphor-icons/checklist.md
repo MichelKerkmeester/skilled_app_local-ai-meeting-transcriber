@@ -23,7 +23,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 
 ## Translation and renderers
 
-- [x] CHK-007 The 255-row SF to Phosphor table is generated from `mapping.tsv` by `scripts/generate_translation.py`. Stored template icons, chat skill icons and `menu_bar_icon` translate on read with an SF fallback and stored data is never rewritten. The menu bar choices stay 18 point template images. Met: `PhosphorIconTests`, `transcriber-glyph-translation.swift`, `TranscriberGlyphImage`, done-check leg 3.
+- [x] CHK-007 The 255-row SF to Phosphor table is generated from `mapping.tsv` by `scripts/generate_translation.py`. Stored template icons, chat skill icons and `menu_bar_icon` translate on read with an SF fallback and stored data is never rewritten. The menu bar choices stay 18 point template images. Met: `PhosphorIconTests`, `glyph-translation.swift`, `TranscriberGlyphImage`, done-check leg 3.
 - [x] CHK-008 The 17 weak matches compose the nearest Phosphor glyph with a badge that keeps the meaning. Met: `PhosphorIconTests.weakMatchesComposeBadges`, `mapping.tsv` notes, done-check leg 3.
 - [x] CHK-009 The shared renderers route through the translator: `TranscriberAction.symbol`, `TranscriberEmptyState(symbol:)`, `TranscriberTheme.menuLabelSymbol`, the sidebar row helpers, `TranscriberBadge` and `TranscriberListRow`. Met: done-check leg 4.
 - [x] CHK-010 Every changeable glyph on the main window screens, the chat surfaces, the AppKit and floating surfaces and the 088 to 093 pages draws a Phosphor glyph. The custom marks (Vidshot, Time Turner, Quill) and the system-owned art stay. Met: convention guard, done-check leg 4 and leg 6.
@@ -33,7 +33,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 ## Design system and docs
 
 - [x] CHK-013 The design system registers Icon (Tier 1, `weight` and `badge` axes) and Stored icon (Tier 1) in `components.json`, with README entries under the five headings naming Phosphor Icons 2.1.1 and Untitled UI leading-icon slots, and `TranscriberGlyphImage` as an internal helper. Met: done-check leg 5.
-- [x] CHK-014 `transcriber-design-system.html` has the Icons section generated from `mapping.tsv` plus the `#icon` and `#stored-icon` entries, the README has the Icons section, `mapping.md` has the ledger and glyph token rows and `tokens.json` has the four glyph sizes. Met: done-check leg 5.
+- [x] CHK-014 `design-system.html` has the Icons section generated from `mapping.tsv` plus the `#icon` and `#stored-icon` entries, the README has the Icons section, `mapping.md` has the ledger and glyph token rows and `tokens.json` has the four glyph sizes. Met: done-check leg 5.
 - [x] CHK-015 Catalog entry `app-shell/phosphor-icons.md`, root catalog section and fork table row, `app/fork/features.tsv` row, playbook MUE-279, the pending changelog, README and ARCHITECTURE describe the Phosphor icons. Met: done-check leg 7.
 
 ## Build and verification

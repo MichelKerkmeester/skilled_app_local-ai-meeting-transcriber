@@ -1,9 +1,9 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/030-agent-terminal",
-  "description": "Transcriber Agent terminal: an embedded agent terminal screen beside the meeting chat, starting with a proof that the Transcriber skill loads in claude, opencod",
+  "description": "Skilled Transcriber Agent terminal: an embedded agent terminal screen beside the meeting chat, starting with a proof that the Skilled Transcriber skill loads in claude, opencod",
   "keywords": [
-    "transcriber",
+    "Skilled Transcriber",
     "agent",
     "terminal",
     "embedded",
@@ -23,7 +23,7 @@
   "folderSlug": "agent-terminal",
   "parentChain": [
     "personal",
-    "transcriber",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 4,

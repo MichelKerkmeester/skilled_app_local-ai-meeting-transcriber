@@ -100,7 +100,7 @@ The names and the wording below are binding.
 - **References in the tree.** The diff of the work copy's `references` commit is applied with `git apply --directory=transcriber-app`, not staged. `same_tree` prints `tree-ok`, and `git ls-files transcriber-app | sed 's#^transcriber-app/##' | grep -v '^fork/' | sort | diff - <(git -C "$A" ls-files | sort)` prints nothing, which compares the names by exact case.
 - **Proof.** `python3 -I "$K/logic_diff.py" --repo "$A" --base HEAD~2 --head HEAD --renames "$K/renames.json" | tail -n 1` prints a line that starts with `logic_changes=0`. `delta_check | tail -n 1` prints `delta=same`, because the delta file holds upstream paths and the tool reads the map. `python3 -I "$K/kebab_names.py" dangling transcriber-app | tail -n 1` prints the count recorded in Setup.
 - **Two commits.** The commit task commits the staged moves first, with nothing else in the commit, and the reference changes second. Both ids go into `scratch/commit.txt`, the second on the last line. Commit 1 does not build on its own, and the README change table says so.
-- **Exclusion list.** The two file lines become `native/AIElementsSwift/Sources/AIElementsSwift/ai-icon.swift` and `native/TranscriberNative/Sources/TranscriberNativeApp/whisper-preview-segment-seeker.swift`. The generator script that writes the icon file gets the new output name in the reference rewrite.
+- **Exclusion list.** The two file lines become `native/AIElementsSwift/Sources/AIElementsSwift/ai-icon.swift` and `native/TranscriberNative/Sources/TranscriberApp/whisper-preview-segment-seeker.swift`. The generator script that writes the icon file gets the new output name in the reference rewrite.
 - **Rollback.** Before the commits: `git restore --staged --worktree -- transcriber-app` puts every file back under its old name. After the commits: on the operator's go-ahead `git revert --no-edit` of commit 2 and then of commit 1, then the gate and the build. Comment phases that landed later are reverted first.
 - **No install.** The phase ends at the staged build.
 - **Vendored and generated Swift files are renamed too.** The operator confirmed it on 2026-12-06: `Rename them as well`. Their names go to kebab-case like every other Swift file and their content stays untouched. The rename commit proves it for all files at once, since every line of it is `R100`.
@@ -234,7 +234,7 @@ The gate is `gate "$(gate_list)"`. A missed reference in the manifest or in Swif
 |------------|------|--------|-------------------|
 | Phase 013 `kebab_names.py` and phase 014 source-tree model | Internal | Planned | The phase cannot start |
 | `vibe` 3.2.1 with the sign-in key and `opencode` 2 with the opencode-go login | External | Green on 2026-12-06 | The slices of that executor move to the other one |
-| Network access to `github.com/Transcriber-HQ/transcriber` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
+| Network access to `github.com/the upstream project` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
 
 <!-- /ANCHOR:dependencies -->

@@ -59,7 +59,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-004 | REQ-004 | Given 12 English questions of one to ten words, among them `can we get the budget for all teams`, `budget status` and `roadmap`, When tokens are built with and without prior questions, Then they equal the output of a copy of today's expression in content and order | Test `englishQuestionTokensAreUnchanged` in `$T/MeetingChatRetrievalTests.swift` | Met | - |
 | AC-005 | REQ-005 | Given the language code `de`, When the stop words are built, Then they hold `der`, `die` and `und`, and for `en`, no code or the unknown code `xx` they equal the 28 base words exactly | Test `questionStopWordsFollowDetectedLanguage` | Met | - |
 | AC-006 | REQ-006 | Given a Dutch question with `de`, `het` and `een`, When tokens are built, Then those three are removed | Test `dutchQuestionStopWordsAreRemoved` and `grep -c '\.dutch' $S/TranscriberCore/InsightsWordAnalyzer.swift` prints 1 | Met | - |
-| AC-007 | REQ-007 | Given the chat view source, When the partial coverage wording is found, Then `tasks.md` quotes it | `rg -n 'isPartialRecap' $S/TranscriberNativeApp` output is quoted in `scratch/baseline.txt` | Superseded | ADR-001 |
+| AC-007 | REQ-007 | Given the chat view source, When the partial coverage wording is found, Then `tasks.md` quotes it | `rg -n 'isPartialRecap' $S/TranscriberApp` output is quoted in `scratch/baseline.txt` | Superseded | ADR-001 |
 
 ### Status values
 

@@ -24,7 +24,7 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/transcriber-native`, targets `TranscriberCore` and `TranscriberNativeApp` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice by `~/transcriber-recovery/q061-work/bin/gate.sh` |
 | **Clone** | Planning on branch `design-009` from `bb70798c`. The build lane branches after 011 to 008 land and records its start head in `scratch/baseline.txt` |
 | **Design source** | `builds/audit-chat` six approved boards, `AUDIT.md` and `DESIGN-NOTES.md` |
@@ -86,10 +86,10 @@ The chat window is built from `MeetingChatView` and the shared chrome in `chat-p
 ## FIX ADDENDUM: AFFECTED SURFACES
 
 - **Chat window and chrome:** `meeting-chat-view.swift`, `meeting-chat-response-view.swift`, `chat-popover-chrome.swift`, `chat-popover-metrics.swift`, `chat-index-layout.swift`, `chat-window-controller.swift`, `meeting-chat-draft-view.swift`.
-- **Chat settings and model selection:** `chat-settings-inspector.swift`, `chat-model-picker.swift`, `chat-model-catalog.swift`, `transcriber-side-panel.swift`.
-- **Chat skills:** `chat-skills-menu.swift`, `chat-skills-manager-view.swift`, `transcriber-action-panel.swift`, `transcriber-list-row.swift`, `transcriber-stepped-slider.swift`, `transcriber-segmented-control.swift`.
+- **Chat settings and model selection:** `chat-settings-inspector.swift`, `chat-model-picker.swift`, `chat-model-catalog.swift`, `side-panel.swift`.
+- **Chat skills:** `chat-skills-menu.swift`, `chat-skills-manager-view.swift`, `action-panel.swift`, `list-row.swift`, `stepped-slider.swift`, `segmented-control.swift`.
 - **Terminal:** `agent-terminal-screen.swift`, `agent-terminal-start-policy.swift`, `agent-terminal-view.swift` only if the shell view needs the path or focus rule.
-- **Design system:** `design-system/tokens/transcriber-theme.swift`, `transcriber-palette.swift` only if a named role needs a new primitive, `app/design-system/tokens/tokens.json`, `app/design-system/components.json`, the A1 component folder README pages `app/design-system/components/<name>/README.md` for list-row, side-panel, action-panel, stepped-slider and segmented-control, `app/design-system/README.md`, `app/design-system/transcriber-design-system.html`, `app/design-system/DESIGN.md`.
+- **Design system:** `design-system/tokens/theme.swift`, `palette.swift` only if a named role needs a new primitive, `app/design-system/tokens/tokens.json`, `app/design-system/components.json`, the A1 component folder README pages `app/design-system/components/<name>/README.md` for list-row, side-panel, action-panel, stepped-slider and segmented-control, `app/design-system/README.md`, `app/design-system/design-system.html`, `app/design-system/DESIGN.md`.
 - **Board ledger:** `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` for 009's six rows Draft, Docked, Overlay, Slash, Manager and Terminal, preserving the other children's rows.
 - **Tests:** `chat-popover-layout-tests.swift`, `chat-settings-and-model-selector-tests.swift`, `chat-skills-menu-tests.swift`, `agent-terminal-guardrail-tests.swift`, new `chat-markdown-answer-tests.swift`, `design-system-manifest-tests.swift`, `design-system-components-tests.swift`, `design-system-convention-tests.swift`, `design-system-atom-tests.swift`, `design-system-molecule-tests.swift`, `design-system-organism-tests.swift`.
 - **Docs and screenshots:** `app/feature-catalog/meeting-chat/*`, `app/feature-catalog/app-shell/agent-terminal.md`, `app/manual-testing-playbook/meeting-chat/*`, `app/manual-testing-playbook/app-shell/agent-terminal.md`, `app/changelog/v0.1.1.0.md`, `app/changelog/README.md`, `app/ARCHITECTURE.md`, `app/assets/screenshots/screens/*`.

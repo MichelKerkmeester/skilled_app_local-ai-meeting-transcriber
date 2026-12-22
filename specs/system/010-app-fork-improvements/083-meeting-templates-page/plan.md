@@ -23,7 +23,7 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI on macOS, Swift Testing |
-| **Files** | `transcriber-core/meeting-templates.swift`, new `transcriber-core/meeting-template-skeleton.swift`, `custom-meeting-template-codec.swift`, `storage-models.swift`, `dictation-store.swift`, `models.swift`, `transcriber-controller.swift`, `meeting-summary-client.swift`, new `meeting-templates-view.swift`, navigation files, tests, renders, docs, two skill reference files |
+| **Files** | `transcriber-core/meeting-templates.swift`, new `transcriber-core/meeting-template-skeleton.swift`, `custom-meeting-template-codec.swift`, `storage-models.swift`, `dictation-store.swift`, `models.swift`, `controller.swift`, `meeting-summary-client.swift`, new `meeting-templates-view.swift`, navigation files, tests, renders, docs, two skill reference files |
 | **Storage** | Optional `skeleton` key on config entries; nullable `selected_template_skeleton` meeting column; v2 JSON file with legacy v1, config shape and bare array reading |
 | **Testing** | Extended template codec and fallback suites, new placeholder engine and page logic suites in `scripts/fork.sh` `TEST_FILTERS`, `MeetingSummaryClientTests` byte-equality checks, `ScreenshotReferenceRenderTests` fixture renders |
 | **Workers** | DeepSeek for phases 0, 1, 2, 4, 6, 7 and 8; Opus medium for phase 3 (page visual design and SwiftUI view only) |
@@ -81,7 +81,7 @@ Either way this folder stays the planning parent and only this folder is scaffol
 - `MeetingTemplateDefinition` (`:68-93`) and `MeetingTemplateSnapshot` (`:53-65`) gain `skeleton: String?` with `nil` defaults so every existing initialiser and test compiles.
 - `MeetingTemplates.customDefinition` (`:303-312`) copies the skeleton through; `snapshot(for:)` (`:376-405`) reads the stored skeleton when present.
 - `MeetingRecord` (`transcriber-core/storage-models.swift:486-670`) gains `selectedTemplateSkeleton: String?`, mirrored in `dictation-store.swift` schema, the four `ALTER TABLE` migrations beside `:267-276`, the select column lists at `:82`, and the insert, update and summary write paths around `:1943`, `:2932`, `:4458`, `:4881`, `:4920`, `:6749`. `transcriber-app/database-schema.md:332` is updated.
-- `AppConfig.customMeetingTemplates` (`transcriber-app/native/transcriber-native/sources/transcriber-native-app/models.swift:2404`, keys at `:2618`, decode at `:2917`) needs no key change because the nested template Codable carries the optional field.
+- `AppConfig.customMeetingTemplates` (`transcriber-app/native/sources/native-app/models.swift:2404`, keys at `:2618`, decode at `:2917`) needs no key change because the nested template Codable carries the optional field.
 - Built-in definitions: the five `builtIns` entries (`meeting-templates.swift:133-256`) gain skeletons whose headings match their existing `##` headings; `auto` (`:107-131`) stays prompt-only.
 
 ### Placeholder engine (`transcriber-core/meeting-template-skeleton.swift`)
@@ -99,8 +99,8 @@ Pure, value-type, no I/O:
 
 - `MeetingSummaryClient.summarize` (`meeting-summary-client.swift:288-332`) gains an optional template context (title already exists; add meeting start date and participant names where callers have them) and forwards it to `summaryInstructions` at every backend call (`:386`, `:477`, `:905`, `:980`, `:1039`, `:1090`, `:1316`, `:1390`).
 - `templateSnapshot(_:outputLanguage:)` (`:241-251`) copies the skeleton field and keeps appending the language sentence once at the end of the prompt.
-- Callers updated to pass context: `transcriber-controller.swift` resummarize (`:7077`), retranscription (`:7377`), resume (`:10543`), recording start (`:8549`, `:8962`), `meeting-session.swift:1192`, `audio-file-import-controller.swift:251`. Defaults keep existing tests and call sites compiling.
-- Stored snapshot writers add `selectedTemplateSkeleton` beside `selectedTemplatePrompt` at `transcriber-controller.swift:7112`, `:7413`, `:8567`, `:10338`, `:10363`, `audio-file-import-controller.swift:290` and `selectRecordingTemplate` (`:7030-7049`).
+- Callers updated to pass context: `controller.swift` resummarize (`:7077`), retranscription (`:7377`), resume (`:10543`), recording start (`:8549`, `:8962`), `meeting-session.swift:1192`, `audio-file-import-controller.swift:251`. Defaults keep existing tests and call sites compiling.
+- Stored snapshot writers add `selectedTemplateSkeleton` beside `selectedTemplatePrompt` at `controller.swift:7112`, `:7413`, `:8567`, `:10338`, `:10363`, `audio-file-import-controller.swift:290` and `selectRecordingTemplate` (`:7030-7049`).
 
 ### Codec and file operations
 
@@ -114,7 +114,7 @@ Pure, value-type, no I/O:
 ### Navigation and page
 
 - Q1 default: add `DashboardTab.templates`, include it in `SidebarOrder.defaults` after `.meetings` or in the Library section per `SidebarSection.of` (`sidebar-order.swift:90-110`), add a sidebar row and keep the saved-order fallback for old saved strings (`SidebarOrder.tabs(from:)` ignores unknown or missing defaults and re-adds them).
-- `TranscriberController.showMeetingTemplatesManager` (`transcriber-controller.swift:6856-6859`) becomes the single open path: select the templates destination and clear any presented sheet; existing call sites in `settings-view.swift:2464`, `meetings-view.swift:1252`, `meeting-detail-view.swift:1366` and `:2992` keep working. The sheet binding in `meetings-view.swift:476-488` is removed.
+- `TranscriberController.showMeetingTemplatesManager` (`controller.swift:6856-6859`) becomes the single open path: select the templates destination and clear any presented sheet; existing call sites in `settings-view.swift:2464`, `meetings-view.swift:1252`, `meeting-detail-view.swift:1366` and `:2992` keep working. The sheet binding in `meetings-view.swift:476-488` is removed.
 - `MeetingChatView` (`meeting-chat-view.swift:177-186`) keeps `MeetingTemplatesManagerView` for the skill draft sheet. The old manager view either drops its template management branch or stays unchanged for that path; decide at build start by checking whether the sheet is opened anywhere else.
 - New `meeting-templates-view.swift`: `TemplatesPage` with `PageHeader`, list column with `TranscriberListSectionHeader` sections Starters and Custom, detail pane states (starter read-only, custom view, custom edit, unsaved new draft, no selection), skeleton editor with validation line and placeholder insert menu, prompt editor, preview panel with fixture picker, banner for import/export results, delete confirmation alert, file panels. All colors, fonts, radii and spacing through `TranscriberTheme` and `rem`; empty state through `TranscriberEmptyState`; badges through `TranscriberBadge`.
 - Controller helpers (pure logic in a small `MeetingTemplatesPageLogic` type for testability): `duplicateCustomMeetingTemplate(id:) -> String?`, `moveCustomMeetingTemplate(id:direction:)`, `setDefault` reuses `updateDefaultMeetingTemplate(id:)` (`:4408-4413`), `save` reuses extended `createCustomMeetingTemplate` and `updateCustomMeetingTemplate` (`:4416-4435`), `delete` reuses `:4437-4444`.
@@ -162,7 +162,7 @@ Run the gate twice from the final tree, run the three checkers, validate this pa
 
 ### Concrete First Tasks
 
-- Phase 0: run `swift test --package-path transcriber-app/native/transcriber-native --filter "MeetingTemplatesDefaultFallbackTests|CustomMeetingTemplateCodecTests|MeetingTemplateFileOperationsTests|MeetingSummaryClientTests"` and record the count; record `git rev-parse HEAD` and whether `app/` exists.
+- Phase 0: run `swift test --package-path transcriber-app/native --filter "MeetingTemplatesDefaultFallbackTests|CustomMeetingTemplateCodecTests|MeetingTemplateFileOperationsTests|MeetingSummaryClientTests"` and record the count; record `git rev-parse HEAD` and whether `app/` exists.
 - Phase 0: send Q1 to Q12 with the recommended defaults and record the answers in `spec.md` section 13.
 - Phase 1: add `skeleton` to `CustomMeetingTemplate` in `transcriber-core/meeting-templates.swift:8-50` with `decodeIfPresent` and nil-omitting encode, then run `CustomMeetingTemplateCodecTests` to see the expected new-field failures before extending the codec.
 - Phase 2: create `transcriber-template-skeleton.swift` and write the first three tests (escape `{{{{title}}}}`, app fill of title/date/attendees, unknown `{{owner}}` diagnostic) before wiring `MeetingSummaryClient.summaryInstructions`.
@@ -176,7 +176,7 @@ Run the gate twice from the final tree, run the three checkers, validate this pa
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-- **Placeholder engine suite** (new `MeetingTemplatePlaceholderTests` in `transcriber-app/native/transcriber-native/tests/transcriber-tests/meeting-template-placeholder-tests.swift`): parse tokens, escapes `{{{{` and `}}}}`, lone braces, every registered placeholder, unknown `{{owner}}`, malformed `{{ title }}` and `{{}}`, unclosed `{{`, size ceiling, app fill with empty attendees and missing date, model legend text, preview determinism for both fixtures, and prompt-only path returning nil/empty contribution.
+- **Placeholder engine suite** (new `MeetingTemplatePlaceholderTests` in `transcriber-app/native/tests/transcriber-tests/meeting-template-placeholder-tests.swift`): parse tokens, escapes `{{{{` and `}}}}`, lone braces, every registered placeholder, unknown `{{owner}}`, malformed `{{ title }}` and `{{}}`, unclosed `{{`, size ceiling, app fill with empty attendees and missing date, model legend text, preview determinism for both fixtures, and prompt-only path returning nil/empty contribution.
 - **Codec and file operation suites** (extend existing suites): v2 round trip with and without skeleton, v1 bare array import, config shape import, newer version refusal, invalid skeleton skip count, merge compares skeleton, no-change re-import, message wording, single-import guard, failed save message.
 - **Template model suite** (extend `MeetingTemplatesDefaultFallbackTests`): snapshot carries skeleton from stored fields, old stored row without skeleton stays prompt-only, built-in skeletons resolve, duplicate keeps id fresh and name unique, reorder moves preserve selection and default.
 - **Summarisation integration** (extend `MeetingSummaryClientTests`): prompt-only `summaryInstructions` byte-equal to the baseline; structured template includes prompt block, skeleton block and language sentence in the right order; app placeholders substituted with meeting title, date and attendees; skeleton-only template omits the prompt block; `templateSnapshot` preserves skeleton.
@@ -193,7 +193,7 @@ Run the gate twice from the final tree, run the three checkers, validate this pa
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
 
-- `meeting-templates.swift`, `meeting-summary-client.swift`, `models.swift`, `dictation-store.swift`, `transcriber-controller.swift`, `meeting-templates-manager-view.swift`, `custom-meeting-template-codec.swift` at the line anchors cited in `spec.md` section 2.
+- `meeting-templates.swift`, `meeting-summary-client.swift`, `models.swift`, `dictation-store.swift`, `controller.swift`, `meeting-templates-manager-view.swift`, `custom-meeting-template-codec.swift` at the line anchors cited in `spec.md` section 2.
 - `TranscriberTheme`, `TranscriberButtonStyle`, `PageHeader`, `TranscriberListSectionHeader`, `TranscriberEmptyState`, `TranscriberBadge`, `transcriberCard` and `transcriberField` from the design system; `transcriber-app/design-system/README.md` read only.
 - `scripts/fork.sh` `TEST_FILTERS` and the root gate commands.
 - `ScreenshotReferenceRenderTests` harness with `Fixture.make` and `TRANSCRIBER_SCREENSHOT_RENDER`, `TRANSCRIBER_SCREENSHOT_ROOT`, `CFFIXED_USER_HOME`.

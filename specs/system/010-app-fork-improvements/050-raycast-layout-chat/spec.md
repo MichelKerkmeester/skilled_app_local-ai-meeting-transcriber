@@ -1,10 +1,10 @@
 ---
 title: "Feature Specification: Phase 50: raycast-layout-chat"
-description: "The Chat page of the transcriber Raycast redesign: no page title, a 48 point top bar with the chat crumb and title, history, New chat and the Chat and Terminal switch, and the composer's bottom line in the action bar style with Skills and model pickers and Send with one Command-Return key cap."
+description: "The Chat page of the Skilled Transcriber Raycast redesign: no page title, a 48 point top bar with the chat crumb and title, history, New chat and the Chat and Terminal switch, and the composer's bottom line in the action bar style with Skills and model pickers and Send with one Command-Return key cap."
 trigger_phrases:
   - "raycast layout chat"
   - "phase 50 raycast"
-  - "transcriber chat page raycast"
+  - "Skilled Transcriber chat page raycast"
   - "chat send command return"
 importance_tier: "normal"
 contextType: "general"
@@ -37,7 +37,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the Chat page (screens 19 and 20): its top bar, the index without a page title, and the composer's bottom line on that page; their tests, screenshots and records. The floating Command-J composer keeps its look. People, Settings and Models are built by other designers and are not touched. Nothing is committed, pushed or installed, and Transcriber is not quit or launched.
+**Scope Boundary**: the Chat page (screens 19 and 20): its top bar, the index without a page title, and the composer's bottom line on that page; their tests, screenshots and records. The floating Command-J composer keeps its look. People, Settings and Models are built by other designers and are not touched. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `40385e5`, which carries the fidelity pass, People, the review-fix pass and Settings and Models.

@@ -90,7 +90,7 @@ outside the named surfaces.
 
 ```text
 $ grep -n "Button\|onTapGesture\|simultaneousGesture\|onHover\|buttonStyle" \
-    transcriber-app/native/transcriber-native/sources/transcriber-native-app/meetings-today-overview.swift
+    transcriber-app/native/sources/native-app/meetings-today-overview.swift
 448: .onTapGesture(count: 2, perform: onActivate)
 449: .simultaneousGesture(TapGesture().onEnded { onSelect() })
 450: .onHover { isHovering = $0 }
@@ -100,8 +100,8 @@ $ grep -n "Button\|onTapGesture\|simultaneousGesture\|onHover\|buttonStyle" \
 543: .buttonStyle(.plain)
 
 $ grep -n "stopShortcut\|listShortcuts" \
-    transcriber-app/native/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift \
-    transcriber-app/native/transcriber-native/sources/transcriber-native-app/meetings-view.swift
+    transcriber-app/native/sources/native-app/meetings-list-layout.swift \
+    transcriber-app/native/sources/native-app/meetings-view.swift
 meetings-list-layout.swift:220: static let stopShortcut = TranscriberShortcut(".", .command)
 meetings-list-layout.swift:229: static let listShortcuts: [TranscriberShortcut] = [
 meetings-view.swift:1159: shortcut: MeetingsBottomEdge.stopShortcut, isEnabled: appState.isMeetingRecording,
@@ -135,7 +135,7 @@ N/A: no app command was run. This packet plans only, the running app and its dat
 |-----|-----------------|----------------|--------------------|
 | Live, "Stop ⌘." | Yes, `Button(action: onStop)` at `:531` | None from the button: `.plain` at `:543`, only `.help("Stop recording")` at `:545` | Calls `controller.stopMeetingRecording()` (`meetings-view.swift:1006`) |
 | Upcoming, "Join Only ↵" | No button at `:512-520` | None | Selects the card (`:449`); a second click activates it |
-| Capture mode switch | Yes, two buttons | Selected plate, hover and press from `.transcriber(...)` (`meeting-capture-mode-control.swift:216`) | Switches the mode; never the card action |
+| Capture mode switch | Yes, two buttons | Selected plate, hover and press from `.Skilled Transcriber(...)` (`meeting-capture-mode-control.swift:216`) | Switches the mode; never the card action |
 | Recorded | Nothing | None | Selects, two clicks open |
 
 The asymmetry is the defect: the live row is a button that cannot be seen as one, and the upcoming row is text that was never a button. The operator's two sentences are one finding, not two.
@@ -150,7 +150,7 @@ The asymmetry is the defect: the live row is a button that cannot be seen as one
 | Upcoming while a recording is busy | Always "Join Only", or "Add to meetings" for a transcribe-only default | The non-recording half of the default | `meetings-today-overview.swift:213-225`; `meetings-view.swift:1108-1116` |
 | Recorded | Status label only | None on the row | `meetings-today-overview.swift:521-524` |
 
-`TodayEventPrimary.resolve` is the rule that produced "Join Only" in the screenshot: while `isRecordingBusy` is true, a `joinAndRecord` or `joinOnly` default collapses to `.join(.joinOnly)`, and `recordOnly` becomes `.addToMeetings` (`meetings-today-overview.swift:213-225`). The default itself is `MeetingJoinDefaultAction`, three cases with `joinAndRecord` as the fallback for existing installs (`meeting-join-default-action.swift:9-15`), a `buttonLabel` the card and the panel share (`:19-28`), a `resolved` rule that turns an unavailable join into transcribe-only (`:43-52`), and `availableAlternatives`, which lists the other two for the panel and the notification split button (`:57-70`). The controller entry points are `joinAndRecord` at `transcriber-controller.swift:9508-9531` (the comment names the Today band as one of its two callers), `recordOnly` at `:9533-9553`, and `joinOnly` at `:9642-9649`, which opens the URL and suppresses detection for the event's remaining time. The brief's "around line 9470" lands on `try await meetingSession.start()`; the join entry point sits 38 lines below it, and the two are different code paths.
+`TodayEventPrimary.resolve` is the rule that produced "Join Only" in the screenshot: while `isRecordingBusy` is true, a `joinAndRecord` or `joinOnly` default collapses to `.join(.joinOnly)`, and `recordOnly` becomes `.addToMeetings` (`meetings-today-overview.swift:213-225`). The default itself is `MeetingJoinDefaultAction`, three cases with `joinAndRecord` as the fallback for existing installs (`meeting-join-default-action.swift:9-15`), a `buttonLabel` the card and the panel share (`:19-28`), a `resolved` rule that turns an unavailable join into transcribe-only (`:43-52`), and `availableAlternatives`, which lists the other two for the panel and the notification split button (`:57-70`). The controller entry points are `joinAndRecord` at `controller.swift:9508-9531` (the comment names the Today band as one of its two callers), `recordOnly` at `:9533-9553`, and `joinOnly` at `:9642-9649`, which opens the URL and suppresses detection for the event's remaining time. The brief's "around line 9470" lands on `try await meetingSession.start()`; the join entry point sits 38 lines below it, and the two are different code paths.
 
 ### 3.4 The Stop path the row must keep
 
@@ -159,7 +159,7 @@ The asymmetry is the defect: the live row is a button that cannot be seen as one
 | The key is Command-period and it belongs to the Meeting menu, not the list | `meetings-list-layout.swift:219-220`; the key is absent from `listShortcuts` at `:229-232` |
 | The menu item "Stop Recording" carries the key and targets the app delegate | `app-delegate.swift:325-334` |
 | The delegate calls the controller | `app-delegate.swift:222-224` |
-| The controller finalizes the live session | `transcriber-controller.swift:10052-10119` |
+| The controller finalizes the live session | `controller.swift:10052-10119` |
 | The Today card calls the same method, and the action panel marks the shortcut as menu-owned | `meetings-view.swift:1006`, `:1158-1160` |
 
 A stop finalizes the meeting and cannot be undone, so the row must stay a deliberate target and must not be triggered by a click on the card body.
@@ -179,7 +179,7 @@ So the live card already splits Return ("Open notes") from Command-period ("Stop
 
 ### 3.6 Why a card-wide button is not the fix
 
-The capture mode switch already places two buttons inside the card's time line (`meetings-today-overview.swift:466-484`; `meeting-capture-mode-control.swift:203-220`). A `Button` wrapping the whole card would nest those buttons inside another button's label, where inner buttons are not separately hit testable, and it would make every click on the card body run Stop or a join. Both outcomes break requirements this packet must hold: the control keeps its own hit area, and a body click stays selection. The list rows use the same shape as today's card, a double click to activate and a simultaneous single click to select (`transcriber-list-components.swift:266-268`), so the card's click model is already the house model; only the action row is missing its own button.
+The capture mode switch already places two buttons inside the card's time line (`meetings-today-overview.swift:466-484`; `meeting-capture-mode-control.swift:203-220`). A `Button` wrapping the whole card would nest those buttons inside another button's label, where inner buttons are not separately hit testable, and it would make every click on the card body run Stop or a join. Both outcomes break requirements this packet must hold: the control keeps its own hit area, and a body click stays selection. The list rows use the same shape as today's card, a double click to activate and a simultaneous single click to select (`list-components.swift:266-268`), so the card's click model is already the house model; only the action row is missing its own button.
 
 ### 3.7 The design system this row must follow
 
@@ -190,9 +190,9 @@ The capture mode switch already places two buttons inside the card's time line (
 | `mapping.md:39` | The hover surface is `backgroundHover` `#1C1916` | The card keeps its own hover fill; the row takes the shared quiet fill |
 | `mapping.md:86` | The join action is a primary action, neutral Mist, not a hue | The upcoming row is neutral; no coral |
 | `mapping.md:514-516` | Color marks meaning only; coral is live state and destructive actions | The live badge keeps coral; the Stop row stays neutral and the word Stop is not given a hue |
-| `transcriber-control-styles.swift:102-103`, `:438-441` | `.quiet` is the no-resting-chrome kind, with a neutral hover and press fill | The action row uses `.transcriber(.quiet, shape: .rounded(rem(5)))` |
-| `transcriber-control-styles.swift:346-348` | A quiet control dims to 45 percent when disabled | The Stop row visibly disables when no recording runs |
-| `ui-polish-convention-tests.swift:84-88` | Main window buttons use the Transcriber styles, not `.bordered` | The new row uses the shared style, so the convention test stays green |
+| `control-styles.swift:102-103`, `:438-441` | `.quiet` is the no-resting-chrome kind, with a neutral hover and press fill | The action row uses `.Skilled Transcriber(.quiet, shape: .rounded(rem(5)))` |
+| `control-styles.swift:346-348` | A quiet control dims to 45 percent when disabled | The Stop row visibly disables when no recording runs |
+| `ui-polish-convention-tests.swift:84-88` | Main window buttons use the Skilled Transcriber styles, not `.bordered` | The new row uses the shared style, so the convention test stays green |
 
 `DESIGN.md` is `transcriber-app/design-system/styles/raycast/DESIGN.md`; `mapping.md` is `transcriber-app/design-system/styles/mapping.md`.
 <!-- /ANCHOR:findings -->
@@ -221,11 +221,11 @@ The capture mode switch already places two buttons inside the card's time line (
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meetings-today-overview.swift` | Modify | The footer row becomes a button on both card types; the card gains a named accessibility action and keeps its select and double-click gestures |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Modify | `todayBand` passes the row's action; a new `runTodayAction` resolves Stop, the armed join or Add to meetings and runs it |
-| `app/transcriber-native/sources/transcriber-native-app/today-card-action.swift` | Create | Pure action resolution per card state and pure hit routing between the row, the capture control and the body |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/meetings-list-layout-tests.swift` | Modify | Tests inside the gated `TodayOverviewTests` suite |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | Rest, hover and pressed render pages for both rows |
+| `transcriber-app/native/sources/native-app/meetings-today-overview.swift` | Modify | The footer row becomes a button on both card types; the card gains a named accessibility action and keeps its select and double-click gestures |
+| `transcriber-app/native/sources/native-app/meetings-view.swift` | Modify | `todayBand` passes the row's action; a new `runTodayAction` resolves Stop, the armed join or Add to meetings and runs it |
+| `app/native/sources/native-app/today-card-action.swift` | Create | Pure action resolution per card state and pure hit routing between the row, the capture control and the body |
+| `transcriber-app/native/tests/transcriber-tests/meetings-list-layout-tests.swift` | Modify | Tests inside the gated `TodayOverviewTests` suite |
+| `transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | Rest, hover and pressed render pages for both rows |
 | `transcriber-app/feature-catalog/meetings-library/today-overview.md` | Modify | The footer and click paragraphs, the source file rows |
 | `transcriber-app/feature-catalog/meetings-library/meetings-list-keyboard.md` | Modify | What a click and Return do on a card, and what the Stop row does |
 | `transcriber-app/feature-catalog/feature-catalog.md` | Modify | Only if the Today overview row's one line description needs the action row |
@@ -308,7 +308,7 @@ the public repository. `context/README.md` describes each one and the decision.
 | Risk | The join entry opens a real call during a manual check | An unwanted call | Manual checks use a disposable event and a test URL, never a real meeting |
 | Dependency | Packet 062 | The capture mode control on the card | Its control is read, never edited; its buttons stay the only mode target |
 | Dependency | `MeetingJoinDefaultAction` and `TodayEventPrimary` | The row's label and action | Both already resolve the label the card draws; the row reuses them rather than a second rule |
-| Dependency | `TranscriberButtonStyle` | Hover, press, disabled and focus feedback | The row uses `.transcriber(.quiet)`; no bespoke hover color and no `mapping.md` change |
+| Dependency | `TranscriberButtonStyle` | Hover, press, disabled and focus feedback | The row uses `.Skilled Transcriber(.quiet)`; no bespoke hover color and no `mapping.md` change |
 <!-- /ANCHOR:risks -->
 
 ---

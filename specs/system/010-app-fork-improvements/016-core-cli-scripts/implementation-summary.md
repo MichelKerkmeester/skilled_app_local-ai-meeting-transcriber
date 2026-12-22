@@ -124,7 +124,7 @@ After the merges the orchestrator folded the mechanical commit back, proved the 
 | Checker, tree | `violations=0` over `scratch/files.txt` |
 | Gate, tree | `Test run with 906 tests in 43 suites passed after 20.457 seconds.`, `gate exit=0`. `scratch/gate-names-diff.txt` is empty |
 | Warnings | 5129 on a full recompile. The last full recompile before this phase printed 5139. No distinct message is new |
-| Build | The last line of `~/Library/Caches/transcriber-fork/build-last.log` reads `ok    ~/Library/Caches/transcriber-fork/stage/Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers` |
+| Build | The last line of `~/Library/Caches/transcriber-fork/build-last.log` reads `ok    ~/Library/Caches/transcriber-fork/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers` |
 | Scope | 0 changed files outside the list and the fork README. The tree logic comparison prints `logic_changes=0 files_checked=170` |
 | Review | Part 09 of `013-phase-reviews`, two lineages with three iterations each. Verdict FAIL from the `scope` and `coverage` gates, with P0 0, P1 0 and P2 3. Triage in `scratch/review-triage.txt`: one P2 fixed, one asked of the operator, one accepted, two refuted |
 | Checks after the review fix | `logic_changes=0 files_checked=170`, `violations=0`, guard 0, `delta=same files=54`, `Test run with 906 tests in 43 suites passed after 20.764 seconds.` with `gate exit=0` and the 904 baseline test names, `build exit=0` with the `ok` line |
@@ -152,6 +152,6 @@ After the merges the orchestrator folded the mechanical commit back, proved the 
 
 ### Closing record (2026-12-18)
 
-Closed in the recA lane after the 2026-12-18 audit. The 170 converted files are present at HEAD under `app/`, for example `app/transcriber-native/sources/transcriber-core/anthropic-api-request.swift:1`, `app/transcriber-native/sources/transcriber-cli/transcriber-cli.swift:1` and `app/scripts/build_native_app.sh:1`. A read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`, with the remaining violations all `spdx-missing` from the later licensing rule. Packets 074, 076 and 108 superseded the patch-era paths, tools and commit ids on purpose. The recA lane made no changes to this packet's code.
+Closed in the recA lane after the 2026-12-18 audit. The 170 converted files are present at HEAD under `app/`, for example `app/native/sources/transcriber-core/anthropic-api-request.swift:1`, `app/native/sources/transcriber-cli/cli.swift:1` and `app/scripts/build_native_app.sh:1`. A read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`, with the remaining violations all `spdx-missing` from the later licensing rule. Packets 074, 076 and 108 superseded the patch-era paths, tools and commit ids on purpose. The recA lane made no changes to this packet's code.
 
 Operator item: confirm the push of the landed conversion from the working repository. No manual app check belongs to this packet.

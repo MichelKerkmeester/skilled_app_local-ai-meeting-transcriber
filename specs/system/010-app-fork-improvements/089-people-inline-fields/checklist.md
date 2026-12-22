@@ -27,7 +27,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 ## Design system
 
 - [x] CHK-010 The People parts use theme roles and `rem` only. Met: no raw color in the new or changed table files and the role map unchanged, checked by done-check leg 4.
-- [x] CHK-011 The design system documents the additions. Met: `README.md` Editable tables bullets, the People block in `transcriber-design-system.html` and the `mapping.md` pinned group row.
+- [x] CHK-011 The design system documents the additions. Met: `README.md` Editable tables bullets, the People block in `design-system.html` and the `mapping.md` pinned group row.
 
 ## Docs and renders
 

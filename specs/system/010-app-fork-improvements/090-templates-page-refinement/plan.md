@@ -23,7 +23,7 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI on macOS 14.2 and later, Swift Testing |
-| **Files** | `meeting-templates-view.swift`, new `transcriber-form-parts.swift`, `transcriber-item-context-menu.swift`, `transcriber-theme.swift`, tests, renders, design system, catalog, playbook, changelog and skill reference |
+| **Files** | `meeting-templates-view.swift`, new `form-parts.swift`, `item-context-menu.swift`, `theme.swift`, tests, renders, design system, catalog, playbook, changelog and skill reference |
 | **Storage** | No write and no schema change. The stored `prompt` and `skeleton` keep their names |
 | **Testing** | New `MeetingTemplatesGuidedStackTests` in `scripts/fork.sh` `TEST_FILTERS`, the existing Templates suites, `ScreenshotReferenceRenderTests` fixture renders |
 | **Workers** | None. The session wrote and reviewed everything itself |
@@ -63,7 +63,7 @@ The rules that decide what the page says live in `MeetingTemplatesPageLogic` as 
 | Shared form parts | `TranscriberFormSectionHeader`, `TranscriberCallout`, `TranscriberTagGroup`, `TranscriberInsertTag`, `TranscriberPopoverTitle` | Added once for every guided form |
 | Shared menu trigger | `TranscriberMenuButton` | The Menu panel from a primary click, in place of a native `Menu` |
 | Token | `editorColumnMaxWidth` | 760 points through `rem` |
-| Design system | `README.md`, `transcriber-design-system.html`, `styles/mapping.md` | The Guided Form entry |
+| Design system | `README.md`, `design-system.html`, `styles/mapping.md` | The Guided Form entry |
 <!-- /ANCHOR:architecture -->
 
 ---

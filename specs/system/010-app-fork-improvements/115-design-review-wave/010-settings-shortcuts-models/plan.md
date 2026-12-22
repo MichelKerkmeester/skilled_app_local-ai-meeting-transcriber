@@ -24,7 +24,7 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/transcriber-native`, targets `TranscriberCore` and `TranscriberNativeApp` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice, floor 3179 tests in 290 suites |
 | **Clone** | `/Users/michelkerkmeester/transcriber-recovery/lanes/design-010/src`, branch `design-010` for planning. Build lane cuts its branch from the landed 011 head |
 | **Sources** | `/Users/michelkerkmeester/transcriber-recovery/builds/audit-settings` (`AUDIT.md`, 6 boards in `png/` and `project/`, `DESIGN-NOTES.md`) |
@@ -65,7 +65,7 @@ The packet builds the six approved settings review boards and all 36 findings on
 
 - `SettingsSearchIndex` and `SettingsSearchResults` in `settings-section-list.swift` gain a grouping model that returns one `SettingsSearchGroup` per source tab with its tab path, count and matching rows, plus the total count, query and Return target. The view draws the named header, source group headings from `TranscriberListSectionHeader`, the 011 shared highlight for title and detail and the shared `TranscriberMatchCount` wording.
 - The top hit renders the same `TranscriberSettingDefinition` and `TranscriberSettingControl` as its tab. Missing grants come from the setting's availability snapshot, so "Allow microphone access to use Quill for voice edits." pairs with one "Review access" action. The writing model row reads the model label and opens the model destination through the existing settings route.
-- `transcriber-settings-definitions.swift`, `transcriber-settings-options.swift` and `settings-model-availability.swift` become the one source for availability state, unlock reason and recovery action in both the settings form and search. This covers the Appearance hover-shortcut rule, the Dictation locked values and the Experimental prerequisite reason.
+- `settings-definitions.swift`, `settings-options.swift` and `settings-model-availability.swift` become the one source for availability state, unlock reason and recovery action in both the settings form and search. This covers the Appearance hover-shortcut rule, the Dictation locked values and the Experimental prerequisite reason.
 - `settings-window.swift` uses the same shared highlight for shortcut result titles and the shared count style for its group and total counts.
 
 ### Settings pages
@@ -95,9 +95,9 @@ The packet builds the six approved settings review boards and all 36 findings on
 
 ### Design system and shared components
 
-- One shared component per pattern, no page-local copies. New components: `Model uses` (`TranscriberModelUseList`, tier 1) in `design-system/molecules/transcriber-model-use-list.swift` and `Update badge` (`TranscriberUpdateBadge`, tier 1) in `design-system/atoms/transcriber-update-badge.swift`. Changed entries: `Notice` gains the `warning` style, `Setting control` carries the label-column reason and inline recovery action, and `Sidebar` documents the one-line Settings row and Update badge slot.
+- One shared component per pattern, no page-local copies. New components: `Model uses` (`TranscriberModelUseList`, tier 1) in `design-system/molecules/model-use-list.swift` and `Update badge` (`TranscriberUpdateBadge`, tier 1) in `design-system/atoms/update-badge.swift`. Changed entries: `Notice` gains the `warning` style, `Setting control` carries the label-column reason and inline recovery action, and `Sidebar` documents the one-line Settings row and Update badge slot.
 - Tokens come from `TranscriberTheme` roles. A role the boards need that does not exist is added to the theme, exported to `app/design-system/tokens/tokens.json` through the token export test, and mapped in `app/design-system/styles/mapping.md` where the style reference requires it. No raw colour, radius, spacing, type or motion value is introduced.
-- `app/design-system/components.json`, one A1 component folder page `app/design-system/components/<name>/README.md` for each new or changed component with relative symlinks with Git mode 120000 to its Swift files and dedicated gallery PNG, a dedicated gallery render for each new component, `app/design-system/README.md`, `app/design-system/transcriber-design-system.html` and the touched sections of `app/design-system/DESIGN.md` are updated with each component. The 011 shared search highlight and match count entries are consumed, not recreated.
+- `app/design-system/components.json`, one A1 component folder page `app/design-system/components/<name>/README.md` for each new or changed component with relative symlinks with Git mode 120000 to its Swift files and dedicated gallery PNG, a dedicated gallery render for each new component, `app/design-system/README.md`, `app/design-system/design-system.html` and the touched sections of `app/design-system/DESIGN.md` are updated with each component. The 011 shared search highlight and match count entries are consumed, not recreated.
 
 ### Board ledger
 

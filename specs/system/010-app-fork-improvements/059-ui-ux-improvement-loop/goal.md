@@ -1,5 +1,5 @@
 ---
-title: "Goal: Graph loop for iterative Transcriber UI and UX improvement"
+title: "Goal: Graph loop for iterative Skilled Transcriber UI and UX improvement"
 description: "The durable directive this packet executes against and the criteria that decide when it is done."
 trigger_phrases:
   - "ui ux improvement loop goal"
@@ -25,7 +25,7 @@ _memory:
     answered_questions: []
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
-# Goal: Graph loop for iterative Transcriber UI and UX improvement
+# Goal: Graph loop for iterative Skilled Transcriber UI and UX improvement
 
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
 <!-- GOAL_AUTHORING: .skilled/skills/sk-doc/sk-create-goal/SKILL.md -->
@@ -35,7 +35,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Bring every open Transcriber Raycast UI and UX item to a landed, reviewed state that matches the approved mockups, through a bounded graph loop of Opus medium designers and Opus medium design reviewers.
+**Objective:** Bring every open Skilled Transcriber Raycast UI and UX item to a landed, reviewed state that matches the approved mockups, through a bounded graph loop of Opus medium designers and Opus medium design reviewers.
 
 ### Decisions
 
@@ -46,7 +46,7 @@ Frozen choices. Changing one is an amendment.
 | D1 | Loop: graph. Round cap: at most 1 round, because a graph runs in one round; each node iterates in its own child loop under nodes/, capped at 4 rotations per node and 3 for the final audit, so the whole run is bounded at 9 seeds, 36 node rotations, 9 lands, 1 real-window pass and 3 audit rotations. No-progress exit: when a child loop stops no_progress or capped, or an item fails and cannot pass its bar in this run, the graph stops blocked on that node and the open findings go to the operator as follow-ups; nodes that do not depend on it may still finish first. |
 | D2 | Nodes and order: 050 Chat, 052 notes, meetings column and People, 058 transcriber-cli ui and 060 changelog tracking start at once (the 060 seed already runs in-session); the 053 tint designs after 050, 052 and 060 land; 054 shared search after the tint lands; 055 Dictionary, 056 Models and 057 Shortcuts after the search lands; real-window checks after every node lands, using 058; the final audit last. |
 | D3 | Each node iteration: an Opus medium designer with sk-design loaded works in its own clone ~/transcriber-recovery/NNN with TRANSCRIBER_FORK_CACHE=~/Library/Caches/transcriber-fork-recovery-NNN, following ~/transcriber-recovery/mockups/DESIGNER-BRIEF.md; then an Opus medium design reviewer with sk-design loaded gives a verdict. Land as is closes the node, land after fixes loops back to the designer, rework reopens it. 058 uses an Opus medium implementer and an Opus medium reviewer, both with sk-code. 060 uses an Opus medium implementer with sk-doc and sk-code and an Opus medium reviewer with sk-doc, since neither is UI design review. |
-| D4 | Models: workers are Opus medium. Opus medium is used only for the design reviewer and the final audit, under the standing approval for Transcriber UI review. No Opus xhigh or max. |
+| D4 | Models: workers are Opus medium. Opus medium is used only for the design reviewer and the final audit, under the standing approval for Skilled Transcriber UI review. No Opus xhigh or max. |
 | D5 | Landing, one node at a time: git apply --check on nested main, scripts/fork.sh build, the filtered gate twice (a dictionary relay flake reruns its suite alone into a -flakes log), a changelog bullet in the pending release entry (skill changelog/, app transcriber-app/changelog/ once 060 creates it), feature catalogs and manual testing playbooks updated for changed behavior (root and transcriber-app/), SKILL.md, README.md, USER-GUIDE.md, references/ and transcriber-app/README.md aligned, code following sk-code, commit with a body and the node's Spec trailer, push nested, mirror to AI Systems, install only when transcriber-cli meetings list shows nothing recording. Never reset --hard; never stage the uncommitted DESIGN.md edit in the main tree. |
 | D6 | Takeover: the loop takes over every node not landed when it starts. A node an in-session agent landed first passes its design item through its landed commit, and its land item still needs nodes/NNN/land.md with two passing GATE logs run on main and an INSTALL line; a node with work in its clone resumes from that clone in its seed item. 050 had landed as 85782c0 when this loop was drafted. |
 | D7 | Convergence: the loop is done when every node's last review says land as is, every node has landed and the final whole-app Opus medium audit against the mockups finds no gap ranked above minor. |

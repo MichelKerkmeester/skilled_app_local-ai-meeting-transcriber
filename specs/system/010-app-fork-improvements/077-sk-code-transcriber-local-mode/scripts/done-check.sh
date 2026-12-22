@@ -16,11 +16,11 @@ cd "$root" || {
 
 # The flattened layout places the packages directly under the app root, so
 # every check below resolves through APP and PKG instead of a nested tree.
-if [ -d "app/transcriber-native" ]; then
+if [ -d "app/native" ]; then
   APP=app
   PKG=app
 else
-  echo "FAIL layout is not flattened yet: app/transcriber-native is missing"
+  echo "FAIL layout is not flattened yet: app/native is missing"
   exit 1
 fi
 
@@ -85,12 +85,12 @@ landed_tree_nonempty() {
 # at their flattened paths in the landed tree before the mode's markers and
 # references make sense.
 leg=1
-for pkg in transcriber-native ai-elements-swift cotypist-input-method transcriber-xcode; do
+for pkg in transcriber-native ai-elements-swift cotypist-input-method xcode; do
   landed_tree_nonempty "$PKG/$pkg" || leg=0
 done
 landed_tree_nonempty "$APP/design-system" || leg=0
 landed_tree_nonempty "$APP/scripts" || leg=0
-landed_exists "$PKG/transcriber-native/Package.swift" || leg=0
+landed_exists "$PKG/native/Package.swift" || leg=0
 landed_exists "scripts/fork.sh" || leg=0
 report "$leg" "post-move layout holds the four flattened packages, design-system, scripts and fork.sh at the landed commit"
 
@@ -194,7 +194,7 @@ if not isinstance(pm, list) or any(not isinstance(x, str) for x in pm):
     sys.exit(1)
 if not isinstance(cm, list) or any(not isinstance(x, str) for x in cm):
     sys.exit(1)
-if not {"app/", "transcriber-native/", "ai-elements-swift/", "cotypist-input-method/", "transcriber-xcode/", "scripts/fork.sh"}.issubset(set(pm)):
+if not {"app/", "native/", "ai-elements-swift/", "cotypist-input-method/", "xcode/", "scripts/fork.sh"}.issubset(set(pm)):
     sys.exit(1)
 if not {"TranscriberTheme", "transcriberSettingDefinitions", "transcriber-cli", "TEST_FILTERS"}.issubset(set(cm)):
     sys.exit(1)

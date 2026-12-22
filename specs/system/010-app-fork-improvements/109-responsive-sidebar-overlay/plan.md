@@ -23,13 +23,13 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/transcriber-native`, targets `TranscriberCore` and `TranscriberNativeApp` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice by `~/transcriber-recovery/q061-work/bin/gate.sh` |
 | **Clone** | `~/transcriber-recovery/land/q109/src`, branch `q109` from the q094b head `53f49548` |
 
 ### Overview
 
-`dashboard-sidebar-presentation.swift` holds the one responsive sidebar model and its enums. `dashboard-root-view.swift` holds the breakpoint and width maths and the presentation-driven `DashboardContentLayout`. `dashboard-sidebar-overlay.swift` holds the compact overlay, its metrics and its accessibility region. `transcriber-overlay-dismiss-layer.swift` holds the reusable outside-interaction dismiss layer. `sidebar-view.swift` gains the surface colour, toggle focus binding and destination callback. Tests live in `responsive-sidebar-tests.swift`, and the design system, catalog, playbook, changelog, architecture and renders are aligned before the build, the two gate runs and the done-check.
+`dashboard-sidebar-presentation.swift` holds the one responsive sidebar model and its enums. `dashboard-root-view.swift` holds the breakpoint and width maths and the presentation-driven `DashboardContentLayout`. `dashboard-sidebar-overlay.swift` holds the compact overlay, its metrics and its accessibility region. `overlay-dismiss-layer.swift` holds the reusable outside-interaction dismiss layer. `sidebar-view.swift` gains the surface colour, toggle focus binding and destination callback. Tests live in `responsive-sidebar-tests.swift`, and the design system, catalog, playbook, changelog, architecture and renders are aligned before the build, the two gate runs and the done-check.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -71,7 +71,7 @@ DashboardSidebarOverlay (dashboard-sidebar-overlay.swift)
   slide + fade with TranscriberMotion.navigation, nil under Reduce Motion
   labelled modal Sidebar accessibility region
         |
-TranscriberOverlayDismissLayer (transcriber-overlay-dismiss-layer.swift)
+TranscriberOverlayDismissLayer (overlay-dismiss-layer.swift)
   outsideClick: protected frame geometry, consumes outside mouse-down
   escape: local key monitor for the host window with no attached sheet
         |

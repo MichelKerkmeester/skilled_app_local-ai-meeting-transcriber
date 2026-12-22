@@ -1,10 +1,10 @@
 ---
-title: "Implementation Summary: Move the Transcriber fork source into this repo with a one-command repin"
-description: "The forked Transcriber source and its one local change now live inside this system's own public repo at a stated pin, and `bash scripts/fork.sh repin latest` moves source, patch and pin to the newest upstream release. A repin rehearses in a cache folder and refuses before any change when a patch conflicts. `build` then signs and verifies the app, and `install` backs up before it replaces anything in /Applications."
+title: "Implementation Summary: Move the Skilled Transcriber fork source into this repo with a one-command repin"
+description: "The forked Skilled Transcriber source and its one local change now live inside this system's own public repo at a stated pin, and `bash scripts/fork.sh repin latest` moves source, patch and pin to the newest upstream release. A repin rehearses in a cache folder and refuses before any change when a patch conflicts. `build` then signs and verifies the app, and `install` backs up before it replaces anything in /Applications."
 trigger_phrases:
   - "fork source in repo and repin implementation summary"
   - "transcriber-app and fork patches layout"
-  - "repin the transcriber fork to the latest release"
+  - "repin the Skilled Transcriber fork to the latest release"
   - "fork.sh status repin build install"
 importance_tier: "normal"
 contextType: "general"
@@ -25,7 +25,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "54adbd39-f3c4-40f7-9ff5-7ea510705cba"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Transcriber Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-09T06:48:45Z"
       locatorKind: "transcript_path"
       version: 1
@@ -51,7 +51,7 @@ _memory:
 | **Completed** | 2026-12-04 |
 | **Level** | 2 |
 | **Status** | In Progress |
-| **Branch** | `main` (Transcriber system repo) |
+| **Branch** | `main` (Skilled Transcriber system repo) |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -59,13 +59,13 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-The fork of the Transcriber app now lives inside the repo that ships this system, at a stated pin, with its one local change kept as a patch. `bash scripts/fork.sh repin latest` moves source, patch and pin to the newest upstream release, and it stops before any change when a patch conflicts.
+The fork of the Skilled Transcriber app now lives inside the repo that ships this system, at a stated pin, with its one local change kept as a patch. `bash scripts/fork.sh repin latest` moves source, patch and pin to the newest upstream release, and it stops before any change when a patch conflicts.
 
-### Move the Transcriber fork source into this repo with a one-command repin to the latest upstream release
+### Move the Skilled Transcriber fork source into this repo with a one-command repin to the latest upstream release
 
-`transcriber-app/` holds upstream Transcriber at tag `v0.8.6`, extracted with `git archive` so no upstream history comes along, with the packet 006 change applied on top. All 1,021 files match the separate clone at `~/Developer/transcriber` byte for byte. The pin sits in `fork/UPSTREAM.json`, and the change sits in `fork/patches/0001-auto-record-detected-meetings.patch`, apart from the upstream bytes.
+`transcriber-app/` holds the upstream project at tag `v0.8.6`, extracted with `git archive` so no upstream history comes along, with the packet 006 change applied on top. All 1,021 files match the separate clone at `~/Developer/Skilled Transcriber` byte for byte. The pin sits in `fork/UPSTREAM.json`, and the change sits in `fork/patches/0001-auto-record-detected-meetings.patch`, apart from the upstream bytes.
 
-`scripts/fork.sh` is the one entry point. `status` prints the pin, the newest upstream release, and the installed app's version, build kind and team. `repin` rehearses in `~/Library/Caches/transcriber-fork/repin-<tag>/` from a shallow clone, applies each patch with `git apply --3way`, refreshes that patch against the new tag, and only then replaces `transcriber-app/` and the pin. `build` copies the tree to a cache folder, builds, signs, and verifies the deep signature, bundle ID `com.transcriber.app`, an empty update feed, the LocalVQE runtime and every fork setting. `install` refuses while Transcriber runs, backs up the app and the config, replaces `/Applications/Transcriber.app` and prints a one-line undo. Exit codes are 0 for done or already pinned, 1 for a failed step and 2 for a refusal before any change.
+`scripts/fork.sh` is the one entry point. `status` prints the pin, the newest upstream release, and the installed app's version, build kind and team. `repin` rehearses in `~/Library/Caches/transcriber-fork/repin-<tag>/` from a shallow clone, applies each patch with `git apply --3way`, refreshes that patch against the new tag, and only then replaces `transcriber-app/` and the pin. `build` copies the tree to a cache folder, builds, signs, and verifies the deep signature, bundle ID `com.skilled.transcriber`, an empty update feed, the LocalVQE runtime and every fork setting. `install` refuses while Skilled Transcriber runs, backs up the app and the config, replaces `/Applications/Skilled Transcriber.app` and prints a one-line undo. Exit codes are 0 for done or already pinned, 1 for a failed step and 2 for a refusal before any change.
 
 ### Files Changed
 
@@ -100,7 +100,7 @@ On the operator's asks the fork layer moved into `transcriber-app/fork/`, the on
 
 The build began with two read-only DeepSeek dispatches over the tools already at hand: Skilled's `/doctor:overlay` engine, Product Owner's `scripts/update-vendored.sh` and `vendor-sync.py`, and the DeepSeek harness runbook. The overlay engine pins a vendored tree and keeps each local change as an overlay copy, but its vendor root and layout rules are fixed in code, so it cannot take a third-party Swift app without a change to itself. The vendor scripts fetch upstream outside the repo and gate the result, but by rule they carry no local edits, so they cannot hold a source patch. No tool fit as-is. The design took the overlay model, with a pin file, the local change kept as its own artifact, rehearse then apply, and a refusal on conflict, and Product Owner's one-command shape. The operator chose a new packet 007, leaving packet 006 with the feature and its pending live test, and the full source in the repo rather than a patch-and-pin-only layout.
 
-The tree was extracted from the pinned tag, patched, and compared with the packet 006 clone at `~/Developer/transcriber`, where all 1,021 files matched. The shell script passed `bash -n` and `shellcheck`, and every JSON file parsed. `fork.sh status` then ran against this repo and reported the pin, the upstream tag and the installed fork build, all at `v0.8.6` on team PYJLSWYJ2N, exit 0. Repin rehearsal ran in a throwaway copy of the repo with `--no-test`: a success path from a `v0.8.5` pin, a conflict at `v0.8.4`, the printed resolve flow, and a dirty tree refused with exit 2. The first real `fork.sh build` failed its closing check, `binary does not know setting`, because `strings` piped into `grep -q` returns 141 under `set -o pipefail`; the string count in the binary was 1, and the same check returned 0 without pipefail. The check became `grep -qaF -- key binary` with no pipe, and the full build then ran `ok` on signature, bundle ID, empty feed, LocalVQE and fork settings. Staging found 1,019 of 1,021 upstream files, because upstream tracks `CLAUDE.md` and `scripts/dev-test.sh` while its own `.gitignore` lists them; both were force-added and a NUL-safe set comparison then matched upstream's list exactly. `repin` now prints such files with a `git add -f` hint. sk-doc and sk-code gates ran clean, and two silent failures were fixed along the way, `status` with no network and a failed copy during `install`.
+The tree was extracted from the pinned tag, patched, and compared with the packet 006 clone at `~/Developer/Skilled Transcriber`, where all 1,021 files matched. The shell script passed `bash -n` and `shellcheck`, and every JSON file parsed. `fork.sh status` then ran against this repo and reported the pin, the upstream tag and the installed fork build, all at `v0.8.6` on team PYJLSWYJ2N, exit 0. Repin rehearsal ran in a throwaway copy of the repo with `--no-test`: a success path from a `v0.8.5` pin, a conflict at `v0.8.4`, the printed resolve flow, and a dirty tree refused with exit 2. The first real `fork.sh build` failed its closing check, `binary does not know setting`, because `strings` piped into `grep -q` returns 141 under `set -o pipefail`; the string count in the binary was 1, and the same check returned 0 without pipefail. The check became `grep -qaF -- key binary` with no pipe, and the full build then ran `ok` on signature, bundle ID, empty feed, LocalVQE and fork settings. Staging found 1,019 of 1,021 upstream files, because upstream tracks `CLAUDE.md` and `scripts/dev-test.sh` while its own `.gitignore` lists them; both were force-added and a NUL-safe set comparison then matched upstream's list exactly. `repin` now prints such files with a `git add -f` hint. sk-doc and sk-code gates ran clean, and two silent failures were fixed along the way, `status` with no network and a failed copy during `install`.
 
 The operator chose the current branch, two commits and a push to `main`. Commit `652f23c` carried the older packet 005 work on its own, 21 files with no fork line. Commit `cf4590c` carried `transcriber-app/`, `fork/`, `scripts/fork.sh` and the fork lines in four docs, with a spec trailer naming this packet. The push `ae1c78f..cf4590c` exited 0. Read-back showed the remote head at `cf4590c`, `fork/UPSTREAM.json` on GitHub at tag `v0.8.6`, and 1,021 files under `transcriber-app/` in GitHub's tree. After checks for commits past the tag, stash, untracked files and a working diff byte-identical to the committed patch, the separate clone, the build tree, the LocalVQE clone and the SPM cache at about 12.5 GB, were removed. The upstream app backup was kept. `fork.sh status` after the cleanup still showed the `v0.8.6` pin, an up-to-date upstream and the staged fork build.
 <!-- /ANCHOR:how-delivered -->
@@ -137,14 +137,14 @@ The operator chose the current branch, two commits and a push to `main`. Commit 
 | Dirty tree rehearsal | An edit inside `transcriber-app/` refused, exit 2, no change |
 | `transcriber-app/` against the packet 006 clone | 1,021 files, all identical |
 | First `fork.sh build` | FAIL at `verify_app`: binary does not know the fork setting. Cause: the `strings` to `grep -q` pipeline returned 141 under `set -o pipefail`; the string count in the binary was 1 |
-| `fork.sh build` after the fix | exit 0: `ok ... signature, com.transcriber.app, no update feed, LocalVQE, fork settings` |
+| `fork.sh build` after the fix | exit 0: `ok ... signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings` |
 | Staged file set against upstream's list | 1,019 of 1,021 first; the two hidden files force-added; a NUL-safe comparison then matched upstream exactly; `repin` named exactly those two files with a `git add -f` hint in the throwaway repo |
 | `validate_document.py` per changed doc | 0 issues on `fork/README.md`, `scripts/README.md` (readme), `references/system-map.md` and `references/history-and-open-items.md` (reference) |
 | HVR scan on `fork/README.md` | 100/100, 0 hard blockers, after six Oxford commas and one soft word were fixed |
 | `quality-gate.cjs` | NO_BLOCKER_FOUND on `scripts/fork.sh` and the JSON files; comment hygiene clean over all 769 upstream code files |
 | Push and read-back | `ae1c78f..cf4590c` pushed, exit 0; remote head `cf4590c`; GitHub shows tag `v0.8.6` and 1,021 files under `transcriber-app/` |
 | `fork.sh status` after cleanup | pin `v0.8.6`, upstream up to date, installed fork build, staged app present |
-| `fork.sh install`, 2026-12-04 16:05 | exit 0. Backups `Transcriber-2026-12-04-1605.app` and `config-backup-2026-12-04-1605.json`. Installed binary byte-identical to the staged build, setting read back as `["slack"]` |
+| `fork.sh install`, 2026-12-04 16:05 | exit 0. Backups `Skilled Transcriber-2026-12-04-1605.app` and `config-backup-2026-12-04-1605.json`. Installed binary byte-identical to the staged build, setting read back as `["slack"]` |
 | Scope amendment: repin rehearsal on the new layout, `v0.8.5` to `v0.8.6` | exit 0. `diff -rq` against the real `transcriber-app/` exit 0, patch `cmp` exit 0, no `CLAUDE.md` or `skills/`, force-add hint names only `scripts/dev-test.sh` |
 | Scope amendment: guards | dirty pin exit 2, dirty tree file exit 2, a dirty patch passes the guard |
 | Scope amendment: `fork.sh status`, `shellcheck`, `quality-gate.cjs` | `1 patch(es), 2 removed path(s)` with exit 0. `bash -n` and `shellcheck` clean. `NO_BLOCKER_FOUND` |

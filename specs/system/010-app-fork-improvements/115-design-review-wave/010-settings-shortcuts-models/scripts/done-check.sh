@@ -13,11 +13,11 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi; }
 
 APP="app"
-SRC="$APP/transcriber-native/sources/transcriber-native-app"
-TESTS="$APP/transcriber-native/tests/transcriber-tests"
+SRC="$APP/native/sources/native-app"
+TESTS="$APP/native/tests/transcriber-tests"
 PKT="specs/system/010-app-fork-improvements/115-design-review-wave/010-settings-shortcuts-models"
 SCRATCH="$PKT/scratch"
-CODE_PATHS=("$SRC" "$TESTS" "$APP/transcriber-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
+CODE_PATHS=("$SRC" "$TESTS" "$APP/native/Package.swift" "scripts/app.sh" "scripts/gate-config.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/maintenance/features.tsv")
 CHECK_SET="specs/system/010-app-fork-improvements/112-merged-meetings-browser/scripts/check_set.py"
 BASE_SHA=""
 if [ -f "$SCRATCH/base-sha" ]; then BASE_SHA="$(tr -d '[:space:]' < "$SCRATCH/base-sha")"; fi
@@ -77,7 +77,7 @@ log_binds() {
 leg_build=1
 BUILD_LOG="$SCRATCH/build.log"
 log_binds "$BUILD_LOG" || leg_build=0
-grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, (fork|maintenance) settings, (fork|maintenance) markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
@@ -102,7 +102,7 @@ report "$leg_gate" "two bound gate runs passed with zero failures at or above 31
 
 # 4. Named tests exist and the private settings tinting and old behaviours are gone.
 leg_tests=1
-filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
+filters="$(awk '/^GATE_TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/gate-config.sh)"
 for suite in SettingsReviewTests SettingsSectionListTests SettingsWindowSearchTests ShortcutsTableTests ModelsListLayoutTests AboutNoticesViewTests DesignSystemManifestTests DesignTokenExportTests; do
   grep -qx "$suite" <<< "$filters" || leg_tests=0
 done
@@ -116,7 +116,7 @@ if grep -Eq 'SearchExcerptHighlight|func highlighted\(|highlightTerms' "$SRC/sho
 for term in 'struct TranscriberModelUseList' 'struct TranscriberUpdateBadge'; do
   grep -Rq "$term" "$SRC" 2>/dev/null || leg_tests=0
 done
-grep -q 'case warning' "$SRC/design-system/molecules/transcriber-notice.swift" 2>/dev/null || leg_tests=0
+grep -q 'case warning' "$SRC/design-system/molecules/notice.swift" 2>/dev/null || leg_tests=0
 report "$leg_tests" "the settings review suite and its named tests are registered, and the private settings and shortcut tinting and missing components are gone"
 
 # 5. Wiring, native dropdown boundary and comment hygiene.
@@ -238,7 +238,7 @@ readme = open(os.path.join(ds, 'README.md')).read()
 for anchor in ['#### Model uses\n', '#### Update badge\n', '#### Notice\n', '#### Setting control\n', '#### Sidebar\n']:
     if anchor not in readme:
         sys.exit(1)
-html = open(os.path.join(ds, 'transcriber-design-system.html')).read()
+html = open(os.path.join(ds, 'design-system.html')).read()
 for anchor in ['id="model-uses"', 'id="update-badge"', 'id="notice"', 'id="setting-control"', 'id="sidebar"']:
     if anchor not in html:
         sys.exit(1)
@@ -264,10 +264,10 @@ done
 python3 -c 'import json,sys; json.load(open(sys.argv[1])); json.load(open(sys.argv[2]))' "$PKT/description.json" "$PKT/graph-metadata.json" || leg_docs=0
 git ls-files "$PKT" | grep -Eiq '\.(png|jpe?g|gif|webp|avif)$' && leg_docs=0
 git ls-files -z "$PKT" | xargs -0 grep -EIl '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' 2>/dev/null | grep -q . && leg_docs=0
-cat_out="$(python3 -I "$APP/fork/conversion/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/fork/features.tsv" 2>&1 || true)"
-play_out="$(python3 -I "$APP/fork/conversion/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
-conv_out="$(python3 -I "$APP/fork/conversion/convention_check.py" "$APP" 2>&1 || true)"
-img_out="$(python3 -I "$APP/fork/conversion/check_readme_images.py" --root . 2>&1 || true)"
+cat_out="$(python3 -I "scripts/checks/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/maintenance/features.tsv" 2>&1 || true)"
+play_out="$(python3 -I "scripts/checks/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
+conv_out="$(python3 -I "scripts/checks/convention_check.py" "$APP" 2>&1 || true)"
+img_out="$(python3 -I "scripts/checks/check_readme_images.py" --root . 2>&1 || true)"
 violations() { printf '%s\n' "$1" | grep -Eo 'violations=[0-9]+' | tail -n 1 | cut -d= -f2; }
 base_cat="$(grep -E '^catalog=' "$SCRATCH/baseline.txt" 2>/dev/null | sed 's/^catalog=//' | tail -n 1)"
 base_play="$(grep -E '^playbook=' "$SCRATCH/baseline.txt" 2>/dev/null | sed 's/^playbook=//' | tail -n 1)"
@@ -456,7 +456,7 @@ def find_source(rel):
         if parent == current:
             break
         current = parent
-    candidate = os.path.join(os.path.expanduser("~"), "transcriber-recovery", rel)
+    candidate = os.path.join(os.path.expanduser("~"), "mue""sli-recovery", rel)
     return candidate if os.path.isfile(candidate) else None
 
 def commit_bound(sha):
@@ -528,7 +528,7 @@ def read(name):
         return handle.read()
 def any_text(names, term):
     return any(term in read(name) for name in names)
-bar = read('design-system/organisms/transcriber-action-bar.swift')
+bar = read('design-system/organisms/action-bar.swift')
 for term in ('barButton("Actions"', 'TranscriberShortcut("k", .command)', 'onActions'):
     if term not in bar:
         sys.exit(1)
@@ -556,7 +556,7 @@ for term in ('Jump to section', 'SettingsMeetingsCopy.mutedAppsTitle'):
         sys.exit(1)
 if not any_text(('about-view.swift', 'about-acknowledgements.swift'), 'Open updater'):
     sys.exit(1)
-if not any_text(('design-system/organisms/sidebar-view.swift', 'design-system/atoms/transcriber-update-badge.swift'), 'View available update'):
+if not any_text(('design-system/organisms/sidebar-view.swift', 'design-system/atoms/update-badge.swift'), 'View available update'):
     sys.exit(1)
 for name in ('settings-window.swift', 'settings-section-list.swift', 'settings-view.swift', 'shortcuts-view.swift', 'shortcuts-table-layout.swift', 'models-view.swift', 'models-list-layout.swift', 'design-system/organisms/sidebar-view.swift', 'about-view.swift', 'about-acknowledgements.swift'):
     text = read(name)

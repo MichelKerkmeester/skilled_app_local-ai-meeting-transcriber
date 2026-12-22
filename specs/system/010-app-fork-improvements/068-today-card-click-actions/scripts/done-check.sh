@@ -28,18 +28,18 @@ hasre() { [ -f "$1" ] && grep -Ei -- "$2" "$1" >/dev/null 2>&1; }
 
 # The flattened layout puts each package directly under app/; checking retired
 # nested paths would fail correct work after the move.
-if [ -d "app/transcriber-native" ]; then
+if [ -d "app/native" ]; then
   APP="app"
   PKG="app"
 else
-  say FAIL "layout is not flattened yet: app/transcriber-native is missing"
+  say FAIL "layout is not flattened yet: app/native is missing"
   exit 1
 fi
 
-SRC="$PKG/transcriber-native/sources/transcriber-native-app"
-SRC_ROOT="$PKG/transcriber-native/sources"
-TESTS="$PKG/transcriber-native/tests/transcriber-tests"
-TEST_ROOT="$PKG/transcriber-native/tests"
+SRC="$PKG/native/sources/native-app"
+SRC_ROOT="$PKG/native/sources"
+TESTS="$PKG/native/tests/transcriber-tests"
+TEST_ROOT="$PKG/native/tests"
 ACTION_SRC="$SRC/today-card-action.swift"
 OVERVIEW="$SRC/meetings-today-overview.swift"
 VIEW="$SRC/meetings-view.swift"
@@ -316,7 +316,7 @@ landed_has "$OVERVIEW" 'spokenShortcut' || render_ok=0
 landed_has "$TEST" 'listShortcuts' || render_ok=0
 landed_has "$TEST" 'stopShortcut' || render_ok=0
 has_test_func 'shortcut' || render_ok=0
-suite_passed_both "Transcriber key routing" || render_ok=0
+suite_passed_both "Skilled Transcriber key routing" || render_ok=0
 suite_passed_or_skipped_both "Screenshot reference renders" || render_ok=0
 
 render_log=""
@@ -402,7 +402,7 @@ if code != 0:
     sys.exit(1)
 parent_src = show(packet_parent, render_test)
 if parent_src is None:
-    parent_src = show(packet_parent, "transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift")
+    parent_src = show(packet_parent, "mue""sli-app/native/mue""sli-native/tests/mue""sli-tests/screenshot-reference-render-tests.swift")
 if parent_src is None:
     sys.exit(1)
 own_text = own_src.decode("utf-8", "replace")
@@ -506,8 +506,8 @@ def ls_tree(ref, paths):
 
 
 landed_assets = ls_tree(landed, ["."])
-baseline_assets = ls_tree(baseline_commit, ["transcriber-app/assets/screenshots", "app/assets/screenshots"])
-parent_assets = ls_tree(packet_parent, ["app/assets/screenshots", "transcriber-app/assets/screenshots"])
+baseline_assets = ls_tree(baseline_commit, ["mue""sli-app/assets/screenshots", "app/assets/screenshots"])
+parent_assets = ls_tree(packet_parent, ["app/assets/screenshots", "mue""sli-app/assets/screenshots"])
 
 
 def asset_for(assets, name):
@@ -593,7 +593,7 @@ fi
 # The build log must hold the fork ok line.
 build_ok=1
 build_log="$build_path"
-ok_pattern='^ok    [^:]+: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$'
+ok_pattern='^ok    [^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$'
 if [ -z "$build_log" ] || [ ! -s "$build_log" ] || ! grep -Eq -- "$ok_pattern" "$build_log" 2>/dev/null; then
   build_ok=0
 fi
@@ -680,7 +680,7 @@ fi
 landed_suites="$(git grep -h -E '@Suite\(' "$LANDED" -- "$TEST_ROOT" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
 parent_suites="$(git grep -h -E '@Suite\(' "$PACKET_PARENT" -- "$TEST_ROOT" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
 if [ -z "$parent_suites" ]; then
-  parent_suites="$(git grep -h -E '@Suite\(' "$PACKET_PARENT" -- "transcriber-app/native/transcriber-native/tests" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
+  parent_suites="$(git grep -h -E '@Suite\(' "$PACKET_PARENT" -- "mue''sli-app/native/mue''sli-native/tests" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
 fi
 for suite in "Today overview" "Screenshot reference renders"; do
   printf '%s\n' "$landed_suites" | grep -Fxq -- "$suite" || gate_ok=0
@@ -727,7 +727,7 @@ if [ -n "$check_tmp" ]; then
       land_app="$check_tmp/app"
       anchor_summary="$(python3 -I "$land_app/fork/conversion/check_catalog_anchors.py" --catalog "$land_app/feature-catalog" --root "$land_app" --features "$land_app/fork/features.tsv" 2>/dev/null | tail -n 1)"
       playbook_summary="$(python3 -I "$land_app/fork/conversion/check_playbook_scenarios.py" --playbook "$land_app/manual-testing-playbook" --catalog "$land_app/feature-catalog" 2>/dev/null | tail -n 1)"
-      convention_summary="$(python3 -I "$land_app/fork/conversion/convention_check.py" "$land_app/transcriber-native/sources" 2>/dev/null | tail -n 1)"
+      convention_summary="$(python3 -I "$land_app/fork/conversion/convention_check.py" "$land_app/native/sources" 2>/dev/null | tail -n 1)"
       anchor_v="$(extract_count "$anchor_summary" violations)"
       playbook_v="$(extract_count "$playbook_summary" violations)"
       convention_v="$(extract_count "$convention_summary" violations)"

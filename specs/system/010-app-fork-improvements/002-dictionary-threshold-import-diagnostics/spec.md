@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 2** of the Transcriber app fork improvements specification. It covers research items 2 and 4 and ships as one fork patch.
+This is **Phase 2** of the Skilled Transcriber app fork improvements specification. It covers research items 2 and 4 and ships as one fork patch.
 
 **Scope Boundary**: The dictionary view, the custom word model, the dictionary codec and the import operation. Matching quality itself is out, because upstream issues #772 and #792 own it.
 
@@ -64,7 +64,7 @@ This is **Phase 2** of the Transcriber app fork improvements specification. It c
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-The threshold editor allows 0.70 to 0.99 (`DictionaryView.swift:518`) and labels the slider end 99% (`DictionaryView.swift:589-593`), while `CustomWord` clamps every value to 0.95 (`CustomWordMatcher.swift:44-46`). A value above 95 percent is shown, then stored as 95. An import clamps the same way with no word to the user (`CustomWordMatcher.swift:30`), and any unreadable file yields one sentence, `The file is not a valid transcriber dictionary.` (`CustomWordDictionary.swift:25-31,34-45`).
+The threshold editor allows 0.70 to 0.99 (`DictionaryView.swift:518`) and labels the slider end 99% (`DictionaryView.swift:589-593`), while `CustomWord` clamps every value to 0.95 (`CustomWordMatcher.swift:44-46`). A value above 95 percent is shown, then stored as 95. An import clamps the same way with no word to the user (`CustomWordMatcher.swift:30`), and any unreadable file yields one sentence, `The file is not a valid Skilled Transcriber dictionary.` (`CustomWordDictionary.swift:25-31,34-45`).
 
 ### Purpose
 The slider, the text field and the model share one threshold range, and an import says how many thresholds it adjusted and why a file could not be read.
@@ -78,12 +78,12 @@ The slider, the text field and the model share one threshold range, and an impor
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ sed -n 518p transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/DictionaryView.swift
+$ sed -n 518p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryView.swift
     private static let bounds = 0.70...0.99
 $ sed -n 45p transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift
         min(max(value, 0.70), 0.95)
 $ sed -n 29p transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordDictionary.swift
-            "The file is not a valid transcriber dictionary."
+            "The file is not a valid Skilled Transcriber dictionary."
 ```
 <!-- /ANCHOR:measured-behavior -->
 
@@ -109,9 +109,9 @@ Source paths are relative to the system folder. `$S` is `transcriber-app/native/
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | `$S/TranscriberCore/CustomWordMatcher.swift` | Modify | Lines 44-46, a public `thresholdRange` the clamp uses |
-| `$S/TranscriberNativeApp/DictionaryView.swift` | Modify | Line 518 bounds and lines 589-593 end label |
+| `$S/TranscriberApp/DictionaryView.swift` | Modify | Line 518 bounds and lines 589-593 end label |
 | `$S/TranscriberCore/CustomWordDictionary.swift` | Modify | Lines 25-45, specific error cases and an adjusted-threshold count |
-| `$S/TranscriberNativeApp/DictionaryFileOperations.swift` | Modify | Lines 11-37, import result carries the count and the message reports it |
+| `$S/TranscriberApp/DictionaryFileOperations.swift` | Modify | Lines 11-37, import result carries the count and the message reports it |
 | `$T/CustomWordDictionaryTests.swift` | Modify | Tests for each error case and the count |
 | `$T/CustomWordMatcherTests.swift` | Modify | Test that the range is 0.70 to 0.95 |
 | `$T/DictionaryFileOperationsTests.swift` | Modify | Test for the import message and the changed `read` closure type |
@@ -129,7 +129,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | `CustomWord.thresholdRange` is `0.70...0.95` and is the only place that range is written. `grep -c '0.99' $S/TranscriberNativeApp/DictionaryView.swift` prints 0. |
+| REQ-001 | `CustomWord.thresholdRange` is `0.70...0.95` and is the only place that range is written. `grep -c '0.99' $S/TranscriberApp/DictionaryView.swift` prints 0. |
 | REQ-002 | A file that is not JSON, a JSON value of the wrong shape and an entry with a missing `word` each produce a different error message, and the entry message names the entry index. |
 | REQ-003 | A valid portable array and a valid `config.json` shape still decode to the same words as before. |
 

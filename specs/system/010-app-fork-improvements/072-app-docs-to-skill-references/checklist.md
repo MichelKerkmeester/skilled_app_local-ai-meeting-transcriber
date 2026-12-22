@@ -92,7 +92,7 @@ One line per thing that had to be true. A line is only ticked when the command o
 ## Validation
 
 - [x] The baseline was reproduced before the change, from the same machine. Met: `spec.md` section 8 records the 2026-12-14 baseline and `inventory.md` section 12 records the 2026-12-17 baseline and live re-count.
-- [x] The package check runs on a copy named `sk-transcriber-meetings`, with the same exclusions the baseline used. Met: the orchestrator's done-check extracts the landed commit as a `sk-transcriber-meetings` copy without `specs/`, `.worktrees/`, `local-settings.json` or `config.json` and runs the package check at the landed commit.
+- [x] The package check runs on a copy named `sk-cli-skilled-transcriber`, with the same exclusions the baseline used. Met: the orchestrator's done-check extracts the landed commit as a `sk-cli-skilled-transcriber` copy without `specs/`, `.worktrees/`, `local-settings.json` or `config.json` and runs the package check at the landed commit.
 - [x] The finding count is at or below 92, with the findings of the deleted docs gone. Met: the 92-finding baseline is recorded in `spec.md` section 8, the deleted report's missing-version finding falls out, and the orchestrator's done-check enforces the baseline at the landed commit with counts added in an evidence commit afterwards.
 - [x] The three conversion checkers print `violations=0`. Met: `inventory.md` section 13 records the catalog, playbook and convention checkers print `violations=0` after the phase 3 pass, and the orchestrator runs them at the landed commit.
 - [x] The changelog shape check prints `fail=0`. Met: `fcd1375` splits long sentences in `changelog/v1.1.9.0.md` and `changelog/v1.1.10.0.md`, packet 073 renames those files to `changelog/v0.1.10.0.md` and `changelog/v0.1.11.0.md`, and the orchestrator runs the shape check over all 13 skill changelogs at the landed commit.
@@ -101,6 +101,6 @@ One line per thing that had to be true. A line is only ticked when the command o
 
 ## Private data
 
-- [x] No read of `meeting-notes/`, `local-settings.json`, `config.json` or anything under `~/Library/Application Support/Transcriber`. Met: this records worker read only tracked files and ran no app, CLI or `status.sh`, and the hidden install is deferred to the operator.
+- [x] No read of `meeting-notes/`, `local-settings.json`, `config.json` or anything under `~/Library/Application Support/Skilled Transcriber`. Met: this records worker read only tracked files and ran no app, CLI or `status.sh`, and the hidden install is deferred to the operator.
 - [x] No meeting title, real name or email address entered a tracked file. Met: `fcd1375` and this records commit add only docs, paths and roles, with no meeting content, person name or email address.
 - [x] Nothing was staged or committed without the operator's go-ahead. Met: the landing batch directive authorizes this single records commit on the work landed in `fcd1375`.

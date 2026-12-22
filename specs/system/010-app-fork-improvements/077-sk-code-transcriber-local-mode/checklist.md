@@ -2,7 +2,7 @@
 title: "Checklist: sk-code-transcriber-local-mode"
 description: "The working checklist for the local-skilled-transcriber sk-code surface: what must be true before the mode is scaffolded, wired and called done, and how each line is proven."
 trigger_phrases:
-  - "sk code transcriber local mode checklist"
+  - "sk code Skilled Transcriber local mode checklist"
   - "local-skilled-transcriber checklist"
 importance_tier: "normal"
 contextType: "general"
@@ -38,7 +38,7 @@ operator items.
 - [x] `app/AGENTS.md` rules are mapped section by section. What stays is the app contract, architecture pointers and legal notices. The file is now a 34-line pointer.
 - [x] `CONTRIBUTING.md` moves dev build, test, cache and telemetry rules. The DCO, licence, PR and AI-disclosure contract stays.
 - [x] The 059 scripts' gate, checker and land rules move into references. The loop-specific scripts stay runnable in their packet.
-- [x] No meeting-library procedure moves out of the `sk-transcriber-meetings` references. Only developer-facing safety facts are cited.
+- [x] No meeting-library procedure moves out of the `sk-cli-skilled-transcriber` references. Only developer-facing safety facts are cited.
 - [x] `references/code-conventions.md` (moved from `app/fork/code-conventions.md` by 072) becomes a pointer. Licence and attribution lines stay byte-identical.
 
 ## Wiring
@@ -57,11 +57,11 @@ operator items.
 
 ## Open questions and privacy
 
-- [x] Q1 covers the name (`local-skilled-transcriber`, `local-transcriber` or `sk-code-transcriber`) under the frontmatter-equals-folder rule with the wiring reason and a recommendation, and future paths use `local-skilled-transcriber` and `app/`. The recorded answer takes the default.
+- [x] Q1 covers the name (`local-skilled-transcriber`, `local-Skilled Transcriber` or `sk-code-Skilled Transcriber`) under the frontmatter-equals-folder rule with the wiring reason and a recommendation, and future paths use `local-skilled-transcriber` and `app/`. The recorded answer takes the default.
 - [x] Q2 covers whether generic Swift rules live in Skilled or only locally, with a default. The recorded answer points at `sk-code-skilled` and records the Track A gap.
 - [x] Q3 to Q7 cover the workflow link, Vibe, tracking, the AGENTS.md pointer and the benchmark, each with a recorded answer.
 - [x] No secret, email address, colleague name or meeting content is in this packet. Fixtures only.
-- [x] No read of `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Transcriber` happened.
+- [x] No read of `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber` happened.
 - [x] The A. Nobel project and the Skilled repo are unchanged. The lane commits locally in the clone and pushes nothing.
 - [x] No em dash appears in any file of this packet.
 - [x] `validate.sh --strict` on this packet prints `RESULT: PASSED`.

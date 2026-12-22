@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 12** of the Transcriber app fork improvements specification. The operator added it on 2026-12-05 with the request to upgrade the Dictionary screen: sort the words, search and filter them, group them in categories and make the list easier to manage by hand. It ships as one fork patch.
+This is **Phase 12** of the Skilled Transcriber app fork improvements specification. The operator added it on 2026-12-05 with the request to upgrade the Dictionary screen: sort the words, search and filter them, group them in categories and make the list easier to manage by hand. It ships as one fork patch.
 
 **Scope Boundary**: The entry type `CustomWord` gains two optional fields. Three new fork files hold the logic and the new views. `DictionaryView.swift` gets the hunks that place them, the dictionary codec carries the fields through export and import and `TranscriberController.swift` gets one changed line. The matching code, `Models.swift`, `AppState.swift`, `DictionaryFileOperations.swift`, the CLI and `scripts/vocabulary.py` get no change.
 
@@ -74,7 +74,7 @@ The operator finds, groups and tidies dictionary words in the Dictionary screen 
 
 ### Facts Checked Against the Source
 - The entry type has four stored fields and fixed coding keys (`CustomWordMatcher.swift:5-16`). Its decoder reads keyed values and ignores a key it does not know, so an older build reads an entry with new fields. Run in a scratch build on 2026-12-05, see Measured Behavior.
-- The same older build writes the entry back without the new fields. Upstream at `v0.8.6` and upstream `main` both have fixed coding keys, so upstream Transcriber drops `added_at` and `tags` the next time it saves the config. Recorded as a risk below.
+- The same older build writes the entry back without the new fields. Upstream at `v0.8.6` and upstream `main` both have fixed coding keys, so the upstream project drops `added_at` and `tags` the next time it saves the config. Recorded as a risk below.
 - One entry that fails to decode costs the whole dictionary. The config decoder reads the list with `try?` and falls back to the default list (`Models.swift:2866`), and the next save writes that default. The two new fields therefore never throw.
 - A saved row is rebuilt from its drafts with the four-field initializer (`DictionaryView.swift:489-496`). Without a change there, saving a word would erase its date and tags.
 - A word enters the dictionary at three places: the add row (`DictionaryView.swift:358-365`), an accepted suggestion (`TranscriberController.swift:5289`, reached from the screen and from the suggestion prompt at line 5320) and an import (`CustomWordDictionary.swift:169-175`).
@@ -88,13 +88,13 @@ The operator finds, groups and tidies dictionary words in the Dictionary screen 
 ```text
 $ grep -c 'addedAt\|added_at\|tags' transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift
 0
-$ grep -c 'searchText\|\.searchable\|sorted(' transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/DictionaryView.swift
+$ grep -c 'searchText\|\.searchable\|sorted(' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryView.swift
 0
-$ grep -n 'ForEach(appState.config.customWords)' transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/DictionaryView.swift
+$ grep -n 'ForEach(appState.config.customWords)' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryView.swift
 287:                ForEach(appState.config.customWords) { word in
-$ sed -n 2866p transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/Models.swift
+$ sed -n 2866p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/Models.swift
         customWords = (try? c.decode([CustomWord].self, forKey: .customWords)) ?? defaults.customWords
-$ grep -n 'config.customWords.append(suggestion.customWord)' transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriberController.swift
+$ grep -n 'config.customWords.append(suggestion.customWord)' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift
 5289:                config.customWords.append(suggestion.customWord)
 
 Scratch run of 2026-12-05, outside the repository. Two builds with swiftc 6.3.3.
@@ -128,7 +128,7 @@ Upstream, read with gh on 2026-12-05
 compare v0.8.6...main   ahead_by=207
 modified 364  native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift
 modified 130  native/TranscriberNative/Sources/TranscriberCore/CustomWordDictionary.swift
-modified 521  native/TranscriberNative/Sources/TranscriberNativeApp/DictionaryView.swift
+modified 521  native/TranscriberNative/Sources/TranscriberApp/DictionaryView.swift
 latest release          v0.8.6
 ```
 
@@ -198,10 +198,10 @@ Source paths are relative to the system folder. `$S` is `transcriber-app/native/
 | `$S/TranscriberCore/CustomWordMatcher.swift` | Modify | Lines 5-31, two stored fields, two coding keys, two initializer parameters, two decode lines and an `encode(to:)`. The matcher below line 52 gets no hunk |
 | `$S/TranscriberCore/CustomWordMetadata.swift` | Create | Tag normalization, the date format and the stamp, as a public extension of `CustomWord` |
 | `$S/TranscriberCore/CustomWordDictionary.swift` | Modify | Line 121 a `now` parameter, lines 142-175 the merge carries date and tags, lines 196-212 the export shape carries them |
-| `$S/TranscriberNativeApp/DictionaryBrowser.swift` | Create | Sort, search, filters, tag counts, labels, selection and the tag and delete edits, as pure functions |
-| `$S/TranscriberNativeApp/DictionaryBrowserViews.swift` | Create | The session state object, three controller functions and the five new views |
-| `$S/TranscriberNativeApp/DictionaryView.swift` | Modify | Lines 18-23 state, 53-63 confirmation, 274-299 list, 317-335 header, 336-384 add row, 440-510 word row |
-| `$S/TranscriberNativeApp/TranscriberController.swift` | Modify | Line 5289, an accepted suggestion gets its added date. One changed line |
+| `$S/TranscriberApp/DictionaryBrowser.swift` | Create | Sort, search, filters, tag counts, labels, selection and the tag and delete edits, as pure functions |
+| `$S/TranscriberApp/DictionaryBrowserViews.swift` | Create | The session state object, three controller functions and the five new views |
+| `$S/TranscriberApp/DictionaryView.swift` | Modify | Lines 18-23 state, 53-63 confirmation, 274-299 list, 317-335 header, 336-384 add row, 440-510 word row |
+| `$S/TranscriberApp/TranscriberController.swift` | Modify | Line 5289, an accepted suggestion gets its added date. One changed line |
 | `$T/CustomWordMetadataTests.swift` | Create | Twelve tests for decode, encode, export, import, the matcher guard and the stamp |
 | `$T/DictionaryBrowserTests.swift` | Create | Twelve tests for sort, search, filters, labels, selection, tag edits and the controller functions |
 | `scripts/fork.sh` | Modify | Two suites added to the test filter list |
@@ -260,7 +260,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |------|------|--------|------------|
 | Dependency | Patch 0004 of phase 002 in three shared files | A hunk of this phase lands on other lines than planned | Setup confirms each anchor by its text. `CustomWord.thresholdRange` and the 0004 import messages are checked by the suites of phase 002, which run in every gate of this phase |
 | Dependency | Patch 0013 of phase 011 reads `CustomWord` | A changed initializer would break it | Both new initializer parameters have defaults. `MeetingVocabularyTests` runs in the baseline and in the clone gate |
-| Risk | Upstream Transcriber drops `added_at` and `tags`. Its coding keys are fixed at `v0.8.6` and on `main`, so the signed upstream app writes each entry back without them | Med. Dates and tags are lost when the operator returns to the upstream app or when a build without patch 0014 saves the config. No word, replacement or threshold is lost | The install writes a dated config backup. An export made before the switch keeps both fields, and an import brings them back. The fork README row says it |
+| Risk | The upstream project drops `added_at` and `tags`. Its coding keys are fixed at `v0.8.6` and on `main`, so the signed upstream app writes each entry back without them | Med. Dates and tags are lost when the operator returns to the upstream app or when a build without patch 0014 saves the config. No word, replacement or threshold is lost | The install writes a dated config backup. An export made before the switch keeps both fields, and an import brings them back. The fork README row says it |
 | Risk | The undo line of install point D restores a build without patch 0014 | Low. The restored build ignores both fields and drops them at its next save | The same undo restores the dated config backup of that install, which is the state from before the patch |
 | Risk | A hand-edited entry holds a wrong type in a new field | High if it threw: the whole dictionary would fall back to the default list at `Models.swift:2866` | Both fields decode with `try?` and never throw. Test `badMetadataNeverFailsDecoding` |
 | Risk | A bulk delete removes many words at once | Med. There is no undo in the app | A confirmation names the count and says to export first. Only shown words can be selected. The install's config backup holds the list of that day |
@@ -280,7 +280,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ### Security
 - **NFR-S01**: No dictionary word, replacement or tag reaches a log. The patch adds no `fputs`, `print` or logger call.
-- **NFR-S02**: No test reads the Transcriber support folder. The controller tests build their config store in a temp folder, as `DictionaryFileOperationsTests` does.
+- **NFR-S02**: No test reads the Skilled Transcriber support folder. The controller tests build their config store in a temp folder, as `DictionaryFileOperationsTests` does.
 
 ### Reliability
 - **NFR-R01**: A new field can never cost the operator the dictionary: decoding throws on nothing the patch adds, and an entry without the fields is written exactly as before.

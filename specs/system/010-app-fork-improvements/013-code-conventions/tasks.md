@@ -42,7 +42,7 @@ Rules for the orchestrating session:
 - **`land` refuses an empty change and a tree that moved.** It commits in the work copy, applies that one diff to `transcriber-app/` with `git apply` and compares the two folders. A later fix goes through a slice and one more `land`. If it prints an error, mark the task `[B]` with the output and stop.
 - **Nothing is committed in this repository before the commit task.** `land` changes the working tree only. The carried artifact of the phase is the commit that the last task makes on `main`.
 - **Dispatch prompts hold no private data.** A brief names source paths of the app and the convention rules. It never holds meeting content, a personal name, an email address or a key.
-- **Operator steps are not yours.** A task that starts with `Operator step` stays unchecked. Never run `bash scripts/fork.sh install`. Never read `~/Library/Application Support/Transcriber`, `meeting-notes/` or `local-settings.json`.
+- **Operator steps are not yours.** A task that starts with `Operator step` stays unchecked. Never run `bash scripts/fork.sh install`. Never read `~/Library/Application Support/Skilled Transcriber`, `meeting-notes/` or `local-settings.json`.
 - **The commit task waits for a go-ahead.** Do every other task that is yours first, then report and stop. The next phase starts after this commit, so the tree never holds the uncommitted work of two phases.
 - **Stop instead of guessing.** When a Setup task prints something else than its Verify states, mark it `[B]` with the output and stop.
 
@@ -66,7 +66,7 @@ work_copy() {
 
 upstream_base() {
   rm -rf "$U"
-  git -c advice.detachedHead=false clone -q --depth 1 --branch "$(sed -n 's/.*"tag": "\(.*\)".*/\1/p' transcriber-app/fork/UPSTREAM.json)" https://github.com/Transcriber-HQ/transcriber.git "$U"
+  git -c advice.detachedHead=false clone -q --depth 1 --branch "$(sed -n 's/.*"tag": "\(.*\)".*/\1/p' transcriber-app/fork/UPSTREAM.json)" https://github.com/the upstream project.git "$U"
 }
 
 gate() {
@@ -152,7 +152,7 @@ slice_merge() {
 - [x] T009 Build `logic_diff.py` to the Design Contract, with repository mode, `--path`, folder mode, its tests and the ten mutants (`transcriber-app/fork/conversion/logic_diff.py`). Verify: `python3 -I -m unittest discover -s transcriber-app/fork/conversion -p 'test_*.py' -k logic 2>&1 | tail -n 1` prints `OK`. Observed 2026-12-06: OK, 65 logic tests.
 - [x] T010 Build `convention_check.py` with its tests (`transcriber-app/fork/conversion/convention_check.py`). Verify: `python3 -I transcriber-app/fork/conversion/convention_check.py transcriber-app | tail -n 1` prints `violations=<n>` with n above 1,000, since no file has a header yet. Measured: 1,259, of which 779 are missing headers. Observed 2026-12-06: violations=1259.
 - [x] T011 Build `apply_mechanical.py` with its tests (`transcriber-app/fork/conversion/apply_mechanical.py`). Verify: the test `second_run_changes_nothing` passes and the test `output_passes_logic_diff` passes. Observed 2026-12-06: both tests pass.
-- [x] T012 Build `plan_slices.py` with its tests (`transcriber-app/fork/conversion/plan_slices.py`). Verify: `python3 -I transcriber-app/fork/conversion/plan_slices.py list "$A" 'native/TranscriberNative/Sources/TranscriberNativeApp/M*.swift' | wc -l` prints 106. Observed 2026-12-06: 106.
+- [x] T012 Build `plan_slices.py` with its tests (`transcriber-app/fork/conversion/plan_slices.py`). Verify: `python3 -I transcriber-app/fork/conversion/plan_slices.py list "$A" 'native/TranscriberNative/Sources/TranscriberApp/M*.swift' | wc -l` prints 106. Observed 2026-12-06: 106.
 - [x] T013 Build `kebab_names.py` with a test per rule line and the sixteen names of the Design Contract (`transcriber-app/fork/conversion/kebab_names.py`). Verify: `python3 -I transcriber-app/fork/conversion/kebab_names.py name Qwen3AsrConfig` prints `qwen3-asr-config` and `python3 -I transcriber-app/fork/conversion/kebab_names.py map transcriber-app > "$C/work/map.json" && python3 -I transcriber-app/fork/conversion/kebab_names.py check "$C/work/map.json" transcriber-app | tail -n 1` prints `renames=712 collisions=0 case-only=2`. Observed 2026-12-06: qwen3-asr-config and renames=712 collisions=0 case-only=2.
 - [x] T014 Write the README of the tool folder in the code-folder shape (`transcriber-app/fork/conversion/README.md`). Verify: `python3 -I .skilled/skills/sk-doc/shared/scripts/validate_document.py transcriber-app/fork/conversion/README.md` reports no blocking error. Observed 2026-12-06: VALID.
 - [x] T015 Run the four suites that read source files and add each passing one to `TEST_FILTERS` (`scripts/fork.sh`). Verify: `gate 'ComputerUseSettingsTests|UpdateFailureGuidanceTests|FeedbackCaptureTranscriptTests|MeetingRecordingWriterTests'` prints a result line. A suite that fails stays out and is named in `scratch/baseline.txt`. Then `bash -n scripts/fork.sh && shellcheck scripts/fork.sh` prints nothing and `gate "$(gate_list)"` prints `gate exit=0`. Write the new result line into `scratch/baseline.txt`. Observed 2026-12-06: 135 tests in 6 suites passed alone, all four added, lint clean, 906 tests in 43 suites passed, gate exit=0.

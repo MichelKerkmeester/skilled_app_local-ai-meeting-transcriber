@@ -77,7 +77,7 @@ Added by the final review of 2026-12-05, so the implementation needs no guesswor
 
 - **Access level.** `CustomMeetingTemplate` is a `package` type (`MeetingTemplates.swift:3`), so the codec is `package enum CustomMeetingTemplateCodec` with `package` members. A `public` member would not compile.
 - **File shapes.** The portable shape is a JSON array of objects with `name`, `prompt` and `icon`. The config shape is an object whose key `custom_meeting_templates` holds such an array. Both are read through one private `Decodable` struct with `name`, `prompt` and an optional `icon`, so an `id` in the file is ignored.
-- **`decode`.** `package static func decode(_ data: Data) throws -> [CustomMeetingTemplate]`. It tries the array and then the config object. When both fail it throws `Error.invalidFormat` with the text `The file is not a valid transcriber template list.` Every decoded template gets a fresh id from the initializer.
+- **`decode`.** `package static func decode(_ data: Data) throws -> [CustomMeetingTemplate]`. It tries the array and then the config object. When both fail it throws `Error.invalidFormat` with the text `The file is not a valid Skilled Transcriber template list.` Every decoded template gets a fresh id from the initializer.
 - **`encode`.** `package static func encode(_ templates: [CustomMeetingTemplate]) throws -> Data`. Pretty printed, sorted keys, a trailing newline and no `id`, as `CustomWordDictionaryCodec.encode` does.
 - **`merge`.** `package static func merge(_ imported: [CustomMeetingTemplate], into existing: [CustomMeetingTemplate]) -> MergeResult`, where `MergeResult` holds `templates`, `addedCount`, `updatedCount` and `skippedCount`. The key is the name, trimmed and lowercased. An entry with an empty name or prompt after trimming is skipped. A known key with the same prompt and icon is skipped. A known key with another prompt or icon keeps its id and name and takes the new prompt and icon. An unknown key is appended.
 - **Controller.** `MeetingTemplateFileOperations.swift` extends `TranscriberController`, shaped like `importDictionary` and `exportDictionary` in `DictionaryFileOperations.swift`. The message goes to `completion: @escaping @MainActor (String) -> Void` and no `appState` property is added, which keeps `AppState.swift` out of the patch. The import calls `updateConfig { $0.customMeetingTemplates = result.templates }` once.
@@ -121,7 +121,7 @@ The one command is `gate 'CustomMeetingTemplateCodecTests|MeetingTemplateFileOpe
 |-----------|-------|-------|
 | Unit | Codec round trip, config shape, merge counts and bad input in `CustomMeetingTemplateCodecTests`. Snapshot rule in `MeetingTemplatesDefaultFallbackTests` | Swift Testing |
 | Integration | Controller import and export messages in `MeetingTemplateFileOperationsTests` | Swift Testing |
-| Manual | Export, delete and import one template after install point B | Transcriber |
+| Manual | Export, delete and import one template after install point B | Skilled Transcriber |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -132,9 +132,9 @@ The one command is `gate 'CustomMeetingTemplateCodecTests|MeetingTemplateFileOpe
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Swift toolchain and `swift test` | External | Green | No test can run and the phase stops |
-| Network access to `github.com/Transcriber-HQ/transcriber` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
+| Network access to `github.com/the upstream project` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
-| Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
 
 <!-- /ANCHOR:dependencies -->
 
@@ -144,7 +144,7 @@ The one command is `gate 'CustomMeetingTemplateCodecTests|MeetingTemplateFileOpe
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: An import changes or removes a template it should not, or a re-summarize uses a different template than before for a meeting with a complete stored snapshot.
-- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0006-template-transfer-and-snapshot-fallback.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. No later phase touches these files.
+- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0006-template-transfer-and-snapshot-fallback.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Skilled Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. No later phase touches these files.
 <!-- /ANCHOR:rollback -->
 
 ---

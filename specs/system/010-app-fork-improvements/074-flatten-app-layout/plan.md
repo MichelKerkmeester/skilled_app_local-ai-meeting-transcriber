@@ -75,26 +75,26 @@ Transcriber is 078's tier 1; this packet moves the folder and updates paths only
 | Upstream or tree side | Rule | Example |
 |-----------------------|------|---------|
 | App folder | rename the folder and update every reference | `transcriber-app/` becomes `app/` |
-| Tree path, from the app root | drop the `native/` segment | `transcriber-app/native/transcriber-native` becomes `app/transcriber-native` |
-| Tree path, from the cache copy | drop the same segment | `${CACHE}/src/native/transcriber-native` becomes `${CACHE}/src/transcriber-native` |
+| Tree path, from the app root | drop the `native/` segment | `transcriber-app/native` becomes `app/native` |
+| Tree path, from the cache copy | drop the same segment | `${CACHE}/src/native` becomes `${CACHE}/src/transcriber-native` |
 | A relative path inside a package | keep it | `../ai-elements-swift` stays |
 
 ### The one code rule that is not a path rewrite
 
 `convention_check.py:691` and `:693` hard-code `native` in the exclusion key roots. After the move
 the app roots are the four package folders plus `scripts`, so the list becomes
-`("transcriber-native", "ai-elements-swift", "cotypist-input-method", "transcriber-xcode", "scripts")`.
+`("transcriber-native", "ai-elements-swift", "cotypist-input-method", "xcode", "scripts")`.
 `plan_slices.py`, `apply_mechanical.py` and `upstream_merge.py` carried the same kind of list but
 are retired by 076, so they stay untouched.
 
 ### The design system
 
 One docs home at `app/design-system/` and one code home at
-`app/transcriber-native/sources/transcriber-native-app/design-system/`. `DESIGN.md` and `mapping.md` stay in
+`app/native/sources/native-app/design-system/`. `DESIGN.md` and `mapping.md` stay in
 `app/design-system/styles/`, the queued move into the code folder is superseded, and the
 operator's uncommitted two-line edit rides along untouched. The only edit under `design-system/` is
-six `@font-face` URLs in the HTML, from `../native/transcriber-native/resources/...` to
-`../transcriber-native/resources/...`.
+six `@font-face` URLs in the HTML, from `../native/resources/...` to
+`../native/resources/...`.
 
 ### Why two commits and not one
 
@@ -119,9 +119,9 @@ test name or app behavior changed.
 
 Land the two queued patches first, because every file they touch sits under `native/`:
 
-- the token tiers patch, which moves `transcriber-theme.swift` into
-  `sources/transcriber-native-app/design-system/tokens/`, adds `transcriber-palette.swift` and
-  `transcriber-page-layout.swift`, adds `design-system-baseline.tsv` and edits 15 files in all;
+- the token tiers patch, which moves `theme.swift` into
+  `sources/native-app/design-system/tokens/`, adds `palette.swift` and
+  `page-layout.swift`, adds `design-system-baseline.tsv` and edits 15 files in all;
 - the Command-T next-meeting patch.
 
 Then capture the baseline: `fork.sh build` (the `ok` line and the test count), the 059 gate twice,
@@ -134,10 +134,10 @@ One folder rename and four `git mv` moves in one commit, no content edit:
 ```bash
 git mv transcriber-app app
 cd app
-git mv native/transcriber-native .
+git mv native .
 git mv native/ai-elements-swift .
 git mv native/cotypist-input-method .
-git mv native/transcriber-xcode .
+git mv native/xcode .
 ```
 
 Records: `W/move-summary.txt`, holding `git diff --cached --summary` and a count of `rename` lines.
@@ -148,7 +148,7 @@ Records: `W/move-summary.txt`, holding `git diff --cached --summary` and a count
 `app/.gitignore` five rules, the surviving `fork/conversion` checker files (the exclusion
 roots, `exclusions.txt` and `test_convention_check.py`), every remaining `transcriber-app/` path
 reference in scripts and docs updated to `app/`, then `xcodegen generate` from the new
-`app/transcriber-xcode/`. Records: `W/build.log`, `W/generate.log`.
+`app/xcode/`. Records: `W/build.log`, `W/generate.log`.
 
 ### Phase 3: Docs and link checkers (logic owner, DeepSeek)
 

@@ -24,8 +24,8 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift 6, SwiftUI and AppKit on macOS, Swift Testing, JSON, Markdown and HTML |
-| **Package** | `app/transcriber-native`, targets `TranscriberCore` and `TranscriberNativeApp` |
-| **Design system** | `app/design-system`, `components.json`, `tokens/tokens.json`, `README.md`, `transcriber-design-system.html`, `components/` and `DESIGN.md` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
+| **Design system** | `app/design-system`, `components.json`, `tokens/tokens.json`, `README.md`, `design-system.html`, `components/` and `DESIGN.md` |
 | **Storage** | Global search index and match text in `transcriber-core`, no new persisted schema and no token value change unless a new component role is required |
 | **Testing** | `GlobalSearchTests`, `GlobalSearchWorkerTests`, `GlobalSearchScopeTests`, `GlobalSearchRowTests`, `GlobalSearchActionTests`, `GlobalSearchMatchTextTests`, `GlobalSearchPresentationTests`, `MeetingTemplatesPageTests`, `SpeakerPickerKeyboardTests`, `SpeakerPickerAddPersonTests`, the speaker backfill suites, `GranolaImportTests`, `DesignSystemManifestTests`, `DesignSystemConventionTests`, `DesignTokenExportTests` and the screenshot render suite under `scripts/fork.sh` `TEST_FILTERS` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice by the gate script, plus `specs/system/010-app-fork-improvements/115-design-review-wave/005-sheets-and-global-search/scripts/done-check.sh` |

@@ -42,7 +42,7 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T010 Shared pieces (`transcriber-list-components.swift`, `transcriber-list-keyboard.swift`).
+- [x] T010 Shared pieces (`list-components.swift`, `list-keyboard.swift`).
 - [x] T011 The Meetings list, its actions and keys (`meetings-view.swift`, `meetings-list-layout.swift`).
 - [x] T012 The Today band (`meetings-today-overview.swift`).
 - [x] T013 The bottom edge: one mounted composer folded on the list, the action bar, a composer focus request (`dashboard-root-view.swift`, `meeting-chat-view.swift`). Verify: `WindowAppearanceTests` passes, 76 tests in 8 suites in the focused run.
@@ -135,7 +135,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, private path or real person in the code, docs or pictures; fixtures are invented and the render uses a temporary home
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Transcriber`; Transcriber was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

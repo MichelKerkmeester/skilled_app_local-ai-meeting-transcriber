@@ -26,7 +26,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "5562E1EE-0AAE-4166-9D8B-0EF03B7B9AD5"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Transcriber Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-05T11:31:22Z"
       locatorKind: "transcript_path"
       version: 1
@@ -69,9 +69,9 @@ The slider, the text field and the model share one range of 70 to 95 percent. `C
 | File | Action | Purpose |
 |------|--------|---------|
 | `transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift` | Modified | Public `thresholdRange` and a clamp that reads it |
-| `transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/DictionaryView.swift` | Modified | Slider bounds and end label read the model range |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryView.swift` | Modified | Slider bounds and end label read the model range |
 | `transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordDictionary.swift` | Modified | `DecodeResult`, `decodeReportingAdjustments` and the error cases `notJSON` and `invalidEntry(index:field:)` |
-| `transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/DictionaryFileOperations.swift` | Modified | The `read` closure returns a `DecodeResult` and the message carries the adjusted sentence |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryFileOperations.swift` | Modified | The `read` closure returns a `DecodeResult` and the message carries the adjusted sentence |
 | `transcriber-app/native/TranscriberNative/Tests/TranscriberTests/CustomWordDictionaryTests.swift` | Modified | Five new tests |
 | `transcriber-app/native/TranscriberNative/Tests/TranscriberTests/CustomWordMatcherTests.swift` | Modified | One new test |
 | `transcriber-app/native/TranscriberNative/Tests/TranscriberTests/DictionaryFileOperationsTests.swift` | Modified | Two new tests and the changed `read` closure |
@@ -113,7 +113,7 @@ Edited in the authoring clone through six `cli-mistral-vibe` dispatches (`deepse
 | Same gate against the clone after the edits | `Test run with 41 tests in 4 suites passed`, `gate exit=0`, `warn_count` 0 for the seven changed files |
 | Same gate from the tree | `Test run with 41 tests in 4 suites passed`, `gate exit=0` |
 | Whole `TEST_FILTERS` list from the tree | `Test run with 109 tests in 7 suites passed`, `gate exit=0` |
-| `bash scripts/fork.sh build` | `ok` line names signature, com.transcriber.app, no update feed, LocalVQE and fork settings |
+| `bash scripts/fork.sh build` | `ok` line names signature, com.skilled.transcriber, no update feed, LocalVQE and fork settings |
 | `bash -n scripts/fork.sh && shellcheck scripts/fork.sh` | Prints nothing, exit 0 |
 | `git apply --directory=transcriber-app --reverse --check` on the patch | Exit 0 |
 | `grep -c 'TranscribeCommand.swift'` and `grep -c 'REQ-\|specs/personal'` on the patch | 0 and 0 |
@@ -125,7 +125,7 @@ Edited in the authoring clone through six `cli-mistral-vibe` dispatches (`deepse
 
 ## Closed in the fixA lane (2026-12-18)
 
-The one open test item from the audit of this packet was closed in the fixA lane. The empty-import edge case of `spec.md` had no test: `importReportsAnEmptyDictionary` in `app/transcriber-native/tests/transcriber-tests/dictionary-file-operations-tests.swift` now imports a `DecodeResult` with no words and asserts the exact message `The selected dictionary did not contain any entries.` and that the stored word list is unchanged, because a fresh `AppConfig` carries its built-in word and an empty import must add nothing rather than empty the dictionary. The test passed in the fixA gate run of 2026-12-18, and the strict validation of this folder prints `RESULT: PASSED` after `repair-derived.cjs --apply` refreshed the derived metadata.
+The one open test item from the audit of this packet was closed in the fixA lane. The empty-import edge case of `spec.md` had no test: `importReportsAnEmptyDictionary` in `app/native/tests/transcriber-tests/dictionary-file-operations-tests.swift` now imports a `DecodeResult` with no words and asserts the exact message `The selected dictionary did not contain any entries.` and that the stored word list is unchanged, because a fresh `AppConfig` carries its built-in word and an empty import must add nothing rather than empty the dictionary. The test passed in the fixA gate run of 2026-12-18, and the strict validation of this folder prints `RESULT: PASSED` after `repair-derived.cjs --apply` refreshed the derived metadata.
 
 ---
 
@@ -133,7 +133,7 @@ The one open test item from the audit of this packet was closed in the fixA lane
 ## Known Limitations
 
 1. **Not installed** The user-visible check (T020) waits for install point A, which the operator performs.
-2. **Boolean threshold** A JSON boolean in `matching_threshold` passes the entry check and falls to the generic `The file is not a valid transcriber dictionary.` Left as it is on the coordinator's instruction.
+2. **Boolean threshold** A JSON boolean in `matching_threshold` passes the entry check and falls to the generic `The file is not a valid Skilled Transcriber dictionary.` Left as it is on the coordinator's instruction.
 3. **Repeat import wording** Importing a file again whose entries are all present prints `All dictionary entries were already present.` followed by the adjusted sentence when the file still holds out of range thresholds. Left as it is.
 4. **Lower bound label** The slider start label still reads `70%` as a literal, as the Design Contract leaves it. Left as it is.
 <!-- /ANCHOR:limitations -->

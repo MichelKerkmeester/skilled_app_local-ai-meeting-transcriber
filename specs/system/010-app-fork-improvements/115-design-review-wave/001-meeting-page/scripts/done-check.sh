@@ -13,12 +13,12 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi }
 
 APP="app"
-SRC="$APP/transcriber-native/sources/transcriber-native-app"
-TESTS="$APP/transcriber-native/tests/transcriber-tests"
+SRC="$APP/native/sources/native-app"
+TESTS="$APP/native/tests/transcriber-tests"
 DS="$APP/design-system"
 PKT="specs/system/010-app-fork-improvements/115-design-review-wave/001-meeting-page"
 SCRATCH="$PKT/scratch"
-CODE_PATHS=("$SRC" "$TESTS" "$APP/transcriber-native/Package.swift" "scripts/fork.sh" "$DS" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
+CODE_PATHS=("$SRC" "$TESTS" "$APP/native/Package.swift" "scripts/app.sh" "scripts/gate-config.sh" "$DS" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/maintenance/features.tsv")
 SPEC_TRAILER="system/010-app-fork-improvements/115-design-review-wave/001-meeting-page"
 # The gate floor is the test count before this wave and may only rise as the wave adds tests.
 MIN_TESTS=3125
@@ -80,7 +80,7 @@ log_binds() {
 leg_build=1
 BUILD_LOG="$SCRATCH/build.log"
 log_binds "$BUILD_LOG" || leg_build=0
-grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, (fork|maintenance) settings, (fork|maintenance) markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
@@ -103,7 +103,7 @@ report "$leg_gate" "two bound gate runs passed with zero failures at or above $M
 
 # 4. Named tests exist, the new shared components exist and the retired private pieces are gone.
 leg_tests=1
-filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
+filters="$(awk '/^GATE_TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/gate-config.sh)"
 for suite in MeetingPageTests TranscriptFindTests DesignSystemManifestTests DesignSystemCatalogTests DesignTokenExportTests DesignSystemConventionTests; do
   grep -qx "$suite" <<< "$filters" || leg_tests=0
 done
@@ -116,7 +116,7 @@ done
 for term in 'struct TranscriberTimeLink' 'struct TranscriberDecisionRow' 'struct TranscriberActionItemRow' 'struct TranscriberTranscriptTurn' 'struct TranscriberRecordingBar' 'struct TranscriberContextRail' 'struct ContextRailModel' 'struct MeetingPageMetrics'; do
   grep -Rqs "$term" "$SRC/design-system" || leg_tests=0
 done
-grep -q 'progressBanner' "$SRC/design-system/molecules/transcriber-notice.swift" 2>/dev/null || leg_tests=0
+grep -q 'progressBanner' "$SRC/design-system/molecules/notice.swift" 2>/dev/null || leg_tests=0
 grep -Rqs 'TranscriberBadge(text: "Processing"' "$SRC/meeting-detail-view.swift" && leg_tests=0
 grep -q 'SearchExcerptHighlight' "$SRC/meeting-detail-view.swift" 2>/dev/null && leg_tests=0
 grep -q 'SearchExcerptHighlight' "$SRC/meeting-notes-view.swift" 2>/dev/null && leg_tests=0
@@ -125,7 +125,7 @@ grep -Rqs 'MeetingsColumn' "$SRC" && leg_tests=0
 for term in 'struct TranscriptChatBubble' 'struct TranscriptTimeLink' 'private struct RelatedMeetingsSection'; do
   grep -Rqs "$term" "$SRC" && leg_tests=0
 done
-metrics_file="$SRC/design-system/tokens/transcriber-meeting-page-metrics.swift"
+metrics_file="$SRC/design-system/tokens/meeting-page-metrics.swift"
 [ -s "$metrics_file" ] || leg_tests=0
 if [ -s "$metrics_file" ]; then
   while IFS=: read -r name value; do
@@ -287,7 +287,7 @@ for heading in sections:
             sys.exit(1)
     if 'http' not in block:
         sys.exit(1)
-html = open(os.path.join(ds, 'transcriber-design-system.html')).read()
+html = open(os.path.join(ds, 'design-system.html')).read()
 for anchor in ['id="time-link"', 'id="decision-row"', 'id="action-item-row"', 'id="transcript-turn"', 'id="recording-bar"', 'id="context-rail"']:
     if anchor not in html:
         sys.exit(1)
@@ -323,16 +323,16 @@ done
 python3 -c 'import json,sys; json.load(open(sys.argv[1])); json.load(open(sys.argv[2]))' "$PKT/description.json" "$PKT/graph-metadata.json" || leg_docs=0
 git ls-files "$PKT" | grep -Eiq '\.(png|jpe?g|gif|webp|avif)$' && leg_docs=0
 git ls-files -z "$PKT" | xargs -0 grep -EIl '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' 2>/dev/null | grep -q . && leg_docs=0
-cat_out="$(python3 -I "$APP/fork/conversion/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/fork/features.tsv" 2>&1 || true)"
+cat_out="$(python3 -I "scripts/checks/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/maintenance/features.tsv" 2>&1 || true)"
 cat_v="$(printf '%s\n' "$cat_out" | tail -n 1 | sed -E 's/.*violations=([0-9]+)$/\1/')"
 if ! [[ "$cat_v" =~ ^[0-9]+$ ]] || [ "$cat_v" -gt "$CATALOG_VIOLATION_BASELINE" ]; then leg_docs=0; fi
-play_out="$(python3 -I "$APP/fork/conversion/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
+play_out="$(python3 -I "scripts/checks/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
 play_v="$(printf '%s\n' "$play_out" | tail -n 1 | sed -E 's/.*violations=([0-9]+)$/\1/')"
 if ! [[ "$play_v" =~ ^[0-9]+$ ]] || [ "$play_v" -gt "$PLAYBOOK_VIOLATION_BASELINE" ]; then leg_docs=0; fi
-conv_out="$(python3 -I "$APP/fork/conversion/convention_check.py" "$APP" 2>&1 || true)"
+conv_out="$(python3 -I "scripts/checks/convention_check.py" "$APP" 2>&1 || true)"
 conv_v="$(printf '%s\n' "$conv_out" | tail -n 1 | sed -E 's/^violations=([0-9]+)$/\1/')"
 if ! [[ "$conv_v" =~ ^[0-9]+$ ]] || [ "$conv_v" -gt "$CONVENTION_VIOLATION_BASELINE" ]; then leg_docs=0; fi
-img_out="$(python3 -I "$APP/fork/conversion/check_readme_images.py" --root . 2>&1 || true)"
+img_out="$(python3 -I "scripts/checks/check_readme_images.py" --root . 2>&1 || true)"
 printf '%s\n' "$img_out" | grep -q '^RESULT: PASS$' || leg_docs=0
 report "$leg_docs" "packet docs exist, no image or email address is tracked in the packet, product docs name the approved meeting page, and the four checkers hold or lower their baselines"
 

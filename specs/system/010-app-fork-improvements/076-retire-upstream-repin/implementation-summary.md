@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The fork retired its upstream repin and merge tooling, its tests, data and docs. Upstream Transcriber is now an ideas reference only. Every legal notice and the surviving validators stay. Every box is closed: five are waived by the operator's answer of 2026-12-16 and strict validation printed RESULT: PASSED."
+description: "The fork retired its upstream repin and merge tooling, its tests, data and docs. The upstream project is now an ideas reference only. Every legal notice and the surviving validators stay. Every box is closed: five are waived by the operator's answer of 2026-12-16 and strict validation printed RESULT: PASSED."
 trigger_phrases:
   - "retire upstream repin implementation summary"
   - "phase 76 implementation summary"
@@ -55,7 +55,7 @@ Re-checked at HEAD on 2026-12-18: `app/fork/UPSTREAM.json` and the merge and con
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-The fork no longer carries the machinery to repin or merge upstream Transcriber. Upstream stays an ideas reference only. App source, app tests, database, models, settings and meetings did not change.
+The fork no longer carries the machinery to repin or merge the upstream project. Upstream stays an ideas reference only. App source, app tests, database, models, settings and meetings did not change.
 
 ### Deleted, kept and rewritten
 
@@ -70,7 +70,7 @@ The fork docs, conversion README, code conventions, `ARCHITECTURE.md`, `scripts/
 ### Review fixes in 943ee16
 
 - `exclusions.txt` comment lines were reworded to drop deleted tool names. Its path lines are unchanged.
-- `scripts/done-check.sh` no longer requires `exclusions.txt` byte-identical to base and exempts `changelog/v1.1.4.0.md` and `transcriber-app/native/transcriber-native/tests/transcriber-tests/fork-query-plan-tests.swift` from the leftover search, per the operator's "Mixed" decision. The `spec.md` Decisions line, `goal.md`, `tasks.md` and `checklist.md` mirror that scope.
+- `scripts/done-check.sh` no longer requires `exclusions.txt` byte-identical to base and exempts `changelog/v1.1.4.0.md` and `transcriber-app/native/tests/transcriber-tests/fork-query-plan-tests.swift` from the leftover search, per the operator's "Mixed" decision. The `spec.md` Decisions line, `goal.md`, `tasks.md` and `checklist.md` mirror that scope.
 - `transcriber-app/native/ai-elements-swift/tests/ai-elements-swift-tests/README.md` dropped the retired repin sentence and describes `run_tests` in `scripts/fork.sh`.
 - `transcriber-app/fork/README.md` restored the exact attribution wording "The source this fork is based on." Its 025 history row now says "The swap helper is back." and drops the untrue status clause.
 - `scripts/fork.sh` and `transcriber-app/fork/README.md` exit-code 2 text dropped "markers left".
@@ -156,7 +156,7 @@ The closing alignment report is `scratch/alignment-report.md`, run `20261216T203
 | `check-markdown-links.cjs` | `700 files, 3077 links checked, 0 broken`, exit 0 |
 | `validate_document.py` on changed and new docs | `references/upstream-ideas.md` wraps the upstream URL as a link. `validate_document.py references/upstream-ideas.md` prints `VALID: references/upstream-ideas.md`, exit 0, with no `render_*` warning (one `document_type_fallback` warning). T043 and AC-010 closed |
 | `check_changelog_shape.py` | `transcriber-app/changelog/README.md` splits the semicolon sentence. `check_changelog_shape.py transcriber-app/changelog/README.md` prints `PASS transcriber-app/changelog/README.md` and `SUMMARY files=1 pass=1 fail=0`, exit 0. T043 and AC-010 closed |
-| `package_skill.py --check` on a copy named `sk-transcriber-meetings` | `Result: PASS`, exit 0, with 10 warnings against 11 at landed `943ee16`, so no new finding |
+| `package_skill.py --check` on a copy named `sk-cli-skilled-transcriber` | `Result: PASS`, exit 0, with 10 warnings against 11 at landed `943ee16`, so no new finding |
 | `validate.sh --strict` on this packet | `repair-derived --folder` re-derived `graph-metadata.json` and `validate.sh --strict` printed `RESULT: PASSED` with `Errors: 0  Warnings: 0`, exit 0, read on 2026-12-16. T045 closed and AC-010 is Met. A rerun after these closing-record edits can fail only on GENERATED_METADATA; the orchestrator repairs the generated metadata |
 | `scripts/done-check.sh` | Empty `ADDED_SUITES` loop header guards the empty expansion for macOS bash 3.2 under `set -u`; `git diff` shows the one-line change and no check logic changed |
 | Hidden install (`scratch/install.log`) | Installed 2026-12-16 at 21:34 local after the no-recording check. `codesign` passed, the binary matches the staged build, `transcriber-cli info` answers, backups stamped `2026-12-16-2134` |
@@ -178,8 +178,8 @@ The closing alignment report is `scratch/alignment-report.md`, run `20261216T203
 7. **Reconstructed baselines are in `scratch/`.** `scratch/baseline.txt`, `scratch/gate-before-1.log`, `scratch/gate-before-2.log`, `scratch/checkers-before.txt`, `scratch/legal-before.txt` and `scratch/status-before.txt` were reconstructed on 2026-12-16 after the change from base `399acd3` and the q061 landing at `5056175` (code-identical to the base). `scratch/baseline.txt` records `fork.sh status` before as UNKNOWN, and `scratch/status-before.txt` records `git status --porcelain` before as UNKNOWN. T003 and T005 are waived by the operator's answer of 2026-12-16; T004 closed on the reconstructed logs. The 076-before-074 ordering is recorded in `spec.md` section 7 and `plan.md`; `order.txt` was not kept.
 8. **One unrelated working-tree edit exists.** `git status --porcelain` shows `transcriber-app/design-system/styles/raycast/DESIGN.md` modified. It predates this packet, matches the one uncommitted file noted in `scratch/alignment-report.md`, and was not touched.
 9. **The review fix touched one file outside the inventory.** `943ee16` edited `transcriber-app/native/ai-elements-swift/tests/ai-elements-swift-tests/README.md` to drop the retired repin sentence as the review required (item 2 of `scratch/fix-report.md`). Checklist line CHK-051 is waived by the operator's answer of 2026-12-16 for that reason.
-10. **The hidden install overtakes the checklist no-install line.** The checklist line that says Transcriber was not quit, launched or installed is waived by the operator's answer of 2026-12-16 because `scratch/install.log` records the hidden install at 2026-12-16 21:34 local with backups stamped `2026-12-16-2134`, and `scripts/fork.sh` `cmd_install` requires Transcriber to be quit first and ends with `open -a` relaunching it, by the loop's install rule. The worker report records no app, database or meeting operation during the work.
-11. **The gate list and checklist are fully closed.** The operator answered "Record waivers, close (Recommended)" on 2026-12-16. Five boxes are waived: T003 and T005 (pre-change baselines never captured), T025 (moved to packet 073), CHK-031 (the hidden install quit and relaunched Transcriber) and CHK-051 (review fix edited one README outside the inventory). T045 closed with `validate.sh --strict` printing `RESULT: PASSED`, and AC-010 is Met in `acceptance-criteria.md`.
+10. **The hidden install overtakes the checklist no-install line.** The checklist line that says Skilled Transcriber was not quit, launched or installed is waived by the operator's answer of 2026-12-16 because `scratch/install.log` records the hidden install at 2026-12-16 21:34 local with backups stamped `2026-12-16-2134`, and `scripts/fork.sh` `cmd_install` requires Skilled Transcriber to be quit first and ends with `open -a` relaunching it, by the loop's install rule. The worker report records no app, database or meeting operation during the work.
+11. **The gate list and checklist are fully closed.** The operator answered "Record waivers, close (Recommended)" on 2026-12-16. Five boxes are waived: T003 and T005 (pre-change baselines never captured), T025 (moved to packet 073), CHK-031 (the hidden install quit and relaunched Skilled Transcriber) and CHK-051 (review fix edited one README outside the inventory). T045 closed with `validate.sh --strict` printing `RESULT: PASSED`, and AC-010 is Met in `acceptance-criteria.md`.
 12. **The done-check script has a bash 3.2 fix in the working tree.** `scripts/done-check.sh` guards the empty `ADDED_SUITES` loop expansion for macOS bash 3.2 under `set -u` (`git diff` shows the one-line change); no check logic changed.
 <!-- /ANCHOR:limitations -->
 

@@ -22,7 +22,7 @@ contextType: "implementation"
 |--------|-------|
 | **Language** | Swift 5 with SwiftUI on macOS 14.2 |
 | **Storage** | SQLite through `DictationStore` and `SpeakerIdentityStore` |
-| **Testing** | Swift Testing suites in `app/transcriber-native/tests/transcriber-tests`, run by the gate through `TEST_FILTERS` |
+| **Testing** | Swift Testing suites in `app/native/tests/transcriber-tests`, run by the gate through `TEST_FILTERS` |
 | **Design** | `app/design-system/DESIGN.md`, `components.json` and the Raycast style reference |
 
 ### Overview

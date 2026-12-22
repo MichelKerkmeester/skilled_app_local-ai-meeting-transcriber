@@ -1,12 +1,12 @@
 {
   "level": "2",
   "specFolder": "system/011-fork-patch-deep-review",
-  "description": "Deep review of the shipped Transcriber fork patches 0003 to 0008",
+  "description": "Deep review of the shipped Skilled Transcriber fork patches 0003 to 0008",
   "keywords": [
     "deep",
     "review",
     "shipped",
-    "transcriber",
+    "Skilled Transcriber",
     "fork",
     "patches"
   ],
@@ -15,7 +15,7 @@
   "folderSlug": "fork-patch-deep-review",
   "parentChain": [
     "personal",
-    "transcriber"
+    "Skilled Transcriber"
   ],
   "memorySequence": 1,
   "memoryNameHistory": [

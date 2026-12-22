@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 11** of the Transcriber app fork improvements specification. The operator added it on 2026-12-05 with the request for better vocabulary integration during live meeting transcriptions. It covers ideas 1 and 4 of the competitor research in `specs/system/014-competitor-research/research/research.md` and ships as one fork patch.
+This is **Phase 11** of the Skilled Transcriber app fork improvements specification. The operator added it on 2026-12-05 with the request for better vocabulary integration during live meeting transcriptions. It covers ideas 1 and 4 of the competitor research in `specs/system/014-competitor-research/research/research.md` and ships as one fork patch.
 
 **Scope Boundary**: One new fork file, `MeetingVocabulary.swift`, and small call-site hunks in the three places that save a meeting transcript, in the live caption callback, in the two meeting functions of the transcription coordinator and in the Whisper decode call. `CustomWordMatcher.swift`, `TranscriptReconciler.swift`, `TranscriptFormatter.swift` and `MeetingRecordingTranscriber.swift` get no hunk.
 
@@ -84,11 +84,11 @@ A meeting transcript and its live captions show the operator's dictionary spelli
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ sed -n 1626p transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriptionRuntime.swift
+$ sed -n 1626p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriptionRuntime.swift
         // Meeting chunks intentionally skip Qwen/custom-word post-processing for reconciliation.
-$ grep -c 'CustomWordMatcher\|customWords' transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingSession.swift
+$ grep -c 'CustomWordMatcher\|customWords' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSession.swift
 0
-$ grep -c 'promptTokens' transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/WhisperCppBackend.swift
+$ grep -c 'promptTokens' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/WhisperCppBackend.swift
 0
 $ sed -n 89p transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift
         let words = text.components(separatedBy: " ")
@@ -100,7 +100,7 @@ with a prototype of this phase's helper. Entry: word Caivex, default threshold 0
 input          [10:00:05] Speaker 1: we talked to caivex\n[10:00:09] You: yes
 plain matcher  [10:00:05] Speaker 1: we talked to Caivex] You: yes
 line by line   [10:00:05] Speaker 1: we talked to Caivex\n[10:00:09] You: yes
-Entry transcriber at 0.85 on "we use mues li daily" gives "we use Transcriber li daily". At 0.95 the text is unchanged.
+Entry Skilled Transcriber at 0.85 on "we use mues li daily" gives "we use Skilled Transcriber li daily". At 0.95 the text is unchanged.
 1,500 lines against 101 entries took 0.64 seconds in an optimized build.
 
 Scratch run of the final review, 2026-12-05, outside the repository: the same matcher with the functions of
@@ -109,7 +109,7 @@ the Design Contract, optimized build, 101 entries.
 the same 37,500 words as one line without label 1.74 seconds
 one caption line of 15, 60 and 150 words       0.7, 2.8 and 7.1 milliseconds
 The cost is about 0.5 microseconds per word and dictionary entry. The run of 0.64 seconds above does not state its words per line.
-$ grep -n 'meetingRetranscriptionTasks\[meeting.id\] = Task { @MainActor' transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriberController.swift
+$ grep -n 'meetingRetranscriptionTasks\[meeting.id\] = Task { @MainActor' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift
 7104:        meetingRetranscriptionTasks[meeting.id] = Task { @MainActor [weak self] in
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -140,12 +140,12 @@ Source paths are relative to the system folder. `$S` is `transcriber-app/native/
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/TranscriberNativeApp/MeetingVocabulary.swift` | Create | The line-wise replacement and its form that runs off the main actor, the live caption line, the hint terms, the token budget and the task-local that carries the hint |
-| `$S/TranscriberNativeApp/MeetingSession.swift` | Modify | Lines 1025-1031, the formatted transcript passes through the replacement. One hunk |
-| `$S/TranscriberNativeApp/TranscriberController.swift` | Modify | Lines 7149 and 9000 set the hint terms, line 7193 replaces after re-transcription and awaits it off the main actor, line 9072 builds the live caption line |
-| `$S/TranscriberNativeApp/AudioFileImportController.swift` | Modify | Line 171 sets the hint terms, lines 215-217 replace after import |
-| `$S/TranscriberNativeApp/TranscriptionRuntime.swift` | Modify | Lines 478-483 hint state and setter, lines 1568 and 1640 bind the hint around the two meeting routes |
-| `$S/TranscriberNativeApp/WhisperCppBackend.swift` | Modify | Line 131, the decode options take the prompt tokens when a hint is bound |
+| `$S/TranscriberApp/MeetingVocabulary.swift` | Create | The line-wise replacement and its form that runs off the main actor, the live caption line, the hint terms, the token budget and the task-local that carries the hint |
+| `$S/TranscriberApp/MeetingSession.swift` | Modify | Lines 1025-1031, the formatted transcript passes through the replacement. One hunk |
+| `$S/TranscriberApp/TranscriberController.swift` | Modify | Lines 7149 and 9000 set the hint terms, line 7193 replaces after re-transcription and awaits it off the main actor, line 9072 builds the live caption line |
+| `$S/TranscriberApp/AudioFileImportController.swift` | Modify | Line 171 sets the hint terms, lines 215-217 replace after import |
+| `$S/TranscriberApp/TranscriptionRuntime.swift` | Modify | Lines 478-483 hint state and setter, lines 1568 and 1640 bind the hint around the two meeting routes |
+| `$S/TranscriberApp/WhisperCppBackend.swift` | Modify | Line 131, the decode options take the prompt tokens when a hint is bound |
 | `$T/MeetingVocabularyTests.swift` | Create | Eleven tests for replacement, labels, live line, hint terms, budget and the meeting-only binding |
 | `scripts/fork.sh` | Modify | Three suites added to the test filter list |
 | `transcriber-app/fork/README.md` | Modify | Patch row with attribution and patch count |

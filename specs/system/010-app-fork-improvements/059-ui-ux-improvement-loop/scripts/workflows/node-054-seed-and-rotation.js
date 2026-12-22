@@ -1,5 +1,5 @@
 export const meta = {
-  name: 'transcriber-054-shared-search-node',
+  name: 'Skilled Transcriber-054-shared-search-node',
   description: 'Graph loop node 054: seed design of the shared search bar, then Opus high review and fix rounds until land as is',
   phases: [
     { title: 'Seed', detail: 'Opus high designer finishes 054 in its clone and records the seed' },
@@ -7,7 +7,7 @@ export const meta = {
   ],
 }
 
-const REPO = `${process.env.HOME}/MEGA/Development/AI Systems/AI Systems/Transcriber Meeting Transcriptions`
+const REPO = `${process.env.HOME}/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions`
 const LOOP = 'specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop'
 const CHILD = `${LOOP}/nodes/054`
 const PKT = 'specs/system/010-app-fork-improvements/054-raycast-shared-search'
@@ -38,7 +38,7 @@ const REVIEW = {
 }
 
 const COMMON = `Repo (nested public git repo, cwd for every command): ${REPO}. Nested main moves while you work (the 058 CLI inspection commit lands on e04239f now, the warm tint 053 later): git -C <repo> rev-parse --short main is the truth when you write a patch. gate.sh serializes gates machine-wide with a lock, so a gate may wait before it starts: run gates in the background and wait for them. Run builds and renders with nice -n 10.
-Never stage or commit in the main tree, never reset --hard, never launch or quit the installed Transcriber, never capture the real screen. Renders use fixture data only; view every PNG you add. No em dashes or semicolons in prose you write; never put packet, task or spec ids in code comments.
+Never stage or commit in the main tree, never reset --hard, never launch or quit the installed Skilled Transcriber, never capture the real screen. Renders use fixture data only; view every PNG you add. No em dashes or semicolons in prose you write; never put packet, task or spec ids in code comments.
 Loop runner: node ${LOOPCJS} (run from the repo root). Child loop packet: ${CHILD}. Gate runner: bash ${LOOP}/scripts/gate.sh <clone> <log> <cache> and, for a run that fails only in timing suites, bash ${LOOP}/scripts/gate.sh --rerun <clone> <failed log> <same path with -flakes before .log> <cache>. Node check: bash ${LOOP}/scripts/node-check.sh <subcommand> 054.`
 
 const DESIGN_BRIEF = `Read ~/transcriber-recovery/mockups/DESIGNER-BRIEF.md fully (wave 2 update and the Standing alignment rules at its end) and load sk-design (${process.env.HOME}/MEGA/Development/AI Systems/.skilled/skills/sk-design/SKILL.md and ROUTER.md); load sk-code's universal floor for Swift. Style Reference: transcriber-app/design-system/styles/raycast/DESIGN.md plus styles/mapping.md. Clone ~/transcriber-recovery/054 (create it from the repo at current main if missing), cache ~/Library/Caches/transcriber-fork-recovery-054 (TRANSCRIBER_FORK_CACHE), work folder ~/transcriber-recovery/054-work. Packet ${PKT} (create it Level 2 with spec, plan, tasks, acceptance-criteria and implementation-summary; validate strict from ${process.env.HOME}/MEGA/Development/AI Systems with bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <packet> --strict and get RESULT: PASSED).
@@ -51,7 +51,7 @@ Build:
 4. Global search panel: opens and closes with an opacity-only fade of about 120 to 150 ms, no slide or scale, honoring Reduce Motion (instant); if it is a system sheet that cannot fade, replace it with a custom overlay panel. On open the field is simply active with a blinking caret.
 Tests for counting, excerpt choice, sort, and the transition settings; renders of the global search panel (counts, excerpt, empty, sort by matches) and two list screens with the shared bar; side-by-sides in 054-work/sbs. Update catalog entries, playbook scenarios, USER-GUIDE.md and READMEs; add a changelog bullet into transcriber-app/changelog/v0.8.6-fork.1.md (no new version).`
 
-const HANDBACK = (noteName) => `Hand back for the loop: build LAST from the final tree into your cache (scripts/fork.sh build with TRANSCRIBER_FORK_CACHE=~/Library/Caches/transcriber-fork-recovery-054 must print its ok line, and ~/Library/Caches/transcriber-fork-recovery-054/stage/Transcriber.app must be newer than every Swift file); write ${PKT}/scratch/054.patch against current main AFTER the last Swift edit and confirm git apply --check on a clean checkout of main; run the gate twice with the loop gate runner into ~/transcriber-recovery/054-work/loop/ (rerun flakes with --rerun); write ${CHILD}/rounds/${noteName} with a short summary, exactly two lines GATE <absolute log path> (the full-run logs) and a last line FIXED <n>. Check it yourself with the node check until it prints OK.`
+const HANDBACK = (noteName) => `Hand back for the loop: build LAST from the final tree into your cache (scripts/fork.sh build with TRANSCRIBER_FORK_CACHE=~/Library/Caches/transcriber-fork-recovery-054 must print its ok line, and ~/Library/Caches/transcriber-fork-recovery-054/stage/Skilled Transcriber.app must be newer than every Swift file); write ${PKT}/scratch/054.patch against current main AFTER the last Swift edit and confirm git apply --check on a clean checkout of main; run the gate twice with the loop gate runner into ~/transcriber-recovery/054-work/loop/ (rerun flakes with --rerun); write ${CHILD}/rounds/${noteName} with a short summary, exactly two lines GATE <absolute log path> (the full-run logs) and a last line FIXED <n>. Check it yourself with the node check until it prints OK.`
 
 phase('Seed')
 const seed = await agent(`${COMMON}

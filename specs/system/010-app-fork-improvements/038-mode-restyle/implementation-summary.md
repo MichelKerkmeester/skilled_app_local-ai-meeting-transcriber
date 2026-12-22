@@ -3,7 +3,7 @@ title: "Implementation Summary"
 description: "Light, Dark and Ultra Dark take their values from the Granola, Raycast and Warp Style References, kept in transcriber-app/design-system/styles with a role map that a new suite pins, handed back as a patch."
 trigger_phrases:
   - "mode restyle implementation summary"
-  - "transcriber mode restyle"
+  - "Skilled Transcriber mode restyle"
 importance_tier: "normal"
 contextType: "general"
 _memory:
@@ -15,9 +15,9 @@ _memory:
     next_safe_action: "Operator applies the patch on main, commits, builds and installs"
     blockers: []
     key_files:
-      - "transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-theme.swift"
+      - "transcriber-app/native/sources/native-app/theme.swift"
       - "transcriber-app/design-system/styles/mapping.md"
-      - "transcriber-app/native/transcriber-native/tests/transcriber-tests/transcriber-mode-style-tests.swift"
+      - "transcriber-app/native/tests/transcriber-tests/mode-style-tests.swift"
     completion_pct: 100
     open_questions: []
     answered_questions: []
@@ -56,12 +56,12 @@ Role map (Light / Dark / Ultra Dark): deep `#F7F7F2` / `#040506` / `#000000`; ba
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `transcriber-theme.swift` | Modified | Mode values, opaque text roles, default accents |
+| `theme.swift` | Modified | Mode values, opaque text roles, default accents |
 | `meeting-notification-controller.swift` | Modified | Comment names the new contrast |
-| `transcriber-mode-style-tests.swift` | Created | Role map pin and contrast suite |
-| `transcriber-color-roles-tests.swift` | Modified | Ultra Dark surfaces read from the theme |
+| `mode-style-tests.swift` | Created | Role map pin and contrast suite |
+| `color-roles-tests.swift` | Modified | Ultra Dark surfaces read from the theme |
 | `design-system/styles/` | Created | Three references with sources, `mapping.md` |
-| `design-system/transcriber-design-system.html`, `README.md`, `transcriber-app/AGENTS.md` | Modified | Reference values and pointers |
+| `design-system/design-system.html`, `README.md`, `transcriber-app/AGENTS.md` | Modified | Reference values and pointers |
 | `scripts/fork.sh`, `transcriber-app/scripts/run_ci_test_shard.sh`, `fork/conversion/fork-delta.txt` | Modified | Suite registration and delta |
 | Catalog, playbook, `fork/features.tsv`, `fork/README.md`, `references/history-and-open-items.md` | Modified | Records |
 | `assets/screenshots/` | Modified | 259 of 273 pictures redrawn, indexes rewritten |
@@ -83,9 +83,9 @@ The clone was gated and drawn at `cb13941` first. A contrast script ported from 
 | Decision | Why |
 |----------|-----|
 | Style accent becomes the Default accent; presets unchanged | Users keep their chosen color; a test already holds saved accents exact |
-| Dark default is Raycast's Electric Sky, not Coral Pulse | Raycast keeps coral for brand marks; transcriber keeps red for recording and destructive actions |
+| Dark default is Raycast's Electric Sky, not Coral Pulse | Raycast keeps coral for brand marks; Skilled Transcriber keeps red for recording and destructive actions |
 | Nunito Sans kept, no bundled serif | Type is one scale for all modes; a Light-only face would make fonts depend on the appearance |
-| Derived midpoints and minimal lifts | Transcriber has more surface steps than the styles name, and three tertiary values failed 4.5:1 |
+| Derived midpoints and minimal lifts | Skilled Transcriber has more surface steps than the styles name, and three tertiary values failed 4.5:1 |
 | Ultra Dark tops out below Warp's Carbon | White accent text on the pressed tint over Carbon reads 5.41:1, under 6:1 |
 | Text roles opaque | The styles give opaque text colors; each step is checked on all six surfaces |
 <!-- /ANCHOR:decisions -->
@@ -99,7 +99,7 @@ The clone was gated and drawn at `cb13941` first. A contrast script ported from 
 |-------|--------|
 | Test first | 33 issues on the old theme; `20 tests in 2 suites passed` after; theme mutant 6 issues, map mutant 1 issue |
 | Gate, twice | `1961 tests in 166 suites passed` both runs; baseline `1955 tests in 165 suites`; 0 baseline names missing |
-| Build | `ok ... signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` (staging only) |
+| Build | `ok ... signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` (staging only) |
 | Checkers | anchors 1, playbook 0, convention 21 and 0, as before; CI guard 112 as before |
 | Screenshots | before 273 from `cb13941`; after 273, `check_set.py` `RESULT: PASS` |
 | Patch | `scratch/038.patch`, 285 files, `git apply --check` on main exits 0 |
@@ -114,5 +114,5 @@ The clone was gated and drawn at `cb13941` first. A contrast script ported from 
 1. Not installed and not seen in the running app; the pictures come from the test host.
 2. The Amber and Green presets stay under 3:1 as switch fills on Light surfaces, as before (open item 16).
 3. Hierarchy between secondary and tertiary text is tighter in Dark and Ultra Dark (about 1.2:1 between the steps) because the style tertiaries had to be lifted to 4.5:1.
-4. The screenshot index frontmatter still calls the set "the installed Transcriber build"; its header lines say the tree is not installed yet.
+4. The screenshot index frontmatter still calls the set "the installed Skilled Transcriber build"; its header lines say the tree is not installed yet.
 <!-- /ANCHOR:limitations -->

@@ -1,13 +1,13 @@
 ---
-title: "Tasks: Transcriber Meetings system and operator skill"
+title: "Tasks: Skilled Transcriber Meetings system and operator skill"
 description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
 trigger_phrases:
-  - "transcriber meetings skill tasks"
+  - "Skilled Transcriber meetings skill tasks"
 importance_tier: "normal"
 contextType: "implementation"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
-# Tasks: Transcriber Meetings system and operator skill
+# Tasks: Skilled Transcriber Meetings system and operator skill
 
 <!-- SPECKIT_LEVEL: 2 -->
 
@@ -25,7 +25,7 @@ contextType: "implementation"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`M` is the system folder `AI Systems/AI Systems/Transcriber Meetings`. `K` is the skill: `M/sk-transcriber-meetings` until T021, then the root of `M`. `SK` is the Skilled repository root.
+`M` is the system folder `AI Systems/AI Systems/Skilled Transcriber Meetings`. `K` is the skill: `M/sk-cli-skilled-transcriber` until T021, then the root of `M`. `SK` is the Skilled repository root.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -34,7 +34,7 @@ contextType: "implementation"
 ## Phase 1: Setup
 
 - [x] T001 Create the system folder with a local git and no remote (`M/`). Verify: `git -C M remote` prints nothing and `git -C M log` reports no commits.
-- [x] T002 Ignore the folder in the AI Systems repository (`AI Systems/.gitignore`). Verify: `git check-ignore -v "AI Systems/Transcriber Meetings"` prints `.gitignore:117`.
+- [x] T002 Ignore the folder in the AI Systems repository (`AI Systems/.gitignore`). Verify: `git check-ignore -v "AI Systems/Skilled Transcriber Meetings"` prints `.gitignore:117`.
 - [x] T003 Write track metadata and scaffold this packet (`M/specs/personal/`). Verify: `ls` of the packet lists `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md`, `goal.md`.
 <!-- /ANCHOR:phase-1 -->
 
@@ -46,7 +46,7 @@ contextType: "implementation"
 - [x] T004 Scaffold the skill with `init_skill.py` (`K/`). Verify: `ls K` lists `SKILL.md`, `ROUTER.md`, `graph-metadata.json`, `leaf-manifest.config.json`.
 - [x] T005 Write the read-only status check (`K/scripts/status.sh`). Verify: `bash -n` exits 0 and a live run exits 0 with no `FAIL` line.
 - [x] T006 Write the read-only meeting collector (`K/scripts/collect_meetings.py`). Verify: `--from 2026-11-24 --to 2026-11-28 --format json` returns 15 meetings; `--from 2026-13-01` exits 1.
-- [x] T007 Write the guarded folder move (`K/scripts/move_meetings.py`). Verify: against the live library with Transcriber open it exits 1 with `Transcriber is running`; on a copy it moves one meeting and prints a backup path.
+- [x] T007 Write the guarded folder move (`K/scripts/move_meetings.py`). Verify: against the live library with Skilled Transcriber open it exits 1 with `Skilled Transcriber is running`; on a copy it moves one meeting and prints a backup path.
 - [x] T008 Snapshot the templates and vocabulary (`K/assets/config-snapshot/`). Verify: the two files hold 2 templates and 34 words and `grep -c api_key` prints 0 for both.
 - [x] T009 Write the six references, `SKILL.md`, `ROUTER.md`, `README.md` and the changelog (`K/`). Verify: `grep -rn TODO K` prints nothing.
 - [x] T010 Write the playbook index and seven scenarios (`K/manual-testing-playbook/`). Verify: `find` lists seven scenario files under `operations/`, `filing/`, `safety/`.
@@ -58,14 +58,14 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [x] T012 Regenerate the leaf manifest and pass the class gate (`K/leaf-manifest.json`). Verify: `ci-skill-root-metadata.cjs --skills-dir <copy>` prints `OK [S] sk-transcriber-meetings`.
+- [x] T012 Regenerate the leaf manifest and pass the class gate (`K/leaf-manifest.json`). Verify: `ci-skill-root-metadata.cjs --skills-dir <copy>` prints `OK [S] sk-cli-skilled-transcriber`.
 - [x] T013 Pass the strict package validator (`K/`). Verify: `validate_skill_package.py K --strict` prints `PASS (exit 0)`.
 - [x] T014 Run an independent DeepSeek review on a redacted copy and fix every confirmed finding (`K/`). Verify: `export.json` records `exit_code` 0 and `outcome` `finished`, and each finding is fixed or recorded as rejected with evidence in `goal.md` §4.
 - [x] T015 Rerun the status check and the validators after the fixes (`K/`, this packet). Verify: `status.sh` exits 0, the package check prints `PASS (exit 0)` and `validate.sh --strict` prints `RESULT: PASSED`.
 
 ### Amendment: catalog alignment
 
-- [x] T016 Write the feature catalog from the sk-doc templates (`K/feature-catalog/`). Verify: `validate_catalog_package.py --repo-root M --skills-root M --package sk-transcriber-meetings` prints `PASS: 0 violations`.
+- [x] T016 Write the feature catalog from the sk-doc templates (`K/feature-catalog/`). Verify: `validate_catalog_package.py --repo-root M --skills-root M --package sk-cli-skilled-transcriber` prints `PASS: 0 violations`.
 - [x] T017 Rework the playbook: catalog links, notes and templates scenarios, filing moves on a copy, dateless prompts (`K/manual-testing-playbook/`). Verify: `validate-playbook-package.cjs --package K/manual-testing-playbook --repo-root M` prints `PASS` with `violations=0`.
 - [x] T018 Rewrite the README to the skill README model and fix the `SKILL.md` frontmatter (`K/README.md`, `K/SKILL.md`, `K/changelog/v1.1.0.0.md`). Verify: `validate_document.py` reports 0 issues for both and the Human Voice greps report no hits.
 - [x] T019 Cross-check alignment and links (`K/`). Verify: every catalog feature has a scenario, every scenario links one catalog entry, README rows equal the catalog features and 112 relative links resolve.
@@ -73,8 +73,8 @@ contextType: "implementation"
 
 ### Amendment: skill at the folder root
 
-- [x] T021 Move every skill file from `M/sk-transcriber-meetings/` to `M/` and merge the two READMEs (`M/README.md`). Verify: `ls M` lists `SKILL.md`, `ROUTER.md`, `scripts/` and no `sk-transcriber-meetings/`, and `validate_document.py M/README.md` reports 0 issues.
-- [x] T022 Fix every path to the old folder (`M/AGENTS.md`, `M/USER-GUIDE.md`, catalog, playbook, `SKILL.md`, this packet). Verify: `grep -rn sk-transcriber-meetings/ M --exclude-dir=specs` prints nothing and 117 relative links resolve.
+- [x] T021 Move every skill file from `M/sk-cli-skilled-transcriber/` to `M/` and merge the two READMEs (`M/README.md`). Verify: `ls M` lists `SKILL.md`, `ROUTER.md`, `scripts/` and no `sk-cli-skilled-transcriber/`, and `validate_document.py M/README.md` reports 0 issues.
+- [x] T022 Fix every path to the old folder (`M/AGENTS.md`, `M/USER-GUIDE.md`, catalog, playbook, `SKILL.md`, this packet). Verify: `grep -rn sk-cli-skilled-transcriber/ M --exclude-dir=specs` prints nothing and 117 relative links resolve.
 - [x] T023 Rerun the scripts and validators from the new layout (`M/`). Verify: `status.sh` exits 0, the catalog and playbook validators pass on `M`, the skill check passes on a named copy and `validate.sh --strict` prints `RESULT: PASSED`.
 
 ### Amendment: review fixes
@@ -128,7 +128,7 @@ A blocked task is marked `[B]` with its blocker named on the line.
 
 - [x] CHK-001 [P0] Requirements documented in spec.md
 - [x] CHK-002 [P0] Technical approach defined in plan.md
-- [x] CHK-003 [P1] Dependencies identified and available: Transcriber 0.8.6, `python3`, `sqlite3`, `vibe` 3.1.2
+- [x] CHK-003 [P1] Dependencies identified and available: Skilled Transcriber 0.8.6, `python3`, `sqlite3`, `vibe` 3.1.2
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -150,7 +150,7 @@ A blocked task is marked `[B]` with its blocker named on the line.
 - [x] CHK-020 [P0] All acceptance criteria met: AC-001 to AC-007 `Met`
 - [x] CHK-021 [P0] Manual testing of the three scripts against the live library and a copy
 - [x] CHK-022 [P1] Edge cases: empty range, bad date, ambiguous and unknown folder, unknown id
-- [x] CHK-023 [P1] Error scenario: a move with Transcriber open is refused
+- [x] CHK-023 [P1] Error scenario: a move with Skilled Transcriber open is refused
 <!-- /ANCHOR:testing -->
 
 ---

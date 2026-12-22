@@ -1,9 +1,9 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements",
-  "description": "Fix all 18 Transcriber app improvements from the app research as fork patches in transcriber-app/fork/patches/",
+  "description": "Fix all 18 Skilled Transcriber app improvements from the app research as fork patches in transcriber-app/fork/patches/",
   "keywords": [
-    "transcriber",
+    "Skilled Transcriber",
     "app",
     "improvements",
     "research",
@@ -16,7 +16,7 @@
   "folderSlug": "app-fork-improvements",
   "parentChain": [
     "personal",
-    "transcriber"
+    "Skilled Transcriber"
   ],
   "memorySequence": 10,
   "memoryNameHistory": [

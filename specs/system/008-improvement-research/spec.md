@@ -1,16 +1,16 @@
 ---
-title: "Feature Specification: Transcriber improvement research"
-description: "The Transcriber Meetings system has grown through seven packets and no one had ranked what to improve next. A ten-iteration research run ranked the work. This packet also plans the five cheapest fixes from that ranking: a guarded export move, a complete rollback rule, a warning for unread action sections, a safe folder path and a database-safe gitignore."
+title: "Feature Specification: Skilled Transcriber improvement research"
+description: "The Skilled Transcriber Meetings system has grown through seven packets and no one had ranked what to improve next. A ten-iteration research run ranked the work. This packet also plans the five cheapest fixes from that ranking: a guarded export move, a complete rollback rule, a warning for unread action sections, a safe folder path and a database-safe gitignore."
 trigger_phrases:
-  - "transcriber improvement research"
-  - "transcriber improvements ranked"
-  - "transcriber quick wins"
-  - "transcriber export move failed filing"
+  - "Skilled Transcriber improvement research"
+  - "Skilled Transcriber improvements ranked"
+  - "Skilled Transcriber quick wins"
+  - "Skilled Transcriber export move failed filing"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Transcriber improvement research
+# Feature Specification: Skilled Transcriber improvement research
 
 <!-- SPECKIT_LEVEL: 1 -->
 ---
@@ -33,7 +33,7 @@ contextType: "general"
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-The Transcriber Meetings system has grown through seven packets. The research run in `research/research.md` ranked what to improve and found twelve headline items. Five of them are small, local and need no build or operator decision, and each one is a live defect or a gap:
+The Skilled Transcriber Meetings system has grown through seven packets. The research run in `research/research.md` ranked what to improve and found twelve headline items. Five of them are small, local and need no build or operator decision, and each one is a live defect or a gap:
 
 1. `scripts/file_new_meeting.py` starts the export move from a `finally` block, so a filing that raised still starts the move.
 2. `SKILL.md` step 4 names a rollback but gives no restore recipe, so a session that follows `SKILL.md` alone can leave `transcriber.db-wal` and `transcriber.db-shm` beside a restored database.
@@ -88,7 +88,7 @@ The first line pair shows a failed filing still starting one export move. The se
 - `folder_paths` in `scripts/move_meetings.py` and `scripts/collect_meetings.py`. Both build a display string joined with ` / `, and neither touches the filesystem, so a `..` part is harmless there.
 - Recognising the extra action headings as open items. The ask is a warning only.
 - A version bump or a changelog entry. Unshipped work folds into the pending version, which the operator names.
-- Reading meeting-notes/, local-settings.json, other specs/personal/ packets or the Transcriber application data folder, and running transcriber-cli or any Transcriber database command. Meeting content and names must not reach an outside service.
+- Reading meeting-notes/, local-settings.json, other specs/personal/ packets or the Skilled Transcriber application data folder, and running transcriber-cli or any Skilled Transcriber database command. Meeting content and names must not reach an outside service.
 
 ### Files to Change
 

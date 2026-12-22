@@ -1,8 +1,8 @@
 ---
-title: "Goal: Transcriber skill upgrade: CLI capabilities and improvement workflows"
+title: "Goal: Skilled Transcriber skill upgrade: CLI capabilities and improvement workflows"
 description: "The durable directive this phased packet executes against and the criteria that decide when it is done."
 trigger_phrases:
-  - "transcriber skill upgrade goal"
+  - "Skilled Transcriber skill upgrade goal"
 importance_tier: "important"
 contextType: "planning"
 _memory:
@@ -23,7 +23,7 @@ _memory:
     answered_questions: []
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
-# Goal: Transcriber skill upgrade: CLI capabilities and improvement workflows
+# Goal: Skilled Transcriber skill upgrade: CLI capabilities and improvement workflows
 
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
 <!-- GOAL_AUTHORING: .skilled/skills/sk-doc/sk-create-goal/SKILL.md -->
@@ -33,7 +33,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Teach the Transcriber operator skill every transcriber-cli capability and give it one checked workflow each for improving transcripts, summaries, speaker names, vocabulary and the meeting folder structure.
+**Objective:** Teach the Skilled Transcriber operator skill every transcriber-cli capability and give it one checked workflow each for improving transcripts, summaries, speaker names, vocabulary and the meeting folder structure.
 
 ### Decisions
 
@@ -44,7 +44,7 @@ Frozen choices. Changing one is an amendment.
 | D1 | `raw_transcript` is never rewritten. Transcript improvement produces a corrected reading copy and better notes, not a new transcript in the database |
 | D2 | Speaker names are added only where the transcript itself ties a line to a person. Never from speaker order, the roster or a name match |
 | D3 | Time Turner, screen history and Vidshot commands are documented as off by the 2026-11-28 decision and never run |
-| D4 | No change to Transcriber data, settings, templates or vocabulary values in this packet. The workflows say how; the operator triggers them later |
+| D4 | No change to Skilled Transcriber data, settings, templates or vocabulary values in this packet. The workflows say how; the operator triggers them later |
 | D5 | Release version moves by one patch step, to 1.1.2.0 |
 
 <!-- /ANCHOR:directive -->
@@ -76,7 +76,7 @@ string, not these files.
 ## 3. COMPLETION CRITERIA
 
 - [x] `validate.sh --recursive` on this packet prints `RESULT: PASSED` for the parent and all three children
-- [x] `validate_skill_package.py` on the Transcriber Meetings skill exits 0 with `--strict`
+- [x] `validate_skill_package.py` on the Skilled Transcriber Meetings skill exits 0 with `--strict`
 - [x] `bash scripts/status.sh` exits 0 with no `FAIL` line after the upgrade
 - [x] `rg -c 'cli-capabilities.md|improving-meetings.md' ROUTER.md` prints at least 2
 <!-- /ANCHOR:completion -->

@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 6** of the Transcriber app fork improvements specification. It covers research items 13 and ships as one fork patch.
+This is **Phase 6** of the Skilled Transcriber app fork improvements specification. It covers research items 13 and ships as one fork patch.
 
 **Scope Boundary**: Two config keys in `Models.swift` and one entry point in `MeetingSummaryClient.swift`. No settings screen, no change to the eight backend functions.
 
@@ -53,7 +53,7 @@ This is **Phase 6** of the Transcriber app fork improvements specification. It c
 
 **Repin conflict risk**: High. All three files of this patch are in the file lists of #644 and #648 as read on 2026-12-05, and #648 attributes action items in the summary prompt this patch extends.
 
-**User-visible check after install**: The operator closes Transcriber, backs up `config.json`, sets `meeting_summary_output_language` to the language of choice and reopens the app. A re-summarize of one meeting returns notes in that language. With the key empty, notes come out as before.
+**User-visible check after install**: The operator closes Skilled Transcriber, backs up `config.json`, sets `meeting_summary_output_language` to the language of choice and reopens the app. A re-summarize of one meeting returns notes in that language. With the key empty, notes come out as before.
 
 **Worth patching**: The language key: yes, by the operator's decision of 2026-12-05, because notes sometimes come out in the wrong language. The length guard: low value on a large-context backend. It is planned off by default.
 <!-- /ANCHOR:phase-context -->
@@ -78,11 +78,11 @@ One config key fixes the language of meeting notes and a second, off by default,
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ grep -ci language transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingSummaryClient.swift
+$ grep -ci language transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSummaryClient.swift
 0
-$ sed -n 686p transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingSummaryClient.swift
+$ sed -n 686p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSummaryClient.swift
         prompt += "Raw transcript:\n\(transcript)"
-$ grep -c 'summaryInstructions(' transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingSummaryClient.swift
+$ grep -c 'summaryInstructions(' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingSummaryClient.swift
 9
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -112,8 +112,8 @@ Source paths are relative to the system folder. `$S` is `transcriber-app/native/
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/TranscriberNativeApp/Models.swift` | Modify | Lines 2386, 2583 and 2865, two properties, two coding keys, two decode lines |
-| `$S/TranscriberNativeApp/MeetingSummaryClient.swift` | Modify | Lines 230-262, apply the language sentence and the cap once in `summarize` |
+| `$S/TranscriberApp/Models.swift` | Modify | Lines 2386, 2583 and 2865, two properties, two coding keys, two decode lines |
+| `$S/TranscriberApp/MeetingSummaryClient.swift` | Modify | Lines 230-262, apply the language sentence and the cap once in `summarize` |
 | `$T/MeetingSummaryClientTests.swift` | Modify | Tests for the sentence, the cap and unchanged defaults |
 | `$T/ModelsTests.swift` | Modify | `AppConfigTests` defaults and round trip for both keys |
 | `scripts/fork.sh` | Modify | `MeetingSummaryClientTests` added to the test filter list |

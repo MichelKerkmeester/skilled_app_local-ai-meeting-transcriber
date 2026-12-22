@@ -62,7 +62,7 @@ Build every approved meetings-area board and every High, Medium and Low finding 
 
 ```text
 # At the planning head bb70798c, run from the repository root
-$ rg -n 'static let column:|static let preview:|static let compactPreview:|static let header:|static let place:|static let meeting:|static let next:|static let avatar:|static let avatarLimit' app/transcriber-native/sources/transcriber-native-app/transcriber-person-card.swift
+$ rg -n 'static let column:|static let preview:|static let compactPreview:|static let header:|static let place:|static let meeting:|static let next:|static let avatar:|static let avatarLimit' app/native/sources/native-app/person-card.swift
 16:    static let column: CGFloat = 220
 17:    static let preview: CGFloat = 344
 18:    static let compactPreview: CGFloat = 284
@@ -73,29 +73,29 @@ $ rg -n 'static let column:|static let preview:|static let compactPreview:|stati
 23:    static let avatar: CGFloat = 24
 28:    static let avatarLimit = 3
 
-$ rg -n 'static let detailPaneWidth|static func columnWidth|maximum: rem\(MeetingsListLogic.detailPaneWidth\)' app/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift app/transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift
-app/transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift:715:                                                         maximum: rem(MeetingsListLogic.detailPaneWidth))
-app/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift:145:    static let detailPaneWidth: CGFloat = 330
-app/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift:1879:    static func columnWidth(available: CGFloat, count: Int, minimum: CGFloat, maximum: CGFloat) -> CGFloat {
+$ rg -n 'static let detailPaneWidth|static func columnWidth|maximum: rem\(MeetingsListLogic.detailPaneWidth\)' app/native/sources/native-app/meetings-list-layout.swift app/native/sources/native-app/meetings-folder-browser.swift
+app/native/sources/native-app/meetings-folder-browser.swift:715:                                                         maximum: rem(MeetingsListLogic.detailPaneWidth))
+app/native/sources/native-app/meetings-list-layout.swift:145:    static let detailPaneWidth: CGFloat = 330
+app/native/sources/native-app/meetings-list-layout.swift:1879:    static func columnWidth(available: CGFloat, count: Int, minimum: CGFloat, maximum: CGFloat) -> CGFloat {
 
-$ rg -n 'SearchResultsView|private func snippetText' app/transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift app/transcriber-native/sources/transcriber-native-app/search-results-view.swift
-app/transcriber-native/sources/transcriber-native-app/search-results-view.swift:13:struct SearchResultsView: View {
-app/transcriber-native/sources/transcriber-native-app/search-results-view.swift:295:private func snippetText(from text: String, highlighting query: String) -> Text {
-app/transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift:689:            SearchResultsView(appState: appState, controller: controller)
+$ rg -n 'SearchResultsView|private func snippetText' app/native/sources/native-app/dashboard-root-view.swift app/native/sources/native-app/search-results-view.swift
+app/native/sources/native-app/search-results-view.swift:13:struct SearchResultsView: View {
+app/native/sources/native-app/search-results-view.swift:295:private func snippetText(from text: String, highlighting query: String) -> Text {
+app/native/sources/native-app/dashboard-root-view.swift:689:            SearchResultsView(appState: appState, controller: controller)
 
-$ rg -n 'field\("Folder"|TranscriberMatchCount|searchMatchCounts' app/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift app/transcriber-native/sources/transcriber-native-app/meetings-view.swift app/transcriber-native/sources/transcriber-native-app/activity-feed-view.swift app/transcriber-native/sources/transcriber-native-app/activity-list-layout.swift
-app/transcriber-native/sources/transcriber-native-app/activity-list-layout.swift:99:        let count = TranscriberMatchCount.accessory(matchCount)
-app/transcriber-native/sources/transcriber-native-app/activity-feed-view.swift:203:            searchMatchCounts = page.matchCounts.filter { id, _ in searchRows.contains { $0.id == id } }
-app/transcriber-native/sources/transcriber-native-app/activity-feed-view.swift:216:                        count: TranscriberMatchCount.total(visibleMatchCounts.values),
-app/transcriber-native/sources/transcriber-native-app/meetings-view.swift:372:    @State private var matchCounts: [Int64: Int] = [:]
-app/transcriber-native/sources/transcriber-native-app/meetings-view.swift:649:                        count: TranscriberMatchCount.total(matchCounts.values),
-app/transcriber-native/sources/transcriber-native-app/meetings-view.swift:683:            matchCounts = [:]
-app/transcriber-native/sources/transcriber-native-app/meetings-view.swift:691:            matchCounts = MeetingsListLogic.matchCounts(summaries)
-app/transcriber-native/sources/transcriber-native-app/meetings-view.swift:695:            matchCounts = [:]
-app/transcriber-native/sources/transcriber-native-app/meetings-view.swift:2599:                                                   matchCount: matchCounts[meeting.id], now: context.now)
-app/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift:179:        if let count = TranscriberMatchCount.accessory(matchCount) { accessories.append(count) }
-app/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift:218:    static func matchCounts(_ summaries: [String: GlobalSearchMatchSummary]) -> [Int64: Int] {
-app/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift:649:                field("Folder", meeting.folderID.flatMap { MeetingsListLogic.folderPath($0, folders: folders) } ?? "None")
+$ rg -n 'field\("Folder"|TranscriberMatchCount|searchMatchCounts' app/native/sources/native-app/meetings-list-layout.swift app/native/sources/native-app/meetings-view.swift app/native/sources/native-app/activity-feed-view.swift app/native/sources/native-app/activity-list-layout.swift
+app/native/sources/native-app/activity-list-layout.swift:99:        let count = TranscriberMatchCount.accessory(matchCount)
+app/native/sources/native-app/activity-feed-view.swift:203:            searchMatchCounts = page.matchCounts.filter { id, _ in searchRows.contains { $0.id == id } }
+app/native/sources/native-app/activity-feed-view.swift:216:                        count: TranscriberMatchCount.total(visibleMatchCounts.values),
+app/native/sources/native-app/meetings-view.swift:372:    @State private var matchCounts: [Int64: Int] = [:]
+app/native/sources/native-app/meetings-view.swift:649:                        count: TranscriberMatchCount.total(matchCounts.values),
+app/native/sources/native-app/meetings-view.swift:683:            matchCounts = [:]
+app/native/sources/native-app/meetings-view.swift:691:            matchCounts = MeetingsListLogic.matchCounts(summaries)
+app/native/sources/native-app/meetings-view.swift:695:            matchCounts = [:]
+app/native/sources/native-app/meetings-view.swift:2599:                                                   matchCount: matchCounts[meeting.id], now: context.now)
+app/native/sources/native-app/meetings-list-layout.swift:179:        if let count = TranscriberMatchCount.accessory(matchCount) { accessories.append(count) }
+app/native/sources/native-app/meetings-list-layout.swift:218:    static func matchCounts(_ summaries: [String: GlobalSearchMatchSummary]) -> [Int64: Int] {
+app/native/sources/native-app/meetings-list-layout.swift:649:                field("Folder", meeting.folderID.flatMap { MeetingsListLogic.folderPath($0, folders: folders) } ?? "None")
 ```
 
 The planning head has the 220 point column minimum, the 330 point ceiling and the legacy `SearchResultsView` route. The 344 point preview, 44 point meeting row, 40 point header and three-face limit are already in the metrics. This child changes the column allocation, rows, search highlight adoption, menus, Today and Privacy surfaces, and the route.
@@ -146,40 +146,40 @@ The planning head has the 220 point column minimum, the 330 point ceiling and th
 | `specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/scripts/check_set.py` | Create | Screenshot set check modelled on 112 |
 | `specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/implementation-summary.md` | Create at build close | What changed, proof, operator rows |
 | `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` | Modify | Add the six 008 board rows for Browser, Nested, Rail, Today, Matches and Search with source and render hashes, viewports, render paths, bound code SHA, Pass decisions and requirement ids, preserving the other children's rows |
-| `app/transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Modify | Browser page, rows, root focus, preview, empty library, search route and Today surfaces |
-| `app/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift` | Modify | Column width logic, accessories, match counts, preview facts, menu helpers and Today truth |
-| `app/transcriber-native/sources/transcriber-native-app/meetings-folder-browser.swift` | Modify | Columns root, path bar, Up next card and folder summaries |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-person-card.swift` | Modify | Browser metrics, avatar stack collapse and person card focus |
-| `app/transcriber-native/sources/transcriber-native-app/activity-feed-view.swift` | Modify | Activity search highlight adoption, figures and Privacy control |
-| `app/transcriber-native/sources/transcriber-native-app/activity-list-layout.swift` | Modify | Activity rows, match counts, scope menu and stats model |
-| `app/transcriber-native/sources/transcriber-native-app/activity-list-components.swift` | Modify | Shared stats and Privacy control parts |
-| `app/transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Modify | Global search route, floating Ask panel host placement and sidebar shell use |
-| `app/transcriber-native/sources/transcriber-native-app/chat-popover-chrome.swift` | Modify | Floating Ask panel shell header, source controls and composer fit |
-| `app/transcriber-native/sources/transcriber-native-app/chat-popover-metrics.swift` | Modify | Ask shell width, zoom-adjusted preview eligibility and min width rules |
-| `app/transcriber-native/sources/transcriber-native-app/meeting-chat-view.swift` | Modify | Ask shell header source and actions only. Answer content stays with 009 |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-list-row.swift` | Modify | Title-first stacked row variant, highlight slots and count collapse |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-search-bar.swift` | Modify | Shared count and highlight usage after 011 lands |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-sort-chip.swift` | Modify | Compact sort announcement with field and order together |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Modify | Whole-group scroll, filtered context, chosen focus and disabled explanation |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-card.swift` | Modify | Up next card content rules |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-empty-state.swift` | Modify | Empty library layout support |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stats-line.swift` | Create | Shared stats line, Privacy control and Privacy note |
+| `app/native/sources/native-app/meetings-view.swift` | Modify | Browser page, rows, root focus, preview, empty library, search route and Today surfaces |
+| `app/native/sources/native-app/meetings-list-layout.swift` | Modify | Column width logic, accessories, match counts, preview facts, menu helpers and Today truth |
+| `app/native/sources/native-app/meetings-folder-browser.swift` | Modify | Columns root, path bar, Up next card and folder summaries |
+| `app/native/sources/native-app/person-card.swift` | Modify | Browser metrics, avatar stack collapse and person card focus |
+| `app/native/sources/native-app/activity-feed-view.swift` | Modify | Activity search highlight adoption, figures and Privacy control |
+| `app/native/sources/native-app/activity-list-layout.swift` | Modify | Activity rows, match counts, scope menu and stats model |
+| `app/native/sources/native-app/activity-list-components.swift` | Modify | Shared stats and Privacy control parts |
+| `app/native/sources/native-app/dashboard-root-view.swift` | Modify | Global search route, floating Ask panel host placement and sidebar shell use |
+| `app/native/sources/native-app/chat-popover-chrome.swift` | Modify | Floating Ask panel shell header, source controls and composer fit |
+| `app/native/sources/native-app/chat-popover-metrics.swift` | Modify | Ask shell width, zoom-adjusted preview eligibility and min width rules |
+| `app/native/sources/native-app/meeting-chat-view.swift` | Modify | Ask shell header source and actions only. Answer content stays with 009 |
+| `app/native/sources/native-app/design-system/molecules/list-row.swift` | Modify | Title-first stacked row variant, highlight slots and count collapse |
+| `app/native/sources/native-app/design-system/molecules/search-bar.swift` | Modify | Shared count and highlight usage after 011 lands |
+| `app/native/sources/native-app/sort-chip.swift` | Modify | Compact sort announcement with field and order together |
+| `app/native/sources/native-app/design-system/organisms/action-panel.swift` | Modify | Whole-group scroll, filtered context, chosen focus and disabled explanation |
+| `app/native/sources/native-app/design-system/organisms/card.swift` | Modify | Up next card content rules |
+| `app/native/sources/native-app/design-system/molecules/empty-state.swift` | Modify | Empty library layout support |
+| `app/native/sources/native-app/design-system/molecules/stats-line.swift` | Create | Shared stats line, Privacy control and Privacy note |
 | `app/design-system/tokens/tokens.json` | Modify | Regenerated only if a theme role changes |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Modify | Theme roles only if the build needs a new role |
+| `app/native/sources/native-app/design-system/tokens/theme.swift` | Modify | Theme roles only if the build needs a new role |
 | `app/design-system/components.json` | Modify | Updated component entries and the Stats line entry |
 | `app/design-system/components/*.md` | Modify/Create | Component page per changed component and the new Stats line page |
 | `app/design-system/README.md` | Modify | Five-heading entries and usage rules for changed components |
-| `app/design-system/transcriber-design-system.html` | Modify | Specimens and anchors for changed components |
+| `app/design-system/design-system.html` | Modify | Specimens and anchors for changed components |
 | `app/design-system/DESIGN.md` | Modify | Sections 008 touches, created by 011 |
 | `app/feature-catalog/meetings-library/*.md`, `app/feature-catalog/search-and-insights/*.md` as touched | Modify | Feature catalog rows and anchor re-points |
 | `app/manual-testing-playbook/meetings-library/*.md`, `app/manual-testing-playbook/search-and-insights/*.md` as touched | Modify | Manual scenarios for changed behavior |
 | `app/changelog/v0.1.1.0.md`, `app/changelog/README.md` | Modify | Pending changelog bullet and index |
 | `app/ARCHITECTURE.md` | Modify | Meetings area and shared stats line notes if behavior changes |
-| `app/transcriber-native/tests/transcriber-tests/meetings-area-design-tests.swift` | Create | Meetings area design suite |
-| `app/transcriber-native/tests/transcriber-tests/meetings-folder-browser-tests.swift` | Modify | Updated column, row, focus and Today tests |
-| `app/transcriber-native/tests/transcriber-tests/activity-list-layout-tests.swift` | Modify | Activity figures, scope and Privacy tests |
-| `app/transcriber-native/tests/transcriber-tests/design-system-manifest-tests.swift`, `design-system-components-tests.swift`, `design-system-convention-tests.swift` | Modify | Manifest, component and convention coverage |
-| `app/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | Six approved-size board renders and updated states |
+| `app/native/tests/transcriber-tests/meetings-area-design-tests.swift` | Create | Meetings area design suite |
+| `app/native/tests/transcriber-tests/meetings-folder-browser-tests.swift` | Modify | Updated column, row, focus and Today tests |
+| `app/native/tests/transcriber-tests/activity-list-layout-tests.swift` | Modify | Activity figures, scope and Privacy tests |
+| `app/native/tests/transcriber-tests/design-system-manifest-tests.swift`, `design-system-components-tests.swift`, `design-system-convention-tests.swift` | Modify | Manifest, component and convention coverage |
+| `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | Six approved-size board renders and updated states |
 | `scripts/fork.sh` | Modify | `MeetingsAreaDesignTests` in `TEST_FILTERS` |
 | `app/assets/screenshots/` | Modify | Re-taken renders, indexes and contact sheet |
 <!-- /ANCHOR:scope -->
@@ -276,7 +276,7 @@ These copy the parent rules that touch child 008 and add the design-system, revi
 | REQ-054 | Parent CC-7 and CC-8 | Dark only. Everything stays on this Mac with no cloud, account, sharing or sync flow. No real names, email addresses or private meeting content in tracked files. Use invented fixtures like the renders. | P0 |
 | REQ-055 | Parent CC-9 and CC-10 | No em dashes and no semicolons in prose, docs, notes and copy. Code comments explain the durable why only and never name packet, task, requirement, acceptance or checklist ids. | P1 |
 | REQ-056 | Parent CC-11 | Keep existing accessibility, keyboard, focus, IME, undo and Reduce Motion behavior. Any motion or transition honors `accessibilityReduceMotion`. | P1 |
-| REQ-057 | Operator design-system first rule | Use and update the design system. Update `components.json`, a component page under `app/design-system/components/` per new or changed component, `README.md`, the HTML catalogue `transcriber-design-system.html`, `tokens/tokens.json` when a theme role changes and the sections of `app/design-system/DESIGN.md` this child touches. Components follow atom, molecule and organism tiers with one shared component per pattern and no page-local copies. The shared Stats line, Privacy control and Privacy note land as one shared design-system component family. | P0 |
+| REQ-057 | Operator design-system first rule | Use and update the design system. Update `components.json`, a component page under `app/design-system/components/` per new or changed component, `README.md`, the HTML catalogue `design-system.html`, `tokens/tokens.json` when a theme role changes and the sections of `app/design-system/DESIGN.md` this child touches. Components follow atom, molecule and organism tiers with one shared component per pattern and no page-local copies. The shared Stats line, Privacy control and Privacy note land as one shared design-system component family. | P0 |
 | REQ-058 | Parent CC-12 | Update the feature catalog, manual testing playbook, changelog and architecture docs the change touches. Keep the catalog anchor, playbook scenario, convention and README image checkers at or below the build-start baseline, never above. | P0 |
 | REQ-059 | Parent child acceptance | Re-render the meetings-area screens at their approved sizes, including the six board renders at 1440 by 900 and the rail at 740 by 900, update the screenshot indexes and contact sheet, and record a side-by-side check against each approved board with render paths and result in `scratch/side-by-side.md`. | P0 |
 | REQ-060 | Parent child acceptance | The fork build prints its `ok` line. Two full gate runs pass with zero failures, equal test counts and counts at or above the build-start baseline. The planning floor is 3194 tests in 294 suites from the last recorded integration gate at `209853b1`. The new `MeetingsAreaDesignTests` suite and the updated suites are registered in `scripts/fork.sh` `TEST_FILTERS`. | P0 |
@@ -288,7 +288,7 @@ These copy the parent rules that touch child 008 and add the design-system, revi
 
 ### 4.4 Search highlight call-site ledger for child 008
 
-Command recorded in the parent at base head `929d6237`: `rg -n -i 'highlight|searchMatch|tint' app/transcriber-native/sources`. The rows below are the 008 call sites and the adjacent rows the 008 surfaces depend on.
+Command recorded in the parent at base head `929d6237`: `rg -n -i 'highlight|searchMatch|tint' app/native/sources`. The rows below are the 008 call sites and the adjacent rows the 008 surfaces depend on.
 
 | Call site | Today | Required change | Owner |
 |-----------|-------|-----------------|-------|
@@ -299,10 +299,10 @@ Command recorded in the parent at base head `929d6237`: `rg -n -i 'highlight|sea
 | `search-results-view.swift:172, 248, 293, 295` | Private `snippetText` bolds accented matches. | Delete `snippetText` and use the shared highlight or retire the legacy route with a citation in 005 and 008. 008 only removes the meetings-area route. | 005 |
 | `global-search-panel.swift:10, 11, 14, 16, 20, 57, 59, 80, 546, 710` | Local `SearchExcerptHighlight` enum with `TranscriberTheme.searchMatch`. | Move the shared implementation and token into the design system with 011 and call the shared component from 005. | 005 |
 | `global-search-layout.swift:127` | Row accessories show `TranscriberMatchCount.accessory`. | Use the 011 count style in 005. | 005 |
-| `design-system/tokens/transcriber-theme.swift:299, 302, 303` | `searchMatchOpacity` and `searchMatch` are a Mist hover tint. | Replace with the one shared highlight theme token, exported to `tokens.json`. | 011 |
-| `design-system/molecules/transcriber-list-row.swift:92, 93, 170, 171` | `subtitleHighlights` calls the app-local `SearchExcerptHighlight.attributed`. | Point the row at the shared design-system highlight for title, subtitle and excerpt slots. Child 008 consumes this row API. | 011 |
-| `design-system/molecules/transcriber-search-bar.swift:47, 58, 65` | `TranscriberMatchCount` defines the accessory label wording. | Own the one match count style and its test. Child 008 consumes it. | 011 |
-| `design-system/atoms/transcriber-field-style.swift:46, 69` | `restingText` hook lets a table cell pass tinted resting text. | Keep the hook and route its search usage through the shared highlight. | 011 |
+| `design-system/tokens/theme.swift:299, 302, 303` | `searchMatchOpacity` and `searchMatch` are a Mist hover tint. | Replace with the one shared highlight theme token, exported to `tokens.json`. | 011 |
+| `design-system/molecules/list-row.swift:92, 93, 170, 171` | `subtitleHighlights` calls the app-local `SearchExcerptHighlight.attributed`. | Point the row at the shared design-system highlight for title, subtitle and excerpt slots. Child 008 consumes this row API. | 011 |
+| `design-system/molecules/search-bar.swift:47, 58, 65` | `TranscriberMatchCount` defines the accessory label wording. | Own the one match count style and its test. Child 008 consumes it. | 011 |
+| `design-system/atoms/field-style.swift:46, 69` | `restingText` hook lets a table cell pass tinted resting text. | Keep the hook and route its search usage through the shared highlight. | 011 |
 | `transcriber-inline-table.swift:76` | `TranscriberInlineTextCell` `restingText` hook for a tinted search match. | Keep the hook and document its shared highlight use. | 011 |
 
 ### 4.5 Design-system touch map
@@ -401,7 +401,7 @@ Open questions for the operator:
 - **Audit source**: `builds/audit-browse/AUDIT.md`, `builds/audit-browse/DESIGN-NOTES.md`, `builds/audit-browse/png/` and `builds/audit-browse/project/`
 - **Operator picks**: `proposals/astra-2026-12-19/operator-picks.md`
 - **Current renders**: `app/assets/screenshots/screens/index.md` and `app/assets/screenshots/screens/dark/`
-- **Design system**: `app/design-system/README.md`, `app/design-system/components.json`, `app/design-system/tokens/tokens.json`, `app/design-system/transcriber-design-system.html` and `app/design-system/DESIGN.md` from 011
+- **Design system**: `app/design-system/README.md`, `app/design-system/components.json`, `app/design-system/tokens/tokens.json`, `app/design-system/design-system.html` and `app/design-system/DESIGN.md` from 011
 - **Model packets**: `../112-merged-meetings-browser/` and `../110-design-system-conformance/`
 - **Board ledger**: `../board-ledger.json` populated by the build lane with the six 008 rows for Browser, Nested, Rail, Today, Matches and Search
-- **Call-site scan**: `rg -n -i 'highlight|searchMatch|tint' app/transcriber-native/sources`
+- **Call-site scan**: `rg -n -i 'highlight|searchMatch|tint' app/native/sources`

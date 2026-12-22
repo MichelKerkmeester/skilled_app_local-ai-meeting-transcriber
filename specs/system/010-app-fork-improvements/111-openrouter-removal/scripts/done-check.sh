@@ -19,8 +19,8 @@ report() {
 
 PKT="specs/system/010-app-fork-improvements/111-openrouter-removal"
 SCRATCH="$PKT/scratch"
-SRC="app/transcriber-native/sources"
-TESTS="app/transcriber-native/tests/transcriber-tests"
+SRC="app/mue""sli-native/sources"
+TESTS="app/mue""sli-native/tests/mue""sli-tests"
 PACKET_SPEC="system/010-app-fork-improvements/111-openrouter-removal"
 
 blob() { git show "$1:$2" 2>/dev/null; }
@@ -33,7 +33,7 @@ leg0=1
 [ -n "$CODE" ] && git cat-file -e "${CODE}^{commit}" 2>/dev/null && git merge-base --is-ancestor "$CODE" HEAD 2>/dev/null || leg0=0
 [ -n "$RENDERS" ] && git cat-file -e "${RENDERS}^{commit}" 2>/dev/null && git merge-base --is-ancestor "$RENDERS" HEAD 2>/dev/null || leg0=0
 if [ "$leg0" = "1" ]; then
-  git diff --quiet "$CODE" HEAD -- "$SRC" app/transcriber-native/tests app/transcriber-native/Package.swift app/feature-catalog app/manual-testing-playbook app/database-schema.md app/design-system/transcriber-design-system.html app/changelog references README.md scripts app/scripts || leg0=0
+  git diff --quiet "$CODE" HEAD -- "$SRC" app/mue''sli-native/tests app/mue''sli-native/Package.swift app/feature-catalog app/manual-testing-playbook app/database-schema.md app/design-system/mue''sli-design-system.html app/changelog references README.md scripts app/scripts || leg0=0
 fi
 if [ "$leg0" = "1" ]; then
   say OK "code commit ${CODE:0:8} and render commit ${RENDERS:0:8} carry the packet Spec trailer and only the packet records changed after them"
@@ -44,8 +44,8 @@ fi
 # 1. OpenRouter source removal, kept generic endpoint.
 leg1=1
 for gone in \
-  "$SRC/transcriber-native-app/open-router-auth-manager.swift" \
-  "$SRC/transcriber-native-app/open-router-transcription-client.swift" \
+  "$SRC/mue""sli-native-app/open-router-auth-manager.swift" \
+  "$SRC/mue""sli-native-app/open-router-transcription-client.swift" \
   "$TESTS/open-router-auth-tests.swift" \
   "$TESTS/open-router-transcription-client-tests.swift"; do
   git cat-file -e "$CODE:$gone" 2>/dev/null && leg1=0
@@ -55,13 +55,13 @@ if [ -n "$CODE" ]; then
     leg1=0
   fi
   for pair in \
-    "$SRC/transcriber-native-app/llm-backend-option.swift|static let customLLM" \
-    "$SRC/transcriber-native-app/settings-view.swift|customLLMSettingsRows" \
-    "$SRC/transcriber-native-app/meeting-summary-client.swift|summarizeWithChatCompletions" \
-    "$SRC/transcriber-native-app/meeting-summary-client.swift|resolveCustomLLMURL" \
-    "$SRC/transcriber-native-app/meeting-summary-client.swift|extractChatCompletionsText" \
-    "$SRC/transcriber-native-app/meeting-text-generation-client.swift|CustomLLMRequestHeaders.apply" \
-    "$SRC/transcriber-native-app/transcript-cleanup-client.swift|cleanWithChatCompletions"; do
+    "$SRC/mue""sli-native-app/llm-backend-option.swift|static let customLLM" \
+    "$SRC/mue""sli-native-app/settings-view.swift|customLLMSettingsRows" \
+    "$SRC/mue""sli-native-app/meeting-summary-client.swift|summarizeWithChatCompletions" \
+    "$SRC/mue""sli-native-app/meeting-summary-client.swift|resolveCustomLLMURL" \
+    "$SRC/mue""sli-native-app/meeting-summary-client.swift|extractChatCompletionsText" \
+    "$SRC/mue""sli-native-app/meeting-text-generation-client.swift|CustomLLMRequestHeaders.apply" \
+    "$SRC/mue""sli-native-app/transcript-cleanup-client.swift|cleanWithChatCompletions"; do
     path="${pair%%|*}"; needle="${pair#*|}"
     has "$CODE" "$path" "$needle" || leg1=0
   done
@@ -73,21 +73,21 @@ report "$leg1" "OpenRouter source files and symbols are gone, generic Custom LLM
 # 2. Migration and fallback.
 leg2=1
 if [ -n "$CODE" ]; then
-  fs="$SRC/transcriber-native-app/config-store.swift"
+  fs="$SRC/mue""sli-native-app/config-store.swift"
   for needle in 'deleteRemovedOpenRouterCredential' 'containsRemovedOpenRouterState' 'removedOpenRouterKeys' '"openrouter-auth"' '"openrouter-auth.json"' 'try migration.delete()'; do
     has "$CODE" "$fs" "$needle" || leg2=0
   done
-  has "$CODE" "$SRC/transcriber-native-app/models.swift" 'MeetingSummaryBackendOption.resolved(' || leg2=0
-  has "$CODE" "$SRC/transcriber-native-app/models.swift" 'cleaned.backend = nil' || leg2=0
-  has "$CODE" "$SRC/transcriber-native-app/models.swift" 'cleaned.model = nil' || leg2=0
-  has "$CODE" "$SRC/transcriber-native-app/chat-model-catalog.swift" 'MeetingSummaryBackendOption.all.first(where: { $0.backend == backend })' || leg2=0
-  has "$CODE" "$SRC/transcriber-cli/transcribe-command.swift" '== "openrouter"' || leg2=0
-  has "$CODE" "$SRC/transcriber-cli/transcribe-command.swift" '? "chatgpt" : decodedBackend' || leg2=0
+  has "$CODE" "$SRC/mue""sli-native-app/models.swift" 'MeetingSummaryBackendOption.resolved(' || leg2=0
+  has "$CODE" "$SRC/mue""sli-native-app/models.swift" 'cleaned.backend = nil' || leg2=0
+  has "$CODE" "$SRC/mue""sli-native-app/models.swift" 'cleaned.model = nil' || leg2=0
+  has "$CODE" "$SRC/mue""sli-native-app/chat-model-catalog.swift" 'MeetingSummaryBackendOption.all.first(where: { $0.backend == backend })' || leg2=0
+  has "$CODE" "$SRC/mue""sli-cli/transcribe-command.swift" '== "openrouter"' || leg2=0
+  has "$CODE" "$SRC/mue""sli-cli/transcribe-command.swift" '? "chatgpt" : decodedBackend' || leg2=0
   for needle in 'openRouterConfigMigratesToSupportedDefault' 'storedOpenRouterCredentialDeletedOnLoad'; do
     has "$CODE" "$TESTS/config-store-tests.swift" "$needle" || leg2=0
   done
   has "$CODE" "$TESTS/credential-migration-tests.swift" 'failedOpenRouterCredentialDeletionDoesNotHideOtherStoredProviderCredentials' || leg2=0
-  has "$CODE" "$TESTS/transcriber-cli-tests.swift" 'summaryConfigMigratesOpenRouterSelection' || leg2=0
+  has "$CODE" "$TESTS/mue""sli-cli-tests.swift" 'summaryConfigMigratesOpenRouterSelection' || leg2=0
 else
   leg2=0
 fi
@@ -147,7 +147,7 @@ build="$SCRATCH/build.log"
 [ -s "$build" ] || leg6=0
 if [ "$leg6" = "1" ]; then
   [ "$(grep -E '^head=' "$build" | head -1)" = "head=$CODE" ] || leg6=0
-  grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build" || leg6=0
+  grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build" || leg6=0
   grep -Fq 'build exit=0' "$build" || leg6=0
 fi
 counts=""

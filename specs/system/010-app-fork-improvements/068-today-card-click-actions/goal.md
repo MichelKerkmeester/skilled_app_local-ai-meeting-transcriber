@@ -44,7 +44,7 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | Both Today action rows are real buttons on the shared `.transcriber(.quiet, shape: .rounded(rem(5)))` style: Stop on a live card, the armed `TodayEventPrimary` action on an upcoming card. The card body stays selection only, a double click and Return keep today's per-state activation, and there is no card-wide button. |
+| D1 | Both Today action rows are real buttons on the shared `.Skilled Transcriber(.quiet, shape: .rounded(rem(5)))` style: Stop on a live card, the armed `TodayEventPrimary` action on an upcoming card. The card body stays selection only, a double click and Return keep today's per-state activation, and there is no card-wide button. |
 | D2 | Stop from the row and from Command-period opens one warning sheet that names the meeting and says the recording will be finalized; Confirm calls `stopMeetingRecording()` once, and Cancel or Escape changes nothing. A join is not guarded. |
 | D3 | The capture mode control keeps its own hit area and is not edited (`meeting-capture-mode-control.swift`); the action row, the capture control and the card body resolve to separate hit targets. |
 | D4 | VoiceOver names one action per card with its shortcut in words ("Stop recording, Command-period", "Join Only, Return") and the visible row is not read twice. No new shortcut, setting or stored field is added; `listShortcuts` gains no key, and the row adds no coral or bespoke hover color. |

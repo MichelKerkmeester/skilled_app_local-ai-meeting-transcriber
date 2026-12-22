@@ -77,11 +77,11 @@ What would change this: if custom placeholders land (the 083 open item), every s
 
 ## 4. Rough build plan for option A
 
-Base the change on whichever version of `meeting-templates-view.swift` is on `main` when the work starts. The installed build comes from the landing tree at `~/transcriber-recovery/land/fixR/src`, whose version adds the action bar, the dirty-only Save and Cancel and `defaultSwitchRow` (research section 1.1). Paths below are relative to `app/transcriber-native/`.
+Base the change on whichever version of `meeting-templates-view.swift` is on `main` when the work starts. The installed build comes from the landing tree at `~/transcriber-recovery/land/fixR/src`, whose version adds the action bar, the dirty-only Save and Cancel and `defaultSwitchRow` (research section 1.1). Paths below are relative to `app/native/`.
 
 | Step | File | Change |
 | --- | --- | --- |
-| 1 | `sources/transcriber-native-app/meeting-templates-view.swift` | `listColumn()`: render Custom, then Starters with the one-line note. `orderedIDs` becomes custom then starters, so Up and Down follow the screen. Auto row gets a `Fallback` tag |
+| 1 | `sources/native-app/meeting-templates-view.swift` | `listColumn()`: render Custom, then Starters with the one-line note. `orderedIDs` becomes custom then starters, so Up and Down follow the screen. Auto row gets a `Fallback` tag |
 | 2 | same | Replace `.transcriberPage(wide: true)` on this page with a leading-aligned frame and the 32 pt inset, and cap the editor column at 760 pt. Keep the shared `transcriberPage` untouched, since other pages rely on it |
 | 3 | same | `editorPane()`: icon button with popover beside the name, status line, default row copy, sections reordered to Instructions then Output layout then Preview, section labels and help lines |
 | 4 | same | `skeletonEditor`: chip groups that insert at the caret through the existing `insertPlaceholder`, placeholder tokens styled in the editor if `TextEditor` allows it (otherwise keep plain text and rely on the chips), remove the legend card |

@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 7** of the Transcriber app fork improvements specification. It covers research items 15 and 5 (auto-export log half) and ships as one fork patch.
+This is **Phase 7** of the Skilled Transcriber app fork improvements specification. It covers research items 15 and 5 (auto-export log half) and ships as one fork patch.
 
 **Scope Boundary**: `MeetingMarkdownAutoExporter.swift` and its test file. `MeetingExporter.swift`, which builds the Markdown, stays untouched.
 
@@ -87,11 +87,11 @@ Upstream never overwrites an export. Its test `collisionAppendsSuffix` carries t
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ grep -c O_EXCL transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingMarkdownAutoExporter.swift
+$ grep -c O_EXCL transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingMarkdownAutoExporter.swift
 2
-$ grep -n 'exportIfConfigured(meeting' transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriberController.swift | cut -d: -f1
+$ grep -n 'exportIfConfigured(meeting' transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift | cut -d: -f1
 10066
-$ grep -c rotat transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingMarkdownAutoExporter.swift
+$ grep -c rotat transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingMarkdownAutoExporter.swift
 0
 ```
 <!-- /ANCHOR:measured-behavior -->
@@ -119,7 +119,7 @@ Source paths are relative to the system folder. `$S` is `transcriber-app/native/
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/TranscriberNativeApp/MeetingMarkdownAutoExporter.swift` | Modify | Lines 54-103 index read and write, 107-134 and 155-180 replace rule, 247-267 log rotation |
+| `$S/TranscriberApp/MeetingMarkdownAutoExporter.swift` | Modify | Lines 54-103 index read and write, 107-134 and 155-180 replace rule, 247-267 log rotation |
 | `$T/MeetingMarkdownAutoExporterTests.swift` | Modify | Tests for replace, no cross-meeting overwrite, moved file, bad index and rotation. Two upstream tests rewritten on purpose |
 | `scripts/fork.sh` | Modify | `MeetingMarkdownAutoExporterTests` added to the test filter list |
 | `transcriber-app/fork/README.md` | Modify | Patch row and patch count |

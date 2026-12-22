@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 14** of the Transcriber app fork improvements specification. It is the phase that changes the fork model. Before it, `transcriber-app/` is upstream at the pin plus the patches and is never edited by hand. After it, `transcriber-app/` is edited directly, every change is a commit on `main` and the patch files are deleted and stay in git history. No file of the app tree changes in this phase.
+This is **Phase 14** of the Skilled Transcriber app fork improvements specification. It is the phase that changes the fork model. Before it, `transcriber-app/` is upstream at the pin plus the patches and is never edited by hand. After it, `transcriber-app/` is edited directly, every change is a commit on `main` and the patch files are deleted and stay in git history. No file of the app tree changes in this phase.
 
 **Scope Boundary**: `scripts/fork.sh`, `transcriber-app/fork/UPSTREAM.json`, `transcriber-app/fork/README.md`, two new files in `transcriber-app/fork/conversion/` and one row of `references/system-map.md`. The patch folder is deleted. `markers.json` is keyed by feature name and its literals stay unchanged. `settings.json` and the whole app tree stay byte-identical.
 

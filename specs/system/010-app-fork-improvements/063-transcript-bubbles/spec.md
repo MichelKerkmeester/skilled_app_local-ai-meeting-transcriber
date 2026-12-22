@@ -38,11 +38,11 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the meeting page (`meeting-detail-view.swift`, `meeting-detail-chrome.swift`), the transcript views (`live-transcript-view.swift`, `meeting-speaker-assignment-view.swift`, the new `transcript-bubble.swift`, `transcript-turns.swift` and `transcript-pending-view.swift`), their tests, the screenshot harness, `scripts/fork.sh` filters, the catalog, playbook, user guide and the pending app changelog. Other workers hold `transcriber-theme.swift` (token tiers), the Today band (Command-T) and the recording pipeline (capture mode), so none of those is touched.
+**Scope Boundary**: the meeting page (`meeting-detail-view.swift`, `meeting-detail-chrome.swift`), the transcript views (`live-transcript-view.swift`, `meeting-speaker-assignment-view.swift`, the new `transcript-bubble.swift`, `transcript-turns.swift` and `transcript-pending-view.swift`), their tests, the screenshot harness, `scripts/fork.sh` filters, the catalog, playbook, user guide and the pending app changelog. Other workers hold `theme.swift` (token tiers), the Today band (Command-T) and the recording pipeline (capture mode), so none of those is touched.
 
 **Dependencies**:
 - Main of the nested repo at `db2ba09`.
-- The live transcript bubble (`LiveTranscriptBubble`) as the visual reference, and upstream v0.8.6's original `TranscriptChatBubble` (`fad49d6`) for what "original transcriber" meant.
+- The live transcript bubble (`LiveTranscriptBubble`) as the visual reference, and upstream v0.8.6's original `TranscriptChatBubble` (`fad49d6`) for what "original Skilled Transcriber" meant.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -52,7 +52,7 @@ contextType: "general"
 
 ### User Request (verbatim)
 
-> "Meeting in processing mode needs to have the notes and transcripts tabs too. Transcripts will show a empty state placeholder / loader in that case. As for Transcripts. The ui UX of transcript conversation degraded compared to original transcriber. Each person (name), speaker needs but a clickable button or label where you can assign people, seperate from the message. I think the live transcription you see during active meeting is actually better UI of how its like message bubbles. I want that for the finished meeting transcript tab too"
+> "Meeting in processing mode needs to have the notes and transcripts tabs too. Transcripts will show a empty state placeholder / loader in that case. As for Transcripts. The ui UX of transcript conversation degraded compared to original Skilled Transcriber. Each person (name), speaker needs but a clickable button or label where you can assign people, seperate from the message. I think the live transcription you see during active meeting is actually better UI of how its like message bubbles. I want that for the finished meeting transcript tab too"
 
 ### Problem Statement
 A meeting being processed showed only a bare notes editor, with no Notes and Transcript tabs. A finished transcript drew rows beside a monogram, and a transcript whose labels were written names (not the generic `Speaker 1`) parsed as one unnamed block under a "?" monogram with one time, the names inline in the text, so the speakers were neither separate nor assignable.

@@ -25,7 +25,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "edfea7e4-afb3-4e3e-953a-6e2165ae180f"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Transcriber Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-07T14:58:51Z"
       locatorKind: "transcript_path"
       version: 1
@@ -185,7 +185,7 @@ The gate review read the whole diff of landing 1. Two of its findings were fixed
 | Delta | `delta=same files=68` before the edits and after landing 1. After landing 2: `delta=same files=68` |
 | Logic and checker, tree | After landing 1: `logic_changes=0 files_checked=247` from `logic_diff.py --repo . --base HEAD --worktree --path transcriber-app/native --path transcriber-app/scripts`, and `violations=0` over the 247 files. Whole app `violations=0`. A second pass of the tool prints `changed=0`. Fix worktree of landing 2: `logic_changes=0 files_checked=2`, `violations=0`. The tree after landing 2: `logic_changes=0 files_checked=247`, `violations=0` over the 247 files, whole app `violations=0`, second tool pass `changed=0` |
 | Gate, tree | After landing 1: `Test run with 906 tests in 43 suites passed after 24.605 seconds.`, `gate exit=0`, 904 names. `scratch/gate-names-diff.txt` is empty. 948 `passed after` lines. After landing 2: `Test run with 906 tests in 43 suites passed after 21.666 seconds.`, `gate exit=0`, the same 904 test names and 948 `passed after` lines |
-| Build | After landing 1: `build exit=0` and the last line `ok    ~/Library/Caches/transcriber-fork/stage/Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers`. After landing 2: `build exit=0` and the same `ok` line |
+| Build | After landing 1: `build exit=0` and the last line `ok    ~/Library/Caches/transcriber-fork/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers`. After landing 2: `build exit=0` and the same `ok` line |
 | Scope | 0 changed files outside the list and the fork README. `git diff --name-only` holds 249 paths, equal to `scratch/commit-paths.txt`. Nothing is staged |
 | Landed diff | After landing 1: 247 files, 1,218 lines added and 246 removed. After landing 2: 247 files, 1,217 lines added and 245 removed. 741 of the added lines are header lines |
 | License guard, tree | 0 on the tree diff after landing 1. No comment of the 247 files holds a license or provenance word. The words `license` and `Imported from` stand in code and strings of 4 files, which did not change |
@@ -251,6 +251,6 @@ The part was copied into this repository and the clone was deleted. `ls -la .ski
 
 ### Closing record (2026-12-18)
 
-Closed in the recA lane after the 2026-12-18 audit. The 247 converted test files are present at HEAD under `app/transcriber-native/tests/` and `app/ai-elements-swift/tests/`, and a read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`. The 24 test-target `spdx-missing` findings at HEAD belong to files added after the fresh-history baseline and are outside this packet's 247-file scope. Tests take the light form with no section dividers. Packets 074, 076, 079, 080 and 108 superseded the patch-era paths, tools and commit ids on purpose. The recA lane changed no logic in this packet.
+Closed in the recA lane after the 2026-12-18 audit. The 247 converted test files are present at HEAD under `app/native/tests/` and `app/ai-elements-swift/tests/`, and a read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`. The 24 test-target `spdx-missing` findings at HEAD belong to files added after the fresh-history baseline and are outside this packet's 247-file scope. Tests take the light form with no section dividers. Packets 074, 076, 079, 080 and 108 superseded the patch-era paths, tools and commit ids on purpose. The recA lane changed no logic in this packet.
 
 Operator item: confirm the push of the landed conversion from the working repository. This packet has no manual app check.

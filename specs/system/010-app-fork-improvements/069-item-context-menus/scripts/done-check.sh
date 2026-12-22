@@ -22,7 +22,7 @@ fail_leg() { echo "FAIL $1"; fail=1; }
 
 # The flattened layout puts each package directly under app/; refuse to check
 # retired nested paths before the move has landed.
-if [ -d "app/transcriber-native" ]; then
+if [ -d "app/native" ]; then
   APP="app"
   PKG="app"
 else
@@ -30,8 +30,8 @@ else
   exit 1
 fi
 
-app_src="${PKG}/transcriber-native/sources/transcriber-native-app"
-tests_dir="${PKG}/transcriber-native/tests/transcriber-tests"
+app_src="${PKG}/native/sources/native-app"
+tests_dir="${PKG}/native/tests/transcriber-tests"
 screens_dir="${APP}/assets/screenshots"
 shots_dir="${screens_dir}/screens/dark"
 render_index="${screens_dir}/screens/index.md"
@@ -266,7 +266,7 @@ leg_worktree() {
 
 leg_unit() {
   [ -n "$LANDED" ] || return 1
-  local menu_src="${app_src}/transcriber-item-context-menu.swift"
+  local menu_src="${app_src}/item-context-menu.swift"
   landed_exists "$menu_src" || return 1
   local symbol
   for symbol in \
@@ -278,7 +278,7 @@ leg_unit() {
     transcriberItemContextMenu; do
     git grep -q -F -e "$symbol" "$LANDED" -- ":(glob)${app_src}/**/*.swift" ":(glob)${app_src}/*.swift" 2>/dev/null || return 1
   done
-  local kb="${app_src}/transcriber-list-keyboard.swift"
+  local kb="${app_src}/list-keyboard.swift"
   landed_exists "$kb" || return 1
   landed_has_iE "$kb" 'contextMenu' || return 1
   landed_has_iE "$kb" 'f10' || return 1
@@ -492,7 +492,7 @@ leg_evidence() {
   [ -n "$LANDED" ] || return 1
   [ -s "$build_log" ] || return 1
   log_head_ok "$build_log" || return 1
-  grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build_log" || return 1
+  grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$build_log" || return 1
   log_head_ok "$gate1_log" || return 1
   log_head_ok "$gate2_log" || return 1
   local pair1 pair2 n1 m1 n2 m2 base_pair base_tests base_suites

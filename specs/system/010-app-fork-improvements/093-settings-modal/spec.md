@@ -53,8 +53,8 @@ Open Settings, Models, Shortcuts and About in one separate window with a toolbar
 ### Measured Behavior
 
 ```text
-$ git show 418aa70b:app/transcriber-native/sources/transcriber-native-app/preferences-window-controller.swift | grep -n 'openHistoryWindow(tab: .settings)'
-$ git show 418aa70b:app/transcriber-native/sources/transcriber-native-app/sidebar-order.swift | grep -n 'static let footer'
+$ git show 418aa70b:app/native/sources/native-app/preferences-window-controller.swift | grep -n 'openHistoryWindow(tab: .settings)'
+$ git show 418aa70b:app/native/sources/native-app/sidebar-order.swift | grep -n 'static let footer'
 ```
 
 At the base `PreferencesWindowController.show()` opens the main window on the settings tab and the footer is `[.meetingChat, .models, .shortcuts, .settings, .about]`. REQ-001, REQ-004 and REQ-006 are met when the code commit opens a `SettingsWindowController` window, routes callers through `openSettings` and the footer is `[.meetingChat, .settings]`.
@@ -88,18 +88,18 @@ At the base `PreferencesWindowController.show()` opens the main window on the se
 
 | File | Change |
 |------|--------|
-| `app/transcriber-native/sources/transcriber-native-app/settings-window.swift` | New: tabs, last tab store, metrics, Escape and title rules, window search, content, results, window and controller |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-toolbar-tabs.swift` | New: the shared tab list, its tab, badges and keys |
-| `app/transcriber-native/sources/transcriber-native-app/settings-section-list.swift` | Destinations gain Shortcuts and About, `open` routes to the window, the page layout drops the section list and its native menu |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | `openSettings`, `presentSettingsWindow`, moved pages redirected, tour and permission routes |
-| `app/transcriber-native/sources/transcriber-native-app/app-state.swift` | `selectedSettingsTab`, `settingsOpenedFrom` and the window presenter |
-| `app/transcriber-native/sources/transcriber-native-app/sidebar-view.swift`, `sidebar-order.swift` | The Settings foot row with the merged badge, the footer and keys |
-| `app/transcriber-native/sources/transcriber-native-app/settings-view.swift`, `transcriber-search-bar.swift` | Shown inside the window, Escape on an empty field can close the window |
-| `meeting-chat-view.swift`, `people-view.swift`, `meeting-detail-view.swift`, `time-turner-view.swift`, `dashboard-icloud-sync-button.swift`, `transcriber-controller+dictation-formatting.swift`, `status-bar-controller.swift` | Callers through the one route |
-| `app/transcriber-native/sources/transcriber-native-app/ui-inspection-server.swift`, `transcriber-core/ui-inspection.swift`, `transcriber-cli/ui-command.swift` | The `settings` window selector and help text |
-| `app/transcriber-native/tests/transcriber-tests/settings-window-tests.swift` | New suites `SettingsWindowTabsTests`, `SettingsWindowRoutingTests`, `SettingsWindowSearchTests`, `TranscriberToolbarTabsKeysTests` |
+| `app/native/sources/native-app/settings-window.swift` | New: tabs, last tab store, metrics, Escape and title rules, window search, content, results, window and controller |
+| `app/native/sources/native-app/toolbar-tabs.swift` | New: the shared tab list, its tab, badges and keys |
+| `app/native/sources/native-app/settings-section-list.swift` | Destinations gain Shortcuts and About, `open` routes to the window, the page layout drops the section list and its native menu |
+| `app/native/sources/native-app/controller.swift` | `openSettings`, `presentSettingsWindow`, moved pages redirected, tour and permission routes |
+| `app/native/sources/native-app/app-state.swift` | `selectedSettingsTab`, `settingsOpenedFrom` and the window presenter |
+| `app/native/sources/native-app/sidebar-view.swift`, `sidebar-order.swift` | The Settings foot row with the merged badge, the footer and keys |
+| `app/native/sources/native-app/settings-view.swift`, `search-bar.swift` | Shown inside the window, Escape on an empty field can close the window |
+| `meeting-chat-view.swift`, `people-view.swift`, `meeting-detail-view.swift`, `time-turner-view.swift`, `dashboard-icloud-sync-button.swift`, `controller+dictation-formatting.swift`, `status-bar-controller.swift` | Callers through the one route |
+| `app/native/sources/native-app/ui-inspection-server.swift`, `transcriber-core/ui-inspection.swift`, `transcriber-cli/ui-command.swift` | The `settings` window selector and help text |
+| `app/native/tests/transcriber-tests/settings-window-tests.swift` | New suites `SettingsWindowTabsTests`, `SettingsWindowRoutingTests`, `SettingsWindowSearchTests`, `TranscriberToolbarTabsKeysTests` |
 | Existing tests | Sidebar footer and keys, settings route, permission route, window selector |
-| `app/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Settings shots drawn in the window, zoom and update shots |
+| `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Settings shots drawn in the window, zoom and update shots |
 | `scripts/fork.sh` | The four suites in `TEST_FILTERS` |
 | `app/design-system/` | The Settings Window and Toolbar Tabs entry |
 | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md`, `app/fork/features.tsv`, `README.md`, `references/user-guide.md` | Docs aligned with the window |

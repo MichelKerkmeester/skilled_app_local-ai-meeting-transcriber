@@ -27,7 +27,7 @@ _memory:
 <!-- SPECKIT_TEMPLATE_SOURCE: decision-record | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
 
-Paths are relative to `transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp` unless a row says otherwise. Line numbers were read at the pin `v0.8.6` with patches 0001 and 0002.
+Paths are relative to `transcriber-app/native/TranscriberNative/Sources/TranscriberApp` unless a row says otherwise. Line numbers were read at the pin `v0.8.6` with patches 0001 and 0002.
 
 ---
 

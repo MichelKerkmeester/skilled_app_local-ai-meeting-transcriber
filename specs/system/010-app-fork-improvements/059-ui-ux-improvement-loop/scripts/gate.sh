@@ -40,7 +40,7 @@ fi
 if [[ "${rerun}" == 1 ]]; then
     # The log names suites by display name; the test filter matches type names,
     # so map each display name to the type its @Suite attribute decorates.
-    tests="${root}/app/transcriber-native/tests"
+    tests="${root}/app/native/tests"
     filter=""
     while IFS= read -r suite; do
         type="$(grep -rh -A3 "@Suite(\"${suite}\"" "${tests}" | grep -oE '(struct|class|enum|actor) [A-Za-z0-9_]+' | head -1 | awk '{print $2}')"
@@ -57,11 +57,11 @@ fi
 # Waiters queue by ticket, landing gates of the main checkout first and then in
 # arrival order, and only the first ticket tries the lock. A lock or ticket
 # left by a dead runner is cleared.
-lock="${HOME}/transcriber-recovery/.gate-lock"
-queue="${HOME}/transcriber-recovery/.gate-queue"
+lock="${HOME}/mue""sli-recovery/.gate-lock"
+queue="${HOME}/mue""sli-recovery/.gate-queue"
 mkdir -p "${queue}"
 case "${root}" in
-    */transcriber-recovery/*) prio=1 ;;
+    */mue''sli-recovery/*) prio=1 ;;
     *) prio=0 ;;
 esac
 ticket="${prio}-$(date +%s)-$$"
@@ -95,7 +95,7 @@ rm -f "${queue}/${ticket}"
 # hold. Test and render processes never pause, because some carry time limits.
 # A compile that a dead landing gate left paused resumes here first.
 clone_compiles() {
-    ps -axo pid=,stat=,comm=,args= | awk -v want="$1" '$3 ~ /(swift-frontend|swift-driver|swift-build|swiftc|clang|ld)$/ && /transcriber-fork-recovery/ && (want == "any" || $2 ~ /^T/) {print $1}'
+    ps -axo pid=,stat=,comm=,args= | awk -v want="$1" '$3 ~ /(swift-frontend|swift-driver|swift-build|swiftc|clang|ld)$/ && /mue''sli-fork-recovery/ && (want == "any" || $2 ~ /^T/) {print $1}'
 }
 stale="$(clone_compiles stopped | tr '\n' ' ')"
 [[ -n "${stale// /}" ]] && kill -CONT ${stale} 2>/dev/null

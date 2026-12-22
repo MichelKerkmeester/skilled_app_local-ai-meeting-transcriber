@@ -67,16 +67,16 @@ The `land-3*.diff` files in `scratch/` plus the registry. The parent `scratch/ch
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-core/live-speaker-grouper.swift` | Created | 3A grouper |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/live-speaker-grouper-tests.swift` | Created | 3A tests |
-| `transcriber-app/native/transcriber-native/sources/transcriber-core/system-chunk-purity.swift` | Created | 3B purity count |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/system-chunk-purity-tests.swift` | Created | 3B tests |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcription-runtime.swift` | Modified | 3C embed call, +14 |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/live-speaker-naming.swift` | Created | 3D naming actor |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Modified | 3D embed, callback, purity log and reset, +33 -2 |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/live-speaker-naming-tests.swift` | Created | 3D tests |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Modified | 3E route to the live state, +23 |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/live-transcript-view.swift` | Modified | 3E provisional name and display map, +47 -1 |
+| `transcriber-app/native/sources/transcriber-core/live-speaker-grouper.swift` | Created | 3A grouper |
+| `transcriber-app/native/tests/transcriber-tests/live-speaker-grouper-tests.swift` | Created | 3A tests |
+| `transcriber-app/native/sources/transcriber-core/system-chunk-purity.swift` | Created | 3B purity count |
+| `transcriber-app/native/tests/transcriber-tests/system-chunk-purity-tests.swift` | Created | 3B tests |
+| `transcriber-app/native/sources/native-app/transcription-runtime.swift` | Modified | 3C embed call, +14 |
+| `transcriber-app/native/sources/native-app/live-speaker-naming.swift` | Created | 3D naming actor |
+| `transcriber-app/native/sources/native-app/meeting-session.swift` | Modified | 3D embed, callback, purity log and reset, +33 -2 |
+| `transcriber-app/native/tests/transcriber-tests/live-speaker-naming-tests.swift` | Created | 3D tests |
+| `transcriber-app/native/sources/native-app/controller.swift` | Modified | 3E route to the live state, +23 |
+| `transcriber-app/native/sources/native-app/live-transcript-view.swift` | Modified | 3E provisional name and display map, +47 -1 |
 | `scripts/fork.sh` | Modified | 3 suites added to `TEST_FILTERS` |
 | `transcriber-app/fork/README.md` | Modified | Live names in the speaker-identification row |
 
@@ -127,7 +127,7 @@ All result lines come from `scratch/evidence.md`.
 | 3D naming and session | 189 tests in 15 suites, `gate exit=0` |
 | 3E display, in the slice copy | 1266 tests in 70 suites, `gate exit=0` |
 | Whole gate after phase 3 | `Test run with 1110 tests in 65 suites passed`, `gate exit=0`. No baseline test name missing |
-| Build | `ok .../transcriber-fork-015/stage/Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers` |
+| Build | `ok .../transcriber-fork-015/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers` |
 | Privacy run | 24 tests in 3 suites passed, `gate exit=0` |
 | convention_check over the worktree `transcriber-app` | `violations=0` |
 | Checkpoint | `phase-3.patch` and `phase-3.files` (64 files) reverse cleanly |

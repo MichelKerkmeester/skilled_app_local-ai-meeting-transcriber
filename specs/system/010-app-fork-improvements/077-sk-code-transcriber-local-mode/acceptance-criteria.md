@@ -2,7 +2,7 @@
 title: "Acceptance Criteria: the local-skilled-transcriber sk-code surface planned and wired"
 description: "The criteria this packet must satisfy before it may be closed, each one met, waived by a decision record, or superseded by one."
 trigger_phrases:
-  - "sk code transcriber local mode acceptance criteria"
+  - "sk code Skilled Transcriber local mode acceptance criteria"
   - "local-skilled-transcriber acceptance criteria"
 importance_tier: "important"
 contextType: "implementation"

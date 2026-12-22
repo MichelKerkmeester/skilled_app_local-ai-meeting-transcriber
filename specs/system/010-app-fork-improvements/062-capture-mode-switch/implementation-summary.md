@@ -15,10 +15,10 @@ _memory:
     next_safe_action: "Operator runs the manual app check and the closing alignment record"
     blockers: []
     key_files:
-      - "app/transcriber-native/sources/transcriber-core/meeting-capture-mode.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/meeting-session.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/meeting-capture-mode-control.swift"
-      - "app/transcriber-native/sources/transcriber-native-app/transcriber-controller.swift"
+      - "app/native/sources/transcriber-core/meeting-capture-mode.swift"
+      - "app/native/sources/native-app/meeting-session.swift"
+      - "app/native/sources/native-app/meeting-capture-mode-control.swift"
+      - "app/native/sources/native-app/controller.swift"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: implementation-summary | v2.4 -->
 # Implementation Summary: Phase 62: capture-mode-switch
@@ -40,7 +40,7 @@ _memory:
 
 ### Closure in the recC lane (2026-12-18)
 
-The engine and the UI step are at HEAD under `app/`. The model and ledger sit at `app/transcriber-native/sources/transcriber-core/meeting-capture-mode.swift:13-14,35-37,51-82,170-172`, the per-event memory at `app/transcriber-native/sources/transcriber-native-app/meeting-capture-mode-choices.swift:13-51`, the setting at `models.swift:2334` and `transcriber-settings-definitions.swift:699`, the tap gate and live switch at `meeting-capture-lifecycle.swift:59,162-166,199` and `meeting-session.swift:403,555,562-589`, the controller hook at `transcriber-controller.swift:10084,10104,10134` and the observables at `app-state.swift:254-256`, the CLI fields at `app/transcriber-native/sources/transcriber-cli/transcriber-cli.swift:273,288,322-323,346-347`. The UI step built on that hook is present: `meeting-capture-mode-control.swift:182` with its static copy helpers, the Today band at `meetings-today-overview.swift:590`, Command-K and Command-L at `meeting-detail-chrome.swift:36,199-200`, the live header summary at `meeting-detail-view.swift:2402,2432`, the settings definition at `transcriber-settings-definitions.swift:699`, the catalog at `app/feature-catalog/meeting-recording/capture-mode.md`, the playbook MUE-221 at `app/manual-testing-playbook/meeting-recording/capture-mode.md` and the changelog lines in `app/changelog/v0.1.0.0.md:429` and `app/changelog/v0.1.1.0.md:278`. The suites at `app/transcriber-native/tests/transcriber-tests/meeting-capture-mode-tests.swift` (26 tests, three suites at `:10,79,221`) and `meeting-capture-mode-control-tests.swift` (13 tests at `:15`) are all four listed at `scripts/fork.sh:142-145`.
+The engine and the UI step are at HEAD under `app/`. The model and ledger sit at `app/native/sources/transcriber-core/meeting-capture-mode.swift:13-14,35-37,51-82,170-172`, the per-event memory at `app/native/sources/native-app/meeting-capture-mode-choices.swift:13-51`, the setting at `models.swift:2334` and `settings-definitions.swift:699`, the tap gate and live switch at `meeting-capture-lifecycle.swift:59,162-166,199` and `meeting-session.swift:403,555,562-589`, the controller hook at `controller.swift:10084,10104,10134` and the observables at `app-state.swift:254-256`, the CLI fields at `app/native/sources/transcriber-cli/cli.swift:273,288,322-323,346-347`. The UI step built on that hook is present: `meeting-capture-mode-control.swift:182` with its static copy helpers, the Today band at `meetings-today-overview.swift:590`, Command-K and Command-L at `meeting-detail-chrome.swift:36,199-200`, the live header summary at `meeting-detail-view.swift:2402,2432`, the settings definition at `settings-definitions.swift:699`, the catalog at `app/feature-catalog/meeting-recording/capture-mode.md`, the playbook MUE-221 at `app/manual-testing-playbook/meeting-recording/capture-mode.md` and the changelog lines in `app/changelog/v0.1.0.0.md:429` and `app/changelog/v0.1.1.0.md:278`. The suites at `app/native/tests/transcriber-tests/meeting-capture-mode-tests.swift` (26 tests, three suites at `:10,79,221`) and `meeting-capture-mode-control-tests.swift` (13 tests at `:15`) are all four listed at `scripts/fork.sh:142-145`.
 
 Operator items left unticked:
 
@@ -74,7 +74,7 @@ Two additive columns, `capture_mode` and `capture_mode_segments`, written by
 `captureModeSegments`, and `capture_mode` is read through `MeetingCaptureMode.stored(_:)`, so an
 older row reads as "unknown" and not as a wrong mode.
 
-**The setting (`models.swift`, `transcriber-settings-definitions.swift`)**
+**The setting (`models.swift`, `settings-definitions.swift`)**
 
 `AppConfig.meetingCaptureModeDefault`, decoded with a fallback like its neighbours and defined once
 as `menu("meeting_capture_mode", "Default capture mode", ...)` beside the join action menu.
@@ -90,7 +90,7 @@ session takes its mode at init, keeps the trace, and exposes `captureMode`, `cap
 chunk clock over an in-person stretch, and the system diarization is mapped back through the trace,
 so a speaker label never lands on the wrong minute.
 
-**The controller and the hook (`meeting-capture-mode-choices.swift`, `transcriber-controller.swift`,
+**The controller and the hook (`meeting-capture-mode-choices.swift`, `controller.swift`,
 `app-state.swift`, `speaker-resume-labels.swift`)**
 
 `MeetingCaptureModeChoices` holds the per-event choice until its recording starts. The controller
@@ -100,7 +100,7 @@ stop, resumes a finished meeting in its stored mode, and exposes
 `setActiveMeetingCaptureMode(_:)`. `AppState` mirrors `eventCaptureModes` and
 `activeMeetingCaptureMode`.
 
-**The CLI (`transcriber-cli.swift`)**
+**The CLI (`cli.swift`)**
 
 `MeetingListRow` carries `captureMode`; `MeetingDetailPayload` carries `captureMode` and
 `captureModeSegments`.
@@ -115,11 +115,11 @@ stop, resumes a finished meeting in its stored mode, and exposes
 |--------|-------|
 | Mode, default, segment, trace | `transcriber-core/meeting-capture-mode.swift` |
 | Columns, writes, record fields | `transcriber-core/dictation-store.swift`, `storage-models.swift` |
-| Setting and its definition | `transcriber-native-app/models.swift`, `transcriber-settings-definitions.swift` |
+| Setting and its definition | `native-app/models.swift`, `settings-definitions.swift` |
 | Tap gate, switch, clock skip | `meeting-capture-lifecycle.swift`, `meeting-session.swift`, `meeting-chunk-timing-tracker.swift` |
 | Per-event memory | `meeting-capture-mode-choices.swift` |
-| Resolution, hook, persistence | `transcriber-controller.swift`, `app-state.swift`, `speaker-resume-labels.swift` |
-| CLI fields | `transcriber-cli/transcriber-cli.swift` |
+| Resolution, hook, persistence | `controller.swift`, `app-state.swift`, `speaker-resume-labels.swift` |
+| CLI fields | `transcriber-cli/cli.swift` |
 | Tests and gate filter | `tests/transcriber-tests/meeting-capture-mode-tests.swift`, `scripts/fork.sh` |
 <!-- /ANCHOR:how-delivered -->
 
@@ -130,10 +130,10 @@ stop, resumes a finished meeting in its stored mode, and exposes
 
 | Check | Command | Result |
 |-------|---------|--------|
-| SwiftPM build | `cd transcriber-app/native/transcriber-native && nice -n 10 swift build` | `exit=0` in `~/transcriber-recovery/cm-work/build1.log` |
+| SwiftPM build | `cd transcriber-app/native && nice -n 10 swift build` | `exit=0` in `~/transcriber-recovery/cm-work/build1.log` |
 | Gate 1 | `gate.sh ~/transcriber-recovery/cm ~/transcriber-recovery/cm-work/gate1.log ~/Library/Caches/transcriber-fork-recovery-cm` | `gate exit=0 seconds=364`, `Test run with 2287 tests in 209 suites passed` |
 | Gate 2 | the same into `gate2.log` | `gate exit=0 seconds=79`, `Test run with 2287 tests in 209 suites passed` |
-| Release build | `TRANSCRIBER_FORK_CACHE=~/Library/Caches/transcriber-fork-recovery-cm bash scripts/fork.sh build` | `exit=0` and its ok line: `signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
+| Release build | `TRANSCRIBER_FORK_CACHE=~/Library/Caches/transcriber-fork-recovery-cm bash scripts/fork.sh build` | `exit=0` and its ok line: `signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
 | Focused run | `swift test --filter MeetingCaptureMode` | `Test run with 25 tests in 3 suites passed` |
 <!-- /ANCHOR:verification -->
 

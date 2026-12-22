@@ -26,7 +26,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "5562E1EE-0AAE-4166-9D8B-0EF03B7B9AD5"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Transcriber Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-05T11:31:23Z"
       locatorKind: "transcript_path"
       version: 1
@@ -69,8 +69,8 @@ The templates manager now has Import and Export buttons. Export writes the custo
 | File | Action | Purpose |
 |------|--------|---------|
 | `$S/TranscriberCore/CustomMeetingTemplateCodec.swift` | Created | `package enum` with `decode`, `encode` and `merge`. The first template of a name wins, both in the stored list and inside one file |
-| `$S/TranscriberNativeApp/MeetingTemplateFileOperations.swift` | Created | `TranscriberController` extension with `importTemplates(from:read:completion:)` and `exportTemplates(to:completion:)`. No `appState` and no `TranscriberController.swift` hunk |
-| `$S/TranscriberNativeApp/MeetingTemplatesManagerView.swift` | Modified | Import and Export buttons beside New template, two file panels, a private `presentFilePanel` and a result alert held in view state |
+| `$S/TranscriberApp/MeetingTemplateFileOperations.swift` | Created | `TranscriberController` extension with `importTemplates(from:read:completion:)` and `exportTemplates(to:completion:)`. No `appState` and no `TranscriberController.swift` hunk |
+| `$S/TranscriberApp/MeetingTemplatesManagerView.swift` | Modified | Import and Export buttons beside New template, two file panels, a private `presentFilePanel` and a result alert held in view state |
 | `$S/TranscriberCore/MeetingTemplates.swift` | Modified | `snapshot(for:)` keeps a stored prompt when the stored name is empty |
 | `$T/CustomMeetingTemplateCodecTests.swift` | Created | Six tests |
 | `$T/MeetingTemplateFileOperationsTests.swift` | Created | Five tests |
@@ -115,7 +115,7 @@ The build ran after the gates and staged the app. Install point B is not part of
 | Warnings in the four changed source files | 0 each |
 | `bash -n scripts/fork.sh && shellcheck scripts/fork.sh` | No output, exit 0 |
 | Patch checks | `git apply --reverse --check` exit 0, 0 hits for `REQ-` or `specs/personal`, 0 hits for `TranscriberController.swift`, 0 hits for `public ` in the codec |
-| `bash scripts/fork.sh build` | Exit 0, last line `ok    .../stage/Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings` |
+| `bash scripts/fork.sh build` | Exit 0, last line `ok    .../stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings` |
 | Strict validation of this folder | See the last row of the report that closed this pass |
 <!-- /ANCHOR:verification -->
 
@@ -133,7 +133,7 @@ The build ran after the gates and staged the app. Install point B is not part of
 
 ### Closing record (2026-12-18)
 
-Closed in the recA lane after the 2026-12-18 audit. The codec, the controller import and export operations, the Templates manager and page wiring, the snapshot fallback and the three suites in `scripts/fork.sh` `TEST_FILTERS` are present at HEAD. The bare-array export named by REQ-001 was replaced on purpose by the version 2 envelope of packet 083, and the patch-file deliverable and install point B were retired on purpose by packet 076. Re-verified in code at `app/transcriber-native/sources/transcriber-core/custom-meeting-template-codec.swift:56`, `app/transcriber-native/sources/transcriber-core/meeting-templates.swift:539`, `app/transcriber-native/sources/transcriber-native-app/meeting-template-file-operations.swift:17` and `app/transcriber-native/sources/transcriber-native-app/meeting-templates-view.swift:682`.
+Closed in the recA lane after the 2026-12-18 audit. The codec, the controller import and export operations, the Templates manager and page wiring, the snapshot fallback and the three suites in `scripts/fork.sh` `TEST_FILTERS` are present at HEAD. The bare-array export named by REQ-001 was replaced on purpose by the version 2 envelope of packet 083, and the patch-file deliverable and install point B were retired on purpose by packet 076. Re-verified in code at `app/native/sources/transcriber-core/custom-meeting-template-codec.swift:56`, `app/native/sources/transcriber-core/meeting-templates.swift:539`, `app/native/sources/native-app/meeting-template-file-operations.swift:17` and `app/native/sources/native-app/meeting-templates-view.swift:682`.
 
 Operator item: run the export and import check on the current Templates page in the installed Skilled Transcriber app and record the result. The push of the landed feature also stays with the operator.
 <!-- /ANCHOR:limitations -->

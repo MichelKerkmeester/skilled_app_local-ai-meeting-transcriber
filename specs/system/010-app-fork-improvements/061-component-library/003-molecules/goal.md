@@ -54,8 +54,8 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [x] `rg -n 'struct (ModelsPaneHeader|PeoplePaneHeader)' transcriber-app/native/transcriber-native/sources/transcriber-native-app` prints nothing.
-- [x] `rg -n 'struct (ActivityNoticeView|ModelsUpdateNotice|PeopleErrorNotice)' transcriber-app/native/transcriber-native/sources/transcriber-native-app` prints nothing.
+- [x] `rg -n 'struct (ModelsPaneHeader|PeoplePaneHeader)' transcriber-app/native/sources/native-app` prints nothing.
+- [x] `rg -n 'struct (ActivityNoticeView|ModelsUpdateNotice|PeopleErrorNotice)' transcriber-app/native/sources/native-app` prints nothing.
 - [x] Each of the 14 custom row structs uses `TranscriberListRow` or is listed in the row doc page with the reason it stays custom.
 - [x] Every main-window `Menu` label uses the shared menu label modifier or is allowlisted, and the molecule look-alike ratchet counts reach zero.
 - [x] Each molecule has a gallery in the render sheet and a doc page, `swift test` exits 0, and the screenshot diff is reviewed and approved.

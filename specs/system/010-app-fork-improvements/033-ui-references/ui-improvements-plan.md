@@ -1,6 +1,6 @@
 # UI improvements plan from the reference library
 
-Plan only. Nothing in it is built. Written on 2026-12-10 from the screenshots in this folder and a read of Transcriber's source and docs.
+Plan only. Nothing in it is built. Written on 2026-12-10 from the screenshots in this folder and a read of Skilled Transcriber's source and docs.
 
 ---
 
@@ -15,14 +15,14 @@ The biggest gaps, ordered by how often the operator meets them:
 5. **During a meeting, notes and the live transcript are tabs.** One always hides the other.
 6. **The meetings list is one flat list.** It has no day headers and no quick title filter.
 
-Transcriber is already ahead of most references on the notch and floating indicators, meeting chat with citations, the People page, the Dictionary page and window zoom. This plan leaves those alone.
+Skilled Transcriber is already ahead of most references on the notch and floating indicators, meeting chat with citations, the People page, the Dictionary page and window zoom. This plan leaves those alone.
 
 ---
 
 ## 2. How to read this plan
 
 - **Evidence labels.** "Source" means read in the code, with `file:line`. "Inferred" means not confirmed, and the line says what would confirm it.
-- **Paths.** Source files sit in `transcriber-app/native/transcriber-native/sources/transcriber-native-app/` unless the path says otherwise. Reference images are full repo-relative paths.
+- **Paths.** Source files sit in `transcriber-app/native/sources/native-app/` unless the path says otherwise. Reference images are full repo-relative paths.
 - **Value.** High removes friction from a daily task. Medium helps weekly or occasional work. Low is rare.
 - **Effort.** S is one or two view files and no data change. M is several files or a new shared model, still no schema change. L needs a schema, pipeline or model-output change.
 
@@ -49,7 +49,7 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/web/granola-r-01.webp` (a notes view switch beside "Enhanced")
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/humla-tree-01.png` (own notes in the main pane, AI summary beside them)
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/shiyin-03.png` (a "My notes" panel)
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: a completed meeting shows `formattedNotes`. Manual notes show only for note-only meetings, Granola imports or a chat citation of manual notes (`meeting-detail-view.swift:2009-2015`, `2039-2042`).
   - Source: only Granola imports get a disclosure with the original manual notes (`meeting-detail-view.swift:804-808`).
   - Source: manual notes go to the summary as `manualNotesToRetain` (`meeting-summary-client.swift:294-300`). They shape the AI notes but are not shown.
@@ -65,7 +65,7 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/web/fathom-03.png` ("Change Template" beside the Summary heading)
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/transcript/fireflies-2ce22b6e.jpg` (a template menu right above the notes)
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/shiyin-01.png` (template and language menu under the title)
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: after the meeting, Template and Re-summarize are two separate submenus of "..." (`meeting-detail-view.swift:1426-1474`).
   - Source: picking a template only stores `pendingTemplateID`. The summary runs from the second submenu (`meeting-detail-view.swift:1146-1157`, `936-958`).
   - Source: the notes toolbar holds only Copy (`meeting-detail-view.swift:1210-1238`).
@@ -81,7 +81,7 @@ Transcriber is already ahead of most references on the notch and floating indica
 - **References:**
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/meeting-notes/otter-ai-0686bdfe.jpg`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/web/fathom-03.png`
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: checkbox lines render as static symbols (`meeting-notes-view.swift:65-68`).
   - Source: the renderer works line by line with a line index (`meeting-notes-view.swift:16-21`), so a click can map to one markdown line.
 - **Touches:** `meeting-notes-view.swift:65-68`, `94-122` (a tappable row), `meeting-detail-view.swift:2020` (`saveNotes`).
@@ -95,7 +95,7 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/web/granola-r-01.webp`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/humla-tree-01.png`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/transcript/otter-ai-d45e2241.jpg` (inline edit with Done)
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: editing AI notes uses a plain `TextEditor` in 13 pt monospaced (`meeting-detail-view.swift:761-779`).
   - Source: manual notes already use `MarkdownRichTextEditor` with a formatting toolbar (`meeting-detail-view.swift:742-754`, `495-511`).
 - **Touches:** `meeting-detail-view.swift:761-779`.
@@ -107,7 +107,7 @@ Transcriber is already ahead of most references on the notch and floating indica
 - **For the user:** After Regenerate, a quiet "Restore previous notes" action stays until you leave the meeting.
 - **References:**
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/humla-tree-01.png` ("Version history" under the notes)
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: Re-summarize from the menu runs at once, with no confirmation (`meeting-detail-view.swift:1438-1441` calls `beginSummary` at `936-958`).
   - Inferred: no notes history exists. A search for history and previous-version fields found none. Confirm in `transcriber-app/database-schema.md`.
 - **Touches:** `meeting-detail-view.swift:936-958` (keep the old text in view state), the notes toolbar for the action.
@@ -121,7 +121,7 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/shiyin-01.png`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/web/fathom-03.png`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/transcript/fireflies-2ce22b6e.jpg`
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: the chat citation path already highlights and scrolls to a range in notes or transcript (`meeting-detail-view.swift:192-204`, `828-843`).
   - Inferred: summaries carry no times. The templates would have to ask for them.
 - **Touches:** the summary templates, `meeting-notes-view.swift`.
@@ -139,7 +139,7 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/transcript/grain-7cb848ca.jpg`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/refero/speakers-people/limitless-8852cc8c.jpg`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/meetily-03.png`
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: lines render as bubbles. "You" is right-aligned with an accent tint, all others left (`meeting-detail-view.swift:2667-2716`, `isUser` at `2468-2470`).
   - Source: name and time are 10 pt tertiary text (`meeting-detail-view.swift:2682-2693`), below the 11 pt metadata role.
   - Source: the parser accepts You, Others, Multiple speakers, Unknown speaker, Speaker N and Local speaker N as labels (`meeting-detail-view.swift:2529-2541`).
@@ -156,7 +156,7 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/shiyin-02.png` (search plus a speaker filter)
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/transcript/fireflies-2ce22b6e.jpg` ("Find or Replace")
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/help/macwhisper-help-01.png` (Find and Replace as its own pane)
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Inferred: no find exists inside a meeting. A search for find fields, `searchable` and `NSTextFinder` in the meeting views found none.
   - Source: Command F opens global search (design system README lines 464 to 474).
   - Source: the transcript can already scroll to and tint one message (`meeting-detail-view.swift:2641-2663`).
@@ -171,9 +171,9 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/transcript/fireflies-2ce22b6e.jpg` (linked times)
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/transcript/otter-ai-d45e2241.jpg`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/shiyin-02.png` (the playing row tinted)
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: transcript times are clock times, meeting start plus the segment offset, written as `HH:mm:ss` (`transcript-formatter.swift:67-75`).
-  - Source: a seconds-of-day parser for that prefix exists (`transcriber-app/native/transcriber-native/sources/transcriber-core/speaker-backfill-service.swift:182-192`).
+  - Source: a seconds-of-day parser for that prefix exists (`transcriber-app/native/sources/transcriber-core/speaker-backfill-service.swift:182-192`).
   - Source: the player keeps its `AVAudioPlayer` in private view state (`meeting-recording-player-view.swift:325-334`), so nothing else can seek it.
   - Source: the time text is selectable, not clickable (`meeting-detail-view.swift:2682-2687`).
 - **Touches:** `meeting-recording-player-view.swift:325-479` (lift playback into a small shared model), `meeting-media-view.swift:82-84`, `meeting-detail-view.swift:2667-2716`.
@@ -193,7 +193,7 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/transcript/fireflies-2ce22b6e.jpg`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/transcript/grain-7cb848ca.jpg`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/shiyin-01.png` (a "1x" menu)
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: the player has play, a waveform scrubber and a time label (`meeting-recording-player-view.swift:337-385`).
   - Source: the player is created without rate support (`meeting-recording-player-view.swift:438-439`).
   - Inferred: no play shortcut exists. A search for play actions and keyboard shortcuts in the meeting views found none.
@@ -210,7 +210,7 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/shiyin-03.png`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/live-recording/notion-c34214cd.jpg` (Notes and Transcript in one card)
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/humla-tree-01.png`
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: notes and Live share one space and swap by opacity (`meeting-detail-view.swift:657-733`).
   - Source: the switch is a custom underline tab pair (`meeting-detail-view.swift:876-894`).
   - Source: a wide and compact layout helper exists (`ResponsiveHorizontalLayout`, `meeting-detail-view.swift:60-76`).
@@ -223,7 +223,7 @@ Transcriber is already ahead of most references on the notch and floating indica
 - **For the user:** A "Mark" button in the recording header adds a notes line that starts with the current time, such as "[14:03] ". You type after it.
 - **References:**
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/shiyin-03.png` (a Bookmark button and timed note lines)
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: the recording header holds status, pause, stop and discard (`meeting-detail-view.swift:1292-1316`).
   - Source: the notes editor takes heading, bold, bullet and checkbox commands (`meeting-detail-view.swift:495-511`, `markdown-rich-text-editor.swift:16-18`).
   - Source: manual notes reach the summary (`meeting-summary-client.swift:294-300`), so marks become summary context.
@@ -238,7 +238,7 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/help/otter-help-03.jpg` (a mini recorder at the bottom of the sidebar)
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/live-recording/notion-c34214cd.jpg` (a floating mini card)
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/shiyin-03.png` (timer at the top, "Recording" in the list)
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: the Meetings row shows icon, label, expand and new-folder actions (`sidebar-view.swift:416-481`).
   - Inferred: nothing in the sidebar reflects recording. A search for recording state in `sidebar-view.swift` found none.
   - Source: the active-meeting banner shows only on the Meetings page (`meetings-view.swift:357-358`).
@@ -256,8 +256,8 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/meetings-library/grain-5e5946ea.jpg`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/help/otter-help-03.jpg`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/refero/meetings-library/limitless-1dd8e4c3.jpg`
-  - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/transcriber-01.png` (Transcriber's own Timeline with TODAY and YESTERDAY)
-- **Transcriber today:**
+  - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/Skilled Transcriber-01.png` (Skilled Transcriber's own Timeline with TODAY and YESTERDAY)
+- **Skilled Transcriber today:**
   - Source: past meetings render as one flat `LazyVStack` (`meetings-view.swift:366-387`).
   - Source: Coming Up already groups by day with Today and Tomorrow labels (`meetings-view.swift:501-544`).
 - **Touches:** `meetings-view.swift:366-387`, `MeetingBrowserLogic.presentation` (`meetings-view.swift:78-111`).
@@ -271,7 +271,7 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/meetings-library/grain-5e5946ea.jpg` ("Filter by title")
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/meetings-library/fireflies-de4574c9.jpg`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/shiyin-01.png`
-- **Transcriber today:** Source: the header holds an origin picker, sort and a date filter, and no text filter (`meetings-view.swift:757-823`).
+- **Skilled Transcriber today:** Source: the header holds an origin picker, sort and a date filter, and no text filter (`meetings-view.swift:757-823`).
 - **Touches:** `meetings-view.swift:757-823`, `78-111`.
 - **Value / effort:** Medium to High / S.
 - **Risks:** Two search boxes can confuse. Label it "Filter by title" so it reads as narrower than global search. Use a native text field.
@@ -283,7 +283,7 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/help/otter-help-03.jpg`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/meetings-library/grain-5e5946ea.jpg` (participant count)
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/web/fathom-03.png`
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: rows show title, status, time, duration, folder and a preview (`meeting-list-item-view.swift:69-147`).
   - Source: participants load per meeting inside the detail view (`meeting-participants-view.swift:21`, used at `meeting-detail-view.swift:617-620`).
 - **Touches:** `meeting-list-item-view.swift:94-122`, a batched read in the controller.
@@ -296,12 +296,12 @@ Transcriber is already ahead of most references on the notch and floating indica
 - **References:**
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/empty-states/lightfield-3df16f5a.jpg` (a filter chip with a clear button, and an action)
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/empty-states/grain-d28bd909.jpg`
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: the empty state is an icon, a title and a hint, with no button (`meetings-view.swift:1040-1083`).
   - Source: the hint says to start a recording from the menu bar, while a Quick Note button sits on the same page (`meetings-view.swift:1080-1082`, `422-475`).
 - **Touches:** `meetings-view.swift:1040-1083`.
 - **Value / effort:** Medium / S.
-- **Risks:** None found beyond using `.transcriber(.secondary)` buttons.
+- **Risks:** None found beyond using `.Skilled Transcriber(.secondary)` buttons.
 
 ### 3.6 Coming Up
 
@@ -312,7 +312,7 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/live-recording/notion-c34214cd.jpg` ("In 3 min")
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/help/tldv-help-01.png`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/web/granola-02.webp`
-- **Transcriber today:** Source: rows show a title and an `HH:mm` range (`meetings-view.swift:583-592`, `649-656`).
+- **Skilled Transcriber today:** Source: rows show a title and an `HH:mm` range (`meetings-view.swift:583-592`, `649-656`).
 - **Touches:** `meetings-view.swift:576-629`.
 - **Value / effort:** Medium / S.
 - **Risks:** A minute timer must not rebuild the list. Source: the time format is a fixed `HH:mm` (`meetings-view.swift:649-651`), so a 12-hour locale still sees 24-hour times. Fix it in the same pass if that matters.
@@ -324,7 +324,7 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/web/fathom-03.png` ("Previous call")
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/minutes-02.png` ("Related prior meeting loaded")
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/refero/permissions-onboarding/limitless-82fc2024.jpg` (meeting prep)
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: related meetings by shared people exist, but only as a footer under finished notes (`meeting-detail-view.swift:2547-2614`, used at `833`).
   - Source: calendar events carry attendees (`google-calendar-client.swift:9-22`).
 - **Touches:** `meetings-view.swift:576-629`, `meeting-detail-view.swift:1092-1127` (recording context row).
@@ -340,7 +340,7 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/shiyin-01.png` (People as one place)
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/refero/speakers-people/limitless-8852cc8c.jpg`
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/speakers-people/otter-ai-0f065cf5.jpg`
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: the Meetings People directory uses a rounded-border field, generic person icons and plain error text (`meetings-view.swift:1136-1137`, `1199-1213`, `1218-1223`).
   - Source: the People page has `PeopleCard`, `PeopleMonogram` and `PeopleErrorLine` (`people-view.swift:513-600`).
   - Source: global search person rows use the same generic icon (`global-search-panel.swift:410-425`).
@@ -355,7 +355,7 @@ Transcriber is already ahead of most references on the notch and floating indica
 - **References:**
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/refero/speakers-people/limitless-8852cc8c.jpg` ("Listen to an audio preview")
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/speakers-people/descript-6f01d6e3.jpg`
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: the picker holds a title, a search field, a list and Cancel, with no audio (`meeting-speaker-assignment-view.swift:286-330`).
   - Source: a sample player exists, but only on the voice detail page (`person-voice-detail-view.swift:15`).
 - **Touches:** `meeting-speaker-assignment-view.swift:286-330`, the shared playback model from T3.
@@ -370,7 +370,7 @@ Transcriber is already ahead of most references on the notch and floating indica
 - **References:**
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/search/fireflies-1be334c3.jpg` (hits listed per meeting)
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/search/grain-10ec9c4f.jpg` (matches tinted in the transcript)
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: a meeting hit clears the document target and opens the meeting at the top (`global-search-panel.swift:506-514`).
   - Source: the detail view already highlights and scrolls for chat citations (`meeting-detail-view.swift:192-204`, `828-843`; `meeting-notes-view.swift:31-38`).
 - **Touches:** `global-search-panel.swift:504-514`, `meeting-detail-view.swift:800-851`, the search result type.
@@ -382,7 +382,7 @@ Transcriber is already ahead of most references on the notch and floating indica
 - **For the user:** Search excerpts tint the matched words. A meeting with several hits says "3 matches".
 - **References:**
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/search/fireflies-1be334c3.jpg` ("2 instances", tinted words)
-- **Transcriber today:** Source: the excerpt is plain text (`global-search-panel.swift:436-437`).
+- **Skilled Transcriber today:** Source: the excerpt is plain text (`global-search-panel.swift:436-437`).
 - **Touches:** `global-search-panel.swift:428-451`.
 - **Value / effort:** Medium / S.
 - **Risks:** Tint with a fill such as `surfaceSelected`, not accent-coloured text, to stay inside the contrast roles (README lines 183 to 199). Word stems may not match what the index matched.
@@ -396,11 +396,11 @@ Transcriber is already ahead of most references on the notch and floating indica
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/live-recording/fireflies-7e30f94f.jpg` ("Your summary is being crafted")
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/refero/meeting-notes/krisp-03fec885.jpg` ("Preparing your action items")
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/help/fireflies-help-02.png` (a status per meeting)
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: the label is "Processing" (`meeting-status-display.swift:12-13`).
   - Source: the stages exist: stopping capture, transcribing, diarizing, cleaning audio, generating a title, summarizing (`meeting-session.swift:151-157`).
-  - Source: the controller keeps them in a private dictionary (`transcriber-controller.swift:996`, `11597-11610`).
-- **Touches:** `transcriber-controller.swift` (publish the stage per meeting), `meeting-status-display.swift`, `meeting-detail-view.swift:1267-1289` (status chip), `meeting-list-item-view.swift:294` (row badge).
+  - Source: the controller keeps them in a private dictionary (`controller.swift:996`, `11597-11610`).
+- **Touches:** `controller.swift` (publish the stage per meeting), `meeting-status-display.swift`, `meeting-detail-view.swift:1267-1289` (status chip), `meeting-list-item-view.swift:294` (row badge).
 - **Value / effort:** Medium / M.
 - **Risks:** The filing hook runs outside the app, so "Filing" cannot be shown. Publish only on a real stage change, so views do not redraw for nothing.
 
@@ -411,11 +411,11 @@ Transcriber is already ahead of most references on the notch and floating indica
 - **For the user:** A field at the top of Settings finds a setting by name and jumps to its pane and row.
 - **References:**
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/help/macwhisper-help-01.png` (search above the settings panes)
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Inferred: Settings has no search. A search of `settings-view.swift` for a query field found none.
   - Source: Settings is one view of 4,443 lines (`settings-view.swift:99` onward).
-  - Source: persistent settings are defined once in a catalog with labels (`transcriber-app/AGENTS.md`, Finite Settings; `transcriber-settings-definitions.swift`).
-- **Touches:** `settings-view.swift`, `transcriber-settings-definitions.swift` (read only).
+  - Source: persistent settings are defined once in a catalog with labels (`transcriber-app/AGENTS.md`, Finite Settings; `settings-definitions.swift`).
+- **Touches:** `settings-view.swift`, `settings-definitions.swift` (read only).
 - **Value / effort:** Low to Medium / M.
 - **Risks:** Settings outside the catalog, such as free text and credentials, will not be found. Inferred: the operator changes settings rarely and mostly through the agent, which backs up first (`AGENTS.md`, Boundaries and Strict Sequence step 2). Reuse the cancellable tour scroll for the jump (`transcriber-app/AGENTS.md`, Finite Settings).
 
@@ -427,7 +427,7 @@ Transcriber is already ahead of most references on the notch and floating indica
 - **References:**
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/ai-chat/zoom-98769eca.jpg` ("Catch me up")
   - `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/minutes-02.png`
-- **Transcriber today:**
+- **Skilled Transcriber today:**
   - Source: quick actions are My next steps, Decisions, Draft follow-up and Weekly recap (`meeting-chat-quick-action.swift:14-17`).
   - Inferred: chat may not see a live transcript until it is saved. Confirm in `transcriber-app/docs/meeting-chat-architecture.md` before any design work.
 - **Touches:** `meeting-chat-quick-action.swift`.
@@ -437,7 +437,7 @@ Transcriber is already ahead of most references on the notch and floating indica
 ### 3.12 Surfaces with no change recommended
 
 - **Dictionary.** The screen already adds, edits, tags, filters and deletes words (`transcriber-app/feature-catalog/feature-catalog.md` lines 2207 to 2211). 032 added the Suggestions section and the words table. The Krisp vocabulary page (`specs/system/010-app-fork-improvements/033-ui-references/screens/refero/dictionary/krisp-8dd8ef19.jpg`) adds only an A to Z index.
-- **Dictation.** Most dictation references are marketing art. The Evernote sheet (`specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/dictation/evernote-85888496.jpg`) is a consent prompt. Transcriber's indicator rules go further (README lines 146 to 168).
+- **Dictation.** Most dictation references are marketing art. The Evernote sheet (`specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/dictation/evernote-85888496.jpg`) is a consent prompt. Skilled Transcriber's indicator rules go further (README lines 146 to 168).
 - **Time Turner and screen history.** Time Turner stays off by settled decision (history line 55).
 - **Onboarding and permissions.** One operator, onboarding done, and the permission recovery rules are already detailed (README lines 101 to 145).
 - **Settings layout.** Grouped cards with aligned control columns already match the better references (`specs/system/010-app-fork-improvements/033-ui-references/screens/help/macwhisper-help-01.png`, `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/meeting-transcriber-11.png`).
@@ -489,12 +489,12 @@ Bundles that keep fork churn down, one file group per change:
 | Talk-time lanes, coaching metrics and scorecards | `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/transcript/grain-7cb848ca.jpg`, `specs/system/010-app-fork-improvements/033-ui-references/screens/web/fathom-03.png` | Sales coaching for teams. Low value for one operator's own meetings |
 | AI chapters on the waveform | `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/shiyin-01.png` | Another model call and a new stored artifact per meeting. The template already structures the notes. Revisit after T3 |
 | A mind map view | `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/shiyin-01.png` | No task in the operator's flow needs it |
-| Share links, Post to Slack, comments, invites, teammates | `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/meeting-notes/otter-ai-0686bdfe.jpg`, `specs/system/010-app-fork-improvements/033-ui-references/screens/web/granola-r-01.webp` | Meeting content stays in this folder, Transcriber and the chat (`AGENTS.md`, Boundaries) |
-| A bot that joins the call | `specs/system/010-app-fork-improvements/033-ui-references/screens/help/tldv-help-01.png` | Transcriber records locally. A bot is a different product |
+| Share links, Post to Slack, comments, invites, teammates | `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/meeting-notes/otter-ai-0686bdfe.jpg`, `specs/system/010-app-fork-improvements/033-ui-references/screens/web/granola-r-01.webp` | Meeting content stays in this folder, Skilled Transcriber and the chat (`AGENTS.md`, Boundaries) |
+| A bot that joins the call | `specs/system/010-app-fork-improvements/033-ui-references/screens/help/tldv-help-01.png` | Skilled Transcriber records locally. A bot is a different product |
 | Thumbs up or down on summaries and transcripts | `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/ai-chat/zoom-98769eca.jpg`, `specs/system/010-app-fork-improvements/033-ui-references/screens/refero/speakers-people/limitless-8852cc8c.jpg` | No one receives the signal in a local app |
 | A "Get started" checklist with progress in the sidebar | `specs/system/010-app-fork-improvements/033-ui-references/screens/refero/permissions-onboarding/limitless-82fc2024.jpg` | Onboarding is done, and permission recovery has its own rules |
 | A template builder made of checkable sections | `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/templates/fireflies-70a152a5.jpg` | The two meeting templates are prompts kept in `assets/config-snapshot/`. A builder changes the template model for no daily gain |
-| A full week calendar | `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/calendar-upcoming/amie-6b0ca457.jpg` | Transcriber is not a calendar. Coming Up covers the need |
+| A full week calendar | `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/calendar-upcoming/amie-6b0ca457.jpg` | Skilled Transcriber is not a calendar. Coming Up covers the need |
 | Bulk select and move in the meetings list | `specs/system/010-app-fork-improvements/033-ui-references/screens/mobbin/meetings-library/fireflies-de4574c9.jpg` | The post-meeting hook and "file my new meetings" do the filing (`USER-GUIDE.md` §5) |
 | A mic level meter in the window | `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/shiyin-03.png`, `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/meetily-03.png` | The notch and floating indicator carry a live waveform while dictating (README lines 146 to 155). Inferred: they also show audio activity during a plain recording. Confirm before ruling this out for good |
 | Live copilot alerts and agent proposals | `specs/system/010-app-fork-improvements/033-ui-references/screens/oss/minutes-02.png` | Constant model calls during a meeting. The chat rules bound retrieval to a captured turn (`transcriber-app/AGENTS.md`, Ask Meetings) |
@@ -514,16 +514,16 @@ Bundles that keep fork churn down, one file group per change:
 
 - mobbin (20): transcript `otter-ai-d45e2241`, `fireflies-2ce22b6e`, `grain-7cb848ca`. Meeting-notes `otter-ai-0686bdfe`, `zoom-22f5c268`. Meetings-library `fireflies-de4574c9`, `grain-5e5946ea`. Live-recording `fireflies-7e30f94f`, `notion-c34214cd`. Speakers-people `descript-6f01d6e3`, `otter-ai-0f065cf5`. Search `grain-10ec9c4f`, `fireflies-1be334c3`. Ai-chat `zoom-98769eca`, `fireflies-49fbc99e`. Empty-states `grain-d28bd909`, `lightfield-3df16f5a`. Calendar-upcoming `amie-6b0ca457`. Templates `fireflies-70a152a5`. Dictation `evernote-85888496`.
 - refero (12): transcript `krisp-7b9cdd52`. Speakers-people `limitless-8852cc8c`, `descript-944e2b76`. Settings `linear-068eb844`. Dictionary `krisp-8dd8ef19`. Permissions-onboarding `limitless-82fc2024`. Meetings-library `limitless-1dd8e4c3`. App-krisp `krisp-167ea6a6` (a help-center page, not app UI). App-voicenotes `voicenotes-00608917`. Templates `sana-ai-1ec751f0`. Screen-history `memotron-566af3d2`. Meeting-notes `krisp-03fec885`.
-- oss (16): `transcriber-01`, `transcriber-tree-01`, `transcriber-tree-03`, `transcriber-tree-05`, `minutes-02`, `anarlog-tree-01`, `anarlog-tree-02`, `meetily-03`, `meetily-07`, `shiyin-01`, `shiyin-02`, `shiyin-03`, `humla-tree-01`, `openwhispr-tree-01`, `meeting-transcriber-11`, `biscotti-01`.
+- oss (16): `Skilled Transcriber-01`, `transcriber-tree-01`, `transcriber-tree-03`, `transcriber-tree-05`, `minutes-02`, `anarlog-tree-01`, `anarlog-tree-02`, `meetily-03`, `meetily-07`, `shiyin-01`, `shiyin-02`, `shiyin-03`, `humla-tree-01`, `openwhispr-tree-01`, `meeting-transcriber-11`, `biscotti-01`.
 - web (12): `transcriber-upstream-03`, `transcriber-upstream-04`, `granola-02`, `granola-03`, `granola-r-01`, `wispr-flow-02`, `wispr-flow-04`, `superwhisper-01`, `fathom-03`, `tldv-03`, `hedy-04`, `notion-meeting-notes-03`.
 - help (6): `granola-help-01`, `superwhisper-help-03`, `macwhisper-help-01`, `otter-help-03`, `fireflies-help-02`, `tldv-help-01`. All nine `superwhisper-help` files share one size and one dimension, so they are one banner.
 
-**Strongest sources:** Shiyin (a native Mac app, closest to Transcriber), Otter, Fireflies and Grain for notes, transcript and player, and Fathom for template and action items.
+**Strongest sources:** Shiyin (a native Mac app, closest to Skilled Transcriber), Otter, Fireflies and Grain for notes, transcript and player, and Fathom for template and action items.
 
 **Skipped, with reason:**
 
 - `pages/` (16 files): full-page captures 4,256 to 15,492 px tall, unreadable at display size, and layout and copy context only.
-- Marketing art: the Transcriber tree installer and background images, Anarlog art, upstream web logos, Wispr Flow, Superwhisper web, Hedy, tl;dv web and a Notion photo. Several of these were opened before they were recognised. The rest of the same sets were skipped.
+- Marketing art: the Skilled Transcriber tree installer and background images, Anarlog art, upstream web logos, Wispr Flow, Superwhisper web, Hedy, tl;dv web and a Notion photo. Several of these were opened before they were recognised. The rest of the same sets were skipped.
 - All 20 GIFs. Screen recordings too large to read as one frame: `oss/meetily-02.gif` (9 MB), `oss/meetily-04.gif` (15.5 MB), `help/krisp-help-03.gif` (16.7 MB), `help/krisp-help-02.gif`, `help/otter-help-13.gif`, `web/macwhisper-04.gif`, `oss/meeting-transcriber-01.gif`, `oss/minutes-01.gif`, `oss/meetily-tree-02.gif`. Small files under 5 KB, likely icons: `oss/meeting-transcriber-02.gif` to `-10.gif`. Also `oss/anarlog-01.gif` and `oss/transcriber-tree-12.gif`.
 - Not sampled, judged to repeat patterns already seen: the mobbin `app-*` sets, the mobbin settings, dictionary and permissions-onboarding groups, the refero ai-chat, live-recording, search, calendar-upcoming, empty-states, dictation and app-limitless groups, most help images beyond one per product, the web sets for Bluedot, Circleback, Fellow, Fireflies, Jamie, Krisp, MacWhisper, Meetily, Notta, Otter, Read AI, Shiyin, Talat, Tactiq, Yogurt and OpenWhispr, and `oss/yogurt`.
 - What that costs: a pattern found only in an unsampled set could be missing here. The heaviest surfaces (notes, transcript, library, live recording) each drew on at least three sources.

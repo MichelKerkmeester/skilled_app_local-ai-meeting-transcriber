@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 41: raycast-full-look"
-description: "How transcriber's Dark appearance moves the rest of the way to Raycast: tests for the preset migration and the sidebar edge written first, the accent and semantic roles moved to the Raycast palette, Inter bundled, the sidebar pinned, then records, screenshots, a layout proposal and the patch."
+description: "How Skilled Transcriber's Dark appearance moves the rest of the way to Raycast: tests for the preset migration and the sidebar edge written first, the accent and semantic roles moved to the Raycast palette, Inter bundled, the sidebar pinned, then records, screenshots, a layout proposal and the patch."
 trigger_phrases:
   - "raycast full look plan"
 importance_tier: "normal"

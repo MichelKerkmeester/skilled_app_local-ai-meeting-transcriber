@@ -25,27 +25,27 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS 14.2, Swift Testing |
-| **Tree** | `transcriber-app/native/transcriber-native`, edited directly and built with `scripts/fork.sh` |
+| **Tree** | `transcriber-app/native`, edited directly and built with `scripts/fork.sh` |
 | **Cache** | `$HOME/Library/Caches/transcriber-spm`, one channel per build, per `transcriber-app/AGENTS.md` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, then `scripts/fork.sh build` |
 | **Checkers** | the catalog anchor checker, the playbook checker and `UIPolishConventionTests` in the gate |
 | **Testing** | Pure placement and hit tests, a keyboard mapping test, one source convention test, the render suite |
-| **Out of bounds** | the running app, `~/Library/Application Support/Transcriber`, `meeting-notes/`, `config.json`, `local-settings.json` |
+| **Out of bounds** | the running app, `~/Library/Application Support/Skilled Transcriber`, `meeting-notes/`, `config.json`, `local-settings.json` |
 
 ### Overview
 
-The panel already knows how to draw item actions, filter them, page them and run them (`transcriber-list-components.swift:571-825`). What is missing is a second place to put it and a pointer path to open it. The plan adds an anchored request to one coordinator, one window-level presenter, one placement function and one AppKit region that reports a secondary click. Each surface then hands the modifier the item array it already builds and drops its native menu. The only visual work is the anchored panel's look and its renders; every decision, hit rule, key path and test is logic.
+The panel already knows how to draw item actions, filter them, page them and run them (`list-components.swift:571-825`). What is missing is a second place to put it and a pointer path to open it. The plan adds an anchored request to one coordinator, one window-level presenter, one placement function and one AppKit region that reports a secondary click. Each surface then hands the modifier the item array it already builds and drops its native menu. The only visual work is the anchored panel's look and its renders; every decision, hit rule, key path and test is logic.
 
 ### What this plan deliberately reuses
 
 | Reuse | Source | Why |
 |-------|--------|-----|
-| The panel view | `transcriber-list-components.swift:711` | The request is "similar to actions", so one view must serve both |
-| The panel state and logic | `transcriber-list-components.swift:595-706` | Filtering, pages, selection and Escape are already solved |
+| The panel view | `list-components.swift:711` | The request is "similar to actions", so one view must serve both |
+| The panel state and logic | `list-components.swift:595-706` | Filtering, pages, selection and Escape are already solved |
 | Item versus screen sections | `meetings-view.swift:1125-1134` | The separation exists; the modifier takes the first array only |
 | The outside-click catcher pattern | `meetings-view.swift:1304-1308` | It is the same dismissal contract |
 | The focus return pattern | `meetings-view.swift:1358-1361` | Closing the panel already restores the list's field |
-| The row hit area | `transcriber-list-components.swift:262-268` | The row is already one content shape; the region sits in its background |
+| The row hit area | `list-components.swift:262-268` | The row is already one content shape; the region sits in its background |
 <!-- /ANCHOR:summary -->
 
 ---
@@ -75,7 +75,7 @@ The panel already knows how to draw item actions, filter them, page them and run
 
 ### 3.1 The modifier, item (a)
 
-New file `transcriber-item-context-menu.swift`.
+New file `item-context-menu.swift`.
 
 ```swift
 extension View {
@@ -111,7 +111,7 @@ y        = below + size.height <= container.maxY - margin ? below
                                                           : max(container.minY + margin, above)
 ```
 
-- Numbers are the panel's own: width 330 (`transcriber-list-components.swift:761`), search 34 (`:728`), hairline 1 (`:730`), scroll cap 340 (`:753`), row 32 (`:817`). Those become `TranscriberListMetrics.actionPanelWidth` and `actionPanelMaxHeight` and the panel reads them, so the placement and the view cannot drift apart.
+- Numbers are the panel's own: width 330 (`list-components.swift:761`), search 34 (`:728`), hairline 1 (`:730`), scroll cap 340 (`:753`), row 32 (`:817`). Those become `TranscriberListMetrics.actionPanelWidth` and `actionPanelMaxHeight` and the panel reads them, so the placement and the view cannot drift apart.
 - `measuredHeight` comes from `.onGeometryChange` on the panel, the pattern already used at `global-search-panel.swift:858`. Before the first measure, the capped estimate is used, so the menu never jumps from a wrong flip.
 - Below the row means the row's bottom edge plus a 2 point gap, never the pointer's y. The x follows the pointer so a click near the row's end does not drift, and it clamps to the row's leading edge and the window.
 - Closing: outside click, Escape on the first page, `close` from the coordinator, `.onDisappear`, a scroll of the host list, a size change of the window, a resign of key, or a sheet presentation. Closing restores focus with the surface's existing `onChange` pattern.
@@ -119,7 +119,7 @@ y        = below + size.height <= container.maxY - margin ? below
 
 ### 3.3 Keyboard, item (a)
 
-- `TranscriberListCommand` gains `contextMenu` (`transcriber-list-keyboard.swift:38-41`).
+- `TranscriberListCommand` gains `contextMenu` (`list-keyboard.swift:38-41`).
 - `TranscriberKeyRouting.command` maps Shift-F10 to it, and maps a context-menu key event where the keyboard sends one. No letter chord is added, so the main-menu collision test is untouched.
 - Each adopted surface answers the command by opening the request for the selected item. Where a list owns the keyboard, `ActivityListModel.handle` and the Meetings `handleKey` gain one case.
 - Inside the presenter, the panel owns arrows, Return and Escape through its own `transcriberKeyMonitor`, exactly as `handlePanelKey` does today (`meetings-view.swift:1414-1437`). Tab leaves the field for the rows.
@@ -157,7 +157,7 @@ Meetings first, because the request names it and because it has no menu today, s
 | `ScreenshotReferenceRenderTests` shots | Render | `context-menu-meetings`, `-today`, `-people`, `-dictionary`, `-chat`, `-flipped`, each in Dark |
 | Gate twice | Whole tree | No regression in the 5 panel hosts, the 9 action builders or the 10 replaced menu sites |
 
-The convention test follows `UIPolishConventionTests` (`tests/transcriber-tests/ui-polish-convention-tests.swift:24-76`): it reads `sources/transcriber-native-app/*.swift` from `#filePath`, skips nothing, and records one `Issue` per site so the failure names file and line. The allowlist is one entry, `NSView`-based text range menus if Q5 keeps any, and it must be empty at close.
+The convention test follows `UIPolishConventionTests` (`tests/transcriber-tests/ui-polish-convention-tests.swift:24-76`): it reads `sources/native-app/*.swift` from `#filePath`, skips nothing, and records one `Issue` per site so the failure names file and line. The allowlist is one entry, `NSView`-based text range menus if Q5 keeps any, and it must be empty at close.
 <!-- /ANCHOR:design -->
 
 ---
@@ -165,7 +165,7 @@ The convention test follows `UIPolishConventionTests` (`tests/transcriber-tests/
 <!-- ANCHOR:architecture -->
 ### 3.7 The two headers (visual owner, Opus medium, with the logic owner wiring the titles)
 
-`TranscriberActionSection.title` exists today but is never drawn (`transcriber-list-components.swift:740-745`). The change draws it above its group at the metadata size in the tertiary ink, with the item's title from `meetings-view.swift:1125-1134` as the first header and the page name as the second. The anchored menu passes only the item sections, so it draws one header and never the page one. The visual owner sets the type, the spacing above and below, and the render; the logic owner passes the titles.
+`TranscriberActionSection.title` exists today but is never drawn (`list-components.swift:740-745`). The change draws it above its group at the metadata size in the tertiary ink, with the item's title from `meetings-view.swift:1125-1134` as the first header and the page name as the second. The anchored menu passes only the item sections, so it draws one header and never the page one. The visual owner sets the type, the spacing above and below, and the render; the logic owner passes the titles.
 
 ## 4. ARCHITECTURE
 
@@ -196,12 +196,12 @@ TranscriberContextMenuPlacement       TranscriberActionPanel (unchanged view)
 
 | Concern | Home | Why there |
 |---------|------|-----------|
-| Secondary click capture | `transcriber-item-context-menu.swift` | One AppKit seam, one monitor per window, no per-row monitors |
+| Secondary click capture | `item-context-menu.swift` | One AppKit seam, one monitor per window, no per-row monitors |
 | Placement and clamp | same file, pure functions | Testable without a window |
 | One open menu | `TranscriberContextMenuCoordinator` | A single optional request is the one-menu rule |
 | Drawing and dismissal | `TranscriberItemContextMenuPresenter` in `dashboard-root-view.swift` | The window root is above every page and below sheets |
 | Item actions | the surface's existing builder | The packet adds no action |
-| Keyboard open | `transcriber-list-keyboard.swift` | It already owns the list command map |
+| Keyboard open | `list-keyboard.swift` | It already owns the list command map |
 <!-- /ANCHOR:architecture -->
 
 ---

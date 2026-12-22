@@ -43,9 +43,9 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T010 Search panel: scope menu, one-line result and person rows, action bar, action panel and its keys, caret back to the field (`global-search-panel.swift`, `transcriber-list-components.swift`).
+- [x] T010 Search panel: scope menu, one-line result and person rows, action bar, action panel and its keys, caret back to the field (`global-search-panel.swift`, `list-components.swift`).
 - [x] T011 Sidebar: sections, 32 point rows, Search row, count and hover key, tooltips, drops and moves within a section (`sidebar-view.swift`, `sidebar-order.swift`).
-- [x] T012 View menu from `SidebarShortcuts` and the route it calls (`app-delegate.swift`, `transcriber-controller.swift`).
+- [x] T012 View menu from `SidebarShortcuts` and the route it calls (`app-delegate.swift`, `controller.swift`).
 - [x] T013 Gray New tag (`new-feature-badge.swift`).
 - [x] T014 Screenshot fixtures: 46 at the panel's size, 46b and 46c new (`screenshot-reference-render-tests.swift`).
 - [x] T015 Catalog: global search, sidebar, sidebar order, app menus, people directory and the root catalog edited, four fork rows added, anchors repointed; 10 catalog files.
@@ -136,7 +136,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Security
 
 - [x] CHK-030 [P0] No secret, private path or real person in the code, docs or pictures; fixtures are invented and the render uses a temporary home
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Transcriber`; Transcriber was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

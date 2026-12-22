@@ -78,7 +78,7 @@ File list, then mechanical layer in the work copy, then slices, then one worker 
 
 The names and the wording below are binding.
 
-- **Scope.** `scratch/files.txt` is the output of `python3 -I "$K/plan_slices.py" list "$A" 'native/TranscriberNative/Sources/TranscriberNativeApp/m*.swift'`. It must hold 106 paths. The exclusion list of phase 013 is applied by the tool.
+- **Scope.** `scratch/files.txt` is the output of `python3 -I "$K/plan_slices.py" list "$A" 'native/TranscriberNative/Sources/TranscriberApp/m*.swift'`. It must hold 106 paths. The exclusion list of phase 013 is applied by the tool.
 - **Mechanical layer first.** `python3 -I "$K/apply_mechanical.py" --repo "$A" --files scratch/files.txt --renames "$K/renames.json"` runs in the work copy and is committed there as `wip-mechanical`, so every slice worktree starts from it. Before `land`, `git -C "$A" reset --soft HEAD~1` folds that commit back into the index, so one diff holds both layers.
 - **Header name.** The `// MODULE:` name is the main type of the file. For a file that phase 015 renamed it is read from `renames.json`: the old stem. `apply_mechanical.py --renames` reads the map since 2026-12-07, so no copy staged under the old names is needed. The tool prints `header <path>: <name>` for each header it writes.
 - **Slices.** `python3 -I "$K/plan_slices.py" slices scratch/files.txt --max-lines 3000 --executors vibe,go > scratch/slices.tsv`. Each row is slice id, executor, line total and the paths. A file longer than the limit is a slice of its own. Slices alternate between the executors by descending size, so both get the same load.
@@ -104,7 +104,7 @@ The names and the wording below are binding.
 | `devin` | `cli-devin`, `deepseek-v4-1-flash-1017-max` | 6 |
 | `codex` | `cli-codex`, `gpt-6-luna` at xhigh, fast tier | 0 writers, up to 4 readers |
 
-**Which route does which slice.** One slice per worker. `transcriber-controller.swift` is one slice on a `vibe` worker, in six runs one after another, and each run reads its own 2,600 lines. `models.swift` is one slice in two runs. Work units: 19 slices, one wave plus the long files. `codex` reads the reworded comments of every slice, as the paragraph Second reader says.
+**Which route does which slice.** One slice per worker. `controller.swift` is one slice on a `vibe` worker, in six runs one after another, and each run reads its own 2,600 lines. `models.swift` is one slice in two runs. Work units: 19 slices, one wave plus the long files. `codex` reads the reworded comments of every slice, as the paragraph Second reader says.
 
 **Who orchestrates.** One orchestrating session, the model the operator named for planning and orchestration. It owns the slice plan, every check, every merge, `land` and the report. It delegates edits and read-only hunts. It never delegates a judgement about scope.
 
@@ -118,7 +118,7 @@ The names and the wording below are binding.
 
 - **Pairing.** `go`, `vibe` and `devin` all run DeepSeek V4.1 Flash, so none of them reads a slice another of them wrote. A slice written on `go`, `vibe` or `devin` is read on `codex`, which runs `gpt-6-luna`. A slice that `codex` wrote as overflow is read on `go`, or on `vibe` or `devin` when `go` is out. When no route with a different model is in, the slice waits unmerged. When that holds for every open slice, the phase stops and reports.
 - **When.** After `slice_check` passed and before `slice_merge`. That order is what makes the diff comment-only: with `logic_changes=0` every changed line of the slice is a comment, a blank line or whitespace. The slice worktree starts from the `wip-mechanical` commit, so the diff holds the worker's edits and not the script's.
-- **The long file.** `transcriber-controller.swift` is read once, after the last of its six runs, on the diff of the whole slice.
+- **The long file.** `controller.swift` is read once, after the last of its six runs, on the diff of the whole slice.
 - **What the reader gets.** A fresh folder `$RUN` from `mktemp -d` outside every checkout, with two files and nothing else. `slice.diff` is `git -C "$W/$SLICE" diff -U3 HEAD` with one control hunk added, see below. `items.txt` is the output of `reader_items "$SLICE"`, a function of the `tasks.md` notation block, plus the control: one `<path>:<line>` per reworded comment, which is every hunk that both removes and adds a line, named by its path and its first line in the new file. A hunk that only adds lines is a header or a divider. A hunk that only removes lines is a deleted comment. Neither is a rewording, so neither is an item. The reader never sees the worktree. Its brief names the two files, the two verdict words and the return format, and holds no preferred answer and no private data.
 - **The dispatch.** Read-only, in `$RUN`, with a time limit of 900 seconds, its PID in `scratch/dispatch.tsv` and a stop by that PID only. On `codex` it is the `codex` shape below with `--sandbox read-only -C "$RUN"` in place of `--sandbox workspace-write -C "$W/$SLICE"`. On a DeepSeek route it is that route's shape started from `$RUN`.
 - **What it returns.** One line per item: `<path>:<line> same`, or `<path>:<line> changed` followed by what the new wording says that the old one did not. Then the line `FILES READ: slice.diff items.txt` and the word `READ-DONE`. `same` means that a reader of the new comment learns the same facts about the code as a reader of the old one. A dropped issue number, the present tense in place of a history phrase and a capital letter are `same`. A different cause, condition, value, order or subject is `changed`.
@@ -203,7 +203,7 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 
 | Surface | Current Role | Action | Verification |
 |---------|--------------|--------|--------------|
-| `native/TranscriberNative/Sources/TranscriberNativeApp/m*.swift` | Source of the fork, renamed by phase 015 | comments and blank lines change | `logic_diff.py` prints `logic_changes=0` |
+| `native/TranscriberNative/Sources/TranscriberApp/m*.swift` | Source of the fork, renamed by phase 015 | comments and blank lines change | `logic_diff.py` prints `logic_changes=0` |
 | Vendored and generated files of the exclusion list | Third-party text with license lines | unchanged | `git -C "$A" diff --cached --name-only HEAD` names none of them |
 | `scripts/fork.sh` `TEST_FILTERS` | The gate list | unchanged | `gate_list` equals the list in `scratch/baseline.txt` of phase 013 |
 | `transcriber-app/fork/conversion/fork-delta.txt` | The code files whose logic differs from the upstream base | unchanged | `delta_check` prints `delta=same` |
@@ -247,7 +247,7 @@ The gate is `gate "$(gate_list)"`, the whole list of `scripts/fork.sh` with the 
 | Phase 013 tools and conventions file | Internal | Planned | No slice can be checked and the phase stops |
 | `vibe` 3.2.1 with the sign-in key and `opencode` 2 with the opencode-go login | External | Green on 2026-12-06 | The slices of that executor move to the other one |
 | `codex-cli` with `gpt-6-luna` for the second reader | External | Read-only canary green on 2026-12-06 | No slice with a reworded comment can merge, and the phase stops and reports |
-| Network access to `github.com/Transcriber-HQ/transcriber` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
+| Network access to `github.com/the upstream project` for the upstream base in `$U` | External | Green | The delta check cannot run and the phase stops |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
 
 <!-- /ANCHOR:dependencies -->

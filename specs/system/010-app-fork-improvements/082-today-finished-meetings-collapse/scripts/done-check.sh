@@ -16,11 +16,11 @@ say() {
 
 # The flattened layout holds packages directly under app/, so require that
 # tree and resolve sources, tests and docs from its single app root.
-if [ -d "app/transcriber-native" ]; then
+if [ -d "app/native" ]; then
   APP="app"
   PKG="app"
 else
-  say FAIL "layout is not flattened yet: app/transcriber-native is missing"
+  say FAIL "layout is not flattened yet: app/native is missing"
   exit 1
 fi
 
@@ -29,8 +29,8 @@ SCRATCH="$W/scratch"
 BASELINE_COMMIT="f7f3560"
 SPEC_TRAILER="Spec: system/010-app-fork-improvements/082-today-finished-meetings-collapse"
 
-SRC_ROOT="$PKG/transcriber-native/sources"
-TEST_ROOT="$PKG/transcriber-native/tests"
+SRC_ROOT="$PKG/native/sources"
+TEST_ROOT="$PKG/native/tests"
 SRC="$SRC_ROOT/transcriber-native-app"
 TESTS="$TEST_ROOT/transcriber-tests"
 OVERVIEW="$SRC/meetings-today-overview.swift"
@@ -644,7 +644,7 @@ fi
 # The release build's proof line carries the full verification suffix.
 build_ok=0
 if [ -n "$BUILD_LOG" ] && [ -s "$BUILD_LOG" ] \
-  && grep -Eq '^ok    [^:]+: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG"; then
+  && grep -Eq '^ok    [^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG"; then
   build_ok=1
 fi
 say_leg "$build_ok" "build ok line in scratch/build.log"
@@ -729,9 +729,9 @@ fi
 landed_suites="$(git grep -h -E '@Suite\(' "$LANDED" -- "$TEST_ROOT" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
 parent_suites="$(git grep -h -E '@Suite\(' "$PACKET_PARENT" -- "$TEST_ROOT" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
 if [ -z "$parent_suites" ]; then
-  parent_suites="$(git grep -h -E '@Suite\(' "$PACKET_PARENT" -- "transcriber-app/native/transcriber-native/tests" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
+  parent_suites="$(git grep -h -E '@Suite\(' "$PACKET_PARENT" -- "mue''sli-app/native/mue''sli-native/tests" 2>/dev/null | sed -n 's/.*@Suite("\([^"]*\)".*/\1/p' | sort -u)"
 fi
-for suite in "Today overview" "Transcriber list selection"; do
+for suite in "Today overview" "Skilled Transcriber list selection"; do
   git grep -q -F "@Suite(\"$suite\"" "$LANDED" -- "$TEST_ROOT" 2>/dev/null || gate_ok=0
   grep -Fq "Suite \"$suite\" passed" "$GATE1" 2>/dev/null || gate_ok=0
   grep -Fq "Suite \"$suite\" passed" "$GATE2" 2>/dev/null || gate_ok=0
@@ -778,8 +778,8 @@ if [ -z "$BASE" ] || [ ! -s "$BASE" ] || ! grep -Eq 'wrote [0-9]+ pictures' "$BA
     bapp="$base_extract/$APP"
     bcat="$(python3 -I "$bapp/fork/conversion/check_catalog_anchors.py" --catalog "$bapp/feature-catalog" --root "$bapp" --features "$bapp/fork/features.tsv" 2>/dev/null | tail -n 1 || true)"
     bplay="$(python3 -I "$bapp/fork/conversion/check_playbook_scenarios.py" --playbook "$bapp/manual-testing-playbook" --catalog "$bapp/feature-catalog" 2>/dev/null | tail -n 1 || true)"
-    bconv_src="$(python3 -I "$bapp/fork/conversion/convention_check.py" "$bapp/transcriber-native/sources" 2>/dev/null | tail -n 1 || true)"
-    bconv_tests="$(python3 -I "$bapp/fork/conversion/convention_check.py" "$bapp/transcriber-native/tests" 2>/dev/null | tail -n 1 || true)"
+    bconv_src="$(python3 -I "$bapp/fork/conversion/convention_check.py" "$bapp/native/sources" 2>/dev/null | tail -n 1 || true)"
+    bconv_tests="$(python3 -I "$bapp/fork/conversion/convention_check.py" "$bapp/native/tests" 2>/dev/null | tail -n 1 || true)"
     bpics="$(find "$bapp/assets/screenshots" -name '*.png' 2>/dev/null | wc -l | tr -d ' ')"
     if [ -n "$bcat" ] && [ -n "$bplay" ] && [ -n "$bconv_src" ] && [ -n "$bconv_tests" ] && [ "${bpics:-0}" -gt 0 ]; then
       {
@@ -822,8 +822,8 @@ if [ "$checkers_ok" = 1 ]; then
     || [ ! -f "$conv_dir/convention_check.py" ] \
     || [ ! -d "$app_dir/feature-catalog" ] \
     || [ ! -d "$app_dir/manual-testing-playbook" ] \
-    || [ ! -d "$app_dir/transcriber-native/sources" ] \
-    || [ ! -d "$app_dir/transcriber-native/tests" ]; then
+    || [ ! -d "$app_dir/native/sources" ] \
+    || [ ! -d "$app_dir/native/tests" ]; then
     checkers_ok=0
   fi
 fi
@@ -834,8 +834,8 @@ if [ "$checkers_ok" = 1 ]; then
   fi
   cat_out="$(python3 -I "$conv_dir/check_catalog_anchors.py" "${cat_args[@]}" 2>/dev/null | tail -n 1 || true)"
   play_out="$(python3 -I "$conv_dir/check_playbook_scenarios.py" --playbook "$app_dir/manual-testing-playbook" --catalog "$app_dir/feature-catalog" 2>/dev/null | tail -n 1 || true)"
-  conv_src_out="$(python3 -I "$conv_dir/convention_check.py" "$app_dir/transcriber-native/sources" 2>/dev/null | tail -n 1 || true)"
-  conv_tests_out="$(python3 -I "$conv_dir/convention_check.py" "$app_dir/transcriber-native/tests" 2>/dev/null | tail -n 1 || true)"
+  conv_src_out="$(python3 -I "$conv_dir/convention_check.py" "$app_dir/native/sources" 2>/dev/null | tail -n 1 || true)"
+  conv_tests_out="$(python3 -I "$conv_dir/convention_check.py" "$app_dir/native/tests" 2>/dev/null | tail -n 1 || true)"
 fi
 if [ "$checkers_ok" = 1 ]; then
   if ! python3 - "$BASE" "$cat_out" "$play_out" "$conv_src_out" "$conv_tests_out" <<'PY'

@@ -56,14 +56,14 @@ Below a compact breakpoint of 760 points at actual size, compared in unzoomed po
 
 ```text
 # At the q094b head 53f49548
-$ git show 53f49548:app/transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift | rg -n 'isCollapsed' | head -4
+$ git show 53f49548:app/native/sources/native-app/dashboard-root-view.swift | rg -n 'isCollapsed' | head -4
 74:    var isCollapsed = false
 77:        isCollapsed.toggle()
 270:            isCollapsed: sidebarPresentation.isCollapsed,
 288:                sidebarWidth: sidebarPresentation.isCollapsed ? rem(68) : rem(DashboardWindowLayout.sidebarWidth)
 
 # At the q109 head
-$ rg -n 'usesCompactSidebar|sidebarOverlayBreakpoint|detailWidth' app/transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift | head -4
+$ rg -n 'usesCompactSidebar|sidebarOverlayBreakpoint|detailWidth' app/native/sources/native-app/dashboard-root-view.swift | head -4
 26:    static let sidebarOverlayBreakpoint: CGFloat = 760
 42:    static func usesCompactSidebar(width: CGFloat) -> Bool {
 43:        usesCompactSidebar(width: width, factor: TranscriberTheme.zoom.factor)
@@ -105,19 +105,19 @@ Before the change the sidebar was one inline column of 196 or 68 points at every
 
 | File | Change |
 |------|--------|
-| `app/transcriber-native/sources/transcriber-native-app/dashboard-sidebar-presentation.swift` | New presentation model and its style, overlay state, mode and focus target enums |
-| `app/transcriber-native/sources/transcriber-native-app/dashboard-sidebar-overlay.swift` | New compact overlay view and metrics |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-overlay-dismiss-layer.swift` | New reusable overlay dismiss layer, trigger and geometry |
-| `app/transcriber-native/sources/transcriber-native-app/dashboard-root-view.swift` | Breakpoint, width and detail width maths, presentation-driven layout and overlay slot |
-| `app/transcriber-native/sources/transcriber-native-app/sidebar-view.swift` | Surface colour, toggle focus binding and destination callback |
-| `app/transcriber-native/tests/transcriber-tests/responsive-sidebar-tests.swift` | New `ResponsiveSidebarTests` and `OverlayDismissLayerTests` |
-| `app/transcriber-native/tests/transcriber-tests/window-appearance-tests.swift` | Presentation-driven layout harnesses and updated sidebar width steps |
-| `app/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Sidebar fixture state and the two 600 point compact renders |
+| `app/native/sources/native-app/dashboard-sidebar-presentation.swift` | New presentation model and its style, overlay state, mode and focus target enums |
+| `app/native/sources/native-app/dashboard-sidebar-overlay.swift` | New compact overlay view and metrics |
+| `app/native/sources/native-app/overlay-dismiss-layer.swift` | New reusable overlay dismiss layer, trigger and geometry |
+| `app/native/sources/native-app/dashboard-root-view.swift` | Breakpoint, width and detail width maths, presentation-driven layout and overlay slot |
+| `app/native/sources/native-app/sidebar-view.swift` | Surface colour, toggle focus binding and destination callback |
+| `app/native/tests/transcriber-tests/responsive-sidebar-tests.swift` | New `ResponsiveSidebarTests` and `OverlayDismissLayerTests` |
+| `app/native/tests/transcriber-tests/window-appearance-tests.swift` | Presentation-driven layout harnesses and updated sidebar width steps |
+| `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Sidebar fixture state and the two 600 point compact renders |
 | `scripts/fork.sh` | Two new suites in `TEST_FILTERS` |
-| `app/design-system/components.json`, `README.md`, `transcriber-design-system.html`, `styles/mapping.md` | Components registered, entries, Responsive sidebar subsection, specimens and ledger row |
+| `app/design-system/components.json`, `README.md`, `design-system.html`, `styles/mapping.md` | Components registered, entries, Responsive sidebar subsection, specimens and ledger row |
 | `app/feature-catalog/app-shell/sidebar-overlay.md`, `sidebar.md`, `feature-catalog.md`, `app/fork/features.tsv` | New feature entry, updated sidebar entry, root catalog and fork table row, refreshed anchors |
 | `app/manual-testing-playbook/app-shell/sidebar-overlay.md`, `manual-testing-playbook.md`, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md` | Playbook MUE-281, root playbook entry, changelog section and architecture paragraph |
-| `app/transcriber-native/sources/transcriber-native-app/README.md` | New files in the target tree and key files table |
+| `app/native/sources/native-app/README.md` | New files in the target tree and key files table |
 | `app/assets/screenshots/` | Re-taken reference renders, indexes and contact sheet |
 <!-- /ANCHOR:scope -->
 

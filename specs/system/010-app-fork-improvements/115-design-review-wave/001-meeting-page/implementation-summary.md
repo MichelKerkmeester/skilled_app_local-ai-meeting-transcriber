@@ -64,40 +64,40 @@ The meeting page was built in place on the 011 foundation commit in one local co
 
 ### Page frame, header and player
 
-- `app/transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift:2812` composes the page content and `:2832` draws the `TranscriberPathBar` trail. `:2880` draws the 104 point header with the editable title, metadata line, folder chip and `HeaderPeopleControl` at `:3598` using `TranscriberAvatarStack` at `:3613` and `TranscriberPersonCard` over the rail.
-- `meeting-page-models.swift:14` holds `MeetingPageLayout` breakpoints and paddings, `:82` holds `MeetingHeaderText`, `:397` holds `MeetingHeaderPeople`, and `design-system/tokens/transcriber-meeting-page-metrics.swift:9` holds `MeetingPageMetrics`.
+- `app/native/sources/native-app/meeting-detail-view.swift:2812` composes the page content and `:2832` draws the `TranscriberPathBar` trail. `:2880` draws the 104 point header with the editable title, metadata line, folder chip and `HeaderPeopleControl` at `:3598` using `TranscriberAvatarStack` at `:3613` and `TranscriberPersonCard` over the rail.
+- `meeting-page-models.swift:14` holds `MeetingPageLayout` breakpoints and paddings, `:82` holds `MeetingHeaderText`, `:397` holds `MeetingHeaderPeople`, and `design-system/tokens/meeting-page-metrics.swift:9` holds `MeetingPageMetrics`.
 - The player card uses `TranscriberPlayerControls` at `meeting-detail-view.swift:3683` above `TranscriberUnderlineTabs` at `:3130`, and the page draws its own 37 point `TranscriberActionBar` at `:3532`.
 
 ### Notes reading surface and context rail
 
-- `app/transcriber-native/sources/transcriber-native-app/meeting-notes-view.swift:9` draws the reading surface at 720 points with `MeetingNotesDocument` at `:554`, `TranscriberDecisionRow` at `:224`, `TranscriberActionItemRow` at `:236`, `TranscriberTimeLink` at `:265` and the shared `TranscriberSearchHighlightLogic` at `:300`.
+- `app/native/sources/native-app/meeting-notes-view.swift:9` draws the reading surface at 720 points with `MeetingNotesDocument` at `:554`, `TranscriberDecisionRow` at `:224`, `TranscriberActionItemRow` at `:236`, `TranscriberTimeLink` at `:265` and the shared `TranscriberSearchHighlightLogic` at `:300`.
 - `meeting-notes-view.swift` keeps the reading row rhythm in `MeetingNotesRhythm` and aligns all four action items above the action bar.
-- `meeting-page-models.swift:117` parses sections, decision times, action item metadata and chapter markers read-only. `meeting-detail-view.swift:3107` and `:3118` wire `TranscriberContextRail` at 344 points on finished Notes and Transcript, and `design-system/organisms/transcriber-context-rail.swift:13` holds `ContextRailModel` with `TranscriberContextRail` at `:213`.
+- `meeting-page-models.swift:117` parses sections, decision times, action item metadata and chapter markers read-only. `meeting-detail-view.swift:3107` and `:3118` wire `TranscriberContextRail` at 344 points on finished Notes and Transcript, and `design-system/organisms/context-rail.swift:13` holds `ContextRailModel` with `TranscriberContextRail` at `:213`.
 - `markdown-rich-text-editor.swift:68` adds the opt-in page type scale for recording and processing My notes, with 15 point headings, 16 point body, 14 point checklist rows, 12 point inline time pills and collapsed blank-line rhythm.
 
 ### Transcript, search highlight and following
 
-- `meeting-detail-view.swift:4201` draws `MeetingTranscriptView` with the shared `TranscriberSearchField`, `TranscriberMatchCount.findPosition` in `design-system/molecules/transcriber-search-bar.swift:67`, the speaker filter through `TranscriberActionPanel`, the shared `TranscriberSearchHighlightLogic`, speaker gutter turns through `TranscriberTranscriptTurn`, and `TranscriptPlaybackObserver` at `:4672` for following playback with `Resume following` and Reduce Motion jumps.
+- `meeting-detail-view.swift:4201` draws `MeetingTranscriptView` with the shared `TranscriberSearchField`, `TranscriberMatchCount.findPosition` in `design-system/molecules/search-bar.swift:67`, the speaker filter through `TranscriberActionPanel`, the shared `TranscriberSearchHighlightLogic`, speaker gutter turns through `TranscriberTranscriptTurn`, and `TranscriptPlaybackObserver` at `:4672` for following playback with `Resume following` and Reduce Motion jumps.
 - `meeting-page-models.swift:317` holds `TranscriptFollowingState`, `:461` holds `TranscriptSeekRequest`, and `TranscriptPlayback` at `meeting-detail-view.swift:4148` places clock and relative times.
-- `design-system/molecules/transcriber-transcript-turn.swift:14` owns saved and live turn layouts with the active row outline, coral partial indicator and plain time fallback.
+- `design-system/molecules/transcript-turn.swift:14` owns saved and live turn layouts with the active row outline, coral partial indicator and plain time fallback.
 
 ### Recording and processing
 
 - `meeting-detail-view.swift:3292` draws the recording page with the layout chooser in the path bar, `recordingBar` at `:3321` using `TranscriberRecordingBar`, the equal My notes and Live transcript panes, `notesFormattingAccessory` at `:3384`, and `LiveRecordingTranscriptPane` at `:3717`.
 - `live-transcript-view.swift:16` builds live transcript text with partial lines and revision-safe keys.
 - `meeting-detail-view.swift:3447` draws the processing page with the `TranscriberNotice` progress banner, honest transcription and summary rows from `MeetingProcessingBannerModel` at `meeting-page-models.swift:363`, and the editable My notes pane at 760 points.
-- `design-system/molecules/transcriber-notice.swift:13` adds `ProgressStatusRow` and `:372` adds the `progressBanner` presentation.
+- `design-system/molecules/notice.swift:13` adds `ProgressStatusRow` and `:372` adds the `progressBanner` presentation.
 
 ### Design system and docs
 
-- New components live under `design-system/`: `atoms/transcriber-time-link.swift:39` `TranscriberTimeLink`, `molecules/transcriber-decision-row.swift:11` `TranscriberDecisionRow`, `molecules/transcriber-action-item-row.swift:29` `TranscriberActionItemRow`, `molecules/transcriber-transcript-turn.swift:14` `TranscriberTranscriptTurn`, `molecules/transcriber-recording-bar.swift:35` `TranscriberRecordingBar` and `organisms/transcriber-context-rail.swift:213` `TranscriberContextRail`.
-- `app/design-system/components.json`, `README.md`, `transcriber-design-system.html`, `DESIGN.md`, the six A1 component folders with relative symlinks, `tokens/tokens.json` and `styles/mapping.md` are updated. Product docs, playbook scenarios, changelog, architecture and the source README describe the approved meeting page and retired meetings column.
+- New components live under `design-system/`: `atoms/time-link.swift:39` `TranscriberTimeLink`, `molecules/decision-row.swift:11` `TranscriberDecisionRow`, `molecules/action-item-row.swift:29` `TranscriberActionItemRow`, `molecules/transcript-turn.swift:14` `TranscriberTranscriptTurn`, `molecules/recording-bar.swift:35` `TranscriberRecordingBar` and `organisms/context-rail.swift:213` `TranscriberContextRail`.
+- `app/design-system/components.json`, `README.md`, `design-system.html`, `DESIGN.md`, the six A1 component folders with relative symlinks, `tokens/tokens.json` and `styles/mapping.md` are updated. Product docs, playbook scenarios, changelog, architecture and the source README describe the approved meeting page and retired meetings column.
 - The old `meetings-column.swift` and its tests and renders `04e-meeting-column-resized.png` and `04f-meeting-column-failed.png` are deleted.
 
 ### Tests, renders and evidence
 
-- `app/transcriber-native/tests/transcriber-tests/meeting-page-tests.swift:13` declares `@Suite("Meeting page")` with 23 named tests from `pageFrame` at `:41` to `narrowControlsFit` at `:580`. `scripts/fork.sh` registers `MeetingPageTests` in `TEST_FILTERS`.
-- `app/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` adds the five approved-size shots and six dedicated component galleries.
+- `app/native/tests/transcriber-tests/meeting-page-tests.swift:13` declares `@Suite("Meeting page")` with 23 named tests from `pageFrame` at `:41` to `narrowControlsFit` at `:580`. `scripts/fork.sh` registers `MeetingPageTests` in `TEST_FILTERS`.
+- `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` adds the five approved-size shots and six dedicated component galleries.
 - `scratch/build.log` records build exit 0 under head ce7a84bb. `scratch/gate1.log` and `scratch/gate2.log` both pass 3253 tests in 299 suites. `scratch/render.log` records 34 pictures and render exit 0. `scratch/checkers.log` records catalog violations 1, playbook 0, convention 0 and README images PASS. `scratch/side-by-side.md` records Pass for all five boards. `../board-ledger.json` carries the five complete 001 rows bound to code commit ce7a84bb.
 
 <!-- /ANCHOR:what-built -->

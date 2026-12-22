@@ -48,7 +48,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Shared additions and design system
 
-- [x] T006 `transcriber-inline-table.swift`: group line, disclosure, child row. `transcriber-inline-table-layout.swift`: sort memory and the pinned group words
+- [x] T006 `transcriber-inline-table.swift`: group line, disclosure, child row. `inline-table-layout.swift`: sort memory and the pinned group words
 - [x] T007 Key monitor takes the side arrows on an opt-in, and a Space key cap reads Space, tested in `TranscriberKeyRoutingTests.sideArrowsAreOptIn`
 - [x] T008 Design system README bullets, the People block in the HTML Editable Table entry and the mapping row for the pinned group
 <!-- /ANCHOR:phase-3 -->

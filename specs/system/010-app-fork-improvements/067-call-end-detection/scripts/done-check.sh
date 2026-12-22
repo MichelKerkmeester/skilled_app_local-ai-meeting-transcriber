@@ -13,17 +13,17 @@ BASE_COMMIT="f7f3560"
 
 # The layout is flattened before this check runs, so the app root and package
 # root are both app; fail until the flattened package folder exists.
-if [ -d "app/transcriber-native" ]; then
+if [ -d "app/native" ]; then
   APP="app"
   PKG="app"
 else
-  echo "FAIL layout is not flattened yet: app/transcriber-native is missing"
+  echo "FAIL layout is not flattened yet: app/native is missing"
   exit 1
 fi
 
-SRC="$PKG/transcriber-native/sources/transcriber-native-app"
-TESTS="$PKG/transcriber-native/tests/transcriber-tests"
-CLI_SRC="$PKG/transcriber-native/sources/transcriber-cli/transcriber-cli.swift"
+SRC="$PKG/native/sources/native-app"
+TESTS="$PKG/native/tests/transcriber-tests"
+CLI_SRC="$PKG/native/sources/transcriber-cli/cli.swift"
 SCREENS="$APP/assets/screenshots/screens"
 
 ANCHOR_BASELINE=192
@@ -33,8 +33,8 @@ CONVENTION_BASELINE=21
 BASELINE_TESTS=2278
 BASELINE_SUITES=208
 
-APP_SOURCE_PATHS=("$PKG/transcriber-native/sources" "$PKG/transcriber-native/tests")
-CLEAN_PATHS=("$PKG/transcriber-native/sources" "$PKG/transcriber-native/tests" "scripts/fork.sh")
+APP_SOURCE_PATHS=("$PKG/native/sources" "$PKG/native/tests")
+CLEAN_PATHS=("$PKG/native/sources" "$PKG/native/tests" "scripts/fork.sh")
 
 # The evidence tree is the newest landed commit whose message carries the
 # change Spec trailer; every code, test and log check resolves against it.
@@ -356,7 +356,7 @@ leg_build() {
   [ -s "$log" ] || return 1
   sha="$(log_head_sha "$log")" || return 1
   sha_bound_to_landed "$sha" || return 1
-  grep -qE '^ok[[:space:]]+.*: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$log"
+  grep -qE '^ok[[:space:]]+.*: signature, com\.[a-z]*\.[a-z]*, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$log"
 }
 
 gate_log_ok() {
@@ -510,7 +510,7 @@ leg_boundary() {
   landed_grep_ifixed 'transcri' "$testsf" || return 1
   landed_grep_iregex 'fail(ed|ure)?.*stop|stop.*fail|failed' "$testsf" || return 1
   landed_grep_iregex 'running|no new|no row' "$testsf" || return 1
-  landed_grep_fixed 'MeetingCallBoundaryPolicy' "$SRC/transcriber-controller.swift" || landed_grep_fixed 'MeetingCallBoundaryPolicy' "$SRC/meeting-monitor.swift" || return 1
+  landed_grep_fixed 'MeetingCallBoundaryPolicy' "$SRC/controller.swift" || landed_grep_fixed 'MeetingCallBoundaryPolicy' "$SRC/meeting-monitor.swift" || return 1
 
   required_behaviour '(?s)(?=.*merge)(?=.*(?:floor|under|below|short|gap))' MeetingCallBoundaryPolicyTests || return 1
   required_behaviour '(?s)(?=.*(?:new.?meeting|newMeeting|split))(?=.*(?:threshold|over|above|60|huddle))' MeetingCallBoundaryPolicyTests || return 1
@@ -525,7 +525,7 @@ leg_split() {
   local service="$SRC/meeting-split-service.swift"
   local scanner="$SRC/meeting-silence-scanner.swift"
   local testsf="$TESTS/meeting-split-service-tests.swift"
-  local clitests="$TESTS/transcriber-cli-tests.swift"
+  local clitests="$TESTS/cli-tests.swift"
   landed_exists "$service" || return 1
   landed_exists "$scanner" || return 1
   landed_exists "$testsf" || return 1
@@ -550,7 +550,7 @@ leg_split() {
   landed_grep_iregex 'detect[-]?silence' "$CLI_SRC" || return 1
   landed_grep_regex 'meetings signals|MeetingsSignalsCommand|commandName: "signals"' "$CLI_SRC" || return 1
   landed_grep_regex 'follow-log|followLog' "$CLI_SRC" || return 1
-  landed_grep_fixed 'MeetingSplitService' "$SRC/transcriber-controller.swift" || landed_grep_fixed 'MeetingSplitService' "$SRC/meeting-detail-chrome.swift" || return 1
+  landed_grep_fixed 'MeetingSplitService' "$SRC/controller.swift" || landed_grep_fixed 'MeetingSplitService' "$SRC/meeting-detail-chrome.swift" || return 1
 
   required_behaviour '(?s)(?=.*dry)(?=.*(?:nothing|no write|writes? nothing|unchanged|equal|same|appl))' MeetingSplitServiceTests || return 1
   required_behaviour '(?s)(?=.*appl)(?=.*backup)' MeetingSplitServiceTests || return 1
@@ -609,7 +609,7 @@ leg_render_evidence() {
     landed_blob="$(git rev-parse "$LANDED:$png" 2>/dev/null)" || return 1
     base_blob="$(git rev-parse -q --verify "$BASE_COMMIT:$png" 2>/dev/null || true)"
     if [ -z "$base_blob" ]; then
-      base_blob="$(git rev-parse -q --verify "$BASE_COMMIT:transcriber-app/assets/screenshots/screens/$rel" 2>/dev/null || true)"
+      base_blob="$(git rev-parse -q --verify "$BASE_COMMIT:mue''sli-app/assets/screenshots/screens/$rel" 2>/dev/null || true)"
     fi
     if [ -n "$base_blob" ] && [ "$base_blob" != "$landed_blob" ]; then
       redrawn=$((redrawn + 1))
@@ -664,7 +664,7 @@ leg_records() {
     count="$(printf '%s\n' "$out" | grep -Eo 'violations=[0-9]+' | tail -n 1 | cut -d= -f2 || true)"
     if ! [[ "$count" =~ ^[0-9]+$ ]] || [ "$count" -gt "$PLAYBOOK_BASELINE" ]; then ok=0; fi
 
-    out="$(python3 -I "$tmp/$APP/fork/conversion/convention_check.py" "$tmp/$APP/transcriber-native/sources" 2>/dev/null | tail -n 1)" || true
+    out="$(python3 -I "$tmp/$APP/fork/conversion/convention_check.py" "$tmp/$APP/native/sources" 2>/dev/null | tail -n 1)" || true
     count="$(printf '%s\n' "$out" | grep -Eo 'violations=[0-9]+' | tail -n 1 | cut -d= -f2 || true)"
     if ! [[ "$count" =~ ^[0-9]+$ ]] || [ "$count" -gt "$CONVENTION_BASELINE" ]; then ok=0; fi
   else

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "packet_id": "system/001-transcriber-meetings-skill",
-  "spec_folder": "system/001-transcriber-meetings-skill",
+  "packet_id": "system/001-skilled-transcriber-meetings-skill",
+  "spec_folder": "system/001-skilled-transcriber-meetings-skill",
   "parent_id": "system",
   "parent_id_review_required": true,
   "children_ids": [],
@@ -12,15 +12,16 @@
   },
   "derived": {
     "trigger_phrases": [
-      "transcriber meetings skill",
-      "transcriber meetings system and operator skill",
-      "transcriber meetings skill plan",
-      "transcriber meetings skill tasks",
-      "transcriber meetings skill acceptance criteria",
-      "transcriber meetings skill goal",
-      "transcriber meetings skill implementation summary"
+      "Skilled Transcriber meetings skill",
+      "Skilled Transcriber meetings system and operator skill",
+      "Skilled Transcriber meetings skill plan",
+      "Skilled Transcriber meetings skill tasks",
+      "Skilled Transcriber meetings skill acceptance criteria",
+      "Skilled Transcriber meetings skill goal",
+      "Skilled Transcriber meetings skill implementation summary"
     ],
     "key_topics": [
+      "skilled",
       "transcriber",
       "meetings",
       "skill",
@@ -31,8 +32,7 @@
       "acceptance",
       "criteria",
       "goal",
-      "implementation",
-      "summary"
+      "implementation"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -42,14 +42,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md",
-      "scripts/status.sh",
-      "changelog/v1.1.0.0.md",
-      "benchmark/README.md",
-      "changelog/v1.1.1.0.md",
-      "references/history-and-open-items.md",
-      "scripts/move_meetings.py",
-      "scripts/collect_meetings.py"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -89,55 +82,19 @@
         "source": "derived"
       },
       {
-        "name": "status.sh",
-        "kind": "script",
-        "path": "scripts/status.sh",
-        "source": "derived"
-      },
-      {
-        "name": "v1.1.0.0.md",
-        "kind": "doc",
-        "path": "changelog/v1.1.0.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "benchmark/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "v1.1.1.0.md",
-        "kind": "doc",
-        "path": "changelog/v1.1.1.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "move_meetings.py",
-        "kind": "file",
-        "path": "scripts/move_meetings.py",
-        "source": "derived"
-      },
-      {
-        "name": "collect_meetings.py",
-        "kind": "file",
-        "path": "scripts/collect_meetings.py",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Transcriber Meetings",
+        "name": "Skilled Transcriber Meetings",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -156,12 +113,6 @@
       },
       {
         "name": "In Scope",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Claude Project",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -191,15 +142,57 @@
         "source": "derived"
       },
       {
-        "name": "Pattern Routed",
+        "name": "Task Format",
         "kind": "proper_noun",
-        "path": "plan.md",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Human Voice",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Time Turner",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "Given Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Discussion Points",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Verification",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
         "source": "derived"
       }
     ],
-    "causal_summary": "On 2026-11-28 the operator moved from Biscotti to Transcriber: 127 meetings were imported, reshaped into Transcriber's native format, filed into folders, given their original audio, and the operator's templates and a custom vocabulary were added",
+    "causal_summary": "On 2026-11-28 the operator moved from Biscotti to Skilled Transcriber: 127 meetings were imported, reshaped into Skilled Transcriber's native format, filed into folders, given their original audio, and the operator's templates and a custom vocabulary were added",
     "created_at": "2026-11-28T14:22:25Z",
-    "last_save_at": "2026-12-14T19:59:16.560Z",
+    "last_save_at": "2026-12-21T23:50:51.197Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,14 +203,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7e30a5343badc24e47753052500e83290d89d0ad33537c110f3973973a8b5624",
+    "source_fingerprint": "sha256:7ba17a92f0b9ad2ba79381d16ef31567182f3f4b069de40213344e0cc341b811",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "639b6d037f00ff5124d97b7c675b517ec12db21b6ebb55cda474c01991716b97",
-      "plan.md": "e4133dda3f654c6b59cdd62203e170db6f8dcc2de5b314a63051135311ab56ac",
-      "tasks.md": "c0d91f7a11448076d3ceddcf0dae9cbb3de774ccbbd1da20150c2453bfed7081",
-      "implementation-summary.md": "71d1dcc13ec049a60cfdc62ae547f9b9cbee6fc5d883b9c91150818348924eb9"
+      "spec.md": "57c581e795c2dfdae0e201425cdb48b8670e5bbce57fe428d96fbb63a1c990ca",
+      "plan.md": "b592fa2954c455b51fdbb0f423ab7ca447be77ee9f72f6d17579800ef86163b0",
+      "tasks.md": "d29abdb7129ab4c9acc20e630eb5faf2bb53bbab2d24e1881c91554c7abe0ac7",
+      "implementation-summary.md": "2efb12841ff187582772f7dee8c752280b158d8af39b817edb99c17a5461823c"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

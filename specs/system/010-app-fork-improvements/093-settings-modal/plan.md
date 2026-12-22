@@ -66,7 +66,7 @@ The panes stay the views they were. A new `SettingsWindowController` hosts `Sett
 | Page layout | `SettingsPageLayout` | The form under the page's own search, no section list or native section menu |
 | Sidebar | `SidebarView`, `SidebarOrder`, `SidebarShortcuts` | Chat, Terminal and the Settings foot row with the merged badge |
 | Inspection | `UIWindowSelector.settings`, `UIInspector` | `--window settings` |
-| Design system | `README.md`, `transcriber-design-system.html`, `styles/mapping.md` | The Settings Window and Toolbar Tabs entry |
+| Design system | `README.md`, `design-system.html`, `styles/mapping.md` | The Settings Window and Toolbar Tabs entry |
 <!-- /ANCHOR:architecture -->
 
 ---

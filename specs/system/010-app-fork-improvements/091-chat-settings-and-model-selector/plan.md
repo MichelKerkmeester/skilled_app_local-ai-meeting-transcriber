@@ -67,7 +67,7 @@ The rules live in pure types: `ChatRequestOverlay` builds a request's config fro
 | Panel | `ChatSettingsInspector`, `TranscriberSteppedSlider` | The side panel and the shared stepped slider |
 | Chat view | `MeetingChatView`, `ChatHeaderBar`, `ChatComposerBar` | Chip, picker, panel placement, keys, composer row and plus |
 | Requests | `MeetingTextGenerationRequest.init`, `makeRequest`, the native transport | Instructions once per request, temperature where allowed |
-| Design system | `README.md`, `transcriber-design-system.html`, `styles/mapping.md` | The Model Picker and Side Panel entry, composer rules |
+| Design system | `README.md`, `design-system.html`, `styles/mapping.md` | The Model Picker and Side Panel entry, composer rules |
 <!-- /ANCHOR:architecture -->
 
 ---

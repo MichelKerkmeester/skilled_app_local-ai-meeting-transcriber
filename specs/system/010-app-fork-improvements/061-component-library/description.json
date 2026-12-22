@@ -1,9 +1,9 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/061-component-library",
-  "description": "The Transcriber fork already has a token file (`transcriber-theme.swift`) and a shared style layer (`transcriber-control-styles.swift`",
+  "description": "The Skilled Transcriber fork already has a token file (`theme.swift`) and a shared style layer (`control-styles.swift`",
   "keywords": [
-    "transcriber",
+    "Skilled Transcriber",
     "fork",
     "already",
     "token",

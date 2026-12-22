@@ -1,9 +1,9 @@
 ---
 title: "Feature Specification: Phase 30: agent-terminal"
-description: "An embedded Agent terminal screen in the Transcriber fork, beside the meeting chat. It starts with a proof that the Transcriber skill loads in claude, opencode and pi, then builds the screen and the privacy guardrails around it."
+description: "An embedded Agent terminal screen in the Skilled Transcriber fork, beside the meeting chat. It starts with a proof that the Skilled Transcriber skill loads in claude, opencode and pi, then builds the screen and the privacy guardrails around it."
 trigger_phrases:
   - "agent terminal phase parent spec"
-  - "transcriber agent terminal"
+  - "Skilled Transcriber agent terminal"
 importance_tier: "important"
 contextType: "implementation"
 _memory:
@@ -52,19 +52,19 @@ _memory:
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-The Transcriber fork answers questions about meetings only through its chat, which uses the one summary backend the operator set in settings. The operator also works with three coding agents on this Mac, `claude`, `opencode` and `pi`, and the Transcriber skill (`sk-transcriber-meetings`) can drive the library for all of them. Today the operator leaves the app, opens a terminal and starts an agent by hand, in a folder that may or may not hold the skill. Nothing proves that each agent finds the skill from one prepared folder.
+The Skilled Transcriber fork answers questions about meetings only through its chat, which uses the one summary backend the operator set in settings. The operator also works with three coding agents on this Mac, `claude`, `opencode` and `pi`, and the Skilled Transcriber skill (`sk-cli-skilled-transcriber`) can drive the library for all of them. Today the operator leaves the app, opens a terminal and starts an agent by hand, in a folder that may or may not hold the skill. Nothing proves that each agent finds the skill from one prepared folder.
 
 ### Purpose
-The operator opens an Agent terminal screen inside the app, beside the meeting chat, and an agent in it already has the Transcriber skill. A proof comes first, so no Swift is written for a skill route that does not work.
+The operator opens an Agent terminal screen inside the app, beside the meeting chat, and an agent in it already has the Skilled Transcriber skill. A proof comes first, so no Swift is written for a skill route that does not work.
 
 ### Measured Behavior
 ```text
-$ grep -c "SwiftTerm" transcriber-app/native/transcriber-native/Package.swift
+$ grep -c "SwiftTerm" transcriber-app/native/Package.swift
 0
-$ grep -n "case meetingChat" transcriber-app/native/transcriber-native/sources/transcriber-native-app/app-state.swift
+$ grep -n "case meetingChat" transcriber-app/native/sources/native-app/app-state.swift
 17:    case meetingChat
 $ sed -n 2p SKILL.md
-name: sk-transcriber-meetings
+name: sk-cli-skilled-transcriber
 $ git log -1 --format=%h
 ff66b23
 ```
@@ -79,7 +79,7 @@ These lines were run on 2026-12-09 at the head named above. The app has no termi
 ## 3. SCOPE
 
 ### In Scope
-- Prove, with a prepared folder outside the repository, that `claude`, `opencode` and `pi` each list the Transcriber skill. No Swift is written in this phase.
+- Prove, with a prepared folder outside the repository, that `claude`, `opencode` and `pi` each list the Skilled Transcriber skill. No Swift is written in this phase.
 - Add an Agent terminal screen to the app, as its own sidebar tab beside the meeting chat. The chat stays as it is. **Amended 2026-12-09:** the operator saw the first build and decided the terminal is part of the Chat page, not a separate page ("nah it needs to be part of chat page not seperate page", then the "Chat / Terminal switch", "similar to orca.dev"). The tab and its sidebar row are gone. The Chat page has a Chat / Terminal mode switch at its top, Chat mode is the meeting chat as before and Terminal mode shows the agent shell in the same space. The shell keeps running in Chat mode. Phase 002 holds the amended scope. The words "its own sidebar tab" and the tab case in the table below describe the first build and are kept as history.
 - Add three guardrails: the terminal starts only when the operator starts it, it shows a visible notice about where content goes, and it is off in private mode.
 - State the amendment these answers make to the meeting-content rule in the repository's root `AGENTS.md` (line 13). This packet does not edit that file.
@@ -94,16 +94,16 @@ These lines were run on 2026-12-09 at the head named above. The app has no termi
 
 ### Files to Change
 
-Source paths are under `transcriber-app/native/transcriber-native/sources`, written `$S`. The set is the plan of the design read and is rechecked in each child.
+Source paths are under `transcriber-app/native/sources`, written `$S`. The set is the plan of the design read and is rechecked in each child.
 
 | File Path | Change Type | Phase | Description |
 |-----------|-------------|-------|-------------|
 | a folder outside the repository, `scratch/` of phase 001 | Create | 001-skill-loading-proof | The prepared folder recipe and the three proof logs |
-| `$S/transcriber-native-app/` four new files | Create | 002-terminal-screen | Launch plan, folder preparer, terminal view wrapper and screen |
-| `$S/transcriber-native-app/app-state.swift`, `dashboard-root-view.swift`, `sidebar-view.swift`, `sidebar-order.swift`, `transcriber-settings-definitions.swift` | Modify | 002-terminal-screen | New tab case, its routing, its sidebar row and the folder setting |
-| `transcriber-app/native/transcriber-native/Package.swift`, `transcriber-app/NOTICE` | Modify | 002-terminal-screen | One pinned terminal dependency and its license notice. `transcriber-app/native/transcriber-xcode/project.yml` changes only if xcodegen does not resolve the dependency through the `TranscriberNative` package |
+| `$S/native-app/` four new files | Create | 002-terminal-screen | Launch plan, folder preparer, terminal view wrapper and screen |
+| `$S/native-app/app-state.swift`, `dashboard-root-view.swift`, `sidebar-view.swift`, `sidebar-order.swift`, `settings-definitions.swift` | Modify | 002-terminal-screen | New tab case, its routing, its sidebar row and the folder setting |
+| `transcriber-app/native/Package.swift`, `transcriber-app/NOTICE` | Modify | 002-terminal-screen | One pinned terminal dependency and its license notice. `transcriber-app/native/xcode/project.yml` changes only if xcodegen does not resolve the dependency through the `TranscriberNative` package |
 | `scripts/fork.sh`, `transcriber-app/fork/features.tsv`, `transcriber-app/fork/markers.json`, `transcriber-app/fork/conversion/fork-delta.txt` | Modify | 002-terminal-screen | Test filters and the fork feature record |
-| `$S/transcriber-native-app/` the new files of 002 | Modify | 003-privacy-guardrails | Start gate, notice and private-mode handling |
+| `$S/native-app/` the new files of 002 | Modify | 003-privacy-guardrails | Start gate, notice and private-mode handling |
 | `transcriber-app/feature-catalog/`, `transcriber-app/manual-testing-playbook/` | Modify | 003-privacy-guardrails | One catalog entry and one scenario that pass both checkers |
 
 > **Path note:** packet 074-flatten-app-layout moved `transcriber-app/` to `app/`, so every `transcriber-app/` path above resolves under `app/` today. The rows are kept as the plan was written.
@@ -118,7 +118,7 @@ Source paths are under `transcriber-app/native/transcriber-native/sources`, writ
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-skill-loading-proof/ | A prepared folder outside the repository, with `AGENTS.md`, a `CLAUDE.md` that imports it and the Transcriber skill linked into `.claude/skills/`, `.opencode/skills/` and `.pi/skills/`. Each of claude, opencode and pi is launched there through Terminal.app and must list the skill. No Swift | Complete |
+| 1 | 001-skill-loading-proof/ | A prepared folder outside the repository, with `AGENTS.md`, a `CLAUDE.md` that imports it and the Skilled Transcriber skill linked into `.claude/skills/`, `.opencode/skills/` and `.pi/skills/`. Each of claude, opencode and pi is launched there through Terminal.app and must list the skill. No Swift | Complete |
 | 2 | 002-terminal-screen/ | An Agent terminal that runs a login shell in the prepared folder, shown as the Terminal mode of the Chat page (amended 2026-12-09, was a sidebar tab) and since packet 070 the Terminal face of the separate chat window, with a folder setting, a launch plan, a folder preparer and one pinned terminal dependency | Done: closed on 2026-12-18 in the t030 lane, manual checks in the running app deferred to the operator |
 | 3 | 003-privacy-guardrails/ | Start only on the operator's action, a permanent notice about where content goes and a screen that is off in private mode, plus the stated amendment to the root rule | Done: closed on 2026-12-18 in the t030 lane, manual checks in the running app deferred to the operator |
 
@@ -137,7 +137,7 @@ Source paths are under `transcriber-app/native/transcriber-native/sources`, writ
 
 | From | To | Criteria | Verification |
 |------|-----|----------|--------------|
-| 001-skill-loading-proof | 002-terminal-screen | The skill is listed by claude, opencode and pi from one prepared folder, with the exact folder layout recorded, or a failure and a fallback recorded for each CLI that did not list it | `rg -c 'sk-transcriber-meetings' 001-skill-loading-proof/scratch/proof-*.log` prints one count above 0 per CLI, and `001-skill-loading-proof/scratch/result.txt` holds one `listed` or `not-listed` line per CLI |
+| 001-skill-loading-proof | 002-terminal-screen | The skill is listed by claude, opencode and pi from one prepared folder, with the exact folder layout recorded, or a failure and a fallback recorded for each CLI that did not list it | `rg -c 'sk-cli-skilled-transcriber' 001-skill-loading-proof/scratch/proof-*.log` prints one count above 0 per CLI, and `001-skill-loading-proof/scratch/result.txt` holds one `listed` or `not-listed` line per CLI |
 | 002-terminal-screen | 003-privacy-guardrails | The tab opens a login shell in the configured folder, refuses a missing folder, and its launch plan puts no meeting text in arguments or environment | `gate "$(gate_list)"` exits 0 with the new suites in the filter list, and `bash scripts/fork.sh build` ends with its `ok` line |
 <!-- /ANCHOR:phase-map -->
 

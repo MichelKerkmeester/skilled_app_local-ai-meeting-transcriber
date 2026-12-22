@@ -2,7 +2,7 @@
 title: "Implementation Plan: Phase 58: transcriber-cli-ui-inspection"
 description: "How the ui command group is built: shared types in TranscriberCore, an in-app server started from the app delegate, the CLI client and commands, tests, registries and docs, rebased to d81a564."
 trigger_phrases:
-  - "transcriber cli ui inspection plan"
+  - "Skilled Transcriber cli ui inspection plan"
 importance_tier: "normal"
 contextType: "general"
 ---
@@ -26,7 +26,7 @@ contextType: "general"
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the sk-doc playbook validator |
 
 ### Overview
-The command line posts one request as the distributed notice `com.transcriber.uiInspection.request` and waits for `reply.json` in a private temporary folder. The app answers in process: `cacheDisplay` of the window's frame view for a snapshot, the accessibility tree read in process, key and mouse events posted to its own queue.
+The command line posts one request as the distributed notice `com.skilled.transcriber.uiInspection.request` and waits for `reply.json` in a private temporary folder. The app answers in process: `cacheDisplay` of the window's frame view for a snapshot, the accessibility tree read in process, key and mouse events posted to its own queue.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -51,9 +51,9 @@ The command line posts one request as the distributed notice `com.transcriber.ui
 ## 3. ARCHITECTURE
 
 - `transcriber-core/ui-inspection.swift` (new): channel names, the gate, the reply path rule, request and reply, tree, focus and snapshot results, window selector, screen names and key combo parsing.
-- `transcriber-native-app/ui-inspection-server.swift` (new): `UIInspectionServer` (listener, gate, bundle filter, exclusive reply write), `UIInspector` (snapshot, tree, focus, input), `AXReader` and the screen to tab mapping.
+- `native-app/ui-inspection-server.swift` (new): `UIInspectionServer` (listener, gate, bundle filter, exclusive reply write), `UIInspector` (snapshot, tree, focus, input), `AXReader` and the screen to tab mapping.
 - `transcriber-cli/ui-command.swift` (new): the seven commands, the client and the failure codes.
-- One line each in `app-delegate.swift` (start), `transcriber-cli.swift` (subcommand and spec entries) and `scripts/fork.sh` (the suite).
+- One line each in `app-delegate.swift` (start), `cli.swift` (subcommand and spec entries) and `scripts/fork.sh` (the suite).
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -93,5 +93,5 @@ Rebase to `d81a564`, gate twice, build, checkers, patch with `git apply --check`
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-The patch `scratch/058.patch` was retired with the patch workflow by `014-fork-model-switch` and the code landed in the fresh public history `6ebeae95`, so rollback is a revert of the landed commit on the fork branch. In the app, `defaults delete com.transcriber.app TranscriberUIInspection` and a relaunch switch the feature off.
+The patch `scratch/058.patch` was retired with the patch workflow by `014-fork-model-switch` and the code landed in the fresh public history `6ebeae95`, so rollback is a revert of the landed commit on the fork branch. In the app, `defaults delete com.skilled.transcriber TranscriberUIInspection` and a relaunch switch the feature off.
 <!-- /ANCHOR:rollback -->

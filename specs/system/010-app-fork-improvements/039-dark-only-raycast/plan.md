@@ -1,6 +1,6 @@
 ---
 title: "Implementation Plan: Phase 39: dark-only-raycast"
-description: "How transcriber becomes Dark-only and Raycast-faithful: tests for the config migration and the removed options written first, the theme rewritten as one fixed palette, the mode removed across sources and tests by workers, then records, screenshots and the patch."
+description: "How Skilled Transcriber becomes Dark-only and Raycast-faithful: tests for the config migration and the removed options written first, the theme rewritten as one fixed palette, the mode removed across sources and tests by workers, then records, screenshots and the patch."
 trigger_phrases:
   - "dark only raycast plan"
 importance_tier: "normal"

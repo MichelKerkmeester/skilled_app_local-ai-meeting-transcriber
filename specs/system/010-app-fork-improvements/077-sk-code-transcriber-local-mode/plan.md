@@ -2,7 +2,7 @@
 title: "Implementation Plan: Phase 77: sk-code-transcriber-local-mode"
 description: "How the local-skilled-transcriber sk-code surface is built after 075 Track A, 074, 078 and 076 land: wait and read the settled tree, scaffold from sk-create-skill templates, migrate the Skilled Transcriber rules, wire the shared skills root and trusted root, validate with skill validators and a routing test, then update the docs. Owner DeepSeek throughout."
 trigger_phrases:
-  - "sk code transcriber local mode plan"
+  - "sk code Skilled Transcriber local mode plan"
   - "local-skilled-transcriber plan"
   - "phase 77 plan"
 importance_tier: "normal"
@@ -131,7 +131,7 @@ Records: the scaffold file list, the validator outputs and the hand-checked mark
 2. **SwiftUI and design system:** write `references/swiftui/design-system.md`, `components.md` and `settings-and-finite.md` from `app/AGENTS.md:145-283` at `2a15bfa9`, `app/design-system/README.md`, `app/design-system/styles/mapping.md` and the 061 specs. Cover `TranscriberTheme` tokens, `rem`, Dark-only, Inter/`AppFonts`, component tiers, action panel, `SettingsRow`, `TranscriberSettingControl`, `SettingsPresentationCatalog`, `voiceRestriction` and `publicDiscovery`.
 3. **Testing:** write `references/testing/swift-testing.md`, `gate.md` and `screenshots.md` from `app/AGENTS.md:3-66` at `2a15bfa9`, `app/CONTRIBUTING.md:109-138` at `2a15bfa9`, `scripts/fork.sh:79-370`, the 059 `gate.sh` and `node-check.sh`, and the screenshot render harness. Include `TEST_FILTERS`, the one-gate lock and flake rerun, the checkers and the render suite opt-in.
 4. **Build, install and land:** write `references/build-and-land.md` from `scripts/fork.sh`, `app/fork/README.md:108-175`, `app/AGENTS.md:3-90` at `2a15bfa9`, and the 059 land checks: build copy, LocalVQE, xcodebuild/App Intents, staged app verification, `status.sh`, land sequence, install rules (refuse while Skilled Transcriber runs, dated backups, one-line undo, operator yes, nothing recording, installed equals staged, deferred reason).
-5. **Privacy:** write `references/privacy.md` with fixtures only, forbidden reads (`meeting-notes/`, `local-settings.json`, `config.json`, `~/Library/Application Support/Transcriber`), no meeting content/names/emails in tracked files, anonymous telemetry, temp support folders.
+5. **Privacy:** write `references/privacy.md` with fixtures only, forbidden reads (`meeting-notes/`, `local-settings.json`, `config.json`, `~/Library/Application Support/Skilled Transcriber`), no meeting content/names/emails in tracked files, anonymous telemetry, temp support folders.
 6. **Docs alignment:** write `references/docs-alignment.md` from the 059 `DOCS` line and change-set checks, catalog/playbook checkers, the `0.1.0.0` changelog scheme and the screenshot index rules.
 7. **Python and shell:** write `references/python-and-shell.md` with repo script header forms, `shellcheck`, the deferred strict-mode decision, and pointers to `sk-code-skilled` Python and shell surfaces; no copy.
 8. **App internals:** write `references/app-internals.md` from `app/AGENTS.md:92-143`, `:200-227`, `:285-299` at `2a15bfa9` (SQLite/data rules, Ask Meetings, recording lifecycle, Gemma evaluation builds).
@@ -154,9 +154,9 @@ Records: `links.txt` with each resolved path, the zshrc diff line, the advisor o
 
 1. Run the skill validators on the mode: `validate_document.py` on `SKILL.md`, `README.md` and every reference; `check_changelog_shape.py` on the changelog; any `validate_skill_package.py` applicable to a `local-*` skill (record if it refuses because of the private name and why); link check over the mode's markdown.
 2. Routing test that shows sk-code picks `local-skilled-transcriber` for a Swift change here:
-   - Prompt probe: `advisor_recommend --json '{"prompt":"change a SwiftUI view in app/transcriber-native"}' --format json` returns `local-skilled-transcriber` at the top.
+   - Prompt probe: `advisor_recommend --json '{"prompt":"change a SwiftUI view in app/native"}' --format json` returns `local-skilled-transcriber` at the top.
    - Workspace hint probe: the plugin's `detectWorkspaceSurface` on this repo returns TRANSCRIBER (or the expected label) without any other repo being matched.
-   - File label probe: `quality-gate.cjs --explain` on a synthetic changed `app/transcriber-native/sources/transcriber-native-app/<fixture>.swift` labels it TRANSCRIBER ahead of SKILLED.
+   - File label probe: `quality-gate.cjs --explain` on a synthetic changed `app/native/sources/native-app/<fixture>.swift` labels it TRANSCRIBER ahead of SKILLED.
    - Compiled route probe: record whether `compiled-route.cjs --hub sk-code --prompt ... --surface-hint TRANSCRIBER` includes the mode; if it does not (as observed for WEBFLOW), record the gap and keep the advisor and quality-gate path as the working proof.
 3. Run the mode's manual testing playbook scenarios (at least the routing and verification scenarios) and save the run under `benchmark/reports/<date>--routing--local/`.
 4. Re-run `run-all-drift-guards.sh` in Skilled to confirm nothing there changed (the link is gitignored).

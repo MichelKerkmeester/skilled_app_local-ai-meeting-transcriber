@@ -94,7 +94,7 @@ The orchestrating session ran every check itself. DeepSeek workers on `go` and `
 | Tool tests, shell | 318 `OK`. `bash -n` and `shellcheck` print nothing |
 | Gate, build | 906 tests in 43 suites passed. Build `ok` line with `Shortcuts metadata` |
 | Review | pt-21: 0 P0, 0 P1, 4 P2 |
-| RecB lane re-check 2026-12-18 | The gate-stability test fix is present at HEAD (`app/transcriber-native/tests/transcriber-tests/feedback-capture-transcript-tests.swift:258`) and the validator on this folder prints RESULT: PASSED |
+| RecB lane re-check 2026-12-18 | The gate-stability test fix is present at HEAD (`app/native/tests/transcriber-tests/feedback-capture-transcript-tests.swift:258`) and the validator on this folder prints RESULT: PASSED |
 <!-- /ANCHOR:verification -->
 
 ---

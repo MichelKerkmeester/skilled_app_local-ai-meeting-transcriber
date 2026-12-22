@@ -1,12 +1,12 @@
 ---
 title: "Feature Specification: Phase 43: raycast-layout-pilot"
-description: "First layout step of the Raycast redesign of transcriber: shared keyboard list pieces (one-line row, selection, action bar, Command-K action panel, key caps), the Meetings list rebuilt on them with a search-first top and a detail pane, the composer moved behind Command-J on that list, and a Today band that replaces the Coming Up card."
+description: "First layout step of the Raycast redesign of Skilled Transcriber: shared keyboard list pieces (one-line row, selection, action bar, Command-K action panel, key caps), the Meetings list rebuilt on them with a search-first top and a detail pane, the composer moved behind Command-J on that list, and a Today band that replaces the Coming Up card."
 trigger_phrases:
   - "raycast layout pilot"
   - "phase 43 raycast"
   - "meetings keyboard list"
   - "today band"
-  - "transcriber action panel"
+  - "Skilled Transcriber action panel"
 importance_tier: "normal"
 contextType: "general"
 ---
@@ -38,7 +38,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the shared list pieces, the Meetings list, the Today band and the bottom edge of the dashboard; their tests and screenshot fixtures; the catalog, playbook, design reference, user guide, fork records and history. Out of bounds: the recording and detection paths of `transcriber-controller.swift`, `scheduled-meeting-notification-policy.swift`, `meeting-candidate-resolver.swift`, browser detection and settings option text, which another agent owns. Nothing is committed on main, pushed or installed, and Transcriber is not quit or launched.
+**Scope Boundary**: the shared list pieces, the Meetings list, the Today band and the bottom edge of the dashboard; their tests and screenshot fixtures; the catalog, playbook, design reference, user guide, fork records and history. Out of bounds: the recording and detection paths of `controller.swift`, `scheduled-meeting-notification-policy.swift`, `meeting-candidate-resolver.swift`, browser detection and settings option text, which another agent owns. Nothing is committed on main, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main at `250fa18` with `041-raycast-full-look/scratch/041.patch` applied.
@@ -82,7 +82,7 @@ anchors: violations=1   playbook: violations=0   convention sources: violations=
 ## 3. SCOPE
 
 ### In Scope
-- Shared pieces in two new files: `transcriber-list-components.swift` and `transcriber-list-keyboard.swift`.
+- Shared pieces in two new files: `list-components.swift` and `list-keyboard.swift`.
 - The Meetings list rebuilt in `meetings-view.swift` with `meetings-list-layout.swift`; the Today band in `meetings-today-overview.swift`.
 - The dashboard bottom edge: one mounted composer, folded on the Meetings list, and the action bar (`dashboard-root-view.swift`, `meeting-chat-view.swift`).
 - Pure view-model tests, screenshot fixtures and the records that describe the page.
@@ -96,7 +96,7 @@ anchors: violations=1   playbook: violations=0   convention sources: violations=
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-list-components.swift`, `transcriber-list-keyboard.swift` | Create | Shortcut model, key cap, row, selection plate, action bar, action panel and its logic, selection and key routing, key monitor |
+| `list-components.swift`, `list-keyboard.swift` | Create | Shortcut model, key cap, row, selection plate, action bar, action panel and its logic, selection and key routing, key monitor |
 | `meetings-list-layout.swift`, `meetings-today-overview.swift` | Create | List order, accessories, bottom edge layout, chrome model, detail pane; Today overview logic, band, cards and day line |
 | `meetings-view.swift` | Modify | The list rebuilt; old header, filter, menus, round button, Coming Up and banner removed |
 | `dashboard-root-view.swift`, `meeting-chat-view.swift` | Modify | Bottom edge and a composer focus request |

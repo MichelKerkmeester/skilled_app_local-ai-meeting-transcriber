@@ -41,7 +41,7 @@ contextType: "general"
 - [x] The gate passes twice with no union baseline name missing
 - [x] `fork.sh build` prints its `ok` line in the recovery cache
 - [x] The checkers hold the baseline
-- [x] Both repos pushed, the install verified and recorded. Evidence: the Transcriber push, install and record are done (T011, T014, T015) and the AI Systems push closed on 2026-12-11 with the operator-approved override (AC-008)
+- [x] Both repos pushed, the install verified and recorded. Evidence: the Skilled Transcriber push, install and record are done (T011, T014, T015) and the AI Systems push closed on 2026-12-11 with the operator-approved override (AC-008)
 <!-- /ANCHOR:quality-gates -->
 
 ---

@@ -47,13 +47,13 @@ Paths are relative to `transcriber-app/native/TranscriberNative/Sources` unless 
 <!-- ANCHOR:adr-001-context -->
 ### Context
 
-An entry stores `id`, `word`, `replacement` and `matching_threshold` (`TranscriberCore/CustomWordMatcher.swift:5-16`). Sorting by date needs a date and grouping needs a label. The dictionary lives in the operator's `config.json`, which the parent's decision D2 protected until the operator amended it on 2026-12-05. The config decoder reads the word list with `try?` and falls back to the default list when one entry throws (`TranscriberNativeApp/Models.swift:2866`), and the next save writes that default.
+An entry stores `id`, `word`, `replacement` and `matching_threshold` (`TranscriberCore/CustomWordMatcher.swift:5-16`). Sorting by date needs a date and grouping needs a label. The dictionary lives in the operator's `config.json`, which the parent's decision D2 protected until the operator amended it on 2026-12-05. The config decoder reads the word list with `try?` and falls back to the default list when one entry throws (`TranscriberApp/Models.swift:2866`), and the next save writes that default.
 
 ### Constraints
 
 - An entry without the fields must be written exactly as before
 - A bad value in a new field must never throw
-- Older readers must keep working: upstream Transcriber, a build without the patch, `transcriber-cli transcribe --dictionary` and `scripts/vocabulary.py`
+- Older readers must keep working: the upstream project, a build without the patch, `transcriber-cli transcribe --dictionary` and `scripts/vocabulary.py`
 - The hunk in the upstream file stays small
 <!-- /ANCHOR:adr-001-context -->
 
@@ -92,7 +92,7 @@ An entry stores `id`, `word`, `replacement` and `matching_threshold` (`Transcrib
 - A dictionary file exported on one Mac brings its dates and tags to another
 
 **What it costs**:
-- Upstream Transcriber and a build without patch 0014 write an entry back without the two keys. Mitigation: the install's dated config backup and an export made before the switch
+- The upstream project and a build without patch 0014 write an entry back without the two keys. Mitigation: the install's dated config backup and an export made before the switch
 - The entry type gets an own encoder that a repin must merge with upstream's own. Mitigation: upstream `main` already has an own `encode(to:)`, and the two new lines follow its `aliases` lines
 
 **Risks**:
@@ -151,7 +151,7 @@ An entry stores `id`, `word`, `replacement` and `matching_threshold` (`Transcrib
 <!-- ANCHOR:adr-002-context -->
 ### Context
 
-The operator answered `Store a date from now on`. The words of today have no date. A new word is appended to the stored list (`TranscriberNativeApp/TranscriberController.swift:5200`), so the list order roughly follows the order of adding.
+The operator answered `Store a date from now on`. The words of today have no date. A new word is appended to the stored list (`TranscriberApp/TranscriberController.swift:5200`), so the list order roughly follows the order of adding.
 
 ### Constraints
 
@@ -226,8 +226,8 @@ The operator answered `Store a date from now on`. The words of today have no dat
 ### Implementation
 
 **What changes**:
-- `TranscriberNativeApp/DictionaryBrowser.swift`: `DictionarySort` and `DictionaryBrowser.sorted`
-- `TranscriberNativeApp/DictionaryView.swift:359-363`, `TranscriberNativeApp/TranscriberController.swift:5289` and `TranscriberCore/CustomWordDictionary.swift:170-174`: the three stamps
+- `TranscriberApp/DictionaryBrowser.swift`: `DictionarySort` and `DictionaryBrowser.sorted`
+- `TranscriberApp/DictionaryView.swift:359-363`, `TranscriberApp/TranscriberController.swift:5289` and `TranscriberCore/CustomWordDictionary.swift:170-174`: the three stamps
 
 **How to roll back**: Reverse patch 0014. The stored list order was never changed.
 <!-- /ANCHOR:adr-002-impl -->
@@ -251,7 +251,7 @@ The operator answered `Store a date from now on`. The words of today have no dat
 <!-- ANCHOR:adr-003-context -->
 ### Context
 
-The Dictionary screen is built anew each time the operator opens it (`TranscriberNativeApp/DashboardRootView.swift:292`), so a choice in the view's own state resets on every visit. `AppState` outlives the screen, but `AppState.swift` is in the file list of upstream PR #648. The parent's decision D2, as amended, allows two fields on a dictionary entry and no other change to the operator's settings.
+The Dictionary screen is built anew each time the operator opens it (`TranscriberApp/DashboardRootView.swift:292`), so a choice in the view's own state resets on every visit. `AppState` outlives the screen, but `AppState.swift` is in the file list of upstream PR #648. The parent's decision D2, as amended, allows two fields on a dictionary entry and no other change to the operator's settings.
 
 ### Constraints
 
@@ -325,8 +325,8 @@ The Dictionary screen is built anew each time the operator opens it (`Transcribe
 ### Implementation
 
 **What changes**:
-- `TranscriberNativeApp/DictionaryBrowserViews.swift`: `DictionaryBrowserState`
-- `TranscriberNativeApp/DictionaryView.swift:23`: the observed object and the selection state
+- `TranscriberApp/DictionaryBrowserViews.swift`: `DictionaryBrowserState`
+- `TranscriberApp/DictionaryView.swift:23`: the observed object and the selection state
 
 **How to roll back**: Reverse patch 0014. No stored data is involved.
 <!-- /ANCHOR:adr-003-impl -->
@@ -427,8 +427,8 @@ The operator answered `Tags, several per word` for categories and asked for a se
 ### Implementation
 
 **What changes**:
-- `TranscriberNativeApp/DictionaryBrowser.swift`: the filters, `tagCounts`, `canonicalTag`, `effectiveSelection` and `DictionaryEdits`
-- `TranscriberNativeApp/DictionaryBrowserViews.swift`: the bar, the tag cell, the tag editor and the three controller functions
+- `TranscriberApp/DictionaryBrowser.swift`: the filters, `tagCounts`, `canonicalTag`, `effectiveSelection` and `DictionaryEdits`
+- `TranscriberApp/DictionaryBrowserViews.swift`: the bar, the tag cell, the tag editor and the three controller functions
 
 **How to roll back**: Reverse patch 0014. Deleted words do not come back with it. They come back from the config backup of the install or from an export.
 <!-- /ANCHOR:adr-004-impl -->
@@ -530,8 +530,8 @@ Read with `gh` on 2026-12-05: no open issue or pull request adds sorting, search
 ### Implementation
 
 **What changes**:
-- New: `TranscriberCore/CustomWordMetadata.swift`, `TranscriberNativeApp/DictionaryBrowser.swift` and `TranscriberNativeApp/DictionaryBrowserViews.swift`
-- Hunks: `TranscriberCore/CustomWordMatcher.swift:5-31`, `TranscriberCore/CustomWordDictionary.swift:121-212`, `TranscriberNativeApp/DictionaryView.swift` at six places and `TranscriberNativeApp/TranscriberController.swift:5289`
+- New: `TranscriberCore/CustomWordMetadata.swift`, `TranscriberApp/DictionaryBrowser.swift` and `TranscriberApp/DictionaryBrowserViews.swift`
+- Hunks: `TranscriberCore/CustomWordMatcher.swift:5-31`, `TranscriberCore/CustomWordDictionary.swift:121-212`, `TranscriberApp/DictionaryView.swift` at six places and `TranscriberApp/TranscriberController.swift:5289`
 
 **How to roll back**: Reverse patch 0014 and delete the three fork files with it. No other patch depends on them.
 <!-- /ANCHOR:adr-005-impl -->

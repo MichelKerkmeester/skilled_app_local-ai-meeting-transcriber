@@ -26,7 +26,7 @@ contextType: "general"
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the screenshot render |
 
 ### Overview
-The mockup CSS gives the numbers. Two tokens (`listHairline`, `listBorder`) and the shared pieces in `transcriber-list-components.swift` carry most of them, so every list screen follows at once. Each screen then gets its own layout fixes, in the order of the audit's ranking.
+The mockup CSS gives the numbers. Two tokens (`listHairline`, `listBorder`) and the shared pieces in `list-components.swift` carry most of them, so every list screen follows at once. Each screen then gets its own layout fixes, in the order of the audit's ranking.
 <!-- /ANCHOR:summary -->
 
 ---

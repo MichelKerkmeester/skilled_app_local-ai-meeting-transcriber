@@ -43,7 +43,7 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T010 Form style for the shared settings pieces, additive (`settings-row-layout.swift`, `transcriber-setting-control.swift`).
+- [x] T010 Form style for the shared settings pieces, additive (`settings-row-layout.swift`, `setting-control.swift`).
 - [x] T011 Page layout, section list and search (`settings-section-list.swift`, `app-state.swift`).
 - [x] T012 Settings panes in the form: groups, hairlines, the sync, permission, storage and data rows, the search scroll (`settings-view.swift`, `local-storage-usage-view.swift`, `time-turner-settings-view.swift`).
 - [x] T013 Models in the page layout with form groups (`models-view.swift`).
@@ -137,7 +137,7 @@ contextType: "general"
 ## Security
 
 - [x] CHK-030 [P0] No secret or real person added; the one picture that shows this Mac's calendar names (28 full) was not recopied, see `audit.md`
-- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Transcriber`; Transcriber was not quit, launched or installed
+- [x] CHK-031 [P0] No read of `meeting-notes/`, `config.json`, `local-settings.json` or `~/Library/Application Support/Skilled Transcriber`; Skilled Transcriber was not quit, launched or installed
 - [x] CHK-032 [P1] N/A: no auth surface
 <!-- /ANCHOR:security -->
 

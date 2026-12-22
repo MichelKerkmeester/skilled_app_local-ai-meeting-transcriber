@@ -68,18 +68,18 @@ Granite Speech 4.1 and Voxtral Mini run through mlx-audio-swift 0.1.7. They refu
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `sources/transcriber-native-app/wav-writer.swift` | Modified | Channel-aware header and repair |
-| `sources/transcriber-native-app/meeting-recording-writer.swift` | Modified | Interleaved two-channel writing, explicit AAC bitrate, WAV fallback |
-| `sources/transcriber-native-app/meeting-session.swift` | Modified | Meeting writers open with two channels |
-| `sources/transcriber-native-app/meeting-recording-transcriber.swift` | Modified | Mono or chosen-channel replay and diarization windows |
-| `sources/transcriber-native-app/stereo-recording-full-pass.swift` | Created | Per-channel transcription, diarization and merge |
-| `sources/transcriber-native-app/meeting-full-pass-policy.swift` | Created | Start policy and edit guard for the automatic pass |
-| `sources/transcriber-native-app/transcriber-controller.swift` | Modified | Stereo branch, edit guard, automatic start and release |
-| `sources/transcriber-native-app/speaker-retranscription-naming.swift` | Modified | One naming route per diarized channel |
-| `sources/transcriber-native-app/transcription-runtime.swift` | Modified | Channel argument and the `mlx-speech` backend |
-| `sources/transcriber-native-app/mlx-speech-backend.swift` | Created | Model list, shader lookup and transcriber |
+| `sources/native-app/wav-writer.swift` | Modified | Channel-aware header and repair |
+| `sources/native-app/meeting-recording-writer.swift` | Modified | Interleaved two-channel writing, explicit AAC bitrate, WAV fallback |
+| `sources/native-app/meeting-session.swift` | Modified | Meeting writers open with two channels |
+| `sources/native-app/meeting-recording-transcriber.swift` | Modified | Mono or chosen-channel replay and diarization windows |
+| `sources/native-app/stereo-recording-full-pass.swift` | Created | Per-channel transcription, diarization and merge |
+| `sources/native-app/meeting-full-pass-policy.swift` | Created | Start policy and edit guard for the automatic pass |
+| `sources/native-app/controller.swift` | Modified | Stereo branch, edit guard, automatic start and release |
+| `sources/native-app/speaker-retranscription-naming.swift` | Modified | One naming route per diarized channel |
+| `sources/native-app/transcription-runtime.swift` | Modified | Channel argument and the `mlx-speech` backend |
+| `sources/native-app/mlx-speech-backend.swift` | Created | Model list, shader lookup and transcriber |
 | `sources/transcriber-core/managed-asr-model-downloads.swift` | Modified | Granite and Voxtral download plans |
-| `sources/transcriber-native-app/models.swift`, `models-view.swift`, `native-file-transcriber.swift`, `transcriber-settings-definitions.swift`, `settings-view.swift` | Modified | Defaults, setting, model cards and file transcription |
+| `sources/native-app/models.swift`, `models-view.swift`, `native-file-transcriber.swift`, `settings-definitions.swift`, `settings-view.swift` | Modified | Defaults, setting, model cards and file transcription |
 | `sources/transcriber-cli/transcribe-command.swift` | Modified | `--model granite-speech-4.1` and `voxtral-mini` |
 | `Package.swift`, `Package.resolved`, `transcriber-app/fork/settings.json`, `scripts/fork.sh` | Modified | Dependency pin, fork setting and gate filters |
 | 9 new and 4 changed test files | Created and Modified | One suite per stage, plus updated expectations |
@@ -125,7 +125,7 @@ All sixteen decisions, with reasons, are in `scratch/decisions.md`.
 | Gate run 2, final committed state | PASS: same counts, `passed after 41.939 seconds`, `gate exit=0`, no baseline test name missing |
 | Red runs per stage | FAIL before each stage as expected, six runs in `034-work/logs/red.txt` |
 | Mutants | 32 of 32 caught |
-| `fork.sh build` | PASS: `ok ... signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, exit 0 |
+| `fork.sh build` | PASS: `ok ... signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, exit 0 |
 | Catalog anchors | PASS: `entries=267 anchors=810 violations=0` |
 | Playbook scenarios | PASS: `scenarios=267 entries=267 violations=0` |
 | Convention check | PASS: `violations=0` |

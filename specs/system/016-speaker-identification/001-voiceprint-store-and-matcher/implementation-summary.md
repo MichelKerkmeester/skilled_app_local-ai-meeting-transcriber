@@ -68,26 +68,26 @@ The 25 files of the parent `scratch/checkpoints/phase-1.files`.
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `transcriber-app/native/transcriber-native/sources/transcriber-core/speaker-voiceprint-matcher.swift` | Created | The matcher |
-| `transcriber-app/native/transcriber-native/sources/transcriber-core/speaker-identity-store.swift` | Created | The four tables and the store calls |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/speaker-print-accumulator.swift` | Created | One centroid per speaker |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/speaker-identity-capture.swift` | Created | Stores prints and assignments after a stop or an import |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-voiceprint-matcher-tests.swift` | Created | Matcher tests |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-identity-store-tests.swift` | Created | Store tests |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-print-accumulator-tests.swift` | Created | Accumulator tests |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-identity-settings-tests.swift` | Created | Settings tests |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-identity-capture-tests.swift` | Created | Capture tests |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/speaker-identity-privacy-tests.swift` | Created | Privacy tests |
-| `transcriber-app/native/transcriber-native/sources/transcriber-core/dictation-store.swift` | Modified | Five store call sites |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-recording-transcriber.swift` | Modified | Feeds the accumulator |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcription-runtime.swift` | Modified | The prints variants |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcript-formatter.swift` | Modified | The label map is visible |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-session.swift` | Modified | Carries prints out of the stop path |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-controller.swift` | Modified | Calls the capture after save |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/audio-file-import-controller.swift` | Modified | Calls the capture after import |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/models.swift` | Modified | Config fields |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift` | Modified | Three toggles |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/settings-view.swift` | Modified | Toggle placement |
+| `transcriber-app/native/sources/transcriber-core/speaker-voiceprint-matcher.swift` | Created | The matcher |
+| `transcriber-app/native/sources/transcriber-core/speaker-identity-store.swift` | Created | The four tables and the store calls |
+| `transcriber-app/native/sources/native-app/speaker-print-accumulator.swift` | Created | One centroid per speaker |
+| `transcriber-app/native/sources/native-app/speaker-identity-capture.swift` | Created | Stores prints and assignments after a stop or an import |
+| `transcriber-app/native/tests/transcriber-tests/speaker-voiceprint-matcher-tests.swift` | Created | Matcher tests |
+| `transcriber-app/native/tests/transcriber-tests/speaker-identity-store-tests.swift` | Created | Store tests |
+| `transcriber-app/native/tests/transcriber-tests/speaker-print-accumulator-tests.swift` | Created | Accumulator tests |
+| `transcriber-app/native/tests/transcriber-tests/speaker-identity-settings-tests.swift` | Created | Settings tests |
+| `transcriber-app/native/tests/transcriber-tests/speaker-identity-capture-tests.swift` | Created | Capture tests |
+| `transcriber-app/native/tests/transcriber-tests/speaker-identity-privacy-tests.swift` | Created | Privacy tests |
+| `transcriber-app/native/sources/transcriber-core/dictation-store.swift` | Modified | Five store call sites |
+| `transcriber-app/native/sources/native-app/meeting-recording-transcriber.swift` | Modified | Feeds the accumulator |
+| `transcriber-app/native/sources/native-app/transcription-runtime.swift` | Modified | The prints variants |
+| `transcriber-app/native/sources/native-app/transcript-formatter.swift` | Modified | The label map is visible |
+| `transcriber-app/native/sources/native-app/meeting-session.swift` | Modified | Carries prints out of the stop path |
+| `transcriber-app/native/sources/native-app/controller.swift` | Modified | Calls the capture after save |
+| `transcriber-app/native/sources/native-app/audio-file-import-controller.swift` | Modified | Calls the capture after import |
+| `transcriber-app/native/sources/native-app/models.swift` | Modified | Config fields |
+| `transcriber-app/native/sources/native-app/settings-definitions.swift` | Modified | Three toggles |
+| `transcriber-app/native/sources/native-app/settings-view.swift` | Modified | Toggle placement |
 | `transcriber-app/database-schema.md` | Modified | The four tables |
 | `transcriber-app/fork/README.md` | Modified | Feature row |
 | `transcriber-app/fork/features.tsv` | Modified | Feature `speaker-identification 0017` |
@@ -137,7 +137,7 @@ All result lines come from `scratch/evidence.md`.
 | 1E capture | 81 tests in 5 suites, `gate exit=0` |
 | 1F privacy, one assertion inverted | Failed, `gate exit=1`, 3 tests. Passed once restored |
 | Whole gate after phase 1 | `Test run with 981 tests in 50 suites passed`, `gate exit=0`. No baseline test name missing |
-| Build | `ok .../transcriber-fork-015/stage/Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers` |
+| Build | `ok .../transcriber-fork-015/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers` |
 | Privacy suite alone | 6 tests in 1 suite passed |
 | convention_check over the worktree `transcriber-app` | `violations=0` |
 | Checkpoint | `phase-1.patch` and `phase-1.files` (25 files) reverse-apply cleanly |

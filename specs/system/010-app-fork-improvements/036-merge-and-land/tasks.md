@@ -51,11 +51,11 @@ contextType: "general"
 - [x] T008 Write the hand-back (`scratch/merge.patch`, `scratch/merge.files.txt`). Verify: 243 files, `git apply --check` on the main tree at `a46e415` exits 0.
 - [x] T009 Land on main. Verify: `git apply` exits 0, `git diff --name-only` equals `merge.files.txt` (243 paths), and after the commits the main tree hash `76b7680` equals the merge clone's.
 - [x] T010 Commit the series with trailers. Verify: `7b4fd17` recording and `a5873c6` models (Spec 034), `4e91cfa` notes and capabilities and `105fe1a` UI polish (Spec 035), `86611c6` docs (Spec 036), Commit-Id 0000094 to 0000098.
-- [x] T011 Push the Transcriber repo. Verify: `git ls-remote origin main` prints `86611c6`, later `62dd209`.
-- [x] T012 Mirror into AI Systems (`git update-index --add --remove -z --stdin`). Verify: 243 staged paths, none outside the Transcriber folder; commit `a6d8f8e8d` (Commit-Id 0001276, no Spec trailer); its Transcriber subtree equals nested `76b7680`.
+- [x] T011 Push the Skilled Transcriber repo. Verify: `git ls-remote origin main` prints `86611c6`, later `62dd209`.
+- [x] T012 Mirror into AI Systems (`git update-index --add --remove -z --stdin`). Verify: 243 staged paths, none outside the Skilled Transcriber folder; commit `a6d8f8e8d` (Commit-Id 0001276, no Spec trailer); its Skilled Transcriber subtree equals nested `76b7680`.
 - [x] T013 Push AI Systems. Blocked at first: the pre-push route gate refused because the Skilled hub `cli-external-orchestration` has a stale manifest, which this packet did not touch. Resolved on 2026-12-11 with the operator-approved one-push route gate override. Evidence: AC-008 records `99f459709..b4a18d139 main -> main`.
-- [x] T014 Install from the main tree. Verify: the newest meeting from `transcriber-cli meetings list --limit 1` is `completed` (a live meeting is stored as `recording`), Transcriber quit through `osascript`, `fork.sh build` printed `ok`, `fork.sh install` wrote `Transcriber-2026-12-11-0809.app` and `config-backup-2026-12-11-0809.json`.
-- [x] T015 Record the install (`references/history-and-open-items.md`). Verify: Transcriber commit `62dd209` (Spec 036, Commit-Id 0000099) pushed; AI Systems commit `b4a18d139` (Commit-Id 0001277) local, subtree equals nested `588d294`.
+- [x] T014 Install from the main tree. Verify: the newest meeting from `transcriber-cli meetings list --limit 1` is `completed` (a live meeting is stored as `recording`), Skilled Transcriber quit through `osascript`, `fork.sh build` printed `ok`, `fork.sh install` wrote `Skilled Transcriber-2026-12-11-0809.app` and `config-backup-2026-12-11-0809.json`.
+- [x] T015 Record the install (`references/history-and-open-items.md`). Verify: Skilled Transcriber commit `62dd209` (Spec 036, Commit-Id 0000099) pushed; AI Systems commit `b4a18d139` (Commit-Id 0001277) local, subtree equals nested `588d294`.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -65,10 +65,10 @@ contextType: "general"
 
 - [x] T020 Gate twice on the merged tree. Verify: `W/logs/gate-1.log` and `gate-2.log` print `1954 tests in 164 suites passed`, gate exit 0. 034 alone had 1853 in 151 and 035 alone 1886 in 153 over a base of 1785 in 140, so the sum is exact.
 - [x] T021 Names of both builds present. Verify: the union of the names in 034's `gate-final-2.log` and 035's `refine/gate-final2.log` is 2486; both merged runs print `missing 0 new 0`.
-- [x] T022 Build in the merge cache. Verify: `W/logs/build.log` ends with `ok ... signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`.
+- [x] T022 Build in the merge cache. Verify: `W/logs/build.log` ends with `ok ... signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`.
 - [x] T023 Checkers. Verify: anchors `violations=1` (the `agent-terminal` line in both source clones too), playbook `violations=0`, convention sources `violations=21`, tests `violations=0`.
 - [x] T024 No em dashes. Verify: added lines of the merged diff and every commit message hold 0.
-- [x] T025 Installed app. Verify: `codesign --verify --deep --strict` passes; `scripts/status.sh` exits 0 with every line `ok`; `transcriber-cli transcribe --help` lists `granite-speech-4.1` and `voxtral-mini`; `find /Applications/Transcriber.app -name '*.metallib'` finds 0.
+- [x] T025 Installed app. Verify: `codesign --verify --deep --strict` passes; `scripts/status.sh` exits 0 with every line `ok`; `transcriber-cli transcribe --help` lists `granite-speech-4.1` and `voxtral-mini`; `find /Applications/Skilled Transcriber.app -name '*.metallib'` finds 0.
 - [S] T026 Metal Toolchain before install. Skipped: `xcodebuild -showComponent MetalToolchain` still said `uninstalled` at 08:00 after polling from about 07:28, so the install went ahead without it, as the brief allows.
 - [S] T027 Playbook scenarios on the installed app. Not run: no scenario was in this packet's scope.
 <!-- /ANCHOR:phase-3 -->
@@ -145,7 +145,7 @@ contextType: "general"
 ## Security
 
 - [x] CHK-030 [P0] No private data read. Evidence: no file under `meeting-notes/`, `config.json`, `local-settings.json` or the app data folder was opened; the recording check read only id, status and start time through `transcriber-cli`.
-- [x] CHK-031 [P0] Only owned paths staged. Evidence: the peer's untracked `specs/system/014-competitor-research/` stayed untracked; the AI Systems commits hold only Transcriber paths.
+- [x] CHK-031 [P0] Only owned paths staged. Evidence: the peer's untracked `specs/system/014-competitor-research/` stayed untracked; the AI Systems commits hold only Skilled Transcriber paths.
 <!-- /ANCHOR:security -->
 
 ---

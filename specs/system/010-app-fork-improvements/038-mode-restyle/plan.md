@@ -26,7 +26,7 @@ contextType: "general"
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the CI shard guard, the screenshot render |
 
 ### Overview
-`scratch/contrast.py` ports the app's contrast and accent derivation and computes every pair for a candidate role map. The map takes each style's named tokens, a midpoint of two neighbouring tokens where transcriber has a step the style lacks, and a minimal lift where a style value fails 4.5:1. The map lands in `design-system/styles/mapping.md`; a new suite reads it and fails on the old theme; then the theme takes the values.
+`scratch/contrast.py` ports the app's contrast and accent derivation and computes every pair for a candidate role map. The map takes each style's named tokens, a midpoint of two neighbouring tokens where Skilled Transcriber has a step the style lacks, and a minimal lift where a style value fails 4.5:1. The map lands in `design-system/styles/mapping.md`; a new suite reads it and fails on the old theme; then the theme takes the values.
 <!-- /ANCHOR:summary -->
 
 ---

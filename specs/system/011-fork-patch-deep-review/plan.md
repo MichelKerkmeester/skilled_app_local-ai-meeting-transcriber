@@ -1,5 +1,5 @@
 ---
-title: "Implementation Plan: Deep review of the shipped Transcriber fork patches 0003 to 0008"
+title: "Implementation Plan: Deep review of the shipped Skilled Transcriber fork patches 0003 to 0008"
 description: "The review run is done. This plan covers the fix phase: one P1 and the verified P2 findings, fixed inside patches 0003 to 0008 with a failing test first and saved by a restack of the authoring clone."
 trigger_phrases:
   - "fork patch deep review plan"
@@ -8,7 +8,7 @@ importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Deep review of the shipped Transcriber fork patches 0003 to 0008
+# Implementation Plan: Deep review of the shipped Skilled Transcriber fork patches 0003 to 0008
 
 <!-- SPECKIT_LEVEL: 2 -->
 
@@ -52,7 +52,7 @@ Four goals forbid parts of this phase as written today. Task T010 applies the am
 
 **A. Goal of this packet, `goal.md`.** The objective, D1, D3 and D4 describe a read-only run.
 
-- Objective, new text: `Produce one ranked, evidence-backed list of defects in the six shipped Transcriber fork patches 0003 to 0008, then fix the one P1 and the verified P2 findings that need no operator decision inside those six patches and scripts/fork.sh, each proven by a test that fails without the fix, and record every other finding as a note.`
+- Objective, new text: `Produce one ranked, evidence-backed list of defects in the six shipped Skilled Transcriber fork patches 0003 to 0008, then fix the one P1 and the verified P2 findings that need no operator decision inside those six patches and scripts/fork.sh, each proven by a test that fails without the fix, and record every other finding as a note.`
 - D1, new text: `The review run was read-only. The fix phase changes only patches 0003 to 0008 and the tree files they own, scripts/fork.sh, transcriber-app/fork/README.md, transcriber-app/fork/markers.json and two documents in references/`
 - D3, new text: `Four lineages ran five iterations each, two on LLM Gateway through cli-pi and two on Mistral Vibe through cli-mistral-vibe. The review run ran neither fork.sh nor swift test. The fix phase runs both, one fork command at a time`
 - D4, new text: `Each finding is ranked P0, P1 or P2 and carries its patch, file:line evidence and a fix proposal. By the operator's decision of 2026-12-05 the fix phase lives in this packet, starts after phase 007 of packet 010 is committed and saves its fixes into the six patches, so no patch is added`
@@ -155,19 +155,19 @@ Names and wording below are binding. Log lines and messages that are not named s
 
 - Shared seam, written first and alone: `TranscriberController.updateConfig` becomes `@discardableResult` and returns the `Bool` of `configStore.save(config)`. No caller changes. The function has 192 call sites in `Sources`, so T016 proves that claim with a build of the whole package and a check for new warnings.
 - `CustomWordDictionaryCodec.merge`: for an existing entry the result keeps `existingWord.replacement` when the import has none, which means `nil`. An empty string is an explicit replacement and still replaces the existing one, because the upstream test `preservesExplicitEmptyReplacement` pins the empty string as the way to delete a word. The threshold rule does not change.
-- `importDictionary`: when `updateConfig` returns `false` the message is `Could not save the imported dictionary to config.json. The entries stay active until Transcriber quits.`
+- `importDictionary`: when `updateConfig` returns `false` the message is `Could not save the imported dictionary to config.json. The entries stay active until Skilled Transcriber quits.`
 - Tests: `mergeKeepsTheExistingReplacement` in `CustomWordDictionaryTests`, which also asserts that an import with an empty string replaces the existing replacement, and `importReportsAFailedSave` in `DictionaryFileOperationsTests`, which makes the support folder read-only after the controller is built and restores it in a `defer`.
 
 **WS-C, CLI search, patch 0005.**
 
-- `MeetingsSearchCommand.rows`: a missing database file throws `CLIError.databaseUnavailable("No Transcriber database exists at <path>.", fix: "Check the --db path, or open Transcriber once so it creates the library.")`. The index error and every other path stay as they are.
+- `MeetingsSearchCommand.rows`: a missing database file throws `CLIError.databaseUnavailable("No Skilled Transcriber database exists at <path>.", fix: "Check the --db path, or open Skilled Transcriber once so it creates the library.")`. The index error and every other path stay as they are.
 - `ForkQueryPlanTests`: the `WHERE` and `ORDER BY` text of the folder list becomes two constants. The `EXPLAIN` statement is built from them. The test reads the store's source through `#filePath`, finds the one line that holds the `WHERE` constant, with `folder_id = f.id` as the store writes it, and expects the next line, trimmed, to equal the `ORDER BY` constant. A plain search for the `ORDER BY` text is not enough, because the store holds that text three times. The test builds the file name from `DictationStore` and the extension `swift`, so the string `DictationStore.swift` stays out of patch `0005` and the criterion of phase 003 that greps for it still prints 0. No production file changes. `DictationStore.swift` is left alone because upstream pull request 648 rewrites it, which is why phase 003 put this guard in its own file.
 - Tests: `meetingsSearchReportsAMissingDatabase` in `TranscriberCLITests`. `folderListUsesChronologicalIndex` gains the source check.
 
 **WS-D, template import, patch 0006.**
 
 - `CustomMeetingTemplateCodec.MergeResult` gains `updatedNames: [String]`, the existing names of the replaced templates in file order. Its initializer takes the new parameter with the default `[]`.
-- `importTemplates`: when names were replaced the message gains the sentence ` Replaced the prompt or icon of: <names>.` with at most five names joined by `, ` and then ` and <N> more`. When `updateConfig` returns `false` the message is `Could not save the imported templates to config.json. They stay active until Transcriber quits.`
+- `importTemplates`: when names were replaced the message gains the sentence ` Replaced the prompt or icon of: <names>.` with at most five names joined by `, ` and then ` and <N> more`. When `updateConfig` returns `false` the message is `Could not save the imported templates to config.json. They stay active until Skilled Transcriber quits.`
 - `importTemplates` returns `Task<Void, Never>?` and is `@discardableResult`. It returns `nil` and calls no completion while an import of the same controller runs. The flag is a `@MainActor` private static set of `ObjectIdentifier` in `MeetingTemplateFileOperations.swift`, cleared in a `defer`. `AppState.swift` gets no hunk.
 - Tests: `mergeReportsTheNamesItReplaced` in `CustomMeetingTemplateCodecTests`, `importNamesTheReplacedTemplates`, `secondImportWhileOneRunsIsRefused` (a third import after the first ends is accepted) and `templateImportReportsAFailedSave` in `MeetingTemplateFileOperationsTests`. `importNamesTheReplacedTemplates` covers one replaced name and six, where the message ends with `and 1 more.`
 - Existing tests of `MeetingTemplateFileOperationsTests`: each one that awaits an import unwraps the optional task first, and `importTemplatesReportsCounts` expects `Imported 1 new, updated 1, skipped 0 templates. Replaced the prompt or icon of: Weekly.` The criterion of phase 004 on that test still holds, because the message still states the three counts.
@@ -211,7 +211,7 @@ Names and wording below are binding. Log lines and messages that are not named s
 | Upstream tests `timeoutLogsAndTerminatesProcess` and `preservesExplicitEmptyReplacement` | Pin upstream behavior, named by criteria of phases 001 and 002 | unchanged | Both pass in the gate of T032 with no edit |
 | `CustomWordDictionaryCodec.merge` | Producer of the merged dictionary. Patch `0014` of phase 012 will change the same function | update | Two merge tests. Phase 012 reads its anchors again by text |
 | `MeetingsSearchCommand.rows` | Producer of the CLI search rows | update | `meetingsSearchReportsAMissingDatabase` |
-| `references/cli-capabilities.md` | Documents `meetings search` | update: the missing database error | `grep -c 'No Transcriber database' references/cli-capabilities.md` prints 1 |
+| `references/cli-capabilities.md` | Documents `meetings search` | update: the missing database error | `grep -c 'No Skilled Transcriber database' references/cli-capabilities.md` prints 1 |
 | `importTemplates` call in `MeetingTemplatesManagerView.swift:445` | Consumer, ignores the returned task | unchanged | The package builds |
 | `MeetingSummaryClient.summarize` | Producer of every summary | update | Three tests, defaults unchanged by `defaultConfigLeavesPromptsUnchanged` |
 | `transcriber-cli transcribe --summarize` | Separate path | unchanged | It never calls `MeetingSummaryClient.summarize` |
@@ -304,7 +304,7 @@ A warning count is valid only from a log that compiled the file. The final revie
 | Phase 007 of packet 010 committed with patch `0009` | Internal | Open, another session is building it | The phase cannot start |
 | Goal amendments A, B, C and D | Internal | Open | A and B block the phase. C blocks only the rename. D blocks only WS-F |
 | Swift toolchain and the fork cache | External | Green | No gate can run |
-| Network access to `github.com/Transcriber-HQ/transcriber` for `author_clone` | External | Green | The clone cannot be rebuilt |
+| Network access to `github.com/the upstream project` for `author_clone` | External | Green | The clone cannot be rebuilt |
 | `pi` on LLM Gateway and `vibe` | External | Green in the review run | Move a workstream to the other executor and record it |
 | "Apple Development" signing identity | Internal | Green | `fork.sh build` refuses with exit 2 |
 <!-- /ANCHOR:dependencies -->

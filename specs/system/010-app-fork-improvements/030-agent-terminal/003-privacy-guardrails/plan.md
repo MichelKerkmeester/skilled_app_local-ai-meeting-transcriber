@@ -35,7 +35,7 @@ Move the three guardrails into a start policy that tests can call, and a notice 
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [x] Phase 002 is committed. Verify: `git log --oneline -1 -- app/transcriber-native/sources/transcriber-native-app/agent-terminal-screen.swift` prints a commit
+- [x] Phase 002 is committed. Verify: `git log --oneline -1 -- app/native/sources/native-app/agent-terminal-screen.swift` prints a commit
 - [x] The operator's three answers are in `../decision-record.md`
 - [x] The start commit is recorded in `goal.md` section 4
 

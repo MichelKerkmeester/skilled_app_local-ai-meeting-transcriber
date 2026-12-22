@@ -35,9 +35,9 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 18** of the Transcriber app fork improvements specification. It converts the app target whose file names start with m to the sk-code conventions for headers, sections and comments. It edits the tree, which is the source since phase 014, and lands as one commit. It changes comments and blank lines only.
+This is **Phase 18** of the Skilled Transcriber app fork improvements specification. It converts the app target whose file names start with m to the sk-code conventions for headers, sections and comments. It edits the tree, which is the source since phase 014, and lands as one commit. It changes comments and blank lines only.
 
-**Scope Boundary**: The 106 files matched by `native/TranscriberNative/Sources/TranscriberNativeApp/m*.swift`, 56,562 lines. Vendored and generated files are out, by the exclusion list of phase 013. No file is renamed, created or deleted here: phase 015 renamed them already.
+**Scope Boundary**: The 106 files matched by `native/TranscriberNative/Sources/TranscriberApp/m*.swift`, 56,562 lines. Vendored and generated files are out, by the exclusion list of phase 013. No file is renamed, created or deleted here: phase 015 renamed them already.
 
 **Dependencies**:
 - Phase 013 for the conventions file, the tools and the baseline
@@ -52,7 +52,7 @@ This is **Phase 18** of the Transcriber app fork improvements specification. It 
 - No new test suite, so `TEST_FILTERS` in `scripts/fork.sh` stays as phase 013 left it
 - A review part in `specs/system/013-phase-reviews`
 
-**Swarm**: 18 workers at most, with `go` capped at 3 and `vibe` dispatched first, by the orchestrator rulings of phase 017. 0 writers on `codex`. Work units: 19 slices, one wave plus the long files. One slice per worker. `transcriber-controller.swift` is one slice on a `vibe` worker, in six runs one after another, and `models.swift` one slice in two runs. On 2026-12-07 at most 10 workers ran at once. The counts follow the independent slices of this phase, one file in exactly one slice and one slice in one worktree, with a cap of 20. No route documents a rate limit, so the first wave starts half the workers.
+**Swarm**: 18 workers at most, with `go` capped at 3 and `vibe` dispatched first, by the orchestrator rulings of phase 017. 0 writers on `codex`. Work units: 19 slices, one wave plus the long files. One slice per worker. `controller.swift` is one slice on a `vibe` worker, in six runs one after another, and `models.swift` one slice in two runs. On 2026-12-07 at most 10 workers ran at once. The counts follow the independent slices of this phase, one file in exactly one slice and one slice in one worktree, with a cap of 20. No route documents a rate limit, so the first wave starts half the workers.
 
 **Upstream overlap**: Every later upstream change to these files meets converted comments. On 2026-12-06 upstream `main` had changed 201 Swift files that the tree also holds, 178 of which the fork had not touched before the conversion.
 
@@ -129,7 +129,7 @@ Source paths are relative to the system folder. `$S` is `transcriber-app/native/
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `native/TranscriberNative/Sources/TranscriberNativeApp/m*.swift` | Modify | 106 files: header, comment form and hygiene, dividers from 200 lines |
+| `native/TranscriberNative/Sources/TranscriberApp/m*.swift` | Modify | 106 files: header, comment form and hygiene, dividers from 200 lines |
 | `transcriber-app/fork/README.md` | Modify | One line in the change table |
 | `references/history-and-open-items.md` | Modify | One dated timeline line |
 <!-- /ANCHOR:scope -->

@@ -26,7 +26,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "5562E1EE-0AAE-4166-9D8B-0EF03B7B9AD5"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Transcriber Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-05T11:31:24Z"
       locatorKind: "transcript_path"
       version: 1
@@ -54,7 +54,7 @@ _memory:
 
 ### Closure in the recC lane (2026-12-18)
 
-Code, tests, gate list and feature records are at HEAD: `autoRecordGracePeriod = 600` and the 90 second start prompt sit at `app/transcriber-native/sources/transcriber-native-app/scheduled-meeting-notification-policy.swift:50-51,84-139`, `lateAutoRecordEvents` at `:105-119`, the two controller sites pass `autoRecordGracePeriod` at `app/transcriber-native/sources/transcriber-native-app/transcriber-controller.swift:5230,5250` and `markLateAutoRecordEventsHandled` is called at `:5204`, `grep -c 'autoRecordGracePeriod'` on the controller prints 2 and `grep -ci chime` prints 0 on the policy, controller and notification-test files, the suites are listed at `scripts/fork.sh:80,106,107,111`, the feature record is `app/fork/features.tsv:8` and `app/fork/README.md:56`. The patch file `transcriber-app/fork/patches/0007-late-calendar-auto-record.patch` and its README row were retired on purpose by `014-fork-model-switch` (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`), the rest of the repin tooling by `076-retire-upstream-repin`, and the paths moved by 015, 074 and 078. The parent phase map records Done, a475be8 (`specs/system/010-app-fork-improvements/spec.md:234`).
+Code, tests, gate list and feature records are at HEAD: `autoRecordGracePeriod = 600` and the 90 second start prompt sit at `app/native/sources/native-app/scheduled-meeting-notification-policy.swift:50-51,84-139`, `lateAutoRecordEvents` at `:105-119`, the two controller sites pass `autoRecordGracePeriod` at `app/native/sources/native-app/controller.swift:5230,5250` and `markLateAutoRecordEventsHandled` is called at `:5204`, `grep -c 'autoRecordGracePeriod'` on the controller prints 2 and `grep -ci chime` prints 0 on the policy, controller and notification-test files, the suites are listed at `scripts/fork.sh:80,106,107,111`, the feature record is `app/fork/features.tsv:8` and `app/fork/README.md:56`. The patch file `transcriber-app/fork/patches/0007-late-calendar-auto-record.patch` and its README row were retired on purpose by `014-fork-model-switch` (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`), the rest of the repin tooling by `076-retire-upstream-repin`, and the paths moved by 015, 074 and 078. The parent phase map records Done, a475be8 (`specs/system/010-app-fork-improvements/spec.md:234`).
 
 Operator items left unticked:
 
@@ -79,8 +79,8 @@ Calendar auto-record now acts on an event that started up to ten minutes ago, wh
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `$S/TranscriberNativeApp/ScheduledMeetingNotificationPolicy.swift` | Modified | `autoRecordGracePeriod` of 600 seconds, a `gracePeriod` parameter on `autoRecordCandidates` that defaults to 90, the end-date bound and the helper `lateAutoRecordEvents` |
-| `$S/TranscriberNativeApp/TranscriberController.swift` | Modified | The candidate filter and the second check pass the auto-record window. One statement in the recording branch adds the keys of `lateAutoRecordEvents` to the handled set. The conflict notice call is untouched |
+| `$S/TranscriberApp/ScheduledMeetingNotificationPolicy.swift` | Modified | `autoRecordGracePeriod` of 600 seconds, a `gracePeriod` parameter on `autoRecordCandidates` that defaults to 90, the end-date bound and the helper `lateAutoRecordEvents` |
+| `$S/TranscriberApp/TranscriberController.swift` | Modified | The candidate filter and the second check pass the auto-record window. One statement in the recording branch adds the keys of `lateAutoRecordEvents` to the handled set. The conflict notice call is untouched |
 | `$T/MeetingNotificationControllerTests.swift` | Modified | Nine tests |
 | `scripts/fork.sh` | Modified | Three suites added to `TEST_FILTERS` |
 | `transcriber-app/fork/README.md` | Modified | Patch row and `7 patch(es)` in the status example |
@@ -124,7 +124,7 @@ The build ran after the gates and staged the app. Install point B is not part of
 | Warnings in the changed source files | 0 for the policy, 9 for `TranscriberController.swift`, the count at the pin |
 | `bash -n scripts/fork.sh && shellcheck scripts/fork.sh` | No output, exit 0 |
 | Patch checks | `git apply --reverse --check` exit 0, 0 hits for `chime` without case, 0 hits for `REQ-` or `specs/personal`, `grep -c autoRecordGracePeriod` on the controller prints 2 |
-| `bash scripts/fork.sh build` | Exit 0, last line `ok    .../stage/Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings` |
+| `bash scripts/fork.sh build` | Exit 0, last line `ok    .../stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings` |
 | Strict validation of this folder | See the last row of the report that closed this pass |
 <!-- /ANCHOR:verification -->
 

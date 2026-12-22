@@ -15,7 +15,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 ## Foundation and conversion
 
 - [x] CHK-001 The round-three inventory search ran on the q095 clone at `5a5d227e` and seeded the B1 guard allowlist with today's offenders. Met: `native-dropdown-guard-tests.swift`, done-check leg 5.
-- [x] CHK-002 B1 added the Menu panel v2 core: mark column, radio and checkbox groups, back row, value on a row, type-to-select, the full keyboard table, the AppKit menu accessibility bridge and the floating `TranscriberMenuPanelWindow` host. Met: `MenuPanelV2Tests`, `transcriber-menu-panel.swift`, done-check leg 4.
+- [x] CHK-002 B1 added the Menu panel v2 core: mark column, radio and checkbox groups, back row, value on a row, type-to-select, the full keyboard table, the AppKit menu accessibility bridge and the floating `TranscriberMenuPanelWindow` host. Met: `MenuPanelV2Tests`, `menu-panel.swift`, done-check leg 4.
 - [x] CHK-003 B2 added `TranscriberPopUpButton`, `TranscriberMenuButton` and the `transcriberMenuButton` modifier, with index selection and chosen-row-over-trigger placement. Met: `MenuPanelTriggerTests`, done-check leg 4.
 - [x] CHK-004 B3 moved context menus to the floating host at the pointer with the item outline and showMenu action. Met: `MenuContextV2Tests`, done-check leg 4.
 - [x] CHK-005 B4 replaced the status item `NSMenu` with the custom status panel in sentence case and pages. Met: `StatusPanelMenuTests`, done-check leg 4.
@@ -109,7 +109,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [x] CHK-150 [P1] New shared components live in `app/transcriber-native/sources/transcriber-native-app/`
+- [x] CHK-150 [P1] New shared components live in `app/native/sources/native-app/`
 - [x] CHK-151 [P1] Packet docs, scripts, scratch logs and design rounds live in the packet folder
 <!-- /ANCHOR:file-org -->
 

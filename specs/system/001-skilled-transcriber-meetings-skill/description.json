@@ -1,8 +1,8 @@
 {
-  "specFolder": "system/001-transcriber-meetings-skill",
-  "description": "Transcriber Meetings system and operator skill",
+  "specFolder": "system/001-skilled-transcriber-meetings-skill",
+  "description": "Skilled Transcriber Meetings system and operator skill",
   "keywords": [
-    "transcriber",
+    "Skilled Transcriber",
     "meetings",
     "system",
     "operator",
@@ -13,7 +13,7 @@
   "folderSlug": "transcriber-meetings-skill",
   "parentChain": [
     "personal",
-    "transcriber"
+    "Skilled Transcriber"
   ],
   "memorySequence": 0,
   "memoryNameHistory": [],

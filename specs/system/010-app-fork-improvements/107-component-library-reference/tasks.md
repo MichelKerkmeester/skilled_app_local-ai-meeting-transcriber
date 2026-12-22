@@ -26,7 +26,7 @@ contextType: "implementation"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is `specs/system/context/component-libraries/`, `DS` is `app/design-system/` and `T` is `app/transcriber-native/tests/transcriber-tests/`.
+`C` is `specs/system/context/component-libraries/`, `DS` is `app/design-system/` and `T` is `app/native/tests/transcriber-tests/`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -55,7 +55,7 @@ contextType: "implementation"
 - [x] T015 Write the manifest guard tests in report mode (`T/design-system-manifest-tests.swift`). Verify: `DESIGN-SYSTEM-MANIFEST parity` and `unlisted` lines print and the suite passes.
 - [x] T016 Register both suites (`scripts/fork.sh`). Verify: `DesignTokenExportTests` and `DesignSystemManifestTests` sit in `TEST_FILTERS`.
 - [x] T017 Write the template and the Badge entry (`DS/component-entry-template.md`, `DS/README.md`). Verify: the template holds the five headings and `#### Badge` has all five.
-- [x] T018 [P] Add the HTML entry with the Badge specimen (`DS/transcriber-design-system.html`). Verify: ids `component-manifest` and `badge` exist, and a headless browser capture shows the specimen with no console error.
+- [x] T018 [P] Add the HTML entry with the Badge specimen (`DS/design-system.html`). Verify: ids `component-manifest` and `badge` exist, and a headless browser capture shows the specimen with no console error.
 - [x] T019 [P] Describe the contract in the catalog, changelog and architecture. Verify: checkers keep their baselines.
 <!-- /ANCHOR:phase-2 -->
 

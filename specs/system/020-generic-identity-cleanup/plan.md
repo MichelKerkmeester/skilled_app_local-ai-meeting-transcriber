@@ -21,7 +21,7 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Python 3.9+, Bash, JavaScript, Markdown, JSON |
-| **Framework** | Transcriber skill scripts and docs |
+| **Framework** | Skilled Transcriber skill scripts and docs |
 | **Storage** | Git-ignored `local-settings.json` for local folder names |
 | **Testing** | `unittest`, `status.sh`, resummarize list/validate, typed doc validators, strict packet validation |
 

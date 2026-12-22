@@ -1,8 +1,8 @@
 ---
 title: "Feature Specification: Phase 58: transcriber-cli-ui-inspection"
-description: "A debug-gated transcriber-cli ui command group that has the running Transcriber picture, describe and drive its own windows, so an agent checks the real app without computer-use tools or a window picker prompt."
+description: "A debug-gated transcriber-cli ui command group that has the running Skilled Transcriber picture, describe and drive its own windows, so an agent checks the real app without computer-use tools or a window picker prompt."
 trigger_phrases:
-  - "transcriber cli ui inspection"
+  - "Skilled Transcriber cli ui inspection"
 importance_tier: "normal"
 contextType: "general"
 ---
@@ -34,7 +34,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: a new `ui` command group in `transcriber-cli`, its request and reply types in `TranscriberCore`, the in-app server started from the app delegate, tests, the fork registries, both catalogs and playbooks, the CLI reference, READMEs, the user guide and both changelogs. Nothing is committed, pushed or installed, and Transcriber is not quit or launched.
+**Scope Boundary**: a new `ui` command group in `transcriber-cli`, its request and reply types in `TranscriberCore`, the in-app server started from the app delegate, tests, the fork registries, both catalogs and playbooks, the CLI reference, READMEs, the user guide and both changelogs. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `d81a564`.
@@ -47,7 +47,7 @@ contextType: "general"
 ## 2. PROBLEM AND PURPOSE
 
 ### Problem Statement
-Agents checked the real Transcriber window with macOS computer-use tools. An unsigned helper that captures the screen makes macOS ask "unknown is requesting to bypass the window picker", and harness renders do not show the live state.
+Agents checked the real Skilled Transcriber window with macOS computer-use tools. An unsigned helper that captures the screen makes macOS ask "unknown is requesting to bypass the window picker", and harness renders do not show the live state.
 
 ### Purpose
 Let the installed app, which already holds the Screen Recording and Accessibility grants, draw, read and drive its own windows on request from `transcriber-cli`, off by default and with no network listener.
@@ -76,7 +76,7 @@ anchors: violations=41   playbook: violations=0   convention: violations=0
 
 ### Out of Scope
 - A Settings toggle: the defaults key avoids touching the Settings screens other designers own.
-- A live run against the installed app: launching Transcriber is barred by the brief.
+- A live run against the installed app: launching Skilled Transcriber is barred by the brief.
 <!-- /ANCHOR:scope -->
 
 ---
@@ -120,7 +120,7 @@ anchors: violations=41   playbook: violations=0   convention: violations=0
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Risk | Two Transcriber apps run (installed and a dev lane) | Both answer one request | `--app` targets a bundle id; replies use an exclusive rename so the first wins; an app that is off waits half a second |
+| Risk | Two Skilled Transcriber apps run (installed and a dev lane) | Both answer one request | `--app` targets a bundle id; replies use an exclusive rename so the first wins; an app that is off waits half a second |
 | Risk | Any local process can post a request | It could drive the app or write a PNG | Off by default; reply files only in a `transcriber-ui-` folder; snapshots refuse existing files without `--force` |
 | Risk | Not run against the installed app | A live difference from the in-process tests | The playbook scenario MUE-270 and IMP-005 cover the live run |
 <!-- /ANCHOR:risks -->

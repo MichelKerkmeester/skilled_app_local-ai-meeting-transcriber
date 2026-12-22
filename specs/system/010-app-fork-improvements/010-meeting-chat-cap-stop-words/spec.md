@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 10** of the Transcriber app fork improvements specification. It covers the stop-word half of the meeting chat research item and ships as one fork patch. The excerpt cap half was dropped by the operator's decision of 2026-12-05, which `decision-record.md` holds as ADR-001. The folder and the patch keep their names, which still say cap.
+This is **Phase 10** of the Skilled Transcriber app fork improvements specification. It covers the stop-word half of the meeting chat research item and ships as one fork patch. The excerpt cap half was dropped by the operator's decision of 2026-12-05, which `decision-record.md` holds as ADR-001. The folder and the patch keep their names, which still say cap.
 
 **Scope Boundary**: The question tokens in `MeetingChatRetrieval.swift` and the stop-word table in `InsightsWordAnalyzer.swift`. The selection loop, the coverage flag, the 12,000 byte limit and `MeetingChatClient.swift` stay untouched.
 
@@ -81,9 +81,9 @@ Chat filters the function words of the question's own language, and an English q
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ grep -c 12_000 transcriber-app/native/TranscriberNative/Sources/TranscriberCore/MeetingChatRetrieval.swift transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingChatClient.swift
+$ grep -c 12_000 transcriber-app/native/TranscriberNative/Sources/TranscriberCore/MeetingChatRetrieval.swift transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingChatClient.swift
 transcriber-app/native/TranscriberNative/Sources/TranscriberCore/MeetingChatRetrieval.swift:1
-transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingChatClient.swift:2
+transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingChatClient.swift:2
 $ sed -n 32p transcriber-app/native/TranscriberNative/Sources/TranscriberCore/MeetingChatRetrieval.swift | cut -c1-110
                 let stopWords: Set<String> = ["what", "when", "where", "who", "how", "did", "do", "we", "i", "
 $ grep -c '\.dutch' transcriber-app/native/TranscriberNative/Sources/TranscriberCore/InsightsWordAnalyzer.swift

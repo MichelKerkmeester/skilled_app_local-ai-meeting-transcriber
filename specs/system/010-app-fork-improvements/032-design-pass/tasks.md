@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`R` is the design clone `/private/tmp/transcriber-ui-people/repo`. `W` is the work folder `/private/tmp/transcriber-032`, which holds the snapshot `pre/tree.tar`, the logs and the patches applied. Both were lost in the reboot of 2026-12-10. `Z` is the durable recovery folder `~/transcriber-recovery/032z`, which holds the rebuilt trees, the recovered tools, the renders and the logs of the zoom proofs.
+`R` is the design clone `/private/tmp/transcriber-ui-people/repo`. `W` is the work folder `/private/tmp/Skilled Transcriber-032`, which holds the snapshot `pre/tree.tar`, the logs and the patches applied. Both were lost in the reboot of 2026-12-10. `Z` is the durable recovery folder `~/transcriber-recovery/032z`, which holds the rebuilt trees, the recovered tools, the renders and the logs of the zoom proofs.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -54,8 +54,8 @@ contextType: "general"
 ### Zoom (reopened 2026-12-10)
 
 - [x] T015 Design the rem mechanism (`Z/rem-design.md`, recovered from the design worker's transcript). Verify: ADR-002 records it and its four weaker forms.
-- [x] T016 Build the zoom foundation tests first (`transcriber-zoom.swift`, `transcriber-theme.swift`, `app-delegate.swift`). Verify: the new suites failed first, then 72 tests passed, and all three mutants were killed.
-- [x] T017 Convert the 14 file groups and cap the sheets that outgrow a laptop screen (`transcriber-app/native/transcriber-native/sources/transcriber-native-app/`). Verify: `Z/bin/rem_unwrap_check.py` leaves only intended edits per file.
+- [x] T016 Build the zoom foundation tests first (`zoom.swift`, `theme.swift`, `app-delegate.swift`). Verify: the new suites failed first, then 72 tests passed, and all three mutants were killed.
+- [x] T017 Convert the 14 file groups and cap the sheets that outgrow a laptop screen (`transcriber-app/native/sources/native-app/`). Verify: `Z/bin/rem_unwrap_check.py` leaves only intended edits per file.
 - [x] T018 Apply the approved People UI patch, then convert the deferred speaker files (`people-view.swift`, `person-voice-detail-view.swift`, `meeting-speaker-assignment-view.swift` and two more). Verify: the replayed patch `Z/people2.patch` has 554 lines and 4 files, +313 and -62, as recorded, and `speaker-surface-state-tests.swift` equals the main tree.
 - [x] T019 Write the zoom docs and bookkeeping (`app-shell/zoom.md` in the catalog and the playbook, `USER-GUIDE.md`, `features.tsv`, `markers.json`, `fork-delta.txt`, the design system, one timeline row). Verify: the playbook checker prints `violations=0`.
 - [x] T020 Add the five non-global zoom suites to `TEST_FILTERS` (`scripts/fork.sh`). Verify: the gate prints 130 suites, and `bash -n` and shellcheck exit 0.
@@ -160,7 +160,7 @@ A blocked task stays `[B]` with its reason, and the packet does not close.
 ## Security
 
 - [x] CHK-030 [P0] No meeting content, `config.json`, `local-settings.json` or app data folder was read or changed. Evidence: `scratch/032.files` lists only source, doc and reference files.
-- [x] CHK-031 [P0] Nothing was installed and Transcriber was not started or quit. Evidence: only `fork.sh build` ran, which stages to the cache.
+- [x] CHK-031 [P0] Nothing was installed and Skilled Transcriber was not started or quit. Evidence: only `fork.sh build` ran, which stages to the cache.
 <!-- /ANCHOR:security -->
 
 ---

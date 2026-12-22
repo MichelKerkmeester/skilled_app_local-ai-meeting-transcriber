@@ -17,7 +17,7 @@ This is the operator-facing runbook for Wednesday 2026-12-16. Work the items in 
 
 1. First, do CHK-093 of `specs/system/010-app-fork-improvements/075-sk-code-alignment`: add Swift support to the comment checker and the `/local-skilled-alignment` command. Open questions first: Q1 to Q6. Worker: DeepSeek. Work in an sk-git worktree of the Skilled repo, never in the shared tree. Closing alignment: run `/local-skilled-alignment` report-only from the repository root on the landed Skilled commits (CHK-090), and CHK-093 plus CHK-091 are what make later alignment runs cover Swift.
 
-2. Then run the history privacy scan and record the decision in `specs/system/010-app-fork-improvements/080-public-history-privacy-scan`. Open questions first: Q1 to Q9. Worker: DeepSeek for scanning, blocklist handling, triage and report; the operator decides option (a), (b) or (c), with option (c) recommended. The blocklist is built at run time from `/Applications/Transcriber.app/Contents/MacOS/transcriber-cli` into temporary files outside the repository and never written to a tracked file. Report only counts, commit ids, categories and role placeholders, never raw names, titles, emails or secrets. Closing alignment: CHK-092 `/local-skilled-alignment` report-only after this packet's commits land.
+2. Then run the history privacy scan and record the decision in `specs/system/010-app-fork-improvements/080-public-history-privacy-scan`. Open questions first: Q1 to Q9. Worker: DeepSeek for scanning, blocklist handling, triage and report; the operator decides option (a), (b) or (c), with option (c) recommended. The blocklist is built at run time from `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli` into temporary files outside the repository and never written to a tracked file. Report only counts, commit ids, categories and role placeholders, never raw names, titles, emails or secrets. Closing alignment: CHK-092 `/local-skilled-alignment` report-only after this packet's commits land.
 
 3. Then land the ready patches. The next-meeting patch is `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scratch/next-meeting.patch`; rebase it onto current main and run its gate first. The token tiers patch is `specs/system/010-app-fork-improvements/061-component-library/001-token-tiers/scratch/token-tiers.patch`; rebase-check it and run its gate first. Open questions first: none (059 has none; the token tiers question is answered). Worker: DeepSeek. Closing alignment: run `/local-skilled-alignment` report-only from the repository root after each patch lands and record the report path.
 
@@ -56,7 +56,7 @@ The operator chose on 2026-12-14 to drive this queue as one autonomous graph loo
 - **Landing:** each verified item lands in full: commit, push the public repo, AI Systems mirror and push, and a hidden install after the no-recording check.
 - **Done for an item:** its build, both gates, strict packet validation and its closing `/local-skilled-alignment` run all pass.
 - **Session handovers:** start the orchestrator under `skilled-loop`, so a handover can hop. At the nudge: save continuity on this parent, write the handoff note naming `/deep:loop :auto --spec-folder=specs/system/010-app-fork-improvements` and every running worker, stop or unwatch background tasks, then prepare. The receiver resumes the recorded loop with no redraft. Test one hop first, and fall back to compaction if hopping still fails.
-- **Folder rename:** `AI Systems/Transcriber Meeting Transcriptions` becomes `AI Systems/Skilled Transcriber` after 078 tier 1, as one AI Systems commit, while no session or worker runs inside it (078 Q5). It is a one-way step, so the loop stops for the go-ahead.
+- **Folder rename:** `AI Systems/Skilled Transcriber Meeting Transcriptions` becomes `AI Systems/Skilled Transcriber` after 078 tier 1, as one AI Systems commit, while no session or worker runs inside it (078 Q5). It is a one-way step, so the loop stops for the go-ahead.
 
 ## Standing rules
 
@@ -64,7 +64,7 @@ Hidden installs: after any install relaunch the app hidden in the background wit
 
 No recording check: before every install check through `transcriber-cli` that nothing is recording; if a recording is live, skip the install and record it as deferred.
 
-AI Systems mirror: every landed commit is mirrored to the AI Systems repo `AI Systems/Transcriber Meeting Transcriptions` under its own policy; never rewrite its history without a separate AI Systems decision.
+AI Systems mirror: every landed commit is mirrored to the AI Systems repo `AI Systems/Skilled Transcriber Meeting Transcriptions` under its own policy; never rewrite its history without a separate AI Systems decision.
 
 Patch-only versions: move versions by one patch step only, raising the third segment and resetting the fourth, and do not invent a minor or major bump inside a landing.
 

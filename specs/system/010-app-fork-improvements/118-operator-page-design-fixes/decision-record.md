@@ -15,8 +15,8 @@ _memory:
     next_safe_action: "Operator reviews the decisions in the running app"
     blockers: []
     key_files:
-      - "app/transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-bar.swift"
-      - "app/transcriber-native/sources/transcriber-core/speaker-identity-store.swift"
+      - "app/native/sources/native-app/design-system/organisms/action-bar.swift"
+      - "app/native/sources/transcriber-core/speaker-identity-store.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "n118-2026-12-20"

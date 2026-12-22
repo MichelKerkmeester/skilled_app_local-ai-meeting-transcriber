@@ -69,7 +69,7 @@ def main() -> int:
 
     def file_of(name: str) -> str:
         component = by_gallery.get(name)
-        return f"`app/transcriber-native/sources/transcriber-native-app/{component['file']}`" if component and component.get("file") else ""
+        return f"`app/native/sources/native-app/{component['file']}`" if component and component.get("file") else ""
 
     tiers: dict[int, list[str]] = {1: [], 2: []}
     for name in sorted(names):

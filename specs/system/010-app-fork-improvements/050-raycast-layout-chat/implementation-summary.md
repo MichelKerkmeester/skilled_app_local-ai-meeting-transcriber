@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The transcriber Chat page takes the Raycast numbers: no page title, a 48 point top bar with crumb, history, New chat and the Chat and Terminal switch, and a composer bottom line in the action bar style with Skills and model dropdowns and Send with a Command-Return key cap, handed back as a patch on 40385e5, and closed on 2026-12-18 in the recB lane as superseded by 070-chat-popover-redesign, which replaced the Chat page with a separate chat window."
+description: "The Skilled Transcriber Chat page takes the Raycast numbers: no page title, a 48 point top bar with crumb, history, New chat and the Chat and Terminal switch, and a composer bottom line in the action bar style with Skills and model dropdowns and Send with a Command-Return key cap, handed back as a patch on 40385e5, and closed on 2026-12-18 in the recB lane as superseded by 070-chat-popover-redesign, which replaced the Chat page with a separate chat window."
 trigger_phrases:
   - "raycast layout chat implementation summary"
 importance_tier: "normal"
@@ -14,10 +14,10 @@ _memory:
     next_safe_action: "Operator runs the chat window manual and VoiceOver checks (070, 091, 092)"
     blockers: []
     key_files:
-      - "transcriber-app/native/transcriber-native/sources/transcriber-native-app/meeting-chat-view.swift"
-      - "transcriber-app/native/transcriber-native/sources/transcriber-native-app/chat-terminal-page.swift"
-      - "transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-keyed-segments.swift"
-      - "transcriber-app/native/transcriber-native/sources/transcriber-native-app/chat-index-layout.swift"
+      - "transcriber-app/native/sources/native-app/meeting-chat-view.swift"
+      - "transcriber-app/native/sources/native-app/chat-terminal-page.swift"
+      - "transcriber-app/native/sources/native-app/transcriber-keyed-segments.swift"
+      - "transcriber-app/native/sources/native-app/chat-index-layout.swift"
     completion_pct: 95
     open_questions: []
     answered_questions: []
@@ -96,7 +96,7 @@ Built by hand in the clone, no worker agents, then a second pass for the design 
 | Check | Result |
 |-------|--------|
 | Gate, twice | `Test run with 2099 tests in 194 suites passed` in gates 3 and 4 (gates 1 and 2 failed only the dictionary relay load flakes, green alone; baseline 2089 in 194 at `40385e5`; +10 new tests) |
-| `fork.sh build` | `ok ... signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
+| `fork.sh build` | `ok ... signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` |
 | Checkers | anchors 42 (sorted findings equal `40385e5`), playbook 0, convention 21 and 0 |
 | Render | `wrote 114 pictures` (base 108); against the `40385e5` render: changed 01c, 04c, 19, 20; new 19b to 19g; 23 differs only in the free disk text, not copied |
 | Patch | `git apply --check` on a clean `40385e5` exits 0 |

@@ -45,8 +45,8 @@ This is **Phase 002** of the Design review wave phase parent `115-design-review-
 
 **Dependencies:**
 - `../011-component-library-and-search-highlight/spec.md` for the shared design-system search highlight and TranscriberMatchCount, the chart role tokens (grid, axis label, crosshair, series, five-step sequential scale) and the shared component fixes.
-- `app/transcriber-native/sources/transcriber-native-app/insights-view.swift`, `insights-share-view.swift`, `transcriber-segmented-control.swift`, `transcriber-list-row.swift`, `transcriber-notice.swift`, `transcriber-card.swift`, `transcriber-action-bar.swift` and the design-system manifest at this head.
-- `app/transcriber-native/sources/transcriber-core/storage-models.swift` and `dictation-store.swift` for `InsightsSnapshot`, `InsightsRange`, `InsightsDailyActivity`, `InsightsUsage` and meeting template fields.
+- `app/native/sources/native-app/insights-view.swift`, `insights-share-view.swift`, `segmented-control.swift`, `list-row.swift`, `notice.swift`, `card.swift`, `action-bar.swift` and the design-system manifest at this head.
+- `app/native/sources/transcriber-core/storage-models.swift` and `dictation-store.swift` for `InsightsSnapshot`, `InsightsRange`, `InsightsDailyActivity`, `InsightsUsage` and meeting template fields.
 - `bklit-chart-research.md` for chart geometry, chart roles and every motion value quoted in requirements REQ-012 to REQ-016.
 
 **Sources:** the four approved boards in `mockups/project/` and `mockups/DESIGN-NOTES.md`, the operator picks page `proposals/astra-2026-12-19/operator-picks.md`, `bklit-chart-research.md`, the current screenshots `app/assets/screenshots/screens/dark/21-insights.png` and `21-insights-full.png`, and the design system in `app/design-system/`.
@@ -74,15 +74,15 @@ Rebuild Insights on the approved boards: one shared page header that names the o
 Read at head `bb70798c` in this clone:
 
 ```text
-$ rg -n 'private var range|Text\("Share"\)|ActivityHeatmap\(' app/transcriber-native/sources/transcriber-native-app/insights-view.swift
+$ rg -n 'private var range|Text\("Share"\)|ActivityHeatmap\(' app/native/sources/native-app/insights-view.swift
 17:    @State private var range: InsightsRange = .ninetyDays
 194:            Label { Text("Share") } icon: { TranscriberIcon(.export, size: TranscriberTheme.glyphMedium) }
 264:            ActivityHeatmap(activity: data.dailyActivity, metric: metric, now: data.generatedAt)
 
-$ rg -n 'insightsReturnTab == .dictations' app/transcriber-native/sources/transcriber-native-app/app-state.swift
+$ rg -n 'insightsReturnTab == .dictations' app/native/sources/native-app/app-state.swift
 424:        insightsReturnTab == .dictations ? "Back to Dictations" : "Back to Meetings"
 
-$ rg -n -i 'chart|sparkline|heatmap|sequential' app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift
+$ rg -n -i 'chart|sparkline|heatmap|sequential' app/native/sources/native-app/design-system/tokens/theme.swift
 # no output
 
 $ python3 - <<'PY'
@@ -95,7 +95,7 @@ PY
 components=59 roles=37
 has_chart_roles=False
 
-$ rg -c '@Test' app/transcriber-native/tests/transcriber-tests/insights-tests.swift
+$ rg -c '@Test' app/native/tests/transcriber-tests/insights-tests.swift
 46
 
 $ ls proposals/astra-2026-12-19/insights/png
@@ -136,24 +136,24 @@ These facts ground the requirements: the page defaults to 90 days while all four
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `app/transcriber-native/sources/transcriber-native-app/insights-view.swift` | Modify | Shared page header, Overview period strip, chart and heatmap panels, breakdown rows, word chips, first-dictation notice, narrow layout and action bar |
-| `app/transcriber-native/sources/transcriber-native-app/insights-share-view.swift` | Modify | Local Save image PNG of aggregate figures only, remove the share sheet actions and `NSSharingServicePicker` |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-bar-chart.swift` | Create | Shared `TranscriberBarChart` organism, chart geometry, hover, tooltip, reveal and morph behaviour |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-calendar-heatmap.swift` | Create | Shared `TranscriberCalendarHeatmap` organism with numbered cells, sequential scale, focus count and month paging |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stat-strip.swift` | Create | Shared `TranscriberStatStrip` tier 1 molecule for the period and lifetime totals row |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` | Modify | Consume 011 chart roles, add chart motion roles and component metrics with reduced-motion mapping |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-list-row.swift` | Modify | Add the meter accessory and keep search highlight slots on the shared row |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-bar.swift` | Modify | Add the optional leading glyph with the detail line for the privacy note |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-pane-header.swift` | Modify | Shared breadcrumb header variant showing the origin list and Insights |
-| `app/transcriber-native/sources/transcriber-core/storage-models.swift`, `dictation-store.swift` | Modify | Meeting type usage, first-dictation destination and day, and agreed saved-dictation session counts |
-| `app/transcriber-native/sources/transcriber-native-app/app-state.swift`, `transcriber-controller.swift`, `dashboard-root-view.swift` | Modify | Origin route and crumb, Copy summary, Ask, Actions panel and local Save image wiring |
-| `app/transcriber-native/tests/transcriber-tests/insights-bklit-chart-tests.swift` | Create | `InsightsBklitChartTests` suite covering the chart, heatmap, counting, motion and first-dictation rules |
-| `app/transcriber-native/tests/transcriber-tests/insights-tests.swift`, `screenshot-reference-render-tests.swift` | Modify | Updated snapshot and count tests plus the four board-sized render states |
+| `app/native/sources/native-app/insights-view.swift` | Modify | Shared page header, Overview period strip, chart and heatmap panels, breakdown rows, word chips, first-dictation notice, narrow layout and action bar |
+| `app/native/sources/native-app/insights-share-view.swift` | Modify | Local Save image PNG of aggregate figures only, remove the share sheet actions and `NSSharingServicePicker` |
+| `app/native/sources/native-app/design-system/organisms/bar-chart.swift` | Create | Shared `TranscriberBarChart` organism, chart geometry, hover, tooltip, reveal and morph behaviour |
+| `app/native/sources/native-app/design-system/organisms/calendar-heatmap.swift` | Create | Shared `TranscriberCalendarHeatmap` organism with numbered cells, sequential scale, focus count and month paging |
+| `app/native/sources/native-app/design-system/molecules/stat-strip.swift` | Create | Shared `TranscriberStatStrip` tier 1 molecule for the period and lifetime totals row |
+| `app/native/sources/native-app/design-system/tokens/theme.swift` | Modify | Consume 011 chart roles, add chart motion roles and component metrics with reduced-motion mapping |
+| `app/native/sources/native-app/design-system/molecules/list-row.swift` | Modify | Add the meter accessory and keep search highlight slots on the shared row |
+| `app/native/sources/native-app/design-system/organisms/action-bar.swift` | Modify | Add the optional leading glyph with the detail line for the privacy note |
+| `app/native/sources/native-app/design-system/molecules/pane-header.swift` | Modify | Shared breadcrumb header variant showing the origin list and Insights |
+| `app/native/sources/transcriber-core/storage-models.swift`, `dictation-store.swift` | Modify | Meeting type usage, first-dictation destination and day, and agreed saved-dictation session counts |
+| `app/native/sources/native-app/app-state.swift`, `controller.swift`, `dashboard-root-view.swift` | Modify | Origin route and crumb, Copy summary, Ask, Actions panel and local Save image wiring |
+| `app/native/tests/transcriber-tests/insights-bklit-chart-tests.swift` | Create | `InsightsBklitChartTests` suite covering the chart, heatmap, counting, motion and first-dictation rules |
+| `app/native/tests/transcriber-tests/insights-tests.swift`, `screenshot-reference-render-tests.swift` | Modify | Updated snapshot and count tests plus the four board-sized render states |
 | `scripts/fork.sh` | Modify | Add `InsightsBklitChartTests` to `TEST_FILTERS` |
-| `app/design-system/tokens/tokens.json`, `components.json`, `README.md`, `transcriber-design-system.html`, `DESIGN.md`, `components/bar-chart/README.md`, `components/calendar-heatmap/README.md`, `components/stat-strip/README.md`, `components/action-bar/README.md`, `components/list-row/README.md`, `components/pane-header/README.md` | Modify/Create | Chart roles and motion tokens, new component entries, five-heading README entries, HTML anchors, component folder pages and touched `DESIGN.md` sections |
+| `app/design-system/tokens/tokens.json`, `components.json`, `README.md`, `design-system.html`, `DESIGN.md`, `components/bar-chart/README.md`, `components/calendar-heatmap/README.md`, `components/stat-strip/README.md`, `components/action-bar/README.md`, `components/list-row/README.md`, `components/pane-header/README.md` | Modify/Create | Chart roles and motion tokens, new component entries, five-heading README entries, HTML anchors, component folder pages and touched `DESIGN.md` sections |
 | `app/feature-catalog/search-and-insights/insights.md`, `insights-share.md`, `word-analytics.md`, `insights-word-analysis.md` | Modify | Aligned feature behavior and copy |
 | `app/manual-testing-playbook/search-and-insights/insights.md`, `insights-share.md`, `word-analytics.md`, `insights-word-analysis.md` | Modify | Aligned manual scenarios |
-| `app/changelog/v0.1.1.0.md`, `app/changelog/README.md`, `app/ARCHITECTURE.md`, `app/transcriber-native/sources/transcriber-native-app/README.md` | Modify | Changelog, architecture and source README entries |
+| `app/changelog/v0.1.1.0.md`, `app/changelog/README.md`, `app/ARCHITECTURE.md`, `app/native/sources/native-app/README.md` | Modify | Changelog, architecture and source README entries |
 | `app/assets/screenshots/screens/dark/`, `index.md`, `contact-sheet.html` | Modify/Create | Re-taken Insights renders at approved sizes and updated indexes |
 | `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` | Modify | Four 002 board ledger rows for Wide, FirstView, FirstDictation and Narrow with source and render hashes, exact viewports, render paths, bound code SHA, Pass decisions and mapped requirements (parent CC-13) |
 <!-- /ANCHOR:scope -->
@@ -183,10 +183,10 @@ These facts ground the requirements: the page defaults to 90 days while all four
 | REQ-014 | Data and range changes morph values in place over 500 ms with the y domain tweening and never replay the reveal. Old y labels fade out and new ones cascade in. Totals and centre numbers roll to the new value with `contentTransition(.numericText())`. |
 | REQ-015 | Chart loading shows a skeleton with a diagonal shimmer, then the reveal. With `accessibilityReduceMotion` on, reveals become zero or a short fade, bars snap, morphs become a short fade or snap and springs are skipped. The motion roles carry this mapping. |
 | REQ-016 | Chart roles live in the design system tokens: grid, axis label, crosshair, series and a five-step sequential scale. 011 lands those roles first and 002 consumes them by name, never as raw values. 002 adds the chart motion roles (durations, cubic-bezier curve, stagger, springs, morph, shimmer, reduced-motion mapping) and component metrics as theme tokens in `TranscriberChartMotion` and the theme, exports them to `app/design-system/tokens/tokens.json` with `DesignTokenExportTests`, uses the app type scale with tabular digits, and never imports a bklit colour. |
-| REQ-017 | Every new or changed shared component is registered in `app/design-system/components.json`, gets a five-heading README entry, a component page at `app/design-system/components/<name>/README.md` (operator amendment A1) and an anchor in `app/design-system/transcriber-design-system.html`, and its touched sections in `app/design-system/DESIGN.md` are updated. New shared components are Bar chart (`TranscriberBarChart`), Calendar heatmap (`TranscriberCalendarHeatmap`) and Stat strip (`TranscriberStatStrip`). List row gains the meter accessory and Action bar gains the leading glyph detail slot. Each entry names its open-source reference (Untitled UI first, then shadcn/ui, Radix or React Aria). Components follow the atom, molecule and organism tiers with one shared component per pattern and no page-local copies. Stat strip is a tier 1 molecule at `app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-stat-strip.swift`, while Bar chart and Calendar heatmap are tier 2 organisms in `design-system/organisms/`. Shared helpers that draw no component of their own, such as the chip flow layout and the date formatter, live outside the component tier folders and the manifest. |
-| REQ-018 | `InsightsBklitChartTests` in `app/transcriber-native/tests/transcriber-tests/insights-bklit-chart-tests.swift` covers `headerShowsOriginAndReturns`, `periodControls`, `periodTotals`, `dailyBarsStaggerToReveal`, `heatmapSweepsAndShowsFocusCount`, `reducedMotionSnapsBarsAndSkipsSprings`, `rangeMorphKeepsDomainAndRollsNumbers`, `sessionCountsAgreeAcrossOverviewAndApps`, `meetingTypesGroupUnclassified`, `firstDictationShowsDestinationAndNotice`, `narrowLayoutKeepsFourTotals` and `saveImageExcludesPrivateContent`. It is registered in `scripts/fork.sh` `TEST_FILTERS` and the existing `InsightsTests` suite keeps passing. The fork build prints its ok line and two full gate runs pass with zero failures, equal counts and at or above 3194 tests. |
+| REQ-017 | Every new or changed shared component is registered in `app/design-system/components.json`, gets a five-heading README entry, a component page at `app/design-system/components/<name>/README.md` (operator amendment A1) and an anchor in `app/design-system/design-system.html`, and its touched sections in `app/design-system/DESIGN.md` are updated. New shared components are Bar chart (`TranscriberBarChart`), Calendar heatmap (`TranscriberCalendarHeatmap`) and Stat strip (`TranscriberStatStrip`). List row gains the meter accessory and Action bar gains the leading glyph detail slot. Each entry names its open-source reference (Untitled UI first, then shadcn/ui, Radix or React Aria). Components follow the atom, molecule and organism tiers with one shared component per pattern and no page-local copies. Stat strip is a tier 1 molecule at `app/native/sources/native-app/design-system/molecules/stat-strip.swift`, while Bar chart and Calendar heatmap are tier 2 organisms in `design-system/organisms/`. Shared helpers that draw no component of their own, such as the chip flow layout and the date formatter, live outside the component tier folders and the manifest. |
+| REQ-018 | `InsightsBklitChartTests` in `app/native/tests/transcriber-tests/insights-bklit-chart-tests.swift` covers `headerShowsOriginAndReturns`, `periodControls`, `periodTotals`, `dailyBarsStaggerToReveal`, `heatmapSweepsAndShowsFocusCount`, `reducedMotionSnapsBarsAndSkipsSprings`, `rangeMorphKeepsDomainAndRollsNumbers`, `sessionCountsAgreeAcrossOverviewAndApps`, `meetingTypesGroupUnclassified`, `firstDictationShowsDestinationAndNotice`, `narrowLayoutKeepsFourTotals` and `saveImageExcludesPrivateContent`. It is registered in `scripts/fork.sh` `TEST_FILTERS` and the existing `InsightsTests` suite keeps passing. The fork build prints its ok line and two full gate runs pass with zero failures, equal counts and at or above 3194 tests. |
 | REQ-019 | Insights is re-rendered at the approved board sizes: Wide 1440 by 1200, FirstView 1440 by 900, FirstDictation 1440 by 900 and Narrow 740 by 900, plus the existing `21-insights` and `21-insights-full` states. The renders are indexed and the packet's `scripts/check_set.py` passes with plain `python3`. A side-by-side check against each of the four approved boards is recorded with the render paths and the result in `scratch/board-check.md` and in the four 002 rows of `../board-ledger.json`. |
-| REQ-020 | Touch docs are aligned: `app/feature-catalog/search-and-insights/insights.md`, `insights-share.md`, `word-analytics.md` and `insights-word-analysis.md`, the same four under `app/manual-testing-playbook/search-and-insights/`, `app/changelog/v0.1.1.0.md`, `app/changelog/README.md`, `app/ARCHITECTURE.md` and `app/transcriber-native/sources/transcriber-native-app/README.md`. Feature catalog anchors, playbook scenarios, convention checker and README image checker stay at their captured baselines. |
+| REQ-020 | Touch docs are aligned: `app/feature-catalog/search-and-insights/insights.md`, `insights-share.md`, `word-analytics.md` and `insights-word-analysis.md`, the same four under `app/manual-testing-playbook/search-and-insights/`, `app/changelog/v0.1.1.0.md`, `app/changelog/README.md`, `app/ARCHITECTURE.md` and `app/native/sources/native-app/README.md`. Feature catalog anchors, playbook scenarios, convention checker and README image checker stay at their captured baselines. |
 | REQ-021 | Charts, heatmap cells, totals, breakdown rows and header controls keep keyboard focus order, accessibility labels and values, non-hue cues (number and text labels, never colour alone), period-change VoiceOver announcements and reduced motion. Existing keyboard, focus, IME, undo and selection behaviour stays. |
 | REQ-022 | Every menu, picker or dropdown goes through `TranscriberActionPanel`, never a native `NSMenu`, `NSPopUpButton`, SwiftUI `Menu`, `.pickerStyle(.menu)`, `.contextMenu` or `.popover`. Design-system tokens only with the convention ratchet never raised, dark only, everything stays on this Mac, invented fixtures only with no real names or email addresses. No em dashes and no semicolons in prose or copy. Code comments explain the durable why only and never name packet, task, requirement or acceptance ids. |
 | REQ-023 | Insights shows no search results and the parent ledger in section 5.1 lists zero search highlight call sites for 002. The page adds no private highlight or tint helper. Any future search match uses the 011 shared search highlight and `TranscriberMatchCount`. |
@@ -296,7 +296,7 @@ Open questions for the operator: none blocking. The operator may change any defa
 - **Board ledger**: `../board-ledger.json` under the phase parent, populated by the build lane with the four 002 rows
 - **Child 011**: `../011-component-library-and-search-highlight/spec.md` for the shared highlight and chart roles
 - **Chart reference**: `/Users/michelkerkmeester/transcriber-recovery/proposals/astra-2026-12-19/bklit-chart-research.md`
-- **Design system**: `app/design-system/README.md`, `components.json`, `tokens/tokens.json`, `transcriber-design-system.html` and `DESIGN.md`
+- **Design system**: `app/design-system/README.md`, `components.json`, `tokens/tokens.json`, `design-system.html` and `DESIGN.md`
 - **Current renders**: `app/assets/screenshots/screens/dark/21-insights.png` and `21-insights-full.png`
 - **Model packets**: `specs/system/010-app-fork-improvements/112-merged-meetings-browser/` and `110-design-system-conformance/`
 - **Graph metadata**: `graph-metadata.json`

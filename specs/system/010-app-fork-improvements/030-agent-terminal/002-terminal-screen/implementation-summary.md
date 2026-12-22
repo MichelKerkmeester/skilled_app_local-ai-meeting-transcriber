@@ -12,7 +12,7 @@ _memory:
     last_updated_by: "t030-lane"
     recent_action: "Closed the phase records"
     next_safe_action: "Run the operator manual check"
-    packet_purpose: "Purpose: Terminal mode of the Chat page (now the Terminal face of the separate chat window) opens a login shell in the prepared folder, so one command starts any of the three agents with the Transcriber skill already linked."
+    packet_purpose: "Purpose: Terminal mode of the Chat page (now the Terminal face of the separate chat window) opens a login shell in the prepared folder, so one command starts any of the three agents with the Skilled Transcriber skill already linked."
     blockers:
       - "Manual check in the running app deferred to the operator"
     key_files:
@@ -26,7 +26,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "4f3cb37d-6792-43db-9db8-c4088f251047"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Transcriber Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-09T22:11:38Z"
       locatorKind: "transcript_path"
       version: 1
@@ -72,7 +72,7 @@ A launch plan decides the shell (`$SHELL`, else `/bin/zsh`, with `-l -i`), the f
 | `agent-terminal-launch-plan.swift`, `agent-terminal-folder-preparer.swift`, `agent-terminal-view.swift`, `agent-terminal-screen.swift` | Created | The plan, the preparer, the session with its SwiftUI host and the screen |
 | `agent-terminal-launch-plan-tests.swift`, `agent-terminal-folder-preparer-tests.swift` | Created | 8 and 5 tests |
 | `chat-terminal-page.swift`, `chat-page-mode-tests.swift` | Created | The mode, the Chat page that hosts the switch and 3 tests (amendment) |
-| `app-state.swift`, `dashboard-root-view.swift`, `transcriber-controller.swift` | Modified | The `chatPageMode` property, the Chat route that shows the page and the two chat entry points |
+| `app-state.swift`, `dashboard-root-view.swift`, `controller.swift` | Modified | The `chatPageMode` property, the Chat route that shows the page and the two chat entry points |
 | `models.swift` | Modified | Config keys `agent_terminal_folder` and `agent_terminal_skill_folder`, empty by default |
 | `Package.swift`, `Package.resolved`, `NOTICE` | Modified | SwiftTerm `exact: "1.99.6"`, its two transitive packages and its MIT notice |
 | `scripts/fork.sh` | Modified | Three suites in the gate list, and `TRANSCRIBER_TRUST_PACKAGE_PLUGINS=1` for the build |
@@ -87,7 +87,7 @@ A launch plan decides the shell (`$SHELL`, else `/bin/zsh`, with `-l -i`), the f
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Tests first. Each new suite failed to build before its code existed, then passed, and each behavior test failed on a one-line mutant that was reverted (`scratch/runs.txt`). The amendment followed the same order: the docs were amended before any code, and `ChatPageModeTests` failed to build before `ChatPageMode` existed. The gate and the staged build ran with Transcriber open, under `nice -n 19`. The plan and the preparer are plain values so the tests reach every decision. Only the drawn terminal is left to the manual check.
+Tests first. Each new suite failed to build before its code existed, then passed, and each behavior test failed on a one-line mutant that was reverted (`scratch/runs.txt`). The amendment followed the same order: the docs were amended before any code, and `ChatPageModeTests` failed to build before `ChatPageMode` existed. The gate and the staged build ran with Skilled Transcriber open, under `nice -n 19`. The plan and the preparer are plain values so the tests reach every decision. Only the drawn terminal is left to the manual check.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -98,7 +98,7 @@ Tests first. Each new suite failed to build before its code existed, then passed
 | Decision | Why |
 |----------|-----|
 | Pin SwiftTerm v1.99.6, not v1.99.5 | The operator approved the dependency on 2026-12-09 with this change. Tag commit 2ac12e98 is the revision `Package.resolved` records |
-| The folder is a config key with a Choose button, not an entry of `transcriber-settings-definitions.swift` | Those settings are choice lists that voice control discovers by itself, and a free path does not fit them |
+| The folder is a config key with a Choose button, not an entry of `settings-definitions.swift` | Those settings are choice lists that voice control discovers by itself, and a free path does not fit them |
 | A second config key holds the skill folder | An installed app has no repository to find the skill from, and the preparer needs it to link |
 | The session owns the terminal view, not the SwiftUI view | The dashboard builds a fresh screen on each tab switch, which would otherwise end the shell |
 | `fork.sh build` sets `TRANSCRIBER_TRUST_PACKAGE_PLUGINS=1` | xcodebuild refuses SwiftTerm's build plugin otherwise. It trusts every package plugin of the build. The plugin runs git read-only and writes two Swift files |

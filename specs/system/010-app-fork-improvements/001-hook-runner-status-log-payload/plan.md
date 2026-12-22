@@ -22,7 +22,7 @@ contextType: "general"
 |--------|-------|
 | **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `transcriber-app/native/TranscriberNative`, bash for `scripts/fork.sh` |
 | **Framework** | Foundation `Process`, `Pipe` and `DispatchSemaphore`. No SwiftUI |
-| **Storage** | Two log files in the Transcriber support directory: `meeting-hook.log` and `meeting-hook.log.1` |
+| **Storage** | Two log files in the Skilled Transcriber support directory: `meeting-hook.log` and `meeting-hook.log.1` |
 | **Testing** | Swift Testing suites in `TranscriberTests`, run with `swift test --filter 'MeetingHookRunnerTests|MeetingHookIntegrationTests'` |
 
 ### Overview
@@ -155,7 +155,7 @@ The one command is `gate 'MeetingHookRunnerTests|MeetingHookIntegrationTests'`. 
 |-----------|-------|-------|
 | Unit | Exit status, signal reason, rotation boundary, payload fields and title absence in `MeetingHookRunnerTests` | Swift Testing |
 | Integration | Dispatcher wiring in `MeetingHookIntegrationTests` | Swift Testing |
-| Manual | One test recording after install point A, then the hook log | Transcriber and the hook log |
+| Manual | One test recording after install point A, then the hook log | Skilled Transcriber and the hook log |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -166,9 +166,9 @@ The one command is `gate 'MeetingHookRunnerTests|MeetingHookIntegrationTests'`. 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Swift toolchain and `swift test` | External | Green | No test can run and the phase stops |
-| Network access to `github.com/Transcriber-HQ/transcriber` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
+| Network access to `github.com/the upstream project` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
-| Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
 | `scripts/file_new_meeting.py` | Internal | Green | A payload it rejects stops the filing hook |
 <!-- /ANCHOR:dependencies -->
 
@@ -178,7 +178,7 @@ The one command is `gate 'MeetingHookRunnerTests|MeetingHookIntegrationTests'`. 
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: The filing hook logs `unsupported event` or a hook run logs a status that differs from the script's real exit status.
-- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0003-harden-meeting-hook-runner.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. Phase 005 also changes `TranscriberController.swift`. Its hunks do not overlap this patch, so it applies without this one, but save it again in the authoring clone so its blob ids stay current.
+- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0003-harden-meeting-hook-runner.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Skilled Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. Phase 005 also changes `TranscriberController.swift`. Its hunks do not overlap this patch, so it applies without this one, but save it again in the authoring clone so its blob ids stay current.
 <!-- /ANCHOR:rollback -->
 
 ---

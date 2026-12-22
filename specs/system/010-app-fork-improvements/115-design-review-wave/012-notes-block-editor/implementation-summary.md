@@ -64,7 +64,7 @@ The always-editable notes block editor was built in place on branch `bd-012` aft
 
 ### Notes editor engine and Markdown model
 
-- `app/transcriber-native/sources/transcriber-native-app/notes-block-editor.swift:105` defines `NotesBlockEditorController` over one `NSTextView` with `NSTextLayoutManager` and `NSTextContentStorage` at `:147` to `:157`, block and inline styling at `:310` and `:391`, shared search highlights at `:455`, block frame measurement at `:1134`, one-step block edits at `:911` and `:933`, IME deferral at `:825`, and accessibility at `:1117` to `:1129`.
+- `app/native/sources/native-app/notes-block-editor.swift:105` defines `NotesBlockEditorController` over one `NSTextView` with `NSTextLayoutManager` and `NSTextContentStorage` at `:147` to `:157`, block and inline styling at `:310` and `:391`, shared search highlights at `:455`, block frame measurement at `:1134`, one-step block edits at `:911` and `:933`, IME deferral at `:825`, and accessibility at `:1117` to `:1129`.
 - `notes-block-editor.swift:1620` defines `NotesBlockEditor` with the toolbar, overlay decorations, drag and grouped task views. `:1195` defines `NotesBlockEditorSession` for panels, drag state, autosave status, suggestions and slash actions.
 - `notes-block-document.swift:792` defines the pure `NotesBlockDocument`, with `NotesBlock` at `:588`, `NotesTaskMetadata` at `:410`, `NotesOwnerGroup` at `:778`, `NotesTaskProgress` at `:757` and `NotesTextColor` at `:1444`. Unmodeled constructs keep their exact source slices.
 - `notes-block-interactions.swift:9` defines `NotesBlockInteractions` for moves, cross-owner drops, Move to, task toggles, chip edits, duplicate, delete, block anchors, block conversions, colors, marks and links. `:249` defines `NotesBlockMotion` with Reduce Motion branches.
@@ -72,13 +72,13 @@ The always-editable notes block editor was built in place on branch `bd-012` aft
 
 ### Design system components
 
-- `app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-notes-editor-metrics.swift:9` defines `NotesEditorMetrics` with all board geometry.
-- `design-system/organisms/transcriber-notes-toolbar.swift:156` defines `NotesToolbarModel` and `:232` `TranscriberNotesToolbar` with the full and compact `More formatting` rows.
-- `design-system/organisms/transcriber-selection-bubble.swift:67` defines `SelectionBubbleModel` and `:82` `TranscriberSelectionBubble` with block type, marks, Ask and the four skills.
-- `design-system/molecules/transcriber-block-handle.swift:27` defines `TranscriberBlockHandle` with insert and grip controls.
-- `design-system/molecules/transcriber-page-actions.swift:43` defines `TranscriberPageActions`.
-- `design-system/organisms/transcriber-action-panel.swift` was extended with two-column `columnSections`, `TranscriberBlockActionMenu` at `:864` and `TranscriberSlashInserterModel` for the block action menu, Turn into and Color subpages, More types and the slash inserter.
-- `design-system/molecules/transcriber-action-item-row.swift:12` and `:59` add editable chip styles, fixed owner, due and timestamp chips, checked styling and the due label helper. `design-system/organisms/transcriber-action-bar.swift` adds the saved status and key cap treatment at 38 points. `design-system/atoms/transcriber-time-link.swift` adds the player seek role.
+- `app/native/sources/native-app/design-system/tokens/notes-editor-metrics.swift:9` defines `NotesEditorMetrics` with all board geometry.
+- `design-system/organisms/notes-toolbar.swift:156` defines `NotesToolbarModel` and `:232` `TranscriberNotesToolbar` with the full and compact `More formatting` rows.
+- `design-system/organisms/selection-bubble.swift:67` defines `SelectionBubbleModel` and `:82` `TranscriberSelectionBubble` with block type, marks, Ask and the four skills.
+- `design-system/molecules/block-handle.swift:27` defines `TranscriberBlockHandle` with insert and grip controls.
+- `design-system/molecules/page-actions.swift:43` defines `TranscriberPageActions`.
+- `design-system/organisms/action-panel.swift` was extended with two-column `columnSections`, `TranscriberBlockActionMenu` at `:864` and `TranscriberSlashInserterModel` for the block action menu, Turn into and Color subpages, More types and the slash inserter.
+- `design-system/molecules/action-item-row.swift:12` and `:59` add editable chip styles, fixed owner, due and timestamp chips, checked styling and the due label helper. `design-system/organisms/action-bar.swift` adds the saved status and key cap treatment at 38 points. `design-system/atoms/time-link.swift` adds the player seek role.
 
 ### Meeting page, transcript and meetings list wiring
 
@@ -90,8 +90,8 @@ The always-editable notes block editor was built in place on branch `bd-012` aft
 
 ### Tests, renders and evidence
 
-- `app/transcriber-native/tests/transcriber-tests/notes-block-editor-tests.swift` declares `@Suite("Notes block editor")` with 36 named tests from `clickAnywhereStartsEditing` to `markedTextSurvivesBlockStyling`. `notes-markdown-corpus-tests.swift` declares `@Suite("Notes Markdown corpus")`. `notes-block-editor-spike-tests.swift` declares `@Suite("Notes block editor spike")`. `scripts/fork.sh` registers all three suites.
-- `app/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` registers the nine approved-size shots `04p` to `04x`, the four new component galleries and the fixture variants.
+- `app/native/tests/transcriber-tests/notes-block-editor-tests.swift` declares `@Suite("Notes block editor")` with 36 named tests from `clickAnywhereStartsEditing` to `markedTextSurvivesBlockStyling`. `notes-markdown-corpus-tests.swift` declares `@Suite("Notes Markdown corpus")`. `notes-block-editor-spike-tests.swift` declares `@Suite("Notes block editor spike")`. `scripts/fork.sh` registers all three suites.
+- `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` registers the nine approved-size shots `04p` to `04x`, the four new component galleries and the fixture variants.
 - `scratch/build.log` records build exit 0 under head 0249be22. `scratch/gate1.log` and `scratch/gate2.log` both pass 3305 tests in 301 suites. `scratch/render.log` records 293 pictures and render exit 0. `scratch/checkers.log` records catalog violations 1, playbook 0, convention 0 and README images PASS. `scratch/side-by-side.md` records Pass for all nine boards. `../board-ledger.json` carries the nine complete 012 rows bound to code commit 0249be22.
 
 <!-- /ANCHOR:what-built -->

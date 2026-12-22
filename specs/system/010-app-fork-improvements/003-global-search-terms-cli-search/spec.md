@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 3** of the Transcriber app fork improvements specification. It covers research items 3, 11 and 12 and ships as one fork patch.
+This is **Phase 3** of the Skilled Transcriber app fork improvements specification. It covers research items 3, 11 and 12 and ships as one fork patch.
 
 **Scope Boundary**: `GlobalSearchIndex.swift`, `GlobalSearchService.swift`, the meetings command in `TranscriberCLI.swift` and one new test file. `DictationStore.swift` is read and not changed.
 
@@ -72,7 +72,7 @@ A multi-word query finds every document that holds all its words, in the app and
 ### Research Claims Checked
 - Item 3, confirmed as behavior. Lines 226 and 285 bind `"` + query + `"`. The doc comment at line 244 calls it `Bounded, literal phrase search`, so the phrase match is upstream's stated design and this phase changes it on purpose. A quoted query keeps the phrase match.
 - Item 11, confirmed with a corrected anchor. The research names `TranscriberCLI/HistoryCommand.swift`. The meetings command lives in `TranscriberCLI/TranscriberCLI.swift:462-503`. `history sample --query` at `HistoryCommand.swift:24` already filters a time interval by topic, which is a sampler and not a search.
-- Item 11, confirmed risk. `GlobalSearchIndex.init` opens the database with `SQLITE_OPEN_READWRITE` at line 47 and `searchSnapshot` installs schema at line 260. The system rule forbids a database write while Transcriber runs, so the CLI path must open read-only and install nothing.
+- Item 11, confirmed risk. `GlobalSearchIndex.init` opens the database with `SQLITE_OPEN_READWRITE` at line 47 and `searchSnapshot` installs schema at line 260. The system rule forbids a database write while Skilled Transcriber runs, so the CLI path must open read-only and install nothing.
 - Item 12, REFUTED. The research says the folder list orders by `julianday(start_time)` and defeats the existing index. `DictationStore.swift:414-417` creates the expression index `idx_meetings_folder_chronological` on exactly `(folder_id, julianday(start_time) DESC, id DESC)`. `EXPLAIN QUERY PLAN` on an in-memory copy of the schema, run on 2026-12-05 with SQLite 3.54.0, printed `SEARCH meetings USING INDEX idx_meetings_folder_chronological (folder_id=?)`. The lines the research cites, 415-417, are that index. The Measured Behavior block holds the run.
 <!-- /ANCHOR:problem -->
 
@@ -146,7 +146,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement |
 |----|-------------|
 | REQ-004 | `transcriber-cli meetings search <query> [--limit <n>] [--from <ISO8601>] [--until <ISO8601>]` returns the standard envelope with the id, title, date and excerpt of each hit, newest first within the title tier. |
-| REQ-005 | When the search index tables are missing, the command fails with an error whose `fix` says to open Transcriber once so the app builds the index. It does not build the index itself. |
+| REQ-005 | When the search index tables are missing, the command fails with an error whose `fix` says to open Skilled Transcriber once so the app builds the index. It does not build the index itself. |
 | REQ-006 | The `spec` payload lists `meetings search` and `references/cli-capabilities.md` documents it. |
 | REQ-007 | The title tier of `GlobalSearchService` works when the query's words are not adjacent: a title that holds every term ranks first. The excerpt of an index hit comes from the FTS `snippet` function and needs no change. The private `excerpt` helper serves screen history only, which still matches a phrase, and stays as it is. |
 | REQ-008 | A test fails when the folder meeting list stops using `idx_meetings_folder_chronological`. `DictationStore.swift` has no hunk in the patch. |
@@ -171,7 +171,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | The app builds and refreshes the search index | The CLI reports the missing-index error on a database the app never opened | The error's fix text tells the user to open Transcriber once |
+| Dependency | The app builds and refreshes the search index | The CLI reports the missing-index error on a database the app never opened | The error's fix text tells the user to open Skilled Transcriber once |
 | Risk | Term search in `historyIDs` would contradict the chat history tool, which tells the model its query is a literal phrase and filters chat hits on it (`ChatLibraryTools.swift:65,224-232`) | Med | `historyIDs` keeps its literal phrase bind. Test `historyIDsKeepLiteralPhrase` guards it and the chat suites run after the tree gate |
 | Risk | The plan guard copies the folder SQL into the test and can drift from the store | Low | The test builds the schema through `DictationStore` itself and states in a comment which query it mirrors |
 <!-- /ANCHOR:risks -->

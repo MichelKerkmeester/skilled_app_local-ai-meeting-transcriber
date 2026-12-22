@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The 034 recording and models build and the 035 UI build are merged in a scratch clone, gated twice, built, landed on main in the Transcriber repo and mirrored into AI Systems, and installed with a backup."
+description: "The 034 recording and models build and the 035 UI build are merged in a scratch clone, gated twice, built, landed on main in the Skilled Transcriber repo and mirrored into AI Systems, and installed with a backup."
 trigger_phrases:
   - "merge and land implementation summary"
 importance_tier: "normal"

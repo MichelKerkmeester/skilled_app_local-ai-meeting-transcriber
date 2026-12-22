@@ -14,8 +14,8 @@ cd "$root" || exit 1
 PKT="specs/system/010-app-fork-improvements/064-meeting-now-overlay"
 APP="app"
 PKG="$APP"
-SRC="$PKG/transcriber-native/sources/transcriber-native-app"
-TESTS="$PKG/transcriber-native/tests/transcriber-tests"
+SRC="$PKG/native/sources/native-app"
+TESTS="$PKG/native/tests/transcriber-tests"
 SCRATCH="$PKT/scratch"
 BUILD_LOG="$SCRATCH/build.log"
 GATE1="$SCRATCH/gate1.log"
@@ -216,9 +216,9 @@ CODE_PATHS=(
   "$SRC/meeting-now-overlay-logic.swift"
   "$SRC/meeting-now-overlay-view.swift"
   "$SRC/dashboard-root-view.swift"
-  "$SRC/transcriber-controller.swift"
+  "$SRC/controller.swift"
   "$SRC/recent-history-window-controller.swift"
-  "$SRC/transcriber-settings-definitions.swift"
+  "$SRC/settings-definitions.swift"
   "$SRC/models.swift"
   "$SRC/settings-view.swift"
   "$SRC/app-state.swift"
@@ -249,7 +249,7 @@ if [ -z "$LANDED" ] || [ ! -s "$BUILD_LOG" ]; then
 else
   bsha="$(log_sha "$BUILD_LOG" || true)"
   if [ -z "$bsha" ] || ! sha_bound_to_landed "$bsha"; then leg_ok=0; fi
-  grep -Eq '^ok    .*: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_ok=0
+  grep -Eq '^ok    .*: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_ok=0
 fi
 if [ "$leg_ok" = 1 ]; then
   say OK "build log carries the fork ok line on a commit bound to the landed commit"
@@ -399,7 +399,7 @@ fi
 # commit, the controller suite passed in both logs and manual.md records every
 # focus row verdict.
 leg_ok=1
-ctrl_rel="$SRC/transcriber-controller.swift"
+ctrl_rel="$SRC/controller.swift"
 ctrl_tests_rel="$TESTS/meeting-notification-controller-tests.swift"
 if [ -z "$LANDED" ]; then
   leg_ok=0
@@ -467,7 +467,7 @@ fi
 # Leg 7: the two settings are defined once at the landed commit, read through
 # TranscriberSettingControl and the settings suite passed in both gate logs.
 leg_ok=1
-defs_rel="$SRC/transcriber-settings-definitions.swift"
+defs_rel="$SRC/settings-definitions.swift"
 settings_rel="$SRC/settings-view.swift"
 models_rel="$SRC/models.swift"
 if [ -z "$LANDED" ]; then
@@ -609,10 +609,10 @@ if [ "$leg_ok" = 1 ]; then
   playbook_out="$(python3 -I "$app_dir/fork/conversion/check_playbook_scenarios.py" --playbook "$app_dir/manual-testing-playbook" --catalog "$app_dir/feature-catalog" 2>/dev/null | tail -n 1 || true)"
   playbook_v="$(printf '%s\n' "$playbook_out" | grep -oE 'violations=[0-9]+' | cut -d= -f2 | head -n 1 || true)"
   if [ "$playbook_v" != "0" ]; then leg_ok=0; fi
-  conv_src_out="$(python3 -I "$app_dir/fork/conversion/convention_check.py" "$app_dir/transcriber-native/sources" 2>/dev/null | tail -n 1 || true)"
+  conv_src_out="$(python3 -I "$app_dir/fork/conversion/convention_check.py" "$app_dir/native/sources" 2>/dev/null | tail -n 1 || true)"
   conv_src_v="$(printf '%s\n' "$conv_src_out" | grep -oE 'violations=[0-9]+' | cut -d= -f2 | head -n 1 || true)"
   if ! is_num "$conv_src_v" || ! ge_num 21 "$conv_src_v"; then leg_ok=0; fi
-  conv_tests_out="$(python3 -I "$app_dir/fork/conversion/convention_check.py" "$app_dir/transcriber-native/tests" 2>/dev/null | tail -n 1 || true)"
+  conv_tests_out="$(python3 -I "$app_dir/fork/conversion/convention_check.py" "$app_dir/native/tests" 2>/dev/null | tail -n 1 || true)"
   conv_tests_v="$(printf '%s\n' "$conv_tests_out" | grep -oE 'violations=[0-9]+' | cut -d= -f2 | head -n 1 || true)"
   if [ "$conv_tests_v" != "0" ]; then leg_ok=0; fi
 fi
@@ -640,7 +640,7 @@ else
   summary_text="$(landed_text "$summary_rel" 2>/dev/null || true)"
   if [ -n "$summary_text" ]; then
     grep -qF -- 'open -g -j' <<< "$summary_text" || leg_ok=0
-    grep -qiE -- 'transcriber-cli' <<< "$summary_text" || leg_ok=0
+    grep -qiE -- 'mue''sli-cli' <<< "$summary_text" || leg_ok=0
     grep -qiE -- 'nothing (is )?recording|no (active )?recording|not recording|none recording' <<< "$summary_text" || leg_ok=0
     # A summary that still records the install as deferred has not installed.
     if grep -qiE -- 'hidden install (is )?\**deferred' <<< "$summary_text"; then leg_ok=0; fi

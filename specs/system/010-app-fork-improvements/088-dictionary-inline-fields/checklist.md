@@ -27,7 +27,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 ## Design system
 
 - [x] CHK-010 The shared component uses theme roles and `rem` only. Met: no raw color in either shared file and the role map unchanged, checked by done-check leg 4.
-- [x] CHK-011 The design system documents the Editable Table with tokens, states and usage. Met: `README.md` Editable tables, `transcriber-design-system.html` `#editable-table` and the `mapping.md` ledger row.
+- [x] CHK-011 The design system documents the Editable Table with tokens, states and usage. Met: `README.md` Editable tables, `design-system.html` `#editable-table` and the `mapping.md` ledger row.
 
 ## Docs and renders
 

@@ -51,7 +51,7 @@ _memory:
 
 The six shipped fork patches now carry the fixes of their deep review. The review found one P1 and 32 P2 findings. The fix phase repaired F-001 and the verified P2 findings test first. A short second review then found one more P1 in the new build gate and it is fixed too. Nothing is committed, staged or installed.
 
-### Fix phase of the Transcriber fork patches 0003 to 0008
+### Fix phase of the Skilled Transcriber fork patches 0003 to 0008
 
 Seven workstreams were written by `cli-pi` on the gateway and by `cli-mistral-vibe` in the authoring clone and folded into the patch that owns each line. The hook runner kills the hook's process group on a timeout, bounds the stderr drain to 1 second and writes the payload without SIGPIPE. A late calendar auto-record is marked handled once. A dictionary import keeps an existing replacement and a failed save says so. A missing `transcriber-cli` database names the path and the fix. A template import states which names it replaced and refuses a second import while one runs. A capped summary ends with one notice line. `scripts/fork.sh` gained four gates and a marker file. The 0007 patch was renamed.
 
@@ -116,7 +116,7 @@ Dispatches: `cli-pi` on `deepseek-v4.1-flash-1017` at max for the larger edits a
 | Restack | PASS: 10 commits, 9 patch files, 0001, 0002 and 0009 byte-identical to the ledger, `tree-ok` twice |
 | Whole list from the tree | PASS: `Test run with 562 tests in 24 suites passed after 1.624 seconds`, `gate exit=0`, new warnings 0 |
 | `fork.sh` harness | PASS: five `ok` lines, `grep -vc '^ok'` prints 0. `bash -n` and `shellcheck` print nothing |
-| `bash scripts/fork.sh build` | PASS: 176 seconds, then 12 seconds after the review fix. Last line `ok ... signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers` |
+| `bash scripts/fork.sh build` | PASS: 176 seconds, then 12 seconds after the review fix. Last line `ok ... signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers` |
 | Short deep review | PASS after the second round: P0 0, P1 1 (fixed), P2 19 (notes below) |
 | `validate.sh --strict` | See the final run in the session report |
 <!-- /ANCHOR:verification -->

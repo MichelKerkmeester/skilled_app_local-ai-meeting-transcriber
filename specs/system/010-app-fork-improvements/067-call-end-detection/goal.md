@@ -36,7 +36,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Give every call source in the Transcriber app fork a reliable end, a clean boundary between calls and a repair path for an already merged recording, with audio kept and every stop undoable.
+**Objective:** Give every call source in the Skilled Transcriber app fork a reliable end, a clean boundary between calls and a repair path for an already merged recording, with audio kept and every stop undoable.
 
 ### Decisions
 
@@ -46,7 +46,7 @@ Frozen choices. Changing one is an amendment.
 |----|----------|
 | D1 | This packet runs inside the single `/deep:loop` graph loop owned by the 010 parent. Open questions Q1 to Q12 take the proposed defaults in `spec.md` section 8; work stops for the operator only on a one-way decision. |
 | D2 | One-way decisions this packet holds: none. It rewrites no history, creates no new public repo, changes no bundle ID, renames no repo or folder and deletes no user data. A split keeps the original `.m4a`, writes one backup and one undo record in one transaction, defaults to dry run, and touches a real meeting only on the operator's yes. |
-| D3 | Upstream Transcriber is never repinned again. This packet carries no repin or upstream update decision. |
+| D3 | The upstream project is never repinned again. This packet carries no repin or upstream update decision. |
 | D4 | The operator's decision of 2026-12-14 fixes the stop shape: a reliable end signal stops the recording at once with no prompt and a post-stop Undo that never delays the stop; an unreliable source gets the live 10 second countdown with Keep recording and Stop now, plus the silence net. The class comes from observed signals per source, with a stored override, never from the platform name. |
 | D5 | Defaults from the open questions: merge under 10 seconds and split at 60 seconds, both tunable; the silence net is on for unreliable sources only at 10 minutes, range 5 to 30; split applies to every platform with Slack as the tested case; a source with no process is unreliable. |
 | D6 | Scope stays on end detection, the boundary split, repair and the two notices. Call-start detection, helper attribution, the capture pipeline, recording format, transcription, summary, folders, meeting list layout, permissions, network calls and the summary provider do not change. No session reads the operator's library, repairs a real meeting or changes the running app; Phase 0 captures need the operator's yes and carry no meeting content. |

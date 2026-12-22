@@ -56,7 +56,7 @@ Records and tokens first, feature code later, with a test that fails when the co
 ### Key Components
 - **Provenance record**: `D/styles/veil-provenance.md`, new. Names the source path, the permission and the line convention.
 - **Token mapping rows**: `D/styles/mapping.md:33-54`, extended with the Veil rows from `R` section Q2.
-- **Motion and artwork tokens**: `D/tokens/` and `S/design-system/tokens/transcriber-theme.swift`, extended.
+- **Motion and artwork tokens**: `D/tokens/` and `S/design-system/tokens/theme.swift`, extended.
 - **Provenance grep test**: `T/veil-provenance-tests.swift`, new. Fails when a ported file lacks the line.
 - **Token role tests**: `T/design-token-role-tests.swift`, new, on the `TranscriberModeStyleTests` pattern at `scripts/fork.sh:247`.
 

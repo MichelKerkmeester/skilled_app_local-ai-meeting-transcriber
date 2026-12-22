@@ -15,7 +15,7 @@
   "folderSlug": "meeting-templates-page",
   "parentChain": [
     "personal",
-    "transcriber",
+    "Skilled Transcriber",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

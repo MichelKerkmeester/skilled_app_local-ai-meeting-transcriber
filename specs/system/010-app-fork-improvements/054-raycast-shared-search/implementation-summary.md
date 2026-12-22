@@ -14,10 +14,10 @@ _memory:
     next_safe_action: "Loop design review, then the orchestrator lands the patch"
     blockers: []
     key_files:
-      - "transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-search-bar.swift"
-      - "transcriber-app/native/transcriber-native/sources/transcriber-core/global-search-match-text.swift"
-      - "transcriber-app/native/transcriber-native/sources/transcriber-native-app/global-search-panel.swift"
-      - "transcriber-app/native/transcriber-native/sources/transcriber-native-app/global-search-layout.swift"
+      - "transcriber-app/native/sources/native-app/search-bar.swift"
+      - "transcriber-app/native/sources/transcriber-core/global-search-match-text.swift"
+      - "transcriber-app/native/sources/native-app/global-search-panel.swift"
+      - "transcriber-app/native/sources/native-app/global-search-layout.swift"
     completion_pct: 100
     open_questions: []
     answered_questions:
@@ -59,7 +59,7 @@ _memory:
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Built by hand in the clone, no worker agents. Started at `d81a564`, rebased onto `e04239f`, where the new meetings column also took the shared bar, then onto `b659f56` and then onto `9d42410` without conflicts. After the last rebase 25 catalog rows that point into `transcriber-controller.swift` moved three lines, and this session re-anchored them. An interrupted session left two local commits' worth of work; this session reviewed it against the brief, kept it, re-rendered the full set on `b659f56` (the later base `9d42410` changes docs only), built last, wrote the patch and gated twice.
+Built by hand in the clone, no worker agents. Started at `d81a564`, rebased onto `e04239f`, where the new meetings column also took the shared bar, then onto `b659f56` and then onto `9d42410` without conflicts. After the last rebase 25 catalog rows that point into `controller.swift` moved three lines, and this session re-anchored them. An interrupted session left two local commits' worth of work; this session reviewed it against the brief, kept it, re-rendered the full set on `b659f56` (the later base `9d42410` changes docs only), built last, wrote the patch and gated twice.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -85,7 +85,7 @@ Built by hand in the clone, no worker agents. Started at `d81a564`, rebased onto
 |-------|--------|
 | Gate 1 | `~/transcriber-recovery/054-work/loop/gate1.log`: 2149 tests in 197 suites, failed only in Computer use settings, Dictionary CLI write, Dictionary external change, MeetingHookRunner and StreamingVadController, all of which passed in `gate1-flakes.log` |
 | Gate 2 | `~/transcriber-recovery/054-work/loop/gate2.log`: 2149 tests in 197 suites, failed only in Dictionary CLI write and MeetingHookRunner, both of which passed in `gate2-flakes.log` |
-| Build | `ok    .../transcriber-fork-recovery-054/stage/Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`; staged app newer than every Swift file |
+| Build | `ok    .../transcriber-fork-recovery-054/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`; staged app newer than every Swift file |
 | Counting cost | 202 meetings of 54,000 characters, a 100-result page: the search with counts took 0.63 s, of which the count read took 0.46 s, on the search worker after the debounce (`TRANSCRIBER_SEARCH_BENCH`) |
 | Checkers | anchors 7, playbook 0, convention 21 and 0, as at `9d42410` |
 | Screenshot set | Full render wrote 123 pictures, all equal to the repo copies; `check_set.py`: `RESULT: PASS` |

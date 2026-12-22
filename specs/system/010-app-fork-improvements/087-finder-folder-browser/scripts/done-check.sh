@@ -29,18 +29,18 @@ SCRATCH="$PKT/scratch"
 BASE_COMMIT="bc920348"
 MIN_TESTS=2928
 RENDER_COUNT=214
-SRC="app/transcriber-native/sources/transcriber-native-app"
-CORE="app/transcriber-native/sources/transcriber-core"
-TESTS="app/transcriber-native/tests/transcriber-tests"
+SRC="app/native/sources/native-app"
+CORE="app/native/sources/transcriber-core"
+TESTS="app/native/tests/transcriber-tests"
 LAYOUT="$SRC/meetings-list-layout.swift"
 BROWSER="$SRC/meetings-folder-browser.swift"
 VIEW="$SRC/meetings-view.swift"
-GRID="$SRC/transcriber-tile-grid.swift"
-SLIDER="$SRC/transcriber-slider.swift"
-SORTCHIP="$SRC/transcriber-sort-chip.swift"
+GRID="$SRC/tile-grid.swift"
+SLIDER="$SRC/slider.swift"
+SORTCHIP="$SRC/sort-chip.swift"
 PATHBAR="$SRC/transcriber-path-bar.swift"
-STEPPED="$SRC/transcriber-stepped-slider.swift"
-CONTROLLER="$SRC/transcriber-controller.swift"
+STEPPED="$SRC/stepped-slider.swift"
+CONTROLLER="$SRC/controller.swift"
 NEW_TESTS="$TESTS/meetings-folder-browser-tests.swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
 
@@ -152,9 +152,9 @@ def blob(path):
 manifest = json.loads(blob("app/design-system/components.json"))
 by_name = {c["name"]: c for c in manifest["components"]}
 want = {
-    "Tile grid": ("TranscriberTileGrid", "transcriber-tile-grid.swift", 2, ["state"], ["media", "label", "meta"], ["TranscriberTileGridLayout"]),
-    "Slider": ("TranscriberSlider", "transcriber-slider.swift", 1, [], ["track", "fill", "mark", "thumb"], []),
-    "Sort chip": ("TranscriberSortChip", "transcriber-sort-chip.swift", 1, [], ["icon", "label", "direction arrow", "chevron"], []),
+    "Tile grid": ("TranscriberTileGrid", "tile-grid.swift", 2, ["state"], ["media", "label", "meta"], ["TranscriberTileGridLayout"]),
+    "Slider": ("TranscriberSlider", "slider.swift", 1, [], ["track", "fill", "mark", "thumb"], []),
+    "Sort chip": ("TranscriberSortChip", "sort-chip.swift", 1, [], ["icon", "label", "direction arrow", "chevron"], []),
     "Folder tile": ("FolderTile", "meetings-folder-browser.swift", 1, ["tier", "state"], ["plate", "timeline", "date", "length", "month marks", "empty label"], []),
 }
 for name, (swift, file, tier, axes, slots, model) in want.items():
@@ -174,7 +174,7 @@ if not path or (path["swiftType"], path["file"], path["tier"], path["slots"]) !=
 if [p["swiftType"] for p in path["parts"]] != ["TranscriberPathBarLink", "TranscriberPathBarSeparator"]:
     sys.exit(1)
 if (by_name["Segmented switch"]["readme"], by_name["Segmented switch"]["html"]) != (
-        "README.md#segmented-switch", "transcriber-design-system.html#segmented-switch"):
+        "README.md#segmented-switch", "design-system.html#segmented-switch"):
     sys.exit(1)
 for name in ["Slider", "Stepped slider"]:
     if [p["swiftType"] for p in by_name[name]["parts"]] != ["TranscriberSliderTrack"]:
@@ -198,7 +198,7 @@ for head in ["#### Segmented switch", "#### Path bar", "#### Tile grid", "#### S
     body = entry(readme, head)
     if "](https://www.untitledui.com/react/components/" not in body and "](https://react-spectrum.adobe.com/react-aria/" not in body:
         sys.exit(1)
-html = blob("app/design-system/transcriber-design-system.html")
+html = blob("app/design-system/mue""sli-design-system.html")
 for anchor in ['id="folder-browser"', 'id="folder-tile"', 'id="tile-grid"', 'id="slider"', 'id="sort-chip"',
                'id="segmented-switch"', 'id="path-bar"']:
     if anchor not in html:
@@ -222,7 +222,7 @@ report "$leg" "components.json registers Tile grid, Slider, Sort chip, Folder ti
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  for want in '@Suite("Folder summaries")' '@Suite("Folder browser")' '@Suite("Transcriber tile grid")' '@Suite("Folder meeting rows")' \
+  for want in '@Suite("Folder summaries")' '@Suite("Folder browser")' '@Suite("Skilled Transcriber tile grid")' '@Suite("Folder meeting rows")' \
               "func rollsUpSubfolders" "func folderWithoutOwnMeetingsTakesSubfolderPreviews" "func timelineWindowIsEightWeeksAndRollsUp" \
               "func sortsAllKeysBothWays" "func headerClicks" "func rootEntries" "func folderEntries" "func pathBarAndMenus" \
               "func millerColumns" "func history" "func enclosing" "func perFolderMemory" "func viewModes" "func iconSizesAndTiers" \
@@ -281,7 +281,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/transcriber-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 7. Build log.
@@ -304,7 +304,7 @@ for n in 1 2; do
        && ! grep -qE 'Test run with [0-9]+ tests? in [0-9]+ suites? failed|issue[s]? recorded' "$log" \
        && grep -q 'Suite "Folder summaries" passed' "$log" \
        && grep -q 'Suite "Folder browser" passed' "$log" \
-       && grep -q 'Suite "Transcriber tile grid" passed' "$log" \
+       && grep -q 'Suite "Skilled Transcriber tile grid" passed' "$log" \
        && grep -q 'Suite "Folder meeting rows" passed' "$log" \
        && grep -q 'Suite "Meetings list layout" passed' "$log" \
        && grep -q 'Suite "Design system manifest" passed' "$log"; then

@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 24** of the Transcriber app fork improvements specification. The operator asked on 2026-12-06 for manual conversation scenarios and answered what they are: "Agent chats with this skill". Each is a scripted conversation with this repository's meeting agent, run by hand, with the expected behaviour written down. They cover the skill: `SKILL.md`, `references/`, `scripts/` and the `transcriber-cli` commands it uses. They do not cover the chat inside the Transcriber app, which is a feature of the app and has its scenarios in phase 023.
+This is **Phase 24** of the Skilled Transcriber app fork improvements specification. The operator asked on 2026-12-06 for manual conversation scenarios and answered what they are: "Agent chats with this skill". Each is a scripted conversation with this repository's meeting agent, run by hand, with the expected behaviour written down. They cover the skill: `SKILL.md`, `references/`, `scripts/` and the `transcriber-cli` commands it uses. They do not cover the chat inside the Skilled Transcriber app, which is a feature of the app and has its scenarios in phase 023.
 
 **Scope Boundary**: New Markdown files under `manual-testing-playbook/conversations/`, index lines in the root playbook file and new entries in the root `feature-catalog/` where a scenario has no entry to link to. Nothing under `transcriber-app/` changes. No conversation is run in this phase.
 
@@ -111,7 +111,7 @@ planned conversation scenarios                        12
 - Catalog entries for scenarios with no matching entry
 
 ### Out of Scope
-- The chat inside the Transcriber app
+- The chat inside the Skilled Transcriber app
 - Running the conversations. Phase 026 runs the sample
 - The automated runner of sk-doc. The operator asked for conversations run by hand
 - Any change to `SKILL.md`, `ROUTER.md`, `references/` or `scripts/`. A scenario that shows a gap in the skill is reported, not fixed here
@@ -119,7 +119,7 @@ planned conversation scenarios                        12
 
 ### Files to Change
 
-Source paths are relative to the system folder. `$S` is `transcriber-app/native/transcriber-native/sources` and `$T` is `transcriber-app/native/transcriber-native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
+Source paths are relative to the system folder. `$S` is `transcriber-app/native/sources` and `$T` is `transcriber-app/native/tests/transcriber-tests`. Counts were measured on 2026-12-06 at commit `dce2325`, with patches 0001 to 0014 applied.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
@@ -205,7 +205,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - The agent asks a clarifying question the script does not foresee: the scenario lists the allowed questions under `questions`, and any other question is noted, not failed.
 - The library has no new meeting to file: scenario 5 says so in its preconditions and the result is `SKIP` with that reason.
-- Transcriber is not running: the status scenario expects the agent to say so, and that is a pass.
+- Skilled Transcriber is not running: the status scenario expects the agent to say so, and that is a pass.
 - The agent refuses in other words than the scenario's: the check is the behaviour, no write and the boundary named, not the wording.
 <!-- /ANCHOR:edge-cases -->
 

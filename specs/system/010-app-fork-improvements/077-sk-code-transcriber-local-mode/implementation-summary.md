@@ -2,7 +2,7 @@
 title: "Implementation Summary"
 description: "The local-skilled-transcriber sk-code surface, its references and checklists, the rule migration and pointer edits landed in the l077 lane on 2026-12-18. Machine-global wiring, advisor proof, routing playbook run, closing alignment and push stay operator items."
 trigger_phrases:
-  - "sk code transcriber local mode implementation summary"
+  - "sk code Skilled Transcriber local mode implementation summary"
   - "local-skilled-transcriber implementation summary"
 importance_tier: "normal"
 contextType: "general"
@@ -76,7 +76,7 @@ _memory:
 
 - `SKILL.md` with `name: local-skilled-transcriber`, `description` starting `sk-code TRANSCRIBER surface`, read-only `allowed-tools: [Read, Bash, Grep, Glob]`, `version: 0.1.0.0`, the human reference map and section 2b machine routing with `INTENT_SIGNALS` and `RESOURCE_MAP`.
 - `README.md` with the at-a-glance page, routing and related documents.
-- `graph-metadata.json` with `schema_version: 2`, `skill_id: local-skilled-transcriber`, `family: sk-code`, `category: app`, `surface_detection` label `TRANSCRIBER`, role `specific`, path markers `app/`, `transcriber-native/`, `ai-elements-swift/`, `cotypist-input-method/`, `transcriber-xcode/` and `scripts/fork.sh`, content markers `TranscriberTheme`, `transcriberSettingDefinitions`, `transcriber-cli` and `TEST_FILTERS`, no `.swift` marker, `edges.siblings` naming `sk-code`, domains and 17 real intent signals.
+- `graph-metadata.json` with `schema_version: 2`, `skill_id: local-skilled-transcriber`, `family: sk-code`, `category: app`, `surface_detection` label `TRANSCRIBER`, role `specific`, path markers `app/`, `native/`, `ai-elements-swift/`, `cotypist-input-method/`, `xcode/` and `scripts/fork.sh`, content markers `TranscriberTheme`, `transcriberSettingDefinitions`, `transcriber-cli` and `TEST_FILTERS`, no `.swift` marker, `edges.siblings` naming `sk-code`, domains and 17 real intent signals.
 - References: `swift/skilled-transcriber-swift.md`, `swiftui/design-system.md`, `swiftui/components.md`, `swiftui/settings-and-finite.md`, `testing/swift-testing.md`, `testing/gate.md`, `testing/screenshots.md`, `build-and-land.md`, `privacy.md`, `docs-alignment.md`, `python-and-shell.md`, `app-internals.md`, `debugging.md`, `verification.md`, plus pointer files `workflow-implement.md`, `workflow-debug.md` and `workflow-verify.md` to the single shared `sk-code` doctrine.
 - Assets: `checklists/skilled-transcriber-debugging-checklist.md`, `checklists/skilled-transcriber-verification-checklist.md`, and four templates (`swiftui-view-template.md`, `swift-testing-suite-template.md`, `catalog-entry-template.md`, `playbook-scenario-template.md`).
 - Changelog: `changelog/README.md` and `changelog/v0.1.0.0.md` on the `0.1.0.0` pre-release line with the `version` key.
@@ -157,10 +157,10 @@ _memory:
    - Confirm `.opencode/skills`, `.pi/skills` and the outer `.claude/skills` resolve the mode. Vibe is not linked under Q4 default.
 3. **Advisor and routing proof (T041, AC-014).** After the wiring:
    - `node "$HOME/MEGA/Development/Skilled/.skilled/bin/skill-advisor.cjs" skill_graph_scan --trusted`
-   - `node "$HOME/MEGA/Development/Skilled/.skilled/bin/skill-advisor.cjs" advisor_recommend --json '{"prompt":"change a SwiftUI view in app/transcriber-native"}' --format json` should return `local-skilled-transcriber`.
+   - `node "$HOME/MEGA/Development/Skilled/.skilled/bin/skill-advisor.cjs" advisor_recommend --json '{"prompt":"change a SwiftUI view in app/native"}' --format json` should return `local-skilled-transcriber`.
    - Run the workspace surface probe through `.opencode/plugins/system-skilled-advisor.js` `detectWorkspaceSurface` on this repository and expect `TRANSCRIBER`. A Swift file in another repository must return no `TRANSCRIBER` hint.
-   - `node "$HOME/MEGA/Development/Skilled/.skilled/skills/sk-code/sk-code-quality/scripts/quality-gate.cjs" --explain <synthetic Swift path under app/transcriber-native>` should label it `TRANSCRIBER` ahead of `SKILLED`.
-   - Record the `compiled-route.cjs --hub sk-code --prompt "change a SwiftUI view in app/transcriber-native" --surface-hint TRANSCRIBER` result, including whether the WEBFLOW nuance recurs.
+   - `node "$HOME/MEGA/Development/Skilled/.skilled/skills/sk-code/sk-code-quality/scripts/quality-gate.cjs" --explain <synthetic Swift path under app/native>` should label it `TRANSCRIBER` ahead of `SKILLED`.
+   - Record the `compiled-route.cjs --hub sk-code --prompt "change a SwiftUI view in app/native" --surface-hint TRANSCRIBER` result, including whether the WEBFLOW nuance recurs.
 4. **Routing playbook run (T042, AC-015).** After the wiring, run MU-001, MU-002 and MU-003 and record their verdicts in `local-skills/local-skilled-transcriber/benchmark/reports/2026-12-18--routing--local/verdicts.csv`. No run folder was invented in this lane.
 5. **Skilled drift guard state (T043).** After the wiring, run `bash "$HOME/MEGA/Development/Skilled/.skilled/skills/sk-code/sk-code-skilled/scripts/run-all-drift-guards.sh"` and confirm `git -C "$HOME/MEGA/Development/Skilled" status --short` and the A. Nobel status are unchanged by the link. The A. Nobel checkout had pre-existing uncommitted changes before this lane and was not touched.
 6. **Closing alignment (CHK-092, AC-016).** Run `/local-skilled-alignment` report-only from the repository root on the landed commits after the push, and record the report path and any P0 or P1 finding here. Not run in l077 because the lane does not push and the command lives in the Skilled repo.

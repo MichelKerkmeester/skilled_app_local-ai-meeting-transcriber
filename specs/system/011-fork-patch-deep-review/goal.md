@@ -1,5 +1,5 @@
 ---
-title: "Goal: Deep review of the shipped Transcriber fork patches 0003 to 0008"
+title: "Goal: Deep review of the shipped Skilled Transcriber fork patches 0003 to 0008"
 description: "The durable directive this packet executes against and the criteria that decide when it is done."
 trigger_phrases:
   - "fork patch deep review goal"
@@ -22,7 +22,7 @@ _memory:
     open_questions: []
     answered_questions: []
 ---
-# Goal: Deep review of the shipped Transcriber fork patches 0003 to 0008
+# Goal: Deep review of the shipped Skilled Transcriber fork patches 0003 to 0008
 
 <!-- SPECKIT_TEMPLATE_SOURCE: goal | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
@@ -33,7 +33,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Produce one ranked, evidence-backed list of defects in the six shipped Transcriber fork patches 0003 to 0008, then fix the one P1 and the verified P2 findings that need no operator decision inside those six patches and scripts/fork.sh, each proven by a test that fails without the fix, and record every other finding as a note.
+**Objective:** Produce one ranked, evidence-backed list of defects in the six shipped Skilled Transcriber fork patches 0003 to 0008, then fix the one P1 and the verified P2 findings that need no operator decision inside those six patches and scripts/fork.sh, each proven by a test that fails without the fix, and record every other finding as a note.
 
 ### Decisions
 

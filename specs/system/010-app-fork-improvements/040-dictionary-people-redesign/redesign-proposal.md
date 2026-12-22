@@ -1,8 +1,8 @@
 # Dictionary and People redesign proposal
 
-Planning only. Nothing in the app, its tests or its tracked docs changes with this file. Written 2026-12-11 against Transcriber main at `c0cfee8`, designed for the Dark-only build with the Raycast Style Reference (`transcriber-app/design-system/styles/raycast/DESIGN.md`, mapped to roles in `transcriber-app/design-system/styles/mapping.md`).
+Planning only. Nothing in the app, its tests or its tracked docs changes with this file. Written 2026-12-11 against Skilled Transcriber main at `c0cfee8`, designed for the Dark-only build with the Raycast Style Reference (`transcriber-app/design-system/styles/raycast/DESIGN.md`, mapped to roles in `transcriber-app/design-system/styles/mapping.md`).
 
-Paths below are relative to `transcriber-app/native/transcriber-native/sources/` unless they start with `transcriber-app/` or `specs/`. Reference images are relative to `specs/system/010-app-fork-improvements/033-ui-references/screens/`. People in examples are invented or named by role.
+Paths below are relative to `transcriber-app/native/sources/` unless they start with `transcriber-app/` or `specs/`. Reference images are relative to `specs/system/010-app-fork-improvements/033-ui-references/screens/`. People in examples are invented or named by role.
 
 **Not redone here.** `033-ui-references/ui-improvements-plan.md` already proposes PP1 (one look for both People surfaces), the audio preview in the speaker picker, T1 (speaker rows in the transcript) and its "neutral monograms, no colour per speaker" rule. This proposal builds on those and goes further: it merges the two People surfaces into one, rather than only restyling them alike.
 
@@ -14,22 +14,22 @@ Paths below are relative to `transcriber-app/native/transcriber-native/sources/`
 
 ### 1.1 Where the two pages sit
 
-- The sidebar holds both destinations in its default order: `.people` and `.dictionary` (`transcriber-native-app/sidebar-order.swift:14`), titled "People" and "Dictionary" (`:232`, `:234`), with the symbols `person.text.rectangle` and `character.book.closed` (`:250`, `:252`). The dashboard routes them to `PeopleView` and `DictionaryView` (`transcriber-native-app/dashboard-root-view.swift:347-350`).
-- **A second People surface exists.** The Meetings page has a "Meetings / People" segmented switch (`transcriber-native-app/meetings-view.swift:431-438`), and its People side is `MeetingPeopleDirectory` (`:1252-1419`). That surface browses meeting participants and reviews duplicates and merges. The sidebar People page shows only people who have a stored voice.
+- The sidebar holds both destinations in its default order: `.people` and `.dictionary` (`native-app/sidebar-order.swift:14`), titled "People" and "Dictionary" (`:232`, `:234`), with the symbols `person.text.rectangle` and `character.book.closed` (`:250`, `:252`). The dashboard routes them to `PeopleView` and `DictionaryView` (`native-app/dashboard-root-view.swift:347-350`).
+- **A second People surface exists.** The Meetings page has a "Meetings / People" segmented switch (`native-app/meetings-view.swift:431-438`), and its People side is `MeetingPeopleDirectory` (`:1252-1419`). That surface browses meeting participants and reviews duplicates and merges. The sidebar People page shows only people who have a stored voice.
 - **Confirmed: both surfaces show the same records.** `peopleWithVoices()` joins voice prints to `meeting_people` (`transcriber-core/speaker-identity-store.swift:1107-1133`), and a people merge moves voice prints onto the kept person (`transcriber-core/speaker-identity-store.swift:1453`, `:1541`). So there is one person table, and voice is an attribute of a person.
 
 ### 1.2 Dictionary screens
 
 | Screen or state | What it shows | Source |
 |---|---|---|
-| Page | `PageHeader("Dictionary")` with Import, Export and Add new, a one-line subtitle, then a "Suggestions" section and a "Words" section in one scroll column | `transcriber-native-app/dictionary-view.swift:36-46`, `:102-128` |
+| Page | `PageHeader("Dictionary")` with Import, Export and Add new, a one-line subtitle, then a "Suggestions" section and a "Words" section in one scroll column | `native-app/dictionary-view.swift:36-46`, `:102-128` |
 | Suggestions card | A switch row "Dictionary suggestions" and, when any exist, a "Suggested Corrections" list paged 10 at a time | `dictionary-view.swift:212-251`, `:253-343`, page size `:16` |
-| Words card, filled | A browser bar (search, Sort, three filter pickers, count), a column header with select-all, then one editable row per word | `dictionary-view.swift:345-398`, `transcriber-native-app/dictionary-browser-views.swift:42-168` |
+| Words card, filled | A browser bar (search, Sort, three filter pickers, count), a column header with select-all, then one editable row per word | `dictionary-view.swift:345-398`, `native-app/dictionary-browser-views.swift:42-168` |
 | Words card, empty | Book glyph, "No custom words yet", "Add new" | `dictionary-view.swift:400-426`; picture `transcriber-app/assets/screenshots/screens/dark/18-dictionary-empty.png` |
 | Filter empty | "No words match", "Clear filters" | `dictionary-browser-views.swift:323-355`; picture `transcriber-app/assets/screenshots/components/dark/dictionary-parts.png` |
-| Errors and results | One generic alert titled "Dictionary" carries every import and export result and failure | `dictionary-view.swift:60-70`, messages in `transcriber-native-app/dictionary-file-operations.swift:30-49`, `:66-68` |
+| Errors and results | One generic alert titled "Dictionary" carries every import and export result and failure | `dictionary-view.swift:60-70`, messages in `native-app/dictionary-file-operations.swift:30-49`, `:66-68` |
 | Accessibility gate | An alert asks to enable Accessibility when the suggestions switch turns on | `dictionary-view.swift:50-59`, `:167-171` |
-| Floating prompt | An AppKit card "Add correction?" with Add and Ignore and a countdown bar, outside the main window | `transcriber-native-app/dictionary-suggestion-prompt-controller.swift:37-105`, `:324-387` |
+| Floating prompt | An AppKit card "Add correction?" with Add and Ignore and a countdown bar, outside the main window | `native-app/dictionary-suggestion-prompt-controller.swift:37-105`, `:324-387` |
 
 Current pictures: `transcriber-app/assets/screenshots/screens/dark/17-dictionary.png` and `18-dictionary-empty.png`.
 
@@ -37,59 +37,59 @@ Current pictures: `transcriber-app/assets/screenshots/screens/dark/17-dictionary
 
 | Flow | Steps today | Source |
 |---|---|---|
-| Add | "Add new" inserts an accent-tinted row at the top of the list. Word is focused one run-loop later. Return in either field or the check button commits, Escape or the x cancels. The commit clears all filters. No duplicate check. | `dictionary-view.swift:130-142`, `:458-525`; `transcriber-native-app/transcriber-controller.swift:5233-5245` |
+| Add | "Add new" inserts an accent-tinted row at the top of the list. Word is focused one run-loop later. Return in either field or the check button commits, Escape or the x cancels. The commit clears all filters. No duplicate check. | `dictionary-view.swift:130-142`, `:458-525`; `native-app/controller.swift:5233-5245` |
 | Edit | Every row is always two live text fields, a threshold button and a tags button. A change only saves on Return or the row's check button. Leaving the field keeps an unsaved draft with no marker beyond the check turning accent. | `dictionary-view.swift:599-703`, save `:690-702` |
 | Threshold | A "85% v" button opens a popover with a percent field and a custom slider, 70% to 95% | `dictionary-view.swift:706-886` |
 | Tags | A tags cell shows two chips and "+N" and opens a popover with current tags, a "New tag" field and existing tags | `dictionary-browser-views.swift:192-320` |
-| Delete one | The row's trash button deletes at once: no confirmation, no undo | `dictionary-view.swift:673-680`; `transcriber-controller.swift:5444-5446` |
+| Delete one | The row's trash button deletes at once: no confirmation, no undo | `dictionary-view.swift:673-680`; `controller.swift:5444-5446` |
 | Select and bulk | A checkbox column, select-all on the header. With a selection, a line shows "N selected", Add tag, Delete, Clear selection. Bulk delete asks first. | `dictionary-browser-views.swift:142-163`, `:171-189`; `dictionary-view.swift:71-82`, `:428-456` |
 | Search, sort, filter | One search field (word and replacement, case and accent folded), Sort (Recently added, Oldest first, A to Z, Z to A), Replacement filter, Threshold filter ("Strict, above 85%" and so on), Tag filter | `dictionary-browser-views.swift:75-141`; `transcriber-core/dictionary-browser.swift:8-140` |
 | Import | NSOpenPanel for JSON. The merge is written straight away; the counts arrive afterwards in the alert. No preview, no undo. | `dictionary-view.swift:173-210`; `dictionary-file-operations.swift:14-52` |
 | Export | NSSavePanel, then an alert "Exported N dictionary entries." | `dictionary-view.swift:186-195`; `dictionary-file-operations.swift:55-71` |
 | Suggestions | After dictation the app reads focused text through Accessibility. A floating card offers Add or Ignore; the page lists the same suggestions with Add and Dismiss and "Seen Nx \| App". | `dictionary-view.swift:529-596`; `dictionary-suggestion-prompt-controller.swift:366-386` |
-| Command-line loop | `transcriber-cli dictionary list, show, apply, add, edit, remove, import, export` write `config.json` with a backup and post a notice. The app's relay reloads the words. | `transcriber-cli/dictionary-command.swift:1102-1290`; `transcriber-native-app/dictionary-external-change-relay.swift:11-59` |
+| Command-line loop | `transcriber-cli dictionary list, show, apply, add, edit, remove, import, export` write `config.json` with a backup and post a notice. The app's relay reloads the words. | `transcriber-cli/dictionary-command.swift:1102-1290`; `native-app/dictionary-external-change-relay.swift:11-59` |
 | Merge | No merge of two dictionary words exists. Import merges a file into the list. | `transcriber-core/custom-word-dictionary.swift:126` |
 
 ### 1.4 Dictionary components
 
-`DictionaryRowMetrics` (`dictionary-view.swift:11-18`), `DictionarySuggestionRow` (`:529-596`), `DictionaryWordEditorRow` (`:599-703`), `ThresholdEditor` (`:706-815`), `ThresholdSlider` (`:818-886`), `DictionaryIconButton` (`:889-912`), `DictionaryBrowserMetrics` and `DictionaryBrowserState.shared` (`dictionary-browser-views.swift:9-20`), `DictionaryBrowserBar` (`:42-168`), `DictionarySelectionToggle` (`:171-189`), `DictionaryTagsCell` (`:192-234`), `DictionaryTagEditor` (`:237-320`), `DictionaryFilterEmptyState` (`:323-355`), the private `DictionarySuggestionPanel` and `DictionarySuggestionPromptView` (`dictionary-suggestion-prompt-controller.swift:257-425`). Shared pieces used: `PageHeader` (`transcriber-native-app/transcriber-theme.swift:481`), `SettingsSectionHeading` (`transcriber-native-app/settings-row-layout.swift:32`), `transcriberField` (`transcriber-native-app/transcriber-control-styles.swift:517`), `TranscriberBadge` (`transcriber-control-styles.swift:577`).
+`DictionaryRowMetrics` (`dictionary-view.swift:11-18`), `DictionarySuggestionRow` (`:529-596`), `DictionaryWordEditorRow` (`:599-703`), `ThresholdEditor` (`:706-815`), `ThresholdSlider` (`:818-886`), `DictionaryIconButton` (`:889-912`), `DictionaryBrowserMetrics` and `DictionaryBrowserState.shared` (`dictionary-browser-views.swift:9-20`), `DictionaryBrowserBar` (`:42-168`), `DictionarySelectionToggle` (`:171-189`), `DictionaryTagsCell` (`:192-234`), `DictionaryTagEditor` (`:237-320`), `DictionaryFilterEmptyState` (`:323-355`), the private `DictionarySuggestionPanel` and `DictionarySuggestionPromptView` (`dictionary-suggestion-prompt-controller.swift:257-425`). Shared pieces used: `PageHeader` (`native-app/theme.swift:481`), `SettingsSectionHeading` (`native-app/settings-row-layout.swift:32`), `transcriberField` (`native-app/control-styles.swift:517`), `TranscriberBadge` (`control-styles.swift:577`).
 
 ### 1.5 People screens
 
 | Screen or state | What it shows | Source |
 |---|---|---|
-| Overview | `PageHeader("People")`, Voices list, Unnamed voices, a rule, then Speaker names switches, Older meetings, Calibration and Voice data, in a 720 pt column | `transcriber-native-app/people-view.swift:71-90`, column `:496-503`; picture `transcriber-app/assets/screenshots/screens/dark/12-people-full.png` |
+| Overview | `PageHeader("People")`, Voices list, Unnamed voices, a rule, then Speaker names switches, Older meetings, Calibration and Voice data, in a 720 pt column | `native-app/people-view.swift:71-90`, column `:496-503`; picture `transcriber-app/assets/screenshots/screens/dark/12-people-full.png` |
 | Voices list | Monogram, name, "Last heard <date>", "N voice samples", chevron | `people-view.swift:110-150`, `:366-401` |
 | Voices loading, failed, empty | A small spinner; an error line inside the card; "No voices yet" or "Voice memory is off" with a `transcriber-cli speakers assign` hint | `people-view.swift:124-136`, `:152-186` |
-| Unnamed voices | Up to the 20 most recent, meeting title and "Speaker 3 · date", "Open meeting" | `people-view.swift:188-207`, `:403-423`; limit `transcriber-native-app/people-view-model.swift:107` |
+| Unnamed voices | Up to the 20 most recent, meeting title and "Speaker 3 · date", "Open meeting" | `people-view.swift:188-207`, `:403-423`; limit `native-app/people-view-model.swift:107` |
 | Settings blocks | Three switches rendered from the Settings definitions, "Review older meetings…", "Undo last review", the calibration grid, "Forget all voices" | `people-view.swift:92-108`, `:209-305`, `:440-488`; definitions `people-view-model.swift:73-80` |
-| Person detail | Replaces the whole page. Back link "People", 48 pt monogram, name, sample count, "Voice samples" list with play and delete, "Forget this voice" | `transcriber-native-app/person-voice-detail-view.swift:20-101`, `:126-212` |
+| Person detail | Replaces the whole page. Back link "People", 48 pt monogram, name, sample count, "Voice samples" list with play and delete, "Forget this voice" | `native-app/person-voice-detail-view.swift:20-101`, `:126-212` |
 | Pinned error | An opaque red notice pinned to the bottom edge | `people-view.swift:38-45`, `:589-610` |
-| Review sheet | `SpeakerBackfillReviewView` in a sheet with Done | `people-view.swift:323-342`; `transcriber-native-app/speaker-backfill-review-view.swift:400-602`; picture `screens/dark/47-sheet-speaker-backfill.png` |
+| Review sheet | `SpeakerBackfillReviewView` in a sheet with Done | `people-view.swift:323-342`; `native-app/speaker-backfill-review-view.swift:400-602`; picture `screens/dark/47-sheet-speaker-backfill.png` |
 | Meetings People directory | "Search people…", "Possible duplicates" amber cards with Review, a "Merged people" disclosure with Undo, the person list, and on select: name, email, their meetings and "Show more meetings" | `meetings-view.swift:1252-1419` |
 
 ### 1.6 People and speaker flows
 
 | Flow | Steps today | Source |
 |---|---|---|
-| Add a person | Four different routes, none on the People page: (1) type a name in the speaker picker and choose `Add "<name>"`; (2) the meeting People popover's "Add person" menu, "Enter a name…" in a system alert; (3) "Choose from Contacts…" in the system contact picker; (4) "Create New Contact…" in a sheet that writes to Apple Contacts | `transcriber-native-app/meeting-speaker-assignment-view.swift:596-635`, model `:210-228`; `transcriber-native-app/meeting-participants-view.swift:101-110`, `:295-338`; `transcriber-native-app/meeting-contact-picker.swift:9-92`; `transcriber-native-app/new-meeting-contact-view.swift:8-137` |
+| Add a person | Four different routes, none on the People page: (1) type a name in the speaker picker and choose `Add "<name>"`; (2) the meeting People popover's "Add person" menu, "Enter a name…" in a system alert; (3) "Choose from Contacts…" in the system contact picker; (4) "Create New Contact…" in a sheet that writes to Apple Contacts | `native-app/meeting-speaker-assignment-view.swift:596-635`, model `:210-228`; `native-app/meeting-participants-view.swift:101-110`, `:295-338`; `native-app/meeting-contact-picker.swift:9-92`; `native-app/new-meeting-contact-view.swift:8-137` |
 | Edit a person | **No UI renames a person.** A display name only changes when a contact or calendar source updates it. The store has no user rename API. | `transcriber-core/dictation-store.swift:2626-2660` |
 | Merge | Only on the Meetings People side, and only for pairs with the same email or contact (the store refuses any other pair). Dialog "Merge as A" or "Merge as B"; Undo from "Merged people". | `meetings-view.swift:1306-1360`, `:1412-1418`; `transcriber-core/dictation-store.swift:2061`, `:2101-2118` |
 | Delete a person | Not in the app. `transcriber-cli speakers remove-person` deletes a person nothing refers to. The app can delete voice samples, forget one voice or forget all voices. | `transcriber-cli/speakers-command.swift:1184-1190`; `transcriber-core/dictation-store.swift:2340-2360`; `person-voice-detail-view.swift:74-100`, `:251-279` |
 | Speaker naming | The speaker line of a transcript turn is a menu: "Who is this…", and when named "Not <name>" and "Clear name". "Who is this…" opens the picker popover. | `meeting-speaker-assignment-view.swift:745-806` |
 | Picker | "Who is Speaker 3?", a native search field with arrow keys and Return, up to 50 people, the current person checked, an `Add "<typed>"` row, Cancel. **Confirmed: it searches all people, with no ranking for the meeting's own participants and no audio.** | `meeting-speaker-assignment-view.swift:252-330`, `:543-593`, `:638-668`; picture `screens/dark/43-sheet-speaker-assignment.png` |
 | Suggestions in a meeting | Chips above the transcript: "Speaker 2 may be <name>" with check and x | `meeting-speaker-assignment-view.swift:811-878` |
-| Re-transcription leftovers | "Not matched after re-transcription" list | `transcriber-native-app/meeting-dropped-speaker-names-view.swift:135-203` |
+| Re-transcription leftovers | "Not matched after re-transcription" list | `native-app/meeting-dropped-speaker-names-view.swift:135-203` |
 | Older meetings | Sheet that walks meetings with a kept recording: "Meeting N of M", "<label> may be <name>", accept or reject, Undo | `speaker-backfill-review-view.swift:400-602` |
 | Linking a speaker to a person | Naming a label writes the person and, with voice memory on, keeps a voice sample. Linking a speaker to an Apple contact only happens indirectly, by first adding that contact as a meeting participant, then choosing them in the picker. | `meeting-speaker-assignment-view.swift:148-228`; `meeting-participants-view.swift:71-74` |
-| Live naming | No UI of its own; the engine labels speakers while recording when the switch is on | `transcriber-native-app/live-speaker-naming.swift:73-270` |
-| Search | The People page has no search. The Meetings People side and global search have one. | `meetings-view.swift:1301-1305`; `transcriber-native-app/global-search-panel.swift:377-391` |
+| Live naming | No UI of its own; the engine labels speakers while recording when the switch is on | `native-app/live-speaker-naming.swift:73-270` |
+| Search | The People page has no search. The Meetings People side and global search have one. | `meetings-view.swift:1301-1305`; `native-app/global-search-panel.swift:377-391` |
 | Filter | None on either People surface | read of the two files above |
 | Command-line loop | `transcriber-cli speakers people, show, assign, rename, clear, accept, reject, remove-person` and the review subcommands | `transcriber-cli/speakers-command.swift:916-1190` |
 
 ### 1.7 People components
 
-`PeopleCard` (`people-view.swift:507-523`), `PeopleActionLabel` (`:526-541`), `PeopleMonogram` (`:544-568`), `PeopleErrorLine` (`:571-586`), `PeopleErrorNotice` (`:589-610`), `ForgetAllVoicesButton` (`person-voice-detail-view.swift:251-279`), `PersonVoiceDetailView` (`:10-247`), `SpeakerSamplePlayer` (`transcriber-native-app/speaker-sample-player.swift:75`), `MeetingSpeakerAssignmentView` and `SpeakerPickerSearchField` (`meeting-speaker-assignment-view.swift:252-740`), `MeetingSpeakerLabelMenu` (`:745-806`), `MeetingSpeakerSuggestionChips` (`:811-878`), `MeetingParticipantsView` (`meeting-participants-view.swift:21-498`), the private `MeetingPeopleDirectory` (`meetings-view.swift:1252`). Picture of the parts: `transcriber-app/assets/screenshots/components/dark/people-parts.png`.
+`PeopleCard` (`people-view.swift:507-523`), `PeopleActionLabel` (`:526-541`), `PeopleMonogram` (`:544-568`), `PeopleErrorLine` (`:571-586`), `PeopleErrorNotice` (`:589-610`), `ForgetAllVoicesButton` (`person-voice-detail-view.swift:251-279`), `PersonVoiceDetailView` (`:10-247`), `SpeakerSamplePlayer` (`native-app/speaker-sample-player.swift:75`), `MeetingSpeakerAssignmentView` and `SpeakerPickerSearchField` (`meeting-speaker-assignment-view.swift:252-740`), `MeetingSpeakerLabelMenu` (`:745-806`), `MeetingSpeakerSuggestionChips` (`:811-878`), `MeetingParticipantsView` (`meeting-participants-view.swift:21-498`), the private `MeetingPeopleDirectory` (`meetings-view.swift:1252`). Picture of the parts: `transcriber-app/assets/screenshots/components/dark/people-parts.png`.
 
 ---
 
@@ -113,9 +113,9 @@ Each problem names the design principle it breaks and the evidence.
 
 **P6. Edits silently do not save.** *Visibility of system status; no hidden modes.* A changed field saves only on Return or the check button (`:645`, `:656`, `:664-670`). Clicking elsewhere leaves a draft that looks saved. **Inferred:** because the draft is `@State` seeded once in `init` (`:612-621`), a command-line edit to the same word reaches the list but not a row that already exists on screen, so the row keeps showing the old text until it is rebuilt. Confirm with a manual check: edit a word with `transcriber-cli dictionary edit` while the page is open.
 
-**P7. Destructive actions are not reversible.** *User control and freedom; prefer undo to confirmation.* Single delete has no confirmation and no undo (`dictionary-view.swift:673-680`; `transcriber-controller.swift:5444-5446`). Import writes before the user sees what changes (`dictionary-file-operations.swift:26-29`), and the only way back is the user's own export. Bulk delete confirms, but its message tells the user to export first (`dictionary-view.swift:81`), which admits there is no undo.
+**P7. Destructive actions are not reversible.** *User control and freedom; prefer undo to confirmation.* Single delete has no confirmation and no undo (`dictionary-view.swift:673-680`; `controller.swift:5444-5446`). Import writes before the user sees what changes (`dictionary-file-operations.swift:26-29`), and the only way back is the user's own export. Bulk delete confirms, but its message tells the user to export first (`dictionary-view.swift:81`), which admits there is no undo.
 
-**P8. Duplicates are accepted.** *Error prevention.* `addCustomWord` appends with no check (`transcriber-controller.swift:5233-5234`).
+**P8. Duplicates are accepted.** *Error prevention.* `addCustomWord` appends with no check (`controller.swift:5233-5234`).
 
 **P9. Add clears the user's filters.** *Do not change state the user did not ask to change.* `commitNewWord` calls `clearFilters()` (`dictionary-view.swift:516`), so adding a word while viewing a tag throws the tag view away.
 
@@ -135,7 +135,7 @@ Each problem names the design principle it breaks and the evidence.
 
 ### Visual language
 
-**P16. Both pages draw their own empty states.** *One component per pattern.* `TranscriberEmptyState` is documented as "the one empty state of the main window" (`transcriber-native-app/transcriber-empty-state.swift:6`) and used by Meetings, Search and Timeline, but Dictionary (`dictionary-view.swift:400-426`, `dictionary-browser-views.swift:323-355`) and People (`people-view.swift:152-186`) each build a bespoke one.
+**P16. Both pages draw their own empty states.** *One component per pattern.* `TranscriberEmptyState` is documented as "the one empty state of the main window" (`native-app/empty-state.swift:6`) and used by Meetings, Search and Timeline, but Dictionary (`dictionary-view.swift:400-426`, `dictionary-browser-views.swift:323-355`) and People (`people-view.swift:152-186`) each build a bespoke one.
 
 **P17. The floating suggestion card hard-codes colours.** *Token discipline; Dark must follow the Raycast mapping.* Card fill `0.10/0.10/0.12`, border white 0.10 and a blue progress bar `0.24/0.56/1.0` (`dictionary-suggestion-prompt-controller.swift:329-341`) bypass `TranscriberTheme`.
 
@@ -153,7 +153,7 @@ Values come from the Dark column of `transcriber-app/design-system/styles/mappin
 
 - **Achromatic surfaces, hairline edges.** Page `backgroundBase` (#07080A), cards and panes `backgroundRaised` (#111214), wells and badges `surfacePrimary` (#1B1C1E), selected row `surfaceSelected` (#252628) with the selection outline, edges `surfaceBorder` (white at 0.08). No shadows on cards, as mapping section 3 decided.
 - **One highlighted row.** Raycast's result list highlights one row at a time and follows both pointer and arrow keys. The speaker picker already does this (`meeting-speaker-assignment-view.swift:585-589`); every new list adopts the same rule.
-- **Action bar with key hints.** Raycast lists end in a footer naming the primary action and its key, with a "Actions ⌘K" menu for the rest. Transcriber has a "Metadata / keyboard hint" type role (11 medium, `transcriber-app/design-system/README.md` type table). Every list here gets that footer.
+- **Action bar with key hints.** Raycast lists end in a footer naming the primary action and its key, with a "Actions ⌘K" menu for the rest. Skilled Transcriber has a "Metadata / keyboard hint" type role (11 medium, `transcriber-app/design-system/README.md` type table). Every list here gets that footer.
 - **Badges, not chips with colour.** Tags and counts use `TranscriberBadge`: `surfacePrimary` fill, small radius. Colour stays for state only (`warningText`, `destructiveText`, `successText`) and the accent (#63A1FF) for focus, the primary action and selection marks.
 - **Technical values in monospace micro type.** Raycast's Geist Mono labels map to the existing monospaced threshold label (`dictionary-view.swift:726`); keep it for percentages and counts.
 - **Type stays Nunito Sans on the shared scale.** Page title 26 bold, pane title 20 semibold, row label 14, secondary 13, helper 12, hint 11.
@@ -315,7 +315,7 @@ Pattern for empty states: `refero/empty-states/krisp-912d698f.jpg` (centred glyp
 4. **Tags:** the existing `DictionaryTagEditor` content inline (`dictionary-browser-views.swift:237-320`).
 5. **Details:** "Added <date>", and "Delete word" as a quiet destructive button.
 
-Pattern from `mobbin/dictionary/grain-79593024.jpg`: a tracker card listing "Keywords" and "Phrases" with "2 matches" in accent beside the name. Take the idea of showing a match count; here, **inferred**, a "Changed N times in the last 30 days" line, if dictation analytics keep that count (`transcriber-native-app/dictation-word-analytics.swift` exists; whether it records replacements is unread).
+Pattern from `mobbin/dictionary/grain-79593024.jpg`: a tracker card listing "Keywords" and "Phrases" with "2 matches" in accent beside the name. Take the idea of showing a match count; here, **inferred**, a "Changed N times in the last 30 days" line, if dictation analytics keep that count (`native-app/dictation-word-analytics.swift` exists; whether it records replacements is unread).
 
 #### Dictionary flows
 
@@ -339,7 +339,7 @@ Pattern from `mobbin/dictionary/grain-79593024.jpg`: a tracker card listing "Key
 
 **Suggestions.** Accepting from the review section or the floating card adds the word and highlights it briefly in the list. The floating card (`dictionary-suggestion-prompt-controller.swift:324-387`) takes `TranscriberTheme` colours: card `backgroundRaised`, edge `surfaceBorder`, countdown bar `accentText` on `surfacePrimary`, primary button `.primary` fill and `onAccent` label, secondary `surfacePrimary`, and the "Ignore" label becomes "Dismiss". Fixes P17.
 
-**Command-line changes.** When the relay applies an outside edit (`dictionary-external-change-relay.swift:52-59`), the page shows a quiet toast "Dictionary updated from the command line" and the inspector reloads its fields unless the user is typing in one; if they are, the inspector shows "Changed outside transcriber · Reload" instead of overwriting. Addresses the inferred stale-draft case in P6.
+**Command-line changes.** When the relay applies an outside edit (`dictionary-external-change-relay.swift:52-59`), the page shows a quiet toast "Dictionary updated from the command line" and the inspector reloads its fields unless the user is typing in one; if they are, the inspector shows "Changed outside Skilled Transcriber · Reload" instead of overwriting. Addresses the inferred stale-draft case in P6.
 
 #### Dictionary states
 
@@ -355,7 +355,7 @@ Pattern from `mobbin/dictionary/grain-79593024.jpg`: a tracker card listing "Key
 
 ### 3.7 Components
 
-New shared components go in their own files beside `transcriber-empty-state.swift`, each a candidate for the design reference and the component gallery.
+New shared components go in their own files beside `empty-state.swift`, each a candidate for the design reference and the component gallery.
 
 | Component | States | Notes |
 |---|---|---|

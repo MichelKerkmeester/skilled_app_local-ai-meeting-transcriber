@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 1** of the Transcriber app fork improvements specification. It covers research items 1, 5 (hook log half) and 6 and ships as one fork patch.
+This is **Phase 1** of the Skilled Transcriber app fork improvements specification. It covers research items 1, 5 (hook log half) and 6 and ships as one fork patch.
 
 **Scope Boundary**: `MeetingHookRunner.swift`, its two dispatch call sites in `TranscriberController.swift`, the hook tests and the gate filter list in `scripts/fork.sh`. The auto-export log has the same unbounded growth and is fixed in phase 007, because it lives in another file and another patch.
 
@@ -80,12 +80,12 @@ A hook run logs the exit status the process reports, keeps its log under a fixed
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 ```text
-$ sed -n -e 129p -e 131p -e 158p -e 169p transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingHookRunner.swift
+$ sed -n -e 129p -e 131p -e 158p -e 169p transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingHookRunner.swift
         var terminationStatus: Int32 = -1
             terminationStatus = terminatedProcess.terminationStatus
         if terminationSemaphore.wait(timeout: .now() + .seconds(timeoutSeconds)) == .timedOut {
         if terminationStatus == 0 {
-$ grep -c rotat transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/MeetingHookRunner.swift
+$ grep -c rotat transcriber-app/native/TranscriberNative/Sources/TranscriberApp/MeetingHookRunner.swift
 0
 $ sed -n 194p scripts/file_new_meeting.py
     if event.get("schemaVersion") != 1 or event.get("event") != "meeting.completed" or event.get("kind") != "meeting":
@@ -116,8 +116,8 @@ Source paths are relative to the system folder. `$S` is `transcriber-app/native/
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `$S/TranscriberNativeApp/MeetingHookRunner.swift` | Modify | Lines 4-14 payload and protocol, 66-78 dispatch, 128-133 and 158-173 exit status, 214-232 log rotation |
-| `$S/TranscriberNativeApp/TranscriberController.swift` | Modify | Lines 8779-8783 and 10058-10062 pass the meeting details to the dispatcher |
+| `$S/TranscriberApp/MeetingHookRunner.swift` | Modify | Lines 4-14 payload and protocol, 66-78 dispatch, 128-133 and 158-173 exit status, 214-232 log rotation |
+| `$S/TranscriberApp/TranscriberController.swift` | Modify | Lines 8779-8783 and 10058-10062 pass the meeting details to the dispatcher |
 | `$T/MeetingHookRunnerTests.swift` | Modify | New tests for exit status, signal reason, rotation and payload fields |
 | `$T/MeetingHookIntegrationTests.swift` | Modify | Update the dispatcher test double to the new signature |
 | `scripts/fork.sh` | Modify | Lines 103-108, a `TEST_FILTERS` array and a `run_tests` that joins it |
@@ -134,7 +134,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | The runner reads the exit status from `process.terminationStatus` after the wait returned. No mutable variable is captured by the termination handler. `grep -c 'var terminationStatus' $S/TranscriberNativeApp/MeetingHookRunner.swift` prints 0. |
+| REQ-001 | The runner reads the exit status from `process.terminationStatus` after the wait returned. No mutable variable is captured by the termination handler. `grep -c 'var terminationStatus' $S/TranscriberApp/MeetingHookRunner.swift` prints 0. |
 | REQ-002 | The five existing tests in `MeetingHookRunnerTests.swift` still pass unchanged in meaning: disabled, empty path, stdin payload, timeout and non-zero exit. |
 | REQ-003 | Before a log write, a `meeting-hook.log` larger than 1,048,576 bytes is moved to `meeting-hook.log.1`, replacing an older one, and the write goes to a fresh file. |
 

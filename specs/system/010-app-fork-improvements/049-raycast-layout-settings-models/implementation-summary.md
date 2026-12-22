@@ -15,10 +15,10 @@ _memory:
     next_safe_action: "Operator runs the Settings window manual and VoiceOver checks (093)"
     blockers: []
     key_files:
-      - "transcriber-app/native/transcriber-native/sources/transcriber-native-app/settings-section-list.swift"
-      - "transcriber-app/native/transcriber-native/sources/transcriber-native-app/settings-row-layout.swift"
-      - "transcriber-app/native/transcriber-native/sources/transcriber-native-app/settings-view.swift"
-      - "transcriber-app/native/transcriber-native/sources/transcriber-native-app/models-view.swift"
+      - "transcriber-app/native/sources/native-app/settings-section-list.swift"
+      - "transcriber-app/native/sources/native-app/settings-row-layout.swift"
+      - "transcriber-app/native/sources/native-app/settings-view.swift"
+      - "transcriber-app/native/sources/native-app/models-view.swift"
     completion_pct: 95
     open_questions: []
     answered_questions:
@@ -62,7 +62,7 @@ The form draws each group as an 11 point semibold gray sentence-case heading ove
 No new menu shortcut. In the search bar, Return opens the first result and Escape clears the query.
 
 ### Shared files touched (additive)
-`settings-row-layout.swift` (form style environment, metrics, group, divider; `SettingsRow`, `SettingsSectionHeading` and `SettingsNote` read the style, card stays the default), `transcriber-setting-control.swift` (mini switch in the form only), `app-state.swift` (one property, `settingsSearchAnchor`, and the "Live meetings" title), `calendar-monitor.swift` and `transcriber-controller.swift` (a `CalendarReader` seam so the harness can inject fixture calendars), `scripts/fork.sh` (three suites added at the end of `TEST_FILTERS`), the render harness (fixture calendars, pinned locale, three narrow shots), `design-system/styles/mapping.md` (mini switch row). People, About, Dictionary and the Time Turner page render as before.
+`settings-row-layout.swift` (form style environment, metrics, group, divider; `SettingsRow`, `SettingsSectionHeading` and `SettingsNote` read the style, card stays the default), `setting-control.swift` (mini switch in the form only), `app-state.swift` (one property, `settingsSearchAnchor`, and the "Live meetings" title), `calendar-monitor.swift` and `controller.swift` (a `CalendarReader` seam so the harness can inject fixture calendars), `scripts/fork.sh` (three suites added at the end of `TEST_FILTERS`), the render harness (fixture calendars, pinned locale, three narrow shots), `design-system/styles/mapping.md` (mini switch row). People, About, Dictionary and the Time Turner page render as before.
 
 Superseded on purpose: 093-settings-modal replaced the section list and the section menu with a Settings window of toolbar tabs and one toolbar search, 056-raycast-models-list replaced the model groups with one searchable list and a detail pane, and 054-raycast-shared-search replaced the per-screen search recipe with `TranscriberSearchBar`. The recB lane removed the dead section-list API the audit named on 2026-12-18 (`SettingsSearchPage`, `SettingsSearchIndex.pages`, the compact placeholder and scope, the unused `SettingsPageLayout` properties, `SettingsFormMetrics.resultChevronSize` and `SettingsDestination.symbol`, with their call sites, the stale comments in `models-view.swift` and the dead test assertions) and reworded the 23 playbook files and the catalog entry that still described the retired list.
 <!-- /ANCHOR:what-built -->
@@ -87,7 +87,7 @@ Built in the clone `~/transcriber-recovery/049`, rebased onto `4391285`, verifie
 | Gate, final tree, first run | `Test run with 2089 tests in 194 suites passed` (`gate6.log`) |
 | Gate, final tree, second run | `Test run with 2089 tests in 194 suites passed` (`gate7.log`) |
 | Delta against 2078 in 191 at 4391285 | +11 tests, +3 suites, all from the three new suites |
-| Build | `ok ... Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` (`build.log`) |
+| Build | `ok ... Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` (`build.log`) |
 | Checkers | anchors 42 with the same findings as 4391285, playbook 0, convention 21 and 0 |
 | Patch | `git apply --check` on a clean 4391285 clone: exit 0 |
 | Render | `wrote 108 pictures` (`render-after12.log`); 20 Settings and Models pictures differ from a clean 4391285 render and were copied, each viewed for fixture data only |
@@ -129,7 +129,7 @@ Built in the clone `~/transcriber-recovery/049`, rebased onto `4391285`, verifie
 - Switches are 36 by 16 points against the mockup's 30 by 18, and the off thumb is white, not gray: the native switch has no size between mini and small and no thumb color.
 - The permission rows keep a 28 point slot for the hover link, so "Granted" sits at the right edge as in the mockup but the slot is reserved.
 - Model groups keep their lines (description, variant, language, button) rather than one line; the primary button is not on the title line.
-- No single search bar component exists: Meetings, Dictations, Timeline, People and now Settings each compose `transcriberField` (`transcriber-control-styles.swift`), `transcriberListSearchBar()` and `TranscriberScopeChipLabel` with `.transcriberScopeChip()` (`transcriber-list-components.swift`). A follow-up can wrap them in one view.
+- No single search bar component exists: Meetings, Dictations, Timeline, People and now Settings each compose `transcriberField` (`control-styles.swift`), `transcriberListSearchBar()` and `TranscriberScopeChipLabel` with `.transcriberScopeChip()` (`list-components.swift`). A follow-up can wrap them in one view.
 - `23-about-full.png` differs between any two renders in one small area and was not copied.
 - The search result scroll (`settings-view.swift:506-516`) is untested: the tests assert the anchor state only, and no honest logic test can drive a `ScrollViewProxy` scroll. It is an operator manual check, listed below.
 

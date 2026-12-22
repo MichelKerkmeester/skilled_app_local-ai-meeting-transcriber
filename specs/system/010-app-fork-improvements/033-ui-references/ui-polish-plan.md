@@ -1,14 +1,14 @@
 # UI polish plan: components, layout and color
 
-Plan only. Nothing in it is built. Written on 2026-12-10 from a read of Transcriber's SwiftUI source, its design system, the shipped 032 design pass and a sample of the reference screens in this folder. The app was not run, built or tested.
+Plan only. Nothing in it is built. Written on 2026-12-10 from a read of Skilled Transcriber's SwiftUI source, its design system, the shipped 032 design pass and a sample of the reference screens in this folder. The app was not run, built or tested.
 
-This plan polishes the UI Transcriber already has. New features are in `ui-improvements-plan.md` beside this file, and this plan does not repeat them.
+This plan polishes the UI Skilled Transcriber already has. New features are in `ui-improvements-plan.md` beside this file, and this plan does not repeat them.
 
 ---
 
 ## 1. Summary
 
-Transcriber has a strong token system. `TranscriberTheme`, `TranscriberAccentPalette`, `TranscriberButtonStyle` and `TranscriberSegmentedSwitch` already encode most of what the principles ask for. The polish problem is drift: many views draw their own version of a control instead of using the shared one. The five main problems:
+Skilled Transcriber has a strong token system. `TranscriberTheme`, `TranscriberAccentPalette`, `TranscriberButtonStyle` and `TranscriberSegmentedSwitch` already encode most of what the principles ask for. The polish problem is drift: many views draw their own version of a control instead of using the shared one. The five main problems:
 
 1. **The shared button style covers less than half of the buttons.** 119 buttons use `TranscriberButtonStyle`. 133 use system styles, 97 of them `.plain`, and 69 of those draw their own fill or border. Those hand-drawn buttons have no hover, press or keyboard focus state. The meeting header alone shows four different button looks side by side.
 2. **Some labels and glyphs fail contrast with common accent choices.** System `.borderedProminent` buttons draw a white label on the accent fill (inferred). That label lands at 2.15:1 to 4.23:1 on five of the seven accent choices, and at 2.56:1 with the default accent in Dark. Success green, system orange and system red are used as text on white at 1.92:1, 2.20:1 and 3.55:1.
@@ -23,7 +23,7 @@ Most fixes are small. They route an existing view through a component that alrea
 ## 2. How to read this plan
 
 - **Evidence labels.** "Source" means read in code, with `file:line`. "Inferred" means not confirmed, and the line says what would confirm it.
-- **Paths.** Swift files sit in `transcriber-app/native/transcriber-native/sources/transcriber-native-app/` unless the path says otherwise. Reference images are relative to this plan's folder, so `screens/refero/...` means `specs/system/010-app-fork-improvements/033-ui-references/screens/refero/...`.
+- **Paths.** Swift files sit in `transcriber-app/native/sources/native-app/` unless the path says otherwise. Reference images are relative to this plan's folder, so `screens/refero/...` means `specs/system/010-app-fork-improvements/033-ui-references/screens/refero/...`.
 - **Principle lines** name the file and section. `sk-design` files are under `.skilled/skills/sk-design/sk-design-md-generator/references/`. `sk-code-frontend` files are under `.skilled/skills/sk-code/sk-code-frontend/references/`. Both live in the Skilled repository.
 - **Effort.** S is one or two view files and no new shared type. M adds or changes a shared component or touches many files. L changes a token family across the app.
 - **Fork cost.** Every upstream file touched adds a line to `transcriber-app/fork/conversion/fork-delta.txt` and raises the next upstream merge cost (`ui-improvements-plan.md` §2). Bundle edits per file.
@@ -51,7 +51,7 @@ The principles are written for the web. This table names each rule used, what it
 | Stable weight | `web-visual-values.md` M13, V6 | Never change weight on hover or selection | Keep `Font.Weight` fixed per label; change color or fill | None |
 | Spacing scale | `web-visual-values.md` V1, V3; `numeric-design-laws.md` spacing-scale | Pick from 4, 8, 12, 16, 24, 32, 48; more space around a group than within it | `TranscriberTheme.spacing*` tokens in points through `rem` | Base unit is the point, not the CSS pixel |
 | Opacity set | `web-visual-values.md` V2 | Fix a small opacity set | Named `Double` constants on `TranscriberTheme` | None |
-| Type scale and floor | `web-visual-values.md` V5; `numeric-design-laws.md` type-body-size | Hand-picked scale; body near 16 px | Transcriber's own role table (README lines 22 to 32) wins, per V41 rule 1 | The 16 px body law does not carry over: macOS body text is 13 to 14 pt, and the app's 14 pt body and 15 pt reading role are already above the platform default |
+| Type scale and floor | `web-visual-values.md` V5; `numeric-design-laws.md` type-body-size | Hand-picked scale; body near 16 px | Skilled Transcriber's own role table (README lines 22 to 32) wins, per V41 rule 1 | The 16 px body law does not carry over: macOS body text is 13 to 14 pt, and the app's 14 pt body and 15 pt reading role are already above the platform default |
 | Caps tracking | `web-visual-values.md` V8 | Add about 0.05em to all-caps | `.tracking(rem(0.6))` at 12 pt | None |
 | Tabular figures | `web-visual-values.md` V10 | Digits that change or line up use tabular figures | `.monospacedDigit()` | None |
 | One radius, concentric nesting | `web-visual-values.md` V28 | One radius family; inner radius equals outer minus padding | `cornerSmall`, `cornerMedium`, `cornerLarge` | None |
@@ -63,23 +63,23 @@ The principles are written for the web. This table names each rule used, what it
 | Hit areas | `web-motion-and-interaction.md` M9, M10; `cognitive-laws.md` §4 Fitts | 44 px touch, 32 px dense floor; no dead space | README sets 28 pt, 32 pt where a row allows (lines 250 to 258) | The 44 px touch target does not apply to a pointer-only Mac app; README's 28 pt floor governs |
 | Focus | `web-accessibility-patterns.md` A5, M17 | A visible focus indicator on every control | `TranscriberButtonStyle` draws a 2 pt `accentText` ring under full keyboard navigation | `:focus-visible` maps to SwiftUI `isFocused` |
 | Motion | `web-motion-and-interaction.md` M24, M50, M52; `design-principles-digest.md` §6 | No motion on frequent actions; fixed duration bands | `TranscriberMotion` already sets 0.12, 0.15 and 0.06/0.14 s | Hover guards (M5) do not apply on a pointer-only surface |
-| Component taxonomy | `component-taxonomy.md` §1, §4, §5, §6 | One name, a Use line and a state matrix per component; segmented control for 2 to 4 mode options | Used to structure Part 1 | Hero, Footer and pricing parts have no Transcriber counterpart |
+| Component taxonomy | `component-taxonomy.md` §1, §4, §5, §6 | One name, a Use line and a state matrix per component; segmented control for 2 to 4 mode options | Used to structure Part 1 | Hero, Footer and pricing parts have no Skilled Transcriber counterpart |
 | Color roles | `color-role-taxonomy.md` §1 to §6 | Assign each color one role; narrate frequency; brand vs structural | Used to structure Part 3 | CSS variable naming (§7) maps to Swift static names |
 | Proximity and common region | `cognitive-laws.md` §8, §9 | Group by spacing first, boxes only when spacing is not enough | `VStack` spacing before `background` boxes | None |
 | Restraint | `anti-slop-principles.md` §2 items 3, 4, 8 and §3; `design-principles-digest.md` §5, §8 | One focal point; decoration names its purpose; no glow as identity | Applies to shadows, icon hues and tints | None |
 | Internationalization | `web-internationalization.md` I8 | Leave about 30% room for longer strings | Keep `fixedSize` labels free to grow; no fixed-width text buttons | Direction mirroring (I4, I5) is out of scope: the app ships in English only (inferred from the string literals read) |
 
-`assets/tokens.css` in `sk-code-frontend` was read for its role layer. Its values are not adopted: Transcriber's measured tokens win (`web-visual-values.md` V41 rule 1).
+`assets/tokens.css` in `sk-code-frontend` was read for its role layer. Its values are not adopted: Skilled Transcriber's measured tokens win (`web-visual-values.md` V41 rule 1).
 
 ---
 
 ## 4. Baseline counts
 
-All counts are over the 80 Swift files that declare a SwiftUI `View`, excluding `transcriber-theme.swift` and `transcriber-accent-palette.swift`. Source, measured with `grep` on 2026-12-10.
+All counts are over the 80 Swift files that declare a SwiftUI `View`, excluding `theme.swift` and `accent-palette.swift`. Source, measured with `grep` on 2026-12-10.
 
 | Measure | Count |
 |---|---|
-| Buttons on `TranscriberButtonStyle` (`.buttonStyle(.transcriber`) | 119, plus 3 direct and 5 `TranscriberTextButton` |
+| Buttons on `TranscriberButtonStyle` (`.buttonStyle(.Skilled Transcriber`) | 119, plus 3 direct and 5 `TranscriberTextButton` |
 | `.buttonStyle(.plain)` | 97, of which 69 draw their own fill or border |
 | `.borderedProminent` / `.bordered` / `.link` / `.borderless` | 16 / 9 / 6 / 4 |
 | Private button styles | 4 (`DictionaryPrimaryButtonStyle`, `InsightsStatButtonStyle`, `SidebarRowButtonStyle`, `SidebarHeaderButtonStyle`) |
@@ -101,7 +101,7 @@ Structured by `component-taxonomy.md` §1. Each role gets its inventory, its div
 
 ### 5.1 Button
 
-**Inventory.** Source: `transcriber-control-styles.swift:85-434` defines nine kinds with depth, state overlays, a focus ring and press compression. The design system makes it the rule for custom buttons (README lines 203 to 214). Beside it the app uses five system styles and four private ones (section 4).
+**Inventory.** Source: `control-styles.swift:85-434` defines nine kinds with depth, state overlays, a focus ring and press compression. The design system makes it the rule for custom buttons (README lines 203 to 214). Beside it the app uses five system styles and four private ones (section 4).
 
 **Where they diverge.** On the meeting detail header, read in source:
 
@@ -111,14 +111,14 @@ Structured by `component-taxonomy.md` §1. Each role gets its inventory, its div
 | Copy | `meeting-detail-view.swift:1210-1237` | accent 18% / 35% | 12 semibold, `textPrimary` | about 28 pt | `.plain`: none |
 | `iconButton` (Delete and others) | `meeting-detail-view.swift:1530-1552` | `surfacePrimary`, `surfaceBorder` | 11 medium, `textSecondary` | about 23 pt (5 pt padding) | `.plain`: none |
 | Markdown toolbar | `meeting-detail-view.swift:1362-1378` | `surfacePrimary`, `surfaceBorder` | 13 semibold glyph | 34 by 30 | `.plain`: none |
-| Folder pill | `meeting-detail-view.swift:1753-1771` | `.transcriber(.tinted)` or `.secondary` | 11 medium | `contextControlHeight` | full set |
+| Folder pill | `meeting-detail-view.swift:1753-1771` | `.Skilled Transcriber(.tinted)` or `.secondary` | 11 medium | `contextControlHeight` | full set |
 
 Five controls in one header use three fills, three label sizes and three heights, and three have no state feedback.
 
 #### C1. One button family on the meeting header
 
-- **Now.** Source: the five controls above. Copy and Export imitate `.tinted` with their own 18% and 35% values instead of the 15, 21 and 27% tint tokens (`transcriber-theme.swift:235-237`), and put `textPrimary` on the tint instead of `accentText`.
-- **Change.** Export and Copy use `.transcriber(.tinted)`. `iconButton` uses `.transcriber(.secondary)` with a 28 pt minimum height and a 12 pt `captionMedium` label. The markdown toolbar uses `.transcriber(.quiet)` icon buttons, 28 by 28, on one shared `surfacePrimary` track like the segmented switch track (`transcriber-segmented-switch.swift:66-75`). The `.plain` "Open Settings" text in the transcript notice (`meeting-detail-view.swift:1846-1851`) becomes `TranscriberTextButton`.
+- **Now.** Source: the five controls above. Copy and Export imitate `.tinted` with their own 18% and 35% values instead of the 15, 21 and 27% tint tokens (`theme.swift:235-237`), and put `textPrimary` on the tint instead of `accentText`.
+- **Change.** Export and Copy use `.Skilled Transcriber(.tinted)`. `iconButton` uses `.Skilled Transcriber(.secondary)` with a 28 pt minimum height and a 12 pt `captionMedium` label. The markdown toolbar uses `.Skilled Transcriber(.quiet)` icon buttons, 28 by 28, on one shared `surfacePrimary` track like the segmented switch track (`transcriber-segmented-switch.swift:66-75`). The `.plain` "Open Settings" text in the transcript notice (`meeting-detail-view.swift:1846-1851`) becomes `TranscriberTextButton`.
 - **Principle.** `web-visual-hierarchy.md` H5 (style by tier) and §5 H29 Similarity; `web-visual-values.md` V39 rule 6 (full state set); `design-token-vocabulary.md` §7 (similar tokens collapse).
 - **References.** `screens/mobbin/meeting-notes/fireflies-dda55b64.jpg` (one filled action, the rest quiet icons in one row), `screens/refero/meeting-notes/krisp-981da552.jpg` (header: one filled Share, quiet icon buttons), `screens/mobbin/transcript/amie-0a4f60ca.jpg` (one chip shape for every share action).
 - **Effort.** S. One file. `ui-improvements-plan.md` §3.13 noted Copy and Export; this folds them into the whole header family.
@@ -131,10 +131,10 @@ Five controls in one header use three fills, three label sizes and three heights
 - **References.** `screens/refero/settings/linear-0d5afefb.jpg` (one control vocabulary on every row), `screens/help/macwhisper-help-02.png` (native Mac rows with consistent controls).
 - **Effort.** M. Many files, mechanical per file.
 
-#### C3. System prominent buttons become `.transcriber(.primary)`
+#### C3. System prominent buttons become `.Skilled Transcriber(.primary)`
 
 - **Now.** Source: 16 `.borderedProminent` sites, among them `meeting-chat-draft-view.swift:24`, `meeting-chat-scope-picker.swift:86`, `meeting-chat-citation-view.swift:57`, `insights-view.swift:199`, `insights-share-view.swift:115`, `granola-import-view.swift:63`, `new-meeting-contact-view.swift:60`, `meeting-screen-source-picker.swift:81`, `calendar-integration-views.swift:130`, `feature-tour-view.swift:345` and `443`, `time-turner-recap-view.swift:221`, `time-turner-settings-view.swift:279` and `282`. Source: the dashboard tints the whole window with `TranscriberTheme.accent` (`dashboard-root-view.swift:156`). Inferred: AppKit draws a white label on a prominent button whatever the tint. That gives the ratios in section 7.4: white on Amber 2.15:1, Green 2.54:1, Pink 3.53:1, Red 3.76:1, Purple 4.23:1, and default accent in Dark 2.56:1. In Ultra Dark the accent is white, so the label would be white on white. Confirm with one render of the Save draft sheet in Dark with the default accent, and one in Ultra Dark.
-- **Change.** Use `.transcriber(.primary)` with the label padding the switch uses. `onAccent` picks black or white per fill (`transcriber-accent-palette.swift:129-136`). Keep `.keyboardShortcut(.defaultAction)` on the button. The 9 `.bordered` sites become `.transcriber(.secondary)`.
+- **Change.** Use `.Skilled Transcriber(.primary)` with the label padding the switch uses. `onAccent` picks black or white per fill (`accent-palette.swift:129-136`). Keep `.keyboardShortcut(.defaultAction)` on the button. The 9 `.bordered` sites become `.Skilled Transcriber(.secondary)`.
 - **Principle.** `web-visual-values.md` V18; `numeric-design-laws.md` contrast-body-aa; `frontend-practice.md` §2 principle 11.
 - **References.** `screens/mobbin/settings/slite-0bd65060.jpg` (one button family on a settings page), `screens/refero/meeting-notes/krisp-981da552.jpg` (the one filled action keeps a legible label).
 - **Effort.** S per file, about 12 files.
@@ -142,7 +142,7 @@ Five controls in one header use three fills, three label sizes and three heights
 #### C4. Dictionary "Add new" follows the app-wide primary
 
 - **Now.** Source: `DictionaryPrimaryButtonStyle` switches the primary kind to `.tinted` in Light (`dictionary-view.swift:916-930`). Its comment assumes a blue accent. Every other page's primary action stays solid in Light, so the Dictionary's main action looks secondary there.
-- **Change.** Use `.transcriber(.primary)`. `onAccent` already resolves the label per accent; the default Light blue carries white at 5.17:1.
+- **Change.** Use `.Skilled Transcriber(.primary)`. `onAccent` already resolves the label per accent; the default Light blue carries white at 5.17:1.
 - **Principle.** `web-visual-hierarchy.md` H5 (exactly one solid primary); `anti-slop-principles.md` §2 item 4 (a token must explain itself).
 - **References.** `screens/refero/meetings-library/limitless-ce54ecec.jpg` (one solid "New" action at top right).
 - **Effort.** S. This is the header button only. The 032 Dictionary page layout stays as shipped.
@@ -151,13 +151,13 @@ Five controls in one header use three fills, three label sizes and three heights
 
 ```text
 Button: Primary        Use: the one main action of a page, sheet or dialog. One per view.
-  .transcriber(.primary); label 12 semibold, horizontal 12, height 28 (30 on page headers)
+  .Skilled Transcriber(.primary); label 12 semibold, horizontal 12, height 28 (30 on page headers)
 Button: Secondary      Use: other actions with their own weight (Export, Import, Delete in a header).
-  .transcriber(.secondary); same geometry
+  .Skilled Transcriber(.secondary); same geometry
 Button: Tinted         Use: a toggle-like or "current choice" action (folder set, filter on).
-  .transcriber(.tinted); label accentText
+  .Skilled Transcriber(.tinted); label accentText
 Button: Quiet / icon   Use: toolbar and row actions. 28 by 28 minimum, glyph 12 to 13.
-  .transcriber(.quiet); .help and .accessibilityLabel required
+  .Skilled Transcriber(.quiet); .help and .accessibilityLabel required
 Button: Text           Use: a tertiary action inside prose or a note. TranscriberTextButton.
 Button: Destructive    Use: delete in a list or header stays .destructive (quiet red); the red fill
   is for the confirmation only (web-visual-hierarchy.md H5).
@@ -182,7 +182,7 @@ States: rest, hover/focus, pressed, disabled come from TranscriberButtonChrome. 
 #### C5. One field style
 
 - **Now.** As above. Source: the only border role, `surfaceBorder`, measures 1.19:1 in Light and 1.20:1 in Dark (section 7.4), too faint to be the edge that identifies a field.
-- **Change.** A `TranscriberFieldChrome` modifier around `TextField(...).textFieldStyle(.plain)`: `backgroundRaised` fill, a new functional border role at 3:1 (K9), `cornerSmall`, 28 pt height to match compact buttons, leading `magnifyingglass` for search, and a 2 pt `accentText` focus ring like `TranscriberButtonChrome` (`transcriber-control-styles.swift:313-315`). Keep the native field inside so IME, undo and dictation stay intact (README lines 37 to 39, 280 to 282).
+- **Change.** A `TranscriberFieldChrome` modifier around `TextField(...).textFieldStyle(.plain)`: `backgroundRaised` fill, a new functional border role at 3:1 (K9), `cornerSmall`, 28 pt height to match compact buttons, leading `magnifyingglass` for search, and a 2 pt `accentText` focus ring like `TranscriberButtonChrome` (`control-styles.swift:313-315`). Keep the native field inside so IME, undo and dictation stay intact (README lines 37 to 39, 280 to 282).
 - **Principle.** `component-taxonomy.md` §1 Input (states: default, focus, error, disabled); `web-visual-values.md` V36; `frontend-practice.md` §2 principle 3.
 - **References.** `screens/mobbin/meetings-library/apollo-be69d64f.jpg` (search field inside the filter row, same height as the filter buttons), `screens/refero/settings/linear-39ba9ee5.jpg` (fields and selects share one height and radius).
 - **Effort.** M. New shared modifier plus 17 sites.
@@ -241,7 +241,7 @@ Three shapes, sizes 10 to 13, four fill rules.
 #### C8. Two badge kinds and one filter chip
 
 - **Now.** As above. Four variants sit below the 11 pt metadata floor (README lines 22 to 32, 357).
-- **Change.** Badge: Status is a Capsule, 11 pt medium, padding 6 by 2, fill the role hue at 12% with the role's text token (`successText`, `warningText`, `destructiveText`, `accentText`), so the escape hatch of dark text on its own tint applies. Badge: Neutral is the same shape on `surfacePrimary` with `textSecondary`. Sync origin keeps its monospaced letters but takes the Capsule and 11 pt. Filter chip: a `.transcriber(.quiet)` button when off and `.transcriber(.tinted)` with `transcriberSelectionOutline` when on, like the segmented switch's tinted state (`transcriber-segmented-switch.swift:103`). The New badge keeps its own spec (README lines 534 to 544).
+- **Change.** Badge: Status is a Capsule, 11 pt medium, padding 6 by 2, fill the role hue at 12% with the role's text token (`successText`, `warningText`, `destructiveText`, `accentText`), so the escape hatch of dark text on its own tint applies. Badge: Neutral is the same shape on `surfacePrimary` with `textSecondary`. Sync origin keeps its monospaced letters but takes the Capsule and 11 pt. Filter chip: a `.Skilled Transcriber(.quiet)` button when off and `.Skilled Transcriber(.tinted)` with `transcriberSelectionOutline` when on, like the segmented switch's tinted state (`transcriber-segmented-switch.swift:103`). The New badge keeps its own spec (README lines 534 to 544).
 - **Principle.** `component-taxonomy.md` §1 Badge/Tag and §4 Use lines; `web-visual-values.md` V18 (dark text on its own tint) and V28.
 - **References.** `screens/refero/meetings-library/krisp-250f97c6.jpg` (one pill shape for Private and Shared), `screens/mobbin/empty-states/apollo-e58417ee.jpg` (removable filter chips, one shape), `screens/mobbin/settings/slite-0bd65060.jpg` (one small NEW badge).
 - **Effort.** M. About eight files.
@@ -265,7 +265,7 @@ Three shapes, sizes 10 to 13, four fill rules.
 #### C10. Quiet the stat tile icons and give the tiles focus
 
 - **Now.** Source: icon hues are a fixed amber `0xF5A623`, the accent, `success` and the accent again (`stats-header-view.swift:28`, `36`, `44`, `53`). In Light, amber measures 2.03:1 and success 1.92:1 against white, below 3:1 for a meaningful glyph. The hues encode nothing. Source: `InsightsStatButtonStyle` only scales (`stats-header-view.swift:119-127`), so a tile shows no keyboard focus ring.
-- **Change.** Icons in `textSecondary`; the value carries the weight. The tile uses `.transcriber(.raised)` or adds the 2 pt `accentText` focus ring. The layout stays as the README describes.
+- **Change.** Icons in `textSecondary`; the value carries the weight. The tile uses `.Skilled Transcriber(.raised)` or adds the 2 pt `accentText` focus ring. The layout stays as the README describes.
 - **Principle.** `anti-slop-principles.md` §3 and §2 item 3; `web-visual-hierarchy.md` H7 (solid icons out-shout text); `web-accessibility-patterns.md` A5.
 - **References.** `screens/refero/meetings-library/krisp-250f97c6.jpg` (no decorative hue on list chrome), `screens/refero/settings/linear-0d5afefb.jpg` (neutral icons throughout).
 - **Effort.** S.
@@ -292,7 +292,7 @@ Three shapes, sizes 10 to 13, four fill rules.
 
 ### 5.11 Rows and list items (taxonomy: Table)
 
-**Inventory.** Source: the meeting row (`meeting-list-item-view.swift:70-140`), dictation and timeline rows, People cards (032). Row actions use `.transcriber(.quiet)` at 24 pt (`meeting-list-item-view.swift:173-176`, `280-286`).
+**Inventory.** Source: the meeting row (`meeting-list-item-view.swift:70-140`), dictation and timeline rows, People cards (032). Row actions use `.Skilled Transcriber(.quiet)` at 24 pt (`meeting-list-item-view.swift:173-176`, `280-286`).
 
 #### C13. Row and inline targets reach 28 pt
 
@@ -322,7 +322,7 @@ Three shapes, sizes 10 to 13, four fill rules.
 
 ### 5.13 Modal, sheet, popover, toast and tooltip
 
-**Inventory.** Source: 18 `.sheet`, 17 `.popover`, 37 `.alert`, 11 `.confirmationDialog`. Sheets mix system buttons with transcriber ones (C3). Feedback follows the README rule of showing state beside the control (lines 268 to 272); no toast component exists, which matches `web-motion-and-interaction.md` M36. Tooltips are native `.help`.
+**Inventory.** Source: 18 `.sheet`, 17 `.popover`, 37 `.alert`, 11 `.confirmationDialog`. Sheets mix system buttons with Skilled Transcriber ones (C3). Feedback follows the README rule of showing state beside the control (lines 268 to 272); no toast component exists, which matches `web-motion-and-interaction.md` M36. Tooltips are native `.help`.
 
 **Spec.** No new component. Sheets adopt the Button spec (C3). Native alerts and confirmation dialogs stay native: macOS draws them, and the README keeps native controls (line 259).
 
@@ -348,7 +348,7 @@ Source, per page:
 | Insights | | 8 | 32 | 1240 | centered | `insights-view.swift:70-74` |
 | Time Turner | hand-rolled 26 bold | 32 | 32 | 820 for Recap | leading | `time-turner-page.swift:48`, `63`, `74` |
 
-Twelve pages, seven max widths, two alignments, three top offsets, and the page title is built in four ways. `PageTitle` (`transcriber-theme.swift:425-438`) reaches only three pages through `DashboardPageHeader`.
+Twelve pages, seven max widths, two alignments, three top offsets, and the page title is built in four ways. `PageTitle` (`theme.swift:425-438`) reaches only three pages through `DashboardPageHeader`.
 
 #### L1. One page frame
 
@@ -384,7 +384,7 @@ Twelve pages, seven max widths, two alignments, three top offsets, and the page 
 
 #### L5. Spacing on the scale
 
-- **Now.** Source: 288 of 727 literal spacing sites sit off the 4 pt grid the theme names (`transcriber-theme.swift:360`). The common ones are `rem(6)` 119, `rem(10)` 49, `rem(3)` 38, `rem(5)` 30, `rem(14)` 14, `rem(7)` 14 and `rem(18)` 13. The values 8, 10 and 12 sit within 25% of each other, so no one can tell which to pick.
+- **Now.** Source: 288 of 727 literal spacing sites sit off the 4 pt grid the theme names (`theme.swift:360`). The common ones are `rem(6)` 119, `rem(10)` 49, `rem(3)` 38, `rem(5)` 30, `rem(14)` 14, `rem(7)` 14 and `rem(18)` 13. The values 8, 10 and 12 sit within 25% of each other, so no one can tell which to pick.
 - **Change.** Add `spacing6` (119 uses earn it; 4, 6 and 8 stay at least 25% apart for icon gaps). Map 10 to 8 or 12, 14 to 12 or 16, 18 to 16 or 20, 3 to 2 or 4, and 5 and 7 to 4, 6 or 8, choosing the larger value where it separates groups. Hairlines stay unscaled (README line 57).
 - **Principle.** `web-visual-values.md` V1 and V3; `numeric-design-laws.md` spacing-scale.
 - **References.** `screens/refero/settings/linear-0d5afefb.jpg` and `screens/mobbin/settings/slite-0bd65060.jpg` (a steady row rhythm with larger gaps between groups).
@@ -420,9 +420,9 @@ Structured by `color-role-taxonomy.md` §1 to §6.
 
 ### 7.1 Roles as the app defines them
 
-Source: `transcriber-theme.swift:150-282`, `transcriber-accent-palette.swift`.
+Source: `theme.swift:150-282`, `accent-palette.swift`.
 
-| Taxonomy role | Transcriber token | Light | Dark | Ultra Dark | Uses |
+| Taxonomy role | Skilled Transcriber token | Light | Dark | Ultra Dark | Uses |
 |---|---|---|---|---|---|
 | background | `backgroundDeep`, `backgroundBase` | F5F5F7, FFFFFF | 0B0C0E, 161719 | 000000 | 11, 35 |
 | surface | `backgroundRaised`, `surfacePrimary` | F0F0F2, E5E5EA | 202226, 262830 | 0A0A0A, 121212 | 78, 58 |
@@ -457,11 +457,11 @@ Source: 1,551 theme token uses against about 160 raw or system color uses in vie
 
 ### 7.3 Accent choices the app offers
 
-Source: seven choices in `transcriber-settings-options.swift:70-79`: Default (adaptive 2563EB in Light, 6BA3F7 in Dark), Blue 2563EB, Red EF4444, Amber F59E0B, Green 10B981, Purple 8B5CF6, Pink EC4899. A preset uses the same hex in Light and Dark (`transcriber-accent-palette.swift:107-108`). Ultra Dark replaces the action fill with white and keeps the saved accent only on switches (`transcriber-theme.swift:219-223`).
+Source: seven choices in `settings-options.swift:70-79`: Default (adaptive 2563EB in Light, 6BA3F7 in Dark), Blue 2563EB, Red EF4444, Amber F59E0B, Green 10B981, Purple 8B5CF6, Pink EC4899. A preset uses the same hex in Light and Dark (`accent-palette.swift:107-108`). Ultra Dark replaces the action fill with white and keeps the saved accent only on switches (`theme.swift:219-223`).
 
 ### 7.4 Contrast by accent and theme
 
-Computed with the WCAG 2 formula in `transcriber-accent-palette.swift:9-40`, run in a scratch script. Light base FFFFFF, Dark base 161719. Values under the target are marked **low**.
+Computed with the WCAG 2 formula in `accent-palette.swift:9-40`, run in a scratch script. Light base FFFFFF, Dark base 161719. Values under the target are marked **low**.
 
 | Accent | Theme | `onAccent` label on fill (4.5) | White label on fill, system prominent (4.5) | Raw accent as glyph on base / raised (3.0) | `accentText` minimum (6.0) | 15% tint vs base |
 |---|---|---|---|---|---|---|
@@ -523,7 +523,7 @@ What this shows: the theme's own roles all pass. Every failure comes from a view
 
 #### K4. Selection carries a second signal
 
-- **Now.** Source: a selected meeting row shows only `accentSubtle` (`meeting-list-item-view.swift:131`). Global search filter chips show selection only through `accentSubtle` (`global-search-panel.swift:396`, `405`). That tint measures 1.12:1 to 1.30:1 against the page with the presets, and 1.39:1 in Ultra Dark. The app already knows tint alone fails in Ultra Dark (`transcriber-segmented-switch.swift:102-103`, `transcriber-control-styles.swift:486-497`).
+- **Now.** Source: a selected meeting row shows only `accentSubtle` (`meeting-list-item-view.swift:131`). Global search filter chips show selection only through `accentSubtle` (`global-search-panel.swift:396`, `405`). That tint measures 1.12:1 to 1.30:1 against the page with the presets, and 1.39:1 in Ultra Dark. The app already knows tint alone fails in Ultra Dark (`transcriber-segmented-switch.swift:102-103`, `control-styles.swift:486-497`).
 - **Change.** Add `transcriberSelectionOutline` to selected rows and chips, or a 3 pt `accentText` leading bar on list rows. Keep the tint.
 - **Principle.** `web-visual-values.md` V39 rule 5; `cognitive-laws.md` §7 Von Restorff.
 - **References.** `screens/refero/meetings-library/krisp-250f97c6.jpg` (the selected row gets an outline), `screens/refero/settings/amie-328ab0c0.jpg` (selected item by a clear fill step).
@@ -539,7 +539,7 @@ What this shows: the theme's own roles all pass. Every failure comes from a view
 
 #### K6. One text ramp
 
-- **Now.** Source: `InsightsPalette` defines its own secondary and tertiary text (`insights-view.swift:733-741`). 70 sites use the system `.secondary`. Neither follows the Ultra Dark ramp of 80% and 65% white (`transcriber-theme.swift:195`, `200`).
+- **Now.** Source: `InsightsPalette` defines its own secondary and tertiary text (`insights-view.swift:733-741`). 70 sites use the system `.secondary`. Neither follows the Ultra Dark ramp of 80% and 65% white (`theme.swift:195`, `200`).
 - **Change.** `InsightsPalette.secondaryText` and `tertiaryText` become `textSecondary` and `textTertiary`. `.foregroundStyle(.secondary)` becomes `TranscriberTheme.textSecondary` in main-window views; exempt notch and panel views keep theirs.
 - **Principle.** `web-visual-hierarchy.md` H3; `web-visual-values.md` V40 rule 7.
 - **References.** `screens/help/macwhisper-help-02.png` (two text grays across the whole window).
@@ -592,7 +592,7 @@ Ranked by visible improvement for the effort. Visible means how often the operat
 | Rank | Item | Part | Effort | Why here |
 |---|---|---|---|---|
 | 1 | C1. One button family on the meeting header | Components | S | The most-used page; five controls in three looks, three without feedback |
-| 2 | C3. System prominent buttons become transcriber primary | Components, Color | S | White labels at 2.15:1 to 4.23:1 on five accents, 2.56:1 on default Dark |
+| 2 | C3. System prominent buttons become Skilled Transcriber primary | Components, Color | S | White labels at 2.15:1 to 4.23:1 on five accents, 2.56:1 on default Dark |
 | 3 | K1. Semantic text uses the text roles | Color | S | Labels at 1.92:1 to 3.55:1 in Light |
 | 4 | K2. Raw accent never colors a glyph | Color | S | 14 glyphs fall below 3:1 with Amber or Green |
 | 5 | C11. Selection never changes weight | Components | S | The sidebar twitches on every page change |
@@ -650,12 +650,12 @@ Below the line, in rough order: C4, C14, C15, C12, K6 (Insights part), K7, K8, L
 
 ## 10. Open questions for the operator
 
-1. C3 rests on an inferred AppKit behavior. Should one render of a sheet in Dark with the default accent and one in Ultra Dark confirm it before the change, or is the change wanted either way, since `.transcriber(.primary)` is the documented rule?
+1. C3 rests on an inferred AppKit behavior. Should one render of a sheet in Dark with the default accent and one in Ultra Dark confirm it before the change, or is the change wanted either way, since `.Skilled Transcriber(.primary)` is the documented rule?
 2. L1 caps Settings, Timeline and Dictations at 960 pt. Is a capped, centered column wanted on those pages, or should they stay full width with only the title edge fixed?
 3. L5 and K5 change many 100 percent renders. Land them as their own phase after the S items, or leave them out?
 
 ## Answers (operator, 2026-12-10)
 
-1. C3: switch the 16 prominent buttons to Transcriber's own primary button. No render first.
+1. C3: switch the 16 prominent buttons to Skilled Transcriber's own primary button. No render first.
 2. L1: Settings, Timeline and Dictations keep full width. Every other page takes the capped frame.
 3. The spacing and opacity sweeps are their own phase, after the small fixes.

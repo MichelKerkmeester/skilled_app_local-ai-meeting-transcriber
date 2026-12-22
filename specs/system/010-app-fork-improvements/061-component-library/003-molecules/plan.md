@@ -1,8 +1,8 @@
 ---
 title: "Implementation Plan: Phase 3: Molecules"
-description: "Outline plan for phase 3 of the Transcriber component library: One shared row, section header, pane header, search bar, scope chip, menu label, notice and empty state, each consumed by every screen that shows that part."
+description: "Outline plan for phase 3 of the Skilled Transcriber component library: One shared row, section header, pane header, search bar, scope chip, menu label, notice and empty state, each consumed by every screen that shows that part."
 trigger_phrases:
-  - "transcriber molecule components plan"
+  - "Skilled Transcriber molecule components plan"
 importance_tier: "normal"
 contextType: "planning"
 ---
@@ -21,7 +21,7 @@ contextType: "planning"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift (package tools version 5.9), SwiftUI and AppKit on macOS |
-| **Framework** | SwiftUI style protocols, Swift Package Manager target `TranscriberNativeApp` |
+| **Framework** | SwiftUI style protocols, Swift Package Manager target `TranscriberApp` |
 | **Storage** | None |
 | **Testing** | Swift Testing (`swift test`), the opt-in screenshot reference render suite |
 
@@ -74,7 +74,7 @@ Follow the ordered tasks in `tasks.md`: setup captures the before state, impleme
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-`swift test` from `transcriber-app/native/transcriber-native` must exit 0. A screenshot reference render (`TRANSCRIBER_SCREENSHOT_RENDER=1`, a synthetic `CFFIXED_USER_HOME`) before and after the phase must show no unapproved changed picture.
+`swift test` from `transcriber-app/native` must exit 0. A screenshot reference render (`TRANSCRIBER_SCREENSHOT_RENDER=1`, a synthetic `CFFIXED_USER_HOME`) before and after the phase must show no unapproved changed picture.
 <!-- /ANCHOR:testing -->
 
 ---

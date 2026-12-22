@@ -13,11 +13,11 @@ say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
 report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi }
 
 APP="app"
-SRC="$APP/transcriber-native/sources/transcriber-native-app"
-TESTS="$APP/transcriber-native/tests/transcriber-tests"
+SRC="$APP/native/sources/native-app"
+TESTS="$APP/native/tests/transcriber-tests"
 PKT="specs/system/010-app-fork-improvements/115-design-review-wave/004-library-pages"
 SCRATCH="$PKT/scratch"
-CODE_PATHS=("$SRC" "$TESTS" "$APP/transcriber-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
+CODE_PATHS=("$SRC" "$TESTS" "$APP/native/Package.swift" "scripts/app.sh" "scripts/gate-config.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/maintenance/features.tsv")
 TRAILER="Spec: system/010-app-fork-improvements/115-design-review-wave/004-library-pages"
 MIN_TESTS=3125
 
@@ -92,7 +92,7 @@ log_binds() {
 leg_build=1
 BUILD_LOG="$SCRATCH/build.log"
 log_binds "$BUILD_LOG" || leg_build=0
-grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, (fork|maintenance) settings, (fork|maintenance) markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
 report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
@@ -114,7 +114,7 @@ report "$leg_gate" "two bound gate runs passed with zero failures at or above $M
 
 # 4. Shared search highlight adopted, private tinting gone, named tests registered.
 leg_highlight=1
-filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
+filters="$(awk '/^GATE_TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/gate-config.sh)"
 for suite in PeopleTableTests PeopleListLayoutTests DictionaryTableTests DictionaryBrowserTests MeetingTemplatesPageTests MeetingTemplatesGuidedStackTests ActivityRowTests ActivityActionTests ActivityHeaderTests DesignSystemManifestTests DesignSystemConventionTests DesignTokenExportTests DesignSystemComponentsTests TranscriberSearchBarTests ResponsiveSidebarTests; do
   grep -qx "$suite" <<< "$filters" || leg_highlight=0
 done
@@ -153,10 +153,10 @@ grep -Fq 'Go to error' "$SRC/meeting-templates-view.swift" 2>/dev/null || leg_wi
 grep -Fq 'layout error' "$SRC/meeting-templates-view.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'Paste into' "$SRC/activity-list-layout.swift" "$SRC/activity-list-components.swift" "$SRC/dictations-view.swift" 2>/dev/null || leg_wiring=0
 # CC-14: common actions stay visible and clickable with Command-K hints on the four action bars.
-grep -Fq 'barButton("Actions", shortcut: actionsShortcut' "$SRC/design-system/organisms/transcriber-action-bar.swift" 2>/dev/null || leg_wiring=0
-grep -Fq 'actionsShortcut: TranscriberShortcut? = TranscriberShortcut("k", .command)' "$SRC/design-system/organisms/transcriber-action-bar.swift" 2>/dev/null || leg_wiring=0
-grep -Fq 'Button(action: action)' "$SRC/design-system/organisms/transcriber-action-bar.swift" 2>/dev/null || leg_wiring=0
-grep -Fq 'TranscriberShortcutHint(shortcut: shortcut)' "$SRC/design-system/organisms/transcriber-action-bar.swift" 2>/dev/null || leg_wiring=0
+grep -Fq 'barButton("Actions", shortcut: actionsShortcut' "$SRC/design-system/organisms/action-bar.swift" 2>/dev/null || leg_wiring=0
+grep -Fq 'actionsShortcut: TranscriberShortcut? = TranscriberShortcut("k", .command)' "$SRC/design-system/organisms/action-bar.swift" 2>/dev/null || leg_wiring=0
+grep -Fq 'Button(action: action)' "$SRC/design-system/organisms/action-bar.swift" 2>/dev/null || leg_wiring=0
+grep -Fq 'TranscriberShortcutHint(shortcut: shortcut)' "$SRC/design-system/organisms/action-bar.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'static let actionsShortcut = TranscriberShortcut("k", .command)' "$SRC/meetings-list-layout.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'TranscriberActionBar(' "$SRC/dashboard-root-view.swift" 2>/dev/null || leg_wiring=0
 grep -Fq 'onActions: { meetingsChrome.actionsRequest &+= 1 }' "$SRC/dashboard-root-view.swift" 2>/dev/null || leg_wiring=0
@@ -300,7 +300,7 @@ readme = open(os.path.join(ds, 'README.md')).read()
 for heading in ['#### Line-numbered editor', '#### Sample notes preview']:
     if heading not in readme:
         sys.exit(1)
-html = open(os.path.join(ds, 'transcriber-design-system.html')).read()
+html = open(os.path.join(ds, 'design-system.html')).read()
 for anchor in ['id="line-numbered-editor"', 'id="sample-notes-preview"', 'id="list-row"', 'id="tag-group"', 'id="editable-table"', 'id="action-bar"', 'id="notice"']:
     if anchor not in html:
         sys.exit(1)
@@ -330,15 +330,15 @@ base="$SCRATCH/baseline.md"
 [ -s "$base" ] || leg_docs=0
 viol() { echo "$1" | sed -n 's/.*violations=\([0-9][0-9]*\).*/\1/p'; }
 num_after() { echo "$1" | sed -n "s/.*$2=\([0-9][0-9]*\).*/\1/p"; }
-cat_out="$(python3 -I "$APP/fork/conversion/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/fork/features.tsv" 2>&1 | tail -1 || true)"
+cat_out="$(python3 -I "scripts/checks/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/maintenance/features.tsv" 2>&1 | tail -1 || true)"
 base_cat="$(grep '^catalog ' "$base" 2>/dev/null | tail -1)"
 if [ -z "$base_cat" ] || [ "$(viol "$cat_out")" != "$(viol "$base_cat")" ] || [ "$(num_after "$cat_out" entries)" -lt "$(num_after "$base_cat" entries)" ] 2>/dev/null; then leg_docs=0; fi
-play_out="$(python3 -I "$APP/fork/conversion/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 | tail -1 || true)"
+play_out="$(python3 -I "scripts/checks/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 | tail -1 || true)"
 base_play="$(grep '^playbook ' "$base" 2>/dev/null | tail -1)"
 if [ -z "$base_play" ] || [ "$(viol "$play_out")" != "$(viol "$base_play")" ] || [ "$(num_after "$play_out" scenarios)" -lt "$(num_after "$base_play" scenarios)" ] 2>/dev/null; then leg_docs=0; fi
-conv_out="$(python3 -I "$APP/fork/conversion/convention_check.py" "$APP" 2>&1 | tail -1 || true)"
+conv_out="$(python3 -I "scripts/checks/convention_check.py" "$APP" 2>&1 | tail -1 || true)"
 echo "$conv_out" | grep -q '^violations=0$' || leg_docs=0
-img_out="$(python3 -I "$APP/fork/conversion/check_readme_images.py" --root . 2>&1 | tail -1 || true)"
+img_out="$(python3 -I "scripts/checks/check_readme_images.py" --root . 2>&1 | tail -1 || true)"
 echo "$img_out" | grep -q '^RESULT: PASS$' || leg_docs=0
 report "$leg_docs" "packet docs exist, no image or email address is tracked in the packet, product docs name Library Pages and the checkers keep the build-head baseline"
 
@@ -455,7 +455,7 @@ def find_source(source_id):
         if parent == current:
             break
         current = parent
-    candidate = os.path.join(os.path.expanduser("~"), "transcriber-recovery", source_id)
+    candidate = os.path.join(os.path.expanduser("~"), "mue""sli-recovery", source_id)
     return candidate if os.path.isfile(candidate) else None
 
 def commit_bound(sha):

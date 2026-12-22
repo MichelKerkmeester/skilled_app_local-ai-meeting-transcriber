@@ -37,7 +37,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the Shortcuts page (screen 22, its full-height picture and three new shots), the recorder it drives, its tests, screenshots and records. The tint (053) and the search bars (054) are built in parallel by other designers and are not touched. Nothing is committed, pushed or installed, and Transcriber is not quit or launched.
+**Scope Boundary**: the Shortcuts page (screen 22, its full-height picture and three new shots), the recorder it drives, its tests, screenshots and records. The tint (053) and the search bars (054) are built in parallel by other designers and are not touched. Nothing is committed, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main of the nested repo at `d81a564` (built from `40385e5`, then rebased).
@@ -127,7 +127,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Risk | `transcriber-list-components.swift` is shared with every list screen | A rebase conflict with 054 | The change is one optional `closeLabel` with the old default |
+| Risk | `list-components.swift` is shared with every list screen | A rebase conflict with 054 | The change is one optional `closeLabel` with the old default |
 | Risk | Delete during recording now clears | A user could turn a shortcut off by accident | Only Delete pressed alone, only while recording, and the switch turns it back on |
 | Dependency | Patch on `d81a564` | Applies only there | `git apply --check` on a fresh checkout |
 <!-- /ANCHOR:risks -->
@@ -137,6 +137,6 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Answered by `093-settings-modal`: Shortcuts moved into the Settings window as a tab (`app/transcriber-native/sources/transcriber-native-app/settings-window.swift:333-334`), it is no longer a sidebar destination. The 109 responsive sidebar overlay work left the page unchanged.
+- Answered by `093-settings-modal`: Shortcuts moved into the Settings window as a tab (`app/native/sources/native-app/settings-window.swift:333-334`), it is no longer a sidebar destination. The 109 responsive sidebar overlay work left the page unchanged.
 - What still differs from the mockup is listed in `implementation-summary.md` and `audit.md`.
 <!-- /ANCHOR:questions -->

@@ -99,11 +99,11 @@ DictionaryBrowserTests 12
 | `T/MeetingVocabularyCorpusTests.swift` | Create | C02, the meeting-layer corpus |
 | `scripts/fork.sh` | Modify | C01 and C02, two suite names in `TEST_FILTERS` |
 | `S/TranscriberCore/CustomWordMatcher.swift` | Modify | C03, C04, C07, C09, C10 and C11 |
-| `S/TranscriberNativeApp/MeetingVocabulary.swift` | Modify | C03 and C06 |
+| `S/TranscriberApp/MeetingVocabulary.swift` | Modify | C03 and C06 |
 | `S/TranscriberCore/CustomWordDictionary.swift` | Modify | C05, and the format comment in C08 |
 | `S/TranscriberCore/DictationStore.swift` | Modify | C06, a text transform on the two recovery functions |
-| `S/TranscriberNativeApp/TranscriberController.swift` | Modify | C06, the recovery call site |
-| `S/TranscriberNativeApp/DictionaryBrowser.swift` | Modify | C09, the fold helper moves to the core module |
+| `S/TranscriberApp/TranscriberController.swift` | Modify | C06, the recovery call site |
+| `S/TranscriberApp/DictionaryBrowser.swift` | Modify | C09, the fold helper moves to the core module |
 | `T/CustomWordMatcherTests.swift`, `T/CustomWordDictionaryTests.swift`, `T/MeetingVocabularyTests.swift` | Modify | Unit tests per change |
 | `references/templates-and-vocabulary.md`, `transcriber-app/fork/README.md`, `references/history-and-open-items.md` | Modify | C08 and one timeline line per change |
 <!-- /ANCHOR:scope -->

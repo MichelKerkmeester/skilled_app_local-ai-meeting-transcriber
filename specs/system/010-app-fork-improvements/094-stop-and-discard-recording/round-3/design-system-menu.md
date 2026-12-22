@@ -6,9 +6,9 @@
 
 ## 1. Decision
 
-1. **The app already has one custom menu component: `TranscriberActionPanel`** (`transcriber-list-components.swift:809`). It serves all 11 Command-K panels and all 21 anchored context menus. The design system does not document it as a component: `README.md` describes it only in prose (Meeting people, "330pt, a 12pt radius and a deep shadow"), and `transcriber-design-system.html` has no menu, panel or picker section. Round three proposes to name it **Menu panel** in the design system and give it a written spec (section 2).
+1. **The app already has one custom menu component: `TranscriberActionPanel`** (`list-components.swift:809`). It serves all 11 Command-K panels and all 21 anchored context menus. The design system does not document it as a component: `README.md` describes it only in prose (Meeting people, "330pt, a 12pt radius and a deep shadow"), and `design-system.html` has no menu, panel or picker section. Round three proposes to name it **Menu panel** in the design system and give it a written spec (section 2).
 2. **Every custom dropdown uses the Menu panel, or its rows.**
-   - Q1 and Q2 (folder popovers): replaced by the Menu panel opened on a primary click. The anchored presenter already exists (`TranscriberContextMenuCoordinator.open`, `transcriber-item-context-menu.swift:353`), so this needs a small **new** `transcriberMenuButton(sections:)` modifier that opens the same request from a button instead of a secondary click.
+   - Q1 and Q2 (folder popovers): replaced by the Menu panel opened on a primary click. The anchored presenter already exists (`TranscriberContextMenuCoordinator.open`, `item-context-menu.swift:353`), so this needs a small **new** `transcriberMenuButton(sections:)` modifier that opens the same request from a button instead of a secondary click.
    - Q3 (`AIModelSelector`, vendored `ai-elements-swift`): stays its own view, because AGENTS.md says chat presentation reuses `ai-elements-swift`. Its rows take the Menu row spec through `aiElementsTheme`: Inter 13 medium, the selection plate, the leading chosen mark.
    - Q4 to Q7 (speaker and tag popovers): keep their popover, which also holds a field. Their list rows take the Menu row spec.
    - M25 and M26 (narrow meeting header): removed in favour of the Command-K panel the wide layout opens (R13).
@@ -23,7 +23,7 @@
 | Chosen and mixed state (`state`, `Picker`, `Toggle`) | Row height, padding and corner radius |
 | Key equivalents on menu bar items | The font of key equivalents and of the checkmark column |
 | Enabled state, tooltips, indentation | Menu shadow, width rules, scrolling arrows |
-| Template images (SF Symbols) per row | Dark or light: set once for the app by `NSApp.appearance` (`transcriber-controller.swift:2441-2448`) |
+| Template images (SF Symbols) per row | Dark or light: set once for the app by `NSApp.appearance` (`controller.swift:2441-2448`) |
 | `NSMenu.font` and attributed titles | |
 
 `NSMenu.font` and attributed titles could switch native menus to Inter. Round three does not propose it: the system draws key equivalents and checkmarks in the system font beside it, so a menu would mix two families, and the status menu sits next to other apps' menus in SF.
@@ -63,7 +63,7 @@ Two variants share one row.
 | --- | --- |
 | Section header | `metadata` (Inter 11 medium), `textTertiary`, padding 10 / 6 top / 3 bottom, 23 high. Sentence case |
 | Separator | 1 point `listHairline` `#24201E`, 4 points above and below |
-| Anchored menu | The first header names the item, later sections keep their separators but no header (`transcriber-item-context-menu.swift:686-696`). Kept |
+| Anchored menu | The first header names the item, later sections keep their separators but no header (`item-context-menu.swift:686-696`). Kept |
 | Empty filter | "No matching actions", callout, `textTertiary` |
 
 ### Copy
@@ -73,9 +73,9 @@ Sentence case. `…` only when the row asks for more input (R5). No ellipsis on 
 ### Proposed design-system edits
 
 1. `README.md`: a **Menus** subsection under Control feedback with the decision in section 1, the R1 to R14 summary and a pointer to the row spec.
-2. `transcriber-design-system.html`: a "Menu panel" entry in 06 Component Library with the specimen of frame `round-3/06-menu-component.png`.
+2. `design-system.html`: a "Menu panel" entry in 06 Component Library with the specimen of frame `round-3/06-menu-component.png`.
 3. `styles/mapping.md`, section 6 Depth: the ledger says "No drop shadows on cards or panels: Applied", but the Menu panel draws a deep shadow on purpose. Record "floating menus and the action panel: Adapted, one shadow so a floating list separates from the page under it".
-4. `transcriber-design-system.html` 08 Status Bar Menu table: it lists items that no longer exist (STT Backend, Meeting Summary, Recent Meetings) and misses Dictation Model, Cleanup Model, Time Turner and Vidshot. Rewrite it from `status-bar-controller.swift` after the build.
+4. `design-system.html` 08 Status Bar Menu table: it lists items that no longer exist (STT Backend, Meeting Summary, Recent Meetings) and misses Dictation Model, Cleanup Model, Time Turner and Vidshot. Rewrite it from `status-bar-controller.swift` after the build.
 
 ---
 
@@ -90,7 +90,7 @@ Sentence case. `…` only when the row asks for more input (R5). No ellipsis on 
    - An ellipsis on rows that open a page: "Move to folder…", "Add to folder…", "Set threshold…", "Search in…", "Date range…" (P11), "Merge with…", "Open a meeting…", "Delete a sample…", "Export…", "Regenerate with…", "Change template…", "Re-transcribe…", "Show category…", "Choose variant…". The same kind of row has none elsewhere: "Sort order", "Date range" (P1, P4), "Show", "Threshold", "Tag", "Show activity".
    - No ellipsis on deletes that confirm: X9 "Delete", X10 "Delete", X13 "Delete", X14 "Delete", P10 "Delete".
    - Submenus with an ellipsis: M6 "Prepare a question…", "Skills…".
-6. **One object, several names.** Discard: "Discard Recording…" (N4), "Discard Meeting Recording..." (N6), "Discard recording…" (P2), "Discard meeting" (M17), "Discard meeting…" (notch help). Hide an event: "Hide from Skilled Transcriber" (N6a) and "Hide from Today" (P1e). The summary model: "Meetings Backend" (N6) and "Meeting summary backend" in Settings (`transcriber-settings-definitions.swift:745`). Reveal: "Show recording in Finder" (P2) and "Show Recording" (M26). Delete a chat: "Delete" (X10) and "Delete chat…" (P6). Rename a chat: "Rename" and "Rename…".
+6. **One object, several names.** Discard: "Discard Recording…" (N4), "Discard Meeting Recording..." (N6), "Discard recording…" (P2), "Discard meeting" (M17), "Discard meeting…" (notch help). Hide an event: "Hide from Skilled Transcriber" (N6a) and "Hide from Today" (P1e). The summary model: "Meetings Backend" (N6) and "Meeting summary backend" in Settings (`settings-definitions.swift:745`). Reveal: "Show recording in Finder" (P2) and "Show Recording" (M26). Delete a chat: "Delete" (X10) and "Delete chat…" (P6). Rename a chat: "Rename" and "Rename…".
 7. **One verb, two keys.** Rename is ⌘R in the Meetings list and has no key on the meeting page, where ⌘R is Regenerate notes. Move to folder is ⇧⌘M in the list and loses its key on a live page, where Mark this moment takes ⇧⌘M. Both are known trade-offs in code comments (`meeting-detail-chrome.swift:27-29`, `:282`). Recorded, not changed by this round.
 8. **Section headers through a disabled item.** N7 "Record as" is a disabled plain row, while N6c and N6d use `sectionHeader`.
 9. **Repeated prefixes under a header.** C1 shows "Group by Date" under a "Group by" header.

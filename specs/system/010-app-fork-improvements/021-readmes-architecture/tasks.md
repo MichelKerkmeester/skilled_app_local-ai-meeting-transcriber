@@ -42,13 +42,13 @@ Rules for the orchestrating session:
 - **`land` refuses an empty change and a tree that moved.** It commits in the work copy, applies that one diff to `transcriber-app/` with `git apply` and compares the two folders. A later fix goes through a slice and one more `land`. If it prints an error, mark the task `[B]` with the output and stop.
 - **Nothing is committed in this repository before the commit task.** `land` changes the working tree only. The carried artifact of the phase is the commit that the last task makes on `main`.
 - **Dispatch prompts hold no private data.** A brief names source paths of the app and the convention rules. It never holds meeting content, a personal name, an email address or a key.
-- **Operator steps are not yours.** A task that starts with `Operator step` stays unchecked. Never run `bash scripts/fork.sh install`. Never read `~/Library/Application Support/Transcriber`, `meeting-notes/` or `local-settings.json`.
+- **Operator steps are not yours.** A task that starts with `Operator step` stays unchecked. Never run `bash scripts/fork.sh install`. Never read `~/Library/Application Support/Skilled Transcriber`, `meeting-notes/` or `local-settings.json`.
 - **The commit task waits for a go-ahead.** Do every other task that is yours first, then report and stop. The next phase starts after this commit, so the tree never holds the uncommitted work of two phases.
 - **Stop instead of guessing.** When a Setup task prints something else than its Verify states, mark it `[B]` with the output and stop.
 
 ```bash
-S=transcriber-app/native/transcriber-native/sources
-T=transcriber-app/native/transcriber-native/tests/transcriber-tests
+S=transcriber-app/native/sources
+T=transcriber-app/native/tests/transcriber-tests
 C="$HOME/Library/Caches/transcriber-fork"
 A="$C/work/src"
 W="$C/work/wt"
@@ -66,13 +66,13 @@ work_copy() {
 
 upstream_base() {
   rm -rf "$U"
-  git -c advice.detachedHead=false clone -q --depth 1 --branch "$(sed -n 's/.*"tag": "\(.*\)".*/\1/p' transcriber-app/fork/UPSTREAM.json)" https://github.com/Transcriber-HQ/transcriber.git "$U"
+  git -c advice.detachedHead=false clone -q --depth 1 --branch "$(sed -n 's/.*"tag": "\(.*\)".*/\1/p' transcriber-app/fork/UPSTREAM.json)" https://github.com/the upstream project.git "$U"
 }
 
 gate() {
   mkdir -p "$C/src"
-  rsync -a --delete --filter='P native/transcriber-native/local-vqe/lib/' --exclude=/fork/ --exclude=/.git/ "${2:-transcriber-app}/" "$C/src/" || return 1
-  swift test --package-path "$C/src/native/transcriber-native" --scratch-path "$C/spm/test" --filter "$1" > "$C/gate-last.log" 2>&1
+  rsync -a --delete --filter='P native/local-vqe/lib/' --exclude=/fork/ --exclude=/.git/ "${2:-transcriber-app}/" "$C/src/" || return 1
+  swift test --package-path "$C/src/native" --scratch-path "$C/spm/test" --filter "$1" > "$C/gate-last.log" 2>&1
   gate_rc=$?
   grep -E ': error:|recorded an issue|Test .* failed after' "$C/gate-last.log" | sort -u | head -n 40
   tail -n 1 "$C/gate-last.log"
@@ -147,7 +147,7 @@ slice_merge() {
 - [x] T004 Confirm the fork's logic delta is the recorded one before any edit (`transcriber-app/fork/conversion/fork-delta.txt`). Verify: `delta_check | tail -n 1` prints a line that starts with `delta=same`.
 - [x] T005 Write the folder list and confirm that each folder lacks a README (`scratch/folders.txt`). Verify: `wc -l < specs/system/010-app-fork-improvements/021-readmes-architecture/scratch/folders.txt` prints 19 and `for d in $(cat specs/system/010-app-fork-improvements/021-readmes-architecture/scratch/folders.txt); do test -e "$A/$d/README.md" && echo "$d"; done | wc -l` prints 0.
 - [x] T006 Build one listing per folder: file names, line counts and top-level types (`scratch/listings/`). Verify: `ls specs/system/010-app-fork-improvements/021-readmes-architecture/scratch/listings | wc -l` prints 19.
-- [x] T007 Record the READMEs the staged app holds today and the gate baseline (`scratch/baseline.txt`). Verify: `find "$C/stage/Transcriber.app" -name README.md | wc -l` prints a number, written into the file, and `gate "$(gate_list)"` prints the baseline result line and `gate exit=0`.
+- [x] T007 Record the READMEs the staged app holds today and the gate baseline (`scratch/baseline.txt`). Verify: `find "$C/stage/Skilled Transcriber.app" -name README.md | wc -l` prints a number, written into the file, and `gate "$(gate_list)"` prints the baseline result line and `gate exit=0`.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -155,11 +155,11 @@ slice_merge() {
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T008 Dispatch the README of `sources/transcriber-native-app` first, alone, and read it before the others start (`$W`). Verify: `python3 -I .skilled/skills/sk-doc/shared/scripts/validate_document.py "$W/<slice>/native/transcriber-native/sources/transcriber-native-app/README.md"` reports no blocking error and the name check prints nothing.
+- [x] T008 Dispatch the README of `sources/native-app` first, alone, and read it before the others start (`$W`). Verify: `python3 -I .skilled/skills/sk-doc/shared/scripts/validate_document.py "$W/<slice>/native/sources/native-app/README.md"` reports no blocking error and the name check prints nothing.
 - [x] T009 Dispatch the other 18 READMEs in one wave of at most 18 workers, 6 per DeepSeek route (`$W`). Verify: every row of `scratch/dispatch.tsv` holds a PID, a run folder and an outcome of `finished`.
 - [x] T010 Validate, name-check and merge every README slice, with one retry on another route (`$A`). Verify: for each folder the validator reports no blocking error, the name check prints nothing and `slice_merge` exits 0. `git -C "$A" status --porcelain | grep -c 'README.md'` prints 19.
 - [x] T011 Let one `vibe` worker write the architecture document and the `codex` worker read it against the two manifests, read-only (`transcriber-app/ARCHITECTURE.md`). Verify: `grep -c '^## [1-8]\. ' "$A/ARCHITECTURE.md"` prints 8 and the reader's report lists no wrong dependency edge.
-- [x] T012 Add the `exclude` entries to the two manifests in the work copy (`native/transcriber-native/Package.swift`, `native/ai-elements-swift/Package.swift`). Verify: `scratch/manifest_proof.py` prints `equal-after-strip` for both manifests (reworded on the operator's answer `Reword to the strip proof`). Done on 2026-12-07 on the operator's answer `Allow the excludes`: 11 targets gained an `exclude` argument, 13 README files named. The Verify prints 3, not 0, because three one-line targets changed in place and their old lines count as removed. Proof in its place: `scratch/manifest_proof.py` prints `equal-after-strip` for both manifests.
+- [x] T012 Add the `exclude` entries to the two manifests in the work copy (`native/Package.swift`, `native/ai-elements-swift/Package.swift`). Verify: `scratch/manifest_proof.py` prints `equal-after-strip` for both manifests (reworded on the operator's answer `Reword to the strip proof`). Done on 2026-12-07 on the operator's answer `Allow the excludes`: 11 targets gained an `exclude` argument, 13 README files named. The Verify prints 3, not 0, because three one-line targets changed in place and their old lines count as removed. Proof in its place: `scratch/manifest_proof.py` prints `equal-after-strip` for both manifests.
 - [x] T013 Run the whole list against the work copy until green and search the log (`$A`). Verify: `gate "$(gate_list)" "$A"` prints the baseline result line and `gate exit=0`, and `grep -c 'unhandled' "$C/gate-last.log"` prints the baseline count before the phase, 2, read from a run in which SwiftPM planned the build (operator, 2026-12-07: `Equals the baseline`).
 - [x] T014 Land the change in the tree (`transcriber-app`). Verify: `land "readmes-architecture"` prints `tree-ok`.
 - [x] T015 Write the delta file again and read its diff (`transcriber-app/fork/conversion/fork-delta.txt`). Verify: `python3 -I "$K/logic_diff.py" --old-dir "$U" --new-dir transcriber-app --renames "$K/renames.json" --write "$K/fork-delta.txt" && git diff -- transcriber-app/fork/conversion/fork-delta.txt | grep -E '^[-+][^-+]' | grep -vc 'Package.swift'` prints 0 and the same diff holds no removed line. Done: the file holds 70 lines, the diff adds `native/TranscriberNative/Package.swift` and removes nothing (`scratch/delta-write.txt`).
@@ -174,7 +174,7 @@ slice_merge() {
 - [x] T017 Validate every new document from the tree (`transcriber-app`). Verify: `for d in $(cat specs/system/010-app-fork-improvements/021-readmes-architecture/scratch/folders.txt); do python3 -I .skilled/skills/sk-doc/shared/scripts/validate_document.py "transcriber-app/$d/README.md" > /dev/null || echo "$d"; done | wc -l` prints 0 and the same command on `transcriber-app/ARCHITECTURE.md` exits 0. Done after the review fixes: 0 failures in both type modes, `ARCHITECTURE.md` exits 0 with 8 sections, reference check `files=20 pass=20 fail=0`.
 - [x] T018 Check the voice rules (`transcriber-app`). Verify: `git status --short -- transcriber-app | cut -c4- | grep -E 'README.md$|ARCHITECTURE.md$' | grep -v '^transcriber-app/fork/' | xargs grep -c $'\xe2\x80\x94' | grep -vc ':0$'` prints 0 for the em dash, before the commit. Done: prints 0. `scratch/voice_check.py` prints `docs=20 punctuation=0 private=0`.
 - [x] T019 Run the whole gate list from the tree (`scripts/fork.sh`). Verify: `gate "$(gate_list)"` prints the baseline result line and then `gate exit=0`. Done: 906 tests in 43 suites, `gate exit=0`, 904 names equal to the baseline, 2 `unhandled` lines as before (`scratch/gate-t019.out`, and `scratch/gate-final.out` after the review fixes).
-- [x] T020 Build the staged app and run the bundle check (`scripts/fork.sh`). Verify: `bash scripts/fork.sh build > "$C/build-last.log" 2>&1 && tail -n 1 "$C/build-last.log"` prints a line that starts with `ok`, and `find "$C/stage/Transcriber.app" -name README.md | wc -l` prints the number in `scratch/baseline.txt`. Done twice, before and after the review fixes: last line starts with `ok`, build exit 0, 1 `README.md` in the staged app.
+- [x] T020 Build the staged app and run the bundle check (`scripts/fork.sh`). Verify: `bash scripts/fork.sh build > "$C/build-last.log" 2>&1 && tail -n 1 "$C/build-last.log"` prints a line that starts with `ok`, and `find "$C/stage/Skilled Transcriber.app" -name README.md | wc -l` prints the number in `scratch/baseline.txt`. Done twice, before and after the review fixes: last line starts with `ok`, build exit 0, 1 `README.md` in the staged app.
 - [x] T021 Run the delta check with the new list (`transcriber-app`). Verify: `delta_check | tail -n 1` prints a line that starts with `delta=same`. Done: `delta=same files=70` with the new list, also after the review fixes (`scratch/delta-final.txt`, `scratch/delta-final-2.txt`).
 - [x] T022 Run the short deep review with two lineages of three iterations on the landed diff of this phase, every document read in full (`specs/system/013-phase-reviews/review/`). Verify: the new part's `orchestration-summary.json` lists two lineages with three iterations each and `review-report.md` names a verdict. A P0 or P1 finding is fixed through a slice and one more `land`, and the checks of this phase run again. Done as part `013-phase-reviews-pt-15`: go and vibe, three iterations each, attempt 1. Merged verdict FAIL with P0 0, P1 1, P2 11. The P1 and ten P2 are fixed, one P2 changes no file (`scratch/review-triage.txt`). The gate review of the workflow returned COMMENTED with 6 P2, all fixed (`scratch/gate-review.txt`).
 - [x] T023 Add a dated line for this phase to the timeline (`references/history-and-open-items.md`). Verify: `grep -c 'ARCHITECTURE.md' references/history-and-open-items.md` prints 1 or more. Done: prints 1.

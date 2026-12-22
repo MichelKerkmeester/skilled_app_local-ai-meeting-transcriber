@@ -25,7 +25,7 @@ contextType: "implementation"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`S` is `transcriber-app/native/transcriber-native/sources/transcriber-native-app/`. `T` is `transcriber-app/native/transcriber-native/tests/transcriber-tests/`.
+`S` is `transcriber-app/native/sources/native-app/`. `T` is `transcriber-app/native/tests/transcriber-tests/`.
 <!-- /ANCHOR:notation -->
 
 ---

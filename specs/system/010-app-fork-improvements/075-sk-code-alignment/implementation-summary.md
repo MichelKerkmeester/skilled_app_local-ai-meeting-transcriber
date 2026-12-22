@@ -134,7 +134,7 @@ The final code commit in this clone is `aa81644a3587e82e13def751b17b619af1175184
 | `convention_check.py scripts` | `files=10 skipped=0`, all rule counts 0, `violations=0` |
 | `convention_check.py app` | `files=1091 skipped=12`, `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0`, `comment-issue-id=0`, `spdx-missing=55`, `comment-history=112 (advice)`, `violations=55` |
 | Ratchet proof (`records/ratchet-proof.txt`) | Baseline `GATE_PASS`, temporary lowercase fixture fails with `FAIL: convention comment-lowercase is 1, ceiling 0`, after removal `GATE_PASS` |
-| Build (`records/build.log`) | `head=aa81644a3587e82e13def751b17b619af1175184`, `ok ...: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, `build exit=0` |
+| Build (`records/build.log`) | `head=aa81644a3587e82e13def751b17b619af1175184`, `ok ...: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata`, `build exit=0` |
 | Gate 1 (`records/gate1.log`) | `gate exit=0`, `Test run with 3179 tests in 290 suites passed after 60.234 seconds.` |
 | Gate 2 (`records/gate2.log`) | `gate exit=0`, `Test run with 3179 tests in 290 suites passed after 49.971 seconds.`, equal to gate 1 and above the 3125 floor |
 | Checkers at this head | Convention app 55 (`spdx-missing` only, from packet 079), scripts 0, playbook `scenarios=281 entries=281 violations=0`, README images `RESULT: PASS` after the Head hash fix, catalog anchors `entries=281 anchors=1122 violations=148` (147 pre-existing stale anchor rows plus the known `agent-terminal` row, unchanged by this lane) |

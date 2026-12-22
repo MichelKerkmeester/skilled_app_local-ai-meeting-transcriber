@@ -39,7 +39,7 @@ _memory:
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Swift 6 package `transcriber-native`, macOS app target `TranscriberNativeApp`, core library `TranscriberCore` |
+| **Language/Stack** | Swift 6 package `transcriber-native`, macOS app target `TranscriberApp`, core library `TranscriberCore` |
 | **Framework** | SwiftUI and AppKit, FluidAudio 0.17.3 diarization (`DiarizerManager`, 256-dimension WeSpeaker embeddings) |
 | **Storage** | SQLite through `DictationStore`. Four new local-only tables. Config JSON through `AppConfig` |
 | **Testing** | Swift Testing suites under `tests/transcriber-tests`, synthetic fixtures only, run through the `gate` function with the worktree's own cache |
@@ -70,14 +70,14 @@ The diarization session already computes an embedding per segment and drops it. 
 ## 3. ARCHITECTURE
 
 ### Pattern
-Monolith app with a core library. New logic sits in new fork files: pure types in `TranscriberCore`, glue in `TranscriberNativeApp`. Upstream files get call-site hunks only.
+Monolith app with a core library. New logic sits in new fork files: pure types in `TranscriberCore`, glue in `TranscriberApp`. Upstream files get call-site hunks only.
 
 ### Key Components
-- **`SpeakerPrintAccumulator`** (`transcriber-native-app/speaker-print-accumulator.swift`): adds each segment's embedding weighted by its clipped duration into one sum per raw id, keeps speech seconds and the longest segment's range, returns normalized centroids. Memory is O(speakers)
+- **`SpeakerPrintAccumulator`** (`native-app/speaker-print-accumulator.swift`): adds each segment's embedding weighted by its clipped duration into one sum per raw id, keeps speech seconds and the longest segment's range, returns normalized centroids. Memory is O(speakers)
 - **`SpeakerVoiceprintMatcher`** (`transcriber-core/speaker-voiceprint-matcher.swift`): pure. Scores a candidate against each person's best sample, applies the suggest and automatic floors, the margin over the next person, rejections, locks, reserved labels, model key and dimension, then resolves conflicts so one person goes to one label per meeting, highest score first. It scores a person by the best sample, so a person with one sample can be scored. A mean of the two best, as one upstream pull request does, cannot score that person. The calibration readout of phase 2 compares both before any threshold is raised
 - **Speaker identity store** (`transcriber-core/speaker-identity-store.swift`): `extension DictationStore` with the migration, inserts, queries, confirm, delete-sample, forget, the display-name map for the name layer, and the four helpers the people code calls on delete, clear, merge and undo
-- **`SpeakerIdentityCapture`** (`transcriber-native-app/speaker-identity-capture.swift`): turns raw-id prints into stored rows keyed by transcript label, drops a print whose label is not in the saved transcript, then writes suggestions. Does nothing when voice memory is off
-- **Settings**: config fields in `AppConfig` and three toggles in `transcriber-settings-definitions.swift`, all three on by default (parent ADR-004)
+- **`SpeakerIdentityCapture`** (`native-app/speaker-identity-capture.swift`): turns raw-id prints into stored rows keyed by transcript label, drops a print whose label is not in the saved transcript, then writes suggestions. Does nothing when voice memory is off
+- **Settings**: config fields in `AppConfig` and three toggles in `settings-definitions.swift`, all three on by default (parent ADR-004)
 
 ### Data Flow
 Meeting stop: `diarizeRecordedAudioWithPrints` returns segments and prints. The formatter builds the transcript from the segments as today. The session hands the prints out with its result. The controller saves the meeting, then calls the capture with the meeting id. An automatically applied name never teaches: only `confirmSpeaker`, which a user action calls, sets `confirmed = 1`. The capture maps raw ids to labels through `TranscriptFormatter.speakerLabelMap`, stores prints with route `system` or `microphone`, reads people samples, rejections and locks, runs the matcher and writes `applied` assignments at or above the automatic floor when automatic naming is on, which is the default, and `suggested` ones otherwise. Import follows the same path with route `mixed`.
@@ -109,8 +109,8 @@ This phase adds persistence for biometric data, so the surfaces are listed.
 | `TranscriptFormatter.speakerLabelMap` | Private label map | Update: visible inside the module | `TranscriptFormatterTests` unchanged and green |
 
 Required inventories:
-- Same-class producers: `rg -n 'diarizeRecordedAudio|diarizeSystemAudio' transcriber-app/native/transcriber-native/sources` lists every caller that may want prints.
-- Consumers of changed symbols: `rg -n 'speakerLabelMap|clippedSegments' transcriber-app/native/transcriber-native` before and after.
+- Same-class producers: `rg -n 'diarizeRecordedAudio|diarizeSystemAudio' transcriber-app/native/sources` lists every caller that may want prints.
+- Consumers of changed symbols: `rg -n 'speakerLabelMap|clippedSegments' transcriber-app/native` before and after.
 - Matrix axes: matcher rows over score (below suggest, between, above automatic), margin (under, over), model key (same, other), dimension (same, other), rejection (yes, no), lock (yes, no), label (generic, reserved), conflict (one label, two labels for one person).
 - Algorithm invariant: the matcher never returns a person for a label unless that person's best sample clears the floor and leads the next person by the margin, and no person appears twice in one meeting's output.
 <!-- /ANCHOR:affected-surfaces -->
@@ -131,9 +131,9 @@ One slice owns each file. No two slices edit one file. The orchestrator alone ed
 |-------|------|---------------------------------------------|----------------|--------|
 | 1A matcher | 1 | Create `S/transcriber-core/speaker-voiceprint-matcher.swift`, `T/speaker-voiceprint-matcher-tests.swift` | `SpeakerVoiceprintMatcherTests` | pi, `opencode-go/deepseek-v4.1-flash`, max |
 | 1B store | 1 | Create `S/transcriber-core/speaker-identity-store.swift`, `T/speaker-identity-store-tests.swift`. Modify `S/transcriber-core/dictation-store.swift`, `transcriber-app/database-schema.md` | `SpeakerIdentityStoreTests`. Neighbour `MeetingParticipantStoreTests` joins the list | pi, same route |
-| 1C accumulator | 1 | Create `S/transcriber-native-app/speaker-print-accumulator.swift`, `T/speaker-print-accumulator-tests.swift`. Modify `S/transcriber-native-app/meeting-recording-transcriber.swift` | `SpeakerPrintAccumulatorTests` | pi, same route |
-| 1D settings | 1 | Create `T/speaker-identity-settings-tests.swift`. Modify `S/transcriber-native-app/models.swift`, `S/transcriber-native-app/transcriber-settings-definitions.swift`, `S/transcriber-native-app/settings-view.swift` | `SpeakerIdentitySettingsTests` | pi, same route |
-| 1E capture | 2 | Create `S/transcriber-native-app/speaker-identity-capture.swift`, `T/speaker-identity-capture-tests.swift`. Modify `S/transcriber-native-app/transcription-runtime.swift`, `transcript-formatter.swift`, `meeting-session.swift`, `transcriber-controller.swift`, `audio-file-import-controller.swift` | `SpeakerIdentityCaptureTests` | pi, same route |
+| 1C accumulator | 1 | Create `S/native-app/speaker-print-accumulator.swift`, `T/speaker-print-accumulator-tests.swift`. Modify `S/native-app/meeting-recording-transcriber.swift` | `SpeakerPrintAccumulatorTests` | pi, same route |
+| 1D settings | 1 | Create `T/speaker-identity-settings-tests.swift`. Modify `S/native-app/models.swift`, `S/native-app/settings-definitions.swift`, `S/native-app/settings-view.swift` | `SpeakerIdentitySettingsTests` | pi, same route |
+| 1E capture | 2 | Create `S/native-app/speaker-identity-capture.swift`, `T/speaker-identity-capture-tests.swift`. Modify `S/native-app/transcription-runtime.swift`, `transcript-formatter.swift`, `meeting-session.swift`, `controller.swift`, `audio-file-import-controller.swift` | `SpeakerIdentityCaptureTests` | pi, same route |
 | 1F privacy | 2 | Create `T/speaker-identity-privacy-tests.swift` | `SpeakerIdentityPrivacyTests` | pi, same route |
 
 ### Interfaces fixed before wave 1
@@ -172,7 +172,7 @@ public enum SpeakerVoiceprintMatcher {
 //     from applied assignments joined to meeting_people only. A suggested row never resolves.
 // Phase 2 and 3 call only these, so neither edits this file. Internal: migrateSpeakerIdentity(db:), deleteSpeakerRows(meetingID:db:),
 // clearSpeakerRows(db:), moveSpeakerRows(mergeID:sourceID:targetID:db:), restoreSpeakerRows(mergeID:db:)
-// TranscriberNativeApp
+// TranscriberApp
 struct SpeakerPrint: Sendable, Equatable { /* embedding, speechSeconds, longestStart, longestEnd */ }
 struct SpeakerPrintAccumulator { mutating func add(_ segments: [TimedSpeakerSegment], windowStart: Double, windowEnd: Double)
     func prints() -> [String: SpeakerPrint] }   // weights by the duration clipped to the window
@@ -193,14 +193,14 @@ struct SpeakerPrintAccumulator { mutating func add(_ segments: [TimedSpeakerSegm
 | `transcription-runtime.swift` | `diarizeRecordedAudioWithPrints` and `diarizeSystemAudioWithPrints`. The two old functions call them and drop the prints, so other callers are unchanged | About 30 lines |
 | `transcript-formatter.swift` | Drop `private` on `speakerLabelMap` | 1 line |
 | `meeting-session.swift` | Switch the system call at `:947` and the microphone call at `:956` to the prints variants, and carry the prints in the session result | About 12 lines |
-| `transcriber-controller.swift` | One call to the capture after the meeting row is saved | About 6 lines |
+| `controller.swift` | One call to the capture after the meeting row is saved | About 6 lines |
 | `audio-file-import-controller.swift` | Use the prints variant and call the capture | About 8 lines |
 | `models.swift` | Twelve fields, coding keys, decode defaults | About 50 lines |
-| `transcriber-settings-definitions.swift`, `settings-view.swift` | Three toggles and their placement in Meetings | About 15 lines |
+| `settings-definitions.swift`, `settings-view.swift` | Three toggles and their placement in Meetings | About 15 lines |
 
 ### Worker rules
 
-- Pi starts with its working folder at the outer workspace root and gets absolute paths into its slice copy under `/private/tmp/transcriber-015/slices/<slice>`. Never the repository root, never the build worktree
+- Pi starts with its working folder at the outer workspace root and gets absolute paths into its slice copy under `/private/tmp/Skilled Transcriber-015/slices/<slice>`. Never the repository root, never the build worktree
 - Envelope: `SYSTEM_SPEC_GATE_ENFORCE=0 AI_SESSION_CHILD=1 PI_BLACKHOLE_PASSIVE=true timeout 1800 pi -p "<brief>" --model opencode-go/deepseek-v4.1-flash --thinking max --mode json --offline </dev/null`. Read the JSON events, never the exit status. Billing errors exit 0
 - Each brief starts with the child preamble, then the code persona inlined, then one change: the file, the interface lines it must match, the rules from `transcriber-app/fork/code-conventions.md` and `transcriber-app/AGENTS.md` that apply, the suite to write, and the line `END OF EDITS` as its last line
 - A worker edits and does not build. The orchestrator checks and runs the gate

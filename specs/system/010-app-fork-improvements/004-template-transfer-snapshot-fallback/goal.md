@@ -63,7 +63,7 @@ Frozen choices. Changing one is an amendment.
 - [x] Test `mergeAddsUpdatesAndSkips` passes: one existing template plus a file holding it changed and one new template gives 1 new and 1 updated, and the existing id is unchanged
 - [x] Test `importTemplatesReportsCounts` passes in `MeetingTemplateFileOperationsTests.swift`, and the message states the new, updated and skipped counts
 - [x] Test `storedPromptSurvivesMissingName` passes: a stored id and prompt with no stored name returns the stored prompt, named after the resolved template or `Saved template`
-- [x] Superseded by packet 076 on purpose: the patch file and its `TranscriberController.swift` hit count no longer apply, and packet 083 moved export to the version 2 codec at `app/transcriber-native/sources/transcriber-core/custom-meeting-template-codec.swift:90`. The recA lane gates pass at HEAD and the build command stops at the baseline README image stale check
+- [x] Superseded by packet 076 on purpose: the patch file and its `TranscriberController.swift` hit count no longer apply, and packet 083 moved export to the version 2 codec at `app/native/sources/transcriber-core/custom-meeting-template-codec.swift:90`. The recA lane gates pass at HEAD and the build command stops at the baseline README image stale check
 - [ ] Operator item: the export and import manual check in the running app stays with the operator. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:completion -->
 

@@ -57,11 +57,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `rg -n 'Hex = 0x' transcriber-app/native/transcriber-native/sources/transcriber-native-app` lists only `design-system/tokens/transcriber-palette.swift`.
-- [ ] `rg -n 'paneTitle|controlHeight|compactControlHeight|hairline|iconSmall|iconMedium|iconLarge' transcriber-app/native/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift` prints every role.
+- [ ] `rg -n 'Hex = 0x' transcriber-app/native/sources/native-app` lists only `design-system/tokens/palette.swift`.
+- [ ] `rg -n 'paneTitle|controlHeight|compactControlHeight|hairline|iconSmall|iconMedium|iconLarge' transcriber-app/native/sources/native-app/design-system/tokens/theme.swift` prints every role.
 - [ ] A planted offender in a `design-system/tokens` subfolder makes `swift test --filter UIPolishConventionTests` fail, and after removal the suite exits 0.
-- [ ] `transcriber-app/native/transcriber-native/tests/transcriber-tests/design-system-baseline.tsv` exists with rows for font, radius, padding, spacing and color totalling 1308.
-- [ ] `swift test` in `transcriber-app/native/transcriber-native` exits 0 and the screenshot reference comparison reports `unapproved=0`.
+- [ ] `transcriber-app/native/tests/transcriber-tests/design-system-baseline.tsv` exists with rows for font, radius, padding, spacing and color totalling 1308.
+- [ ] `swift test` in `transcriber-app/native` exits 0 and the screenshot reference comparison reports `unapproved=0`.
 - [ ] `scratch/token-tiers.patch` is applied to `main` by the queue, both gate runs end `gate exit=0`, and `scripts/fork.sh build` prints its `ok` line.
 <!-- /ANCHOR:completion -->
 

@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 13** of the Transcriber app fork improvements specification. It is the first of eleven phases that convert the forked app to the sk-code conventions. It writes the rules, builds the tools that prove no logic changed and measures what the later phases need. It is also the last phase under the patch model: the tree still equals the upstream tag plus the patches when it ends.
+This is **Phase 13** of the Skilled Transcriber app fork improvements specification. It is the first of eleven phases that convert the forked app to the sk-code conventions. It writes the rules, builds the tools that prove no logic changed and measures what the later phases need. It is also the last phase under the patch model: the tree still equals the upstream tag plus the patches when it ends.
 
 **Scope Boundary**: The fork layer only: one conventions file and one tool folder under `transcriber-app/fork/`, plus guard suites in the gate list of `scripts/fork.sh`. No file of the app tree changes, and the pilot is thrown away.
 
@@ -132,8 +132,8 @@ case-only renames: 2 (LLM.swift, Models.swift)
 names the brand list changes: 12 (ChatGPT 4, ICloud 3, OpenAI 2, CoreML 1, LiteRT 1, RoPE 1)
 the same run without the list: 710 renamed, 0 collisions
 with the two corpus test files of the dictionary work, not committed yet that day: 715 files, 712 renamed, 0 collisions
-renames per target: TranscriberNativeApp 363, TranscriberTests 238, TranscriberCore 61, AIElementsSwift 17, TranscriberNativeAppShell 10, TranscriberCLI 6, scripts 6, others 9
-$ swift build   # scratch package with qwen3-asr-config.swift and transcriber-controller+dictation-formatting.swift
+renames per target: TranscriberApp 363, TranscriberTests 238, TranscriberCore 61, AIElementsSwift 17, TranscriberAppShell 10, TranscriberCLI 6, scripts 6, others 9
+$ swift build   # scratch package with qwen3-asr-config.swift and controller+dictation-formatting.swift
 Build complete. #filePath printed qwen3-asr-config.swift. Two private types of one name in two files compiled
 $ git mv Models.swift models.swift && git diff -M100% --name-status HEAD~1 HEAD   # scratch folder on this APFS disk
 R100 Models.swift models.swift

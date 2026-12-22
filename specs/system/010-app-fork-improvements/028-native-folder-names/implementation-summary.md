@@ -15,7 +15,7 @@ _memory:
     packet_purpose: "Purpose: No folder under `transcriber-app/native` holds a capital letter, every reference follows, the history of each file stays readable through one pure rename commit and the rename map lets an upstream update find each file and each folder."
     blockers: []
     key_files:
-      - "transcriber-app/native/transcriber-native/Package.swift"
+      - "transcriber-app/native/Package.swift"
       - "transcriber-app/fork/conversion/renames.json"
       - "scripts/fork.sh"
     session_dedup:

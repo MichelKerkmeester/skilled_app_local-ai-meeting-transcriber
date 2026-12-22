@@ -87,7 +87,7 @@ The one anchor violation is the `agent-terminal` line of `features.tsv`, which p
 - Anything 032 shipped or decided, Time Turner (stays off), the notch and floating indicators.
 
 ### Operator answers that bind
-- C3: the 16 prominent buttons switch to `.transcriber(.primary)`, no render first.
+- C3: the 16 prominent buttons switch to `.Skilled Transcriber(.primary)`, no render first.
 - L1: capped page frame on every page except Settings, Timeline and Dictations.
 - Sweeps are their own last phase.
 - T2: Command F focuses the transcript find field when a meeting is open.
@@ -141,5 +141,5 @@ The one anchor violation is the `agent-terminal` line of `features.tsv`, which p
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- None blocks closure. The live check in the running app (T045) is the operator's, because this run may not launch or quit Transcriber.
+- None blocks closure. The live check in the running app (T045) is the operator's, because this run may not launch or quit Skilled Transcriber.
 <!-- /ANCHOR:questions -->

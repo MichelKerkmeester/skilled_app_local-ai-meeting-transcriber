@@ -2,8 +2,8 @@
 title: "Feature Specification: Phase 5: Catalog"
 description: "The render suite draws 27 component galleries, but only resting and disabled looks, because hover, press and focus are private state. This phase turns it into a full render sheet of every component, variant, size and state, with a completeness test."
 trigger_phrases:
-  - "transcriber component render sheet"
-  - "transcriber components catalog screen"
+  - "Skilled Transcriber component render sheet"
+  - "Skilled Transcriber components catalog screen"
 importance_tier: "normal"
 contextType: "planning"
 ---
@@ -35,7 +35,7 @@ contextType: "planning"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 5** of the Transcriber component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
+This is **Phase 5** of the Skilled Transcriber component library and design system setup specification. The audit, background research and full proposal are in `../research.md`.
 
 **Scope Boundary**: Catalog and completeness only. Enforcement rules beyond completeness are phase 006.
 
@@ -71,7 +71,7 @@ A render sheet that shows every component in every variant, size and state, grou
 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
-Run from `transcriber-app/native/transcriber-native/sources/transcriber-native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
+Run from `transcriber-app/native/sources/native-app` at HEAD `dd126b6` on 2026-12-13, unless the command names a repo-relative path.
 ```text
 $ ls transcriber-app/assets/screenshots/components/dark | wc -l
       27
@@ -98,10 +98,10 @@ $ ls transcriber-app/assets/screenshots/components/dark | wc -l
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | Galleries with forced states |
-| `transcriber-app/native/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-forced-state.swift` | Create | Forced interaction environment value |
+| `transcriber-app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | Galleries with forced states |
+| `transcriber-app/native/sources/native-app/design-system/tokens/forced-state.swift` | Create | Forced interaction environment value |
 | `transcriber-app/assets/screenshots/components/index.md` | Modify | Grouped by tier |
-| `transcriber-app/native/transcriber-native/tests/transcriber-tests/design-system-catalog-tests.swift` | Create | Completeness test |
+| `transcriber-app/native/tests/transcriber-tests/design-system-catalog-tests.swift` | Create | Completeness test |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -122,7 +122,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 
 | ID | Requirement | Acceptance Criteria |
 |----|-------------|---------------------|
-| REQ-004 | Forced state is test-only | `rg -n TranscriberForcedInteractionState transcriber-app/native/transcriber-native/sources/transcriber-native-app` shows only design-system chrome and the debug screen |
+| REQ-004 | Forced state is test-only | `rg -n TranscriberForcedInteractionState transcriber-app/native/sources/native-app` shows only design-system chrome and the debug screen |
 <!-- /ANCHOR:requirements -->
 
 ---

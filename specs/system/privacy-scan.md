@@ -1,8 +1,8 @@
 ---
-title: "Privacy Scan: Transcriber Spec Packets"
-description: "What the move of the Transcriber spec packets into the tracked system track removed, and the scan that proves it."
+title: "Privacy Scan: Skilled Transcriber Spec Packets"
+description: "What the move of the Skilled Transcriber spec packets into the tracked system track removed, and the scan that proves it."
 trigger_phrases:
-  - "transcriber spec privacy scan"
+  - "Skilled Transcriber spec privacy scan"
   - "spec packet privacy"
 importance_tier: "normal"
 contextType: "general"
@@ -64,7 +64,7 @@ No requirement, decision or evidence was deleted. Sentences that read badly afte
 
 | Packet folder | Files | Hits |
 | --- | --- | --- |
-| `001-transcriber-meetings-skill` | 8 | 0 |
+| `001-skilled-transcriber-meetings-skill` | 8 | 0 |
 | `002-skill-upgrade-cli-and-workflows` | 25 | 0 |
 | `003-library-open-items` | 7 | 0 |
 | `004-external-style-readme` | 7 | 0 |

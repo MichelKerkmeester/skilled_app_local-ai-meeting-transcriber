@@ -42,13 +42,13 @@ Rules for the orchestrating session:
 - **`land` refuses an empty change and a tree that moved.** It commits in the work copy, applies that one diff to `transcriber-app/` with `git apply` and compares the two folders. A later fix goes through a slice and one more `land`. If it prints an error, mark the task `[B]` with the output and stop.
 - **Nothing is committed in this repository before the commit task.** `land` changes the working tree only. The carried artifact of the phase is the commit that the last task makes on `main`.
 - **Dispatch prompts hold no private data.** A brief names source paths of the app and the convention rules. It never holds meeting content, a personal name, an email address or a key.
-- **Operator steps are not yours.** A task that starts with `Operator step` stays unchecked. Never run `bash scripts/fork.sh install`. Never read `~/Library/Application Support/Transcriber`, `meeting-notes/` or `local-settings.json`.
+- **Operator steps are not yours.** A task that starts with `Operator step` stays unchecked. Never run `bash scripts/fork.sh install`. Never read `~/Library/Application Support/Skilled Transcriber`, `meeting-notes/` or `local-settings.json`.
 - **The commit task waits for a go-ahead.** Do every other task that is yours first, then report and stop. The next phase starts after this commit, so the tree never holds the uncommitted work of two phases.
 - **Stop instead of guessing.** When a Setup task prints something else than its Verify states, mark it `[B]` with the output and stop.
 
 ```bash
-S=transcriber-app/native/transcriber-native/sources
-T=transcriber-app/native/transcriber-native/tests/transcriber-tests
+S=transcriber-app/native/sources
+T=transcriber-app/native/tests/transcriber-tests
 C="$HOME/Library/Caches/transcriber-fork"
 A="$C/work/src"
 W="$C/work/wt"
@@ -66,13 +66,13 @@ work_copy() {
 
 upstream_base() {
   rm -rf "$U"
-  git -c advice.detachedHead=false clone -q --depth 1 --branch "$(sed -n 's/.*"tag": "\(.*\)".*/\1/p' transcriber-app/fork/UPSTREAM.json)" https://github.com/Transcriber-HQ/transcriber.git "$U"
+  git -c advice.detachedHead=false clone -q --depth 1 --branch "$(sed -n 's/.*"tag": "\(.*\)".*/\1/p' transcriber-app/fork/UPSTREAM.json)" https://github.com/the upstream project.git "$U"
 }
 
 gate() {
   mkdir -p "$C/src"
-  rsync -a --delete --filter='P native/transcriber-native/local-vqe/lib/' --exclude=/fork/ --exclude=/.git/ "${2:-transcriber-app}/" "$C/src/" || return 1
-  swift test --package-path "$C/src/native/transcriber-native" --scratch-path "$C/spm/test" --filter "$1" > "$C/gate-last.log" 2>&1
+  rsync -a --delete --filter='P native/local-vqe/lib/' --exclude=/fork/ --exclude=/.git/ "${2:-transcriber-app}/" "$C/src/" || return 1
+  swift test --package-path "$C/src/native" --scratch-path "$C/spm/test" --filter "$1" > "$C/gate-last.log" 2>&1
   gate_rc=$?
   grep -E ': error:|recorded an issue|Test .* failed after' "$C/gate-last.log" | sort -u | head -n 40
   tail -n 1 "$C/gate-last.log"
@@ -283,7 +283,7 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 ## Security
 
 - [x] CHK-030 [P0] The rehearsal ran in a scratch copy with its own cache, and the real tree took no merge (own cache in the clone, real tree unchanged)
-- [x] CHK-031 [P0] No agent ran `bash scripts/fork.sh install` and none read the Transcriber support folder (no install run, support folder not read)
+- [x] CHK-031 [P0] No agent ran `bash scripts/fork.sh install` and none read the Skilled Transcriber support folder (no install run, support folder not read)
 - [x] CHK-032 [P1] No brief holds private data (briefs name source paths and contracts only)
 <!-- /ANCHOR:security -->
 
@@ -302,7 +302,7 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [x] CHK-050 [P1] Working notes live in `specs/system/010-app-fork-improvements/025-upstream-update/scratch/` only (`scratch/` and `/private/tmp/transcriber-025/`)
+- [x] CHK-050 [P1] Working notes live in `specs/system/010-app-fork-improvements/025-upstream-update/scratch/` only (`scratch/` and `/private/tmp/Skilled Transcriber-025/`)
 - [x] CHK-051 [P1] The scratch copy of the repository and its cache are removed (clones and their caches removed)
 <!-- /ANCHOR:file-org -->
 

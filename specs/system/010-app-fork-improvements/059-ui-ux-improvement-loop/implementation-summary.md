@@ -61,7 +61,7 @@ Operator items left:
 
 The loop is ready to start. Every open Raycast UI and UX node now has a bounded design and review cycle and a land step with checks the runner runs itself.
 
-### Graph loop for iterative Transcriber UI and UX improvement
+### Graph loop for iterative Skilled Transcriber UI and UX improvement
 
 The parent graph orders the nodes; each node's child loop runs a seed design, then review and design rotations until a review says land as is.
 
@@ -109,7 +109,7 @@ Drafted against `loop-contract.md`, checked with `loop.cjs check`, `shellcheck` 
 |-------|--------|
 | `loop.cjs check` on the packet and ten children | PASS, ok true each |
 | `shellcheck scripts/node-check.sh` | PASS, exit 0 |
-| Next-meeting build, `fork.sh build` on `c79200f` | ok line: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata (`scratch/build.log`) |
+| Next-meeting build, `fork.sh build` on `c79200f` | ok line: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata (`scratch/build.log`) |
 | Next-meeting gate, two runs on `c79200f` | 2318 tests in 212 suites passed both times, `gate exit=0` (`scratch/gate1.log`, `scratch/gate2.log`) |
 | Next-meeting install | Installed hidden 2026-12-16 19:22 local after a no-recording check. codesign passed, the binary matches the staged build, the CLI answers. Backups stamped 2026-12-16-1922 |
 | Closing alignment | Report-only, battery-only run `20261216T181426Z` on `ecc4790` against origin/main, copied to `scratch/alignment-report.md`. 1 finding, P2: the S13 env-token check cannot run because this repository has no `.env.example`, which the change did not touch |

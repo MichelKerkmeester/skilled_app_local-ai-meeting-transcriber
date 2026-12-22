@@ -26,7 +26,7 @@ _memory:
     session_ref:
       runtime: "claude"
       sessionId: "5562E1EE-0AAE-4166-9D8B-0EF03B7B9AD5"
-      workspace: "~/MEGA/Development/AI Systems/AI Systems/Transcriber Meeting Transcriptions"
+      workspace: "~/MEGA/Development/AI Systems/AI Systems/Skilled Transcriber Meeting Transcriptions"
       savedAt: "2026-12-05T11:31:26Z"
       locatorKind: "transcript_path"
       version: 1
@@ -54,7 +54,7 @@ _memory:
 
 ### Closure in the recC lane (2026-12-18)
 
-Code, tests and feature records are at HEAD: the index read and write sit at `app/transcriber-native/sources/transcriber-native-app/meeting-markdown-auto-exporter.swift:15-51,89-95,424-444`, `place` and its guards at `:217-337`, `claim` and `record` at `:341-422`, the bounded sweep at `:448-469`, the hidden PDF temporary at `:190-196`, log rotation at `:71,503-557`, the suite at `app/transcriber-native/tests/transcriber-tests/meeting-markdown-auto-exporter-tests.swift` holds 57 `@Test` cases including the rewritten `collisionAppendsSuffix` and `concurrentExportsReserveDistinctDestinations` at `:114,143`, and is listed at `scripts/fork.sh:113` and `app/scripts/ci_unsharded_test_suites.txt:28`, the feature record is `app/fork/features.tsv:10`, `app/fork/markers.json:7` and `app/fork/README.md:58`. The patch file `transcriber-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch` was retired on purpose by `014-fork-model-switch` (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`), the paths moved by 015, 074 and 078, and the old history commit `163ddd5` was replaced by the fresh publish `6ebeae95`. The parent phase map records Done, 163ddd5 (`specs/system/010-app-fork-improvements/spec.md:236`).
+Code, tests and feature records are at HEAD: the index read and write sit at `app/native/sources/native-app/meeting-markdown-auto-exporter.swift:15-51,89-95,424-444`, `place` and its guards at `:217-337`, `claim` and `record` at `:341-422`, the bounded sweep at `:448-469`, the hidden PDF temporary at `:190-196`, log rotation at `:71,503-557`, the suite at `app/native/tests/transcriber-tests/meeting-markdown-auto-exporter-tests.swift` holds 57 `@Test` cases including the rewritten `collisionAppendsSuffix` and `concurrentExportsReserveDistinctDestinations` at `:114,143`, and is listed at `scripts/fork.sh:113` and `app/scripts/ci_unsharded_test_suites.txt:28`, the feature record is `app/fork/features.tsv:10`, `app/fork/markers.json:7` and `app/fork/README.md:58`. The patch file `transcriber-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch` was retired on purpose by `014-fork-model-switch` (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`), the paths moved by 015, 074 and 078, and the old history commit `163ddd5` was replaced by the fresh publish `6ebeae95`. The parent phase map records Done, 163ddd5 (`specs/system/010-app-fork-improvements/spec.md:236`).
 
 Operator items left unticked:
 
@@ -88,7 +88,7 @@ A second export of the same meeting now replaces its earlier export file, so a r
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `$S/TranscriberNativeApp/MeetingMarkdownAutoExporter.swift` | Modified | Typed index entry, the `place` helper both formats use, the replace guards, the PDF move, bounded index sweep, log rotation |
+| `$S/TranscriberApp/MeetingMarkdownAutoExporter.swift` | Modified | Typed index entry, the `place` helper both formats use, the replace guards, the PDF move, bounded index sweep, log rotation |
 | `$T/MeetingMarkdownAutoExporterTests.swift` | Modified | 45 new tests (57 in the suite), two upstream tests rewritten on purpose and an `id` parameter on `makeMeeting` |
 | `scripts/fork.sh` | Modified | `MeetingMarkdownAutoExporterTests` added to `TEST_FILTERS` |
 | `transcriber-app/fork/README.md` | Modified | Patch row that says `diverges from upstream`, with the final behavior and its limits, and `9 patch(es)` |

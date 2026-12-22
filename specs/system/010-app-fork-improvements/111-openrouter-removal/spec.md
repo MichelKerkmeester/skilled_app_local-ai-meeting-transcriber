@@ -47,10 +47,10 @@ It does **not** add a new provider, change the supported runtimes, alter the gen
 
 **Dependencies**:
 
-- `app/transcriber-native/sources/transcriber-native-app/llm-backend-option.swift`, `models.swift`, `dictation-provider.swift`, `meeting-summary-client.swift`, `transcript-cleanup-client.swift`, `meeting-text-generation-client.swift`, `chat-model-catalog.swift`, `config-store.swift`, `transcriber-controller.swift`, `settings-view.swift`, `onboarding-view.swift`, `status-bar-controller.swift` and the `transcriber-cli` command.
-- `app/transcriber-native/sources/transcriber-native-app/transcriber-settings-definitions.swift`, `product-analytics-models.swift`, `settings-model-availability.swift`, `meeting-detail-view.swift`, `meeting-chat-view.swift`, `meeting-native-tool-transport.swift`, `meeting-chat-context-budget.swift`, `insights-view.swift`, `chat-file-reader.swift`, `meeting-chat-native-harness.swift`, `meeting-chat-coordinator.swift`, `meeting-chat-client.swift`.
-- `app/transcriber-native/sources/transcriber-core/credential-vault.swift`: `CredentialFileMigration` and the `openrouter-auth` account.
-- `scripts/fork.sh` `TEST_FILTERS`, `app/scripts/run_ci_test_shard.sh`, `app/fork/conversion/` checkers and `app/transcriber-native/tests/transcriber-tests/screenshot-reference-render-tests.swift`.
+- `app/native/sources/native-app/llm-backend-option.swift`, `models.swift`, `dictation-provider.swift`, `meeting-summary-client.swift`, `transcript-cleanup-client.swift`, `meeting-text-generation-client.swift`, `chat-model-catalog.swift`, `config-store.swift`, `controller.swift`, `settings-view.swift`, `onboarding-view.swift`, `status-bar-controller.swift` and the `transcriber-cli` command.
+- `app/native/sources/native-app/settings-definitions.swift`, `product-analytics-models.swift`, `settings-model-availability.swift`, `meeting-detail-view.swift`, `meeting-chat-view.swift`, `meeting-native-tool-transport.swift`, `meeting-chat-context-budget.swift`, `insights-view.swift`, `chat-file-reader.swift`, `meeting-chat-native-harness.swift`, `meeting-chat-coordinator.swift`, `meeting-chat-client.swift`.
+- `app/native/sources/transcriber-core/credential-vault.swift`: `CredentialFileMigration` and the `openrouter-auth` account.
+- `scripts/fork.sh` `TEST_FILTERS`, `app/scripts/run_ci_test_shard.sh`, `app/fork/conversion/` checkers and `app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift`.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -86,20 +86,20 @@ Read at the integration head `c65d86fb` before removal:
 
 ```text
 # Provider and backend surface
-app/transcriber-native/sources/transcriber-native-app/open-router-auth-manager.swift     548 lines: OpenRouterAuthManager, PKCE, OpenRouterCredentialStore
-app/transcriber-native/sources/transcriber-native-app/open-router-transcription-client.swift  225 lines: OpenRouterTranscriptionClient, catalog client
-app/transcriber-native/sources/transcriber-native-app/llm-backend-option.swift            OpenRouter in LLMBackendOption.all
-app/transcriber-native/sources/transcriber-native-app/dictation-provider.swift            DictationProvider.openRouter and visibility
-app/transcriber-native/sources/transcriber-native-app/models.swift                        OpenRouter model catalog, filter, backend option and config keys
-app/transcriber-native/sources/transcriber-native-app/meeting-summary-client.swift        summarizeWithOpenRouter, OpenRouter title path and X-OpenRouter-Title
-app/transcriber-native/sources/transcriber-native-app/transcript-cleanup-client.swift     openRouterURL and cleanup OpenRouter key resolution
-app/transcriber-native/sources/transcriber-native-app/meeting-text-generation-client.swift OpenRouter wire URL, default model and credential
-app/transcriber-native/sources/transcriber-native-app/chat-model-catalog.swift            OpenRouter provider order, badges and creativity policy
-app/transcriber-native/sources/transcriber-native-app/config-store.swift                  legacy OpenRouter key migration into its own vault item
-app/transcriber-native/sources/transcriber-native-app/transcriber-controller.swift             OpenRouter auth, catalog loading, sign-in and sign-out
-app/transcriber-native/sources/transcriber-native-app/settings-view.swift                 OpenRouter account, model and dictation rows
-app/transcriber-native/sources/transcriber-native-app/onboarding-view.swift               OpenRouter summary tab and sign-in panel
-app/transcriber-native/sources/transcriber-cli/transcribe-command.swift             openrouter summary backend and credential read
+app/native/sources/native-app/open-router-auth-manager.swift     548 lines: OpenRouterAuthManager, PKCE, OpenRouterCredentialStore
+app/native/sources/native-app/open-router-transcription-client.swift  225 lines: OpenRouterTranscriptionClient, catalog client
+app/native/sources/native-app/llm-backend-option.swift            OpenRouter in LLMBackendOption.all
+app/native/sources/native-app/dictation-provider.swift            DictationProvider.openRouter and visibility
+app/native/sources/native-app/models.swift                        OpenRouter model catalog, filter, backend option and config keys
+app/native/sources/native-app/meeting-summary-client.swift        summarizeWithOpenRouter, OpenRouter title path and X-OpenRouter-Title
+app/native/sources/native-app/transcript-cleanup-client.swift     openRouterURL and cleanup OpenRouter key resolution
+app/native/sources/native-app/meeting-text-generation-client.swift OpenRouter wire URL, default model and credential
+app/native/sources/native-app/chat-model-catalog.swift            OpenRouter provider order, badges and creativity policy
+app/native/sources/native-app/config-store.swift                  legacy OpenRouter key migration into its own vault item
+app/native/sources/native-app/controller.swift             OpenRouter auth, catalog loading, sign-in and sign-out
+app/native/sources/native-app/settings-view.swift                 OpenRouter account, model and dictation rows
+app/native/sources/native-app/onboarding-view.swift               OpenRouter summary tab and sign-in panel
+app/native/sources/transcriber-cli/transcribe-command.swift             openrouter summary backend and credential read
 app/feature-catalog/feature-catalog.md                                          two OpenRouter entries and links
 app/manual-testing-playbook/manual-testing-playbook.md                          MUE-034 and MUE-097 scenarios
 ```
@@ -142,12 +142,12 @@ The integration head also carried a latent compile break from the settings layou
 | OpenRouter source | `open-router-auth-manager.swift`, `open-router-transcription-client.swift` | Deleted |
 | Provider options | `llm-backend-option.swift`, `models.swift`, `dictation-provider.swift`, `chat-model-catalog.swift` | OpenRouter cases and catalog removed |
 | Clients | `meeting-summary-client.swift`, `transcript-cleanup-client.swift`, `meeting-text-generation-client.swift`, `transcriber-cli/transcribe-command.swift` | OpenRouter transport and settings removed, generic path kept |
-| State and migration | `config-store.swift`, `transcriber-controller.swift`, `app-state.swift`, `settings-model-availability.swift` | Credential deletion, config fallback and UI state removed |
-| Settings and views | `settings-view.swift`, `onboarding-view.swift`, `status-bar-controller.swift`, `meeting-detail-view.swift`, `meeting-chat-view.swift`, `insights-view.swift`, `meeting-chat-client.swift`, `meeting-chat-coordinator.swift`, `meeting-chat-native-harness.swift`, `meeting-chat-context-budget.swift`, `meeting-native-tool-transport.swift`, `chat-file-reader.swift`, `product-analytics-models.swift`, `transcriber-settings-definitions.swift` | Rows, cases and probes removed |
+| State and migration | `config-store.swift`, `controller.swift`, `app-state.swift`, `settings-model-availability.swift` | Credential deletion, config fallback and UI state removed |
+| Settings and views | `settings-view.swift`, `onboarding-view.swift`, `status-bar-controller.swift`, `meeting-detail-view.swift`, `meeting-chat-view.swift`, `insights-view.swift`, `meeting-chat-client.swift`, `meeting-chat-coordinator.swift`, `meeting-chat-native-harness.swift`, `meeting-chat-context-budget.swift`, `meeting-native-tool-transport.swift`, `chat-file-reader.swift`, `product-analytics-models.swift`, `settings-definitions.swift` | Rows, cases and probes removed |
 | Layout call-site repair | `models-view.swift` | `SettingsPageLayout` call matches its current initializer |
 | Tests | `open-router-auth-tests.swift`, `open-router-transcription-client-tests.swift`, `hosted-dictation-policy-tests.swift`, mixed suites | OpenRouter suites deleted, mixed cases adapted, policy coverage ported to OpenAI |
-| Filters | `scripts/fork.sh`, `app/scripts/run_ci_test_shard.sh`, `app/transcriber-native/tests/transcriber-tests/README.md` | Hosted policy suite registered, OpenRouter suites removed |
-| Docs | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/database-schema.md`, `app/design-system/transcriber-design-system.html`, `README.md`, `references/app/`, `app/changelog/v0.1.1.0.md` | OpenRouter offers removed and catalog anchors re-pointed |
+| Filters | `scripts/fork.sh`, `app/scripts/run_ci_test_shard.sh`, `app/native/tests/transcriber-tests/README.md` | Hosted policy suite registered, OpenRouter suites removed |
+| Docs | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/database-schema.md`, `app/design-system/design-system.html`, `README.md`, `references/app/`, `app/changelog/v0.1.1.0.md` | OpenRouter offers removed and catalog anchors re-pointed |
 | Renders | `app/assets/screenshots/screens/dark/27b-settings-dictation-provider-menu.png`, both indexes, `contact-sheet.html` | Re-taken and indexed |
 <!-- /ANCHOR:scope -->
 

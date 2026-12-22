@@ -1,15 +1,15 @@
 ---
 title: "Raycast layout fidelity audit"
-description: "The approved Raycast mockups measured against what transcriber draws, a ranked gap list, and the Phase 2 result with mockup, before and after comparisons."
+description: "The approved Raycast mockups measured against what Skilled Transcriber draws, a ranked gap list, and the Phase 2 result with mockup, before and after comparisons."
 trigger_phrases:
   - "raycast fidelity audit"
-  - "transcriber mockup gap list"
+  - "Skilled Transcriber mockup gap list"
 importance_tier: "normal"
 contextType: "research"
 ---
 # Raycast layout fidelity audit
 
-Phase 1 of the fidelity pass: the approved mockups against what Transcriber draws at d5120de, plus the step 4 draft (search and sidebar). No source was changed.
+Phase 1 of the fidelity pass: the approved mockups against what Skilled Transcriber draws at d5120de, plus the step 4 draft (search and sidebar). No source was changed.
 
 ## 1. How this was measured
 
@@ -125,7 +125,7 @@ These are why a harness picture can look closer to the mockup than the app a per
 | B5 | Counts | People 3, Dictionary 35, Dictations 6 | only All Meetings, folders and Dictations |
 | B6 | App section placement | right after Capture | pushed to the bottom by a spacer |
 | B7 | Search row | "Search ⌘F" with one cap | "Search" with split "⌘" "F" caps |
-| B8 | Header block | coral diamond and "transcriber" | waveform glyph, the sidebar toggle button, the greeting (real app) |
+| B8 | Header block | coral diamond and "Skilled Transcriber" | waveform glyph, the sidebar toggle button, the greeting (real app) |
 
 ## 4. What the earlier claims missed
 
@@ -188,7 +188,7 @@ Each image is mockup left, before middle and after right, scaled to one height. 
 - M4 in part: the next card reads "Join Only" while a recording runs. That is the join rule, not the label.
 - T3 in part: the Timeline keeps the origin, Apps, Privacy and date controls on the figure line, and Dictations its source, date and voice note controls. They are working features.
 - S5: global search stays its own window without a dim.
-- The cloud sync button stays at the end of the Meetings search bar. Shortcuts and About stay in App. The transcriber logo stays in place of the mockup's coral diamond.
+- The cloud sync button stays at the end of the Meetings search bar. Shortcuts and About stay in App. The Skilled Transcriber logo stays in place of the mockup's coral diamond.
 
 ### Real window, not tested again
 

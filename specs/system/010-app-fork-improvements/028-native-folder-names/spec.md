@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 28** of the Transcriber app fork improvements specification. It applies the kebab-case rule to the folders under `transcriber-app/native`. Phase 015 renamed the Swift files and left the folders alone. On 2026-12-07 the operator decided that no folder under `native/` may hold a capital letter. The phase has the number 28 because it was added last. It runs right after phase 020 and before phase 021, so the READMEs, the catalog and the upstream tool of the later phases are written for final paths.
+This is **Phase 28** of the Skilled Transcriber app fork improvements specification. It applies the kebab-case rule to the folders under `transcriber-app/native`. Phase 015 renamed the Swift files and left the folders alone. On 2026-12-07 the operator decided that no folder under `native/` may hold a capital letter. The phase has the number 28 because it was added last. It runs right after phase 020 and before phase 021, so the READMEs, the catalog and the upstream tool of the later phases are written for final paths.
 
 **Scope Boundary**: The names of 36 folders under `transcriber-app/native`, the 815 tracked files that move with them, and every place that names one of those folders as a path: two package manifests, the xcodegen project file, six test files, three app sources that look up a bundled folder, build scripts, documents, the rename map, the delta file, `scripts/fork.sh` and one reference file of this system. No Swift module, target, product, package or type is renamed. No file is renamed. No file content changes besides those paths.
 
@@ -172,10 +172,10 @@ Source paths are relative to the system folder. New paths are given. Counts were
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
 | 815 tracked files under `transcriber-app/native` | Move | Into the kebab-case folders of `scratch/folder-map.tsv`, content identical. Commit 1 |
-| `transcriber-app/native/transcriber-native/Package.swift` | Modify | 11 `path:` lines, the package dependency path, 8 `.copy("resources/...")` entries and `package: "ai-elements-swift"` in the product line |
+| `transcriber-app/native/Package.swift` | Modify | 11 `path:` lines, the package dependency path, 8 `.copy("resources/...")` entries and `package: "ai-elements-swift"` in the product line |
 | `transcriber-app/native/ai-elements-swift/Package.swift` | Modify | Two new `path:` arguments and `.copy("resources")` |
-| `transcriber-app/native/transcriber-xcode/project.yml` | Modify | The two `path:` lines |
-| 3 app sources: `med-asr-license.swift`, `transcriber-history-skill.swift`, `app-fonts.swift` | Modify | Four string literals that name a bundled folder: `med-asr` twice, `skills/` and `fonts` |
+| `transcriber-app/native/xcode/project.yml` | Modify | The two `path:` lines |
+| 3 app sources: `med-asr-license.swift`, `history-skill.swift`, `app-fonts.swift` | Modify | Four string literals that name a bundled folder: `med-asr` twice, `skills/` and `fonts` |
 | `browser-meeting-activity-collector.swift` and 2 benchmark scripts in Swift | Modify | One comment each that names a source path |
 | 6 test files: `computer-use-settings-tests`, `feedback-capture-transcript-tests`, `fork-query-plan-tests`, `meeting-recording-writer-tests`, `update-failure-guidance-tests`, `icon-geometry-tests` | Modify | String literals that build a path to a source folder |
 | 14 shell scripts and 4 Python scripts under `transcriber-app/scripts` and `transcriber-app/native/ai-elements-swift/scripts` | Modify | Native paths in commands and comments |
@@ -231,7 +231,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## 5. SUCCESS CRITERIA
 
 - **SC-001**: `LC_ALL=C find transcriber-app/native -type d -name '*[A-Z]*' | wc -l` prints 0.
-- **SC-002**: `git log --follow --oneline -- transcriber-app/native/transcriber-native/sources/transcriber-native-app/transcriber-controller.swift | wc -l` prints more than 3, so the history of the largest file reads through both renames.
+- **SC-002**: `git log --follow --oneline -- transcriber-app/native/sources/native-app/controller.swift | wc -l` prints more than 3, so the history of the largest file reads through both renames.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -246,7 +246,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Risk | SwiftPM derives the identity of the UI package from its folder, so the product line no longer resolves | High | Measured in a scratch package pair. The product line names `package: "ai-elements-swift"`. The gate compiles it |
 | Risk | Commit 1 does not build on its own, because the manifests still name the old folders | Medium | Both commits are made in one task and pushed together. The fork README row says that commit 1 is a rename-only commit, for anyone who bisects |
 | Risk | The build copy and the SwiftPM caches under `~/Library/Caches/transcriber-fork` hold the old paths | Medium | The built LocalVQE runtime is moved to its new folder first, so nothing rebuilds it. If the gate names a missing old path, the build products of `$C/spm/test` and `$C/spm/release` are deleted once. That costs one full rebuild |
-| Risk | The xcodegen build path reads `native/transcriber-xcode/project.yml`, and `fork.sh build` does not use it | Low | The two `path:` lines are rewritten by rule and each named folder exists. The operator answered question 4 with `Yes, in a throwaway copy`. `xcodegen` is not installed on this Mac and the phase installs nothing, so the run is recorded as not confirmed |
+| Risk | The xcodegen build path reads `native/xcode/project.yml`, and `fork.sh build` does not use it | Low | The two `path:` lines are rewritten by rule and each named folder exists. The operator answered question 4 with `Yes, in a throwaway copy`. `xcodegen` is not installed on this Mac and the phase installs nothing, so the run is recorded as not confirmed |
 | Risk | With folder pairs in the map, `logic_diff.py` no longer sees a string that changes from a folder name to its kebab form | Medium | For this phase `rewrite_refs.py verify` proves each change. Later phases add no such string by plan. The limit is written into the tool README |
 | Risk | Every later upstream change under `native/` arrives in a folder the tree no longer has | High | Accepted by the operator. The map holds every file and every folder, and phase 025 builds the merge on it |
 | Risk | A file outside the index sits in an old folder, so the folder is not empty and stays | Low | Measured: no untracked and no ignored file under `native/`. The emptied folders are deleted with `find -empty`, and the count of capitalized folders is checked right after |
@@ -275,7 +275,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## L2: EDGE CASES
 
 - Empty input: ten folders hold no capital and keep their names: `native`, three `include` folders, `local-vqe/models` and the five skill folders. They still move with their parent.
-- Maximum input: the folder `sources/transcriber-native-app` alone receives 363 Swift files and its resources.
+- Maximum input: the folder `sources/native-app` alone receives 363 Swift files and its resources.
 - Failure path: a path that would change case only makes `native_folders.py` print `case-only <path>` and exit 1. Planning measured none, because each of the four top folders gains a hyphen.
 <!-- /ANCHOR:edge-cases -->
 

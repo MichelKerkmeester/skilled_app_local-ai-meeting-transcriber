@@ -65,10 +65,10 @@ The Dictionary screen gets a search box, a sort menu (Recently added, Oldest fir
 | `transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMatcher.swift` | Modified | Two optional fields, a lenient decode and an own encoder, 19 lines added and 1 removed |
 | `transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordMetadata.swift` | Created | Tag normalization, the date format and the stamp, 33 lines |
 | `transcriber-app/native/TranscriberNative/Sources/TranscriberCore/CustomWordDictionary.swift` | Modified | The merge and the export shape carry date and tags, 16 added and 4 removed |
-| `transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/DictionaryBrowser.swift` | Created | Sort, search, filters, labels, selection and edits as pure functions, 220 lines |
-| `transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/DictionaryBrowserViews.swift` | Created | Session state, three controller functions and five views, 322 lines |
-| `transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/DictionaryView.swift` | Modified | Six hunks, 95 added and 9 removed |
-| `transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp/TranscriberController.swift` | Modified | One line: an accepted suggestion gets its added date |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryBrowser.swift` | Created | Sort, search, filters, labels, selection and edits as pure functions, 220 lines |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryBrowserViews.swift` | Created | Session state, three controller functions and five views, 322 lines |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberApp/DictionaryView.swift` | Modified | Six hunks, 95 added and 9 removed |
+| `transcriber-app/native/TranscriberNative/Sources/TranscriberApp/TranscriberController.swift` | Modified | One line: an accepted suggestion gets its added date |
 | `transcriber-app/native/TranscriberNative/Tests/TranscriberTests/CustomWordMetadataTests.swift` | Created | Twelve tests, 249 lines |
 | `transcriber-app/native/TranscriberNative/Tests/TranscriberTests/DictionaryBrowserTests.swift` | Created | Twelve tests, 199 lines |
 | `transcriber-app/fork/patches/0014-dictionary-sort-filter-tags.patch` | Created | The saved patch |
@@ -112,7 +112,7 @@ Both new test files failed to compile before their sources, with `gate exit=1`. 
 | Phase filter `CustomWordMetadataTests\|DictionaryBrowserTests\|CustomWordDictionaryTests\|CustomWordMatcherTests\|DictionaryFileOperationsTests` | 67 tests in 6 suites passed. The plan said 65, because the three older suites hold 43 tests where it counted 41 |
 | Whole list from `scripts/fork.sh` | 764 tests in 35 suites passed, up from 740 in 33. 24 new tests in 2 suites |
 | Guard suites `AppConfigTests`, `TranscriberCLITests`, `DictionarySuggestionPromptControllerTests`, `DictionaryCorrectionDetectorTests` | 151 tests in 7 suites passed, the same as the baseline |
-| `bash scripts/fork.sh build` | `ok    .../stage/Transcriber.app: signature, com.transcriber.app, no update feed, LocalVQE, fork settings, fork markers` |
+| `bash scripts/fork.sh build` | `ok    .../stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers` |
 | Patches 0001 to 0013 | `git diff --quiet` exit 0, byte identical |
 | Warnings | `TranscriberController.swift` 9 as before, 0 in each other changed or new file |
 | Scratch mutants | 11 mutants against the two new suites in a scratch copy of the tree. Ten failed at least one test on the first run. The search mutant survived, three assertions were added and it then failed `Search matches the word and the replacement`. Each ran against `CustomWordMetadataTests` and `DictionaryBrowserTests`, 24 tests. The tree was never mutated |
@@ -126,8 +126,8 @@ Both new test files failed to compile before their sources, with `gate exit=1`. 
 ## Known Limitations
 
 1. **Views not seen** The views were built and never shown on a screen. The operator's check after install D covers the looks, typing in the search box and a narrow window.
-2. **Upstream drops the fields** Upstream Transcriber and a build without patch 0014 write an entry back without `added_at` and `tags`.
-3. **Operator items** T033 (install point D), T034 (the operator's check) and T037 (commit and push) stay unticked as operator items. Packet 014 retired the patch file and install point D on purpose, and packets 055 and 088 rebuilt the Dictionary page while keeping the feature. AC-009 is Met from the code at `app/transcriber-native/sources/transcriber-native-app/dictionary-browser-views.swift:163` and `dictionary-view.swift:307,669`.
+2. **Upstream drops the fields** The upstream project and a build without patch 0014 write an entry back without `added_at` and `tags`.
+3. **Operator items** T033 (install point D), T034 (the operator's check) and T037 (commit and push) stay unticked as operator items. Packet 014 retired the patch file and install point D on purpose, and packets 055 and 088 rebuilt the Dictionary page while keeping the feature. AC-009 is Met from the code at `app/native/sources/native-app/dictionary-browser-views.swift:163` and `dictionary-view.swift:307,669`.
 
 ### Review notes (part 06, P2 findings left as notes)
 
@@ -141,7 +141,7 @@ Both new test files failed to compile before their sources, with `gate exit=1`. 
 
 ### Closing record (2026-12-18)
 
-Closed in the recA lane after the 2026-12-18 audit. The metadata fields, the four sorts, search and filters, tag chips, bulk selection and delete, the export and import carry-through and the 24 tests are present at HEAD at `app/transcriber-native/sources/transcriber-core/custom-word-matcher.swift:14`, `app/transcriber-native/sources/transcriber-core/custom-word-metadata.swift:19`, `app/transcriber-native/sources/transcriber-native-app/dictionary-browser.swift:60` and `app/transcriber-native/sources/transcriber-native-app/dictionary-browser-views.swift:163`. Packet 014 retired the patch file, packet 074 flattened the layout, packets 055 and 088 rebuilt the Dictionary page on purpose and packet 078 renamed the app. The review P2 notes remain design notes.
+Closed in the recA lane after the 2026-12-18 audit. The metadata fields, the four sorts, search and filters, tag chips, bulk selection and delete, the export and import carry-through and the 24 tests are present at HEAD at `app/native/sources/transcriber-core/custom-word-matcher.swift:14`, `app/native/sources/transcriber-core/custom-word-metadata.swift:19`, `app/native/sources/native-app/dictionary-browser.swift:60` and `app/native/sources/native-app/dictionary-browser-views.swift:163`. Packet 014 retired the patch file, packet 074 flattened the layout, packets 055 and 088 rebuilt the Dictionary page on purpose and packet 078 renamed the app. The review P2 notes remain design notes.
 
 Operator items: run the Dictionary search, sort, filter, tag, count, bulk edit, narrow window and export checks in the installed Skilled Transcriber app and record the outcome. Confirm the phase commit was pushed from the working repository.
 <!-- /ANCHOR:limitations -->

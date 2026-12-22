@@ -178,7 +178,7 @@ Completion marks: `go` exits 0 and the last `step_finish` event reads `reason` `
 | `transcriber-app/feature-catalog/` | Does not exist | created with the root file and 16 folders | The checker and the validator pass |
 | `transcriber-app/fork/conversion/` | Holds the conversion tools | gains the checker and its tests | `python3 -I -m unittest` passes |
 | `transcriber-app/fork/README.md` and `references/system-map.md` | Name the fork layer and the tree | gain one line each | `grep -c 'feature-catalog'` prints 1 or more |
-| The SwiftPM package | Builds the app | unchanged, the catalog is outside `native/transcriber-native` | The gate and the build pass |
+| The SwiftPM package | Builds the app | unchanged, the catalog is outside `native` | The gate and the build pass |
 <!-- /ANCHOR:affected-surfaces -->
 
 ---

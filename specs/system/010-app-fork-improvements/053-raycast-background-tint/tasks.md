@@ -43,10 +43,10 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T010 Seven warm primitives and `backgroundRaisedNSColor` (`transcriber-palette.swift:15-27`, `transcriber-theme.swift:203-237`). Verify at HEAD: `TranscriberModeStyleTests.warmSurfaceLadder` pins the order and warmth of `#0B0908`, `#0F0D0B`, `#181513`, `#1C1916`, `#201C19`, `#26221F` and `#24201E`.
+- [x] T010 Seven warm primitives and `backgroundRaisedNSColor` (`palette.swift:15-27`, `theme.swift:203-237`). Verify at HEAD: `TranscriberModeStyleTests.warmSurfaceLadder` pins the order and warmth of `#0B0908`, `#0F0D0B`, `#181513`, `#1C1916`, `#201C19`, `#26221F` and `#24201E`.
 - [x] T011 Contrast of every text role on every surface. Verify at HEAD: `app/design-system/styles/mapping.md:262-288` records tertiary lowest at 4.74:1, no lift needed, and `TranscriberModeStyleTests.textContrastOnEverySurface` passes.
 - [x] T012 Hard-coded near-black windows and panels routed to tokens (onboarding window, notification and dictionary suggestion cards, Cotypist and accessibility guides, floating indicator). Verify: `grep` finds no `1B1C1E`, `0x111111` or `0.10, green: 0.1` literal in those files.
-- [x] T013 `mapping.md` role map, sources, ledger and contrast table; the warm ladder table in the Transcriber extension of `DESIGN.md`; the swatch page; the theme playbook wording. Verify: `TranscriberModeStyleTests` pass.
+- [x] T013 `mapping.md` role map, sources, ledger and contrast table; the warm ladder table in the Skilled Transcriber extension of `DESIGN.md`; the swatch page; the theme playbook wording. Verify: `TranscriberModeStyleTests` pass.
 - [x] T014 Tests: one new (`warmSurfaceLadder`), one extended (`themeDrawsItsDarkValues`). Verify: both pass in the gate.
 - [x] T015 Screenshots: the original handoff copied 113 changed pictures and left `23-about-full` out as nondeterministic. Verify: `check_set.py` printed `RESULT: PASS`.
 <!-- /ANCHOR:phase-2 -->
@@ -56,8 +56,8 @@ contextType: "general"
 <!-- ANCHOR:phase-4 -->
 ## Phase 4: fixB closure
 
-- [x] T030 Paint the recording-indicator style preview at rest with `TranscriberTheme.surfacePrimary`, matching the idle pill's chip-fill tint (`app/transcriber-native/sources/transcriber-native-app/recording-indicator-style-picker.swift:146`). Verify: `29-settings-appearance.png`, `29-settings-appearance-full.png` and `51-recording-indicator-styles.png` retaken with the capsule at `31,28,25`.
-- [x] T031 Replace the onboarding name field's system rounded bezel with the design system `transcriberField` and remove `OnboardingTextField` (`app/transcriber-native/sources/transcriber-native-app/onboarding-view.swift:651-659`). Verify: `36-onboarding-welcome.png` shows the field fill at `23,21,19` with the design system edge.
+- [x] T030 Paint the recording-indicator style preview at rest with `TranscriberTheme.surfacePrimary`, matching the idle pill's chip-fill tint (`app/native/sources/native-app/recording-indicator-style-picker.swift:146`). Verify: `29-settings-appearance.png`, `29-settings-appearance-full.png` and `51-recording-indicator-styles.png` retaken with the capsule at `31,28,25`.
+- [x] T031 Replace the onboarding name field's system rounded bezel with the design system `transcriberField` and remove `OnboardingTextField` (`app/native/sources/native-app/onboarding-view.swift:651-659`). Verify: `36-onboarding-welcome.png` shows the field fill at `23,21,19` with the design system edge.
 - [x] T032 Retake the four affected reference pictures at HEAD and update the screenshot indexes and contact sheet. Verify: `python3 check_set.py app/assets/screenshots` printed `pngs=219 linked=219 missing_links=0 unlinked=0`, `contact_sheet_images=219`, `blank=0`, `RESULT: PASS`.
 - [x] T033 Build and gate twice at head `c2dbdb47`. Verify: build `ok` with `build exit=0` and both gates printed `Test run with 3179 tests in 290 suites passed`, `gate exit=0`.
 - [x] T034 Update the packet docs to the palette tokens at HEAD and close the records. Verify: `validate.sh .../053-raycast-background-tint --strict` printed `RESULT: PASSED`.

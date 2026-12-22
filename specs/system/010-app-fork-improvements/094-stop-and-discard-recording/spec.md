@@ -53,7 +53,7 @@ One custom Menu panel family for every menu, pop-up, pull-down, chip, context me
 ### Measured Behavior
 
 ```text
-$ rg -c 'NSMenu\(|NSPopUpButton|Menu \{|\.pickerStyle\(\.menu\)|\.popover\(|DatePicker\(' app/transcriber-native/sources/transcriber-native-app | wc -l
+$ rg -c 'NSMenu\(|NSPopUpButton|Menu \{|\.pickerStyle\(\.menu\)|\.popover\(|DatePicker\(' app/native/sources/native-app | wc -l
 20
 ```
 
@@ -87,22 +87,22 @@ At the start of the run the round-three inventory search found 49 native dropdow
 
 | File | Change |
 |------|--------|
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-menu-panel.swift` | New Menu panel v2 variant, layout, keyboard table, accessibility builder, model, floating window and host, `TranscriberPopUpButton`, anchor reader and trigger logic |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-date-field.swift` | New `TranscriberCalendarLogic`, `TranscriberDatePickerModel`, `TranscriberCalendarPanelView`, `TranscriberDatePanelHost` and `TranscriberDateField` |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-custom-panel.swift` | New floating surface and `TranscriberCustomPanelHost` for custom picker content |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-folder-sections.swift` | New shared `TranscriberFolderSections` folder list builder |
-| `app/transcriber-native/sources/transcriber-native-app/status-panel-menu.swift` | New status panel root and page order builder |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-list-components.swift` | Mark column, group kinds, back row, value on a row, type-to-select, wrapping movement and `transcriberScopeChip` updates |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-item-context-menu.swift` | Context requests bridged to the floating host, item outline, showMenu action, pull-down triggers |
-| `app/transcriber-native/sources/transcriber-native-app/status-bar-controller.swift`, `status-panel-menu.swift` | Status item opens the custom status panel instead of an `NSMenu` with pages in sentence case |
-| `app/transcriber-native/sources/transcriber-native-app/app-delegate.swift` | About, Services and the App menu order fixes |
-| `app/transcriber-native/sources/transcriber-native-app/meeting-notification-controller.swift` | Chevron chevron pull-down with a Record as header and radio capture modes |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-setting-control.swift`, `paste-shortcut-control.swift`, `onboarding-view.swift` | Settings, paste and onboarding pop-ups on `TranscriberPopUpButton` |
-| `app/transcriber-native/sources/transcriber-native-app/meeting-exporter.swift`, `meeting-chat-exporter.swift`, `meeting-detail-view.swift` | Export page PDF and Markdown choices, `ExportFormatAccessory` removed |
-| `app/transcriber-native/sources/transcriber-native-app/meetings-view.swift`, `dictionary-view.swift`, `dictionary-browser-views.swift`, `models-view.swift`, `models-list-layout.swift`, `people-view.swift`, `global-search-panel.swift`, `global-search-layout.swift`, `target-application-icon-view.swift`, `meeting-recording-player-view.swift`, `transcriber-inline-table.swift`, `dictations-view.swift`, `meeting-chat-view.swift`, `chat-popover-chrome.swift`, `meeting-detail-view.swift`, `meeting-dropped-speaker-names-view.swift`, `meeting-now-overlay-view.swift`, `meeting-participants-view.swift`, `meeting-speaker-assignment-view.swift`, `meeting-templates-view.swift`, `meeting-templates-manager-view.swift`, `time-turner-view.swift`, `time-turner-page.swift`, `time-turner-recap-view.swift`, `time-turner-todos-view.swift`, `activity-list-components.swift`, `activity-list-layout.swift`, `settings-view.swift`, `shortcuts-view.swift`, `sidebar-view.swift`, `meeting-discard.swift`, `meeting-detail-chrome.swift`, `meeting-list-item-view.swift`, `meeting-media-view.swift`, `feedback-capture-view.swift`, `notch-instruction-preview.swift`, `meeting-chat-scope-picker.swift` | Converted call sites, shared component models and copy and order pass |
-| `app/transcriber-native/tests/transcriber-tests/*` | New suites listed under Tests, guard test, updated old expectations |
+| `app/native/sources/native-app/menu-panel.swift` | New Menu panel v2 variant, layout, keyboard table, accessibility builder, model, floating window and host, `TranscriberPopUpButton`, anchor reader and trigger logic |
+| `app/native/sources/native-app/date-field.swift` | New `TranscriberCalendarLogic`, `TranscriberDatePickerModel`, `TranscriberCalendarPanelView`, `TranscriberDatePanelHost` and `TranscriberDateField` |
+| `app/native/sources/native-app/custom-panel.swift` | New floating surface and `TranscriberCustomPanelHost` for custom picker content |
+| `app/native/sources/native-app/folder-sections.swift` | New shared `TranscriberFolderSections` folder list builder |
+| `app/native/sources/native-app/status-panel-menu.swift` | New status panel root and page order builder |
+| `app/native/sources/native-app/list-components.swift` | Mark column, group kinds, back row, value on a row, type-to-select, wrapping movement and `transcriberScopeChip` updates |
+| `app/native/sources/native-app/item-context-menu.swift` | Context requests bridged to the floating host, item outline, showMenu action, pull-down triggers |
+| `app/native/sources/native-app/status-bar-controller.swift`, `status-panel-menu.swift` | Status item opens the custom status panel instead of an `NSMenu` with pages in sentence case |
+| `app/native/sources/native-app/app-delegate.swift` | About, Services and the App menu order fixes |
+| `app/native/sources/native-app/meeting-notification-controller.swift` | Chevron chevron pull-down with a Record as header and radio capture modes |
+| `app/native/sources/native-app/setting-control.swift`, `paste-shortcut-control.swift`, `onboarding-view.swift` | Settings, paste and onboarding pop-ups on `TranscriberPopUpButton` |
+| `app/native/sources/native-app/meeting-exporter.swift`, `meeting-chat-exporter.swift`, `meeting-detail-view.swift` | Export page PDF and Markdown choices, `ExportFormatAccessory` removed |
+| `app/native/sources/native-app/meetings-view.swift`, `dictionary-view.swift`, `dictionary-browser-views.swift`, `models-view.swift`, `models-list-layout.swift`, `people-view.swift`, `global-search-panel.swift`, `global-search-layout.swift`, `target-application-icon-view.swift`, `meeting-recording-player-view.swift`, `transcriber-inline-table.swift`, `dictations-view.swift`, `meeting-chat-view.swift`, `chat-popover-chrome.swift`, `meeting-detail-view.swift`, `meeting-dropped-speaker-names-view.swift`, `meeting-now-overlay-view.swift`, `meeting-participants-view.swift`, `meeting-speaker-assignment-view.swift`, `meeting-templates-view.swift`, `meeting-templates-manager-view.swift`, `time-turner-view.swift`, `time-turner-page.swift`, `time-turner-recap-view.swift`, `time-turner-todos-view.swift`, `activity-list-components.swift`, `activity-list-layout.swift`, `settings-view.swift`, `shortcuts-view.swift`, `sidebar-view.swift`, `meeting-discard.swift`, `meeting-detail-chrome.swift`, `meeting-list-item-view.swift`, `meeting-media-view.swift`, `feedback-capture-view.swift`, `notch-instruction-preview.swift`, `meeting-chat-scope-picker.swift` | Converted call sites, shared component models and copy and order pass |
+| `app/native/tests/transcriber-tests/*` | New suites listed under Tests, guard test, updated old expectations |
 | `scripts/fork.sh` | New suites in `TEST_FILTERS` |
-| `app/design-system/components.json`, `README.md`, `transcriber-design-system.html`, `styles/mapping.md` | Components registered, Menus subsection, entries, HTML specimens, Status bar panel section, shadow and token ledger |
+| `app/design-system/components.json`, `README.md`, `design-system.html`, `styles/mapping.md` | Components registered, Menus subsection, entries, HTML specimens, Status bar panel section, shadow and token ledger |
 | `app/feature-catalog/app-shell/custom-menu-panel.md`, `feature-catalog.md`, `app/fork/features.tsv`, catalog anchors | New feature entry and refreshed anchors |
 | `app/manual-testing-playbook/app-shell/custom-menu-panel.md`, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md` | Playbook MUE-280, changelog section and architecture paragraph |
 | `app/assets/screenshots/` | Re-taken reference renders, indexes and contact sheet |

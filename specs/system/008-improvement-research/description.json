@@ -1,9 +1,9 @@
 {
   "level": "1",
   "specFolder": "system/008-improvement-research",
-  "description": "The Transcriber Meetings system has grown through seven packets",
+  "description": "The Skilled Transcriber Meetings system has grown through seven packets",
   "keywords": [
-    "transcriber",
+    "Skilled Transcriber",
     "meetings",
     "system",
     "grown",
@@ -15,7 +15,7 @@
   "folderSlug": "improvement-research",
   "parentChain": [
     "personal",
-    "transcriber"
+    "Skilled Transcriber"
   ],
   "memorySequence": 2,
   "memoryNameHistory": [

@@ -1,17 +1,17 @@
 ---
-title: "Feature Specification: Move the Transcriber fork source into this repo with a one-command repin to the latest upstream release"
-description: "The Transcriber fork source lives only in a separate clone at ~/Developer/transcriber, so the public repo that ships this system holds no buildable copy and a repin means hand work in a clone. This packet moves the upstream v0.8.6 source and the auto-record patch into transcriber-app/ and fork/, and adds scripts/fork.sh. One command, repin latest, then moves the source and its patch to the newest upstream release, and it refuses before any change when a patch conflicts."
+title: "Feature Specification: Move the Skilled Transcriber fork source into this repo with a one-command repin to the latest upstream release"
+description: "The Skilled Transcriber fork source lives only in a separate clone at ~/Developer/Skilled Transcriber, so the public repo that ships this system holds no buildable copy and a repin means hand work in a clone. This packet moves the upstream v0.8.6 source and the auto-record patch into transcriber-app/ and fork/, and adds scripts/fork.sh. One command, repin latest, then moves the source and its patch to the newest upstream release, and it refuses before any change when a patch conflicts."
 trigger_phrases:
   - "fork in repo and repin"
-  - "move the transcriber fork source into this repo"
-  - "repin the transcriber fork to the latest release"
+  - "move the Skilled Transcriber fork source into this repo"
+  - "repin the Skilled Transcriber fork to the latest release"
   - "transcriber-app and fork patches layout"
   - "fork.sh status repin build install"
 importance_tier: "normal"
 contextType: "general"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
-# Feature Specification: Move the Transcriber fork source into this repo with a one-command repin to the latest upstream release
+# Feature Specification: Move the Skilled Transcriber fork source into this repo with a one-command repin to the latest upstream release
 
 <!-- SPECKIT_LEVEL: 2 -->
 ---
@@ -25,7 +25,7 @@ contextType: "general"
 | **Priority** | UNKNOWN: the fact sheet names no priority |
 | **Status** | In Progress |
 | **Created** | 2026-12-04 |
-| **Branch** | `main` (Transcriber system repo) |
+| **Branch** | `main` (Skilled Transcriber system repo) |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -35,7 +35,7 @@ contextType: "general"
 
 ### Problem Statement
 
-The fork source for Transcriber exists only in a separate clone at `~/Developer/transcriber`, branch `auto-record-detected`, cut from upstream tag `v0.8.6`. The public repo that ships this system, `github.com/MichelKerkmeester/meeting-transcription-agent-cli-skill`, holds no copy of that source, and no record of the pin or of the local change sits beside the system that depends on it. A repin therefore means hand work in a clone that lives outside the repo and outside its history.
+The fork source for Skilled Transcriber exists only in a separate clone at `~/Developer/Skilled Transcriber`, branch `auto-record-detected`, cut from upstream tag `v0.8.6`. The public repo that ships this system, `github.com/MichelKerkmeester/meeting-transcription-agent-cli-skill`, holds no copy of that source, and no record of the pin or of the local change sits beside the system that depends on it. A repin therefore means hand work in a clone that lives outside the repo and outside its history.
 
 ### Purpose
 
@@ -50,7 +50,7 @@ upstream       v0.8.6, up to date
 installed      0.8.6, fork build, team PYJLSWYJ2N
 
 Recorded beside that run, before this packet:
-transcriber-app/ against the packet 006 clone at ~/Developer/transcriber: 1,021 files, all identical
+transcriber-app/ against the packet 006 clone at ~/Developer/Skilled Transcriber: 1,021 files, all identical
 upstream v0.8.6 source: 1,021 files, about 34 MB, MIT license plus an Apache-2.0 NOTICE
 public repo: 73 tracked files, about 150 KB
 
@@ -73,15 +73,15 @@ The pin and the bytes agree today, and the source that produced them sits in the
 - Add `transcriber-app/` with the upstream v0.8.6 source and every patch applied, extracted with `git archive` so no upstream history enters the repo.
 - Add `fork/` with the pin in `UPSTREAM.json`, the change as `patches/0001-auto-record-detected-meetings.patch`, the settings in `settings.json`, and a README that explains the layout.
 - Add `scripts/fork.sh` with `status`, `repin`, `build` and `install`, and make it refuse before any change on a conflict or on a dirty source tree.
-- Update the Transcriber docs that name the fork: the system map Build row, a history timeline line, `scripts/README.md` and `fork/README.md`.
-- Commit the source, the pin, the script and the docs to the public repo, then retire the clone at `~/Developer/transcriber`.
+- Update the Skilled Transcriber docs that name the fork: the system map Build row, a history timeline line, `scripts/README.md` and `fork/README.md`.
+- Commit the source, the pin, the script and the docs to the public repo, then retire the clone at `~/Developer/Skilled Transcriber`.
 - Scope amendment, 2026-12-04, on the operator's asks: "This .../fork should be part of .../transcriber-app", "also .../transcriber-app/CLAUDE.md can be deleted, agents is enough", "and .../transcriber-app/skills those skills should have it logic integrated in our skill, we dont need their native sills" and "update documentation". The fork layer moves from `fork/` to `transcriber-app/fork/`, upstream's `CLAUDE.md` and `skills/` leave the tree and stay out on every repin, and what the two upstream skills knew that this skill lacked goes into `references/cli-capabilities.md` and the fork README.
 
 ### Out of Scope
 - The auto-record feature itself: packet 006 owns the feature and its pending live test, and this packet only carries its patch.
 - A change to Skilled's overlay engine: it is read-only reference here, and its vendor root and layout rules are fixed in code, so it cannot vendor a Swift app without a code change.
 - A change to Product Owner's `scripts/update-vendored.sh` and `vendor-sync.py`: by rule that vendored copy carries no local edits, so it cannot hold a source patch.
-- A GitHub fork of Transcriber: the source enters this repo through `git archive` of the tag, and no other remote is made.
+- A GitHub fork of Skilled Transcriber: the source enters this repo through `git archive` of the tag, and no other remote is made.
 - CI for the fork: no workflow is planned, and the checks are the `fork.sh` runs recorded in this packet.
 
 ### Files to Change
@@ -97,7 +97,7 @@ The pin and the bytes agree today, and the source that produced them sits in the
 | `scripts/README.md` | Modify | Lists `fork.sh` beside the other scripts |
 | `references/system-map.md` | Modify | Build row points at `transcriber-app/` and `scripts/fork.sh`, plus a history timeline line |
 | `references/history-and-open-items.md` | Modify | A timeline line for the in-repo fork and the repin route |
-| `~/Developer/transcriber`, `~/Developer/transcriber-build`, `~/Developer/LocalVQE` | Delete | The separate clone and its build trees, after the commit lands |
+| `~/Developer/Skilled Transcriber`, `~/Developer/transcriber-build`, `~/Developer/LocalVQE` | Delete | The separate clone and its build trees, after the commit lands |
 | `transcriber-app/fork/` | Move | Scope amendment: the fork layer, moved from `fork/` and carried into each new tree on a repin |
 | `transcriber-app/fork/UPSTREAM.json` | Modify | Scope amendment: a `remove` list, today `CLAUDE.md` and `skills`, dropped on every repin |
 | `transcriber-app/CLAUDE.md`, `transcriber-app/skills/` | Delete | Scope amendment: upstream agent files this system does not use |
@@ -126,10 +126,10 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement |
 |----|-------------|
 | REQ-005 | `bash scripts/fork.sh status` prints the pin, the newest upstream release tag, the installed app version, the build kind (fork or upstream) and the team, and exits 0 |
-| REQ-006 | `bash scripts/fork.sh build` builds from a copy at `~/Library/Caches/transcriber-fork/src`, builds the LocalVQE runtime there when it is missing, signs with the first Apple Development identity or `TRANSCRIBER_SIGN_IDENTITY`, stages to `~/Library/Caches/transcriber-fork/stage/`, and checks deep signature, bundle ID `com.transcriber.app`, empty `SUFeedURL`, a complete LocalVQE runtime and every fork setting known to the binary |
-| REQ-007 | `bash scripts/fork.sh install` refuses while Transcriber runs, backs up the app and the config with a timestamp, replaces `/Applications/Transcriber.app`, adds a fork setting only where the config does not set it yet, relaunches, and prints the one line undo |
+| REQ-006 | `bash scripts/fork.sh build` builds from a copy at `~/Library/Caches/transcriber-fork/src`, builds the LocalVQE runtime there when it is missing, signs with the first Apple Development identity or `TRANSCRIBER_SIGN_IDENTITY`, stages to `~/Library/Caches/transcriber-fork/stage/`, and checks deep signature, bundle ID `com.skilled.transcriber`, empty `SUFeedURL`, a complete LocalVQE runtime and every fork setting known to the binary |
+| REQ-007 | `bash scripts/fork.sh install` refuses while Skilled Transcriber runs, backs up the app and the config with a timestamp, replaces `/Applications/Skilled Transcriber.app`, adds a fork setting only where the config does not set it yet, relaunches, and prints the one line undo |
 | REQ-008 | `bash -n` and `shellcheck` pass on `scripts/fork.sh`, every JSON file under `fork/` parses, and no personal signing identity is hardcoded, because the repo is public |
-| REQ-009 | The commit to the public repo carries `transcriber-app/`, `fork/`, `scripts/fork.sh` and the tracked docs (packet docs stay local: `specs/personal/*` is gitignored), and the clone at `~/Developer/transcriber` is retired only after that commit lands |
+| REQ-009 | The commit to the public repo carries `transcriber-app/`, `fork/`, `scripts/fork.sh` and the tracked docs (packet docs stay local: `specs/personal/*` is gitignored), and the clone at `~/Developer/Skilled Transcriber` is retired only after that commit lands |
 | REQ-010 | Scope amendment: the fork layer lives in `transcriber-app/fork/`, and a repin carries it into the new tree, drops every path in the pin's `remove` list and stops when upstream ships a `fork/` of its own. The facts upstream's two skills held that this skill lacked sit in `references/cli-capabilities.md` or `transcriber-app/fork/README.md` |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
@@ -145,7 +145,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - **SC-002**: A rehearsal that pins v0.8.5 and runs `repin v0.8.6` applies every patch, rebuilds `transcriber-app/` identical to the fork, keeps the refreshed patch hunks and lands the pin on the real v0.8.6 commit.
 - **SC-003**: A rehearsal `repin v0.8.4` names `TranscriberController.swift`, leaves the repo tree hash unchanged and exits 1, and the printed commands then move the pin to v0.8.4 at commit `1404efa8591f`.
 - **SC-004**: An edit inside `transcriber-app/` makes `repin` exit 2, so a run either completes or leaves the repo untouched.
-- **SC-005**: The commit lands on `main` in the public repo with `transcriber-app/`, `fork/` and `scripts/fork.sh`, the temporary `.skilled` and `.opencode` links are gone before it, and `~/Developer/transcriber` is retired after it.
+- **SC-005**: The commit lands on `main` in the public repo with `transcriber-app/`, `fork/` and `scripts/fork.sh`, the temporary `.skilled` and `.opencode` links are gone before it, and `~/Developer/Skilled Transcriber` is retired after it.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -155,11 +155,11 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
-| Dependency | Upstream Transcriber release tags on GitHub | A repin or a rehearsal cannot start without the tag | The source already sits in `transcriber-app/` at the pin, so the repo still builds when no repin runs |
+| Dependency | The upstream project release tags on GitHub | A repin or a rehearsal cannot start without the tag | The source already sits in `transcriber-app/` at the pin, so the repo still builds when no repin runs |
 | Dependency | An Apple Development signing identity on the Mac | `build` stops when there is no signature to verify | `TRANSCRIBER_SIGN_IDENTITY` names one, and no identity is hardcoded in a public repo |
 | Risk | A later upstream release moves the code the patch touches | Med | `repin` refuses with the files named and changes nothing, the operator saves a resolved patch and reruns |
 | Risk | The pre-commit comment-hygiene scan flags comments inside the 1,021 upstream files | Med | The exemption for the vendored tree is the operator's call before the commit |
-| Risk | `install` replaces the signed upstream app | Med | It refuses while Transcriber runs, backs up app and config, and prints the one line undo |
+| Risk | `install` replaces the signed upstream app | Med | It refuses while Skilled Transcriber runs, backs up app and config, and prints the one line undo |
 | Risk | `transcriber-app/` sits in a cloud-synced folder, and upstream scripts write into their own tree | Med | `build` copies the tree to `~/Library/Caches/transcriber-fork/src` and builds there |
 <!-- /ANCHOR:risks -->
 
@@ -178,7 +178,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ### Security
 - **NFR-S01**: No signing identity is hardcoded, because the repo is public. `build` takes the first Apple Development identity or `TRANSCRIBER_SIGN_IDENTITY`, and `install` sees only a staged app that passed its checks.
-- **NFR-S02**: `install` writes only after a backup of the app at `~/Library/Application Support/transcriber-fork/backups/Transcriber-<stamp>.app` and of the config at `config-backup-<stamp>.json`, and it prints the one line undo.
+- **NFR-S02**: `install` writes only after a backup of the app at `~/Library/Application Support/transcriber-fork/backups/Skilled Transcriber-<stamp>.app` and of the config at `config-backup-<stamp>.json`, and it prints the one line undo.
 
 ### Reliability
 - **NFR-R01**: Every command ends on one of three codes: 0 for done or already pinned, 1 for a step that failed, 2 for a refusal before any change.

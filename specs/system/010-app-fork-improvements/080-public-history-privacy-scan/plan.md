@@ -62,11 +62,11 @@ Closure note, 2026-12-18 (recD lane): the snapshot scan above was run on 2026-12
 
 ### Read-Only Boundary
 
-The scan reads the repository through git plumbing (`git rev-list --all`, `git cat-file`, `git log -p --all`, `git grep` over each tree) and writes only to stdout or a temporary folder outside the repository, for example `${TMPDIR}/privacy-scan-<date>/`. It writes nothing under the repository, changes no ref, index or config, and never reads `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Transcriber`.
+The scan reads the repository through git plumbing (`git rev-list --all`, `git cat-file`, `git log -p --all`, `git grep` over each tree) and writes only to stdout or a temporary folder outside the repository, for example `${TMPDIR}/privacy-scan-<date>/`. It writes nothing under the repository, changes no ref, index or config, and never reads `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber`.
 
 ### Blocklist Pipeline
 
-1. Run `/Applications/Transcriber.app/Contents/MacOS/transcriber-cli speakers people` and `transcriber-cli meetings list` and parse the output with a small local script into temporary files outside the repository: one person-name list, one meeting-title list, plus email and company-domain patterns per Q3.
+1. Run `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli speakers people` and `transcriber-cli meetings list` and parse the output with a small local script into temporary files outside the repository: one person-name list, one meeting-title list, plus email and company-domain patterns per Q3.
 2. Normalize without printing: trim, drop single generic words, keep full names and titles, write the temp files with restrictive permissions.
 3. Scan every commit tree and the current tracked tree against the temp files; record only hit counts and commit ids in the working hit log, never the matched text in the tracked report.
 4. Delete the temp blocklist and raw hit log after the report is accepted, or keep outside the repository only if Q3 says so.
@@ -123,7 +123,7 @@ Re-run the before-state checks and compare: `git status --porcelain`, HEAD, bran
 - **Blocklist verification:** temp blocklist path is outside the repository; a synthetic fixture name or title inserted in a temp clone is found; no blocklist word appears in the tracked report.
 - **Sanitized report verification:** search the report for every blocklist term, email pattern, secret pattern and local home path; expect zero matches; read it back.
 - **Post-change verification:** if option (b) rewrites or option (c) starts a fresh repository, run the same secret, email and blocklist scans over the new history and expect zero private hits; test backup restore on a scratch clone.
-- **No forbidden reads:** confirm no command opened `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Transcriber`.
+- **No forbidden reads:** confirm no command opened `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber`.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -132,12 +132,12 @@ Re-run the before-state checks and compare: `git status --porcelain`, HEAD, bran
 ## 6. DEPENDENCIES
 
 - Operator answers Q1 to Q9; Q1 tool install and Q6 option block phase 1 and any later change.
-- `/Applications/Transcriber.app/Contents/MacOS/transcriber-cli` for the run-time blocklist.
+- `/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli` for the run-time blocklist.
 - `gitleaks` or `trufflehog` installed outside the repository after Q1 approval.
 - `git filter-repo` (present 2026-12-14) or BFG for option (b), plus a dated backup mirror or bundle and GitHub support request.
 - `078-fork-rebrand-and-sponsor-removal`, for the new name Skilled Transcriber and repository name Q5; `079-public-release-and-licensing`, whose release phase 6 waits for this decision.
 - `specs/system/privacy-scan.md`, for the report shape and blocklist method to reuse.
-- The AI Systems mirror `AI Systems/Transcriber Meeting Transcriptions` is noted only; a separate AI Systems decision is required before any change there.
+- The AI Systems mirror `AI Systems/Skilled Transcriber Meeting Transcriptions` is noted only; a separate AI Systems decision is required before any change there.
 <!-- /ANCHOR:dependencies -->
 
 ---

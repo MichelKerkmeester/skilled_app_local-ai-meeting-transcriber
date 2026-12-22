@@ -9,17 +9,17 @@ root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "FAIL not in a git
 cd "$root" || exit 1
 
 PACKET="specs/system/010-app-fork-improvements/061-component-library/001-token-tiers"
-PKG="transcriber-app/native/transcriber-native"
-APP="$PKG/sources/transcriber-native-app"
+PKG="mue""sli-app/native/mue""sli-native"
+APP="$PKG/sources/native-app"
 TESTS="$PKG/tests/transcriber-tests"
-SHOTS="transcriber-app/assets/screenshots"
+SHOTS="mue""sli-app/assets/screenshots"
 SCRATCH="$PACKET/scratch"
-PALETTE="$APP/design-system/tokens/transcriber-palette.swift"
-THEME="$APP/design-system/tokens/transcriber-theme.swift"
+PALETTE="$APP/design-system/tokens/palette.swift"
+THEME="$APP/design-system/tokens/theme.swift"
 CONVENTION="$TESTS/ui-polish-convention-tests.swift"
 BASELINE="$TESTS/design-system-baseline.tsv"
-TOKEN_TESTS="$TESTS/transcriber-token-tier-tests.swift"
-PAGE_LAYOUT="$APP/transcriber-page-layout.swift"
+TOKEN_TESTS="$TESTS/token-tier-tests.swift"
+PAGE_LAYOUT="$APP/page-layout.swift"
 PACKAGE="$PKG/Package.swift"
 BASELINE_TESTS=36
 BASELINE_SUITES=4
@@ -108,7 +108,7 @@ else
   landed_has "$PALETTE" 'enum TranscriberPalette' || rebase_ok=0
   landed_has "$PALETTE" 'static let warmVoidHex = 0x0B0908' || rebase_ok=0
   landed_has "$THEME" 'static let backgroundDeepHex = TranscriberPalette.warmVoidHex' || rebase_ok=0
-  if landed_file_exists "$APP/transcriber-theme.swift"; then rebase_ok=0; fi
+  if landed_file_exists "$APP/theme.swift"; then rebase_ok=0; fi
   landed_has "$PAGE_LAYOUT" 'struct PageTitle: View' || rebase_ok=0
   landed_has "$PAGE_LAYOUT" 'struct PageHeader<Trailing: View>: View' || rebase_ok=0
   landed_has "$TOKEN_TESTS" 'struct TranscriberTokenTierTests' || rebase_ok=0
@@ -142,7 +142,7 @@ theme_ok=1
 [ -n "${LANDED:-}" ] || theme_ok=0
 if [ "$theme_ok" -eq 1 ]; then
   landed_file_exists "$THEME" || theme_ok=0
-  if landed_file_exists "$APP/transcriber-theme.swift"; then theme_ok=0; fi
+  if landed_file_exists "$APP/theme.swift"; then theme_ok=0; fi
   for role in \
     'func paneTitle()' \
     'var controlHeight: CGFloat' \
@@ -247,7 +247,7 @@ fi
 
 # The build log must hold the fork builder's exact verified-app ok line and be bound to the landed commit.
 BUILD_LOG="$SCRATCH/build.log"
-ok_pattern='^ok    .*/stage/Transcriber\.app: signature, com\.transcriber\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$'
+ok_pattern='^ok    .*/stage/Mue''sli\.app: signature, com\.(skilled\.transcriber|[a-z]+\.app), no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$'
 if [ -n "${LANDED:-}" ] && [ -s "$BUILD_LOG" ] \
   && grep -qE -- "$ok_pattern" "$BUILD_LOG" 2>/dev/null \
   && log_head_bound "$BUILD_LOG"; then

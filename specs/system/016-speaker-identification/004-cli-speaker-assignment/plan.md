@@ -38,7 +38,7 @@ _memory:
 
 | Aspect | Value |
 |--------|-------|
-| **Language/Stack** | Swift 6 package `transcriber-native`, targets `TranscriberCore`, `TranscriberNativeApp` and `TranscriberCLI` |
+| **Language/Stack** | Swift 6 package `transcriber-native`, targets `TranscriberCore`, `TranscriberApp` and `TranscriberCLI` |
 | **Framework** | swift-argument-parser for the CLI, FluidAudio `DiarizerModels` for the review |
 | **Storage** | The existing speaker tables in `transcriber.db`, WAL, one connection per store call, 5 s busy timeout. No schema change |
 | **Testing** | Swift Testing in `TranscriberTests`, which already depends on `TranscriberCLI`, run through `/private/tmp/transcriber-cli/bin/gate.sh` |
@@ -79,7 +79,7 @@ Shared core services. The CLI is a thin command layer over the same core types t
 - **`SpeakerIdentitySettings` (core)**: voice memory flag, auto naming flag and matcher thresholds, loaded from the named speaker keys of `config.json` only, with defaults for an absent file or key
 - **`SpeakerRoster` (core)**: the read model of one meeting for `speakers show`, built from `speakerAssignments`, the rejection rows and the transcript labels
 - **`speaker-core-bridge.swift` (app)**: two initializers over `() -> AppConfig` and `SpeakerIdentitySettings.init(config:)`, so every existing caller and test compiles unchanged. Without it, every call site and test in the app would change in the same step as the move
-- **`SpeakerNameChangeRelay` (app)**: observes `com.transcriber.speakerNamesChanged` and posts `SpeakerNameChanges.didChange`. Without it, an open meeting view keeps a stale name after a CLI write, because `SpeakerNameChanges.post()` is in-process only
+- **`SpeakerNameChangeRelay` (app)**: observes `com.skilled.transcriber.speakerNamesChanged` and posts `SpeakerNameChanges.didChange`. Without it, an open meeting view keeps a stale name after a CLI write, because `SpeakerNameChanges.post()` is in-process only
 - **`NativeRecordingDiarizer` (app, public)**: wraps `TranscriptionCoordinator.diarizeRecordedAudioWithPrints` and returns `SpeakerBackfillDiarization`, and refuses to fetch the model unless the caller allowed it (ADR-011). Without it, the CLI cannot reach the internal coordinator
 - **`speakers-command.swift` and `speakers-review-command.swift` (CLI)**: the 13 subcommands, split into the read and single-label write commands and the six review commands, with argument checks, the envelope, `--dry-run`, the undo line, stderr progress and the SIGINT handler
 
@@ -87,7 +87,7 @@ Shared core services. The CLI is a thin command layer over the same core types t
 
 **Read (people, show).** The command opens the store from `--db-path` or `--support-dir`. `people` calls `peopleWithVoices` and `searchMeetingPeople`. `show` builds a `SpeakerRoster` from `speakerAssignments(meetingID:)`, `speakerRejectionRecords(meetingID:)` and the meeting's transcript labels, scores each suggestion with the thresholds of `SpeakerIdentitySettings` and prints one envelope. Nothing is written.
 
-**Write (assign, rename, clear, accept, reject).** The command resolves `--person` to one person id, reads the label's current row as `before` and computes `after`. With `--dry-run` it prints both and stops, and skips the schema upgrade (ADR-009). Otherwise it calls the core service in one store transaction with what it read about the label, so the write fails when another writer changed the name meanwhile (ADR-008), reads the row back, prints `before`, `after` and the undo command, then posts `com.transcriber.speakerNamesChanged`. The app's relay posts `SpeakerNameChanges.didChange`, and the meeting view and the People page reload.
+**Write (assign, rename, clear, accept, reject).** The command resolves `--person` to one person id, reads the label's current row as `before` and computes `after`. With `--dry-run` it prints both and stops, and skips the schema upgrade (ADR-009). Otherwise it calls the core service in one store transaction with what it read about the label, so the write fails when another writer changed the name meanwhile (ADR-008), reads the row back, prints `before`, `after` and the undo command, then posts `com.skilled.transcriber.speakerNamesChanged`. The app's relay posts `SpeakerNameChanges.didChange`, and the meeting view and the People page reload.
 
 **Review run.** The command lists the candidates, keeps the newest N with `--limit`, and with `--dry-run` prints the count and the stored durations. With nothing waiting it stops there and succeeds. Otherwise it checks the speaker model cache through the wrapper: a cache that is not `complete` stops with `not_found` unless `--allow-download` is set. It starts the service run in a task with `autoNamingEnabled: false`, writes one progress line per meeting to stderr and cancels the task on SIGINT. The service removes the batch rows when it sees the cancel, and `settleInterruptedRun` removes them when it did not (ADR-010). The command then prints `cancelled: true` and exits 130.
 
@@ -154,7 +154,7 @@ Setup records the baseline and validates these docs (T001, T002). Implementation
 | Privacy | Every command's JSON searched for vector bytes, an address and an audio path | A privacy test in the read and review suites |
 | Whole gate | Every suite in `TEST_FILTERS` and the 1547 baseline names | `gate.sh`, `names.sh` |
 
-Transcriber is running, so `gate.sh` runs Swift under `nice -n 19`. A gate failure under load is read with `uptime` and the run time first, and the failing suite reruns alone before it counts.
+Skilled Transcriber is running, so `gate.sh` runs Swift under `nice -n 19`. A gate failure under load is read with `uptime` and the run time first, and the failing suite reruns alone before it counts.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -200,7 +200,7 @@ Transcriber is running, so `gate.sh` runs Swift under `nice -n 19`. A gate failu
 
 ### Pre-Task Checklist
 - Read the task line in `tasks.md` and the files it names
-- Check `pgrep -x Transcriber`. When it prints a pid, every Swift step runs under `nice -n 19` through `gate.sh`
+- Check `pgrep -x Skilled Transcriber`. When it prints a pid, every Swift step runs under `nice -n 19` through `gate.sh`
 - Copy each file a mutant will touch before the mutant, so `cmp` can prove the revert
 
 ### Task Execution Rules

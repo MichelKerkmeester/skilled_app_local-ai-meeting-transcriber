@@ -22,7 +22,7 @@ contextType: "general"
 |--------|-------|
 | **Language/Stack** | Swift 6 toolchain on macOS, SwiftPM package `transcriber-app/native/TranscriberNative`, bash for `scripts/fork.sh` |
 | **Framework** | Foundation. No UI |
-| **Storage** | Two keys in the app config, read only. The operator sets them in `config.json` with Transcriber closed and a backup taken |
+| **Storage** | Two keys in the app config, read only. The operator sets them in `config.json` with Skilled Transcriber closed and a backup taken |
 | **Testing** | Swift Testing suites in `TranscriberTests`, run with `swift test --filter 'MeetingSummaryClientTests'` |
 
 ### Overview
@@ -124,7 +124,7 @@ The one command is `gate 'MeetingSummaryClientTests'`. It must exit 0 and end wi
 |-----------|-------|-------|
 | Unit | Sentence, cap, boundary and unchanged defaults in `MeetingSummaryClientTests`. Key defaults and round trip in `AppConfigTests` | Swift Testing |
 | Integration | None. No backend is called in a test | N/A |
-| Manual | One re-summarize with the language key set after install point B | Transcriber and the operator's edit of `config.json` |
+| Manual | One re-summarize with the language key set after install point B | Skilled Transcriber and the operator's edit of `config.json` |
 <!-- /ANCHOR:testing -->
 
 ---
@@ -135,10 +135,10 @@ The one command is `gate 'MeetingSummaryClientTests'`. It must exit 0 and end wi
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Swift toolchain and `swift test` | External | Green | No test can run and the phase stops |
-| Network access to `github.com/Transcriber-HQ/transcriber` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
+| Network access to `github.com/the upstream project` for the authoring clone | External | Green | The patch cannot be saved with upstream blob ids |
 | "Apple Development" signing identity for `fork.sh build` | Internal | Green | The build refuses with exit 2 |
-| Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
-| Operator's edit of `config.json` with Transcriber closed | Internal | Operator step | The manual check waits. The tests do not |
+| Skilled Transcriber closed for `fork.sh install` | Internal | Operator step | The install refuses with exit 2 and the user-visible check waits |
+| Operator's edit of `config.json` with Skilled Transcriber closed | Internal | Operator step | The manual check waits. The tests do not |
 <!-- /ANCHOR:dependencies -->
 
 ---
@@ -147,7 +147,7 @@ The one command is `gate 'MeetingSummaryClientTests'`. It must exit 0 and end wi
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: Notes come out in the wrong language with the key empty, or a summary loses content with the cap at 0.
-- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0008-summary-output-language-and-length-guard.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. The operator can also empty both keys in `config.json`, which restores today's prompts without a rebuild.
+- **Procedure**: Run `git apply --directory=transcriber-app --reverse transcriber-app/fork/patches/0008-summary-output-language-and-length-guard.patch`, delete that patch file, remove this phase's entries from the test filter list in `scripts/fork.sh` and its row in `transcriber-app/fork/README.md`. Then run `bash scripts/fork.sh build`. If the patch was already installed, the operator quits Skilled Transcriber and the session runs the undo line that `fork.sh install` printed, which restores the dated app backup from `~/Library/Application Support/transcriber-fork/backups/` and the dated config backup. A fresh `bash scripts/fork.sh install` of the rebuilt app is the other route. The operator can also empty both keys in `config.json`, which restores today's prompts without a rebuild.
 <!-- /ANCHOR:rollback -->
 
 ---

@@ -51,7 +51,7 @@ It does **not** change the merged meetings browser's structure, the feature code
 - `specs/system/010-app-fork-improvements/107-component-library-reference/decision.md` and its `research/architecture-analysis.md`, `research/component-reference.md` and `research/libraries.md`: the tiered hybrid, the five-heading entry template, the manifest, the token export and the open components.
 - `specs/system/010-app-fork-improvements/088-dictionary-inline-fields` through `093-settings-modal`: the landed refinements whose held follow-ups this packet closes.
 - `specs/system/010-app-fork-improvements/112-merged-meetings-browser`: the merged browser list whose columns use the content-aware layout.
-- `app/design-system/components.json`, `app/design-system/component-entry-template.md`, `app/design-system/tokens/tokens.json` and `app/transcriber-native/tests/transcriber-tests/design-system-manifest-tests.swift`: the contract scaffold this packet completes.
+- `app/design-system/components.json`, `app/design-system/component-entry-template.md`, `app/design-system/tokens/tokens.json` and `app/native/tests/transcriber-tests/design-system-manifest-tests.swift`: the contract scaffold this packet completes.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -77,19 +77,19 @@ Read on 2026-12-18 at the b110 head `5e1fcf6d` (packet 112 merged browser presen
 
 ```text
 app/design-system/components.json                47 components, 3 internals, 20 five-heading entries, 14 components with no HTML id
-app/transcriber-native/tests/.../design-system-manifest-tests.swift:18   static let enforced = false
-app/transcriber-native/sources/transcriber-native-app/transcriber-segmented-switch.swift   TranscriberSegmentedSwitch, 16 call sites in 14 files
-app/transcriber-native/sources/transcriber-native-app/transcriber-keyed-segments.swift     TranscriberKeyedSegments, 0 call sites
-app/transcriber-native/sources/transcriber-native-app/dictionary-view.swift:1735      private ThresholdSlider
-app/transcriber-native/sources/transcriber-native-app/dictionary-view.swift:1441      DictionaryTagsCell with TranscriberBadge chips
-app/transcriber-native/sources/transcriber-native-app/transcriber-inline-table-layout.swift:46  TranscriberTableColumn.fraction
-app/transcriber-native/sources/transcriber-native-app/transcriber-inline-table-layout.swift:80  layout shares spare width by fraction
-app/transcriber-native/sources/transcriber-native-app/meetings-list-layout.swift:1991     FolderBrowserLogic.listColumns with fractions
-app/transcriber-native/sources/transcriber-native-app/people-table-layout.swift:63        PeopleTable.columns with fractions
-app/transcriber-native/sources/transcriber-native-app/dictionary-list-layout.swift:249    DictionaryTable.columns with fractions
-app/transcriber-native/sources/transcriber-native-app/transcriber-form-parts.swift:121        TranscriberTagGroup insert-only, no model
-app/transcriber-native/sources/transcriber-native-app/transcriber-underline-tabs.swift:9      TranscriberUnderlineTabs with no key model
-app/transcriber-native/sources/transcriber-native-app/transcriber-inline-table.swift:120      no Root view for Editable table
+app/native/tests/.../design-system-manifest-tests.swift:18   static let enforced = false
+app/native/sources/native-app/transcriber-segmented-switch.swift   TranscriberSegmentedSwitch, 16 call sites in 14 files
+app/native/sources/native-app/transcriber-keyed-segments.swift     TranscriberKeyedSegments, 0 call sites
+app/native/sources/native-app/dictionary-view.swift:1735      private ThresholdSlider
+app/native/sources/native-app/dictionary-view.swift:1441      DictionaryTagsCell with TranscriberBadge chips
+app/native/sources/native-app/inline-table-layout.swift:46  TranscriberTableColumn.fraction
+app/native/sources/native-app/inline-table-layout.swift:80  layout shares spare width by fraction
+app/native/sources/native-app/meetings-list-layout.swift:1991     FolderBrowserLogic.listColumns with fractions
+app/native/sources/native-app/people-table-layout.swift:63        PeopleTable.columns with fractions
+app/native/sources/native-app/dictionary-list-layout.swift:249    DictionaryTable.columns with fractions
+app/native/sources/native-app/form-parts.swift:121        TranscriberTagGroup insert-only, no model
+app/native/sources/native-app/underline-tabs.swift:9      TranscriberUnderlineTabs with no key model
+app/native/sources/native-app/transcriber-inline-table.swift:120      no Root view for Editable table
 ```
 
 Facts that shape the design:
@@ -127,22 +127,22 @@ Facts that shape the design:
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-inline-table-layout.swift` | Modify | Content-aware `layout` with measured widths, `TranscriberTableMeasurement`, remove `fraction` |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-inline-table.swift` | Modify | `TranscriberEditableTable` Root view |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-slider.swift` | Modify | Continuous range form, `TranscriberSliderMark`, threshold usage |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-segmented-control.swift` | Create | Merged `TranscriberSegmentedControl` and `TranscriberSegmentedControlLogic` |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-segmented-switch.swift`, `transcriber-keyed-segments.swift` | Delete | Replaced by the merged control |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-form-parts.swift` | Modify | `TranscriberTagGroupLogic`, removable tag style and `TranscriberRemovableTag` |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-underline-tabs.swift` | Modify | `TranscriberUnderlineTabsLogic` and tabs keys |
-| `app/transcriber-native/sources/transcriber-native-app/dictionary-view.swift`, `dictionary-list-layout.swift` | Modify | Use shared range slider, removable tag group and measured widths |
-| `app/transcriber-native/sources/transcriber-native-app/people-view.swift`, `people-table-layout.swift` | Modify | Measured widths, remove fractions |
-| `app/transcriber-native/sources/transcriber-native-app/meetings-view.swift`, `meetings-list-layout.swift`, `meetings-folder-browser.swift` | Modify | Measured list widths, shared list cell text helpers, remove fractions |
-| `app/transcriber-native/sources/transcriber-native-app/settings-window.swift` | Modify | Escape rule delegates to the shared search field rule |
-| `app/transcriber-native/sources/transcriber-native-app/` and `tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | Convert every `TranscriberSegmentedSwitch` call site and add keyed specimen |
-| `app/transcriber-native/tests/transcriber-tests/transcriber-inline-table-tests.swift` | Modify | Content-aware layout tests |
-| `app/transcriber-native/tests/transcriber-tests/design-system-components-tests.swift` | Create | Segmented, tag group, underline tabs and measurement tests |
-| `app/transcriber-native/tests/transcriber-tests/design-system-manifest-tests.swift` | Modify | Enforced guards and keyword case parsing |
-| `app/design-system/components.json`, `README.md`, `transcriber-design-system.html` | Modify | Completed manifest, five-heading entries, anchors, references |
+| `app/native/sources/native-app/inline-table-layout.swift` | Modify | Content-aware `layout` with measured widths, `TranscriberTableMeasurement`, remove `fraction` |
+| `app/native/sources/native-app/transcriber-inline-table.swift` | Modify | `TranscriberEditableTable` Root view |
+| `app/native/sources/native-app/slider.swift` | Modify | Continuous range form, `TranscriberSliderMark`, threshold usage |
+| `app/native/sources/native-app/segmented-control.swift` | Create | Merged `TranscriberSegmentedControl` and `TranscriberSegmentedControlLogic` |
+| `app/native/sources/native-app/transcriber-segmented-switch.swift`, `transcriber-keyed-segments.swift` | Delete | Replaced by the merged control |
+| `app/native/sources/native-app/form-parts.swift` | Modify | `TranscriberTagGroupLogic`, removable tag style and `TranscriberRemovableTag` |
+| `app/native/sources/native-app/underline-tabs.swift` | Modify | `TranscriberUnderlineTabsLogic` and tabs keys |
+| `app/native/sources/native-app/dictionary-view.swift`, `dictionary-list-layout.swift` | Modify | Use shared range slider, removable tag group and measured widths |
+| `app/native/sources/native-app/people-view.swift`, `people-table-layout.swift` | Modify | Measured widths, remove fractions |
+| `app/native/sources/native-app/meetings-view.swift`, `meetings-list-layout.swift`, `meetings-folder-browser.swift` | Modify | Measured list widths, shared list cell text helpers, remove fractions |
+| `app/native/sources/native-app/settings-window.swift` | Modify | Escape rule delegates to the shared search field rule |
+| `app/native/sources/native-app/` and `tests/transcriber-tests/screenshot-reference-render-tests.swift` | Modify | Convert every `TranscriberSegmentedSwitch` call site and add keyed specimen |
+| `app/native/tests/transcriber-tests/inline-table-tests.swift` | Modify | Content-aware layout tests |
+| `app/native/tests/transcriber-tests/design-system-components-tests.swift` | Create | Segmented, tag group, underline tabs and measurement tests |
+| `app/native/tests/transcriber-tests/design-system-manifest-tests.swift` | Modify | Enforced guards and keyword case parsing |
+| `app/design-system/components.json`, `README.md`, `design-system.html` | Modify | Completed manifest, five-heading entries, anchors, references |
 | `scripts/fork.sh` | Modify | `DesignSystemComponentsTests` in `TEST_FILTERS` |
 | `app/assets/screenshots/` | Modify | Re-taken folder browser list, Dictionary and component renders and indexes |
 | `app/feature-catalog/app-shell/theme.md` and any anchor moves | Modify | Enforced guard and line anchors |

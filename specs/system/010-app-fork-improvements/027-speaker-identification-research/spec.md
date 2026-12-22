@@ -54,7 +54,7 @@ This is **Phase 27** of the app fork improvements packet. It is research only an
 <!-- FILL: State the problem in two sentences: what breaks, and for whom. GOOD: The rotate-logs script never deletes old archives, so a host that copies `logs/archive` fills its disk. WEAK: The script has issues with output. -->
 
 ### Problem Statement
-Transcriber separates speakers in a meeting but does not know who they are. The operator renames speakers by hand per meeting, and older meetings keep anonymous labels. Nothing in the app remembers a person's voice across meetings.
+Skilled Transcriber separates speakers in a meeting but does not know who they are. The operator renames speakers by hand per meeting, and older meetings keep anonymous labels. Nothing in the app remembers a person's voice across meetings.
 
 ### Purpose
 Know which open-source designs give automatic person detection in live meetings and live transcripts, retroactive assignment of people to old transcripts and a People page like Dictionary, and which of them fit this fork.
@@ -66,7 +66,7 @@ Know which open-source designs give automatic person detection in live meetings 
 ```text
 $ grep -rli 'speaker' --include=*.swift transcriber-app/native/TranscriberNative/Sources | wc -l
 30
-$ ls transcriber-app/native/TranscriberNative/Sources/TranscriberNativeApp | grep -iE 'speaker|diariz|participant'
+$ ls transcriber-app/native/TranscriberNative/Sources/TranscriberApp | grep -iE 'speaker|diariz|participant'
 diarizer-runtime-policy.swift
 meeting-participants-view.swift
 speaker-attribution.swift

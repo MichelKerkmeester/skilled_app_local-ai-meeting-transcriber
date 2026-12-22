@@ -36,7 +36,7 @@ Rules for the implementing agent, added by the final review of 2026-12-05:
 - **A passing gate has three marks**: the result line reads `Test run with <N> tests in <M> suites passed`, the next line reads `gate exit=0` and N is the count the task names. A filter that selects nothing also exits 0, with `0 tests`, so a lower N is a failure. When you add another number of tests than planned, N moves by that number and you write the reason into `scratch/baseline.txt`.
 - **A failing test is named by its display string**, the text inside `@Test("...")`, not by its function name. Find it by its `recorded an issue at <file>` line.
 - **`save_patch` runs once per patch.** It refuses an empty change and an existing patch file. To change a patch that is already saved, edit the clone, run the clone gate and then run `resave_patch <file>`. If `save_patch` or `resave_patch` prints an error, mark the task `[B]` with the output and stop.
-- **Operator steps are not yours.** A task that starts with `Operator step` or `Wait for install point` stays unchecked. Never run `bash scripts/fork.sh install`. Never read `~/Library/Application Support/Transcriber`, `meeting-notes/` or `local-settings.json`. Never run `transcriber-cli` or `scripts/file_new_meeting.py` against the real library. A test that needs a database builds a throwaway one in a temp folder. Do every other task, the timeline task and the validate task included, then stop and report which tasks are left for the operator.
+- **Operator steps are not yours.** A task that starts with `Operator step` or `Wait for install point` stays unchecked. Never run `bash scripts/fork.sh install`. Never read `~/Library/Application Support/Skilled Transcriber`, `meeting-notes/` or `local-settings.json`. Never run `transcriber-cli` or `scripts/file_new_meeting.py` against the real library. A test that needs a database builds a throwaway one in a temp folder. Do every other task, the timeline task and the validate task included, then stop and report which tasks are left for the operator.
 - **The commit task waits for a go-ahead.** The last task of this phase commits and pushes it. Do every other task that is yours first, then report and stop. Run the commit task only after the operator gives the go-ahead for this phase. A go-ahead for another phase does not count. The next phase starts after this commit, so the shared tree never holds more than one uncommitted patch.
 - **Stop instead of guessing.** When a Setup task prints something else than its Verify states, mark it `[B]` with the output and stop.
 
@@ -48,7 +48,7 @@ A="$C/author/src"
 
 author_clone() {
   rm -rf "$C/author"
-  git clone -q --depth 1 --branch "$(sed -n 's/.*"tag": "\(.*\)".*/\1/p' transcriber-app/fork/UPSTREAM.json)" https://github.com/Transcriber-HQ/transcriber.git "$A"
+  git clone -q --depth 1 --branch "$(sed -n 's/.*"tag": "\(.*\)".*/\1/p' transcriber-app/fork/UPSTREAM.json)" https://github.com/the upstream project.git "$A"
   for p in transcriber-app/fork/patches/*.patch
   do
     git -C "$A" apply --3way "$PWD/$p" && git -C "$A" add -A && git -C "$A" -c user.name=transcriber-fork -c user.email=transcriber-fork@localhost commit -qm "$(basename "$p" .patch)"
@@ -144,7 +144,7 @@ resave_patch() {
 
 - [x] T016 Run the phase suites from the tree (`$T`). Verify: `gate 'MeetingChatRetrievalTests|MeetingChatContextBudgetTests|InsightsTests'` prints `Test run with 85 tests in 3 suites passed` and then `gate exit=0`. Then run the suites outside the gate list that use the changed code: `gate 'MeetingChatClientTests|MeetingChatReviewTests'` prints `Test run with 75 tests in 2 suites passed` and then `gate exit=0`, the same count as at the pin.
 - [x] T017 Run the whole gate list from the tree, read from `scripts/fork.sh` so a missing suite shows (`scripts/fork.sh`). Verify: `gate "$(gate_list)"` prints a result line that ends in `passed` and then `gate exit=0`. The planned count is 590 tests in 25 suites. A lower count means a suite is missing from `TEST_FILTERS`.
-- [x] T018 Build and check the staged app, which needs no quit of Transcriber (`scripts/fork.sh`). Verify: `bash scripts/fork.sh build > "$C/build-last.log" 2>&1 && tail -n 1 "$C/build-last.log"` prints a line that starts with `ok` and names `fork settings`. The build log is long, so never print it whole.
+- [x] T018 Build and check the staged app, which needs no quit of Skilled Transcriber (`scripts/fork.sh`). Verify: `bash scripts/fork.sh build > "$C/build-last.log" 2>&1 && tail -n 1 "$C/build-last.log"` prints a line that starts with `ok` and names `fork settings`. The build log is long, so never print it whole.
 - [ ] T019 Operator item: install point C was retired on purpose by packets 076 and 078, so this task no longer runs. The operator confirms the installed Skilled Transcriber app carries the feature. Deferred to the operator on 2026-12-18
 - [ ] T020 Operator step: run the user-visible check in the installed app. Verify: Ask meeting chat a question in Dutch, full of common function words: the answer cites the right meeting. Ask a question of the same kind in English: the answer is as good as before. Deferred to the operator on 2026-12-18: manual checks in the running app are never ticked in this packet.
 - [x] T021 Add a dated line for this patch to the timeline (`references/history-and-open-items.md`). Verify: `grep -c '0012' references/history-and-open-items.md` prints 1 or more.
@@ -160,7 +160,7 @@ resave_patch() {
 - [x] All code and record tasks are marked `[x]`. T019, T020 and T023 stay unticked as operator items
 - [x] No `[B]` blocked tasks remaining
 - [ ] Manual verification in the running app is deferred to the operator
-- [x] Superseded on purpose by packet 076: the patch file no longer exists, and the feature is verified in the tree at `app/transcriber-native/sources/transcriber-core/meeting-chat-retrieval.swift:33`
+- [x] Superseded on purpose by packet 076: the patch file no longer exists, and the feature is verified in the tree at `app/native/sources/transcriber-core/meeting-chat-retrieval.swift:33`
 <!-- /ANCHOR:completion -->
 
 ---

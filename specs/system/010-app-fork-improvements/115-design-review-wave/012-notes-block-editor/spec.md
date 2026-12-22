@@ -56,7 +56,7 @@ This is **Phase 012** of the design review wave under parent 115. It builds afte
 - `proposals/astra-2026-12-19/notes-editor-refs/` operator references, read for design direction only and never copied into tracked files.
 - `proposals/astra-2026-12-19/operator-picks.md` update 2026-12-19 08:45, all nine notes editor boards marked Build.
 - `/Users/michelkerkmeester/transcriber-recovery/lanes/design-briefs/amendments.md` section A7.
-- Current code: `app/transcriber-native/sources/transcriber-native-app/markdown-rich-text-editor.swift`, `meeting-notes-view.swift`, `markdown-inline-parser.swift` and `meeting-detail-view.swift`.
+- Current code: `app/native/sources/native-app/markdown-rich-text-editor.swift`, `meeting-notes-view.swift`, `markdown-inline-parser.swift` and `meeting-detail-view.swift`.
 - Existing model paths for Ask and summaries: `chat-model-catalog.swift`, `meeting-summary-client.swift` and the meeting chat window.
 - `scripts/fork.sh`, `scripts/check_set.py` from `112-merged-meetings-browser` and the screenshot render harness.
 <!-- /ANCHOR:phase-context -->
@@ -85,23 +85,23 @@ Replace the mode-based notes editing surface in the meeting page with one always
 Run at planning head `5bc5a658` in this clone:
 
 ```text
-$ wc -l app/transcriber-native/sources/transcriber-native-app/markdown-rich-text-editor.swift app/transcriber-native/sources/transcriber-native-app/meeting-notes-view.swift app/transcriber-native/sources/transcriber-native-app/markdown-inline-parser.swift
-     870 app/transcriber-native/sources/transcriber-native-app/markdown-rich-text-editor.swift
-     671 app/transcriber-native/sources/transcriber-native-app/meeting-notes-view.swift
-      16 app/transcriber-native/sources/transcriber-native-app/markdown-inline-parser.swift
+$ wc -l app/native/sources/native-app/markdown-rich-text-editor.swift app/native/sources/native-app/meeting-notes-view.swift app/native/sources/native-app/markdown-inline-parser.swift
+     870 app/native/sources/native-app/markdown-rich-text-editor.swift
+     671 app/native/sources/native-app/meeting-notes-view.swift
+      16 app/native/sources/native-app/markdown-inline-parser.swift
     1557 total
 
-$ rg -n "struct MarkdownRichTextEditor|var isEditable|func serializedMarkdown|private func markdownLine|private func markdownInline" app/transcriber-native/sources/transcriber-native-app/markdown-rich-text-editor.swift
+$ rg -n "struct MarkdownRichTextEditor|var isEditable|func serializedMarkdown|private func markdownLine|private func markdownInline" app/native/sources/native-app/markdown-rich-text-editor.swift
 52:struct MarkdownRichTextEditor: NSViewRepresentable {
 56:    var isEditable: Bool = true
 703:        func serializedMarkdown(from textView: NSTextView) -> String {
 717:        private func markdownLine(from storage: NSTextStorage, range: NSRange) -> String {
 741:        private func markdownInline(from storage: NSTextStorage, contentRange: NSRange) -> String {
 
-$ rg -n "isEditingNotes|Edit notes|MarkdownRichTextEditor\(" app/transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift | wc -l
+$ rg -n "isEditingNotes|Edit notes|MarkdownRichTextEditor\(" app/native/sources/native-app/meeting-detail-view.swift | wc -l
       23
 
-$ rg -n "struct MeetingNotesView|highlightedRange|onToggleCheckbox|private func block\(" app/transcriber-native/sources/transcriber-native-app/meeting-notes-view.swift
+$ rg -n "struct MeetingNotesView|highlightedRange|onToggleCheckbox|private func block\(" app/native/sources/native-app/meeting-notes-view.swift
 9:struct MeetingNotesView: View {
 11:    var highlightedRange: NSRange? = nil
 13:    var onToggleCheckbox: ((Int) -> Void)? = nil
@@ -115,14 +115,14 @@ $ ls proposals/astra-2026-12-19/notes-editor/png | wc -l
 $ ls proposals/astra-2026-12-19/notes-editor/project/*.dc.html | wc -l
        9
 
-$ rg -n "static let height: CGFloat = 38" app/transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-bar.swift
+$ rg -n "static let height: CGFloat = 38" app/native/sources/native-app/design-system/organisms/action-bar.swift
 39:    static let height: CGFloat = 38
 
-$ rg -n "searchMatchOpacity|searchMatch" app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift
+$ rg -n "searchMatchOpacity|searchMatch" app/native/sources/native-app/design-system/tokens/theme.swift
 302:    static let searchMatchOpacity = accentTintHover
 303:    static var searchMatch: Color { accent.opacity(searchMatchOpacity) }
 
-$ rg -n "MeetingNotesView\(" app/transcriber-native/sources/transcriber-native-app | wc -l
+$ rg -n "MeetingNotesView\(" app/native/sources/native-app | wc -l
        4
 ```
 
@@ -166,36 +166,36 @@ The old editor is an 870 line AppKit text view with an `isEditable` flag and per
 
 ### Files to Change
 
-Paths are planned targets. The build lane may split a file further, and every new shared component still lives under `app/transcriber-native/sources/transcriber-native-app/design-system/`.
+Paths are planned targets. The build lane may split a file further, and every new shared component still lives under `app/native/sources/native-app/design-system/`.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `app/transcriber-native/sources/transcriber-native-app/notes-block-editor.swift` | Create | `NotesBlockEditor`, the TextKit 2 single-view `NSViewRepresentable` and coordinator for blocks, selection, IME, undo, accessibility and drag overlays |
-| `app/transcriber-native/sources/transcriber-native-app/notes-block-document.swift` | Create | Pure `NotesBlockDocument`, `NotesBlock`, task metadata, owner groups, inline marks, block anchors and lossless Markdown parse and serialize |
-| `app/transcriber-native/sources/transcriber-native-app/notes-block-interactions.swift` | Create | Pure interaction model for block moves, cross-owner drops, Move to, slash intents, chip edits, selection commands and formatting |
-| `app/transcriber-native/sources/transcriber-native-app/notes-ai-suggestions.swift` | Create | Selection skill requests, Ask model adapter, provider label, Accept and Discard state and regenerate preview state |
-| `app/transcriber-native/sources/transcriber-native-app/markdown-rich-text-editor.swift` | Delete | Mode-based notes editor replaced by the block editor, with zoom and toolbar tests moved to the new suite |
-| `app/transcriber-native/sources/transcriber-native-app/meeting-notes-view.swift` | Modify | Keep read-only notes previews for the meetings list, Granola original notes and other non-editor uses, share parsed document helpers and route the meeting page notes to the editor |
-| `app/transcriber-native/sources/transcriber-native-app/meeting-detail-view.swift` | Modify | Always-editable notes pane, remove notes edit mode and `Edit notes`, saved status, page action row, shared highlight on notes search target, toolbar Ask scope, transcript tab action bar, route Ask about block and Improve |
-| `app/transcriber-native/sources/transcriber-native-app/meeting-detail-chrome.swift`, `shortcuts-table-layout.swift` | Modify | Retire the notes edit action and label, keep transcript editing as the shortcut's remaining use with `Edit transcript`, update the shortcuts table row and its tests |
-| `app/transcriber-native/sources/transcriber-native-app/meetings-view.swift` | Modify | All meetings action bar pattern from board 9, coordinated with 008 through the integrator |
-| `app/transcriber-native/sources/transcriber-native-app/markdown-inline-parser.swift` | Modify | Keep inline parsing for read-only previews and chat answers, align shared highlight terms where it serves notes previews |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-block-handle.swift` | Create | `TranscriberBlockHandle` plus and grip controls with hover, focus, drag source and accessibility labels |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-page-actions.swift` | Create | `TranscriberPageActions` always-visible page action row component |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/molecules/transcriber-action-item-row.swift` | Modify | Editable block variant with 120 point owner chip, 90 point due chip and timestamp chip through `TranscriberActionPanel` |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-bar.swift` | Modify | Saved status slot or detail treatment for the notes and transcript footers and key caps matching board 9 |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-notes-toolbar.swift` | Create | `TranscriberNotesToolbar` tier 2 Root and `NotesToolbarModel` with command states and compact overflow |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-selection-bubble.swift` | Create | `TranscriberSelectionBubble` tier 2 Root and `SelectionBubbleModel` with marks, block type, Ask and skills |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-panel.swift` | Modify | Block action menu search, Turn into and Color subpages, More types and the two-column slash inserter sections |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-notes-editor-metrics.swift` | Create | `NotesEditorMetrics` for every board size and rhythm |
-| `app/transcriber-native/sources/transcriber-native-app/design-system/tokens/transcriber-theme.swift`, `transcriber-palette.swift` | Modify | Any missing semantic role the boards need, exported to `tokens.json` and the role map |
-| `app/transcriber-native/tests/transcriber-tests/notes-block-editor-spike-tests.swift` | Create | `NotesBlockEditorSpikeTests` proving the TextKit 2 single-view engine capabilities first |
-| `app/transcriber-native/tests/transcriber-tests/notes-block-editor-tests.swift` | Create | `NotesBlockEditorTests` covering boards, interactions, undo, IME, VoiceOver, Reduce Motion, search highlight consumption and action bars |
-| `app/transcriber-native/tests/transcriber-tests/notes-markdown-corpus-tests.swift` | Create | `NotesMarkdownCorpusTests` over fixture notes, template outputs, raw fallback, line endings, unknown blocks and extensions |
-| `app/transcriber-native/tests/transcriber-tests/markdown-editor-zoom-tests.swift`, `meeting-notes-inline-markdown-tests.swift`, `meeting-notes-checkbox-tests.swift`, `meeting-notes-switch-tests.swift`, `meeting-chat-notes-action-tests.swift`, `screenshot-reference-render-tests.swift` | Modify/Delete | Move zoom tests to the block editor, update notes and checkbox expectations for blocks, retire edit-mode cases, add approved-size shots |
+| `app/native/sources/native-app/notes-block-editor.swift` | Create | `NotesBlockEditor`, the TextKit 2 single-view `NSViewRepresentable` and coordinator for blocks, selection, IME, undo, accessibility and drag overlays |
+| `app/native/sources/native-app/notes-block-document.swift` | Create | Pure `NotesBlockDocument`, `NotesBlock`, task metadata, owner groups, inline marks, block anchors and lossless Markdown parse and serialize |
+| `app/native/sources/native-app/notes-block-interactions.swift` | Create | Pure interaction model for block moves, cross-owner drops, Move to, slash intents, chip edits, selection commands and formatting |
+| `app/native/sources/native-app/notes-ai-suggestions.swift` | Create | Selection skill requests, Ask model adapter, provider label, Accept and Discard state and regenerate preview state |
+| `app/native/sources/native-app/markdown-rich-text-editor.swift` | Delete | Mode-based notes editor replaced by the block editor, with zoom and toolbar tests moved to the new suite |
+| `app/native/sources/native-app/meeting-notes-view.swift` | Modify | Keep read-only notes previews for the meetings list, Granola original notes and other non-editor uses, share parsed document helpers and route the meeting page notes to the editor |
+| `app/native/sources/native-app/meeting-detail-view.swift` | Modify | Always-editable notes pane, remove notes edit mode and `Edit notes`, saved status, page action row, shared highlight on notes search target, toolbar Ask scope, transcript tab action bar, route Ask about block and Improve |
+| `app/native/sources/native-app/meeting-detail-chrome.swift`, `shortcuts-table-layout.swift` | Modify | Retire the notes edit action and label, keep transcript editing as the shortcut's remaining use with `Edit transcript`, update the shortcuts table row and its tests |
+| `app/native/sources/native-app/meetings-view.swift` | Modify | All meetings action bar pattern from board 9, coordinated with 008 through the integrator |
+| `app/native/sources/native-app/markdown-inline-parser.swift` | Modify | Keep inline parsing for read-only previews and chat answers, align shared highlight terms where it serves notes previews |
+| `app/native/sources/native-app/design-system/molecules/block-handle.swift` | Create | `TranscriberBlockHandle` plus and grip controls with hover, focus, drag source and accessibility labels |
+| `app/native/sources/native-app/design-system/molecules/page-actions.swift` | Create | `TranscriberPageActions` always-visible page action row component |
+| `app/native/sources/native-app/design-system/molecules/action-item-row.swift` | Modify | Editable block variant with 120 point owner chip, 90 point due chip and timestamp chip through `TranscriberActionPanel` |
+| `app/native/sources/native-app/design-system/organisms/action-bar.swift` | Modify | Saved status slot or detail treatment for the notes and transcript footers and key caps matching board 9 |
+| `app/native/sources/native-app/design-system/organisms/notes-toolbar.swift` | Create | `TranscriberNotesToolbar` tier 2 Root and `NotesToolbarModel` with command states and compact overflow |
+| `app/native/sources/native-app/design-system/organisms/selection-bubble.swift` | Create | `TranscriberSelectionBubble` tier 2 Root and `SelectionBubbleModel` with marks, block type, Ask and skills |
+| `app/native/sources/native-app/design-system/organisms/action-panel.swift` | Modify | Block action menu search, Turn into and Color subpages, More types and the two-column slash inserter sections |
+| `app/native/sources/native-app/design-system/tokens/notes-editor-metrics.swift` | Create | `NotesEditorMetrics` for every board size and rhythm |
+| `app/native/sources/native-app/design-system/tokens/theme.swift`, `palette.swift` | Modify | Any missing semantic role the boards need, exported to `tokens.json` and the role map |
+| `app/native/tests/transcriber-tests/notes-block-editor-spike-tests.swift` | Create | `NotesBlockEditorSpikeTests` proving the TextKit 2 single-view engine capabilities first |
+| `app/native/tests/transcriber-tests/notes-block-editor-tests.swift` | Create | `NotesBlockEditorTests` covering boards, interactions, undo, IME, VoiceOver, Reduce Motion, search highlight consumption and action bars |
+| `app/native/tests/transcriber-tests/notes-markdown-corpus-tests.swift` | Create | `NotesMarkdownCorpusTests` over fixture notes, template outputs, raw fallback, line endings, unknown blocks and extensions |
+| `app/native/tests/transcriber-tests/markdown-editor-zoom-tests.swift`, `meeting-notes-inline-markdown-tests.swift`, `meeting-notes-checkbox-tests.swift`, `meeting-notes-switch-tests.swift`, `meeting-chat-notes-action-tests.swift`, `screenshot-reference-render-tests.swift` | Modify/Delete | Move zoom tests to the block editor, update notes and checkbox expectations for blocks, retire edit-mode cases, add approved-size shots |
 | `scripts/fork.sh` | Modify | Register the new test suites in `TEST_FILTERS` |
-| `app/design-system/components.json`, `tokens/tokens.json`, `README.md`, `transcriber-design-system.html`, `DESIGN.md`, `components/<name>/README.md`, `styles/mapping.md` | Modify/Create | Manifest entries, component folder pages, five-heading README entries, HTML anchors and specimens, DESIGN.md sections, exported tokens and role map |
-| `app/feature-catalog/meetings-library/meeting-notes.md`, `rich-text-editor.md`, `meeting-detail.md`, `transcript-view.md`, `meetings-screen.md`, their `app/manual-testing-playbook/meetings-library/` counterparts, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md`, `app/transcriber-native/sources/transcriber-native-app/README.md` | Modify | Product docs, playbook scenarios, changelog, architecture and source README |
+| `app/design-system/components.json`, `tokens/tokens.json`, `README.md`, `design-system.html`, `DESIGN.md`, `components/<name>/README.md`, `styles/mapping.md` | Modify/Create | Manifest entries, component folder pages, five-heading README entries, HTML anchors and specimens, DESIGN.md sections, exported tokens and role map |
+| `app/feature-catalog/meetings-library/meeting-notes.md`, `rich-text-editor.md`, `meeting-detail.md`, `transcript-view.md`, `meetings-screen.md`, their `app/manual-testing-playbook/meetings-library/` counterparts, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md`, `app/native/sources/native-app/README.md` | Modify | Product docs, playbook scenarios, changelog, architecture and source README |
 | `app/assets/screenshots/screens/dark/`, `app/assets/screenshots/screens/index.md`, `app/assets/screenshots/screens/contact-sheet.html` | Modify | Nine authored-size notes editor renders and the updated index and contact sheet |
 | `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` | Modify | Write this child's nine board ledger rows, set equal to the nine approved notes-editor boards, leaving other children's rows intact |
 <!-- /ANCHOR:scope -->
@@ -244,10 +244,10 @@ The nine boards in `proposals/astra-2026-12-19/notes-editor/project/` are the ap
 | ID | Requirement | Source |
 |----|-------------|--------|
 | X-001 | Search highlight consistency. The notes search target this editor draws uses 011's `TranscriberSearchHighlight` component, `searchHighlight` role and `TranscriberMatchCount` wording for matched run ranges, including folded case and accents. No private `highlighted`, `highlightTerms`, `snippetText`, `subtitleHighlights` or tint helper exists in 012 files. Selection plate, citation highlight and playback row tint stay separate states and never imitate a search match. The parent ledger rows owned by 001, 004, 005, 008, 009, 010 and 011 keep their owners, and 001's notes search target row moves into the block editor as a consumer of 011. | Parent CC-1 to CC-4, parent 5.1 ledger |
-| X-002 | Build order and shared names. 011 first as the tested foundation commit, then 001 lands the meeting page, then 012 builds after 001 because it lives inside the meeting page. Read the landed names from 011 and 001 before writing and record them in `scratch/011-001-api.md`. Consume `TranscriberSearchHighlight`, `TranscriberMatchCount`, `searchHighlight`, `TranscriberTimeLink`, `TranscriberActionItemRow`, `TranscriberActionBar` and `DESIGN.md` and never duplicate them. The shared `TranscriberActionBar` footer height is agreed with the integrator at 38 points, matching `design-system/organisms/transcriber-action-bar.swift:39`, and recorded in `scratch/011-001-api.md` so sibling 001's 37 point rows align to 38 when both land. A missing shared token or component is recorded for 011, 001 or this child, never filled with a private raw value. Shared-file changes go through the integrator. | Parent 5.2, amendment A7 |
+| X-002 | Build order and shared names. 011 first as the tested foundation commit, then 001 lands the meeting page, then 012 builds after 001 because it lives inside the meeting page. Read the landed names from 011 and 001 before writing and record them in `scratch/011-001-api.md`. Consume `TranscriberSearchHighlight`, `TranscriberMatchCount`, `searchHighlight`, `TranscriberTimeLink`, `TranscriberActionItemRow`, `TranscriberActionBar` and `DESIGN.md` and never duplicate them. The shared `TranscriberActionBar` footer height is agreed with the integrator at 38 points, matching `design-system/organisms/action-bar.swift:39`, and recorded in `scratch/011-001-api.md` so sibling 001's 37 point rows align to 38 when both land. A missing shared token or component is recorded for 011, 001 or this child, never filled with a private raw value. Shared-file changes go through the integrator. | Parent 5.2, amendment A7 |
 | X-003 | Menus. Every dropdown, picker, menu, submenu and popover on a changed surface goes through the app's `TranscriberActionPanel` or `TranscriberMenuTrigger`. Never a native `NSMenu`, `NSPopUpButton`, SwiftUI `Menu`, `.pickerStyle(.menu)`, `.contextMenu` or a menu `.popover`. This includes block type, Turn into, Color, More types, Move to, slash inserter, Action item for, Insert from transcript, overflow, owner and due pickers, link entry and the meetings sort menu. | Parent CC-5 |
 | X-004 | Tokens only. No raw colour, radius, spacing, type or motion literal in main-window sources. New values are theme roles or `NotesEditorMetrics` entries, with manifest, role map and `tokens.json` export. `DesignSystemConventionTests` and `design-system-baseline.tsv` stay at or below baseline. | Parent CC-6 |
-| X-005 | Design system first. Every child uses and updates the design system: tokens in `app/design-system/tokens`, `components.json`, a component page per new or changed component, the README five-heading entries with linked references, `transcriber-design-system.html` anchors and specimens, and the sections of `app/design-system/DESIGN.md` it touches. Components follow the atom, molecule and organism tiers with one shared component per pattern and no page-local copies. This child adds `TranscriberNotesToolbar`, `TranscriberSelectionBubble`, `TranscriberBlockHandle`, `TranscriberPageActions` and `NotesEditorMetrics`, updates `TranscriberActionPanel`, `TranscriberActionItemRow`, `TranscriberActionBar` and `TranscriberTimeLink` where usage changes, and reuses `TranscriberCard`, `TranscriberPaneHeader`, `TranscriberListRow`, `TranscriberAvatarStack`, `TranscriberPersonCard`, `TranscriberSegmentedControl`, `TranscriberActionBar` and `TranscriberNotice`. | Operator, 2026-12-19, and DESIGN-NOTES line 8 and 9 |
+| X-005 | Design system first. Every child uses and updates the design system: tokens in `app/design-system/tokens`, `components.json`, a component page per new or changed component, the README five-heading entries with linked references, `design-system.html` anchors and specimens, and the sections of `app/design-system/DESIGN.md` it touches. Components follow the atom, molecule and organism tiers with one shared component per pattern and no page-local copies. This child adds `TranscriberNotesToolbar`, `TranscriberSelectionBubble`, `TranscriberBlockHandle`, `TranscriberPageActions` and `NotesEditorMetrics`, updates `TranscriberActionPanel`, `TranscriberActionItemRow`, `TranscriberActionBar` and `TranscriberTimeLink` where usage changes, and reuses `TranscriberCard`, `TranscriberPaneHeader`, `TranscriberListRow`, `TranscriberAvatarStack`, `TranscriberPersonCard`, `TranscriberSegmentedControl`, `TranscriberActionBar` and `TranscriberNotice`. | Operator, 2026-12-19, and DESIGN-NOTES line 8 and 9 |
 | X-006 | Dark only and local only. The editor uses the one Dark appearance. Autosave, Ask and suggestions stay on this Mac under the app's existing model configuration. No cloud, account, sharing or sync flow is added. | Parent CC-7 |
 | X-007 | Invented fixtures only. No real names, email addresses or private meeting content in tracked files. Use the invented fixture people and meetings from the boards and renders. The operator reference images in `notes-editor-refs/` stay untracked and are never copied into the packet or fixtures. | Parent CC-8 |
 | X-008 | Prose hygiene. No em dashes and no semicolons in prose, docs, notes and copy. | Parent CC-9 |
@@ -272,8 +272,8 @@ The parent section 5.1 ledger holds the full scan and the owning children. This 
 |-----------|-------|------------------------|-------|
 | `meeting-notes-view.swift:11, 63, 91, 105, 106, 112, 113, 114` | `highlightedRange` tints the whole block with `surfaceSelected` and scrolls it into view | Render the shared highlight on matching note text inside the block editor, keep citation range, playback row tint and selection plate separate, and use `TranscriberMatchCount` where a count shows | 001 installs, 012 adopts on the editable notes surface |
 | `meeting-detail-view.swift:251, 365, 897, 916, 925, 1044, 1048, 1052` and `3469, 3488, 3496, 3532, 3555, 3558, 3716, 3717, 3737, 3743, 3822` | Transcript find bar and bubble find tint | Owned by 001. 012 keeps transcript find behavior and its 011 consumption intact while changing the tab action row and footer | 001 |
-| `design-system/tokens/transcriber-theme.swift:299, 302, 303` | Old `searchMatchOpacity` and `searchMatch` pair | 011 replaces them with one `searchHighlight` role. 012 consumes `searchHighlight` and adds no second highlight role | 011 |
-| `design-system/molecules/transcriber-list-row.swift`, `transcriber-search-bar.swift`, `transcriber-field-style.swift`, `transcriber-inline-table.swift`, `activity-list-layout.swift` | Shared highlight row slots, match count style, resting text hooks and activity count | Owned by 011. 012 does not duplicate or alter them | 011 |
+| `design-system/tokens/theme.swift:299, 302, 303` | Old `searchMatchOpacity` and `searchMatch` pair | 011 replaces them with one `searchHighlight` role. 012 consumes `searchHighlight` and adds no second highlight role | 011 |
+| `design-system/molecules/list-row.swift`, `search-bar.swift`, `field-style.swift`, `transcriber-inline-table.swift`, `activity-list-layout.swift` | Shared highlight row slots, match count style, resting text hooks and activity count | Owned by 011. 012 does not duplicate or alter them | 011 |
 
 Test surfaces that move or change with 012: `meeting-notes-inline-markdown-tests.swift`, `meeting-notes-checkbox-tests.swift`, `meeting-notes-markdown-block-tests.swift`, `markdown-editor-zoom-tests.swift` and the notes cases in `screenshot-reference-render-tests.swift`. New shared-highlight consumption assertions live in `notes-block-editor-tests.swift`.
 
@@ -291,7 +291,7 @@ Test surfaces that move or change with 012: `meeting-notes-inline-markdown-tests
 | Time link | 1 | `TranscriberTimeLink` | Keep the shared source-time control and add the player seek role used by notes timestamp chips and links | Board 1 Editor and board 7 Tasks, extending 001 |
 | Notes editor metrics | token | `NotesEditorMetrics` | New design-system metrics file holding the board geometry listed in the handoff and plan | Documented in `DESIGN.md` and component pages |
 
-New components get a `components.json` entry with tier, Swift type, file, axes, slots, model where tier 2, README anchor, HTML anchor and component folder page under `app/design-system/components/<name>/README.md` following 011 amendment A1. The HTML anchors are `notes-toolbar`, `selection-bubble`, `block-handle` and `page-actions`. Existing entries for Action panel, Action item row, Action bar, Time link, Card, Pane header, List row, Avatar stack, Person card, Segmented control and Notice get their page, README, specimen and `DESIGN.md` sections updated where behaviour, slots or usage change. `DESIGN.md` records the notes editor engine decision, Markdown mapping, block menu and slash inserter usage, search highlight separation, motion including Reduce Motion, and the notes editor component sections. Any new theme role goes in `TranscriberPalette` and `TranscriberTheme`, the role map and `tokens.json`. The Action bar stays tier 1 in the manifest and lives in the organisms folder as `app/transcriber-native/sources/transcriber-native-app/design-system/organisms/transcriber-action-bar.swift`.
+New components get a `components.json` entry with tier, Swift type, file, axes, slots, model where tier 2, README anchor, HTML anchor and component folder page under `app/design-system/components/<name>/README.md` following 011 amendment A1. The HTML anchors are `notes-toolbar`, `selection-bubble`, `block-handle` and `page-actions`. Existing entries for Action panel, Action item row, Action bar, Time link, Card, Pane header, List row, Avatar stack, Person card, Segmented control and Notice get their page, README, specimen and `DESIGN.md` sections updated where behaviour, slots or usage change. `DESIGN.md` records the notes editor engine decision, Markdown mapping, block menu and slash inserter usage, search highlight separation, motion including Reduce Motion, and the notes editor component sections. Any new theme role goes in `TranscriberPalette` and `TranscriberTheme`, the role map and `tokens.json`. The Action bar stays tier 1 in the manifest and lives in the organisms folder as `app/native/sources/native-app/design-system/organisms/action-bar.swift`.
 
 ### 4.5 Source coverage counts
 
@@ -459,6 +459,6 @@ Open questions for the operator:
 - **Operator amendments**: `/Users/michelkerkmeester/transcriber-recovery/lanes/design-briefs/amendments.md` section A7
 - **Model packets**: `../001-meeting-page/` and `../../112-merged-meetings-browser/`
 - **Design system**: `app/design-system/README.md`, `tokens/tokens.json`, `components.json` and `DESIGN.md` created by 011
-- **Current code**: `app/transcriber-native/sources/transcriber-native-app/markdown-rich-text-editor.swift`, `meeting-notes-view.swift`, `markdown-inline-parser.swift` and `meeting-detail-view.swift`
+- **Current code**: `app/native/sources/native-app/markdown-rich-text-editor.swift`, `meeting-notes-view.swift`, `markdown-inline-parser.swift` and `meeting-detail-view.swift`
 - **Chart reference and onboarding research**: not applicable to this child
 - **Graph Metadata**: See `graph-metadata.json`

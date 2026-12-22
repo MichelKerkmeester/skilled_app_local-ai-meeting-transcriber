@@ -1,8 +1,8 @@
 ---
-title: "Loop: iterate the open Transcriber UI and UX nodes until they land and the app audit is clean"
+title: "Loop: iterate the open Skilled Transcriber UI and UX nodes until they land and the app audit is clean"
 description: "Items, dependencies and verify commands for this packet's graph loop."
 trigger_phrases:
-  - "transcriber ui ux graph loop"
+  - "Skilled Transcriber ui ux graph loop"
 importance_tier: "normal"
 contextType: "general"
 ---

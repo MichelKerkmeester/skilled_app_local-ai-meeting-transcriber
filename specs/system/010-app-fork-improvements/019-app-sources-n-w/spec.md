@@ -35,9 +35,9 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 19** of the Transcriber app fork improvements specification. It converts the app target whose file names start with n to w to the sk-code conventions for headers, sections and comments. It edits the tree, which is the source since phase 014, and lands as one commit. It changes comments and blank lines only.
+This is **Phase 19** of the Skilled Transcriber app fork improvements specification. It converts the app target whose file names start with n to w to the sk-code conventions for headers, sections and comments. It edits the tree, which is the source since phase 014, and lands as one commit. It changes comments and blank lines only.
 
-**Scope Boundary**: The 108 files matched by `native/TranscriberNative/Sources/TranscriberNativeApp/[n-z]*.swift`, 34,373 lines. Vendored and generated files are out, by the exclusion list of phase 013. No file is renamed, created or deleted here: phase 015 renamed them already.
+**Scope Boundary**: The 108 files matched by `native/TranscriberNative/Sources/TranscriberApp/[n-z]*.swift`, 34,373 lines. Vendored and generated files are out, by the exclusion list of phase 013. No file is renamed, created or deleted here: phase 015 renamed them already.
 
 **Dependencies**:
 - Phase 013 for the conventions file, the tools and the baseline
@@ -129,7 +129,7 @@ Source paths are relative to the system folder. `$S` is `transcriber-app/native/
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `native/TranscriberNative/Sources/TranscriberNativeApp/[n-z]*.swift` | Modify | 108 files: header, comment form and hygiene, dividers from 200 lines |
+| `native/TranscriberNative/Sources/TranscriberApp/[n-z]*.swift` | Modify | 108 files: header, comment form and hygiene, dividers from 200 lines |
 | `transcriber-app/fork/README.md` | Modify | One line in the change table |
 | `references/history-and-open-items.md` | Modify | One dated timeline line |
 <!-- /ANCHOR:scope -->

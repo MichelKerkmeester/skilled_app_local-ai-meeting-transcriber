@@ -4,7 +4,7 @@ description: "The skill has no procedure for improving a meeting after it is rec
 trigger_phrases:
   - "transcript summary improvement"
   - "phase 2 transcript summary improvement"
-  - "improve transcriber transcript"
+  - "improve Skilled Transcriber transcript"
 importance_tier: "normal"
 contextType: "implementation"
 ---
@@ -36,7 +36,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 2** of the Transcriber skill upgrade: CLI capabilities and improvement workflows specification.
+This is **Phase 2** of the Skilled Transcriber skill upgrade: CLI capabilities and improvement workflows specification.
 
 **Scope Boundary**: Workflows for one meeting's transcript, speaker names and summary. Vocabulary and folders belong to phase 3.
 

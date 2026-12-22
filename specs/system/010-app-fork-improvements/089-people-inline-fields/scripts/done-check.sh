@@ -24,19 +24,19 @@ PKT="specs/system/010-app-fork-improvements/089-people-inline-fields"
 SCRATCH="$PKT/scratch"
 BASE_COMMIT="f207cbc5"
 MIN_TESTS=2928
-SRC="app/transcriber-native/sources"
-TESTS="app/transcriber-native/tests/transcriber-tests"
-VIEW="$SRC/transcriber-native-app/people-view.swift"
-RULES="$SRC/transcriber-native-app/people-table-layout.swift"
-ROWS="$SRC/transcriber-native-app/people-table.swift"
-MODEL="$SRC/transcriber-native-app/people-view-model.swift"
-PIECES="$SRC/transcriber-native-app/person-voice-detail-view.swift"
+SRC="app/native/sources"
+TESTS="app/native/tests/transcriber-tests"
+VIEW="$SRC/native-app/people-view.swift"
+RULES="$SRC/native-app/people-table-layout.swift"
+ROWS="$SRC/native-app/people-table.swift"
+MODEL="$SRC/native-app/people-view-model.swift"
+PIECES="$SRC/native-app/person-voice-detail-view.swift"
 STORE="$SRC/transcriber-core/speaker-identity-store.swift"
-TABLE_RULES="$SRC/transcriber-native-app/transcriber-inline-table-layout.swift"
-TABLE_VIEWS="$SRC/transcriber-native-app/transcriber-inline-table.swift"
-KEYS="$SRC/transcriber-native-app/transcriber-list-keyboard.swift"
+TABLE_RULES="$SRC/native-app/inline-table-layout.swift"
+TABLE_VIEWS="$SRC/native-app/transcriber-inline-table.swift"
+KEYS="$SRC/native-app/list-keyboard.swift"
 TABLE_TESTS="$TESTS/people-table-tests.swift"
-SHARED_TESTS="$TESTS/transcriber-inline-table-tests.swift"
+SHARED_TESTS="$TESTS/inline-table-tests.swift"
 ROUTING_TESTS="$TESTS/meetings-list-layout-tests.swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
 
@@ -125,7 +125,7 @@ if [ -n "$CODE" ]; then
   has "$CODE" app/design-system/README.md "- **Pinned group.** \`TranscriberTableGroupHeader\`" || leg=0
   has "$CODE" app/design-system/README.md "- **Disclosure and child rows.**" || leg=0
   has "$CODE" app/design-system/README.md "- **Sort memory.**" || leg=0
-  has "$CODE" app/design-system/transcriber-design-system.html "People: pinned group, disclosure, read-only cells and the voice cell" || leg=0
+  has "$CODE" app/design-system/design-system.html "People: pinned group, disclosure, read-only cells and the voice cell" || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Section header, as a pinned table group" || leg=0
   # The additions add no color: the role map is unchanged from the base.
   [ "$(blob "$BASE_COMMIT" app/design-system/styles/mapping.md | sed -n '/role-map:start/,/role-map:end/p')" \
@@ -178,7 +178,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/transcriber-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 7. Build log.
@@ -199,7 +199,7 @@ for n in 1 2; do
     if [[ "$count" =~ ^[0-9]+$ ]] && [ "$count" -ge "$MIN_TESTS" ] \
        && ! grep -qE 'Test run with [0-9]+ tests? in [0-9]+ suites? failed|issue[s]? recorded' "$log" \
        && grep -q 'Suite "People table" passed' "$log" && grep -q 'Suite "People facts read" passed' "$log" \
-       && grep -q 'Suite "Transcriber inline table" passed' "$log"; then
+       && grep -q 'Suite "Skilled Transcriber inline table" passed' "$log"; then
       leg=1
     fi
   fi

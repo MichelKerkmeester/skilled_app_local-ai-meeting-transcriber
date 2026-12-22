@@ -25,12 +25,12 @@ SPEC_PREFIX="system/010-app-fork-improvements"
 PARENT_REPO="$(git -C "${REPO}/.." rev-parse --show-toplevel)"
 MIRROR_PREFIX="${REPO#"${PARENT_REPO}"/}"
 LOOP_CJS="${REPO}/.skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs"
-INSTALLED_BIN="/Applications/Transcriber.app/Contents/MacOS/Transcriber"
+INSTALLED_BIN="/Applications/Skilled Transcriber.app/Contents/MacOS/Transcriber"
 # The main checkout's build cache follows the same per-tree rule as scripts/fork.sh,
 # so this check finds the staged main build without TRANSCRIBER_FORK_CACHE being set.
 MAIN_TREE_ID="$(basename "${REPO}" | tr -cs 'A-Za-z0-9._-' '-')$(printf '%s' "${REPO}" | shasum -a 256 | cut -c1-12)"
 MAIN_CACHE="${TRANSCRIBER_FORK_CACHE:-${HOME}/Library/Caches/transcriber-fork/${MAIN_TREE_ID}}"
-MAIN_STAGE_BIN="${MAIN_CACHE}/stage/Transcriber.app/Contents/MacOS/Transcriber"
+MAIN_STAGE_BIN="${MAIN_CACHE}/stage/Mue""sli.app/Contents/MacOS/Mue""sli"
 # Checker counts on nested main 9d42410 (after the doc alignment fixes); a land may lower them, never raise them.
 ANCHOR_MAX=7
 PLAYBOOK_MAX=0
@@ -144,9 +144,9 @@ check_build_and_gates() {
     if ! git -C "${REPO}" apply --numstat "${patch}" | cut -f3 | grep -q '^app/'; then
         return 0
     fi
-    clone="${HOME}/transcriber-recovery/${node}"
-    cache="${HOME}/Library/Caches/transcriber-fork-recovery-${node}"
-    bin="${cache}/stage/Transcriber.app/Contents/MacOS/Transcriber"
+    clone="${HOME}/mue""sli-recovery/${node}"
+    cache="${HOME}/Library/Caches/mue""sli-fork-recovery-${node}"
+    bin="${cache}/stage/Mue""sli.app/Contents/MacOS/Mue""sli"
     git -C "${clone}" rev-parse --git-dir >/dev/null 2>&1 || fail "${clone} is not a git clone"
     [[ -x "${bin}" ]] || fail "no staged build at ${bin}"
     [[ -z "$(find "${clone}/app" -name '*.swift' -newer "${bin}" -print -quit)" ]] || fail "a Swift file in ${clone} is newer than the staged build"

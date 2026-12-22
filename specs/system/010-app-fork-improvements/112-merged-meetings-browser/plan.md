@@ -23,13 +23,13 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/transcriber-native`, targets `TranscriberCore` and `TranscriberNativeApp` |
+| **Package** | `app/native`, targets `TranscriberCore` and `TranscriberApp` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice by `~/transcriber-recovery/q061-work/bin/gate.sh` |
 | **Clone** | `~/transcriber-recovery/land/q112/src`, branch `q112` from the o109 head `40697b68` |
 
 ### Overview
 
-`meetings-list-layout.swift` holds the pure rules: the All meetings place, the merged columns, the date sections, the default view, the picked view and the migration. `meetings-folder-browser.swift` holds the views: the one-row `TranscriberPathBar`, the columns and the Up next line. `transcriber-person-card.swift` is new and holds the browser metrics, the avatar stack, the person trigger and the person card. `meetings-view.swift` composes the page and routes keys, people links and the person filter. `sidebar-view.swift` drops the folder tree. Tests live in `meetings-folder-browser-tests.swift`.
+`meetings-list-layout.swift` holds the pure rules: the All meetings place, the merged columns, the date sections, the default view, the picked view and the migration. `meetings-folder-browser.swift` holds the views: the one-row `TranscriberPathBar`, the columns and the Up next line. `person-card.swift` is new and holds the browser metrics, the avatar stack, the person trigger and the person card. `meetings-view.swift` composes the page and routes keys, people links and the person filter. `sidebar-view.swift` drops the folder tree. Tests live in `meetings-folder-browser-tests.swift`.
 <!-- /ANCHOR:summary -->
 
 ---

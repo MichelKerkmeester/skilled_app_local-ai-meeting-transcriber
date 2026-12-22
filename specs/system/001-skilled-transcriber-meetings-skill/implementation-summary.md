@@ -1,13 +1,13 @@
 ---
 title: "Implementation Summary"
-description: "A private Transcriber Meetings system now holds an operator skill, so a new session can recap, file and maintain the operator's Transcriber library without rediscovering how Transcriber stores it."
+description: "A private Skilled Transcriber Meetings system now holds an operator skill, so a new session can recap, file and maintain the operator's Skilled Transcriber library without rediscovering how Skilled Transcriber stores it."
 trigger_phrases:
-  - "transcriber meetings skill implementation summary"
+  - "Skilled Transcriber meetings skill implementation summary"
 importance_tier: "normal"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "system/001-transcriber-meetings-skill"
+    packet_pointer: "system/001-skilled-transcriber-meetings-skill"
     last_updated_at: "2026-11-28T18:40:00Z"
     last_updated_by: "claude-opus-5-5"
     recent_action: "Moved the skill to the folder root"
@@ -37,7 +37,7 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Spec Folder** | 001-transcriber-meetings-skill |
+| **Spec Folder** | 001-skilled-transcriber-meetings-skill |
 | **Completed** | 2026-11-28 |
 | **Level** | 2 |
 | **Status** | Complete |
@@ -48,11 +48,11 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-A session opened in `AI Systems/Transcriber Meetings` now knows the operator's Transcriber library: where it lives, the folder rules, how to write a recap without screen capture, and which changes need the app closed. Before this, that knowledge sat in one conversation.
+A session opened in `AI Systems/Skilled Transcriber Meetings` now knows the operator's Skilled Transcriber library: where it lives, the folder rules, how to write a recap without screen capture, and which changes need the app closed. Before this, that knowledge sat in one conversation.
 
-### Transcriber Meetings system and operator skill
+### Skilled Transcriber Meetings system and operator skill
 
-You get a private system folder in the HolyArrs NAS shape, git-ignored in AI Systems, and the `sk-transcriber-meetings` skill at its root. Ask "daily recap", "what's open for me" or "file my new meetings" and the skill routes to one reference and uses three scripts: a read-only status check, a read-only collector for date ranges, people and folders, and the one guarded write path for folder moves, which Transcriber's CLI does not offer.
+You get a private system folder in the HolyArrs NAS shape, git-ignored in AI Systems, and the `sk-cli-skilled-transcriber` skill at its root. Ask "daily recap", "what's open for me" or "file my new meetings" and the skill routes to one reference and uses three scripts: a read-only status check, a read-only collector for date ranges, people and folders, and the one guarded write path for folder moves, which Skilled Transcriber's CLI does not offer.
 
 ### Files Changed
 
@@ -65,11 +65,11 @@ You get a private system folder in the HolyArrs NAS shape, git-ignored in AI Sys
 | `scripts/status.sh`, `collect_meetings.py`, `move_meetings.py` | Created | Status, digest, guarded move |
 | `assets/config-snapshot/` | Created | The operator's templates and 34 custom words |
 | `manual-testing-playbook/`, `benchmark/`, `changelog/`, root JSON metadata | Created | Seven scenarios, run index, release note, manifest |
-| `../../.gitignore` (AI Systems) | Modified | Ignore `AI Systems/Transcriber Meetings` |
+| `../../.gitignore` (AI Systems) | Modified | Ignore `AI Systems/Skilled Transcriber Meetings` |
 | `specs/personal/` | Created | Track metadata and this packet |
 | `feature-catalog/` | Created | Root catalog and eight per-feature files |
 | `manual-testing-playbook/`, `README.md`, `SKILL.md`, `changelog/v1.1.0.0.md`, leaf manifests | Modified | Aligned with the catalog at version 1.1.0.0 |
-| Skill files, from `sk-transcriber-meetings/` to the folder root; `README.md`, `AGENTS.md`, `USER-GUIDE.md` | Moved, Modified | One folder holds the system and the skill, with one README |
+| Skill files, from `sk-cli-skilled-transcriber/` to the folder root; `README.md`, `AGENTS.md`, `USER-GUIDE.md` | Moved, Modified | One folder holds the system and the skill, with one README |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -77,7 +77,7 @@ You get a private system folder in the HolyArrs NAS shape, git-ignored in AI Sys
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The folder and packet came first, then the scripts, each tested against the live library and a copy of its database, then the documents. `init_skill.py` scaffolded the skill, `ci-skill-root-metadata.cjs --fix` regenerated its manifest on a copy, and `validate_skill_package.py --strict` passed. A DeepSeek review through `vibe` read a redacted copy of the skill beside Transcriber's source; its 15 findings were checked, fixed and retested.
+The folder and packet came first, then the scripts, each tested against the live library and a copy of its database, then the documents. `init_skill.py` scaffolded the skill, `ci-skill-root-metadata.cjs --fix` regenerated its manifest on a copy, and `validate_skill_package.py --strict` passed. A DeepSeek review through `vibe` read a redacted copy of the skill beside Skilled Transcriber's source; its 15 findings were checked, fixed and retested.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -101,11 +101,11 @@ The folder and packet came first, then the scripts, each tested against the live
 
 | Check | Result |
 |-------|--------|
-| `validate_skill_package.py sk-transcriber-meetings --strict` | PASS (exit 0) |
-| `ci-skill-root-metadata.cjs` on a copy | `OK [S] sk-transcriber-meetings`, 15 leaves |
+| `validate_skill_package.py sk-cli-skilled-transcriber --strict` | PASS (exit 0) |
+| `ci-skill-root-metadata.cjs` on a copy | `OK [S] sk-cli-skilled-transcriber`, 15 leaves |
 | `scripts/status.sh` on the live library | eight `ok` lines, exit 0, 0.3 s |
 | `collect_meetings.py` week, person, folder, empty range, bad date | 15 meetings; 4 meetings for one colleague; 64 in Daily; `No meetings match.`; exit 1 |
-| `move_meetings.py` with Transcriber open, unknown folder, unknown id, copy move | exit 1, exit 1, exit 1, moved with backup and per-id read-back |
+| `move_meetings.py` with Skilled Transcriber open, unknown folder, unknown id, copy move | exit 1, exit 1, exit 1, moved with backup and per-id read-back |
 | DeepSeek review (`deepseek-flash` via `vibe` 3.1.2, redacted copy) | `export.json` exit_code 0, outcome finished; 15 findings, all fixed: written notes and two template sections added to the collector, per-id read-back in the move, iCloud and hook added to the privacy check, `update-notes` scope corrected in four docs |
 | Catalog alignment (amendment) | Catalog `PASS: 0 violations`, playbook `PASS` with 9 scenarios, skill `PASS (exit 0)`, 22 documents 0 issues, 112 links resolve, voice greps clean |
 | Second DeepSeek review (doc claims) | exit_code 0, outcome finished; 1 P0, 3 P1, 5 P2 fixed: a triage line that pointed at a live move, an id-87 search, a Time Turner check in the recap scenario, the conditional running-app guard, two lines per meeting, scratch kept inside the private folder |
@@ -119,7 +119,7 @@ The folder and packet came first, then the scripts, each tested against the live
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Transcriber's database is private to the app.** A Transcriber update could change the schema; `move_meetings.py` checks the columns it writes and stops, and `data-model.md` asks for a re-read before other writes.
+1. **Skilled Transcriber's database is private to the app.** A Skilled Transcriber update could change the schema; `move_meetings.py` checks the columns it writes and stops, and `data-model.md` asks for a re-read before other writes.
 2. **New meetings are not filed automatically.** Filing runs when asked; a post-meeting hook is an open item for the operator.
 <!-- /ANCHOR:limitations -->
 

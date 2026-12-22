@@ -60,7 +60,7 @@ These are new semantic roles in `TranscriberTheme`, recorded in `design-system/s
 | `glyphWeightState` | Fill | `.fill` symbol variants | Active or selected state |
 | `glyphWeightDisplay` | Regular | n/a | `glyphDisplay` only |
 
-All four sizes go through `rem` like every other length. The old `iconSmall`, `iconMedium` and `iconLarge` stay until the last slice, then go. A glyph takes its colour from the text role of its row, as the ledger already says (`mapping.md`, "Icons follow the text step of the row they sit in"). It is decorative by default, so an icon-only button carries its own `accessibilityLabel`. The design reference page `transcriber-design-system.html` gets an Icons section generated from `mapping.tsv`.
+All four sizes go through `rem` like every other length. The old `iconSmall`, `iconMedium` and `iconLarge` stay until the last slice, then go. A glyph takes its colour from the text role of its row, as the ledger already says (`mapping.md`, "Icons follow the text step of the row they sit in"). It is decorative by default, so an icon-only button carries its own `accessibilityLabel`. The design reference page `design-system.html` gets an Icons section generated from `mapping.tsv`.
 
 ## 5. Migration plan in safe slices
 

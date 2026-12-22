@@ -1,5 +1,5 @@
 ---
-title: "Decision Record: Transcriber app fork improvements"
+title: "Decision Record: Skilled Transcriber app fork improvements"
 description: "Operator decisions and their verbatim answers for this packet."
 trigger_phrases:
   - "010-app-fork-improvements operator decisions"
@@ -22,7 +22,7 @@ _memory:
     open_questions: []
     answered_questions: []
 ---
-# Decision Record: Transcriber app fork improvements
+# Decision Record: Skilled Transcriber app fork improvements
 
 <!-- SPECKIT_TEMPLATE_SOURCE: decision-record | v2.2 -->
 <!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
@@ -39,7 +39,7 @@ _memory:
 | Q003 | The app's original tests are converted in the light form. | Not stated. | None | 020-test-sources |
 | Q004 | Structure is a module header plus section labels with no reordering, one install at point E, commits per phase on go-ahead, the gate is the filter list plus four source-reading suites, and vendored code content, YAML and config are left out. | Not stated. | None | D5, D6, 013-code-conventions |
 | Q005 | Every Swift file is renamed to kebab-case except main.swift and Package.swift. | Not stated. | None | 015-file-names |
-| Q006 | The feature catalog and manual test scenarios cover the whole Transcriber app. | Not stated. | None | 022-feature-catalog, 023-manual-testing-playbook |
+| Q006 | The feature catalog and manual test scenarios cover the whole Skilled Transcriber app. | Not stated. | None | 022-feature-catalog, 023-manual-testing-playbook |
 | Q007 | Manual conversation scenarios are scripted chats with this repository's meeting agent skill. | Not stated. | None | 024-conversation-scenarios |
 | Q008 | The catalog and scenario work sits in extra phases of the conversion plan. | Not stated. | None | 022 to 024 |
 | Q009 | Brand words stay whole in kebab names through a short exception list. | Not stated. | None | 013-code-conventions, kebab_names.py |
@@ -101,7 +101,7 @@ _memory:
 | Q065 | Phase 023 writes one scenario per catalog entry, 229 in all. | Not stated. | None | 023-manual-testing-playbook |
 | Q066 | Open: the operator asked why the session compacted early. No handover threshold is chosen. | Not stated. | None | spec.md OPEN QUESTIONS |
 | Q067 | Move cross-phase decisions from phase 022's record to this parent record. | Not stated. | None | decision-record.md |
-| Q068 | Run the deep research loop on improvements to the Transcriber Meetings system, its scripts, workflows and the fork. | Not stated. | None | spec.md |
+| Q068 | Run the deep research loop on improvements to the Skilled Transcriber Meetings system, its scripts, workflows and the fork. | Not stated. | None | spec.md |
 | Q069 | Plan the top quick wins from the 36 ranked improvements of that research. | Not stated. | None | spec.md |
 | Q070 | Run the quick-win planning autonomously. | Not stated. | None | spec.md |
 | Q071 | Treat the quick-win items as bug fixes in planning. | Not stated. | None | spec.md |
@@ -119,7 +119,7 @@ _memory:
 | Q083 | Commit and push each phase's patch after the phase. | Not stated. | None | goal.md |
 | Q084 | Accept the reviewer's other recommendations: exact-phrase chat search, the 5-line template fix, no new test command, no size-cap warning in phase 10, the link kept until the last phase validates. | Not stated. | None | 003-global-search-terms-cli-search, 004-template-transfer-snapshot-fallback, 010-meeting-chat-cap-stop-words |
 | Q085 | Add live meeting vocabulary as phase 011 of this packet. | Not stated. | None | 011-meeting-custom-words |
-| Q086 | The operator quits Transcriber, then install A runs. | Not stated. | None | goal.md |
+| Q086 | The operator quits Skilled Transcriber, then install A runs. | Not stated. | None | goal.md |
 | Q087 | Store an added date on dictionary words from now on, so date sorting works. | Not stated. | None | 012-dictionary-ui-sort-filter-tags |
 | Q088 | Dictionary words get tags, several per word. | Not stated. | None | 012-dictionary-ui-sort-filter-tags |
 | Q089 | The dictionary screen gets a search box, a replacement filter, a threshold filter, a word count and bulk delete. | Not stated. | None | 012-dictionary-ui-sort-filter-tags |
@@ -287,13 +287,13 @@ What should the manual testing scenarios and the feature catalog cover?
 Options:
 ```text
 The fork's own features (Recommended)
-The whole Transcriber app
+The whole Skilled Transcriber app
 Fork features plus this skill
 ```
 
 Answer:
 ```text
-The whole Transcriber app
+The whole Skilled Transcriber app
 ```
 
 ### Q007
@@ -307,7 +307,7 @@ What do you mean by 'manual conversation scenarios'?
 Options:
 ```text
 Agent chats with this skill
-Meeting chat inside Transcriber
+Meeting chat inside Skilled Transcriber
 Spoken meeting scripts
 All three
 ```
@@ -1042,7 +1042,7 @@ Brief keeps unit comments (Recommended)
 
 Question:
 ```text
-The only .github folders are upstream Transcriber's: transcriber-app/.github (its CI workflows, funding, DCO and PR template, none of which run here because they are not at the repo root) and the vendored transcriber-app/native/AIElementsSwift/.github. What should replace them?
+The only .github folders are the upstream project's: transcriber-app/.github (its CI workflows, funding, DCO and PR template, none of which run here because they are not at the repo root) and the vendored transcriber-app/native/AIElementsSwift/.github. What should replace them?
 ```
 
 Options:
@@ -1062,7 +1062,7 @@ Root .github like Skilled (Recommended)
 
 Question:
 ```text
-Folder names in native/ keep capitals (TranscriberCore, TranscriberNativeApp, Sources, Tests and about 30 more) because phase 015 renamed files only: SwiftPM takes each target's folder from its module name, and Swift module names cannot hold a hyphen. Renaming the folders to kebab-case is possible by adding a path: to every target in Package.swift and project.yml; module names stay TranscriberCore etc. It makes the upstream update harder. What do you want?
+Folder names in native/ keep capitals (TranscriberCore, TranscriberApp, Sources, Tests and about 30 more) because phase 015 renamed files only: SwiftPM takes each target's folder from its module name, and Swift module names cannot hold a hyphen. Renaming the folders to kebab-case is possible by adding a path: to every target in Package.swift and project.yml; module names stay TranscriberCore etc. It makes the upstream update harder. What do you want?
 ```
 
 Options:
@@ -1505,7 +1505,7 @@ Add it now
 
 Question:
 ```text
-xcodegen isn't installed, so native/transcriber-xcode/project.yml is unproven after the rename. fork.sh build doesn't use it. Install xcodegen to check it?
+xcodegen isn't installed, so native/xcode/project.yml is unproven after the rename. fork.sh build doesn't use it. Install xcodegen to check it?
 ```
 
 Options:
@@ -1696,7 +1696,7 @@ Move to parent (Recommended)
 
 Question:
 ```text
-Run a deep research loop on "Improvements to the Transcriber Meetings system: existing logic, features, scripts, references, workflows and the fork"?
+Run a deep research loop on "Improvements to the Skilled Transcriber Meetings system: existing logic, features, scripts, references, workflows and the fork"?
 ```
 
 Options:
@@ -1813,7 +1813,7 @@ Answer:
 
 Question:
 ```text
-Run a deep research loop on "feature and logic improvements to the Transcriber app worth a fork patch or an upstream issue"?
+Run a deep research loop on "feature and logic improvements to the Skilled Transcriber app worth a fork patch or an upstream issue"?
 ```
 
 Options:
@@ -1988,7 +1988,7 @@ Build it but reuse from upstream what we can if more efficient
 
 Question:
 ```text
-When should each phase's patch be committed and pushed in the Transcriber repo?
+When should each phase's patch be committed and pushed in the Skilled Transcriber repo?
 ```
 
 Options:
@@ -2046,18 +2046,18 @@ New phase 011 in packet 010 (Recommended)
 
 Question:
 ```text
-Install A puts the fork (patches 0001 to 0004) into /Applications/Transcriber.app. Transcriber is running right now and must be quit first. It keeps a dated backup and prints an undo line.
+Install A puts the fork (patches 0001 to 0004) into /Applications/Skilled Transcriber.app. Skilled Transcriber is running right now and must be quit first. It keeps a dated backup and prints an undo line.
 ```
 
 Options:
 ```text
-I'll quit Transcriber, then install (Recommended)
+I'll quit Skilled Transcriber, then install (Recommended)
 Install later
 ```
 
 Answer:
 ```text
-I'll quit Transcriber, then install (Recommended)
+I'll quit Skilled Transcriber, then install (Recommended)
 ```
 
 ### Q087
@@ -2342,7 +2342,7 @@ Commit 0012, then harden (Recommended)
 
 Question:
 ```text
-Phase 010 is committed and pushed (2039cc4) and Transcriber is closed. Run install C now? It replaces /Applications/Transcriber.app with the staged build of patches 0001 to 0012, built at 10:55, after the last patch was saved. To undo: the installer first copies the current app to the transcriber-fork backups folder and backs up config.json, then prints the exact 'To undo:' command, which I save in install-C.txt. Please keep Transcriber closed until I say it is done.
+Phase 010 is committed and pushed (2039cc4) and Skilled Transcriber is closed. Run install C now? It replaces /Applications/Skilled Transcriber.app with the staged build of patches 0001 to 0012, built at 10:55, after the last patch was saved. To undo: the installer first copies the current app to the transcriber-fork backups folder and backs up config.json, then prints the exact 'To undo:' command, which I save in install-C.txt. Please keep Skilled Transcriber closed until I say it is done.
 ```
 
 Options:
@@ -2866,7 +2866,7 @@ Start now, in parallel (Recommended)
 
 Question:
 ```text
-Pushing the 7 verified speaker commits creates a new branch worktrees/001-speaker-identification on the public Transcriber remote, which so far has only main. The main tree also holds phase 023's playbook files, half-landed by a session that is still running and not yet checked (fork README, USER-GUIDE, history, the checker and the playbook folder). What should this commit and push include?
+Pushing the 7 verified speaker commits creates a new branch worktrees/001-speaker-identification on the public Skilled Transcriber remote, which so far has only main. The main tree also holds phase 023's playbook files, half-landed by a session that is still running and not yet checked (fork README, USER-GUIDE, history, the checker and the playbook folder). What should this commit and push include?
 ```
 
 Options:
@@ -2924,7 +2924,7 @@ benchmark/reports/, by hand (Recommended)
 
 Question:
 ```text
-The fork build has no App Intents metadata, so Transcriber's Shortcuts actions don't exist on your install (scenario MUE-228 says SKIP). Look at that in a later phase?
+The fork build has no App Intents metadata, so Skilled Transcriber's Shortcuts actions don't exist on your install (scenario MUE-228 says SKIP). Look at that in a later phase?
 ```
 
 Options:

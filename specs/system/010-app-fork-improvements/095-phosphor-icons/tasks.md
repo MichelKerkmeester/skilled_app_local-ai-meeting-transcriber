@@ -52,7 +52,7 @@ contextType: "implementation"
 - [x] T007 Rewrote `generate_icons.py` for filled outlines, smooth cubic and quadratic segments and strict view box and name checks, regenerated `ai-icon.swift` with 200 cases and three weights
 - [x] T008 Added `AIIconImage` cached template images, the four glyph tokens and three weight roles in `TranscriberTheme`, and the three new glyph sizes in `tokens/tokens.json`
 - [x] T009 Added the Phosphor MIT licence in app resources and package licences, the About acknowledgement, the `THIRD-PARTY-NOTICES` row and both `NOTICE` files
-- [x] T010 Added `TranscriberIcon`, `TranscriberStoredIcon`, `TranscriberGlyphImage`, the `TranscriberGlyphWeight` and `TranscriberIconBadge` enums and the 255-row `transcriber-glyph-translation.swift` generated from `mapping.tsv`
+- [x] T010 Added `TranscriberIcon`, `TranscriberStoredIcon`, `TranscriberGlyphImage`, the `TranscriberGlyphWeight` and `TranscriberIconBadge` enums and the 255-row `glyph-translation.swift` generated from `mapping.tsv`
 <!-- /ANCHOR:phase-3 -->
 
 ---

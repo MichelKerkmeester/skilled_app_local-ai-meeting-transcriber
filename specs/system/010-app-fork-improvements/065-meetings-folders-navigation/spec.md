@@ -83,17 +83,17 @@ Two impulses are visible in that request: separate the folder surface from the p
 Current tree, before this decision:
 
 ```text
-$ grep -rn "groupBy\|Group by" native/transcriber-native/sources/transcriber-native-app | wc -l
+$ grep -rn "groupBy\|Group by" native/sources/native-app | wc -l
 0
 
-$ grep -n "ForEach(groups)\|TranscriberListSectionHeader" native/transcriber-native/sources/transcriber-native-app/meetings-view.swift
+$ grep -n "ForEach(groups)\|TranscriberListSectionHeader" native/sources/native-app/meetings-view.swift
 956:                        ForEach(groups) { group in
 957:                            TranscriberListSectionHeader(title: group.header)
 
-$ grep -n "meetingCountsByFolder" native/transcriber-native/sources/transcriber-native-app/sidebar-view.swift
+$ grep -n "meetingCountsByFolder" native/sources/native-app/sidebar-view.swift
 568:                                count: appState.meetingCountsByFolder[folder.id] ?? 0
 
-$ grep -n "selectedFolderID" native/transcriber-native/sources/transcriber-native-app/app-state.swift
+$ grep -n "selectedFolderID" native/sources/native-app/app-state.swift
 207:    var selectedFolderID: Int64?
 ```
 
@@ -125,8 +125,8 @@ The list has one grouping: `MeetingBrowserLogic.dayGroups` (`meetings-view.swift
 |---------|-------|----------|
 | Store | `MeetingFolder` on `appState.folders` (`app-state.swift:205`) | A tree with `parentID`; each meeting carries `folderID` (`app-state.swift:199-207`) |
 | Sidebar | `meetingsSection` (`sidebar-view.swift:441`) and its folder rows, count at `sidebar-view.swift:568` | Nested rows with counts; a row calls `showMeetingsHome(folderID:)` |
-| Counts | `appState.meetingCountsByFolder` (`transcriber-controller.swift:2073`) | A folder counts its own meetings plus all folders below it |
-| Page filter | `selectedFolderID` (`app-state.swift:207`), set by `showMeetingsHome` (`transcriber-controller.swift:6741-6748`) | The page lists that folder and its descendants |
+| Counts | `appState.meetingCountsByFolder` (`controller.swift:2073`) | A folder counts its own meetings plus all folders below it |
+| Page filter | `selectedFolderID` (`app-state.swift:207`), set by `showMeetingsHome` (`controller.swift:6741-6748`) | The page lists that folder and its descendants |
 | Scope chip | `scopeMenu` (`meetings-view.swift:872-900`) | Repeats All meetings and every folder path |
 | Row accessory | `MeetingsListLogic.accessories` and `folderPath` (`meetings-list-layout.swift:86-160`) | Shows the path only outside the browsed folder |
 | Move flow | `folderSections` (`meetings-view.swift:1209-1230`) | Unfiled, every folder path and New folder |
@@ -236,7 +236,7 @@ Meeting folders
 ## 7. NON-FUNCTIONAL REQUIREMENTS
 
 ### Performance
-- Grouping one page of meetings is one pass over the loaded rows, with no extra database read. The row set already comes from `recentMeetings` (`transcriber-controller.swift:2065`).
+- Grouping one page of meetings is one pass over the loaded rows, with no extra database read. The row set already comes from `recentMeetings` (`controller.swift:2065`).
 - Section headers draw with the existing `TranscriberListSectionHeader`; no new measure pass is added to each row.
 
 ### Security

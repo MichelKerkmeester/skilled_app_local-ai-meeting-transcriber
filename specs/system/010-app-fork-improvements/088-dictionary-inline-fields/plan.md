@@ -23,7 +23,7 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI on macOS 14.2 and later, Swift Testing |
-| **Files** | `transcriber-core/dictionary-browser.swift`, new `transcriber-inline-table-layout.swift` and `transcriber-inline-table.swift`, `dictionary-list-layout.swift`, `dictionary-view.swift`, `transcriber-control-styles.swift`, tests, renders, design system, catalog, playbook, changelog and README |
+| **Files** | `transcriber-core/dictionary-browser.swift`, new `inline-table-layout.swift` and `transcriber-inline-table.swift`, `dictionary-list-layout.swift`, `dictionary-view.swift`, `control-styles.swift`, tests, renders, design system, catalog, playbook, changelog and README |
 | **Storage** | None. Cells save through the existing `updateCustomWord` path |
 | **Testing** | New `DictionaryTableTests` and `TranscriberInlineTableTests` in `scripts/fork.sh` `TEST_FILTERS`, updated Dictionary browser and layout suites, `ScreenshotReferenceRenderTests` fixture renders |
 | **Workers** | None. The session wrote and reviewed everything itself |
@@ -61,7 +61,7 @@ The sort becomes a key and a direction so every column can sort, while the four 
 | Table rules | `TranscriberInlineTableLayout`, `TranscriberInlineTableFocus`, `TranscriberInlineEdit` | Pure and tested, no SwiftUI |
 | Table views | `TranscriberInlineTextCell`, `TranscriberTableHeader`, `TranscriberTableSortChip`, `TranscriberInlineMeter`, `transcriberInlineCell` | Theme roles and `rem` only |
 | Page | `DictionaryView` with `DictionaryTableRow`, `DictionaryMatchCell`, `DictionaryTagsCell` | Focus moves commit, Escape reverts, filters stay |
-| Design system | `README.md`, `transcriber-design-system.html`, `styles/mapping.md` | Editable Table entry with tokens, states and usage |
+| Design system | `README.md`, `design-system.html`, `styles/mapping.md` | Editable Table entry with tokens, states and usage |
 <!-- /ANCHOR:architecture -->
 
 ---

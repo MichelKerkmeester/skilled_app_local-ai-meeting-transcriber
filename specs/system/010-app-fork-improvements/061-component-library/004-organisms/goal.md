@@ -55,7 +55,7 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] The card look-alike rule reports zero main-window sites for raised fill plus `strokeBorder` in a large rounded rectangle, and card radius literals in main-window views reach zero.
-- [x] `rg -n MeetingPlayButtonStyle transcriber-app/native/transcriber-native/sources/transcriber-native-app` prints nothing.
+- [x] `rg -n MeetingPlayButtonStyle transcriber-app/native/sources/native-app` prints nothing.
 - [x] `ActivityActionPanelOverlay` is gone or is a thin use of the panel API, and no screen wraps or re-implements the action panel.
 - [x] At least the meetings, dictations and people screens use `TranscriberListScreen`.
 - [x] Each organism has a gallery in the render sheet and a doc page, `swift test` exits 0, and the screenshot diff is reviewed and approved.

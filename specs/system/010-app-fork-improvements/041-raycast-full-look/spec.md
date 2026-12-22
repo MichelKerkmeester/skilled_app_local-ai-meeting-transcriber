@@ -1,12 +1,12 @@
 ---
 title: "Feature Specification: Phase 41: raycast-full-look"
-description: "Makes transcriber's one Dark appearance read as Raycast: a neutral Mist accent with no chromatic control, the six accent presets removed with a config migration, coral and a rationed status set for meaning only, Inter on the Raycast type scale, a pinned sidebar column, and a layout proposal for the next step."
+description: "Makes Skilled Transcriber's one Dark appearance read as Raycast: a neutral Mist accent with no chromatic control, the six accent presets removed with a config migration, coral and a rationed status set for meaning only, Inter on the Raycast type scale, a pinned sidebar column, and a layout proposal for the next step."
 trigger_phrases:
   - "raycast full look"
   - "phase 41 raycast"
   - "neutral accent"
   - "remove accent presets"
-  - "transcriber inter font"
+  - "Skilled Transcriber inter font"
 importance_tier: "normal"
 contextType: "general"
 ---
@@ -38,7 +38,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the accent, semantic colors, type and the sidebar column of the native app; the accent presets, their setting and config key; the tests that pin them; the Raycast `DESIGN.md` extension, the mapping ledger, the design reference page and rules; the catalog, playbook, fork records and history; the Dark screenshot set; and a layout proposal that is written, not built. Nothing is committed on main, pushed or installed, and Transcriber is not quit or launched.
+**Scope Boundary**: the accent, semantic colors, type and the sidebar column of the native app; the accent presets, their setting and config key; the tests that pin them; the Raycast `DESIGN.md` extension, the mapping ledger, the design reference page and rules; the catalog, playbook, fork records and history; the Dark screenshot set; and a layout proposal that is written, not built. Nothing is committed on main, pushed or installed, and Skilled Transcriber is not quit or launched.
 
 **Dependencies**:
 - Main at `250fa18`, the Dark-only change the operator installed and looked at.
@@ -79,7 +79,7 @@ At `250fa18` the Default accent is `#63A1FF`, the join button `#33B887`, text is
 ### In Scope
 - The accent becomes Raycast's Mist `#E6E6E6` with Iron `#454647` labels; switches that are on are Ash `#9C9C9D`; join, Donate and every plain control lose their hue.
 - Remove the six accent presets, the Accent color row and the `recording_color_hex` key; an old config loads and saves back without it.
-- Coral `#FF6363` for recording, live and destructive; amber `#FFC531`, Success Green `#59D499` and Info Blue `#56C2FF` for status only, recorded as a marked Transcriber extension of `DESIGN.md` and in the `mapping.md` color ledger.
+- Coral `#FF6363` for recording, live and destructive; amber `#FFC531`, Success Green `#59D499` and Info Blue `#56C2FF` for status only, recorded as a marked Skilled Transcriber extension of `DESIGN.md` and in the `mapping.md` color ledger.
 - Inter 4.1 bundled in place of Nunito Sans, with tabular figures, on the Raycast sizes and weights, never heavier than 600.
 - The sidebar clipping: find the cause and fix it with a test.
 - `layout-proposal.md`: per screen what changes, why, effort, risk, questions, and an order.
@@ -92,9 +92,9 @@ At `250fa18` the Default accent is `#63A1FF`, the join button `#33B887`, text is
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `transcriber-theme.swift`, `transcriber-accent-palette.swift`, `recording-indicator-palette.swift` | Modify | Neutral accent, status colors, coral live state, Inter fonts capped at semibold |
+| `theme.swift`, `accent-palette.swift`, `recording-indicator-palette.swift` | Modify | Neutral accent, status colors, coral live state, Inter fonts capped at semibold |
 | `app-fonts.swift`, `resources/fonts/` | Modify / Create / Delete | Six Inter faces replace seven Nunito Sans faces |
-| `models.swift`, `transcriber-settings-options.swift`, `transcriber-settings-definitions.swift`, `transcriber-controller.swift`, `settings-view.swift` | Modify | Presets, setting, key and picker removed |
+| `models.swift`, `settings-options.swift`, `settings-definitions.swift`, `controller.swift`, `settings-view.swift` | Modify | Presets, setting, key and picker removed |
 | `dashboard-root-view.swift` | Modify | Sidebar column pinned to its leading edge behind a hairline |
 | About 15 views and controllers | Modify | Raw system hues replaced by ledger roles; the green success button kind removed |
 | Tests: one new suite and eight edited files | Create / Modify | Migration, removed setting, neutral roles, role map, type, sidebar edge |
@@ -120,7 +120,7 @@ At `250fa18` the Default accent is `#63A1FF`, the join button `#33B887`, text is
 | ID | Requirement |
 |----|-------------|
 | REQ-005 | Inter is bundled and used for all theme text at Raycast sizes and weights |
-| REQ-006 | Every added color is recorded in a Transcriber extension section of `DESIGN.md` and in `mapping.md` with its role |
+| REQ-006 | Every added color is recorded in a Skilled Transcriber extension section of `DESIGN.md` and in `mapping.md` with its role |
 | REQ-007 | The sidebar clipping has a found cause, a fix and a test, or a plain statement of what was tried |
 | REQ-008 | `layout-proposal.md` covers each screen with change, reason, effort, risk, questions and an order |
 | REQ-009 | The Dark screenshot set is redrawn and reviewed; catalog, playbook, fork records and history follow; the checkers hold the baseline |

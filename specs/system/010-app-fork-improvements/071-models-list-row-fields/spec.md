@@ -47,8 +47,8 @@ It does **not** change the model catalog, the download engine, the model store, 
 **Dependencies**:
 
 - `056-raycast-models-list`, whose row order and status chip this packet restates.
-- `TranscriberSettingControl(controller:id:)` for `bodhan_language`, `cohere_language` and `qwen_language` (`transcriber-settings-definitions.swift:590`), and the Bodhan precision picker that selects a variant (`models-view.swift:1863-1879`).
-- `TranscriberListMetrics.rowHeight` at 36 points (`transcriber-list-components.swift:159`), which the chips must respect or change deliberately.
+- `TranscriberSettingControl(controller:id:)` for `bodhan_language`, `cohere_language` and `qwen_language` (`settings-definitions.swift:590`), and the Bodhan precision picker that selects a variant (`models-view.swift:1863-1879`).
+- `TranscriberListMetrics.rowHeight` at 36 points (`list-components.swift:159`), which the chips must respect or change deliberately.
 - `scripts/fork.sh` `TEST_FILTERS` for the suite this packet extends.
 <!-- /ANCHOR:phase-context -->
 
@@ -102,22 +102,22 @@ the two detail pane defects in the same pass, because they are the same control 
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 
-Read on 2026-12-14 from `transcriber-app/native/transcriber-native`, planning only, no app run:
+Read on 2026-12-14 from `transcriber-app/native`, planning only, no app run:
 
 ```text
-$ grep -n "static let rowHeight" sources/transcriber-native-app/transcriber-list-components.swift
+$ grep -n "static let rowHeight" sources/native-app/list-components.swift
 159:    static let rowHeight: CGFloat = 36
 
-$ grep -n "ModelsStatusChip(status\|Text(entry.title)\|Text(entry.size)" sources/transcriber-native-app/models-list-layout.swift
+$ grep -n "ModelsStatusChip(status\|Text(entry.title)\|Text(entry.size)" sources/native-app/models-list-layout.swift
 334:            Text(entry.title)
 345:                Text(entry.size)
 353:            ModelsStatusChip(status: entry.status)
 
-$ grep -n "Text(\"Precision\")\|frame(width: rem(100))" sources/transcriber-native-app/models-view.swift
+$ grep -n "Text(\"Precision\")\|frame(width: rem(100))" sources/native-app/models-view.swift
 1864:                        Text("Precision")
 1877:                        .frame(width: rem(100))
 
-$ grep -n "let title: String\|let size: String\|var status" sources/transcriber-native-app/models-list-layout.swift
+$ grep -n "let title: String\|let size: String\|var status" sources/native-app/models-list-layout.swift
 103:    let title: String
 104:    let size: String
 107:    var status: ModelsListStatus

@@ -50,7 +50,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Components and views
 
-- [x] T007 `TranscriberTileGrid`, `TranscriberTileGridCell` and `TranscriberTileGridLayout` in `transcriber-tile-grid.swift`. `TranscriberSlider` in `transcriber-slider.swift`. `TranscriberSortChip` in `transcriber-sort-chip.swift`
+- [x] T007 `TranscriberTileGrid`, `TranscriberTileGridCell` and `TranscriberTileGridLayout` in `tile-grid.swift`. `TranscriberSlider` in `slider.swift`. `TranscriberSortChip` in `sort-chip.swift`
 - [x] T008 `TranscriberSegmentedSwitch` gains an icon-only segment through `accessibilityTitle`. The key monitor gains `onTypeSelect`
 - [x] T009 `FolderTile`, `FolderTileLabel`, `FolderTileMeta`, `MeetingThumbnail`, `FolderSummaryDetail`, `FolderBrowserLocationRow`, `FolderBrowserCrumbLabel`, `FolderBrowserPathBar`, `FolderBrowserTodayLine`, `FolderBrowserListRowView`, `FolderBrowserColumnRow` and `FolderBrowserColumnView` in `meetings-folder-browser.swift`
 - [x] T010 `MeetingsView` branches to `folderBrowserPage` when grouped by Folder: search row tools, Today line, location row, three views, preview pane, path bar, action panel, action bar and keys. Panel and bar wiring. Alerts

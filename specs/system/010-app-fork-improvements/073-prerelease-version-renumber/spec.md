@@ -64,7 +64,7 @@ It does **not** rewrite history. The timeline rows, the spec packets and the per
 
 > "I do not expext to ever repin from source and only take ideas / logic from upstream if they improve a feature we use or add something new we want too"
 
-Upstream Transcriber is no longer tracked as a source to repin or merge; it is a reference for ideas only. Constraints that existed only to keep repins working are gone. The app changelog decision therefore leans to its own `0.1.0.0` line with the upstream base noted once in the app changelog README, not in every entry. The bundle version question is left open, with the recommendation updated below. The repin tooling itself is retired in `076-retire-upstream-repin`.
+The upstream project is no longer tracked as a source to repin or merge; it is a reference for ideas only. Constraints that existed only to keep repins working are gone. The app changelog decision therefore leans to its own `0.1.0.0` line with the upstream base noted once in the app changelog README, not in every entry. The bundle version question is left open, with the recommendation updated below. The repin tooling itself is retired in `076-retire-upstream-repin`.
 
 ### New Operator Decisions (verbatim, 2026-12-14)
 
@@ -141,7 +141,7 @@ Two facts follow. There are no tags, so no tag has to move. The first four entri
 - Rewriting a timeline row, a spec packet or a frontmatter edition of another document.
 - Any change to an app source file, a test, a build, a bundle or an install, except the bundle version value and its readers that Q2 may select.
 - Any commit, tag or push before the operator's go-ahead.
-- Any read of `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Transcriber`.
+- Any read of `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber`.
 
 ---
 
@@ -242,10 +242,10 @@ This is cheaper and keeps the base visible in the app file name. The cost is tha
 | `app/scripts/build_native_app.sh` | 26 | `DEFAULT_APP_VERSION="0.8.6"`, the source of the value |
 | `app/scripts/build_native_app.sh` | 384, 386, 485, 486 | Writes `CFBundleVersion` and `CFBundleShortVersionString` into both plists |
 | `app/scripts/build_native_app.sh` | 28, 29 | `APP_BUNDLE_VERSION` and `APP_SHORT_VERSION` derive from it, and `TRANSCRIBER_BUILD_VERSION` overrides it |
-| `app/transcriber-native/sources/transcriber-native-app/about-view.swift` | 19 | The About window's `v` value |
-| `app/transcriber-native/sources/transcriber-native-app/app-identity.swift` | 20 | `marketingVersion`, with the 0.0.0 fallback |
-| `app/transcriber-native/sources/transcriber-native-app/diagnostic-incident.swift` | 96, 97 | The version and build in a diagnostic report |
-| `app/transcriber-native/sources/transcriber-native-app/transcriber-icloud-sync-engine.swift` | 259, 260 | The version recorded for sync |
+| `app/native/sources/native-app/about-view.swift` | 19 | The About window's `v` value |
+| `app/native/sources/native-app/app-identity.swift` | 20 | `marketingVersion`, with the 0.0.0 fallback |
+| `app/native/sources/native-app/diagnostic-incident.swift` | 96, 97 | The version and build in a diagnostic report |
+| `app/native/sources/native-app/icloud-sync-engine.swift` | 259, 260 | The version recorded for sync |
 | `scripts/fork.sh` | 468 | The `installed` line in `status` |
 | `scripts/status.sh` | 48 | The status check's app line |
 | `app/scripts/create_dmg.sh` | 29 | The DMG name |
@@ -389,7 +389,7 @@ Each question took its proposed default under the overnight directive, 2026-12-1
 | ID | Answer | Decision text |
 |----|--------|---------------|
 | Q1 | Option (a): the app changelog starts its own 0.1.0.0 line under Skilled Transcriber, with upstream v0.8.6 noted once in `app/changelog/README.md` and not per entry | default taken under the overnight directive, 2026-12-16 |
-| Q2 | Yes: the bundle version moves with the app line, to 0.1.1.0 as Q7 extends it, and its readers follow. The bundle ID `com.transcriber.app` stays | default taken under the overnight directive, 2026-12-16 |
+| Q2 | Yes: the bundle version moves with the app line, to 0.1.1.0 as Q7 extends it, and its readers follow. The bundle ID `com.skilled.transcriber` stays | default taken under the overnight directive, 2026-12-16 |
 | Q3 | Preserve: no entry gains a date line and no in-file date moves | default taken under the overnight directive, 2026-12-16 |
 | Q4 | Yes: 0.1.0.0 is accepted over the sk-doc default of v1.0.0.0 as the operator's pre-release choice, recorded in the history line | default taken under the overnight directive, 2026-12-16 |
 | Q5 | The per-document `version:` fields stay at 1.x; only `SKILL.md` and the changelog move | default taken under the overnight directive, 2026-12-16 |
@@ -403,5 +403,5 @@ Each question took its proposed default under the overnight directive, 2026-12-1
 <!-- ANCHOR:context -->
 ## 8. CONTEXT
 
-No screenshot or library sample sits in this packet. Every fact above comes from a path, a line and a command in this repository, or from a file under `.skilled/skills/sk-doc/`. The packet reads nothing under `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Transcriber`.
+No screenshot or library sample sits in this packet. Every fact above comes from a path, a line and a command in this repository, or from a file under `.skilled/skills/sk-doc/`. The packet reads nothing under `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber`.
 <!-- /ANCHOR:context -->

@@ -1,9 +1,9 @@
 ---
-title: "Feature Specification: Speaker Identification for the Transcriber Fork"
-description: "Automatic person identification for the forked Transcriber app: stored voiceprints linked to existing people, names for recorded meetings resolved at read time on every surface, a review pass over older meetings, a People page, and provisional names during a meeting."
+title: "Feature Specification: Speaker Identification for the Skilled Transcriber Fork"
+description: "Automatic person identification for the forked Skilled Transcriber app: stored voiceprints linked to existing people, names for recorded meetings resolved at read time on every surface, a review pass over older meetings, a People page, and provisional names during a meeting."
 trigger_phrases:
   - "speaker identification phase parent spec"
-  - "transcriber speaker identification"
+  - "Skilled Transcriber speaker identification"
   - "voiceprint people page live names"
 importance_tier: "important"
 contextType: "implementation"
@@ -48,7 +48,7 @@ _memory:
     - What needs done: the high-level outcome the phases work toward
 -->
 
-# Feature Specification: Speaker Identification for the Transcriber Fork
+# Feature Specification: Speaker Identification for the Skilled Transcriber Fork
 
 <!-- ANCHOR:metadata -->
 ## 1. METADATA
@@ -73,7 +73,7 @@ _memory:
 ## 2. PROBLEM & PURPOSE
 
 ### Problem Statement
-Transcriber separates speakers in a meeting but does not know who they are. The other side of a call reads `Speaker 1`, `Speaker 2`, and the operator names them by hand in every meeting. The app computes a voice embedding for each speaker during diarization and throws it away (`meeting-recording-transcriber.swift:227`), so nothing remembers a voice from one meeting to the next. During a meeting every remote line reads `Others`.
+Skilled Transcriber separates speakers in a meeting but does not know who they are. The other side of a call reads `Speaker 1`, `Speaker 2`, and the operator names them by hand in every meeting. The app computes a voice embedding for each speaker during diarization and throws it away (`meeting-recording-transcriber.swift:227`), so nothing remembers a voice from one meeting to the next. During a meeting every remote line reads `Others`.
 
 ### Purpose
 The fork recognises people the operator has named before. It names them after a meeting, applying a name on its own above the automatic floor and suggesting it below. It shows those names wherever the transcript is read, offers the same for older meetings with a kept recording, manages people and their voice samples on one page, and shows a provisional name while a meeting runs.
@@ -105,30 +105,30 @@ The fork recognises people the operator has named before. It names them after a 
 - Any upstream release or FluidAudio upgrade
 
 ### Files to Change
-Per-phase detail and the hunk list per file live in each child's `plan.md`. `S` is `transcriber-app/native/transcriber-native/sources`, `T` is `transcriber-app/native/transcriber-native/tests/transcriber-tests`.
+Per-phase detail and the hunk list per file live in each child's `plan.md`. `S` is `transcriber-app/native/sources`, `T` is `transcriber-app/native/tests/transcriber-tests`.
 
 | File Path | Change Type | Phase | Description |
 |-----------|-------------|-------|-------------|
 | `S/transcriber-core/speaker-voiceprint-matcher.swift` | Create | 1 | Pure matcher |
 | `S/transcriber-core/speaker-identity-store.swift` | Create | 1, 2 | Store extension for the speaker tables. Phase 1 built four, round 4 adds the fifth, `meeting_speaker_dropped_names`, round 5 adds the sixth, `meeting_people_merge_dropped_names` |
 | `S/transcriber-core/dictation-store.swift` | Modify | 1 | Migration call, meeting delete, clear, merge, undo |
-| `S/transcriber-native-app/speaker-print-accumulator.swift` | Create | 1 | Centroids per speaker across windows |
-| `S/transcriber-native-app/meeting-recording-transcriber.swift` | Modify | 1 | Session feeds the accumulator before dropping embeddings |
-| `S/transcriber-native-app/speaker-identity-capture.swift` | Create | 1 | Persist prints and suggestions after a meeting or an import |
-| `S/transcriber-native-app/transcription-runtime.swift` | Modify | 1, 3 | Diarize with prints. Embed a chunk |
-| `S/transcriber-native-app/transcript-formatter.swift` | Modify | 1 | Label map readable by the capture |
-| `S/transcriber-native-app/meeting-session.swift` | Modify | 1, 3 | Prints at stop. Live chunk embedding |
-| `S/transcriber-native-app/audio-file-import-controller.swift` | Modify | 1 | Prints for imports |
-| `S/transcriber-native-app/transcriber-controller.swift` | Modify | 1, 2, 3 | Wiring, names for regenerated summaries and automatic export |
-| `S/transcriber-native-app/models.swift`, `transcriber-settings-definitions.swift`, `settings-view.swift` | Modify | 1 | Thresholds and three switches |
+| `S/native-app/speaker-print-accumulator.swift` | Create | 1 | Centroids per speaker across windows |
+| `S/native-app/meeting-recording-transcriber.swift` | Modify | 1 | Session feeds the accumulator before dropping embeddings |
+| `S/native-app/speaker-identity-capture.swift` | Create | 1 | Persist prints and suggestions after a meeting or an import |
+| `S/native-app/transcription-runtime.swift` | Modify | 1, 3 | Diarize with prints. Embed a chunk |
+| `S/native-app/transcript-formatter.swift` | Modify | 1 | Label map readable by the capture |
+| `S/native-app/meeting-session.swift` | Modify | 1, 3 | Prints at stop. Live chunk embedding |
+| `S/native-app/audio-file-import-controller.swift` | Modify | 1 | Prints for imports |
+| `S/native-app/controller.swift` | Modify | 1, 2, 3 | Wiring, names for regenerated summaries and automatic export |
+| `S/native-app/models.swift`, `settings-definitions.swift`, `settings-view.swift` | Modify | 1 | Thresholds and three switches |
 | `S/transcriber-core/speaker-name-layer.swift` and eleven more new files | Create | 2 | Name layer, summary input, assignment, backfill, sample player, calibration, People views |
-| `S/transcriber-native-app/speaker-resume-labels.swift` | Create | 2 | Resume rule for a new session's labels that collide with an earlier session, applied before the two transcripts are joined (ADR-009) |
-| `S/transcriber-native-app/meeting-detail-view.swift` | Modify | 2 | Names through the layer, "who is this", suggestion chips, names passed to export |
-| `S/transcriber-native-app/meeting-exporter.swift`, `meeting-markdown-auto-exporter.swift` | Modify | 2 | Export resolves the transcript through the layer |
-| `S/transcriber-cli/transcriber-cli.swift` | Modify | 2 | `meetings get` and `meetings update-notes` resolve the transcript through the layer |
-| `S/transcriber-native-app/app-state.swift`, `sidebar-order.swift`, `sidebar-view.swift`, `dashboard-root-view.swift`, `feature-tour.swift`, `feature-tour-view.swift` | Modify | 2 | People tab |
-| `S/transcriber-core/live-speaker-grouper.swift`, `system-chunk-purity.swift`, `S/transcriber-native-app/live-speaker-naming.swift` | Create | 3 | Live grouping and naming |
-| `S/transcriber-native-app/live-transcript-view.swift` | Modify | 3 | Provisional names |
+| `S/native-app/speaker-resume-labels.swift` | Create | 2 | Resume rule for a new session's labels that collide with an earlier session, applied before the two transcripts are joined (ADR-009) |
+| `S/native-app/meeting-detail-view.swift` | Modify | 2 | Names through the layer, "who is this", suggestion chips, names passed to export |
+| `S/native-app/meeting-exporter.swift`, `meeting-markdown-auto-exporter.swift` | Modify | 2 | Export resolves the transcript through the layer |
+| `S/transcriber-cli/cli.swift` | Modify | 2 | `meetings get` and `meetings update-notes` resolve the transcript through the layer |
+| `S/native-app/app-state.swift`, `sidebar-order.swift`, `sidebar-view.swift`, `dashboard-root-view.swift`, `feature-tour.swift`, `feature-tour-view.swift` | Modify | 2 | People tab |
+| `S/transcriber-core/live-speaker-grouper.swift`, `system-chunk-purity.swift`, `S/native-app/live-speaker-naming.swift` | Create | 3 | Live grouping and naming |
+| `S/native-app/live-transcript-view.swift` | Modify | 3 | Provisional names |
 | `T/` one new test file per new source file | Create | 1, 2, 3 | Synthetic fixtures only |
 | `transcriber-app/database-schema.md` | Modify | 1, 2 | The speaker tables. Slice 1B wrote the first four, round 4 adds the fifth, round 5 adds the sixth |
 | `scripts/fork.sh`, `transcriber-app/fork/README.md`, `features.tsv`, `markers.json` | Modify | 1, 2, 3 | Test filters, feature rows, markers. Orchestrator only |
@@ -217,7 +217,7 @@ Per-phase detail and the hunk list per file live in each child's `plan.md`. `S` 
 - Q45. Where does the undo of the last older meetings review live once the sheet closes? Taken as recommended in the round 8 fix pass (operator's answer to Q44 left the design open): the People page, under "Review older meetings", as the row "Undo last review". The report and decisions of the newest finished review are kept in memory per database, so a quit ends the undo and a newer finished review replaces the entry. Recorded as ADR-010
 - Q46. Which round 8 findings stay unchanged? Taken as recommended in the round 8 fix pass: the participants handler keeps reloading on every meeting's change (a person's name is one shared row, so a rename in another meeting must reach this one), the dead `displayedExcerpt` and its five tests stay so no test name is retired, the re-transcription save order and the no-usable-print `keepRows` case stay (outside the reviewed range, round 3 chose the order on purpose), and the CI shard script still does not list the fork's suites (the fork's gate is `scripts/fork.sh`)
 - Q47. The P1 of the round 8 review did not reproduce. Taken as recommended: a hosted test posts the notification from a detached task and the probe in both handlers reported the main thread on the unfixed code, so SwiftUI already delivers `onReceive` on the main thread. The `.receive(on: DispatchQueue.main)` hop stays, with the hosted tests and a control test that proves the post itself is off the main thread
-- Q48. Commit the round 8 fix pass after a gate that failed under load? Answered 2026-12-09: "Quiet gate first (Recommended)". The verifying session rebuilt the 8 patches on 54dd684 with 0 differing files, the checkers printed `violations=0`, tool tests 318 OK, the build printed its `ok` line and all 1494 baseline names were present. Its first gate failed one test (the sources list refresh timeout, at its first wait, load average 10 to 14). Transcriber was idle at 0.0% CPU, so it was quit, the gate passed with 1388 tests in 110 suites in 31.6 s, and Transcriber was reopened. The 8 commits landed as 537a404 to ff66b23 and were pushed to `origin/main`
+- Q48. Commit the round 8 fix pass after a gate that failed under load? Answered 2026-12-09: "Quiet gate first (Recommended)". The verifying session rebuilt the 8 patches on 54dd684 with 0 differing files, the checkers printed `violations=0`, tool tests 318 OK, the build printed its `ok` line and all 1494 baseline names were present. Its first gate failed one test (the sources list refresh timeout, at its first wait, load average 10 to 14). Skilled Transcriber was idle at 0.0% CPU, so it was quit, the gate passed with 1388 tests in 110 suites in 31.6 s, and Skilled Transcriber was reopened. The 8 commits landed as 537a404 to ff66b23 and were pushed to `origin/main`
 - Q49. Round 9 request, 2026-12-09: "set dedicated opus high on live people recognition, assigning and management page. He can use deepseek flash max agents as need and run review, test, remedia, research, improve loop on it that allows convergence when perfected". Built as a review, triage, research, remediate and test loop over the three surfaces, which stops after two clean iterations in a row or after iteration 6. Evidence lives in `scratch/round9/`
 - Q50. How does the People page follow a name change made elsewhere? Taken as recommended in round 9: only while the page's view task runs, through one loop that folds a burst of changes into one re-read, and an awaited read keeps its result unless a newer read already landed. The first version listened from the model's `init`, and the whole gate then failed 32 expectations, because every model in the test process re-read on every other test's change
 - Q51. The G5 `vibe` lineage of iteration 2 wrote its iteration row after its stop row, and the review runner marked it untrusted. Use its findings? Taken as recommended in round 9: its findings registry was still triaged like every other, since each finding is rechecked against the code before it counts

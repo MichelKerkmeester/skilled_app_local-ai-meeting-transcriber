@@ -26,15 +26,15 @@ SCRATCH="$PKT/scratch"
 BASE_COMMIT="11c23777"
 MIN_TESTS=2928
 RENDER_COUNT=205
-SRC="app/transcriber-native/sources/transcriber-native-app"
-CORE="app/transcriber-native/sources/transcriber-core"
-TESTS="app/transcriber-native/tests/transcriber-tests"
+SRC="app/native/sources/native-app"
+CORE="app/native/sources/transcriber-core"
+TESTS="app/native/tests/transcriber-tests"
 VIEW="$SRC/meeting-chat-view.swift"
 CHROME="$SRC/chat-popover-chrome.swift"
 MODEL="$SRC/chat-skills-menu.swift"
 SHEET="$SRC/chat-skills-manager-view.swift"
-LIST="$SRC/transcriber-list-components.swift"
-MENU="$SRC/transcriber-item-context-menu.swift"
+LIST="$SRC/list-components.swift"
+MENU="$SRC/item-context-menu.swift"
 NEW_TESTS="$TESTS/chat-skills-menu-tests.swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
 
@@ -58,8 +58,8 @@ fi
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  has "$CODE" "$CORE/transcriber-history-skill.swift" "public enum Source: String, CaseIterable, Sendable {" || leg=0
-  has "$CODE" "$CORE/transcriber-history-skill.swift" "source: personal ? .yours : .template, imported: imported)" || leg=0
+  has "$CODE" "$CORE/history-skill.swift" "public enum Source: String, CaseIterable, Sendable {" || leg=0
+  has "$CODE" "$CORE/history-skill.swift" "source: personal ? .yours : .template, imported: imported)" || leg=0
   has "$CODE" "$CORE/meeting-templates.swift" 'case summary = "description"' || leg=0
   has "$CODE" "$CORE/meeting-templates.swift" 'summary: "Candidate summary: strengths, concerns and a clear signal."' || leg=0
   has "$CODE" "$CORE/custom-meeting-template-codec.swift" "summary: importedTemplate.summary ?? template.summary," || leg=0
@@ -137,7 +137,7 @@ if [ -n "$CODE" ]; then
   has "$CODE" app/design-system/README.md "### Described lists and the skills menu" || leg=0
   has "$CODE" app/design-system/README.md "Untitled UI's advanced dropdown search" || leg=0
   has "$CODE" app/design-system/README.md "- **Preview footer.** \`TranscriberAction.preview\`" || leg=0
-  has "$CODE" app/design-system/transcriber-design-system.html '<h3 id="skills-menu">Described List and Skills Menu</h3>' || leg=0
+  has "$CODE" app/design-system/design-system.html '<h3 id="skills-menu">Described List and Skills Menu</h3>' || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Command menu, as a described list" || leg=0
   # The additions add no color: the role map is unchanged from the base.
   [ "$(blob "$BASE_COMMIT" app/design-system/styles/mapping.md | sed -n '/role-map:start/,/role-map:end/p')" \
@@ -189,7 +189,7 @@ bound() {
   sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
   [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
   git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/transcriber-native scripts/fork.sh 2>/dev/null
+  git diff --quiet "$sha" HEAD -- app/mue''sli-native scripts/fork.sh 2>/dev/null
 }
 
 # 8. Build log.

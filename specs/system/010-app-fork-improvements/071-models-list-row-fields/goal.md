@@ -48,7 +48,7 @@ Frozen choices. Changing one is an amendment.
 | D2 | No one-way decision held: no history rewrite or new public repo, bundle ID change, repo or folder rename, or user-data deletion; these stop parent graph loop for operator |
 | D3 | Scope is `ModelsListRow`, its status chip, entry feeding it, pure `ModelsRowChipResolver`, row menu controls, detail pane Precision label and Download button, tests, three renders, catalog, playbook, changelog. Chips use existing setters, add no setting; catalog, download engine, store, grouping, search and Settings unchanged |
 | D4 | `context/` screenshots are local-only, never copied into app docs, tests, fixtures, screenshot sets or public repo. Renders use invented fixtures and synthetic `CFFIXED_USER_HOME`, never real meetings, people, titles, emails or model data |
-| D5 | This packet runs in 010 parent's `/deep:loop` graph loop. Upstream Transcriber is never repinned; no repin decision carried |
+| D5 | This packet runs in 010 parent's `/deep:loop` graph loop. The upstream project is never repinned; no repin decision carried |
 
 <!-- /ANCHOR:directive -->
 
