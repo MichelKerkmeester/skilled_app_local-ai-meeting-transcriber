@@ -3,7 +3,7 @@
 # build: joined, tested, committed, validated and judged by a reviewer. Only the criteria that
 #        criteria.json lists for the phase may be open, and they are printed.
 # Without build: the same, and the phase is Complete with the accepting answer of the operator and every criterion Met.
-# 144 is packet 144-resizable-panels, which phase 016 waits for.
+# The resizable panels stand beside this folder and not in it, because one page here needs them first.
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 repo="$(git -C "$here" rev-parse --show-toplevel)"
