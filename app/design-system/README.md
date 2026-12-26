@@ -68,7 +68,7 @@ never per-render I/O.
 | Body / settings label | 14 regular |
 | Callout | 13 regular |
 | Helper / warning | 12 regular / medium |
-| Settings group heading | 12 semibold |
+| Settings group heading | Pane title in cards and 12 semibold in the form |
 | Metadata / keyboard hint | 11 medium |
 
 Keep the feel quiet and tactile: layered surfaces, restrained borders, rounded
@@ -163,9 +163,19 @@ scaled. Use it only for page lengths:
 | `columnGap` | 16 to 24 | 3 percent |
 | `sideColumn` | 200 to 268 | 25 percent |
 | `sidePanel` | 284 to 344 | 30 percent |
+| `blockColumn` | 160 to 180 | 20 percent |
+| `exampleColumn` | 284 to 344 | 37.5 percent |
+| `dayHours` | 320 to 440 | 43 percent |
 
 `TranscriberFluidLength.columns(width:column:gap:limit:)` gives the number of
-cards in a line. A page marks its outer container with
+cards in a line. The Insights cards use the column count of their content width.
+Under a page of 900 points the cards stand in one column. From there the count is
+the fluid column rule for the content width with a column of 360 points and the
+page grid card gap, at most three. Three columns start at a content of 1112
+points. The content is the page less two page gutters and never wider than the
+wide column of 1240 points, centred, and the page bar takes the same edges.
+Daily activity takes two of three columns. A row that cannot be filled shares
+its width among its cards. A page marks its outer container with
 `transcriberPageContainer()` and its content reads `transcriberPageWidth`. Without
 a container the width is zero and every role takes its maximum, the size of the
 wide page. A page length never sizes text, controls, rows or glyphs, which keep
@@ -258,30 +268,41 @@ described in `scripts/generate_icons.py` and the icon mapping.
 
 ### Settings and copy
 
-Use `SettingsSectionHeading`, `SettingsRow` and `SettingsNote`. Standard
-controls occupy a 275pt trailing column with 20pt separation; compact switches
-keep intrinsic width. Below 540pt of content width, standard controls stack
-below labels. The section selector falls back to a menu when needed.
+Use `SettingsSectionHeading`, `SettingsRow` and `SettingsNote`. Bounded
+controls that are not menus occupy a 275pt trailing column with 20pt separation. Compact switches
+keep intrinsic width. Text fields keep the 275pt column. A menu row reserves the width of its
+card menu. Its label uses the room up to the menu. The menus of one
+settings card share one width between 160 and 240 points, fitted to the longest
+name in the card through `SettingsLayout.menuWidth`; a name longer than the
+width cuts in the middle and stands whole on hover. A row that counts only
+while a switch or choice is on stands 24 points further in under that row
+(`isIndented`), stays visible and disabled while it is off, and its name says
+which switch it depends on (`dependsOn`). Below 540pt of content width,
+standard controls stack below labels. The section selector falls back to a
+menu when needed.
 Avoid repeating headings in subtitles; retain short explanations of consequences,
 privacy and prerequisites. Put optional setup instructions in disclosures.
 Never reduce body/helper sizes to conceal overflow.
 
 Settings is a regular page of the main window with its own section navigation,
-not a separate window. Its sections are General, Dictation, Meetings, Appearance,
-Experimental, Models, Shortcuts and About, in that order. iCloud Sync lives in
-General, and Computer Use, Quill and Cotypist live in Experimental. The
-meeting-chat destination is labeled Chat and opens the separate chat window. See
-"Settings page and section navigation" below.
+not a separate window. Its sections are General, Meetings, Dictation, Models,
+Shortcuts, Notifications, Calendar, Privacy, Appearance, Experimental and
+About, in that order. iCloud Sync lives in General, permissions and history
+clears in Privacy, calendars in Calendar, Computer Use, Quill and Cotypist in
+Experimental. The meeting-chat destination is labeled Chat and opens the
+separate chat window. See "Settings page and section navigation" below.
 
 ### Settings page and section navigation
 
 Settings, Models, Shortcuts and About open as one regular page in the main window
 content area beside the sidebar, chosen from the sidebar Settings row like any
-other page. The page draws the Settings header, a full-width search header, its own
-section navigation as a side list or a header tab row, and a search over every
-setting and shortcut, and it keeps section back and forward history through
-`SettingsSectionHistory`. The parts live in `settings-page.swift` (`SettingsPageView`,
-`SettingsTab`, `SettingsSectionHistory`, `SettingsWindowSearch`) and
+other page. The page draws the Settings header, its own section navigation and
+a search over every setting and shortcut, and it keeps section back and forward
+history through `SettingsSectionHistory`. The shared section list is
+`SettingsSectionsList`; the search field stands at its top from a 1024 point
+window, and below that width the sections are one pop-up menu over the page
+with the same field above the page. The parts live in `settings-page.swift`
+(`SettingsPageView`, `SettingsTab`, `SettingsSectionHistory`, `SettingsWindowSearch`, `SettingsSectionsList`) and
 `toolbar-tabs.swift` (`TranscriberToolbarTabs`, `TranscriberToolbarTabButton`,
 `TranscriberToolbarTab`), and the visual reference is the **Settings Page and Section
 Navigation** entry in `design-system.html`. The tab list follows Untitled
@@ -326,18 +347,20 @@ or a `rem` step.
   the open section. Shortcuts gives it to the page's search when no field held it,
   and a recording the panel started keeps the caret out of every field.
 - **Search header.** A full-width row under the header on `backgroundBase`
-  behind a `listHairline`, the search field on `surfacePrimary` at
-  `cornerMedium` and `controlHeight`. The field takes the width and the edges of
-  the column under it: the form column on forms and results, and the wide column
-  less its text inset on Models and Shortcuts.
+  behind a `listHairline`. The search field wears the `search` chrome. It draws
+  the bordered well at the regular control height in the body role. The field takes the width and the edges of
+  the column under it: the form column on forms, results and Shortcuts, and the
+  wide column less its text inset on Models. In the list its face starts on the
+  plate edge of the section rows. Below the list width it starts on the page bar
+  inset with the section menu and the page title.
 - **Navigation.** `SettingsPageMetrics.usesList` picks the layout from the main
   window's width (`settingsWindowWidth`), compared in logical points so a zoom
-  step can cross it. From 1024 points the sections are a 208 point side list of
-  44 point `TranscriberListRow`s beside the open section, behind a hairline,
+  step can cross it. From 1024 points the sections are a 180 point side list of
+  32 point `TranscriberListRow`s beside the open section, behind a hairline,
   with search counts and the update dot as row accessories. Below 1024 points
-  they are one row of equal `TranscriberToolbarTabs` (`distributesWidth`) above
-  the search header, which scrolls to the open tab when the tabs no longer fit.
-  The open section, the query and the scroll position stay across the threshold.
+  they are one pop-up menu over the page above the search header. The menu and
+  the search field start on the page bar inset. The open section, the query and
+  the scroll position stay across the threshold.
 - **Open and close.** Command-comma, the app menu, the menu bar menu, the
   sidebar's Settings row and every deep link open it through one route,
   `TranscriberController.openSettings(_:anchor:source:)`. It reopens on the last tab,
@@ -345,23 +368,18 @@ or a `rem` step.
   other sidebar row leaves it and Escape never does: Escape clears a query and
   then releases the field, the shortcut recorder cancels a recording and a list
   clears its own search. Command-W closes the main window, as on every page.
-- **Tab list.** `TranscriberToolbarTabs`: an icon over an 11 point label per tab, at
-  least 68 by 46 points, 2 points apart, on `surfaceSelected` when open and
-  `backgroundHover` under the pointer at `cornerMedium`. Every label is medium,
-  so selection never shifts the width. The open tab reads `textPrimary` and the
-  rest `textSecondary`. Selection is
-  automatic: a click, Left or Right, Home or End opens the tab at once, and the
-  list wraps at its ends. While the list holds the keyboard focus, the open tab
-  draws a 2 point `accent` ring. VoiceOver reads the name, "Tab 3 of 8" and any
-  badge, with the selected trait on the open tab.
-- **Badges.** `TranscriberToolbarTab.Badge`: `.count` is an 11 point semibold number on a
-  `surfacePrimary` capsule with the tag chip's `listBorder` edge, at least as wide
-  as it is tall, just past the glyph's top corner, the hits a search found on that
-  tab. The edge keeps the capsule readable on the toolbar and on the open tab's
-  fill, which the chip fill alone nearly matches. `.dot` is a 6 point `accent` dot for something waiting, the app update on
-  About and a cleanup model update on Models, read by VoiceOver as its label. A
-  tab with no hits during a search draws in `textTertiary` and stays selectable.
-- **Search.** The field in the search header searches the settings index and
+- **Section list.** `SettingsSectionsList`: one row per section in `TranscriberListRow`
+  at the menu step with no glyph before the name,
+  the open one on the selected fill and in `textPrimary`, the rest in
+  `textSecondary`, a section with no search hit in `textTertiary` while a search
+  runs. A click opens the section at once. Below the list width the same
+  sections are one `TranscriberPopUpButton` menu over the page, showing the open
+  section and each section's hit count while searching.
+- **Badges.** A list row shows the hits a search found on its section as a small
+  count, or a `.dot` accent dot for something waiting, the app update on
+  About and a cleanup model update on Models, read by VoiceOver as its label.
+- **Search.** The field at the top of the section list, or over the page below
+  the list width, searches the settings index and
   the Shortcuts table at once. The results list matching settings with their live
   controls, each source group in one raised card (`SettingsResultGroup`), then
   matching shortcuts with the same `TranscriberKeyCap` the Shortcuts table
@@ -374,20 +392,31 @@ or a `rem` step.
   this field while the Settings page is open in the main window, so the sidebar's
   Search row shows no key there. Escape clears a query, then releases the field.
 - **Sections.** The panes are the views the main window drew before, so a setting
-  reads and applies as it did. Each pane opens with its section name at
-  `paneTitle` and draws its groups in the `formCard` style of `SettingsGroup`: the
-  form's 12 semibold `captionSemibold` heading over one `TranscriberCard` of 46 point rows, inset
-  16 points at the sides and 3 above and under them, in a centred column that stops at 784 points
-  (`SettingsPageMetrics.formWidth`). `SettingsPageLayout` draws only the form,
+  reads and applies as it did. Each pane opens with its section name in one
+  `TranscriberPageBar` over its hairline, above the scrolling cards.
+  Meetings carries its Jump to section trigger in the bar. The pane draws its
+  groups in the `formCard` style of `SettingsGroup`: the `paneTitle` heading in
+  `textPrimary` on the card edge over one `TranscriberCard` of rows at least
+  44 points high, inset 16 points at the sides and 8 above and under them, in a
+  column that stops at 784 points (`SettingsPageMetrics.formWidth`). The title and
+  the cards start on the page bar inset of 20 points at every width.
+  Groups are named after the moment a setting
+  applies: General holds "When the app starts" and "Sync and storage", Meetings
+  holds "Recording", "Before a meeting", "During a meeting", "After a meeting"
+  and "Summaries", Dictation holds "Speech recognition", "Mistral", "While you
+  speak" and "When you stop", Notifications holds "When a meeting starts",
+  Calendar holds "Upcoming meetings" and "Your calendars", and Privacy holds
+  "Permissions" and "Your history". A group may carry one `menuWidth` for its
+  menus. `SettingsPageLayout` draws only the form,
   under the page's own search when it has one, such as Models.
 - **Loading.** Until the first model availability scan lands, a pane keeps its
   title and draws `SettingsFormSkeleton` in place of its groups: for each of the
   first two groups a 10 point `surfaceSelected` heading bar at `cornerSmall` over a
-  `TranscriberCard` of 46 point rows, each holding one bar of a mixed length, on
+  `TranscriberCard` of 44 point rows, each holding one bar of a mixed length, on
   the form in cards' own insets so the rows land without a jump. The navigation
-  and the search header stay as they are. VoiceOver hears one "Loading settings"
+  and the search field stay as they are. VoiceOver hears one "Loading settings"
   label and never the bars.
-- **Sidebar.** The App group holds Chat and Terminal, which open the chat window.
+- **Sidebar.** The App group holds Chat, which opens the chat window, and Terminal, which opens the Terminal page.
   One Settings row sits at the foot of the column behind a hairline, selected
   while the Settings page is open, with Command-comma as its hover key. It carries
   the update badge of the section that holds one, the app update first, and opens
@@ -467,6 +496,38 @@ label and tooltip. Preparing and transcribing retain the meeting status; a
 stopped live-insertion warning takes precedence over the dictation label. The
 notch retains its two-wing layout, with meeting status on the left and waveform
 and dictation controls on the right.
+
+During a meeting the floating recorder is one line, 416 points wide and 48
+high. It shows the recording dot, the recorded time without its pauses, the
+sound, Pause and Stop. The time gains hours on a meeting longer than ten
+hours. Pause reads Resume while paused, the bars rest and the state reads
+Paused. A notice or warning takes the sound place at the same size and keeps
+its full text in the tooltip. While the meeting starts the line reads
+"Starting meeting", with no bars and no live controls.
+
+Hovering the line opens the card at the same width. The card shows the dot,
+the meeting title on one line cut with dots and held in full as a tooltip, the
+state with the time, Open, the sound, Mark, Note, Pause and Stop. Pause and
+Stop stand under the pointer at the same screen place in the line and in the
+card, and the card opens upward or downward so that they never move. Note
+opens one field in the card. Return adds its text with the time prefix of a
+mark, Escape closes the field and an empty field adds nothing. A save that
+fails keeps the typed text and says so where the sound stands. Mark and Note
+write through the open notes editor when the meeting page shows the meeting.
+Otherwise they join the stored notes, so typed text is never lost or repeated.
+
+The recorder stays at actual size through `TranscriberTheme.fixed`, and its
+host sets `transcriberZoomExempt`. It takes the keyboard only while the note
+field is open. A press on the line outside its buttons opens the app and a
+drag moves it, keeping its place among the ten places and at a dragged point,
+also after a restart and on another screen. On a screen narrower than the
+line the sound gives way first. The right-click menu carries Discard with its
+confirmation and, while the live transcript is off, the capture modes. An
+Option-click discards as well. That menu answers the pointer only, so the app
+in front keeps the keyboard. With the Notch place the line stands under the
+notch in the Line style, which is the standard. The Wings style in Settings
+brings the two wings beside the camera back. The live transcript opens under
+the card while its setting is on.
 
 Stop retains a single-line label at its intrinsic size. The meeting page header
 is slim: a `Meetings ›` crumb, the title, a gray meta line and at most two
@@ -807,18 +868,14 @@ When a page edits one item through several blocks of text, such as a meeting tem
 
 ### Folder browser
 
-The Meetings page is one Finder-style browser that merges the old Date and Folder modes. Column 1 always lists All meetings, Unfiled and the top level of the folder tree, and the place chosen there opens as the next column: All meetings and Unfiled as day-grouped meeting rows, a folder as its subfolders followed by its own meetings in week and month groups. It was the first user of the round-four timeline folder tile and of the shared tile grid and slider. The visual reference is the **Folder Browser** entry in `design-system.html`, and the approved artboards are in the merged meetings browser packet's `mockups/`. The rules behind it are the pure `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, and the views are `FolderTile`, `FolderSummaryDetail`, `TranscriberPathBar`, `FolderBrowserTodayLine` (in `meetings-today-line.swift`) under a folded Today band, `FolderBrowserListRowView`, `FolderBrowserColumnRow` and `TranscriberBrowserColumns` in `meetings-folder-browser.swift`, with the people parts in `person-card.swift`, over the shared `TranscriberTileGrid`, `TranscriberSlider` and `TranscriberSortChip`. The grid keys follow React Aria's GridList, the sort chip follows Untitled UI's Dropdown trigger over React Aria's MenuTrigger, the slider follows Untitled UI's Slider, and the tile plate borrows the app's own card anatomy. Nothing from those libraries' styling crosses over: every value is a theme role or a `rem` step.
+The Meetings page shows its meetings in two views, Desk and Cards, and the folders have a page of their own where a folder opens in place as a tree of [Folder tree row](#folder-tree-row)s. The rules behind them are the pure `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift` and `FoldersTree` in `folders-tree.swift`. The shared views are `FolderTile`, `FolderSummaryDetail`, `TranscriberPathBar`, `FolderBrowserTodayLine` (in `meetings-today-line.swift`) under a folded Today band, with the people parts in `person-card.swift` and the shared `TranscriberSortChip`. The sort chip follows Untitled UI's Dropdown trigger over React Aria's MenuTrigger and the tile plate borrows the app's own card anatomy. Every value is a theme role or a `rem` step.
 
-- **Three views and the default.** Icons, List and Columns, switched from the header's segmented control or with Control-Command-1, 2 and 3 (Command-1, 2 and 3 already jump to sidebar rows). A place with no picked view follows the width: Columns when the width holds the 268 point places column and a 220 point ancestor column at the current zoom, List when it cannot, from `FolderBrowserLogic.defaultView(width:zoom:)`, and it is worked out again on every resize and zoom. A view the person picks for a place, and "Use as defaults" in the action panel, still win. The sort and the icon size are remembered per place as before. A one-time migration of `meetings.folderBrowser.v1` dropped the stored view choices and kept the sorts and icon sizes, and the old grouping preference is removed.
-- **Icon view.** Folders are the timeline tile, `FolderTile(summary:width:state:)`, in three tiers chosen from the unzoomed width: small under 64 points, medium 64 to 119, large 120 and up, drawn at 48, 96 and 144. The tier fixes the corner radius (`cornerSmall`, `cornerMedium`, `cornerLarge`). The plate is `backgroundRaised` with a white hairline at `opacitySubtle`. Hover lifts it to `backgroundHover` with the `surfaceBorder` edge, and selection to `surfaceSelected` with the `borderStrong` edge and a `listIron` name pill. A `Canvas` draws the lower half as a faint eight-week axis (white at `opacitySubtle`) with one bar per meeting in the window (white at `opacityMedium`, height the meeting's length capped at an hour), the newest bar in `accent`. Medium adds the newest date top left, large adds its length top right and two month marks under the axis. Empty is an unfilled plate with a dashed edge and no text on the tile, and its info line reads "0 meetings" through `FolderBrowserLogic.tileInfoLabel(_:)`. There are no tag colours. All meetings and Unfiled sit above the Folders section as place rows, each with its newest meeting. Meetings never draw as tiles: inside a folder they follow the tiles as meeting rows in week groups. The icon-size slider sits in the header in icon view and has no key. Command-Plus and Command-Minus zoom the window.
-- **List view.** The shared sortable header, `TranscriberTableHeader`, over the columns Name, Latest, Last meeting, Meetings, Recorded and People. Latest shows the newest meeting by title and date and does not sort. The other five share the sort with the sort chip. All meetings and Unfiled lead, then the folders. A folder that holds subfolders has a `TranscriberTableDisclosure` triangle that folds its subfolders out below it. Rows keep the plain folder glyph. A place's meetings follow as meeting rows in date groups. List shows one level at a time.
-- **Column view.** See [Columns browser](#columns-browser).
-- **Meeting rows.** Every meeting in every view is the 44 point `TranscriberListRow` with the meeting glyph, the title on the first line, the folder and match count on the `subtitleLine` in metadata below it, the [Avatar stack](#avatar-stack), the time (or the date inside a folder, "Today", "Yesterday" or `25.12.2026`) and the length. A row in a column that is not the last is the compact row with the title and the date under it, since 220 points cannot hold a title beside a date or faces.
-- **Preview pane.** 344 points on a wide page and 284 on a compact page that still fits it, hidden below that. A selected meeting shows its notes with its people as [Person card](#person-card) chips, two to a line when both whole names fit and one to a line otherwise. A selected folder shows `FolderSummaryDetail`: the large tile above the folder name, Last meeting, Recorded and People facts, and its newest three meetings. All meetings shows the same summary over the whole library, named Library.
-- **Header.** One 40 point row, the [Path bar](#path-bar): back, forward, the full path, the count and recorded time, the icon-size slider in icon view and the view switch. The action bar is the row above it, and nothing is drawn at the foot of the browser. Type-to-select, arrows, Return or Command-Down to open, Command-Up for the enclosing place, Command-[ and Command-] for back and forward.
-- **Today band and Up next line.** At All meetings and at the Meetings root, with no search and no person filter, the Today band stands above the browser across the full width, and a folder or Unfiled with a meeting of today shows its own meetings there: a header with the day, the counts and the next meeting, today's meetings as cards, the Finished disclosure and the day line. A page lower than 620 points at actual size, as at 150 percent zoom, draws the compact form with one row of cards that scrolls sideways and the disclosure in the header. The caret at the end of the header folds the band, and the choice is remembered. Folded, one Up next line takes its place: the next event's full time range, its title, how many more are on today, the labeled Capture mode trigger with radio choices checked on the current mode, and its Join or Add to meetings action with Command-T. The two never show together. Without a readable calendar the band adds one bar notice with the button that mends it and a close button.
+- **Two views.** Desk and Cards, switched from the segmented control in the page bar or with Control-Command-4 and 5 (Command-1, 2 and 3 already jump to sidebar rows). A place with no picked view opens in Desk, and a stored pick of a view the page no longer offers is read as no pick. The sort is remembered per place.
+- **Folders page.** A folder opens in place with its subfolders and its meetings in one list, so no column of places stands beside it. The chosen folder's `FolderSummaryDetail` fills the preview: the large tile above the folder name, Last meeting, Recorded and People facts and its newest three meetings.
+- **Header.** A folder's page has one 40 point row, the [Path bar](#path-bar): back, forward and the full path with the count and recorded time. Type-to-select, arrows, Return or Command-Down to open, Command-Up for the enclosing place, Command-[ and Command-] for back and forward.
+- **Today band.** At All meetings and at the Meetings root, with no search and no person filter, the Today band stands above the browser across the full width, and a folder or Unfiled with a meeting of today shows its own meetings there: a header with the day, the counts and the next meeting, today's meetings as cards, the Finished disclosure and the day line. A page lower than 620 points at actual size, as at 150 percent zoom, draws the compact form with one row of cards that scrolls sideways and the disclosure in the header. The caret at the end of the header folds the band, and the choice is remembered. Folded, its header alone takes its place, as in one row: Today, the date and the counts, then Next with the next event's title, its start and wait, the capture mode and model glyph menus with their present menus and their words in the tooltip and to VoiceOver, and its Join or Add to meetings action with Command-T in the tooltip. The two never show together. Without a readable calendar the band adds one bar notice with the button that mends it and a close button.
 - **Person filter.** Meetings with a person filters the browser in place and shows a removable chip with the person's name beside the search field. Clearing the filters removes it.
-- **No native dropdowns.** The view switch is the segmented control with icon-only segments and their `accessibilityTitle`. The sort chip, the scope chip, every path-bar part and the person card open the Menu panel through the shared anchored presenter.
+- **No native dropdowns.** The view switch is the segmented control with a symbol and a title on each segment. The sort chip, the scope chip, every path-bar part and the person card open the Menu panel through the shared anchored presenter.
 
 ### Limited Liquid Glass prototype
 
@@ -1001,11 +1058,11 @@ Component page: [Icon label](./components/icon-label/README.md)
 
 A row of mutually exclusive choices, such as the folder browser's view modes, the Settings page's section tabs or the onboarding meeting start sentence. Tier 1, a single configurable component with two styles. Follows Untitled UI's Button group for the track and segment anatomy, React Aria's ToggleButtonGroup for single selection, Ark UI's Segment Group for the radio group parts and Mantine's SegmentedControl for the sliding indicator.
 
-**Anatomy.** Five slots: `segments` is the track, `segment icon` is an optional glyph, `segment label` is the 12 point label, `key cap` is the optional shortcut hint in the keyed style and `indicator` is the sliding chosen plate. In the switch style the track is `surfacePrimary` at 8 points and the chosen segment draws its button kind, in the keyed style the track is `backgroundRaised` at corner 7 with a `listBorder` edge and the chosen segment sits on an `accent` plate with `onAccent` ink.
+**Anatomy.** Five slots: `segments` is the track, `segment icon` is an optional glyph, `segment label` is the 12 point label, `key cap` is the optional shortcut hint in the keyed style and `indicator` is the chosen plate. In the switch style the track is `surfacePrimary` at 8 points and the chosen segment draws its button kind, in the keyed style the track is `backgroundRaised` at corner 7 with a `listBorder` edge and the chosen segment sits on the tinted plate with its selection outline.
 
 **Variants and sizes.** Four axes. `fillsWidth` stretches the track to its column. `style` has `switch` and `keyed`. `size` has `regular` (26 point segment in a 30 point track, for a control alone in its row) and `compact` (18 point segment in a 22 point track, for a dense panel). `control(_:)` takes a `TranscriberControlSize` and makes the whole track exactly 22, 28 or 36 points high, for a switch that shares a row with buttons and fields. `selectedKind` is the button kind the chosen switch segment takes: `primary`, `recording`, `secondary`, `raised`, `tinted`, `destructive`, `destructiveTinted` or `quiet`.
 
-**States.** Rest, hover, pressed, focused, selected and disabled come from the shared button style in the switch style. The chosen segment takes its kind, and a `tinted` choice adds the selection outline so the state never rests on the tint alone. An `unset` option keeps a quieter secondary face and reads Default to VoiceOver, as the chat inspector's Provider default segment does before Custom reveals the creativity slider. One label weight serves both states, so choosing never shifts a segment's width. The keyed style slides its indicator between segments and honours Reduce Motion. Disabled segments draw in `textSecondary` and keep the selection outline for every kind, so the chosen segment stays visible and never reads dimmer than its neighbours.
+**States.** Rest, hover, pressed, focused, selected and disabled come from the shared button style in the switch style. The chosen segment takes its kind, and a `tinted` choice adds the selection outline so the state never rests on the tint alone. An `unset` option keeps a quieter secondary face and reads Default to VoiceOver, as the chat inspector's Provider default segment does before Custom reveals the creativity slider. One label weight serves both states, so choosing never shifts a segment's width. The keyed style takes the same tinted plate and outline for its chosen segment, so the two styles read as one chosen state. The Calendar page header uses the keyed style for Day, Week and Month. Disabled segments draw in `textSecondary` and keep the selection outline for every kind, so the chosen segment stays visible and never reads dimmer than its neighbours.
 
 **Keyboard and accessibility.** Maps to the WAI-ARIA radio group in single selection. The arrows move to the adjacent segment and choose it, wrapping at the ends, and Home and End jump to the first and last. Each segment is a Button, so Tab reaches it and Space or Return chooses it. VoiceOver reads the group label, then each segment's name with the selected trait on the chosen one.
 
@@ -1021,41 +1078,17 @@ Swift: `TranscriberSegmentedControl(options:selection:accessibilityLabel:selecte
 
 Component page: [Segmented control](./components/segmented-control/README.md)
 
-#### Tile grid
-
-The icon view's grid of selectable tiles, as Finder's icon view draws one: a media picture over a name and one line of metadata, with hover and selected states. Tier 2, a behaviour model and a Root with named slots. Untitled UI has no grid list, so it follows [React Aria's GridList](https://react-spectrum.adobe.com/react-aria/GridList.html) with `layout="grid"`. From it come the split into a Root and an item part (`GridList` and `GridListItem` here are `TranscriberTileGrid` and `TranscriberTileGridCell`), single selection held in one place (`selectedKeys` with `onSelectionChange`, here the `selection` binding that a click and the page's arrows both write), arrow keys in two dimensions, type-to-select, a default action on double click or Return (`onAction`, here `onOpen`) and one spoken text per item. Translated into theme roles and `rem` steps.
-
-**Anatomy.** Three slots in drawing order, the same names as the `slots` list: `media` is the item's picture (a Folder tile), `label` is the name under it and draws the selected pill, and `meta` is one quiet line in `textTertiary`. The Root lays the cells out in a fixed column count of `itemWidth`-wide cells with `spacing` between columns and `rowSpacing` between rows.
-
-**Variants and sizes.** One axis, `state`, with three values: `rest`, `hover` and `selected`. The cell size is not an axis: the page passes `itemWidth`, and the folder browser takes it from `FolderIconSize` (48, 96 or 144 points at 100 percent). Every length is a `rem` step.
-
-**States.** `rest` shows the media plate at rest. `hover` lifts the plate and the label's hover treatment. `selected` puts the item on the selected plate and the name on its pill, and the cell carries the selected trait to VoiceOver. A grid never takes a pressed or disabled state in this use.
-
-**Keyboard and accessibility.** Maps to the WAI-ARIA grid pattern: Left and Right step one tile inside the row, Up and Down keep the column and clamp at the first and last row. A page that shows two sections, such as folders over meetings, starts the second on a new row: Up and Down cross between them and land on the nearest tile when the row on the other side is shorter (`TranscriberTileGridLayout.moved(_:count:columns:sectionStart:direction:)`). Typing letters selects the next title that starts with the typed prefix, wrapping round. The page routes the keys and opens the selected item on Return or Command-Down. Each cell is one button element whose spoken summary comes from the page's `accessibilityLabel`, such as "Dailies folder, 98 meetings, last meeting Today", with the selected trait on the chosen tile and the default action opening it. The media and pills are hidden from VoiceOver, so a spoken summary never reads a glyph or a bar.
-
-**Usage.**
-
-- Use it for a grid of folders in the folder browser's icon view.
-- Use `TranscriberListRow` for a one-dimensional list of meetings or people.
-- Use `TranscriberTableHeader` and a table layout for sortable columns.
-- A new tile type plugs into the `media`, `label` and `meta` slots instead of drawing its own grid, and draws its media on `TranscriberTileState.plateFill` and `plateEdge`, so every tile lifts and selects the same way.
-- Each cell carries its item's id, so a page scrolls the chosen tile into view with a `ScrollViewReader`.
-
-Swift: `TranscriberTileGrid(items:selection:columns:itemWidth:spacing:rowSpacing:accessibilityLabel:media:label:meta:onOpen:)` in `tile-grid.swift`. The behaviour model is `TranscriberTileGridLayout`.
-
-Component page: [Tile grid](./components/tile-grid/README.md)
-
 #### Slider
 
-The shared slider, in a step form and a range form. The step form is the folder browser's icon-size control: a short track whose thumb snaps to a small ordered set of steps. The range form is the Dictionary's matching threshold: a continuous value between bounds, with optional named marks at the presets. Tier 1, a single component. Follows [Untitled UI's Slider](https://www.untitledui.com/react/components/sliders) for the track, fill and thumb anatomy, [React Aria's Slider](https://react-spectrum.adobe.com/react-aria/Slider.html), which Untitled UI builds on, for the part split (`SliderTrack` and `SliderThumb`, here the shared `TranscriberSliderTrack`), the arrow keys with Home and End, and a value read in words, and [Mantine's Slider](https://mantine.dev/core/slider/) for marks at the preset points, in the app's own tokens.
+The shared slider, in a step form and a range form. The step form is a short track whose thumb snaps to a small ordered set of steps. The range form is the Dictionary's matching threshold: a continuous value between bounds, with optional named marks at the presets. Tier 1, a single component. Follows [Untitled UI's Slider](https://www.untitledui.com/react/components/sliders) for the track, fill and thumb anatomy, [React Aria's Slider](https://react-spectrum.adobe.com/react-aria/Slider.html), which Untitled UI builds on, for the part split (`SliderTrack` and `SliderThumb`, here the shared `TranscriberSliderTrack`), the arrow keys with Home and End, and a value read in words, and [Mantine's Slider](https://mantine.dev/core/slider/) for marks at the preset points, in the app's own tokens.
 
 **Anatomy.** The step form and range form have separate track geometry. `TranscriberSliderTrack` in `stepped-slider.swift` draws the step form as a 4 point `borderStrong` capsule, a `textSecondary` fill from the first step to the selected thumb and one 2 by 8 point capsule tick per step. Ticks through the selected index use `textSecondary` and ticks beyond it use `textTertiary`. Its 14 point thumb is `textPrimary` with a `borderStrong` hairline and an `accentText` focus ring. An unset step form instead places a hollow `backgroundBase` thumb with a 2 point `borderStrong` ring at the middle step and draws every tick `textTertiary`. `TranscriberRangeSliderTrack` in `slider.swift` draws the range form as a 4 point `borderStrong` capsule and a `textSecondary` fill to the clamped fraction. Round 4 point preset marks use `textSecondary` when `mark <= clamped` and `textTertiary` beyond them. Its 14 point `textPrimary` thumb has a `borderStrong` hairline and a focus ring. Small 4 and 8 point `textTertiary` dots at the ends show the range.
 
-**Variants and sizes.** One axis-less control in one size, with the track 96 points wide in the step form and the caller's width in the range form, 228 points by default. The steps come from the page's value list, such as the three `FolderIconSize` cases. The range form takes bounds, a step of 0.01 by default, and optional `TranscriberSliderMark` values such as the Loose, Default and Strict threshold presets.
+**Variants and sizes.** One axis-less control in one size, with the track 96 points wide in the step form and the caller's width in the range form, 228 points by default. The steps come from the page's value list, such as three sizes. The range form takes bounds, a step of 0.01 by default, and optional `TranscriberSliderMark` values such as the Loose, Default and Strict threshold presets.
 
 **States.** Rest, dragging, where the thumb follows the pointer to the nearest step or value, and keyboard navigation, which draws the ring after Tab or the arrow keys while a mouse drag leaves none. It never takes a selected, disabled or invalid state.
 
-**Keyboard and accessibility.** Maps to the WAI-ARIA slider pattern with discrete stops or a continuous range. Left and Down step down, Right and Up step up, Home and End jump to the ends, and a drag or click anywhere on the track picks the nearest step or value. VoiceOver reads the label and the current step or the value with its band, such as "Icon size, Medium" or "Matching threshold, 85%, Default", and adjusts it with increment and decrement. The app gives it no keyboard shortcut, because Command-Plus and Command-Minus zoom the window.
+**Keyboard and accessibility.** Maps to the WAI-ARIA slider pattern with discrete stops or a continuous range. Left and Down step down, Right and Up step up, Home and End jump to the ends, and a drag or click anywhere on the track picks the nearest step or value. VoiceOver reads the label and the current step or the value with its band, such as "Size, Medium" or "Matching threshold, 85%, Default", and adjusts it with increment and decrement. The app gives it no keyboard shortcut, because Command-Plus and Command-Minus zoom the window.
 
 **Usage.**
 
@@ -1101,11 +1134,11 @@ The timeline folder tile of the meetings browser: a flat dark plate whose lower 
 
 **States.** Rest is `backgroundRaised` with a white hairline at `opacitySubtle`. The empty rest plate is unfilled with the `surfaceBorder` dashed edge, and `borderStrong` while selected. Hover is `backgroundHover` with the `surfaceBorder` edge. Selected is `surfaceSelected` with the `borderStrong` edge, and the parent grid draws the name pill. A tile never takes a pressed, focused or disabled state.
 
-**Keyboard and accessibility.** No WAI-ARIA widget pattern: the tile is the media of a tile grid cell, which owns the focus, click and keys. The tile is hidden from VoiceOver. The cell reads the spoken summary "Name folder, 38 meetings, last meeting 15.12.2026" or "Name, Empty folder", whether or not the tile shows text. VoiceOver never reads the bars, the axis or the month marks. Meaning never rests on the newest bar's Mist tint alone: the newest date prints from medium up and the summary carries the count and date in words.
+**Keyboard and accessibility.** No WAI-ARIA widget pattern: the tile is decorative media, and what holds it owns the focus, click and keys. The tile is hidden from VoiceOver. The cell reads the spoken summary "Name folder, 38 meetings, last meeting 15.12.2026" or "Name, Empty folder", whether or not the tile shows text. VoiceOver never reads the bars, the axis or the month marks. Meaning never rests on the newest bar's Mist tint alone: the newest date prints from medium up and the summary carries the count and date in words.
 
 **Usage.**
 
-- Use it for folders in the icon view of the folder browser.
+- Use it above the folder name in a folder summary.
 - Use the meeting row for meetings inside a folder in every view, never this tile.
 - Use a plain folder glyph in list rows, column rows and menus, where a preview cannot read at that size.
 - A category tag colour is not part of this tile. The operator's default is no tag colours.
@@ -1114,28 +1147,68 @@ Swift: `FolderTile(summary:width:state:)` in `meetings-folder-browser.swift`, wi
 
 Component page: [Folder tile](./components/folder-tile/README.md)
 
-#### Columns browser
+#### Folder tree row
 
-The meetings browser's column view: one level per column, from the fixed first column of places down to the place being browsed. Tier 2, a behaviour model and a Root with named slots. Follows the Finder column view for the layout, with the place and folder row anatomy of [Untitled UI sidebar navigations](https://www.untitledui.com/react/components/sidebar-navigations) (an icon, a label, a trailing count and a chevron for a level that opens) and React Aria's [GridList](https://react-spectrum.adobe.com/react-aria/GridList.html) for one selection walked by the arrow keys. Colours, type and spacing stay the app's own.
+One row of a tree of folders and meetings with table columns. Tier 1.
 
-**Anatomy.** Slots in drawing order. The `place column` is always first and holds two `place row`s, All meetings and Unfiled, a hairline, then the `folders header` (Folders in 11 point `textTertiary` with a plus button that makes a folder) and the top-level folders as place rows. A place row opens a place and always carries a description. It is 38 points high in every column, state and width (`FolderBrowserColumnRow.height`): a 14 point stored icon in `textTertiary`, the name in 13 point `textPrimary` over the newest meeting and its date in 11 point `textTertiary`, the count in 12 point medium monospaced `textTertiary` and a `caretRight` chevron. An empty place says "No meetings", and the line keeps its room when there is nothing to say yet. `latest` is a required value of the component, so a caller cannot draw a shorter row. A row that opens no place, such as a meeting, is a `meeting row` and not this part. Each later column is a `level column`: a folder's header with its own plus button, its subfolders as place rows, then its meetings as `meeting row`s under `section header`s. All meetings opens the `next event` card above its day groups: the full time range above the title, the labeled Capture mode trigger, the Join action and the explanation when joining will not transcribe. A 1 point `listHairline` separates the columns.
+**Anatomy.** A step of indent per level with a 1 point guide line under the arrow of each folder above, the disclosure arrow of a folder, a glyph (folder, tray for Unfiled, the meeting glyph or a caret for older meetings), the name, the count of a folder or the state marks of a meeting, then the cells Tasks, People, Date, Time and Length as the table header lays them out. A folder being renamed swaps the name for a field.
 
-**Variants and sizes.** One axis, `view`, from `FolderBrowserViewMode`: `icons`, `list` and `columns`, of which this component draws `columns`. Column widths are role-aware through `FolderBrowserLogic.columnWidths(available:count:places:)`: a sole places column takes `TranscriberBrowserMetrics.places` at 268 points, every ancestor column caps at `TranscriberBrowserMetrics.ancestor` at 220 points and the active level takes the remainder beside the preview. In Columns the Meetings page draws the places column and the preview at fluid widths through `MeetingsPaneWidths.fitted(pane:)` and never drops a preview it shows. At 900 points the root is `[268, 632]` and two ancestors give `[220, 220, 460]`, so the active level fills the page and a short path does not stretch a column past the pane beside it. A meeting row in the last column is 44 points with its folder and match count on the secondary line, faces, time and length. In an earlier column it is the compact row with the title and the date under it. The browser opens on this view from 760 unzoomed points and on one list level below that. A picked view stays picked at every width, so Columns keeps its places column on a narrow page.
+**Variants and sizes.** One axis, `kind`: `folder`, `meeting` and `more`. The row is 32 points (`TranscriberRowHeight.menu`) and the name of a folder, a meeting and the older row reads in `captionMedium`. A level steps in by `spacing24`, the glyph slot is 16 points and the plate stands inside the row edges by `listPlateInset` on both sides. The column widths come from the longest value each column holds. Name takes the rest.
 
-**States.** A place row takes the selection plate (`surfaceSelected`) when it is the place the next column shows, and `backgroundHover` under the pointer. A meeting row takes the `TranscriberSelectionPlate` when selected and the hover plate under the pointer. A folder being renamed swaps the name for the inline text cell, 22 points high here (`FolderBrowserColumnRow.nameFieldHeight`) where a table cell is 28, and keeps the icon, the description and the row height. A folder row that a meeting is dragged over accepts the drop. Columns never take a disabled state.
+**States.** The chosen row takes the selection plate and reads its figures in `textSecondary`. The pointer draws the hover plate. A held row is drawn faint. A folder row that takes a drop wears the [Drop outline](#drop-outline) and writes `Drop here to move` over its Date, Time and Length cells. A row that refuses writes why there, such as `Already in this folder`. A window too narrow for those cells writes the words after the count.
 
-**Keyboard and accessibility.** Maps to the WAI-ARIA grid list. Up and Down walk the last column's order, Return or Command-Down opens a folder or a meeting, Command-Up goes to the enclosing place, typing selects by title, and Command-[ and Command-] step back and forward. Return commits an inline folder name and Escape reverts it. VoiceOver reads a folder row's spoken summary ("Workshops folder, 10 meetings, last meeting Today"), a place row's name and count, and a meeting row's title, folder, people, time and length, with the selected trait on the chosen row.
+**Keyboard and accessibility.** The page owns the keys: Up and Down walk the rows, Right opens a folder, Left closes it or goes to its folder. VoiceOver reads the spoken line of the row and the arrow as a button named after the folder with Expanded or Collapsed.
 
 **Usage.**
 
-- Use it for the Meetings page's column view.
-- Use the List view's `FolderBrowserListRowView` rows for one level at a time in a narrow window.
-- Use `TranscriberTileGrid` with `FolderTile` for folders in icon view.
-- Never put meeting tiles in a column. Meetings are always meeting rows.
+- Use it for the Folders page tree, under `TranscriberTableHeader` with the same column layout.
+- Use `TranscriberListRow` for a flat list of meetings.
 
-Swift: `TranscriberBrowserColumns(columns:width:content:)` with `FolderBrowserColumnRow` in `meetings-folder-browser.swift`, over `FolderBrowserLogic.columns(location:folders:summaries:meetings:query:sort:)` and `FolderBrowserLogic.columnWidths(available:count:places:)`.
+Swift: `TranscriberFolderTreeRow(content:layout:isSelected:onSelect:onOpen:onToggle:marks:people:editor:drop:)` in `folder-tree-row.swift`, over the model `FoldersTree` in `folders-tree.swift`.
 
-Component page: [Columns browser](./components/columns-browser/README.md)
+Component page: [Folder tree row](./components/folder-tree-row/README.md)
+
+#### Drag plate
+
+The held thing under the pointer while a meeting or folder is dragged. Tier 1, a single component. Follows the drag preview of [React Aria's useDrag](https://react-spectrum.adobe.com/react-aria/useDrag.html): a small raised copy of what is held.
+
+**Anatomy.** Slots in drawing order: `glyph`, the waveform of a meeting or the folder, at `glyphSmall` in `textSecondary`, then `name` in the semibold callout face in `textPrimary`, then the optional `detail` under it in the caption face in `textSecondary`. The plate is `backgroundRaised` with a 1 point `borderStrong` edge and the medium corner.
+
+**Variants and sizes.** One size, at most 320 points wide. A longer name ends in dots. There is no variant axis.
+
+**States.** It shows only while a drag runs. With a `detail` it says what a drop would do, over a row that has no cells for the words: a sidebar folder and the free room of an empty folder.
+
+**Keyboard and accessibility.** None, static content. The app speaks each new target, and moving without a pointer stays in the menus.
+
+**Usage.**
+
+- Use it for the pointer's copy of a dragged meeting or folder.
+- Do not use it for a tooltip. The sidebar name tip has its own plate.
+
+Swift: `TranscriberDragPlate(title:glyph:detail:)` in `drag-feedback.swift`.
+
+Component page: [Drag plate](./components/drag-plate/README.md)
+
+#### Drop outline
+
+The faint fill and accent outline of the one row that takes a drop. Tier 1, a single component.
+
+**Anatomy.** One slot, `outline`: a fill of `accentSubtle` with an edge of the focus ring width in `accentText`, in the corner of the row under it. The words of the target stand in the row itself.
+
+**Variants and sizes.** It takes the size and corner of its row. There is no variant axis.
+
+**States.** It draws only while the row's mark says the row takes the drop. A row that refuses draws nothing here and says why in words. A new folder order draws the list row's drop line instead.
+
+**Keyboard and accessibility.** None, it is decoration. The app speaks the target, such as "Move to Personal".
+
+**Usage.**
+
+- Read the mark of the row's own target, so a drag redraws that row alone.
+- Never light two rows. The drag holds one target.
+
+Swift: `TranscriberDropOutline(mark:radius:)` with `TranscriberDragMark` in `drag-feedback.swift`.
+
+Component page: [Drop outline](./components/drop-outline/README.md)
 
 #### Path bar
 
@@ -1214,7 +1287,7 @@ The searchable command list a screen opens from its action bar or Command-K: gro
 
 **Anatomy.** Slots in drawing order: the optional `page title` back row, the optional `filter` field, the optional `notice`, the scrolling `section` list, the `more below` line under a list that is longer than the panel, the optional `preview` and the optional `footer`. Each section holds an optional `label` and rows carrying a mark, icon, title, badges, subtitle, value and trailing key cap or chevron. `TranscriberActionPanelOverlay` places the panel under the trailing end of a header bar, or over the bottom trailing corner when it is passed the `footer` placement, with a click-away layer.
 
-**Variants and sizes.** The state model `TranscriberActionPanelState` holds the page stack, filter text and selection. The default list viewport keeps the shared 340 point scroll cap. A list longer than its cap stops on a whole row (`TranscriberActionPanelLogic.listFit`) and names what continues with the `more below` line, a 24 point centred "More below" with a caret in `textTertiary` under a hairline, which fades once the last row is in view. A row draws its name 13 medium and its description 12 regular, at rest and while a filter is typed. A hosted list fits its rows between 220 and 330, and only a long name takes it further, up to 440. Under a floating surface (`transcriberZoomExempt`, or `staysActualSize` on a request) every part keeps the size of 100 percent. A host that bounds the whole panel passes `maximumHeight` in unzoomed points, and `TranscriberActionPanelLogic.listHeight` keeps the filter field, back row, preview and footer visible while only the command list scrolls, never below `TranscriberListMetrics.minimumActionPanelListHeight`.
+**Variants and sizes.** The state model `TranscriberActionPanelState` holds the page stack, filter text and selection. The default list viewport keeps the shared 340 point scroll cap. A list longer than its cap stops on a whole row (`TranscriberActionPanelLogic.listFit`) and names what continues with the `more below` line, a 24 point centred "More below" with a caret in `textTertiary` under a hairline, which fades once the last row is in view. A row draws its name 13 medium and its description 12 regular, at rest and while a filter is typed. A hosted list fits its rows between 220 and 330, and only a long name takes it further, up to 440. Under a floating surface (`transcriberZoomExempt`, or `staysActualSize` on a request) every part keeps the size of 100 percent. A request with `takesKeyboard` false answers the pointer only and orders in front without becoming key, for the menu of a floating surface that leaves the keyboard with the app in front. A host that bounds the whole panel passes `maximumHeight` in unzoomed points, and `TranscriberActionPanelLogic.listHeight` keeps the filter field, back row, preview and footer visible while only the command list scrolls, never below `TranscriberListMetrics.minimumActionPanelListHeight`.
 
 **States.** Rest, hover, selected, pressed, focused, disabled and child page. The highlighted row takes the selection plate, hover fills the row, disabled rows use tertiary ink once and destructive rows use coral. A bounded list scrolls the highlighted action into view as the arrows move. A list longer than its room fades under a small caret at its lower edge until its last row is in view.
 
@@ -1242,7 +1315,7 @@ The app's custom menu list for every dropdown, context menu, pop-up button list,
 
 **Variants and sizes.** Two axes plus group and row kinds. `variant`: `commandK` (in-window, filter field always shown), `context` (no field until the first typed character reveals it with that letter), `list` (no field, type-to-select), `listWithField` (field always shown, filters and can create). `groupKind`: `plain`, `radio` (one row on, closes on choose) and `checkbox` (independent rows, closes on choose unless the section sets `staysOpen` for filters flipped in a run). `role`: `normal` and `destructive` (coral `destructiveText`). `mark`: `none`, `on`, `off`, `mixed` (a dash). One panel size, because density carries the hierarchy. A marked panel shows the mark column on every row so titles stay aligned.
 
-**States.** Rest rows are transparent. The highlighted row takes the `TranscriberSelectionPlate` (`surfaceSelected` `#26221F`, corner 7, top highlight), and hover without keyboard focus takes `backgroundHover` `#1C1916`. The pointer and keyboard share one highlight. Disabled rows draw title, icon and key in `textTertiary` with no plate and are not focusable. A row with a page keeps its chevron beside its key cap. The chosen mark is `accentText` Mist. The panel closes on a leaf row, Escape on the root page, a click outside, the parent window moving, resizing or starting a sheet, a space or screen change, and app hide. With Increase Contrast the edge swaps to `borderStrong` and the selection plate stays. Reduce Motion drops the page height animation.
+**States.** Rest rows are transparent. The highlighted row takes the `TranscriberSelectionPlate` (`surfaceSelected` `#26221F`, corner 7), and hover without keyboard focus takes `backgroundHover` `#1C1916`. The pointer and keyboard share one highlight. Disabled rows draw title, icon and key in `textTertiary` with no plate and are not focusable. A row with a page keeps its chevron beside its key cap. The chosen mark is `accentText` Mist. The panel closes on a leaf row, Escape on the root page, a click outside, the parent window moving, resizing or starting a sheet, a space or screen change, and app hide. With Increase Contrast the edge swaps to `borderStrong` and the selection plate stays. Reduce Motion drops the page height animation.
 
 **Keyboard and accessibility.** Maps to the WAI-ARIA menu and menu button patterns. An anchored choice menu seeds its initial highlight from `TranscriberActionPanelLogic.checkedID(in:)` before the first enabled row, so a menu opened on a checked value starts on that row and Return keeps the current choice. Up and Down move the highlight skipping disabled rows, headers and separators and wrap at both ends. Option-Up, Option-Down, Home and End jump to the first or last enabled row. Page Up and Page Down move one visible page. Return, Enter and Space run the row, open its page or flip its checkbox. Right opens the highlighted row's page, Left goes back one page and does nothing on root. Escape and Command-period step back or close. Tab is ignored. A key equivalent shown on a row runs it while open. Typing builds a one second type-to-select prefix that matches visible titles only, case and diacritic insensitive, from the current row and wrapping. The AppKit bridge exposes a real `menu` role with one `menuItem` per row, mark and shortcut values, a submenu child for page rows, `staticText` section headers, `Back to` back rows and menu opened and closed notifications. VoiceOver reads the row title first, then badges, value and mark. Meaning never rests on colour alone: destructive and disabled rows also differ in position and enabled state.
 
@@ -1350,9 +1423,11 @@ The month grid and typed date panel the date field opens, also shown directly fo
 - Do not use it for a list of choices or a range longer than one month at a glance.
 - Never use SwiftUI's graphical `DatePicker` or `.popover` for a calendar.
 
+The month picker part `TranscriberMonthPickerView` is the grid a page opens under its date title. It adds the week number at the leading edge of every week row. A dot stands under a day that holds a recorded meeting, and an open ring under a day that holds a coming meeting. The chosen day is filled and its whole week is marked. The legend names the two dots over a foot that reads Pick a day or week beside Today. The days of the months before and after stand dimmed in its first and last rows and can be pressed like any day. Week numbers follow the ISO 8601 week of the row. A press on a day commits it at once. The host page routes the arrow keys and Return while the picker stands open. Its width is 290 points. The seven day columns share what the panel padding and the week column leave, so they fill the panel width, and a week row is 32 points high.
+
 References: [React Aria Calendar](https://react-aria.adobe.com/Calendar) for the grid, cell states and keyboard and [Untitled UI Date pickers](https://www.untitledui.com/react/components/date-pickers) for the panel.
 
-Swift: `TranscriberCalendarPanelView(model:)` in `date-field.swift`, with the model `TranscriberDatePickerModel` and the pure rules `TranscriberCalendarLogic`.
+Swift: `TranscriberCalendarPanelView(model:)` and `TranscriberMonthPickerView(month:selected:focusDay:today:recordedDays:upcomingDays:calendar:locale:onPick:onToday:)` in `date-field.swift`, with the model `TranscriberDatePickerModel` and the pure rules `TranscriberCalendarLogic`.
 
 Component page: [Calendar](./components/calendar/README.md)
 
@@ -1366,7 +1441,7 @@ The dashboard navigation sidebar, drawn as the full 196 point column beside the 
 
 **States.** Expanded and collapsed follow the model's `presentation`. A selected row sits on `surfaceSelected`, or `backgroundHover` under the pointer, with its glyph in `accentText` and its label in `textPrimary`, and its selected trait for VoiceOver. A folded folder that holds the selected one rests on the quiet `backgroundHover` plate with a 10 point `caretRight` in `accentText` between its name and its count, and the Meetings row takes the same plate while the whole tree is folded. A cut folder name or live-meeting title is measured by `SidebarNameProbe` and appears whole in `SidebarNameTipOverlay` after `TranscriberBrowserMetrics.hoverDelay`, which is 500 ms or zero in render state. The wrapping overlay sits 4 points right of the row. It uses a `callout` `textPrimary` title and an optional `caption` `textSecondary` detail on `backgroundRaised`, with a `borderStrong` hairline and a `cornerMedium` radius. `SidebarViewMetrics.dragChipMaxWidth` caps it at 320 unzoomed points and the available width caps it too. A name that fits keeps its `.help` system tooltip and a cut name suppresses that tooltip. Leaving either row clears the overlay. For folders, a press or menu sets `quietName` and a drag suppresses the overlay. The delayed probe also declines to show when `TranscriberMenuPanelHost.shared.isOpen` is true at completion. Folder rows alone use press and menu dismissal. The live-meeting row does not inherit it. A rename swaps the row for the shared text field (`transcriberField`) at the same 28 points, with its 2 point `accentText` focus edge, and one `warningText` line under it reads Enter a folder name or Name already in use while editing goes on. A hovered or pressed row takes `backgroundHover` and a faint `textPrimary` overlay. Keyboard navigation draws a 2 point `accentText` ring and a mouse click leaves none. The rail draws the capture control icon-only, a microphone for Start meeting or the dot of the live or processing meeting, with a tooltip naming the title and the state. Start meeting is disabled while a meeting records or starts. Its click calls `startQuickNoteMeeting` with the selected folder on the Meetings page and no folder elsewhere. The overlay's open state and its motion belong to Sidebar overlay. A sidebar row never takes a disabled state in this use.
 
-**Keyboard and accessibility.** Maps to the navigation landmark pattern with the WAI-ARIA menu button row actions of the underlying app. Tab reaches the rows and the toggle in drawing order, Return or Space activates a row, and the View menu's Command-1 to Command-7 shortcuts follow the same saved order the rows draw, with Dictations on Command-5, Insights on Command-6 and Chat on Command-7 by default. In the folder tree Up and Down walk the visible rows, Left folds a parent or goes to the row that holds it, and Right unfolds a parent or enters it. Shift-F10 or the Menu key opens the action panel of the focused folder or destination. Return and Escape end a rename and hand the keyboard back to the folder's row. While any control of the sidebar holds the keyboard, Start meeting and Stop included, the page leaves the arrows, Return, Space and Escape alone, and a press in the page ends that hold. Control-Command-S, the macOS key for a sidebar, toggles it from anywhere in the dashboard window: in regular mode it switches the column between expanded and the rail, and in compact mode it opens and closes the overlay. It is shown in four places that all read `DashboardSidebarCommand`: the View menu item Show Sidebar or Hide Sidebar with its key equivalent, the toggle's tooltip, the overlay's own close button tooltip, and the last row of each dashboard page's Command-K panel with its key cap. The menu item owns the key, so the panel row draws the cap and never takes the key press. The six-dot grip takes the empty disclosure slot on hover, on keyboard focus and while the row drags, and the count stays visible. The folder grip and the Library, Capture and App headings show an open hand under the pointer. Their system drag sessions request a closed hand, while macOS keeps ownership of the system drag pointer. Release, cancellation, a hidden handle and a window without the keyboard restore the arrow. Whole rows keep the arrow because a click opens them. Dragging a meeting outlines the destination, names it and unfolds a closed parent after a pause. Dragging a folder shows an insertion line before or after a sibling subtree. A dashed edge explains a blocked drop across parents. Move up and Move down use the same ordering rule. A successful move offers Undo in the shared notice. A failed write offers Try again. If the destination disappeared, the picker opens with the remaining paths. Command-N belongs to the window, so it runs Start meeting from every page, also while a narrow window hides the sidebar. Shift-Command-N adds a word in Dictionary or creates a template in Templates. While a layout hides the whole sidebar, as compact quick notes does, the menu item is disabled and the panel row is absent. The toggle is named Hide sidebar or Show sidebar in its label, the same words the menu uses. The rail keeps each icon's tab name and tooltip, and the tooltip of its Search button names Command-F only where the expanded row shows it (`SidebarShortcuts.searchHelp(on:)`). The sidebar Settings row's update badge is a separate focus stop named `View available update`, with the Settings row beside it keeping its own label and key path. VoiceOver reads each row's label, its count or shortcut and the recording state. In the overlay the region is labelled Sidebar, the scrim is not a stop, and focus returns to the rail toggle when the overlay closes. Meaning never rests on the coral or amber dot alone: the row label and accessibility value say Recording or Recording paused.
+**Keyboard and accessibility.** Maps to the navigation landmark pattern with the WAI-ARIA menu button row actions of the underlying app. Tab reaches the rows and the toggle in drawing order, Return or Space activates a row, and the View menu's Command-1 to Command-7 shortcuts follow the same saved order the rows draw, with Dictations on Command-5, Insights on Command-6 and Chat on Command-7 by default. Calendar stands outside that count on the fixed key Command-8, so no present key moves when it is added or moved. In the folder tree Up and Down walk the visible rows, Left folds a parent or goes to the row that holds it, and Right unfolds a parent or enters it. Shift-F10 or the Menu key opens the action panel of the focused folder or destination. Return and Escape end a rename and hand the keyboard back to the folder's row. While any control of the sidebar holds the keyboard, Start meeting and Stop included, the page leaves the arrows, Return, Space and Escape alone, and a press in the page ends that hold. Control-Command-S, the macOS key for a sidebar, toggles it from anywhere in the dashboard window: in regular mode it switches the column between expanded and the rail, and in compact mode it opens and closes the overlay. It is shown in four places that all read `DashboardSidebarCommand`: the View menu item Show Sidebar or Hide Sidebar with its key equivalent, the toggle's tooltip, the overlay's own close button tooltip, and the last row of each dashboard page's Command-K panel with its key cap. The menu item owns the key, so the panel row draws the cap and never takes the key press. The six-dot grip takes the empty disclosure slot on hover, on keyboard focus and while the row drags, and the count stays visible. The folder grip and the Library, Capture and App headings show an open hand under the pointer. Their system drag sessions request a closed hand, while macOS keeps ownership of the system drag pointer. Release, cancellation, a hidden handle and a window without the keyboard restore the arrow. Whole rows keep the arrow because a click opens them. Dragging a meeting outlines the destination, names it and unfolds a closed parent after a pause. Dragging a folder shows an insertion line before or after a sibling subtree. A dashed edge explains a blocked drop across parents. Move up and Move down use the same ordering rule. A successful move offers Undo in the shared notice. A failed write offers Try again. If the destination disappeared, the picker opens with the remaining paths. Command-N belongs to the window, so it runs Start meeting from every page, also while a narrow window hides the sidebar. Shift-Command-N adds a word in Dictionary or creates a template in Templates. While a layout hides the whole sidebar, as compact quick notes does, the menu item is disabled and the panel row is absent. The toggle is named Hide sidebar or Show sidebar in its label, the same words the menu uses. The rail keeps each icon's tab name and tooltip, and the tooltip of its Search button names Command-F only where the expanded row shows it (`SidebarShortcuts.searchHelp(on:)`). The sidebar Settings row's update badge is a separate focus stop named `View available update`, with the Settings row beside it keeping its own label and key path. VoiceOver reads each row's label, its count or shortcut and the recording state. In the overlay the region is labelled Sidebar, the scrim is not a stop, and focus returns to the rail toggle when the overlay closes. Meaning never rests on the coral or amber dot alone: the row label and accessibility value say Recording or Recording paused.
 
 **Usage.**
 
@@ -1498,9 +1573,9 @@ Component page: [Text button](./components/text-button/README.md)
 
 A drawn key that names a keyboard shortcut. Tier 1, a single component with three styles. Follows Raycast's key cap and Untitled UI's keyboard shortcut convention.
 
-**Anatomy.** Slots are the `glyph` string, an optional `name` line under the glyph and an optional preview `width`. The inline cap sets the glyph in Inter 11 medium in `textPrimary` on `surfacePrimary` with the inset top highlight, a `listBorder` edge and a 4 point radius. The chip cap sets the glyph in Inter 12 in `textPrimary` on `surfacePrimary` with a `surfaceBorder` hairline, 3 by 6 point padding and a 6 point radius. The preview cap is 56 points high with an 8 point radius, a 3 point bottom lip, an Inter 18 medium glyph over an Inter 11 medium name aligned top trailing, and takes a per-key width in unzoomed points that the view scales through `rem` alongside its height.
+**Anatomy.** Slots are the `glyph` string, an optional `name` line under the glyph, an optional preview `width` and an optional inline `fixedWidth` in unzoomed points. The inline cap sets the glyph in Inter 11 medium in `textPrimary` on `surfacePrimary` with the inset top highlight, a `listBorder` edge and a 4 point radius. The chip cap sets the glyph in Inter 12 in `textPrimary` on `surfacePrimary` with a `surfaceBorder` hairline, 3 by 6 point padding and a 6 point radius. The preview cap is 56 points high with an 8 point radius, a 3 point bottom lip, an Inter 18 medium glyph over an Inter 11 medium name aligned top trailing, and takes a per-key width in unzoomed points that the view scales through `rem` alongside its height.
 
-**Variants and sizes.** Axes `style` has `inline`, `preview` and `chip`, and `size` has `inline` and `prompt`. The inline cap is the compact metadata size used in bars and menus. The chip cap is the onboarding shortcut chip. The preview cap is the enlarged keyboard teaching cap, widths such as 76, 188, 76, 64 and 60 unzoomed points are passed per key. The prompt size is the taller raised cap with a two point lip and a `cornerSmall` radius that sets a configured binding inside a hold-and-speak sentence, such as the Dictations empty state's Right Option cap. `TranscriberShortcutHint` wraps the same cap for a `TranscriberShortcut` model, reads the shortcut text once to VoiceOver and can space the glyphs for onboarding quick-reference caps.
+**Variants and sizes.** Axes `style` has `inline`, `preview` and `chip`, and `size` has `inline` and `prompt`. The inline cap is the compact metadata size used in bars and menus. With `fixedWidth` it takes that box width, so the caps of one shortcut stand in straight columns on the Shortcuts page. Without it the cap sizes to its glyph, so a long key name such as Right Option stands in one wide cap. The chip cap is the onboarding shortcut chip. The preview cap is the enlarged keyboard teaching cap, widths such as 76, 188, 76, 64 and 60 unzoomed points are passed per key. The prompt size is the taller raised cap with a two point lip and a `cornerSmall` radius that sets a configured binding inside a hold-and-speak sentence, such as the Dictations empty state's Right Option cap. `TranscriberShortcutHint` wraps the same cap for a `TranscriberShortcut` model, reads the shortcut text once to VoiceOver and can space the glyphs for onboarding quick-reference caps.
 
 **States.** Rest, chosen and pressed for the preview style. A chosen, unpressed preview cap (isChosen) keeps its surfacePrimary resting fill and takes a 1 point accent edge. A resting cap uses `surfacePrimary` fill, `surfaceBorder` edge, `listBorder` lip and `textSecondary` glyph and name. A pressed cap uses `accent` fill and edge, `listAsh` lip and `onAccent` glyph and name. Inline and chip caps are static, not controls.
 
@@ -1510,10 +1585,11 @@ A drawn key that names a keyboard shortcut. Tier 1, a single component with thre
 
 - Use `TranscriberShortcutHint` when the shortcut is a `TranscriberShortcut`.
 - Use `TranscriberKeyCap` with `style: .chip` for a chip cap such as a held dictation shortcut.
+- Use `TranscriberKeyCap` with `fixedWidth: 24` for one single-glyph cap in a shortcut column, and no fixed width for a long key name.
 - Use `TranscriberKeyCap` with `style: .preview` for the onboarding keyboard preview and pass `isPressed` from the live key state.
 - Use a text hint without a cap for an inline sentence, not a fake cap.
 
-Swift: `TranscriberKeyCap(glyph: String, name: String? = nil, width: CGFloat? = nil, style: Style = .inline, isPressed: Bool = false, size: Size = .inline, isChosen: Bool = false)` and `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/key-cap.swift`.
+Swift: `TranscriberKeyCap(glyph: String, name: String? = nil, width: CGFloat? = nil, fixedWidth: CGFloat? = nil, style: Style = .inline, isPressed: Bool = false, size: Size = .inline, isChosen: Bool = false)` and `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/key-cap.swift`.
 
 Component page: [Key cap](./components/key-cap/README.md)
 
@@ -1564,7 +1640,7 @@ Component page: [Selection plate](./components/selection-plate/README.md)
 
 #### Setup steps
 
-The left Setup rail of the onboarding window: the coral diamond waveform mark and Transcriber wordmark, the Setup header with the active step count, the ordered step rows and the persistent On this Mac privacy block. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI React's vertical progress steps for the rail anatomy and Raycast's sidebar rhythm for the brand and footer.
+The left Setup rail of the onboarding window: the coral diamond waveform mark and Transcriber wordmark, the Setup header with the active step count, the ordered step rows and the persistent On this Mac privacy block. The same file holds the first-start checklist row that replaced the rail on the setup page, and the brand mark both read. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI React's vertical progress steps for the rail anatomy and Raycast's sidebar rhythm for the brand and footer.
 
 **Anatomy.** Slots in drawing order: `brand mark` is the 28 point coral diamond with the dark waveform bars, `brand title` is the 15 point semibold Transcriber wordmark, `section label` is Setup in 12 point semibold `textSecondary`, `count label` is the active position such as `1 of 8` or `4–5 of 8` in 12 point medium `listAsh`, `step row` is one 40 point row, 34 with eight steps, with 2 point vertical margin and 8 point side margin, `step indicator` is the 20 point numbered or checked circle, `step label` is the 13 point step name, and `privacy block` is the pinned lock glyph, On this Mac title and one-line promise. A 1 point `listHairline` separates the 195 point rail from the content column.
 
@@ -1574,13 +1650,18 @@ The left Setup rail of the onboarding window: the coral diamond waveform mark an
 
 **Keyboard and accessibility.** No widget pattern, static navigation text. Each row is one combined element read in order with its state in words: Completed, Current or Upcoming. The brand mark, indicators, hairline and lock glyph are hidden from VoiceOver. The header reads Step followed by the count, and the privacy block reads as one statement.
 
+**Checklist row.** `TranscriberSetupChecklistRow` is one row of the first-start checklist: a 20 point mark, the step name and the line that says its result or what it waits for, over a hairline. The name stands in `bodyMedium` and takes `headline` while its card is open. The line stands in `caption` at the trailing edge with a 34 point inset from the column edge. A done row carries the success tone disk with its check in the success ink. An open or upcoming row carries the circled number, with the open number at full ink. A skipped row says Skipped in its line. The row is a button with a minimum height at the list row step, so below the column width the line stands under the name and nothing is cut. VoiceOver reads the step number, name, state and line as one element, with a hint that it opens or closes the step. The host draws the hairline under the open card and passes `showsSeparator: false` for the row above it.
+
+**Voice test card.** `VoiceTestCard` is the page-local card of the Try your voice step. It draws the sentence in the headline style with the microphone menu at the right, the recording row at the menu row step with the waveform in the recording colour, the heard words in the second title style with the unfinished tail in the secondary ink, and the two checks over a hairline over Skip and Again and That works. Below a narrow card width the menu drops under the sentence and the buttons wrap under the hint. The card reads one presentation value and reports the three buttons and a microphone choice. The session that owns the capture and the model stands in `voice-test-session.swift` beside it. No sound and no text of the test is kept and the capture stops on every way out of the card. The two checks carry the plain line tick of the checklist done rows. The session stops the capture at a match. It never starts while another owner holds the microphone and the card names that owner.
+
 **Usage.**
 
-- Use it as the left rail of the onboarding window only.
+- The rail is catalogued here for its anatomy. The onboarding window draws the checklist rows instead, under the count and progress bar of the setup page.
+- Use `TranscriberSetupChecklistRow` for a step that opens again. The host owns the open card under the row.
 - Use `TranscriberListRow` for selectable rows inside content cards.
 - Use `TranscriberPaneHeader` with the setup style for the heading above the content column.
 
-Swift: `TranscriberSetupSteps(model:)` with `TranscriberSetupStepsModel` and `TranscriberSetupStepsLogic` in `design-system/molecules/setup-steps.swift`.
+Swift: `TranscriberSetupSteps(model:)` with `TranscriberSetupStepsModel` and `TranscriberSetupStepsLogic`, and `TranscriberSetupChecklistRow` with `TranscriberSetupChecklistStep`, in `design-system/molecules/setup-steps.swift`.
 
 Component page: [Setup steps](./components/setup-steps/README.md)
 
@@ -1635,22 +1716,24 @@ Component page: [Pane header](./components/pane-header/README.md)
 
 The one-line keyboard list item, the taller setup row and the display-only row: leading text, icon, title, optional subtitle or title-first secondary line and trailing accessories or a custom trailing slot. Tier 1, a single component with two layouts. Follows Raycast's `List.Item` accessories model and Untitled UI's table row.
 
-**Anatomy.** Slots in drawing order: optional leading time text in a 56 point tabular column, optional leading icon (symbol, avatar, swatch or status glyph), title, optional subtitle with optional search highlights, an optional excerpt line, a flexible spacer and a trailing accessory stack or custom `trailing` view. Accessories are a tag, folder badge, text, column, symbol, shortcut, dot, ring, meter, stat, percent, status, action, hint or chip key cap. Chat history rows add a 11 point secondary `metaLine` such as `2 messages · 09:34` with optional `metaLineHighlights`, and `titleWeight` defaults to medium while those rows pass semibold. In the title-first form the `subtitleLine` sits directly under the title in `metadata` `textSecondary` with optional `subtitleLineHighlights` from the shared search highlight, and the title takes higher layout priority than the trailing accessory stack, so the faces collapse to a count and the other accessories yield before the title truncates. A `column` accessory draws a metadata value such as a result date in a right-aligned trailing column as wide as the widest value it shows, so dates line up across rows and none is cut at the column's edge. A meter stretches between the title and the trailing columns for a ranked breakdown row, and `titleColumnWidth` fixes the title column above the meters. The list layout sits on the selection plate. The setup layout is a 64 point row with 16 point side padding, a 20 point leading glyph, a 13 point semibold title and a 12 point regular subtitle, used by the onboarding permission and quick-reference cards. A setup row carrying an inline control, such as the meeting start choice, uses the 68 point `setupControlRowHeight` and its custom trailing slot.
+**Anatomy.** Slots in drawing order: optional leading time text in a 56 point tabular column, optional leading icon (symbol, avatar, swatch or status glyph), title, optional subtitle with optional search highlights, an optional excerpt line, a flexible spacer and a trailing accessory stack or custom `trailing` view. Accessories are a tag, folder badge, text, column, symbol, shortcut, dot, ring, meter, stat, percent, status, action, hint or chip key cap. Chat history rows add a 11 point secondary `metaLine` such as `2 messages · 09:34` with optional `metaLineHighlights`, and `titleWeight` defaults to medium while those rows pass semibold. `belowLineSize` in unzoomed points draws the line under the title at that size in the regular face, and nil keeps the metadata face. In the title-first form the `subtitleLine` sits directly under the title in `metadata` `textSecondary` with optional `subtitleLineHighlights` from the shared search highlight, and the title takes higher layout priority than the trailing accessory stack, so the faces collapse to a count and the other accessories yield before the title truncates. A `column` accessory draws a metadata value such as a result date in a right-aligned trailing column as wide as the widest value it shows, so dates line up across rows and none is cut at the column's edge. A meter stretches between the title and the trailing columns for a ranked breakdown row, and `titleColumnWidth` fixes the title column above the meters. The list layout sits on the selection plate. The setup layout is a 64 point row with 16 point side padding, a 20 point leading glyph, a 13 point semibold title and a 12 point regular subtitle, used by the onboarding permission and quick-reference cards. A setup row carrying an inline control, such as the meeting start choice, uses the 68 point `setupControlRowHeight` and its custom trailing slot.
 
 **Variants and sizes.** Axes are `icon` (`symbol`, `avatar`, `swatch`, `status`), `accessory` (`tag`, `folder`, `text`, `column`, `symbol`, `shortcut`, `dot`, `ring`, `meter`, `tintedMeter`, `stat`, `percent`, `status`, `action`, `hint`, `keyCap`) and `layout` (`list`, `setup`). `tintedMeter` is the meter drawn in a caller chart colour with its label, as the Insights app rows use. `subtitleBelowTitle` draws the subtitle on its own line under the title, such as a template's Default for new meetings metadata or Custom layout line, `stacksSubtitle` draws the subtitle on a second line under the title for a 44 point row with a meeting cue, and `subtitleLine` is the title-first secondary line carrying the folder and match count. The row grows to the 44 point `TranscriberListMetrics.avatarRowHeight` when it holds avatars or a `subtitleLine`. `titleInk` softens the title inside a detail pane. `accessibilityHint` names the default action. The list layout is 36 points high from `TranscriberListMetrics.rowHeight`, with an optional `rowHeight` override for a taller density such as the 44 point speaker picker row, the setup layout is 64 points high from `TranscriberListMetrics.setupRowHeight` and a setup row with an inline control is 68 points high from `TranscriberListMetrics.setupControlRowHeight`. A caller may set `isInteractive` to false for a display-only row, which drops click, double-tap, hover and button actions and reads as static text. A row with nothing at its end draws no spacer and no empty stack. A folder badge that left a row is still spoken.
 
-**States.** The list layout has rest, hover, selected and focused states: hover fills the plate with `backgroundHover` and selected fills it with `surfaceSelected` plus the inset white top highlight. Focus is owned by the enclosing keyboard list. The setup layout is static except for its trailing action button, which takes the shared secondary button states. Status accessories read success in `successText`, neutral status in `listAsh` and warning or destructive tones in their theme roles. Disabled is not a row state.
+**States.** The list layout has rest, hover, selected and focused states: hover fills the plate with `backgroundHover` and selected fills it with `surfaceSelected`. Focus is owned by the enclosing keyboard list. The setup layout is static except for its trailing action button, which takes the shared secondary button states. Status accessories read success in `successText`, neutral status in `listAsh` and warning or destructive tones in their theme roles. Disabled is not a row state.
 
 **Keyboard and accessibility.** The list layout is one combined accessibility element with the button trait and the selected trait while selected. A double click or Return activates, a single click selects, and the hint names the primary action. A static `isInteractive: false` row carries no button trait, hint or activation and reads its title and subtitle as plain text. A row with nested controls uses a custom view with the same selection plate and layout. The setup layout combines its text and trailing hints into one reading unless it carries an inline action button or a custom trailing control, in which case the children stay their own focusable elements.
 
 **Custom rows.** The rows the audit named stay custom or are superseded, and the reason is recorded here so a look-alike is not added by accident:
 
 - `ActivityRowView` (`activity-list-components.swift`) wraps `TranscriberListRow` with the context menu and the expandable details block. It is a composite of the shared row, not a second row recipe.
+- `DictationFeedRowView` (`dictation-feed-row.swift`) draws one dictation in full for the Dictations feed: time, app with its tags under it, the wrapping text capped at 512 points, words, Play with the length and Copy, with the first line, the words and the buttons on one middle and Improve and Into a note under the chosen entry. It is page-local to Dictations. The Meetings activity feed keeps `ActivityRowView` and its one-line rows.
 - `ModelsListRow` (`models-list-layout.swift`) keeps a fixed status column, a model glyph and adaptive chips that step down under `ViewThatFits`, which the accessory enum does not express.
+- The Models job card, its table rows and `ModelsScoreBar` (`models-view.swift` and `models-jobs.swift`) stay page-local because they read the stored choice of one job and the measured runs of one model. The card is the shared `TranscriberCard` in its inset style, the corner of the settings groups. A score bar draws five segments with the value number beside it and no bar where no run or record stands behind it.
 - Onboarding permission rows and quick-reference rows use `TranscriberListRow` with `layout: .setup`, the status and action accessories and the `trailing` slot instead of a local row recipe.
 - `SettingsSectionRow` and `DictionaryWordRow` and `DictionaryEditRow` are superseded by the inline table and settings rows at this head.
 - `SearchDictationRow` and `SearchMeetingRow` (`search-results-view.swift`) render a highlighted excerpt and per-row copy actions through the shared `TranscriberSearchHighlightLogic`, so they keep their search-specific layout without a private tint helper.
-- `DictionarySuggestionRow` (`dictionary-view.swift`) pairs observed and replacement words with Add and Dismiss inline actions.
+- `DictionarySuggestionRow` (`dictionary-review-view.swift`) stands in the Dictionary review queue with the heard and written words, a New word or Add variant badge, and the meeting or app it came from.
 - `ICloudLinkedDeviceRow` (`settings-view.swift`) is a status chip with a glyph, two text lines and a check mark.
 - `PermissionGuideAppRow` and `AccessibilityPermissionDragRowView` (`accessibility-permission-guide-controller.swift`) belong to the exempt permission-guide surface at fixed metrics.
 - `SidebarRowFeedback` is the sidebar navigation feedback modifier and lives in the design-system screen control styles.
@@ -1662,7 +1745,7 @@ The one-line keyboard list item, the taller setup row and the display-only row: 
 - Use TranscriberActionRow inside a Menu panel and SettingsRow inside Settings.
 - Add a new accessory to the enum when the shared row needs it instead of a new row struct.
 
-Swift: `TranscriberListRow(icon:title:subtitle:subtitleBelowTitle:excerpt:titleColumnWidth:titleHighlights:subtitleLine:subtitleLineHighlights:metaLine:metaLineHighlights:subtitleHighlights:excerptHighlights:stacksSubtitle:leadingText:accessories:avatars:titleInk:rowHeight:titleWeight:isSelected:accessibilityHint:isInteractive:layout:trailing:onAccessoryAction:onSelect:onActivate:)` in `design-system/molecules/list-row.swift`.
+Swift: `TranscriberListRow(icon:title:subtitle:subtitleBelowTitle:excerpt:titleColumnWidth:titleHighlights:subtitleLine:subtitleLineHighlights:metaLine:metaLineHighlights:subtitleHighlights:excerptHighlights:stacksSubtitle:leadingText:accessories:avatars:titleInk:rowHeight:titleWeight:belowLineSize:isSelected:accessibilityHint:isInteractive:layout:trailing:onAccessoryAction:onSelect:onActivate:)` in `design-system/molecules/list-row.swift`.
 
 Component page: [List row](./components/list-row/README.md)
 
@@ -1695,7 +1778,7 @@ A person's initials in a neutral circle, used in list rows and meeting rows wher
 
 **Anatomy.** One slot, the `initials`, up to two letters in the caption medium face on a neutral `surfacePrimary` circle with a 1 point `surfaceBorder` ring. The circle is 22 points beside a name in a list row and takes another `TranscriberAvatarSize` step in a chip, a ringed stack or a person card.
 
-**Variants and sizes.** One axis-less component with the default 22 point list size. A name made only of an address or a number falls back to its first letter or digit, and an empty name shows a question mark. The app stores no contact photo, so the initials fallback is the only step today. Colour is never varied by person.
+**Variants and sizes.** One axis-less component with the default 22 point list size. A name made only of an address or a number falls back to its first letter or digit, and an empty name shows a question mark. The app stores no contact photo, so the initials fallback is the only step today. Colour is never varied by person. `isUnknown` draws an empty circle with a dashed `borderStrong` edge instead of the filled face, for a voice nobody has named yet.
 
 **States.** Rest only. An avatar is static decoration beside the name, with no hover, selected or disabled state. Its circle shares the row's hover fill only through the selection plate behind the row.
 
@@ -1707,7 +1790,7 @@ A person's initials in a neutral circle, used in list rows and meeting rows wher
 - Use `TranscriberAvatarStack` when several meeting participants need faces in one row.
 - Use a Person card chip when the person is named and clickable in reading text.
 
-Swift: `TranscriberAvatar(name:size:fontSize:)` in `design-system/atoms/avatar.swift`.
+Swift: `TranscriberAvatar(name:size:fontSize:isUnknown:)` in `design-system/atoms/avatar.swift`.
 
 Component page: [Avatar](./components/avatar/README.md)
 
@@ -1717,7 +1800,7 @@ The quiet or prominent label over a group of list rows, with an optional count a
 
 **Anatomy.** Three slots: the `title` in sentence case, the optional `count` in tabular figures beside it, and the optional `disclosure` control that folds the group. The quiet form keeps the metadata medium ink and 10 point top inset. The prominent form uses 14 point semibold `headline` in `textPrimary`, 16 points above and 8 below, with an optional `listHairline` divider above the heading.
 
-**Variants and sizes.** The `style` axis has `quiet` and `prominent`. `showsDivider` adds the prominent divider above every section but the first. The header may show a title alone, a title with a count or a title with a disclosure.
+**Variants and sizes.** The `style` axis has `quiet` and `prominent`. `showsDivider` adds the prominent divider above every section but the first. `horizontalInset` sets how far the title and facts stand in from the row edges, 10 points by default for the text line of list rows and zero where cards fill the width, so the heading shares their edges. The header may show a title alone, a title with a count or a title with a disclosure.
 
 **States.** Rest, and collapsed or expanded when it hosts a fold. No hovered state is drawn, and a hover shows the full title as a help tooltip. The disclosure rotates and carries its expanded value, while the header text itself takes no state. It never disables.
 
@@ -1730,9 +1813,31 @@ The quiet or prominent label over a group of list rows, with an optional count a
 - Use `TranscriberFormSectionHeader` inside a guided form block, where a help line and trailing control belong.
 - Use `TranscriberTableGroupHeader` inside an editable table.
 
-Swift: `TranscriberListSectionHeader(title:style:showsDivider:count:countLabel:isCollapsed:onToggle:)` in `design-system/molecules/section-header.swift`.
+Swift: `TranscriberListSectionHeader(title:style:showsDivider:count:horizontalInset:countLabel:facts:isCollapsed:onToggle:)` in `design-system/molecules/section-header.swift`.
 
 Component page: [List section header](./components/section-header/README.md)
+
+#### Choice chip
+
+One choice out of a row of filters or values, such as the category of a dictionary word. Tier 1, a single component. Follows [Untitled UI's Tags](https://www.untitledui.com/react/components/tags) for a small rounded choice with its own chosen state.
+
+**Anatomy.** A one-line `title` and an optional `symbol` after it, in a capsule with a hairline edge. A chip with an empty title draws its glyph alone and takes its name from `spokenTitle`. The chosen chip fills with `surfaceSelected` behind a `borderStrong` edge and the others stay clear behind `surfaceBorder`.
+
+**Variants and sizes.** No variant axis. The height is the compact control size, 22 points, and the chip is as wide as its words.
+
+**States.** Rest and chosen. One chip of a row is chosen. The press and keyboard focus are those of a plain button.
+
+**Keyboard and accessibility.** The chip is a button that Tab reaches and Space runs. VoiceOver reads `spokenTitle`, or the title when none is given, and says which chip is selected.
+
+**Usage.**
+
+- Use a row of chips for a short set of filters or values that are all worth seeing.
+- Use `TranscriberSegmentedControl` for a mode switch that changes the whole page.
+- Use `TranscriberScopeChipLabel` for a value that opens a menu.
+
+Swift: `TranscriberChoiceChip(title:symbol:isChosen:spokenTitle:action:)` in `design-system/molecules/choice-chip.swift`.
+
+Component page: [Choice chip](./components/choice-chip/README.md)
 
 #### Scope chip
 
@@ -1760,9 +1865,9 @@ Component page: [Scope chip](./components/scope-chip/README.md)
 
 The header row of a list page, joined to the page header under it, the header of a document page, the foot of a floating panel or history column, or the onboarding footer: a count, toast or notice with the item actions in the list style, or a leading secondary, quiet skip and trailing primary action in the setup style. Tier 1, a single component with two styles. Follows Raycast's ActionBar with the app's one action panel and Untitled UI's button group for the setup footer.
 
-**Anatomy.** The `list` style is a 38 point bar whose `placement` sets its surface. As a page header (`header`, the default) it fills `backgroundBase` and draws no rule, so it and the page's search row or pane header beneath read as one header block, never two stacked bars. `headerWithRule` adds a bottom `listHairline` on a page with no header row of its own, such as Templates, Models and Insights. `footer` keeps the raised `backgroundRaised` fill with the hairline along the top for global search and the chat history column. The label uses `calloutSemibold`, 13 semibold, the secondary heading role, and scales once with the window zoom. Its left slot reads in one order on every page: `titleSymbol`, a 16 point glyph in `textSecondary` 12 points from the edge, the title 8 points after it, a thin divider and the `context` or `detail` in `textSecondary`, the saved status with Undo and Redo as two bare 22 point glyphs, then a standing notice. The glyph and the title stay in every form. A toast from `TranscriberNotice` takes their place while it shows. In a `footer`, which hangs on a surface that names itself, the `detail` stands in place of the title. The title carries the header trait. While an `editSession` is open the left slot reads title, context and the draft status, the same on every page: a `warningText` dot with the word Unsaved in `warningText`, or a plain Editing or Saving… in `textTertiary`, then an error count in `destructiveText` that jumps to the first problem, and the right side swaps its hint, secondary and primary actions for Cancel with Escape and Save with Command-S, a filled primary button only while the draft is savable. The right side holds a hint action, a secondary action, the primary action with Return, a page's one filled action such as Save image without a key cap, Ask with Command-J, Actions with Command-K, optional Close with Escape and their dividers. Each action is a quiet button in `captionMedium` with a `TranscriberShortcutHint`, in `textSecondary`, the primary one in `textPrimary` and a disabled one in `textTertiary`. The actions stand 8 points apart, and one divider parts the page's own actions from Ask and Actions. The `setup` style is a 71 point bar with `backgroundRaised` fill, a 1 point `listHairline` top edge, 32 point horizontal padding and 12 point gaps. Its slots are `setup leading` (a 32 point secondary Back button with a 15 point arrow), `setup quiet` (a 13 point medium `textSecondary` skip link 8 points before the primary) and `setup primary` (a 32 point primary button with a 13 point semibold label and an optional 16 point arrow; `setupPrimaryKind` changes its kind and `setupPrimaryIsDefault` lets Return run it with no key cap).
+**Anatomy.** The `list` style is a 38 point bar whose `placement` sets its surface. As a page header (`header`, the default) it fills `backgroundBase` and draws no rule, so it and the page's search row or pane header beneath read as one header block, never two stacked bars. `headerWithRule` adds a bottom `listHairline` on a page with no header row of its own, such as Templates, Models and Insights. `footer` keeps the raised `backgroundRaised` fill with the hairline along the top for global search and the chat history column. The label uses `calloutSemibold`, 13 semibold, the secondary heading role, and scales once with the window zoom. Its left slot reads in one order on every page: `titleSymbol`, a 16 point glyph in `textSecondary` 12 points from the edge, the title 8 points after it, a thin divider and the `context` or `detail` in `textSecondary`, the saved status with Undo and Redo as two bare 22 point glyphs, then a standing notice. The glyph and the title stay in every form. A toast from `TranscriberNotice` takes their place while it shows. In a `footer`, which hangs on a surface that names itself, the `detail` stands in place of the title. The title carries the header trait. While an `editSession` is open the left slot reads title, context and the draft status, the same on every page: a `warningText` dot with the word Unsaved in `warningText`, or a plain Editing or Saving… in `textTertiary`, then an error count in `destructiveText` that jumps to the first problem, and the right side swaps its hint, secondary and primary actions for Cancel with Escape and Save with Command-S, a filled primary button only while the draft is savable. A session may name another save key and lead with Save, as the People details form does with Command-Return. The right side holds a hint action, a secondary action, the primary action with Return, a page's one filled action such as Save image without a key cap, Ask with Command-J, Actions with Command-K, optional Close with Escape and their dividers. Each action is a quiet button in `captionMedium` with a `TranscriberShortcutHint`, in `textSecondary`, the primary one in `textPrimary` and a disabled one in `textTertiary`. The actions stand 8 points apart, and one divider parts the page's own actions from Ask and Actions. The `setup` style is a 71 point bar with `backgroundRaised` fill, a 1 point `listHairline` top edge, 32 point horizontal padding and 12 point gaps. Its slots are `setup leading` (a 32 point secondary Back button with a 15 point arrow), `setup quiet` (a 13 point medium `textSecondary` skip link 8 points before the primary) and `setup primary` (a 32 point primary button with a 13 point semibold label and an optional 16 point arrow; `setupPrimaryKind` changes its kind and `setupPrimaryIsDefault` lets Return run it with no key cap).
 
-**Variants and sizes.** Axes `style` has `list` and `setup`, `placement` has `header`, `headerWithRule` and `footer`, `primaryProminence` has `quiet` and `filled`, and `barHeight` is in unzoomed points, 38 by default from `TranscriberActionBar.height` and 36 for the chat history footer. `showsActions`, on by default, drops Actions from the bar of a section inside a page whose own header carries it, as Models and Shortcuts do on the Settings page. In the list style `detailSymbol` adds a leading glyph beside the detail line, `toast` and `toastActionLabel` feed the toast through `TranscriberNotice`, `notice` takes a standing view such as the formatting invitation, `primaryEscapeHint` draws an Escape cancel hint beside the primary action and `primaryShortcut` chooses its key cap, or none, and `primaryProminence` draws the action `quiet` or as the `filled` button on a page whose one job it is, such as the empty Templates page. A secondary action shows with its label alone when it has no shortcut, as Edit email does on People. A header bar fits the page's width by itself through `ViewThatFits`, giving up one thing at a time: the notice, the key hint, the key caps, the second action, then the context or detail, which VoiceOver still reads after the title. The page name, the primary action and Actions always stay. A name longer than the bar is cut and Ask stays, and Ask leaves only when neither the one-line nor the two-line action form can hold it, not at a fixed width. `itemActions` replaces the page's actions while items are marked, such as Clear, Delete…, Add tag and Set match. One that opens choices draws a caret, or its key cap where the page answers that key by opening them, as Return does for Set match on Dictionary. None of them leaves for room: the bar takes the second line of an open draft instead. A bar given no `onAsk` draws without Ask. A header with an open `editSession` never cuts its label: when the title, the item, the status and the error count do not fit beside Cancel, Save, Ask and Actions, the key caps leave first, then the label takes a 34 point line of its own above them, and only when that is too narrow as well can Ask give way, so every page that passes `onAsk` still lists an Ask row in its panel. A `footer` bar takes the same shorter forms and never drops Ask or Close. The bar keeps one height from `TranscriberActionBar.height` at 38 points. In the setup style the height is 71 points from `TranscriberActionBar.SetupMetrics`, and leading, quiet and primary actions can each be enabled or hidden.
+**Variants and sizes.** Axes `style` has `list` and `setup`, `placement` has `header`, `headerWithRule` and `footer`, `primaryProminence` has `quiet` and `filled`, and `barHeight` is in unzoomed points, 38 by default from `TranscriberActionBar.height` and 36 for the chat history footer. `leadingInset` is in unzoomed points and nil keeps the page bar inset. `showsQuietLeadingLabel` draws a footer label that stands in place of the name in the caption face. `separatesSharedActions` puts a divider between the shared actions as well. `showsActions`, on by default, drops Actions from the bar of a section inside a page whose own header carries it, as Models and Shortcuts do on the Settings page. In the list style `detailSymbol` adds a leading glyph beside the detail line, `toast` and `toastActionLabel` feed the toast through `TranscriberNotice`, `notice` takes a standing view such as the formatting invitation, `primaryEscapeHint` draws an Escape cancel hint beside the primary action and `primaryShortcut` chooses its key cap, or none, and `primaryProminence` draws the action `quiet` or as the `filled` button on a page whose one job it is, such as the empty Templates page. A secondary action shows with its label alone when it has no shortcut, as Edit word does on Dictionary. `askLabel` changes the words on Ask, for a page that asks about one chosen thing, such as Ask about Jordan on People, and the screen answers the press itself. A header bar fits the page's width by itself through `ViewThatFits`, giving up one thing at a time: the notice, the key hint, the key caps, the second action, then the context or detail, which VoiceOver still reads after the title. The page name, the primary action and Actions always stay. A name longer than the bar is cut and Ask stays, and Ask leaves only when neither the one-line nor the two-line action form can hold it, not at a fixed width. `itemActions` replaces the page's actions while items are marked, such as Clear, Delete…, Add tag and Set match. One that opens choices draws a caret, or its key cap where the page answers that key by opening them, as Return does for Set match on Dictionary. None of them leaves for room: the bar takes the second line of an open draft instead. A bar given no `onAsk` draws without Ask. A header with an open `editSession` never cuts its label: when the title, the item, the status and the error count do not fit beside Cancel, Save, Ask and Actions, the key caps leave first, then the label takes a 34 point line of its own above them, and only when that is too narrow as well can Ask give way, so every page that passes `onAsk` still lists an Ask row in its panel. A `footer` bar takes the same shorter forms and never drops Ask or Close. The bar keeps one height from `TranscriberActionBar.height` at 38 points. In the setup style the height is 71 points from `TranscriberActionBar.SetupMetrics`, and leading, quiet and primary actions can each be enabled or hidden.
 **States.** Rest, hover, pressed, focused and disabled through the shared button styles. The toast announces updates frequently. The setup primary and quiet actions take their disabled look from the shared button style. The bar itself has no interaction state. An edit session moves through editing, unsaved and saving: Save stays a disabled bordered button until there is an unsaved valid change with no errors. Cancel rests while saving, and on a page that passes `hasSomethingToCancel: false`. A resting quiet action draws no plate and no border, its word in `textTertiary` and its key cap at `disabledGraphic`. Undo and Redo rest the same way while there is no step, and the key cap of a disabled Save is muted the same way.
 
 **Page action.** A page may pass `pageActionLabel`, with `pageActionSymbol` (a plus by default) and `onPageAction`, for its one main way in, such as Save image on the Insights page. The bar draws it as a regular primary button with its glyph, before Ask and Actions, with the same divider after it. `pageActionKind` draws it bordered on a page whose empty state already holds the filled button. Use it for the page's own action that should always be visible, never for a selection's action, which stays the quiet primary with its key cap.
@@ -1776,12 +1881,12 @@ The header row of a list page, joined to the page header under it, the header of
 - Use `header` placement on the meeting page, directly under its path bar on every meeting state. Never put its bar along the bottom edge.
 - Pass the bar's placement to `TranscriberActionPanelOverlay` so the Command-K panel drops from the header bar's Actions button, or rises over a footer bar.
 - Keep one Actions button on a screen. A section inside a page passes `showsActions: false` and adds its commands to the page's panel.
-- Pass an `editSession` from `TranscriberEditSession.draft` on every page that edits a draft in place, Templates, People and Dictionary today, so each editing page shows one Cancel and one Save in the same header spot.
+- Pass an `editSession` from `TranscriberEditSession.draft` on every page that edits a draft in place, Templates, People and Dictionary today, so each editing page shows one Cancel and one Save in the same header spot. A form that saves as a whole passes its own save key and `saveFirst: true`, so Save leads with that key.
 - Use the `setup` style for the onboarding footer on every view.
 - Use `TranscriberNotice` for a toast or invitation inside the list bar.
 - Use `TranscriberActionPanel` for the full Command-K commands.
 
-Swift: `TranscriberActionBar(title:detail:context:detailSymbol:titleSymbol:toast:toastActionLabel:onToastAction:notice:hintLabel:hintShortcut:onHint:secondaryLabel:secondaryShortcut:onSecondary:itemActions:savedStatus:savedStatusShowsCheck:history:hintInk:pageActionLabel:pageActionSymbol:pageActionKind:pageActionEnabled:pageActionHelp:onPageAction:primaryLabel:onPrimary:primaryEnabled:primaryShortcut:primaryProminence:primaryEscapeHint:onAsk:onActions:showsActions:onClose:closeLabel:actionsShortcut:style:placement:setupLeadingLabel:setupLeadingShowsArrow:setupLeadingEnabled:onSetupLeading:setupQuietLabel:setupQuietEnabled:onSetupQuiet:setupPrimaryLabel:setupPrimaryShowsArrow:setupPrimaryEnabled:onSetupPrimary:setupPrimaryKind:setupPrimaryIsDefault:editSession:onSave:onCancel:onShowError:barHeight:)` with `TranscriberEditSession`, `TranscriberActionBarItem` and `TranscriberActionBarHistory` in `design-system/organisms/action-bar.swift`.
+Swift: `TranscriberActionBar(title:detail:context:detailSymbol:titleSymbol:toast:toastActionLabel:onToastAction:notice:hintLabel:hintShortcut:onHint:secondaryLabel:secondaryShortcut:onSecondary:itemActions:savedStatus:savedStatusShowsCheck:history:hintInk:pageActionLabel:pageActionSymbol:pageActionKind:pageActionEnabled:pageActionHelp:onPageAction:primaryLabel:onPrimary:primaryEnabled:primaryShortcut:primaryProminence:primaryEscapeHint:onAsk:askLabel:onActions:showsActions:onClose:closeLabel:actionsShortcut:style:placement:setupLeadingLabel:setupLeadingShowsArrow:setupLeadingEnabled:onSetupLeading:setupQuietLabel:setupQuietEnabled:onSetupQuiet:setupPrimaryLabel:setupPrimaryShowsArrow:setupPrimaryEnabled:onSetupPrimary:setupPrimaryKind:setupPrimaryIsDefault:editSession:onSave:onCancel:onShowError:barHeight:leadingInset:showsQuietLeadingLabel:separatesSharedActions:)` with `TranscriberEditSession`, `TranscriberActionBarItem` and `TranscriberActionBarHistory` in `design-system/organisms/action-bar.swift`.
 
 Component page: [Action bar](./components/action-bar/README.md)
 
@@ -1800,6 +1905,7 @@ The transport controls of the recording player: skip back, the filled circular p
 **Usage.**
 
 - Use `TranscriberPlayerControls` for the transport row of `MeetingRecordingPlayerView`.
+- The Dictionary review plays one line of a kept recording: it reads the peaks of `RecordingWaveformData` with more buckets, slices the stretch the line speaks in, and draws that slice with `RecordingWaveformView`. Under Reduce Motion the fill stands still and the length reads as text.
 - On the meeting page the player keeps one row at every width (`keepsOneRow`): the waveform gives way first, then the Space key cap. A recording that is not there draws the same card with `isMissing` and says Recording unavailable.
 - Use `TranscriberIconButtonStyle` for other icon buttons and `TranscriberButtonStyle(kind: .primary, shape: .circle)` for a non-media primary circle.
 - Do not add a private play button style.
@@ -1911,7 +2017,7 @@ The one card chrome of the main window: a rounded surface with a hairline edge a
 **Usage.**
 
 - Use `TranscriberCard(style: .raised)` for an insights panel, a Today card or a grouped block of reading content.
-- Use `TranscriberCard(style: .inset)` for a Settings group, a People card or a clickable stat tile.
+- Use `TranscriberCard(style: .inset)` for a Settings group, a People card, a template block or a clickable stat tile.
 - Never paint a raised fill and a `strokeBorder` in a rounded rectangle in a screen. Add a card style or a parameter instead.
 
 Swift: `TranscriberCard(style:inset:fill:border:showsBorder:content:)` and `TranscriberCardStyle` in `design-system/organisms/card.swift`.
@@ -1982,7 +2088,7 @@ Tabs over a document, in the ghost link treatment: Notes and Transcript directly
 - Use `TranscriberToolbarTabs` for the Settings page's in-page section navigation.
 - Use `TranscriberSegmentedControl` for a mode switch that changes the whole page.
 
-Swift: `TranscriberUnderlineTabs(options:selection:accessibilityLabel:title:shortcut:showsKeyCaps:scrolls:drawsRule:)` in `underline-tabs.swift`, with its block `TranscriberUnderlineTabsBlock` for tabs that carry actions and the model `TranscriberUnderlineTabsLogic`.
+Swift: `TranscriberUnderlineTabs(options:selection:accessibilityLabel:title:badge:accessibilityTitle:shortcut:showsKeyCaps:scrolls:drawsRule:barHeight:)` in `underline-tabs.swift`, with its block `TranscriberUnderlineTabsBlock` for tabs that carry actions and the model `TranscriberUnderlineTabsLogic`. A caller whose spoken tab name differs from its drawn label, such as a terminal tab that says whether its shell runs, passes `accessibilityTitle`. A caller passes `badge` for a small bordered plate after the title, such as the count of the Sources tab.
 
 Component page: [Underline tabs](./components/underline-tabs/README.md)
 
@@ -1990,9 +2096,9 @@ Component page: [Underline tabs](./components/underline-tabs/README.md)
 
 The loading placeholder of a Settings pane: the shape of its first two groups while the first model availability scan runs. Tier 1, a single component. Follows [Untitled UI's Loading indicators](https://www.untitledui.com/react/components/loading-indicators) for the role and [shadcn/ui's Skeleton](https://ui.shadcn.com/docs/components/skeleton) for the bars in place of content.
 
-**Anatomy.** Slots in drawing order, once per group: the `heading bar`, 10 points high on `surfaceSelected` at `cornerSmall`, then a raised `card` (`TranscriberCard`) of 46 point rows, each holding one `row bar` on the same fill. The bars differ in length the way real labels do. In a narrow form a menu row stacks its label bar, in the height of the label's line, over a menu bar as wide as the column, and a switch row stays side by side.
+**Anatomy.** Slots in drawing order, once per group: the `heading bar`, 10 points high on `surfaceSelected` at `cornerSmall`, then a raised `card` (`TranscriberCard`) of 44 point rows, each holding one `row bar` on the same fill. The bars differ in length the way real labels do. In a narrow form a menu row stacks its label bar, in the height of the label's line, over a menu bar as wide as the column, and a switch row stays side by side.
 
-**Variants and sizes.** No variant axis. It draws two groups, one of two rows and one of six, on the insets and row height of the form in cards, so the rows land without a jump. A row is 46 points high at least, and a stacked menu row as high as its two lines and their padding.
+**Variants and sizes.** No variant axis. It draws two groups, one of two rows and one of six, on the insets and row height of the form in cards, so the rows land without a jump. A row is 44 points high at least, and a stacked menu row as high as its two lines and their padding.
 
 **States.** Rest only. It takes no pointer. The shared shimmer light crosses the bars unless Reduce Motion holds them still. The pane replaces it with the form when the scan lands.
 
@@ -2057,7 +2163,7 @@ Component page: [Stepped slider](./components/stepped-slider/README.md)
 
 The bare one-line search field of every list screen, with its magnifier, optional clear button and shared Escape rule. Tier 1, a single configurable component. Follows [Untitled UI's Inputs](https://www.untitledui.com/react/components/inputs) for the leading search icon and clear action and [React Aria's SearchField](https://react-spectrum.adobe.com/react-aria/SearchField.html) for the searchbox role and Escape to clear.
 
-**Anatomy.** Slots: the `placeholder` in `textPlaceholder`, the typed `query`, and the clear `clear` button while text is present. The field draws bare at the list's 14 point size behind a `magnifyingglass` glyph with no border of any color, and focus shows only the caret. The clear button is a circled cross at the trailing edge.
+**Anatomy.** Slots: the `placeholder` in `textPlaceholder`, the typed `query`, and the clear `clear` button while text is present. The field draws bare at the list's 14 point size behind a `magnifyingglass` glyph with no border of any color, and focus shows only the caret. The clear button is a circled cross at the trailing edge. `leadingSymbolSize` in unzoomed points sizes the magnifying glass for a floating panel, and `showsPlainClearButton` draws its clear button as a plain cross there.
 
 **Variants and sizes.** One size at the list's body size, with a `chrome` choice: `bare` for a list bar or floating panel, and `boxed` for a sheet or popover field that draws the raised fill, medium radius and shared 2 point focus ring. The plain field takes a label, an identifier and optional submit, tab and empty-Escape callbacks. The picker field takes only `keys`, so the list answers Up, Down, Return and Escape through the shared AppKit-backed field while an input method keeps composing keys, and the plain callbacks cannot be passed where the picker branch would drop them. It is the field part of `TranscriberSearchBar`, and a Menu panel, sheet or picker may use it alone.
 
@@ -2071,7 +2177,7 @@ The bare one-line search field of every list screen, with its magnifier, optiona
 - Use `TranscriberSearchBar` when the count and scope chip sit beside the field.
 - Use the Menu panel's filter field for a menu search, because the panel owns its keys.
 
-Swift: `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:chrome:font:size:trailingText:shortPlaceholder:)` for a plain field, `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:keys:chrome:font:size:shortPlaceholder:)` for a picker field, `TranscriberSearchFieldLogic` and `TranscriberSearchFieldPickerCoordinator` in `search-bar.swift`.
+Swift: `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:chrome:font:size:trailingText:shortPlaceholder:leadingSymbolSize:showsPlainClearButton:)` for a plain field, `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:keys:chrome:font:size:shortPlaceholder:leadingSymbolSize:showsPlainClearButton:)` for a picker field, `TranscriberSearchFieldLogic` and `TranscriberSearchFieldPickerCoordinator` in `search-bar.swift`.
 
 Component page: [Search field](./components/search-field/README.md)
 
@@ -2081,7 +2187,7 @@ The one search bar of every list screen and global search panel: the search fiel
 
 **Anatomy.** Slots in drawing order: the `field` (a `TranscriberSearchField`), the optional `count` in the metadata ink, such as "3 matches" or "5 of 18", and the `accessory`, normally a filter scope chip or the sort chip. The bar sits over the list with the list's horizontal inset and wraps its trailing controls at a narrow width.
 
-**Variants and sizes.** One height. The count and accessory are optional, and a page may pass a compact accessory when space runs short. There is no variant axis.
+**Variants and sizes.** One height on a page, and `height` for the taller line of a floating panel such as global search. `leadingSymbolSize` and `showsPlainClearButton` pass the panel glyph sizes to the field. The count and accessory are optional, and a page may pass a compact accessory when space runs short. The field chrome is bare by default, as a list bar draws it. A page whose field stands in the page passes `chrome` with the shared search well and its resting edge.
 
 **States.** Rest, focused, typing and filtered. The count reflects the current query and hides when nothing was counted. A scope chip side shows its own selected state. The bar itself never disables.
 
@@ -2302,7 +2408,7 @@ The one renderer of a settings row's control, driven by the canonical setting de
 
 **Anatomy.** Slots in drawing order: the `control`, which is a switch, a pop-up button, a language menu, a text menu, a presets list or an add action chosen from the definition, the `label reason` line shown in the label column when the setting cannot apply, the `inline recovery action` such as Review access that opens the missing permission beside the reason, the unavailable reason shown with a blocked switch, and the `error` line shown when a save fails. `SettingsRow` places the label reason and `TranscriberSettingAvailability` slots in its label column, and `AvailabilitySlots` and `InlineRecoveryAction` draw the same slots for settings search, shortcut rows and the Models language picker.
 
-**Variants and sizes.** One component whose kind comes from the setting definition: toggle, menu, language menu, text menu, presets or add. A language definition carries `presentation: .languageMenu` and uses the shared pop-up button language contract. It lays out in the 275 point trailing control column at regular width and stacks below the label below 540 points of content width. There is no visual axis beyond the kind. A choice may carry a `ChoiceHint`: a second line that says where audio goes or what is missing, and the one step that fixes it, such as Connect or Download, in the value column.
+**Variants and sizes.** One component whose kind comes from the setting definition: toggle, menu, language menu, text menu, presets or add. A language definition carries `presentation: .languageMenu` and uses the shared pop-up button language contract. It lays out in the 275 point trailing control column at regular width and stacks below the label below 540 points of content width. Inside a settings card its pop-up instead takes the card's one menu width, fitted to the longest name in the card and clamped between 160 and 240 points; text fields keep the 275 point column. There is no visual axis beyond the kind. A choice may carry a `ChoiceHint`: a second line that says where audio goes or what is missing, and the one step that fixes it, such as Connect or Download, in the value column.
 
 **States.** Rest, focused, disabled with its reason, unavailable with its reason and error after a failed mutation. A disabled control dims its child through the shared Button style and keeps the reason visible. A custom value that cannot be picked again keeps its tertiary title. The control reads its value back from the config after each mutation.
 
@@ -2441,7 +2547,7 @@ A Finder-style table whose fields show and change in place, such as the Dictiona
 
 **Variants and sizes.** Two axes. `cellState` has `rest`, `hover`, `focus` and `open`, and `childRowStyle` has `item` and `showMore`. A cell draws plain text at rest, a 1 point `listBorder` hairline on a hovered row and the raised field well with the `borderStrong` edge and `cornerMedium` while focused. A cell whose panel is open wears the pressed fill with the `borderStrong` edge. Every state has the same 8 point inner inset. Widths are content-aware: the layout measures each column's header and widest cell at the current zoom, gives number and date columns their measured width, shares the rest among the text columns in proportion to their measured need, truncates only when total need exceeds the room and then takes width from the column furthest over its fair share. A column with `alignsTrailing` right-aligns its header and cells, as a count column does. `minWidth` is a readability floor and `dropOrder` gives way first in a narrow window at the same unzoomed width at every zoom. Reference: [MDN's CSS table layout](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_table/Table_layout) and Apple's [NSTableView](https://developer.apple.com/documentation/appkit/nstableview).
 
-**States.** Rows take rest, hovered, selected and marked states. Cells take the four cell states: rest, hover, focus and open, a read-only value stays plain text with no hover hairline, and a value another app owns carries a lock glyph. A sorted header reads `textSecondary` with its arrow, and a group that needs action takes `warningText` with a dot so the state never rests on a hue alone.
+**States.** Rows take rest, hovered, selected and marked states. Cells take the four cell states: rest, hover, focus and open, a read-only value stays plain text with no hover hairline, and a value another app owns carries a lock glyph. A sorted header reads `textSecondary` with its arrow, and a group that needs action takes `warningText` with a dot so the state never rests on a hue alone. The plain group header (`style: .plain`) instead reads in sentence case in the primary ink with a hairline under it and no room above a later group, for a table whose rows carry their own hairlines. The meter takes an optional width, a tint and `minimumFill: false` for an empty track at zero.
 
 **Keyboard and accessibility.** Maps to the WAI-ARIA grid and sortable column header patterns. With no cell focused, the arrows move rows and Return focuses the selected row's first cell. Tab and Shift-Tab walk the editable cells and then the next row, Return saves a cell, Escape reverts typed text and a second Escape leaves the cell, and an input method keeps its candidate keys. A header click sorts and a second click reverses, with `aria-sort` semantics through the header's accessibility value and an announcement of the new order. Every cell names its column and row to VoiceOver, and each row reads its full summary. Group headers carry the heading trait with their count.
 
@@ -2499,6 +2605,94 @@ Swift: `TranscriberPanelButton(title:sections:kind:label:)` in `item-context-men
 
 Component page: [Panel button](./components/panel-button/README.md)
 
+#### Page bar
+
+The one bar under the window title of a page: what the page shows at the left and its controls at the right, on one middle line over a hairline. Tier 1, a single component with four forms. Follows [Untitled UI's Page headers](https://www.untitledui.com/react/components/page-headers) for a title with supporting text beside its actions.
+
+**Anatomy.** Slots in drawing order: the `title` in the `paneTitle` role on `textPrimary` with its line of `facts` in `caption` on `textTertiary` under it, or a title that opens a picker under the bar in the button title form in the `title2Semibold` role, or the `search` field, or the `tabs` of the page, or the `crumb`: a quiet button back to the page a page inside a page was opened from, a caret and the name of the page itself. Then the `controls`. A `listHairline` lies along the foot. A slot that is not given leaves no gap. The crumb form is for a page opened from a card or a row, such as the Insights ranking, where Back and Escape return to the place the person came from.
+
+**Variants and sizes.** The height is 56 points, which is a large control with 10 points over and under it, unless a caller takes a lower step with `height`: a bar that holds only regular controls takes 48 points, and a tabs bar takes the 36 point tab row. The side inset is 20 points, or the `inset` a page gives so the bar lines up with its page edges. A search field takes the second line once it has less than the `least` width the page gives, 220 points without one. Controls take the regular size. The tabs fill the height, so the underline of the open tab lies on the hairline and there is no second rule.
+
+**States.** Rest and narrow. In a narrow window the facts leave first, whole. Then the controls take a second line, once a title has less than 240 points, a search field less than 220 or the tabs less than their own width. Under tabs that line stands 10 points lower, clear of the underline of the open tab. The title and the field always stay, and a title that is still too long ends in an ellipsis. Tabs that are wider than the whole bar scroll inside it, with a fade and a caret where more follow, and the open tab stays in sight. Nothing moves with an animation.
+
+**Keyboard and accessibility.** The bar is a container read from left to right. The title is a heading that VoiceOver reads with its facts, also while the facts are not drawn, and the tooltip holds both. The tabs keep Left, Right, Home and End. Every part exists once, so a field keeps its caret when the bar takes a second line.
+
+**Usage.**
+
+- Use one page bar for each page.
+- Use the Path bar where the place of a page in the folders matters.
+- Use the Action bar for the row that names the action of the Return key.
+
+Swift: `TranscriberPageBar(title:facts:inset:controls:)`, `TranscriberPageBar(measureTitle:leading:controls:)`, `TranscriberPageBar(search:controls:)`, `TranscriberPageBar(tabs:selection:accessibilityLabel:title:shortcut:controls:)` and `TranscriberPageBar(back:title:onBack:controls:)` in `page-bar.swift`.
+
+Component page: [Page bar](./components/page-bar/README.md)
+
+#### Detail pane
+
+The pane at the trailing side of a page for the chosen item: its title, titled sections that scroll and actions that stay at the foot. Tier 1, a single container component. Follows [Untitled UI's Slideout menus](https://www.untitledui.com/react/components/slideout-menus) for the heading, scrolling content and action footer, without their overlay.
+
+**Anatomy.** Slots in drawing order: an optional `leading` face or glyph, the `title` with its line of `facts` through the Pane header, an optional `badge` beside the title, an optional `headAccessory` control at the trailing end of the title line, an optional `close` button after it, an optional `top` row such as tabs, the scrolling `content` made of sections, and the `actions`, or an `ownFoot` in their place that sets a line of words beside its button. The trailing controls stand on the middle line of the face and the title block, and the top row stands 4 points under the head, and a pane without one leaves no gap. A section holds a title in `calloutMedium`, an optional count and an optional fact at its end. The pane stands on `backgroundRaised` with a `surfaceBorder` hairline along its leading edge.
+
+**Variants and sizes.** One form at full height. The width is the `sidePanel` length, 284 to 344 points at 30 percent of the page, or the width a host stored. Insets are 20 points, sections stand 20 points apart and a section's parts 8. The actions share one width at the regular size.
+
+**States.** An item is chosen, or nothing is, and then the pane shows the `empty` state of its host. Long content scrolls between the title and the actions. The host folds the pane away on a narrow page.
+
+**Keyboard and accessibility.** The pane is one contained region labelled by its title. The title and every section title are headings. Escape and the selection belong to the host. The leading edge takes no clicks, so a host can lay a resize edge over it.
+
+**Usage.**
+
+- Use it beside a list or a table for the item that is chosen there.
+- Use the Side panel for settings that belong to the whole surface.
+- Use `TranscriberDetailSection` for every part of the content.
+
+Swift: `TranscriberDetailPane(title:facts:badge:storedWidth:actions:onClose:headAccessory:ownFoot:leading:top:content:empty:)` in `detail-pane.swift`.
+
+Component page: [Detail pane](./components/detail-pane/README.md)
+
+#### Event card
+
+One meeting or event on a timeline: its title over a second line of time and state, its true length as a bar along its foot, and the one action it offers at its trailing edge. Tier 1, a single component with three tones.
+
+**Anatomy.** The `title` in `captionMedium` on `textPrimary` over the host composed `meta` parts in `metadata`. Each part takes its own tone, so a countdown can stand in `upcoming` and a live state in the recording hue. The length bar lies along the foot in its tone. The trailing `action` is a primary button at the regular size. The face is `surfacePrimary` at `cornerMedium` over a hairline edge. An upcoming tone adds an `upcoming` wash and the live tone adds a recording wash and edge.
+
+**Variants and sizes.** The tones are `recorded`, `upcoming` and `live`. The host sets the width and the bar width, and the height is the two line row height where the host asks for it. A chosen card takes the `surfaceSelected` fill and a strong edge.
+
+**States.** Rest, hover, chosen and live. A click selects the card and a double click activates it. The trailing action runs its own command and never selects. Without an action the card is selection alone.
+
+**Keyboard and accessibility.** The card is one element that reads its title, time, state and capture mode in one label. Return and the default VoiceOver action activate it. Its spoken actions beside the default read the primary action in words and any switch the card face has no room for. The tooltip holds the full title while the title ends in an ellipsis.
+
+**Usage.**
+
+- Use it for one event of a day on an hour axis.
+- Use it in a timeline view or a calendar day, with the host laying out its start and lanes.
+- Give it no action where the host carries the action in a header instead.
+
+Swift: `TranscriberEventCard(title:meta:barWidth:barTone:tone:isSelected:action:accessibilityLabel:accessibilityActions:onSelect:onActivate:)` in `event-card.swift`.
+
+Component page: [Event card](./components/event-card/README.md)
+
+#### Pane divider
+
+The lower edge of a pane that the person pulls between named stops. Tier 1, a single component with a grip bar, a held line and a stop plate.
+
+**Anatomy.** At rest a 28 point grip bar stands centred at the foot of the pane in a 9 point zone. While held a line crosses the pane, the up and down pointer stands on the line and a plate above the line inside the pane names the stop the edge will snap to. A host inside a wider page may run the held line to a width of its own.
+
+**Variants and sizes.** One form as wide as its host offers. The stops are values the host names with their labels and offsets from the first stop. The grip zone is 9 points high.
+
+**States.** Rest, hover, focused and held. While held the pane already draws the stop it will snap to, and the release writes it. A double click returns to the first stop.
+
+**Keyboard and accessibility.** The edge is one adjustable element. VoiceOver reads its label and the stop it stands at. The up arrow grows the pane and the down arrow shrinks it, and the steps stop at the ends. The tooltip names the double click return. An edge that leaves the page while focused reports the focus loss, so its host stops keeping the arrow keys for it.
+
+**Usage.**
+
+- Use it under a pane whose height stands at named stops.
+- Report the preview stop while held and commit only on release.
+- Lay a named coordinate space over the pane so the drag tracks the pointer while the pane changes height.
+
+Swift: `TranscriberPaneDivider(stops:selection:previewIndex:coordinateSpaceName:heldLineWidth:accessibilityLabel:onCommit:onPreview:onFocusChange:)` in `pane-divider.swift`.
+
+Component page: [Pane divider](./components/pane-divider/README.md)
+
 #### Side panel
 
 The side panel of the chat window: a titled panel at the trailing edge with a close button, a scrolling form body and a footer action bar, docked beside a wide conversation or overlaid on a narrow one. Tier 1, a single container component with content and footer slots. Follows [Untitled UI's Drawers](https://www.untitledui.com/react/components/drawers) for the heading, close control, scrollable content and action footer, and [Radix Primitives' Dialog](https://www.radix-ui.com/primitives/docs/components/dialog) and [React Aria's Dialog](https://react-spectrum.adobe.com/react-aria/Dialog.html) for the accessible title, named close button and Escape behaviour.
@@ -2525,9 +2719,9 @@ Component page: [Side panel](./components/side-panel/README.md)
 
 The shared vertical bar chart for a measure over time. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Bar charts](https://www.untitledui.com/react/components/charts) for the plot, axis labels and value rhythm and bklit's chart chrome and motion for the dashed grid, crosshair, reveal stagger and range morph.
 
-**Anatomy.** Slots: the points, the plot height, the dashed horizontal grid with y-axis labels, the bars, the active crosshair, series dot, date pill and tooltip, the x-axis ticks and the empty sentence. Each bar fills with a gradient from its colour to `barGradientFloor` at the base. Zero days draw a 2 point baseline and the grid uses `chartGrid`. The date pill sits on the axis row, and the pill and the tooltip slide inside the plot by their own width, so neither covers the footer or is cut at an edge. A tick label the pill touches fades out whole, so no half date shows beside it.
+**Anatomy.** Slots: the points, the plot height, the dashed horizontal grid with y-axis labels, the bars, the active crosshair, series dot, date pill and tooltip, the x-axis ticks and the empty sentence. Each bar fills with a gradient from its colour to `barGradientFloor` at the base. Zero days draw a 2 point baseline and the grid lines draw in the axis label ink at the medium opacity. The date pill sits on the axis row, and the pill and the tooltip slide inside the plot by their own width, so neither covers the footer or is cut at an edge. A tick label the pill touches fades out whole, so no half date shows beside it.
 
-**Variants and sizes.** Axis `ramp`: `heat` and `cool`. Heat climbs `chartSequential2` deep teal, `chartSequential3` teal, `chartSequential4` green and `chartSequential5` lime. A point that carries a `level` draws that step, so Daily activity uses the calendar's own word bands, and a point without one takes the step from its share of the peak. Cool climbs `chartCategory1` blue to `chartCategory5` violet by share of the peak and marks a measure of its own, such as meetings per day. The Root takes points, a plot height (`TranscriberChartMetrics.plotHeight` regular, `plotHeightNarrow` compact), interval count, unit name and empty message. All motion values come from `TranscriberChartMotion`.
+**Variants and sizes.** Axis `ramp`: `heat`, `cool` and `solid`. Heat climbs `chartSequential2` deep teal, `chartSequential3` teal, `chartSequential4` green and `chartSequential5` lime. A point that carries a `level` draws that step, so Daily activity uses the calendar's own word bands, and a point without one takes the step from its share of the peak. Cool climbs `chartCategory1` blue to `chartCategory5` violet by share of the peak and marks a measure of its own, such as meetings per day. Solid draws every bar with words in one series colour, the peak bar washed lighter with `peakWash` and a bar without activity as a grey stub on `chartTrack`, so Daily activity reads in the dictation green or the meeting blue alone. `showsAxis` false leaves out the grid and its value labels and starts the plot at the leading edge, for a card whose footer and tooltip name the figures. The Root takes points, a plot height (`TranscriberChartMetrics.plotHeight` regular, `plotHeightNarrow` compact), interval count, unit name and empty message. All motion values come from `TranscriberChartMotion`.
 
 **States.** Rest, hover or keyboard focus on one bar, a pinned bar, first-load reveal, data or range morph, empty range and Reduce Motion. The bar the pointer or the arrow keys reached last is active, then the pinned one. An active bar dims the others to 0.3 and draws the crosshair, dot, date pill and tooltip, which fades in over `tooltipFadeIn` and out over `tooltipFadeOut`. A pinned bar's tooltip says Pinned and stays until a second press, Escape or a new period. Reduce Motion snaps bars, skips springs and morphs and turns the reveal off.
 
@@ -2543,15 +2737,37 @@ Swift: `TranscriberBarChart(points:plotHeight:intervals:accessibilityLabel:empty
 
 Component page: [Bar chart](./components/bar-chart/README.md)
 
+#### Line chart
+
+The shared line chart for a measure over time, one dot per point. Tier 2, a behaviour model and a Root with named slots. Follows bklit's chart chrome and motion: a dashed grid, a crosshair and tooltip, a left to right reveal and a morph when the figures change.
+
+**Anatomy.** Slots: the points, the dashed horizontal grid with whole hour or minute labels at the left, the line and its dots, a value over each dot that has room, the active crosshair and tooltip, and the point labels under the axis. A value that would touch its neighbour's label waits for the pointer or the arrow keys. The first and last points stand inside the plot by `pointInset`, so their labels stay whole.
+
+**Variants and sizes.** The plot height is `TranscriberChartMetrics.plotHeightNarrow` by default. A chart over two lines of text takes `plotHeightStory` at 80. The dashed grid lines draw in the axis label ink at the medium opacity. The colour is a series role, `chartCategory1` for meetings and `chartCategory2` for dictation on Insights. The axis counts in whole hours, or in minutes while every value stays under an hour, with `intervals` grid lines. Points are spaced evenly between the insets, and one point stands in the middle.
+
+**States.** Rest, hover or keyboard focus on one point, first-load reveal from the left over the reveal role, a morph over the morph role when the points change, and Reduce Motion, which draws the end state at once. The resampled old values tween into the new points, so a range change moves the line on screen instead of starting again from zero.
+
+**Keyboard and accessibility.** The plot is one focusable adjustable element: the left and right arrows move the active point, and VoiceOver reads the active point or every point in order. Meaning never rests on the line alone, because every point has its value label or its tooltip.
+
+**Usage.**
+
+- Use it for the Insights story and the ranking page's hours per week.
+- Use `TranscriberBarChart` for one bar per day and `TranscriberSparkline` for a trend inside a figure cell.
+- Keep bucket, axis and label rules in `TranscriberLineChartLogic` and the active position in `TranscriberChartCursor`.
+
+Swift: `TranscriberLineChart(points:plotHeight:color:intervals:accessibilityLabel:restingIndex:)` in `line-chart.swift`.
+
+Component page: [Line chart](./components/line-chart/README.md)
+
 #### Calendar heatmap
 
 A numbered calendar of daily counts. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Calendar](https://www.untitledui.com/react/components/calendars) for the weekday grid and numbered cells and bklit's heatmap for the sweep, sequential scale and dimming.
 
 **Anatomy.** Slots: numbered day cells, Monday to Sunday weekday labels, the month pager for long ranges, the in-surface tooltip and the `TranscriberCalendarHeatmapLegend` key. Cells draw the five steps of the heat ramp, `chartSequential1` graphite for an empty day, then deep teal, teal, green and lime, and today takes the `textPrimary` outline. Day numbers use `textPrimary` on the deep teal step and `backgroundBase` on the brighter steps.
 
-**Variants and sizes.** Axis `size`: `regular` (298 point grid, 24 point cells) and `compact` (266 point grid, 20 point cells). Corners and gaps are 4 points. The default copy names dictation words, and `unitName`, `singularUnitName` and `accessibilityLabel` let another count reuse the same calendar.
+**Variants and sizes.** Axes `size`: `regular` (298 point grid, 24 point cells) and `compact` (266 point grid, 20 point cells), and `coloring`: `words` and `streak`. Corners and gaps are 4 points. The default copy names dictation words, and `unitName`, `singularUnitName` and `accessibilityLabel` let another count reuse the same calendar. On the streak colouring a day in the run that ends today draws full `chartCategory2`, an earlier dictated day draws it at `pastStreakOpacity`, today washed lighter with `peakWash`, a day without dictation keeps the empty step and the days after today draw as dashed upcoming cells with their day numbers. Its key names the span the calendar shows, then No dictation and Upcoming.
 
-**States.** Rest, hover and keyboard focus on a day, today, neighbours whose fill dims to 0.3 while their numbers stay readable, the column sweep and Reduce Motion. Reduce Motion places the cells at once.
+**States.** Rest, hover and keyboard focus on a day, today, neighbours whose fill dims to 0.3 while their numbers stay readable, the column sweep and Reduce Motion. Cells grow in from sixty percent of their size (`cellEntranceScale`) over the sweep. Reduce Motion places the cells at once.
 
 **Keyboard and accessibility.** The grid is one focusable element where the arrows move the focused day by a day or a week, and each cell reads its date and count in words.
 
@@ -2561,7 +2777,7 @@ A numbered calendar of daily counts. Tier 2, a behaviour model and a Root with n
 - Use `TranscriberBarChart` for a bar series and `TranscriberStatStrip` for streak figures.
 - Keep week rows, paging, levels and streaks in `TranscriberCalendarHeatmapLogic`.
 
-Swift: `TranscriberCalendarHeatmap(days:now:calendar:size:showsLegend:width:restingDate:accessibilityLabel:unitName:singularUnitName:)` in `calendar-heatmap.swift`.
+Swift: `TranscriberCalendarHeatmap(days:now:calendar:size:showsLegend:width:legendHeight:restingDate:accessibilityLabel:unitName:singularUnitName:pageIndex:coloring:)` in `calendar-heatmap.swift`.
 
 Component page: [Calendar heatmap](./components/calendar-heatmap/README.md)
 
@@ -2571,7 +2787,7 @@ A small trend curve beside a figure. Tier 2, a behaviour model and a Root with n
 
 **Anatomy.** Slots: the points, the line, the area fill, the hover crosshair, the hover dot and the tooltip. The line is the smoothed trend: each sample averaged with its neighbours, wider for a longer period, and joined by a curve that never rises above or dips below its samples. A week draws its own days. The line keeps `sparklineFloor` of the height free under its lowest point, so the area always shows. It draws in one categorical chart colour such as `chartCategory2`, the area fades from that colour at `sparklineFillOpacity` to clear, the crosshair uses `chartCrosshair` and the tooltip sits on `backgroundBase` with a `surfaceBorder` edge.
 
-**Variants and sizes.** No variant axis. The height is `sparklineHeight` and the width is `sparklineWidth` unless the caller passes one, as a stat strip does to give all its cells the same width. The colour is the caller's categorical chart role.
+**Variants and sizes.** Axes: `tooltipSide` and the straight form. The height is `sparklineHeight` and the width is `sparklineWidth` unless the caller passes one, as a stat strip does to give all its cells the same width. The colour is the caller's categorical chart role. The straight form draws each sample from zero with no fill and no smoothing, so a steady pace stands level instead of stretched between its lowest and highest samples.
 
 **States.** Rest, the draw-on reveal over `sparklineDraw`, hover on a sample and Reduce Motion. Hovering pins the dot on the nearest sample and shows that day's own date and value in the tooltip. Where the line is smoothed, a second line names the window and its value, such as "7-day trend 1,540". The tooltip slides inside the card that names itself `TranscriberChartTooltip.bounds`. Leaving fades the tooltip. Reduce Motion shows the line at once and skips the spring.
 
@@ -2583,7 +2799,7 @@ A small trend curve beside a figure. Tier 2, a behaviour model and a Root with n
 - Use `TranscriberBarChart` when the values themselves need axes and a tooltip per bar.
 - A period with no activity passes no points, and the cell draws no line.
 
-Swift: `TranscriberSparkline(points:color:accessibilityLabel:restingIndex:width:)` in `sparkline.swift`.
+Swift: `TranscriberSparkline(points:color:accessibilityLabel:restingIndex:width:tooltipSide:straight:showsArea:fromZero:)` in `sparkline.swift`.
 
 Component page: [Sparkline](./components/sparkline/README.md)
 
@@ -2677,9 +2893,9 @@ Component page: [Achievement gallery](./components/achievement-gallery/README.md
 
 One raised card of totals: four equal cells or one inline row under a span name. Tier 1, a single component. Follows [Untitled UI's metric cards](https://www.untitledui.com/react/components/metric-card) for the label, value, caption and trend rhythm.
 
-**Anatomy.** Slots: the items with an optional leading glyph, label, value, caption and trend, plus a title and glyph for the inline layout. A trend draws a `TranscriberSparkline` at the trailing edge in its item's `trendColor` and takes the place of the glyph. The card uses `backgroundRaised` with a `surfaceBorder` hairline at `cornerMedium` and a `listBorder` divider between cells.
+**Anatomy.** Slots: the items with an optional leading glyph, label, value, caption and trend, plus a title and glyph for the inline layout. A trend draws a `TranscriberSparkline` at the trailing edge in its item's `trendColor` and takes the place of the glyph. `showsIcons` false leaves the glyph out of every cell, for a strip whose labels stand alone as drawn on Insights. The card uses `backgroundRaised` with a `surfaceBorder` hairline at `cornerMedium` and a `listBorder` divider between cells.
 
-**Variants and sizes.** Axes: `size` (`regular`, `compact`) and `layout` (`cells`, `inline`). Both sizes draw a 116 point card with one 20 point inset, `title1` values, `calloutMedium` labels and `captionMedium` captions, and `compact` arranges them for a narrow page. Compact cells with trends take two rows of two, so a narrow window keeps every line. All trends in a strip share one width, `sparklineWidth` or `sparklineWidthNarrow`, the widest the tightest cell has room for, where no trend fits beside a whole figure the label takes its own line and the narrow trend stands beside the value only, and a strip too narrow even for that drops the trends together before a label is cut, then takes fewer columns, down to one. Every cell keeps the card inset on both sides.
+**Variants and sizes.** Axes: `size` (`regular`, `compact`, `dense`) and `layout` (`cells`, `inline`). The regular and compact sizes draw a 116 point card with one 12 point inset, `title1` values, `calloutMedium` labels and `captionMedium` captions, and `compact` arranges them for a narrow page. The `dense` size draws an 85 point card with the label, figure and caption close together. Its trends draw straight from zero with no fill, so a steady figure stands level. Compact cells with trends take two rows of two, so a narrow window keeps every line. All trends in a strip share one width, `sparklineWidth` or `sparklineWidthNarrow`, the widest the tightest cell has room for, where no trend fits beside a whole figure the label takes its own line and the narrow trend stands beside the value only, and a strip too narrow even for that drops the trends together before a label is cut, then takes fewer columns, down to one. Every cell keeps the card inset on both sides.
 
 **States.** Rest, and a trend's hover with its tooltip, which stays inside the card. Values roll with `contentTransition(.numericText())` when the period changes.
 
@@ -2691,7 +2907,7 @@ One raised card of totals: four equal cells or one inline row under a span name.
 - Use `TranscriberCard` for a free-form panel and `TranscriberListRow` for a ranked breakdown.
 - Pass formatted values, captions and trend points from the page's logic rather than formatting inside the strip.
 
-Swift: `TranscriberStatStrip(items:size:layout:title:titleSymbol:accessibilityLabel:restingTrend:)` in `stat-strip.swift`.
+Swift: `TranscriberStatStrip(items:size:layout:title:titleSymbol:accessibilityLabel:restingTrend:showsIcons:)` in `stat-strip.swift`.
 
 Component page: [Stat strip](./components/stat-strip/README.md)
 
@@ -2723,6 +2939,8 @@ A numbered decision in the meeting notes reading surface. Tier 1, a single molec
 
 **Variants and sizes.** One size at a 42 point minimum height. `time` is optional and `highlightTerms` draws shared search highlights.
 
+**Plain list.** `showsRule: false` draws a bulleted list without hairlines or minimum height, and the mark keeps its own width. The Meetings reading area uses it.
+
 **States.** Rest with the time link carrying hover, focus and active. A cited block keeps its own surface. Activation seeks the source turn.
 
 **Keyboard and accessibility.** The time link is the only focus stop and announces its Seek label. Text stays selectable.
@@ -2741,7 +2959,7 @@ One action item in the meeting notes reading surface. Tier 1, a single molecule.
 
 **Anatomy.** A checkbox button on the row's left edge, drawn by the notes editor's tick (`NotesTickFace`), the task text starting 28 points in, a fixed 120 point owner column holding an 18 point avatar chip and an 11 point medium name, and a fixed 90 point due column. A list hairline closes the row. `TranscriberActionItemRowLogic` resolves the due label and ink, so a completed reading row drops its due label and only its tick is green. The editable block keeps its due label in the `textTertiary` grey ink.
 
-**Variants and sizes.** Two layouts at a 40 point minimum height. `.columns` is the default. `.stacked` serves a narrow column: the text takes the full width beside the checkbox, which stands between the lines when the text takes exactly two and on the first line otherwise, and owner and date sit on a second line at 4 points, drawn only when they have a value. A finished stacked row shows no `Done` word and keeps it in the accessibility label. The editable block ignores the layout. `isDone` picks the checked success glyph, secondary struck text and the `Done` label. `owner` and `due` are optional, so an item without metadata keeps its text aligned in the same columns. `highlightTerms` draws shared search highlight runs in the task text.
+**Variants and sizes.** Three layouts. `.columns` and `.stacked` keep a 40 point minimum height. `.faces` serves a reading area beside a list at the sidebar row height of 28 points with `spacing4` gaps and a tick column of the box alone, so the words keep room for the date and the face: the words, then the date as plain tertiary text and the owner as an 18 point face alone, with the owner's name as help and in the VoiceOver label. A finished row in `.faces` shows no date. `.columns` is the default. `.stacked` serves a narrow column: the text takes the full width beside the checkbox, which stands between the lines when the text takes exactly two and on the first line otherwise, and owner and date sit on a second line at 4 points, drawn only when they have a value. A finished stacked row shows no `Done` word and keeps it in the accessibility label. The editable block ignores the layout. `isDone` picks the checked success glyph, secondary struck text and the `Done` label. `owner` and `due` are optional, so an item without metadata keeps its text aligned in the same columns. `highlightTerms` draws shared search highlight runs in the task text.
 
 **States.** Rest, hover, pressed, focused and completed. A completed row uses success ink, secondary struck text and the Done label. A row without an action is static.
 
@@ -2759,13 +2977,13 @@ Swift: `TranscriberActionItemRow` and `TranscriberActionItemRowLogic` in `design
 
 One speaker turn of a saved or live transcript. Tier 1, a single molecule. Follows [Untitled UI avatar and list patterns](https://www.untitledui.com/react/components/avatars) and the React Aria list semantics.
 
-**Anatomy.** A time gutter with a time link, a fixed 118 point speaker column and the message text. The live layout stacks the avatar, name and time above an indented message with an optional coral partial ellipsis.
+**Anatomy.** A play column on every saved row, drawn or empty, a plain time gutter, a fixed 84 point speaker column with a 20 point face and the message text. Rows are 32 points high with no hairline between them. The live layout stacks the avatar, name and time above an indented message with an optional coral partial ellipsis.
 
-**Variants and sizes.** One size. `layout` picks gutter or live. `highlightTerms` draws shared search highlights. `timeAction` drives the time link.
+**Variants and sizes.** One size. `layout` picks gutter or live. `highlightTerms` draws shared search highlights. `timeAction` drives the plain time. `onPlay` fills the play column in the order play, time, face, name and words.
 
-**States.** Rest, active playing row, cited row and partial live row. The active row uses the raised fill and primary text. A citation keeps its own fill and never imitates a search match.
+**States.** Rest, active playing row, cited row and partial live row. The active row uses the selected fill and primary text. A citation keeps its own fill and never imitates a search match.
 
-**Keyboard and accessibility.** The time link is a button with a Play label when the turn can play. VoiceOver reads time, speaker and message in order.
+**Keyboard and accessibility.** The time link is a button with a Play label when the turn can play. The play column carries the same label and shows pause while its turn sounds. VoiceOver reads time, speaker and message in order.
 
 **Usage.**
 
@@ -2815,6 +3033,7 @@ The right rail of a finished meeting page. Tier 2, an organism with slots and th
 - Use `TranscriberContextRail` on the finished meeting page at 760 points and wider.
 - Build its model from speaker durations, notes markers and folder siblings read-only.
 - Route chapter activation to the transcript and related rows to that meeting.
+- On the notes of a finished meeting the details rows of this file stand in a detail pane: `TranscriberDetailsPeopleRows` with the talk bar under the name, `TranscriberDetailsFactsRows` and `TranscriberDetailsRelatedRows` under the recording. Faces, names and talk bars share the left line of the pane headings and the talk times end on the right line of the facts, because the plate of a people row hangs 8 points outside the column.
 
 Swift: `TranscriberContextRail` and `ContextRailModel` in `design-system/organisms/context-rail.swift`.
 
@@ -3139,7 +3358,7 @@ A compact removable context attachment. Tier 1, a single molecule. Removal seman
 
 **Anatomy.** An `icon` slot with a 12 point Phosphor glyph in muted ink, a one-line `title` slot in 12 point ink, and a `remove` slot with an 18 point x button, on the theme surface with a 7 point corner radius and a hairline border.
 
-**Variants and sizes.** One size. The icon defaults to `fileText` and takes any Phosphor name.
+**Variants and sizes.** One size. The icon defaults to `fileText` and takes any Phosphor name. `showsIcon: false` draws the title without its glyph, for a chip that names a limit in words alone.
 
 **States.** Rest, hover and pressed on the remove button, and focused with the shared focus ring.
 
@@ -3150,7 +3369,7 @@ A compact removable context attachment. Tier 1, a single molecule. Removal seman
 - Use `TranscriberAttachment` for a file or context chip beside the composer.
 - Pass `onRemove`. The component never deletes anything itself.
 
-Swift: `TranscriberAttachment(title:icon:onRemove:)` in `design-system/molecules/attachment.swift`.
+Swift: `TranscriberAttachment(title:icon:showsIcon:onRemove:)` in `design-system/molecules/attachment.swift`.
 
 Component page: [Attachment](./components/attachment/README.md)
 
@@ -3298,6 +3517,7 @@ Each shared component has a standalone page under [`components/`](./components/)
 - [Recording bar](./components/recording-bar/README.md)
 - [Sample notes preview](./components/sample-notes-preview/README.md)
 - [Scope chip](./components/scope-chip/README.md)
+- [Choice chip](./components/choice-chip/README.md)
 - [Search bar](./components/search-bar/README.md)
 - [Search field](./components/search-field/README.md)
 - [Search highlight](./components/search-highlight/README.md)
@@ -3308,6 +3528,10 @@ Each shared component has a standalone page under [`components/`](./components/)
 - [Sheet footer](./components/sheet-footer/README.md)
 - [Shimmer](./components/shimmer/README.md)
 - [Shortcut hint](./components/shortcut-hint/README.md)
+- [Page bar](./components/page-bar/README.md)
+- [Detail pane](./components/detail-pane/README.md)
+- [Event card](./components/event-card/README.md)
+- [Pane divider](./components/pane-divider/README.md)
 - [Side panel](./components/side-panel/README.md)
 - [Slider](./components/slider/README.md)
 - [Sort chip](./components/sort-chip/README.md)
@@ -3333,7 +3557,6 @@ Each shared component has a standalone page under [`components/`](./components/)
 - [Calendar](./components/calendar/README.md)
 - [Calendar heatmap](./components/calendar-heatmap/README.md)
 - [Call notice](./components/call-notice/README.md)
-- [Columns browser](./components/columns-browser/README.md)
 - [Context menu](./components/context-menu/README.md)
 - [Context rail](./components/context-rail/README.md)
 - [Date field](./components/date-field/README.md)
@@ -3352,7 +3575,6 @@ Each shared component has a standalone page under [`components/`](./components/)
 - [Sidebar](./components/sidebar/README.md)
 - [Sidebar overlay](./components/sidebar-overlay/README.md)
 - [Sparkline](./components/sparkline/README.md)
-- [Tile grid](./components/tile-grid/README.md)
 - [Toolbar tabs](./components/toolbar-tabs/README.md)
 
 ## 5. SOURCE OF TRUTH
@@ -3513,14 +3735,84 @@ drawn by `ChatHeaderBar`, `ChatMessageView` and `ChatComposerBar` with every len
 - The model sits on the title line as a chip: the provider glyph, the display name and the
   thinking level, with a chevron. It opens the model picker (Option-Command-M). The sliders
   button opens the chat settings panel (Option-Command-I) and reads as pressed while it is open.
-- The Chat page retires as a destination. Sidebar Chat and Command-J open the separate chat
-  window, whose sidebar carries search, Recent, day groups and the same item actions and keys.
-  Its narrow action bar names the count and Actions only, and with no saved chat it shows one
-  plain line while the pane draws the full empty state. The terminal face takes the whole
-  window without the sidebar. Find in chat opens from the header, Shift-Command-F or
-  Edit > Find (Command-F) while the window has the keyboard, tints its words in
-  questions and answers, keeps turns that hold every word, and Escape closes find
-  before it stops an answer or closes the window.
+- The separate chat window keeps its sidebar with search, day groups and the same item
+  actions and keys. Its narrow action bar names the count and Actions only, and with no
+  saved chat it shows one plain line while the pane draws the full empty state. The
+  terminal face takes the whole window without the sidebar. Find in chat opens from the
+  header, Shift-Command-F or Edit > Find (Command-F) while the window has the keyboard,
+  tints its words in questions and answers, keeps turns that hold every word, and Escape
+  closes find before it stops an answer or closes the window.
+
+### Chat page
+
+The Chat page is a destination of the main window again, drawn by `ChatPageView` over the
+same coordinator, conversation and composer as the panel and the window. One chat shows on
+every surface at once, and no surface asks the model twice.
+
+- The action bar of the other pages is the first row, with its own rule: the chat glyph
+  and "Chat", New chat with Shift-Command-O, then Actions with Command-K. The window stays reachable from Actions with
+  Open in window, from a meeting's Ask and from the Ask button and key of Settings,
+  Models and Shortcuts, which no spec line moves to this page. The page itself follows
+  the window: below 904 unzoomed points of content the right pane folds into a Sources
+  button and opens over the conversation, and below 620 the chat list folds into a
+  Chats button. Both stand in the bar as item actions, which it never drops for room.
+- The list column is the history sidebar in its page form: a framed Search chats field
+  and a wide New chat button on the same edges, then the chats grouped by day, one line
+  per chat with its title and clock time at the menu row height. The message count
+  leaves the row and stands in its tooltip and VoiceOver label. The column takes the
+  `sideColumn` fluid length.
+- A new chat starts with the scope used last, stored in the settings as `chatLastScope`.
+  Before any scope was used it is all meetings of the last 30 days, and that range moves
+  with the day. The heading "What do you want to know?" stands over the composer, four
+  prepared-question suggestions in two columns, and "In this scope" with up to four
+  meeting cards in two columns and a rest line that names the month its hidden meetings
+  come from. Both grids stack in one column where two no longer fit.
+- The composer is one framed card through `ChatComposerCard`: its scope row over the
+  field over a tool row under a hairline, all inside the one frame. The scope row holds
+  one removable chip per limit through `ChatScopeChipsView`, drawn in words alone without
+  a glyph, then the plus in its own framed plate that opens the scope picker, a rule and
+  the count the scope matches, all on one line from the left wherever that line fits. The
+  field keeps Send and Stop with no leading plus; Stop is one bright plate with its
+  square and its word inside it. The tool row holds the model button naming the model in
+  use, Attach and Shortcuts, each measured at its natural width and keeping its word
+  while the row fits, then its glyph alone. The window and the panel host the same card
+  with only their chips over the field, their model and scope staying in the header and
+  the plus menu, and inside the floating panel the panel card is the frame. Typing @ and
+  / do what they do on every surface.
+- While an answer streams, `ChatStepListView` shows each step the app really ran in its
+  framed box on this page, built from the tool activities by `ChatPageStepLogic`: counted
+  titles when the coverage holds the counts, the meetings searched and the meetings read,
+  a green check in a ring for each done step, the rings joined by a thin line, done steps
+  in the secondary ink and only the running step white with its spinner. The steps are
+  stored on the turn when it finishes and fold into a Research disclosure after it.
+  Older answers show none.
+- While an answer streams the Sources pane lists the meetings the tool results of this
+  turn have really read, each with its date and place in the recording and a green check
+  in place of its number, the count on its tab and the sentence that source numbers
+  appear when the answer is ready under them. With none read yet the sentence stands
+  alone.
+- A finished answer carries numbered plate marks in citation order, bright only for the
+  chosen source, the bare number in its plate without the brackets its stored text
+  carries, and stands framed at the callout role on this page under its Transcriber
+  name row, its day divider and the round assistant mark. The panel and the window keep
+  their plain answer with no name rows, as their entry above names. Pressing a mark or a
+  card chooses that source in `ChatSourcePane`, which lists one card per source meeting
+  through `MeetingChatSourceGroup` with its numbers, its Sources tab carrying the count
+  as a small plate, and under the cards the chosen passage in one framed card: the face,
+  the name with its time at the right edge and the quote under them in the callout size,
+  with Play from its place in the recording and Open in the meeting. A source from notes
+  or a title, or a meeting with no recording, shows no time and no Play. The pane takes
+  the `sidePanel` fluid length, stands on the page ground with one line at its leading
+  edge, and its Settings tab hosts the chat settings inspector through
+  `ChatSettingsTabContent`, opened with Option-Command-I. The scope and source cards
+  draw every meeting with `ChatRecordingFileGlyph`, a thin document outline about 26 wide
+  and 32 high in the secondary ink with five sound bars inside it.
+- Under the newest finished answer stand Copy and Try again through
+  `ChatAnswerActionsView`, and up to two follow-up questions through
+  `ChatFollowUpsView` when the model returned them. Try again asks first when the turn
+  holds an edited draft. Export moves to the answer's context menu and the page Actions.
+- Command-F finds in the open chat on this page. The chats pane and the window draw the
+  same turns, steps, sources and follow-ups because each turn stores them.
 
 ---
 
@@ -3547,14 +3839,14 @@ Corrected the missing Chat destination, Meetings symbols (`person.wave.2` expand
 
 The sidebar stays, in the Raycast list density: rows are 28pt, 1pt apart, with
 13pt labels, under 11pt gray headers in sentence case. Library holds Meetings
-(its folders indented under it), Templates, People and Dictionary. Capture holds Dictations
-and Insights. App holds Chat and Terminal in the saved section order,
+(its folders indented under it), Calendar, Templates, People and Dictionary. Capture holds Dictations
+and Insights. App holds Chat, which opens the chat window, and Terminal, which opens its page, in the saved section order,
 and one Settings row sits at the foot of the column behind a hairline. A Search row with its ⌘F key cap, except on Settings
 where the key finds a setting, tops the column under the logo; there is no greeting. Counts are gray metadata accessories
-on the right (Meetings, folders, Dictations, Dictionary). The row under
+on the right (Meetings, folders, Dictations, Dictionary, Calendar). The row under
 the pointer swaps its count for the key cap of its View menu item, ⌘1 to ⌘7 counted
-from the top row, and its tooltip names the key. A moved row takes the number of its
-new place, and a moved section takes its rows with it. The View menu is rebuilt from the same list, so a hint always works. The collapsed rail keeps the section order with the keys in its tooltips.
+from the top row without Calendar, and Calendar shows ⌘8. A moved row takes the number of its
+new place. Calendar keeps ⌘8 wherever it stands, and a moved section takes its rows with it. The View menu is rebuilt from the same list, so a hint always works. The collapsed rail keeps the section order with the keys in its tooltips.
 
 ### Responsive sidebar
 
@@ -3567,19 +3859,29 @@ layouts. A row drag shows no insertion line over a row of another section, and
 Move up / Move down step within the section. Drag a row to the upper or lower
 half of another row and an accent-colored insertion line marks the boundary.
 Meetings moves as one destination, and the line stays outside that group.
-Folder drags remain a separate interaction. Only a completed drop changes the
-locally saved order. Reordering does not select a destination or reset the
+Folder drags remain a separate interaction, the app's own drag of meetings and
+folders. It runs instead of a system drag so the closed hand stays until the drag
+ends. The held row is faint and a [Drag plate](#drag-plate) follows the pointer. A
+folder that takes a meeting wears the [Drop outline](#drop-outline), a folder over
+a sibling draws the list row's drop line and a refusal says why in words. A closed
+folder under a resting meeting opens after `TranscriberBrowserMetrics.hoverDelay`
+and closes again unless the drop went into it. A list scrolls while the pointer rests
+at its top or foot. The action bar reads Drop to move and Cancel with its esc cap.
+Escape, a release outside the window, a lost window and a page that goes away store
+nothing. A drop of an audio file from the Finder stays a system drop. Only a
+completed drop changes the locally saved order. Reordering does not select a destination or reset the
 composer draft.
 
 The Library, Capture and App headings also drag whole sections. The whole block
 is the drop target, and the pointer's half places the same capsule mark above or
-below it that a row uses. App carries Chat, Terminal and the model preparation
+below it that a row uses. App carries Chat, the Terminal page row and the model preparation
 card wherever it stands. Search, Start meeting and the header stay at the top,
 and only Settings stays pinned at the foot. The first drawn heading carries the
 top scroll mark, and row reveal and rail scrolling follow the shown order.
 Number keys, the View menu, the Shortcuts page and rail tooltips count the shown
-destinations from top to bottom, so Chat is Command-1 when App is first.
-Terminal keeps its direct window action and Settings keeps Command-comma.
+destinations from top to bottom without Calendar, so Chat is Command-1 when App is first.
+Calendar follows the numbered items on the fixed key Command-8. A saved order from before Calendar existed gains it straight after Meetings.
+Terminal takes no number and Settings keeps Command-comma.
 
 Heading menus and the menus of movable rows offer Move section up, Move section
 down and Reset sidebar order. Headings also take keyboard focus and offer
@@ -3637,22 +3939,38 @@ Sidebar Search and the app's ⌘F command open a single search panel above the
 current dashboard, except on Settings, where ⌘F focuses the settings search and
 ⇧⌘F still opens the panel. Keep the underlying page and chat draft mounted. Use a native
 text field for composition, paste, dictation and undo; Up/Down selects a result,
-Return opens it and Escape closes the panel. The field is a bare 48pt search bar
+Return opens it and Escape closes the panel. The field is a bare 56pt search bar
 with a 14pt query and a scope chip on its right ("All kinds ▾") that picks All, one
 content class or People; it replaces the chip row, so nothing wraps or scrolls sideways.
 Date range and app filters narrow the same shared search service; the date range is
 an action panel page and the app filter row shows only after "Filter by app…" or
-while it filters. Results group under a gray header per class. Rows are one line
-in the shared list row: the class icon, the title, the excerpt with tinted matches,
-then source app, a Text only tag and the timestamp as gray accessories. A click
-selects and a double click opens. The 38pt action bar ends the panel with the count
-("3 results"), the Return action, Actions ⌘K and Close esc; the action panel offers
-Open, the person and paging actions, Filter by app and Search in / Date range pages.
+while it filters. Results group under a gray header per class with its count. The
+panel is 680pt wide, 80pt under the window top, with the 12pt panel radius and the
+fluid page gutter at its sides. It centres over the content beside the sidebar and
+follows that column wide, narrow as a rail or hidden. Rows are two lines in the shared list row at the
+two line row height: the class icon, the title over the excerpt with tinted
+matches at the title's size in the regular face, then a match count column and a
+day column that reads Today or the date. The app name leads the second line. A click selects and a double click opens. A
+panel under 520pt drops the count column, under 420pt moves the day to the second
+line and keeps only the keys in the foot. With an empty field the panel lists Last
+searches (32pt rows, up to three) and Last opened meetings (up to four, with folder
+and length) over the kind buttons, and scrolls them together. The stored counts
+reserve the rows before any title arrives, so the panel takes its height once. The 38pt action bar
+ends the panel with the count ("3 results") or "Type to search" at the left in
+the quiet caption face on the edge of the headings, and the Return action, Actions
+⌘K and Close esc at the right with a divider between each pair. Its magnifier and
+clear cross take the small glyph size and the plain cross of the drawing. The action panel offers Open,
+the person and paging actions, Remove from recent, Clear last searches, Clear last
+opened, Filter by app and Search in / Date range pages.
 A bounded result list explicitly labels its 100-result cap.
 Opening re-resolves the source: meetings and chats use their existing destinations,
 and short writing records have a
 selectable text preview with a Copy action. The panel refreshes its bounded query
-while visible and retains selection across incoming results.
+while visible and retains selection across incoming results. The recent lists stay
+in the app's settings on this Mac, hold search words and meeting ids only and are
+hidden in privacy mode. Turning privacy mode on while the panel is open reads
+them again at once. A discarded meeting draft leaves Last opened through the one
+draft delete.
 
 ### Search availability
 
@@ -3755,4 +4073,28 @@ never use the raw saved accent as a label color on a neutral surface.
 - Capture and indicator toggles follow Untitled UI Toggles at https://www.untitledui.com/react/components/toggles, React Aria ToggleButtonGroup at https://react-spectrum.adobe.com/react-aria/ToggleButtonGroup.html and Ark UI Segment Group at https://ark-ui.com/react/docs/components/segment-group.
 - The meeting overlay follows Untitled UI Modals at https://www.untitledui.com/react/components/modals and React Aria Dialog at https://react-spectrum.adobe.com/react-aria/Dialog.html.
 - Actions follow Untitled UI Buttons at https://www.untitledui.com/react/components/buttons, shadcn/ui Button at https://ui.shadcn.com/docs/components/button and Untitled UI Tabs at https://www.untitledui.com/react/components/tabs.
+
+## 15. AUDIO CLEAN UP DIALOG AND REMOVED AUDIO LINE
+
+The clean up confirmation (`MeetingAudioCleanupConfirmationView` in `meeting-audio-cleanup-dialog.swift`)
+is a page-local sheet and not a shared component. It follows the split confirmation sheet: a title, one
+callout text, a `TranscriberCard` of label and value rows, an optional row with the shared check box
+(`ZoomedCheckboxStyle` with its border) and the shared sheet footer at 60 points through its named
+height. The width is 430 points through `rem(_)` at the 100 percent step. Cancel carries the cancel
+key and Return and rests as the default. The confirm button is destructive while recordings stand in the
+count and primary with the words "Turn on" when none do. Escape and Return cancel. VoiceOver reads
+the counts and that the deletion cannot be undone. With Reduce Motion on, the sheet changes state without
+movement, as every sheet does. The dialog keeps both buttons in view at the smallest settings window.
+When the library cannot be read, the sheet says so, shows no card and no box for older meetings, and
+its footer holds Cancel alone, so nothing can be confirmed from an uncounted library.
+
+The removed audio line (`MeetingAudioRemovedLine` in `meeting-detail-view.swift`) stands where the player
+card stood. It is an inset `TranscriberCard` with the callout step in secondary ink and the shared player
+card padding. It replaces the missing-audio drawing of the player while a removal record stands for the
+meeting. The keep button (`MeetingKeepAudioButton` in `meeting-detail-view.swift`) stands on the header
+date line beside the folder chip as a regular secondary button whose padded shared label says whether
+the audio is kept. A keep press while the clean up has claimed the recording for removal
+saves nothing and says the choice could not be saved, so the button never reads kept over
+removed audio. Neither part takes a new token. Both use `TranscriberTheme` roles and
+`MeetingPageMetrics` only.
 

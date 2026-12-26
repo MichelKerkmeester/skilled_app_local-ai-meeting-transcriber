@@ -239,6 +239,90 @@ final class GoogleCalendarClient {
         )
     }
 
+    /// The query of one range page, apart from the window reads, so a range read can be checked
+    /// without a network and never reaches the sync tokens or the event cache.
+    static func rangeQueryItems(in range: DateInterval, pageToken: String? = nil) -> [URLQueryItem] {
+        if let pageToken { return [URLQueryItem(name: "pageToken", value: pageToken)] }
+        return [
+            URLQueryItem(name: "timeMin", value: isoFormatter.string(from: range.start)),
+            URLQueryItem(name: "timeMax", value: isoFormatter.string(from: range.end)),
+            URLQueryItem(name: "singleEvents", value: "true"),
+            URLQueryItem(name: "orderBy", value: "startTime"),
+            URLQueryItem(name: "maxResults", value: "250"),
+        ]
+    }
+
+    /// The events of one shown range from `calendars`, minus any in `disabledCalendarIDs`. It
+    /// asks each calendar plainly for the range and keeps nothing, so the window cache and its
+    /// sync tokens stay exactly as the reminders left them. A calendar that fails is named in
+    /// `unreadCalendarIDs` and holds back no other calendar.
+    func fetchEvents(
+        in range: DateInterval,
+        from calendars: [GoogleCalendarSummary],
+        disabledCalendarIDs: Set<String> = []
+    ) async throws -> GoogleCalendarFetchResult {
+        var merged: [UnifiedCalendarEvent] = []
+        var failedCalendarIDs = Set<String>()
+        for calendar in calendars where !disabledCalendarIDs.contains(calendar.id) {
+            do {
+                merged += try await fetchRangeEvents(forCalendarID: calendar.id, canWrite: calendar.canWrite, in: range)
+            } catch let authError as GoogleCalendarAuthError {
+                throw authError
+            } catch {
+                fputs("[google-cal] range fetch failed for one calendar: \(Self.logReason(error))\n", stderr)
+                failedCalendarIDs.insert(calendar.id)
+            }
+        }
+        return GoogleCalendarFetchResult(
+            events: merged.sorted { $0.startDate < $1.startDate },
+            unreadCalendarIDs: failedCalendarIDs
+        )
+    }
+
+    private func fetchRangeEvents(
+        forCalendarID calendarID: String,
+        canWrite: Bool,
+        in range: DateInterval
+    ) async throws -> [UnifiedCalendarEvent] {
+        var token = try await auth.validAccessToken()
+        let escapedID = calendarID.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? calendarID
+        var events: [UnifiedCalendarEvent] = []
+        var pageToken: String? = nil
+        var tokenRetried = false
+        repeat {
+            var components = URLComponents(string: "\(Self.baseURL)/calendars/\(escapedID)/events")!
+            components.queryItems = Self.rangeQueryItems(in: range, pageToken: pageToken)
+            var request = URLRequest(url: components.url!, timeoutInterval: CalendarHTTP.readTimeout)
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            let (data, response) = try await URLSession.shared.data(for: request)
+            let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+            if statusCode == 401 && !tokenRetried {
+                tokenRetried = true
+                token = try await auth.validAccessToken()
+                continue
+            }
+            guard statusCode == 200 else {
+                if statusCode == 401 || statusCode == 403 {
+                    throw GoogleCalendarAuthError.notAuthenticated
+                }
+                throw GoogleCalendarClientError.requestFailed("range returned \(statusCode)")
+            }
+            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                throw GoogleCalendarClientError.requestFailed("range returned malformed JSON")
+            }
+            if let items = json["items"] as? [[String: Any]] {
+                for item in items {
+                    guard item["status"] as? String != "cancelled",
+                          let event = parseEvent(item, calendarID: calendarID, canWrite: canWrite),
+                          event.endDate > range.start, event.startDate < range.end else { continue }
+                    events.append(event)
+                }
+            }
+            pageToken = json["nextPageToken"] as? String
+        } while pageToken != nil
+        return events
+    }
+
     /// A network error prints the whole request address, and that holds the calendar id, often an
     /// email address. Only this client's own errors are printed in full, the rest by domain and code.
     static func logReason(_ error: Error) -> String {

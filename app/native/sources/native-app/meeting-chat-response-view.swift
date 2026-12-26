@@ -13,13 +13,81 @@ struct MeetingChatAnswerView: View {
     let citations: [MeetingChatCitation]
     /// Find in chat's words, marked in the answer as they are in the question. Empty marks none.
     var highlightTerms: [String] = []
+    /// On the Chat page each citation mark stands as a small plate that chooses its source in
+    /// the pane. The window and the panel keep the underlined number that opens the popover.
+    var marksAsPills = false
+    /// The source key whose mark stands bright. Nil brightens none.
+    var selectedSourceKey: String? = nil
+    /// The answer's text role. Nil keeps the reading role of the window and the panel. The
+    /// Chat page passes the callout role its framed answer stands at.
+    var textFont: Font? = nil
+    /// Draws the answer in its own bordered box, as the Chat page frames it. Off elsewhere.
+    var framed = false
 
     var body: some View {
-        TranscriberMarkdownResponse(answer) { text in
-            TranscriberSearchHighlightLogic.highlighted(
-                MeetingChatView.attributedAnswer(text, citations: citations), terms: highlightTerms)
+        let response = TranscriberMarkdownResponse(Self.displayText(answer)) { text in
+            let attributed = MeetingChatView.attributedAnswer(text, citations: citations)
+            let marked = marksAsPills ? Self.pillMarks(attributed, selectedKey: selectedSourceKey) : attributed
+            return TranscriberSearchHighlightLogic.highlighted(marked, terms: highlightTerms)
         }
-        .font(TranscriberTheme.reading())
+        .font(textFont ?? TranscriberTheme.reading())
+        if framed {
+            response
+                .padding(TranscriberTheme.spacing8)
+                .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+                .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                    .stroke(TranscriberTheme.surfaceBorder, lineWidth: 1).allowsHitTesting(false))
+        } else {
+            response
+        }
+    }
+
+    /// The answer as displayed: a line that reads only "Next steps" stands in the stronger voice
+    /// of a heading at the text size, as the answers themselves lay it out. Every other line
+    /// stands as written.
+    static func displayText(_ answer: String) -> String {
+        answer.components(separatedBy: "\n").map { line in
+            line.trimmingCharacters(in: .whitespaces) == "Next steps" ? "**Next steps**" : line
+        }.joined(separator: "\n")
+    }
+
+    /// The citation runs as small plates without their underline: a space of the plate fill
+    /// on each side of the number, and the number without the brackets its stored text
+    /// carries. Text runs take a fill but no corner rounding, so the plate is square like
+    /// every marked run in the app. Only the chosen source stands on the accent fill in the
+    /// on-accent ink. The others take the raised chip fill in the secondary ink.
+    static func pillMarks(_ attributed: AttributedString, selectedKey: String? = nil) -> AttributedString {
+        var result = AttributedString()
+        for run in attributed.runs {
+            var piece = AttributedString(attributed[run.range])
+            guard run.link != nil else {
+                result.append(piece)
+                continue
+            }
+            let key = String(run.link!.path.dropFirst())
+            let chosen = key == selectedKey
+            let number = Self.markNumber(in: String(piece.characters))
+            var padded = AttributedString(" ")
+            var drawn = AttributedString(number)
+            drawn.link = run.link
+            padded.append(drawn)
+            padded.append(AttributedString(" "))
+            piece = padded
+            piece.underlineStyle = nil
+            piece.backgroundColor = chosen ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary
+            piece.foregroundColor = chosen ? TranscriberTheme.onAccent : TranscriberTheme.textSecondary
+            piece.font = TranscriberTheme.metadata()
+            result.append(piece)
+        }
+        return result
+    }
+
+    /// The number a citation mark stands for: its stored run text without the brackets
+    /// around it. A run without both brackets stands as written.
+    static func markNumber(in text: String) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        guard trimmed.hasPrefix("["), trimmed.hasSuffix("]"), trimmed.count > 2 else { return text }
+        return String(trimmed.dropFirst().dropLast())
     }
 }
 

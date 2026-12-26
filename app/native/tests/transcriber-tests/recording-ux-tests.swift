@@ -177,7 +177,7 @@ struct RecordingUXTests {
         let pill = try #require(NSApp.windows.flatMap { $0.contentView?.subviews ?? [] }
             .compactMap { $0 as? HoverIndicatorView }.first { $0.owner === indicator })
         let window = try #require(pill.window)
-        #expect(expanded ? window.frame.width > original.width : window.frame.width == original.width)
+        #expect(expanded ? window.frame.height > original.height : window.frame.width == original.width)
         pointer = NSPoint(x: original.midX, y: original.midY)
         func event(_ type: NSEvent.EventType) throws -> NSEvent {
             try #require(NSEvent.mouseEvent(with: type,
@@ -186,7 +186,10 @@ struct RecordingUXTests {
         }
         pill.mouseDown(with: try event(.leftMouseDown))
         #expect(!window.isMovable)
-        #expect(indicator.currentFrame == original)
+        // The card stays up on a press and closes when the drag begins, so only the unexpanded
+        // line is already back at its place here.
+        #expect(expanded ? (indicator.currentFrame?.height ?? 0) > original.height
+            : indicator.currentFrame == original)
         if !expanded {
             // Simulate a hover animation moving the panel between mouse-down
             // and the first drag event; that offset must not enter drag math.

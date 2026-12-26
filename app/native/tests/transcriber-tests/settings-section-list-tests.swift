@@ -124,24 +124,24 @@ struct SettingsSectionListTests {
     @Test("A search finds rows by label in page order, and a heading or page match shows its whole section")
     func searchMatches() {
         let micro = SettingsSearchIndex.sections("micro")
-        #expect(Array(micro.prefix(3).map(\.entry.destination)) == [.pane(.general), .pane(.dictation), .pane(.meetings)])
-        #expect(Array(micro.prefix(3).map { $0.rows.map(\.title) }) == [["Microphone"], ["Microphone"], ["Microphone", "Filter speaker bleed from microphone lines", "Microphone bleed overlap threshold"]])
-        #expect(Array(micro.prefix(3).map(\.entry.anchor)) == [SettingsSearchIndex.anchor("Permissions"),
-                                                              SettingsSearchIndex.anchor("Transcription"),
-                                                              SettingsSearchIndex.anchor("Transcription")])
+        #expect(Array(micro.prefix(3).map(\.entry.destination)) == [.pane(.meetings), .pane(.dictation), .pane(.notifications)])
+        #expect(Array(micro.prefix(3).map { $0.rows.map(\.title) }) == [["Microphone", "Filter speaker bleed from microphone lines", "Microphone bleed overlap threshold"], ["Microphone"], ["Auto-detected meetings"]])
+        #expect(Array(micro.prefix(3).map(\.entry.anchor)) == [SettingsSearchIndex.anchor("During a meeting"),
+                                                              SettingsSearchIndex.anchor("While you speak"),
+                                                              SettingsSearchIndex.anchor("When a meeting starts")])
         // A description counts too: auto-detection names the microphone in its description.
         #expect(micro.contains { $0.rows.map(\.title).contains("Auto-detected meetings") })
 
-        for (query, heading) in [("speaker", "Transcription"), ("voices", "Transcription"), ("ocr", "Advanced"),
-                                 ("timeout", "Advanced"), ("idle", "Recording indicator")] {
+        for (query, heading) in [("speaker", "During a meeting"), ("voices", "During a meeting"), ("ocr", "While you speak"),
+                                 ("timeout", "After a meeting"), ("idle", "Recording indicator")] {
             #expect(SettingsSearchIndex.sections(query).first?.entry.heading == heading, "\(query)")
         }
 
         // Every word must match; the page name counts, so a shared heading can be told apart,
         // and a section the words name shows every row under it.
-        let meetingsTranscription = SettingsSearchIndex.sections("transcription meetings")
-        #expect(meetingsTranscription.map(\.entry.destination) == [.pane(.meetings)])
-        #expect(meetingsTranscription.first?.rows == meetingsTranscription.first?.entry.rows)
+        let duringMeeting = SettingsSearchIndex.sections("during meetings")
+        #expect(duringMeeting.map(\.entry.destination) == [.pane(.meetings)])
+        #expect(duringMeeting.first?.rows == duringMeeting.first?.entry.rows)
 
         // A Models category opens at its top, with no heading to scroll to.
         let parakeet = SettingsSearchIndex.sections("parakeet")
@@ -213,7 +213,7 @@ struct SettingsSectionListTests {
     @Test("the call-end rows share plain copy and the class override stays out of Settings")
     func callEndRowsSharePlainCopy() {
         let rows = SettingsSearchIndex.entries.flatMap(\.rows)
-        let stopRow = rows.first { $0.title == "Stop recording when a meeting ends" }
+        let stopRow = rows.first { $0.title == "Stop recording automatically" }
         #expect(stopRow?.detail == SettingsRowCopy.stopRecordingWhenMeetingEnds)
         let stopDetail = stopRow?.detail ?? ""
         #expect(!stopDetail.contains("10 "))
@@ -277,7 +277,8 @@ struct SettingsSectionListTests {
         // The Mistral section draws in its own file, from copy the index shares.
         let mistral = try source("mistral-connection-settings.swift")
         let pages = [settings, mistral, try source("models-view.swift"), try source("local-storage-usage-view.swift"),
-                     try source("calendar-integration-views.swift")]
+                     try source("calendar-integration-views.swift"), try source("calendar-event-editing.swift"),
+                     try source("settings-options.swift"), try source("dictation-sound-settings-view.swift")]
         func strings(_ pattern: String, in texts: [String]) throws -> Set<String> {
             let regex = try NSRegularExpression(pattern: pattern)
             var found = Set<String>()
@@ -289,7 +290,7 @@ struct SettingsSectionListTests {
             return found
         }
 
-        var headings = try strings(#"(?:settingsSection|\bsection)\("([^"]+)""#, in: [settings])
+        var headings = try strings(#"(?:settingsSection\(|SettingsSectionHeading\(title:\s*|\bsection\()"([^"]+)""#, in: [settings])
         // The Marauder's Map section is a hidden extra, unlocked rather than looked up.
         headings.remove("Marauder\\u{2019}s Map")
         if settings.contains("MistralConnectionSettings(") { headings.insert(MistralSettingsCopy.heading) }
@@ -355,10 +356,10 @@ struct SettingsSectionListTests {
         #expect(list.contains("TranscriberButtonLabel(\"Restart app…\")"))
     }
 
-    // Fails when a found Data row loses its title's history and ends in a chevron again.
-    @Test("Every Data row a search finds is a history it can clear")
+    // Fails when a found history row loses its title's history and ends in a chevron again.
+    @Test("Every Your history row a search finds is a history it can clear")
     func dataRowsClear() throws {
-        let data = try #require(SettingsSearchIndex.entries.first { $0.heading == "Data" })
+        let data = try #require(SettingsSearchIndex.entries.first { $0.heading == "Your history" })
         #expect(data.rows.map(\.title) == SettingsHistory.allCases.map(\.rawValue))
     }
 
@@ -433,6 +434,26 @@ struct SettingsFormStyleTests {
         #expect(SettingsRowPlacement.rise(controlTop: -13, labelHeight: 36, tallHeight: 46, rowPadding: 12) == 13)
     }
 
+    // Fails when a card row squeezes its padding to land on 44 points, so its words or its
+    // control stand on the hairline, or when a plain card row leaves the two line step.
+    @Test("A card row keeps 44 points as its least height and grows for its second line")
+    func cardRowHeights() {
+        func height(_ description: String?) -> CGFloat {
+            let row = SettingsRow(label: "Launch at login", description: description, controlWidth: nil) {
+                Color.clear.frame(width: 36, height: 20)
+            }
+            .environment(\.settingsGroupStyle, .formCard)
+            .frame(width: 520)
+            let host = NSHostingView(rootView: row)
+            host.layoutSubtreeIfNeeded()
+            return host.fittingSize.height
+        }
+        let plain = height(nil)
+        let described = height("Starts with this Mac.")
+        #expect(abs(plain - rem(44)) < 1.5, "plain card row \(plain)")
+        #expect(described > plain + rem(4), "described \(described) plain \(plain)")
+    }
+
     @Test("A bounded control still stacks under its label in a narrow form")
     func formStacks() {
         let stacked = height(.form, stacked: true, controlWidth: SettingsLayout.controlWidth)
@@ -480,7 +501,7 @@ struct SettingsFormStyleTests {
         let menus = SettingsFormSkeleton.groups.flatMap(\.rows).filter { $0.control == .menu }.count
         let stackedRow = 2 * SettingsFormMetrics.rowVerticalPadding + 2 * SettingsLayout.firstLineHeight
             + TranscriberTheme.spacing8
-        let extra = CGFloat(menus) * (stackedRow - rem(SettingsFormMetrics.rowHeight))
+        let extra = CGFloat(menus) * (stackedRow - rem(TranscriberRowHeight.twoLine.height))
         #expect(abs(height(stacked: true) - height(stacked: false) - extra) < 1)
     }
 
@@ -510,6 +531,10 @@ struct SettingsFormStyleTests {
         let centre = rem(SettingsFormMetrics.labelLineHeight) / 2
         #expect(SettingsResultColumns.accessoryTop(labelHeight: three, accessoryHeight: line,
                                                    firstLineCentre: centre) == centre - line / 2)
+        // In a card the accessory centres on the text at three lines too, as the card row does.
+        #expect(SettingsResultColumns.accessoryTop(labelHeight: three, accessoryHeight: line,
+                                                   firstLineCentre: centre, centresAccessory: true)
+                == (three - line) / 2)
     }
 
     @Test("The form column stacks below 540 points and not at 540")

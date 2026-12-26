@@ -20,8 +20,8 @@ Needs: calendar-event, permission
 
 Preconditions:
 - Skilled Transcriber is installed and open. No meeting recording is running.
-- In **Settings** under **Meetings**, **Auto-detected meetings** is switched on and **Auto-record calendar meetings** is switched off.
-- In **Settings** under **General**, the **Permissions** section shows **Granted** next to **Calendars**.
+- In **Settings**, **Auto-detected meetings** is switched on under **Notifications** and **Auto-record calendar meetings** is switched off under **Meetings**.
+- In **Settings** under **Privacy**, the **Permissions** section shows **Granted** next to **Calendars**.
 - The fixture calendar event `Lantern Orchard check-in` exists, starts six minutes from now and lasts 15 minutes.
 - The **Up next** line at **All meetings** on the **Meetings** page names the fixture event.
 - Voice Memos can record. No browser has a meeting page in front.

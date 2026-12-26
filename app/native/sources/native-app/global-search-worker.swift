@@ -76,6 +76,12 @@ actor GlobalSearchWorker {
         return try service?.summarized(results, text: text) ?? results
     }
 
+    /// The present title, folder and length of the recently opened meetings, read off the main
+    /// thread. A deleted meeting is left out.
+    func recentMeetings(ids: [Int64]) throws -> [RecentMeetingRow] {
+        try DictationStore(databaseURL: databaseURL, readOnly: true).recentMeetingRows(ids: ids)
+    }
+
     func duplicatePeople() throws -> [DuplicateMeetingPeople] {
         try DictationStore(databaseURL: databaseURL, readOnly: true).duplicateMeetingPeople()
     }

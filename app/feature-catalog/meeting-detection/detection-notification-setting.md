@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 A Settings switch turns the detected meeting card on or off.
 
-A person meets it in the "Settings" window under the "Meeting notifications" section, in a row named "Auto-detected meetings".
+A person meets it in the "Settings" window under the "When a meeting starts" section of the "Notifications" pane, in a row named "Auto-detected meetings".
 
 ---
 
@@ -35,10 +35,10 @@ The control in that row is `settingsControl("meeting_detection")`. The definitio
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 2184: showMeetingDetectionNotification holds the saved value |
+| `native/sources/native-app/models.swift` | Shared | line 2299: showMeetingDetectionNotification holds the saved value |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 36: toggle declares the setting id and its label |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3646: settingsCompactRow draws the row and hosts the control |
-| `native/sources/native-app/controller.swift` | Handler | line 5028: syncMeetingDetectionMonitor stops the monitor when nothing needs it |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3832: settingsCompactRow draws the row and hosts the control |
+| `native/sources/native-app/controller.swift` | Handler | line 5055: syncMeetingDetectionMonitor stops the monitor when nothing needs it |
 
 ### Validation And Tests
 

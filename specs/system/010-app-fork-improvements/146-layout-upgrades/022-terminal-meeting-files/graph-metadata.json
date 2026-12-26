@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/022-terminal-meeting-files",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/022-terminal-meeting-files",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "terminal meeting files",
+      "terminal meeting files plan",
+      "terminal meeting files tasks",
+      "terminal meeting files acceptance criteria",
+      "terminal meeting files goal",
+      "terminal meeting files implementation summary"
+    ],
+    "key_topics": [
+      "terminal",
+      "meeting",
+      "files",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "face",
+      "floating"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/agent-terminal-view.swift",
+      "app/native/sources/native-app/agent-terminal-screen.swift",
+      "app/native/sources/native-app/agent-terminal-start-policy.swift",
+      "app/native/sources/native-app/chat-window-controller.swift",
+      "app/native/sources/native-app/dashboard-root-view.swift",
+      "app/native/sources/native-app/design-system/organisms/sidebar-view.swift",
+      "app/native/sources/native-app/app-state.swift",
+      "app/native/tests/transcriber-tests/agent-terminal-guardrail-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
+      "app/design-system/README.md",
+      "app/changelog/v0.1.1.0.md",
+      "sk-code--skilled-transcriber/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "Terminal is a face of the floating chat window",
+    "created_at": "2026-12-26T06:52:09Z",
+    "last_save_at": "2026-12-26T08:18:40.277Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3449549996b137f7e67439802e3bf2746de1293a221123dd9518047bc80a5503",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "cda8149b9c69a0a016a0572f9366365d0287c82e8cf9facafe949b872acb744d",
+      "plan.md": "0d082ee63bc649a8e578e1710a425c702372977a862f1f79122d205ebb0ee27c",
+      "tasks.md": "ebfa2951a621f61cec46c0faa53b41a0db0e0c37db3a7feeceeb4fae7189cb0c",
+      "implementation-summary.md": "337ae41fc02239f4b905c8a41a8b896df8247e149f506e80b6ab1d1a53b33d1e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

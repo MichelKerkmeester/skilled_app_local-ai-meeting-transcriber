@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the iCloud Sync section in Settings and the iCloud command in the Meetings action panel. This fork signs the app without the iCloud entitlements, so sync cannot start on this Mac and the app keeps offering the setup action. The check is that the section stays in that state and never claims a sync or an error.
+This scenario checks the "Sync and storage" section in Settings and the iCloud command in the Meetings action panel. This fork signs the app without the iCloud entitlements, so sync cannot start on this Mac and the app keeps offering the setup action. The check is that the section stays in that state and never claims a sync or an error.
 
 ---
 
@@ -31,10 +31,10 @@ Preconditions:
 
 1. Open Skilled Transcriber and click **Settings** in the sidebar.
 2. Choose the **General** tab in the Settings page's section navigation.
-3. Read the **iCloud sync** section.
+3. Read the **Sync and storage** section.
 4. Click **Set up sync**.
 5. Close the window that opens with its close button.
-6. Read the **iCloud sync** section again.
+6. Read the **Sync and storage** section again.
 7. Click **Meetings** in the sidebar, press Command-K and type **icloud**.
 
 ### Expected Signals
@@ -64,7 +64,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the iCloud Sync section is missing from General.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the "Sync and storage" section is missing from General.
 - Undo: Nothing to undo.
 
 ---

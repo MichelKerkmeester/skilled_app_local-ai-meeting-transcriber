@@ -541,10 +541,13 @@ public enum MeetingTranscriptRepair {
         }
     }
 
-    private static func writeBackup(
+    /// Writes one transcript copy beside the library under the shared backup prefix, so the
+    /// clearing of meetings removes every kind of copy together.
+    static func writeBackup(
         transcript: String,
         meetingID: Int64,
-        supportDirectory: URL
+        supportDirectory: URL,
+        label: String = "before-bleed"
     ) throws -> URL {
         try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
         let formatter = DateFormatter()
@@ -553,11 +556,11 @@ public enum MeetingTranscriptRepair {
         formatter.dateFormat = "yyyyMMdd-HHmmss"
         let stamp = formatter.string(from: Date())
         var url = supportDirectory
-            .appendingPathComponent("transcript-backup-\(meetingID)-before-bleed-\(stamp).txt")
+            .appendingPathComponent("transcript-backup-\(meetingID)-\(label)-\(stamp).txt")
         var suffix = 2
         while FileManager.default.fileExists(atPath: url.path) {
             url = supportDirectory
-                .appendingPathComponent("transcript-backup-\(meetingID)-before-bleed-\(stamp)-\(suffix).txt")
+                .appendingPathComponent("transcript-backup-\(meetingID)-\(label)-\(stamp)-\(suffix).txt")
             suffix += 1
         }
         try transcript.write(to: url, atomically: true, encoding: .utf8)

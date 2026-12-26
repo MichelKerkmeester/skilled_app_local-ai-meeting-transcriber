@@ -394,6 +394,13 @@ struct GlobalSearchPanel: View {
     @State private var analyticsConsent: String?
     @State private var request: GlobalSearchRequest
     @State private var model = GlobalSearchPresentation()
+    @State private var recents = GlobalSearchRecentsPresentation()
+    /// Counts the changes that need the recent lists read again, such as a removed entry.
+    @State private var recentsVersion = 0
+    /// The measured height of the kinds under the recent lists, in unzoomed points.
+    @State private var startBlockHeight = GlobalSearchPanelLayout.startBlockHeight
+    /// The moment the rows call today. Only the screenshot reference sets one.
+    @Environment(\.meetingsTodayNow) private var fixedNow
     @State private var opening = false
     @State private var openTask: Task<Void, Never>?
     @State private var preview = GlobalSearchPreview()
@@ -423,9 +430,24 @@ struct GlobalSearchPanel: View {
         let model = GlobalSearchPresentation()
         model.sort = initialSort
         _model = State(initialValue: model)
+        // The stored counts stand without a query, so the first frame already holds the
+        // panel at the height of the lists it is about to read.
+        let recents = GlobalSearchRecentsPresentation()
+        recents.reserve(controller.globalSearchRecents)
+        _recents = State(initialValue: recents)
     }
 
     private var showsPeopleList: Bool { request.showsPeople && request.person == nil }
+
+    /// Whether the recent lists stand in place of results. Privacy mode shows nothing,
+    /// even in the frame before the lists are read again without it.
+    private var showsRecents: Bool {
+        showsStartChoices && !controller.globalSearchRecents.isPrivate() && !recents.isEmpty
+    }
+
+    private var panelWidth: CGFloat { min(rem(GlobalSearchPanelLayout.width), availableSize.width) }
+    private var unzoomedWidth: CGFloat { panelWidth / TranscriberTheme.zoom.factor }
+    private var rowShape: GlobalSearchRowShape { .forPanel(width: unzoomedWidth) }
 
     /// The panel's height in unzoomed points, fitted to the rows it lists.
     /// The height the sheet shows: the settled height while a search loads, and room for the
@@ -442,6 +464,10 @@ struct GlobalSearchPanel: View {
     private var fittedHeight: CGFloat {
         let showsResults = preview.text == nil && model.error == nil && !showsPeopleList && !model.results.isEmpty
         let extra = extraLineHeight
+        if showsRecents {
+            return GlobalSearchPanelLayout.recentHeight(searches: recents.searches.count, meetings: recents.meetingRowCount,
+                                                        startBlock: startBlockHeight, extraLines: extra)
+        }
         if showsEmptyBlock { return GlobalSearchPanelLayout.emptyHeight(extraLines: extra) }
         let showsPeople = preview.text == nil && model.error == nil && showsPeopleList && !model.people.isEmpty
         return GlobalSearchPanelLayout.height(
@@ -475,14 +501,22 @@ struct GlobalSearchPanel: View {
     /// How the listed rows are cut at this height, nil when they all show.
     private var listFit: GlobalSearchListFit? {
         guard preview.text == nil, model.error == nil else { return nil }
-        let edges = showsPeopleList
-            ? GlobalSearchPanelLayout.rowEdges(people: model.people.count)
-            : GlobalSearchPanelLayout.rowEdges(sections: GlobalSearchRowLogic.sections(model.results).map(\.results.count))
+        let edges: [CGFloat]
+        var trailing: CGFloat = 0
+        if showsRecents {
+            edges = GlobalSearchPanelLayout.recentEdges(searches: recents.searches.count, meetings: recents.meetingRowCount)
+            trailing = startBlockHeight + GlobalSearchPanelLayout.listBottomPadding
+        } else if showsPeopleList {
+            edges = GlobalSearchPanelLayout.rowEdges(people: model.people.count)
+        } else {
+            edges = GlobalSearchPanelLayout.rowEdges(sections: GlobalSearchRowLogic.sections(model.results).map(\.results.count))
+            trailing = model.hasMore ? GlobalSearchPanelLayout.showMoreHeight : 0
+        }
         return GlobalSearchPanelLayout.listFit(
             panel: roomHeight / TranscriberTheme.zoom.factor,
             chrome: GlobalSearchPanelLayout.searchLineHeight + GlobalSearchPanelLayout.actionBarHeight + extraLineHeight,
             edges: edges,
-            trailing: !showsPeopleList && model.hasMore ? GlobalSearchPanelLayout.showMoreHeight : 0)
+            trailing: trailing)
     }
 
     private var drawnHeight: CGFloat {
@@ -500,8 +534,14 @@ struct GlobalSearchPanel: View {
         opening ? GlobalSearchRowLogic.openingMessage : GlobalSearchRowLogic.countLine(
             count: showsPeopleList ? model.people.count : model.results.count,
             showsPeopleList: showsPeopleList, hasPerson: request.person != nil, hasMore: model.hasMore,
-            hasCompleted: showsPeopleList || request.person != nil || model.hasCompletedSearch,
-            scope: GlobalSearchScope(request), isSettled: model.isSettled)
+            hasCompleted: showsPeopleList || request.person != nil || (!showsStartChoices && model.hasCompletedSearch),
+            isSettled: showsStartChoices || model.isSettled)
+    }
+
+    /// A narrow panel keeps the keys in its foot and drops the line beside them.
+    private var footTitle: String {
+        if showsWaitingSign { return GlobalSearchRowLogic.searchingMessage }
+        return unzoomedWidth < GlobalSearchPanelLayout.footCountLeastWidth && !opening ? "" : footLine
     }
 
     var body: some View {
@@ -511,7 +551,8 @@ struct GlobalSearchPanel: View {
             let scope = GlobalSearchScope(request)
             TranscriberSearchBar(GlobalSearchRowLogic.searchPlaceholder(for: scope), text: $request.text, isFocused: $fieldFocused,
                             accessibilityLabel: GlobalSearchRowLogic.searchPlaceholder(for: scope), accessibilityIdentifier: "globalSearch.field",
-                            dragsWindow: false, onTab: tabFromField) {
+                            dragsWindow: false, height: GlobalSearchPanelLayout.searchLineHeight, onTab: tabFromField,
+                            leadingSymbolSize: TranscriberMetrics.fixed.glyphSmall, showsPlainClearButton: true) {
                 scopeMenu
             }
             .background(GlobalSearchFocusReturn { fieldFocused = true }.accessibilityHidden(true))
@@ -580,8 +621,11 @@ struct GlobalSearchPanel: View {
                         }
                     }
                 }
+            } else if showsRecents {
+                recentList
             } else if showsStartChoices {
                 startChoices
+                    .frame(maxHeight: .infinity)
             } else if model.results.isEmpty {
                 if model.isLoading {
                     waitingView
@@ -612,6 +656,7 @@ struct GlobalSearchPanel: View {
                                     .disabled(model.isLoading).padding(TranscriberTheme.spacing12)
                             }
                         }.padding(.horizontal, TranscriberTheme.spacing6).padding(.bottom, TranscriberTheme.spacing8)
+                            .padding(.top, rem(GlobalSearchPanelLayout.listTopPadding))
                             .id(GlobalSearchPanelMetrics.listTop)
                     }
                     .onChange(of: model.selection) { _, id in
@@ -623,15 +668,16 @@ struct GlobalSearchPanel: View {
                 }
             }
             TranscriberActionBar(
-                title: showsWaitingSign ? GlobalSearchRowLogic.searchingMessage : "Search",
-                detail: showsWaitingSign ? nil : footLine,
-                titleSymbol: .magnifyingGlass,
+                title: footTitle,
                 shimmersTitle: showsWaitingSign,
                 primaryLabel: primaryLabel,
                 onPrimary: openSelection,
                 onActions: toggleActions,
                 onClose: close,
-                placement: .footer
+                placement: .footer,
+                leadingInset: GlobalSearchPanelLayout.footLeadingInset,
+                showsQuietLeadingLabel: true,
+                separatesSharedActions: true
             )
         }
         .overlay(alignment: .bottomTrailing) {
@@ -659,8 +705,7 @@ struct GlobalSearchPanel: View {
         .background(TranscriberTheme.backgroundBase)
         // The 80 point screen margin and the 900 point fallback screen stay fixed: they describe the
         // display, not the content.
-        .frame(width: min(rem(GlobalSearchPanelLayout.width), availableSize.width),
-               height: drawnHeight)
+        .frame(width: panelWidth, height: drawnHeight)
         .onAppear {
             analyticsConsent = ProductAnalytics.emitter.token()
             if let presetSearch { request.text = presetSearch }
@@ -671,6 +716,15 @@ struct GlobalSearchPanel: View {
             analyticsReported = true
             ProductAnalytics.emitter.emit(.init(feature: .search, kind: .session_finished,
                 fields: [.results: ProductAnalytics.bucket(model.results.count), .opened: analyticsOpenedResult ? .yes : .no]), token: analyticsConsent)
+        }
+        .onChange(of: showsStartChoices) { _, shows in
+            // Coming back to the empty field chooses its first row again.
+            if shows { recents.selection = nil }
+        }
+        .task(id: GlobalSearchRecentsRead(shows: showsStartChoices, version: recentsVersion, privateMode: appState.privateMode)) {
+            guard showsStartChoices else { return }
+            let worker = controller.globalSearchWorker
+            await recents.load(controller.globalSearchRecents) { try await worker.recentMeetings(ids: $0) }
         }
         .task(id: request) {
             openTask?.cancel(); opening = false; preview.clear(); navigationError = nil
@@ -684,6 +738,8 @@ struct GlobalSearchPanel: View {
                 let updated = try? await controller.globalSearchWorker.changeToken()
                 let retryPartial = !model.unavailableKinds.isEmpty && Date() >= partialRetryAt
                 guard updated == nil || updated != revision || retryPartial else { continue }
+                // A meeting renamed, moved or deleted while the panel is open reads as it is now.
+                if updated != revision { recentsVersion += 1 }
                 revision = updated
                 partialRetryAt = Date().addingTimeInterval(30)
                 await model.refresh(request, using: controller.globalSearchWorker, debounce: false)
@@ -702,8 +758,9 @@ struct GlobalSearchPanel: View {
     /// describe the display, not the content.
     private var availableSize: CGSize {
         if let containerSize {
-            return CGSize(width: containerSize.width - 2 * rem(GlobalSearchTransition.sideInset),
-                          height: containerSize.height - rem(GlobalSearchTransition.topInset) - rem(GlobalSearchTransition.sideInset))
+            let side = GlobalSearchTransition.sideInset(windowWidth: containerSize.width)
+            return CGSize(width: containerSize.width - 2 * side,
+                          height: containerSize.height - rem(GlobalSearchTransition.topInset) - side)
         }
         return CGSize(width: (NSScreen.main?.visibleFrame.width ?? 900) - 80,
                       height: (NSScreen.main?.visibleFrame.height ?? 900) - 80)
@@ -763,10 +820,12 @@ struct GlobalSearchPanel: View {
             icon: .avatar(person.displayName),
             title: person.displayName,
             subtitle: person.emailAddress,
+            subtitleBelowTitle: true,
             titleHighlights: highlightTerms,
             subtitleHighlights: highlightTerms,
             accessories: model.peopleMeetingCounts[person.participantIdentifier]
                 .map { [.text(GlobalSearchRowLogic.meetingCountLabel($0))] } ?? [],
+            rowHeight: GlobalSearchPanelLayout.rowHeight,
             isSelected: person.participantIdentifier == model.selection,
             accessibilityHint: "Show meetings",
             onSelect: { model.selection = person.participantIdentifier },
@@ -782,14 +841,18 @@ struct GlobalSearchPanel: View {
     }
 
     private func resultRow(_ result: GlobalSearchResult, highlightTerms: [String]) -> some View {
-        let row = GlobalSearchRowLogic.row(for: result)
+        let row = GlobalSearchRowLogic.row(for: result, shape: rowShape, now: fixedNow ?? Date())
         return TranscriberListRow(
             icon: row.icon,
             title: row.title,
             subtitle: row.subtitle,
+            subtitleBelowTitle: true,
             titleHighlights: highlightTerms,
             subtitleHighlights: highlightTerms,
             accessories: row.accessories,
+            rowHeight: GlobalSearchPanelLayout.rowHeight,
+            titleWeight: .semibold,
+            belowLineSize: TranscriberListMetrics.titleSize,
             isSelected: result.id == model.selection,
             onSelect: { model.selection = result.id },
             onActivate: { model.selection = result.id; openSelection() }
@@ -801,9 +864,107 @@ struct GlobalSearchPanel: View {
             onSelect: { model.selection = result.id },
             onClose: { fieldFocused = true }
         )
+        .accessibilityValue(row.spokenCount ?? "")
+    }
+
+    // MARK: - Recent rows
+
+    private var recentList: some View {
+        ScrollViewReader { proxy in
+            GlobalSearchCutList(rows: listFit?.rows) {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(spacing: 0) {
+                        if !recents.searches.isEmpty {
+                            TranscriberListSectionHeader(title: GlobalSearchRowLogic.lastSearchesTitle)
+                            ForEach(recents.searches, id: \.words) { recentSearchRow($0).id(GlobalSearchRecentID.search($0.words)) }
+                        }
+                        if !recents.meetings.isEmpty {
+                            TranscriberListSectionHeader(title: GlobalSearchRowLogic.lastOpenedTitle)
+                            ForEach(recents.meetings) { recentMeetingRow($0).id(GlobalSearchRecentID.meeting($0.id)) }
+                        } else if recents.reservedMeetingCount > 0 {
+                            // The rows the stored list holds stand empty until their titles
+                            // arrive, so the kinds under them do not move.
+                            TranscriberListSectionHeader(title: GlobalSearchRowLogic.lastOpenedTitle)
+                            Color.clear
+                                .frame(height: rem(CGFloat(recents.reservedMeetingCount) * GlobalSearchPanelLayout.rowHeight))
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .padding(.horizontal, TranscriberTheme.spacing6)
+                    .padding(.top, rem(GlobalSearchPanelLayout.listTopPadding))
+                    startChoices
+                        .padding(.vertical, TranscriberTheme.spacing12)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                            startBlockHeight = $0 / TranscriberTheme.zoom.factor
+                        }
+                }
+                .padding(.bottom, rem(GlobalSearchPanelLayout.listBottomPadding))
+                .id(GlobalSearchPanelMetrics.listTop)
+            }
+            .onChange(of: recents.selection) { _, id in
+                guard let id else { return }
+                // The first row brings its section title back with it.
+                if id == recents.ids.first { proxy.scrollTo(GlobalSearchPanelMetrics.listTop, anchor: .top) }
+                else { proxy.scrollTo(id) }
+            }
+            .onChange(of: focusedStartScope) { _, scope in
+                if scope != nil { proxy.scrollTo(GlobalSearchPanelMetrics.listTop, anchor: .bottom) }
+            }
+        }
+    }
+
+    private func recentSearchRow(_ search: GlobalSearchRecents.Search) -> some View {
+        recentRow(.search(search.words), title: search.words, TranscriberListRow(
+            icon: .symbol("clock"),
+            title: search.words,
+            accessories: [.column(GlobalSearchRowLogic.dayText(search.time, now: fixedNow ?? Date()), .date)],
+            rowHeight: GlobalSearchPanelLayout.recentSearchHeight,
+            titleWeight: .regular,
+            isSelected: recents.selection == .search(search.words),
+            accessibilityHint: "Search for these words",
+            onSelect: { recents.selection = .search(search.words) },
+            onActivate: { recents.selection = .search(search.words); openSelection() }
+        ))
+    }
+
+    private func recentMeetingRow(_ meeting: RecentMeetingRow) -> some View {
+        let title = meeting.title.isEmpty ? GlobalSearchKind.meeting.searchLabel : meeting.title
+        let day = MeetingBrowserLogic.parseDate(meeting.startTime)
+            .map { GlobalSearchRowLogic.dayText($0, now: fixedNow ?? Date()) } ?? ""
+        return recentRow(.meeting(meeting.id), title: title, TranscriberListRow(
+            icon: .symbol(GlobalSearchKind.meeting.rowSymbol),
+            title: title,
+            subtitle: GlobalSearchRowLogic.recentMeetingLine(folderName: meeting.folderName,
+                                                             durationSeconds: meeting.durationSeconds),
+            subtitleBelowTitle: true,
+            accessories: [.column(day, .date)],
+            rowHeight: GlobalSearchPanelLayout.rowHeight,
+            titleWeight: .semibold,
+            belowLineSize: TranscriberListMetrics.titleSize,
+            isSelected: recents.selection == .meeting(meeting.id),
+            onSelect: { recents.selection = .meeting(meeting.id) },
+            onActivate: { recents.selection = .meeting(meeting.id); openSelection() }
+        ))
+    }
+
+    private func recentRow(_ id: GlobalSearchRecentID, title: String, _ row: TranscriberListRow) -> some View {
+        row.transcriberItemContextMenu(
+            itemID: id.itemID,
+            title: title,
+            sections: rowActionSections(title: title),
+            onSelect: { recents.selection = id },
+            onClose: { fieldFocused = true }
+        )
     }
 
     private var selectedItemTitle: String? {
+        if showsRecents {
+            switch recents.selection {
+            case .search(let words): return words
+            case .meeting(let id): return recents.meetings.first { $0.id == id }?.title
+            case nil: return nil
+            }
+        }
         if showsPeopleList {
             return model.people.first(where: { $0.participantIdentifier == model.selection })?.displayName
         }
@@ -833,6 +994,7 @@ struct GlobalSearchPanel: View {
     }
 
     private var hasSelection: Bool {
+        if showsRecents { return recents.selection.map(recents.ids.contains) == true }
         guard !model.answersEarlierQuery else { return false }
         return showsPeopleList
             ? model.people.contains { $0.participantIdentifier == model.selection }
@@ -854,7 +1016,10 @@ struct GlobalSearchPanel: View {
             hasMore: model.hasMore,
             isPreviewing: preview.text != nil,
             canCopyPreview: preview.error == nil,
-            appFilter: request.app
+            appFilter: request.app,
+            showsRecents: showsRecents,
+            hasRecentSearches: showsRecents && !recents.searches.isEmpty,
+            hasRecentOpened: showsRecents && !recents.meetings.isEmpty
         )
     }
 
@@ -885,7 +1050,7 @@ struct GlobalSearchPanel: View {
         }
         // On the text line of the search field and the rows, with equal room above and below.
         .padding(.horizontal, TranscriberTheme.spacing16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func startButton(_ scope: GlobalSearchScope, current: GlobalSearchScope) -> some View {
@@ -983,17 +1148,8 @@ struct GlobalSearchPanel: View {
     }
 
     private func rowActionSections(title: String) -> [TranscriberActionSection] {
-        let context = GlobalSearchActionContext(
-            scope: GlobalSearchScope(request),
-            period: request.period,
-            hasSelection: true,
-            showsPeopleList: showsPeopleList,
-            hasPerson: request.person != nil,
-            hasMore: model.hasMore,
-            isPreviewing: preview.text != nil,
-            canCopyPreview: preview.error == nil,
-            appFilter: request.app
-        )
+        var context = actionContext
+        context.hasSelection = true
         return itemActionSections(for: context, title: title)
     }
 
@@ -1019,11 +1175,14 @@ struct GlobalSearchPanel: View {
         let filters = TranscriberAction(id: "search-filters", title: GlobalSearchActionLogic.filtersTitle,
                                    symbol: "line.3.horizontal.decrease.circle",
                                    children: [TranscriberActionSection(id: "search-filters-page", actions: filterRows)])
-        return [
+        var sections = [
             TranscriberActionSection(id: "primary", title: title,
                                 actions: GlobalSearchActionLogic.primary(context).map(action)),
-            TranscriberActionSection(id: "filters", actions: [filters]),
         ]
+        let clears = GlobalSearchActionLogic.recentClears(context)
+        if !clears.isEmpty { sections.append(TranscriberActionSection(id: "recents", actions: clears.map(action))) }
+        sections.append(TranscriberActionSection(id: "filters", actions: [filters]))
+        return sections
     }
 
     private func action(_ item: GlobalSearchActionItem) -> TranscriberAction {
@@ -1042,6 +1201,17 @@ struct GlobalSearchPanel: View {
         case .backToResults: preview.clear()
         case .backToPeople: backToPeople()
         case .showMore: loadMore()
+        case .removeRecent:
+            switch recents.selection {
+            case .search(let words): controller.globalSearchRecents.removeSearch(words)
+            case .meeting(let id): controller.globalSearchRecents.removeMeeting(id)
+            case nil: return
+            }
+            // The row under the removed one takes the choice.
+            recents.move(recents.selection == recents.ids.last ? -1 : 1)
+            recentsVersion += 1
+        case .clearRecentSearches: controller.globalSearchRecents.clearSearches(); recentsVersion += 1
+        case .clearRecentOpened: controller.globalSearchRecents.clearOpened(); recentsVersion += 1
         case .scope(let scope): request = scope.applied(to: request)
         case .period(let period): request.period = period
         }
@@ -1086,7 +1256,7 @@ struct GlobalSearchPanel: View {
             return false
         case .move(let delta):
             guard routesListKey else { return false }
-            model.move(delta)
+            if showsRecents { recents.move(delta) } else { model.move(delta) }
             return true
         case .open:
             guard routesListKey else { return false }
@@ -1101,7 +1271,7 @@ struct GlobalSearchPanel: View {
             toggleActions()
             return true
         case .itemMenu:
-            guard let selection = model.selection else { return false }
+            guard let selection = showsRecents ? recents.selection?.itemID : model.selection else { return false }
             return TranscriberSecondaryClickRegistry.shared.trigger(itemID: selection)
         case .action(let shortcut):
             guard let action = TranscriberActionPanelLogic.action(for: shortcut, in: root) else { return false }
@@ -1193,13 +1363,33 @@ struct GlobalSearchPanel: View {
     }
 
     private func openSelection() {
+        if showsRecents { openRecent(); return }
         if request.showsPeople && request.person == nil {
             guard let person = model.people.first(where: { $0.participantIdentifier == model.selection }) else { return }
             peopleSearchText = request.text
             request.text = ""; request.person = person; request.kind = .meeting; request.period = .all
             return
         }
-        guard !opening, let result = model.results.first(where: { $0.id == model.selection }) else { return }
+        guard let result = model.results.first(where: { $0.id == model.selection }) else { return }
+        open(result)
+    }
+
+    /// Return on a recent search runs it, and on a recent meeting opens its page.
+    private func openRecent() {
+        switch recents.selection {
+        case .search(let words):
+            request.text = words
+            fieldFocused = true
+        case .meeting(let id):
+            open(GlobalSearchResult(kind: .meeting, sourceID: String(id), date: Date(), title: "", excerpt: "",
+                                    appName: "", bundleID: "", mediaAvailable: false))
+        case nil:
+            break
+        }
+    }
+
+    private func open(_ result: GlobalSearchResult) {
+        guard !opening else { return }
         opening = true
         navigationError = nil
         openTask = Task { @MainActor in
@@ -1214,6 +1404,8 @@ struct GlobalSearchPanel: View {
                 case .unavailable: navigationError = "This item is temporarily unavailable."; return
                 }
                 analyticsOpenedResult = true
+                // Words are kept once they led somewhere, so half typed ones never are.
+                controller.globalSearchRecents.recordSearch(request.text)
                 switch destination {
                 case .text(let text): preview.show(text, source: result); copied = false
                 case .meeting(let record):
@@ -1285,6 +1477,13 @@ extension EnvironmentValues {
     }
 }
 
+/// What makes the recent lists be read again.
+private struct GlobalSearchRecentsRead: Hashable {
+    let shows: Bool
+    let version: Int
+    let privateMode: Bool
+}
+
 // MARK: - 7b. OVERLAY
 /// The panel floating over the dashboard window: the window dims behind it and the panel sits
 /// near the top. It comes and goes with an opacity fade only, no slide and no scale, and with
@@ -1292,29 +1491,46 @@ extension EnvironmentValues {
 struct GlobalSearchOverlay: View {
     let controller: TranscriberController
     let appState: AppState
+    /// Handed over by the dashboard. The overlay stands outside the views that get the model
+    /// from the environment, where an optional read finds nothing and says so to nobody.
+    let sidebar: DashboardSidebarPresentation
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The drawn width of the inline sidebar column, from the one source the dashboard
+    /// uses. A hidden sidebar leaves the whole window to the content.
+    private var sidebarWidth: CGFloat {
+        guard !sidebar.isHiddenByLayout else { return 0 }
+        let style = sidebar.style == .overlay ? DashboardSidebarPresentationStyle.rail : sidebar.style
+        return DashboardWindowLayout.inlineWidth(for: style)
+    }
 
     var body: some View {
         ZStack {
             if appState.globalSearchPresented {
                 GeometryReader { proxy in
-                    ZStack(alignment: .top) {
+                    let gutter = GlobalSearchTransition.sideInset(windowWidth: proxy.size.width)
+                    let panelWidth = min(rem(GlobalSearchPanelLayout.width), proxy.size.width - 2 * gutter)
+                    let leading = GlobalSearchTransition.panelLeading(windowWidth: proxy.size.width,
+                                                                        sidebarWidth: sidebarWidth,
+                                                                        panelWidth: panelWidth)
+                    ZStack(alignment: .topLeading) {
                         TranscriberTheme.shadow.opacity(GlobalSearchTransition.scrimOpacity)
                             .contentShape(Rectangle())
                             .onTapGesture { appState.globalSearchPresented = false }
                             .accessibilityHidden(true)
                         GlobalSearchPanel(controller: controller, appState: appState, containerSize: proxy.size)
-                            .transcriberTopHighlight(radius: rem(GlobalSearchTransition.cornerRadius))
+                            .transcriberTopHighlight(radius: TranscriberTheme.cornerPanel)
                             .overlay {
-                                RoundedRectangle(cornerRadius: rem(GlobalSearchTransition.cornerRadius))
+                                RoundedRectangle(cornerRadius: TranscriberTheme.cornerPanel)
                                     .strokeBorder(TranscriberTheme.listBorder, lineWidth: 1)
                                     .allowsHitTesting(false)
                             }
                             .transcriberElevation(.spotlight)
+                            .padding(.leading, leading)
                             .padding(.top, rem(GlobalSearchTransition.topInset))
                             .accessibilityAddTraits(.isModal)
                     }
-                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
+                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
                 }
                 .transition(GlobalSearchTransition.transition)
             }

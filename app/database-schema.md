@@ -316,6 +316,8 @@ erDiagram
     meeting_people ||--o{ meeting_participants : "participates"
     meeting_people ||--o{ meeting_person_identifiers : "has source identifiers"
     meeting_people ||--o{ meeting_person_emails : "has sourced email addresses"
+    meeting_people ||--o| meeting_person_details : "has typed details"
+    meeting_people ||--o{ meeting_person_custom_fields : "has own fields"
     meetings ||--o{ meeting_transcript_checkpoints : "has live checkpoints"
     meetings ||--o| meeting_resume_snapshots : "has resume safety snapshot"
     meetings ||--o{ meeting_session_recordings : "keeps other session audio"
@@ -323,6 +325,8 @@ erDiagram
     meetings ||--o{ meeting_video_clips : "owns local video"
     meetings ||--o{ meeting_imports : "has import provenance"
     dictations ||--o| bodhan_wbcs_measurements : "has speech measurement"
+    meetings ||--o{ dictionary_corrections : "was corrected in"
+    dictations ||--o{ dictionary_corrections : "was corrected in"
     cotypist_sessions ||--o{ cotypist_suggestions : "groups suggestions in one app"
     quill_conversations ||--o{ quill_conversation_turns : "orders local exchanges"
 
@@ -444,6 +448,9 @@ it does not alter sync state or infer a device from unrelated imported meetings.
 | `meeting_people_merge_speaker_rows` | Original person of each voice print, assignment or rejection a confirmed people merge moved, so undo can restore it | `(merge_id, kind, row_key)`, deleted with its meeting and by clear meetings | Local-only |
 | `meeting_speaker_dropped_names` | A confirmed person a re-transcription could not place on any new label, kept until a confirm or a dismiss | `(meeting_id, person_id)`; deleted with its meeting and by clear meetings; a people merge moves it to the target and a merge undo moves it back | Local-only |
 | `meeting_people_merge_dropped_names` | Which dropped names a confirmed people merge moved and whether the target already had one, so undo can move them back | `(merge_id, meeting_id)`; deleted with its meeting and by clear meetings | Local-only |
+| `meeting_person_details` | The details a person typed about one person: job title, company, department, since month and year, location and picked time zone, birthday or typed age with its year, gender, pronouns, languages, phone and note | `person_id`; deleted with the person and by clear meetings | Local-only |
+| `meeting_person_custom_fields` | Own fields of one person under labels the person chose, in the order they stand | `(person_id, position, id)`; deleted with the person and by clear meetings | Local-only |
+| `meeting_people_merge_details` | The detail values a confirmed merge filled on the kept person, so undo can take back only a value that still stands as filled | Merge ID; deleted by clear meetings | Local-only |
 | `meeting_participant_suggestions` | Reviewable AI candidate name and quoted transcript or manual-note evidence, source fingerprint, and review state | Meeting, fingerprint and candidate name; cascades with its meeting | Local-only |
 | `meeting_transcript_checkpoints` | Incremental live transcript recovery segments | `id`; cascades with its meeting | Local-only |
 | `meeting_resume_snapshots` | Safety copy used while resuming a finished meeting, the path of its recording and its pauses included | One row per `meeting_id`; cascades with its meeting | Local-only |
@@ -468,6 +475,25 @@ search and related meetings join by `person_id`, not by name or address. The Peo
 contains the canonical name and all sourced addresses; its FTS5 rows are derived
 and maintained by database triggers. Keep that index consistent when adding new
 mutation paths.
+
+Typed person details live in `meeting_person_details` and
+`meeting_person_custom_fields`, keyed by `meeting_people.id`. Only words a person
+types on the People page are ever written there. No contact import, calendar sync,
+transcript step or model writes them, and the People search index does not hold
+them. The migration is additive only. Before the tables are first created on a
+database that already holds people, the store writes a dated copy of the database
+with the SQLite backup call into `Skilled Transcriber Backups` beside the library
+folder. When that copy fails, no table is created and the next launch tries
+again. A merge fills the empty fields of the kept person from the other person,
+keeps both notes, and journals each filled value in `meeting_people_merge_details`
+so undo removes a filled value only while it still stands unchanged. The other
+person keeps its own row and details. A person with any typed detail counts as
+used, so no removal path deletes them while details stand. Clearing meetings
+deletes both tables with the people. These tables are local-only. Details never
+go into a model request, a chat tool, a summary prompt, a command line answer, a
+connector answer, an export, the global search index, a log line or a CloudKit
+record, and summaries keep receiving names alone. Stored like your meetings, so
+a program that runs as you, such as an agent in the Terminal page, can read it.
 
 Voice prints extend this identity. `person_id` holds a `meeting_people.id` and
 stays empty until the user confirms the speaker. Only confirmed prints with enough
@@ -507,7 +533,8 @@ meetings. The meeting's speaker rows and its entries in
 deleted, so undo cannot restore that deleted speaker evidence. This preserves
 identity and the remaining undo history if the person appears again. Clearing
 meetings removes all of these local records. People with no visible meetings are
-omitted from the directory.
+omitted from the directory, except a person with typed details or a hand-set
+address, who stays listed on the People page with no voice to play.
 Use the store APIs to update these records so identities, provenance, search indexes,
 and meeting-level invalidation stay consistent. People data, Contacts identifiers,
 and suggestion evidence are local-only; do not add them to CloudKit, telemetry,
@@ -739,6 +766,22 @@ manual editing.
 Records one-time local data migrations that cannot be represented by idempotent
 DDL alone. `identifier` is the stable migration key and `completed_at` is Unix
 time. This is not a numbered schema-version table.
+
+#### `dictionary_corrections`
+
+Stores one row per replacement the personal dictionary made in a saved meeting transcript or a saved dictation. The Dictionary page reads its counts and its sentences from this table. The migration identifier is `dictionary_corrections_v1`. Its `completed_at` value in `local_migrations` is the day counting began. The page says that day.
+
+- Primary key: `id`
+- `word_id`: the id of the stored dictionary entry, as text
+- `heard` and `written`: the spelling that stood in the transcript and the spelling it became
+- `source_kind`: `meeting` or `dictation`
+- `source_id`: the id of the meeting or dictation in its own table
+- `line_time`: the transcript clock of the corrected line for a meeting, or null. Dictations hold no line time.
+- `recorded_at`: Unix time of the save that recorded the row
+- Indexes: `(word_id, recorded_at)` and `(source_kind, source_id)`
+- Triggers remove the rows of a meeting or dictation when it is deleted or set aside. Clear removes them the same way.
+- Local only. No sync, export or command line output reads this table. It stores no sentence and no transcript text. The pane reads the sentence back from the stored transcript at the time it shows it.
+- The table is additive. An older build ignores it. Counting starts when the migration first runs on a database. Rows written later can be cleared by clearing the library history they point to.
 
 ### Derived Insights cache
 

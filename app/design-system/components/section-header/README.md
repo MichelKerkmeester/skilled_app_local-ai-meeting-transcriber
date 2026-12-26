@@ -4,7 +4,7 @@ A section heading for a keyboard list in a quiet or prominent form, with an opti
 
 **Anatomy.** One row with an optional disclosure chevron, the section title in one line truncated in the middle, and an optional count in tabular digits. The quiet form keeps the 11 point metadata ink and 10 point top inset. The prominent form uses 14 point semibold `headline` in `textPrimary`, 16 points above and 8 below. Its optional `listHairline` divider stands above the heading and travels with it.
 
-**Variants and sizes.** The `style` axis has `quiet` and `prominent`. `showsDivider` adds the prominent form's hairline above every section but the first. `count` and `countLabel` add the trailing figure, and `isCollapsed` and `onToggle` turn the header into a disclosure button.
+**Variants and sizes.** The `style` axis has `quiet` and `prominent`. `showsDivider` adds the prominent form's hairline above every section but the first. `horizontalInset` sets how far the title and facts stand in from the row edges, 10 points by default for the text line of list rows and zero where cards fill the width, so the heading shares their edges. `count` and `countLabel` add the figure beside the title, `facts` adds what the group adds up to at the trailing end, where a long title gives way to it, and `isCollapsed` and `onToggle` turn the header into a disclosure button.
 
 **States.** Rest and collapsed or expanded. A foldable header is a plain button that draws no hover, pressed or focus-ring chrome of its own. A plain header has no interaction state. The divider is decorative and hidden from VoiceOver.
 
@@ -17,7 +17,7 @@ A section heading for a keyboard list in a quiet or prominent form, with an opti
 - Use `TranscriberPaneHeader` for a detail pane and `SettingsSectionHeading` inside Settings cards.
 - Do not add another header style for one screen.
 
-Swift: `TranscriberListSectionHeader(title:style:showsDivider:count:countLabel:isCollapsed:onToggle:)` in `design-system/molecules/section-header.swift`.
+Swift: `TranscriberListSectionHeader(title:style:showsDivider:count:horizontalInset:countLabel:facts:isCollapsed:onToggle:)` in `design-system/molecules/section-header.swift`.
 
 ---
 

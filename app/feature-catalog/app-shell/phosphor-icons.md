@@ -45,7 +45,7 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `native/sources/native-app/design-system/atoms/phosphor-icon.swift` | Generated | line 390: TranscriberPhosphorShape fills the generated 256 unit path for each name and weight |
 | `native/sources/native-app/design-system/atoms/phosphor-icon-image.swift` | Shared | line 11: TranscriberPhosphorImage caches a template NSImage of a Phosphor glyph for AppKit |
 | `design-system/scripts/generate_icons.py` | Script | line 8: artwork converts one Phosphor SVG path to SwiftUI path calls |
-| `design-system/scripts/generate_icons.py` | Script | line 199: main writes phosphor-icon.swift from the pinned upstream subset |
+| `design-system/scripts/generate_icons.py` | Script | line 341: main writes phosphor-icon.swift from the pinned upstream subset |
 | `native/sources/native-app/design-system/atoms/icon.swift` | Shared | line 10: TranscriberGlyphWeight names the line, state and display weights |
 | `native/sources/native-app/design-system/atoms/icon.swift` | Shared | line 25: TranscriberIconBadge names none plus the twelve composed badges |
 | `native/sources/native-app/design-system/atoms/icon.swift` | Shared | line 64: TranscriberIcon draws a literal Phosphor glyph at a glyph token size |
@@ -59,7 +59,7 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 1267: TranscriberActionRow routes TranscriberAction.symbol through TranscriberStoredIcon |
 | `native/sources/native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer.make translates the stored menu bar choice to an 18 point template |
 | `native/sources/native-app/about-acknowledgements.swift` | Shared | line 38: AboutAcknowledgement lists Phosphor Icons with its MIT notice |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1126: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1103: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
 
 ### Validation And Tests
 

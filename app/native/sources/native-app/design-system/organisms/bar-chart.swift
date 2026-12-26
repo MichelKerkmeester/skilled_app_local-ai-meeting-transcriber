@@ -61,6 +61,8 @@ enum TranscriberBarChartRamp: Equatable {
     case heat
     /// Blue, then violet.
     case cool
+    /// One hue for every bar with a lighter peak and a grey stub for a bar with nothing.
+    case solid(Color)
 }
 
 /// Where a chart's reader is: the pointer or the arrow keys, whichever spoke last, so neither
@@ -101,6 +103,7 @@ enum TranscriberBarChartLogic {
     /// quietest quarter, then teal, green and lime for the busiest bars. A changing hue, not
     /// only a changing height, keeps a busy day apart from a quiet one at a glance.
     static func barColor(fraction: Double, ramp: TranscriberBarChartRamp = .heat) -> Color {
+        if case .solid(let color) = ramp { return fraction > 0 ? color : TranscriberTheme.chartTrack }
         if ramp == .cool { return fraction < 0.5 ? TranscriberTheme.chartCategory1 : TranscriberTheme.chartCategory5 }
         switch fraction {
         case ..<0.25: return TranscriberTheme.chartSequential2
@@ -325,6 +328,9 @@ struct TranscriberBarChart: View {
     var emptyMessage: String = "No activity in this period yet."
     var unitName: String = "words"
     var ramp: TranscriberBarChartRamp = .heat
+    /// False leaves out the grid and its value labels, for a card whose footer and tooltip name the
+    /// figures.
+    var showsAxis = true
     /// The day a press keeps open after the pointer leaves. Nil leaves the bars unpressable.
     var pinned: Binding<Date?>? = nil
     /// A bar the render harness shows hovered, since a screenshot cannot move the pointer.
@@ -361,12 +367,16 @@ struct TranscriberBarChart: View {
     var body: some View {
         GeometryReader { proxy in
             let width = max(1, proxy.size.width)
-            let plotWidth = max(1, width - TranscriberBarChartMetrics.plotLeading - TranscriberBarChartMetrics.plotTrailing)
+            let plotWidth = max(1, width - plotLeading - plotTrailing)
             ZStack(alignment: .topLeading) {
                 if points.isEmpty || !hasData {
                     emptyBody(width: width)
                 } else {
-                    grid(width: width, plotWidth: plotWidth)
+                    if showsAxis {
+                        grid(width: width, plotWidth: plotWidth)
+                    } else {
+                        baseline(width: width)
+                    }
                     bars(plotWidth: plotWidth)
                     xLabels(plotWidth: plotWidth, width: width)
                     // Above the axis, so the date pill covers the tick label it stands on.
@@ -378,7 +388,7 @@ struct TranscriberBarChart: View {
                 guard points.count > 0, hasData else { return }
                 switch phase {
                 case .active(let location):
-                    let plotX = location.x - TranscriberBarChartMetrics.plotLeading
+                    let plotX = location.x - plotLeading
                     if let index = TranscriberBarChartLogic.hoverIndex(x: plotX, width: plotWidth, count: points.count) {
                         show(index: index)
                     }
@@ -388,7 +398,7 @@ struct TranscriberBarChart: View {
             }
             .simultaneousGesture(SpatialTapGesture().onEnded { tap in
                 guard hasData, let index = TranscriberBarChartLogic.hoverIndex(
-                    x: tap.location.x - TranscriberBarChartMetrics.plotLeading, width: plotWidth, count: points.count) else { return }
+                    x: tap.location.x - plotLeading, width: plotWidth, count: points.count) else { return }
                 cursor.press(index)
                 togglePin(index)
             })
@@ -443,6 +453,17 @@ struct TranscriberBarChart: View {
 
     // MARK: - Plot pieces
 
+    private var plotLeading: CGFloat { showsAxis ? TranscriberBarChartMetrics.plotLeading : 0 }
+    private var plotTrailing: CGFloat { showsAxis ? TranscriberBarChartMetrics.plotTrailing : 0 }
+
+    private func baseline(width: CGFloat) -> some View {
+        Rectangle()
+            .fill(TranscriberTheme.chartTrack)
+            .frame(width: width, height: TranscriberTheme.hairline)
+            .offset(y: TranscriberBarChartMetrics.plotTop + plotHeight)
+            .accessibilityHidden(true)
+    }
+
     private func grid(width: CGFloat, plotWidth: CGFloat) -> some View {
         let ticks = (displayedDomain ?? domain).ticks
         let top = TranscriberBarChartMetrics.plotTop
@@ -454,7 +475,7 @@ struct TranscriberBarChart: View {
                     path.move(to: CGPoint(x: TranscriberBarChartMetrics.plotLeading, y: y))
                     path.addLine(to: CGPoint(x: TranscriberBarChartMetrics.plotLeading + plotWidth, y: y))
                 }
-                .stroke(isBaseline ? TranscriberTheme.chartAxisLabel : TranscriberTheme.chartGrid,
+                .stroke(isBaseline ? TranscriberTheme.chartAxisLabel : TranscriberTheme.chartAxisLabel.opacity(TranscriberTheme.opacityMedium),
                         style: StrokeStyle(lineWidth: TranscriberTheme.hairline, dash: isBaseline ? [] : [TranscriberBarChartMetrics.dashOn, TranscriberBarChartMetrics.dashOff]))
                 Text(Self.axisText(value))
                     .font(TranscriberTheme.metadata())
@@ -485,6 +506,7 @@ struct TranscriberBarChart: View {
                 let barHeight = point.value <= 0 ? TranscriberBarChartMetrics.zeroHeight : max(TranscriberBarChartMetrics.zeroHeight, CGFloat(fraction) * plotHeight)
                 let isPeak = index == peak && peak != nil
                 BarView(height: barHeight, color: TranscriberBarChartLogic.barColor(point, fraction: isPeak ? 1 : fraction, ramp: ramp),
+                        wash: isPeak && isSolid ? TranscriberChartMetrics.peakWash : 0,
                         fraction: fraction, domainMaximum: evaluationDomain.maximum,
                         index: index, count: points.count, reduceMotion: reduceMotion,
                         revealed: revealBars)
@@ -495,27 +517,32 @@ struct TranscriberBarChart: View {
             }
         }
         .frame(width: plotWidth, height: plotHeight, alignment: .bottomLeading)
-        .offset(x: TranscriberBarChartMetrics.plotLeading, y: TranscriberBarChartMetrics.plotTop)
+        .offset(x: plotLeading, y: TranscriberBarChartMetrics.plotTop)
+    }
+
+    private var isSolid: Bool {
+        if case .solid = ramp { return true }
+        return false
     }
 
     private func xLabels(plotWidth: CGFloat, width: CGFloat) -> some View {
-        let indices = TranscriberBarChartLogic.xTickIndices(dates: points.map(\.date))
+        let indices = points.indices.filter { points[$0].tickLabel != nil }
         let slotWidth = plotWidth / CGFloat(max(1, points.count))
         let pill = calloutIndex.map { index in
             let pillWidth = Self.axisTextWidth(pillText(points[index]), weight: .semibold) + 2 * TranscriberBarChartMetrics.tooltipPaddingHorizontal
             let centre = TranscriberChartTooltipLayout.centre(
-                x: TranscriberBarChartMetrics.plotLeading + (CGFloat(index) + 0.5) * slotWidth, width: pillWidth, within: 0...width)
+                x: plotLeading + (CGFloat(index) + 0.5) * slotWidth, width: pillWidth, within: 0...width)
             return (centre - pillWidth / 2)...(centre + pillWidth / 2)
         }
         let clear = TranscriberBarChartLogic.clearTicks(indices.compactMap { index in
             guard points.indices.contains(index), let label = points[index].tickLabel else { return nil }
-            return (index, TranscriberBarChartMetrics.plotLeading + (CGFloat(index) + 0.5) * slotWidth,
+            return (index, plotLeading + (CGFloat(index) + 0.5) * slotWidth,
                     Self.axisTextWidth(label, weight: .medium))
         }, gap: TranscriberTheme.spacing4)
         return ZStack(alignment: .topLeading) {
             ForEach(indices.filter(clear.contains), id: \.self) { index in
                 if points.indices.contains(index), let label = points[index].tickLabel {
-                    let centre = TranscriberBarChartMetrics.plotLeading + (CGFloat(index) + 0.5) * slotWidth
+                    let centre = plotLeading + (CGFloat(index) + 0.5) * slotWidth
                     Text(label)
                         .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.chartAxisLabel)
@@ -549,7 +576,7 @@ struct TranscriberBarChart: View {
         return ZStack(alignment: .topLeading) {
             if let index {
                 let point = points[index]
-                let x = TranscriberBarChartMetrics.plotLeading + (CGFloat(index) + 0.5) * slotWidth
+                let x = plotLeading + (CGFloat(index) + 0.5) * slotWidth
                 let fraction = TranscriberBarChartLogic.fraction(value: point.value, domain: domain)
                 let barHeight = max(TranscriberBarChartMetrics.zeroHeight, CGFloat(fraction) * plotHeight)
                 let barTop = top + plotHeight - barHeight
@@ -691,6 +718,7 @@ struct TranscriberBarChart: View {
 private struct BarView: View {
     let height: CGFloat
     let color: Color
+    let wash: Double
     let fraction: Double
     let domainMaximum: Double
     let index: Int
@@ -704,6 +732,12 @@ private struct BarView: View {
                                topTrailingRadius: TranscriberBarChartMetrics.cornerRadius)
             .fill(LinearGradient(colors: [color, color.opacity(TranscriberChartMetrics.barGradientFloor)],
                                  startPoint: .top, endPoint: .bottom))
+            .overlay {
+                UnevenRoundedRectangle(topLeadingRadius: TranscriberBarChartMetrics.cornerRadius,
+                                       bottomLeadingRadius: 0, bottomTrailingRadius: 0,
+                                       topTrailingRadius: TranscriberBarChartMetrics.cornerRadius)
+                    .fill(TranscriberTheme.textPrimary.opacity(wash))
+            }
             .frame(height: max(1, height * (revealed ? 1 : 0)))
             .frame(maxHeight: .infinity, alignment: .bottom)
             .animation(TranscriberChartMotion.barAnimation(index: index, count: count, reduceMotion: reduceMotion), value: revealed)

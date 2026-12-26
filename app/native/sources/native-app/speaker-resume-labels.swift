@@ -65,7 +65,8 @@ enum SpeakerResumeLabels {
             speakerRoutePrints: relabelled,
             captureMode: session.captureMode,
             captureModeSegments: session.captureModeSegments,
-            pausedSession: session.pausedSession
+            pausedSession: session.pausedSession,
+            corrections: session.corrections
         )
     }
 

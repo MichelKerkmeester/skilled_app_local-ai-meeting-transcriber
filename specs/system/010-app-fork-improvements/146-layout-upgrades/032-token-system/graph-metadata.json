@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/032-token-system",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/032-token-system",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "token system",
+      "phase 32 token system",
+      "token system plan",
+      "token system tasks",
+      "token system acceptance criteria",
+      "token system goal",
+      "token system implementation summary"
+    ],
+    "key_topics": [
+      "token",
+      "system",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "three",
+      "tiers"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/design-system/DESIGN.md",
+      "app/native/tests/transcriber-tests/design-system-convention-tests.swift",
+      "app/native/tests/transcriber-tests/design-system-baseline.tsv",
+      "app/design-system/styles/mapping.md",
+      "app/DESIGN.md",
+      "app/native/sources/native-app/design-system/tokens/theme.swift",
+      "app/native/sources/native-app/design-system/tokens/palette.swift",
+      "app/native/sources/native-app/design-system/tokens/motion.swift",
+      "app/native/sources/native-app/design-system/tokens/elevation.swift",
+      "app/native/sources/native-app/design-system/tokens/fluid.swift",
+      "app/native/sources/native-app/design-system/tokens/page-grid.swift",
+      "app/native/sources/native-app/design-system/tokens/size-ladder.swift",
+      "app/native/sources/native-app/floating-indicator-controller.swift",
+      "app/native/sources/native-app/design-system/organisms/call-notice.swift"
+    ],
+    "entities": [],
+    "causal_summary": "The three tiers, the Swift source, the JSON export and the ratchet are sound",
+    "created_at": "2026-12-26T21:30:00Z",
+    "last_save_at": "2026-12-26T20:46:58.485Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:37fd4691ab0cd021f10ed60ca74fe8cf395a8c16a9d6b431b9e63401308adbb9",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "79f2011aa9063ef9dcad202e6f3fa6ef8b786ac57163ccb62ba68a6ac0988b56",
+      "plan.md": "86a0e6f367dc278475af376c09907d70f22daa1205ddd58204607214b4b1dee1",
+      "tasks.md": "f77b4d829d7fd84cbf432ec92dd1bf020db44321000c2e8ce4246df37f76bb6b",
+      "implementation-summary.md": "45209c2e2b48d865824a5a1d56226ad3e7aecbd4e4a7786ccdd5da4a7b3ee168"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

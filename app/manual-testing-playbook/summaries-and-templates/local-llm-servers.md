@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Ollama URL** and **LM Studio URL** rows in **Meeting summaries** and one re-summary through the Ollama server on this Mac. The re-summary must finish without an alert and the notes must keep their template headings. A local server that is not running is the one thing that stops it.
+This scenario checks the **Ollama URL** and **LM Studio URL** rows in **Summaries** and one re-summary through the Ollama server on this Mac. The re-summary must finish without an alert and the notes must keep their template headings. A local server that is not running is the one thing that stops it.
 
 ---
 

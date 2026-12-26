@@ -49,7 +49,7 @@ This playbook keeps the Feature Catalog split-document layout: this root file pl
 4. A step is an action in the app or one `transcriber-cli` command. No step reads or writes the app's files by hand. The one exception is a setup step that makes a new temporary folder with `mktemp -d` and writes only inside it, because a scenario that needs a broken or empty settings file must never use the real one.
 5. A scenario that changes or deletes something does it to its own fixture data and ends with an undo line when one exists. Read the preconditions and the undo line before the first step.
 6. Note the value of a setting before you change it, and set it back when the scenario ends.
-7. A meeting recording needs both Microphone and System Audio access, shown under **Settings**, **General**, **Permissions**. The app does not start a meeting without them.
+7. A meeting recording needs both Microphone and System Audio access, shown under **Settings**, **Privacy**, **Permissions**. The app does not start a meeting without them.
 8. A feature that you keep off, or a setting that the app offers no control for, ends in `SKIP` with that reason.
 9. Where a step uses TextEdit, work in a new document of its own, so closing it without saving loses nothing of yours.
 
@@ -862,7 +862,7 @@ Desired user-visible outcome: The transcript holds a line with `four hundred and
 ### MUE-039 | Core Audio tap capture
 
 #### Description
-The General pane reports System Audio access and a meeting that starts in silence captures a file another app plays.
+The Privacy pane reports System Audio access and a meeting that starts in silence captures a file another app plays.
 
 #### Scenario Contract
 Prompt: `I want to check that Skilled Transcriber has system audio access and that my meeting records what another app plays.`
@@ -1067,7 +1067,7 @@ Desired user-visible outcome: The meeting reaches **Completed**, the transcript 
 > **Feature File:** [MUE-048](meeting-recording/system-diarization-failure.md)
 > **Catalog:** [meeting-recording/system-diarization-failure.md](../feature-catalog/meeting-recording/system-diarization-failure.md)
 
-### MUE-049 | Save the meeting recording
+### MUE-049 | Keep meeting audio
 
 #### Description
 With the asking value set, the end of a meeting shows **Keep meeting audio?** and **Keep Audio** leaves a playable recording on the meeting.
@@ -1407,7 +1407,7 @@ Desired user-visible outcome: No prompt appears, the **Meetings** page lists a r
 > **Feature File:** [MUE-066](meeting-detection/auto-record-detected.md)
 > **Catalog:** [meeting-detection/auto-record-detected.md](../feature-catalog/meeting-detection/auto-record-detected.md)
 
-### MUE-067 | Stop recording when a meeting ends
+### MUE-067 | Stop recording automatically
 
 #### Description
 With the switch on, ending the call stops the recording: a tracked browser call stops at once with **Undo**, an untracked one counts down with **Keep recording** and **Stop now**, and an unconfirmed end shows the quiet notice with **Stop recording** while the recording runs on.
@@ -1570,7 +1570,7 @@ Desired user-visible outcome: The menu lists the fixture event under a **Starts 
 ### MUE-076 | Google Calendar account
 
 #### Description
-The **Calendars** section lists the Mac calendars by account, the **Calendar accounts** card carries **Connect Google** and **Connect Microsoft** in its header with one row per connected account, and the **Calendars on this Mac** card carries **Manage accounts** and **Open Calendar**.
+Under **Your calendars** in **Calendar**, the Mac calendars list by account, the **Calendar accounts** card carries **Connect Google** and **Connect Microsoft** in its header with one row per connected account, and the **Calendars on this Mac** card carries **Manage accounts** and **Open Calendar**.
 
 #### Scenario Contract
 Prompt: `I want to see my Google calendar meetings in Skilled Transcriber and I am looking for where to connect that account.`
@@ -1617,7 +1617,7 @@ Desired user-visible outcome: The overlay appears at the lead time with the titl
 
 ---
 
-## 11. MEETINGS LIBRARY (`MUE-078..MUE-092`, `MUE-141`, `MUE-212..MUE-220`, `MUE-244`, `MUE-247..MUE-248`, `MUE-253`, `MUE-257`)
+## 11. MEETINGS LIBRARY (`MUE-078..MUE-092`, `MUE-141`, `MUE-212..MUE-220`, `MUE-244`, `MUE-247..MUE-248`, `MUE-253`, `MUE-257`, `MUE-273`)
 
 ### MUE-078 | Meetings screen
 
@@ -1725,7 +1725,7 @@ Prompt: `I want to read a meeting transcript and add a line to the end of it.`
 
 Needs: recording
 
-Desired user-visible outcome: The meeting opens on **Transcript** with a leading time-link pill, an avatar and name in the speaker column and message text beside them. The line added in the editor is still the last gutter turn after a reopen. A processing meeting shows no document tabs, only its progress banner and notes, with tabs appearing when processing completes.
+Desired user-visible outcome: The meeting opens on **Transcript** with a play glyph and a time, an avatar and name in the speaker column and message text beside them. The line added in the editor is still the last gutter turn after a reopen. A processing meeting shows no document tabs, only its progress banner and notes, with tabs appearing when processing completes.
 
 #### Test Execution
 > **Feature File:** [MUE-084](meetings-library/transcript-view.md)
@@ -2054,7 +2054,7 @@ Desired user-visible outcome: The **Calibration** card shows the sample and meet
 ### MUE-247 | Today overview
 
 #### Description
-The Today band shows the fixture event as a card, folds to the Up next line and remembers it and says what is missing without calendar access. When Unfiled has a meeting of today, it shows that meeting and no calendar events. A search or person filter hides the band. A folder shows its own meetings of today and its band is hidden when the day's overview is empty. A live card keeps Stop behind its warning.
+The Today band shows the fixture event as a card on the hour axis, folds to its header alone and remembers it and says what is missing without calendar access. When Unfiled has a meeting of today, it shows that meeting and no calendar events. A search or person filter hides the band. A folder shows its own meetings of today and its band is hidden when the day's overview is empty. A live card keeps Stop behind its warning.
 
 #### Scenario Contract
 Prompt: `I want to see my meetings of today at the top of my meetings.`
@@ -2066,6 +2066,22 @@ Desired user-visible outcome: The **Up next** line names the fixture event, its 
 #### Test Execution
 > **Feature File:** [MUE-247](meetings-library/today-overview.md)
 > **Catalog:** [meetings-library/today-overview.md](../feature-catalog/meetings-library/today-overview.md)
+
+### MUE-273 | Calendar day
+
+#### Description
+The Calendar page shows one day by the hour with Prepare or Left open cards beside it. It shows the week with seven day columns and the month with week rows, and one pane beside the grid shows the chosen meeting or the chosen day. The date picker jumps to any day. Every present sidebar key keeps its page and Calendar keeps Command-8.
+
+#### Scenario Contract
+Prompt: `I want to look at any day with its meetings and see what to prepare or what was left open. I also want to see a week and a month at once and open one meeting from each.`
+
+Needs: calendar-event, permission
+
+Desired user-visible outcome: Today and another day show their blocks and cards. The week shows its blocks at their times with today circled and the present line in today. Its pane shows the chosen meeting with Open and Play or the join. The month shows at most three meetings a day with a count of the rest. Its pane lists the chosen day with the join of the next meeting. The picker and the keys move the day, the week and the month choice. A ticked task stays ticked in the notes. The narrow window stacks the day and opens the pane over the grid without cutting.
+
+#### Test Execution
+> **Feature File:** [MUE-273](meetings-library/calendar-day.md)
+> **Catalog:** [meetings-library/calendar-day.md](../feature-catalog/meetings-library/calendar-day.md)
 
 ### MUE-248 | Meetings list keyboard and actions
 
@@ -2086,14 +2102,14 @@ Desired user-visible outcome: Command-K lists the row's actions with their short
 ### MUE-257 | Folder browser
 
 #### Description
-The browser opens in Columns on a wide window and List on a narrow one, column 1 lists All meetings, Unfiled and the folders, places open as date-grouped rows, the one header row carries the path and the person card opens from an avatar or a chip.
+Desk is the view before a pick, a folder opens with one path row and the person card opens from an avatar or a chip.
 
 #### Scenario Contract
 Prompt: `I want to see all my meetings and my folders in one place, and see who was in each meeting.`
 
 Needs: none
 
-Desired user-visible outcome: The browser opens in Columns on a wide window and List on a narrow one until a view is picked, column 1 always lists All meetings, Unfiled and the folders, the one header row carries the full path whose parts open their places in one click and the person card opens by hover with Open in People, Meetings with the person and Rename speaker working.
+Desired user-visible outcome: Desk is the view before a pick and a picked view stays, the path row of a folder opens its parts in one click and the person card opens by hover with Open in People, Meetings with the person and Rename speaker working.
 
 #### Test Execution
 > **Feature File:** [MUE-257](meetings-library/folder-browser.md)
@@ -2106,14 +2122,14 @@ Desired user-visible outcome: The browser opens in Columns on a wide window and 
 ### MUE-093 | Meeting notes by a model
 
 #### Description
-A finished fixture recording shows model-written notes under **Notes** and **Meeting summaries** offers an output token limit for the summary.
+A finished fixture recording shows model-written notes under **Notes** and **Summaries** offers an output token limit for the summary.
 
 #### Scenario Contract
 Prompt: `I want to record a meeting and see the notes the model writes for it.`
 
 Needs: recording, model-download, network-backend, api-key, permission
 
-Desired user-visible outcome: The finished meeting shows model-written notes with headings under **Notes** and **Advanced** in **Meeting summaries** offers **Output token limit** with **No added limit (default)**, which is required as a precondition or the scenario records `SKIP`.
+Desired user-visible outcome: The finished meeting shows model-written notes with headings under **Notes** and **Advanced** in **Summaries** offers **Output token limit** with **No added limit (default)**, which is required as a precondition or the scenario records `SKIP`.
 
 #### Test Execution
 > **Feature File:** [MUE-093](summaries-and-templates/meeting-summary.md)
@@ -2378,7 +2394,7 @@ Desired user-visible outcome: The notes become a generated summary with several 
 ### MUE-268 | Summary output limit
 
 #### Description
-The Advanced disclosure under Meeting summaries shows the recorded Output token limit, a chosen token limit sticks and the output-limit block is hidden when the provider is ChatGPT or Claude Code.
+The Advanced disclosure in Summaries shows the recorded Output token limit, a chosen token limit sticks and the output-limit block is hidden when the provider is ChatGPT or Claude Code.
 
 #### Scenario Contract
 Prompt: `I want to cap how many tokens the model may write for my meeting notes.`
@@ -2398,14 +2414,14 @@ Desired user-visible outcome: The Output token limit row reads the value recorde
 ### MUE-110 | Chat about meetings
 
 #### Description
-Two questions about the fixture recording are sent, the first answer completes and Find highlights a query in it. Escape closes Find and then stops the second answer.
+On the Chat page two questions about the fixture recording are sent, the first answer completes with its steps folded and Find highlights a query in it. Escape closes Find and then stops the second answer at the step list.
 
 #### Scenario Contract
 Prompt: `I want to ask a question about my recorded meeting and see the answer under it.`
 
 Needs: recording, network-backend
 
-Desired user-visible outcome: Both questions show as messages and the first answer remains after the second send. Find highlights the typed query and the stopped second turn shows **Request stopped** and **Try again** without its incomplete answer text.
+Desired user-visible outcome: Both questions show as messages and the first answer remains after the second send. Find highlights the typed query and the stopped second turn shows **Request stopped** and **Try again** without its incomplete answer text. Command-F opens Find on the page.
 
 #### Test Execution
 > **Feature File:** [MUE-110](meeting-chat/meeting-chat.md)
@@ -2414,14 +2430,14 @@ Desired user-visible outcome: Both questions show as messages and the first answ
 ### MUE-111 | Chat scope
 
 #### Description
-Cancel leaves the earlier scope unchanged and Apply then narrows the composer to the ticked meeting and the chosen dates.
+Cancel leaves the earlier scope unchanged. Apply then narrows the composer to the ticked meeting and the chosen dates, shown as scope chips with the matching count. Removing the folder chip widens to all saved meetings and a new chat starts with the scope used last.
 
 #### Scenario Contract
 Prompt: `I want to limit a chat to one meeting and a date range.`
 
 Needs: recording
 
-Desired user-visible outcome: Cancel leaves the earlier scope in place and Apply narrows the composer to the ticked meeting and the chosen dates.
+Desired user-visible outcome: Cancel leaves the earlier scope in place and Apply narrows the composer to the ticked meeting and the chosen dates, named by their chips beside the meeting count.
 
 #### Test Execution
 > **Feature File:** [MUE-111](meeting-chat/chat-scope.md)
@@ -2430,14 +2446,14 @@ Desired user-visible outcome: Cancel leaves the earlier scope in place and Apply
 ### MUE-112 | Chat citations
 
 #### Description
-A marker in the answer and a row in the source list both open the cited excerpt, and **Open in meeting** shows that passage in the meeting.
+A numbered mark in the answer and a card in the Sources pane both choose the same source. The pane shows its speaker and quoted words with Play from that place and **Open** in the meeting.
 
 #### Scenario Contract
 Prompt: `I want to see where an answer comes from and open that part of the meeting.`
 
 Needs: recording, network-backend
 
-Desired user-visible outcome: A marker and a list row both open the cited excerpt, and **Open in meeting** opens the meeting at that passage with a way back to the chat.
+Desired user-visible outcome: A mark and a source card choose the same passage in the pane. **Play** hears it in place and **Open** opens the meeting at that passage with a way back to the chat.
 
 #### Test Execution
 > **Feature File:** [MUE-112](meeting-chat/chat-citations.md)
@@ -2478,14 +2494,14 @@ Desired user-visible outcome: The chip shows the chosen model, the meeting summa
 ### MUE-115 | Chat quick actions
 
 #### Description
-A prepared question chosen from the plus menu appears in the composer and stays unsent.
+A prepared question chosen from a new chat suggestion or the plus menu appears in the composer and stays unsent.
 
 #### Scenario Contract
 Prompt: `I want to drop a prepared question into the chat box and read it before I send anything.`
 
 Needs: none
 
-Desired user-visible outcome: The composer holds the prepared decisions question, the caret sits in it and no message is sent.
+Desired user-visible outcome: The composer holds the prepared decisions question, the caret sits in it and no message is sent. A follow-up under the newest answer does the same.
 
 #### Test Execution
 > **Feature File:** [MUE-115](meeting-chat/chat-quick-actions.md)
@@ -2501,7 +2517,7 @@ Prompt: `I want to ask my chat about a meeting without attaching that meeting fi
 
 Needs: recording, network-backend
 
-Desired user-visible outcome: A completed **Search history** step appears under the answer and the answer repeats a fact from the fixture recording.
+Desired user-visible outcome: A completed **Searched meetings** step appears in the step list under the answer and the answer repeats a fact from the fixture recording.
 
 #### Test Execution
 > **Feature File:** [MUE-116](meeting-chat/chat-tools.md)
@@ -2510,7 +2526,7 @@ Desired user-visible outcome: A completed **Search history** step appears under 
 ### MUE-117 | Export a chat answer
 
 #### Description
-The clipboard keeps the answer alone and the exported Markdown file keeps the question, the provider, the model and the numbered sources.
+Copy under the newest answer keeps the answer alone on the clipboard. The answer context menu and the page Actions export the Markdown file with the question, the provider, the model and the numbered sources.
 
 #### Scenario Contract
 Prompt: `I want to copy one answer and also save it as a file with its sources.`
@@ -2542,14 +2558,14 @@ Desired user-visible outcome: The Dutch question is answered from the budget pas
 ### MUE-119 | Chat sessions
 
 #### Description
-A chat is listed, renamed to `Lantern check-in`, reopened with its question and answer and removed from the list.
+A chat is listed on the Chat page by title and time, renamed to `Lantern check-in`, reopened with its question and answer and removed from the list.
 
 #### Scenario Contract
 Prompt: `I want to find an old chat again, give it a better name and remove one I no longer need.`
 
 Needs: recording, network-backend
 
-Desired user-visible outcome: The chat is listed, renamed to `Lantern check-in`, reopened with its question and answer and then removed after **Delete**.
+Desired user-visible outcome: The chat is listed by title and time with its message count in the row tooltip, renamed to `Lantern check-in`, reopened with its question and answer and then removed after **Delete**.
 
 #### Test Execution
 > **Feature File:** [MUE-119](meeting-chat/chat-sessions.md)
@@ -2558,7 +2574,7 @@ Desired user-visible outcome: The chat is listed, renamed to `Lantern check-in`,
 ### MUE-256 | Chat skills
 
 #### Description
-The Skills book opens a grouped skills menu with a line per skill, a skill hidden in **Manage skills** leaves the menu and the empty "/" list but a search still finds it marked **Hidden**, and picking a skill tags the draft without sending.
+Shortcuts in the page composer opens the same grouped skills menu as the window header book, with a line per skill. A skill hidden in **Manage skills** leaves the menu and the empty "/" list but a search still finds it marked **Hidden**, and picking a skill tags the draft without sending.
 
 #### Scenario Contract
 Prompt: `I want to see what each chat skill does, hide one I never use and still find it when I search.`
@@ -4062,14 +4078,14 @@ Desired user-visible outcome: Rows move within their sections, whole sections mo
 ### MUE-188 | Settings page and panes
 
 #### Description
-Command-comma opens the Settings page in the main window with its in-page section navigation of eight sections, the sidebar Settings row selects it, section back and forward history works, it reopens on the section chosen last and its search lists settings and shortcuts.
+Command-comma opens the Settings page in the main window with its in-page section navigation of eleven sections, the sidebar Settings row selects it, section back and forward history works, it reopens on the section chosen last and its search lists settings and shortcuts.
 
 #### Scenario Contract
 Prompt: `settings should not be a modal just make that a normal page view`
 
 Needs: none
 
-Desired user-visible outcome: Settings opens as a page in the main window, the sidebar Settings row selects it, the section tabs swap the page in place, mouse back and forward step the section history and it comes back on the section chosen last.
+Desired user-visible outcome: Settings opens as a page in the main window, the sidebar Settings row selects it, the section navigation swaps the page in place, mouse back and forward step the section history and it comes back on the section chosen last.
 
 #### Test Execution
 > **Feature File:** [MUE-188](app-shell/settings-window.md)
@@ -4283,10 +4299,10 @@ Desired user-visible outcome: The sheet shows the anonymized report and its butt
 > **Feature File:** [MUE-202](app-shell/diagnostics.md)
 > **Catalog:** [app-shell/diagnostics.md](../feature-catalog/app-shell/diagnostics.md)
 
-### MUE-203 | Local storage usage
+### MUE-203 | App data and downloaded models
 
 #### Description
-The Local storage section shows a total size, one row per category and a named list of the downloaded models.
+The "Sync and storage" section shows a total size, one row per category and a named list of the downloaded models.
 
 #### Scenario Contract
 Prompt: `I want to see how much disk space Skilled Transcriber and its downloaded models use.`
@@ -4569,7 +4585,7 @@ Retired ids, never given to another scenario: `MUE-251` duplicate repair scenari
 | MUE-046 | Speaker labels | Meeting recording | [MUE-046](meeting-recording/speaker-labels.md) |
 | MUE-047 | Identify in-room speakers | Meeting recording | [MUE-047](meeting-recording/diarize-microphone.md) |
 | MUE-048 | Speaker labeling failure signal | Meeting recording | [MUE-048](meeting-recording/system-diarization-failure.md) |
-| MUE-049 | Save the meeting recording | Meeting recording | [MUE-049](meeting-recording/recording-save-policy.md) |
+| MUE-049 | Keep meeting audio | Meeting recording | [MUE-049](meeting-recording/recording-save-policy.md) |
 | MUE-050 | Import an audio file | Meeting recording | [MUE-050](meeting-recording/audio-file-import.md) |
 | MUE-051 | Chunk cut waits for the speech end | Meeting recording | [MUE-051](meeting-recording/forced-chunk-rotation.md) |
 | MUE-052 | Quick note meeting | Meeting recording | [MUE-052](meeting-recording/quick-note.md) |
@@ -4587,7 +4603,7 @@ Retired ids, never given to another scenario: `MUE-251` duplicate repair scenari
 | MUE-064 | Detected meeting notifications | Meeting detection | [MUE-064](meeting-detection/detection-notification-setting.md) |
 | MUE-065 | Mute detection for an app | Meeting detection | [MUE-065](meeting-detection/mute-detection-apps.md) |
 | MUE-066 | Auto-record detected meetings | Meeting detection | [MUE-066](meeting-detection/auto-record-detected.md) |
-| MUE-067 | Stop recording when a meeting ends | Meeting detection | [MUE-067](meeting-detection/auto-stop-meeting.md) |
+| MUE-067 | Stop recording automatically | Meeting detection | [MUE-067](meeting-detection/auto-stop-meeting.md) |
 | MUE-068 | Calendar monitoring | Meeting detection | [MUE-068](meeting-detection/calendar-monitor.md) |
 | MUE-069 | Calendar access | Meeting detection | [MUE-069](meeting-detection/calendar-access.md) |
 | MUE-070 | Include or hide calendars | Meeting detection | [MUE-070](meeting-detection/calendar-include-hide.md) |
@@ -4723,7 +4739,7 @@ Retired ids, never given to another scenario: `MUE-251` duplicate repair scenari
 | MUE-252 | Meeting now overlay | Meeting detection | [MUE-252](meeting-detection/meeting-now-overlay.md) |
 | MUE-201 | Privacy mode | App shell | [MUE-201](app-shell/privacy-mode.md) |
 | MUE-202 | Diagnostic incident reports | App shell | [MUE-202](app-shell/diagnostics.md) |
-| MUE-203 | Local storage usage | App shell | [MUE-203](app-shell/storage-usage.md) |
+| MUE-203 | App data and downloaded models | App shell | [MUE-203](app-shell/storage-usage.md) |
 | MUE-204 | About screen | App shell | [MUE-204](app-shell/about-screen.md) |
 | MUE-205 | Feature tour | App shell | [MUE-205](app-shell/feature-tour.md) |
 | MUE-206 | Marauder's Map countdown | App shell | [MUE-206](app-shell/marauders-map.md) |
@@ -4790,3 +4806,4 @@ Retired ids, never given to another scenario: `MUE-251` duplicate repair scenari
 | MUE-270 | Parakeet Live live caption model | Transcription models | [MUE-270](transcription-models/parakeet-live-backend.md) |
 | MUE-271 | Preview of the final model live caption backend | Transcription models | [MUE-271](transcription-models/final-model-preview.md) |
 | MUE-272 | Manage meeting folders from the command line | Command line | [MUE-272](command-line/folders.md) |
+| MUE-273 | Calendar day | Meetings library | [MUE-273](meetings-library/calendar-day.md) |

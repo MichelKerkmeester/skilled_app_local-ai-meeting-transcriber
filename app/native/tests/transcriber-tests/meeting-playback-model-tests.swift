@@ -57,6 +57,35 @@ struct MeetingPlaybackModelTests {
         #expect(model.isLoaded == false)
     }
 
+    @Test("the audio clean up cannot claim a meeting while its recording is loaded")
+    func loadedRecordingHoldsItsMeeting() throws {
+        let file = try SilentRecording.write(seconds: 0.3)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let registry = MeetingAudioCleanupBusyRegistry()
+        func canClaim(_ id: Int64) -> Bool {
+            guard registry.claimRemoval(meetingIDs: [id]) else { return false }
+            registry.releaseRemovalClaim(meetingIDs: [id])
+            return true
+        }
+        let model = MeetingPlaybackModel()
+        try model.load(url: file, hold: MeetingAudioHold(registry: registry, meetingID: 1))
+        #expect(!canClaim(1))
+
+        // The next file takes the hold over, so the first meeting is free again.
+        try model.load(url: file, hold: MeetingAudioHold(registry: registry, meetingID: 2))
+        #expect(canClaim(1))
+        #expect(!canClaim(2))
+        model.unload()
+        #expect(canClaim(2))
+
+        // A file that cannot open leaves nothing held.
+        let gone = file.deletingLastPathComponent().appendingPathComponent("gone.wav")
+        #expect(throws: (any Error).self) {
+            try model.load(url: gone, hold: MeetingAudioHold(registry: registry, meetingID: 3))
+        }
+        #expect(canClaim(3))
+    }
+
     @Test("a paused recording announces nothing, however often it is sampled")
     func pausedRecordingAnnouncesNothing() throws {
         let file = try SilentRecording.write(seconds: 1)

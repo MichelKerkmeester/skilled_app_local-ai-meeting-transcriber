@@ -96,6 +96,18 @@ struct DictionaryCLIWriteTests {
         try DictionaryExportCommand.parse(arguments + fixture.location).output()
     }
 
+    @Test("an edit by the command line keeps the category the app chose")
+    func editKeepsCategory() throws {
+        let fixture = try DictionaryCLIFixture(words: [
+            CustomWord(id: id(1), word: "half week", replacement: "Halvik", category: .company),
+        ])
+        defer { fixture.remove() }
+        _ = try edit(fixture, DictionaryWriteProbe(), ["half week", "--threshold", "90"])
+        let stored = DictionaryConfigFile.readBack(fixture.configURL)
+        #expect(stored?.first?.category == .company)
+        #expect(stored?.first?.matchingThreshold == 0.9)
+    }
+
     private func cliError(_ body: () throws -> Void) -> CLIError? {
         do {
             try body()

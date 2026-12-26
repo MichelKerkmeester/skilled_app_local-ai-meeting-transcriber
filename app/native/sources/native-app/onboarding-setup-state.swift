@@ -295,8 +295,16 @@ struct OnboardingRenderFixture {
     var calendarGranted = false
     var waveformLevels: [Double]? = nil
     var isWaitingForPermission: OnboardingPermissionRowModel.Kind? = nil
+    var voiceTestPresentation: VoiceTestPresentation? = nil
     /// The macOS version the speech model step answers to, so it can be drawn on an older Mac.
     var osVersion: OperatingSystemVersion = BackendOption.currentOSVersion
+    /// The checklist marks a picture starts from. Nil derives them from the step it opens at.
+    var checklistDoneSteps: Set<TranscriberSetupChecklistStep>? = nil
+    var checklistSkippedSteps: Set<TranscriberSetupChecklistStep> = []
+    var checklistOpenStep: TranscriberSetupChecklistStep? = nil
+    var checklistWelcomeOpen = false
+    var isReopening = false
+    var microphoneRefused = false
 }
 
 // MARK: - 10. STATE RULES
@@ -324,8 +332,14 @@ enum OnboardingSetupState {
 
     static let onboardingModels: [BackendOption] = [.parakeetUnified, .parakeetMultilingual]
 
-    static func resolvedOnboardingModel(_ backend: BackendOption) -> BackendOption {
-        onboardingModels.contains(backend) ? backend : BackendOption.onboardingDefault
+    /// The model a first run offers. Keeping the live selection leaves a model outside the
+    /// offered models chosen, because a reopened setup writes only what the person changes.
+    static func resolvedOnboardingModel(
+        _ backend: BackendOption,
+        keepsLiveSelection: Bool = false
+    ) -> BackendOption {
+        if keepsLiveSelection { return backend }
+        return onboardingModels.contains(backend) ? backend : BackendOption.onboardingDefault
     }
 
     static func modelCards(
@@ -629,6 +643,17 @@ enum OnboardingSetupState {
         return HotkeyConfig.label(for: keyCode)
     }
 
+    /// The name of the current or saved key as one word of a sentence, with its first word
+    /// lowered like the words around it. A key cap or a standing label keeps the other form.
+    static func sentenceShortcutName(of hotkey: HotkeyConfig) -> String {
+        sentenceCasedKeyName(shortcutName(of: hotkey))
+    }
+
+    static func sentenceCasedKeyName(_ name: String) -> String {
+        guard let first = name.first else { return name }
+        return String(first).lowercased() + name.dropFirst()
+    }
+
     /// The name of the current or saved key. A combination and any other key keep their stored label.
     static func shortcutName(of hotkey: HotkeyConfig) -> String {
         guard !hotkey.isCombination, hotkey.keyCode == 63 else { return hotkey.label }
@@ -681,7 +706,7 @@ enum OnboardingSetupState {
         if hotkey.isCombination {
             return "Press \(hotkey.label) and say a sentence. Release to finish."
         }
-        return "Hold \(shortcutName(of: hotkey)) and say a sentence. Release the key to finish."
+        return "Hold \(sentenceShortcutName(of: hotkey)) and say a sentence. Release the key to finish."
     }
 
     /// The access step takes the shorter gaps only where the usual ones would push a row under
@@ -970,6 +995,45 @@ enum OnboardingSetupState {
 
     static let summaryHint = "Sign in or choose another service in Settings."
 
+    /// The line a closed checklist row shows: its result once done, or what the step waits for.
+    /// A skipped step says so in the row, because its card stays one open away.
+    static func checklistRowDetail(
+        step: TranscriberSetupChecklistStep,
+        isDone: Bool,
+        isSkipped: Bool,
+        modelLabel: String,
+        modelIsDownloading: Bool,
+        modelDownloadFailed: Bool,
+        hotkeyName: String
+    ) -> String {
+        if isSkipped { return "Skipped" }
+        switch step {
+        case .speechModel:
+            if modelDownloadFailed && !isDone { return "Download failed. Open to retry." }
+            if isDone { return "\(modelLabel) is ready. Other models are optional." }
+            if modelIsDownloading { return "Downloading \(modelLabel)..." }
+            return "\(modelLabel) is not ready yet."
+        case .microphone:
+            return isDone ? "Microphone access allowed" : "Record your side of the meeting"
+        case .tryVoice:
+            return isDone ? "Voice test passed" : "Say one sentence to check the microphone"
+        case .soundOfCall:
+            return isDone ? "Call audio enabled" : "Record the other speakers"
+        case .dictationKey:
+            return "Hold \(sentenceCasedKeyName(hotkeyName)) to dictate"
+        case .writeInApps:
+            return isDone ? "Dictation inserts text at the cursor" : "Insert text at the cursor"
+        case .calendar:
+            return isDone ? "Meeting titles and participants synced" : "Add meeting titles and participants"
+        }
+    }
+
+    /// The microphone card asks once, with the reason beside the button that asks.
+    static let microphoneCardTitle = "Record your voice"
+    static let microphoneCardBody = "Transcriber uses the microphone to write down your side of the meeting. Your audio stays on this Mac."
+    static let microphoneCardHint = "When macOS asks for microphone access, choose Allow."
+    static let microphoneRefusedMessage = "Microphone access was refused. Open Settings to turn it on, or skip this step."
+
     static func modelReadyLine(for option: BackendOption) -> String {
         "\(option.label) is ready on this Mac."
     }
@@ -1026,4 +1090,153 @@ enum OnboardingSetupState {
         }
         return rows
     }
+
+    /// The reason a model outside the live families and Apple Speech cannot run the voice test.
+    static let voiceTestUnsupportedMessage = "This model cannot run the voice test. Choose a live model in the Speech model step."
+
+    /// The reason the voice test names when the microphone step has not allowed it yet.
+    static let voiceTestMicrophoneMissingMessage = "Microphone access is needed for the voice test. Open the Microphone step to allow it."
+}
+
+// MARK: - 11. VOICE TEST SENTENCES
+
+/// One plain sentence per language a supported model can be set to, keyed by language code.
+/// Automatic detection reads the English sentence, because the person still has to say one.
+enum VoiceTestSentences {
+    static func code(backend: BackendOption, config: AppConfig) -> String {
+        if BackendOption.whisperFamily.contains(backend) {
+            return config.resolvedWhisperLanguage.rawValue
+        }
+        if BackendOption.bodhanFamily.contains(backend) {
+            return config.resolvedBodhanLanguage.rawValue
+        }
+        if backend.backend == "apple-speech" {
+            return config.resolvedAppleSpeechLanguage
+        }
+        return config.resolvedParakeetLanguage.rawValue
+    }
+
+    static func sentence(forCode code: String) -> String {
+        let lowered = code.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let language = lowered.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) ?? lowered
+        if language.isEmpty || language == "auto" || language == "system" {
+            return sentences["en"] ?? ""
+        }
+        return sentences[language] ?? sentences["en"] ?? ""
+    }
+
+    static let sentences: [String: String] = [
+        "af": "Avery stuur Vrydag die notas vir Jordan.",
+        "am": "አቨሪ ማስታወሻዎቹን ለጆርዳን አርብ ዕለት ይልካል።",
+        "ar": "ترسل أفيري الملاحظات إلى جوردان يوم الجمعة.",
+        "as": "এভাৰীয়ে শুকুৰবাৰে জৰ্ডানলৈ টোকা পঠায়।",
+        "az": "Avery cümə günü qeydləri Jordana göndərir.",
+        "ba": "Эйвери йома көндө яҙмаларҙы Джорданға ебәрә.",
+        "be": "Эйверы дасылае нататкі Джордану ў пятніцу.",
+        "bg": "Ейвъри изпраща бележки на Джордан в петък.",
+        "bhb": "एवरी शुक्रवारे जोर्डनने नोट मोकले छे।",
+        "bho": "एवरी शुक्र के जोर्डन के नोट भेजत बा।",
+        "bgc": "एवरी शुक्रवार ने जोर्डन ने नोट भेजै सै।",
+        "bo": "ཨེ་ཝེ་རིསི་བཟའ་ཉིན་ལ་ཇོར་དན་ལ་དྲན་རྟེན་བཏང་ཡོད།",
+        "br": "Avery a gas an notennoù da Jordan d'ar Gwener.",
+        "bn": "অ্যাভেরি শুক্রবারে জর্ডানকে নোট পাঠায়।",
+        "bs": "Avery šalje bilješke Jordanu u petak.",
+        "brx": "एभरी शुक्रबाराव जर्दननो थांखि हरबायो।",
+        "ca": "L'Avery envia les notes a Jordan el divendres.",
+        "cs": "Avery posílá poznámky Jordanovi v pátek.",
+        "cy": "Mae Avery yn anfon y nodiadau at Jordan ddydd Gwener.",
+        "da": "Avery sender noterne til Jordan om fredagen.",
+        "de": "Avery sendet die Notizen am Freitag an Jordan.",
+        "doi": "ऐवरी शुक्रवार की जॉर्डन गी नोट्स भेजदी ऐ।",
+        "el": "Η Έιβερι στέλνει τις σημειώσεις στον Τζόρνταν την Παρασκευή.",
+        "en": "Avery sends the notes to Jordan on Friday.",
+        "es": "Avery envía las notas a Jordan el viernes.",
+        "et": "Avery saadab märkmed Jordanile reedel.",
+        "eu": "Averyk ostiraleko oharrak Jordani bidaltzen dizkio.",
+        "fa": "ایوری روز جمعه یادداشت‌ها را برای جردن ارسال می‌کند.",
+        "fi": "Avery lähettää muistiinpanot Jordanille perjantaina.",
+        "fo": "Avery sendir seðlarnar til Jordanar fríggjadag.",
+        "fr": "Avery envoie les notes à Jordan vendredi.",
+        "gl": "Avery envía as notas a Jordan o venres.",
+        "gu": "એવરી શુક્રવારે જોર્ડનને નોંધો મોકલે છે.",
+        "ha": "Avery na aika rubuce-rubucen ga Jordan a ranar Juma'a.",
+        "haw": "Hoʻouna ʻo Avery i nā memo iā Jordan i ka Pōʻalima.",
+        "he": "אייברי שולחת את ההערות לג׳ורדן ביום שישי.",
+        "hi": "एवरी शुक्रवार को जॉर्डन को नोट्स भेजती है।",
+        "hne": "एवरी सुक्रवार के जोर्डन ला नोट भेजथे।",
+        "hr": "Avery šalje bilješke Jordanu u petak.",
+        "ht": "Avery voye nòt yo bay Jordan vandredi.",
+        "hu": "Avery pénteken elküldi a jegyzeteket Jordannak.",
+        "hy": "Էյվերին Ջորդանին նոտաներ է ուղարկում ուրբաթ օրը։",
+        "id": "Avery mengirim catatan ke Jordan pada hari Jumat.",
+        "is": "Avery sendir glósurnar til Jordan á föstudag.",
+        "it": "Avery invia gli appunti a Jordan venerdì.",
+        "ja": "エイブリーは金曜日にジョーダンにメモを送ります。",
+        "jw": "Avery ngirim cathetan menyang Jordan ing dina Jumuah.",
+        "ka": "ეივერი პარასკევს შენიშვნებს ჯორდანს უგზავნის.",
+        "kk": "Эйвери жұма күні жазбаларды Джорданға жібереді.",
+        "km": "អាវេរីផ្ញើកំណត់ចំណាំទៅចូរដិននៅថ្ងៃសុក្រ។",
+        "kn": "ಏವರಿ ಶುಕ್ರವಾರ ಜೋರ್ಡನ್‌ಗೆ ಟಿಪ್ಪಣಿಗಳನ್ನು ಕಳುಹಿಸುತ್ತಾರೆ.",
+        "ko": "에이버리는 금요일에 조던에게 메모를 보냅니다.",
+        "kok": "एव्हरी शुक्रारा जोर्डनाक नोटा धाडटा।",
+        "ks": "एवरी जुम्मेवारे जोर्डनस नोट्स भेजान छु।",
+        "la": "Avery notas ad Jordanem die Veneris mittit.",
+        "lb": "Avery schéckt d'Notizen freides un de Jordan.",
+        "ln": "Avery abotela buku ya Jordan na mukolo ya mitano.",
+        "lo": "ເອເວີຣີສົ່ງບັນທຶກໃຫ້ຈໍແດນໃນວັນສຸກ",
+        "lt": "Avery siunčia užrašus Jordanui penktadienį.",
+        "lv": "Avery nosūta piezīmes Jordanam piektdien.",
+        "mai": "एवरी शुक्रके जॉर्डन के नोट पठबैत अछि।",
+        "mg": "Mandefa ny naoty ho an'i Jordan i Avery amin'ny zoma.",
+        "mi": "Ka tukuna e Avery ngā tuhinga ki a Jordan i te Rāmere.",
+        "mk": "Ејвери во петок ѝ ги праќа белешките на Џордан.",
+        "ml": "ഏവരി വെള്ളിയാഴ്ച ജോർദനു കുറിപ്പുകൾ അയയ്ക്കുന്നു.",
+        "mn": "Эйвери баасан гарагт Жорданд тэмдэглэл илгээдэг.",
+        "mni": "ꯑꯦꯚꯔꯤ ꯁꯨꯛꯀꯨꯔꯕꯥꯔꯗꯥ ꯖꯣꯔꯗꯅꯗꯥ ꯅꯣꯠꯁꯤꯡ ꯊꯥꯔꯀꯀꯅꯤ꯫",
+        "mr": "एव्हरी शुक्रवारी जॉर्डनला नोट्स पाठवते.",
+        "ms": "Avery menghantar nota kepada Jordan pada hari Jumaat.",
+        "mt": "Avery jibgħat in-noti lil Jordan nhar il-Ġimgħa.",
+        "my": "အဲဗရီက သောကြာနေ့တွင် ဂျော်ဒန်ထံ မှတ်စုများကို ပို့သည်။",
+        "ne": "एभरी शुक्रबार जोर्डनलाई नोटस पठाउँछ।",
+        "nl": "Avery stuurt de notities op vrijdag naar Jordan.",
+        "nn": "Avery sender notata til Jordan på fredag.",
+        "no": "Avery sender notatene til Jordan på fredag.",
+        "oc": "Avery manda las nòtas a Jordan lo divendre.",
+        "or": "ଏଭରି ଶୁକ୍ରବାର ଜର୍ଡନଙ୍କୁ ନୋଟ୍ ପଠାଇଥାଏ।",
+        "pa": "ਐਵਰੀ ਸ਼ੁੱਕਰਵਾਰ ਨੂੰ ਜਾਰਡਨ ਨੂੰ ਨੋਟਸ ਭੇਜਦੀ ਹੈ।",
+        "pl": "Avery wysyła notatki do Jordana w piątek.",
+        "ps": "ایوری د جمعې په ورځ یادښتونه جورډن ته لیږي۔",
+        "pt": "Avery envia as notas para Jordan na sexta-feira.",
+        "ro": "Avery îi trimite notițele lui Jordan vineri.",
+        "ru": "Эйвери отправляет заметки Джордану в пятницу.",
+        "sa": "एवरी शुक्रवासरे जॉर्डनाय टिप्पणीं प्रेषयति।",
+        "sat": "ᱮᱵᱦᱨᱤ ᱥᱩᱠᱨᱚᱵᱟᱨ ᱨᱮ ᱡᱚᱨᱰᱟᱱ ᱴᱷᱮᱱ ᱱᱳᱴ ᱮ ᱦᱚᱨᱟᱜᱼᱟ᱾",
+        "sd": "ايوري جمعي تي جارڊن کي نوٽس موڪلي ٿي۔",
+        "si": "ඇවරී සිකුරාදා ජෝර්ඩන් වෙත සටහන් යවයි.",
+        "sk": "Avery posiela poznámky Jordanovi v piatok.",
+        "sl": "Avery pošilja zapiske Jordanu v petek.",
+        "sn": "Avery anotumira manotsi kuna Jordan neChishanu.",
+        "so": "Avery waxay Jimcaha u dirtaa qoraallada Jordan.",
+        "sq": "Avery i dërgon shënimet Jordanit të premten.",
+        "sr": "Ејвери шаље забелешке Џордану у петак.",
+        "su": "Avery ngirimkeun catetan ka Jordan poé Jumaah.",
+        "sv": "Avery skickar anteckningarna till Jordan på fredag.",
+        "sw": "Avery anawatuma madokezo kwa Jordan siku ya Ijumaa.",
+        "ta": "ஏவரி வெள்ளிக்கிழமை ஜோர்டனுக்கு குறிப்புகளை அனுப்புகிறார்.",
+        "te": "ఏవరీ శుక్రవారం జోర్డాన్‌కు నోట్స్ పంపుతుంది.",
+        "tg": "Эйвери рӯзи ҷумъа ёддоштҳоро ба Ҷордан мефиристад.",
+        "th": "เอเวอรี่ส่งโน้ตให้จอร์แดนในวันศุกร์",
+        "tk": "Avery jumma güni bellikleri Jordan'a iberýär.",
+        "tl": "Ipinapadala ni Avery ang mga tala kay Jordan sa Biyernes.",
+        "tr": "Avery notları cuma günü Jordan'a gönderir.",
+        "tt": "Эвери җомга көнне язмаларны Джорданга җибәрә.",
+        "uk": "Ейвері надсилає нотатки Джордану в п'ятницю.",
+        "ur": "ایوری جمعہ کو جورڈن کو نوٹس بھیجتی ہے۔",
+        "uz": "Eyvri juma kuni yozuvlarni Jordanga yuboradi.",
+        "vi": "Avery gửi ghi chú cho Jordan vào Thứ Sáu.",
+        "yi": "אברי שיקט די נאטיצן צו דזשארדאן פרייטאג.",
+        "yo": "Avery n fi awọn akọsilẹ ranṣẹ sí Jordan ní ọjọ́ Ẹtì.",
+        "yue": "艾弗里星期五把筆記送給佐敦。",
+        "zh": "艾弗里星期五把笔记发给乔丹。",
+    ]
 }

@@ -34,7 +34,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar and choose the **Dictation** tab in the Settings page's section navigation.
-2. Under **Dictation cleanup**, check that **AI transcript cleanup** is off and that no other row appears in the section.
+2. Under **When you stop**, check that **AI transcript cleanup** is off and that no other row appears in the section.
 3. Open TextEdit, click in a new document and hold the dictation shortcut. Say `We keep the Kestrelite frames, scratch that, we drop the painted glass` and release.
 4. Read the inserted words in TextEdit.
 5. Return to Skilled Transcriber. Turn **AI transcript cleanup** on and read the rows that appear.
@@ -43,7 +43,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: **Dictation cleanup** holds only the **AI transcript cleanup** row and its switch is off.
+- Step 2: **When you stop** holds only the **AI transcript cleanup** row and its switch is off.
 - Step 4: the first insertion contains `scratch that` and both choices.
 - Step 5: the section adds **Cleanup prompt** with **Built in**, a **Cleanup source** row that reads **Local model** and a **Cleanup model** row that reads **Skilled Transcriber Cleanup Lite**.
 - Step 6: the second insertion contains `drop the painted glass` and no `scratch that`.

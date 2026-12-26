@@ -19,13 +19,67 @@ final class MeetingPlaybackModel: ObservableObject {
     @Published private(set) var duration: TimeInterval = 0
     @Published private(set) var rate: Float = 1
     @Published private(set) var isLoaded = false
+    /// The path of the loaded file, so a second player for the same recording can keep the
+    /// place instead of loading it again.
+    @Published private(set) var loadedPath: String?
+    /// The stretches playback passes over while it sounds: quiet runs the listener asked to
+    /// skip, and the turns of every speaker but the chosen one. The transcript page sets them
+    /// and clears them when its speaker choice ends.
+    var skipSpans: [MeetingPlaybackSpan] = []
+
+    private let preferences: MeetingPlaybackPreferences
 
     private var player: AVAudioPlayer?
+    /// Lives as long as the loaded file, also while no view shows the player.
+    private var hold: MeetingAudioHold?
+
+    /// The speed starts at the remembered speed, because a listener who picked one speed
+    /// expects it in force for the next recording too.
+    init(preferences: MeetingPlaybackPreferences = MeetingPlaybackPreferences()) {
+        self.preferences = preferences
+        rate = preferences.rate
+    }
 
     /// Clamps a jump so neither end of the recording can be overshot. A recording of unknown
     /// length has no reachable position yet, so every jump lands at its start.
     static func skipTarget(current: TimeInterval, delta: TimeInterval, duration: TimeInterval) -> TimeInterval {
         min(max(current + delta, 0), max(duration, 0))
+    }
+
+    /// Where playback lands from a place inside a span to pass over: the end of that span,
+    /// and the end of any span that starts there, so two spans that touch pass in one jump
+    /// and playback never rests inside the second one. A place at the end or outside every
+    /// span stays, and a place just before a span plays into it first.
+    nonisolated static func skipJump(current: TimeInterval, spans: [MeetingPlaybackSpan]) -> TimeInterval? {
+        var landing = current
+        var jumped = false
+        while let span = spans.first(where: { $0.contains(landing) }) {
+            landing = span.end
+            jumped = true
+        }
+        return jumped ? landing : nil
+    }
+
+    /// Sets the spans playback passes over and applies them at once while sound runs, so a
+    /// speaker chosen mid-playback takes over from that place instead of after the next
+    /// clock sample. A jump that lands at the end of the recording stops there.
+    func setSkipSpans(_ spans: [MeetingPlaybackSpan]) {
+        skipSpans = spans
+        guard isPlaying, let player, jumpPastSpans(in: player) else { return }
+        currentTime = player.currentTime
+    }
+
+    /// Moves the player past the span it stands in and reports whether it moved. A jump
+    /// that lands at the end of the recording stops there, so playback never starts again
+    /// from the beginning on its own and never rests playing at the end.
+    private func jumpPastSpans(in player: AVAudioPlayer) -> Bool {
+        guard let jump = Self.skipJump(current: player.currentTime, spans: skipSpans) else { return false }
+        player.currentTime = jump
+        if player.duration > 0, jump >= player.duration {
+            player.pause()
+            isPlaying = false
+        }
+        return true
     }
 
     /// Reads a speed the way a listener says it: whole speeds drop the decimal, so 1.0 is "1x"
@@ -41,7 +95,9 @@ final class MeetingPlaybackModel: ObservableObject {
         !(firstResponder is NSTextView)
     }
 
-    func load(url: URL) throws {
+    /// `hold` keeps the audio clean up off a meeting's recording until another file loads or
+    /// the player lets go.
+    func load(url: URL, hold: MeetingAudioHold? = nil) throws {
         player?.stop()
         let loaded = try AVAudioPlayer(contentsOf: url)
         // A player ignores rate changes until rate support is switched on, and it captures that
@@ -50,6 +106,11 @@ final class MeetingPlaybackModel: ObservableObject {
         loaded.prepareToPlay()
         loaded.rate = rate
         player = loaded
+        self.hold = hold
+        loadedPath = url.path
+        // The spans of the recording before pass over nothing in this one, because its
+        // places belong to a different file's clock.
+        skipSpans = []
         duration = loaded.duration
         currentTime = 0
         isPlaying = false
@@ -61,6 +122,9 @@ final class MeetingPlaybackModel: ObservableObject {
     func unload() {
         player?.stop()
         player = nil
+        hold = nil
+        loadedPath = nil
+        skipSpans = []
         isPlaying = false
         currentTime = 0
         duration = 0
@@ -79,6 +143,8 @@ final class MeetingPlaybackModel: ObservableObject {
             }
             _ = SoundOutput.play(player)
             isPlaying = true
+            // A press inside a span to pass over lands at its end, so the sound starts there.
+            _ = jumpPastSpans(in: player)
         }
         currentTime = player.currentTime
     }
@@ -87,13 +153,18 @@ final class MeetingPlaybackModel: ObservableObject {
         guard let player else { return }
         let target = Self.skipTarget(current: player.currentTime, delta: delta, duration: player.duration)
         player.currentTime = target
-        currentTime = target
+        // A skip that lands inside a span while sound runs passes over it at once, so the
+        // skipped stretch never sounds. Paused, the playhead rests where it landed and a
+        // press on play passes over it then.
+        if isPlaying { _ = jumpPastSpans(in: player) }
+        currentTime = player.currentTime
     }
 
     func seek(toFraction fraction: CGFloat) {
         guard let player else { return }
         let clamped = min(max(fraction, 0), 1)
         player.currentTime = player.duration * Double(clamped)
+        if isPlaying { _ = jumpPastSpans(in: player) }
         currentTime = player.currentTime
     }
 
@@ -101,13 +172,15 @@ final class MeetingPlaybackModel: ObservableObject {
         guard let player else { return }
         let target = Self.skipTarget(current: time, delta: 0, duration: player.duration)
         player.currentTime = target
-        currentTime = target
+        if isPlaying { _ = jumpPastSpans(in: player) }
+        currentTime = player.currentTime
     }
 
     /// Stores the speed even before a recording is loaded, so a speed picked in the menu is
-    /// already in force when playback starts.
+    /// already in force when playback starts. The choice is remembered for the next recording.
     func setRate(_ value: Float) {
         rate = value
+        preferences.rate = value
         player?.rate = value
     }
 
@@ -118,6 +191,13 @@ final class MeetingPlaybackModel: ObservableObject {
         // A published write announces even an equal value, so a paused player that has not moved
         // would redraw every surface that observes it ten times a second.
         if !player.isPlaying, !isPlaying, currentTime == player.currentTime { return }
+        // Passing over a span happens here, where the clock is read, so no surface that shows
+        // the sound needs to know the spans it passes. A jump to the end of the recording
+        // stops there: the end branch below would otherwise start it again from the start.
+        if isPlaying, jumpPastSpans(in: player) {
+            currentTime = player.currentTime
+            return
+        }
         currentTime = player.currentTime
         if !player.isPlaying, isPlaying {
             isPlaying = false

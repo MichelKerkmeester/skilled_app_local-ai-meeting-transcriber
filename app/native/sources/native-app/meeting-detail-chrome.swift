@@ -88,6 +88,21 @@ struct MeetingDetailChromeState: Equatable {
     /// Whether a meeting stands above or below this one, for the two steps through the list.
     var hasPreviousMeeting = false
     var hasNextMeeting = false
+    /// When the clean up deleted this meeting's audio. Nil while a recording can still play.
+    var audioRemovedDate: Date? = nil
+    /// Whether the person asked to keep this meeting's audio.
+    var keepsAudio = false
+    /// Whether the notes hold a written summary the app made, as opposed to none or a stand-in.
+    var hasWrittenSummary = true
+    /// Whether the meeting offers the person's own notes beside its summary.
+    var offersAddNotes = false
+    /// Whether a transcript line stands ready to quote into the notes.
+    var hasQuoteTurn = false
+    /// Whether following playback currently follows the playing line. The find line offers
+    /// resume only, so the panel row carries the choice both ways.
+    var followsPlayback = true
+    /// The label of the chosen summary provider, for the row that cannot run without it.
+    var summaryBackendLabel: String? = nil
 
     /// The notes editor replaces the document while a meeting is live, being processed, a note
     /// or failed, so only a finished meeting has the Notes and Transcript switch.
@@ -134,6 +149,9 @@ struct MeetingDetailActionItem: Equatable {
         case copy, notes, transcript, ask
         case resume, followUp, pauseRecording, switchCaptureMode, stopRecording, markMoment, recordScreen
         case playPause, export, regenerate, regenerateWith, applyRestore, template, retranscribe, repairTranscript, edit
+        case keepAudio
+        case addNotes, addToNotes
+        case followingPlayback
         case undoNotes, redoNotes
         case rename, move, people, showRecording, splitRecording
         case previousMeeting, nextMeeting
@@ -151,6 +169,8 @@ struct MeetingDetailActionItem: Equatable {
     var subtitle: String? = nil
     /// The action opens a second page of choices instead of running.
     var opensPage = false
+    /// Whether a toggle action currently stands on, drawn as its checked state.
+    var isChecked = false
 }
 
 struct MeetingDetailActionGroup: Equatable {
@@ -247,6 +267,20 @@ enum MeetingDetailActionLogic {
                 isEnabled: !state.isBusy && !state.holdsSeveralSessions,
                 subtitle: state.holdsSeveralSessions ? "A resumed meeting has one recording per session" : nil
             ))
+            items.append(MeetingDetailActionItem(
+                id: .keepAudio,
+                title: "Keep this meeting's audio",
+                symbol: "pin",
+                isChecked: state.keepsAudio
+            ))
+        } else if state.audioRemovedDate != nil && state.status == .completed {
+            items.append(MeetingDetailActionItem(
+                id: .splitRecording,
+                title: "Split recording",
+                symbol: "scissors",
+                isEnabled: false,
+                subtitle: "The audio was deleted by the clean up in Settings"
+            ))
         }
         return items
     }
@@ -269,6 +303,13 @@ enum MeetingDetailActionLogic {
         return items
     }
 
+    /// Why the summary action rests. A set up service that is merely busy needs no words.
+    private static func summarySubtitle(_ state: MeetingDetailChromeState, canRun: Bool) -> String? {
+        guard !canRun, !state.canSummarize else { return nil }
+        guard state.hasWrittenSummary else { return "Set up a summary service in Settings to write a summary." }
+        return state.summaryBackendLabel.map { "Set up \($0) in Settings to regenerate the summary" }
+    }
+
     private static func notesItems(_ state: MeetingDetailChromeState) -> [MeetingDetailActionItem] {
         guard !state.isLive else {
             return [MeetingDetailActionItem(id: .template, title: "Change template", symbol: "square.and.pencil",
@@ -280,32 +321,50 @@ enum MeetingDetailActionLogic {
             MeetingDetailActionItem(id: .export, title: "Export", symbol: "square.and.arrow.up",
                                     shortcut: MeetingDetailShortcuts.export, isEnabled: !state.isEditing, opensPage: true),
         ]
-        if state.showsDocument && !state.isGranolaImport {
+        if state.showsDocument {
             let canRun = !state.isBusy && state.canSummarize
             items.append(MeetingDetailActionItem(id: .regenerate,
-                                                 title: state.hasPendingTemplate ? "Apply template" : "Regenerate summary",
+                                                 title: state.hasPendingTemplate ? "Apply template" : (state.hasWrittenSummary ? "Regenerate summary" : "Write summary"),
                                                  symbol: "arrow.clockwise", shortcut: MeetingDetailShortcuts.regenerate,
-                                                 isEnabled: canRun))
+                                                 isEnabled: canRun,
+                                                 subtitle: summarySubtitle(state, canRun: canRun)))
+        }
+        if state.showsDocument && !state.isGranolaImport {
             items.append(MeetingDetailActionItem(id: .regenerateWith, title: "Regenerate with", symbol: "sparkles",
                                                  isEnabled: !state.isSummarizing && !state.isRetranscribing,
                                                  opensPage: true))
             items.append(MeetingDetailActionItem(id: .template, title: "Change template", symbol: "square.and.pencil",
                                                  shortcut: MeetingDetailShortcuts.template,
                                                  isEnabled: !state.isSummarizing, opensPage: true))
+            if state.offersAddNotes, state.documentMode == .notes {
+                items.append(MeetingDetailActionItem(id: .addNotes, title: "Add notes", symbol: "plus"))
+            }
         }
-        // The row beside the tabs writes new notes for an import too, so the way back stands apart from
-        // the actions an import leaves out.
+        // Restoring earlier notes stands apart from the actions an import leaves out.
         if state.showsDocument && state.hasRestorableNotes && !state.isSummarizing {
             items.append(MeetingDetailActionItem(id: .applyRestore, title: "Restore previous notes",
                                                  symbol: "arrow.uturn.backward"))
         }
-        if state.canRetranscribe {
+        if state.canRetranscribe || state.audioRemovedDate != nil {
             items.append(MeetingDetailActionItem(id: .retranscribe, title: "Re-transcribe", symbol: "waveform",
-                                                 isEnabled: !state.isBusy, opensPage: true))
+                                                 isEnabled: !state.isBusy && state.audioRemovedDate == nil,
+                                                 subtitle: state.audioRemovedDate != nil ? "The audio was deleted by the clean up in Settings" : nil,
+                                                 opensPage: true))
         }
-        if state.canRepairTranscript {
+        if state.canRepairTranscript || state.audioRemovedDate != nil {
             items.append(MeetingDetailActionItem(id: .repairTranscript, title: "Repair transcript", symbol: "bandage",
-                                                 isEnabled: !state.isBusy))
+                                                 isEnabled: !state.isBusy && state.audioRemovedDate == nil,
+                                                 subtitle: state.audioRemovedDate != nil ? "The audio was deleted by the clean up in Settings" : nil))
+        }
+        if state.showsDocument, state.documentMode == .transcript, state.hasQuoteTurn {
+            items.append(MeetingDetailActionItem(id: .addToNotes, title: "Add to notes", symbol: "plus"))
+        }
+        if state.showsDocument, state.documentMode == .transcript, state.hasSavedRecording {
+            items.append(MeetingDetailActionItem(
+                id: .followingPlayback,
+                title: state.followsPlayback ? "Following playback" : "Resume following",
+                symbol: "waveform",
+                subtitle: state.followsPlayback ? "Turn following off" : "Follow the playing line again"))
         }
         if state.showsDocument, state.documentMode == .transcript {
             items.append(MeetingDetailActionItem(id: .edit,

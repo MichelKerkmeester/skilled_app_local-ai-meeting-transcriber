@@ -984,6 +984,38 @@ struct CalendarAccountLoopTests {
         #expect(await refresh.value)
     }
 
+    @Test("the page read asks every account at once, so a stalled one holds up no other account")
+    func pageReadAsksAccountsAtOnce() async throws {
+        let controller = try makeController()
+        controller.calendarAccountStore = CalendarAccountStore(defaults: nil, initialAccounts: [googleAccount, microsoftAccount])
+        controller.calendarWriteConsentStore = CalendarWriteConsentStore(defaults: nil)
+        controller.calendarReader = CalendarReader(availableCalendars: { [] }, upcomingEvents: { _, _, _, _ in [] })
+        let server = StalledServer()
+        var asked: [String] = []
+        controller.calendarAccountFetcher = { account, _, _ in
+            asked.append(account.id)
+            if account.id == self.googleAccount.id {
+                return CalendarAccountFetchResult(events: await server.read())
+            }
+            return CalendarAccountFetchResult(events: [
+                testEvent(id: "healthy", title: "Healthy", start: testDate("2026-12-18T11:00:00Z"),
+                          source: .microsoftCalendar, accountID: account.id),
+            ])
+        }
+        let read = Task { await controller.calendarPageEvents(in: self.range, disabledIDs: []) }
+        await server.waitForReads(1)
+        #expect(Set(asked) == [googleAccount.id, microsoftAccount.id],
+                "both accounts were asked while the first still stalls")
+        try #require(server.waiting.count == 1)
+        server.waiting[0].resume(returning: [
+            testEvent(id: "stalled", title: "Stalled", start: testDate("2026-12-18T10:00:00Z"),
+                      accountID: googleAccount.id),
+        ])
+        let answer = await read.value
+        #expect(answer.events.map(\.title) == ["Stalled", "Healthy"])
+        #expect(answer.failures.isEmpty)
+    }
+
     @Test("a night old account answer is shown but not acted on until the account confirms it")
     func cancelledMeetingIsNotActedOn() async throws {
         let controller = try makeController()

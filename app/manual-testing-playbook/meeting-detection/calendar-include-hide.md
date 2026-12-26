@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the buttons in the **Calendars** section decide which calendars feed the meeting list. Hiding a calendar is how a person keeps a private calendar out of the meetings without taking Calendar access away. The fixture event sits alone in its own calendar so the change is easy to follow.
+This scenario checks that the buttons under **Your calendars** in the **Calendar** section decide which calendars feed the meeting list. Hiding a calendar is how a person keeps a private calendar out of the meetings without taking Calendar access away. The fixture event sits alone in its own calendar so the change is easy to follow.
 
 ---
 
@@ -20,7 +20,7 @@ Needs: calendar-event, permission
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- Skilled Transcriber holds Calendar access, shown as **Access granted** with a check icon in the **Calendars on this Mac** card of the **Calendars** section in the **Meetings** pane.
+- Skilled Transcriber holds Calendar access, shown as **Access granted** with a check icon in the **Calendars on this Mac** card under **Your calendars** in the **Calendar** pane.
 - The fixture calendar event exists in a calendar named `Lantern Orchard` that holds no other event, and it falls on today, since the **Up next** line shows only today's events, and only at **All meetings**: a folder does not show it, and a search hides it.
 - Every calendar is included before step 1.
 
@@ -32,10 +32,10 @@ Preconditions:
 ### Exact Command Sequence
 
 1. In Skilled Transcriber, click **Meetings** in the sidebar, open **All meetings** and find `Lantern Orchard check-in` on the **Up next** line.
-2. In **Settings**, click **Meetings** and scroll to the **Calendars** section.
+2. In **Settings**, click **Calendar** and scroll to the **Your calendars** heading.
 3. Click the button for the `Lantern Orchard` calendar so its box empties.
 4. Click **Meetings** in the sidebar.
-5. In **Settings**, click **Meetings**, then click the `Lantern Orchard` button again so its box fills.
+5. In **Settings**, click **Calendar**, then click the `Lantern Orchard` button again so its box fills.
 6. Click **Meetings** in the sidebar.
 
 ### Expected Signals

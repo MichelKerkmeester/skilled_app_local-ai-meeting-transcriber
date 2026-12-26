@@ -30,7 +30,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings**, choose **Meetings** and write down the meeting summary model and the **Chat default model** line.
+1. Open **Settings**, choose **Meetings**, then **Summaries**, and write down the meeting summary model and the **Chat default model** line.
 2. Click **Chat** in the sidebar and click **New chat** in the window header.
 3. Write down the model on the chip on the second line of the chat header, then press Option-Command-M.
 4. Type the provider and part of another model’s name. Clear the query, highlight that model with the arrow keys and press Right.
@@ -39,7 +39,7 @@ Preconditions:
 7. Resize the Chat window to 1040 points wide, press Option-Command-I, then press Escape.
 8. Resize the Chat window to 720 points wide and reopen the inspector with Option-Command-I, then press Escape.
 9. Resize the Chat window to 1040 points wide again, press Option-Command-I, then press Escape.
-10. Open **Settings**, choose **Meetings** and read the meeting summary model and the **Chat default model** line.
+10. Open **Settings**, choose **Meetings**, then **Summaries**, and read the meeting summary model and the **Chat default model** line.
 
 ### Expected Signals
 
@@ -73,7 +73,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the selected provider lists only one model. Skip before step 6 when an explicit default from step 1 is unavailable in the picker.
-- Undo: in **Settings**, **Meetings**, click **Use summary model** beside **Chat default model** only if step 1 found "Same as meeting summaries". If step 1 named an explicit default, open the chat model picker with Option-Command-M, highlight that provider and model and press Command-Return to restore `chatDefault`. Then highlight the chat's own model from step 3 and press Return to restore it.
+- Undo: in **Settings**, **Meetings**, **Summaries**, click **Use summary model** beside **Chat default model** only if step 1 found "Same as meeting summaries". If step 1 named an explicit default, open the chat model picker with Option-Command-M, highlight that provider and model and press Command-Return to restore `chatDefault`. Then highlight the chat's own model from step 3 and press Return to restore it.
 
 ---
 

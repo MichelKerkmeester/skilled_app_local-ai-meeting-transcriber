@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Summary provider** pop-up in **Meeting summaries** and that the menu bar offers the same list under **Meeting summary provider**. Choosing a service must change the rows under the pop-up and mark the same service in the menu bar. No notes are written, so no account or server is needed.
+This scenario checks the **Summary provider** pop-up in **Summaries** and that the menu bar offers the same list under **Meeting summary provider**. Choosing a service must change the rows under the pop-up and mark the same service in the menu bar. No notes are written, so no account or server is needed.
 
 ---
 

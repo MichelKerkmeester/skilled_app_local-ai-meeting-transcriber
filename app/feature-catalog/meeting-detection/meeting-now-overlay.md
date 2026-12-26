@@ -16,7 +16,7 @@ version: 1.2.0.0
 
 The Meeting now overlay is a veil over the whole active display, above every app and the menu bar, when a calendar meeting is about to start or already running.
 
-A person sets it in Settings, on the **Meetings** pane under **Meeting notifications**, with the **Meeting overlay** switch and the **Overlay lead time** menu. The overlay appears one minute before the start by default. It shows the meeting title, the start and end time, the attendee names, a countdown that becomes **Starting now** and then **Started N min ago**, the platform a known link opens, the **Capture** label with the Live meeting and In person switch on the line below it, the split join or transcribe action, **Snooze 1 min** and **Dismiss** with Escape. The veil covers the whole display in its own borderless panel, so the decision cannot hide behind another app, and it takes the keyboard and every click without activating Skilled Transcriber, so nothing lands in the covered app and that app stays frontmost behind it. Behind the card, the selected theme draws its animated or Metal shader background, while the card and every control stay opaque and on the design tokens.
+A person sets it in Settings, on the **Meetings** pane under **Before a meeting**, with the **Show a full-screen notice** switch and the **Reminder time** menu. The overlay appears one minute before the start by default. It shows the meeting title, the start and end time, the attendee names, a countdown that becomes **Starting now** and then **Started N min ago**, the platform a known link opens, the **Capture** label with the Live meeting and In person switch on the line below it, the split join or transcribe action, **Snooze 1 min** and **Dismiss** with Escape. The veil covers the whole display in its own borderless panel, so the decision cannot hide behind another app, and it takes the keyboard and every click without activating Skilled Transcriber, so nothing lands in the covered app and that app stays frontmost behind it. Behind the card, the selected theme draws its animated or Metal shader background, while the card and every control stay opaque and on the design tokens.
 
 ---
 
@@ -55,12 +55,12 @@ A split button is one face with one hairline between its halves, which are squar
 | `native/sources/native-app/appearance-view.swift` | Handler | AppearanceThemeThumbnail draws the Settings theme thumbnails |
 | `native/sources/native-app/overlay-theme-preview.swift` | Handler | OverlayThemePreview renders MeetingNowOverlay directly for connector previews |
 | `native/sources/native-app/overlay-artwork/urgency-motion.swift` | Shared | OverlayUrgency, OverlayMoment and OverlayMotion run the urgency clock, entrance effects and Reduce Motion rules |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1002: transcriberKeyMonitorsSuspended and accessibilityHidden quiet the dashboard while the veil is up |
-| `native/sources/native-app/controller.swift` | Handler | line 5232: checkMeetingNowOverlay evaluates the policy and schedules one timer; presentMeetingNowOverlay, dismissMeetingNowOverlay, snoozeMeetingNowOverlay and meetingNowOverlayDidAct own the lifecycle and panel suppression |
-| `native/sources/native-app/app-state.swift` | Shared | line 367: meetingNowOverlay publishes the candidate to the window |
-| `native/sources/native-app/models.swift` | Shared | line 2180: showMeetingNowOverlay and line 2426: meetingNowLeadTime store the settings with their coding keys and defaults |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1039: transcriberKeyMonitorsSuspended and accessibilityHidden quiet the dashboard while the veil is up |
+| `native/sources/native-app/controller.swift` | Handler | line 5259: checkMeetingNowOverlay evaluates the policy and schedules one timer; presentMeetingNowOverlay, dismissMeetingNowOverlay, snoozeMeetingNowOverlay and meetingNowOverlayDidAct own the lifecycle and panel suppression |
+| `native/sources/native-app/app-state.swift` | Shared | line 391: meetingNowOverlay publishes the candidate to the window |
+| `native/sources/native-app/models.swift` | Shared | line 2295: showMeetingNowOverlay and line 2426: meetingNowLeadTime store the settings with their coding keys and defaults |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 173: toggle declares `meeting_now_overlay`; line 675: menu declares `meeting_now_lead_time` |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3705: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3896: settingsControl shows the "Show a full-screen notice" switch and the "Reminder time" menu in "Before a meeting" |
 
 ### Validation And Tests
 

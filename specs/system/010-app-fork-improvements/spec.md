@@ -302,6 +302,12 @@ This table is the audit trail across all phases. Each child's `plan.md` and `tas
 | 138 | 138-sidebar-sections-draggable/ | Library, Capture and App are dragged as a whole to another place in the sidebar | In progress since 2026-12-25 |
 | 139 | 139-cli-meeting-folders/ | transcriber-cli lists, makes, renames, moves, orders and deletes meeting folders | In progress since 2026-12-25 |
 | 140 | 140-drag-hand-cursor/ | An open hand over every drag handle and a closed hand while dragging | In progress since 2026-12-25 |
+| 141 | 141-list-dates/ | Every date in a list row has the form 25.12.2026 | Complete |
+| 142 | 142-sidebar-full-names/ | A cut folder name shows whole beside its sidebar row under the pointer | Built on 2026-12-25, open until the operator has tried it |
+| 143 | 143-list-date-beside-time/ | Every meeting row shows its date beside the time | Planned on 2026-12-25, not built |
+| 144 | 144-resizable-panels/ | Every panel can be dragged to another width and keeps it | Planned on 2026-12-25, not built |
+| 145 | 145-layout-proposals/ | Three layout proposals for each of 18 pages, mocked up for the operator to choose from | All 18 pages settled on 2026-12-26 after six rounds, nothing built. Packet 146 builds them |
+| 146 | 146-layout-upgrades/ | Build the approved layouts of all 18 pages in 31 phases | Planned on 2026-12-26, not built |
 
 ### Phase Transition Rules
 

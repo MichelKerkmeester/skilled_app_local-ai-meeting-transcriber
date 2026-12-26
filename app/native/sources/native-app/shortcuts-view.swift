@@ -8,11 +8,11 @@ import AppKit
 import TranscriberCore
 
 // MARK: - 2. SHORTCUTS VIEW
-/// Every shortcut of the app in one table, as Raycast's hotkey settings draw it: the Settings
-/// page's search field filters it by action, area, scope or key, the rows are grouped by area, the
-/// five global shortcuts have a key-cap recorder, the fixed keys are marked as fixed, and the
-/// switches and delays stand under Options. A click or Return records, Escape cancels and Delete
-/// clears, and Command-K holds Reset to default and the rest.
+/// Every shortcut of the app grouped by area: the Settings page's search field and the All,
+/// Changed and Free filters narrow the rows, the four global shortcuts record, clear and add
+/// in their own row, the fixed keys stand marked as fixed, and the delays and options stand
+/// under Options. A click or Return records, Escape cancels and Delete clears, and Command-K
+/// holds Reset to default and the rest.
 struct ShortcutsView: View {
     let appState: AppState
     let controller: TranscriberController
@@ -33,7 +33,8 @@ struct ShortcutsView: View {
     @State private var activationDelayResetRevision = 0
     @State private var recorder = HotkeyShortcutRecorder()
     @State private var messages: [ShortcutAssignment: String] = [:]
-    @State private var pendingShortcut: PendingShortcut?
+    /// The save still landing, held by the controller past this page.
+    private var pendingShortcut: ShortcutPendingCommit? { controller.shortcutCommits.pending }
     @State private var list = ActivityListModel()
     /// What the table decides from the page width, kept so a resize step inside one class and
     /// one whole point writes nothing and builds no row again.
@@ -47,17 +48,14 @@ struct ShortcutsView: View {
     private var queryBinding: Binding<String> { pageQuery ?? $ownQuery }
     /// The row to keep selected when the screen itself clears the search to show it.
     @State private var heldSelection: String?
+    /// Which rows the filters list for this visit of the page.
+    @State private var filter: ShortcutsFilter = .all
+    /// Reset all waits for its confirmation, so one press never drops every own key.
+    @State private var confirmsResetAll = false
     @State private var previewRecording: ShortcutsRenderPreview?
     @State private var settingError: String?
     /// The saved sidebar order. A drag renumbers the View menu, so the page reads the menu again.
     @AppStorage(SidebarOrder.preferenceKey) private var savedSidebarOrder = ""
-
-    private struct PendingShortcut: Equatable {
-        let id = UUID()
-        let target: ShortcutAssignment
-        let config: HotkeyConfig
-        static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
-    }
 
     /// Everything the keys, the panel, the rows and the bar read from one render.
     private struct TableState {
@@ -69,8 +67,9 @@ struct ShortcutsView: View {
         let conflictSummary: ShortcutConflictSummary
         let root: [TranscriberActionSection]
         let showsOptions: Bool
-        /// The row count without a search, or nil while nothing filters the table.
-        let unfilteredCount: Int?
+        let filter: ShortcutsFilter
+        /// Every row of the table while the search or the filter narrows it, or nil at rest.
+        let totalCount: Int?
         /// The settings definitions shared by the rows, the panel and the controls.
         let definitions: [TranscriberSetting]
         /// The grants, read once for the page. Until the window has its own reading, each read
@@ -83,7 +82,7 @@ struct ShortcutsView: View {
     private func tableState(definitions: [TranscriberSetting]) -> TableState {
         let config = appState.config
         let entries = ShortcutsTableLogic.entries(config: config, menu: menu)
-        let sections = ShortcutsTableLogic.sections(entries, query: search, config: config)
+        let sections = ShortcutsTableLogic.sections(entries, query: search, config: config, filter: filter)
         let order = sections.flatMap { $0.entries.map(\.id) }
         let selection = list.selection.flatMap { order.contains($0) ? $0 : nil } ?? order.first
         let entry = sections.lazy.flatMap(\.entries).first { $0.id == selection }
@@ -97,7 +96,8 @@ struct ShortcutsView: View {
                           conflicts: conflicts, conflictSummary: conflictSummary,
                           root: actionSections(entry, definitions: definitions),
                           showsOptions: showsOptions,
-                          unfilteredCount: search.allSatisfy(\.isWhitespace) ? nil : entries.count,
+                          filter: filter,
+                          totalCount: search.allSatisfy(\.isWhitespace) && filter == .all ? nil : entries.count,
                           definitions: definitions,
                           permissions: appState.interactionPermissionSnapshot?.onboardingSnapshot
                               ?? controller.liveOnboardingPermissionSnapshot())
@@ -118,31 +118,38 @@ struct ShortcutsView: View {
     }
 
     private func content(_ state: TableState) -> some View {
-        // As on Models, the page's one field filters the rows and only the chip is left above them.
-        SettingsPageLayout(
-            search: SettingsPageSearch(placeholder: "Search shortcuts…",
-                                       accessibilityLabel: "Search shortcuts by action, area, scope or key",
-                                       identifier: "shortcuts.search", text: queryBinding, scope: conflictChip(state))
-        ) {
-            if state.sections.isEmpty && !state.showsOptions {
-                noResults
+        // The search field of the Settings page filters the rows, and the head above them
+        // holds the title, the conflict count and the filters in the page bar form the panes use.
+        VStack(spacing: 0) {
+            shortcutsHead(state)
+            // A filter with no row in its scope empties the page, Options included, so its
+            // empty text stands; a search empties it only when no Option row matches either.
+            if state.sections.isEmpty && (state.filter != .all || !state.showsOptions) {
+                noResults(state)
             } else {
-                tableScroll(state, width: widthDecisions.width, narrow: widthDecisions.narrow,
-                            compact: widthDecisions.compact, tight: widthDecisions.tight)
+                tableScroll(state, width: widthDecisions.width, compact: widthDecisions.compact)
                     .onGeometryChange(for: ShortcutsTableWidthDecisions.self) { proxy in
                         ShortcutsTableWidthDecisions.decided(width: proxy.size.width)
                     } action: { decisions in
                         widthDecisions = decisions
                     }
-                    // The breakpoints scale with the zoom, so a zoom step can cross one at an
+                    // The breakpoint scales with the zoom, so a zoom step can cross it at an
                     // unchanged width.
                     .onChange(of: TranscriberTheme.zoom.factor) { _, factor in
                         widthDecisions = ShortcutsTableWidthDecisions.decided(width: widthDecisions.width, factor: factor)
                     }
             }
         }
+        .background(TranscriberTheme.backgroundBase)
+        .environment(\.settingsGroupStyle, .form)
+        .confirmationDialog("Reset all shortcuts?", isPresented: $confirmsResetAll, titleVisibility: .visible) {
+            Button("Reset all", role: .destructive) { resetAll() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This restores shortcuts, delays and options to their defaults.")
+        }
         .preference(key: SettingsSectionMatchesNothingKey.self,
-                    value: !search.isEmpty && state.sections.isEmpty && !state.showsOptions)
+                    value: state.sections.isEmpty && (state.filter != .all || (!search.isEmpty && !state.showsOptions)))
         .settingsSectionActions(state.root, capturesKeys: displayedRecording != nil)
         .settingsSectionBar(sectionBar(state))
         .transcriberKeyMonitor(isActive: recordingTarget == nil && keyOwner == .section) { command, focus in
@@ -162,6 +169,7 @@ struct ShortcutsView: View {
             // A drawn search shows its words at rest rather than selected in a focused field.
             if renderPreview?.query.isEmpty ?? true { focusSearch() }
             if let renderPreview {
+                filter = renderPreview.filter
                 if !renderPreview.query.isEmpty, renderPreview.query != search {
                     // Filling the field is an edit like any other, so the chosen row is held through it.
                     heldSelection = renderPreview.selection
@@ -197,6 +205,8 @@ struct ShortcutsView: View {
         }
         .onDisappear {
             controller.endInteractionPermissionMonitoring(clientID: permissionMonitoringClientID)
+            // A recording stops here.
+            // A save already asked for lands in the controller store meanwhile.
             stopRecording()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in stopRecording() }
@@ -215,8 +225,8 @@ struct ShortcutsView: View {
         ) else { return nil }
         let startsReplacement = summary.assignments.count == 1
         let title = target.tableTitle(dictationToggles: appState.config.isDictationCombinationToggle)
-        // A search that matches nothing dims the chip: it would jump to rows the filter hides.
-        let offersJump = search.isEmpty || !state.order.isEmpty
+        // A search or a filter that hides the next row dims the chip: it would jump nowhere.
+        let offersJump = state.order.contains("global-\(target.rawValue)")
         let ink = offersJump ? TranscriberTheme.warningText : TranscriberTheme.textTertiary
         return AnyView(
             Button {
@@ -254,15 +264,67 @@ struct ShortcutsView: View {
         )
     }
 
-    /// No shortcut for this search, over the whole page and without column headings over nothing.
-    private var noResults: some View {
-        TranscriberEmptyState(symbol: "magnifyingglass", title: "No matching shortcuts",
-                              detail: "Try the name of an action, its area or its keys.") {
+    /// The head over the rows: the page name at the leading edge of the form column, the
+    /// conflict count and the filters at the trailing edge, in the shared page bar the panes use.
+    private func shortcutsHead(_ state: TableState) -> some View {
+        TranscriberPageBar(least: rem(TranscriberPageBarMetrics.titleMinimum), search: {
+            TranscriberPageBarTitle(title: "Shortcuts", facts: nil)
+        }, controls: {
+            if let chip = conflictChip(state) { chip }
+            filterChips(state)
+        })
+        .frame(maxWidth: SettingsPageMetrics.formWidth)
+        .frame(maxWidth: .infinity)
+    }
+
+    /// The filters beside the conflict count. A recording takes every key, so the filters rest
+    /// while one runs and no row it shows can leave its place under it.
+    private func filterChips(_ state: TableState) -> some View {
+        HStack(spacing: TranscriberTheme.spacing4) {
+            ForEach(ShortcutsFilter.allCases) { option in
+                TranscriberChoiceChip(title: option.title, isChosen: state.filter == option) {
+                    filter = option
+                }
+                .disabled(displayedRecording != nil)
+                .accessibilityIdentifier("shortcuts.filter.\(option.rawValue)")
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Filter shortcuts")
+    }
+
+    /// Nothing listed: a search with no match, or a filter with no row in its scope, each with
+    /// the one button that brings every row back.
+    @ViewBuilder
+    private func noResults(_ state: TableState) -> some View {
+        if state.filter == .changed {
+            emptyFilter(title: "No changed shortcuts", detail: "No global shortcut differs from its default.")
+        } else if state.filter == .free {
+            emptyFilter(title: "No free shortcuts", detail: "Every global shortcut holds a key.")
+        } else {
+            TranscriberEmptyState(symbol: "magnifyingglass", title: "No matching shortcuts",
+                                  detail: "Try the name of an action, its area or its keys.") {
+                Button {
+                    search = ""
+                    focusSearch()
+                } label: {
+                    TranscriberButtonLabel("Clear search")
+                }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+            }
+            .padding(.horizontal, rem(TranscriberPageGrid.gutter))
+            .transcriberEmptyPlacement()
+        }
+    }
+
+    private func emptyFilter(title: String, detail: String) -> some View {
+        TranscriberEmptyState(symbol: "magnifyingglass", title: title, detail: detail) {
             Button {
+                filter = .all
                 search = ""
                 focusSearch()
             } label: {
-                TranscriberButtonLabel("Clear search")
+                TranscriberButtonLabel("Show all")
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
         }
@@ -270,75 +332,32 @@ struct ShortcutsView: View {
         .transcriberEmptyPlacement()
     }
 
-    private struct ShortcutsColumnHeader: View {
-        let narrow: Bool
-        let compact: Bool
-        let tight: Bool
-
-        var body: some View {
-            HStack(spacing: rem(ShortcutsTableMetrics.columnGap)) {
-                label("Action")
-                    .modifier(ShortcutsActionColumn(narrow: narrow, compact: compact))
-                label("Shortcut")
-                    .modifier(ShortcutsKeyColumn(tight: tight))
-                // The compact row names its scope under the action, so the column has no heading.
-                if !compact {
-                    label("Scope")
-                        .frame(width: narrow ? nil : rem(ShortcutsTableMetrics.scopeWidth), alignment: .leading)
-                }
-                // In the tight form the word is wider than the switch column and runs back into
-                // the free room of the shortcut column rather than being cut.
-                label("Availability")
-                    .fixedSize()
-                    .modifier(ShortcutsAvailabilityColumn(compact: compact, tight: tight))
-            }
-            .padding(.horizontal, rem(ShortcutsTableMetrics.horizontalInset))
-            .frame(height: rem(ShortcutsTableMetrics.headerHeight))
-            .background(TranscriberTheme.backgroundBase)
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).allowsHitTesting(false)
-            }
-            .accessibilityHidden(true)
-        }
-
-        private func label(_ text: String) -> some View {
-            Text(text)
-                .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
-        }
-    }
-
     // MARK: - 4. TABLE
 
-    private func tableScroll(_ state: TableState, width: CGFloat, narrow: Bool, compact: Bool,
-                             tight: Bool) -> some View {
+    private func tableScroll(_ state: TableState, width: CGFloat, compact: Bool) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
                 // A plain stack: the whole table is one block of rows, so a lazy stack saves
                 // nothing and leaves the page blank after a jump to its end.
                 VStack(alignment: .leading, spacing: 0) {
-                    tableBlock(state, narrow: narrow, compact: compact, tight: tight)
-                    // Options have no columns and stand after the block, which takes the column
-                    // headings away with it.
+                    tableBlock(state, compact: compact)
                     if state.showsOptions {
                         optionsSection(definitions: state.definitions, showsDivider: !state.sections.isEmpty)
-                            .padding(.horizontal, TranscriberTheme.spacing6)
+                            .padding(.horizontal, TranscriberTheme.spacing10)
                             .padding(.bottom, TranscriberTheme.spacing16)
                     }
                     // Matching settings have no columns either, and follow in the same list.
                     if let settingsMatches {
-                        settingsMatches.content(min(width, rem(TranscriberPageGrid.wideColumn))
+                        settingsMatches.content(min(width, SettingsPageMetrics.formWidth)
                                                 - 2 * TranscriberTheme.spacing16)
                             .padding(.horizontal, TranscriberTheme.spacing16)
                             .padding(.bottom, TranscriberTheme.spacing12)
                     }
                 }
-                // A wide window keeps a switch near its name: the table stops growing, centred.
-                .frame(maxWidth: rem(TranscriberPageGrid.wideColumn))
+                // A wide window keeps a row near its keys: the table stops growing, centred.
+                .frame(maxWidth: SettingsPageMetrics.formWidth)
                 .frame(maxWidth: .infinity)
             }
-            // One size of switch in the table and under Options, the size of the settings rows.
             .environment(\.settingsGroupStyle, .form)
             .onAppear { scrollToFeatureTourTarget(using: proxy) }
             .onChange(of: appState.activeFeatureTourTarget) { _, _ in scrollToFeatureTourTarget(using: proxy) }
@@ -357,30 +376,16 @@ struct ShortcutsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    /// The rows under their column headings. The headings ride in the scroll view so they share
-    /// the rows' width when a scroll bar takes room, stay at the top while the rows scroll under
-    /// them, and leave with the last row.
-    private func tableBlock(_ state: TableState, narrow: Bool, compact: Bool, tight: Bool) -> some View {
-        let headerHeight = rem(ShortcutsTableMetrics.headerHeight)
-        return tableRows(state, narrow: narrow, compact: compact, tight: tight)
-            .padding(.horizontal, TranscriberTheme.spacing6)
-            .padding(.top, headerHeight + TranscriberTheme.spacing4)
+    /// The grouped rows of the table, inset from the column edge by the list margin.
+    private func tableBlock(_ state: TableState, compact: Bool) -> some View {
+        tableRows(state, compact: compact)
+            .padding(.horizontal, TranscriberTheme.spacing10)
+            .padding(.top, TranscriberTheme.spacing4)
             .padding(.bottom, TranscriberTheme.spacing12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .top) {
-                ShortcutsColumnHeader(narrow: narrow, compact: compact, tight: tight)
-                    // As tall as the block, so the offset knows where the block starts and ends.
-                    .frame(maxHeight: .infinity, alignment: .top)
-                    .visualEffect { content, proxy in
-                        content.offset(y: ShortcutsTableLogic.pinnedHeaderOffset(
-                            blockTop: proxy.frame(in: .scrollView).minY,
-                            blockHeight: proxy.size.height,
-                            headerHeight: headerHeight))
-                    }
-            }
     }
 
-    private func tableRows(_ state: TableState, narrow: Bool, compact: Bool, tight: Bool) -> some View {
+    private func tableRows(_ state: TableState, compact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(state.sections.enumerated()), id: \.element.id) { index, section in
                 TranscriberListSectionHeader(
@@ -393,8 +398,10 @@ struct ShortcutsView: View {
                         .padding(.horizontal, ShortcutsViewMetrics.rowHorizontalInset)
                         .padding(.bottom, TranscriberTheme.spacing4)
                 }
-                ForEach(section.entries) { entry in
-                    row(entry, state: state, narrow: narrow, compact: compact, tight: tight)
+                // A hairline between two rows of a group separates them without closing the group.
+                ForEach(Array(section.entries.enumerated()), id: \.element.id) { rowIndex, entry in
+                    if rowIndex > 0 { SettingsDivider() }
+                    row(entry, state: state, compact: compact)
                         .id(entry.id)
                 }
             }
@@ -402,8 +409,7 @@ struct ShortcutsView: View {
     }
 
     @ViewBuilder
-    private func row(_ entry: ShortcutsTableEntry, state: TableState, narrow: Bool, compact: Bool,
-                     tight: Bool) -> some View {
+    private func row(_ entry: ShortcutsTableEntry, state: TableState, compact: Bool) -> some View {
         let selected = state.selection == entry.id && settingsMatches?.cursor.wrappedValue == nil
         let assignment = entry.assignment
         let competitor = assignment.flatMap {
@@ -445,38 +451,31 @@ struct ShortcutsView: View {
                                       replacementTitle: offersReplace ? rowState.replacementTitle : nil,
                                       onReplace: offersReplace ? { startRecording(assignment) } : nil)
         }()
-        let accessory: AnyView? = assignment.map { target in
-            AnyView(TranscriberSettingControl(controller: controller, id: target.enableSettingID,
-                                         showsUnavailableReason: false)
-                .fixedSize())
-        }
         let reviewAccess: (() -> Void)? = {
             guard rowState.offersRecovery, let assignment else { return nil }
             return permissionRequest(for: assignment, definitions: state.definitions)
         }()
+        // A blocked shortcut names its missing access in its line of help, with the full
+        // reason on the word for anyone who needs it whole.
+        let blockedWord = rowState.kind == .blocked ? rowState.availability : nil
         let line = ShortcutsTableRow(
             title: entry.title,
-            scope: entry.scope,
-            availability: rowState.availability,
-            availabilityKind: rowState.kind,
-            availabilityHelp: rowState.reason,
+            help: entry.help,
+            blockedWord: blockedWord,
+            blockedHelp: rowState.reason,
             isSelected: selected,
-            note: rowState.conflictNote,
             detail: detail,
-            rowAccessory: accessory,
             reviewAccess: reviewAccess,
             reviewAccessTitle: rowState.recoveryTitle,
             searchTerms: TranscriberSearchHighlightLogic.terms(in: search),
-            narrow: narrow,
             compact: compact,
-            tight: tight,
             forceHover: renderPreview?.hover == entry.id,
             onSelect: { list.selection = entry.id },
             onActivate: {
                 list.selection = entry.id
                 runPrimary(entry)
             },
-            shortcut: { shortcutCell(entry) }
+            trailing: { trailing(entry, state: state) }
         )
         let itemSections = actionSections(entry, definitions: state.definitions).filter { $0.id == "shortcut" }
         let menuLine = line.transcriberItemContextMenu(
@@ -496,24 +495,117 @@ struct ShortcutsView: View {
         }
     }
 
+    /// The trailing end of a row: the keys in their columns with Edit and Clear where a key
+    /// can change, Add shortcut where a global shortcut is off, the capture field while it
+    /// records, and the keys with Fixed where no key can change.
     @ViewBuilder
-    private func shortcutCell(_ entry: ShortcutsTableEntry) -> some View {
+    private func trailing(_ entry: ShortcutsTableEntry, state: TableState) -> some View {
         switch entry.binding {
         case .fixed(let shortcut):
-            // The availability column says Fixed, so the key cap stands alone here.
-            TranscriberShortcutHint(shortcut: shortcut)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(shortcut.label), fixed")
+            HStack(spacing: TranscriberTheme.spacing8) {
+                ShortcutKeyCaps(parts: ShortcutsTableLogic.keyColumns(shortcut.glyphs))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(shortcut.label), fixed")
+                Text("Fixed")
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .frame(width: rem(ShortcutsTableMetrics.buttonsWidth), alignment: .trailing)
+            }
         case .editable(let assignment):
-            ShortcutRecorderCell(
-                capText: displayedHotkey(for: assignment).capText,
-                state: recorderCellState(for: assignment),
-                isEnabled: appState.config[keyPath: assignment.enableKeyPath],
-                accessibilityName: assignment.label,
-                onPress: { toggleRecording(assignment) }
-            )
-            .disabled(pendingShortcut != nil && pendingShortcut?.target != assignment)
+            let cellState = recorderCellState(for: assignment)
+            let enabled = appState.config[keyPath: assignment.enableKeyPath]
+            if case .idle = cellState, !enabled {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    addButton(entry, assignment, definitions: state.definitions)
+                    slot
+                    slot
+                }
+                .frame(width: trailingWidth, alignment: .trailing)
+            } else if case .idle = cellState {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    ShortcutRecorderCell(
+                        parts: ShortcutsTableLogic.keyColumns(displayedHotkey(for: assignment).capParts),
+                        state: cellState,
+                        isEnabled: enabled,
+                        accessibilityName: assignment.label,
+                        onPress: { toggleRecording(assignment) }
+                    )
+                    .disabled(pendingShortcut != nil)
+                    editButton(entry, assignment)
+                    clearButton(entry, assignment)
+                }
+            } else {
+                // A recording or a save takes the place of the keys and both buttons, so the
+                // row keeps its height and its trailing edge.
+                ShortcutRecorderCell(
+                    parts: ShortcutsTableLogic.keyColumns(displayedHotkey(for: assignment).capParts),
+                    state: cellState,
+                    isEnabled: enabled,
+                    accessibilityName: assignment.label,
+                    isLiveRecording: recorder.target == assignment,
+                    onPress: {},
+                    onCancel: { stopRecording() }
+                )
+            }
         }
+    }
+
+    /// The full trailing width of a row, so an off shortcut ends where the clear buttons end.
+    private var trailingWidth: CGFloat {
+        rem(ShortcutsTableMetrics.keysWidth) + TranscriberTheme.spacing8 + rem(ShortcutsTableMetrics.buttonsWidth)
+    }
+
+    /// An empty button slot of an off shortcut, holding the trailing edge in place.
+    private var slot: some View {
+        Color.clear
+            .frame(width: rem(TranscriberControlSize.regular.height), height: rem(TranscriberControlSize.regular.height))
+            .accessibilityHidden(true)
+    }
+
+    private func editButton(_ entry: ShortcutsTableEntry, _ assignment: ShortcutAssignment) -> some View {
+        Button {
+            list.selection = entry.id
+            startRecording(assignment)
+        } label: {
+            TranscriberIcon(.pencilSimple, size: TranscriberTheme.glyphSmall)
+        }
+        .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
+        .disabled(pendingShortcut != nil)
+        .help("Edit \(entry.title)")
+        .accessibilityLabel("Edit \(entry.title)")
+        .accessibilityIdentifier("shortcuts.edit.\(assignment.rawValue)")
+        .accessibilityHint("Records a new shortcut")
+    }
+
+    private func clearButton(_ entry: ShortcutsTableEntry, _ assignment: ShortcutAssignment) -> some View {
+        Button {
+            list.selection = entry.id
+            clearShortcut(assignment)
+        } label: {
+            TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
+        }
+        .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
+        .disabled(pendingShortcut != nil)
+        .help("Clear \(entry.title) turns the shortcut off")
+        .accessibilityLabel("Clear \(entry.title)")
+        .accessibilityIdentifier("shortcuts.clear.\(assignment.rawValue)")
+        .accessibilityHint("Turns the shortcut off and keeps its stored key")
+    }
+
+    private func addButton(_ entry: ShortcutsTableEntry, _ assignment: ShortcutAssignment,
+                           definitions: [TranscriberSetting]) -> some View {
+        Button {
+            list.selection = entry.id
+            addShortcut(assignment, definitions: definitions)
+        } label: {
+            TranscriberButtonLabel("Add shortcut", leading: .plus)
+        }
+        .buttonStyle(.transcriber(.secondary, size: .regular))
+        .disabled(pendingShortcut != nil)
+        .help("Add a shortcut for \(entry.title)")
+        .accessibilityLabel("Add shortcut for \(entry.title)")
+        .accessibilityIdentifier("shortcuts.add.\(assignment.rawValue)")
+        .accessibilityHint("Records a key and turns the shortcut on")
     }
 
     private func recorderCellState(for assignment: ShortcutAssignment) -> ShortcutRecorderCell.CellState {
@@ -526,8 +618,9 @@ struct ShortcutsView: View {
         return .idle
     }
 
-    /// The gray or amber line under a global shortcut: what to press while it records, a
-    /// refused chord, or the message the last change left.
+    /// The gray or amber line under a global shortcut: the guidance a toggle recording needs,
+    /// a refused chord, or the message the last change left. A plain recording needs no line:
+    /// its field in the row says what it waits for, so the row keeps its height.
     private func detailLine(for assignment: ShortcutAssignment, definitions: [TranscriberSetting]) -> ShortcutsRowDetail? {
         if displayedRecording == assignment {
             if assignment == .dictation, recorder.requiresCombination {
@@ -539,7 +632,7 @@ struct ShortcutsView: View {
             if assignment == .dictation, recorder.rejectedChord {
                 return .init(text: ShortcutHotkeyPolicy.dictationShortcutMessage, isWarning: true)
             }
-            return .init(text: recordingPrompt(for: assignment), isWarning: false)
+            return nil
         }
         if let message = messages[assignment] {
             return .init(text: message, isWarning: true,
@@ -578,34 +671,42 @@ struct ShortcutsView: View {
     private func optionsSection(definitions: [TranscriberSetting], showsDivider: Bool) -> some View {
         // Permission grants can change availability without changing saved config.
         let _ = appState.interactionPermissionSnapshot
+        let showsMode = optionMatches("Recording mode " + Self.dictationModeDetail)
+        let showsHandsFree = optionMatches("Hands-free mode " + Self.handsFreeDetail)
+        let delays = activationDelays.filter { optionMatches("Activation delay " + $0.title) }
+        let showsReset = optionMatches(Self.resetTitle)
+        let firstDelayIndex = (showsMode ? 1 : 0) + (showsHandsFree ? 1 : 0)
         return VStack(alignment: .leading, spacing: 0) {
             TranscriberListSectionHeader(title: "Options", style: .prominent, showsDivider: showsDivider)
-            if optionMatches("Recording mode " + Self.dictationModeDetail) {
-            optionRow("Recording mode", detail: Self.dictationModeDetail) {
-                TranscriberSettingControl(controller: controller, id: "dictation_activation",
-                                     onShortcutCapture: prepareRecordingModeShortcut)
-                    .frame(width: rem(ShortcutsTableMetrics.optionControlWidth))
-                    .help("Choose Press to toggle to record a modifier + key shortcut when needed.")
-                    // The disabled control draws its own disabled ink, so it is not dimmed again.
-                    .disabled(!appState.config.enablePushToTalk || recordingTarget != nil || pendingShortcut != nil)
+            if showsMode {
+                optionRow("Recording mode", detail: Self.dictationModeDetail) {
+                    TranscriberSettingControl(controller: controller, id: "dictation_activation",
+                                         onShortcutCapture: prepareRecordingModeShortcut)
+                        .frame(width: rem(ShortcutsTableMetrics.optionControlWidth))
+                        .help("Choose Press to toggle to record a modifier + key shortcut when needed.")
+                        // The disabled control draws its own disabled ink, so it is not dimmed again.
+                        .disabled(!appState.config.enablePushToTalk || recordingTarget != nil || pendingShortcut != nil)
+                }
+                .id(FeatureTourTarget.dictationRecordingMode.rawValue)
+                .featureTourTarget(.dictationRecordingMode)
             }
-            .id(FeatureTourTarget.dictationRecordingMode.rawValue)
-            .featureTourTarget(.dictationRecordingMode)
-            }
-            if optionMatches("Hands-free mode " + Self.handsFreeDetail) {
+            if showsHandsFree {
+                if showsMode { SettingsDivider() }
                 optionRow("Hands-free mode", detail: Self.handsFreeDetail) {
                     TranscriberSettingControl(controller: controller, id: "double_tap_dictation")
                         .fixedSize()
                 }
             }
-            ForEach(activationDelays.filter { optionMatches("Activation delay " + $0.title) }, id: \.title) { delay in
+            ForEach(Array(delays.enumerated()), id: \.element.title) { delayIndex, delay in
+                if firstDelayIndex + delayIndex > 0 { SettingsDivider() }
                 optionRow("Activation delay", detail: delay.title) {
                     thresholdInput(value: delay.value, onChange: delay.onChange)
                 }
             }
-            if optionMatches(Self.resetTitle) {
+            if showsReset {
+                if firstDelayIndex + delays.count > 0 { SettingsDivider() }
                 optionRow(Self.resetTitle, detail: nil) {
-                    Button(action: resetAll) { TranscriberButtonLabel("Reset") }
+                    Button(action: askResetAll) { TranscriberButtonLabel("Reset") }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
                         .disabled(resetDisabled)
                 }
@@ -691,8 +792,8 @@ struct ShortcutsView: View {
 
     // MARK: - 6. ACTIONS, KEYS AND BAR
 
-    /// What the Settings page draws in its one bar for this table: the row count, the selected
-    /// shortcut's Record action, and Clear and Cancel while a key is being recorded.
+    /// What the Settings page draws in its one bar for this table: the row count, Reset all
+    /// beside Actions, the selected shortcut's Record action, and Clear while a key is recorded.
     private func sectionBar(_ state: TableState) -> SettingsSectionBar {
         let recording = displayedRecording
         let selectedIsConflict = state.entry?.id == state.conflictSummary.firstRowID
@@ -702,10 +803,12 @@ struct ShortcutsView: View {
         // The count is of the listed shortcut rows, not of match occurrences.
         return ShortcutsTableLogic.sectionBar(
             count: state.order.count,
-            total: state.unfilteredCount,
+            total: state.totalCount,
             isRecording: recording != nil,
             // The Recording mode toggle capture keeps the current setup on Delete, so it offers no Clear.
             offersClear: recording != nil && !recorder.requiresCombination,
+            offersReset: recording == nil,
+            resetEnabled: !resetDisabled,
             primaryLabel: offersRecord ? (replacementTitle ?? "Record shortcut") : nil,
             toast: list.toast,
             perform: run
@@ -725,7 +828,11 @@ struct ShortcutsView: View {
                 startRecording(first)
             }
         case .secondary:
-            if let recording = displayedRecording { clearShortcut(recording) }
+            if let recording = displayedRecording {
+                clearShortcut(recording)
+            } else {
+                askResetAll()
+            }
         case .cancel:
             stopRecording()
         case .toastAction:
@@ -736,7 +843,7 @@ struct ShortcutsView: View {
     private func handle(_ command: TranscriberListCommand, focus: TranscriberKeyRouting.Focus, state: TableState) -> Bool {
         if TranscriberContextMenuCoordinator.isAnyOpen { return false }
         if command == .shortcut(MeetingsBottomEdge.askShortcut) {
-            controller.showMeetingChatIndex()
+            controller.showMeetingChatWindowIndex()
             return true
         }
         // The Settings page owns the Actions key.
@@ -815,7 +922,7 @@ struct ShortcutsView: View {
             sections.append(TranscriberActionSection(id: "shortcut", title: entry.title, actions: actions))
         }
         let config = appState.config
-        var screen = [MeetingsActivityActions.ask(scope: .meetings) { controller.showMeetingChatIndex() }]
+        var screen = [MeetingsActivityActions.ask(scope: .meetings) { controller.showMeetingChatWindowIndex() }]
             + optionActions(config: config, definitions: definitions)
         if let conflict = ShortcutAssignment.tableOrder.first(where: {
             ShortcutConflictLogic.note(for: $0, config: config, menu: menu) != nil
@@ -824,9 +931,9 @@ struct ShortcutsView: View {
                                        symbol: "exclamationmark.triangle") { showRow(conflict) })
         }
         screen.append(TranscriberAction(id: "reset-all", title: "Reset all to defaults", symbol: "arrow.counterclockwise.circle",
-                                   isEnabled: !resetDisabled, perform: resetAll))
+                                   isEnabled: !resetDisabled, perform: askResetAll))
         sections.append(TranscriberActionSection(id: "screen", title: "Shortcuts", actions: screen))
-        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return sections
     }
 
@@ -895,23 +1002,26 @@ struct ShortcutsView: View {
         startRecording(.dictation, activateToggle: true)
     }
 
-    /// Selects a global shortcut's row and scrolls to it. A search that hides the row is cleared
-    /// first, and the row stays selected through that edit.
+    /// Selects a global shortcut's row and scrolls to it. A search or a filter that hides the
+    /// row is cleared first, and the row stays selected through that edit.
     private func showRow(_ target: ShortcutAssignment) {
         let rowID = "global-\(target.rawValue)"
         let config = appState.config
         let entry = ShortcutsTableLogic.entries(config: config, menu: menu).first { $0.id == rowID }
         let words = search.split(whereSeparator: \.isWhitespace).map(String.init)
-        if let entry, !ShortcutsTableLogic.matches(entry, words: words, config: config) {
+        if let entry, !ShortcutsTableLogic.matches(entry, words: words, config: config)
+            || !ShortcutsTableLogic.filterMatches(entry, filter: filter, config: config) {
             heldSelection = rowID
             search = ""
+            filter = .all
         }
         list.selection = rowID
         list.scrollTarget = nil
         DispatchQueue.main.async { list.scrollTarget = rowID }
     }
 
-    private func startRecording(_ target: ShortcutAssignment, activateToggle: Bool = false) {
+    private func startRecording(_ target: ShortcutAssignment, activateToggle: Bool = false,
+                                turnOnAfterCommit: Bool = false) {
         guard pendingShortcut == nil else { return }
         stopRecording()
         // A capture started from Options may target a row a search hides or the page scrolled
@@ -925,7 +1035,7 @@ struct ShortcutsView: View {
             acquire: { [recorder] in controller.beginShortcutCapture(onCancel: { recorder.cancel() }) },
             release: { controller.endShortcutCapture() },
             clear: activateToggle ? nil : { clearShortcut(target) },
-            commit: { commitShortcut($0, for: target, activateToggle: activateToggle) }
+            commit: { commitShortcut($0, for: target, activateToggle: activateToggle, turnOnAfterCommit: turnOnAfterCommit) }
         )
         if let failure {
             setShortcutMessage(failure, for: target)
@@ -934,22 +1044,31 @@ struct ShortcutsView: View {
 
     /// The captured shortcut shows immediately as "Saving…" and blocks further captures and
     /// Reset until the verified setter finishes; errors stay beside the shortcut.
-    private func commitShortcut(_ config: HotkeyConfig, for target: ShortcutAssignment, activateToggle: Bool = false) {
-        let commit = PendingShortcut(target: target, config: config)
-        pendingShortcut = commit
+    private func commitShortcut(_ config: HotkeyConfig, for target: ShortcutAssignment, activateToggle: Bool = false,
+                                turnOnAfterCommit: Bool = false) {
+        guard let commit = controller.shortcutCommits.begin(target: target, config: config) else { return }
+        let store = controller.shortcutCommits
         Task { @MainActor in
-            defer { if pendingShortcut == commit { pendingShortcut = nil } }
-            do {
-                if activateToggle {
-                    try await controller.applySetting("dictation_activation", value: "toggle", dictationToggleShortcut: config)
-                } else {
-                    try await controller.applySetting(target.settingID, value: ShortcutAssignment.value(for: config))
+            await store.run(commit) {
+                do {
+                    if activateToggle {
+                        try await controller.applySetting("dictation_activation", value: "toggle", dictationToggleShortcut: config)
+                    } else {
+                        try await controller.applySetting(target.settingID, value: ShortcutAssignment.value(for: config))
+                    }
+                    if turnOnAfterCommit {
+                        // Add shortcut turns the shortcut on with its new key, through the same
+                        // permission check its switch makes, so a lost grant asks again here.
+                        setShortcutMessage(nil, for: target)
+                        setEnabled(target, true)
+                    } else {
+                        // A shortcut that is on shows the same fact as its conflict note; keep one.
+                        let isOn = appState.config[keyPath: target.enableKeyPath]
+                        setShortcutMessage(isOn ? nil : ShortcutHotkeyPolicy.commonGlobalShortcutWarning(for: config), for: target)
+                    }
+                } catch {
+                    setShortcutMessage(error.localizedDescription, for: target)
                 }
-                // A shortcut that is on shows the same fact as its conflict note; keep one.
-                let isOn = appState.config[keyPath: target.enableKeyPath]
-                setShortcutMessage(isOn ? nil : ShortcutHotkeyPolicy.commonGlobalShortcutWarning(for: config), for: target)
-            } catch {
-                setShortcutMessage(error.localizedDescription, for: target)
             }
         }
     }
@@ -969,13 +1088,27 @@ struct ShortcutsView: View {
         setEnabled(target, false)
     }
 
+    /// Add shortcut on an off global shortcut: a missing permission asks first, and only then
+    /// does the row record, turning the shortcut on with the key it saves.
+    private func addShortcut(_ target: ShortcutAssignment, definitions: [TranscriberSetting]) {
+        guard pendingShortcut == nil else { return }
+        guard !turnOnBlocked(target, definitions: definitions) else { return }
+        startRecording(target, turnOnAfterCommit: true)
+    }
+
+    /// Whether turning a shortcut on lacks a grant, asking for it or naming it in the alert
+    /// the page already shows, so turning on and Add shortcut share one check.
+    private func turnOnBlocked(_ target: ShortcutAssignment, definitions: [TranscriberSetting]) -> Bool {
+        guard let setting = definitions.first(where: { $0.id == target.enableSettingID }) else { return false }
+        let unavailable = setting.snapshot(config: appState.config, source: .manualUI).unavailable["on"]
+        guard unavailable != nil else { return false }
+        if let request = setting.requestPermission { request() } else { settingError = unavailable }
+        return true
+    }
+
     private func setEnabled(_ target: ShortcutAssignment, _ enabled: Bool) {
         guard appState.config[keyPath: target.enableKeyPath] != enabled else { return }
-        if enabled, let setting = presentationCatalog.definitions(for: controller).first(where: { $0.id == target.enableSettingID }),
-           setting.snapshot(config: appState.config, source: .manualUI).unavailable["on"] != nil {
-            if let request = setting.requestPermission { request() } else { settingError = setting.snapshot(config: appState.config, source: .manualUI).unavailable["on"] }
-            return
-        }
+        if enabled, turnOnBlocked(target, definitions: presentationCatalog.definitions(for: controller)) { return }
         Task { @MainActor in
             do { try await controller.applySetting(target.enableSettingID, value: enabled ? "on" : "off") }
             catch is CancellationError { return }
@@ -986,15 +1119,6 @@ struct ShortcutsView: View {
     private func displayedHotkey(for target: ShortcutAssignment) -> HotkeyConfig {
         if let pendingShortcut, pendingShortcut.target == target { return pendingShortcut.config }
         return appState.config[keyPath: target.keyPath]
-    }
-
-    private func recordingPrompt(for target: ShortcutAssignment) -> String {
-        switch target {
-        case .meetingRecording: "Press a key or modifier. Escape cancels, Delete clears."
-        case .quil: "Press one key or a two-key shortcut. Escape cancels, Delete clears."
-        case .dictation: "Press a modifier for Hold to talk, or a modifier and a key for Toggle. Escape cancels, Delete clears."
-        case .computerUse: "Press a modifier key. Escape cancels, Delete clears."
-        }
     }
 
     private func stopRecording() {
@@ -1095,20 +1219,14 @@ struct ShortcutsView: View {
     }
 
     private var resetDisabled: Bool {
-        let config = appState.config
-        return pendingShortcut != nil ||
-            config.dictationHotkey == .default
-                && config.dictationCombinationActivation == .pushToTalk
-                && config.computerUseHotkey == .computerUseDefault
-                && !config.enableComputerUseHotkey
-                && config.quilHotkey == .quilDefault
-                && !config.enableQuilMode
-                && config.meetingRecordingHotkey == .meetingRecordingDefault
-                && !config.enableMeetingRecordingHotkey
-                && config.hotkeyTriggerThresholdMS == HotkeyTriggerTiming.defaultThresholdMilliseconds
-                && config.computerUseHotkeyTriggerThresholdMS == HotkeyTriggerTiming.defaultThresholdMilliseconds
-                && config.quilHotkeyTriggerThresholdMS == HotkeyTriggerTiming.defaultThresholdMilliseconds
-                && config.meetingRecordingHotkeyTriggerThresholdMS == HotkeyTriggerTiming.defaultMeetingThresholdMilliseconds
+        ShortcutsTableLogic.isResetAllDisabled(config: appState.config, isPending: pendingShortcut != nil)
+    }
+
+    /// Reset all asks first, from the page bar, the Options row and Command-K alike, so one
+    /// press never drops every own key, delay and option at once.
+    private func askResetAll() {
+        guard !resetDisabled else { return }
+        confirmsResetAll = true
     }
 
     private func resetAll() {
@@ -1140,89 +1258,69 @@ struct ShortcutsRowDetail {
     }
 }
 
-/// One 36 point line of the table: the action name, the shortcut cell with its amber mark and
-/// the scope, with an optional gray or amber line under it.
-struct ShortcutsTableRow<Shortcut: View>: View {
+/// One two-line row of the table: the action title over its line of help at the leading edge,
+/// the keys and their buttons at the trailing edge, with an optional gray or amber line under it.
+struct ShortcutsTableRow<Trailing: View>: View {
 
     let title: String
-    let scope: String
-    var availability: String = ""
-    var availabilityKind: ShortcutAvailabilityKind = .off
-    var availabilityHelp: String? = nil
+    let help: String
+    /// The short word for a missing access, standing in the line of help in warning ink.
+    var blockedWord: String? = nil
+    /// The whole reason behind the blocked word, on the word as its help text.
+    var blockedHelp: String? = nil
     let isSelected: Bool
-    let note: String?
     let detail: ShortcutsRowDetail?
-    var rowAccessory: AnyView? = nil
     var reviewAccess: (() -> Void)? = nil
     var reviewAccessTitle: String? = nil
     var searchTerms: [String] = []
-    /// A narrow page: a shorter action column, and a scope column as wide as its word.
-    var narrow = false
-    /// The narrowest page: the scope under the action, and the reason always on its own line.
+    /// The narrowest page: the keys and buttons move under the text of the row.
     var compact = false
-    /// A compact page with little width left: closer key and availability columns.
-    var tight = false
     /// Draws the row as the pointer would leave it, for a picture. The app never sets it.
     var forceHover = false
     let onSelect: () -> Void
     let onActivate: () -> Void
-    let shortcut: () -> Shortcut
+    let trailing: () -> Trailing
     @State private var isHovering = false
 
-    init(title: String, scope: String, availability: String = "", availabilityKind: ShortcutAvailabilityKind = .off,
-         availabilityHelp: String? = nil, isSelected: Bool, note: String?, detail: ShortcutsRowDetail?,
-         rowAccessory: AnyView? = nil, reviewAccess: (() -> Void)? = nil, reviewAccessTitle: String? = nil,
-         searchTerms: [String] = [], narrow: Bool = false, compact: Bool = false, tight: Bool = false,
+    init(title: String, help: String, blockedWord: String? = nil, blockedHelp: String? = nil,
+         isSelected: Bool, detail: ShortcutsRowDetail?,
+         reviewAccess: (() -> Void)? = nil, reviewAccessTitle: String? = nil,
+         searchTerms: [String] = [], compact: Bool = false,
          forceHover: Bool = false, onSelect: @escaping () -> Void, onActivate: @escaping () -> Void,
-         @ViewBuilder shortcut: @escaping () -> Shortcut) {
+         @ViewBuilder trailing: @escaping () -> Trailing) {
         self.title = title
-        self.scope = scope
-        self.availability = availability
-        self.availabilityKind = availabilityKind
-        self.availabilityHelp = availabilityHelp
+        self.help = help
+        self.blockedWord = blockedWord
+        self.blockedHelp = blockedHelp
         self.isSelected = isSelected
-        self.note = note
         self.detail = detail
-        self.rowAccessory = rowAccessory
         self.reviewAccess = reviewAccess
         self.reviewAccessTitle = reviewAccessTitle
         self.searchTerms = searchTerms
-        self.narrow = narrow
         self.compact = compact
-        self.tight = tight
         self.forceHover = forceHover
         self.onSelect = onSelect
         self.onActivate = onActivate
-        self.shortcut = shortcut
-    }
-
-    /// The availability word's ink: the quiet list ink for Fixed and Off, primary for On, and
-    /// the warning ink only when access blocks the shortcut.
-    private var availabilityInk: Color {
-        switch availabilityKind {
-        case .fixed, .off: return TranscriberTheme.listAsh
-        case .on: return TranscriberTheme.textPrimary
-        case .blocked: return TranscriberTheme.warningText
-        }
+        self.trailing = trailing
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if compact {
-                columns(showsReason: !needsRoom)
-                if needsRoom { reasonLine }
-            } else if needsRoom {
-                // The reason stays in its column while it fits, else it takes a line of its own
-                // rather than being cut. Beside an open pane or a side list any page can be short.
-                ViewThatFits(in: .horizontal) {
-                    columns(showsReason: true)
-                    VStack(alignment: .leading, spacing: 0) {
-                        columns(showsReason: false)
-                        reasonLine
-                    }
+                // The narrowest page gives the text the whole width and sets the keys and
+                // buttons under it, so neither side is cut to a stem.
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    textBlock
+                    trailing()
                 }
+                .padding(.vertical, TranscriberTheme.spacing6)
             } else {
-                columns(showsReason: true)
+                HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
+                    textBlock
+                    Spacer(minLength: TranscriberTheme.spacing8)
+                    trailing()
+                }
+                .padding(.vertical, TranscriberTheme.spacing4)
             }
             if let detail {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
@@ -1254,6 +1352,7 @@ struct ShortcutsTableRow<Shortcut: View>: View {
             }
         }
         .padding(.horizontal, ShortcutsViewMetrics.rowHorizontalInset)
+        .frame(minHeight: rem(ShortcutsTableMetrics.rowHeight))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovering || forceHover, radius: rem(7)))
         .contentShape(Rectangle())
@@ -1274,23 +1373,51 @@ struct ShortcutsTableRow<Shortcut: View>: View {
         }
     }
 
-    /// Whether the end of the row holds more than a word and a switch.
-    private var needsRoom: Bool { availabilityKind == .blocked || reviewAccess != nil }
-
-    private var reasonLine: some View {
-        HStack(spacing: TranscriberTheme.spacing8) { reason }
-            .padding(.bottom, TranscriberTheme.spacing8)
+    /// The title over its line of help. A long title and a long help line wrap whole rather
+    /// than ending in a stem, and a blocked shortcut names its missing access on the same
+    /// line with the button that opens it.
+    private var textBlock: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+            TranscriberSearchHighlight(title, terms: searchTerms)
+                .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .lineLimit(2)
+                .truncationMode(.tail)
+                .fixedSize(horizontal: false, vertical: true)
+                .help(title)
+            // The blocked word and its button share the help line while they fit beside it,
+            // and take a line of their own when the page is too narrow for all three.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    helpText
+                    blockedText
+                }
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                    helpText
+                    HStack(spacing: TranscriberTheme.spacing8) { blockedText }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// The blocked word and its Review access button, in the column or on the line under the row.
+    private var helpText: some View {
+        Text(help)
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textTertiary)
+            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The blocked word with its Review access button, as the second part of the help line.
     @ViewBuilder
-    private var reason: some View {
-        if !availability.isEmpty {
-            Text(availability)
+    private var blockedText: some View {
+        if let blockedWord {
+            Text(blockedWord)
                 .font(TranscriberTheme.caption())
-                .foregroundStyle(availabilityInk)
+                .foregroundStyle(TranscriberTheme.warningText)
                 .lineLimit(1)
-                .help(availabilityHelp ?? availability)
+                .help(blockedHelp ?? blockedWord)
         }
         if let reviewAccess {
             TranscriberSettingControl.InlineRecoveryAction(
@@ -1298,104 +1425,27 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                 help: "Review access opens the missing permission for this shortcut", action: reviewAccess)
         }
     }
-
-    private func columns(showsReason: Bool) -> some View {
-        HStack(spacing: rem(ShortcutsTableMetrics.columnGap)) {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                TranscriberSearchHighlight(title, terms: searchTerms)
-                    .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    // The narrow form wraps the action to two lines rather than cutting it to a stem.
-                    .lineLimit(tight ? 3 : narrow ? 2 : 1)
-                    .truncationMode(.tail)
-                    .fixedSize(horizontal: false, vertical: narrow)
-                    .help(title)
-                if compact { scopeText }
-            }
-            .padding(.vertical, compact ? TranscriberTheme.spacing6 : 0)
-            .modifier(ShortcutsActionColumn(narrow: narrow, compact: compact))
-            HStack(spacing: TranscriberTheme.spacing8) {
-                shortcut()
-                if let note {
-                    // The sentence stands under the row, so the column holds the mark alone.
-                    TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state, label: "Conflict: \(note)")
-                        .foregroundStyle(TranscriberTheme.warningText)
-                        .help(note)
-                }
-            }
-            .modifier(ShortcutsKeyColumn(tight: tight))
-            if !compact {
-                scopeText
-                    .frame(width: narrow ? nil : rem(ShortcutsTableMetrics.scopeWidth), alignment: .leading)
-            }
-            HStack(spacing: TranscriberTheme.spacing8) {
-                if showsReason { reason }
-                if let rowAccessory { rowAccessory }
-            }
-            .modifier(ShortcutsAvailabilityColumn(compact: compact, tight: tight))
-        }
-        .frame(minHeight: rem(ShortcutsTableMetrics.rowHeight))
-    }
-
-    private var scopeText: some View {
-        Text(scope)
-            .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.listAsh)
-            .lineLimit(1)
-    }
-}
-
-/// The width of the action column: fixed beside a scope column, the free room on a compact page.
-private struct ShortcutsActionColumn: ViewModifier {
-    let narrow: Bool
-    let compact: Bool
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if compact {
-            content.frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            content.frame(width: narrow ? rem(ShortcutsTableMetrics.narrowActionWidth) : rem(ShortcutsTableMetrics.actionWidth),
-                          alignment: .leading)
-        }
-    }
-}
-
-/// The key column: room for a cap with its caret, or closed up to that on the narrowest page.
-private struct ShortcutsKeyColumn: ViewModifier {
-    let tight: Bool
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if tight {
-            content.frame(width: rem(ShortcutsTableMetrics.tightShortcutWidth), alignment: .leading)
-        } else {
-            content.frame(width: rem(ShortcutsTableMetrics.shortcutWidth), alignment: .leading)
-        }
-    }
-}
-
-/// The end column. A compact page gives it a fixed width, so the key caps stay in one column.
-private struct ShortcutsAvailabilityColumn: ViewModifier {
-    let compact: Bool
-    let tight: Bool
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if compact {
-            content.frame(width: rem(tight ? ShortcutsTableMetrics.tightAvailabilityWidth
-                                           : ShortcutsTableMetrics.compactAvailabilityWidth),
-                          alignment: .trailing)
-        } else {
-            content.frame(maxWidth: .infinity, alignment: .trailing)
-        }
-    }
 }
 
 // MARK: - 2c. RECORDER CELL
-/// The key-cap recorder of a global shortcut, Raycast's hotkey field: one cap at rest, a
-/// bordered field with a coral dot and the held modifiers while recording, a spinner while the
-/// new keys save. A shortcut that is off keeps its keys in full ink: the word and the switch say Off.
+/// The key caps of one shortcut in straight columns, right aligned in the keys width so the
+/// same modifier stands under itself on every row. A long key name sizes its cap to its glyph.
+struct ShortcutKeyCaps: View {
+    let parts: [String]
+
+    var body: some View {
+        HStack(spacing: TranscriberTheme.spacing4) {
+            ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
+                TranscriberKeyCap(glyph: part, fixedWidth: part.count == 1 ? ShortcutsTableMetrics.keyCapWidth : nil)
+            }
+        }
+        .frame(width: rem(ShortcutsTableMetrics.keysWidth), alignment: .trailing)
+    }
+}
+
+/// The keys of a global shortcut and the field it records into: caps at rest that open the
+/// recording, a bordered field with a caret and the held modifiers while it listens, and a
+/// spinner while the new keys save.
 struct ShortcutRecorderCell: View {
     enum CellState: Equatable {
         case idle
@@ -1403,85 +1453,108 @@ struct ShortcutRecorderCell: View {
         case saving
     }
 
-    let capText: String
+    let parts: [String]
     let state: CellState
     let isEnabled: Bool
     let accessibilityName: String
+    /// True only for a live recording, whose caret blinks. A preview holds its caret still.
+    var isLiveRecording = false
     let onPress: () -> Void
-    @State private var isHovering = false
+    var onCancel: () -> Void = {}
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var caretVisible = true
 
-    init(capText: String, state: CellState, isEnabled: Bool, accessibilityName: String, onPress: @escaping () -> Void) {
-        self.capText = capText
+    init(parts: [String], state: CellState, isEnabled: Bool, accessibilityName: String,
+         isLiveRecording: Bool = false, onPress: @escaping () -> Void, onCancel: @escaping () -> Void = {}) {
+        self.parts = parts
         self.state = state
         self.isEnabled = isEnabled
         self.accessibilityName = accessibilityName
+        self.isLiveRecording = isLiveRecording
         self.onPress = onPress
+        self.onCancel = onCancel
     }
 
     var body: some View {
-        Button(action: onPress) {
-            label
-                .frame(height: rem(ShortcutsTableMetrics.recorderHeight))
-                .contentShape(Rectangle())
+        Group {
+            switch state {
+            case .idle:
+                Button(action: onPress) {
+                    ShortcutKeyCaps(parts: parts)
+                        .frame(height: rem(ShortcutsTableMetrics.recorderHeight))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(ShortcutRecorderButtonStyle())
+                .help("Click or press Return to record a new shortcut")
+                .accessibilityLabel(accessibilityName)
+                .accessibilityValue(accessibilityValue)
+                .accessibilityHint("Records a new shortcut")
+            case .recording(let held):
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    captureField(held: held)
+                    cancelButton
+                }
+            case .saving:
+                // The old keys leave while the new ones save, so the word stands whole here.
+                HStack(spacing: TranscriberTheme.spacing6) {
+                    ProgressView().transcriberSpinner()
+                    Text("Saving…")
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                }
+                .accessibilityLabel(accessibilityName)
+                .accessibilityValue(accessibilityValue)
+            }
         }
-        .buttonStyle(ShortcutRecorderButtonStyle())
-        .onHover { isHovering = $0 }
-        .help(state == .idle ? "Click or press Return to record a new shortcut" : "Escape cancels, Delete clears")
-        .accessibilityLabel(accessibilityName)
-        .accessibilityValue(accessibilityValue)
-        .accessibilityHint("Records a new shortcut")
+        .onAppear {
+            guard isLiveRecording, !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 0.55).repeatForever(autoreverses: true)) { caretVisible = false }
+        }
     }
 
-    @ViewBuilder
-    private var label: some View {
-        switch state {
-        case .idle:
-            HStack(spacing: TranscriberTheme.spacing8) {
-                TranscriberKeyCap(glyph: capText)
-                    .padding(ShortcutsViewMetrics.keyCapInset)
-                    .background {
-                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                            .fill(isHovering ? TranscriberTheme.backgroundHover : Color.clear)
-                    }
-                // The caret marks the four keys that can be changed.
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+    /// The field a recording waits in: a caret before its prompt until a modifier is held,
+    /// then a cap for each held modifier in the room the prompt leaves.
+    private func captureField(held: NSEvent.ModifierFlags) -> some View {
+        HStack(spacing: TranscriberTheme.spacing4) {
+            if Self.showsRecordingPrompt(held: held) {
+                Rectangle()
+                    .fill(TranscriberTheme.textPrimary)
+                    .frame(width: rem(1), height: rem(14))
+                    .opacity(Self.caretOpacity(isLive: isLiveRecording, reduceMotion: reduceMotion, visible: caretVisible))
                     .accessibilityHidden(true)
-            }
-            // The hover plate reaches out, so the cap starts on the line of the fixed caps.
-            .padding(.leading, -ShortcutsViewMetrics.keyCapInset)
-        case .recording(let held):
-            HStack(spacing: TranscriberTheme.spacing6) {
-                if Self.showsRecordingPrompt(held: held) {
-                    Circle()
-                        .fill(TranscriberTheme.recording)
-                        .frame(width: rem(ShortcutsViewMetrics.recordingDotSize),
-                               height: rem(ShortcutsViewMetrics.recordingDotSize))
-                    Text("Press keys…")
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                } else {
-                    ForEach(Self.heldCaps(held), id: \.self) { glyph in
-                        TranscriberKeyCap(glyph: glyph)
-                    }
-                }
-            }
-            .fixedSize()
-            .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(height: rem(ShortcutsTableMetrics.recorderHeight))
-            .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-            .overlay {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.textSecondary, lineWidth: 1)
-            }
-        case .saving:
-            // The old keys leave while the new ones save, so the word stands whole in the column.
-            HStack(spacing: TranscriberTheme.spacing6) {
-                ProgressView().transcriberSpinner()
-                Text("Saving…")
+                Text("Press new keys…")
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
+            } else {
+                ForEach(Self.heldCaps(held), id: \.self) { glyph in
+                    TranscriberKeyCap(glyph: glyph)
+                }
             }
         }
+        .padding(.horizontal, TranscriberTheme.spacing8)
+        .frame(width: rem(ShortcutsTableMetrics.captureWidth), height: rem(ShortcutsTableMetrics.recorderHeight), alignment: .leading)
+        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+        .overlay {
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.textSecondary, lineWidth: 1)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Press new keys")
+        .accessibilityValue(Self.glyphs(held).joined(separator: " "))
+    }
+
+    private var cancelButton: some View {
+        Button(action: onCancel) {
+            HStack(spacing: TranscriberTheme.spacing4) {
+                Text("Cancel")
+                    .font(TranscriberControlSize.regular.font())
+                TranscriberKeyCap(glyph: "esc")
+            }
+            .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
+        }
+        .buttonStyle(.transcriber(.secondary, size: .regular))
+        .help("Escape cancels and keeps the current keys")
+        .accessibilityLabel("Cancel recording")
+        .accessibilityIdentifier("shortcuts.recording.cancel")
     }
 
     /// The prompt shows until a modifier is held, then the caps take its room.
@@ -1490,7 +1563,7 @@ struct ShortcutRecorderCell: View {
     }
 
     /// What the recording field draws: a cap for each held modifier, and one cap for four or
-    /// five of them, which would not fit the column side by side.
+    /// five of them, which would not fit the field side by side.
     static func heldCaps(_ flags: NSEvent.ModifierFlags) -> [String] {
         let all = glyphs(flags)
         guard all.count > 3 else { return all }
@@ -1508,9 +1581,15 @@ struct ShortcutRecorderCell: View {
         return glyphs
     }
 
+    /// A live recording caret blinks, and Reduce Motion holds it still, as a preview does.
+    static func caretOpacity(isLive: Bool, reduceMotion: Bool, visible: Bool) -> Double {
+        guard isLive, !reduceMotion else { return 1 }
+        return visible ? 1 : 0
+    }
+
     private var accessibilityValue: String {
         switch state {
-        case .idle: isEnabled ? capText : "\(capText), off"
+        case .idle: isEnabled ? parts.joined() : "\(parts.joined()), off"
         case .recording(let held): (["Recording"] + Self.glyphs(held)).joined(separator: ", ")
         case .saving: "Saving"
         }
@@ -1530,10 +1609,12 @@ enum ShortcutsMenuSource {
     }
 }
 
-/// A state the screenshot reference draws the page in: a search, a selection, a row under the
-/// pointer and a row shown recording with some modifiers held, or saving its new keys. The app always starts with none.
+/// A state the screenshot reference draws the page in: a search, a filter, a selection, a row
+/// under the pointer and a row shown recording with some modifiers held, or saving its new
+/// keys. The app always starts with none.
 struct ShortcutsRenderPreview: Equatable {
     var query = ""
+    var filter: ShortcutsFilter = .all
     var selection: String?
     var hover: String?
     var recording: ShortcutAssignment?
@@ -1625,9 +1706,7 @@ private struct ActivationDelayField: View {
 private enum ShortcutsViewMetrics {
     static let delayFieldSize: CGFloat = 12
     static let delayFieldWidth: CGFloat = 56
-    static let recordingDotSize: CGFloat = 7
 
     static var optionRowSpacing: CGFloat { rem(10) }
     static var rowHorizontalInset: CGFloat { rem(10) }
-    static var keyCapInset: CGFloat { rem(2) }
 }

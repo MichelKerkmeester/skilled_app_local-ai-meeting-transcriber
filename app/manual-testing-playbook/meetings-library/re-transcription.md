@@ -20,7 +20,7 @@ Needs: recording, model-download
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- **Save meeting recording** in **Settings** under **Meetings** is set to **Always**. The default is **Never**, and a new transcription needs the saved audio. Note your value first.
+- **Keep meeting audio** in **Settings** under **Meetings** is set to **Always**. The default is **Never**, and a new transcription needs the saved audio. Note your value first.
 - A fixture recording of the fixture script exists in **Meetings**, it is completed and it kept its audio. Record the fixture script through the app after the setting above if the library has none.
 - A meeting transcription model is downloaded in **Models**.
 - The fixture recording is a two-channel WAV, as a recording made with the default **WAV (lossless)** format is. An older one-channel recording takes the mixed path and still passes the product name check.
@@ -73,7 +73,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no meeting transcription model is downloaded.
-- Undo: click **Dismiss** on the strip, remove the `vel more` entry from **Dictionary** if you added it, then delete the fixture recording with **Delete meeting…** in the Command-K panel and set **Save meeting recording** back to your value.
+- Undo: click **Dismiss** on the strip, remove the `vel more` entry from **Dictionary** if you added it, then delete the fixture recording with **Delete meeting…** in the Command-K panel and set **Keep meeting audio** back to your value.
 
 ---
 

@@ -217,6 +217,11 @@ struct TranscriberUnderlineTabs<Option: Hashable>: View {
     @Binding var selection: Option
     let accessibilityLabel: String
     let title: (Option) -> String
+    /// A small plate after the title, such as the count of the Sources tab. Nil draws none.
+    var badge: (Option) -> String? = { _ in nil }
+    /// What VoiceOver reads for a tab when it differs from the drawn title, such as whether a
+    /// terminal tab's shell is running. Nil reads the title.
+    var accessibilityTitle: ((Option) -> String)? = nil
     var shortcut: (Option) -> TranscriberShortcut? = { _ in nil }
     /// A narrow row leaves the key caps out. The tooltip still names each key.
     var showsKeyCaps = true
@@ -225,6 +230,9 @@ struct TranscriberUnderlineTabs<Option: Hashable>: View {
     var scrolls = false
     /// Off where a block around the tabs draws the rule itself, across its whole width.
     var drawsRule = true
+    /// The height in unzoomed points of a bar the tabs stand in. The labels then sit on its middle
+    /// line, the underline lies at its foot and the bar draws the rule.
+    var barHeight: CGFloat? = nil
     @FocusState private var isRowFocused: Bool
     @FocusState private var focusedTab: Option?
 
@@ -242,7 +250,7 @@ struct TranscriberUnderlineTabs<Option: Hashable>: View {
         .frame(minHeight: rem(TranscriberUnderlineTabMetrics.height), alignment: .bottom)
         // The rule stays across the whole place while the tabs scroll over it.
         .background(alignment: .bottom) {
-            if drawsRule {
+            if drawsRule && barHeight == nil {
                 Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline).allowsHitTesting(false)
             }
         }
@@ -262,11 +270,14 @@ struct TranscriberUnderlineTabs<Option: Hashable>: View {
             ForEach(options, id: \.self) { option in
                 TranscriberUnderlineTab(
                     name: title(option),
+                    badge: badge(option),
+                    accessibilityName: accessibilityTitle?(option),
                     shortcut: shortcut(option),
                     showsKeyCap: showsKeyCaps,
                     isSelected: selection == option,
                     showsFocus: TranscriberUnderlineTabsLogic.showsFocus(
-                        option, focusedTab: focusedTab, rowFocused: isRowFocused, selection: selection)
+                        option, focusedTab: focusedTab, rowFocused: isRowFocused, selection: selection),
+                    barHeight: barHeight
                 ) {
                     open(option)
                 }
@@ -301,10 +312,15 @@ enum TranscriberUnderlineTabMetrics {
 
 struct TranscriberUnderlineTab: View {
     let name: String
+    /// A small bordered plate after the name, such as a source count. Nil draws none.
+    var badge: String? = nil
+    /// What VoiceOver reads when it differs from the drawn name. Nil reads the name.
+    var accessibilityName: String? = nil
     let shortcut: TranscriberShortcut?
     var showsKeyCap = true
     let isSelected: Bool
     let showsFocus: Bool
+    var barHeight: CGFloat? = nil
     let action: () -> Void
     @State private var isHovering = false
     @Environment(\.transcriberLooksEnabled) private var isEnabled
@@ -312,6 +328,11 @@ struct TranscriberUnderlineTab: View {
     private var ink: Color {
         guard isEnabled else { return TranscriberTheme.textTertiary }
         return isSelected || isHovering ? TranscriberTheme.textPrimary : TranscriberTheme.listAsh
+    }
+
+    private var spokenName: String {
+        guard let badge, !badge.isEmpty else { return name }
+        return "\(name), \(badge)"
     }
 
     var body: some View {
@@ -323,12 +344,26 @@ struct TranscriberUnderlineTab: View {
                     // One weight in both states, so selecting a tab never shifts its neighbours.
                     .font(TranscriberTheme.font(size: TranscriberUnderlineTabMetrics.labelSize, weight: .medium))
                     .foregroundStyle(ink)
+                if let badge, !badge.isEmpty {
+                    Text(badge)
+                        .font(TranscriberTheme.metadata())
+                        .monospacedDigit()
+                        .foregroundStyle(ink)
+                        .lineLimit(1)
+                        .padding(.horizontal, TranscriberTheme.spacing4)
+                        .padding(.vertical, TranscriberTheme.spacing2)
+                        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny))
+                        .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny)
+                            .stroke(TranscriberTheme.surfaceBorder, lineWidth: 1).allowsHitTesting(false))
+                        .accessibilityHidden(true)
+                }
                 if showsKeyCap, let shortcut {
                     TranscriberShortcutHint(shortcut: shortcut)
                         .opacity(isEnabled ? (isSelected ? 1 : 0.7) : TranscriberTheme.disabledGraphic)
                 }
             }
-            .padding(.bottom, TranscriberUnderlineTabViewMetrics.labelBottomInset)
+            .padding(.bottom, barHeight == nil ? TranscriberUnderlineTabViewMetrics.labelBottomInset : 0)
+            .frame(height: barHeight.map { rem($0) })
             .overlay(alignment: .bottom) {
                 Rectangle()
                     .fill(isSelected ? TranscriberTheme.accent : Color.clear)
@@ -340,8 +375,8 @@ struct TranscriberUnderlineTab: View {
         }
         .buttonStyle(TranscriberUnderlineTabButtonStyle(showsFocus: showsFocus))
         .onHover { isHovering = $0 }
-        .help(shortcut.map { "\(name) (\($0.label))" } ?? name)
-        .accessibilityLabel(name)
+        .help(shortcut.map { "\(name) (\($0.label))" } ?? spokenName)
+        .accessibilityLabel(accessibilityName ?? spokenName)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }

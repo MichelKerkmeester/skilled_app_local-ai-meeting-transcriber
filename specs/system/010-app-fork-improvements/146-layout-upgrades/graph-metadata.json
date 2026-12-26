@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [
+    "system/010-app-fork-improvements/146-layout-upgrades/001-shared-page-parts",
+    "system/010-app-fork-improvements/146-layout-upgrades/002-meetings-day-timeline",
+    "system/010-app-fork-improvements/146-layout-upgrades/003-meetings-timeline-view",
+    "system/010-app-fork-improvements/146-layout-upgrades/004-meeting-notes-outline",
+    "system/010-app-fork-improvements/146-layout-upgrades/005-meeting-transcript-player",
+    "system/010-app-fork-improvements/146-layout-upgrades/006-calendar-day-view",
+    "system/010-app-fork-improvements/146-layout-upgrades/007-calendar-week-and-month",
+    "system/010-app-fork-improvements/146-layout-upgrades/008-folders-in-one-list",
+    "system/010-app-fork-improvements/146-layout-upgrades/009-folders-drag-target",
+    "system/010-app-fork-improvements/146-layout-upgrades/010-search-panel",
+    "system/010-app-fork-improvements/146-layout-upgrades/011-people-table-and-panel",
+    "system/010-app-fork-improvements/146-layout-upgrades/012-people-personal-details",
+    "system/010-app-fork-improvements/146-layout-upgrades/013-dictionary-words",
+    "system/010-app-fork-improvements/146-layout-upgrades/014-dictionary-review",
+    "system/010-app-fork-improvements/146-layout-upgrades/015-templates-block-editor",
+    "system/010-app-fork-improvements/146-layout-upgrades/016-templates-resizable-panels",
+    "system/010-app-fork-improvements/146-layout-upgrades/017-dictations-feed",
+    "system/010-app-fork-improvements/146-layout-upgrades/018-insights-story-and-ranking",
+    "system/010-app-fork-improvements/146-layout-upgrades/019-insights-fluid-layout",
+    "system/010-app-fork-improvements/146-layout-upgrades/020-chat-page",
+    "system/010-app-fork-improvements/146-layout-upgrades/021-chat-beside-a-meeting",
+    "system/010-app-fork-improvements/146-layout-upgrades/022-terminal-meeting-files",
+    "system/010-app-fork-improvements/146-layout-upgrades/023-settings-grouped-cards",
+    "system/010-app-fork-improvements/146-layout-upgrades/024-models-jobs",
+    "system/010-app-fork-improvements/146-layout-upgrades/025-models-compare",
+    "system/010-app-fork-improvements/146-layout-upgrades/026-shortcuts-in-row",
+    "system/010-app-fork-improvements/146-layout-upgrades/027-first-start-checklist",
+    "system/010-app-fork-improvements/146-layout-upgrades/028-first-start-voice-test",
+    "system/010-app-fork-improvements/146-layout-upgrades/029-floating-recorder",
+    "system/010-app-fork-improvements/146-layout-upgrades/030-meetings-desk-and-cards",
+    "system/010-app-fork-improvements/146-layout-upgrades/031-audio-cleanup-and-automatic-summary",
+    "system/010-app-fork-improvements/146-layout-upgrades/032-token-system",
+    "system/010-app-fork-improvements/146-layout-upgrades/033-component-pages",
+    "system/010-app-fork-improvements/146-layout-upgrades/034-designer-quick-steps",
+    "system/010-app-fork-improvements/146-layout-upgrades/035-design-panel"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "layout upgrades",
+      "approved page layouts",
+      "build the new layouts",
+      "layout upgrades goal"
+    ],
+    "key_topics": [
+      "layout",
+      "upgrades",
+      "approved",
+      "page",
+      "layouts",
+      "new",
+      "goal",
+      "operator",
+      "wrote",
+      "start",
+      "phases",
+      "multiple"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "scripts/verify.sh",
+      "mockups/pages-5.js",
+      "app/design-system/README.md",
+      "mockups/drawings.json"
+    ],
+    "entities": [],
+    "causal_summary": "The operator wrote on 2026-12-26: \"Start creating phases or multiple phases per request design upgrade\"",
+    "created_at": "2026-12-26T06:51:50Z",
+    "last_save_at": "2026-12-26T21:36:43.887Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:5b502c8f0b2d1ce01ddda4d37b51f55c16568e4bc1900c6c4d87b508000a8548",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b003fd8235c2c420646f93ee1d0c2be78853f35889d2f42e7cc2c9f93d95019c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

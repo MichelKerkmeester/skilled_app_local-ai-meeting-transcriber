@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Skilled Transcriber records the meeting microphone on its own capture graph and follows the input route while the meeting runs.
 
-The "Microphone" row in the Meetings settings pane chooses the input. "Automatic" follows the system default input.
+The "Microphone" row in the "During a meeting" section of the Meetings settings pane chooses the input. "Automatic" follows the system default input.
 
 ---
 
@@ -37,8 +37,8 @@ When the system default input moves during a live recording, the recorder prepar
 |---|---|---|
 | `native/sources/native-app/meeting-mic-recording.swift` | Shared | line 50: MeetingMicRecording declares the recorder contract the session uses |
 | `native/sources/native-app/meeting-mic-recording.swift` | Shared | line 209: RouteAwareMeetingMicRecorder builds the graph for the chosen input and swaps it on route changes |
-| `native/sources/native-app/controller.swift` | Handler | line 10581: installMeetingCapture creates the recorder and assigns the meeting input route |
-| `native/sources/native-app/settings-view.swift` | Handler | Renders the "Microphone" row in the Meetings settings pane with its "Automatic" choice |
+| `native/sources/native-app/controller.swift` | Handler | line 10941: installMeetingCapture creates the recorder and assigns the meeting input route |
+| `native/sources/native-app/settings-view.swift` | Handler | Renders the "Microphone" row in the "During a meeting" section of the Meetings settings pane with its "Automatic" choice |
 
 ### Validation And Tests
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "notch indicator"
   - "activity around the camera notch"
   - "recording indicator style notch"
-version: 1.1.0.0
+version: 1.2.0.0
 ---
 
 # Notch recording indicator
@@ -33,11 +33,11 @@ The live instruction panel draws through `NotchLiveInstructionView` with `NotchI
 
 ### Recording island
 
-While a meeting records, the notch draws the recording island through `RecordingIslandView`. Close, the running recorded time, nine solid waveform bars, pause and stop sit in fixed slots with one 12 point gap between what each of them draws and the same at each end, so the label never crowds the close button and the pill never changes width while the level moves. The bars read the meeting level on the full indicator scale, never fall below a 3 point minimum and ripple out from the centre, so a quiet room still reads as live instead of as a dotted line, and Reduce Motion holds them as a standing shape. Paused holds the bar slot as one flat line and shows Paused in amber with the standing recorded-time clock beside it. The label is one line, so the floating capsule keeps air above and below it. A notice, such as a dictation that could not be pasted, replaces the label. `labelWidth(notice:floating:)` widens the pill to the left until the sentence reads in full, up to 400 points, so the waveform, pause and stop keep their place and an open panel below does not move. Beside a camera housing the notice also gets a second line that names the meeting. The classic pill grows with its notice through `meetingFeedbackSize`. A dragged one returns to its place afterwards, even beside a screen edge. Beside a camera housing the left wing carries close, the label and the waveform while pause and stop stay inside the 78 point right clearance. Without a housing the island floats as one capsule 3 points below the screen edge, inside the menu bar height.
+While a meeting records in the Wings style, the notch draws the recording island through `RecordingIslandView`. In the Line style, the standard, the meeting instead shows the recorder line under the notch and the island does not draw. Close, the running recorded time, nine solid waveform bars, pause and stop sit in fixed slots with one 12 point gap between what each of them draws and the same at each end, so the label never crowds the close button and the pill never changes width while the level moves. The bars read the meeting level on the full indicator scale, never fall below a 3 point minimum and ripple out from the centre, so a quiet room still reads as live instead of as a dotted line, and Reduce Motion holds them as a standing shape. Paused holds the bar slot as one flat line and shows Paused in amber with the standing recorded-time clock beside it. The label is one line, so the floating capsule keeps air above and below it. A notice, such as a dictation that could not be pasted, replaces the label. `labelWidth(notice:floating:)` widens the pill to the left until the sentence reads in full, up to 400 points, so the waveform, pause and stop keep their place and an open panel below does not move. Beside a camera housing the notice also gets a second line that names the meeting. In the Line style a notice stands in the recorder at its fixed size instead. A dragged one returns to its place afterwards, even beside a screen edge. Beside a camera housing the left wing carries close, the label and the waveform while pause and stop stay inside the 78 point right clearance. Without a housing the island floats as one capsule 3 points below the screen edge, inside the menu bar height.
 
 ### Settings and transcript
 
-Settings lists "Recording indicator style" and writes the `notch` case of `RecordingIndicatorStyle`, which sets `indicatorAnchor` to notch and calls `refreshIndicatorVisibility`. `refreshNotchFeedbackPlacement` in the floating controller hands a message back to the floating pill when the current display loses its housing. When the meeting transcript is enabled during a recording, hovering the notch opens the transcript and leaving it closes the transcript after a short delay.
+Settings lists "Recording indicator style" and writes the `notch` case of `RecordingIndicatorStyle`, which sets `indicatorAnchor` to notch and calls `refreshIndicatorVisibility`. While that style is chosen, Settings also lists the Notch style, Line or Wings, and writes `notchMeetingStyle`. `refreshNotchFeedbackPlacement` in the floating controller hands a message back to the floating pill when the current display loses its housing. When the meeting transcript is enabled during a recording, hovering the notch opens the transcript and leaving it closes the transcript after a short delay.
 
 ---
 
@@ -56,7 +56,7 @@ Settings lists "Recording indicator style" and writes the `notch` case of `Recor
 
 | File | Type | Role |
 |---|---|---|
-| `native/tests/transcriber-tests/notch-indicator-tests.swift` | Automated test | Checks geometry resolution, the recording island wings, floating capsule, notice width and bar frames, the classic notice pill, notch notices and pointer behavior for `NotchIndicatorController` |
+| `native/tests/transcriber-tests/notch-indicator-tests.swift` | Automated test | Checks geometry resolution, the recording island wings, floating capsule, notice width and bar frames, the notch meeting styles, notch notices and pointer behavior for `NotchIndicatorController` |
 
 ---
 

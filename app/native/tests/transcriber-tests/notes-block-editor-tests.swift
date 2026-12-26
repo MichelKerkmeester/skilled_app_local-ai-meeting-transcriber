@@ -1551,9 +1551,9 @@ struct NotesBlockEditorTests {
         func titles(_ mode: MeetingDocumentMode, hasTemplateChange: Bool = false) -> [String] {
             MeetingTabAction.actions(for: mode).map { $0.title(hasTemplateChange: hasTemplateChange) }
         }
-        #expect(titles(.notes) == ["Template", "Regenerate summary", "Export"])
-        #expect(titles(.notes, hasTemplateChange: true) == ["Template", "Apply template", "Export"])
-        #expect(titles(.transcript) == ["Add to notes", "Export"])
+        #expect(titles(.notes) == ["Template", "Export"])
+        #expect(titles(.notes, hasTemplateChange: true) == ["Template", "Export"])
+        #expect(titles(.transcript) == ["Template", "Export"])
         #expect(NotesEditorMetrics.pageActionsRowHeight == 48)
         #expect(NotesEditorMetrics.pageActionHeight == 28)
         #expect(NotesEditorMetrics.actionFooterHeight == 38)
@@ -1566,8 +1566,8 @@ struct NotesBlockEditorTests {
             .appendingPathComponent("sources/native-app/meeting-detail-view.swift"), encoding: .utf8)
         // The row draws the page actions on one line, or on two in a column too tight for one,
         // and no other view draws them. The one builder takes them from the enum.
-        #expect(source.components(separatedBy: "TranscriberPageActions(").count == 4)
-        #expect(source.components(separatedBy: "TranscriberPageAction(").count == 2)
+        #expect(source.components(separatedBy: "TranscriberPageActions(").count == 5)
+        #expect(source.components(separatedBy: "TranscriberPageAction(").count == 4)
         #expect(source.contains("return MeetingTabAction.actions(for: mode, offersAddNotes: offersAddNotes).map { action in"))
     }
 

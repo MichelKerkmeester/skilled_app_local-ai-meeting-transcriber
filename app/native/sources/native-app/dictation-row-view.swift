@@ -36,11 +36,36 @@ enum DictationDetailLogic {
 /// A dictation in full, and the steps of its computer-use run when it has one.
 struct DictationDetailView: View {
     let record: DictationRecord
+    /// The kept sound, when the host page has one to play from here.
+    var soundURL: URL? = nil
+    var soundPlayer: DictationAudioPlayer? = nil
+    var onSoundMissing: (() -> Void)? = nil
 
     private var isQuill: Bool { record.source == "quil" }
+    private var isPlaying: Bool { soundPlayer?.playingID == record.id }
 
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+            if soundURL != nil, let soundPlayer {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    Button {
+                        Task {
+                            let outcome = await soundPlayer.toggle(
+                                dictationID: record.id, url: soundURL, durationSeconds: record.durationSeconds)
+                            if outcome == .missing { onSoundMissing?() }
+                        }
+                    } label: {
+                        TranscriberButtonLabel(isPlaying ? "Stop" : "Play",
+                                               leading: isPlaying ? .stop : .play)
+                    }
+                    .buttonStyle(.transcriber(.secondary, size: .regular))
+                    .accessibilityLabel(isPlaying ? "Stop sound" : "Play sound")
+                    Text(DictationFeedLogic.lengthLabel(seconds: record.durationSeconds))
+                        .font(TranscriberTheme.metadata())
+                        .monospacedDigit()
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                }
+            }
             Text(record.rawText)
                 .font(TranscriberTheme.reading())
                 .foregroundStyle(TranscriberTheme.textPrimary)

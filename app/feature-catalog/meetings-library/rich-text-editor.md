@@ -36,12 +36,12 @@ The Action items heading carries the count of done tasks, a meter and the **By o
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/notes-block-editor.swift` | Handler | line 2940: NotesBlockEditor is the single TextKit 2 notes block editor with its toolbar, selection bubble, panels and suggestion card |
+| `native/sources/native-app/notes-block-editor.swift` | Handler | line 3087: NotesBlockEditor is the single TextKit 2 notes block editor with its toolbar, selection bubble, panels and suggestion card |
 | `native/sources/native-app/notes-block-document.swift` | Handler | line 973: NotesBlockDocument parses and serializes the lossless Markdown blocks, task metadata and editor presentation |
 | `native/sources/native-app/notes-block-page.swift` | Handler | line 24: NotesBlockPage takes every typed edit and command into the notes without a view |
 | `native/sources/native-app/notes-block-interactions.swift` | Handler | line 9: NotesBlockInteractions holds pure block moves, drops, conversions, marks, links and slash commands |
 | `native/sources/native-app/notes-editor-layout.swift` | Handler | line 11: NotesEditorLayout holds the pure placement rules for the handle, the chips, the bar and the cards |
-| `native/sources/native-app/notes-ai-suggestions.swift` | Handler | line 118: NotesSuggestionModel drives writing skills and summary previews through the app Ask configuration |
+| `native/sources/native-app/notes-ai-suggestions.swift` | Handler | line 122: NotesSuggestionModel drives writing skills and summary previews through the app Ask configuration |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | Provides the notes block editor, local autosave status, page actions and action bar wiring |
 | `native/sources/native-app/design-system/organisms/notes-toolbar.swift` | Shared | line 325: TranscriberNotesToolbar and NotesToolbarModel draw the floating selection toolbar and its More formatting overflow |
 | `native/sources/native-app/design-system/molecules/block-handle.swift` | Shared | line 27: TranscriberBlockHandle draws the hover and focus insert and grip controls |

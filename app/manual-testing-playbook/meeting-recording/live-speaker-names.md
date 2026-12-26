@@ -37,7 +37,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open **Settings** and choose **Meetings**.
-2. In the **Transcription** section, note the state of **Show live speaker names** and **Remember voices**, then turn both on.
+2. In the **During a meeting** section, note the state of **Show live speaker names** and **Remember voices**, then turn both on.
 3. Click **Meetings** in the sidebar, then press Command-N to start a meeting.
 4. Choose **Transcript** in the path bar and keep the live transcript pane in view.
 5. Play the part B fixture audio file through the Mac's speakers.
@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check **Show live speaker names** and **Remember voices** in **Settings** under **Meetings**, in the **Transcription** section. With **Remember voices** off no live name can show, and with **Show live speaker names** off every remote caption stays **Others**.
+1. Check **Show live speaker names** and **Remember voices** in **Settings** under **Meetings**, in the **During a meeting** section. With **Remember voices** off no live name can show, and with **Show live speaker names** off every remote caption stays **Others**.
 2. Check the speech length. A played-back voice needs about 8 seconds in the running meeting before it counts as one voice, and a confirmed sample needs at least 10 seconds of the label it was taken from.
 3. Check the confirmed sample. Open the imported fixture meeting, click **Transcript** and check that the name sits on the label of the lines that start `The budget first`. Then click **People** in the sidebar and choose `Doctor Bramble` under **Voices** to see the sample listed.
 4. A live name is a judgement of the voice model against a sample. When the name is wrong or missing, check that part B played from the Mac's speakers and not from headphones, because only system audio reaches a remote caption.

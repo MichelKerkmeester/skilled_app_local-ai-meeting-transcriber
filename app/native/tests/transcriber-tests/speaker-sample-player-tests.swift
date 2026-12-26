@@ -81,6 +81,18 @@ struct SpeakerSamplePlayerTests {
         #expect(SpeakerSamplePlayer.playableRange(recordingURL: url, start: 0.5, end: 1) == .unreadableRecording)
     }
 
+    @Test("a sample that cannot play lets go of its recording")
+    @MainActor
+    func refusedSampleReleasesItsRecording() async {
+        let registry = MeetingAudioCleanupBusyRegistry()
+        let player = SpeakerSamplePlayer()
+        let result = await player.play(
+            sampleID: 1, recordingURL: nil, start: 0, end: 1,
+            hold: MeetingAudioHold(registry: registry, meetingID: 7))
+        #expect(result == .missingRecording)
+        #expect(registry.readerBusyMeetingIDs().isEmpty)
+    }
+
     // The recording only needs a duration, so every sample it holds stays silent.
     private func writeSilentRecording(seconds: Double) throws -> URL {
         let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1))

@@ -20,7 +20,7 @@ Needs: model-download
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- **Remember voices** and **Name speakers automatically** are both on in **Settings** under **Meetings**, in the **Transcription** section. Both start on. Note your values first.
+- **Remember voices** and **Name speakers automatically** are both on in **Settings** under **Meetings**, in the **During a meeting** section. Both start on. Note your values first.
 - A meeting transcription model is downloaded in **Models**.
 - A fixture audio file of the fixture script exists in a folder you choose, in m4a, mp4, wav or mp3. One person reads part A and a different person reads part B in that one file, so the file holds two voices.
 - The person `Captain Teasel` holds no stored voice yet.

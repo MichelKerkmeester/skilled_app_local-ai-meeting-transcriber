@@ -81,4 +81,28 @@ struct AgentTerminalLaunchPlan: Equatable {
             executable: shell, arguments: ["-l", "-i"],
             workingDirectory: folder, environment: launchEnvironment)
     }
+
+    /// A plain login shell in the home folder, for the Shell tab of the Terminal page. It needs no
+    /// folder setup, so nothing is refused here: the home folder of a signed-in person exists, and
+    /// a caller that names another home in a test passes a folder of its own. The environment is
+    /// the same environment an agent shell gets, so `transcriber-cli` resolves in both.
+    static func makePlainShell(
+        environment: [String: String] = ProcessInfo.processInfo.environment,
+        appExecutableFolder: String = AgentTerminalLaunchPlan.appExecutableFolder,
+        homeDirectory: String = FileManager.default.homeDirectoryForCurrentUser.path,
+        fileManager: FileManager = .default
+    ) -> AgentTerminalLaunchPlan {
+        var shell = fallbackShell
+        if let configured = environment["SHELL"], fileManager.isExecutableFile(atPath: configured) {
+            shell = configured
+        }
+        var launchEnvironment = environment
+        launchEnvironment["PATH"] = appExecutableFolder + ":" + (environment["PATH"] ?? fallbackPath)
+        if !appExecutableFolder.isEmpty {
+            launchEnvironment[commandLineToolVariable] = appExecutableFolder + "/transcriber-cli"
+        }
+        return AgentTerminalLaunchPlan(
+            executable: shell, arguments: ["-l", "-i"],
+            workingDirectory: homeDirectory, environment: launchEnvironment)
+    }
 }

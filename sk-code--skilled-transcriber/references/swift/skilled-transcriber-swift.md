@@ -69,7 +69,7 @@ A file of 200 lines or more takes numbered ALL-CAPS dividers, one line each.
 - A code name keeps its spelling. A brand word is in capitals in a label. A type label is capital words, not the type name.
 - Number from 1 in the order the file already has. A divider labels the order the file already has and never imposes a new order.
 - The count includes the three header lines, so a 199-line file before its header takes dividers.
-- A test source takes the header and comment rules and no dividers, whatever its length.
+- A test source takes the header and comment rules and no numbered dividers, whatever its length. A long suite may group its tests under a plain `// MARK: Name` line.
 - No tool writes or checks a divider, so a comment-only pass reviews them by hand.
 
 ---
@@ -84,6 +84,7 @@ A file of 200 lines or more takes numbered ALL-CAPS dividers, one line each.
 | No commented-out code | Applies as written | Delete it |
 | No ephemeral pointers | Applies as written | Remove issue, PR, task, requirement, packet and `specs/` references and keep the reason |
 | Current behavior, not history | Applies as written | Rewrite history words in the present tense |
+| No drawing or board as the reason | Applies as written | Name what the size or place does for the reader. The drawing leaves with its packet |
 | Three comments per ten lines | Upper bound only | Never add a comment to reach a count |
 | Doc comment form | Left to the surface | Keep `///` comments and do not add them in bulk |
 
@@ -92,7 +93,7 @@ A file of 200 lines or more takes numbered ALL-CAPS dividers, one line each.
 - Capital-first exceptions: a first word with a digit, `_`, `.`, `(`, `:`, `=`, `/` or inner capital, a code name or literal (`nil`, `true`, `false`, `self`, a declared function or type), a URL, a directive such as `swiftlint`, `shellcheck`, `pylint` or `pragma`, or a continuation of the previous plain comment line.
 - Placement: put the comment directly above the code at its indentation. Do not move one inside a multi-line string, after a trailing backslash or when it starts with a directive.
 - Ephemeral patterns that must go: issue and PR numbers, `T###`, `REQ-###`, `CHK-###`, `specs/` paths, packet numbers and hyphenated packet ids. History words: `used to`, `previously`, `no longer`, `was changed`, `legacy`, `originally`.
-- Checker rules: `header-missing`, `spdx-missing`, `comment-lowercase`, `comment-trailing`, `comment-issue-id`. `comment-history` is advice only.
+- Checker rules: `header-missing`, `spdx-missing`, `comment-lowercase`, `comment-trailing`, `comment-issue-id`. `comment-history` only advises, so old comments do not fail. A new comment still follows it.
 - `spdx-missing` means the file does not carry exactly one `SPDX-License-Identifier` line comment whose identifier its path expects: `Apache-2.0` for first-party sources and `MIT` for `phosphor-icon.swift`, `transcriber-llm` and `whisper-preview-segment-seeker.swift`.
 
 ---

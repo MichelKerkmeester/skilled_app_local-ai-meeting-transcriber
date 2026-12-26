@@ -61,6 +61,9 @@ struct TranscriberMenuPanelRequest: Identifiable {
     /// True for a menu that opens from a floating surface, such as a call notice. It keeps the size
     /// of 100 percent like the surface it hangs from, whatever the zoom of the window.
     var staysActualSize = false
+    /// False for the menu of a surface that leaves the keyboard with the app in front, such as the
+    /// meeting recorder. Such a menu answers the pointer only.
+    var takesKeyboard = true
     var onClose: (() -> Void)? = nil
 
     /// The scale the panel is drawn, measured and placed at.
@@ -999,7 +1002,7 @@ final class TranscriberMenuPanelHost {
         refreshAccessibility()
         if let parent { parent.addChildWindow(panelWindow, ordered: .above) }
         if ProcessInfo.processInfo.environment["TRANSCRIBER_SCREENSHOT_RENDER"] != "1" {
-            panelWindow.makeKeyAndOrderFront(nil)
+            if request.takesKeyboard { panelWindow.makeKeyAndOrderFront(nil) } else { panelWindow.orderFrontRegardless() }
         }
         if let accessibilityView {
             NSAccessibility.post(element: accessibilityView, notification: NSAccessibility.Notification(rawValue: "AXMenuOpened"))
@@ -1601,6 +1604,16 @@ struct TranscriberPopUpButton: View {
     @Environment(\.transcriberLooksEnabled) private var environmentEnabled
     @Environment(\.transcriberForcedInteractionState) private var forced
     @Environment(\.transcriberZoomExempt) private var exempt
+    /// The one width of the settings card this menu stands in, when the card sets one.
+    @Environment(\.settingsCardMenuWidth) private var cardMenuWidth
+
+    /// The width this closed menu takes: the caller's, else the card's one menu width, clamped
+    /// to the card's smallest and largest menus.
+    private var effectiveWidth: CGFloat? {
+        if let width { return width }
+        guard let cardMenuWidth else { return nil }
+        return min(max(cardMenuWidth, SettingsLayout.menuMinimumWidth), SettingsLayout.menuMaximumWidth)
+    }
 
     private var closed: TranscriberMenuTriggerLogic.ClosedState {
         TranscriberMenuTriggerLogic.closedState(choices: choices, selectedIndex: selectedIndex,
@@ -1615,7 +1628,7 @@ struct TranscriberPopUpButton: View {
 
     var body: some View {
         let closed = self.closed
-        let frameWidth = TranscriberMenuTriggerLayout.popUpFrameWidth(width: width)
+        let frameWidth = TranscriberMenuTriggerLayout.popUpFrameWidth(width: effectiveWidth)
         let looksEnabled = closed.isEnabled && forced != .disabled
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             Button(action: open) {
@@ -1624,7 +1637,9 @@ struct TranscriberPopUpButton: View {
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(closed.dimsTitle || !looksEnabled ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
                         .lineLimit(1)
-                        .truncationMode(.tail)
+                        // A card menu of a fixed width cuts a long name in the middle, so both
+                        // ends of it stay readable. Other menus keep cutting at the tail.
+                        .truncationMode(effectiveWidth == nil ? .tail : .middle)
                         .layoutPriority(1)
                     Spacer(minLength: 0)
                     TranscriberIcon(.caretUpDown, size: rem(TranscriberMenuTriggerLayout.popUpIndicatorSize))
@@ -1654,10 +1669,15 @@ struct TranscriberPopUpButton: View {
             .accessibilityLabel(label ?? currentTitle)
             .accessibilityValue(currentTitle)
             .accessibilityHint("Opens a menu")
+            // A name a card menu cuts in the middle stands whole on hover.
+            .help(effectiveWidth == nil ? "" : currentTitle)
             if menuContract == .language, isOpen, let languageState {
                 languagePanel(languageState)
             }
         }
+        // A row around this menu reserves the width the menu itself takes, so its label uses
+        // the room up to the menu. A menu outside a card reports nothing.
+        .preference(key: SettingsMenuWidthPreferenceKey.self, value: effectiveWidth)
     }
 
     private func open() {
@@ -1673,7 +1693,7 @@ struct TranscriberPopUpButton: View {
         // The list fits its rows between the List minimum and maximum and is never narrower than
         // the trigger as drawn, which a filling pop-up only knows once it is laid out.
         let measured = TranscriberMenuTriggerLayout.unzoomedWidth(of: triggerFrame, zoom: (exempt ? TranscriberMetrics.fixed : .live).factor)
-        let drawn = measured > 0 ? measured : TranscriberMenuTriggerLayout.popUpWidth(choices: choices, width: width)
+        let drawn = measured > 0 ? measured : TranscriberMenuTriggerLayout.popUpWidth(choices: choices, width: effectiveWidth)
         let titleInset = TranscriberMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true,
                                                                 showsIcons: TranscriberMenuPanelLayout.showsIcons(sections))
         let triggerWidth = TranscriberMenuTriggerLayout.popUpListFloor(triggerWidth: drawn, titleInset: titleInset)

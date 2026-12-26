@@ -78,6 +78,8 @@ final class SpeakerSamplePlayer {
     @ObservationIgnored private var player: AVAudioPlayer?
     @ObservationIgnored private var stopTask: Task<Void, Never>?
     @ObservationIgnored private let requests = SpeakerSampleRequests()
+    /// Goes with the player, so a page that is left while a sample sounds never keeps its meeting busy.
+    @ObservationIgnored private var hold: MeetingAudioHold?
     private let makePlayer: @Sendable (URL) throws -> AVAudioPlayer
 
     init(makePlayer: @escaping @Sendable (URL) throws -> AVAudioPlayer = { try AVAudioPlayer(contentsOf: $0) }) {
@@ -124,12 +126,16 @@ final class SpeakerSamplePlayer {
         sampleID: Int64,
         recordingURL: URL?,
         start: Double?,
-        end: Double?
+        end: Double?,
+        hold: MeetingAudioHold? = nil
     ) async -> SpeakerSamplePlayback {
         stop()
         let request = requests.current
         // The row shows its stop control while the file opens, so a second tap stops it.
         playingSampleID = sampleID
+        // The meeting counts as using its recording from here until the sample stops, so
+        // the audio clean up keeps the file under the player.
+        self.hold = hold
         let makePlayer = self.makePlayer
         let requests = self.requests
         let prepared = await Task.detached(priority: .userInitiated) { () -> PreparedSpeakerSample in
@@ -162,6 +168,7 @@ final class SpeakerSamplePlayer {
         }
         guard case .ready(let range) = prepared.playback, let audioPlayer = prepared.player else {
             playingSampleID = nil
+            self.hold = nil
             return prepared.playback
         }
 
@@ -182,5 +189,6 @@ final class SpeakerSamplePlayer {
         player?.stop()
         player = nil
         playingSampleID = nil
+        hold = nil
     }
 }

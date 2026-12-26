@@ -13,7 +13,7 @@ enum SidebarOrder {
     static let preferenceKey = "dashboard.sidebar.order.v1"
     /// Chat keeps its place here so saved orders stay valid and draws with the App section.
     static let defaults: [DashboardTab] = [
-        .dictations, .insights, .meetings, .templates, .people, .meetingChat, .dictionary
+        .dictations, .insights, .meetings, .calendar, .templates, .people, .meetingChat, .dictionary
     ]
     static let defaultSectionOrder: [SidebarSection] = [.library, .capture, .app]
 
@@ -21,9 +21,22 @@ enum SidebarOrder {
     /// folded into Meetings. Section tokens are not destinations, so they drop out here.
     static func tabs(from saved: String) -> [DashboardTab] {
         var seen = Set<String>()
-        let known = saved.split(separator: ",").compactMap { DashboardTab(rawValue: String($0)) }
+        let tokens = saved.split(separator: ",").map(String.init)
+        let known = tokens.compactMap { DashboardTab(rawValue: $0) }
             .filter { defaults.contains($0) }
-        return (known + defaults).filter { seen.insert($0.rawValue).inserted }
+        var merged = (known + defaults).filter { seen.insert($0.rawValue).inserted }
+        // An order saved before Calendar existed keeps every row where it stood and gains the new
+        // row straight after Meetings, the place it stands in by default. Once a saved value names
+        // Calendar, the place the person moved it to stands.
+        if !tokens.contains(DashboardTab.calendar.rawValue) {
+            merged.removeAll { $0 == .calendar }
+            if let meetings = merged.firstIndex(of: .meetings) {
+                merged.insert(.calendar, at: meetings + 1)
+            } else {
+                merged.append(.calendar)
+            }
+        }
+        return merged
     }
 
     /// Section tokens stand before the row tokens. A reader from an earlier version skips them,
@@ -166,9 +179,9 @@ enum SidebarSection: String, CaseIterable {
 
     static func of(_ tab: DashboardTab) -> SidebarSection {
         switch tab {
-        case .meetings, .templates, .people, .dictionary: return .library
+        case .meetings, .calendar, .templates, .people, .dictionary: return .library
         case .dictations, .insights: return .capture
-        case .meetingChat, .models, .shortcuts, .settings, .about: return .app
+        case .meetingChat, .terminal, .models, .shortcuts, .settings, .about: return .app
         }
     }
 }
@@ -185,9 +198,13 @@ enum SidebarShortcuts {
     /// rather than to the global search of the sidebar's Search row.
     static func findsInSettings(on tab: DashboardTab) -> Bool { tab == .settings }
 
-    /// The key the sidebar's Search row shows: none on Settings, where the key finds a setting.
+    /// Whether the Find key goes to the open chat's find bar on the Chat page.
+    static func findsInChat(on tab: DashboardTab) -> Bool { tab == .meetingChat }
+
+    /// The key the sidebar's Search row shows: none on Settings, where the key finds a setting,
+    /// and none on Chat, where the key finds in the open chat.
     static func search(on tab: DashboardTab) -> TranscriberShortcut? {
-        findsInSettings(on: tab) ? nil : search
+        findsInSettings(on: tab) || findsInChat(on: tab) ? nil : search
     }
 
     /// The tooltip of the icon rail's Search button, which has no room for the key cap.
@@ -200,11 +217,18 @@ enum SidebarShortcuts {
     /// The Settings row's key, the app menu's Settings item.
     static let settings = TranscriberShortcut(",", .command)
 
-    /// Every numbered row from the top of the sidebar, for a saved order. Settings keeps its own
-    /// Command-comma key and the Terminal row keeps its direct window action without a number.
+    /// Calendar keeps Command-8 wherever it stands, so it stands outside the row count and no key
+    /// a person uses today moves when the row is added or moved.
+    static let calendar = TranscriberShortcut("8", .command)
+
+    /// Every numbered row from the top of the sidebar, for a saved order, with Calendar last on
+    /// its fixed key. Settings keeps its own Command-comma key and the Terminal row takes no
+    /// number.
     static func destinations(in saved: String) -> [(tab: DashboardTab, shortcut: TranscriberShortcut)] {
-        let rows = SidebarOrder.numberedDisplayOrder(from: saved)
-        return zip(rows.prefix(9), 1...9).map { ($0, TranscriberShortcut(String($1), .command)) }
+        let rows = SidebarOrder.numberedDisplayOrder(from: saved).filter { $0 != .calendar }
+        var destinations = zip(rows.prefix(9), 1...9).map { ($0, TranscriberShortcut(String($1), .command)) }
+        destinations.append((tab: .calendar, shortcut: calendar))
+        return destinations
     }
 
     static func shortcut(for tab: DashboardTab, in saved: String) -> TranscriberShortcut? {
@@ -232,13 +256,14 @@ enum SidebarRowAccessory: Equatable {
     /// the count of a row that has one: Dictations counts its dictations and Dictionary its
     /// words. Meetings and its folders keep their own counts.
     static func accessory(for tab: DashboardTab, isHovered: Bool, isFocused: Bool = false,
-                          dictationCount: Int, dictionaryCount: Int = 0,
+                          dictationCount: Int, dictionaryCount: Int = 0, calendarCount: Int = 0,
                           savedOrder: String = "") -> SidebarRowAccessory {
         if (isHovered || isFocused), let shortcut = SidebarShortcuts.shortcut(for: tab, in: savedOrder) {
             return .shortcut(shortcut)
         }
         if tab == .dictations, dictationCount > 0 { return .count(dictationCount) }
         if tab == .dictionary, dictionaryCount > 0 { return .count(dictionaryCount) }
+        if tab == .calendar, calendarCount > 0 { return .count(calendarCount) }
         return .none
     }
 }
@@ -732,8 +757,10 @@ extension DashboardTab {
         switch self {
         case .dictations: "Dictations"
         case .meetings: "Meetings"
+        case .calendar: "Calendar"
         case .templates: "Templates"
         case .meetingChat: "Chat"
+        case .terminal: "Terminal"
         case .people: "People"
         case .insights: "Insights"
         case .dictionary: "Dictionary"
@@ -748,8 +775,10 @@ extension DashboardTab {
         switch self {
         case .dictations: "mic"
         case .meetings: "person.wave.2"
+        case .calendar: "calendar"
         case .templates: "doc.text"
         case .meetingChat: "bubble.left.and.bubble.right"
+        case .terminal: "terminal"
         case .people: "person.text.rectangle"
         case .insights: "chart.bar.xaxis"
         case .dictionary: "character.book.closed"

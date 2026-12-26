@@ -92,11 +92,11 @@ Use `TranscriberTheme` roles for new SwiftUI text. `TranscriberTheme.font(size:w
 
 Settings and Models use `SettingsSectionHeading` (11 pt semibold, secondary) for compact group headings. Settings labels are 14 pt regular, control values 13 pt, helpers 12 pt regular in cards and 11 pt in the Settings form, and statuses or errors 12 pt medium. Reserve `TranscriberTheme.metadata()` (11 pt medium) for badges and keyboard hints, not instructions or errors. Page titles are 24 pt medium: the Raycast reference sets headings at 400 to 600, lets size do the work and never shouts with 700.
 
-`SettingsRow` aligns controls with the label's first line. Compact switches use intrinsic width; menus and fields use a bounded 275 pt column and stack below their labels when the Settings content is narrower than 540 pt. A single page-level breakpoint supplies the layout environment. Row helpers and section notes share the label edge, without extra horizontal insets or negative spacing.
+`SettingsRow` aligns controls with the label's first line. Compact switches use intrinsic width; the menus of one card share one width between 160 and 240 points, fields use a bounded 275 pt column, and controls stack below their labels when the Settings content is narrower than 540 pt. A single page-level breakpoint supplies the layout environment. Row helpers and section notes share the label edge, without extra horizontal insets or negative spacing.
 
 A setting does not require a subtitle. Keep a short explanation only when it clarifies a choice, consequence or prerequisite. Keep privacy, executable behaviour and recovery guidance visible; optional setup instructions can use a disclosure. Let meaningful text wrap instead of truncating it to meet a line count. Use previews to explain formatting rather than repeating the controls.
 
-The Settings section selector uses segmented tabs when they fit and a labeled menu in narrow windows, so navigation cannot force the whole page wider.
+The Settings sections form a side list from a 1024 point window and one labeled menu below that width, so navigation cannot force the whole page wider.
 
 ---
 

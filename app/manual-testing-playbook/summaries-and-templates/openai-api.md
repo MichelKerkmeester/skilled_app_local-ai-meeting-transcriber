@@ -42,7 +42,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: **Key configured** appears in the **Meeting summaries** section.
+- Step 2: **Key configured** appears in the **Summaries** section.
 - Step 3: the **Model** menu reads **GPT-6.1 Sol (default)** and a **Thinking** row is visible.
 - Step 5: the notes area shows only `OpenAI check`.
 - Step 6: the **Regenerate summary** action beside the meeting tabs is greyed while the summary runs.

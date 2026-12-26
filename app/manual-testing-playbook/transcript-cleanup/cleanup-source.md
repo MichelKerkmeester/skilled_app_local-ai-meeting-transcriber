@@ -20,7 +20,7 @@ Needs: model-download
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- A cleanup model is downloaded and selected. The **Cleanup model** row under **Dictation cleanup** reads **Skilled Transcriber Cleanup Lite**.
+- A cleanup model is downloaded and selected. The **Cleanup model** row under **When you stop** reads **Skilled Transcriber Cleanup Lite**.
 - **AI transcript cleanup** is on.
 - Skilled Transcriber has network access, so it can read the cleanup model catalog.
 
@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Settings**, choose **Dictation** and read the **Cleanup model** value under **Dictation cleanup**.
+1. Click **Settings**, choose **Dictation** and read the **Cleanup model** value under **When you stop**.
 2. Press Command-comma, then click the **Models** tab in the Settings page, open the **All categories** chip and choose **Cleanup**.
 3. Click the row with the same model name and read its chip and the pane's **Status**.
 4. If the pane offers **Update**, click it and read the prompt. Then click **Cancel**.

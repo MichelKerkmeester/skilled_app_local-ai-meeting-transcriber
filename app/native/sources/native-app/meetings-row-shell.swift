@@ -53,7 +53,7 @@ struct EquatableMeetingRowView: View, Equatable {
     /// The sections of the row's item menu, built only when the menu opens.
     let menuSections: () -> [TranscriberActionSection]
     let onMenuClose: () -> Void
-    let onDragBegin: () -> NSItemProvider
+    let drag: FolderDragSession
 
     static func == (left: Self, right: Self) -> Bool {
         left.meeting == right.meeting
@@ -90,9 +90,7 @@ struct EquatableMeetingRowView: View, Equatable {
             .transcriberItemContextMenu(itemID: menuItemID, title: meeting.title,
                                         lazySections: menuSections,
                                         onSelect: onSelect, onClose: onMenuClose)
-            .onDrag { onDragBegin() } preview: {
-                FolderDragChip(title: meeting.title)
-            }
+            .folderDragSource(.meeting(meeting.id, from: meeting.folderID), title: meeting.title, session: drag)
     }
 
     /// The trailing faces, built from the compared form. With room for one circle the stack draws

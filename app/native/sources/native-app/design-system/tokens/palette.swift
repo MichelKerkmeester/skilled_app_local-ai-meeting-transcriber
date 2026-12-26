@@ -55,6 +55,8 @@ enum TranscriberPalette {
     static let successGreenHex = 0x59D499
     /// Info Blue: agent activity on screen and an available update.
     static let infoBlueHex = 0x56C2FF
+    /// Warm Sand: a meeting that is still to come.
+    static let sandHex = 0xE8C9A0
     /// The dictionary suggestion card's countdown blue, kept at its original sRGB value.
     static let progressBlueHex = 0x3D8FFF
     /// The Claude brand coral of the Claude Code sign-in mark.
@@ -85,7 +87,7 @@ enum TranscriberPalette {
         warmVoidHex, warmInkHex, warmObsidianHex, warmHoverHex, warmGraphiteHex,
         warmSelectedHex, warmListHairlineHex, slateHex, ironHex, ashHex, smokeHex,
         liftedSmokeHex, whiteHex, textSecondaryHex, mistHex, joinSecondaryHex,
-        coralHex, amberHex, successGreenHex, infoBlueHex, progressBlueHex,
+        coralHex, amberHex, successGreenHex, infoBlueHex, sandHex, progressBlueHex,
         claudeBrandHex, voidBlackHex, deepTealHex, midTealHex, meadowHex, tealHex, limeHex, violetHex,
         roseHex,
     ]
@@ -104,6 +106,12 @@ extension Color {
 }
 
 extension NSColor {
+    /// The AppKit form of a role, at one opacity, for a layer or label that cannot read the
+    /// SwiftUI role.
+    static func role(_ color: Color, opacity: Double = 1) -> NSColor {
+        NSColor(color.opacity(opacity))
+    }
+
     /// A fixed color for AppKit surfaces that share the semantic roles.
     static func transcriberHex(_ hex: Int) -> NSColor {
         NSColor(

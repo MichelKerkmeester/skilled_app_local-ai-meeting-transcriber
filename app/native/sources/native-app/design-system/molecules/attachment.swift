@@ -12,6 +12,8 @@ public struct TranscriberAttachment: View {
 
     private let title: String
     private let icon: TranscriberPhosphorName
+    /// False draws the title without its glyph, for a chip that names a limit in words alone.
+    private let showsIcon: Bool
     private let maximumTitleWidth: CGFloat
     private let onRemove: () -> Void
     @Environment(\.chatTheme) private var theme
@@ -19,17 +21,21 @@ public struct TranscriberAttachment: View {
 
     /// `maximumTitleWidth`, in points at 100 percent, cuts a long title with an ellipsis in a row
     /// that scrolls. The title always stays inside the width the chip is offered.
-    public init(title: String, icon: TranscriberPhosphorName = .fileText, maximumTitleWidth: CGFloat = .infinity,
+    public init(title: String, icon: TranscriberPhosphorName = .fileText, showsIcon: Bool = true,
+                maximumTitleWidth: CGFloat = .infinity,
                 onRemove: @escaping () -> Void) {
         self.title = title
         self.icon = icon
+        self.showsIcon = showsIcon
         self.maximumTitleWidth = maximumTitleWidth
         self.onRemove = onRemove
     }
 
     public var body: some View {
         HStack(spacing: theme.spacing6) {
-            TranscriberPhosphorIcon(icon, size: theme.glyphSmall).foregroundStyle(ink).accessibilityHidden(true)
+            if showsIcon {
+                TranscriberPhosphorIcon(icon, size: theme.glyphSmall).foregroundStyle(ink).accessibilityHidden(true)
+            }
             AttachmentTitleLayout(maximum: theme.metric(maximumTitleWidth)) {
                 Text(title).font(theme.caption()).lineLimit(1).truncationMode(.tail)
                     .foregroundStyle(isEnabled ? AnyShapeStyle(.primary) : AnyShapeStyle(ink))

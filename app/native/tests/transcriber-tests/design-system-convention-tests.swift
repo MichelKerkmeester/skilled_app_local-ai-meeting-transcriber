@@ -279,6 +279,7 @@ struct DesignSystemConventionTests {
         AllowlistEntry(rule: "plain", file: "claude-logo-shape.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "dictionary-browser-views.swift", reason: "chromeless hit area inside a custom table or row cell"),
         AllowlistEntry(rule: "plain", file: "dictionary-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
+        AllowlistEntry(rule: "plain", file: "dictionary-review-view.swift", reason: "chromeless hit area on a custom queue row cell"),
         AllowlistEntry(rule: "plain", file: "failed-dictations-view.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "feature-tour-view.swift", reason: "chromeless hit area on a custom page control"),
         AllowlistEntry(rule: "plain", file: "iphone-bridge-card.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
@@ -1073,6 +1074,345 @@ struct DesignSystemConventionTests {
             let allowed = baseline[name]?.values.reduce(0, +) ?? 0
             print("DESIGN-SYSTEM-CONVENTION \(name): current=\(current) baseline=\(allowed)")
             #expect(current <= allowed, "\(name) rose above its baseline")
+        }
+    }
+
+    // MARK: - Widened token rules
+
+    /// The rules of the widened scan. Every drawing file is read by these rules, also the
+    /// floating surfaces. The baseline rows for them are written once the last page join
+    /// stands, so until then this scan reports its counts and excuses nothing by a row.
+    static let tokenRuleNames: [String] = [
+        "hex", "systemColor", "strokeWidth", "alpha", "localOpacity", "motion",
+        "fontCall", "layer", "layerShadow", "stepValue", "deadToken", "deprecated",
+    ]
+
+    static let tokenKnownRules: Set<String> = Set(tokenRuleNames).union(rules.map(\.name))
+        .union(["scaledTwice", "freeRem", "freeFont", "barePoints"])
+
+    /// Places that keep their own rules: the token folder owns the values, and the overlay
+    /// artwork with its theme presets are pictures and theme data.
+    static let tokenOwnRulePrefixes: [String] = ["design-system/tokens/", "overlay-artwork/"]
+
+    private static let tokenHexPattern = regex(##"\b0x[0-9A-Fa-f]{6}(?![0-9A-Fa-f])|"#[0-9A-Fa-f]{6}""##)
+    private static let tokenSystemColorPattern = regex(#"\bNSColor\.(?:white|black)\b|\bColor\.primary\b|\.fill\(\.white\)"#)
+    private static let tokenStrokeWidthPattern = regex(#"(?:lineWidth:\s*|\.(?:lineWidth|borderWidth)\s*=\s*)(-?[0-9][0-9_]*(?:\.[0-9]+)?)"#)
+    private static let tokenAlphaPattern = regex(#"(?:\.opacity\(\s*|withAlphaComponent\(\s*|\balpha:\s*|\balphaValue\s*=\s*|\bshadowOpacity\s*=\s*)(-?[0-9][0-9_]*(?:\.[0-9]+)?)"#)
+    private static let tokenLocalOpacityPattern = regex(#"(?:let|var)\s+\w*(?:[Oo]pacity|[Aa]lpha|[Tt]int|[Ww]ash)\w*\s*(?::\s*(?:Double|CGFloat|Float))?\s*=\s*-?[0-9]"#)
+    private static let tokenMotionCurvePattern = regex(#"\.(?:ease[A-Za-z]+|linear|spring|smooth|snappy|bouncy)\([^)]*?(?:duration|response):\s*-?[0-9]"#)
+    private static let tokenMotionContextPattern = regex(#"\bcontext\.duration\s*=\s*-?[0-9]"#)
+    private static let tokenMotionPropertyPattern = regex(#"\.duration\s*=\s*-?[0-9]"#)
+    private static let tokenMotionBarePattern = regex(#"\bwithAnimation\s*\{"#)
+    private static let tokenSystemFontPattern = regex(#"\bNSFont\.(?:systemFont|boldSystemFont|monospacedSystemFont|monospacedDigitSystemFont)\b"#)
+    private static let tokenFontSizePattern = regex(#"\b(?:font|nativeFont|unscaledFont)\(size:\s*([0-9]+(?:\.[0-9]+)?)(?:\s*,\s*weight:\s*\.(\w+))?(?:\s*,\s*design:\s*\.(\w+))?"#)
+    private static let tokenLayerZPattern = regex(#"\.zIndex\(\s*-?[0-9]"#)
+    private static let tokenLayerLevelPattern = regex(#"\.level\s*=\s*(?!TranscriberWindowLevel)"#)
+    private static let tokenLayerShadowPattern = regex(#"\bshadow(?:Radius|Offset|Opacity|Color)\b"#)
+    private static let tokenStepStoredPattern = regex(#"(?:let|var)\s+(\w+)(?:\s*:\s*CGFloat)?\s*=\s*(?:rem\(\s*)?(-?[0-9][0-9_]*(?:\.[0-9]+)?)"#)
+    private static let tokenStepComputedPattern = regex(#"\bvar\s+(\w+)\s*:\s*CGFloat\s*\{\s*(?:return\s+)?(?:rem\(\s*)?(-?[0-9][0-9_]*(?:\.[0-9]+)?)"#)
+    private static let tokenDeprecatedPattern = regex(#"\bTranscriberTheme\.(?:listAsh|listAshHex|listIron|listIronHex)\b|\bTranscriberFluidLength\.cardGap\b"#)
+
+    /// The size, weight and design of every type role, as a key. A font call that writes one
+    /// of these by number repeats a role.
+    private static let tokenFontRoleKeys: Set<String> = Set([
+        (24.0, "medium", "default"), (20.0, "medium", "default"), (20.0, "semibold", "default"),
+        (18.0, "medium", "default"), (18.0, "semibold", "default"), (14.0, "semibold", "default"),
+        (16.0, "regular", "default"), (14.0, "regular", "default"), (14.0, "medium", "default"),
+        (13.0, "regular", "default"), (13.0, "medium", "default"), (13.0, "semibold", "default"),
+        (12.0, "regular", "default"), (12.0, "medium", "default"), (12.0, "semibold", "default"),
+        (11.0, "semibold", "default"), (11.0, "medium", "default"), (11.0, "medium", "monospaced"),
+        (11.0, "regular", "default"), (15.0, "semibold", "default"), (14.0, "regular", "monospaced"),
+    ].map { "\($0.0)|\($0.1)|\($0.2)" })
+
+    private static let tokenSpaceValues: Set<Double> = [2, 3, 4, 5, 6, 8, 9, 10, 12, 14, 16, 20, 24, 32]
+    private static let tokenCornerValues: Set<Double> = [1, 4, 6, 8, 12, 16, 20]
+    private static let tokenTextValues: Set<Double> = [11, 12, 13, 14, 15, 16, 18, 20, 24, 32]
+    private static let tokenGlyphValues: Set<Double> = [10, 14, 16, 20, 32]
+
+    struct TokenMarker {
+        let rule: String
+        let reason: String
+        let target: Int
+    }
+
+    private static func codePart(of line: String) -> String {
+        guard let comment = line.range(of: "//") else { return line }
+        return String(line[..<comment.lowerBound])
+    }
+
+    private static func tokenMarkers(in lines: [String]) -> [TokenMarker] {
+        let markerPattern = regex(#"token-exempt\((\w+)\):\s*(.*)$"#)
+        var result: [TokenMarker] = []
+        for (index, line) in lines.enumerated() {
+            guard let commentStart = line.range(of: "//") else { continue }
+            let comment = String(line[commentStart.lowerBound...])
+            guard let found = groups(markerPattern, in: comment).first, found.count > 2 else { continue }
+            let before = String(line[..<commentStart.lowerBound]).trimmingCharacters(in: .whitespaces)
+            result.append(TokenMarker(rule: found[1], reason: found[2], target: before.isEmpty ? index + 1 : index))
+        }
+        return result
+    }
+
+    private static func markerReasonWords(_ marker: TokenMarker) -> Int {
+        marker.reason.split(whereSeparator: { $0.isWhitespace }).count
+    }
+
+    /// Every problem of the markers in the sources: an unknown rule, a reason under five
+    /// words, or a marker that covers no hit of its rule.
+    static func tokenMarkerProblems(in sources: [String: String]) -> [String] {
+        var problems: [String] = []
+        for (file, text) in sources.sorted(by: { $0.key < $1.key }) {
+            let lines = text.components(separatedBy: "\n")
+            for marker in tokenMarkers(in: lines) {
+                let site = "\(file):\(marker.target + 1)"
+                guard tokenKnownRules.contains(marker.rule) else {
+                    problems.append("\(site) unknown token-exempt rule \(marker.rule)")
+                    continue
+                }
+                if markerReasonWords(marker) < 5 {
+                    problems.append("\(site) token-exempt(\(marker.rule)) reason has under five words")
+                }
+                guard tokenRuleNames.contains(marker.rule) else { continue }
+                guard marker.target < lines.count else {
+                    problems.append("\(site) token-exempt(\(marker.rule)) covers no line")
+                    continue
+                }
+                if !tokenRulesHit(codePart(of: lines[marker.target])).contains(marker.rule) {
+                    problems.append("\(site) token-exempt(\(marker.rule)) covers no \(marker.rule) hit")
+                }
+            }
+        }
+        return problems
+    }
+
+    private static func patternHits(_ pattern: NSRegularExpression, in line: String) -> Bool {
+        pattern.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) != nil
+    }
+
+    private static func patternNumbers(_ pattern: NSRegularExpression, in line: String) -> [Double] {
+        groups(pattern, in: line).compactMap { found in
+            found.count > 1 ? Double(found[1].replacingOccurrences(of: "_", with: "")) : nil
+        }
+    }
+
+    /// Whether a named length writes a step value as a number. The kind comes from the name:
+    /// a corner, a glyph, a text size or a gap. Widths and heights carry no step kind.
+    private static func stepValueHit(_ line: String) -> Bool {
+        var candidates: [(String, Double)] = []
+        for found in groups(tokenStepStoredPattern, in: line) + groups(tokenStepComputedPattern, in: line) {
+            guard found.count > 2, let value = Double(found[2].replacingOccurrences(of: "_", with: "")) else { continue }
+            candidates.append((found[1], value))
+        }
+        let gapWords = ["gap", "inset", "padding", "spacing", "margin", "indent", "offset",
+                        "leading", "trailing", "horizontal", "vertical"]
+        return candidates.contains { name, value in
+            let lower = name.lowercased()
+            if lower.contains("corner") || lower.contains("radius") { return tokenCornerValues.contains(value) }
+            if lower.contains("icon") || lower.contains("glyph") { return tokenGlyphValues.contains(value) }
+            if lower.contains("size") || lower.contains("font") || lower.contains("text") { return tokenTextValues.contains(value) }
+            if lower.contains("width") || lower.contains("height") { return false }
+            if gapWords.contains(where: { lower.contains($0) }) { return tokenSpaceValues.contains(value) }
+            return false
+        }
+    }
+
+    /// The widened rules a comment free line hits. The dead role rule needs declared names
+    /// and callers, so it stands apart in `deadRoleNames`.
+    static func tokenRulesHit(_ line: String) -> [String] {
+        var hits: [String] = []
+        if patternHits(tokenHexPattern, in: line) { hits.append("hex") }
+        if patternHits(tokenSystemColorPattern, in: line) { hits.append("systemColor") }
+        if patternNumbers(tokenStrokeWidthPattern, in: line).contains(where: { $0 != 0 }) { hits.append("strokeWidth") }
+        if patternNumbers(tokenAlphaPattern, in: line).contains(where: { $0 != 0 }) { hits.append("alpha") }
+        if patternHits(tokenLocalOpacityPattern, in: line) { hits.append("localOpacity") }
+        if patternHits(tokenMotionCurvePattern, in: line) || patternHits(tokenMotionContextPattern, in: line)
+            || patternHits(tokenMotionPropertyPattern, in: line) || patternHits(tokenMotionBarePattern, in: line) {
+            hits.append("motion")
+        }
+        var fontHit = patternHits(tokenSystemFontPattern, in: line)
+        if !fontHit {
+            for found in groups(tokenFontSizePattern, in: line) where found.count > 3 {
+                guard let size = Double(found[1]) else { continue }
+                let weight = found[2].isEmpty ? "regular" : found[2]
+                let design = found[3].isEmpty ? "default" : found[3]
+                if tokenFontRoleKeys.contains("\(size)|\(weight)|\(design)") { fontHit = true }
+            }
+        }
+        if fontHit { hits.append("fontCall") }
+        if patternHits(tokenLayerZPattern, in: line) || patternHits(tokenLayerLevelPattern, in: line) { hits.append("layer") }
+        if patternHits(tokenLayerShadowPattern, in: line) { hits.append("layerShadow") }
+        if stepValueHit(line) { hits.append("stepValue") }
+        if patternHits(tokenDeprecatedPattern, in: line) { hits.append("deprecated") }
+        return hits
+    }
+
+    /// The widened scope: every file that draws, by an import or a copied colour, with no
+    /// exemption by file name. The token folder, the overlay artwork and its theme presets
+    /// keep their own rules.
+    static func drawingSources(in all: [String: String]) -> [String: String] {
+        all.filter { path, text in
+            guard path.hasSuffix(".swift") else { return false }
+            if tokenOwnRulePrefixes.contains(where: { path.hasPrefix($0) }) { return false }
+            if path == "overlay-theme.swift" { return false }
+            return text.contains("import SwiftUI") || text.contains("import AppKit")
+                || text.contains("import QuartzCore") || text.contains("cgColor")
+        }
+    }
+
+    /// Counts of the widened line rules per file. Comments are stripped before counting, a
+    /// colour from a calendar is data, and a valid marker excuses its hit.
+    static func tokenHits(in sources: [String: String]) -> [String: [String: Int]] {
+        var counts: [String: [String: Int]] = [:]
+        for (file, text) in sources {
+            let lines = text.components(separatedBy: "\n")
+            let valid = tokenMarkers(in: lines).filter {
+                tokenKnownRules.contains($0.rule) && markerReasonWords($0) >= 5
+            }
+            let excused: [Int: Set<String>] = Dictionary(grouping: valid, by: \.target)
+                .mapValues { Set($0.map(\.rule)) }
+            for (index, line) in lines.enumerated() {
+                let code = codePart(of: line)
+                if code.contains("calendarColor(") { continue }
+                for rule in tokenRulesHit(code) where excused[index]?.contains(rule) != true {
+                    counts[rule, default: [:]][file, default: 0] += 1
+                }
+            }
+        }
+        return counts
+    }
+
+    /// The declared names with no caller in the given sources, comments stripped.
+    static func deadRoleNames(declared: [String], in sources: [String: String]) -> [String] {
+        let corpus = sources.values
+            .map { uncommented($0).joined(separator: "\n") }
+            .joined(separator: "\n")
+        return declared.filter { name in
+            let pattern = #"\b"# + NSRegularExpression.escapedPattern(for: name) + #"\b"#
+            return corpus.range(of: pattern, options: .regularExpression) == nil
+        }
+    }
+
+    /// Names declared in a source by one pattern, anchored per line.
+    private static func tokenDeclaredNames(_ pattern: String, in source: String) -> [String] {
+        guard let expression = try? NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines]) else { return [] }
+        let range = NSRange(source.startIndex..., in: source)
+        return expression.matches(in: source, range: range).compactMap { match in
+            Range(match.range(at: 1), in: source).map { String(source[$0]) }
+        }
+    }
+
+    /// Today's counts of the widened rules over the app sources. A dead role counts under
+    /// the token file that declares it, with callers sought outside the token folder.
+    static func currentTokenCounts() throws -> [String: [String: Int]] {
+        let all = try allSources()
+        var counts = tokenHits(in: drawingSources(in: all))
+        let callers = all.filter { !$0.key.hasPrefix("design-system/tokens/") }
+        var dead: [String: Int] = [:]
+        func collect(declaringFile: String, names: [String]) {
+            let gone = deadRoleNames(declared: names, in: callers)
+            if !gone.isEmpty { dead[declaringFile] = gone.count }
+        }
+        if let theme = all["design-system/tokens/theme.swift"] {
+            let colors = tokenDeclaredNames(#"^\s*static (?:let|var) (\w+)(?:: Color| *= *Color[\.(])"#, in: theme)
+            let opacities = tokenDeclaredNames(#"^\s*static let (\w+): (?:Double|CGFloat) = "#, in: theme)
+            collect(declaringFile: "design-system/tokens/theme.swift", names: colors + opacities)
+        }
+        if let motion = all["design-system/tokens/motion.swift"] {
+            let durations = tokenDeclaredNames(#"^\s*static let (\w+): (?:TimeInterval|CGFloat) = "#, in: motion)
+            collect(declaringFile: "design-system/tokens/motion.swift", names: durations)
+        }
+        if let fluid = all["design-system/tokens/fluid.swift"] {
+            let roles = tokenDeclaredNames(#"^\s*static let (\w+) = TranscriberFluidLength"#, in: fluid)
+            collect(declaringFile: "design-system/tokens/fluid.swift", names: roles)
+        }
+        if !dead.isEmpty { counts["deadToken"] = dead }
+        return counts
+    }
+
+    private static let plantedTokenViolations: [(rule: String, line: String)] = [
+        ("hex", "let ink = NSColor.colorWith(hex: 0xFF6363)"),
+        ("systemColor", "let ink = NSColor.white"),
+        ("strokeWidth", ".strokeBorder(color, lineWidth: 2)"),
+        ("alpha", ".fill(TranscriberTheme.textPrimary.opacity(0.5))"),
+        ("localOpacity", "static let buttonWashAlpha: Double = 0.08"),
+        ("motion", "withAnimation(.easeOut(duration: 0.2)) { isOpen = true }"),
+        ("fontCall", "let face = NSFont.systemFont(ofSize: 13)"),
+        ("layer", ".zIndex(3)"),
+        ("layerShadow", "layer.shadowRadius = 3"),
+        ("stepValue", "static let rowGap: CGFloat = 12"),
+        ("deprecated", ".foregroundStyle(TranscriberTheme.listAsh)"),
+    ]
+
+    @Test("each widened token rule catches one planted mistake")
+    func widenedTokenRulesCatchPlanted() {
+        for planted in Self.plantedTokenViolations {
+            let counts = Self.tokenHits(in: ["planted.swift": planted.line])
+            #expect(counts[planted.rule]?["planted.swift"] == 1, "\(planted.rule) missed: \(planted.line)")
+        }
+        let level = Self.tokenHits(in: ["planted.swift": "panel.level = .floating"])
+        #expect(level["layer"]?["planted.swift"] == 1, "layer missed a window level set by hand")
+        let bare = Self.tokenHits(in: ["planted.swift": "withAnimation { isOpen = true }"])
+        #expect(bare["motion"]?["planted.swift"] == 1, "motion missed a bare withAnimation")
+        let roled = Self.tokenHits(in: ["planted.swift": "Text(\"x\").font(TranscriberTheme.font(size: 14, weight: .semibold))"])
+        #expect(roled["fontCall"]?["planted.swift"] == 1, "fontCall missed a size that equals a role")
+        #expect(Self.deadRoleNames(declared: ["ghostRole"], in: ["view.swift": "Text(\"x\")"]) == ["ghostRole"])
+        #expect(Self.deadRoleNames(declared: ["liveRole"], in: ["view.swift": "let ink = TranscriberTheme.liveRole"]).isEmpty)
+    }
+
+    @Test("correct code passes the widened token rules")
+    func widenedTokenRulesAcceptCorrectCode() {
+        let fine = """
+        .padding(TranscriberTheme.spacing8)
+        .strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
+        .strokeBorder(TranscriberTheme.borderStrong, lineWidth: 0)
+        .fill(TranscriberTheme.textPrimary.opacity(TranscriberTheme.opacityMedium))
+        static let rowGap: CGFloat = TranscriberStep.space12
+        static let panelWidth: CGFloat = 306
+        Text("x").font(TranscriberTheme.font(size: 17))
+        Text("y").font(TranscriberTheme.headline())
+        .zIndex(TranscriberLayer.raised.zIndex)
+        panel.level = TranscriberWindowLevel.floating.level
+        layer.transcriberElevation(.overlay)
+        withAnimation(TranscriberMotion.navigation) { isOpen = true }
+        context.duration = TranscriberMotion.navigationDuration
+        .foregroundStyle(TranscriberTheme.textLabel)
+        """
+        #expect(Self.tokenHits(in: ["fine.swift": fine]).isEmpty)
+    }
+
+    @Test("a token-exempt marker excuses one hit and only with a reason")
+    func tokenMarkersExcuseOneHit() {
+        let valid = ["planted.swift": "// token-exempt(alpha): the marker glyph keeps its caret width\n.opacity(0.5)"]
+        #expect(Self.tokenHits(in: valid).isEmpty)
+        #expect(Self.tokenMarkerProblems(in: valid).isEmpty)
+        let trailing = ["planted.swift": ".opacity(0.5) // token-exempt(alpha): the marker glyph keeps its caret width"]
+        #expect(Self.tokenHits(in: trailing).isEmpty)
+        #expect(Self.tokenMarkerProblems(in: trailing).isEmpty)
+        let unknown = ["planted.swift": "// token-exempt(bogus): the marker glyph keeps its caret width\n.opacity(0.5)"]
+        #expect(!Self.tokenMarkerProblems(in: unknown).isEmpty)
+        let short = ["planted.swift": "// token-exempt(alpha): too short\n.opacity(0.5)"]
+        #expect(!Self.tokenMarkerProblems(in: short).isEmpty)
+        #expect(Self.tokenHits(in: short)["alpha"]?["planted.swift"] == 1)
+        let uncovered = ["planted.swift": "// token-exempt(alpha): the marker glyph keeps its caret width\n.padding(TranscriberTheme.spacing8)"]
+        #expect(!Self.tokenMarkerProblems(in: uncovered).isEmpty)
+    }
+
+    @Test("the widened scope reads every drawing file and reports its counts")
+    func widenedScopeReportsCounts() throws {
+        let drawing = Self.drawingSources(in: try Self.allSources())
+        #expect(drawing["floating-indicator-controller.swift"] != nil)
+        #expect(drawing["notch-indicator-controller.swift"] != nil)
+        #expect(!drawing.keys.contains { $0.hasPrefix("design-system/tokens/") })
+        #expect(!drawing.keys.contains { $0.hasPrefix("overlay-artwork/") })
+        #expect(drawing["overlay-theme.swift"] == nil)
+        #expect(Self.tokenMarkerProblems(in: drawing).isEmpty)
+        let counts = try Self.currentTokenCounts()
+        for rule in Self.tokenRuleNames {
+            let files = counts[rule] ?? [:]
+            print("DESIGN-SYSTEM-TOKEN \(rule): total=\(files.values.reduce(0, +)) files=\(files.count)")
+            for (file, count) in files.sorted(by: { $0.key < $1.key }) {
+                print("DESIGN-SYSTEM-TOKEN \(rule) \(file): \(count)")
+            }
         }
     }
 

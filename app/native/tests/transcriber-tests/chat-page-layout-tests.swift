@@ -1,0 +1,903 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Chat Page Layout Tests
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+import AppKit
+import Foundation
+import QuartzCore
+import SwiftUI
+import Testing
+@testable import TranscriberCore
+@testable import TranscriberApp
+
+@MainActor
+@Suite("Chat page layout")
+struct ChatPageLayoutTests {
+    private var day: Date { Date(timeIntervalSince1970: 1_767_200_000) }
+
+    private func choice(_ id: Int64, _ title: String, daysAgo: Double, folderID: Int64? = nil, minutes: Double? = 25) -> MeetingChatSourceChoice {
+        MeetingChatSourceChoice(id: id, title: title, startDate: day.addingTimeInterval(-daysAgo * 86_400),
+                                folderID: folderID, meetingLengthSeconds: minutes.map { $0 * 60 })
+    }
+
+    private func citation(_ key: String, meetingID: Int64, kind: MeetingChatSourceKind = .transcript, timestamp: String? = "00:00:31") -> MeetingChatCitation {
+        MeetingChatCitation(sourceKey: key, meetingID: meetingID, title: "Meeting \(meetingID)",
+                            startDate: day, kind: kind, excerpt: "[00:00:31] Avery Quinn: We keep the old path.",
+                            range: .init(location: 0, length: 10), timestamp: timestamp, revision: "r\(meetingID)")
+    }
+
+    private func record(startTime: String, transcript: String, duration: Double = 1500) -> MeetingRecord {
+        MeetingRecord(id: 7, title: "Zorvane quarterly planning", startTime: startTime, durationSeconds: duration,
+                      rawTranscript: transcript, formattedNotes: "", wordCount: 10, folderID: nil)
+    }
+
+    // MARK: Columns and folds
+
+    @Test("the page folds the pane below 904 and the list below 620 unzoomed points")
+    func foldWidths() {
+        #expect(ChatPageLayoutPlan.plan(unzoomedWidth: 1920, paneRequested: false, listRequested: false) == .init(showsList: true, showsPane: true, paneOverlays: false))
+        #expect(ChatPageLayoutPlan.plan(unzoomedWidth: 904, paneRequested: false, listRequested: false).showsPane)
+        #expect(ChatPageLayoutPlan.plan(unzoomedWidth: 903, paneRequested: false, listRequested: false) == .init(showsList: true, showsPane: false, paneOverlays: false))
+        #expect(ChatPageLayoutPlan.plan(unzoomedWidth: 620, paneRequested: false, listRequested: false).showsList)
+        #expect(ChatPageLayoutPlan.plan(unzoomedWidth: 619, paneRequested: false, listRequested: false) == .init(showsList: false, showsPane: false, paneOverlays: false))
+        #expect(ChatPageLayoutPlan.plan(unzoomedWidth: 320, paneRequested: false, listRequested: false).showsList == false)
+    }
+
+    @Test("a requested pane overlays below the fold and an unmeasured width keeps every part")
+    func requestedPaneOverlays() {
+        #expect(ChatPageLayoutPlan.plan(unzoomedWidth: 800, paneRequested: true, listRequested: false) == .init(showsList: true, showsPane: true, paneOverlays: true))
+        #expect(ChatPageLayoutPlan.plan(unzoomedWidth: 1200, paneRequested: true, listRequested: false).paneOverlays == false)
+        #expect(ChatPageLayoutPlan.plan(unzoomedWidth: 500, paneRequested: false, listRequested: true).showsList)
+        #expect(ChatPageLayoutPlan.plan(unzoomedWidth: 0, paneRequested: false, listRequested: false) == .init(showsList: true, showsPane: true, paneOverlays: false))
+    }
+
+    @Test("the fold thresholds hold at the zoom steps as drawing widths")
+    func foldsAtZoomSteps() {
+        for factor in [CGFloat(1), 1.5, 2] {
+            let atPane = (ChatPageLayoutPlan.paneFoldWidth * factor) / factor
+            let belowPane = ((ChatPageLayoutPlan.paneFoldWidth - 1) * factor) / factor
+            #expect(ChatPageLayoutPlan.plan(unzoomedWidth: atPane, paneRequested: false, listRequested: false).showsPane)
+            #expect(!ChatPageLayoutPlan.plan(unzoomedWidth: belowPane, paneRequested: false, listRequested: false).showsPane)
+        }
+    }
+
+    // MARK: Starting scope
+
+    @Test("before any scope was used a new chat starts with all meetings of the last 30 days")
+    func startingScopeDefault() {
+        let scope = ChatPageScopeLogic.startingScope(lastUsed: nil, now: day)
+        #expect(scope.selection == .all)
+        #expect(scope.isLast30Days == true)
+        #expect(ChatPageScopeLogic.isLast30Days(scope, now: day))
+        let tomorrow = day.addingTimeInterval(86_400)
+        // The flag keeps it a moving range on the next day, and the starting scope rebases it.
+        #expect(ChatPageScopeLogic.isLast30Days(scope, now: tomorrow))
+        #expect(ChatPageScopeLogic.startingScope(lastUsed: scope, now: tomorrow).startDate == ChatPageScopeLogic.last30Days(now: tomorrow).start)
+    }
+
+    @Test("a new chat starts with the scope used last and a fixed range stays fixed")
+    func startingScopeLastUsed() {
+        let fixed = MeetingChatScope(selection: .folder(3), startDate: day.addingTimeInterval(-86_400 * 5), endDateExclusive: day)
+        #expect(ChatPageScopeLogic.startingScope(lastUsed: fixed, now: day.addingTimeInterval(86_400 * 9)) == fixed)
+        let meetings = MeetingChatScope(selection: .meetings([4, 9]))
+        #expect(ChatPageScopeLogic.startingScope(lastUsed: meetings, now: day) == meetings)
+    }
+
+    @Test("a remembered last 30 days range moves with the day and keeps its selection")
+    func startingScopeRebases() {
+        var scope = MeetingChatScope(selection: .folder(2))
+        let window = ChatPageScopeLogic.last30Days(now: day)
+        scope.startDate = window.start; scope.endDateExclusive = window.end; scope.isLast30Days = true
+        let next = day.addingTimeInterval(86_400 * 4)
+        let rebased = ChatPageScopeLogic.startingScope(lastUsed: scope, now: next)
+        #expect(rebased.selection == .folder(2))
+        #expect(rebased.startDate == ChatPageScopeLogic.last30Days(now: next).start)
+        #expect(rebased.endDateExclusive == ChatPageScopeLogic.last30Days(now: next).end)
+        // Without the flag, a range spelling that window for its own last day also moves.
+        var legacy = scope; legacy.isLast30Days = nil
+        #expect(ChatPageScopeLogic.startingScope(lastUsed: legacy, now: next).startDate == ChatPageScopeLogic.last30Days(now: next).start)
+    }
+
+    // MARK: Scope chips
+
+    @Test("chips name one limit each: folder and last 30 days, all meetings, or chosen meetings")
+    func scopeChips() {
+        let window = ChatPageScopeLogic.last30Days(now: day)
+        let folderScope = MeetingChatScope(selection: .folder(5), startDate: window.start, endDateExclusive: window.end, isLast30Days: true)
+        let chipped = ChatPageScopeLogic.chips(scope: folderScope, folderName: { _ in "Client projects" }, meetingTitle: { _ in nil }, now: day)
+        #expect(chipped.map(\.title) == ["Client projects", "Last 30 days"])
+        #expect(ChatPageScopeLogic.chips(scope: .init(selection: .all), folderName: { _ in nil }, meetingTitle: { _ in nil }, now: day).map(\.title) == ["All saved meetings"])
+        let chosen = ChatPageScopeLogic.chips(scope: .init(selection: .meetings([1, 2])), folderName: { _ in nil }, meetingTitle: { "Meeting \($0)" }, now: day)
+        #expect(chosen.map(\.title) == ["Meeting 1", "Meeting 2"])
+        #expect(chosen.allSatisfy { $0.spokenRemove.hasPrefix("Remove ") })
+    }
+
+    @Test("removing a chip widens the scope and the count follows")
+    func removingChips() {
+        let window = ChatPageScopeLogic.last30Days(now: day)
+        let folderScope = MeetingChatScope(selection: .folder(5), startDate: window.start, endDateExclusive: window.end, isLast30Days: true)
+        let folderChip = ChatPageScopeLogic.Chip(kind: .folder(5), title: "Client projects")
+        let widened = ChatPageScopeLogic.removing(folderChip, from: folderScope)
+        #expect(widened.selection == .all)
+        #expect(widened.startDate == window.start)
+        #expect(ChatPageScopeLogic.chips(scope: widened, folderName: { _ in nil }, meetingTitle: { _ in nil }, now: day).map(\.title) == ["All saved meetings", "Last 30 days"])
+        let undated = ChatPageScopeLogic.removing(.init(kind: .dateRange, title: "Last 30 days"), from: widened)
+        #expect(undated.startDate == nil && undated.endDateExclusive == nil && undated.isLast30Days == nil)
+        let meetingScope = MeetingChatScope(selection: .meetings([1, 2]))
+        #expect(ChatPageScopeLogic.removing(.init(kind: .meeting(1), title: "A"), from: meetingScope).selection == .meetings([2]))
+        #expect(ChatPageScopeLogic.removing(.init(kind: .meeting(2), title: "B"), from: ChatPageScopeLogic.removing(.init(kind: .meeting(1), title: "A"), from: meetingScope)).selection == .meetings([]))
+        #expect(ChatPageScopeLogic.removing(.init(kind: .all, title: "All saved meetings"), from: widened) == .init(selection: .meetings([])))
+    }
+
+    @Test("the count and the scope cards follow the selection and the dates")
+    func matchingScope() {
+        let choices = [
+            choice(1, "Zorvane quarterly planning", daysAgo: 0, folderID: 5),
+            choice(2, "Vantor budget review", daysAgo: 1, folderID: 5),
+            choice(3, "Unfiled notes", daysAgo: 2),
+            choice(4, "Old meeting", daysAgo: 40, folderID: 5),
+        ]
+        let window = ChatPageScopeLogic.last30Days(now: day)
+        let folderScope = MeetingChatScope(selection: .folder(5), startDate: window.start, endDateExclusive: window.end, isLast30Days: true)
+        #expect(ChatPageScopeLogic.matchingChoices(scope: folderScope, choices: choices).map(\.id) == [1, 2])
+        #expect(ChatPageScopeLogic.countLabel(0) == "0 meetings")
+        #expect(ChatPageScopeLogic.countLabel(1) == "1 meeting")
+        #expect(ChatPageScopeLogic.countLabel(6) == "6 meetings")
+        #expect(ChatPageScopeLogic.matchingChoices(scope: .init(selection: .meetings([])), choices: choices).isEmpty)
+        #expect(ChatPageScopeLogic.cardSubline(choices[0]).contains("25 min"))
+        #expect(ChatPageScopeLogic.cardSubline(choices[0]).contains(choices[0].title) == false)
+    }
+
+    @Test("a date range that is not the last 30 days shows its dates in the chip")
+    func fixedDateChip() {
+        let scope = MeetingChatScope(selection: .all, startDate: day.addingTimeInterval(-86_400 * 5), endDateExclusive: day.addingTimeInterval(-86_400 * 2))
+        let title = ChatPageScopeLogic.dateTitle(scope, now: day)
+        #expect(!title.contains("Last 30 days"))
+        #expect(title.contains("–"))
+        #expect(title.split(separator: "–").count == 2)
+    }
+
+    // MARK: Suggestions
+
+    @Test("the suggestions are the four prepared questions, read as questions")
+    func suggestionTitles() {
+        let titles = MeetingChatQuickAction.allCases.map {
+            ChatPageSuggestions.title(for: $0, scope: .init(selection: .all), now: day, userName: "Ada Example")
+        }
+        #expect(titles.count == 4)
+        #expect(titles.allSatisfy { !$0.isEmpty && !$0.contains("\n") })
+        #expect(titles[1].hasPrefix("What decisions"))
+        #expect(titles[3].hasPrefix("Summarize meetings from"))
+    }
+
+    // MARK: Steps
+
+    private func activity(_ title: String, _ detail: String, _ state: MeetingChatActivity.State, output: String? = nil) -> MeetingChatActivity {
+        .init(title: title, detail: detail, state: state, output: output)
+    }
+
+    @Test("only real steps show, in order, with the writing step while an answer streams")
+    func stepList() {
+        let activities = [
+            activity("Search history", "export", .completed, output: "6 meetings matched"),
+            activity("Read history", "S1", .completed),
+        ]
+        let running = ChatPageStepLogic.steps(fromActivities: activities, coverage: nil, isPending: true)
+        #expect(running.map(\.title) == ["Searched meetings", "Read meetings", "Writing the answer"])
+        #expect(running.map(\.state) == [.done, .done, .running])
+        #expect(running[0].detail?.contains("6 meetings matched") == true)
+        let finished = ChatPageStepLogic.steps(fromActivities: activities, coverage: .init(eligibleMeetingCount: 6, evidenceMeetingCount: 3, isPartialRecap: false), isPending: false)
+        #expect(finished.count == 2)
+        #expect(ChatPageStepLogic.steps(fromActivities: [], coverage: nil, isPending: false).isEmpty)
+    }
+
+    @Test("a finished turn shows its stored steps and an older one shows none")
+    func storedSteps() {
+        var turn = MeetingChatTurn(id: UUID(), sessionID: UUID(), ordinal: 0, question: "Q", scope: .init(),
+                                   state: .completed, originalAnswer: "A", citations: [], provider: "p", model: "m")
+        #expect(ChatPageStepLogic.steps(for: turn, activities: [], isActivityTurn: false).isEmpty)
+        turn.steps = [.init(title: "Searched meetings", detail: "6 meetings", state: .done)]
+        #expect(ChatPageStepLogic.steps(for: turn, activities: [], isActivityTurn: false).map(\.title) == ["Searched meetings"])
+        let spoken = ChatPageStepLogic.spoken(.init(title: "Writing the answer", state: .running))
+        #expect(spoken == "Writing the answer, running")
+    }
+
+    @Test("the newest finished answer carries the actions, older ones do not")
+    func newestActions() {
+        func turn(_ state: MeetingChatTurnState, answer: String? = "A") -> MeetingChatTurn {
+            MeetingChatTurn(id: UUID(), sessionID: UUID(), ordinal: 0, question: "Q", scope: .init(),
+                            state: state, originalAnswer: answer, citations: [], provider: "p", model: "m")
+        }
+        #expect(ChatPageStepLogic.showsNewestActions(turn: turn(.completed), isNewest: true))
+        #expect(!ChatPageStepLogic.showsNewestActions(turn: turn(.completed), isNewest: false))
+        #expect(!ChatPageStepLogic.showsNewestActions(turn: turn(.writing, answer: nil), isNewest: true))
+        #expect(ChatPageStepLogic.showsNewestActions(turn: turn(.stopped, answer: nil), isNewest: true))
+        #expect(ChatPageStepLogic.showsNewestActions(turn: turn(.failed, answer: nil), isNewest: true))
+        var withDraft = turn(.completed); withDraft.editableDraft = "Edited"
+        #expect(ChatPageStepLogic.needsConfirmation(turn: withDraft))
+        #expect(!ChatPageStepLogic.needsConfirmation(turn: turn(.completed)))
+    }
+
+    // MARK: Follow-ups
+
+    @Test("follow-ups cap at two non-empty lines and a wrong type reads as none")
+    func followUpsSanitized() {
+        #expect(MeetingChatClient.sanitizedFollowUps([" One? ", "Two?", "Three?"]) == ["One?", "Two?"])
+        #expect(MeetingChatClient.sanitizedFollowUps("One?") == [])
+        #expect(MeetingChatClient.sanitizedFollowUps([1, ""]) == [])
+        #expect(MeetingChatClient.sanitizedFollowUps(nil) == [])
+        #expect(ChatPageStepLogic.followUpsShown(["A", "B", "C"]) == ["A", "B"])
+        #expect(ChatPageStepLogic.followUpsShown(nil) == [])
+    }
+
+    private func evidence() -> MeetingChatEvidence {
+        let passage = MeetingChatPassage(id: "p1", sourceKey: "S1", meetingID: 1, title: "Planning",
+            startDate: Date(timeIntervalSince1970: 1_000), kind: .transcript, excerpt: "[00:00:05] You: Ship Friday.",
+            range: .init(location: 0, length: 34), timestamp: "00:00:05", revision: "r1")
+        return .init(scope: .init(), passages: [passage], dependencies: [.init(meetingID: 1, revision: "r1")],
+                     coverage: .init(eligibleMeetingCount: 1, evidenceMeetingCount: 1, isPartialRecap: false))
+    }
+
+    @Test("an answer may carry follow-ups, lose them, or still pass without them")
+    func followUpsInAnswers() throws {
+        let withTwo = try MeetingChatClient.validateResponse(
+            #"{"status":"answered","markdown":"Friday [[S1]]","followUps":["When?","Who owns it?","Third?"]}"#, evidence: evidence())
+        #expect(withTwo.followUps == ["When?", "Who owns it?"])
+        let without = try MeetingChatClient.validateResponse(
+            #"{"status":"answered","markdown":"Friday [[S1]]"}"#, evidence: evidence())
+        #expect(without.followUps == [])
+        let wrongType = try MeetingChatClient.validateResponse(
+            #"{"status":"answered","markdown":"Friday [[S1]]","followUps":"When?"}"#, evidence: evidence())
+        #expect(wrongType.followUps == [])
+        #expect(throws: MeetingChatError.self) {
+            try MeetingChatClient.validateResponse(#"{"status":"answered","markdown":"Friday [[S1]]","extra":[]}"#, evidence: evidence())
+        }
+        #expect(throws: MeetingChatError.self) {
+            try MeetingChatClient.validateResponse(#"{"status":"answered","markdown":"Friday","followUps":["When?"]}"#, evidence: evidence())
+        }
+    }
+
+    // MARK: Sources
+
+    @Test("a source time is its place in the recording, for clock stamps and zero based alike")
+    func sourcePlaces() throws {
+        let calendar = Calendar.current
+        var components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: day)
+        components.hour = 9; components.minute = 53; components.second = 0
+        let start = try #require(calendar.date(from: components))
+        let formatter = DateFormatter(); formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"; formatter.locale = Locale(identifier: "en_US_POSIX")
+        let startTime = formatter.string(from: start)
+        let clockSeconds = 9 * 3600 + 53 * 60 + 31
+        let clockStamp = String(format: "%02d:%02d:%02d", clockSeconds / 3600, clockSeconds / 60 % 60, clockSeconds % 60)
+        let clockMeeting = record(startTime: startTime, transcript: "[09:53:31] You: Ship it.")
+        let clockCitation = citation("S1", meetingID: 7, timestamp: clockStamp)
+        #expect(ChatPageSourceLogic.recordingPlace(of: clockCitation, in: clockMeeting) == 31)
+        let zeroMeeting = record(startTime: startTime, transcript: "[00:00:31] You: Ship it.")
+        #expect(ChatPageSourceLogic.recordingPlace(of: citation("S1", meetingID: 7, timestamp: "00:00:31"), in: zeroMeeting) == 31)
+        #expect(ChatPageSourceLogic.timeLabel(of: clockCitation, in: clockMeeting) == "00:31")
+    }
+
+    @Test("notes and title sources and meetings without a recording show no time and no Play")
+    func sourceTimeAbsence() {
+        let meeting = record(startTime: "2026-12-10 09:53:00", transcript: "[00:00:31] You: Ship it.")
+        #expect(ChatPageSourceLogic.recordingPlace(of: citation("S1", meetingID: 7, kind: .manualNotes, timestamp: nil), in: meeting) == nil)
+        #expect(ChatPageSourceLogic.recordingPlace(of: citation("S1", meetingID: 7, kind: .title, timestamp: nil), in: meeting) == nil)
+        #expect(ChatPageSourceLogic.recordingPlace(of: citation("S1", meetingID: 7), in: nil) == nil)
+        #expect(!ChatPageSourceLogic.showsPlay(of: citation("S1", meetingID: 7, kind: .manualNotes, timestamp: nil), lengthSeconds: 1500, hasRecordingFile: true))
+        #expect(!ChatPageSourceLogic.showsPlay(of: citation("S1", meetingID: 7), lengthSeconds: nil, hasRecordingFile: true))
+        #expect(!ChatPageSourceLogic.showsPlay(of: citation("S1", meetingID: 7), lengthSeconds: 1500, hasRecordingFile: false))
+        #expect(ChatPageSourceLogic.showsPlay(of: citation("S1", meetingID: 7), lengthSeconds: 1500, hasRecordingFile: true))
+        #expect(!ChatPageSourceLogic.showsTime(of: citation("S1", meetingID: 7), lengthSeconds: nil, in: meeting))
+    }
+
+    @Test("the speaker stands before the quote and arrow keys walk the passages")
+    func speakerAndKeys() {
+        let spoken = ChatPageSourceLogic.speakerAndQuote("[00:00:31] Avery Quinn: We keep the old path.")
+        #expect(spoken.name == "Avery Quinn")
+        #expect(spoken.quote == "We keep the old path.")
+        #expect(ChatPageSourceLogic.speakerAndQuote("Ship on Friday.").name == nil)
+        let citations = [citation("S1", meetingID: 1), citation("S2", meetingID: 1), citation("S3", meetingID: 2)]
+        #expect(ChatPageSourceLogic.movedKey(current: nil, in: citations, down: true) == "S2")
+        #expect(ChatPageSourceLogic.movedKey(current: "S3", in: citations, down: true) == "S3")
+        #expect(ChatPageSourceLogic.movedKey(current: "S1", in: citations, down: false) == "S1")
+        let groups = MeetingChatSourceGroup.grouped(citations)
+        #expect(groups.map(\.id) == [1, 2])
+        #expect(groups[0].passages.map(\.number) == [1, 2])
+        #expect(ChatPageSourceLogic.lengthLabel(seconds: 1500) == "25 min")
+        #expect(ChatPageSourceLogic.lengthLabel(seconds: nil) == nil)
+    }
+
+    // MARK: Rows, keys and stored chats
+
+    @Test("a chat row shows its time and names its message count aloud")
+    func rowWords() {
+        let meta = ChatIndexLogic.metaLine(messages: 4, updatedAt: day, pending: nil, showsMessageCount: false)
+        #expect(!meta.contains("message"))
+        #expect(meta.contains(":"))
+        let spoken = ChatIndexLogic.rowSpoken(title: "Export path", messages: 4, updatedAt: day, pending: nil)
+        #expect(spoken.contains("Export path"))
+        #expect(spoken.contains("4 messages"))
+        #expect(ChatIndexLogic.metaLine(messages: 4, updatedAt: day, pending: nil).contains("4 messages"))
+    }
+
+    @Test("stored chats from before open with no follow-ups and no steps")
+    func legacyDecode() throws {
+        let turn = MeetingChatTurn(id: UUID(), sessionID: UUID(), ordinal: 0, question: "Q", scope: .init(),
+                                   state: .completed, originalAnswer: "A", citations: [], provider: "p", model: "m")
+        let data = try JSONEncoder().encode(turn)
+        var legacy = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        legacy.removeValue(forKey: "followUps")
+        legacy.removeValue(forKey: "steps")
+        let decoded = try JSONDecoder().decode(MeetingChatTurn.self, from: JSONSerialization.data(withJSONObject: legacy))
+        #expect(decoded.followUps == nil && decoded.steps == nil)
+        var scopeData = try JSONEncoder().encode(MeetingChatScope(selection: .all))
+        var legacyScope = try #require(JSONSerialization.jsonObject(with: scopeData) as? [String: Any])
+        legacyScope.removeValue(forKey: "isLast30Days")
+        scopeData = try JSONSerialization.data(withJSONObject: legacyScope)
+        #expect(try JSONDecoder().decode(MeetingChatScope.self, from: scopeData).isLast30Days == nil)
+        let choice = MeetingChatSourceChoice(id: 1, title: "T", startDate: day, folderID: nil)
+        #expect(choice.meetingLengthSeconds == nil)
+    }
+
+    @Test("a finished turn stores its follow-ups and steps, and a retry clears them")
+    func finishStoresAnswerParts() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("chat-page-\(UUID()).db")
+        let meetings = DictationStore(databaseURL: url)
+        try meetings.migrateIfNeeded()
+        let store = MeetingChatStore(databaseURL: url)
+        let session = try store.createSession(scope: .init(), title: "Export path")
+        let turn = try store.beginTurn(sessionID: session.id, question: "What did we decide?", scope: .init(), provider: "p", model: "m")
+        let steps = [MeetingChatStep(title: "Searched meetings", detail: "6 meetings", state: .done)]
+        #expect(try store.finishTurn(turnID: turn.id, answer: "Keep it.", citations: [], dependencies: [], attemptID: turn.attemptID, followUps: ["When?"], steps: steps))
+        let saved = try #require(store.turns(sessionID: session.id).first)
+        #expect(saved.followUps == ["When?"])
+        #expect(saved.steps == steps)
+        let retry = try #require(try store.restartTurn(id: turn.id, provider: "p", model: "m2"))
+        #expect(retry.followUps == nil && retry.steps == nil)
+    }
+
+    @Test("New chat takes Shift-Command-O and Command-N still starts a meeting")
+    func pageKeys() {
+        #expect(ChatPageKeys.newChat == TranscriberShortcut("o", [.command, .shift]))
+        #expect(TranscriberCreationActions.newMeetingShortcut == TranscriberShortcut("n", .command))
+        #expect(ChatPageKeys.newChat != TranscriberCreationActions.newMeetingShortcut)
+        #expect(SidebarShortcuts.search(on: .meetingChat) == nil)
+        #expect(SidebarShortcuts.findsInChat(on: .meetingChat))
+        #expect(ChatPageKeys.settings == ChatPopoverKeys.chatSettings)
+    }
+
+    // MARK: Coordinator draft scope
+
+    private func coordinatorFixture() throws -> (MeetingChatCoordinator, URL) {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("chat-page-coordinator-\(UUID()).db")
+        let meetings = DictationStore(databaseURL: url)
+        try meetings.migrateIfNeeded()
+        return (MeetingChatCoordinator(databaseURL: url), url)
+    }
+
+    @Test("a draft scope change creates no chat and keeps the typed question")
+    func draftScopeChange() throws {
+        let (chat, url) = try coordinatorFixture()
+        defer { try? FileManager.default.removeItem(at: url) }
+        var remembered: [MeetingChatScope] = []
+        chat.scopeDidChange = { remembered.append($0) }
+        chat.startDraft(scope: .init(selection: .all))
+        chat.composerDraft = "Unfinished question"
+        chat.setDraftScope(.init(selection: .meetings([7])))
+        #expect(chat.selectedSessionID == nil)
+        #expect(chat.scope.selection == .meetings([7]))
+        #expect(chat.composerDraft == "Unfinished question")
+        #expect(remembered.last?.selection == .meetings([7]))
+    }
+
+    @Test("the page draft takes the starting scope once and a meeting draft keeps its scope")
+    func pageDraftScope() throws {
+        let (chat, url) = try coordinatorFixture()
+        defer { try? FileManager.default.removeItem(at: url) }
+        chat.prepareMeetingDraft(id: 42)
+        chat.preparePageDraft(scope: .init(selection: .all))
+        #expect(chat.scope.selection == .meetings([42]))
+        let (fresh, freshURL) = try coordinatorFixture()
+        defer { try? FileManager.default.removeItem(at: freshURL) }
+        fresh.preparePageDraft(scope: .init(selection: .folder(3)))
+        #expect(fresh.scope.selection == .folder(3))
+        fresh.preparePageDraft(scope: .init(selection: .all))
+        #expect(fresh.scope.selection == .folder(3))
+        fresh.startDraft(scope: .init(selection: .meetings([1])))
+        #expect(fresh.scope.selection == .meetings([1]))
+        #expect(fresh.selectedSourceKey == nil)
+    }
+
+    @Test("an untouched last 30 days page draft takes the dates handed in on the next visit")
+    func pageDraftRebasesLast30Days() throws {
+        let (chat, url) = try coordinatorFixture()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let firstDay = ChatPageScopeLogic.startingScope(lastUsed: nil, now: day)
+        chat.preparePageDraft(scope: firstDay)
+        #expect(chat.scope.startDate == ChatPageScopeLogic.last30Days(now: day).start)
+
+        let nextDay = day.addingTimeInterval(86_400)
+        let handedIn = ChatPageScopeLogic.startingScope(lastUsed: firstDay, now: nextDay)
+        chat.preparePageDraft(scope: handedIn)
+        #expect(chat.scope.startDate == ChatPageScopeLogic.last30Days(now: nextDay).start)
+        #expect(chat.scope.endDateExclusive == ChatPageScopeLogic.last30Days(now: nextDay).end)
+        #expect(ChatPageScopeLogic.isLast30Days(chat.scope, now: nextDay))
+
+        // A fixed range the person chose stays fixed on a later visit.
+        let fixed = MeetingChatScope(selection: .folder(3), startDate: day.addingTimeInterval(-86_400 * 5),
+                                     endDateExclusive: day)
+        chat.setDraftScope(fixed)
+        let later = ChatPageScopeLogic.startingScope(lastUsed: firstDay, now: day.addingTimeInterval(86_400 * 9))
+        chat.preparePageDraft(scope: later)
+        #expect(chat.scope == fixed)
+    }
+
+    @Test("choosing a source by its mark stores its key for the pane")
+    func selectSourceKey() throws {
+        let (chat, url) = try coordinatorFixture()
+        defer { try? FileManager.default.removeItem(at: url) }
+        chat.selectSource(citation("S2", meetingID: 1))
+        #expect(chat.selectedSourceKey == "S2")
+        chat.startDraft()
+        #expect(chat.selectedSourceKey == nil)
+    }
+
+    @Test("the pill marks keep their numbers and drop their underline")
+    func pillMarks() {
+        let attributed = MeetingChatView.attributedAnswer("Ship Friday [[S1]]", citations: [citation("S1", meetingID: 1)])
+        let marked = MeetingChatAnswerView.pillMarks(attributed)
+        let linkRuns = marked.runs.filter { $0.link != nil }
+        #expect(!linkRuns.isEmpty)
+        #expect(linkRuns.allSatisfy { marked[$0.range].underlineStyle == nil })
+        #expect(linkRuns.allSatisfy { marked[$0.range].backgroundColor != nil })
+        #expect(String(marked.characters).contains("1"))
+    }
+
+    @Test("Reduce Motion stills the step spinner by the same rule the fade uses")
+    func reduceMotionRule() {
+        #expect(!ChatPopoverStreaming.shouldFade(isStreaming: true, reduceMotion: true))
+        #expect(ChatPopoverStreaming.shouldFade(isStreaming: true, reduceMotion: false))
+    }
+
+    // MARK: Day titles, clock times and the rest line
+
+    @Test("an earlier day reads as its weekday and numbered date, and the clock reads without a leading zero")
+    func dayTitleAndClock() throws {
+        let calendar = Calendar.current
+        var components = calendar.dateComponents([.year, .month, .day], from: day)
+        components.year = 2026; components.month = 12; components.day = 7
+        let monday = try #require(calendar.date(from: components))
+        let title = ChatIndexLogic.dayTitle(monday, now: monday.addingTimeInterval(3 * 86_400), calendar: calendar)
+        #expect(title == "Monday 07.12.2026")
+        #expect(ChatIndexLogic.dayTitle(monday, now: monday, calendar: calendar) == "Today")
+        #expect(ChatIndexLogic.dayTitle(monday, now: monday.addingTimeInterval(86_400), calendar: calendar) == "Yesterday")
+        var clock = calendar.dateComponents([.year, .month, .day], from: day)
+        clock.year = 2026; clock.month = 12; clock.day = 10; clock.hour = 9; clock.minute = 20
+        let nineTwenty = try #require(calendar.date(from: clock))
+        let trailing = ChatIndexLogic.trailingWord(updatedAt: nineTwenty, pending: nil, locale: Locale(identifier: "en_GB"))
+        #expect(trailing == "9:20")
+        #expect(!ChatIndexLogic.metaLine(messages: 2, updatedAt: nineTwenty, pending: nil, locale: Locale(identifier: "en_GB")).contains("09:20"))
+    }
+
+    @Test("the rest line names its month when the hidden meetings share one")
+    func restLineMonth() {
+        let calendar = Calendar.current
+        func november(_ id: Int64, _ dayOfMonth: Int) -> MeetingChatSourceChoice {
+            var components = calendar.dateComponents([.year, .month, .day], from: day)
+            components.year = 2026; components.month = 11; components.day = dayOfMonth
+            return MeetingChatSourceChoice(id: id, title: "Meeting \(id)",
+                                           startDate: calendar.date(from: components) ?? day, folderID: nil)
+        }
+        let label = ChatPageScopeLogic.restLabel(remaining: [november(5, 27), november(6, 24)],
+                                                 locale: Locale(identifier: "en_US"), calendar: calendar)
+        #expect(label == "2 more from November")
+        let mixed = ChatPageScopeLogic.restLabel(remaining: [november(5, 27), choice(6, "December meeting", daysAgo: 0)],
+                                                 locale: Locale(identifier: "en_US"), calendar: calendar)
+        #expect(mixed == "2 more")
+    }
+
+    @Test("suggestions and scope cards take two columns exactly where two least columns fit")
+    func twoColumnRule() {
+        #expect(ChatTwoColumnLayout.columns(width: 412, spacing: 12, minimumColumnWidth: 200) == 2)
+        #expect(ChatTwoColumnLayout.columns(width: 700, spacing: 12, minimumColumnWidth: 200) == 2)
+        #expect(ChatTwoColumnLayout.columns(width: 411, spacing: 12, minimumColumnWidth: 200) == 1)
+        #expect(TranscriberRowHeight.menu.height == 32)
+    }
+
+    @Test("a turn stores when it was asked and answered, and older turns decode without times")
+    func turnTimes() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("chat-page-times-\(UUID()).db")
+        let meetings = DictationStore(databaseURL: url)
+        try meetings.migrateIfNeeded()
+        let store = MeetingChatStore(databaseURL: url)
+        let session = try store.createSession(scope: .init(), title: "Times")
+        let turn = try store.beginTurn(sessionID: session.id, question: "When?", scope: .init(), provider: "p", model: "m")
+        #expect(turn.askedAt != nil)
+        #expect(try store.finishTurn(turnID: turn.id, answer: "Now.", citations: [], dependencies: [], attemptID: turn.attemptID))
+        #expect(try #require(store.turns(sessionID: session.id).first).answeredAt != nil)
+        var legacy = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(turn)) as? [String: Any])
+        legacy.removeValue(forKey: "askedAt")
+        legacy.removeValue(forKey: "answeredAt")
+        let decoded = try JSONDecoder().decode(MeetingChatTurn.self, from: JSONSerialization.data(withJSONObject: legacy))
+        #expect(decoded.askedAt == nil && decoded.answeredAt == nil)
+    }
+
+    @Test("only the chosen citation mark stands bright")
+    func pillMarksChosenOnly() {
+        let attributed = MeetingChatView.attributedAnswer("One [[S1]] two [[S2]]", citations: [citation("S1", meetingID: 1), citation("S2", meetingID: 2)])
+        let marked = MeetingChatAnswerView.pillMarks(attributed, selectedKey: "S2")
+        let runs = marked.runs.filter { $0.link != nil }
+        #expect(runs.count == 2)
+        func background(of run: AttributedString.Runs.Run) -> Color? { marked[run.range].backgroundColor }
+        #expect(background(of: runs[0]) == TranscriberTheme.surfacePrimary)
+        #expect(background(of: runs[1]) == TranscriberTheme.accent)
+        #expect(marked[runs[0].range].foregroundColor == TranscriberTheme.textSecondary)
+        #expect(marked[runs[1].range].foregroundColor == TranscriberTheme.onAccent)
+    }
+
+    @Test("a Next steps line on its own stands bold and every other line stands as written")
+    func nextStepsPromotion() {
+        let drawn = MeetingChatAnswerView.displayText("Keep it.\n\nNext steps\n\n- Sam drafts it.\nNext steps are below.")
+        #expect(drawn.contains("**Next steps**\n"))
+        #expect(drawn.contains("- Sam drafts it."))
+        #expect(drawn.contains("Next steps are below."))
+        #expect(!drawn.contains("**Next steps are below.**"))
+    }
+
+    // MARK: Counted steps, read meetings, marks and card titles
+
+    @Test("step titles carry the counts the coverage holds, and stay plain without one")
+    func countedStepTitles() {
+        let coverage = MeetingChatCoverage(eligibleMeetingCount: 6, evidenceMeetingCount: 3, isPartialRecap: false)
+        let activities = [
+            activity("Search history", "Client projects, last 30 days", .completed),
+            activity("Read history", "3 of the 6 talk about export", .completed),
+        ]
+        let steps = ChatPageStepLogic.steps(fromActivities: activities, coverage: coverage, isPending: true)
+        #expect(steps.map(\.title) == ["Searched 6 meetings", "Read 3 meetings", "Writing the answer"])
+        let plain = ChatPageStepLogic.steps(fromActivities: activities, coverage: nil, isPending: false)
+        #expect(plain.map(\.title) == ["Searched meetings", "Read meetings"])
+    }
+
+    @Test("only the meetings a tool result newly reads join the read list, once")
+    func readCitationsDiff() {
+        func passage(_ id: String, _ meeting: Int64) -> MeetingChatPassage {
+            MeetingChatPassage(id: id, sourceKey: "S\(meeting)", meetingID: meeting, title: "Meeting \(meeting)",
+                               startDate: day, kind: .transcript, excerpt: "Words.", range: .init(location: 0, length: 6),
+                               timestamp: "00:00:31", revision: "r\(meeting)")
+        }
+        let before = MeetingChatEvidence(scope: .init(), passages: [passage("p1", 1)], dependencies: [],
+                                         coverage: .init(eligibleMeetingCount: 6, evidenceMeetingCount: 3, isPartialRecap: false))
+        let after = MeetingChatEvidence(scope: .init(), passages: [passage("p1", 1), passage("p2", 2), passage("p3", 3)], dependencies: [],
+                                        coverage: .init(eligibleMeetingCount: 6, evidenceMeetingCount: 3, isPartialRecap: false))
+        let added = ChatPageStepLogic.readCitations(addedBy: after, before: before, recorded: [])
+        #expect(added.citations.map(\.meetingID) == [2, 3])
+        #expect(added.passageIDs == ["p2", "p3"])
+        let again = ChatPageStepLogic.readCitations(addedBy: after, before: after, recorded: added.passageIDs)
+        #expect(again.citations.isEmpty)
+        let stayed = ChatPageStepLogic.readCitations(addedBy: after, before: before, recorded: ["p2"])
+        #expect(stayed.citations.map(\.meetingID) == [3])
+    }
+
+    @Test("a scope card of today reads Today with its clock time, other days their date")
+    func cardSublineToday() {
+        let today = choice(1, "Zorvane quarterly planning", daysAgo: 0)
+        #expect(ChatPageScopeLogic.cardSubline(today, now: day).hasPrefix("Today "))
+        #expect(ChatPageScopeLogic.cardSubline(today, now: day).contains("· 25 min"))
+        let earlier = choice(2, "Vantor budget review", daysAgo: 1)
+        #expect(ChatPageScopeLogic.cardSubline(earlier, now: day).hasPrefix(TranscriberDateFormatting.listDate(earlier.startDate)))
+    }
+
+    @Test("a citation mark draws its number without brackets and reads as its source")
+    func pillMarkNumber() {
+        let attributed = MeetingChatView.attributedAnswer("Ship Friday [[S2]] now", citations: [citation("S1", meetingID: 1), citation("S2", meetingID: 2)])
+        let marked = MeetingChatAnswerView.pillMarks(attributed, selectedKey: "S2")
+        #expect(!String(marked.characters).contains("[2]"))
+        let linkRuns = marked.runs.filter { $0.link != nil }
+        #expect(linkRuns.count == 1)
+        if let run = linkRuns.first {
+            #expect(String(marked[run.range].characters) == " 2 ")
+        }
+        #expect(MeetingChatAnswerView.markNumber(in: "[12]") == "12")
+        #expect(MeetingChatAnswerView.markNumber(in: "12") == "12")
+        // The stored text keeps its brackets: only the displayed run changes.
+        #expect(attributedAnswerText().contains("[1]"))
+    }
+
+    private func attributedAnswerText() -> String {
+        String(MeetingChatView.attributedAnswer("Ship [[S1]]", citations: [citation("S1", meetingID: 1)]).characters)
+    }
+
+    @Test("the longest source titles stand whole in a card of the narrow pane")
+    func sourceTitlesFit() {
+        // The card the pane draws at a 1120 point window: the 284 point pane less its side padding.
+        let cardWidth: CGFloat = 252
+        for title in ["Zorvane quarterly planning", "Brennix Labs onboarding", "Fen-Karu launch retro"] {
+            #expect(ChatPageSourceLogic.titleFits(title, cardWidth: cardWidth, scale: 1), "\(title) must stand whole")
+        }
+        #expect(ChatPageSourceLogic.cardTitleSize == 12)
+        #expect(ChatRecordingFileGlyph.outlineSize == CGSize(width: 26, height: 32))
+    }
+
+    @Test("the page steps its exchange and composer gaps to the nearest ladder steps")
+    func pageGaps() {
+        #expect(ChatPopoverMetrics.fixed.pageMessageSpacing == 12)
+        #expect(ChatPopoverMetrics.fixed.pageComposerTopPadding == 4)
+        #expect(ChatPopoverMetrics.fixed.messageSpacing == 28)
+        #expect(ChatPopoverMetrics.fixed.composerTopPadding == 8)
+    }
+
+    @Test("model, Attach and Shortcuts at their natural widths fit one tools line")
+    func toolsRowNaturalWidths() {
+        func textWidth(_ text: String, size: CGFloat, weight: NSFont.Weight) -> CGFloat {
+            (text as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: size, weight: weight)]).width
+        }
+        let glyph: CGFloat = 16
+        let modelChip = glyph + 3 + textWidth("GPT-6.1 Sol · Medium", size: 11, weight: .medium) + 3 + glyph + 8
+        let attach = 20 + glyph + 6 + textWidth("Attach", size: 12, weight: .medium)
+        let shortcuts = 20 + glyph + 6 + textWidth("Shortcuts", size: 12, weight: .medium)
+        let row = modelChip + shortcuts + attach + 8 + 8 + 8
+        #expect(row <= 383, "the whole tools row measures \(row) points at natural widths")
+    }
+
+    // MARK: Hosted views, measured
+
+    @Test("the recording glyph draws its outline at 26 by 32 with five bars")
+    func recordingGlyphDrawn() throws {
+        let host = ChatDrawnHost(AnyView(ChatRecordingFileGlyph().background(Color.white)), width: 90, height: 90)
+        defer { host.close() }
+        host.draw()
+        let bitmap = try #require(host.bitmap())
+        let factor = TranscriberTheme.zoom.factor
+        var minX = Int.max, maxX = 0, minY = Int.max, maxY = 0
+        var middleRowRuns = 0
+        var inRun = false
+        let isInk: (Int, Int) -> Bool = { x, y in
+            guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { return false }
+            return color.redComponent + color.greenComponent + color.blueComponent < 2.2
+        }
+        for y in 0..<bitmap.pixelsHigh {
+            for x in 0..<bitmap.pixelsWide where isInk(x, y) {
+                minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
+            }
+        }
+        #expect(maxX - minX + 1 >= Int(24 * factor))
+        #expect(maxY - minY + 1 >= Int(30 * factor))
+        let middleY = (minY + maxY) / 2
+        for x in 0..<bitmap.pixelsWide {
+            if isInk(x, middleY) {
+                if !inRun { middleRowRuns += 1; inRun = true }
+            } else { inRun = false }
+        }
+        #expect(middleRowRuns >= 6, "outline sides and five bars cross the glyph middle")
+    }
+
+    @Test("the step list draws counted titles, green rings and the running step last")
+    func stepListDrawn() throws {
+        let steps = [
+            MeetingChatStep(title: "Searched 6 meetings", detail: "Client projects, last 30 days", state: .done),
+            MeetingChatStep(title: "Read 3 meetings", detail: "3 of the 6 talk about export", state: .done),
+            MeetingChatStep(title: "Writing the answer", state: .running),
+        ]
+        let host = ChatDrawnHost(AnyView(ChatStepListView(steps: steps, framed: true).background(Color.black)), width: 400, height: 240)
+        defer { host.close() }
+        host.draw()
+        let labels = host.nodes.compactMap(\.label)
+        #expect(labels.contains { $0.contains("Searched 6 meetings, done") })
+        #expect(labels.contains { $0.contains("Read 3 meetings, done") })
+        #expect(labels.contains { $0.contains("Writing the answer, running") })
+        let frames = host.nodes.filter { ($0.label ?? "").contains("meetings, done") || ($0.label ?? "").contains("Writing the answer") }.map(\.frame)
+        #expect(frames.count >= 3)
+        if frames.count >= 3 {
+            let ordered = frames.sorted { $0.minY < $1.minY }
+            #expect(ordered[2].minY > ordered[0].maxY)
+        }
+        let bitmap = try #require(host.bitmap())
+        var green = 0
+        var greenRows = Set<Int>()
+        for y in 0..<bitmap.pixelsHigh {
+            for x in 0..<bitmap.pixelsWide {
+                guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { continue }
+                if color.greenComponent > color.redComponent + 0.06, color.greenComponent > color.blueComponent + 0.03, color.redComponent < 0.75 {
+                    green += 1
+                    greenRows.insert(y)
+                }
+            }
+        }
+        #expect(green >= 15, "done steps wear green checks in rings")
+        #expect(greenRows.count >= 10)
+    }
+
+    @Test("the scope row stands on one line from the chips to the count")
+    func scopeRowDrawn() throws {
+        let chips = [
+            ChatPageScopeLogic.Chip(kind: .folder(5), title: "Client projects"),
+            ChatPageScopeLogic.Chip(kind: .dateRange, title: "Last 30 days"),
+        ]
+        let host = ChatDrawnHost(AnyView(
+            ChatScopeChipsView(chips: chips, countLabel: "6 meetings", onRemove: { _ in }, onPlus: {})
+                .background(Color.black)
+        ), width: 560, height: 80)
+        defer { host.close() }
+        host.draw()
+        func node(_ label: String) -> ChatDrawnNode? { host.nodes.first { $0.label == label } }
+        let first = try #require(node("Remove Client projects"))
+        let plus = try #require(node("Choose meetings…"))
+        let count = try #require(node("6 meetings"))
+        #expect(abs(count.frame.minY - first.frame.minY) <= 2)
+        #expect(abs(plus.frame.minY - first.frame.minY) <= 2)
+        #expect(plus.frame.minX >= first.frame.maxX - 2)
+        #expect(count.frame.minX >= plus.frame.maxX - 2)
+        #expect(plus.frame.width <= 30)
+    }
+
+    @Test("the question stands on one line at the column width less the mark room")
+    func questionOneLine() async throws {
+        let host = ChatDrawnHost(AnyView(
+            ChatMessageView(role: .user, headerName: "You", headerTime: "13:34",
+                            userPillWidthCap: { width in width - rem(TranscriberAvatarSize.face.side) - TranscriberTheme.spacing12 }) {
+                Text("What did we decide about the export path?")
+                    .font(TranscriberTheme.callout())
+            }
+            .background(Color.black)
+        ), width: 359, height: 140)
+        defer { host.close() }
+        host.draw()
+        try await Task.sleep(for: .milliseconds(80))
+        host.draw()
+        let question = try #require(host.nodes.first { $0.label == "What did we decide about the export path?" })
+        #expect(question.frame.height <= 24, "the question took \(question.frame.height) points, more than one line")
+    }
+
+    @Test("Stop stands inside its one bright plate")
+    func stopPlateDrawn() throws {
+        let host = ChatDrawnHost(AnyView(
+            ChatComposerBar(isFocused: false, isBusy: true, canSend: false, showsPlaceholder: false,
+                            drawsField: true, showsLeading: false, onSend: {}, onStop: {},
+                            leading: { EmptyView() },
+                            editor: { Color.clear.frame(height: 34) })
+                .background(Color.black)
+        ), width: 430, height: 90)
+        defer { host.close() }
+        host.draw()
+        let button = try #require(host.nodes.first { ($0.label ?? "").contains("Stop answer") })
+        let word = try #require(host.nodes.first { $0.label == "Stop" })
+        #expect(word.frame.minX >= button.frame.minX - 1)
+        #expect(word.frame.maxX <= button.frame.maxX + 1)
+        #expect(word.frame.minY >= button.frame.minY - 1)
+        #expect(word.frame.maxY <= button.frame.maxY + 1)
+        #expect(button.frame.width > 44)
+    }
+
+    @Test("the pane lists the meetings read while answering, checked, with its sentence")
+    func pendingPaneDrawn() throws {
+        let (coordinator, url) = try coordinatorFixture()
+        defer { try? FileManager.default.removeItem(at: url) }
+        func drawnCitation(_ key: String, _ id: Int64, _ title: String, _ stamp: String) -> MeetingChatCitation {
+            MeetingChatCitation(sourceKey: key, meetingID: id, title: title, startDate: day, kind: .transcript,
+                                excerpt: "[00:00:31] Avery Quinn: We keep the old path.",
+                                range: .init(location: 0, length: 10), timestamp: stamp, revision: "r\(id)")
+        }
+        let citations = [
+            drawnCitation("S1", 1, "Zorvane quarterly planning", "00:00:31"),
+            drawnCitation("S2", 2, "Brennix Labs onboarding", "00:12:07"),
+            drawnCitation("S3", 3, "Fen-Karu launch retro", "00:18:40"),
+        ]
+        let host = ChatDrawnHost(AnyView(
+            ChatSourcePane(citations: citations,
+                           selectedKey: Binding(get: { nil }, set: { _ in }),
+                           choices: [], meeting: { _ in nil }, coordinator: coordinator,
+                           onOpen: { _ in },
+                           pendingNote: "Source numbers appear when the answer is ready.",
+                           showsPendingChecks: true)
+                .background(Color.black)
+        ), width: 304, height: 520)
+        defer { host.close() }
+        host.draw()
+        let labels = host.nodes.compactMap(\.label)
+        #expect(labels.contains { $0.contains("Zorvane quarterly planning") })
+        #expect(labels.contains { $0.contains("Brennix Labs onboarding") })
+        #expect(labels.contains { $0.contains("Fen-Karu launch retro") })
+        #expect(labels.contains { $0.contains("Source numbers appear when the answer is ready.") })
+        #expect(!labels.contains { $0.contains("Source 1") })
+        let cardFrames = host.nodes.filter { ($0.label ?? "").contains(" quarterly planning") || ($0.label ?? "").contains("Labs onboarding") || ($0.label ?? "").contains("launch retro") }.map(\.frame)
+        #expect(cardFrames.count >= 3)
+    }
+
+    @Test("the page parts stand in the shared chat views, not in copies on the page")
+    func sharedPageParts() throws {
+        let folder = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app")
+        func source(_ name: String) throws -> String {
+            try String(contentsOf: folder.appendingPathComponent(name), encoding: .utf8)
+        }
+        let chrome = try source("chat-popover-chrome.swift")
+        #expect(chrome.contains("struct ChatComposerCard"))
+        #expect(chrome.contains("struct ChatDayDividerView"))
+        #expect(chrome.contains("headerName"))
+        #expect(chrome.contains("showsAssistantMark"))
+        let view = try source("meeting-chat-view.swift")
+        #expect(view.contains("ChatComposerCard("))
+        #expect(view.contains("ChatTwoColumnLayout("))
+        #expect(view.contains("framed: surface == .page"))
+        #expect(view.contains(".caretRight"))
+        let response = try source("meeting-chat-response-view.swift")
+        #expect(response.contains("selectedSourceKey"))
+    }
+}
+
+// MARK: - Hosted views
+
+/// One node of a hosted view's accessibility tree, read through the selectors the
+/// rendered view probe uses.
+@MainActor
+private struct ChatDrawnNode {
+    let node: NSObject
+
+    private func object(_ name: String) -> Any? {
+        let selector = NSSelectorFromString(name)
+        return node.responds(to: selector) ? node.perform(selector)?.takeUnretainedValue() : nil
+    }
+
+    var label: String? { object("accessibilityLabel") as? String }
+
+    var children: [Any] { object("accessibilityChildren") as? [Any] ?? [] }
+
+    /// The element's frame in screen coordinates, so frames of one window compare directly.
+    var frame: CGRect {
+        let selector = NSSelectorFromString("accessibilityFrame")
+        guard node.responds(to: selector) else { return .null }
+        let method = unsafeBitCast(node.method(for: selector), to: (@convention(c) (AnyObject, Selector) -> CGRect).self)
+        return method(node, selector)
+    }
+
+    static func all(_ node: Any) -> [ChatDrawnNode] {
+        guard let node = node as? NSObject else { return [] }
+        let element = ChatDrawnNode(node: node)
+        return [element] + element.children.flatMap { all($0) }
+    }
+}
+
+/// One view hosted in a window far outside every screen, never ordered in, so its frames
+/// and its bitmap can be measured.
+@MainActor
+private final class ChatDrawnHost {
+    let window: NSWindow
+    let host: NSHostingView<AnyView>
+
+    init(_ view: AnyView, width: CGFloat, height: CGFloat) {
+        _ = NSApplication.shared
+        NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+        host = NSHostingView(rootView: view)
+        window = NSWindow(contentRect: NSRect(x: -20_000, y: -20_000, width: width, height: height),
+                          styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.contentView = host
+        host.frame = NSRect(origin: .zero, size: NSSize(width: width, height: height))
+    }
+
+    func draw() {
+        host.layoutSubtreeIfNeeded()
+        window.displayIfNeeded()
+        CATransaction.flush()
+    }
+
+    var nodes: [ChatDrawnNode] {
+        NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+        return ChatDrawnNode.all(host)
+    }
+
+    func bitmap() -> NSBitmapImageRep? {
+        host.layoutSubtreeIfNeeded()
+        guard let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return nil }
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        return bitmap
+    }
+
+    func close() {
+        window.contentView = nil
+        window.close()
+    }
+}

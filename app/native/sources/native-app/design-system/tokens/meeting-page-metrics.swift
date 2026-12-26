@@ -19,7 +19,7 @@ struct MeetingPageMetrics {
     static let shortPageHeight: CGFloat = 600
     static let processingBannerMaxWidth: CGFloat = 960
     static let narrowBreakpoint: CGFloat = 760
-    static let transcriptSpeakerColumnWidth: CGFloat = 118
+    static let transcriptSpeakerColumnWidth: CGFloat = 84
     static let playerCardHeight: CGFloat = 58
     static let playerCardShortHeight: CGFloat = 48
     static let pathBarHeight: CGFloat = 40
@@ -35,6 +35,13 @@ struct MeetingPageMetrics {
     /// The room a linked title asks for before the count of the thread steps aside.
     static let linkTitleWidth: CGFloat = 80
     static let titleSize: CGFloat = 24
+    /// The title size of the finished page's bar, one step under the page title.
+    static let finishedTitleSize: CGFloat = 20
+    /// The height of the finished page's title bar: a regular control with the page bar inset over
+    /// and under it, the lowest step that holds the controls standing in the bar.
+    static let finishedTitleBarHeight: CGFloat = TranscriberControlSize.regular.height + 2 * TranscriberPageGrid.pageBarInset
+    /// The height of the finished page's tab bar: one list row, so the underline lies on its rule.
+    static let finishedTabsBarHeight: CGFloat = TranscriberUnderlineTabMetrics.height
     static let titleTracking: CGFloat = -0.6
     static let metadataSize: CGFloat = 12
     static let metadataIconSize: CGFloat = 12
@@ -96,6 +103,8 @@ struct MeetingPageMetrics {
 
     static let notesContentPadding: CGFloat = 28
     static let notesNarrowPadding: CGFloat = 24
+    /// The room the note column keeps on both sides: at its leading edge when the outline folds
+    /// away, and at its trailing edge before the pane beside it or the page edge.
     static let notesColumnInset: CGFloat = 20
     static let notesTopInset: CGFloat = 24
     /// From the tabs or the recording bar to the first line of notes on a short page.
@@ -180,10 +189,23 @@ struct MeetingPageMetrics {
     static let railRelatedMetaSize: CGFloat = 11
     /// How many meetings with a shared person the page reads at once.
     static let relatedReadLimit = 60
+    /// The least width of the note column beside the outline pane. Under it the outline folds
+    /// away as a menu over the note.
+    static let notesOutlineMinimumNoteWidth: CGFloat = 400
+    /// The gap between the outline pane and the note column: the page inset of the page bar.
+    static let notesOutlineGap: CGFloat = 20
+    /// The height of one person row of the details pane with its talk bar under the name.
+    static let detailsPersonRowHeight: CGFloat = 44
+    /// The height of one fact row of the details pane.
+    static let detailsFactRowHeight: CGFloat = 28
+    /// The height of the waveform of the recording block in the details pane.
+    static let detailsWaveHeight: CGFloat = 28
+    /// The least share of the whole meeting a talk bar draws, so a short turn still reads as a bar.
+    static let detailsTalkBarMinimumFraction: CGFloat = 0.02
 
     // MARK: - Transcript
 
-    static let transcriptFindBarHeight: CGFloat = 62
+    static let transcriptFindBarHeight: CGFloat = 28
     /// Room for one row of names above the transcript on the shortest page.
     static let namesMinimumHeight: CGFloat = 96
     static let transcriptSearchFieldWidth: CGFloat = 260
@@ -191,17 +213,28 @@ struct MeetingPageMetrics {
     static let transcriptFindButtonSize: CGFloat = 28
     static let transcriptFindGap: CGFloat = 16
     static let transcriptFindCounterSize: CGFloat = 12
-    static let transcriptRowPadding: CGFloat = 12
-    static let transcriptRowTopPadding: CGFloat = 12
-    static let transcriptTimeGutterWidth: CGFloat = 86
-    static let transcriptSpeakerAvatarSize: CGFloat = 24
-    static let transcriptSpeakerAvatarFontSize: CGFloat = 9
+    /// One saved row on one line. The leading edge carries no inset, because the play
+    /// column stands at the page edge and the words wrap under the words column.
+    static let transcriptRowHeight: CGFloat = 32
+    static let transcriptRowTrailingPadding: CGFloat = 8
+    static let transcriptRowVerticalPadding: CGFloat = 4
+    /// The play column of a saved row: one regular control, so its hit area matches the
+    /// controls beside it. The glyph stays small inside it.
+    static let transcriptPlayColumnWidth: CGFloat = TranscriberControlSize.regular.height
+    /// The time gutter beside the play column. The plain time needs no glyph room, so the
+    /// gutter holds the digits of a short time at the column the reader scans.
+    static let transcriptPlayTimeGutterWidth: CGFloat = 40
+    static let transcriptTimeGutterWidth: CGFloat = 40
+    static let transcriptSpeakerAvatarSize: CGFloat = 20
+    static let transcriptSpeakerAvatarFontSize: CGFloat = 8
     static let transcriptSpeakerNameSize: CGFloat = 12
-    static let transcriptMessageSize: CGFloat = 14
-    static let transcriptMessageLineSpacing: CGFloat = 6
-    static let transcriptMessageLineHeight: CGFloat = 22
+    static let transcriptMessageSize: CGFloat = 13
+    static let transcriptMessageLineSpacing: CGFloat = 4
+    static let transcriptMessageLineHeight: CGFloat = 20
     static let transcriptTimeSize: CGFloat = 11
-    static let transcriptTimePillHeight: CGFloat = 24
+    /// The first line box of a saved row. Time, face, name and the first line of the words
+    /// share its centre, and a wrapped second line hangs below it under the words.
+    static let transcriptFirstLineHeight: CGFloat = 24
 
     // MARK: - Recording
 

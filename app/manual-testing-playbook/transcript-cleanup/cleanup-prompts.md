@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Settings** in the sidebar, choose **Dictation** and find **Dictation cleanup**. Note the **Cleanup preset** value.
+1. Click **Settings** in the sidebar, choose **Dictation** and find **When you stop**. Note the **Cleanup preset** value.
 2. Click **Manage presets…** and read the sheet title.
 3. Under **Built-in presets**, click **Duplicate** on **Default Cleanup**.
 4. In **Name**, replace the text with `Lantern cleanup`. In **Prompt**, replace the text with `Keep Velmoor and Kestrelite exactly as spoken.` Then click **Create preset**.

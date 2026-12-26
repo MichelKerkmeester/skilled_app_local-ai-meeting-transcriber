@@ -44,7 +44,7 @@ Preconditions:
 - Step 3: clicking **Recent dictations** opens its page, which shows **No dictations yet** when empty and otherwise a short list of recent dictation texts. The Back row or Left returns to the root page.
 - Step 4: clicking **Dictation model** opens its page with an **On this Mac** section and the local models that are on disk. The Back row or Left returns to the root page.
 - Step 5: clicking **Cleanup model** opens its page, and clicking **Meeting summary provider** opens a page that lists the meeting backends with the current one marked. Go back with the Back row or Left after each page.
-- Step 6: the Settings page opens with the **Find**, **Ask** and **Actions** header and the full-width search header below it. The placeholder reads **Search settings…** on General, **Search settings and models…** on Models and **Search settings and shortcuts…** on Shortcuts.
+- Step 6: the Settings page opens with the **Find**, **Ask** and **Actions** header and the full-width search header below it. The placeholder reads **Search settings…** on General, **Search settings and models…** on Models and **Search by action or key…** on Shortcuts.
 - Step 7: the same rows are listed again.
 
 ### Evidence

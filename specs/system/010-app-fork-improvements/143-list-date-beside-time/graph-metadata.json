@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/143-list-date-beside-time",
+  "spec_folder": "system/010-app-fork-improvements/143-list-date-beside-time",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "list date beside time",
+      "meeting row date and time",
+      "date beside time",
+      "list date beside time plan",
+      "list date beside time tasks",
+      "list date beside time acceptance criteria",
+      "list date beside time implementation summary"
+    ],
+    "key_topics": [
+      "list",
+      "date",
+      "beside",
+      "time",
+      "meeting",
+      "row",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "A meeting row shows either its clock time or its day, never both",
+    "created_at": "2026-12-25T22:00:00Z",
+    "last_save_at": "2026-12-25T22:02:50.596Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4d0dd706fc4b57c5653271a399856d89299b3dfa0e71fdd74ff68360ee93294a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "75229716ffb3b3816997b4a1bb4054112d43ae3617c460643e1c9539e001595b",
+      "plan.md": "9e71a9998511bc924d2444ee5919200b3c32fa107f02a62f73d6254e2d4d3f54",
+      "tasks.md": "d43ccbb4e93eab10db214fb80af5c3b9281d12bba0d5a74d55be1c38da9683aa",
+      "implementation-summary.md": "7051f7e7a70991a709257c797c85d505ea5ad408a23c065db95227f31fc46bcc"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

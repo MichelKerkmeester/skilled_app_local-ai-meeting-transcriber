@@ -57,11 +57,11 @@ The meeting header names the model or models that made the transcript, from the 
 | `native/sources/native-app/meeting-model-controller.swift` | Handler | line 234: chooseLiveModelForActiveMeeting changes the live model of the running meeting |
 | `native/sources/native-app/meeting-model-controller.swift` | Handler | line 247: chooseFinalModelForActiveMeeting changes the final model of the running meeting |
 | `native/sources/native-app/meeting-model-controller.swift` | Handler | line 347: startFinalPass runs the final model over the finished recording |
-| `native/sources/native-app/meeting-session.swift` | Shared | line 607: setLiveModel swaps the live model without touching the recorder |
+| `native/sources/native-app/meeting-session.swift` | Shared | line 614: setLiveModel swaps the live model without touching the recorder |
 | `native/sources/native-app/meeting-model-surfaces.swift` | Handler | line 134: MeetingModelStrip is the line under the recording bar |
 | `native/sources/native-app/meeting-model-surfaces.swift` | Handler | line 217: FloatingMeetingModelRow is the row in the floating transcript |
 | `native/sources/native-app/meeting-model-surfaces.swift` | Handler | line 250: MeetingStartModelControl is the control before a meeting |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 6304: updateMeetingTranscriptionModel stores which model made the transcript |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 6817: updateMeetingTranscriptionModel stores which model made the transcript |
 
 ### Validation And Tests
 

@@ -25,7 +25,7 @@ A user selects "Claude Code" as the "Summary provider". The "Account" row shows 
 
 `ClaudeCodeSummarizer.run` finds the `claude` executable from the configured path or from `PATH` and common install folders. It sends the template instructions as the prompt and the transcript on standard input. The arguments ask for JSON output. They disable slash commands and MCP configuration and allow no tools. The app reads only a final `result` message.
 
-The "Model" row follows the Claude Code model preference by default. "Advanced" holds "Custom executable path" and "Custom model ID". When the CLI is missing, the backend is not configured. When the CLI fails during a run, the completion receives a `ClaudeCodeSummaryError` with a `CLAUDE_CODE_` diagnostic code and the saved notes stay.
+The "Model" row follows the Claude Code model preference by default. The "Advanced" disclosure in "Summaries" holds "Custom executable path" and "Custom model ID". When the CLI is missing, the backend is not configured. When the CLI fails during a run, the completion receives a `ClaudeCodeSummaryError` with a `CLAUDE_CODE_` diagnostic code and the saved notes stay.
 
 ---
 

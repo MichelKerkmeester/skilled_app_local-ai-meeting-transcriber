@@ -25,6 +25,12 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
     private(set) var state: State = .idle
     /// Set when private mode had to escalate past SIGHUP to end a stubborn shell.
     private(set) var shellWasStillRunning = false
+    /// The surface showing this session's terminal view, such as the Terminal page or the chat
+    /// window. One terminal view can stand in one place at a time, so the surface that shows it
+    /// keeps it and the other surface says where it is instead of taking it.
+    private(set) var hostSurfaceName: String?
+    /// Bumped when the host changes, so a surface showing the notice re-reads the host.
+    private(set) var hostRevision = 0
     @ObservationIgnored private(set) var terminalView: LocalProcessTerminalView?
     /// The font SwiftTerm picked for the current view at 100%, the base every zoom scales from.
     @ObservationIgnored private var baseFont: NSFont?
@@ -77,6 +83,42 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
         view.startProcess(
             executable: plan.executable, args: plan.arguments,
             environment: plan.childEnvironment, currentDirectory: plan.workingDirectory)
+    }
+
+    /// Claims this surface as the one showing the terminal view. False while another surface shows
+    /// it, so the caller leaves its container empty and says where the shell is.
+    func beginHosting(surface: String) -> Bool {
+        guard hostSurfaceName == nil || hostSurfaceName == surface else { return false }
+        if hostSurfaceName != surface {
+            hostSurfaceName = surface
+            hostRevision += 1
+        }
+        return true
+    }
+
+    /// Gives the terminal view up when its surface leaves, so the other surface can show it next.
+    func releaseHosting(surface: String) {
+        guard hostSurfaceName == surface else { return }
+        hostSurfaceName = nil
+        hostRevision += 1
+    }
+
+    /// Sends one meeting's number or quoted title to the running process, exactly as typed words
+    /// would arrive and never with a newline. The text is made by the one drop rule, and it goes
+    /// inside bracketed paste when the program asked for it. False while nothing runs, so a drop
+    /// on an idle or ended shell inserts nothing.
+    func insertMeetingText(choice: TerminalInsertChoice, id: Int64, title: String) -> Bool {
+        guard state == .running, let view = terminalView else { return false }
+        let bracketed = view.terminalStateSnapshot().bracketedPasteMode
+        view.send(TerminalDropText.insertionBytes(for: choice, id: id, title: title, bracketedPaste: bracketed))
+        return true
+    }
+
+    /// Gives the keyboard to the terminal view, so the person can press Return themselves after
+    /// an insert from the list. A view without a window keeps the focus where it is.
+    func focusTerminal() {
+        guard let view = terminalView, let window = view.window else { return }
+        window.makeFirstResponder(view)
     }
 
     /// Sizes the terminal font to the zoom. Only the font changes: the view and its process stay, and
@@ -197,12 +239,43 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
 }
 
 /// Shows the session's terminal view inside SwiftUI. The terminal view is the session's and not
-/// this wrapper's, so leaving the tab and coming back shows the same shell.
+/// this wrapper's, so leaving the tab and coming back shows the same shell. The wrapper names its
+/// surface, because the page and the chat window can both want the one view: the first surface
+/// keeps it, and the other leaves its container empty for the screen's notice to explain.
 struct AgentTerminalView: NSViewRepresentable {
     let session: AgentTerminalSession
+    /// The surface this wrapper stands in, such as the Terminal page or the chat window.
+    var surface: String = "Terminal page"
     // A stored property, read when the parent builds this value, so a zoom change reaches
     // updateNSView. A read inside updateNSView alone would not be tracked.
     var zoom: CGFloat = TranscriberTheme.zoom.factor
+
+    final class Coordinator {
+        var session: AgentTerminalSession
+        var surface: String
+
+        init(session: AgentTerminalSession, surface: String) {
+            self.session = session
+            self.surface = surface
+        }
+
+        /// Takes a new session and surface over from a reused container, giving the old
+        /// session up first so no shell believes this surface still shows it.
+        @MainActor func adopt(session: AgentTerminalSession, surface: String) {
+            guard self.session !== session || self.surface != surface else { return }
+            self.session.releaseHosting(surface: self.surface)
+            self.session = session
+            self.surface = surface
+        }
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(session: session, surface: surface)
+    }
+
+    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {
+        coordinator.session.releaseHosting(surface: coordinator.surface)
+    }
 
     func makeNSView(context: Context) -> NSView {
         let container = NSView()
@@ -212,16 +285,59 @@ struct AgentTerminalView: NSViewRepresentable {
     }
 
     func updateNSView(_ container: NSView, context: Context) {
+        // A reused container keeps its coordinator, so a different session handed to it
+        // gives the old session up before the new one claims this surface.
+        context.coordinator.adopt(session: session, surface: surface)
         attach(to: container)
         session.applyZoom(zoom)
     }
 
+    /// Removes every view in the container except the one kept, or every view when nothing
+    /// is kept. A container holds one terminal at a time, so nothing else may stand in it.
+    static func clearTerminals(in container: NSView, keeping kept: NSView? = nil) {
+        for subview in container.subviews where subview !== kept {
+            subview.removeFromSuperview()
+        }
+    }
+
     private func attach(to container: NSView) {
-        guard let terminal = session.terminalView, terminal.superview !== container else { return }
+        guard session.beginHosting(surface: surface) else {
+            Self.clearTerminals(in: container)
+            return
+        }
+        guard let terminal = session.terminalView else {
+            Self.clearTerminals(in: container)
+            return
+        }
+        // The shown session's terminal is the only view that may stand in the container,
+        // even when it already stands there under another session's terminal.
+        Self.clearTerminals(in: container, keeping: terminal)
+        guard terminal.superview !== container else { return }
         terminal.removeFromSuperview()
         terminal.frame = container.bounds
         terminal.autoresizingMask = [.width, .height]
         container.addSubview(terminal)
         DispatchQueue.main.async { terminal.window?.makeFirstResponder(terminal) }
+    }
+}
+
+// MARK: - 1. RENDER PREVIEW
+/// The invented terminal lines, list selection and folded list a picture draws in place of a
+/// running shell. The running app never sets it, so no picture starts a process to draw one.
+struct TerminalRenderPreview: Equatable {
+    var lines: [String] = []
+    var selectedMeetingID: Int64? = nil
+    var showsListOverlay = false
+}
+
+private struct TerminalRenderPreviewKey: EnvironmentKey {
+    static let defaultValue: TerminalRenderPreview? = nil
+}
+
+extension EnvironmentValues {
+    /// The picture-only terminal state. Nil draws the real session.
+    var terminalRenderPreview: TerminalRenderPreview? {
+        get { self[TerminalRenderPreviewKey.self] }
+        set { self[TerminalRenderPreviewKey.self] = newValue }
     }
 }

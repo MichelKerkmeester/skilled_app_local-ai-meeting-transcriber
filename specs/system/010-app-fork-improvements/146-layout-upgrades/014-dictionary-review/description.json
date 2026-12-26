@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/014-dictionary-review",
+  "description": "Phase 14: dictionary-review",
+  "keywords": [
+    "phase",
+    "dictionary-review"
+  ],
+  "lastUpdated": "2026-12-26T06:52:03.558Z",
+  "specId": "014",
+  "folderSlug": "dictionary-review",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

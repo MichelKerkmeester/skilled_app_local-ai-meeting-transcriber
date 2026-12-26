@@ -1,0 +1,207 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Meetings Reading View
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+// The reading area beside a meeting list: a meeting's facts, its summary, decisions and action
+// items, which tick in place, and then the other sections of its notes.
+import SwiftUI
+import TranscriberCore
+
+// MARK: - 1. READING AREA
+struct MeetingsReadingArea: View {
+    let entry: MeetingsReadingMemory.Entry
+    let links: [TranscriberPersonLink]
+    let marks: [TranscriberListAccessory]
+    let folderName: String
+    var searchTerms: [String] = []
+    /// True where the summary stands under its heading. A page that sets the summary straight
+    /// under the facts leaves it false.
+    var showsSummaryHeading = false
+    /// Copies the summary and answers whether the pasteboard took it.
+    let onCopySummary: (MeetingRecord) -> Bool
+    /// Ticks or clears the task on a line of the notes.
+    let onToggle: (Int) -> Void
+
+    private var meeting: MeetingRecord { entry.record }
+    private var notes: MeetingsReadingNotes { entry.notes }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing20) {
+                head
+                if showsSummaryHeading && !notes.summary.isEmpty {
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing10) {
+                        heading("Summary")
+                        markdown(notes.summary)
+                    }
+                } else if !notes.summary.isEmpty {
+                    markdown(notes.summary)
+                }
+                if !notes.hasParts && notes.rest.isEmpty {
+                    Text("No notes yet.")
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !notes.decisions.isEmpty { decisions }
+                if !notes.actions.isEmpty { actions }
+                if !notes.rest.isEmpty { markdown(notes.rest) }
+            }
+            .padding(TranscriberTheme.spacing20)
+            .frame(maxWidth: TranscriberPageGrid.wideColumn * TranscriberTheme.zoom.factor, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .focusSection()
+        // Another meeting opens at its top, not where the last one was left.
+        .id(meeting.id)
+        .background(TranscriberTheme.backgroundBase)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Details")
+    }
+
+    private var facts: String {
+        let start = MeetingBrowserLogic.parseDate(meeting.startTime).map {
+            "\(TranscriberDateFormatting.listDate($0)) \($0.formatted(date: .omitted, time: .shortened))"
+        }
+        return MeetingsReadingLayout.factsLine(
+            [start, MeetingsReadingLayout.lengthLabel(meeting.durationSeconds), folderName])
+    }
+
+    private var factsText: some View {
+        Text(facts)
+            .font(TranscriberTheme.callout())
+            .foregroundStyle(TranscriberTheme.textTertiary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func titleText(wholeLine: Bool) -> some View {
+        Text(TranscriberSearchHighlightLogic.attributed(meeting.title, terms: searchTerms,
+                                                        font: TranscriberTheme.title2Semibold()))
+            .font(TranscriberTheme.title2Semibold())
+            .foregroundStyle(TranscriberTheme.textPrimary)
+            .lineLimit(wholeLine ? 1 : nil)
+            .fixedSize(horizontal: wholeLine, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder
+    private var faces: some View {
+        if !links.isEmpty {
+            TranscriberAvatarStack(links: links, meetingID: meeting.id,
+                                   faces: TranscriberBrowserMetrics.avatarLimit)
+        }
+    }
+
+    private var copyButton: some View {
+        MeetingsCopySummaryButton(meeting: meeting, perform: onCopySummary)
+    }
+
+    // The faces stand beside the title where the three fit on one line. Where they do not, the
+    // title takes the whole width, the facts follow it, and the faces stand under the facts with
+    // the copy button at the end of their line.
+    private var head: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                        titleText(wholeLine: true)
+                        factsText
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    faces
+                    copyButton
+                }
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    titleText(wholeLine: false)
+                    factsText
+                    HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
+                        faces
+                        Spacer(minLength: 0)
+                        copyButton
+                    }
+                }
+            }
+            if !marks.isEmpty {
+                HStack(spacing: TranscriberTheme.spacing6) { MeetingsReadingMarks(marks: marks) }
+            }
+        }
+    }
+
+    private func markdown(_ text: String) -> some View {
+        MeetingNotesView(markdown: text, searchTerms: searchTerms, alignsToPageEdge: true, compact: true,
+                         verticalInset: 0, scrolls: false)
+    }
+
+    private var decisions: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing10) {
+            heading("Decisions")
+            ForEach(Array(notes.decisions.enumerated()), id: \.offset) { _, text in
+                TranscriberDecisionRow(index: NotesListSign.label(.bullet), text: text,
+                                       highlightTerms: searchTerms, showsRule: false)
+            }
+        }
+    }
+
+    private var actions: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing10) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                heading("Action items")
+                if notes.openCount > 0 {
+                    TranscriberBadge(text: "\(notes.openCount) open", tabularDigits: true).fixedSize()
+                }
+            }
+            ForEach(notes.actions) { item in
+                TranscriberActionItemRow(text: item.text, isDone: item.isDone, owner: item.owner,
+                                         due: item.due.map(Self.dueText), highlightTerms: searchTerms,
+                                         onToggle: { onToggle(item.line) }, layout: .faces)
+            }
+        }
+    }
+
+    private func heading(_ title: String) -> some View {
+        Text(title)
+            .font(TranscriberTheme.headline())
+            .foregroundStyle(TranscriberTheme.textPrimary)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// A date written as year, month and day reads as list dates do. Other words stay as written.
+    static func dueText(_ due: String) -> String {
+        let parts = due.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3, parts[0] > 999,
+              let date = Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+        else { return due }
+        return TranscriberDateFormatting.listDate(date)
+    }
+}
+
+// MARK: - 2. COPY SUMMARY
+/// The quiet icon button beside a meeting's title that copies the summary, or the notes when they
+/// have none. It shows a check for a moment after a copy.
+struct MeetingsCopySummaryButton: View {
+    let meeting: MeetingRecord
+    let perform: (MeetingRecord) -> Bool
+    /// The meeting whose summary was just copied.
+    @State private var copiedMeetingID: Int64?
+
+    var body: some View {
+        let copied = copiedMeetingID == meeting.id
+        let title = MeetingsPreviewCopy.title(for: meeting)
+        Button {
+            guard perform(meeting) else { return }
+            copiedMeetingID = meeting.id
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(MeetingsPreviewCopy.confirmationSeconds))
+                if copiedMeetingID == meeting.id { copiedMeetingID = nil }
+            }
+        } label: {
+            TranscriberIcon(copied ? .check : .copy, size: TranscriberTheme.glyphSmall)
+                .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
+        }
+        .buttonStyle(.transcriber(.quiet, disabledPlate: false))
+        .disabled(!MeetingsPreviewCopy.hasText(meeting))
+        .help("\(title) (\(MeetingsBottomEdge.copySummaryShortcut.label))")
+        .accessibilityLabel(copied ? "Copied" : title)
+    }
+}

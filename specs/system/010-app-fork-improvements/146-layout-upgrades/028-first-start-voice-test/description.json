@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/028-first-start-voice-test",
+  "description": "Phase 28: first-start-voice-test",
+  "keywords": [
+    "phase",
+    "first-start-voice-test"
+  ],
+  "lastUpdated": "2026-12-26T06:52:16.027Z",
+  "specId": "028",
+  "folderSlug": "first-start-voice-test",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

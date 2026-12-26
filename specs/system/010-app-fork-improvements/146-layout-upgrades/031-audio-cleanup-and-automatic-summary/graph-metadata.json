@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/031-audio-cleanup-and-automatic-summary",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/031-audio-cleanup-and-automatic-summary",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "audio cleanup and automatic summary",
+      "phase 31 audio cleanup and automatic summary",
+      "audio cleanup and automatic summary plan",
+      "audio cleanup and automatic summary tasks",
+      "audio cleanup and automatic summary acceptance criteria",
+      "audio cleanup and automatic summary goal",
+      "audio cleanup and automatic summary implementation summary"
+    ],
+    "key_topics": [
+      "audio",
+      "cleanup",
+      "automatic",
+      "summary",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "saved"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/meeting-audio-cleanup.swift",
+      "app/native/sources/native-app/meeting-summary-policy.swift",
+      "app/native/sources/transcriber-core/dictation-store.swift",
+      "app/native/sources/transcriber-core/storage-models.swift",
+      "app/native/sources/native-app/models.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/meeting-session.swift",
+      "app/native/sources/native-app/audio-file-import-controller.swift",
+      "app/native/sources/native-app/meeting-detail-view.swift",
+      "app/native/sources/native-app/meeting-detail-chrome.swift",
+      "app/native/sources/native-app/meetings-list-layout.swift",
+      "app/native/sources/native-app/settings-view.swift",
+      "app/native/sources/native-app/settings-section-list.swift",
+      "app/native/tests/transcriber-tests/meeting-audio-cleanup-tests.swift"
+    ],
+    "entities": [],
+    "causal_summary": "Saved meeting audio stays until the meeting is deleted, so it only grows",
+    "created_at": "2026-12-26T07:19:40Z",
+    "last_save_at": "2026-12-26T20:28:13.128Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:bc278c88661567a11f09c1b807baa43419c7348fa7f97ead9060ebc84ae2f616",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "50c7363f10b514d95be69a449c4956229557bfbb1c0a771af948eebe5ba9957a",
+      "plan.md": "7682e598ac3c1e5c94167859322227cd374e807c160b005ae5b8528468b2fad8",
+      "tasks.md": "06bde1f9ef5a726e6ca2566706b2839c7e04ae9275b57ee21a391a496070ba0f",
+      "implementation-summary.md": "881f84eaeffdb6cf05feeb65bba045f650a2e6cf84d8dd817996a354e9e4844d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

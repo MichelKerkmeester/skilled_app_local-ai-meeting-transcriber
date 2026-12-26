@@ -10,6 +10,8 @@ The right rail of a finished meeting page, holding People with talk time, Chapte
 
 **Keyboard and accessibility.** A named person opens the person card and an unnamed speaker opens the speaker picker, both from a quiet button. Chapter rows and related rows are native buttons in tab order, with Return and Space activation and the shared focus ring. VoiceOver reads each section heading, every person row with talk time, each chapter with its time and its selected state, and each related meeting as a button. Decorative glyphs and meters are hidden from VoiceOver.
 
+**Details rows.** The notes of a finished meeting gather its facts in a detail pane instead of this rail. `TranscriberDetailsPeopleRows` draws the same people with the name and talk time on one line and the bar under both, the bar standing for a share of the whole meeting and the time without a padded minute, with no bar and no time for a person without measured speech. `TranscriberDetailsFactsRows` draws label and value rows. Faces, names and talk bars share the left line of the pane headings and the talk times end on the right line of the facts, because the plate of a people row hangs 8 points outside the column. `TranscriberDetailsRelatedRows` draws the related groups under the recording. All three read the same `ContextRailModel` and keep the person card and speaker picker of the rail.
+
 **Usage.**
 
 - Use `TranscriberContextRail` on the finished meeting page at 760 points and wider, in Notes and Transcript. Hide it below 760 points and on recording and processing.

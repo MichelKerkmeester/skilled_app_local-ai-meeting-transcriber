@@ -28,6 +28,21 @@ struct ModelDownloadGenerationState: Equatable {
     }
 }
 
+/// Runs one handed-in step and takes its result only while the choice it was made for
+/// still stands, checked again when the step ends. True when the result was taken.
+enum CurrentStepGate {
+    @discardableResult
+    @MainActor
+    static func run<T>(stillCurrent: @MainActor () -> Bool,
+                       step: @MainActor () async throws -> T,
+                       onResult: @MainActor (T) -> Void) async rethrows -> Bool {
+        let result = try await step()
+        guard stillCurrent() else { return false }
+        onResult(result)
+        return true
+    }
+}
+
 struct ModelsView: View {
     let appState: AppState
     let controller: TranscriberController
@@ -142,6 +157,37 @@ struct ModelsView: View {
         nonmutating set { queryBinding.wrappedValue = newValue }
     }
     private var queryBinding: Binding<String> { pageQuery ?? $ownQuery }
+    /// Whether the full list stands. A search, a model another page asked for and a tour step
+    /// that points at a row open it as well, so nothing that lands here loses its row.
+    private var effectiveAllModels: Bool {
+        if let preview = renderPreview.showsAllModels { return preview }
+        var tourPointsAtRow = false
+        if let target = appState.activeFeatureTourTarget {
+            let rowTargets: Set<FeatureTourTarget> = [.appleSpeechCard, .parakeetFamilyCard, .bodhanFlexCard,
+                                                      .experimentalModels, .streamingModels, .cleanupModels, .modelLibrary]
+            tourPointsAtRow = rowTargets.contains(target)
+        }
+        return ModelsPageLayout.allModelsStand(
+            showsAllModels: showsAllModels, queryIsEmpty: query.isEmpty,
+            hasInitialSelection: initialSelection != nil, previewsDetails: renderPreview.showsDetails,
+            tourPointsAtRow: tourPointsAtRow)
+    }
+    /// Whether the four job cards stand.
+    private var isJobsMode: Bool { !effectiveAllModels }
+    /// The stored choice of every job, read from the one config.
+    private var jobSnapshot: ModelsJobSnapshot { ModelsJobSnapshot.from(config: appState.config) }
+    /// The measured runs the bars read. A picture holds its own invented runs.
+    private var jobSpeedRuns: [String: [ModelSpeedRun]] {
+        renderPreview.speedRuns ?? ModelSpeedStore.shared.runsByModel
+    }
+    /// The accuracy records the bars read. A picture holds its own invented records.
+    private var jobAccuracyRecords: [ModelAccuracyRecord] {
+        renderPreview.accuracyRecords ?? ModelAccuracyCatalog.published
+    }
+    /// The open job card, where a picture opens another.
+    private var effectiveOpenJob: ModelsJob? { renderPreview.openJob ?? openJob }
+    /// Whether the jobs details stand open as their own view in a picture.
+    private var effectiveJobsDetails: Bool { jobsShowsDetails || renderPreview.jobDetails }
     @State private var scope: ModelsCategory?
     /// A row the next scroll brings to the middle of the list rather than just into view.
     @State private var pendingCenteredScroll: String?
@@ -149,6 +195,14 @@ struct ModelsView: View {
     @State private var showsDetails = false
     /// The details are on screen in place of the list, so the category chip stands on their way back.
     @State private var detailsReplaceList = false
+    /// The full list stands over the job cards. A search also opens it.
+    @State private var showsAllModels = false
+    /// The job card that stands open. One card stands open at a time.
+    @State private var openJob: ModelsJob? = .meetings
+    /// The jobs whose table shows every row past the first four.
+    @State private var expandedJobs: Set<ModelsJob> = []
+    /// The details of the jobs page stand open as their own view, on a narrow page.
+    @State private var jobsShowsDetails = false
     @Environment(\.modelsListInitialSelection) private var initialSelection
     @Environment(\.modelsRenderPreview) private var renderPreview
     @Environment(\.settingsKeyOwner) private var keyOwner
@@ -179,7 +233,7 @@ struct ModelsView: View {
         SettingsPageLayout(
             search: SettingsPageSearch(placeholder: "Search models…", accessibilityLabel: "Search models",
                                        identifier: "models.search", text: queryBinding,
-                                       scope: detailsReplaceList ? nil : AnyView(scopeMenu()))
+                                       scope: effectiveAllModels && !detailsReplaceList ? AnyView(scopeMenu()) : nil)
         ) {
             modelsPage
         }
@@ -211,7 +265,16 @@ struct ModelsView: View {
         dialogs(pageContent)
     }
 
+    @ViewBuilder
     private var pageContent: some View {
+        if isJobsMode {
+            jobsPage
+        } else {
+            listPageContent
+        }
+    }
+
+    private var listPageContent: some View {
         let state = listState
         let definitions = presentationCatalog.definitions(for: controller)
         let catalogRevision = presentationCatalog.rebuildCount
@@ -291,7 +354,11 @@ struct ModelsView: View {
         .onChange(of: query) { _, words in
             list.selection = nil
             // A search is a question to the list, so a narrow page goes back to it.
-            if !words.isEmpty { showsDetails = false }
+            if !words.isEmpty {
+                showsDetails = false
+                // A search typed on the job page opens the full list with its results.
+                showsAllModels = true
+            }
         }
         .onChange(of: scope) { _, chosen in
             list.selection = nil
@@ -350,6 +417,21 @@ struct ModelsView: View {
         }
     }
 
+    /// Opens the full list, on one model where the caller names it.
+    private func showAllModelsMode(selection entryID: String? = nil) {
+        showsAllModels = true
+        jobsShowsDetails = false
+        if let entryID { list.selection = entryID }
+    }
+
+    /// Goes back to the four job cards, clearing the search that would hold the full
+    /// list open over them.
+    private func showJobs() {
+        showsAllModels = false
+        jobsShowsDetails = false
+        query = ""
+    }
+
     /// Selects the first model of a category, unless the selected one already belongs to it.
     private func open(_ category: ModelsCategory) {
         let state = listState
@@ -368,6 +450,8 @@ struct ModelsView: View {
     private func revealRequestedModel() {
         let category = appState.selectedModelsCategory
         guard let modelID = ModelsRevealRequest.shared.take(for: category) else { return }
+        // The model another page asked for stands in the full list, so open it there.
+        showsAllModels = true
         switch ModelsListLogic.family(of: modelID) {
         case .parakeet: selectedParakeetModel = modelID
         case .whisper: selectedWhisperModel = modelID
@@ -395,7 +479,7 @@ struct ModelsView: View {
         // so Ask goes where the Ask button of the Settings bar goes.
         if command == .shortcut(MeetingsBottomEdge.actionsShortcut) { return false }
         if command == .shortcut(MeetingsBottomEdge.askShortcut) {
-            controller.showMeetingChatIndex()
+            controller.showMeetingChatWindowIndex()
             return true
         }
         if beside || !showsDetails, !TranscriberContextMenuCoordinator.isAnyOpen, let settingsMatches,
@@ -894,11 +978,12 @@ struct ModelsView: View {
     }
 
     @ViewBuilder
-    private func paneBody(_ entry: ModelsListEntry) -> some View {
+    private func paneBody(_ entry: ModelsListEntry, showsActionButtons: Bool = true,
+                          jobFacts: JobPaneFacts? = nil) -> some View {
         switch entry.kind {
         case .backend(let model):
             if let option = BackendOption.all.first(where: { $0.model == model }) {
-                dictationCard(option, entry: entry)
+                dictationCard(option, entry: entry, showsActionButtons: showsActionButtons, jobFacts: jobFacts)
             }
         case .family(let family):
             switch family {
@@ -908,7 +993,9 @@ struct ModelsView: View {
                     subtitle: "The most responsive choices for everyday dictation, with multilingual and English-only options.",
                     defaultBadge: "Unified",
                     selection: $selectedParakeetModel,
-                    options: BackendOption.compatibleOptions(BackendOption.parakeetFamily)
+                    options: BackendOption.compatibleOptions(BackendOption.parakeetFamily),
+                    showsActionButtons: showsActionButtons,
+                    jobFacts: jobFacts
                 )
                 .id(FeatureTourTarget.parakeetFamilyCard.rawValue)
             case .whisper:
@@ -917,22 +1004,26 @@ struct ModelsView: View {
                     subtitle: "Dependable alternatives when you prefer Whisper's transcription style or need broader multilingual coverage.",
                     defaultBadge: "Small",
                     selection: $selectedWhisperModel,
-                    options: BackendOption.compatibleOptions(BackendOption.whisperFamily)
+                    options: BackendOption.compatibleOptions(BackendOption.whisperFamily),
+                    showsActionButtons: showsActionButtons,
+                    jobFacts: jobFacts
                 )
             case .bodhanCore:
-                bodhanCard(entry: entry, selection: $selectedBodhanCoreModel, isCore: true)
+                bodhanCard(entry: entry, selection: $selectedBodhanCoreModel, isCore: true,
+                           showsActionButtons: showsActionButtons, jobFacts: jobFacts)
             case .bodhanFlex:
-                bodhanCard(entry: entry, selection: $selectedBodhanFlexModel, isCore: false)
+                bodhanCard(entry: entry, selection: $selectedBodhanFlexModel, isCore: false,
+                           showsActionButtons: showsActionButtons, jobFacts: jobFacts)
                     .id(FeatureTourTarget.bodhanFlexCard.rawValue)
             }
         case .liveBackend(let model):
             if let option = BackendOption.all.first(where: { $0.model == model }) {
-                liveBackendCard(option, entry: entry)
+                liveBackendCard(option, entry: entry, showsActionButtons: showsActionButtons, jobFacts: jobFacts)
             }
         case .liveCaption:
-            liveCaptionModelCard(entry: entry)
+            liveCaptionModelCard(entry: entry, showsActionButtons: showsActionButtons, jobFacts: jobFacts)
         case .hosted(let model):
-            hostedCard(model, entry: entry)
+            hostedCard(model, entry: entry, showsActionButtons: showsActionButtons, jobFacts: jobFacts)
         case .gemma(let raw, let forQuill):
             if let model = Gemma4LiteRTModel(rawValue: raw) {
                 gemmaCleanupModelCard(model, entry: entry, forQuill: forQuill)
@@ -966,24 +1057,31 @@ struct ModelsView: View {
 
     /// A hosted model has no size and no files: its state, what it is used for and the button that
     /// connects or uses it. The line under its name says where the audio goes.
-    private func hostedCard(_ model: ModelsHostedModel, entry: ModelsListEntry) -> some View {
+    private func hostedCard(_ model: ModelsHostedModel, entry: ModelsListEntry,
+                            showsActionButtons: Bool = true, jobFacts: JobPaneFacts? = nil) -> some View {
         let used = ModelsHostedLogic.uses(of: model, config: appState.config)
         let buttons = hostedButtons(model)
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             ModelsPaneText(entry.summary)
-            ModelsPaneFacts(rows: [
-                ("Status", entry.status.paneLabel),
-                ("Used for", ModelsHostedLogic.usedForValue(used)),
-            ])
+            if let jobFacts {
+                ModelsJobFactsGrid(facts: jobFacts, variantText: nil, hasVariantControl: false) { EmptyView() }
+            } else {
+                ModelsPaneFacts(rows: [
+                    ("Status", entry.status.paneLabel),
+                    ("Used for", ModelsHostedLogic.usedForValue(used)),
+                ])
+            }
             // The plain word Use says what it sets before it is pressed.
             if let first = buttons.first, first.title == ModelsHostedLogic.useTitle, let use = first.use {
                 ModelsPaneText("Use sets it for \(use.purpose).", muted: true)
             }
-            inspectorActionGroups(buttons.enumerated().map { index, button in
-                ModelsInspectorButton(id: button.id, title: button.title, prominent: index == 0,
-                                      isEnabled: button.isEnabled, reason: button.reason,
-                                      perform: { runHosted(button, entryID: entry.id) })
-            })
+            if showsActionButtons {
+                inspectorActionGroups(buttons.enumerated().map { index, button in
+                    ModelsInspectorButton(id: button.id, title: button.title, prominent: index == 0,
+                                          isEnabled: button.isEnabled, reason: button.reason,
+                                          perform: { runHosted(button, entryID: entry.id) })
+                })
+            }
         }
         .modelFormGroup()
     }
@@ -991,26 +1089,31 @@ struct ModelsView: View {
     /// A dictation model with its own card: Apple Speech, Phonon, MedASR, Cohere and the
     /// experimental models.
     @ViewBuilder
-    private func dictationCard(_ option: BackendOption, entry: ModelsListEntry) -> some View {
+    private func dictationCard(_ option: BackendOption, entry: ModelsListEntry,
+                               showsActionButtons: Bool = true, jobFacts: JobPaneFacts? = nil) -> some View {
         if entry.isExperimental, !appState.selectedPostProcessorBackend.isCompatible(with: option) {
             modelCard(
                 option: option,
                 entry: entry,
                 downloadedLabel: "Used for cleanup",
-                activationDisabledReason: "Unavailable while Gemma 4 is selected for cleanup. Choose another cleanup model first."
+                activationDisabledReason: "Unavailable while Gemma 4 is selected for cleanup. Choose another cleanup model first.",
+                showsActionButtons: showsActionButtons,
+                jobFacts: jobFacts
             )
         } else if option.isSystemManaged {
-            modelCard(option: option, entry: entry, downloadedLabel: "Available")
+            modelCard(option: option, entry: entry, downloadedLabel: "Available",
+                      showsActionButtons: showsActionButtons, jobFacts: jobFacts)
                 .id(FeatureTourTarget.appleSpeechCard.rawValue)
         } else {
-            modelCard(option: option, entry: entry)
+            modelCard(option: option, entry: entry, showsActionButtons: showsActionButtons, jobFacts: jobFacts)
         }
     }
 
     /// A Live meetings model: Apple Speech or a streaming backend, set active as the live
     /// caption backend rather than as the dictation model.
     @ViewBuilder
-    private func liveBackendCard(_ option: BackendOption, entry: ModelsListEntry) -> some View {
+    private func liveBackendCard(_ option: BackendOption, entry: ModelsListEntry,
+                                 showsActionButtons: Bool = true, jobFacts: JobPaneFacts? = nil) -> some View {
         if let liveBackend = liveCaptionBackend(for: option) {
             modelCard(
                 option: option,
@@ -1020,7 +1123,9 @@ struct ModelsView: View {
                 description: option.isSystemManaged
                     ? "Private, on-device streaming transcription on macOS 26. Finalized speech becomes your saved transcript, and your meeting model recovers any audio the stream could not finish."
                     : nil,
-                downloadedLabel: option.isSystemManaged ? "Available" : "Downloaded"
+                downloadedLabel: option.isSystemManaged ? "Available" : "Downloaded",
+                showsActionButtons: showsActionButtons,
+                jobFacts: jobFacts
             )
         }
     }
@@ -1038,6 +1143,941 @@ struct ModelsView: View {
             $0.meetingLiveCaptionBackend = backend.rawValue
             $0.enableLiveStreamingPartials = true
         }
+    }
+
+    /// The summary services a person can choose, as the Meetings settings offer them.
+    private var summaryOptions: [MeetingSummaryBackendOption] {
+        MeetingSummaryBackendOption.selectable(
+            config: appState.config,
+            selected: appState.selectedMeetingSummaryBackend,
+            claudeCodeAvailable: appState.settingsModelAvailability.claudeCodeAvailable)
+    }
+
+    /// The choices of one job, in table order.
+    private func jobRows(_ job: ModelsJob) -> [ModelsJobRow] {
+        ModelsJobsLogic.rows(entries: listEntries, job: job, snapshot: jobSnapshot,
+                             summaryOptions: summaryOptions, config: appState.config)
+    }
+
+    private func jobIsExpanded(_ job: ModelsJob) -> Bool {
+        expandedJobs.contains(job) || (renderPreview.showsAllJobRows && effectiveOpenJob == job)
+    }
+
+    private func visibleJobRows(_ job: ModelsJob) -> [ModelsJobRow] {
+        ModelsJobsLogic.visibleRows(jobRows(job), expanded: jobIsExpanded(job))
+    }
+
+    /// The row the pane shows: a picture choice first, then the chosen row, then the model in use.
+    private func selectedJobRow(_ job: ModelsJob) -> ModelsJobRow? {
+        let rows = jobRows(job)
+        if job == effectiveOpenJob, let kind = renderPreview.jobSelectionKind,
+           let row = rows.first(where: { $0.entry?.kind == kind }) { return row }
+        if let selection = list.selection,
+           let row = rows.first(where: { $0.id == selection || $0.entry?.id == selection }) { return row }
+        return rows.first(where: { ModelsJobsLogic.isInUse($0, job: job, snapshot: jobSnapshot) }) ?? rows.first
+    }
+
+    private func selectJobRow(_ row: ModelsJobRow, job: ModelsJob, opensDetails: Bool) {
+        list.selection = row.id
+        if opensDetails { jobsShowsDetails = true }
+    }
+
+    /// Whether the browsed variant of a row stands ready to take this job: downloaded
+    /// or built in, compatible, and clear of the cleanup block on experimental models.
+    private func canUseLocally(_ entry: ModelsListEntry, job: ModelsJob) -> Bool {
+        guard let option = browsedOption(for: entry), option.incompatibilityReason() == nil,
+              !downloadingModels.contains(option.model),
+              downloadedModels.contains(option.model) || option.isSystemManaged else { return false }
+        if job == .dictation, entry.isExperimental,
+           !appState.selectedPostProcessorBackend.isCompatible(with: option) { return false }
+        return true
+    }
+
+    /// Opens one card and closes the others, with the model in use chosen in the pane.
+    private func toggleJob(_ job: ModelsJob) {
+        if renderPreview.openJob == nil, openJob == job {
+            openJob = nil
+            return
+        }
+        openJob = job
+        let rows = jobRows(job)
+        if let row = rows.first(where: { ModelsJobsLogic.isInUse($0, job: job, snapshot: jobSnapshot) }) ?? rows.first {
+            list.selection = row.id
+        }
+    }
+
+    /// The variant a family row browses, or the option a backend row names.
+    private func browsedOption(for entry: ModelsListEntry) -> BackendOption? {
+        switch entry.kind {
+        case .backend(let model), .liveBackend(let model):
+            return BackendOption.all.first { $0.model == model }
+        case .family(let family):
+            let (options, selection) = familyOptions(family)
+            return options.first { $0.model == selection.wrappedValue } ?? options.first
+        default:
+            return nil
+        }
+    }
+
+    /// The model a row scores belong to: the browsed variant of a family, else the row model.
+    private func scoreModelID(for row: ModelsJobRow) -> String? {
+        guard let entry = row.entry else { return nil }
+        if case .family = entry.kind { return browsedOption(for: entry)?.model }
+        return row.scoreModelID
+    }
+
+    private func meetingsBlocked(_ job: ModelsJob) -> Bool {
+        job == .meetings && ModelsJobsLogic.meetingsBlockedByLiveCaptions(jobSnapshot)
+    }
+
+    /// The hosted use a job asks for: the file model for meetings and dictation, realtime for live.
+    private func hostedJobUse(_ model: ModelsHostedModel, job: ModelsJob) -> ModelsHostedUse? {
+        switch (model, job) {
+        case (.file, .meetings): return .finalTranscript
+        case (.file, .dictation): return .dictation
+        case (.realtime, .liveCaptions): return .liveText
+        default: return nil
+        }
+    }
+
+    /// What a hosted row offers this job: Connect while no key stands, else Use through the
+    /// same consent question the settings choice waits for.
+    private func hostedJobAction(_ entry: ModelsListEntry, job: ModelsJob) -> (title: String, isEnabled: Bool, perform: () -> Void)? {
+        guard case .hosted(let model) = entry.kind, let use = hostedJobUse(model, job: job) else { return nil }
+        if !hasMistralKey || mistralConnectionFailed {
+            return ("Connect", true, { controller.showMistralConnection() })
+        }
+        let button = ModelsHostedButton(id: "set-active", title: ModelsHostedLogic.useTitle, use: use)
+        return (ModelsHostedLogic.useTitle, !appState.privateMode, { [entry] in runHosted(button, entryID: entry.id) })
+    }
+
+    /// Giving a model to its job, through the one stored choice of that job.
+    private func jobUsePerform(_ entry: ModelsListEntry, job: ModelsJob) -> (() -> Void)? {
+        if case .hosted = entry.kind {
+            return hostedJobAction(entry, job: job).map { $0.perform }
+        }
+        switch job {
+        case .meetings:
+            guard let option = browsedOption(for: entry) else { return nil }
+            return { controller.setDefaultFinalModel(.local(option)) }
+        case .dictation:
+            guard let option = browsedOption(for: entry) else { return nil }
+            return { controller.selectBackend(option) }
+        case .liveCaptions:
+            switch entry.kind {
+            case .liveBackend:
+                guard let option = browsedOption(for: entry), let backend = liveCaptionBackend(for: option) else { return nil }
+                return { setLiveBackend(backend) }
+            case .liveCaption:
+                return { setLiveBackend(.parakeetRealtimeEOU) }
+            default:
+                return nil
+            }
+        case .summaries:
+            return nil
+        }
+    }
+
+    /// The one action of a table row, in the short words the last column speaks.
+    private struct JobRowAction {
+        let title: String
+        let isEnabled: Bool
+        let perform: () -> Void
+    }
+
+    private func jobTableAction(_ row: ModelsJobRow, job: ModelsJob) -> JobRowAction? {
+        if ModelsJobsLogic.isInUse(row, job: job, snapshot: jobSnapshot) { return nil }
+        let blocked = meetingsBlocked(job)
+        switch row {
+        case .off:
+            return JobRowAction(title: "Use", isEnabled: !blocked) { controller.setDefaultLiveModel(.off) }
+        case .summary(let provider, _):
+            return JobRowAction(title: "Use", isEnabled: !blocked) { controller.selectMeetingSummaryBackend(provider) }
+        case .entry(let entry):
+            if case .hosted = entry.kind {
+                guard let hosted = hostedJobAction(entry, job: job) else { return nil }
+                return JobRowAction(title: hosted.title, isEnabled: hosted.isEnabled && !blocked, perform: hosted.perform)
+            }
+            let actions = entryActions(entry)
+            if let update = actions.first(where: { $0.id == "update" }) {
+                return JobRowAction(title: "Update", isEnabled: update.isEnabled && !blocked, perform: update.perform)
+            }
+            if case .downloading(let fraction) = entry.status,
+               let pause = actions.first(where: { $0.id == "pause" }) {
+                return JobRowAction(title: ModelsDownloadLogic.percentText(fraction: fraction),
+                                    isEnabled: pause.isEnabled, perform: pause.perform)
+            }
+            if canUseLocally(entry, job: job), let perform = jobUsePerform(entry, job: job) {
+                // A family row whose browsed variant already drives dictation offers no set
+                // active action of its own, so the job Use stands on the variant itself.
+                return JobRowAction(title: "Use", isEnabled: !blocked, perform: perform)
+            }
+            if let setActive = actions.first(where: { $0.id == "set-active" }) {
+                let perform = jobUsePerform(entry, job: job) ?? setActive.perform
+                return JobRowAction(title: "Use", isEnabled: setActive.isEnabled && !blocked, perform: perform)
+            }
+            if let download = actions.first(where: { $0.id == "download" }) {
+                let title: String
+                switch entry.status {
+                case .paused: title = "Resume"
+                case .failed: title = "Retry"
+                default: title = "Download"
+                }
+                return JobRowAction(title: title, isEnabled: download.isEnabled, perform: download.perform)
+            }
+            if let pause = actions.first(where: { $0.id == "pause" }) {
+                return JobRowAction(title: "Pause", isEnabled: pause.isEnabled, perform: pause.perform)
+            }
+            return nil
+        }
+    }
+
+    /// The actions of the pane foot and the Command-K panel for one row: Use for this job
+    /// where the row can take the job, and every other action as the list offers it.
+    private func jobRowCommandActions(_ row: ModelsJobRow, job: ModelsJob) -> [TranscriberAction] {
+        let blocked = meetingsBlocked(job)
+        switch row {
+        case .off:
+            let inUse = ModelsJobsLogic.isInUse(row, job: job, snapshot: jobSnapshot)
+            return inUse ? [] : [TranscriberAction(id: "set-active", title: job.useTitle, symbol: "checkmark.circle",
+                                                    shortcut: ModelsShortcuts.setActive) {
+                controller.setDefaultLiveModel(.off)
+            }]
+        case .summary(let provider, _):
+            let inUse = ModelsJobsLogic.isInUse(row, job: job, snapshot: jobSnapshot)
+            return inUse ? [] : [TranscriberAction(id: "set-active", title: job.useTitle, symbol: "checkmark.circle",
+                                                    shortcut: ModelsShortcuts.setActive) {
+                controller.selectMeetingSummaryBackend(provider)
+            }]
+        case .entry(let entry):
+            if case .hosted = entry.kind {
+                guard let hosted = hostedJobAction(entry, job: job) else { return [] }
+                let title = hosted.title == ModelsHostedLogic.connectTitle ? "Connect" : job.useTitle
+                return [TranscriberAction(id: "set-active", title: title, symbol: "checkmark.circle",
+                                          shortcut: hosted.title == "Use" ? ModelsShortcuts.setActive : nil,
+                                          isEnabled: hosted.isEnabled && !blocked, perform: hosted.perform)]
+            }
+            var actions = entryActions(entry).map { action in
+                if action.id == "set-active" {
+                    let perform = jobUsePerform(entry, job: job) ?? action.perform
+                    return TranscriberAction(id: action.id, title: job.useTitle, symbol: action.symbol,
+                                             shortcut: ModelsShortcuts.setActive,
+                                             isEnabled: action.isEnabled && !blocked, perform: perform)
+                }
+                return action
+            }
+            let inUse = ModelsJobsLogic.isInUse(row, job: job, snapshot: jobSnapshot)
+            if !inUse, !actions.contains(where: { $0.id == "set-active" }),
+               canUseLocally(entry, job: job), let perform = jobUsePerform(entry, job: job) {
+                actions.insert(TranscriberAction(id: "set-active", title: job.useTitle, symbol: "checkmark.circle",
+                                                 shortcut: ModelsShortcuts.setActive,
+                                                 isEnabled: !blocked, perform: perform), at: 0)
+            }
+            return actions
+        }
+    }
+
+    /// The buttons at the foot of the jobs pane. Delete stands only where a delete action does.
+    private func jobPaneButtons(_ row: ModelsJobRow, job: ModelsJob) -> [ModelsInspectorButton] {
+        // The variant choice stands in the card field, so it draws no pane button.
+        jobRowCommandActions(row, job: job).filter { $0.id != "variant" }.map { action in
+            let title = action.id == "delete" ? "Delete" : action.title
+            let prominent = ["set-active", "update", "download", "pause", "connect"].contains(action.id)
+            return ModelsInspectorButton(id: action.id, title: title, prominent: prominent,
+                                         isEnabled: action.isEnabled, perform: action.perform)
+        }
+    }
+
+    /// The effect line of one row: what a switch changes and what stays.
+    private func jobEffectLine(_ row: ModelsJobRow, job: ModelsJob) -> String {
+        let candidateID: String?
+        switch row {
+        case .off: candidateID = MeetingLiveModel.offID
+        case .summary(let provider, _): candidateID = provider.backend
+        case .entry(let entry):
+            if case .hosted(let model) = entry.kind {
+                candidateID = model.modelID
+            } else if case .family = entry.kind {
+                candidateID = browsedOption(for: entry)?.model ?? entry.option?.model
+            } else if case .liveCaption = entry.kind {
+                candidateID = MeetingLiveCaptionBackend.parakeetRealtimeEOU.rawValue
+            } else if case .liveBackend(let model) = entry.kind {
+                let option = BackendOption.all.first { $0.model == model }
+                candidateID = option.flatMap { liveCaptionBackend(for: $0)?.rawValue } ?? option?.backend
+            } else {
+                candidateID = entry.option?.model ?? row.scoreModelID
+            }
+        }
+        return ModelsJobsLogic.effectLine(job: job, candidateModelID: candidateID,
+                                          candidateName: row.title, snapshot: jobSnapshot)
+    }
+
+    private func runJobPrimary(_ job: ModelsJob) {
+        guard let row = selectedJobRow(job) else { return }
+        if let action = jobTableAction(row, job: job) {
+            if action.isEnabled {
+                action.perform()
+            } else {
+                list.showToast(jobEffectLine(row, job: job))
+            }
+        } else {
+            list.showToast("\(row.title) is in use for \(job.title)")
+        }
+    }
+
+    /// The bar of the settings page over the jobs: the way to every model.
+    private func jobsSectionBar() -> SettingsSectionBar {
+        ModelsListLogic.sectionBar(count: "4 jobs", primaryLabel: "All models", secondaryLabel: nil,
+                                   toast: list.toast) { command in
+            if command == .primary {
+                let entryID = effectiveOpenJob.flatMap { selectedJobRow($0)?.entry?.id }
+                showAllModelsMode(selection: entryID)
+            }
+        }
+    }
+
+    /// The Command-K actions of the jobs page: the chosen row, every job card and the screen.
+    private func jobsRootActions() -> [TranscriberActionSection] {
+        var sections: [TranscriberActionSection] = []
+        if let job = effectiveOpenJob, let row = selectedJobRow(job) {
+            let actions = jobRowCommandActions(row, job: job)
+            if !actions.isEmpty {
+                sections.append(TranscriberActionSection(id: "model", title: row.title, actions: actions))
+            }
+        }
+        sections.append(TranscriberActionSection(id: "jobs", title: "Jobs", actions: ModelsJob.allCases.map { job in
+            TranscriberAction(id: "open-\(job.rawValue)", title: "Open \(job.title)", symbol: "square.grid.2x2",
+                              isChosen: effectiveOpenJob == job) { openJob = job }
+        }))
+        sections.append(TranscriberActionSection(id: "screen", title: "Models", actions: screenActions()))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
+        return sections
+    }
+
+    /// The keys of the jobs page: movement through the rows of the open card, the side arrows
+    /// to the details on a narrow page, and the list keys for the rest.
+    private func handleJobs(_ command: TranscriberListCommand, focus: TranscriberKeyRouting.Focus,
+                            beside: Bool) -> Bool {
+        if command == .shortcut(MeetingsBottomEdge.actionsShortcut) { return false }
+        if command == .shortcut(MeetingsBottomEdge.askShortcut) {
+            controller.showMeetingChatWindowIndex()
+            return true
+        }
+        if !beside, !TranscriberContextMenuCoordinator.isAnyOpen,
+           let move = ModelsPageLayout.move(for: command, showsDetails: effectiveJobsDetails,
+                                            hasSelection: effectiveOpenJob.flatMap(selectedJobRow) != nil,
+                                            hasQuery: !query.isEmpty) {
+            jobsShowsDetails = move == .open
+            return true
+        }
+        guard let job = effectiveOpenJob else { return false }
+        let order = visibleJobRows(job).map(\.id)
+        return list.handle(command, focus: focus, order: order, root: jobsRootActions(), chrome: chrome,
+                           query: queryBinding) { _ in runJobPrimary(job) }
+    }
+
+    private var jobsPage: some View {
+        GeometryReader { proxy in
+            let factor = TranscriberTheme.zoom.factor
+            let beside = ModelsPageLayout.showsPaneBeside(width: proxy.size.width, factor: factor)
+            let selected = effectiveOpenJob.flatMap(selectedJobRow)
+            let replacesList = !beside && effectiveJobsDetails && selected != nil
+            Group {
+                if replacesList, let job = effectiveOpenJob, let row = selected {
+                    jobDetails(row, job: job)
+                } else if beside {
+                    HStack(spacing: 0) {
+                        jobsList(width: ModelsPageLayout.listWidth(proxy.size.width, factor: factor), opensDetails: false)
+                        Rectangle().fill(TranscriberTheme.listHairline).frame(width: 1).accessibilityHidden(true)
+                        Group {
+                            if let job = effectiveOpenJob, let row = selected {
+                                jobPane(row, job: job,
+                                        leading: TranscriberFluidLength.columnGap.points(width: proxy.size.width))
+                                .id(row.id)
+                            } else {
+                                Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
+                            }
+                        }
+                        .frame(width: ModelsPageLayout.paneWidth(proxy.size.width, factor: factor))
+                    }
+                } else {
+                    jobsList(width: proxy.size.width, opensDetails: true)
+                }
+            }
+            .frame(maxWidth: rem(TranscriberPageGrid.wideColumn))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .transcriberKeyMonitor(isActive: keyOwner == .section, takesSideArrows: !beside && query.isEmpty) { command, focus in
+                handleJobs(command, focus: focus, beside: beside)
+            }
+        }
+        .background(TranscriberTheme.backgroundBase)
+        .settingsSectionActions(jobsRootActions())
+        .settingsSectionBar(jobsSectionBar())
+        .onChange(of: query) { _, words in
+            // A search typed on the job page opens the full list with its results.
+            if !words.isEmpty { showsAllModels = true }
+        }
+        .onChange(of: appState.selectedBackend.model) { _, _ in
+            syncSelectionsFromActiveBackend()
+        }
+        .onChange(of: ModelsRevealRequest.shared.pending) { _, pending in
+            if pending != nil { revealRequestedModel() }
+        }
+        .task { await controller.medASRTerms.refresh() }
+        .onAppear {
+            controller.refreshSettingsModelAvailability(force: true)
+            syncSelectionsFromActiveBackend()
+            checkNemotron35Update()
+            controller.checkCleanupModelUpdates()
+            loadAppleSpeechLanguageOptions()
+            revealRequestedModel()
+        }
+    }
+
+    /// The four cards under the page bar over the whole width their caller gives them. The bar
+    /// stands outside the scroll, so the title stays over the cards while they move under it.
+    private func jobsList(width: CGFloat, opensDetails: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TranscriberPageBar(title: "Models") { }
+            ScrollView {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+                    ForEach(ModelsJob.allCases) { job in
+                        jobCard(job, compactScores: width < rem(ModelsJobsMetrics.compactWidth), opensDetails: opensDetails)
+                    }
+                }
+                .padding(.horizontal, TranscriberTheme.spacing20)
+                .padding(.top, TranscriberTheme.spacing12)
+                .padding(.bottom, TranscriberTheme.spacing12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    /// The details as their own view on a narrow page, with the way back to the cards.
+    private func jobDetails(_ row: ModelsJobRow, job: ModelsJob) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                Button { jobsShowsDetails = false } label: {
+                    HStack(spacing: TranscriberTheme.spacing6) {
+                        TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphSmall)
+                            .accessibilityHidden(true)
+                        Text("Jobs")
+                            .font(TranscriberTheme.captionMedium())
+                            .lineLimit(1)
+                    }
+                    .padding(.horizontal, TranscriberTheme.spacing10)
+                }
+                .buttonStyle(.transcriber(.quiet, size: .regular))
+                .help("Go back to the job cards")
+                .accessibilityIdentifier("models.jobs.back")
+                Spacer(minLength: 0)
+            }
+            .padding(.leading, TranscriberTheme.spacing6)
+            .padding(.vertical, TranscriberTheme.spacing8)
+            .background(TranscriberTheme.backgroundBase)
+            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).accessibilityHidden(true)
+            jobPane(row, job: job, leading: TranscriberTheme.spacing16)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    /// One job card: its name, its help, the model in use at the right and, while open, its table.
+    private func jobCard(_ job: ModelsJob, compactScores: Bool, opensDetails: Bool) -> some View {
+        let isOpen = effectiveOpenJob == job
+        let rows = jobRows(job)
+        let visible = ModelsJobsLogic.visibleRows(rows, expanded: jobIsExpanded(job))
+        let more = ModelsJobsLogic.moreCount(rows, expanded: jobIsExpanded(job))
+        let failed = rows.contains { $0.entry?.status == .failed }
+        return TranscriberCard(style: .inset, inset: TranscriberTheme.spacing16) {
+            VStack(alignment: .leading, spacing: 0) {
+                Button { toggleJob(job) } label: {
+                    HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                            Text(job.title)
+                                .font(TranscriberTheme.headline())
+                                .foregroundStyle(TranscriberTheme.textPrimary)
+                            Text(job.help)
+                                .font(TranscriberTheme.metadata())
+                                .foregroundStyle(TranscriberTheme.textTertiary)
+                            if failed {
+                                Text("Failed")
+                                    .font(TranscriberTheme.metadata())
+                                    .foregroundStyle(TranscriberTheme.destructiveText)
+                            }
+                        }
+                        Spacer(minLength: TranscriberTheme.spacing12)
+                        Text(jobSnapshot.assignedLabel(for: job))
+                            .font(TranscriberTheme.captionMedium())
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                            .multilineTextAlignment(.trailing)
+                            .lineLimit(1)
+                            .help(jobSnapshot.assignedLabel(for: job))
+                        TranscriberIcon(isOpen ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.list.height), alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(job.title), \(jobSnapshot.assignedLabel(for: job)), \(isOpen ? "open" : "closed")")
+                .accessibilityIdentifier("models.job.\(job.rawValue)")
+                if isOpen {
+                    jobTable(job, rows: rows, visible: visible, more: more,
+                             compactScores: compactScores, opensDetails: opensDetails)
+                }
+            }
+        }
+    }
+
+    /// The table of the open job: its choices with their scores and their one action each.
+    private func jobTable(_ job: ModelsJob, rows: [ModelsJobRow], visible: [ModelsJobRow], more: Int,
+                          compactScores: Bool, opensDetails: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if meetingsBlocked(job) {
+                Text(jobEffectLine(visible.first { $0.entry != nil } ?? ModelsJobRow.off, job: job))
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, TranscriberTheme.spacing8)
+            }
+            if rows.isEmpty {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+                    Text("No model for this job yet")
+                        .font(TranscriberTheme.body())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                    Button { showAllModelsMode() } label: { TranscriberButtonLabel("All models") }
+                        .buttonStyle(.transcriber(.secondary, size: .regular))
+                }
+                .padding(.top, TranscriberTheme.spacing12)
+            } else {
+                // A column without one figure leaves the table, so no empty column reads as broken.
+                let showsSpeed = visible.contains { jobSpeedBar($0) != nil }
+                let showsAccuracy = visible.contains { jobAccuracyBar($0) != nil }
+                let actionWidth = jobActionColumnWidth(job: job, visible: visible)
+                Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1)
+                    .accessibilityHidden(true)
+                    .padding(.top, TranscriberTheme.spacing8)
+                if !compactScores {
+                    HStack(spacing: TranscriberTheme.spacing8) {
+                        Text("Model").frame(maxWidth: .infinity, alignment: .leading)
+                        if showsSpeed {
+                            Text("Speed").frame(width: rem(ModelsJobsMetrics.scoreColumn), alignment: .leading)
+                        }
+                        if showsAccuracy {
+                            Text("Accuracy").frame(width: rem(ModelsJobsMetrics.scoreColumn), alignment: .leading)
+                        }
+                        Text(job.actionColumnTitle)
+                            .frame(width: actionWidth, alignment: .trailing)
+                    }
+                    .font(TranscriberTheme.metadata())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .padding(.vertical, TranscriberTheme.spacing6)
+                }
+                ForEach(visible) { row in
+                    jobRow(row, job: job, compactScores: compactScores, showsSpeed: showsSpeed, showsAccuracy: showsAccuracy,
+                           actionWidth: actionWidth, opensDetails: opensDetails)
+                }
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    Spacer(minLength: 0)
+                    if more > 0 {
+                        Button { expandedJobs.insert(job) } label: {
+                            HStack(spacing: TranscriberTheme.spacing4) {
+                                Text("\(more) more models")
+                                    .font(TranscriberTheme.captionMedium())
+                                    .lineLimit(1)
+                                TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                        .buttonStyle(.transcriber(.quiet, size: .regular))
+                        .accessibilityIdentifier("models.jobs.more.\(job.rawValue)")
+                    } else if jobIsExpanded(job), rows.count > ModelsJobsLogic.visibleRowLimit {
+                        Button { expandedJobs.remove(job) } label: {
+                            Text("Show fewer")
+                                .font(TranscriberTheme.captionMedium())
+                                .lineLimit(1)
+                        }
+                        .buttonStyle(.transcriber(.quiet, size: .regular))
+                        .accessibilityIdentifier("models.jobs.fewer.\(job.rawValue)")
+                    }
+                }
+                .padding(.top, TranscriberTheme.spacing8)
+            }
+        }
+    }
+
+    /// The speed bar of one row, from the finished runs on this Mac.
+    private func jobSpeedBar(_ row: ModelsJobRow) -> Int? {
+        scoreModelID(for: row).flatMap { ModelSpeedLogic.bar(runsByModel: jobSpeedRuns, modelID: $0) }
+    }
+
+    /// The accuracy bar of one row, from its published record where one stands.
+    private func jobAccuracyBar(_ row: ModelsJobRow) -> Int? {
+        let record = scoreModelID(for: row).flatMap {
+            ModelAccuracyLogic.record(forModelID: $0, variant: $0, in: jobAccuracyRecords)
+                ?? ModelAccuracyLogic.record(forModelID: $0, in: jobAccuracyRecords)
+        }
+        return record.flatMap(ModelAccuracyLogic.barValue(of:))
+    }
+
+    /// The width of the action column: as wide as its widest button, so the model
+    /// column keeps the room its longest line needs on one line.
+    private func jobActionColumnWidth(job: ModelsJob, visible: [ModelsJobRow]) -> CGFloat {
+        func textWidth(_ text: String, font: NSFont) -> CGFloat {
+            ceil((text as NSString).size(withAttributes: [.font: font]).width)
+        }
+        let buttonFont = TranscriberTheme.nativeCaptionMedium
+        let headFont = TranscriberTheme.nativeFont(size: 11, weight: .medium)
+        let sideRoom = 2 * rem(TranscriberControlSize.regular.sidePadding) + 2
+        var widest = textWidth(job.actionColumnTitle, font: headFont)
+        for row in visible {
+            if ModelsJobsLogic.isInUse(row, job: job, snapshot: jobSnapshot) {
+                widest = max(widest, textWidth("In use", font: buttonFont))
+            } else if let action = jobTableAction(row, job: job) {
+                widest = max(widest, textWidth(action.title, font: buttonFont) + sideRoom)
+            }
+        }
+        return widest
+    }
+
+    /// One table row: the name block that chooses, the two score columns and the action.
+    /// Only the plate of the chosen row reaches out past the text edge.
+    private func jobRow(_ row: ModelsJobRow, job: ModelsJob, compactScores: Bool, showsSpeed: Bool, showsAccuracy: Bool,
+                        actionWidth: CGFloat, opensDetails: Bool) -> some View {
+        let isSelected = selectedJobRow(job)?.id == row.id
+        let speedBar = jobSpeedBar(row)
+        let accuracyBar = jobAccuracyBar(row)
+        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+            HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                Button { selectJobRow(row, job: job, opensDetails: opensDetails) } label: {
+                    HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                        jobRowName(row, isSelected: isSelected)
+                        if !compactScores {
+                            if showsSpeed {
+                                jobScoreCell(bar: speedBar)
+                                    .frame(width: rem(ModelsJobsMetrics.scoreColumn), alignment: .leading)
+                            }
+                            if showsAccuracy {
+                                jobScoreCell(bar: accuracyBar)
+                                    .frame(width: rem(ModelsJobsMetrics.scoreColumn), alignment: .leading)
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(jobRowAccessibilityLabel(row, job: job, speedBar: speedBar, accuracyBar: accuracyBar))
+                .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+                .accessibilityIdentifier("models.jobs.row.\(row.id)")
+                jobRowActionCell(row, job: job, actionWidth: actionWidth)
+            }
+            if compactScores {
+                HStack(spacing: TranscriberTheme.spacing16) {
+                    jobScoreMini(label: "Speed", bar: speedBar)
+                    jobScoreMini(label: "Accuracy", bar: accuracyBar)
+                }
+                .padding(.leading, TranscriberTheme.spacing8)
+            }
+        }
+        .padding(.vertical, TranscriberTheme.spacing6)
+        .frame(minHeight: rem(TranscriberRowHeight.twoLine.height), alignment: .leading)
+        .background {
+            if isSelected {
+                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                    .fill(TranscriberTheme.surfaceSelected)
+                    .padding(.horizontal, -TranscriberTheme.spacing8)
+            }
+        }
+        .transcriberItemContextMenu(
+            itemID: row.id,
+            title: row.title,
+            sections: jobRowCommandActions(row, job: job).isEmpty
+                ? [] : [TranscriberActionSection(id: "model", title: row.title,
+                                                 actions: jobRowCommandActions(row, job: job))],
+            isEnabled: !jobRowCommandActions(row, job: job).isEmpty,
+            onSelect: { selectJobRow(row, job: job, opensDetails: false) })
+    }
+
+    /// The name and its line under it. Either ends in an ellipsis where the column
+    /// is too narrow, with its whole text in the tooltip.
+    private func jobRowName(_ row: ModelsJobRow, isSelected: Bool) -> some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+            Text(row.title)
+                .font(TranscriberTheme.captionSemibold())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .lineLimit(1)
+                .help(row.title)
+            if let subtitle = row.subtitle {
+                Text(subtitle)
+                    .font(TranscriberTheme.metadata())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .lineLimit(1)
+                    .help(subtitle)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// One score column of a row: the segmented bar and its number, or nothing.
+    private func jobScoreCell(bar: Int?) -> some View {
+        Group {
+            if let bar {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    ModelsScoreBar(value: bar)
+                    Text("\(bar)")
+                        .font(TranscriberTheme.metadata())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .frame(width: rem(22), alignment: .trailing)
+                }
+            } else {
+                Color.clear.frame(height: TranscriberTheme.spacing16)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func jobScoreMini(label: String, bar: Int?) -> some View {
+        Group {
+            if let bar {
+                HStack(spacing: TranscriberTheme.spacing6) {
+                    Text(label)
+                    ModelsScoreBar(value: bar).frame(width: rem(ModelsJobsMetrics.scoreColumn))
+                    Text("\(bar)").monospacedDigit()
+                }
+            } else {
+                Text("\(label): no figure")
+            }
+        }
+        .font(TranscriberTheme.caption())
+        .foregroundStyle(TranscriberTheme.textTertiary)
+        .accessibilityHidden(true)
+    }
+
+    /// The last column: In use as text, else the one button the row offers.
+    @ViewBuilder
+    private func jobRowActionCell(_ row: ModelsJobRow, job: ModelsJob, actionWidth: CGFloat) -> some View {
+        if ModelsJobsLogic.isInUse(row, job: job, snapshot: jobSnapshot) {
+            Text("In use")
+                .font(TranscriberTheme.captionMedium())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .frame(width: actionWidth, alignment: .trailing)
+                .lineLimit(1)
+        } else if let action = jobTableAction(row, job: job) {
+            Button(action: action.perform) {
+                TranscriberButtonLabel(action.title, size: .regular)
+            }
+            .buttonStyle(.transcriber(.secondary, size: .regular))
+            .disabled(!action.isEnabled)
+            .frame(width: actionWidth, alignment: .trailing)
+            .accessibilityLabel("\(action.title) \(row.title) for \(job.title)")
+            .accessibilityIdentifier("models.jobs.action.\(row.id)")
+        } else {
+            Color.clear.frame(width: actionWidth)
+        }
+    }
+
+    private func jobRowAccessibilityLabel(_ row: ModelsJobRow, job: ModelsJob, speedBar: Int?, accuracyBar: Int?) -> String {
+        let state = ModelsJobsLogic.isInUse(row, job: job, snapshot: jobSnapshot)
+            ? "in use for \(job.title)" : (row.entry?.status.chipLabel ?? "not in use")
+        return ModelsJobsLogic.rowAccessibilityLabel(title: row.title, subtitle: row.subtitle,
+                                                     state: state, speedBar: speedBar, accuracyBar: accuracyBar)
+    }
+
+    /// The pane of the jobs page: the scrolling present card without its buttons and the
+    /// scores, with the effect line and this job's buttons pinned at its foot.
+    private func jobPane(_ row: ModelsJobRow, job: ModelsJob, leading: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ModelsPaneColumn(leading: leading) {
+                jobPaneScrollContent(row, job: job)
+            }
+            jobPaneFoot(row, job: job, leading: leading)
+        }
+    }
+
+    @ViewBuilder
+    private func jobPaneScrollContent(_ row: ModelsJobRow, job: ModelsJob) -> some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+            switch row {
+            case .entry(let entry):
+                paneHeader(entry).modifier(SidebarWholeRow())
+                if let message = paneFailureMessage(entry) { downloadStoppedNotice(message) }
+                if case .hosted(let model) = entry.kind,
+                   hostedJobUse(model, job: job)?.settingID == appState.meetingModels.consentSettingID
+                       || model.uses.contains(where: { $0.settingID == appState.meetingModels.consentSettingID }) {
+                    MistralConsentNotice(onConfirm: controller.confirmHostedSetting,
+                                         onCancel: { appState.meetingModels.consentSettingID = nil })
+                }
+                paneBody(entry, showsActionButtons: false, jobFacts: jobFacts(for: row, job: job))
+            case .off:
+                jobSimplePaneHeader(title: row.title, subtitle: job.title)
+                ModelsPaneText("No live text during meetings. Text appears after each part of the conversation.")
+                ModelsJobFactsGrid(facts: JobPaneFacts(status: ModelsJobsLogic.statusWord(row, job: job, snapshot: jobSnapshot),
+                                                      size: nil,
+                                                      usedFor: ModelsJobsLogic.usedForValue(row, snapshot: jobSnapshot),
+                                                      extraLabel: nil, extraValue: nil),
+                                   variantText: nil, hasVariantControl: false) { EmptyView() }
+            case .summary(let provider, _):
+                jobSimplePaneHeader(title: row.title, subtitle: provider.label)
+                ModelsPaneText("Writes the summary and notes after a meeting.")
+                ModelsJobFactsGrid(facts: JobPaneFacts(status: ModelsJobsLogic.statusWord(row, job: job, snapshot: jobSnapshot),
+                                                      size: nil,
+                                                      usedFor: ModelsJobsLogic.usedForValue(row, snapshot: jobSnapshot),
+                                                      extraLabel: "Text goes to",
+                                                      extraValue: provider == .gemmaMLX ? "This Mac" : provider.label),
+                                   variantText: nil, hasVariantControl: false) { EmptyView() }
+            }
+            jobScoresSection(row, job: job)
+        }
+    }
+
+    /// The facts of one entry in the pane of its job: its state for this job, its size,
+    /// the jobs it already serves and its one extra fact where a card keeps one.
+    private func jobFacts(for row: ModelsJobRow, job: ModelsJob) -> JobPaneFacts {
+        var size: String? = nil
+        var extra: (String, String)? = nil
+        if case .entry(let entry) = row {
+            let text = ModelsDownloadLogic.sizeText(entry.size)
+            size = text.isEmpty ? nil : text
+            if case .liveCaption = entry.kind { extra = ("Language", "English") }
+        }
+        return JobPaneFacts(status: ModelsJobsLogic.statusWord(row, job: job, snapshot: jobSnapshot),
+                            size: size,
+                            usedFor: ModelsJobsLogic.usedForValue(row, snapshot: jobSnapshot),
+                            extraLabel: extra?.0, extraValue: extra?.1)
+    }
+
+    /// The foot of the pane: what a switch changes directly over the buttons of this
+    /// job, side by side at one width, the destructive action at the right.
+    private func jobPaneFoot(_ row: ModelsJobRow, job: ModelsJob, leading: CGFloat) -> some View {
+        let buttons = jobPaneButtons(row, job: job)
+        let ordered = buttons.filter { ModelsInspectorLayout.group(for: $0.id) != ModelsInspectorLayout.destructiveGroup }
+            + buttons.filter { ModelsInspectorLayout.group(for: $0.id) == ModelsInspectorLayout.destructiveGroup }
+        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+            Text(jobEffectLine(row, job: job))
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if !ordered.isEmpty {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    ForEach(ordered) { button in
+                        if ModelsInspectorLayout.group(for: button.id) == ModelsInspectorLayout.destructiveGroup {
+                            Button(action: button.perform) {
+                                Text("Delete")
+                                    .font(TranscriberTheme.captionMedium())
+                                    .lineLimit(1)
+                                    .padding(.horizontal, TranscriberTheme.spacing10)
+                                    .frame(maxWidth: .infinity)
+                                    .frame(minHeight: rem(TranscriberControlSize.regular.height))
+                            }
+                            .buttonStyle(.transcriber(.destructive, size: .regular))
+                            .disabled(!button.isEnabled)
+                            .help(button.title)
+                        } else {
+                            Button(action: button.perform) {
+                                TranscriberButtonLabel(button.title, size: .regular)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.transcriber(button.prominent ? .primary : .secondary, size: .regular))
+                            .disabled(!button.isEnabled)
+                            .help(button.title)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.leading, leading)
+        .padding(.trailing, TranscriberTheme.spacing16)
+        .padding(.top, TranscriberTheme.spacing12)
+        .padding(.bottom, TranscriberTheme.spacing16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func jobSimplePaneHeader(title: String, subtitle: String) -> some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+            Text(title)
+                .font(TranscriberTheme.paneTitle())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(subtitle)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+        }
+    }
+
+    /// Speed from the runs of this Mac and accuracy from a published record. A model
+    /// without either proves it by saying so, in place of a bar.
+    private func jobScoresSection(_ row: ModelsJobRow, job: ModelsJob) -> some View {
+        let modelID = scoreModelID(for: row)
+        let runs = modelID.flatMap { jobSpeedRuns[$0] } ?? []
+        let speedBar = modelID.flatMap { ModelSpeedLogic.bar(runsByModel: jobSpeedRuns, modelID: $0) }
+        let accuracyBar = jobAccuracyBar(row)
+        let record = modelID.flatMap {
+            ModelAccuracyLogic.record(forModelID: $0, variant: $0, in: jobAccuracyRecords)
+                ?? ModelAccuracyLogic.record(forModelID: $0, in: jobAccuracyRecords)
+        }
+        var hosted = false
+        if case .entry(let entry) = row, case .hosted = entry.kind { hosted = true }
+        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                Text("Model scores")
+                    .font(TranscriberTheme.captionSemibold())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                Spacer(minLength: 0)
+                Text("Out of 100")
+                    .font(TranscriberTheme.metadata())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+            }
+            jobScorePaneRow(label: "Speed", bar: speedBar,
+                            word: speedBar.map(ModelsJobsLogic.speedWord),
+                            emptyText: hosted || modelID == nil ? "No measured speed"
+                                : ModelSpeedLogic.notMeasuredLine(runs))
+            jobScorePaneRow(label: "Accuracy", bar: accuracyBar,
+                            word: accuracyBar.map(ModelsJobsLogic.accuracyWord),
+                            emptyText: record?.sourceLine ?? "No published figure known")
+        }
+        .padding(.vertical, TranscriberTheme.spacing12)
+        .overlay(alignment: .bottom) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
+    }
+
+    private func jobScorePaneRow(label: String, bar: Int?, word: String?, emptyText: String) -> some View {
+        HStack(spacing: TranscriberTheme.spacing12) {
+            Text(label)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .frame(width: rem(ModelsJobsMetrics.scoreLabelColumn), alignment: .leading)
+            if let bar {
+                ModelsScoreBar(value: bar)
+                Text("\(bar)")
+                    .font(TranscriberTheme.metadata())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .frame(width: rem(22), alignment: .trailing)
+                if let word {
+                    Text(word)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .lineLimit(1)
+                }
+            } else {
+                Text(emptyText)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(bar.map { "\(label) \($0) out of 100" } ?? "\(label): \(emptyText)")
     }
 
     // MARK: - 2. ENTRIES
@@ -1281,7 +2321,7 @@ struct ModelsView: View {
             sections.append(TranscriberActionSection(id: "model", title: entry.title, actions: entryActions(entry)))
         }
         sections.append(TranscriberActionSection(id: "screen", title: "Models", actions: screenActions()))
-        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return sections
     }
 
@@ -1522,7 +2562,11 @@ struct ModelsView: View {
 
     private func screenActions() -> [TranscriberAction] {
         [
-            MeetingsActivityActions.ask(scope: .meetings) { controller.showMeetingChatIndex() },
+            TranscriberAction(id: "models-mode", title: effectiveAllModels ? "Show jobs" : "All models",
+                              symbol: effectiveAllModels ? "square.grid.2x2" : "list.bullet") {
+                if effectiveAllModels { showJobs() } else { showAllModelsMode() }
+            },
+            MeetingsActivityActions.ask(scope: .meetings) { controller.showMeetingChatWindowIndex() },
             TranscriberAction(id: "scope", title: "Show category…", symbol: "line.3.horizontal.decrease.circle",
                          children: [TranscriberActionSection(id: "scopes", actions:
                             [TranscriberAction(id: "scope-all", title: "All categories", symbol: "circle", isChosen: scope == nil) { scope = nil }]
@@ -1547,7 +2591,8 @@ struct ModelsView: View {
             count: ModelsListLogic.countLabel(state.sections.flatMap(\.entries), of: state.entries.count,
                                               isFiltered: scope != nil || !query.allSatisfy(\.isWhitespace)),
             primaryLabel: primary?.title,
-            secondaryLabel: setActive?.title,
+            // The way back to the jobs stands where no set active button needs the place.
+            secondaryLabel: setActive?.title ?? "Jobs",
             toast: list.toast,
             perform: run
         )
@@ -1563,7 +2608,11 @@ struct ModelsView: View {
         case .primary:
             runPrimary(listState.entry)
         case .secondary:
-            setActiveChoice(for: listState.entry)?.perform()
+            if let choice = setActiveChoice(for: listState.entry) {
+                choice.perform()
+            } else {
+                showJobs()
+            }
         case .toastAction, .cancel:
             break
         }
@@ -1722,14 +2771,19 @@ struct ModelsView: View {
         appState.activeFeatureTourTarget
     }
 
-    private func liveCaptionModelCard(entry: ModelsListEntry) -> some View {
+    private func liveCaptionModelCard(entry: ModelsListEntry, showsActionButtons: Bool = true,
+                                      jobFacts: JobPaneFacts? = nil) -> some View {
         let isActive = isLiveCaptionModelDownloaded
             && appState.config.enableLiveStreamingPartials
             && appState.config.resolvedMeetingLiveCaptionBackend == .parakeetRealtimeEOU
 
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             ModelsPaneText("Fast English captions during meetings. This is a preview. Your meeting model creates the transcript you keep.")
-            paneFacts(entry, extra: [("Language", "English")])
+            if let jobFacts {
+                ModelsJobFactsGrid(facts: jobFacts, variantText: nil, hasVariantControl: false) { EmptyView() }
+            } else {
+                paneFacts(entry, extra: [("Language", "English")])
+            }
 
             if shouldShowDownloadStatus(for: MeetingLiveCaptionModelStore.modelID,
                                         isDownloading: isDownloadingLiveCaptionModel) {
@@ -1743,7 +2797,7 @@ struct ModelsView: View {
 
             if let operation = appState.pendingModelFileOperations[MeetingLiveCaptionModelStore.modelID] {
                 modelOperationStatus(operation)
-            } else {
+            } else if showsActionButtons {
                 liveCaptionActionButtons(isActive: isActive)
             }
             modelOperationFailure(for: MeetingLiveCaptionModelStore.modelID)
@@ -1897,10 +2951,12 @@ struct ModelsView: View {
     }
 
     @ViewBuilder
-    private func bodhanCard(entry: ModelsListEntry, selection: Binding<String>, isCore: Bool) -> some View {
+    private func bodhanCard(entry: ModelsListEntry, selection: Binding<String>, isCore: Bool,
+                            showsActionButtons: Bool = true, jobFacts: JobPaneFacts? = nil) -> some View {
         let variants = BackendOption.compatibleOptions(BackendOption.bodhanFamily).filter { BodhanModel(rawValue: $0.model)?.isCore == isCore }
         if let selected = variants.first(where: { $0.model == selection.wrappedValue }) ?? variants.first {
-            modelCard(option: selected, entry: variantEntry(entry, selected), precisionSelection: selection)
+            modelCard(option: selected, entry: variantEntry(entry, selected), precisionSelection: selection,
+                      showsActionButtons: showsActionButtons, jobFacts: jobFacts)
         }
     }
 
@@ -2259,7 +3315,9 @@ struct ModelsView: View {
         subtitle: String,
         defaultBadge: String,
         selection: Binding<String>,
-        options: [BackendOption]
+        options: [BackendOption],
+        showsActionButtons: Bool = true,
+        jobFacts: JobPaneFacts? = nil
     ) -> some View {
         let selectedOption = options.first(where: { $0.model == selection.wrappedValue }) ?? options[0]
         let isActive = appState.selectedBackend == selectedOption
@@ -2269,23 +3327,31 @@ struct ModelsView: View {
         let showsDownloadStatus = shouldShowDownloadStatus(for: selectedOption.model, isDownloading: isDownloading)
         let incompatibilityReason = selectedOption.incompatibilityReason()
 
+        func variantPopup() -> some View {
+            let variantChoices = options.map { option in
+                TranscriberAction(id: option.model, title: option.label, symbol: "cpu", subtitle: option.maker)
+            }
+            let variantIndex = options.firstIndex(where: { $0.model == selection.wrappedValue })
+            return TranscriberPopUpButton(itemID: paneControlID("variant"), label: "Variant", choices: variantChoices,
+                              selectedIndex: variantIndex,
+                              closedTitle: ModelsInspectorLayout.closedVariantTitle(selectedOption.label, family: entry.title),
+                              isFormField: true) { index in
+                guard options.indices.contains(index) else { return }
+                selection.wrappedValue = options[index].model
+            }
+            .help(selectedOption.label)
+            .disabled(incompatibilityReason != nil)
+        }
+
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             ModelsPaneText(selectedOption.description.isEmpty ? subtitle : selectedOption.description)
-            paneFacts(variantEntry(entry, selectedOption), extra: [("Default", defaultBadge)])
-
-            inspectorField("variant", isLocked: incompatibilityReason != nil) {
-                let variantChoices = options.map { option in
-                    TranscriberAction(id: option.model, title: option.label, symbol: "cpu", subtitle: option.maker)
+            if let jobFacts {
+                ModelsJobFactsGrid(facts: jobFacts, variantText: nil, hasVariantControl: true) {
+                    variantPopup().frame(maxWidth: .infinity, alignment: .leading)
                 }
-                let variantIndex = options.firstIndex(where: { $0.model == selection.wrappedValue })
-                TranscriberPopUpButton(itemID: paneControlID("variant"), label: "Variant", choices: variantChoices,
-                                  selectedIndex: variantIndex,
-                                  closedTitle: ModelsInspectorLayout.closedVariantTitle(selectedOption.label, family: entry.title),
-                                  isFormField: true) { index in
-                    guard options.indices.contains(index) else { return }
-                    selection.wrappedValue = options[index].model
-                }
-                .help(selectedOption.label)
+            } else {
+                paneFacts(variantEntry(entry, selectedOption), extra: [("Default", defaultBadge)])
+                inspectorField("variant", isLocked: incompatibilityReason != nil) { variantPopup() }
             }
 
             if selectedOption == .parakeetRedux {
@@ -2330,7 +3396,8 @@ struct ModelsView: View {
                 isActive: isActive,
                 isDownloaded: isDownloaded,
                 isDownloading: isDownloading,
-                incompatibilityReason: incompatibilityReason
+                incompatibilityReason: incompatibilityReason,
+                showsActionButtons: showsActionButtons
             )
         }
         .modelFormGroup()
@@ -2560,7 +3627,8 @@ struct ModelsView: View {
         activationDisabledReason: String? = nil,
         incompatibilityReason: String? = nil,
         showsDelete: Bool = true,
-        onSetActive: (() -> Void)? = nil
+        onSetActive: (() -> Void)? = nil,
+        showsActionButtons: Bool = true
     ) -> some View {
         let operation = appState.pendingModelFileOperations[option.model]
         let buttons = operation == nil
@@ -2575,7 +3643,7 @@ struct ModelsView: View {
             // remove a model while its files are changing.
             if let operation {
                 modelOperationStatus(operation)
-            } else {
+            } else if showsActionButtons {
                 inspectorActionGroups(buttons)
             }
             modelOperationFailure(for: option.model)
@@ -2678,7 +3746,9 @@ struct ModelsView: View {
         downloadedLabel: String = "Downloaded",
         actionTitle: String = "Set active",
         activationDisabledReason: String? = nil,
-        showsDelete: Bool = true
+        showsDelete: Bool = true,
+        showsActionButtons: Bool = true,
+        jobFacts: JobPaneFacts? = nil
     ) -> some View {
         let isActive = activeOverride ?? (appState.selectedBackend == option)
         let isDownloaded = downloadedModels.contains(option.model)
@@ -2688,9 +3758,14 @@ struct ModelsView: View {
         let incompatibilityReason = option.incompatibilityReason()
         // One rule for every field, so no field reads as open beside a dim one.
         let fieldsLocked = incompatibilityReason != nil || isDownloading
+        let variantText = precisionSelection.flatMap { BodhanModel(rawValue: $0.wrappedValue)?.tierName }
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             ModelsPaneText(description ?? option.description, muted: incompatibilityReason != nil)
-            paneFacts(entry, statusText: downloadedLabel)
+            if let jobFacts {
+                ModelsJobFactsGrid(facts: jobFacts, variantText: variantText, hasVariantControl: false) { EmptyView() }
+            } else {
+                paneFacts(entry, statusText: downloadedLabel)
+            }
 
             if option == .medASR {
                 Text("[Google](https://huggingface.co/google/medasr) · English · [Model terms](https://developers.google.com/health-ai-developer-foundations/terms)")
@@ -2858,7 +3933,8 @@ struct ModelsView: View {
                 activationDisabledReason: activationDisabledReason,
                 incompatibilityReason: incompatibilityReason,
                 showsDelete: showsDelete,
-                onSetActive: onSetActive
+                onSetActive: onSetActive,
+                showsActionButtons: showsActionButtons
             )
         }
         .modelFormGroup()
@@ -3702,6 +4778,46 @@ private struct ModelsPaneField<Control: View>: View {
     }
 }
 
+/// Unzoomed lengths of the jobs table. The theme applies the window zoom when it reads one.
+private enum ModelsJobsMetrics {
+    /// The width of one score column.
+    static let scoreColumn: CGFloat = 76
+    /// The width of the label column of a score row in the pane.
+    static let scoreLabelColumn: CGFloat = 68
+    /// Below the width where a list column folds, the score columns fold under the name.
+    static let compactWidth: CGFloat = 400
+    /// The round end of one score segment, half its four point height.
+    static let scoreSegmentCorner: CGFloat = 2
+}
+
+/// One score as five segments, each filled by the share of its fifth it holds,
+/// so the bar reads at a glance and the number beside it stays exact.
+private struct ModelsScoreBar: View {
+    let value: Int
+
+    var body: some View {
+        GeometryReader { proxy in
+            let segmentWidth = max((proxy.size.width - 4 * TranscriberTheme.spacing2) / 5, 0)
+            HStack(spacing: TranscriberTheme.spacing2) {
+                ForEach(0..<5, id: \.self) { index in
+                    ZStack(alignment: .leading) {
+                        RoundedRectangle(cornerRadius: rem(ModelsJobsMetrics.scoreSegmentCorner))
+                            .fill(TranscriberTheme.surfaceBorder)
+                        let fill = min(max((Double(value) - Double(index * 20)) / 20, 0), 1)
+                        if fill > 0 {
+                            RoundedRectangle(cornerRadius: rem(ModelsJobsMetrics.scoreSegmentCorner))
+                                .fill(TranscriberTheme.textPrimary)
+                                .frame(width: segmentWidth * fill)
+                        }
+                    }
+                }
+            }
+        }
+        .frame(height: TranscriberTheme.spacing4)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Size, state and the like between two hairlines, as the People pane draws its facts.
 private struct ModelsPaneFacts: View {
     let rows: [(String, String)]
@@ -3724,6 +4840,71 @@ private struct ModelsPaneFacts: View {
         .overlay(alignment: .top) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
         .overlay(alignment: .bottom) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
         .padding(.vertical, TranscriberTheme.spacing12)
+    }
+}
+
+/// The facts one entry carries into the pane of a job, as plain strings.
+private struct JobPaneFacts {
+    let status: String
+    let size: String?
+    let usedFor: String
+    let extraLabel: String?
+    let extraValue: String?
+}
+
+/// The facts of the jobs pane in two columns between two hairlines: Status and Size,
+/// then Used for and Variant. A family draws its variant choice in the fourth cell.
+private struct ModelsJobFactsGrid<Variant: View>: View {
+    let facts: JobPaneFacts
+    let variantText: String?
+    let hasVariantControl: Bool
+    @ViewBuilder let variant: () -> Variant
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: TranscriberTheme.spacing16, alignment: .leading),
+                            GridItem(.flexible(), spacing: TranscriberTheme.spacing16, alignment: .leading)],
+                  spacing: TranscriberTheme.spacing12) {
+            cell("Status", facts.status)
+            if let size = facts.size { cell("Size", size) }
+            cell("Used for", facts.usedFor)
+            if hasVariantControl {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                    Text("Variant")
+                        .font(TranscriberTheme.captionMedium())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .lineLimit(1)
+                    variant()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else if let variantText {
+                cell("Variant", variantText)
+            }
+            if let label = facts.extraLabel, let value = facts.extraValue {
+                cell(label, value)
+            }
+        }
+        .padding(.vertical, TranscriberTheme.spacing16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .top) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
+    }
+
+    private func cell(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+            Text(label)
+                .font(TranscriberTheme.captionMedium())
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .lineLimit(1)
+            Text(value)
+                .font(TranscriberTheme.captionMedium())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .lineLimit(1)
+                .help(value)
+                .frame(height: rem(TranscriberControlSize.regular.height), alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(label): \(value)")
     }
 }
 

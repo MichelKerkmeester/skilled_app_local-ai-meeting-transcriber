@@ -2,63 +2,131 @@
 // MODULE: People Table
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The rows of the People table, built from the shared editable table parts: a person with the
-// fold triangle, initials and a name that edits in place, an email that edits in place, then
-// source, meetings, last met and a voice cell that plays, and the row of a voice nobody named yet.
+// The rows of the People table: a person with a face, the words of every column and a contact bar,
+// whose name and email turn into fields while they are edited, and the row of a voice nobody has
+// named yet.
 // MARK: - 1. IMPORTS
 import SwiftUI
 import TranscriberCore
 
 // MARK: - 2. ROW CHROME
 private extension View {
-    /// The row every People line shares: the table inset, the selection and hover plate and one
-    /// click target, as the Dictionary's rows draw it. A one-line row is 36 points high and a row
-    /// with a second line asks for more, in plain points.
-    func peopleRowChrome(isSelected: Bool, isHovered: Bool, minHeight: CGFloat = TranscriberInlineTableMetrics.rowHeight,
-                         onHover: @escaping (Bool) -> Void, onClick: @escaping () -> Void) -> some View {
+    /// The row every People line shares: the two-line height, the selection and hover plate, the
+    /// hairline under it and one click target. A button inside the row keeps its own click.
+    func peopleRowChrome(isSelected: Bool, isHovered: Bool, onHover: @escaping (Bool) -> Void,
+                         onClick: @escaping () -> Void) -> some View {
         padding(.horizontal, rem(TranscriberInlineTableMetrics.horizontalInset))
-            .frame(maxWidth: .infinity, minHeight: rem(minHeight), alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.twoLine.height), alignment: .leading)
             .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovered,
                                              radius: rem(TranscriberInlineTableMetrics.rowRadius)))
+            .overlay(alignment: .bottom) {
+                if !isSelected {
+                    TranscriberDivider(tone: .list)
+                        .padding(.horizontal, rem(TranscriberInlineTableMetrics.horizontalInset))
+                        .allowsHitTesting(false)
+                }
+            }
             .contentShape(Rectangle())
-            .simultaneousGesture(TapGesture().onEnded(onClick))
+            .onTapGesture(perform: onClick)
             .onHover(perform: onHover)
     }
 }
 
-/// A plain value in a cell: the metadata size, tabular figures and the cell inset, so it lines up
-/// under its header.
+/// A plain value in a cell: the caption size, tabular figures, and no inset of its own, so it
+/// lines up flush under its header with the column gap between.
 private struct PeopleValueCell: View {
     let text: String
     var ink: Color = TranscriberTheme.textSecondary
-    var font: Font = TranscriberTheme.font(size: TranscriberListMetrics.titleSize)
-    /// Trailing for a count, so its digits right-align under the column's right-aligned header.
+    var weight: Font.Weight = .regular
+    /// Trailing for a count or a date, so its digits right-align under the column's header.
     var alignment: Alignment = .leading
+
+    private var face: Font {
+        switch weight {
+        case .medium: return TranscriberTheme.captionMedium()
+        case .semibold: return TranscriberTheme.captionSemibold()
+        default: return TranscriberTheme.caption()
+        }
+    }
 
     var body: some View {
         Text(text)
-            .font(font)
+            .font(face)
             .foregroundStyle(ink)
             .monospacedDigit()
             .lineLimit(1)
             .truncationMode(.middle)
-            .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
             .frame(maxWidth: .infinity, alignment: alignment)
     }
 }
 
+/// The dash of a column a voice without a name has nothing for yet.
+private struct PeopleBlankCell: View {
+    var body: some View {
+        PeopleValueCell(text: "–", ink: TranscriberTheme.textTertiary)
+            .accessibilityHidden(true)
+    }
+}
+
+/// How often one person was in the last 30 days' meetings. The bar shows its words under the
+/// pointer and while it holds the keyboard.
+private struct PeopleContactCell: View {
+    let count: Int
+    let total: Int
+    var showsWords = false
+    @State private var isHovered = false
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        if total > 0 {
+            let words = PeopleTable.contactLabel(count, of: total)
+            TranscriberInlineMeter(progress: Double(count) / Double(total),
+                                   width: rem(PeopleTable.contactBarWidth), tint: TranscriberTheme.textPrimary,
+                                   minimumFill: count > 0)
+                .frame(height: rem(TranscriberInlineTableMetrics.cellHeight))
+                .contentShape(Rectangle())
+                .focusable()
+                .focused($isFocused)
+                .focusEffectDisabled()
+                .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall), isFocused: isFocused)
+                .onHover { isHovered = $0 }
+                .help(words)
+                .overlay(alignment: .top) {
+                    if isHovered || isFocused || showsWords {
+                        Text(words)
+                            .font(TranscriberTheme.metadata())
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                            .fixedSize()
+                            .padding(.horizontal, TranscriberTheme.spacing8)
+                            .padding(.vertical, TranscriberTheme.spacing4)
+                            .background(TranscriberTheme.surfacePrimary,
+                                        in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                            .alignmentGuide(.top) { $0[.bottom] }
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(words)
+        } else {
+            Color.clear.frame(height: 1)
+        }
+    }
+}
+
 // MARK: - 3. PERSON ROW
-/// One person as one table row. The name is a field at every moment, so a click puts the caret
-/// in it, unless Contacts owns it: then it is plain text with a lock, and a click says where to
-/// change it. The email is a field the same way: a typed address is kept as the person's own and
-/// wins over the calendar's, while the calendar and contact addresses stay stored beneath it.
+/// One person as one table row. A click opens the person. A double click on the name renames, or
+/// says where to change a name Contacts owns, and a double click on the email edits it.
 struct PeopleTableRow: View {
     let person: PersonWithVoice
     let layout: TranscriberTableColumnLayout<PeopleSortKey>
     let isSelected: Bool
     let isHovered: Bool
-    let isExpanded: Bool
     let isPlaying: Bool
+    /// The meetings of the last 30 days, of which the contact bar shows this person's share.
+    var recentTotal = 0
+    var now = Date()
     let focus: FocusState<PeopleCell?>.Binding
     /// True while this name is the one being edited, drawn with its well before the field focuses.
     let isEditing: Bool
@@ -77,20 +145,16 @@ struct PeopleTableRow: View {
     var isKeyboardFocused = false
     let onHover: (Bool) -> Void
     let onClick: () -> Void
-    let onToggleFold: () -> Void
+    let onRename: () -> Void
+    let onEditEmail: () -> Void
     let onPlay: () -> Void
-    let onLockedName: () -> Void
     let onSubmit: () -> Void
     let onTab: (PeopleCell, Bool) -> Bool
-
-    /// How far a folded-out meeting sits in, past the triangle and the initials, so its title
-    /// lines up under the name.
-    static var childIndent: CGFloat { TranscriberTableDisclosure.width + rem(4) + monogramSize + rem(6) }
-    static var monogramSize: CGFloat { rem(22) }
 
     private var cell: PeopleCell { PeopleCell(row: person.personID, column: .name) }
     private var emailCell: PeopleCell { PeopleCell(row: person.personID, column: .email) }
 
+    private var editsName: Bool { isEditing || focus.wrappedValue == cell }
     /// True while the address is being typed, in its column or on its own line.
     private var editsEmail: Bool { isEditingEmail || focus.wrappedValue == emailCell }
 
@@ -100,10 +164,11 @@ struct PeopleTableRow: View {
             .transcriberFocusRing(RoundedRectangle(cornerRadius: rem(TranscriberInlineTableMetrics.rowRadius)),
                                   isFocused: isKeyboardFocused, placement: .inside)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(PeopleTable.accessibilityLabel(person))
+            .accessibilityLabel(PeopleTable.accessibilityLabel(person, recentTotal: recentTotal, now: now))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityHint(PeopleListLogic.primaryLabel(for: .person(person)) ?? "")
-            .accessibilityAction(named: isExpanded ? "Hide meetings" : "Show meetings", onToggleFold)
+            .accessibilityAction(.default, onClick)
+            .accessibilityAction(named: "Rename", onRename)
             .accessibilityAction(named: isPlaying ? "Stop sample" : "Play sample", onPlay)
     }
 
@@ -111,13 +176,10 @@ struct PeopleTableRow: View {
     private func cellView(_ column: PeopleSortKey) -> some View {
         switch column {
         case .name:
-            HStack(spacing: TranscriberTheme.spacing4) {
-                TranscriberTableDisclosure(isExpanded: isExpanded, label: "meetings of \(person.displayName)", onToggle: onToggleFold)
-                PeopleMonogram(name: person.displayName, size: Self.monogramSize)
-                    .padding(.trailing, PeopleTableMetrics.monogramTrailingInset)
-                if person.namedByContacts {
-                    lockedName
-                } else {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                TranscriberAvatar(name: person.displayName, size: TranscriberAvatarSize.face.side,
+                                  fontSize: TranscriberAvatarSize.face.initialsSize)
+                if editsName {
                     TranscriberInlineTextCell(
                         placeholder: "Name",
                         text: name,
@@ -126,36 +188,81 @@ struct PeopleTableRow: View {
                         isEditing: isEditing,
                         isRowHovered: isHovered,
                         isInvalid: PeopleTable.marksField(nameError),
-                        font: TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium),
+                        font: TranscriberTheme.captionMedium(),
                         restingText: highlightedText(person.displayName),
                         accessibilityLabel: "Name",
                         onSubmit: onSubmit,
                         onTab: { onTab(cell, $0) }
                     )
-                    // The whole name leads, since a long one is cut in its cell.
-                    .help("\(person.displayName). \(PeopleTable.renameNote)")
+                    .help(PeopleTable.renameNote)
                     .accessibilityHint(PeopleTable.renameNote)
+                } else {
+                    restingName
                 }
             }
         case .email:
             emailField
         case .source:
             let source = PeopleTable.sourceLabel(for: person)
-            TranscriberBadge(text: source, neutralInk: TranscriberTheme.textSecondary)
-                .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
+            PeopleValueCell(text: source)
                 .accessibilityLabel("Source \(source)")
+        case .contact:
+            PeopleContactCell(count: person.recentMeetingCount, total: recentTotal, showsWords: false)
         case .meetings:
-            PeopleValueCell(text: "\(person.meetingCount)", alignment: .trailing)
+            PeopleValueCell(text: "\(person.meetingCount)", ink: TranscriberTheme.textPrimary, weight: .medium,
+                            alignment: .trailing)
                 .accessibilityLabel(PeopleListLogic.count(person.meetingCount, "meeting"))
         case .lastMet:
-            let date = PeopleTable.lastMetLabel(person.lastMetAt)
-            PeopleValueCell(text: date)
+            let date = PeopleTable.lastMetLabel(person.lastMetAt, now: now)
+            PeopleValueCell(text: date, ink: TranscriberTheme.textPrimary, weight: .medium, alignment: .trailing)
                 .accessibilityLabel("Last met \(date)")
         case .voice:
             PeopleVoiceCell(samples: person.sampleCount, isPlaying: isPlaying, label: person.displayName,
-                            showsBars: PeopleTable.showsVoiceBars(layout: layout),
                             forcesFocus: isKeyboardFocused, onPlay: onPlay)
         }
+    }
+
+    /// The name at rest with its typed job title and company under it when either stands: the
+    /// whole name leads the tooltip, since a long one is cut, and a lock stands beside a name
+    /// Contacts owns. The lock yields before the name truncates.
+    private var restingName: some View {
+        let text = Text(highlightedText(person.displayName))
+            .font(TranscriberTheme.captionSemibold())
+            .foregroundStyle(TranscriberTheme.textPrimary)
+            .lineLimit(1)
+        let nameLine = Group {
+            if person.namedByContacts {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: TranscriberTheme.spacing6) {
+                        text.fixedSize(horizontal: true, vertical: false)
+                        TranscriberIcon(.lockSimple, size: TranscriberTheme.glyphSmall, weight: .line)
+                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .accessibilityHidden(true)
+                    }
+                    text
+                }
+            } else {
+                text
+            }
+        }
+        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+            nameLine
+            if let subtitle = person.subtitle {
+                Text(highlightedText(subtitle))
+                    .font(TranscriberTheme.metadata())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .help(subtitle)
+                    .accessibilityLabel("Job title and company \(subtitle)")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .simultaneousGesture(TapGesture(count: 2).onEnded(onRename))
+        .help(person.namedByContacts ? "\(person.displayName). This name comes from Contacts."
+              : "\(person.displayName). \(PeopleTable.renameNote)")
+        .accessibilityLabel(person.namedByContacts ? "\(person.displayName), name from Contacts" : person.displayName)
     }
 
     /// The shared search highlight with the range the list filter actually matched, or the plain
@@ -166,23 +273,36 @@ struct PeopleTableRow: View {
         return AttributedString(text)
     }
 
+    @ViewBuilder
     private var emailField: some View {
-        TranscriberInlineTextCell(
-            placeholder: editsEmail ? PeopleTable.emailPlaceholder : PeopleTable.noEmailLabel,
-            text: email,
-            focus: focus,
-            focusValue: emailCell,
-            isEditing: isEditingEmail,
-            isRowHovered: isHovered,
-            isInvalid: PeopleTable.marksField(emailError),
-            font: TranscriberTheme.font(size: TranscriberListMetrics.titleSize),
-            restingText: restingEmail,
-            accessibilityLabel: "Email",
-            onSubmit: onSubmit,
-            onTab: { onTab(emailCell, $0) }
-        )
-        .help(person.email ?? PeopleTable.editEmailSubtitle)
-        .accessibilityHint(PeopleTable.editEmailSubtitle)
+        if editsEmail {
+            TranscriberInlineTextCell(
+                placeholder: PeopleTable.emailPlaceholder,
+                text: email,
+                focus: focus,
+                focusValue: emailCell,
+                isEditing: isEditingEmail,
+                isRowHovered: isHovered,
+                isInvalid: PeopleTable.marksField(emailError),
+                font: TranscriberTheme.caption(),
+                restingText: restingEmail,
+                accessibilityLabel: "Email",
+                onSubmit: onSubmit,
+                onTab: { onTab(emailCell, $0) }
+            )
+            .help(PeopleTable.editEmailSubtitle)
+            .accessibilityHint(PeopleTable.editEmailSubtitle)
+        } else {
+            Text(restingEmail)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, minHeight: rem(TranscriberInlineTableMetrics.cellHeight), alignment: .leading)
+                .contentShape(Rectangle())
+                .simultaneousGesture(TapGesture(count: 2).onEnded(onEditEmail))
+                .help(person.email ?? PeopleTable.editEmailSubtitle)
+                .accessibilityLabel(person.email.map { "Email \($0)" } ?? PeopleTable.noEmailLabel)
+        }
     }
 
     /// The cells of the row and what stands under it, in one container. While the address is typed
@@ -196,7 +316,7 @@ struct PeopleTableRow: View {
         // Email keeps its turn after the name with or without its column, so no view changes places
         // in the row's order.
         let columns = PeopleTable.columns.filter { layout.shows($0.key) || ($0.key == .email && ownLine) }
-        return TranscriberTableRowLayout(spacing: rem(TranscriberInlineTableMetrics.columnGap)) {
+        return TranscriberTableRowLayout(spacing: TranscriberTheme.spacing16) {
             ForEach(columns) { column in
                 let movesUnder = ownLine && column.key == .email
                 cellView(column.key)
@@ -207,7 +327,7 @@ struct PeopleTableRow: View {
                     .transcriberTableRowPlace(movesUnder
                         ? TranscriberTableRowPlace(line: 2, leading: PeopleTable.emailLinesLeading(layout: layout), fills: true,
                                                    below: emailError == nil && note == nil ? TranscriberTheme.spacing6 : 0)
-                        : TranscriberTableRowPlace(minHeight: rem(TranscriberInlineTableMetrics.rowHeight)))
+                        : TranscriberTableRowPlace(minHeight: rem(TranscriberRowHeight.twoLine.height)))
             }
             if let nameError {
                 errorLine(nameError, field: "Name")
@@ -253,72 +373,33 @@ struct PeopleTableRow: View {
         .accessibilityLabel("\(field) error: \(message)")
     }
 
-    /// Where the name's cell starts, past the disclosure and the initials.
-    private var nameLeading: CGFloat {
-        TranscriberTableDisclosure.width + Self.monogramSize + PeopleTableMetrics.monogramTrailingInset
-            + TranscriberTheme.spacing4 * 2
-    }
+    /// Where the name's cell starts, past the face.
+    private var nameLeading: CGFloat { rem(PeopleTable.faceSlotWidth) }
 
-    /// What the Email cell shows at rest: nil for no address, which draws the placeholder, and
-    /// nothing at all for an address the column cannot hold whole. The help and VoiceOver keep it.
-    private var restingEmail: AttributedString? {
-        guard let address = person.email, !address.isEmpty else { return nil }
+    /// What the Email cell shows at rest: the words for no address, and nothing at all for an
+    /// address the column cannot hold whole. The help and VoiceOver keep it.
+    private var restingEmail: AttributedString {
+        guard let address = person.email, !address.isEmpty else {
+            var none = AttributedString(PeopleTable.noEmailLabel)
+            none.foregroundColor = TranscriberTheme.textTertiary
+            return none
+        }
         if let width = layout.width(.email), !PeopleTable.showsRestingEmail(address, columnWidth: width) {
             return AttributedString()
         }
-        return emailResting(address)
-    }
-
-    /// The resting address in the secondary ink, with the shared search highlight on a match.
-    private func emailResting(_ email: String) -> AttributedString {
-        if !searchQuery.isEmpty { return PeopleListLogic.highlighted(email, query: searchQuery) }
-        if !searchTerms.isEmpty { return TranscriberSearchHighlightLogic.attributed(email, terms: searchTerms) }
-        var text = AttributedString(email)
-        text.foregroundColor = TranscriberTheme.textSecondary
-        return text
-    }
-
-    /// A name Contacts owns: plain text and a lock, and a click that says where to change it. The
-    /// lock yields before the name truncates, so a whole name always reads first.
-    private var lockedName: some View {
-        Button(action: onLockedName) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: TranscriberTheme.spacing6) {
-                    lockedNameText
-                        .fixedSize(horizontal: true, vertical: false)
-                    TranscriberIcon(.lockSimple, size: TranscriberTheme.glyphSmall, weight: .line)
-                        .foregroundStyle(TranscriberTheme.textTertiary)
-                        .accessibilityHidden(true)
-                }
-                lockedNameText
-            }
-            .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
-            .frame(minHeight: rem(TranscriberInlineTableMetrics.cellHeight))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PeopleLockedNameStyle())
-        .help("\(person.displayName). This name comes from Contacts.")
-        .accessibilityLabel("\(person.displayName), name from Contacts")
-        .accessibilityHint("Says where to change it")
-    }
-
-    private var lockedNameText: some View {
-        Text(highlightedText(person.displayName))
-            .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
-            .lineLimit(1)
+        if !searchQuery.isEmpty { return PeopleListLogic.highlighted(address, query: searchQuery) }
+        if !searchTerms.isEmpty { return TranscriberSearchHighlightLogic.attributed(address, terms: searchTerms) }
+        return AttributedString(address)
     }
 }
 
 // MARK: - 4. VOICE CELL
-/// The voice of a row: a round play button, the sample drawn as bars and how many samples are
-/// kept. A row with no sample left says so in the tertiary ink and has no button.
+/// The voice of a row: a play button and how many samples are kept. A row with no sample left
+/// says so and has no button.
 struct PeopleVoiceCell: View {
     let samples: Int
     let isPlaying: Bool
     let label: String
-    /// Decorative sample bars draw in the full table form. The compact form keeps Play and the
-    /// count when bars would cost a column.
-    var showsBars = true
     /// True on a picture's keyboard-focused row, which rings the play button alone.
     var forcesFocus = false
     let onPlay: () -> Void
@@ -326,71 +407,36 @@ struct PeopleVoiceCell: View {
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing6) {
             if samples > 0 {
-                playButton
+                Button(action: onPlay) {
+                    TranscriberIcon(isPlaying ? .stop : .play, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(isPlaying ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                }
+                .buttonStyle(.transcriberIcon(size: .compact))
+                .transcriberPictureState(forcesFocus ? .focused : nil)
+                .help(isPlaying ? "Stop the voice sample" : "Play the voice sample")
+                .accessibilityLabel(isPlaying ? "Stop sample of \(label)" : "Play sample of \(label)")
             }
-            sampleLabel
-                .font(TranscriberTheme.metadata())
-                .foregroundStyle(samples > 0 ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+            Text(PeopleTable.voiceLabel(samples))
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textTertiary)
                 .monospacedDigit()
                 .lineLimit(1)
-                .accessibilityLabel(PeopleTable.voiceLabel(samples))
         }
-        .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
         .frame(minHeight: rem(TranscriberInlineTableMetrics.cellHeight))
-    }
-
-    /// The full form keeps the label-only candidate out of the fit chain, so a longer count cannot
-    /// displace the bars. The compact form is chosen once by the table and stays identical on every row.
-    @ViewBuilder
-    private var sampleLabel: some View {
-        if samples > 0, showsBars {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: TranscriberTheme.spacing6) {
-                    bars
-                    Text(PeopleTable.voiceLabel(samples))
-                }
-                HStack(spacing: TranscriberTheme.spacing6) {
-                    bars
-                    Text(String(samples))
-                }
-                Text(String(samples))
-            }
-        } else {
-            Text(PeopleTable.voiceLabel(samples))
-        }
-    }
-
-    private var bars: some View {
-        PeopleSampleBars(isPlaying: isPlaying)
-            .frame(width: PeopleTableMetrics.sampleBarsWidth, height: PeopleTableMetrics.sampleBarsHeight)
-            .fixedSize()
-            .accessibilityHidden(true)
-    }
-
-    private var playButton: some View {
-        Button(action: onPlay) {
-            TranscriberIcon((isPlaying) ? .stop : .play, size: TranscriberTheme.glyphSmall, weight: .state)
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .frame(width: TranscriberTheme.glyphLarge, height: TranscriberTheme.glyphLarge)
-                .background(TranscriberTheme.surfacePrimary, in: Circle())
-                .overlay { Circle().strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: 1) }
-        }
-        .buttonStyle(PeoplePlayButtonStyle())
-        .transcriberPictureState(forcesFocus ? .focused : nil)
-        .help(isPlaying ? "Stop the voice sample" : "Play the voice sample")
-        .accessibilityLabel(isPlaying ? "Stop sample of \(label)" : "Play sample of \(label)")
     }
 }
 
 // MARK: - 5. UNNAMED VOICE ROW
-/// A voice nobody named, pinned above the people: "Who is Speaker 3?", the meeting it was heard
-/// in, which opens it to name the voice there, the day and a play button for its own sample.
+/// A voice nobody named, pinned above the people: its label over the meeting it was heard in, the
+/// day and a play button for its own sample. Return or the action bar opens the meeting, where the
+/// voice is named.
 struct PeopleVoiceTableRow: View {
     let voice: UnnamedVoiceRow
     let layout: TranscriberTableColumnLayout<PeopleSortKey>
     let isSelected: Bool
     let isHovered: Bool
     let isPlaying: Bool
+    var now = Date()
     var isKeyboardFocused = false
     let onHover: (Bool) -> Void
     let onClick: () -> Void
@@ -398,83 +444,54 @@ struct PeopleVoiceTableRow: View {
     let onPlay: () -> Void
 
     var body: some View {
-        HStack(spacing: rem(TranscriberInlineTableMetrics.columnGap)) {
+        HStack(spacing: TranscriberTheme.spacing16) {
             ForEach(layout.columns) { column in
-                cellView(column.key, layout: layout)
+                cellView(column.key)
                     .frame(width: layout.width(column.key), alignment: column.alignment)
             }
         }
-        .peopleRowChrome(isSelected: isSelected, isHovered: isHovered, minHeight: TranscriberListMetrics.avatarRowHeight,
-                         onHover: onHover, onClick: onClick)
+        .peopleRowChrome(isSelected: isSelected, isHovered: isHovered, onHover: onHover, onClick: onClick)
         .transcriberFocusRing(RoundedRectangle(cornerRadius: rem(TranscriberInlineTableMetrics.rowRadius)),
                               isFocused: isKeyboardFocused, placement: .inside)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(PeopleTable.unnamedAccessibilityLabel(voice))
+        .accessibilityLabel(PeopleTable.unnamedAccessibilityLabel(voice, now: now))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityAction(named: "Open meeting to name", onOpenMeeting)
         .accessibilityAction(named: isPlaying ? "Stop sample" : "Play sample", onPlay)
     }
 
     @ViewBuilder
-    private func cellView(_ column: PeopleSortKey, layout: TranscriberTableColumnLayout<PeopleSortKey>) -> some View {
-        let presentation = PeopleTable.unnamedVoicePresentation(voice, layout: layout)
+    private func cellView(_ column: PeopleSortKey) -> some View {
         switch column {
         case .name:
-            HStack(spacing: TranscriberTheme.spacing4) {
-                Color.clear.frame(width: TranscriberTableDisclosure.width, height: 1)
-                PeopleMonogram(name: "?", size: PeopleTableRow.monogramSize)
-                    .padding(.trailing, TranscriberTheme.spacing2)
+            HStack(spacing: TranscriberTheme.spacing8) {
+                TranscriberAvatar(name: "?", size: TranscriberAvatarSize.face.side,
+                                  fontSize: TranscriberAvatarSize.face.initialsSize, isUnknown: true)
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                    Text(presentation.speakerLabel)
-                        .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
+                    Text(voice.speakerLabel)
+                        .font(TranscriberTheme.captionSemibold())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .lineLimit(1)
-                    if presentation.showsMeetingLine {
-                        // No glyph leads it, so the title starts on the line of the names.
-                        let line = Text(presentation.meetingLine)
-                            .font(TranscriberTheme.metadata())
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .help(presentation.meetingLine)
-                            .accessibilityLabel("Meeting \(presentation.meetingLine)")
-                        // Empty neighbouring cells lend their room, while Last met keeps its own inset.
-                        if let dateLeading = PeopleTable.foldedMeetingDateLeading(layout: layout) {
-                            line.frame(width: PeopleTable.meetingLineFrameWidth(dateLeading: dateLeading), alignment: .leading)
-                        } else {
-                            line
-                        }
-                    }
+                    Text(voice.meetingTitle)
+                        .font(TranscriberTheme.metadata())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .help(voice.meetingTitle)
+                        .accessibilityLabel("Meeting \(voice.meetingTitle)")
                 }
-                // A person's name sits inside its cell's inset, so an unnamed voice starts there too.
-                .padding(.leading, rem(TranscriberInlineTableMetrics.cellInset))
             }
-        case .email:
-            // The meeting title lives on the name cell's second line, so the Email column is
-            // free for what it really is.
-            Color.clear.frame(height: 1)
-        case .source:
-            // A voice has no source yet, and the empty cell still holds its width so the
-            // columns after it line up with the people below.
-            Color.clear.frame(height: 1)
+        case .email, .source, .contact:
+            PeopleBlankCell()
         case .meetings:
-            PeopleValueCell(text: "1", alignment: .trailing)
+            PeopleValueCell(text: "1", ink: TranscriberTheme.textPrimary, weight: .medium, alignment: .trailing)
                 .accessibilityLabel("1 meeting")
         case .lastMet:
-            PeopleValueCell(text: PeopleTable.lastMetLabel(voice.createdAt))
+            PeopleValueCell(text: PeopleTable.lastMetLabel(voice.createdAt, now: now), ink: TranscriberTheme.textPrimary,
+                            weight: .medium, alignment: .trailing)
         case .voice:
             PeopleVoiceCell(samples: 1, isPlaying: isPlaying, label: voice.speakerLabel,
-                            showsBars: presentation.showsDecorativeBars,
                             forcesFocus: isKeyboardFocused, onPlay: onPlay)
         }
     }
-}
-
-// MARK: - PEOPLE TABLE METRICS
-/// Local spacing for the people table monogram cells. The theme applies the window zoom when it
-/// reads a length.
-private enum PeopleTableMetrics {
-    static var sampleBarsWidth: CGFloat { rem(32) }
-    static var sampleBarsHeight: CGFloat { rem(12) }
-    static var monogramTrailingInset: CGFloat { rem(2) }
 }

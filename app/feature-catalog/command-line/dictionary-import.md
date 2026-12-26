@@ -35,11 +35,11 @@ The write is the one `dictionary add` describes: a dated backup, a swap only of 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1113: DictionaryImportCommand declares the command, its file argument and the dry run flag |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1264: DictionaryImportCommand declares the command, its file argument and the dry run flag |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 907: importing reads the file, refuses a missing or unreadable one and merges it with its counts |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 409: DictionaryImportSummary holds the file and the four counts |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 497: commit writes the merged list with a backup and checks it stayed |
-| `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 60: decodeReportingAdjustments reads either file shape and counts the thresholds outside the range |
+| `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 65: decodeReportingAdjustments reads either file shape and counts the thresholds outside the range |
 | `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 127: merge merges by the word's key and counts added, updated and skipped words |
 
 ### Validation And Tests

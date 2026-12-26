@@ -32,7 +32,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Press Command and comma to open **Settings**.
-2. Choose **Dictations** and scroll to the **Advanced** section.
+2. Choose **Dictation** and scroll to the **When you stop** section.
 3. Note the value in the **Paste shortcut** row. It reads **Automatic (⌘V)**.
 4. Open that pop-up and choose **Record custom shortcut…**.
 5. Press and hold Command, press V, then release both keys.

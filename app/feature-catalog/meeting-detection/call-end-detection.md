@@ -60,7 +60,7 @@ The settings are `meeting_auto_stop` (on by default for a new configuration, whi
 | `native/sources/native-app/meeting-call-end-policy.swift` | Shared | line 64: MeetingEndRule names the primary and corroborating signal for one source |
 | `native/sources/native-app/meeting-call-end-policy.swift` | Shared | line 234: MeetingCallEndPolicy builds the rule and decides the end |
 | `native/sources/native-app/meeting-call-boundary-policy.swift` | Shared | line 12: MeetingCallBoundaryPolicy decides merge, new meeting or too short to know |
-| `native/sources/native-app/meeting-silence-scanner.swift` | Shared | line 158: MeetingSilenceAutoStopTracker schedules one stop after both streams stay quiet |
+| `native/sources/native-app/meeting-silence-scanner.swift` | Shared | line 190: MeetingSilenceAutoStopTracker schedules one stop after both streams stay quiet |
 | `native/sources/native-app/meeting-signal-probe.swift` | Shared | line 36: MeetingSignalProbe prints the signal groups without meeting content |
 | `native/sources/native-app/meeting-signal-probe.swift` | Shared | line 183: MeetingCallSignalLogState emits the call_signal line once per two seconds |
 | `native/sources/native-app/meeting-monitor.swift` | Shared | `MeetingDetectionService` runs the end reader in source liveness and logs call_signal |
@@ -68,7 +68,7 @@ The settings are `meeting_auto_stop` (on by default for a new configuration, whi
 | `native/sources/native-app/controller.swift` | Handler | `handleCallEndDecision` routes reliable stops and countdown stops to stopMeetingRecording |
 | `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 14: MeetingNotificationController shows the countdown, Keep recording, Stop now and post-stop Undo through TranscriberCallNotice |
 | `native/sources/native-app/design-system/organisms/call-notice.swift` | Handler | line 291: TranscriberCallNotice draws every floating notice card. line 90: TranscriberCallNoticeLogic holds the approved copy, the prompt words and the strip rules |
-| `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 39: MeetingCountdownNoticeState holds the live count and cancellation state |
+| `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 715: MeetingCountdownNoticeState holds the live count and cancellation state |
 | `native/sources/transcriber-cli/cli.swift` | Script | line 922: MeetingsSignalsCommand exposes meetings signals |
 | `native/sources/transcriber-cli/meetings-end-command.swift` | Script | `MeetingsSignalsRunner` samples one source and groups the signal rows |
 

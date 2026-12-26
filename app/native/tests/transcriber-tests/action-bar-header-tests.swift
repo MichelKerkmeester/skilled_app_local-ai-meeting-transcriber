@@ -124,6 +124,30 @@ struct ActionBarHeaderTests {
         #expect(TranscriberEditSession.saveShortcut == TranscriberShortcut("s", .command))
     }
 
+    @Test("A session that leads with Save names its own save key, and the plain session keeps Command-S")
+    @MainActor
+    func editSessionSaveFirst() async throws {
+        func buttons(_ session: TranscriberEditSession) async throws -> (save: CGRect, cancel: CGRect, saveLabel: String?) {
+            let probe = RenderedViewProbe(
+                TranscriberActionBar(title: "People", context: "Jordan Vale · Details",
+                                     editSession: session, onSave: {}, onCancel: {}),
+                width: 800, height: 60)
+            await probe.settle()
+            defer { probe.close() }
+            let save = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Save,") })
+            let cancel = try #require(probe.node(label: "Cancel, esc"))
+            return (save.frame, cancel.frame, save.label)
+        }
+        let leading = try await buttons(.draft(context: "Jordan Vale · Details", isDirty: true,
+                                               saveShortcut: PeopleShortcuts.detailsSave, saveFirst: true))
+        #expect(leading.saveLabel == "Save, ⌘↵", "\(leading.saveLabel ?? "none")")
+        #expect(leading.save.minX < leading.cancel.minX, "Save leads at \(leading.save), Cancel at \(leading.cancel)")
+
+        let plain = try await buttons(.draft(context: "Jordan Vale · Details", isDirty: true))
+        #expect(plain.saveLabel == "Save, ⌘S", "\(plain.saveLabel ?? "none")")
+        #expect(plain.cancel.minX < plain.save.minX, "Cancel leads at \(plain.cancel), Save at \(plain.save)")
+    }
+
     @Test("A secondary action with no key still draws its button and runs")
     @MainActor
     func secondaryNeedsNoShortcut() async throws {

@@ -39,12 +39,12 @@ The app's "Split recording" action calls the same service and reports the kept a
 |---|---|---|
 | `native/sources/native-app/meeting-split-service.swift` | Shared | line 53: MeetingSplitPlan holds the cuts, segments, line counts and estimates |
 | `native/sources/native-app/meeting-split-service.swift` | Shared | line 70: MeetingSplitError carries each refusal with its fix sentence |
-| `native/sources/native-app/meeting-split-service.swift` | Shared | line 109: MeetingSplitService plans, dry runs, applies and records the undo |
+| `native/sources/native-app/meeting-split-service.swift` | Shared | line 275: MeetingSplitService plans, dry runs, applies and records the undo |
 | `native/sources/transcriber-core/meeting-split-speakers.swift` | Shared | line 38: MeetingSplitPart names a part undo joins, and joinSplitSpeakers joins its names, rejections and people |
 | `native/sources/transcriber-core/transcript-time-base.swift` | Shared | line 12: TranscriptTimeBase tells whether the stamps show the time of day or count from the start of the audio |
 | `native/sources/native-app/meeting-silence-scanner.swift` | Shared | line 28: MeetingSilenceScanner proposes cuts at long quiet stretches |
-| `native/sources/native-app/meeting-detail-chrome.swift` | Handler | line 162: MeetingDetailActionLogic adds the Split recording action item |
-| `native/sources/native-app/controller.swift` | Handler | line 18720: applyMeetingSplit runs the service for the app action, after previewMeetingSplit, which offers the undo of an earlier split, and before undoMeetingSplit |
+| `native/sources/native-app/meeting-detail-chrome.swift` | Handler | line 182: MeetingDetailActionLogic adds the Split recording action item |
+| `native/sources/native-app/controller.swift` | Handler | line 19668: applyMeetingSplit runs the service for the app action, after previewMeetingSplit, which offers the undo of an earlier split, and before undoMeetingSplit |
 | `native/sources/transcriber-cli/cli.swift` | Script | line 973: MeetingsSplitCommand declares meetings split and its options |
 | `native/sources/transcriber-cli/meetings-end-command.swift` | Script | MeetingsSplitRunner builds the payload for dry run and apply |
 

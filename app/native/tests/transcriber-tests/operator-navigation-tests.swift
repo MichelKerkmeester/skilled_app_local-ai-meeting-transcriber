@@ -275,6 +275,7 @@ struct RestingRowTests {
         let probe = RenderedViewProbe(
             MeetingsView(appState: controller.appState, controller: controller, chrome: chrome)
                 .environment(\.meetingsTodayNow, now)
+                .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(view: .desk))
                 .defaultAppStorage(UserDefaults(suiteName: fixture.root.lastPathComponent) ?? .standard),
             width: rem(1_028), height: rem(760))
         defer { probe.close() }

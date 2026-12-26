@@ -17,17 +17,51 @@ enum DictionaryBrowserMetrics {
 }
 
 // MARK: - 3. DICTIONARY BROWSER STATE
+/// The two views of the page.
+enum DictionaryPageView: CaseIterable, Hashable {
+    case words, review
+
+    var title: String {
+        switch self {
+        case .words: return "All words"
+        case .review: return "To review"
+        }
+    }
+}
+
 @MainActor
 final class DictionaryBrowserState: ObservableObject {
     static let shared = DictionaryBrowserState()
+    /// The search and the filters of the Actions panel. The page sorts by `sort`.
     @Published var query = DictionaryQuery()
+    @Published var page = DictionaryPageView.words
+    @Published var category = DictionaryCategoryFilter.all
+    @Published var sort = DictionaryGroupSort.newest
     /// Read as the Dictionary appears; the app leaves it at none.
     @Published var openState: DictionaryOpenState = .none
+
+    func reset() {
+        query = DictionaryQuery()
+        page = .words
+        category = .all
+        sort = .newest
+        openState = .none
+    }
+
+    func clearFilters() {
+        query.clearFilters()
+        category = .all
+    }
 }
 
 // MARK: - 4. TRANSCRIBER CONTROLLER
 @MainActor
 extension TranscriberController {
+    /// Saves the whole edit of one word, its forms included, as one change of the dictionary.
+    func saveWord(_ draft: DictionaryGroupDraft, replacing group: DictionaryGroup) {
+        updateConfig { $0.customWords = draft.applying(replacing: group, in: $0.customWords, now: Date()) }
+    }
+
     func removeCustomWords(ids: Set<UUID>) {
         guard !ids.isEmpty else { return }
         updateConfig { $0.customWords = DictionaryEdits.removing(ids: ids, from: $0.customWords) }

@@ -16,7 +16,7 @@ enum TodayStateShots {
 
     static func components() -> [Shot] {
         [
-            shot("today-band-two-long-titles", "A 452 point pane with two cards whose titles would be cut in a third of the row: they share the whole row and no place stands empty",
+            shot("today-band-two-long-titles", "A 452 point pane with two cards on the hour axis whose long titles end in an ellipsis",
                  meetings: [meeting(1, "Vantor budget review", hour: 8, minute: 53, status: .processing),
                             meeting(2, "Halvik launch standup", hour: 10, status: .recording)],
                  width: 452),
@@ -25,20 +25,28 @@ enum TodayStateShots {
                             meeting(2, "Vantor budget review", hour: 9, status: .processing),
                             meeting(3, "Design handover", hour: 9, minute: 30, status: .failed)],
                  events: 1),
-            shot("today-band-many", "The compact Today band with nine meetings coming up: one row with a soft edge and the two arrows",
-                 events: 9, isCompact: true),
-            shot("today-band-paused", "The live card of a paused meeting at the narrow card width: Paused in amber, the recorded length standing still and the word Stop without its key cap",
+            shot("today-band-many", "The Today timeline with nine meetings coming up: lanes of cards, a +N control where a lane is full, and the sideways arrows",
+                 events: 9),
+            shot("today-band-one-row", "The Today timeline at one row: one lane of cards ending before the next start, with Next and its Join in the header",
+                 meetings: [meeting(1, "Zorvane quarterly planning", hour: 9, status: .completed),
+                            meeting(2, "Halvik launch standup", hour: 10, minute: 45, status: .completed)],
+                 events: 1, rows: 1),
+            shot("today-band-held", "The Today timeline with its lower edge held for one row: the line across the edge, the up and down pointer and the 1 row plate",
+                 meetings: [meeting(1, "Zorvane quarterly planning", hour: 9, status: .completed),
+                            meeting(2, "Halvik launch standup", hour: 10, minute: 45, status: .completed)],
+                 events: 1, preview: .oneRow),
+            shot("today-band-paused", "The live card of a paused meeting: Paused in amber on its second line, the recorded length standing still",
                  meetings: [meeting(1, "Quillet standup", hour: 10, status: .recording)],
                  events: 1, recordingID: 1, isPaused: true),
-            shot("today-band-mode-switch", "A capture mode switch in flight: the mode signs of the live card and the next one are off until it is applied",
+            shot("today-band-mode-switch", "A capture mode switch in flight is not drawn on the card face: the mode stands in the card menu and in the folded header glyph menu",
                  meetings: [meeting(1, "Quillet standup", hour: 10, status: .recording)],
                  events: 1, recordingID: 1, isSwitchingMode: true),
-            shot("today-band-folded-long-title", "The folded band under a long title: the meeting on the first line, its model, capture mode, Join and the caret on the second",
+            shot("today-band-folded-long-title", "The folded header under a long next title: Today, the date and the counts, then Next with its title, start and wait, the model and capture glyph menus, Join and the caret",
                  events: 2, foldedTitle: "Quarterly planning review with the whole Vantor launch group"),
-            shot("today-band-folded-recording", "The folded band while a meeting records: one row with the model, capture mode, Join only and the caret, and the sentence under it",
+            shot("today-band-folded-recording", "The folded header while a meeting records: Next with Join only and the capture and model glyph menus before it, the reason in the title tooltip",
                  meetings: [meeting(1, "Quillet standup", hour: 10, status: .recording)],
                  events: 3, recordingID: 1, foldedTitle: "Quillet weekly sync"),
-            shot("today-band-finished-only", "The Today band on a day with finished meetings only: the disclosure stands in the header and the day line follows",
+            shot("today-band-finished-only", "The Today timeline on a day with finished meetings only: the disclosure stands in the header and the finished meetings stand on the strip",
                  meetings: [meeting(1, "Quillet standup", hour: 8, status: .completed),
                             meeting(2, "Vantor budget review", hour: 8, minute: 30, status: .completed)]),
             shot("today-band-next-day", "Nothing left today under a long title tomorrow: the header keeps the date and the time and cuts the name",
@@ -72,10 +80,10 @@ enum TodayStateShots {
                       folderID: nil, calendarEventID: nil, status: status)
     }
 
-    /// The Up next line under an invented title, with a hosted final model so its chip has a name.
-    private static func upNextLine(_ next: TodayCard, title: String, more: Int,
-                                   isRecordingBusy: Bool) -> FolderBrowserTodayLine {
-        let models = MeetingModelMenu(
+    /// The folded header models under an invented title, with a hosted final model so its
+    /// glyph menu has a name to read.
+    private static func foldedModels() -> MeetingModelMenu {
+        MeetingModelMenu(
             scope: .upcomingEvent, final: .mistral, live: .off, hasOwnChoice: true,
             defaultFinal: .local(.parakeetMultilingual), defaultLive: .off,
             finalOptions: MeetingModelCatalog.finalOptions(compatible: [.parakeetMultilingual],
@@ -83,21 +91,16 @@ enum TodayStateShots {
             liveOptions: MeetingModelCatalog.liveOptions(availableIDs: [], finalModelHasPreview: true,
                                                          mistral: .ready, languages: []),
             needsConsent: false)
-        let card = TodayCard(id: next.id, kind: next.kind, title: title, start: next.start, end: next.end)
-        return FolderBrowserTodayLine(card: card, more: more,
-                                      action: isRecordingBusy ? "Join only" : "Join & transcribe", onJoinNext: {},
-                                      explanation: isRecordingBusy
-                                          ? "Quillet standup is recording. Joining opens the call without transcription." : nil,
-                                      captureMode: .call, onSelectCaptureMode: { _ in }, models: models)
     }
 
     private static func shot(_ name: String, _ state: String, meetings: [MeetingRecord] = [], events: Int = 0,
                              isCompact: Bool = false, recordingID: Int64? = nil, isPaused: Bool = false,
                              isSwitchingMode: Bool = false, foldedTitle: String? = nil,
-                             nextDayTitle: String? = nil, width: CGFloat = 620) -> Shot {
+                             nextDayTitle: String? = nil, width: CGFloat = 620, rows: Int = 2,
+                             preview: TodayTimelineStop? = nil) -> Shot {
         .init(name: name, state: state, fitWidth: width, view: { _ in
             var upcoming = (0..<events).map { index in
-                let start = date(11).addingTimeInterval(Double(index) * 2_400)
+                let start = date(13).addingTimeInterval(Double(index) * 2_400)
                 return UnifiedCalendarEvent(id: "today-shot-\(index)", title: "Fixture review \(index + 1)",
                                             startDate: start, endDate: start.addingTimeInterval(1_800),
                                             isAllDay: false, source: .eventKit,
@@ -109,13 +112,14 @@ enum TodayStateShots {
                                                      startDate: start, endDate: start.addingTimeInterval(1_800),
                                                      isAllDay: false, source: .eventKit, meetingURL: nil))
             }
+            if let foldedTitle, !upcoming.isEmpty {
+                let first = upcoming[0]
+                upcoming[0] = UnifiedCalendarEvent(id: first.id, title: foldedTitle, startDate: first.startDate,
+                                                   endDate: first.endDate, isAllDay: false, source: first.source,
+                                                   meetingURL: first.meetingURL)
+            }
             let now = date(10, 30)
             let overview = TodayOverviewLogic.overview(meetings: meetings, upcoming: upcoming, now: now, calendar: calendar)
-            let upNext = foldedTitle.flatMap { title in
-                overview.cards.first { $0.kind == .upcoming }.map {
-                    AnyView(upNextLine($0, title: title, more: events - 1, isRecordingBusy: recordingID != nil))
-                }
-            }
             return AnyView(TodayOverviewBand(
                 overview: overview,
                 now: now,
@@ -133,15 +137,22 @@ enum TodayStateShots {
                     return TodayCardCaptureMode(mode: .call, isSwitching: isSwitchingMode)
                 },
                 isCompact: isCompact,
-                isFolded: upNext != nil,
+                isFolded: foldedTitle != nil,
+                storedRows: rows,
                 onToggleFold: {},
-                upNext: upNext,
+                onSetStop: { _ in },
+                foldedCaptureMode: foldedTitle != nil ? .call : nil,
+                onSelectFoldedCaptureMode: { _ in },
+                foldedModels: foldedTitle != nil ? foldedModels() : nil,
+                foldedExplanation: recordingID != nil && foldedTitle != nil
+                    ? "Quillet standup is recording. Joining opens the call without transcription." : nil,
                 onSelect: { _ in },
                 onActivate: { _ in },
                 onRunRowAction: { _, _ in },
                 onToggleFinished: {}
             )
-            .background(TranscriberTheme.backgroundBase))
+            .background(TranscriberTheme.backgroundBase)
+            .environment(\.meetingsTodayTimelinePreview, preview))
         }, canvas: .sheet)
     }
 }

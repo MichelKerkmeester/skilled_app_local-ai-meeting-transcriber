@@ -12,8 +12,10 @@ enum DashboardTab: String, CaseIterable {
     case dictations
     case insights
     case meetings
+    case calendar
     case templates
     case meetingChat
+    case terminal
     case people
     case dictionary
     case models
@@ -44,8 +46,11 @@ enum InsightsSection: String, CaseIterable, Sendable {
 // MARK: - 5. SETTINGS PANE
 enum SettingsPane: String, CaseIterable, Identifiable {
     case general
-    case dictation
     case meetings
+    case dictation
+    case notifications
+    case calendar
+    case privacy
     case appearance
     case experimental
 
@@ -56,6 +61,9 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .general: return "General"
         case .dictation: return "Dictations"
         case .meetings: return "Meetings"
+        case .notifications: return "Notifications"
+        case .calendar: return "Calendar"
+        case .privacy: return "Privacy"
         case .appearance: return "Appearance"
         case .experimental: return "Experimental"
         }
@@ -95,6 +103,8 @@ extension ModelsCategory {
 // MARK: - 8. MEETINGS NAVIGATION STATE
 enum MeetingsNavigationState: Equatable {
     case browser
+    /// The Folders page of Meetings.
+    case folders
     case document(Int64)
 }
 
@@ -235,13 +245,24 @@ final class AppState {
     /// A person the browser sent to the People page, and whether to start their rename there.
     /// People reads and clears it when it opens.
     var peopleDestination: (person: MeetingParticipantDraft, rename: Bool)?
+    /// The template the Templates page opens on, taken once by the page.
+    var templatesDestination: String?
     /// Participant display names by meeting id, for the folder summaries' people.
     var meetingPeopleByMeeting: [Int64: [String]] = [:]
-    var meetingsNavigationState: MeetingsNavigationState = .browser
+    /// Every way to a meeting page sets this, so it is the one place that knows a page opened.
+    var meetingsNavigationState: MeetingsNavigationState = .browser {
+        didSet { if case .document(let id) = meetingsNavigationState { onMeetingPageOpened?(id) } }
+    }
+    @ObservationIgnored var onMeetingPageOpened: ((Int64) -> Void)?
 
     /// Where the folder browser currently is.
     var folderBrowserLocation: MeetingsFolderLocation { folderBrowserHistory.location }
+    /// What the person opened and chose on the Folders page.
+    var foldersPage = FoldersPageState()
     var meetingNotesFocusRequest = 0
+    /// The day the Calendar page shows. It stands beside the navigation so leaving and returning
+    /// to the page keeps the day, while the Today header button and the Actions row reset it.
+    var calendarPageDay: Date = Calendar.current.startOfDay(for: Date())
     var dictationStats: DictationStats = DictationStats(
         totalWords: 0, totalSessions: 0, averageWordsPerSession: 0,
         averageWPM: 0, currentStreakDays: 0, longestStreakDays: 0
@@ -312,6 +333,9 @@ final class AppState {
     var meetingHookProblem: String?
     /// Goes up when a recording leaves the list of a resumed meeting, which its row does not show.
     var sessionRecordingsRevision = 0
+    /// Goes up when the audio clean up removes files or a keep choice changes, so a meeting
+    /// page redraws its player area and its actions from the new state.
+    var audioCleanupRevision = 0
     var liveMeetingTranscript: String = ""
     var meetingRetranscriptions: [Int64: MeetingRetranscriptionProgress] = [:]
     /// The AI notes a new summary took the place of, for Restore previous notes.
@@ -475,6 +499,9 @@ final class AppState {
     }
     // The face of the separate chat window the operator left, so reopening the window finds it again.
     var chatPageMode: ChatPageMode = .chat
+    /// The Terminal page's tabs and their sessions. Held here so the chat window's Terminal face
+    /// shows the same Agent shell as the page, whichever surface shows it.
+    var terminalTabs = TerminalTabStore()
     var meetingChatDocumentTarget: MeetingChatDocumentTarget?
     /// Set when global search opens a meeting, so the meeting shows the match.
     var meetingSearchTarget: MeetingSearchTarget?
@@ -506,6 +533,9 @@ final class AppState {
     /// Counts Command-F presses that land while the Settings page is open. The page's search
     /// field takes focus on each change, so Find searches Settings.
     var settingsSearchFocusRequest = 0
+    /// Counts Command-F presses that land while the Chat page is open. The page's find bar
+    /// takes focus on each change, so Find searches the open chat.
+    var chatFindRequest = 0
     /// Brings the Settings page forward. The controller installs it. Without one, as in a test,
     /// opening a destination only selects it.
     @ObservationIgnored var settingsPagePresenter: (@MainActor () -> Void)?
@@ -600,7 +630,7 @@ extension DashboardVisit {
     /// The visit without a meeting or folder that is gone, or nil when that was the page itself. A
     /// page such as People keeps its place in the history when only the folder behind it went.
     func surviving(goneMeetings: Set<Int64>, goneFolders: Set<Int64>) -> DashboardVisit? {
-        let showsLibrary = tab == .meetings || tab == .meetingChat
+        let showsLibrary = tab == .meetings || tab == .meetingChat || tab == .terminal
         var location = location
         var page = page
         if case .document(let id) = page, goneMeetings.contains(id) {

@@ -65,7 +65,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Click **Refresh** in the Overview row, because a new recording reaches the chip rows only when the snapshot reloads.
+1. Choose **Refresh insights** in Actions, because a new recording reaches the chip rows only when the snapshot reloads.
 2. Confirm that the fixture meeting and lantern dictation are the only records inside the selected 30-day range and that an older second eligible dictation exists outside it. Record `SKIP` and name the unmet range or history state otherwise.
 3. Check that the fixture meeting shows **Completed** and has a transcript, because the chip rows count a finished transcript only.
 

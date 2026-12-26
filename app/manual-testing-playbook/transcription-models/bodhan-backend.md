@@ -23,7 +23,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - macOS is version 15 or later.
 - Both **Bodhan Flex** tiers are downloaded in **Models**, so **Set active** stays available after step 3.
-- In **Settings**, **Dictations**, **Speech recognition**, **Provider** is **Local**.
+- In **Settings**, **Dictation**, **Speech recognition**, **Provider** is **Local**.
 - Skilled Transcriber holds Microphone permission in macOS Privacy & Security.
 
 - Feature ID: MUE-026
@@ -64,7 +64,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Return to **Models**, **Transcription** and check the **Bodhan Flex** card still shows the **Precision** tier you chose.
-2. Check that **Dictation model** in **Settings**, **Dictations** names the Flex model before you judge the two rows.
+2. Check that **Dictation model** in **Settings**, **Dictation** names the Flex model before you judge the two rows.
 3. Wait one more minute before judging the missing row, because the first run prepares the model.
 
 ---

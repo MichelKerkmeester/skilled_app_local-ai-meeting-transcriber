@@ -72,6 +72,24 @@ enum AgentTerminalContentNotice {
     static var text: String { lead + " " + detail }
 }
 
+/// Which kind of shell a Terminal tab holds. A plain shell needs no folder setup, and an agent
+/// shell starts in the agent folder where the chosen agent runs. The kind decides the idle face
+/// and the launch plan, and nothing else: both kinds share the notice, the exit bar and the
+/// private-mode face.
+enum TerminalTabKind: String, CaseIterable, Identifiable {
+    case shell
+    case agent
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .shell: "Shell"
+        case .agent: "Agent"
+        }
+    }
+}
+
 /// The faces the terminal screen can draw. Private mode turns the screen off whatever the
 /// session holds, and the notice shows in every face, so nobody can dismiss it.
 enum AgentTerminalScreenFace: Equatable, CaseIterable {

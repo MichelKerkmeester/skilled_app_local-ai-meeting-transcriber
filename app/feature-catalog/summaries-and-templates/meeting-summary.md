@@ -15,13 +15,13 @@ version: 1.0.0.0
 
 A finished meeting recording gets markdown notes written by the selected model from the transcript.
 
-The meeting view shows the notes under its "Notes" segment. The "Meeting summaries" section of Settings chooses the model that writes them. In this fork a long transcript can be capped before it is sent, and the notes then end with a line that says so.
+The meeting view shows the notes under its "Notes" segment. The "Summaries" section of Settings chooses the model that writes them. In this fork a long transcript can be capped before it is sent, and the notes then end with a line that says so.
 
 ---
 
 ## 2. HOW IT WORKS
 
-When a recording stops, `MeetingSession` gathers the transcript, the participant names, the written notes and the captured screen context. It calls `summarize` with the selected note template. The transcript it passes is the one `SpeakerStopNaming` builds, so an applied name replaces a numbered label while a suggestion leaves the label generic. The saved transcript keeps its generic labels. `summaryInstructions` appends the template text to the instructions. `transcriptCap` shortens a long transcript when `meetingSummaryMaxTranscriptCharacters` holds a limit.
+When a recording stops, `MeetingSession` gathers the transcript, the participant names, the written notes and the captured screen context. It calls `summarize` with the selected note template. The setting "Write a summary automatically" (on at first) stands in Settings under "After a meeting". With it off, a stop and a file import ask for no summary and the notes stay empty. A resume, a full pass or a re-transcription then rewrites only a summary that already exists and otherwise leaves the notes as they are. A pressed "Write summary" or "Regenerate summary" and the command line summarize option run either way. The title request runs either way, and the setting says a short part is still sent for it. One policy function answers for every automatic request place. The transcript it passes is the one `SpeakerStopNaming` builds, so an applied name replaces a numbered label while a suggestion leaves the label generic. The saved transcript keeps its generic labels. `summaryInstructions` appends the template text to the instructions. `transcriptCap` shortens a long transcript when `meetingSummaryMaxTranscriptCharacters` holds a limit.
 
 The model returns markdown. `notesByRetainingManualNotes` adds a written note that the model left out under a "### Written notes" heading. When the transcript was shortened, Skilled Transcriber adds a final line that begins "> Summary made from a capped transcript:" and gives the number of characters that were not sent.
 
@@ -43,7 +43,7 @@ A failed call saves notes that begin with "## Summary failed" and include the er
 | `native/sources/native-app/speaker-stop-naming.swift` | Shared | line 21: captureThenName of `SpeakerStopNaming` builds the transcript the summary reads with the meeting's speaker names applied |
 | `native/sources/native-app/controller.swift` | Handler | Saves the generated notes on the meeting record |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | Shows the notes under the "Notes" segment of a meeting |
-| `native/sources/native-app/settings-view.swift` | Handler | Holds the "Meeting summaries" section that chooses the backend and model |
+| `native/sources/native-app/settings-view.swift` | Handler | Holds the "Summaries" section that chooses the backend and model |
 
 ### Validation And Tests
 

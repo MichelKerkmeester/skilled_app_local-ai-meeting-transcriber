@@ -2,39 +2,11 @@
 // MODULE: People Voice Pieces
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The small pieces the People page draws for voices: the sample bars of the Voice cell, the pane
-// column and facts the Models pane borrows, the line box of the approved mockup, the Forget all
-// voices button and the words of its confirmations.
+// Small pieces around voices: the pane column and facts the Models pane borrows, the Forget all
+// voices button of the voice settings and the words of the People confirmations.
 // MARK: - 1. IMPORTS
 import SwiftUI
 import TranscriberCore
-
-// MARK: - 2. SAMPLE PIECES
-/// The sample as a small waveform: 2 point bars of uneven height every 5 points. It stays a
-/// drawing of a clip and carries no measured level.
-struct PeopleSampleBars: View {
-    /// True while the sample plays, which brightens the bars.
-    var isPlaying = false
-    /// The bar heights as parts of the strip, repeated along its width.
-    static let pattern: [CGFloat] = [0.4, 0.75, 0.55, 1, 0.65, 0.85, 0.35]
-
-    var body: some View {
-        Canvas { context, size in
-            let bar = PersonVoiceDetailMetrics.waveBarWidth, pitch = PersonVoiceDetailMetrics.waveBarPitch
-            var x: CGFloat = 0
-            var index = 0
-            let ink = isPlaying ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary
-            while x + bar <= size.width {
-                let height = size.height * Self.pattern[index % Self.pattern.count]
-                context.fill(Path(CGRect(x: x, y: (size.height - height) / 2, width: bar, height: height)), with: .color(ink))
-                x += pitch
-                index += 1
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: PersonVoiceDetailMetrics.sampleStripCorner))
-        .accessibilityHidden(true)
-    }
-}
 
 // MARK: - 3. PANE PIECES
 /// The pane column: 16 points above and below, 18 on the sides, scrolling when it runs long.
@@ -119,10 +91,7 @@ struct ForgetAllVoicesButton: View {
 /// Local lengths for the voice detail pieces. The theme applies the window zoom when it reads a
 /// length.
 private enum PersonVoiceDetailMetrics {
-    static var waveBarWidth: CGFloat { rem(2) }
-    static var waveBarPitch: CGFloat { rem(5) }
     static var dateColumnWidth: CGFloat { rem(80) }
-    static var sampleStripCorner: CGFloat { rem(3) }
     static var paneHorizontalInset: CGFloat { rem(18) }
     static var factLabelSpacing: CGFloat { rem(10) }
     static var factsVerticalInset: CGFloat { rem(13) }

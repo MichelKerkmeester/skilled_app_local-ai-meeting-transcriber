@@ -50,10 +50,16 @@ struct WindowResizePageWidthsTests {
             )
         }
         fixture.host(page(counterScope: scope), width: 1_000)
-        fixture.draw()
-        try await fixture.settle(1_000)
-        fixture.draw()
-        try await fixture.settle(200)
+        // The page rests once its cards stopped running for a second, however busy the machine is.
+        let deadline = ContinuousClock.now + .seconds(20)
+        var runs = -1
+        while ContinuousClock.now < deadline {
+            fixture.draw()
+            try await fixture.settle(1_000)
+            let count = PerformanceCounters.value(.insightsCardRuns, scope: scope)
+            if count > 0, count == runs { break }
+            runs = count
+        }
 
         let before = PerformanceCounters.value(.insightsCardRuns, scope: scope)
         try #require(before > 0, "the insights cards are not counted")
@@ -340,13 +346,15 @@ private final class PageWidthFixture {
 
     /// Two bitmaps of a page, equal within a small tolerance per pixel. A few pixels may differ,
     /// which is what an animation frame changes. A page that stayed old differs by whole rows.
-    func bitmapsEqual(_ a: NSBitmapImageRep, _ b: NSBitmapImageRep) -> Bool {
+    /// Answers nil for equal pages, else how many pixels differ and the box they stand in.
+    func bitmapDifference(_ a: NSBitmapImageRep, _ b: NSBitmapImageRep) -> String? {
         guard a.pixelsWide == b.pixelsWide, a.pixelsHigh == b.pixelsHigh,
               a.samplesPerPixel == b.samplesPerPixel, a.bitsPerPixel == b.bitsPerPixel,
-              let aData = a.bitmapData, let bData = b.bitmapData else { return false }
+              let aData = a.bitmapData, let bData = b.bitmapData else { return "the bitmaps have different forms" }
         let bytesPerPixel = max(1, a.bitsPerPixel / 8)
         let allowance = 100
         var mismatched = 0
+        var box = CGRect.null
         for y in 0..<a.pixelsHigh {
             let aRow = aData.advanced(by: y * a.bytesPerRow)
             let bRow = bData.advanced(by: y * b.bytesPerRow)
@@ -359,18 +367,24 @@ private final class PageWidthFixture {
                 }
                 if differs {
                     mismatched += 1
-                    if mismatched > allowance { return false }
+                    box = box.union(CGRect(x: x, y: y, width: 1, height: 1))
                 }
             }
         }
-        return true
+        return mismatched > allowance ? "\(mismatched) pixels differ inside \(box)" : nil
     }
 
     /// Hosts a fresh page of the same state and the width the window has now, next to the hosted
     /// one, and checks that the hosted page draws the same, by its accessibility nodes and by its
     /// bitmap. Polls until they agree, at most three seconds, so a busy machine does not fail.
     func expectMatchesFreshHost<Content: View>(_ content: Content, label: String) async throws {
-        let freshHost = NSHostingView(rootView: AnyView(content))
+        // An entrance animation may stall in a window that is never shown, so the fresh page appears
+        // at its settled state. Bars and buttons bring an animation of their own, which only the
+        // disabled flag stops. The hosted page keeps its motion.
+        let freshHost = NSHostingView(rootView: AnyView(content.transaction {
+            $0.animation = nil
+            $0.disablesAnimations = true
+        }))
         let size = window.contentRect(forFrameRect: window.frame).size
         let freshWindow = PinnedScaleWindow(
             contentRect: NSRect(x: -20_000, y: -20_000, width: size.width, height: size.height),
@@ -385,8 +399,9 @@ private final class PageWidthFixture {
         }
         let deadline = ContinuousClock.now + .seconds(3)
         var nodesEqual = false
-        var bitmapEqual = false
+        var bitmapDifference: String? = "no bitmap was drawn"
         var difference = ""
+        var bitmaps: [NSBitmapImageRep] = []
         while true {
             draw()
             freshHost.layoutSubtreeIfNeeded()
@@ -395,18 +410,27 @@ private final class PageWidthFixture {
             if let mine = snapshot(host: host, window: window),
                let theirs = snapshot(host: freshHost, window: freshWindow) {
                 nodesEqual = self.nodesEqual(mine.nodes, theirs.nodes)
-                bitmapEqual = bitmapsEqual(mine.bitmap, theirs.bitmap)
+                bitmapDifference = self.bitmapDifference(mine.bitmap, theirs.bitmap)
+                bitmaps = [mine.bitmap, theirs.bitmap]
                 let pair = zip(mine.nodes, theirs.nodes).first {
                     $0.label != $1.label || $0.identifier != $1.identifier || !framesEqual($0.frame, $1.frame)
                 }
                 difference = "\(mine.nodes.count) and \(theirs.nodes.count) nodes, first \(String(describing: pair))"
             }
-            if nodesEqual && bitmapEqual { return }
+            if nodesEqual && bitmapDifference == nil { return }
             if ContinuousClock.now >= deadline { break }
             try await Task.sleep(for: .milliseconds(50))
         }
         #expect(nodesEqual, "\(label): the hosted page did not draw the nodes a fresh host draws: \(difference)")
-        #expect(bitmapEqual, "\(label): the hosted page did not draw the bitmap a fresh host draws")
+        // Both pages can be kept as pictures, since a box of pixels alone does not name its cause.
+        if let folder = ProcessInfo.processInfo.environment["TRANSCRIBER_PAGE_DIFFERENCE_ROOT"] {
+            for (name, bitmap) in zip(["hosted", "fresh"], bitmaps) {
+                let file = URL(fileURLWithPath: folder).appendingPathComponent("\(label) \(name).png")
+                try? bitmap.representation(using: .png, properties: [:])?.write(to: file)
+            }
+        }
+        #expect(bitmapDifference == nil,
+                "\(label): the hosted page did not draw the bitmap a fresh host draws: \(bitmapDifference ?? "")")
     }
 
     func close() {

@@ -279,16 +279,17 @@ struct MeetingNotesSwitchTests {
     func addingOwnNotes() async throws {
         let page = try await MeetingPageProbe.make(width: 930)
         defer { page.close() }
-        // The offer stands beside the tabs and takes no row of its own from the summary.
+        // The offer stands in the Actions panel and takes no row of its own from the summary.
         #expect(!page.has("No notes of your own yet"))
-        let offer = try #require(page.frame("Add notes"))
-        let export = try #require(page.action("Export the meeting").flatMap { page.frame($0) })
-        #expect(abs(offer.midY - export.midY) <= 1)
+        #expect(page.control("Add notes") == nil)
+        page.chrome.actionsRequest += 1
+        #expect(await page.waitForControl("Add notes"))
         try await page.press("Add notes")
         #expect(page.control("Add notes") == nil)
         #expect(page.control("AI notes") != nil)
         try await page.press("AI notes")
-        #expect(page.control("Add notes") != nil)
+        page.chrome.actionsRequest += 1
+        #expect(await page.waitForControl("Add notes"))
         #expect(page.record?.manualNotes.isEmpty == true)
     }
 

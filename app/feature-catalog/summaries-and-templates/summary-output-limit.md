@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The output token limit setting caps the tokens a summary model may write for one meeting. The default choice, "No added limit (default)", lets the model finish naturally while provider and model limits still apply.
 
-The row sits under the "Output token limit" label in the "Advanced" disclosure of the "Meeting summaries" section of Settings. The section draws no such row when the backend is ChatGPT or Claude Code, because those backends manage their own output limits.
+The row sits under the "Output token limit" label in the "Advanced" disclosure of the "Summaries" section of Settings. The section draws no such row when the backend is ChatGPT or Claude Code, because those backends manage their own output limits.
 
 ---
 
@@ -35,9 +35,9 @@ The row uses the `summary_output_limit` control, declared with the title "Meetin
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/settings-view.swift` | Handler | line 3705: settingsControl draws the "Output token limit" row in the "Advanced" disclosure of "Meeting summaries" |
-| `native/sources/native-app/settings-definitions.swift` | Shared | line 888: summary_output_limit declares the choices and the ChatGPT and Claude Code unavailability reason |
-| `native/sources/native-app/models.swift` | Shared | line 2268: meetingSummaryMaxOutputTokens declares the key and its decoding |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3896: settingsControl draws the "Output token limit" row in the "Advanced" disclosure of "Summaries" |
+| `native/sources/native-app/settings-definitions.swift` | Shared | line 915: summary_output_limit declares the choices and the ChatGPT and Claude Code unavailability reason |
+| `native/sources/native-app/models.swift` | Shared | line 2400: meetingSummaryMaxOutputTokens declares the key and its decoding |
 | `native/sources/transcriber-core/meeting-summary-output-policy.swift` | Shared | line 8: MeetingSummaryOutputPolicy holds the presets, the normalization and the refusal of a cut reply |
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | Passes the limit to each backend request and refuses a reply that stopped early |
 

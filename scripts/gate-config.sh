@@ -58,6 +58,8 @@ GATE_TEST_FILTERS=(
   MeetingTemplatePlaceholderTests
   MeetingTemplatesPageTests
   MeetingTemplatesGuidedStackTests
+  TemplateBlockDocumentTests
+  TemplateBlockEditorTests
   MeetingTemplateSnapshotStoreTests
   MeetingCandidateResolverTests
   MeetingNotificationControllerTests
@@ -66,6 +68,7 @@ GATE_TEST_FILTERS=(
   MeetingNowOverlayTimerTests
   FloatingSurfacesTests
   NotchIndicatorTests
+  FloatingRecorderTests
   RecordingIndicatorStyleTests
   QuillAnswerFooterStateTests
   QuillAssistantTests
@@ -94,6 +97,7 @@ GATE_TEST_FILTERS=(
   InsightsTests
   InsightsBklitChartTests
   InsightsCardLayoutTests
+  InsightsRankingTests
   InsightsLayoutTests
   AchievementTests
   MeetingVocabularyTests
@@ -102,6 +106,12 @@ GATE_TEST_FILTERS=(
   CustomWordMetadataTests
   DictionaryBrowserTests
   DictionaryTableTests
+  DictionaryWordsTests
+  DictionaryPageActionTests
+  DictionaryCorrectionLogTests
+  DictionaryReviewTests
+  DictionaryReviewAnswerTests
+  DictionaryReviewViewTests
   TranscriberInlineTableTests
   CustomWordCorpusTests
   MeetingVocabularyCorpusTests
@@ -122,6 +132,7 @@ GATE_TEST_FILTERS=(
   SystemRepairSpeechWalkTests
   MeetingModeSwitchClockTests
   DictationAudioSessionManagerTests
+  DictationAudioStoreTests
   DictationRecoveryTests
   StreamingDictationControllerTests
   MeetingCaptureShutdownTests
@@ -174,8 +185,10 @@ GATE_TEST_FILTERS=(
   AgentTerminalLaunchPlanTests
   AgentTerminalFolderPreparerTests
   AgentTerminalGuardrailTests
+  TerminalMeetingFilesTests
   LogContentTests
   ChatPageModeTests
+  ChatPageLayoutTests
   ChatPopoverLayoutTests
   ChatPopoverKeyTests
   ChatWindowControllerTests
@@ -243,6 +256,7 @@ GATE_TEST_FILTERS=(
   TranscriberMetricsTests
   TranscriberColorRolesTests
   TranscriberModeStyleTests
+  TranscriberTokenCatalogTests
   TranscriberTokenTierTests
   DesignTokenExportTests
   DragHandCursorTests
@@ -260,6 +274,8 @@ GATE_TEST_FILTERS=(
   MeetingLinksLinePlateTests
   OnboardingProgressTests
   OnboardingRedesignTests
+  SetupChecklistTests
+  VoiceTestTests
   DesignReviewExperimentalTests
   TranscriberDarkOnlyAppearanceTests
   TranscriberNeutralAccentTests
@@ -289,10 +305,12 @@ GATE_TEST_FILTERS=(
   MLXSpeechWiringTests
   UIPolishConventionTests
   MeetingNotesSwitchTests
+  MeetingNotesOutlineTests
   MeetingNotesPageTests
   MeetingEditGuardTests
   MeetingRegenerateUndoTests
   MeetingPlaybackModelTests
+  MeetingSpeakerLanesTests
   PerformanceBudgetTests
   WindowResizeTests
   WindowResizeRepairTests
@@ -326,13 +344,16 @@ GATE_TEST_FILTERS=(
   TodayOverviewTests
   TodayBandCalendarTests
   TodayBandPageTests
+  TodayInterruptedCardTests
+  TodayTimelineLayoutTests
   UpcomingMeetingsWindowTests
   MeetingsBottomEdgeTests
   MergedMeetingsBrowserTests
+  MeetingsReadingLayoutTests
+  FoldersTreeTests
   MeetingsAreaDesignTests
   FolderSummaryTests
   FolderBrowserTests
-  TranscriberTileGridTests
   FolderMeetingRowsStoreTests
   MeetingsNavigationTests
   PathBarNavigationTests
@@ -360,6 +381,8 @@ GATE_TEST_FILTERS=(
   ActivityHeaderTests
   GlobalSearchScopeTests
   GlobalSearchRowTests
+  GlobalSearchLayoutTests
+  GlobalSearchRecentsTests
   GlobalSearchActionTests
   GlobalSearchMatchTextTests
   TranscriberSearchBarTests
@@ -369,10 +392,23 @@ GATE_TEST_FILTERS=(
   SidebarTreeAndRailTests
   PeopleListLayoutTests
   PeopleTableTests
+  PersonPanelTests
+  PersonPanelFactsTests
+  PersonDetailsStoreTests
+  PersonDetailsMigrationTests
+  PersonDetailsMergeRemovalTests
+  PersonDetailsPrivacyTests
+  PersonDetailsLogicTests
+  PersonDetailsDraftTests
+  PersonDetailsViewTests
+  PersonDetailsMergeWordsTests
   PeopleFactsReadTests
   ActionBarHeaderTests
   PeopleStoreTests
   SettingsSectionListTests
+  SettingsGroupedCardsTests
+  MeetingAudioCleanupTests
+  MeetingSummaryPolicyTests
   SettingsWindowTabsTests
   SettingsWindowRoutingTests
   SettingsWindowSearchTests
@@ -381,6 +417,7 @@ GATE_TEST_FILTERS=(
   TranscriberToolbarTabsKeysTests
   SettingsFormStyleTests
   ShortcutsTableTests
+  ShortcutsRowsTests
   CalendarReaderTests
   UIInspectionTests
   ModelsListLayoutTests
@@ -408,6 +445,8 @@ GATE_TEST_FILTERS=(
   PlacesColumnRestTests
   ModelMakerTests
   ModelsHostedRowTests
+  ModelsJobsTests
+  ModelScoresTests
   ModelAvailabilityReturnTests
   ModelAvailabilityFoldersTests
   ItemContextMenuTests
@@ -436,6 +475,8 @@ GATE_TEST_FILTERS=(
   ExportFormatTests
   DateFieldCalendarTests
   FolderSectionsTests
+  FolderDragRulesTests
+  FolderDragSessionTests
   ActionCopyOrderTests
   ResponsiveSidebarTests
   CleanupPresetRowTests
@@ -455,6 +496,7 @@ GATE_TEST_FILTERS=(
   MicrosoftCalendarClientTests
   CalendarAccountLoopTests
   CalendarMeetingsTests
+  CalendarPageModelTests
   OverlaySoundsTests
   MusicControlTests
   ConnectorProtocolTests

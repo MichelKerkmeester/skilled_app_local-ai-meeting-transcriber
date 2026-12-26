@@ -32,7 +32,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open Skilled Transcriber and click **Search** in the sidebar.
-2. Type `Kestrelite south` into the field whose placeholder reads **Search all history…**.
+2. Type `Kestrelite south` into the field whose placeholder reads **Search meetings and dictations…**.
 3. Read the meeting row in the list.
 4. Select the query text and replace it with `"Kestrelite south"`, typing both quote marks.
 5. Select the query text and replace it with `Kestrelite`.
@@ -47,12 +47,17 @@ Preconditions:
 14. Press Escape twice, then turn **Reduce motion** off again in System Settings.
 15. Click **Search** in the sidebar, press Command-K, choose **Search filters**, then **Filter by app…** and read the filter field.
 16. Press Tab.
+17. Press Escape until the panel is gone, open it again with **Search** and read the two lists.
+18. Press Return on the row under **Last searches**, then clear the field.
+19. Press the down arrow to the meeting under **Last opened** and press Return.
+20. Open the panel, press Command-K and choose **Clear last searches**, then **Clear last opened**.
+21. Open the panel with the lists showing, then turn **Privacy mode** on in Settings and look at the panel again.
 
 ### Expected Signals
 
-- Step 1: the panel fades in over the dimmed window, with no slide, and a scope menu that reads **All kinds · By date** right of the search field. The field shows only a blinking caret, with no colored ring or border, a left-aligned line reading **Search everything, or start with** stands above the kind buttons Dictations, Meetings, People, Commands, Quill, Cotypist and Chats, and the bottom bar reads **All history** with **Actions** and its **⌘** **K** key caps.
+- Step 1: the panel fades in over the dimmed window, with no slide, and a scope menu that reads **All kinds · By date** right of the search field. The field shows only a blinking caret, with no colored ring or border, a left-aligned line reading **Search everything, or start with** stands above the kind buttons Dictations, Meetings, People, Commands, Quill, Cotypist and Chats, and the bottom bar reads **Type to search** with **Actions** and its **⌘** **K** key caps. On a Mac with earlier searches or opened meetings, **Last searches** and **Last opened** stand above the sentence and the first row is selected. The panel centres over the content beside the sidebar, and stands at its full height at once with no growth as the lists arrive.
 - Step 2: after a moment one row appears, selected, with the waveform icon on its left.
-- Step 3: the row is one line: the fixture meeting title, then one sentence that holds `Kestrelite` without a time stamp or speaker name, and on the right the match count in gray, such as **2 matches**, and the date. The row may show before its count, and the count fills in right after.
+- Step 3: the row is two lines: the fixture meeting title, under it one sentence that holds `Kestrelite` without a time stamp or speaker name, and on the right the match count in gray, such as **2 matches**, and **Today** or the date in their own columns. The row may show before its count, and the count fills in right after.
 - Step 4: the list is replaced by the title **No matches for “"Kestrelite south"”** (the typed query with its quote marks) and the detail line **Try other words.**
 - Step 5: the fixture meeting row is back.
 - Step 6: the first Escape empties the field and the panel stays. The second Escape fades the panel out.
@@ -66,6 +71,11 @@ Preconditions:
 - Step 14: the first Escape empties the field, and the second removes the panel at once with no fade.
 - Step 15: a row opens under the search line with a field that reads **Filter by app…**. It holds a blinking caret with no colored ring or border.
 - Step 16: the caret moves back to the panel's search field.
+- Step 17: **Last searches** holds `Kestrelite` with **Today**, and **Last opened** holds the fixture meeting with its folder or **Unfiled**, its length and its day.
+- Step 18: the word is typed into the field and the meeting is listed. Clearing the field shows the lists again with the first row selected.
+- Step 19: the fixture meeting page opens and the panel closes.
+- Step 20: each command removes its list at once, the sentence and kind buttons stay and the lists stay empty after the app is restarted.
+- Step 21: both lists leave the panel at once and the sentence and kind buttons stay, with nothing recorded while privacy mode is on.
 - A section the panel's height cuts counts with a plus, and a query with no match keeps the button of its panel in sight.
 
 ### Evidence
@@ -89,7 +99,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the fixture meeting is not in the library.
-- Undo: Nothing to undo.
+- Undo: Steps 1 to 19 add entries to the recent lists. Step 20 removes them. Turn **Privacy mode** off again after Step 21.
 
 ---
 

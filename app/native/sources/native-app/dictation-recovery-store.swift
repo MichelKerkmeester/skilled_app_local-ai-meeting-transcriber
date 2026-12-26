@@ -191,14 +191,20 @@ enum DictationRecoveryRetry {
     /// must not occupy the main actor; only the returned text crosses back.
     @MainActor
     static func persistHistory(record: FailedDictation, text: String, databaseURL: URL,
-                               model: DictationModelIdentity? = nil) async throws -> String {
+                               model: DictationModelIdentity? = nil,
+                               corrections: [DictionaryCorrection] = []) async throws -> String {
         try Task.checkCancellation()
+        let session = ContentPrivacy.session
         return try await Task.detached(priority: .userInitiated) {
             try DictationStore(databaseURL: databaseURL).insertRecoveredDictation(
                 recoveryID: record.id, text: text, durationSeconds: record.durationSeconds,
                 startedAt: record.startedAt,
                 endedAt: record.startedAt.addingTimeInterval(record.durationSeconds),
-                transcriptionModel: model)
+                transcriptionModel: model,
+                onInserted: { id in
+                    DictionaryCorrectionWriter.record(corrections, source: .dictation, sourceID: id,
+                        databaseURL: databaseURL, session: session)
+                })
         }.value
     }
 

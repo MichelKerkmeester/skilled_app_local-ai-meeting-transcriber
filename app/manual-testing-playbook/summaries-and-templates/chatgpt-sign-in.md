@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Account** row of **Meeting summaries** when ChatGPT is the summary backend and nobody is signed in. It signs in through the browser, reads the page that the local callback shows and then reads the row again. Signing out belongs to Undo, because it moves summaries to **OpenAI**.
+This scenario checks the **Account** row of **Summaries** when ChatGPT is the summary backend and nobody is signed in. It signs in through the browser, reads the page that the local callback shows and then reads the row again. Signing out belongs to Undo, because it moves summaries to **OpenAI**.
 
 ---
 

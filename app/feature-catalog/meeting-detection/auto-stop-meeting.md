@@ -1,5 +1,5 @@
 ---
-title: "Stop recording when a meeting ends"
+title: "Stop recording automatically"
 description: "The app stops a meeting recording on certain end evidence. A reliable release stops at once with Undo. A corroborated source counts down and an unreliable source counts down with the silence safety net. A likely end shows a quiet notice with Stop recording while recording continues."
 trigger_phrases:
   - "stop recording when a meeting ends"
@@ -9,13 +9,13 @@ trigger_phrases:
 version: 1.0.0.0
 ---
 
-# Stop recording when a meeting ends
+# Stop recording automatically
 
 ## 1. OVERVIEW
 
 The app stops a meeting recording only when the call end evidence is certain. A reliable release stops at once with Undo. A corroborated source counts down with Keep recording. An unreliable source counts down with Keep recording and the silence safety net, which backs unreliable sources only. When the evidence is only likely the app shows the quiet notice "The call seems to have ended" with Stop recording and keeps recording, and that notice comes back after a new sign. The setting is on by default for a person who never chose, while a stored false is left as stored.
 
-The toggle sits in the "Recording" section of the Meetings settings under "Stop recording when a meeting ends". The row explains: "On by default. Stops recording when a call ends with confidence. A certain end stops at once with Undo or counts down first, and an unconfirmed end shows a quiet notice with Stop recording while the recording continues. The silence safety net stops a recording that stays quiet. With this off, a call end shows the notice and the recording continues."
+The toggle sits in the "Recording" section of the Meetings settings under "Stop recording automatically". The row explains: "On by default. Stops recording when a call ends with confidence. A certain end stops at once with Undo or counts down first, and an unconfirmed end shows a quiet notice with Stop recording while the recording continues. The silence safety net stops a recording that stays quiet. With this off, a call end shows the notice and the recording continues."
 
 ---
 
@@ -53,7 +53,7 @@ Known limit: a second call that starts inside one recording is not monitored for
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-auto-stop-policy.swift` | Shared | line 176: MeetingAutoStopPolicy matches a candidate to the recorded source |
+| `native/sources/native-app/meeting-auto-stop-policy.swift` | Shared | line 318: MeetingAutoStopPolicy matches a candidate to the recorded source |
 | `native/sources/native-app/meeting-auto-stop-policy.swift` | Shared | `MeetingAutoStopSource` builds the assertion target and the native source identity |
 | `native/sources/native-app/meeting-call-end-policy.swift` | Shared | `MeetingCallEndPolicy` classifies the source and decides the end action |
 | `native/sources/native-app/meeting-end-signals.swift` | Shared | `MeetingEndSignalReader` reads the armed source signals only |

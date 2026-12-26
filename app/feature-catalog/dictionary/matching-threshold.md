@@ -35,7 +35,7 @@ An import counts entries whose `matching_threshold` sits outside the range in `a
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 67: thresholdRange holds the single range that CustomWord clamps to |
+| `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 82: thresholdRange holds the single range that CustomWord clamps to |
 | `native/sources/native-app/dictionary-view.swift` | Handler | `DictionaryMatchCell` draws the cell and `DictionaryMatchPanelHost` with `DictionaryMatchPanel`, `DictionaryMatchDraft` and `TranscriberSlider` draws the panel the cell opens, reading the range and rounding the percentage |
 | `native/sources/native-app/dictionary-list-layout.swift` | Handler | `DictionaryTable.stepped` moves a threshold by whole points inside the range |
 | `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | `decodeReportingAdjustments` counts the entries that sit outside the range |

@@ -306,7 +306,6 @@ private final class WindowResizeMeasure {
         let publicationsBefore = zoom.publicationCount
         let readsBefore = TranscriberZoom.factorReadCount
         let iconsBefore = PerformanceCounters.value(.phosphorPathBuilds)
-        let dragsBefore = PerformanceCounters.value(.folderDragTargetReductions)
         var times: [Double] = []
         var instructions: [Double] = []
         var reads: [Double] = []
@@ -342,7 +341,6 @@ private final class WindowResizeMeasure {
         print("RESIZE reads page=\(name) median=\(Int(Self.median(reads)))"
             + " worst=\(Int(reads.max() ?? 0)) total=\(TranscriberZoom.factorReadCount - readsBefore)")
         print("RESIZE icons page=\(name) builds=\(PerformanceCounters.value(.phosphorPathBuilds) - iconsBefore)")
-        print("RESIZE drag page=\(name) reductions=\(PerformanceCounters.value(.folderDragTargetReductions) - dragsBefore)")
     }
 
     // MARK: The pages
@@ -365,11 +363,9 @@ private final class WindowResizeMeasure {
         try await settle(1_500)
 
         try await measure(page: "today", prepare: { controller.showMeetingsHome() })
-        try await measure(page: "meetings-list", preset: MeetingsFolderBrowserRenderState(view: .list),
+        try await measure(page: "meetings-list", preset: MeetingsFolderBrowserRenderState(view: .desk),
                           prepare: { controller.showMeetingsHome() })
-        try await measure(page: "meetings-columns", preset: MeetingsFolderBrowserRenderState(view: .columns),
-                          prepare: { controller.showMeetingsHome() })
-        try await measure(page: "meetings-gallery", preset: MeetingsFolderBrowserRenderState(view: .icons),
+        try await measure(page: "meetings-columns", preset: MeetingsFolderBrowserRenderState(view: .cards),
                           prepare: { controller.showMeetingsHome() })
         try await measure(page: "meeting-page", prepare: { controller.showMeetingDocument(id: recorded) })
         try await measure(page: "dictations", prepare: {
@@ -540,45 +536,34 @@ struct WindowResizeRepairTests {
         #expect(otherBadge != badgedFirst)
     }
 
-    @Test("drag targets are collected only while a drag runs")
+    @Test("a row registers its frame only while a drag runs")
     @MainActor
     func dragTargetsOnlyWhileDragging() async throws {
         let appState = AppState()
-        let folderID: Int64 = 42
-        let model = DragTargetProbeModel()
-        let host = NSHostingView(rootView: DragTargetProbe(appState: appState, folderID: folderID, model: model))
+        let host = NSHostingView(rootView: DragTargetProbe(appState: appState))
         // Far outside every screen and never ordered in.
         let window = NSWindow(
             contentRect: NSRect(x: -20_000, y: -20_000, width: 400, height: 400),
             styleMask: [.titled], backing: .buffered, defer: false)
         window.contentView = host
-        defer { window.contentView = nil }
-
         func layout() async throws {
             host.layoutSubtreeIfNeeded()
             CATransaction.flush()
             try await Task.sleep(for: .milliseconds(50))
         }
+        func anchors(in view: NSView) -> Int {
+            (view is FolderDropAnchorView ? 1 : 0) + view.subviews.reduce(0) { $0 + anchors(in: $1) }
+        }
         try await layout()
+        #expect(anchors(in: host) == 0)
 
-        // No drag: no row writes the preference, so nothing reduces it and no anchor arrives.
-        let before = PerformanceCounters.value(.folderDragTargetReductions)
+        appState.folderDrag.begin(.folder(42), title: "Invented folder", in: window, at: .zero)
         try await layout()
-        #expect(PerformanceCounters.value(.folderDragTargetReductions) == before)
-        #expect(model.anchor == nil)
+        #expect(anchors(in: host) == 1)
 
-        // A drag with this row as its target publishes the row's frame.
-        let provider = appState.folderDrag.begin(.folder(folderID))
-        appState.folderDrag.target = folderID
+        appState.folderDrag.end(.viewGone)
         try await layout()
-        // One row alone is handed up without a reduction, so the anchor is the proof.
-        #expect(model.anchor != nil)
-        _ = provider
-
-        // The drag ends: the preference leaves again and the anchor clears.
-        appState.folderDrag.clear()
-        try await layout()
-        #expect(model.anchor == nil)
+        #expect(anchors(in: host) == 0)
     }
 
     @Test("a frame is kept only for a change the person finished")
@@ -628,24 +613,15 @@ struct WindowResizeRepairTests {
 
 // MARK: - Drag target probe
 
-/// The state a hosted probe reads back, because a view struct cannot be read from outside.
-@MainActor @Observable
-private final class DragTargetProbeModel {
-    var anchor: Anchor<CGRect>?
-}
-
-/// One row that publishes its frame as a drag target through the same helper the sidebar uses.
+/// One row that registers its frame with a drag through the same helper the pages use.
 private struct DragTargetProbe: View {
     let appState: AppState
-    let folderID: Int64
-    let model: DragTargetProbeModel
 
     var body: some View {
         Rectangle()
             .frame(width: 120, height: 28)
-            .folderDragTarget(folderID, appState: appState)
-            .onPreferenceChange(FolderDragTargetKey.self) { anchor in
-                model.anchor = anchor
+            .folderDropPlate(session: appState.folderDrag) {
+                FolderDropPlate(spot: FolderDropSpot(surface: .page, folderID: 42), surface: .page)
             }
     }
 }

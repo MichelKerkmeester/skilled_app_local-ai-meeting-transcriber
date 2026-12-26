@@ -22,7 +22,7 @@ Preconditions:
 - **Dictations** shows **Record voice note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
 - Skilled Transcriber is installed and open.
 - The **SenseVoice Small** model is downloaded in **Models**.
-- In **Settings**, **Dictations**, **Speech recognition**, **Provider** is **Local**.
+- In **Settings**, **Dictation**, **Speech recognition**, **Provider** is **Local**.
 - Skilled Transcriber holds Microphone permission in macOS Privacy & Security.
 
 - Feature ID: MUE-029
@@ -58,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check that **Dictation model** in **Settings**, **Dictations** names the SenseVoice model before judging the missing row.
+1. Check that **Dictation model** in **Settings**, **Dictation** names the SenseVoice model before judging the missing row.
 2. Type `SenseVoice` in **Search settings and models…**, then clear the field and check the row is still listed under **Transcription · Experimental**.
 3. Dictate the fixture script once more and check whether text arrives on that run.
 

@@ -309,9 +309,9 @@ actor MeetingChatWorker {
         guard let attemptID = turn.attemptID else { return false }
         return try store.updateTitleIfAutomatic(turnID: turn.id, attemptID: attemptID, title: title)
     }
-    func finish(turn: MeetingChatTurn, answer: MeetingChatAnswer, dependencies: [MeetingChatDependency], isDraft: Bool, documentCoverage: [ChatDocumentCoverage] = []) throws -> Bool {
+    func finish(turn: MeetingChatTurn, answer: MeetingChatAnswer, dependencies: [MeetingChatDependency], isDraft: Bool, documentCoverage: [ChatDocumentCoverage] = [], steps: [MeetingChatStep]? = nil) throws -> Bool {
         try validateFileSources(sessionID: turn.sessionID, force: true)
-        return try store.finishTurn(turnID: turn.id, answer: answer.markdown, citations: answer.citations, dependencies: dependencies, coverage: answer.coverage, isDraft: isDraft, attemptID: turn.attemptID, documentCoverage: documentCoverage.isEmpty ? nil : documentCoverage)
+        return try store.finishTurn(turnID: turn.id, answer: answer.markdown, citations: answer.citations, dependencies: dependencies, coverage: answer.coverage, isDraft: isDraft, attemptID: turn.attemptID, documentCoverage: documentCoverage.isEmpty ? nil : documentCoverage, followUps: answer.followUps.isEmpty ? nil : answer.followUps, steps: steps)
     }
 }
 
@@ -373,6 +373,10 @@ final class MeetingChatCoordinator {
     private var activeSessionID: UUID?
     private(set) var phase = ""
     private(set) var activities: [MeetingChatActivity] = []
+    /// The meetings the tool results of the running turn have really read, in read order.
+    /// The Chat page lists them in its Sources pane while the answer is written.
+    private(set) var pendingReadCitations: [MeetingChatCitation] = []
+    @ObservationIgnored private var pendingReadPassageIDs: Set<String> = []
     private(set) var reasoningIsStreaming = false
     private(set) var reasoningSummaries: [String] = []
     private(set) var activityTurnID: UUID?
@@ -474,6 +478,46 @@ final class MeetingChatCoordinator {
     }
     var scope: MeetingChatScope { sessions.first { $0.id == selectedSessionID }?.scope ?? draftScope }
 
+    /// The citation the page's source pane shows open, by source key. The page and the answer
+    /// marks share it, so pressing a mark chooses its source in the pane. Nil chooses the first
+    /// source of the newest finished answer.
+    var selectedSourceKey: String?
+    func selectSource(_ citation: MeetingChatCitation) { selectedSourceKey = citation.sourceKey }
+
+    /// Called with every scope the person chose in the composer, so the owner can remember it
+    /// for the next new chat. The controller installs it. Switching chats does not call it.
+    @ObservationIgnored var scopeDidChange: ((MeetingChatScope) -> Void)?
+
+    /// Sets an unused draft's scope without creating a chat or losing the typed question, as
+    /// removing a scope chip on the page must.
+    func setDraftScope(_ newScope: MeetingChatScope) {
+        guard selectedSessionID == nil, !isBusy, !isUpdatingChat, MeetingChatScopePolicy.validDates(newScope) else { return }
+        draftScope = newScope
+        draftScopeWasChosen = true
+        draftHadExplicitScope = true
+        scopeDidChange?(newScope)
+    }
+
+    /// Gives an untouched draft the given scope for the page's opening. A draft made
+    /// from a meeting or with typed words keeps its own scope and text. A still-untouched
+    /// moving last-30-days window takes the dates of the scope handed in, so each visit
+    /// follows the day instead of holding the window of the first visit.
+    func preparePageDraft(scope: MeetingChatScope) {
+        guard selectedSessionID == nil, composerDraft.isEmpty, composerFiles.isEmpty,
+              !isBusy, !isUpdatingChat else { return }
+        if draftScopeWasChosen {
+            if draftScope.isLast30Days == true, scope.isLast30Days == true,
+               draftScope.selection == scope.selection {
+                draftScope.startDate = scope.startDate
+                draftScope.endDateExclusive = scope.endDateExclusive
+            }
+            return
+        }
+        draftScope = scope
+        draftScopeWasChosen = true
+        draftHadExplicitScope = true
+    }
+
     /// Indexes waiting meetings while the chat is open, so the first question does not wait for all of
     /// them. The worker takes other chat work between two meetings. A recording, private mode or an
     /// error ends it, and the next opening or the question itself goes on from there.
@@ -494,6 +538,7 @@ final class MeetingChatCoordinator {
         selectionVersion = UUID()
         selectedSessionID = nil
         turns = []; turnsSessionID = nil
+        selectedSourceKey = nil
         errorMessage = nil
     }
 
@@ -517,6 +562,14 @@ final class MeetingChatCoordinator {
         catch { errorMessage = error.localizedDescription }
     }
 
+    /// A new conversation that may read these meetings and no others. Words already typed into an
+    /// unsent chat stay in the composer.
+    func startDraft(limitedTo meetingIDs: [Int64]) {
+        let typed = selectedSessionID == nil ? composerDraft : ""
+        startDraft(scope: MeetingChatScope(selection: .meetings(meetingIDs)))
+        if !typed.isEmpty { composerDraft = typed }
+    }
+
     func startDraft(scope: MeetingChatScope? = nil) {
         guard !isBusy, !isUpdatingChat else { return }
         draftSettings = nil
@@ -526,6 +579,7 @@ final class MeetingChatCoordinator {
         draftScope = scope ?? MeetingChatScopePolicy.empty
         draftHadExplicitScope = scope != nil
         draftScopeWasChosen = scope != nil
+        selectedSourceKey = nil
         fileDrafts[nil] = []
         composerQuotes[nil] = nil
         composerDraft = ""
@@ -658,6 +712,7 @@ final class MeetingChatCoordinator {
         if selectedSessionID != id {
             selectedSessionID = id
             turns = []; turnsSessionID = nil
+            selectedSourceKey = nil
         }
         scheduleHistoryReload()
     }
@@ -671,12 +726,13 @@ final class MeetingChatCoordinator {
             guard let id = await createChat(scope: newScope) else { return nil }
             adoptUntitledComposerDraft(sessionID: id)
             await adoptDraftSettings(sessionID: id)
+            scopeDidChange?(newScope)
             return id
         }
         guard let id = selectedSessionID, !isUpdatingChat else { return nil }
         isUpdatingChat = true
         defer { isUpdatingChat = false }
-        do { try await worker.updateSession(id: id, scope: newScope); await refreshHistory(); return id }
+        do { try await worker.updateSession(id: id, scope: newScope); scopeDidChange?(newScope); await refreshHistory(); return id }
         catch { errorMessage = error.localizedDescription; return nil }
     }
     /// Composer attachments are an explicit scope, never a hint that can widen retrieval.
@@ -739,6 +795,7 @@ final class MeetingChatCoordinator {
             }
             await refreshHistory()
             guard selectionVersion == version, !Task.isCancelled else { return false }
+            scopeDidChange?(newScope)
             errorMessage = nil
             return true
         } catch {
@@ -957,10 +1014,20 @@ final class MeetingChatCoordinator {
             if activeRequestID == reservation { activeRequestID = nil; phase = ""; errorMessage = error.localizedDescription }
         }
     }
+    /// Publishes the meetings one tool result really read: the passages its evidence holds
+    /// that the evidence before it did not. Nothing is guessed from the packet the turn
+    /// started with.
+    private func recordReadPassages(from result: MeetingChatEvidence, before current: MeetingChatEvidence) {
+        let added = ChatPageStepLogic.readCitations(addedBy: result, before: current, recorded: pendingReadPassageIDs)
+        guard !added.citations.isEmpty else { return }
+        pendingReadPassageIDs = added.passageIDs
+        pendingReadCitations.append(contentsOf: added.citations)
+    }
+
     private func launch(_ turn: MeetingChatTurn, config: AppConfig, isDraft: Bool, contextWindowTokens: Int? = nil, preparedAttachments: PreparedChatFiles? = nil, attemptKind: AnalyticsValue = .initial) {
         cancelTitle(sessionID: turn.sessionID)
         let requestID = turn.attemptID ?? UUID(); activeRequestID = requestID; activeTurnID = turn.id; activeSessionID = turn.sessionID; phase = "Finding meeting context"
-        activities = []; reasoningSummaries = []; reasoningIsStreaming = false; activityTurnID = turn.id; activitySessionID = turn.sessionID
+        activities = []; pendingReadCitations = []; pendingReadPassageIDs = []; reasoningSummaries = []; reasoningIsStreaming = false; activityTurnID = turn.id; activitySessionID = turn.sessionID
         let worker = worker; let unpreparedGenerator = generator
         let scope: AnalyticsValue
         switch turn.scope.selection {
@@ -1038,6 +1105,9 @@ final class MeetingChatCoordinator {
                         if case .library(let operation) = call {
                             guard let library else { throw MeetingChatHarnessError.toolProtocol }
                             let result = try await library.execute(operation, evidence: current)
+                            if self.activeRequestID == requestID, case .read = operation {
+                                self.recordReadPassages(from: result.evidence, before: current)
+                            }
                             lastHistoryCursor = result.nextHistoryCursor
                             if self.activeRequestID == requestID, let index = self.activities.indices.last {
                                 let prefix = historyPages > 1 ? "Page \(historyPages) · " : ""
@@ -1058,6 +1128,12 @@ final class MeetingChatCoordinator {
                             return MeetingChatToolResult(evidence: current, documentOutput: result.output, images: result.images)
                         }
                         let (result, next, count, nextPage) = try await worker.execute(call, turn: turn, evidence: current, nextSourceKey: nextSourceKey, native: generator.supportsNativeTools(config: config))
+                        if self.activeRequestID == requestID {
+                            switch call {
+                            case .read, .readMeeting: self.recordReadPassages(from: result, before: current)
+                            default: break
+                            }
+                        }
                         nextSourceKey = next
                         if self.activeRequestID == requestID, let index = self.activities.indices.last {
                             self.activities[index].output = "\(count) passages returned · \(result.coverage.evidenceMeetingCount) meetings in the current source packet"
@@ -1103,7 +1179,8 @@ final class MeetingChatCoordinator {
                     })
                 try Task.checkCancellation()
                 guard activeRequestID == requestID else { return }
-                guard try await worker.finish(turn: turn, answer: answer, dependencies: finalEvidence.dependencies, isDraft: isDraft, documentCoverage: attachments.documentCoverage) else { throw MeetingChatError.sourceChanged }
+                let finishedSteps = ChatPageStepLogic.steps(fromActivities: activities, coverage: answer.coverage, isPending: false)
+                guard try await worker.finish(turn: turn, answer: answer, dependencies: finalEvidence.dependencies, isDraft: isDraft, documentCoverage: attachments.documentCoverage, steps: finishedSteps.isEmpty ? nil : finishedSteps) else { throw MeetingChatError.sourceChanged }
                 guard activeRequestID == requestID, !Task.isCancelled else { return }
                 analyticsOutcome = answer.insufficientEvidence ? .partial : .success
                 if !answer.insufficientEvidence { scheduleTitle(turn: turn, config: config) }

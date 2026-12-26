@@ -178,12 +178,14 @@ extension View {
         accessibilityLabel: String? = nil,
         chrome: TranscriberFieldStyle.Chrome = .boxed,
         restingText: AttributedString? = nil,
+        leadingSymbolSize: CGFloat? = nil,
         shortPlaceholder: String? = nil,
         size: TranscriberControlSize = .regular
     ) -> some View {
         transcriberFieldChrome(self, placeholder: placeholder, value: value, isFocused: isFocused,
                           isInvalid: isInvalid, leadingSymbol: leadingSymbol, trailingAligned: trailingAligned,
                           font: font, accessibilityLabel: accessibilityLabel, chrome: chrome, restingText: restingText,
+                          leadingSymbolSize: leadingSymbolSize,
                           shortPlaceholder: shortPlaceholder, size: size)
     }
 

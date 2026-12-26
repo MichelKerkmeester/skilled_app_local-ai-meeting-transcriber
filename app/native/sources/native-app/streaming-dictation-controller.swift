@@ -51,6 +51,9 @@ final class StreamingDictationController {
     /// Comes when something was recorded and not all of it became text: right before `onFailure` while
     /// the person speaks, or right before the stop completions. The receiver owns the file.
     var onInterruptedTake: ((DictationInterruptedTake) -> Void)?
+    /// Moves a completed take's recording onto the kept-sound shelf and returns where it went.
+    /// Without it the temporary file is deleted.
+    var soundStaging: (@Sendable (URL) -> URL?)?
 
     private let transcriber: NemotronStreamingTranscribing
     private let recorder: StreamingDictationRecording
@@ -81,6 +84,9 @@ final class StreamingDictationController {
     private var stoppedTake: StoppedTake?
     /// The model failure that came after Finish. Guarded by bufferLock.
     private var stopFailure: Error?
+    /// Where the completed take's sound was staged for keeping, until the stop completion
+    /// names it after the saved dictation. Guarded by bufferLock.
+    private var stagedSoundURL: URL?
     private let privacy: ContentPrivacy.Session
     private var activeSessionID: UUID?
     private var stoppingSessionID: UUID?
@@ -296,8 +302,13 @@ final class StreamingDictationController {
         recorder.currentPower()
     }
 
-    /// Deletes the recording once its text is complete, and hands it over otherwise. Nothing is left
-    /// here after a cancel.
+    /// The staged sound of the take that just stopped, for the stop completion to name.
+    func currentStagedSoundURL() -> URL? {
+        bufferLock.withLock { stagedSoundURL }
+    }
+
+    /// Stages the recording for keeping once its text is complete, hands it over when it is
+    /// not, and deletes it only when neither happens. Nothing is left here after a cancel.
     private func releaseStoppedTake(sessionID: UUID, transcript: String, isComplete: Bool) {
         let (take, failure) = bufferLock.withLock { () -> (StoppedTake?, Error?) in
             guard let take = stoppedTake, take.sessionID == sessionID else { return (nil, nil) }
@@ -305,7 +316,15 @@ final class StreamingDictationController {
             return (take, stopFailure)
         }
         guard let take else { return }
-        guard !isComplete, let startedAt = take.startedAt, let onInterruptedTake else {
+        if isComplete {
+            if let soundStaging, let staged = soundStaging(take.wavURL) {
+                bufferLock.withLock { stagedSoundURL = staged }
+            } else {
+                try? FileManager.default.removeItem(at: take.wavURL)
+            }
+            return
+        }
+        guard let startedAt = take.startedAt, let onInterruptedTake else {
             try? FileManager.default.removeItem(at: take.wavURL)
             return
         }

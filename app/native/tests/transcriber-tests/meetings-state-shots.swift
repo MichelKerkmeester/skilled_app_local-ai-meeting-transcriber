@@ -25,10 +25,10 @@ enum MeetingsStateShots {
                 fixture.listSearch = missing
             }),
             page("60a-meetings-search-empty-unfiled", "The same search inside Unfiled, with Clear search and Search all meetings") { fixture in
-                fixture.showFolderBrowser(.list, folder: "Unfiled", query: missing)
+                fixture.showFolderBrowser(.desk, folder: "Unfiled", query: missing)
             },
             page("60b-meetings-folder-empty", "An empty folder: drag a meeting here or start one, with Start meeting and Import audio") { fixture in
-                fixture.showFolderBrowser(.columns, folder: "Archive")
+                fixture.showFolderBrowser(.desk, folder: "Archive")
             },
             own("60c-meetings-unfiled-empty", "Unfiled when every meeting is in a folder: Everything is filed, without a button") { fixture in
                 seedFiledMeeting(fixture)
@@ -39,14 +39,14 @@ enum MeetingsStateShots {
                 fixture.controller.openFolderBrowser(.all)
             }.opening { _, window in pickLastWeek(in: window) },
             page("60y-meetings-rest-coming", "The Meetings page at rest before a meeting: no row is chosen and the next card carries the return key") { fixture in
-                fixture.showFolderBrowser(.icons)
+                fixture.showFolderBrowser(.desk)
                 fixture.seedTodayEvents()
             },
             page("60y2-meetings-rest-quiet", "The Meetings page at rest with nothing coming: no row is chosen") { fixture in
-                fixture.showFolderBrowser(.icons)
+                fixture.showFolderBrowser(.desk)
             },
             page("60y3-meetings-first-arrow", "The Meetings page after one arrow down: the first row on its plate") { fixture in
-                fixture.showFolderBrowser(.icons)
+                fixture.showFolderBrowser(.desk)
                 fixture.seedTodayEvents()
             }.opening { _, window in pressDown(in: window) },
             page("60e-meetings-export-page", "Export of the selected meeting, from the page button or on a narrow page from Actions: the notes and the full meeting as PDF and Markdown") { fixture in
@@ -54,7 +54,7 @@ enum MeetingsStateShots {
                 fixture.openPanelPage = .export
             },
             page("60x-meetings-folder-menu", "The right click menu of a folder on the page: open, the two ways to add a folder, rename, move, the steps and delete last") { fixture in
-                fixture.showFolderBrowser(.columns, folder: "Client projects")
+                fixture.showFolderBrowser(.desk, folder: "Client projects")
             }.opening { fixture, _ in openFolderMenu(of: fixture) },
             page("60f-meetings-date-range", "Meetings of the last week: the chosen range by name at the end of the search row") { $0.showToday() }
                 .opening { _, window in pickLastWeek(in: window) },
@@ -72,7 +72,7 @@ enum MeetingsStateShots {
             }),
             page("60j-meetings-150", "Meetings in the 1225 point window at 150 percent: the Today band, one list level and the bar with Move and Ask", zoom: .percent150) { $0.showToday() },
             page("60k-meetings-columns-150", "Columns picked at 150 percent: the folder column stays beside the list", zoom: .percent150) { fixture in
-                fixture.showFolderBrowser(.columns, folder: "Client projects")
+                fixture.showFolderBrowser(.desk, folder: "Client projects")
             },
             page("60l-meetings-1500-150", "Meetings in a 1500 point window at 150 percent: the folder column, the list and the small preview", size: NSSize(width: 1500, height: 900), zoom: .percent150) { $0.showToday() },
             page("60m-meetings-1120", "Meetings at the size the app opens in: the list keeps 400 points beside the folder column and the preview", size: NSSize(width: 1120, height: 790)) { $0.showToday() },
@@ -132,6 +132,65 @@ enum MeetingsStateShots {
 
     static func components() -> [Shot] {
         [
+            Shot(name: "folder-tree-row", state: "An open folder, a chosen meeting under it and the row for older meetings", fitWidth: 640, view: { _ in
+                let keys: [FoldersColumn] = [.name, .tasks, .date, .length]
+                let layout = TranscriberTableColumnLayout(
+                    columns: keys.map { TranscriberTableColumn(key: $0, title: $0.title, alignsTrailing: $0 != .name) },
+                    widths: [.name: rem(320), .tasks: rem(72), .date: rem(80), .length: rem(56)])
+                func row(_ content: TranscriberFolderTreeRowContent, chosen: Bool = false) -> some View {
+                    TranscriberFolderTreeRow(content: content, layout: layout, isSelected: chosen,
+                                             onSelect: {}, onOpen: {}, onToggle: {}, marks: { EmptyView() },
+                                             people: { EmptyView() }, editor: EmptyView?.none)
+                }
+                return AnyView(VStack(spacing: 0) {
+                    row(TranscriberFolderTreeRowContent(kind: .folder(isOpen: true, symbol: .folderSimple), depth: 0,
+                                                        name: "Client projects", count: 6, date: "Today",
+                                                        length: "7h 26m", spoken: "Client projects"))
+                    row(TranscriberFolderTreeRowContent(kind: .meeting(glyph: .symbol("waveform")), depth: 1,
+                                                        name: "Zorvane quarterly planning", date: "Today",
+                                                        length: "25m", openTasks: 2, spoken: "Zorvane"), chosen: true)
+                    row(TranscriberFolderTreeRowContent(kind: .more, depth: 1, name: "Show 4 older meetings",
+                                                        spoken: "Show 4 older meetings"))
+                }
+                .padding(TranscriberTheme.spacing12)
+                .background(TranscriberTheme.backgroundBase))
+            }),
+            Shot(name: "drag-plate", state: "The plate under the pointer for a meeting, for a folder with the words of a target, and for a name too long for it", fitWidth: 360, view: { _ in
+                AnyView(VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+                    TranscriberDragPlate(title: "Halvik launch standup", glyph: .waveform)
+                    TranscriberDragPlate(title: "Workshops", glyph: .folderSimple, detail: "Place before Product")
+                    TranscriberDragPlate(title: "Zorvane quarterly planning and partner intake review across every team",
+                                         glyph: .waveform)
+                }
+                .padding(TranscriberTheme.spacing12)
+                .background(TranscriberTheme.backgroundBase))
+            }),
+            Shot(name: "drop-outline", state: "A folder row that takes a drop with its outline and words, and one that refuses with words alone", fitWidth: 640, view: { _ in
+                let keys: [FoldersColumn] = [.name, .date, .time, .length]
+                let layout = TranscriberTableColumnLayout(
+                    columns: keys.map { TranscriberTableColumn(key: $0, title: $0.title, alignsTrailing: $0 != .name) },
+                    widths: [.name: rem(360), .date: rem(80), .time: rem(48), .length: rem(56)])
+                func row(_ name: String, _ light: TranscriberDropLight) -> some View {
+                    // Pictures are drawn on the main thread.
+                    let mark = MainActor.assumeIsolated {
+                        let mark = TranscriberDragMark()
+                        mark.light = light
+                        return mark
+                    }
+                    return TranscriberFolderTreeRow(
+                        content: TranscriberFolderTreeRowContent(kind: .folder(isOpen: false, symbol: .folderSimple),
+                                                                 depth: 0, name: name, count: 5, date: "Today",
+                                                                 spoken: name),
+                        layout: layout, isSelected: false, onSelect: {}, onOpen: {}, onToggle: {},
+                        marks: { EmptyView() }, people: { EmptyView() }, editor: EmptyView?.none, drop: mark)
+                }
+                return AnyView(VStack(spacing: TranscriberTheme.spacing4) {
+                    row("Halvik", .takes("Drop here to move"))
+                    row("Unfiled", .refuses("Already in this folder"))
+                }
+                .padding(TranscriberTheme.spacing12)
+                .background(TranscriberTheme.backgroundBase))
+            }),
             Shot(name: "privacy-control-forms", state: "The Privacy switch with its word and with the glyph alone, at rest and then under the pointer with its explanation", fitWidth: 340, view: { fixture in
                 let forms: (TranscriberPictureState?) -> AnyView = { state in
                     // An open explanation stands about 100 points under its control.
@@ -163,7 +222,17 @@ enum MeetingsStateShots {
 
     private static func page(_ name: String, _ state: String, size: NSSize = window, zoom: TranscriberZoomStep? = nil,
                              prepare: @escaping (Fixture) -> Void) -> Shot {
-        Shot(name: name, state: state, size: size, zoom: zoom, prepare: prepare, view: { $0.dashboard })
+        Shot(name: name, state: state, size: size, zoom: zoom, prepare: { fixture in
+            prepare(fixture)
+            keepFolderView(fixture, size: size, zoom: zoom)
+        }, view: { $0.dashboard })
+    }
+
+    /// These pictures read the folder views, which a place opens only after a pick.
+    private static func keepFolderView(_ fixture: Fixture, size: NSSize, zoom: TranscriberZoomStep?) {
+        guard fixture.browserRender == nil else { return }
+        let isNarrow = size.width < 960 || (zoom == .percent150 && size.width < 1440)
+        fixture.browserRender = MeetingsFolderBrowserRenderState(view: .desk)
     }
 
     /// Draws the scroll bars as with a mouse, so a long list shows its bar and the room it takes.
@@ -236,6 +305,7 @@ enum MeetingsStateShots {
             // One fixed day, so the day headers and dates of two runs read the same.
             fixture.todayNow = now
             prepare(fixture)
+            keepFolderView(fixture, size: size, zoom: zoom)
             return fixture.dashboard
         })
     }
@@ -306,7 +376,7 @@ enum MeetingsStateShots {
             }
             fixture.controller.syncAppState()
             fixture.controller.openFolderBrowser(.all)
-            fixture.browserRender = MeetingsFolderBrowserRenderState(view: .columns)
+            fixture.browserRender = MeetingsFolderBrowserRenderState(view: .desk)
             fixture.renderSelection = .meeting(id)
         } catch {
             Issue.record("the meeting with four people was not saved: \(error)")

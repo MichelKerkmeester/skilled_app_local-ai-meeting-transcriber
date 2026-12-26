@@ -224,8 +224,8 @@ struct MeetingChatNavigationTests {
         let undoIdentity = chat.composerUndoIdentity
 
         controller.showMeetingChatIndex()
-        #expect(controller.appState.selectedTab == .meetings)
-        #expect(controller.isChatWindowShowing)
+        #expect(controller.appState.selectedTab == .meetingChat)
+        #expect(!controller.isChatWindowShowing)
         #expect(chat.selectedSessionID == nil)
         #expect(chat.turns.isEmpty)
         #expect(chat.sessions.contains { $0.id == sessionID })

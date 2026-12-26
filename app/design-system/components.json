@@ -232,7 +232,8 @@
    "slots": [
     "glyph",
     "name",
-    "width"
+    "width",
+    "fixed width"
    ],
    "parts": [],
    "model": [],
@@ -396,6 +397,23 @@
    "html": "design-system.html#list-section-header",
    "page": "components/section-header/README.md",
    "gallery": "section-header"
+  },
+  {
+   "name": "Choice chip",
+   "tier": 1,
+   "swiftType": "TranscriberChoiceChip",
+   "file": "design-system/molecules/choice-chip.swift",
+   "axes": [],
+   "slots": [
+    "symbol",
+    "title"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#choice-chip",
+   "html": "design-system.html#choice-chip",
+   "page": "components/choice-chip/README.md",
+   "gallery": "choice-chip"
   },
   {
    "name": "Scope chip",
@@ -1270,41 +1288,6 @@
    "gallery": "inline-table-parts"
   },
   {
-   "name": "Tile grid",
-   "tier": 2,
-   "swiftType": "TranscriberTileGrid",
-   "file": "design-system/organisms/tile-grid.swift",
-   "axes": [
-    {
-     "property": "state",
-     "swiftEnum": "TranscriberTileState",
-     "values": [
-      "rest",
-      "hover",
-      "selected"
-     ]
-    }
-   ],
-   "slots": [
-    "media",
-    "label",
-    "meta"
-   ],
-   "parts": [
-    {
-     "slot": "item",
-     "swiftType": "TranscriberTileGridCell"
-    }
-   ],
-   "model": [
-    "TranscriberTileGridLayout"
-   ],
-   "readme": "README.md#tile-grid",
-   "html": "design-system.html#tile-grid",
-   "page": "components/tile-grid/README.md",
-   "gallery": "tile-grid"
-  },
-  {
    "name": "Slider",
    "tier": 1,
    "swiftType": "TranscriberSlider",
@@ -1388,47 +1371,79 @@
    "gallery": "folder-tile"
   },
   {
-   "name": "Columns browser",
-   "tier": 2,
-   "swiftType": "TranscriberBrowserColumns",
-   "file": "design-system/organisms/meetings-folder-browser.swift",
+   "name": "Folder tree row",
+   "tier": 1,
+   "swiftType": "TranscriberFolderTreeRow",
+   "file": "design-system/organisms/folder-tree-row.swift",
    "axes": [
     {
-     "property": "view",
-     "swiftEnum": "FolderBrowserViewMode",
+     "property": "kind",
+     "swiftEnum": "TranscriberFolderTreeRowContent.Kind",
      "values": [
-      "icons",
-      "list",
-      "columns"
+      "folder",
+      "meeting",
+      "more"
      ]
     }
    ],
    "slots": [
-    "place column",
-    "place row",
-    "folders header",
-    "level column",
-    "meeting row",
-    "section header",
-    "next event"
+    "disclosure",
+    "glyph",
+    "name",
+    "count",
+    "marks",
+    "tasks",
+    "people",
+    "date",
+    "time",
+    "length",
+    "editor",
+    "guide lines"
    ],
-   "parts": [
-    {
-     "slot": "place row",
-     "swiftType": "FolderBrowserColumnRow"
-    },
-    {
-     "slot": "next event",
-     "swiftType": "FolderBrowserTodayLine"
-    }
-   ],
+   "parts": [],
    "model": [
-    "FolderBrowserLogic"
+    "FoldersTree"
    ],
-   "readme": "README.md#columns-browser",
-   "html": "design-system.html#columns-browser",
-   "page": "components/columns-browser/README.md",
-   "gallery": "columns-browser"
+   "readme": "README.md#folder-tree-row",
+   "html": "design-system.html#folder-tree-row",
+   "page": "components/folder-tree-row/README.md",
+   "gallery": "folder-tree-row"
+  },
+  {
+   "name": "Drag plate",
+   "tier": 1,
+   "swiftType": "TranscriberDragPlate",
+   "file": "design-system/molecules/drag-feedback.swift",
+   "axes": [],
+   "slots": [
+    "glyph",
+    "name",
+    "detail"
+   ],
+   "parts": [],
+   "model": [],
+   "readme": "README.md#drag-plate",
+   "html": "design-system.html#drag-plate",
+   "page": "components/drag-plate/README.md",
+   "gallery": "drag-plate"
+  },
+  {
+   "name": "Drop outline",
+   "tier": 1,
+   "swiftType": "TranscriberDropOutline",
+   "file": "design-system/molecules/drag-feedback.swift",
+   "axes": [],
+   "slots": [
+    "outline"
+   ],
+   "parts": [],
+   "model": [
+    "TranscriberDragMark"
+   ],
+   "readme": "README.md#drop-outline",
+   "html": "design-system.html#drop-outline",
+   "page": "components/drop-outline/README.md",
+   "gallery": "drop-outline"
   },
   {
    "name": "Path bar",
@@ -1603,7 +1618,9 @@
    "slots": [
     "month header",
     "weekday row",
+    "week number",
     "day cell",
+    "day dots",
     "date entry",
     "error"
    ],
@@ -1611,6 +1628,10 @@
     {
      "slot": "model",
      "swiftType": "TranscriberDatePickerModel"
+    },
+    {
+     "slot": "month picker",
+     "swiftType": "TranscriberMonthPickerView"
     }
    ],
    "model": [
@@ -1781,6 +1802,107 @@
    "html": "design-system.html#panel-button",
    "page": "components/panel-button/README.md",
    "gallery": "panel-button"
+  },
+  {
+   "name": "Page bar",
+   "tier": 1,
+   "swiftType": "TranscriberPageBar",
+   "file": "design-system/molecules/page-bar.swift",
+   "axes": [],
+   "slots": [
+    "title",
+    "title button",
+    "facts",
+    "search",
+    "tabs",
+    "crumb",
+    "controls"
+   ],
+   "parts": [
+    {
+     "slot": "title",
+     "swiftType": "TranscriberPageBarTitle"
+    },
+    {
+     "slot": "crumb",
+     "swiftType": "TranscriberPageBarCrumb"
+    },
+    {
+     "slot": "tabs",
+     "swiftType": "TranscriberPageBarTabs"
+    }
+   ],
+   "model": [
+    "TranscriberPageBarPlan"
+   ],
+   "readme": "README.md#page-bar",
+   "html": "design-system.html#page-bar",
+   "page": "components/page-bar/README.md",
+   "gallery": "page-bar"
+  },
+  {
+   "name": "Event card",
+   "tier": 1,
+   "swiftType": "TranscriberEventCard",
+   "file": "design-system/molecules/event-card.swift",
+   "axes": [],
+   "slots": [],
+   "parts": [],
+   "model": [
+    "TranscriberEventCardTone",
+    "TranscriberEventCardMetaPart"
+   ],
+   "readme": "README.md#event-card",
+   "html": "design-system.html#event-card",
+   "page": "components/event-card/README.md",
+   "gallery": "event-card"
+  },
+  {
+   "name": "Pane divider",
+   "tier": 1,
+   "swiftType": "TranscriberPaneDivider",
+   "file": "design-system/molecules/pane-divider.swift",
+   "axes": [],
+   "slots": [],
+   "parts": [],
+   "model": [
+    "TranscriberPaneDividerLogic",
+    "TranscriberPaneDividerStop"
+   ],
+   "readme": "README.md#pane-divider",
+   "html": "design-system.html#pane-divider",
+   "page": "components/pane-divider/README.md",
+   "gallery": "pane-divider"
+  },
+  {
+   "name": "Detail pane",
+   "tier": 1,
+   "swiftType": "TranscriberDetailPane",
+   "file": "design-system/organisms/detail-pane.swift",
+   "axes": [],
+   "slots": [
+    "leading",
+    "title",
+    "facts",
+    "close",
+    "top",
+    "content",
+    "actions",
+    "empty"
+   ],
+   "parts": [
+    {
+     "slot": "section",
+     "swiftType": "TranscriberDetailSection"
+    }
+   ],
+   "model": [
+    "TranscriberDetailPaneAction"
+   ],
+   "readme": "README.md#detail-pane",
+   "html": "design-system.html#detail-pane",
+   "page": "components/detail-pane/README.md",
+   "gallery": "detail-pane"
   },
   {
    "name": "Side panel",
@@ -2149,12 +2271,25 @@
     "step row",
     "step indicator",
     "step label",
-    "privacy block"
+    "privacy block",
+    "checklist row",
+    "checklist mark",
+    "checklist detail"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "brand mark",
+     "swiftType": "TranscriberSetupBrandMark"
+    },
+    {
+     "slot": "checklist row",
+     "swiftType": "TranscriberSetupChecklistRow"
+    }
+   ],
    "model": [
     "TranscriberSetupStepsLogic",
-    "TranscriberSetupStepsModel"
+    "TranscriberSetupStepsModel",
+    "TranscriberSetupChecklistStep"
    ],
    "readme": "README.md#setup-steps",
    "html": "design-system.html#setup-steps",
@@ -2227,6 +2362,7 @@
    "file": "design-system/molecules/transcript-turn.swift",
    "axes": [],
    "slots": [
+    "play button",
     "time",
     "speaker",
     "avatar",
@@ -2282,9 +2418,25 @@
     "person row",
     "talk meter",
     "chapter row",
-    "related meeting row"
+    "related meeting row",
+    "details people rows",
+    "details fact rows",
+    "details related rows"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "details people rows",
+     "swiftType": "TranscriberDetailsPeopleRows"
+    },
+    {
+     "slot": "details fact rows",
+     "swiftType": "TranscriberDetailsFactsRows"
+    },
+    {
+     "slot": "details related rows",
+     "swiftType": "TranscriberDetailsRelatedRows"
+    }
+   ],
    "model": [
     "ContextRailModel"
    ],
@@ -2409,7 +2561,8 @@
      "swiftEnum": "TranscriberBarChartRamp",
      "values": [
       "heat",
-      "cool"
+      "cool",
+      "solid"
      ]
     }
    ],
@@ -2434,6 +2587,31 @@
    "gallery": "bar-chart"
   },
   {
+   "name": "Line chart",
+   "tier": 2,
+   "swiftType": "TranscriberLineChart",
+   "file": "design-system/organisms/line-chart.swift",
+   "axes": [],
+   "slots": [
+    "points",
+    "grid",
+    "line",
+    "dots",
+    "value labels",
+    "crosshair",
+    "tooltip",
+    "axis labels"
+   ],
+   "parts": [],
+   "model": [
+    "TranscriberLineChartLogic"
+   ],
+   "readme": "README.md#line-chart",
+   "html": "design-system.html#line-chart",
+   "page": "components/line-chart/README.md",
+   "gallery": "line-chart"
+  },
+  {
    "name": "Calendar heatmap",
    "tier": 2,
    "swiftType": "TranscriberCalendarHeatmap",
@@ -2445,6 +2623,14 @@
      "values": [
       "regular",
       "compact"
+     ]
+    },
+    {
+     "property": "coloring",
+     "swiftEnum": "TranscriberCalendarHeatmapColoring",
+     "values": [
+      "words",
+      "streak"
      ]
     }
    ],
@@ -2459,6 +2645,10 @@
     {
      "slot": "legend",
      "swiftType": "TranscriberCalendarHeatmapLegend"
+    },
+    {
+     "slot": "streak legend",
+     "swiftType": "TranscriberCalendarStreakLegend"
     },
     {
      "slot": "month pager",
@@ -2620,7 +2810,8 @@
      "swiftEnum": "TranscriberStatStrip.Size",
      "values": [
       "regular",
-      "compact"
+      "compact",
+      "dense"
      ]
     },
     {
@@ -3567,7 +3758,7 @@
   {
    "swiftType": "TranscriberDropLine",
    "file": "design-system/molecules/list-row.swift",
-   "reason": "The line that shows where a dragged row lands, drawn inside List row."
+   "reason": "The line that shows where a dragged row lands, drawn inside List row and between the rows of a folder drag."
   },
   {
    "swiftType": "TranscriberProgressBar",

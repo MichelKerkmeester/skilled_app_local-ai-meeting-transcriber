@@ -20,7 +20,7 @@ Needs: recording, model-download, permission
 
 Preconditions:
 - Skilled Transcriber is open on macOS 15 or later.
-- **Provider** in **Settings** → **Dictations** → **Speech recognition** is **Local**.
+- **Provider** in **Settings** → **Dictation** → **Speech recognition** is **Local**.
 - The **Gemma 4 E2B** model is downloaded and no download is running.
 - Gemma 4 is not the selected cleanup backend.
 - The dictation model is another downloaded local model and not a Gemma 4 model, so the card offers **Set active** and the run can end with that model again.

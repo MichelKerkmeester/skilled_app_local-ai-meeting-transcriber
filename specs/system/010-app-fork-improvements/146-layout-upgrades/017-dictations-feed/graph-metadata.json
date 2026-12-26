@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/017-dictations-feed",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/017-dictations-feed",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "dictations feed",
+      "phase 17 dictations feed",
+      "dictations feed plan",
+      "dictations feed tasks",
+      "dictations feed acceptance criteria",
+      "dictations feed goal",
+      "dictations feed implementation summary"
+    ],
+    "key_topics": [
+      "dictations",
+      "feed",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "dictation",
+      "one"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/dictations-view.swift",
+      "app/native/sources/native-app/dictation-recording-cleanup.swift",
+      "app/native/sources/native-app/streaming-dictation-controller.swift",
+      "app/native/sources/native-app/models.swift",
+      "app/native/sources/native-app/settings-view.swift",
+      "app/native/sources/native-app/activity-list-layout.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/transcriber-core/storage-models.swift",
+      "app/native/sources/transcriber-core/dictation-store.swift",
+      "app/native/tests/transcriber-tests/activity-list-layout-tests.swift",
+      "app/native/tests/transcriber-tests/dictation-store-tests.swift",
+      "app/feature-catalog/dictation/dictations-history.md",
+      "app/manual-testing-playbook/dictation/dictations-history.md",
+      "app/native/tests/transcriber-tests/dictations-state-shots.swift"
+    ],
+    "entities": [],
+    "causal_summary": "A dictation is one cut line and the whole text shows only after Command Y",
+    "created_at": "2026-12-26T06:52:05Z",
+    "last_save_at": "2026-12-26T08:18:37.959Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:d9edd91688693fe3f17f82b81cb9a4afdf4696e3b81a1822584ee3fbf6315917",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "eecafea00c8e505c3cc0fd9659878785bfd2da52181a19a96208f5663c3ffed4",
+      "plan.md": "7c1449bc1eedc6c447102efa1abcee7ba4bd022bfae8db36422435cc22b01f63",
+      "tasks.md": "9e7e6acbe15c99f2345dd1c662460dfb6f3c51a061ff54457d57c217a41d7aa1",
+      "implementation-summary.md": "4f1366fc75a7293401f0f4fe26a5817a5b51891d12dcd3bfde4b7566db368e60"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/024-models-jobs",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/024-models-jobs",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "models jobs",
+      "phase 24 models jobs",
+      "models jobs plan",
+      "models jobs tasks",
+      "models jobs acceptance criteria",
+      "models jobs goal",
+      "models jobs implementation summary"
+    ],
+    "key_topics": [
+      "models",
+      "jobs",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "one",
+      "long"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/model-speed-store.swift",
+      "app/native/sources/native-app/model-accuracy-records.swift",
+      "app/native/sources/native-app/transcription-runtime.swift",
+      "app/native/tests/transcriber-tests/model-scores-tests.swift",
+      "app/native/sources/native-app/models-view.swift",
+      "app/native/sources/native-app/models-list-layout.swift",
+      "app/native/sources/native-app/models-jobs.swift",
+      "app/native/sources/native-app/meeting-model-controller.swift",
+      "app/native/sources/native-app/settings-page.swift",
+      "app/native/sources/native-app/settings-section-list.swift",
+      "app/native/tests/transcriber-tests/models-jobs-tests.swift",
+      "app/native/tests/transcriber-tests/models-list-layout-tests.swift",
+      "app/native/tests/transcriber-tests/models-state-shots.swift",
+      "app/design-system/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "Models is one long list grouped into Transcription, Live meetings, Cleanup, Quill and Cotypist",
+    "created_at": "2026-12-26T06:52:11Z",
+    "last_save_at": "2026-12-26T19:44:43.388Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:dab1a9bb4e9d861e1564160f407b520b158a57b39b099a8b67786fb78c6a7782",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4adc9883b5c247ec1dc40f10d2f04e16a7f84b450d55eb5f0836834df7ce4b09",
+      "plan.md": "8060bdb6432dd227a063874db8afa1ad8cb918fd0b1d3395aaee4fdd3df071db",
+      "tasks.md": "2dcac04df4192005c4b9b940139d74988e8dee3314f4b0ab78cb2f5615bcc08b",
+      "implementation-summary.md": "185402b8f5ec283c753ccb13dbbb4747df0d3c288fa30e42e0eb0c43494e4eff"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -4,7 +4,7 @@ A person's initials in a neutral Iron circle. Tier 1, a single component. Follow
 
 **Anatomy.** One slot, the initials text. The circle is `listIron` and the ink is `textPrimary`. The default is 22 points with 9 point type in a list row. A detail header can pass a larger size and type size. The view is hidden from VoiceOver because the name is always read beside it.
 
-**Variants and sizes.** No enum axis. The caller passes `size` and `fontSize` in unzoomed points, which the view scales through `rem`. The defaults are 22 and 9.
+**Variants and sizes.** No enum axis. The caller passes `size` and `fontSize` in unzoomed points, which the view scales through `rem`. The defaults are 22 and 9. `isUnknown: true` draws no fill and a dashed `borderStrong` circle, for a voice nobody has named yet.
 
 **States.** Rest only. An avatar is not a control and has no hover, pressed, focused or disabled state.
 
@@ -16,7 +16,7 @@ A person's initials in a neutral Iron circle. Tier 1, a single component. Follow
 - Use `PeopleMonogram` for a larger People page monogram with its own size tokens.
 - Never use it as the only label for a person.
 
-Swift: `TranscriberAvatar(name:size:fontSize:)` in `design-system/atoms/avatar.swift`.
+Swift: `TranscriberAvatar(name:size:fontSize:isUnknown:)` in `design-system/atoms/avatar.swift`.
 
 ---
 

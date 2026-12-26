@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/013-dictionary-words",
+  "description": "Phase 13: dictionary-words",
+  "keywords": [
+    "phase",
+    "dictionary-words"
+  ],
+  "lastUpdated": "2026-12-26T06:52:02.732Z",
+  "specId": "013",
+  "folderSlug": "dictionary-words",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

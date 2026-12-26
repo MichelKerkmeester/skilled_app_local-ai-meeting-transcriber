@@ -16,6 +16,9 @@ enum ActivityShortcuts {
     static let primary = TranscriberShortcut.returnKey
     static let paste = TranscriberShortcut(key: .returnKey, .command)
     static let details = TranscriberShortcut("y", .command)
+    /// The Dictations page answers Command C itself when no words are selected. The menu owns
+    /// the key, so it stays out of `listShortcuts`.
+    static let copyText = TranscriberShortcut("c", .command)
     static let delete = MeetingsBottomEdge.deleteShortcut
     static let ask = MeetingsBottomEdge.askShortcut
     static let actions = MeetingsBottomEdge.actionsShortcut
@@ -256,11 +259,110 @@ enum ActivityListLogic {
     }
 }
 
+// MARK: - 3b. DICTATION FEED
+/// How a dictation entry lays out at one width. The words leave first, then the app moves
+/// above the text, then Play and Copy move under it, so the text keeps its least width.
+enum DictationFeedForm: Equatable {
+    case regular, wordsHidden, appAboveText, buttonsBelow
+
+    static func form(width: CGFloat) -> DictationFeedForm {
+        if width >= 820 { return .regular }
+        if width >= 680 { return .wordsHidden }
+        if width >= 560 { return .appAboveText }
+        return .buttonsBelow
+    }
+}
+
+/// The words and figures of the Dictations feed, written once so the row, the day heading
+/// and the tests read the same numbers.
+enum DictationFeedLogic {
+    /// A day heading's figures, such as "5 dictations · 86 words".
+    static func dayFiguresText(count: Int, words: Int) -> String {
+        let noun = count == 1 ? "dictation" : "dictations"
+        return "\(count) \(noun) · \(words) \(words == 1 ? "word" : "words")"
+    }
+
+    static func wordsLabel(_ count: Int) -> String {
+        "\(count) \(count == 1 ? "word" : "words")"
+    }
+
+    /// A kept sound's length as the row draws it, such as "0:21".
+    static func lengthLabel(seconds: Double) -> String {
+        let total = max(0, Int(seconds.rounded()))
+        return "\(total / 60):\(String(format: "%02d", total % 60))"
+    }
+
+    /// The title a note from a dictation takes: its first words, cut at a word end.
+    static func noteTitle(for text: String) -> String {
+        let words = text.split(whereSeparator: \.isWhitespace)
+        var title = ""
+        for word in words {
+            let next = title.isEmpty ? String(word) : title + " " + word
+            if next.count > 64 { break }
+            title = next
+            if title.split(whereSeparator: { $0 == " " }).count >= 8 { break }
+        }
+        let trimmed = title.trimmingCharacters(in: .punctuationCharacters)
+        return trimmed.isEmpty ? "Dictation note" : trimmed
+    }
+
+    /// Command C copies the chosen entry only when no words are selected, so selected text
+    /// keeps the standard copy.
+    static func shouldCopyEntry(hasTextSelection: Bool) -> Bool {
+        !hasTextSelection
+    }
+
+    /// A second note from the same dictation waits for a confirmation.
+    static func needsNoteConfirmation(madeFromIDs: Set<Int64>, dictationID: Int64) -> Bool {
+        madeFromIDs.contains(dictationID)
+    }
+}
+
+/// Which model Improve sends a dictation to. A model on this Mac by default, the hosted
+/// provider the person set only after a yes that names it, and a plain way out when neither
+/// model is there.
+enum DictationImproveRoute: Equatable {
+    case send(AppConfig)
+    case needsConsent(providerLabel: String, localConfig: AppConfig?)
+    case unavailable
+
+    static let unavailableMessage = "No model is available for Improve. Download a model on this Mac in Models, or choose a provider in Settings."
+
+    static func route(config: AppConfig, localAvailable: Bool) -> DictationImproveRoute {
+        let provider = MeetingSummaryBackendOption.resolved(config.meetingSummaryBackend)
+        if ChatModelCatalog.runsOnThisMac(provider, config: config) {
+            return localAvailable ? .send(config) : .unavailable
+        }
+        if config.dictationImproveHostedProvider == provider.backend {
+            return .send(config)
+        }
+        return .needsConsent(providerLabel: provider.label,
+                             localConfig: localConfig(from: config, available: localAvailable))
+    }
+
+    /// The config of a model on this Mac, or nil when none is downloaded.
+    static func localConfig(from config: AppConfig, available: Bool) -> AppConfig? {
+        guard available else { return nil }
+        var local = config
+        local.meetingSummaryBackend = MeetingSummaryBackendOption.gemmaMLX.backend
+        if Gemma4LiteRTModel.generalPurpose.first(where: { $0.nativeChatModelID == config.gemmaChatModel }) == nil,
+           let first = Gemma4LiteRTModel.generalPurpose.first {
+            local.gemmaChatModel = first.nativeChatModelID
+        }
+        return local
+    }
+
+    /// A no at the consent question keeps the model on this Mac.
+    static func afterConsentDeclined(localConfig: AppConfig?) -> DictationImproveRoute {
+        localConfig.map(DictationImproveRoute.send) ?? .unavailable
+    }
+}
+
 // MARK: - 4. ACTIONS
 /// One command of a row as the action panel lists it, without what it does.
 struct ActivityActionItem: Equatable {
     enum ID: String, Equatable {
-        case open, copy, paste, details, copyTrace, delete
+        case open, copy, paste, play, improve, note, noteInFolder, showOriginal, undoImprovement, details, copyTrace, delete
     }
 
     let id: ID
@@ -360,7 +462,9 @@ enum ActivityActionLogic {
     /// delete here: it is deleted from its own page, as before. The paste action names the
     /// destination when the front app is known.
     static func items(for row: ActivityRow, entry: TimelineEntry, isExpanded: Bool = false,
-                      pasteDestination: String? = nil) -> [ActivityActionItem] {
+                      pasteDestination: String? = nil, hasSound: Bool = false, isPlaying: Bool = false,
+                      showsDictationActions: Bool = false, showsOriginal: Bool = false, hasOriginal: Bool = false,
+                      privacyMode: Bool = false) -> [ActivityActionItem] {
         var items: [ActivityActionItem] = []
         switch row.primary {
         case .open(let label):
@@ -372,6 +476,24 @@ enum ActivityActionLogic {
             items.append(ActivityActionItem(id: .paste, title: PasteDestinationLogic.actionTitle(destinationName: pasteDestination),
                                             symbol: "arrow.down.doc",
                                             shortcut: ActivityShortcuts.paste, isEnabled: !(row.text ?? "").isEmpty))
+        }
+        if hasSound {
+            items.append(ActivityActionItem(id: .play, title: isPlaying ? "Stop sound" : "Play sound",
+                                            symbol: isPlaying ? "stop.fill" : "play.fill"))
+        }
+        if showsDictationActions {
+            let hasText = !(row.text ?? "").isEmpty
+            items.append(ActivityActionItem(id: .improve, title: "Improve writing", symbol: "sparkles",
+                                            isEnabled: hasText))
+            items.append(ActivityActionItem(id: .note, title: "Into a note", symbol: "doc.text",
+                                            isEnabled: hasText && !privacyMode))
+            items.append(ActivityActionItem(id: .noteInFolder, title: "Into a note in folder…", symbol: "folder",
+                                            isEnabled: hasText && !privacyMode))
+        }
+        if hasOriginal {
+            items.append(ActivityActionItem(id: .showOriginal, title: showsOriginal ? "Hide original" : "Show original",
+                                            symbol: showsOriginal ? "eye.slash" : "eye"))
+            items.append(ActivityActionItem(id: .undoImprovement, title: "Undo improvement", symbol: "arrow.uturn.backward"))
         }
         if row.hasDetails {
             items.append(ActivityActionItem(id: .details, title: detailsTitle(row, isExpanded: isExpanded),

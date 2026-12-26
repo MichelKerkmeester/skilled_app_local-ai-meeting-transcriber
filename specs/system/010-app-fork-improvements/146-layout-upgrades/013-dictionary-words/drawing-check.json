@@ -1,0 +1,27 @@
+{
+  "builder": "layout-013-builder",
+  "rounds": [],
+  "views": {},
+  "operator": {
+    "answer": "",
+    "date": ""
+  },
+  "design_system": {
+    "changed": [
+      "app/design-system/components/choice-chip/README.md",
+      "app/design-system/components.json",
+      "app/design-system/README.md",
+      "app/design-system/design-system.html",
+      "app/design-system/components/detail-pane/README.md",
+      "app/design-system/components/page-bar/README.md",
+      "app/native/sources/native-app/design-system/molecules/choice-chip.swift",
+      "app/native/sources/native-app/design-system/components-screen.swift",
+      "app/assets/screenshots/components/index.md",
+      "app/assets/screenshots/components/contact-sheet.html",
+      "app/assets/screenshots/components/dark/choice-chip.png"
+    ]
+  },
+  "code_skill": {
+    "unchanged": "No code skill file changed in this branch. The wanted text stands in the lane handover for phase 013. The main session joins it."
+  }
+}

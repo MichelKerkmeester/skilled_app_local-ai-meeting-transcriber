@@ -55,23 +55,23 @@ enum ChatIndexLogic {
         let matching = chats.filter { chat in
             words.allSatisfy { chat.title.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
         }
-        let today = calendar.startOfDay(for: now)
-        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)
         let byDay = Dictionary(grouping: matching) { calendar.startOfDay(for: $0.updatedAt) }
         return byDay.keys.sorted(by: >).map { day in
-            let title: String
-            if day == today {
-                title = "Today"
-            } else if day == yesterday {
-                title = "Yesterday"
-            } else {
-                var style = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
-                style.timeZone = calendar.timeZone
-                title = day.formatted(style)
-            }
             let sorted = (byDay[day] ?? []).sorted { $0.updatedAt > $1.updatedAt }
-            return ChatIndexSection(id: day, title: title, chats: sorted)
+            return ChatIndexSection(id: day, title: dayTitle(day, now: now, calendar: calendar), chats: sorted)
         }
+    }
+
+    /// The heading of one day: Today or Yesterday by the list's now, then the weekday with
+    /// the numbered date, such as "Monday 07.12.2026".
+    static func dayTitle(_ day: Date, now: Date, calendar: Calendar = .current) -> String {
+        let start = calendar.startOfDay(for: day)
+        let today = calendar.startOfDay(for: now)
+        if start == today { return "Today" }
+        if start == calendar.date(byAdding: .day, value: -1, to: today) { return "Yesterday" }
+        var weekday = Date.FormatStyle.dateTime.weekday(.wide)
+        weekday.timeZone = calendar.timeZone
+        return "\(start.formatted(weekday)) \(TranscriberDateFormatting.listDate(start, timeZone: calendar.timeZone))"
     }
 
     static func order(_ sections: [ChatIndexSection]) -> [String] {
@@ -85,25 +85,47 @@ enum ChatIndexLogic {
         return selection
     }
 
-    /// The secondary line under a history row title: "2 messages · 09:34", with a pending
+    /// The trailing word of a history row: the pending mutation while one runs, else the
+    /// clock time of the last change, such as "9:20".
+    static func trailingWord(
+        updatedAt: Date,
+        pending: MeetingChatPendingMutation?,
+        locale: Locale = .current,
+        timeZone: TimeZone = .current
+    ) -> String {
+        if let pending { return MeetingChatView.pendingLabel(pending) }
+        return TranscriberDateFormatting.clockTime(updatedAt, locale: locale, timeZone: timeZone)
+    }
+
+    /// The secondary line under a history row title: "2 messages · 9:34", with a pending
     /// mutation named in place of the time. Every group heading already carries the day, so the
     /// row never repeats the date and the identifying title words keep their width.
     static func metaLine(
         messages: Int?,
         updatedAt: Date,
         pending: MeetingChatPendingMutation?,
+        showsMessageCount: Bool = true,
         locale: Locale = .current,
         timeZone: TimeZone = .current
     ) -> String {
-        let countPart = messages.map { count($0, "message") }
-        let trailing: String
-        if let pending {
-            trailing = MeetingChatView.pendingLabel(pending)
-        } else {
-            let style = Date.FormatStyle(locale: locale, timeZone: timeZone)
-            trailing = updatedAt.formatted(style.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
-        }
+        let countPart = showsMessageCount ? messages.map { count($0, "message") } : nil
+        let trailing = trailingWord(updatedAt: updatedAt, pending: pending, locale: locale, timeZone: timeZone)
         return [countPart, trailing].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    /// What a chat row says aloud and shows on hover: its title, its time and how many messages
+    /// it holds. The page row draws title and time only, so the count stands here.
+    static func rowSpoken(
+        title: String,
+        messages: Int?,
+        updatedAt: Date,
+        pending: MeetingChatPendingMutation?,
+        locale: Locale = .current,
+        timeZone: TimeZone = .current
+    ) -> String {
+        var parts = [title, trailingWord(updatedAt: updatedAt, pending: pending, locale: locale, timeZone: timeZone)]
+        if let messages { parts.append(count(messages, "message")) }
+        return parts.joined(separator: ", ")
     }
 
     static func count(_ value: Int, _ noun: String) -> String {

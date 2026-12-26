@@ -1,0 +1,15 @@
+{
+ "rounds": [],
+ "design_system": {
+  "changed": [
+   "app/native/sources/native-app/design-system/molecules/setup-steps.swift",
+   "app/native/sources/native-app/design-system/components-screen.swift",
+   "app/design-system/README.md",
+   "app/design-system/components/setup-steps/README.md",
+   "app/design-system/components.json",
+   "app/design-system/design-system.html",
+   "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift"
+  ]
+ },
+ "code_skill": {}
+}

@@ -303,3 +303,119 @@ struct ChatSettingsInspector: View {
         if settingsWithInstructions != settings { onChange(settingsWithInstructions) }
     }
 }
+
+// MARK: - 5. SETTINGS TAB CONTENT
+/// The chat settings as the Settings tab of a right pane: the same inspector the window
+/// docks, fed from the coordinator and the app's config, so a page and the window edit one
+/// chat's settings the same way. It docks by definition, so it draws no overlay of its own.
+struct ChatSettingsTabContent: View {
+    let appState: AppState
+    let controller: TranscriberController
+    @Bindable var coordinator: MeetingChatCoordinator
+    var onChooseScope: () -> Void = {}
+    var onClose: () -> Void = {}
+
+    private var requestConfig: AppConfig {
+        ChatRequestOverlay.config(base: appState.config, session: coordinator.currentSettings)
+    }
+
+    private var requestProvider: MeetingSummaryBackendOption {
+        MeetingSummaryBackendOption.resolved(requestConfig.meetingSummaryBackend)
+    }
+
+    private var thinkingLabel: String? {
+        guard [MeetingSummaryBackendOption.chatGPT.backend, MeetingSummaryBackendOption.openAI.backend].contains(requestConfig.meetingSummaryBackend) else { return nil }
+        return ReasoningEffortPolicy.resolvedEffort(for: MeetingTextGenerationClient.model(requestConfig), preferred: requestConfig.meetingSummaryReasoningEffort)?.label
+    }
+
+    private var modelName: String {
+        ChatModelCatalog.displayName(provider: requestProvider, model: MeetingTextGenerationClient.model(requestConfig), config: requestConfig)
+    }
+
+    private var modelText: String {
+        ChatPopoverMetrics.modelLine(model: modelName, thinking: thinkingLabel)
+    }
+
+    private var scopeLabel: String {
+        switch coordinator.scope.selection {
+        case .all: return "All saved meetings"
+        case .folder(let id): return "\(appState.folders.first { $0.id == id }?.name ?? "Folder") · This folder only"
+        case .meetings(let ids):
+            if ids.isEmpty { return coordinator.scopeForRecentMeetingRequest.selection == .all ? "Saved history" : "Choose meetings" }
+            if ids.count == 1, let source = coordinator.sourceChoices.first(where: { $0.id == ids[0] }) { return source.title }
+            return "\(ids.count) selected meeting\(ids.count == 1 ? "" : "s")"
+        }
+    }
+
+    private var pickerContext: ChatModelPickerContext {
+        let base = appState.config
+        let defaultConfig = ChatRequestOverlay.config(base: base, session: nil)
+        let defaultProvider = MeetingSummaryBackendOption.resolved(defaultConfig.meetingSummaryBackend)
+        return ChatModelPickerContext(
+            groups: ChatModelCatalog.groups(config: base, isConnected: { provider in
+                provider == requestProvider || controller.canUseSummaryProvider(provider)
+            }),
+            currentKey: ChatModelCatalog.key(provider: requestProvider, model: MeetingTextGenerationClient.model(requestConfig)),
+            defaultKey: ChatModelCatalog.key(provider: defaultProvider, model: MeetingTextGenerationClient.model(defaultConfig)),
+            effort: requestConfig.meetingSummaryReasoningEffort,
+            creativity: requestConfig.chatCreativity)
+    }
+
+    private func setSettings(_ settings: MeetingChatSettings?) {
+        let session = coordinator.selectedSessionID
+        Task { await coordinator.setSettings(settings, for: session) }
+    }
+
+    private func setChatDefault(model choice: ChatModelChoice) {
+        var next = appState.config.chatDefault ?? MeetingChatSettings()
+        next.backend = choice.provider.backend
+        next.model = choice.modelID
+        controller.updateConfig { $0.chatDefault = next }
+    }
+
+    private func saveChatDefault(_ settings: MeetingChatSettings?) {
+        let next = ChatRequestOverlay.defaultForNewChats(session: settings, chatDefault: appState.config.chatDefault,
+                                                         provider: requestProvider,
+                                                         model: MeetingTextGenerationClient.model(requestConfig))
+        controller.updateConfig { $0.chatDefault = next }
+    }
+
+    var body: some View {
+        let context = pickerContext
+        let actions = ChatModelPickerActions(
+            choose: { choice in setSettings(ChatRequestOverlay.choosing(choice, in: coordinator.currentSettings)) },
+            makeDefault: { choice in setChatDefault(model: choice) },
+            setEffort: { choice, effort in
+                var next = ChatRequestOverlay.choosing(choice, in: coordinator.currentSettings)
+                next.reasoningEffort = effort.rawValue
+                setSettings(next)
+            },
+            setCreativity: { choice, value in
+                setSettings(ChatRequestOverlay.choosing(choice, creativity: value, in: coordinator.currentSettings))
+            },
+            openChatSettings: { },
+            connectProvider: {
+                controller.openSettings(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Meeting summaries"), source: "Chat")
+            })
+        return ChatSettingsInspector(
+            settings: coordinator.currentSettings,
+            requestConfig: requestConfig,
+            modelText: modelText,
+            modelGlyph: ChatModelCatalog.glyph(for: requestProvider),
+            pickerSections: ChatModelPickerSections.make(context, actions: actions),
+            pickerContext: context,
+            surfaceID: "page",
+            scopeLabel: scopeLabel,
+            scopeGlyph: MeetingChatScopePresentation.fieldGlyph(coordinator.scope),
+            docks: true,
+            onChange: { next in
+                let session = coordinator.selectedSessionID
+                Task { await coordinator.setSettings(next, for: session) }
+            },
+            onSaveDefault: saveChatDefault,
+            onChooseScope: onChooseScope,
+            onPickerOpenChange: { _ in },
+            onClose: onClose)
+            .id(coordinator.selectedSessionID)
+    }
+}

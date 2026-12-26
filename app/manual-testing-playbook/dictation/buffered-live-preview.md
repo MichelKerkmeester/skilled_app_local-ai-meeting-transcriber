@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - Skilled Transcriber was set up so that dictation goes to the frontmost app and not to a voice note.
 - The fixture script from the root playbook is at hand to read aloud.
-- In **Dictations**, **Provider** is **Local** and **Dictation model** is **Parakeet Unified**, which is downloaded from **Models**.
+- In **Settings**, **Dictation**, **Speech recognition**, **Provider** is **Local** and **Dictation model** is **Parakeet Unified**, which is downloaded from **Models**.
 - Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber.
 - The switch in the **Dictation** section of **Shortcuts** is on, the **Hands-free mode** switch under **Options** is on and the shortcut badge shows `Right ⌥`.
 - The switch for **Watch text appear during hands-free mode** is off.
@@ -34,8 +34,8 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings** in the sidebar and choose **Dictations**.
-2. Find the **Watch text appear during hands-free mode** row in the **Speech recognition** section and read its switch.
+1. Open **Settings** in the sidebar and choose **Dictation**.
+2. Find the **Watch text appear during hands-free mode** row in the **While you speak** section and read its switch.
 3. Turn the switch on.
 4. Open TextEdit, make a new document and click in it.
 5. Tap the right Option key twice in quick succession and let go after each tap.
@@ -44,7 +44,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the row sits under **Dictation model** inside **Speech recognition** and its switch is off.
+- Step 2: the row sits in **While you speak** and its switch is off.
 - Step 3: the switch turns on.
 - Step 5: the recording indicator appears with a moving waveform.
 - Step 6: words appear in the document while you speak, before you stop.

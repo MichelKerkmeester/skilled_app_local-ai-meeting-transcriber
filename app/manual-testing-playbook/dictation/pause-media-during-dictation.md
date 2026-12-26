@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Press Command and comma, choose **Dictations** and scroll to the **Advanced** section.
+1. Press Command and comma, choose **Dictation** and scroll to the **While you speak** section.
 2. Turn on **Pause media during dictation**.
 3. Play a track in Music and confirm that you hear it.
 4. Open TextEdit, click in a new document, hold your dictation key and say `lantern`.

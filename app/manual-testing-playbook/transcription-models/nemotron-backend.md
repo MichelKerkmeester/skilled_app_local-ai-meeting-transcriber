@@ -36,7 +36,7 @@ Preconditions:
 1. Press Command-comma, then click the **Models** tab in the Settings page, open the **All categories** chip right of the search field and choose **Live meetings**.
 2. Click the **Nemotron 3.5 Multilingual** row, open the **Language** menu in the pane and choose **English**.
 3. Click **Set active** in the pane if the row's chip does not already read **Active**.
-4. Open **Settings**, choose **Meetings** and read the rows under **Transcription**.
+4. Open **Settings**, choose **Meetings** and read **Live transcript model** under **During a meeting** and **Final transcript** under **After a meeting**.
 5. Run `transcriber-cli transcribe <fixture audio file> --model nemotron35 --format json`.
 
 ### Expected Signals

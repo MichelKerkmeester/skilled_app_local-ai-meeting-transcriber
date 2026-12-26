@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades",
+  "description": "Build the approved page layouts",
+  "keywords": [
+    "approved",
+    "page",
+    "layouts"
+  ],
+  "lastUpdated": "2026-12-26T06:51:51.075Z",
+  "specId": "146",
+  "folderSlug": "layout-upgrades",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "phase"
+}

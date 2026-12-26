@@ -27,6 +27,8 @@ The popover repeats the source kind from `MeetingChatSourceKind.label`, the meet
 
 Under the answer, `MeetingChatSourcesView` groups the citations by meeting through `MeetingChatSourceGroup.grouped` and titles the disclosure through `MeetingChatSourceGroup.label`, which counts meetings and passages. Each row keeps the number of its marker in the answer. Each row shows the same named excerpt, and it follows a rename while the list is open. "Open in meeting" calls `TranscriberController.showMeetingChatSource`, which opens the meeting document and highlights the passage. When the passage no longer matches the text, the meeting screen shows "The exact passage has changed. This is the original excerpt from the answer.".
 
+On the Chat page the source list under the answer moves into the right pane. `ChatSourcePane` lists one card per source meeting with its numbers in answer order, and the first source stands open: its meeting, date and time, length, speaker and quoted words, with Play from its place in the recording and Open in the meeting. The time is the place `TranscriptPlayback.place(ofSourceTime:in:)` computes from the passage stamp. A source from notes or a title, or a meeting with no saved recording, shows no time and no Play. Pressing a numbered mark in the answer chooses that source in the pane. A changed or deleted source says so in the pane, and its buttons stay disabled.
+
 ---
 
 ## 3. SOURCE FILES

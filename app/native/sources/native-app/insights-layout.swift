@@ -11,7 +11,9 @@ import SwiftUI
 enum InsightsCard: String, CaseIterable, Codable, Hashable, Sendable {
     case periodTotals
     case dailyActivity
+    case ranking
     case streak
+    case wordScale
     case apps
     case meetingTypes
     case models
@@ -25,6 +27,8 @@ enum InsightsCard: String, CaseIterable, Codable, Hashable, Sendable {
         switch self {
         case .periodTotals: return "Period totals"
         case .dailyActivity: return "Daily activity"
+        case .ranking: return "Who you meet with"
+        case .wordScale: return "Words per day"
         case .streak: return "Dictation streaks"
         case .apps: return "Dictations by app"
         case .meetingTypes: return "Meetings by type"
@@ -42,6 +46,8 @@ enum InsightsCard: String, CaseIterable, Codable, Hashable, Sendable {
         switch self {
         case .periodTotals: return "chart.bar"
         case .dailyActivity: return "chart.line.uptrend.xyaxis"
+        case .ranking: return "person.2"
+        case .wordScale: return "calendar"
         case .streak: return "flame"
         case .apps: return "macwindow"
         case .meetingTypes: return "person.wave.2"
@@ -54,18 +60,19 @@ enum InsightsCard: String, CaseIterable, Codable, Hashable, Sendable {
         }
     }
 
-    var width: InsightsCardWidth {
+    /// How many columns this card takes in a row of the given count. Daily activity takes two
+    /// of three, so the chart keeps its width beside the ranking. The wide cards take the row.
+    func span(columns: Int) -> Int {
+        let columns = max(1, columns)
         switch self {
-        case .dailyActivity, .streak, .apps, .meetingTypes, .models, .typingSuggestions:
-            return .half
         case .periodTotals, .achievements, .words, .allTimeTotals, .curiosities:
-            return .full
+            return columns
+        case .dailyActivity:
+            return columns == 3 ? 2 : 1
+        default:
+            return 1
         }
     }
-}
-
-enum InsightsCardWidth: String, Codable, Hashable, Sendable {
-    case half, full
 }
 
 // MARK: - 2. INSIGHTS CARD LAYOUT
@@ -75,11 +82,24 @@ struct InsightsCardLayout: Codable, Equatable, Sendable {
     private(set) var order: [InsightsCard]
     private(set) var hidden: Set<InsightsCard>
 
-    init(order: [InsightsCard] = InsightsCard.allCases, hidden: Set<InsightsCard> = []) {
+    /// The cards a person adds from Cards, hidden until then.
+    static let addedByHand: Set<InsightsCard> = [.wordScale]
+
+    /// A nil order is the standard one. A card a person adds by hand starts hidden in any
+    /// arrangement that does not name it yet, so a saved page shows what it showed before.
+    init(order saved: [InsightsCard]? = nil, hidden: Set<InsightsCard> = []) {
+        let order = saved ?? InsightsCard.allCases
+        let unnamed = Self.addedByHand.filter { saved?.contains($0) != true }
         var resolved: [InsightsCard] = []
         var seen: Set<InsightsCard> = []
         for card in order where seen.insert(card).inserted {
             resolved.append(card)
+        }
+        // The ranking joins an arrangement saved before it just ahead of the streaks, so no card
+        // the person placed moves relative to another.
+        if !seen.contains(.ranking), let streak = resolved.firstIndex(of: .streak) {
+            resolved.insert(.ranking, at: streak)
+            seen.insert(.ranking)
         }
         for card in InsightsCard.allCases where !seen.contains(card) {
             let standardIndex = InsightsCard.allCases.firstIndex(of: card)!
@@ -97,7 +117,7 @@ struct InsightsCardLayout: Codable, Equatable, Sendable {
             seen.insert(card)
         }
         self.order = resolved
-        self.hidden = hidden.intersection(InsightsCard.allCases)
+        self.hidden = hidden.union(unnamed)
     }
 
     static let standard = InsightsCardLayout()
@@ -107,30 +127,41 @@ struct InsightsCardLayout: Codable, Equatable, Sendable {
     }
 
     var isStandard: Bool {
-        order == InsightsCard.allCases && hidden.isEmpty
+        order == InsightsCard.allCases && hidden == Self.addedByHand
     }
 
-    func packedRows(available: Set<InsightsCard>, narrow: Bool) -> [[InsightsCard]] {
+    func packedRows(available: Set<InsightsCard>, columns: Int) -> [[InsightsCard]] {
         let visible = order.filter { available.contains($0) && !hidden.contains($0) }
-        return Self.packing(visible, narrow: narrow)
+        return Self.packing(visible, columns: columns)
     }
 
-    /// Two neighbouring half-width cards share a row. A full-width card or a lone half-width
-    /// card takes the row alone, and a narrow page always takes one column.
-    static func packing(_ cards: [InsightsCard], narrow: Bool) -> [[InsightsCard]] {
-        if narrow { return cards.map { [$0] } }
+    /// Cards fill their rows in order, each taking its span. A card that does not fit the rest
+    /// of the row starts the next one, so no card moves ahead of another. A wide card closes
+    /// any row it follows and takes a row alone.
+    static func packing(_ cards: [InsightsCard], columns: Int) -> [[InsightsCard]] {
+        let columns = max(1, columns)
         var rows: [[InsightsCard]] = []
-        var index = 0
-        while index < cards.count {
-            let card = cards[index]
-            if card.width == .half, index + 1 < cards.count, cards[index + 1].width == .half {
-                rows.append([card, cards[index + 1]])
-                index += 2
-            } else {
-                rows.append([card])
-                index += 1
-            }
+        var row: [InsightsCard] = []
+        var used = 0
+        func closeRow() {
+            guard !row.isEmpty else { return }
+            rows.append(row)
+            row = []
+            used = 0
         }
+        for card in cards {
+            let span = card.span(columns: columns)
+            if span >= columns {
+                closeRow()
+                rows.append([card])
+                continue
+            }
+            if used + span > columns { closeRow() }
+            row.append(card)
+            used += span
+            if used == columns { closeRow() }
+        }
+        closeRow()
         return rows
     }
 

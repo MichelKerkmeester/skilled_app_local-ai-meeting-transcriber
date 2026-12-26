@@ -12,9 +12,10 @@ import TranscriberCore
 private struct SelectedMeetingHost: View {
     let controller: TranscriberController
     let appState: AppState
+    var chrome: MeetingsListChrome? = nil
 
     var body: some View {
-        MeetingDetailView(meeting: appState.selectedMeeting, controller: controller, appState: appState)
+        MeetingDetailView(meeting: appState.selectedMeeting, controller: controller, appState: appState, chrome: chrome)
     }
 }
 
@@ -704,16 +705,21 @@ struct MeetingNotesPageTests {
         library.controller.appState.meetingChatDocumentTarget = ownNotesSource(id)
         // Add to notes quotes the line that plays or the one a search stands on.
         library.controller.appState.meetingSearchTarget = MeetingSearchTarget(meetingID: id, query: "synthetic")
+        let chrome = MeetingsListChrome()
         let probe = RenderedViewProbe(
-            SelectedMeetingHost(controller: library.controller, appState: library.controller.appState)
+            SelectedMeetingHost(controller: library.controller, appState: library.controller.appState, chrome: chrome)
                 .environment(\.meetingPageRenderDocumentMode, .transcript),
             width: 1_200, height: 800
         )
         defer { probe.close() }
         await probe.settle()
-        // The search stands on the line, so the page's own button offers it at rest. The button on
-        // the line itself only shows under the pointer.
-        let add = try #require(probe.nodes.first { $0.help == "Add this line to the notes" })
+        // The search stands on the line, so Add to notes in the Actions panel offers it.
+        chrome.actionsRequest += 1
+        let deadline = Date().addingTimeInterval(5)
+        while probe.nodes.first(where: { $0.label == "Add to notes" }) == nil, Date() < deadline {
+            await probe.settle(1)
+        }
+        let add = try #require(probe.nodes.first { $0.label == "Add to notes" })
         #expect(add.press())
         await probe.settle()
         let stored = try #require(try library.store.meeting(id: id))

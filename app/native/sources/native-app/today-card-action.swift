@@ -33,6 +33,18 @@ struct TodayCardRowAction: Equatable {
         }
     }
 
+    /// The short label a strip card face or the one row header carries, where `label`
+    /// keeps the full words for the tooltip, VoiceOver and the menus. Stop already
+    /// stands in one word.
+    var stripLabel: String {
+        switch action {
+        case .stop: return label
+        case .join(let join): return join.stripLabel
+        case .addToMeetings: return label
+        case .none: return label
+        }
+    }
+
     /// The tooltip of the row: the action and its shortcut in words.
     var helpText: String {
         switch action {

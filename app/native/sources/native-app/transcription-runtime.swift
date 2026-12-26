@@ -19,14 +19,17 @@ struct SpeechTranscriptionResult: Sendable {
     let words: [SpeechSegment]?
     /// The cleanup model stopped early, so this text holds the original words.
     let cleanupWasCut: Bool
+    /// What the dictionary replaced in this text, recorded if the dictation is saved.
+    let corrections: [DictionaryCorrection]
 
     init(text: String, segments: [SpeechSegment], bodhanMeasurement: BodhanWBCSMeasurement? = nil, words: [SpeechSegment]? = nil,
-         cleanupWasCut: Bool = false) {
+         cleanupWasCut: Bool = false, corrections: [DictionaryCorrection] = []) {
         self.text = text
         self.segments = segments
         self.bodhanMeasurement = bodhanMeasurement
         self.words = words
         self.cleanupWasCut = cleanupWasCut
+        self.corrections = corrections
     }
 }
 
@@ -1816,7 +1819,8 @@ actor TranscriptionCoordinator {
             ) ?? removeFillersWithLogging(result)
             TranscriptCleanupDebugLogger.timing("cleanup_total", since: cleanupStart,
                                                 detail: "enabled=\(enablePostProcessor) model=\(postProcessorSnapshot.modelId)")
-            let final = removeArtifacts(applyCustomWords(result, customWords: customWords), preservingLayout: true)
+            let corrected = applyCustomWords(result, customWords: customWords)
+            let final = removeArtifacts(corrected, preservingLayout: true)
             TranscriptCleanupDebugLogger.append(
                 status: "dictation_final", cleanupBackend: postProcessorSnapshot.backend,
                 cleanupModel: postProcessorSnapshot.modelId, asrBackend: backend.backend,
@@ -1829,7 +1833,8 @@ actor TranscriptionCoordinator {
                 text: final.text,
                 segments: final.segments,
                 bodhanMeasurement: bodhanMeasurement,
-                cleanupWasCut: cleanupWasCut
+                cleanupWasCut: cleanupWasCut,
+                corrections: corrected.corrections
             )
         }
     }
@@ -2342,11 +2347,13 @@ actor TranscriptionCoordinator {
         let entries = customWords.compactMap { dict -> CustomWord? in
             guard let word = dict["word"] as? String else { return nil }
             let threshold = dict["matchingThreshold"] as? Double ?? 0.85
-            return CustomWord(word: word, replacement: dict["replacement"] as? String, matchingThreshold: threshold)
+            let id = (dict["id"] as? String).flatMap(UUID.init(uuidString:)) ?? UUID()
+            return CustomWord(id: id, word: word, replacement: dict["replacement"] as? String, matchingThreshold: threshold)
         }
         guard !entries.isEmpty else { return result }
-        let correctedText = CustomWordMatcher.apply(text: result.text, customWords: entries)
-        return SpeechTranscriptionResult(text: correctedText, segments: result.segments)
+        let report = CustomWordMatcher.applyReporting(text: result.text, customWords: entries)
+        return SpeechTranscriptionResult(text: report.text, segments: result.segments,
+                                         corrections: DictionaryCorrection.from(report))
     }
 
     private func route(
@@ -2374,15 +2381,27 @@ actor TranscriptionCoordinator {
                 try await self.prepareASR(backend: backend, appleSpeechLanguage: appleSpeechLanguage)
             }
             try Task.checkCancellation()
+            // The clock starts after preparation, so loading and waiting stay out of the
+            // measured speed and only the transcription itself counts.
+            let started = ProcessInfo.processInfo.systemUptime
             #if DEBUG
             if let infer = self.testingASRInference { return try await infer(backend, url) }
             #endif
-            return try await self.routePrepared(url: url, backend: backend, cohereLanguage: cohereLanguage,
+            let result = try await self.routePrepared(url: url, backend: backend, cohereLanguage: cohereLanguage,
                 bodhanLanguage: bodhanLanguage, bodhanOutputMode: bodhanOutputMode,
                 whisperLanguage: whisperLanguage, qwen3AsrLanguage: qwen3AsrLanguage,
                 parakeetLanguage: parakeetLanguage, appleSpeechLanguage: appleSpeechLanguage,
                 nemotronPromptId: nemotronPromptId, wordTiming: wordTiming,
                 requiresCompleteText: requiresCompleteText)
+            // One finished real run writes its two durations and nothing about the audio.
+            if let audioSeconds = MeetingSilenceScanner.duration(of: url) {
+                let processingSeconds = ProcessInfo.processInfo.systemUptime - started
+                await MainActor.run {
+                    ModelSpeedStore.shared.record(modelID: backend.model, audioSeconds: audioSeconds,
+                                                  processingSeconds: processingSeconds)
+                }
+            }
+            return result
         }
         return try await withModelReservation(for: backend.backend, infer)
     }

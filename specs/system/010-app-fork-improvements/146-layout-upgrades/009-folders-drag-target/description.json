@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/009-folders-drag-target",
+  "description": "Phase 9: folders-drag-target",
+  "keywords": [
+    "phase",
+    "folders-drag-target"
+  ],
+  "lastUpdated": "2026-12-26T06:51:59.524Z",
+  "specId": "009",
+  "folderSlug": "folders-drag-target",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

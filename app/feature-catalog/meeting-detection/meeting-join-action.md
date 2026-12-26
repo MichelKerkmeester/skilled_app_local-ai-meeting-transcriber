@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The default join action sets which of the three meeting actions is armed on the primary button of the meeting panel and on the Today band of the Meetings page.
 
-A person sets it in Settings, on the "Meetings" pane under "Meeting notifications", in the "Default action" row. The stored action is used by the calendar notification panel and by the upcoming cards of the Today band and its folded Up next line.
+A person sets it in Settings, on the "Notifications" pane under "When a meeting starts", in the "Default action" row. The stored action is used by the calendar notification panel and by the upcoming cards of the Today band and its folded header.
 
 ---
 
@@ -42,11 +42,11 @@ Transcribe only wears the waveform of a meeting, in the prompt's menu as on Meet
 | `native/sources/native-app/meeting-join-default-action.swift` | Shared | line 10: MeetingJoinDefaultAction declares the three actions, their labels and the fallbacks |
 | `native/sources/native-app/meeting-join-link.swift` | Shared | Puts the Google account of the meeting in a Meet link before it opens |
 | `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 89: show arms the primary button and fills the chevron dropdown |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 916: eventPrimary arms an upcoming card and the Up next line with the resolved action |
-| `native/sources/native-app/meetings-today-overview.swift` | Shared | line 579: TodayEventPrimary picks the card's action from the default and the recording state |
-| `native/sources/native-app/models.swift` | Shared | line 2179: meetingJoinDefaultAction stores the chosen action |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 749: eventPrimary arms an upcoming card and the folded Today header with the resolved action |
+| `native/sources/native-app/meetings-today-overview.swift` | Shared | line 546: TodayEventPrimary picks the card's action from the default and the recording state |
+| `native/sources/native-app/models.swift` | Shared | line 2294: meetingJoinDefaultAction stores the chosen action |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `meeting_join_action` menu labelled "Default meeting join action" |
-| `native/sources/native-app/settings-view.swift` | Handler | Renders the "Default action" row in the "Meeting notifications" section |
+| `native/sources/native-app/settings-view.swift` | Handler | Renders the "Default action" row in the "When a meeting starts" section of the "Notifications" pane |
 
 ### Validation And Tests
 

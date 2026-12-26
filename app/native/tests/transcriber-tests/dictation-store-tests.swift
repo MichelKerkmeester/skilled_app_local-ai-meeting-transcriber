@@ -239,6 +239,23 @@ struct DictationStoreTests {
         #expect(try store.recentMeetings(limit: limit, folderID: folderID).count == 1)
     }
 
+    @Test("Living dictation ids list the living rows and no deleted one")
+    func liveDictationIDsListLivingRows() throws {
+        let store = try makeStore()
+        let kept = try store.insertDictation(text: "kept", durationSeconds: 1, startedAt: Date(), endedAt: Date())
+        let deleted = try store.insertDictation(text: "deleted", durationSeconds: 1, startedAt: Date(), endedAt: Date())
+        try store.deleteDictation(id: deleted)
+        #expect(try store.liveDictationIDs() == [kept])
+    }
+
+    @Test("Living dictation ids fail whole on a store that was never migrated")
+    func liveDictationIDsFailWholeWhenUnreadable() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("transcriber-test-\(UUID().uuidString).db")
+        let store = DictationStore(databaseURL: url)
+        #expect(throws: (any Error).self) { try store.liveDictationIDs() }
+    }
+
     @Test("malformed CUA trace JSON keeps the trace status with an empty event list")
     func malformedComputerUseTraceIsReadable() throws {
         let store = try makeStore()
@@ -5278,5 +5295,134 @@ struct MeetingTemplateSnapshotStoreTests {
         let json = Data(#"{"id":1,"title":"Legacy","startTime":"2026-01-01T10:00:00Z","durationSeconds":60,"rawTranscript":"x","formattedNotes":"y","wordCount":1,"folderID":null,"source":"meeting"}"#.utf8)
         let record = try JSONDecoder().decode(MeetingRecord.self, from: json)
         #expect(record.selectedTemplateSkeleton == nil)
+    }
+}
+
+extension DictationStoreTests {
+    private func noon(daysAgo: Int, hour: Int) -> Date {
+        var components = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        components.day = (components.day ?? 1) - daysAgo
+        components.hour = hour
+        components.minute = 0
+        components.second = 0
+        return Calendar.current.date(from: components) ?? Date()
+    }
+
+    private func dayKey(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = .current
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: date)
+    }
+
+    @Test("Day figures count every dictation of the day under filters and search")
+    func dayFiguresCountWholeDays() throws {
+        let store = try makeStore()
+        let today = noon(daysAgo: 0, hour: 10)
+        let yesterday = noon(daysAgo: 1, hour: 11)
+        for (text, at) in [("alpha one two", today), ("beta three", today), ("alpha four five six", today),
+                           ("alpha seven", yesterday), ("eight", yesterday)] {
+            try store.insertDictation(text: text, durationSeconds: 5, startedAt: at, endedAt: at.addingTimeInterval(5))
+        }
+        let figures = try store.dictationDayFigures()
+        #expect(figures.count == 2)
+        let todayFigure = try #require(figures.first { $0.day == dayKey(today) })
+        #expect(todayFigure.count == 3)
+        #expect(todayFigure.words == 9)
+        let yesterdayFigure = try #require(figures.first { $0.day == dayKey(yesterday) })
+        #expect(yesterdayFigure.count == 2)
+        #expect(yesterdayFigure.words == 3)
+        let searched = try store.dictationDayFigures(searchText: "alpha")
+        #expect(searched.first { $0.day == dayKey(today) }?.count == 2)
+        #expect(searched.first { $0.day == dayKey(yesterday) }?.count == 1)
+        let ranged = try store.dictationDayFigures(fromDate: dayKey(today) + "T00:00:00Z")
+        #expect(ranged.allSatisfy { $0.day >= dayKey(today) })
+    }
+
+    @Test("Accept keeps the first original and Undo puts the spoken text back")
+    func replaceKeepsFirstOriginal() throws {
+        let store = try makeStore()
+        let at = noon(daysAgo: 0, hour: 9)
+        let id = try store.insertDictation(text: "send the notes friday", durationSeconds: 4, startedAt: at, endedAt: at.addingTimeInterval(4))
+        let spoken = try #require(try store.dictation(id: id))
+        #expect(spoken.wordCount == 4)
+        #expect(spoken.originalText == nil)
+        try store.replaceDictationText(id: id, newText: "Send the notes Friday.", expectedText: spoken.rawText)
+        var replaced = try #require(try store.dictation(id: id))
+        #expect(replaced.rawText == "Send the notes Friday.")
+        #expect(replaced.originalText == "send the notes friday")
+        #expect(replaced.wordCount == 4)
+        try store.replaceDictationText(id: id, newText: "Send the notes on Friday.", expectedText: replaced.rawText)
+        replaced = try #require(try store.dictation(id: id))
+        #expect(replaced.rawText == "Send the notes on Friday.")
+        #expect(replaced.originalText == "send the notes friday")
+        #expect(replaced.wordCount == 4)
+        try store.undoDictationReplacement(id: id)
+        let restored = try #require(try store.dictation(id: id))
+        #expect(restored.rawText == "send the notes friday")
+        #expect(restored.originalText == nil)
+        #expect(throws: DictationStoreError.self) { try store.undoDictationReplacement(id: id) }
+    }
+
+    @Test("A replacement against changed text writes nothing")
+    func replaceRejectsStaleText() throws {
+        let store = try makeStore()
+        let at = noon(daysAgo: 0, hour: 9)
+        let id = try store.insertDictation(text: "first words", durationSeconds: 2, startedAt: at, endedAt: at.addingTimeInterval(2))
+        #expect(throws: DictationStoreError.self) {
+            try store.replaceDictationText(id: id, newText: "other words", expectedText: "changed elsewhere")
+        }
+        let record = try #require(try store.dictation(id: id))
+        #expect(record.rawText == "first words")
+        #expect(record.originalText == nil)
+
+        // A proposal made from the first text, accepted after the text changed
+        // elsewhere, writes nothing and the newer text stands.
+        try store.replaceDictationText(id: id, newText: "newer words", expectedText: "first words")
+        #expect(throws: DictationStoreError.self) {
+            try store.replaceDictationText(id: id, newText: "proposal words", expectedText: "first words")
+        }
+        let newer = try #require(try store.dictation(id: id))
+        #expect(newer.rawText == "newer words")
+        #expect(newer.originalText == "first words")
+    }
+
+    @Test("Deleting a dictation removes its original text with it")
+    func deleteRemovesOriginal() throws {
+        let store = try makeStore()
+        let at = noon(daysAgo: 0, hour: 9)
+        let id = try store.insertDictation(text: "spoken words here", durationSeconds: 3, startedAt: at, endedAt: at.addingTimeInterval(3))
+        try store.replaceDictationText(id: id, newText: "Spoken words here.", expectedText: "spoken words here")
+        try store.deleteDictation(id: id)
+        #expect(try store.dictation(id: id) == nil)
+        #expect(try store.recentDictations().isEmpty)
+    }
+
+    @Test("Migration adds the original text column to a legacy dictation schema")
+    func migrationAddsOriginalTextColumn() throws {
+        let store = try makeStore()
+        let at = noon(daysAgo: 0, hour: 9)
+        let id = try store.insertDictation(text: "legacy spoken words", durationSeconds: 3, startedAt: at, endedAt: at.addingTimeInterval(3))
+        var db: OpaquePointer?
+        #expect(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
+        defer { sqlite3_close(db) }
+        #expect(sqlite3_exec(db, "ALTER TABLE dictations DROP COLUMN original_text", nil, nil, nil) == SQLITE_OK)
+        try store.migrateIfNeeded()
+        let record = try #require(try store.dictation(id: id))
+        #expect(record.rawText == "legacy spoken words")
+        #expect(record.originalText == nil)
+        try store.replaceDictationText(id: id, newText: "Legacy spoken words.", expectedText: record.rawText)
+        #expect(try store.dictation(id: id)?.originalText == "legacy spoken words")
+    }
+
+    @Test("Live dictation ids exclude deleted rows")
+    func liveIDsExcludeDeleted() throws {
+        let store = try makeStore()
+        let at = noon(daysAgo: 0, hour: 9)
+        let first = try store.insertDictation(text: "one", durationSeconds: 1, startedAt: at, endedAt: at.addingTimeInterval(1))
+        let second = try store.insertDictation(text: "two", durationSeconds: 1, startedAt: at, endedAt: at.addingTimeInterval(1))
+        try store.deleteDictation(id: first)
+        #expect(try store.liveDictationIDs() == [second])
     }
 }

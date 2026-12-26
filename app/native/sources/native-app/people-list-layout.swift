@@ -21,6 +21,9 @@ enum PeopleShortcuts {
     static let forget = MeetingsBottomEdge.deleteShortcut
     static let ask = MeetingsBottomEdge.askShortcut
     static let actions = MeetingsBottomEdge.actionsShortcut
+    /// Command-Return while the Details form is open: save every typed field at once, as the
+    /// bar's Save does.
+    static let detailsSave = TranscriberShortcut(key: .returnKey, [.command])
 
     /// Every key the People list answers itself. None may belong to a menu item.
     static let listShortcuts: [TranscriberShortcut] = [ask, actions, rename, merge, forget]
@@ -111,7 +114,9 @@ enum PeopleListLogic {
             if !items.isEmpty { sections.append(PeopleListSection(id: "unnamed", title: "Unnamed voices", items: items)) }
         }
         if scope != .unnamed {
-            let items = people.filter { matches([$0.displayName, $0.email ?? ""]) }.map(PeopleListItem.person)
+            let items = people.filter {
+                matches([$0.displayName, $0.email ?? "", $0.jobTitle ?? "", $0.company ?? ""])
+            }.map(PeopleListItem.person)
             if !items.isEmpty { sections.append(PeopleListSection(id: "voices", title: "Voices", items: items)) }
         }
         return sections
@@ -213,21 +218,23 @@ enum PeopleListLogic {
     static let emptyStateBody = "Start by recording or opening a meeting. Each meeting's speakers can be named here afterwards."
     static let emptyStateHelp = "An agent can name speakers too, with transcriber-cli speakers assign."
 
-    /// What Return does on a row, named on the action bar. A name Contacts owns cannot be typed
-    /// here, so Return goes to the address, which can.
+    /// What Return does on a row, named on the action bar.
     static func primaryLabel(for item: PeopleListItem?) -> String? {
         switch item {
-        case .person(let person): return person.namedByContacts ? PeopleTable.editEmailTitle : "Rename"
+        case .person: return openCardTitle
         case .voice: return "Name voice"
         case nil: return nil
         }
     }
 
-    /// The bar's second action: the address of a person whose name is the first one.
-    static func secondaryLabel(for item: PeopleListItem?) -> String? {
-        guard case .person(let person) = item, !person.namedByContacts else { return nil }
-        return PeopleTable.editEmailTitle
+    static let openCardTitle = "Open card"
+
+    /// The word a person goes by in the panel and the Ask action.
+    static func firstName(_ name: String) -> String {
+        name.split(whereSeparator: \.isWhitespace).first.map(String.init) ?? name
     }
+
+    static func askTitle(_ name: String) -> String { "Ask about \(firstName(name))" }
 
     static let playSampleTitle = "Play a sample…"
     /// The page that row opens, named as the panel names it.
@@ -286,9 +293,19 @@ private struct PeopleInitialEditKey: EnvironmentKey {
     static let defaultValue: PeopleInitialEdit? = nil
 }
 
-/// The person whose meetings the screenshot reference opens folded out.
-private struct PeopleInitialExpandedKey: EnvironmentKey {
-    static let defaultValue: String? = nil
+/// The panel tab a reference picture opens on the selected person.
+private struct PeopleInitialPanelKey: EnvironmentKey {
+    static let defaultValue: PersonPanelTab? = nil
+}
+
+/// Whether a reference picture opens the Details form of the selected person.
+private struct PeopleInitialDetailsEditKey: EnvironmentKey {
+    static let defaultValue: Bool = false
+}
+
+/// Whether a reference picture opens that form with one word changed, so Save stands ready.
+private struct PeopleInitialDetailsChangedWordKey: EnvironmentKey {
+    static let defaultValue: Bool = false
 }
 
 /// What a reference picture puts on the page in place of the stored voices.
@@ -337,8 +354,18 @@ extension EnvironmentValues {
         set { self[PeopleInitialEditKey.self] = newValue }
     }
 
-    var peopleInitialExpanded: String? {
-        get { self[PeopleInitialExpandedKey.self] }
-        set { self[PeopleInitialExpandedKey.self] = newValue }
+    var peopleInitialPanel: PersonPanelTab? {
+        get { self[PeopleInitialPanelKey.self] }
+        set { self[PeopleInitialPanelKey.self] = newValue }
+    }
+
+    var peopleInitialDetailsEdit: Bool {
+        get { self[PeopleInitialDetailsEditKey.self] }
+        set { self[PeopleInitialDetailsEditKey.self] = newValue }
+    }
+
+    var peopleInitialDetailsChangedWord: Bool {
+        get { self[PeopleInitialDetailsChangedWordKey.self] }
+        set { self[PeopleInitialDetailsChangedWordKey.self] = newValue }
     }
 }

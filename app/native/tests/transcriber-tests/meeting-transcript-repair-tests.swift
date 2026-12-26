@@ -102,6 +102,8 @@ struct MeetingTranscriptRepairTests {
         #expect(result.applied)
         #expect(result.mode == "filter")
         let backup = try #require(result.backup)
+        #expect((backup as NSString).lastPathComponent.hasPrefix("transcript-backup-\(fixture.meetingID)-before-bleed-"))
+        #expect((backup as NSString).lastPathComponent.hasSuffix(".txt"))
         #expect(try String(contentsOfFile: backup, encoding: .utf8) == standardTranscript)
         #expect(result.undo.contains(backup))
         #expect(backupFiles(in: fixture.support).count == 1)

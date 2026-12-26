@@ -1,6 +1,6 @@
 ---
-title: "Local storage usage"
-description: "The Local storage section of Settings shows how much disk space the app data and downloaded models use."
+title: "App data and downloaded models"
+description: "The Sync and storage section of Settings shows how much disk space the app data and downloaded models use."
 trigger_phrases:
   - "local storage usage"
   - "storage usage"
@@ -9,13 +9,13 @@ trigger_phrases:
 version: 1.0.0.0
 ---
 
-# Local storage usage
+# App data and downloaded models
 
 ## 1. OVERVIEW
 
-The Local storage section of Settings shows how much disk space the app data and downloaded models use.
+The "Sync and storage" section of Settings shows how much disk space the app data and downloaded models use.
 
-The user meets the section on the General pane of Settings, between the "Permissions" section and the "Data" section.
+The user meets the section in the "Sync and storage" section of the "General" pane, under the "Sync with iPhone or iPad" row.
 
 ---
 
@@ -41,7 +41,7 @@ The user can rescan with the "Refresh storage usage" button. When models are pre
 |---|---|---|
 | `native/sources/native-app/local-storage-usage-view.swift` | Handler | line 8: LocalStorageUsageView renders the totals, bar and category rows |
 | `native/sources/transcriber-core/local-storage-usage.swift` | Shared | line 22: scan walks the support directory and model roots and classifies sizes |
-| `native/sources/native-app/settings-view.swift` | Handler | line 797: generalSettingsPane hosts the Local storage section |
+| `native/sources/native-app/settings-view.swift` | Handler | line 825: generalSettingsPane hosts the "Sync and storage" section |
 
 ### Validation And Tests
 

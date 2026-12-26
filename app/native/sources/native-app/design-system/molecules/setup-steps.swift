@@ -196,7 +196,7 @@ struct TranscriberSetupSteps: View {
 
     private var brandRow: some View {
         HStack(alignment: .center, spacing: rem(Metrics.brandSpacing)) {
-            SetupStepsBrandMark()
+            TranscriberSetupBrandMark()
                 .frame(width: rem(Metrics.brandMarkSize), height: rem(Metrics.brandMarkSize))
                 .accessibilityHidden(true)
             Text("Transcriber")
@@ -316,7 +316,8 @@ struct TranscriberSetupSteps: View {
 }
 
 // MARK: - 3. BRAND MARK
-private struct SetupStepsBrandMark: View {
+/// The coral diamond waveform mark of the app name, drawn at the size its host gives it.
+struct TranscriberSetupBrandMark: View {
     private static let barHeights: [CGFloat] = [2.4, 8.2, 15.2, 5.8, 3.5]
 
     var body: some View {
@@ -339,5 +340,149 @@ private struct SetupStepsBrandMark: View {
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
         }
+    }
+}
+
+// MARK: - 4. CHECKLIST STEP
+/// One step of the first-start checklist, in the order the page lists them for a full setup.
+enum TranscriberSetupChecklistStep: Int, CaseIterable, Hashable, Sendable {
+    case speechModel
+    case microphone
+    case tryVoice
+    case soundOfCall
+    case dictationKey
+    case writeInApps
+    case calendar
+
+    var title: String {
+        switch self {
+        case .speechModel: return "Speech model"
+        case .microphone: return "Microphone"
+        case .tryVoice: return "Try your voice"
+        case .soundOfCall: return "Sound of the call"
+        case .dictationKey: return "Dictation key"
+        case .writeInApps: return "Write in other apps"
+        case .calendar: return "Your calendar"
+        }
+    }
+}
+
+/// One row of the first-start checklist: its number or done mark, its name and the line that
+/// says its result or what it waits for. The row is a button, because every step opens again.
+/// Below the column width the line stands under the name, so nothing is cut. The host draws
+/// the hairline under the open card, so a row with a card under it leaves its own hairline out.
+struct TranscriberSetupChecklistRow: View {
+    enum Metrics {
+        static let markSize: CGFloat = 20
+        static let markNumberSize: CGFloat = 11
+        static let markCheckSize: CGFloat = 14
+        static let rowSpacing: CGFloat = 12
+        static let verticalPadding: CGFloat = 2
+    }
+
+    let number: Int
+    let title: String
+    var detail: String? = nil
+    var isDone = false
+    var isSkipped = false
+    var isOpen = false
+    var showsSeparator = true
+    let onToggle: () -> Void
+
+    private var stateWord: String {
+        if isDone { return "Done" }
+        if isSkipped { return "Skipped" }
+        return isOpen ? "Open" : "Not done"
+    }
+
+    private var spoken: String {
+        let base = "Step \(number), \(title), \(stateWord)"
+        guard let detail, !detail.isEmpty else { return base }
+        return "\(base), \(detail)"
+    }
+
+    private var titleFont: Font {
+        isOpen ? TranscriberTheme.headline() : TranscriberTheme.bodyMedium()
+    }
+
+    var body: some View {
+        Button(action: onToggle) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: rem(Metrics.rowSpacing)) {
+                    mark
+                    Text(title)
+                        .font(titleFont)
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .lineLimit(1)
+                    Spacer(minLength: TranscriberTheme.spacing12)
+                    if let detail, !detail.isEmpty {
+                        Text(detail)
+                            .font(TranscriberTheme.caption())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .multilineTextAlignment(.trailing)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                    HStack(alignment: .center, spacing: rem(Metrics.rowSpacing)) {
+                        mark
+                        Text(title)
+                            .font(titleFont)
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    if let detail, !detail.isEmpty {
+                        Text(detail)
+                            .font(TranscriberTheme.caption())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.leading, rem(Metrics.markSize) + rem(Metrics.rowSpacing))
+                    }
+                }
+                .padding(.vertical, TranscriberTheme.spacing6)
+            }
+            .padding(.leading, TranscriberTheme.spacing8)
+            .padding(.trailing, TranscriberTheme.spacing32 + TranscriberTheme.spacing2)
+            .padding(.vertical, rem(Metrics.verticalPadding))
+            .frame(minHeight: rem(TranscriberRowHeight.list.height), alignment: .center)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .bottom) {
+            if showsSeparator {
+                Rectangle()
+                    .fill(TranscriberTheme.listHairline)
+                    .frame(height: TranscriberTheme.hairline)
+                    .accessibilityHidden(true)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+        .accessibilityHint(isOpen ? "Closes the step" : "Opens the step")
+        .accessibilityAddTraits(isOpen ? [.isSelected] : [])
+    }
+
+    @ViewBuilder
+    private var mark: some View {
+        ZStack {
+            if isDone {
+                Circle()
+                    .fill(TranscriberStatusTone.success.fill)
+                TranscriberIcon(.check, size: rem(Metrics.markCheckSize), weight: .line)
+                    .foregroundStyle(TranscriberStatusTone.success.ink)
+            } else {
+                Circle()
+                    .strokeBorder(isOpen ? TranscriberTheme.textSecondary : TranscriberTheme.listBorder,
+                                  lineWidth: TranscriberTheme.hairline)
+                Text("\(number)")
+                    .font(TranscriberTheme.font(size: Metrics.markNumberSize, weight: .semibold))
+                    .foregroundStyle(isOpen ? TranscriberTheme.textPrimary : TranscriberTheme.listAsh)
+                    .monospacedDigit()
+            }
+        }
+        .frame(width: rem(Metrics.markSize), height: rem(Metrics.markSize))
+        .accessibilityHidden(true)
     }
 }

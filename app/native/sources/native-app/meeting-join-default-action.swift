@@ -28,6 +28,20 @@ enum MeetingJoinDefaultAction: String, Codable, CaseIterable {
         }
     }
 
+    /// The short word a strip card or header carries, where the full `buttonLabel` stands
+    /// in the tooltip and to VoiceOver. A card face has no room for "Join & transcribe"
+    /// beside its title, so the joining word stands alone there.
+    var stripLabel: String {
+        switch self {
+        case .joinAndRecord:
+            return "Join"
+        case .joinOnly:
+            return "Join only"
+        case .recordOnly:
+            return "Transcribe"
+        }
+    }
+
     var symbolName: String {
         switch self {
         case .joinAndRecord:

@@ -21,9 +21,9 @@ Needs: network-backend
 Preconditions:
 - Skilled Transcriber is installed and open.
 - A ChatGPT account is signed in and the **Summary provider** row reads **ChatGPT**.
-- The **Model** row in **Meeting summaries** reads **GPT-6.1 Sol (default)**.
+- The **Model** row in **Summaries** reads **GPT-6.1 Sol (default)**.
 - The level at the right of the **Thinking** row is noted before step 3.
-- Step 4 opens a new chat using the same ChatGPT model as **Meeting summaries**. Neither the session nor the chat default has a `reasoningEffort` override, a different backend or a different model. Record `SKIP` when an existing chat or one of those overrides would change the effective level.
+- Step 4 opens a new chat using the same ChatGPT model as **Summaries**. Neither the session nor the chat default has a `reasoningEffort` override, a different backend or a different model. Record `SKIP` when an existing chat or one of those overrides would change the effective level.
 
 - Feature ID: MUE-098
 - Feature Name: Summary thinking level
@@ -33,9 +33,9 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar, then click the **Meetings** tab in the Settings page's section navigation.
-2. Find the **Thinking** row in **Meeting summaries** and note the level word at its right.
+2. Find the **Thinking** row in **Summaries** and note the level word at its right.
 3. Drag the **Thinking** slider to its right end.
-4. Click **Chat** in the sidebar and open a new chat using the same ChatGPT model as **Meeting summaries**. Confirm that neither the session nor the chat default overrides `reasoningEffort`, the backend or the model, then click the model button in the message box. Its help reads **Choose the model for this chat (⌥⌘M)**.
+4. Click **Chat** in the sidebar and open a new chat using the same ChatGPT model as **Summaries**. Confirm that neither the session nor the chat default overrides `reasoningEffort`, the backend or the model, then click the model button in the message box. Its help reads **Choose the model for this chat (⌥⌘M)**.
 5. Press the Right arrow on the current model row and read the **Thinking** section of the settings page that opens. The menu footer ends with **→ Settings**.
 6. Press Escape, click the model button again and choose **Chat settings…**.
 7. Read the **Thinking level** menu in the chat settings panel that opens.

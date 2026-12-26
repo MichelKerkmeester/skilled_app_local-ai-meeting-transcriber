@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/030-meetings-desk-and-cards",
+  "description": "Phase 30: meetings-desk-and-cards",
+  "keywords": [
+    "phase",
+    "meetings-desk-and-cards"
+  ],
+  "lastUpdated": "2026-12-26T06:59:54.832Z",
+  "specId": "030",
+  "folderSlug": "meetings-desk-and-cards",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

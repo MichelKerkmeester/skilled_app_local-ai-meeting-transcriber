@@ -1,7 +1,7 @@
 ---
 title: "MUE-041 -- Transcript beside the indicator"
-description: "This scenario checks Transcript beside the indicator for MUE-041: resting the pointer on the floating pill shows a live transcript panel beside it."
-version: 1.0.0.0
+description: "This scenario checks Transcript beside the indicator for MUE-041: resting the pointer on the floating recorder shows a live transcript panel under its hover card."
+version: 1.1.0.0
 ---
 
 # MUE-041 -- Transcript beside the indicator
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the floating recording pill opens a compact live transcript panel on hover and that the panel controls act on the running meeting. It matters because the panel is the only transcript a user sees without leaving the app that the meeting runs in.
+This scenario checks that the floating recorder opens a compact live transcript panel under its hover card and that the panel controls act on the running meeting. It matters because the panel is the only transcript a user sees without leaving the app that the meeting runs in.
 
 ---
 
@@ -22,27 +22,27 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded with **Models**.
 - Microphone access is granted for Skilled Transcriber in System Settings.
-- In **Settings** under **Appearance**, the recording indicator style is **Classic**.
+- In **Settings** under **Appearance**, the recording indicator style is **Classic**, or **Notch** with the **Line** notch style.
 - In **Settings** under **Meetings**, **Show transcript on hover** is on.
 - The fixture script is open and ready to read aloud.
 
 - Feature ID: MUE-041
 - Feature Name: Transcript beside the indicator
-- Scenario Objective: Resting the pointer on the pill shows a panel with the live captions and its header controls hide the panel without ending the meeting.
-- Exact Prompt: `I want to hover the recording pill during a meeting and read the transcript right there.`
+- Scenario Objective: Resting the pointer on the recorder shows a panel with the live captions under its card and its header controls hide the panel without ending the meeting.
+- Exact Prompt: `I want to hover the floating recorder during a meeting and read the transcript right there.`
 
 ### Exact Command Sequence
 
 1. Open the menu bar icon and choose **Start meeting recording**.
 2. Read the first two lines of the fixture script aloud.
-3. Move the pointer onto the floating recording pill and rest it there.
+3. Move the pointer onto the floating recorder line and rest it there.
 4. Read the panel header and the captions in it.
 5. Click the chevron whose help text reads **Hide live transcript**.
 6. Click **Stop** in the meeting header.
 
 ### Expected Signals
 
-- Step 3: a panel appears beside the pill and its header reads **Live transcript**.
+- Step 3: a panel appears under the hover card and its header reads **Live transcript**.
 - Step 4: the panel lists your captions in order and the capture-mode switch sits beside Pause in the header. With a known mode and no pause, the header has no dot or Live word. The row under the header shows a green dot with the mode label and source detail. The header dot and Live word are drawn only when `captureMode.mode` is nil, and a paused known-mode panel can show Paused instead.
 - Step 5: the panel disappears and the meeting keeps recording.
 - Step 6: the meeting stops.
@@ -53,14 +53,14 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when resting the pointer on the pill shows the **Live transcript** panel with your captions, and its chevron hides the panel without stopping the meeting.
+- PASS when resting the pointer on the recorder shows the **Live transcript** panel with your captions, and its chevron hides the panel without stopping the meeting.
 - FAIL when no panel appears on hover, the panel shows no captions while you speak, or the chevron ends the recording.
 
 ### Failure Triage
 
 1. Check that **Show transcript on hover** is on under **Meetings**.
-2. Check that the indicator style is **Classic**, because the notch hosts its own panel.
-3. Move the pointer off the pill and back, because a hidden panel stays hidden until the pointer leaves.
+2. Check that the indicator style is **Classic** or **Notch** with the **Line** notch style, because **Wings** hosts its own panel at the island.
+3. Move the pointer off the recorder and back, because a hidden panel stays hidden until the pointer leaves.
 
 ---
 

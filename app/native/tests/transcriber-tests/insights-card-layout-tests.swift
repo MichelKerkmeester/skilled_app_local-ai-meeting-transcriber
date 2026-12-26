@@ -78,18 +78,61 @@ struct InsightsCardLayoutTests {
     func standardOrderPacksPresentRows() {
         let layout = InsightsCardLayout()
         #expect(layout.order == InsightsCard.allCases)
-        #expect(layout.packedRows(available: Set(InsightsCard.allCases), narrow: false) == [
+        // Words per day starts hidden, so the standard rows hold every other card.
+        #expect(layout.hidden == [.wordScale])
+        #expect(layout.packedRows(available: Set(InsightsCard.allCases), columns: 2) == [
             [.periodTotals],
-            [.dailyActivity, .streak],
-            [.apps, .meetingTypes],
+            [.dailyActivity, .ranking],
+            [.streak, .apps],
+            [.meetingTypes, .models],
+            [.typingSuggestions],
+            [.achievements],
+            [.words],
+            [.allTimeTotals],
+            [.curiosities],
+        ])
+        // Daily activity takes two of three beside the ranking, and the model and typing
+        // cards end the single cards in a row the next wide card closes.
+        #expect(layout.packedRows(available: Set(InsightsCard.allCases), columns: 3) == [
+            [.periodTotals],
+            [.dailyActivity, .ranking],
+            [.streak, .apps, .meetingTypes],
             [.models, .typingSuggestions],
             [.achievements],
             [.words],
             [.allTimeTotals],
             [.curiosities],
         ])
-        #expect(layout.packedRows(available: Set(InsightsCard.allCases), narrow: true)
-            == InsightsCard.allCases.map { [$0] })
+        #expect(layout.packedRows(available: Set(InsightsCard.allCases), columns: 1)
+            == layout.shown.map { [$0] })
+    }
+
+    @Test("spans fill a row in order and a card that does not fit starts the next row")
+    func spansFillRowsInOrder() {
+        // Daily activity alone before a wide card takes that row alone.
+        #expect(InsightsCardLayout.packing([.dailyActivity, .words], columns: 3)
+            == [[.dailyActivity], [.words]])
+        // Two single cards ahead of Daily activity leave one place, so it starts the next row
+        // and the ranking fills the place beside it.
+        #expect(InsightsCardLayout.packing([.streak, .apps, .dailyActivity, .ranking], columns: 3)
+            == [[.streak, .apps], [.dailyActivity, .ranking]])
+        // A hidden card leaves a gap the later cards close in the same order.
+        let layout = InsightsCardLayout().hiding(.apps)
+        #expect(layout.packedRows(available: Set(InsightsCard.allCases), columns: 3) == [
+            [.periodTotals],
+            [.dailyActivity, .ranking],
+            [.streak, .meetingTypes, .models],
+            [.typingSuggestions],
+            [.achievements],
+            [.words],
+            [.allTimeTotals],
+            [.curiosities],
+        ])
+        #expect(InsightsCard.dailyActivity.span(columns: 3) == 2)
+        #expect(InsightsCard.dailyActivity.span(columns: 2) == 1)
+        #expect(InsightsCard.ranking.span(columns: 3) == 1)
+        #expect(InsightsCard.words.span(columns: 3) == 3)
+        #expect(InsightsCard.words.span(columns: 1) == 1)
     }
 
     @Test("moves at the first, middle and last places close the gap")
@@ -97,23 +140,23 @@ struct InsightsCardLayoutTests {
         let standard = InsightsCardLayout()
         let first = standard.moving(.periodTotals, relativeTo: .apps, after: true)
         #expect(first.order.first == .dailyActivity)
-        #expect(first.order.firstIndex(of: .periodTotals) == 3)
+        #expect(first.order.firstIndex(of: .periodTotals) == 5)
         #expect(Set(first.order) == Set(InsightsCard.allCases))
 
         let middle = standard.moving(.models, by: -1)
-        #expect(middle.order.firstIndex(of: .models) == 4)
-        #expect(middle.order.firstIndex(of: .meetingTypes) == 5)
+        #expect(middle.order.firstIndex(of: .models) == 6)
+        #expect(middle.order.firstIndex(of: .meetingTypes) == 7)
 
         let last = standard.moving(.curiosities, by: -1)
-        #expect(last.order.firstIndex(of: .curiosities) == 9)
-        #expect(last.order.firstIndex(of: .allTimeTotals) == 10)
+        #expect(last.order.firstIndex(of: .curiosities) == 11)
+        #expect(last.order.firstIndex(of: .allTimeTotals) == 12)
         #expect(standard.moving(.curiosities, by: 1) == standard)
 
         let hidden = standard.hiding(.streak)
         let moved = hidden.moving(.dailyActivity, by: 1)
-        #expect(moved.shown.firstIndex(of: .apps) == 1)
+        #expect(moved.shown.firstIndex(of: .apps) == 3)
         #expect(moved.shown.firstIndex(of: .dailyActivity) == 2)
-        #expect(moved.hidden == [.streak])
+        #expect(moved.hidden == [.streak, .wordScale])
     }
 
     @Test("hide and show keep the card's place and the menu mark")
@@ -165,14 +208,33 @@ struct InsightsCardLayoutTests {
         )
         let layout = isolated.store.load()
         #expect(layout.order == [
-            .dailyActivity, .streak, .apps, .meetingTypes, .models, .typingSuggestions,
+            .dailyActivity, .ranking, .streak, .wordScale, .apps, .meetingTypes, .models, .typingSuggestions,
             .achievements, .words, .periodTotals, .allTimeTotals, .curiosities,
         ])
-        #expect(layout.hidden == [.words])
+        #expect(layout.hidden == [.words, .wordScale])
         #expect(Set(layout.order) == Set(InsightsCard.allCases))
 
         let missing = InsightsCardLayout(order: InsightsCard.allCases.filter { $0 != .words })
         #expect(missing.order == InsightsCard.allCases)
+    }
+
+    @Test("a saved order from before keeps every card in its place and gains the ranking before the streaks")
+    func savedOrderFromBeforeKeepsEveryPlace() throws {
+        let isolated = try isolatedStore()
+        defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
+        // The eleven cards and one hidden card of a layout saved before the ranking and Words per day.
+        isolated.defaults.set(
+            "{\"order\":[\"words\",\"streak\",\"periodTotals\",\"curiosities\",\"dailyActivity\",\"apps\",\"meetingTypes\",\"models\",\"typingSuggestions\",\"achievements\",\"allTimeTotals\"],\"hidden\":[\"models\"]}",
+            forKey: InsightsLayoutStore.preferenceKey
+        )
+        let layout = isolated.store.load()
+        // Words per day joins ahead of the first card past its standard place, as every card
+        // missing from a saved order does, and stays hidden until it is added.
+        #expect(layout.order == [
+            .wordScale, .words, .ranking, .streak, .periodTotals, .curiosities, .dailyActivity, .apps,
+            .meetingTypes, .models, .typingSuggestions, .achievements, .allTimeTotals,
+        ])
+        #expect(layout.hidden == [.models, .wordScale])
     }
 
     @Test("an older plain order keeps its known cards in their chosen sequence")
@@ -184,7 +246,8 @@ struct InsightsCardLayoutTests {
         let known: [InsightsCard] = [.curiosities, .words, .periodTotals]
         #expect(layout.order.filter { known.contains($0) } == known)
         #expect(Set(layout.order) == Set(InsightsCard.allCases))
-        #expect(layout.hidden.isEmpty)
+        // A layout from before gains Words per day hidden, so the page shows what it showed.
+        #expect(layout.hidden == [.wordScale])
     }
 
     @Test("the store round-trips names through a preference store of the test's own")
@@ -196,7 +259,7 @@ struct InsightsCardLayoutTests {
         session.commit(changed)
         let reloaded = InsightsLayoutSession(store: isolated.store).layout
         #expect(reloaded == changed)
-        #expect(reloaded.hidden == [.words])
+        #expect(reloaded.hidden == [.words, .wordScale])
     }
 
     @Test("Undo and Redo step through moves, hides and Reset layout")
@@ -211,11 +274,11 @@ struct InsightsCardLayoutTests {
         #expect(session.layout == original)
         #expect(session.canRedo)
         session.redo()
-        #expect(session.layout.hidden == [.words])
+        #expect(session.layout.hidden == [.words, .wordScale])
         session.reset()
         #expect(session.layout.isStandard)
         session.undo()
-        #expect(session.layout.hidden == [.words])
+        #expect(session.layout.hidden == [.words, .wordScale])
         session.redo()
         #expect(session.layout.isStandard)
     }
@@ -262,7 +325,24 @@ struct InsightsCardLayoutTests {
         #expect(abs(card.width - expected) <= 2, "card \(card.width), row \(expected)")
     }
 
-    @Test("a card hides on the page and the Cards menu brings it back")
+    @Test("a lone card shares the whole row in three columns")
+    func loneCardSharesWholeRowInThreeColumns() async throws {
+        let hidden = Set(InsightsCard.allCases.filter { $0 != .typingSuggestions })
+        let isolated = try isolatedStore(InsightsCardLayout(hidden: hidden))
+        defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let probe = RenderedViewProbe(page(store: isolated.store, pasteboard: pasteboard),
+                                      width: 1920 * TranscriberTheme.zoom.factor,
+                                      height: 1800 * TranscriberTheme.zoom.factor)
+        defer { probe.close() }
+        await probe.settle(16)
+        let card = try #require(probe.node(label: "Typing suggestions card")).frame
+        let expected = InsightsPageLogic.column(detailWidth: 1920 * TranscriberTheme.zoom.factor).content
+        #expect(abs(card.width - expected) <= 2, "card \(card.width), row \(expected)")
+    }
+
+    @Test("a card hides on the page and the Cards rows in Actions bring it back")
     func pageHideAndCardsMenuRestore() async throws {
         let isolated = try isolatedStore()
         defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
@@ -283,15 +363,57 @@ struct InsightsCardLayoutTests {
         #expect(probe.node(label: "Period totals card") == nil)
         #expect(probe.strings.contains { $0.contains("Hidden Period totals") })
 
-        #expect(TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == "insights.cards" }, in: probe.window))
+        // Cards stands in Actions now, so the restore goes through the panel's card rows.
+        let actions = try #require(probe.nodes.first {
+            ($0.label ?? "").hasPrefix("Actions") && $0.role == NSAccessibility.Role.button.rawValue
+        })
+        #expect(actions.press())
         await probe.settle()
-        #expect(TranscriberMenuPanelHost.shared.run(actionID: "insights-card-toggle-periodTotals"))
+        func cardRow() -> RenderedAccessibilityNode? {
+            probe.nodes.first {
+                ($0.label ?? "").contains("Period totals") && $0.role == NSAccessibility.Role.button.rawValue
+            }
+        }
+        if cardRow() == nil {
+            // The row stands past the panel's first screen, so filter the panel by its name.
+            let keyCodes: [Character: UInt16] = ["a": 0, "d": 2, "e": 14, "i": 34, "l": 37, "o": 31,
+                                                 "p": 35, "r": 15, "s": 1, "t": 17, " ": 49]
+            for character in "Period totals" {
+                for type in [NSEvent.EventType.keyDown, .keyUp] {
+                    let event = try #require(NSEvent.keyEvent(
+                        with: type, location: .zero, modifierFlags: [],
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: probe.window.windowNumber,
+                        context: nil, characters: String(character), charactersIgnoringModifiers: String(character),
+                        isARepeat: false, keyCode: keyCodes[character] ?? 0))
+                    probe.window.sendEvent(event)
+                }
+            }
+            await probe.settle()
+        }
+        #expect(try #require(cardRow()).press())
         await probe.settle()
         #expect(!isolated.store.load().hidden.contains(.periodTotals))
     }
 
-    @Test("the grip and Hide of a resting card stay with VoiceOver and the keyboard while nothing draws them")
+    // The grip draws faintly at rest and clears on hover or focus. Hide draws only then. Both
+    // stay with VoiceOver and the keyboard, and the drawn grip takes no press at rest.
+    @Test("a resting card draws its grip faintly, keeps Hide for hover, and both stay reachable")
     func restingControlsStayReachable() async throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/insights-card-editing.swift")
+        let source = try String(contentsOf: url, encoding: .utf8)
+        #expect(source.contains("opacity(showsControls ? 1 : TranscriberTheme.opacityLight)"),
+                "the grip does not draw faintly at rest")
+        #expect(source.contains("base: .transcriber(.secondary), isVisible: showsControls"),
+                "Hide no longer waits for hover or focus")
+        #expect(source.contains(".allowsHitTesting(showsControls)"),
+                "the resting grip takes presses that belong to the card")
+        // The drop mark takes the neutral accent, never a chart colour.
+        #expect(source.contains(".fill(TranscriberTheme.accentText)"))
+        #expect(!source.contains("chartCategory"))
         let isolated = try isolatedStore()
         defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
         let pasteboard = NSPasteboard.withUniqueName()
@@ -313,6 +435,32 @@ struct InsightsCardLayoutTests {
         #expect(try #require(probe.node(label: "Hide Daily activity")).press())
         await probe.settle()
         #expect(isolated.store.load().hidden.contains(.dailyActivity))
+    }
+
+    // Cards stands in the page bar beside the range and the exports, with the menu of toggles
+    // and history. The same entries stay in Actions.
+    @Test("Cards stands in the page bar and opens its toggles, undo, redo and reset")
+    func cardsButtonStandsInThePageBar() async throws {
+        let isolated = try isolatedStore()
+        defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        defer { TranscriberMenuPanelHost.shared.close(notify: false) }
+        let probe = RenderedViewProbe(page(store: isolated.store, pasteboard: pasteboard),
+                                      width: 1120 * TranscriberTheme.zoom.factor,
+                                      height: 1200 * TranscriberTheme.zoom.factor)
+        defer { probe.close() }
+        await probe.settle(16)
+        let cards = try #require(probe.node(label: "Cards"), "no Cards button in \(probe.strings)")
+        #expect(cards.role == NSAccessibility.Role.button.rawValue)
+        #expect(cards.press())
+        await probe.settle()
+        let menu = try #require(TranscriberMenuPanelHost.shared.window?.contentView)
+        let texts = RenderedAccessibilityNode.all(menu).flatMap(\.text)
+        #expect(texts.contains("Reset layout"), "\(texts)")
+        #expect(texts.contains("Undo"), "\(texts)")
+        #expect(texts.contains("Redo"), "\(texts)")
+        #expect(texts.contains { $0.contains("Daily activity") }, "\(texts)")
     }
 
     @Test("arrow keys move a focused card without taking chart keys")
@@ -364,9 +512,9 @@ struct InsightsCardLayoutTests {
         })
         #expect(sections[0].actions[0].isEnabled)
         sections[0].actions[0].perform()
-        #expect(layout.order.firstIndex(of: .words) == 7)
+        #expect(layout.order.firstIndex(of: .words) == 9)
         sections[1].actions[0].perform()
-        #expect(layout.hidden == [.words])
+        #expect(layout.hidden == [.words, .wordScale])
     }
 
     @Test("drag offset and pointer hover stay outside the card run counter")
@@ -408,6 +556,6 @@ struct InsightsCardLayoutTests {
         await probe.settle(16)
         #expect(probe.strings.contains("All cards are hidden"))
         #expect(probe.nodes.contains { $0.label == "Cards" })
-        #expect(probe.strings.contains("Overview"))
+        #expect(probe.strings.contains { $0.hasPrefix("Overview") })
     }
 }

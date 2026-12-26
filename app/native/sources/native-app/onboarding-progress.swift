@@ -89,8 +89,8 @@ enum OnboardingPermissionGate {
 
 // MARK: - 4. ONBOARDING PROGRESS
 struct OnboardingProgress: Codable {
-    static let currentSchemaVersion = 5
-    static let previousSchemaVersion = 4
+    static let currentSchemaVersion = 6
+    static let previousSchemaVersion = 5
 
     var schemaVersion: Int = currentSchemaVersion
     var currentStep: Int
@@ -107,6 +107,8 @@ struct OnboardingProgress: Codable {
     var meetingStartChoiceRawValue: String = OnboardingMeetingStartChoice.askMe.rawValue
     var modelDownloadProgress: Double?
     var modelDownloadStatus: String?
+    var doneStepRawValues: [String] = []
+    var skippedStepRawValues: [String] = []
 
     init(
         schemaVersion: Int = currentSchemaVersion,
@@ -120,7 +122,9 @@ struct OnboardingProgress: Codable {
         onboardingUseCaseRawValue: String = OnboardingUseCase.dictation.rawValue,
         meetingStartChoice: OnboardingMeetingStartChoice = .askMe,
         modelDownloadProgress: Double? = nil,
-        modelDownloadStatus: String? = nil
+        modelDownloadStatus: String? = nil,
+        doneSteps: Set<TranscriberSetupChecklistStep> = [],
+        skippedSteps: Set<TranscriberSetupChecklistStep> = []
     ) {
         self.schemaVersion = schemaVersion
         self.currentStep = currentStep
@@ -137,6 +141,16 @@ struct OnboardingProgress: Codable {
         self.meetingStartChoiceRawValue = meetingStartChoice.rawValue
         self.modelDownloadProgress = modelDownloadProgress
         self.modelDownloadStatus = modelDownloadStatus
+        self.doneStepRawValues = doneSteps.map { String($0.rawValue) }.sorted()
+        self.skippedStepRawValues = skippedSteps.map { String($0.rawValue) }.sorted()
+    }
+
+    var doneSteps: Set<TranscriberSetupChecklistStep> {
+        Set(doneStepRawValues.compactMap { Int($0).flatMap(TranscriberSetupChecklistStep.init(rawValue:)) })
+    }
+
+    var skippedSteps: Set<TranscriberSetupChecklistStep> {
+        Set(skippedStepRawValues.compactMap { Int($0).flatMap(TranscriberSetupChecklistStep.init(rawValue:)) })
     }
 
     init(from decoder: Decoder) throws {
@@ -144,7 +158,9 @@ struct OnboardingProgress: Codable {
         let decodedSchemaVersion = try c.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 1
         schemaVersion = decodedSchemaVersion
         let decodedStep = try c.decode(Int.self, forKey: .currentStep)
-        currentStep = decodedSchemaVersion < Self.currentSchemaVersion
+        // Steps saved in the current numbering stand as saved. Earlier numbering maps through
+        // migratedStep, and its passed steps derive from the mapped step.
+        currentStep = decodedSchemaVersion < 5
             ? Self.migratedStep(from: decodedStep)
             : decodedStep
         userName = try c.decode(String.self, forKey: .userName)
@@ -170,6 +186,15 @@ struct OnboardingProgress: Codable {
         ).rawValue
         modelDownloadProgress = try c.decodeIfPresent(Double.self, forKey: .modelDownloadProgress)
         modelDownloadStatus = try c.decodeIfPresent(String.self, forKey: .modelDownloadStatus)
+        doneStepRawValues = try c.decodeIfPresent([String].self, forKey: .doneStepRawValues) ?? []
+        skippedStepRawValues = try c.decodeIfPresent([String].self, forKey: .skippedStepRawValues) ?? []
+        if decodedSchemaVersion < Self.currentSchemaVersion {
+            let migratedDone = SetupChecklistLogic.migratedDoneSteps(
+                fromLegacyStep: currentStep,
+                useCase: OnboardingUseCase.resolved(onboardingUseCaseRawValue)
+            )
+            doneStepRawValues = Array(Set(doneStepRawValues).union(migratedDone.map { String($0.rawValue) })).sorted()
+        }
     }
 
     /// Old raw step values map to the six-view flow. The retired meeting summary and calendar

@@ -20,8 +20,8 @@ Needs: calendar-event, permission
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- Skilled Transcriber holds Calendar access, shown as **Access granted** with a check icon in the **Calendars on this Mac** card of the **Calendars** section in the **Meetings** pane.
-- Every calendar is included in the **Calendars** section.
+- Skilled Transcriber holds Calendar access, shown as **Access granted** with a check icon in the **Calendars on this Mac** card under **Your calendars** in the **Calendar** pane.
+- Every calendar is included in **Your calendars**.
 - The fixture calendar event exists with a start tomorrow and not today. Fewer than five events start earlier on that same day, because the menu draws at most five rows for a day.
 - No meeting is recording.
 
@@ -32,7 +32,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. In **Settings**, click **Meetings**, scroll to the **Calendars** section and record the value under **Upcoming meetings** as `originalValue`. Open the popup and choose **Today only** for the baseline.
+1. In **Settings**, click **Calendar**, scroll to the **Your calendars** heading and record the value under **Upcoming meetings** as `originalValue`. Open the popup and choose **Today only** for the baseline.
 2. Click the Skilled Transcriber icon in the menu bar and look for `Lantern Orchard check-in`.
 3. Click **Settings**, then **Meetings**, open the **Upcoming meetings** popup and choose **Three days**.
 4. Click the Skilled Transcriber icon in the menu bar.

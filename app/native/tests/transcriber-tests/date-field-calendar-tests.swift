@@ -39,6 +39,37 @@ struct DateFieldCalendarTests {
         #expect(ukCells.count % 7 == 0)
     }
 
+    @Test("One week rule everywhere: the ISO week holds at the turn of 2026 and 2027 in a Sunday-first calendar")
+    func isoWeekNumbers() {
+        let us = calendar("en_US")
+        #expect(TranscriberCalendarLogic.weekNumber(of: date(2026, 12, 10, calendar: us), calendar: us) == 50)
+        #expect(TranscriberCalendarLogic.weekNumber(of: date(2026, 12, 28, calendar: us), calendar: us) == 53)
+        #expect(TranscriberCalendarLogic.weekNumber(of: date(2026, 12, 31, calendar: us), calendar: us) == 53)
+        #expect(TranscriberCalendarLogic.weekNumber(of: date(2027, 1, 1, calendar: us), calendar: us) == 53)
+        #expect(TranscriberCalendarLogic.weekNumber(of: date(2027, 1, 3, calendar: us), calendar: us) == 53)
+        #expect(TranscriberCalendarLogic.weekNumber(of: date(2027, 1, 4, calendar: us), calendar: us) == 1)
+    }
+
+    @Test("A filled month grid shows the neighbouring month days dim at its corners and keeps blanks where it does not fill")
+    func filledAdjacentDays() {
+        let uk = calendar("en_GB")
+        let month = date(2026, 12, 1, calendar: uk)
+        let filled = TranscriberCalendarLogic.cells(for: month, selected: date(2026, 12, 10, calendar: uk),
+                                                    today: date(2026, 12, 10, calendar: uk), calendar: uk,
+                                                    fillsAdjacentDays: true)
+        #expect(filled.count == 35)
+        #expect(filled.allSatisfy { $0.day != nil && $0.date != nil })
+        #expect(filled.first?.day == 30 && filled.first?.isOutsideMonth == true)
+        #expect(filled.last?.day == 3 && filled.last?.isOutsideMonth == true)
+        #expect(filled.first { $0.day == 1 }?.isOutsideMonth == false)
+        #expect(filled.first { $0.day == 31 }?.isOutsideMonth == false)
+        // The week row that starts on 28 December reads week 53.
+        let row = Array(filled[28..<35])
+        #expect(row.first.flatMap(\.date).map { TranscriberCalendarLogic.weekNumber(of: $0, calendar: uk) } == 53)
+        let blank = TranscriberCalendarLogic.cells(for: month, selected: month, today: month, calendar: uk)
+        #expect(blank.first?.day == nil && blank.last?.day == nil)
+    }
+
     @Test("The calendar stays inside its window only where it fits beside its field")
     func calendarKeepsToItsWindow() {
         let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
@@ -315,5 +346,28 @@ struct DateFieldCalendarTests {
         let switchAt = try #require(row.range(of: "allDaySwitch")?.lowerBound)
         let spacerAt = try #require(row.range(of: "Spacer(minLength: 0)")?.lowerBound)
         #expect(switchAt < spacerAt)
+    }
+
+    // Fails when a dot keeps its own light ink on the light disc of the chosen day.
+    @Test("both month marks stand out on the chosen day and keep their own ink elsewhere")
+    func dotsStandOutOnTheChosenDay() throws {
+        func luminance(_ color: Color) throws -> Double {
+            let c = try #require(NSColor(color).usingColorSpace(.sRGB))
+            func linear(_ v: CGFloat) -> Double {
+                v <= 0.04045 ? Double(v) / 12.92 : pow((Double(v) + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * linear(c.redComponent) + 0.7152 * linear(c.greenComponent) + 0.0722 * linear(c.blueComponent)
+        }
+        func contrast(_ a: Color, _ b: Color) throws -> Double {
+            let pair = [try luminance(a), try luminance(b)].sorted()
+            return (pair[1] + 0.05) / (pair[0] + 0.05)
+        }
+        for ink in [TranscriberTheme.upcoming, TranscriberTheme.textSecondary] {
+            let chosen = TranscriberMonthPickerView.dotInk(ink, onChosenDay: true)
+            #expect(try contrast(chosen, TranscriberTheme.accent) >= 3)
+            #expect(TranscriberMonthPickerView.dotInk(ink, onChosenDay: false) == ink)
+        }
+        // The middle of the ring stays open and wide enough to see.
+        #expect(TranscriberMonthPickerView.ringOpening >= 3)
     }
 }

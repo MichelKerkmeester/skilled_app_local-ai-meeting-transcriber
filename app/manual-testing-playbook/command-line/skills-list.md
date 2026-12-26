@@ -31,7 +31,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar and click **Meetings**.
-2. Find **Meeting notes** and click **Manage templates…**.
+2. Find **After a meeting** and click **Manage templates…** in the **Templates** row.
 3. Click **New template**, enter `Lantern Orchard` in **Template name** and enter `Summarise the lantern decisions and the open questions.` in **Instructions**.
 4. Click **Save**.
 5. Run `transcriber-cli skills list`.

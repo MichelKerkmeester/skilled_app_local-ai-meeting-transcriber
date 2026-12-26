@@ -285,12 +285,12 @@ struct SettingsReviewTests {
     @Test("The Meetings jump menu navigates its sections and restores focus on Escape")
     func meetingsJumpMenuFocusesSections() throws {
         #expect(SettingsMeetingsCopy.jumpTitle == "Jump to section")
-        #expect(SettingsMeetingsCopy.jumpSections.first == "Transcription")
+        #expect(SettingsMeetingsCopy.jumpSections.first == "Recording")
         #expect(SettingsMeetingsCopy.jumpMoved(from: 0, by: -1) == 0)
         #expect(SettingsMeetingsCopy.jumpMoved(from: 0, by: 1) == 1)
         let last = SettingsMeetingsCopy.jumpSections.count - 1
         #expect(SettingsMeetingsCopy.jumpMoved(from: last, by: 1) == last)
-        #expect(SettingsMeetingsCopy.jumpAnchor(forSection: "Calendars") == SettingsSearchIndex.anchor("Calendars"))
+        #expect(SettingsMeetingsCopy.jumpAnchor(forSection: "Summaries") == SettingsSearchIndex.anchor("Summaries"))
         let view = try Self.source("settings-view.swift")
         #expect(view.contains("TranscriberActionPanel("))
         #expect(view.contains("SettingsMeetingsCopy.jumpTitle"))
@@ -301,8 +301,8 @@ struct SettingsReviewTests {
         #expect(view.contains("showsFilterField: false"))
     }
 
-    // Fails when the threshold repeats the percent its own menu already shows, or shows while
-    // the filter it belongs to is off, or when the live model reads before the transcript model.
+    // Fails when the threshold repeats the percent its own menu already shows, or stays enabled
+    // while the filter it belongs to is off, or when the live model reads before the transcript model.
     @Test("The mic bleed threshold reads as a percent in its menu only, after its filter and the models")
     func bleedThresholdReadsAsPercent() throws {
         #expect(SettingsMeetingsCopy.bleedThresholdPercent(0.6) == "60%")
@@ -310,15 +310,22 @@ struct SettingsReviewTests {
         #expect(SettingsMeetingsCopy.bleedThresholdExplanation.contains("closer match"))
         let view = try Self.source("settings-view.swift")
         #expect(!view.contains("SettingsMeetingsCopy.bleedThresholdPercent"))
-        #expect(view.contains("if appState.config.microphoneBleedFilterEnabled {"))
+        #expect(view.contains(".disabled(!appState.config.microphoneBleedFilterEnabled)"))
         let definitions = try Self.source("settings-definitions.swift")
         #expect(definitions.contains("SettingsMeetingsCopy.bleedThresholdPercent"))
-        let rows = try #require(SettingsSearchIndex.entries.first {
-            $0.heading == "Transcription" && $0.destination == .pane(.meetings)
+        let during = try #require(SettingsSearchIndex.entries.first {
+            $0.heading == "During a meeting" && $0.destination == .pane(.meetings)
         }).rows.map(\.title)
-        #expect(Array(rows.prefix(5)) == ["Microphone", "Final transcript", "Language",
-                                         "Live transcript model", "Show transcript on hover"])
-        #expect(rows.suffix(2) == ["Filter speaker bleed from microphone lines", "Microphone bleed overlap threshold"])
+        #expect(during == ["Microphone", "Live transcript model", "Show transcript on hover",
+                           "Identify in-room speakers", "Remember voices", "Name speakers automatically",
+                           "Show live speaker names", "Filter speaker bleed from microphone lines",
+                           "Microphone bleed overlap threshold", "App context"])
+        let after = try #require(SettingsSearchIndex.entries.first {
+            $0.heading == "After a meeting" && $0.destination == .pane(.meetings)
+        }).rows.map(\.title)
+        #expect(after == ["Final transcript", "Language", "Default template", "Templates", "Summary retries",
+                          "Auto-export meetings", "Destination folder", "Content", "File format",
+                          "Enable post-meeting hook", "Hook details", "Hook script", "Timeout"])
     }
 
     @Test("Muted apps is a disclosure with its count and positive selection wording")
@@ -535,19 +542,19 @@ struct SettingsReviewTests {
         let view = try Self.source("shortcuts-view.swift")
         let layout = try Self.source("shortcuts-table-layout.swift")
         #expect(view.contains("ShortcutRowStateLogic.state"))
-        #expect(view.contains("rem(ShortcutsTableMetrics.actionWidth)"))
-        #expect(view.contains("width: rem(ShortcutsTableMetrics.shortcutWidth)"))
-        #expect(view.contains("rem(ShortcutsTableMetrics.scopeWidth)"))
-        #expect(view.contains(".frame(maxWidth: .infinity, alignment: .trailing)"))
-        #expect(ShortcutsTableMetrics.actionWidth == 306)
-        #expect(ShortcutsTableMetrics.shortcutWidth == 116)
-        #expect(ShortcutsTableMetrics.scopeWidth == 148)
-        #expect(view.contains("TranscriberSettingControl(controller: controller, id: target.enableSettingID"))
+        #expect(view.contains("rem(ShortcutsTableMetrics.keysWidth)"))
+        #expect(view.contains("Text(\"Fixed\")"))
+        #expect(ShortcutsTableMetrics.keysWidth == 128)
+        #expect(ShortcutsTableMetrics.keyCapWidth == 24)
+        #expect(ShortcutsTableMetrics.captureWidth == 160)
+        // Fails when the row switch returns beside the keys it turns off and on.
+        #expect(!view.contains("showsUnavailableReason: false"))
         #expect(view.contains("rowState.offersRecovery"))
         #expect(view.contains("reviewAccess: reviewAccess"))
         #expect(view.contains("reviewAccessTitle: rowState.recoveryTitle"))
         #expect(view.contains("permissionRequest(for: assignment, definitions: state.definitions)"))
-        #expect(view.contains("availabilityKind: rowState.kind"))
+        // Fails when a blocked shortcut leaves its missing access out of its line of help.
+        #expect(view.contains("blockedWord: blockedWord"))
         #expect(layout.contains("TranscriberSettingControl.availability"))
         #expect(!layout.contains("missingGrants"))
         #expect(!view.contains("availability == \"On\""))

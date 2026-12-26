@@ -22,10 +22,11 @@ private enum SettingsWindowTestSources {
 @Suite("Settings window tabs")
 @MainActor
 struct SettingsWindowTabsTests {
-    @Test("The page section navigation holds the eight sections in order, each with a glyph")
+    @Test("The page section navigation holds the eleven sections in order")
     func tabOrder() {
         #expect(SettingsTab.allCases.map(\.title) == [
-            "General", "Dictation", "Meetings", "Appearance", "Experimental", "Models", "Shortcuts", "About",
+            "General", "Meetings", "Dictation", "Models", "Shortcuts", "Notifications",
+            "Calendar", "Privacy", "Appearance", "Experimental", "About",
         ])
         #expect(Set(SettingsTab.allCases.map(\.symbol)).count == SettingsTab.allCases.count)
         #expect(SettingsTab.allCases.compactMap(\.pane) == SettingsPane.allCases)
@@ -77,11 +78,11 @@ struct SettingsWindowRoutingTests {
         state.selectedTab = .meetings
         var presented = 0
         state.settingsPagePresenter = { presented += 1 }
-        SettingsSearchIndex.open(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Meeting summaries"),
+        SettingsSearchIndex.open(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Summaries"),
                                  source: "Chat", appState: state)
         #expect(state.selectedTab == .settings)
         #expect(state.selectedSettingsTab == .meetings)
-        #expect(state.settingsSearchAnchor == "settings.section.Meeting summaries")
+        #expect(state.settingsSearchAnchor == "settings.section.Summaries")
         #expect(state.settingsOpenedFrom == "Chat")
         SettingsSearchIndex.open(.about, appState: state)
         #expect(state.selectedSettingsTab == .about)
@@ -138,7 +139,8 @@ struct SettingsWindowRoutingTests {
         #expect(detail.contains("SettingsPageView(appState: appState, controller: controller)"))
         let page = try SettingsWindowTestSources.source("settings-page.swift")
         #expect(page.contains("private func sectionNavigation("))
-        #expect(page.contains("TranscriberToolbarTabs(tabs: tabs, selection: tabSelection"))
+        #expect(page.contains("TranscriberPopUpButton(itemID: \"settings.sections\""))
+        #expect(page.contains("struct SettingsSectionsList<Header: View>"))
         #expect(page.contains("settings.page.search"))
         #expect(!page.contains("SettingsWindowController"))
         #expect(!page.contains("NSWindow("))
@@ -179,14 +181,18 @@ struct SettingsWindowRoutingTests {
         #expect(SettingsFormMetrics.describedRowHeight == 60)
     }
 
-    // Fails when a found card or the credential notice keeps a fixed inset beside the form's fluid gutter.
-    @Test("The results and the credential notice keep the page gutter")
-    func resultsKeepThePageGutter() throws {
-        for name in ["settings-page.swift", "settings-view.swift"] {
-            let source = try SettingsWindowTestSources.source(name)
-            #expect(!source.contains("rem(SettingsFormMetrics.formHorizontalInset)"), "\(name)")
-            #expect(source.contains("TranscriberFluidLength.pageGutter.points(width: pageWidth)"), "\(name)")
-        }
+    // Fails when the form, a found card or the credential notice starts beside the page title
+    // on the fluid gutter, so the title and the cards stand on two edges.
+    @Test("The form, the results and the credential notice keep the page bar inset")
+    func resultsKeepThePageBarInset() throws {
+        let view = try SettingsWindowTestSources.source("settings-view.swift")
+        #expect(view.contains(".padding(.horizontal, TranscriberTheme.spacing20)"))
+        #expect(!view.contains("TranscriberFluidLength.pageGutter.points(width: pageWidth)"))
+        let page = try SettingsWindowTestSources.source("settings-page.swift")
+        #expect(!page.contains("rem(SettingsFormMetrics.formHorizontalInset)"))
+        // The credential notice and the results column pad by the same inset as the form.
+        let inset = page.components(separatedBy: ".padding(.horizontal, TranscriberTheme.spacing20)").count - 1
+        #expect(inset >= 2, "inset used \(inset) times")
     }
 
     // Fails when a very wide window leaves the side list far from the page it switches, or when
@@ -195,7 +201,7 @@ struct SettingsWindowRoutingTests {
     func wideWindowGroups() {
         let metrics = TranscriberMetrics(factor: 1)
         let group = metrics.rem(SettingsPageMetrics.listPoints) + metrics.hairline
-            + metrics.rem(TranscriberPageGrid.formColumn) + 2 * metrics.rem(TranscriberPageGrid.gutter)
+            + metrics.rem(TranscriberPageGrid.formColumn) + 2 * metrics.spacing20
         #expect(SettingsPageMetrics.groupMargin(pageWidth: 1720, window: 1920, factor: 1) == 0)
         #expect(SettingsPageMetrics.groupMargin(pageWidth: 1721, window: 1921, factor: 1) == 1)
         let far = SettingsPageMetrics.groupMargin(pageWidth: 4920, window: 5120, factor: 1)
@@ -205,8 +211,8 @@ struct SettingsWindowRoutingTests {
         #expect(abs(4920 - 2 * withBar - group - 15) < 1)
     }
 
-    // Fails when grouping the page narrows Models or Shortcuts to the form's width.
-    @Test("Models and Shortcuts keep their wide column once the page is grouped")
+    // Fails when grouping the page narrows Models to the form's width.
+    @Test("Models keeps its wide column once the page is grouped")
     func wideSectionsKeepTheirWidth() {
         func insets(area: CGFloat, room: CGFloat) -> [CGFloat] {
             let insets = SettingsPageMetrics.wideSectionInsets(area: area, room: room, gutter: 24, factor: 1)
@@ -303,16 +309,16 @@ struct SettingsWindowRoutingTests {
         #expect(SettingsSectionEmphasis.rest.weight == .regular)
     }
 
-    // Fails when the open section greys in the header tabs during a search without results,
-    // while it stays white and plated in the side list.
-    @Test("The open section keeps the primary ink in the header tabs during a search")
+    // Fails when the open section stops standing out in the list during a search.
+    @Test("The open section keeps the primary ink in the section list during a search")
     func openSectionKeepsPrimaryInkInTabs() throws {
-        let open = TranscriberToolbarTab(id: "general", title: "General", symbol: "gear", isHit: true)
-        #expect(open.ink(isSelected: false) == TranscriberTheme.textPrimary)
+        #expect(SettingsSectionEmphasis(isOpen: true, searching: true, hasHits: false).ink
+                == TranscriberTheme.textPrimary)
+        #expect(SettingsSectionEmphasis(isOpen: false, searching: true, hasHits: false).ink
+                == TranscriberTheme.textTertiary)
         let page = try SettingsWindowTestSources.source("settings-page.swift")
-        #expect(page.contains("isDimmed: searching && hits[tab] == nil && tab != appState.selectedSettingsTab"))
-        #expect(page.contains("isHit: searching && (hits[tab] != nil || tab == appState.selectedSettingsTab)"))
-        #expect(page.contains("showsSelection: !searching"))
+        #expect(page.contains("isSelected: !searching && emphasis == .open"))
+        #expect(page.contains("if isOpen { self = .open }"))
     }
 
     // Fails when a Jump to section panel is handed more height than is left under its top.
@@ -330,26 +336,31 @@ struct SettingsWindowRoutingTests {
         let findings = PageGridSweep.findings(page: "settings",
                                               breakpoints: [SettingsPageMetrics.listThreshold]) { window, factor in
             let columns = SettingsPageMetrics.columns(window: window, factor: factor)
-            // The form's margin follows the page width, so the sweep holds it to its own limits.
-            #expect(columns.gutter >= 16 * factor - 1 && columns.gutter <= TranscriberPageGrid.gutter * factor + 1)
+            // The form's margin is the page bar inset at every width and zoom.
+            #expect(abs(columns.gutter - TranscriberMetrics(factor: factor).spacing20) < 1)
             return PageGridSweep.Layout(gutter: nil, list: columns.form,
                                         others: columns.list.map { [$0] } ?? [])
         }
         #expect(findings.isEmpty, "\(findings.prefix(5))")
     }
 
-    @Test("The search head shares the cards' margin, 16 on a narrow page, and Models keeps 16")
+    @Test("The search head shares the page bar inset at every width, and Models keeps 16")
     func searchInset() {
         func inset(_ tab: SettingsTab, results: Bool = false, width: CGFloat) -> CGFloat {
             SettingsPageMetrics.searchInset(tab: tab, showsResults: results, pageWidth: width, factor: 1.5)
         }
-        #expect(inset(.general, width: 278 * 1.5) == 24)
-        #expect(inset(.general, width: 620 * 1.5) == 36)
+        #expect(inset(.general, width: 278 * 1.5) == 30)
+        #expect(inset(.general, width: 620 * 1.5) == 30)
+        #expect(inset(.shortcuts, width: 620 * 1.5) == 30)
         #expect(inset(.models, width: 620 * 1.5) == 24)
-        #expect(inset(.models, results: true, width: 620 * 1.5) == 36)
+        #expect(inset(.models, results: true, width: 620 * 1.5) == 30)
         #expect(SettingsPageMetrics.searchPlaceholder(for: .models) == "Search settings and models…")
-        #expect(SettingsPageMetrics.searchPlaceholder(for: .shortcuts) == "Search settings and shortcuts…")
+        #expect(SettingsPageMetrics.searchPlaceholder(for: .shortcuts) == "Search by action or key…")
         #expect(SettingsPageMetrics.searchPlaceholder(for: .general) == "Search settings…")
+        // Fails when the list width shortens the Shortcuts field to its first word alone.
+        #expect(SettingsPageMetrics.searchShortPlaceholder(for: .shortcuts) == "Search settings…")
+        #expect(SettingsPageMetrics.searchShortPlaceholder(for: .models) == nil)
+        #expect(SettingsPageMetrics.searchShortPlaceholder(for: .general) == nil)
     }
 
     // Fails when the field runs over a whole wide window while the column under it stays narrow.
@@ -358,12 +369,11 @@ struct SettingsWindowRoutingTests {
         func width(_ tab: SettingsTab, results: Bool = false) -> CGFloat {
             SettingsPageMetrics.searchColumnWidth(tab: tab, showsResults: results, factor: 1.5)
         }
-        for tab in SettingsTab.allCases where tab != .models && tab != .shortcuts {
+        for tab in SettingsTab.allCases where tab != .models {
             #expect(width(tab) == 784 * 1.5, "\(tab)")
         }
-        // The wide column less the 16 on each side where Models and Shortcuts set their text.
+        // The wide column less the 16 on each side where Models sets its text.
         #expect(width(.models) == 1208 * 1.5)
-        #expect(width(.shortcuts) == 1208 * 1.5)
         // Results stand in the form column on every section.
         #expect(width(.shortcuts, results: true) == 784 * 1.5)
     }
@@ -371,9 +381,23 @@ struct SettingsWindowRoutingTests {
     @Test("The section navigation metrics scale with the zoom from unzoomed points")
     func sectionNavigationMetrics() {
         #expect(SettingsPageMetrics.navigationHeight == rem(64))
-        #expect(SettingsPageMetrics.navigationInset == TranscriberTheme.spacing16)
-        #expect(SettingsPageMetrics.listWidth == rem(208))
+        #expect(SettingsPageMetrics.navigationInset == TranscriberTheme.spacing20)
+        #expect(SettingsPageMetrics.listWidth == rem(180))
         #expect(SettingsPageMetrics.formWidth == rem(784))
+    }
+
+    // Fails when the list shrinks below the longest section name inside its own padding, so a
+    // name cuts in the list. The width is in unzoomed points, so the same showing holds at
+    // every zoom through the rem scaling.
+    @Test("The section list shows every section name in full")
+    func sectionListShowsEveryName() {
+        let font = TranscriberTheme.nativeFont(size: TranscriberListMetrics.titleSize, weight: .medium, scale: 1)
+        let longest = SettingsTab.allCases.map {
+            ($0.title as NSString).size(withAttributes: [.font: font]).width
+        }.max() ?? 0
+        let need = longest + 2 * 12 + 2 * TranscriberListMetrics.rowInset
+        #expect(SettingsPageMetrics.listPoints >= need,
+                "list \(SettingsPageMetrics.listPoints) longest name need \(need)")
     }
 
     @Test("The side list shows from a 1024 point window, the header tabs below it, and zoom moves the threshold")
@@ -491,7 +515,8 @@ struct TranscriberToolbarTabsKeysTests {
     @Test("A key opens the tab it lands on, and VoiceOver reads the tab's place")
     func targets() {
         let tabs = SettingsTab.allCases
-        #expect(TranscriberToolbarTabsKeys.target(.next, from: SettingsTab.experimental, in: tabs) == .models)
+        #expect(TranscriberToolbarTabsKeys.target(.next, from: SettingsTab.experimental, in: tabs) == .about)
+        #expect(TranscriberToolbarTabsKeys.target(.next, from: SettingsTab.dictation, in: tabs) == .models)
         #expect(TranscriberToolbarTabsKeys.target(.previous, from: SettingsTab.general, in: tabs) == .about)
         #expect(TranscriberToolbarTabsKeys.target(.next, from: SettingsTab.general, in: [SettingsTab]()) == nil)
         #expect(TranscriberToolbarTabsKeys.position(of: 5, count: 8) == "Tab 6 of 8")
@@ -573,10 +598,11 @@ struct SettingsActionsPanelTests {
         #expect(!panel.isOpen)
     }
 
-    @Test("Only the control that gets Command-F shows it: the sidebar Search row drops the key on Settings")
+    @Test("Only the control that gets Command-F shows it: the sidebar Search row drops the key on Settings and Chat")
     func findKeyIsShownOnce() {
         #expect(SidebarShortcuts.search(on: .settings) == nil)
-        for tab in DashboardTab.allCases where tab != .settings {
+        #expect(SidebarShortcuts.search(on: .meetingChat) == nil)
+        for tab in DashboardTab.allCases where tab != .settings && tab != .meetingChat {
             #expect(SidebarShortcuts.search(on: tab) == SidebarShortcuts.search, "\(tab)")
         }
     }
@@ -618,7 +644,7 @@ struct SettingsPageRenderedTests {
     }
 
     // Fails when the key does nothing on a section, or opens the chat another way than the button.
-    @Test("The header's Ask and its key open the same chat on every kind of section",
+    @Test("The header's Ask and its key open the Chat page on every kind of section",
           arguments: [SettingsTab.general, .models, .shortcuts], [false, true])
     func askOpensOneChat(tab: SettingsTab, byKey: Bool) async throws {
         let library = makeLibrary(tab)
@@ -626,7 +652,7 @@ struct SettingsPageRenderedTests {
         let suite = "settings-ask-\(UUID())"
         let defaults = try #require(UserDefaults(suiteName: suite))
         let chat = library.controller.installChatWindowForTesting(defaults: defaults)
-        // The chat opens for real, so it is see-through and leaves the screen alone.
+        // Ask opens the page in the main window; the separate window stays closed here.
         chat.presentationWindow?.alphaValue = 0
         chat.model.showsSidebar = false
         defer {
@@ -642,8 +668,9 @@ struct SettingsPageRenderedTests {
             #expect(try #require(askButtons(probe).first).press())
         }
         await probe.settle()
-        #expect(library.controller.isChatWindowShowing)
-        #expect(chat.model.showsSidebar)
+        #expect(library.controller.appState.selectedTab == .meetingChat)
+        #expect(!library.controller.isChatWindowShowing)
+        #expect(!chat.model.showsSidebar)
     }
 
     // Fails when recording a key takes Ask or Find out of the bar, or leaves Ask working.
@@ -730,7 +757,7 @@ struct SettingsPageRenderedTests {
     }
 
     // Fails when the list runs past the window's bottom and cuts a row at a high zoom.
-    @Test("At 150 percent the Jump to section list ends inside the window", arguments: [CGFloat(800), 700])
+    @Test("At 150 percent the Jump to section list ends inside the window", arguments: [CGFloat(800), 460])
     func jumpPanelStaysInTheWindow(height: CGFloat) async throws {
         defer { TranscriberTheme.zoom.set(.percent100) }
         TranscriberTheme.zoom.set(.percent150)
@@ -745,7 +772,172 @@ struct SettingsPageRenderedTests {
         // The margin stays clear under the list, and under its More below line while rows remain.
         let kept = rem(12) + (cut ? rem(TranscriberListMetrics.actionPanelMoreHeight) : 0)
         #expect(list.convert(list.bounds, to: nil).minY >= kept - 1)
-        if height == 700 { #expect(cut) }
+        if height == 460 { #expect(cut) }
+    }
+
+    // Fails when a group heading drops back to the small gray caption or moves off the card edge,
+    // or when a section row grows back to the two line height with its glyph.
+    @Test("Group headings stand on the card edge in the pane title, and section rows are text only")
+    func groupHeadingFrames() async throws {
+        let library = makeLibrary(.meetings)
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let probe = RenderedViewProbe(page(library), width: 1225, height: 800)
+        defer { probe.close() }
+        await probe.settle(20, milliseconds: 25)
+        let heading = try #require(probe.node(label: "Recording"), "no Recording heading")
+        let stop = try #require(probe.node(containing: "Stop recording automatically"), "no stop row")
+        let detail = try #require(probe.node(containing: "Stop when the call ends"), "no stop description")
+        // The heading starts on the card edge, one card inset before the row text under it.
+        let cardEdge = stop.frame.minX - rem(SettingsFormMetrics.cardRowInset)
+        #expect(abs(cardEdge - heading.frame.minX) <= 1, "heading \(heading.frame.minX) card \(cardEdge)")
+        #expect(heading.frame.height > detail.frame.height + 1,
+                "heading \(heading.frame.height) description \(detail.frame.height)")
+        let section = try #require(probe.node(label: "Dictation"), "no Dictation section")
+        #expect(abs(section.frame.height - rem(TranscriberRowHeight.menu.height)) <= 1,
+                "section row \(section.frame.height)")
+    }
+
+    // Fails when a menu row reserves the bounded column again, so its words wrap long before
+    // the menu begins.
+    @Test("A menu row's words use the room up to its card menu")
+    func menuRowTextFrames() async throws {
+        let library = makeLibrary(.meetings)
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let probe = RenderedViewProbe(page(library), width: 1225, height: 800)
+        defer { probe.close() }
+        await probe.settle(20, milliseconds: 25)
+        let format = try #require(probe.node(containing: "WAV is lossless"), "no recording format description")
+        #expect(format.frame.width >= rem(465), "description \(format.frame.width)")
+        let menu = try #require(
+            probe.nodes.first { $0.label == "Countdown before stopping" && $0.value != nil },
+            "no countdown menu")
+        #expect(menu.frame.width >= rem(SettingsLayout.menuMinimumWidth) - 1
+                && menu.frame.width <= rem(SettingsLayout.menuMaximumWidth) + 1,
+                "menu \(menu.frame.width)")
+        #expect(menu.frame.maxX > format.frame.maxX)
+    }
+
+    // Fails when the narrow head takes three different left edges again. The insets are the
+    // one page bar token, so the sharing holds at the double zoom by the same numbers.
+    @Test("In a narrow window the section menu, search field and page title share one edge")
+    func narrowEdgesShareOneEdge() async throws {
+        #expect(SettingsPageMetrics.searchInset(tab: .meetings, showsResults: false, pageWidth: 520, factor: 2)
+                == TranscriberMetrics(factor: 2).spacing20)
+        let library = makeLibrary(.meetings)
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let probe = RenderedViewProbe(page(library, windowWidth: 520), width: 520, height: 700)
+        defer { probe.close() }
+        await probe.settle(20, milliseconds: 25)
+        let menu = try #require(probe.node(label: "Settings sections"), "no section menu")
+        let field = try #require(probe.node(label: "Search settings and shortcuts"), "no search field")
+        let title = try #require(probe.node(label: "Meetings"), "no page title")
+        #expect(abs(menu.frame.minX - title.frame.minX) <= 1,
+                "menu \(menu.frame.minX) title \(title.frame.minX)")
+        #expect(abs(field.frame.minX - title.frame.minX) <= 1,
+                "search \(field.frame.minX) title \(title.frame.minX)")
+    }
+
+    // Fails when a menu or a wrapped description stands on the hairline above or below its row
+    // again. Frames are in screen coordinates with the origin at the bottom, so a row above
+    // another has the larger origin. The gap from one row's last line to the next row's first
+    // line spans the padding, the hairline and the next row's padding.
+    @Test("Card rows keep the spacing step clear of both hairlines at every zoom",
+          arguments: [TranscriberZoomStep.percent100, .percent150, .percent200])
+    func cardRowsClearOfHairlines(step: TranscriberZoomStep) async throws {
+        defer { TranscriberTheme.zoom.set(.percent100) }
+        TranscriberTheme.zoom.set(step)
+        let library = makeLibrary(.meetings)
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let probe = RenderedViewProbe(page(library), width: 1225, height: 1600)
+        defer { probe.close() }
+        await probe.settle(20, milliseconds: 25)
+        func textNode(_ name: String) throws -> RenderedAccessibilityNode {
+            let matches = probe.nodes.filter { ($0.label ?? "").hasPrefix(name) && $0.value == nil }
+            return try #require(matches.min { $0.frame.height < $1.frame.height }, "no \(name) label")
+        }
+        func detailNode(_ words: String) throws -> RenderedAccessibilityNode {
+            let matches = probe.nodes.filter { ($0.label ?? $0.value ?? "").contains(words) }
+            return try #require(matches.min { $0.frame.height < $1.frame.height }, "no \(words)")
+        }
+        func controlNode(_ name: String) throws -> RenderedAccessibilityNode {
+            try #require(probe.nodes.first { $0.label == name && $0.value != nil }, "no \(name) control")
+        }
+        let clear = rem(17) - 1
+        let stopDetail = try detailNode("Stop when the call ends")
+        let countdownLabel = try textNode("Countdown before stopping")
+        let countdownMenu = try controlNode("Countdown before stopping")
+        #expect(stopDetail.frame.minY - countdownLabel.frame.maxY >= clear,
+                "countdown label \(stopDetail.frame.minY - countdownLabel.frame.maxY) at \(step)")
+        #expect(stopDetail.frame.minY - countdownMenu.frame.maxY >= clear,
+                "countdown menu \(stopDetail.frame.minY - countdownMenu.frame.maxY) at \(step)")
+        let countdownDetail = try detailNode("Seconds to count down")
+        let silenceLabel = try textNode("Silence safety net")
+        #expect(countdownDetail.frame.minY - silenceLabel.frame.maxY >= clear,
+                "silence label \(countdownDetail.frame.minY - silenceLabel.frame.maxY) at \(step)")
+        let keepDetail = try detailNode("Save audio on this Mac")
+        let formatLabel = try textNode("Recording format")
+        let formatMenu = try controlNode("Recording format")
+        #expect(keepDetail.frame.minY - formatLabel.frame.maxY >= clear,
+                "format label \(keepDetail.frame.minY - formatLabel.frame.maxY) at \(step)")
+        #expect(keepDetail.frame.minY - formatMenu.frame.maxY >= clear,
+                "format menu \(keepDetail.frame.minY - formatMenu.frame.maxY) at \(step)")
+    }
+
+    // Fails when the first row of a card ends up closer to the card edge than the last row, or
+    // when the card padding shrinks back toward the rows again.
+    @Test("A card keeps one padding above its first row and under its last one")
+    func cardTopAndBottomPadding() async throws {
+        defer { TranscriberTheme.zoom.set(.percent100) }
+        TranscriberTheme.zoom.set(.percent100)
+        let library = makeLibrary(.meetings)
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let probe = RenderedViewProbe(page(library), width: 1225, height: 1200)
+        defer { probe.close() }
+        await probe.settle(20, milliseconds: 25)
+        let heading = try #require(probe.node(label: "Recording"), "no Recording heading")
+        let stopMatches = probe.nodes.filter {
+            ($0.label ?? "").hasPrefix("Stop recording automatically") && $0.value == nil
+        }
+        let stopLabel = try #require(stopMatches.min { $0.frame.height < $1.frame.height }, "no stop label")
+        let before = try #require(probe.node(label: "Before a meeting"), "no Before a meeting heading")
+        let captureMatches = probe.nodes.filter { ($0.label ?? $0.value ?? "").contains("Events with a meeting link") }
+        let captureDetail = try #require(captureMatches.min { $0.frame.height < $1.frame.height },
+                                         "no capture description")
+        let top = heading.frame.minY - rem(SettingsFormMetrics.cardHeadingBottomSpacing) - stopLabel.frame.maxY
+        let bottom = captureDetail.frame.minY - before.frame.maxY - rem(SettingsFormMetrics.cardHeadingTopSpacing)
+        let wanted = rem(SettingsFormMetrics.cardRowsVerticalInset) + TranscriberTheme.spacing8
+        #expect(abs(top - wanted) <= 1, "top \(top) wanted \(wanted)")
+        #expect(abs(bottom - wanted) <= 1, "bottom \(bottom) wanted \(wanted)")
+        #expect(abs(top - bottom) <= 1, "top \(top) bottom \(bottom)")
+    }
+
+    // Fails when the page title leaves the card edge by the fluid gutter again.
+    @Test("The page title, the group heading and the card share one edge at every zoom",
+          arguments: [TranscriberZoomStep.percent100, .percent150, .percent200])
+    func titleSharesCardEdge(step: TranscriberZoomStep) async throws {
+        for width: CGFloat in [1225, 1920] { try await checkTitleEdge(step: step, width: width) }
+    }
+
+    private func checkTitleEdge(step: TranscriberZoomStep, width: CGFloat) async throws {
+        defer { TranscriberTheme.zoom.set(.percent100) }
+        TranscriberTheme.zoom.set(step)
+        let library = makeLibrary(.meetings)
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let probe = RenderedViewProbe(page(library), width: width, height: 1200)
+        defer { probe.close() }
+        await probe.settle(20, milliseconds: 25)
+        let heading = try #require(probe.node(label: "Recording"), "no Recording heading")
+        let stopMatches = probe.nodes.filter {
+            ($0.label ?? "").hasPrefix("Stop recording automatically") && $0.value == nil
+        }
+        let stopLabel = try #require(stopMatches.min { $0.frame.height < $1.frame.height }, "no stop label")
+        let cardEdge = stopLabel.frame.minX - rem(SettingsFormMetrics.cardRowInset)
+        let titles = probe.nodes.filter { $0.label == "Meetings" }
+        let title = try #require(titles.max { $0.frame.minX < $1.frame.minX }, "no page title")
+        #expect(abs(cardEdge - heading.frame.minX) <= 1,
+                "card \(cardEdge) heading \(heading.frame.minX) at \(step), \(width)")
+        #expect(abs(title.frame.minX - heading.frame.minX) <= 1,
+                "title \(title.frame.minX) heading \(heading.frame.minX) at \(step), \(width)")
     }
 
     private func type(_ text: String, in window: NSWindow) throws {
@@ -1346,17 +1538,17 @@ struct SettingsPageRenderedTests {
         #expect(!openSectionIsPlated())
     }
 
-    @Test("The page draws header tabs in a window under the threshold and the side list from it up")
+    @Test("The page draws the section menu in a window under the threshold and the side list from it up")
     func navigationFollowsWindow() async throws {
-        for (width, showsTabs) in [(CGFloat(1023), true), (1024, false)] {
+        for (width, showsMenu) in [(CGFloat(1023), true), (1024, false)] {
             let library = makeLibrary(.general)
             defer { try? FileManager.default.removeItem(at: library.support) }
             let probe = RenderedViewProbe(page(library, windowWidth: width), width: 900, height: 700)
             defer { probe.close() }
             await probe.settle()
             let text = probe.strings.joined(separator: "\n")
-            #expect(text.contains("Tab 1 of 8") == showsTabs, "\(width)")
-            #expect(text.contains("Experimental"), "\(width)")
+            // The closed menu names only the open section. The list names every section.
+            #expect(text.contains("Experimental") == !showsMenu, "\(width)")
             #expect(probe.node(containing: "Search settings and shortcuts") != nil, "\(width)")
         }
     }

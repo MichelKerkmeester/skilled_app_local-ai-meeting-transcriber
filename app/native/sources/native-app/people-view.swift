@@ -43,10 +43,10 @@ enum PeopleEmptyStateLogic {
 }
 
 // MARK: - 2. PEOPLE VIEW
-/// Everyone with a stored voice as a Finder list: the search bar with its scope and sort chips on
-/// top, a table whose headers sort it, the voices nobody named pinned above the people, and the
-/// action bar. Every field shows on its row, the name edits in place, Space plays the voice and
-/// the right arrow folds out the person's meetings. Everything else is in the Command-K panel.
+/// Everyone with a stored voice as a table: the search bar and its scope on top, the voices nobody
+/// named pinned above the people, a panel beside the table for the chosen person, and the action
+/// bar. A click or Return opens the person, a double click renames, Space plays the voice, and
+/// everything else is in the Command-K panel.
 struct PeopleView: View {
     let appState: AppState
     let controller: TranscriberController
@@ -59,12 +59,15 @@ struct PeopleView: View {
     @Environment(\.meetingsListOpenPanel) private var openPanelOnAppear
     @Environment(\.peopleInitialSelection) private var initialSelection
     @Environment(\.peopleInitialEdit) private var initialEdit
-    @Environment(\.peopleInitialExpanded) private var initialExpanded
+    @Environment(\.peopleInitialPanel) private var initialPanel
+    @Environment(\.peopleInitialDetailsEdit) private var initialDetailsEdit
+    @Environment(\.peopleInitialDetailsChangedWord) private var initialDetailsChangedWord
+    @Environment(\.meetingsTodayNow) private var fixedNow
     @Environment(\.peopleInitialHover) private var initialHover
     @Environment(\.peopleInitialFocus) private var initialFocus
     @Environment(\.peopleRenderContent) private var renderContent
     @Environment(\.transcriberPresetSearch) private var presetSearch
-    @State private var model: PeopleViewModel
+    @State var model: PeopleViewModel
     @State private var presentationCatalog = SettingsPresentationCatalog()
     @State private var list = ActivityListModel()
     @State private var search = ""
@@ -79,11 +82,10 @@ struct PeopleView: View {
     @State private var hidesEmailColumn = false
     /// The measured cells of the table, kept between the steps of a window resize.
     @State private var tableWidthMemory = PeopleTableWidthMemory()
-    /// How many meetings each folded person shows, raised by the show-more action.
-    @State private var foldedLimits: [String: Int] = [:]
     @State private var hoveredRow: String?
-    /// The people whose meetings are folded out under their row.
-    @State private var expanded: Set<String> = []
+    /// Who the panel shows and on which tab.
+    @State private var panel = PersonPanelState()
+    @State private var pageWidth: CGFloat = 0
     @State private var player = SpeakerSamplePlayer()
     @State private var sheets = PeopleSheetFlow()
     @State private var undoFailedBatchID: String?
@@ -92,6 +94,19 @@ struct PeopleView: View {
     @State private var sampleToDelete: PersonVoiceSample?
     @State private var mergeChoice: DuplicateMeetingPeople?
     @State private var confirmForgetAll = false
+    /// The Details form of the panel person while it is open, and the words it opened from.
+    @State private var detailsDraft: PersonDetailsDraft?
+    @State private var detailsInitialDraft: PersonDetailsDraft?
+    @State private var detailsDraftPersonID: String?
+    /// The stamp of the draft now open, so a save that ends for an earlier draft cannot
+    /// touch the draft of the person chosen after it.
+    @State private var detailsDraftGeneration = ModelDownloadGenerationState()
+    @State private var detailsSaving = false
+    @State private var detailsFocusField: PersonDetailsField?
+    @State private var detailsFocusToken = 0
+    /// The merge previews of the pair being confirmed, keyed by the person each merge keeps.
+    @State private var mergePreviews: [String: PersonDetailsMergePreview] = [:]
+    @State private var mergePreviewPairID: String?
 
     @MainActor
     init(appState: AppState, controller: TranscriberController, chrome: MeetingsListChrome? = nil) {
@@ -114,7 +129,8 @@ struct PeopleView: View {
         let filtered = PeopleListLogic.sections(people: model.people, unnamed: model.unnamedVoices, query: search, scope: scope)
         let sections = PeopleTable.sections(filtered, sort: sort)
         let order = PeopleListLogic.order(sections)
-        let selection = PeopleListLogic.effectiveSelection(list.selection, order: order)
+        let shown = panel.personID.map(PeopleListLogic.personItemID)
+        let selection = PeopleListLogic.effectiveSelection(list.selection ?? shown, order: order)
         let item = PeopleListLogic.item(selection, in: sections)
         return ListState(sections: sections, order: order, selection: selection, item: item, root: actionSections(item))
     }
@@ -127,6 +143,8 @@ struct PeopleView: View {
         return dialogs(focusBehaviors(listBehaviors(content(state), state: state)))
             .environment(\.transcriberSettingDefinitions, presentationCatalog.definitions(for: controller))
             .task {
+                let fixed = fixedNow
+                model.now = { fixed ?? Date() }
                 if let renderContent {
                     model.show(renderContent)
                     await Task.yield()
@@ -144,19 +162,27 @@ struct PeopleView: View {
                 list.scrollTarget = list.selection
                 searchFocused = false
                 cellFocus = PeopleCell(row: person.personID, column: .name)
+                panel.open(person.personID)
                 if destination.rename { beginRename(person) }
-                else { fold(.person(person), open: true) }
             }
             .task { if renderContent == nil { await model.followNameChanges() } }
-            .task(id: state.selection) { await follow(state.item) }
-            .onChange(of: model.people) { _, people in
-                Task { await model.loadCalibration(margin: appState.config.speakerMatchMargin) }
-                // A rename or a merge can change a folded person's meetings, so open rows read again.
-                let live = Set(people.map(\.personID))
-                expanded = expanded.intersection(live)
-                for personID in expanded {
-                    let limit = foldedLimits[personID] ?? PeopleTable.foldedMeetingLimit
-                    Task { await model.loadFoldedMeetings(personID: personID, limit: limit) }
+            .task(id: panel.personID ?? state.selection) { await follow(state.item) }
+            .task(id: panel.personID) { await model.loadPanel(personID: panel.personID) }
+            .onChange(of: appState.meetingRows) { _, _ in reloadAfterChange() }
+            .onChange(of: model.people) { _, _ in
+                Task {
+                    await model.loadCalibration(margin: appState.config.speakerMatchMargin)
+                    await model.loadPanel(personID: panel.personID)
+                }
+            }
+            .onChange(of: list.selection) { _, selection in followPanel(selection) }
+            .onChange(of: panel.personID) { _, id in
+                if detailsDraftPersonID != id { cancelDetails() }
+            }
+            .onChange(of: model.panel) { _, loaded in
+                if initialDetailsEdit, detailsDraft == nil,
+                   let loaded, loaded.personID == panel.personID {
+                    beginDetailsEdit(nil)
                 }
             }
             .onChange(of: sort) { _, sort in
@@ -184,18 +210,28 @@ struct PeopleView: View {
     }
 
     private func content(_ state: ListState) -> some View {
-        TranscriberListScreen(search: {
+        let person = panelPerson
+        let width = TranscriberFluidLength.sidePanel.points(width: pageWidth)
+        let covers = person != nil
+            && PersonPanelState.coversPage(pageWidth: pageWidth, panelWidth: width, scale: rem(1))
+        return TranscriberListScreen(search: {
             // Nothing is filtered or sorted before a first person exists, and the page is
             // already named by its bar.
             if !isEmptyCollection {
                 searchRow
-                    .onGeometryChange(for: Bool.self) { $0.size.width < rem(DashboardWindowLayout.minimumContentWidth) }
-                        action: { compactLayout = $0 }
-                    .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
             }
         }, content: {
-            tableColumn(state)
+            HStack(spacing: 0) {
+                tableColumn(state, panelOpen: person != nil && !covers)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .accessibilityHidden(covers)
+                if let person, !covers { personPanel(person) }
+            }
         })
+        .overlay {
+            if let person, covers { personPanel(person, width: pageWidth) }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
         // A long list puts the end of the page out of sight, so an error stays pinned in view.
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let message = pinnedErrorMessage {
@@ -204,6 +240,110 @@ struct PeopleView: View {
                     .padding(.vertical, TranscriberTheme.spacing8)
                     .background(TranscriberTheme.backgroundBase)
             }
+        }
+    }
+
+    // MARK: - 2b. PANEL
+
+    private var panelPerson: PersonWithVoice? {
+        guard let id = panel.personID else { return nil }
+        return model.people.first { $0.personID == id }
+    }
+
+    /// True while the Details form of the person in the panel stands open.
+    private var isDetailsEditing: Bool {
+        detailsDraft != nil && panel.personID != nil && detailsDraftPersonID == panel.personID
+    }
+
+    /// True when a word differs from the stored words, no reason blocks the save and no save
+    /// is in flight, so the bar Save and the foot Save stand ready together.
+    private var detailsSaveReady: Bool {
+        guard isDetailsEditing, let draft = detailsDraft, let initial = detailsInitialDraft else { return false }
+        return !draft.hasSameWords(as: initial) && draft.errors.isEmpty && !detailsSaving
+    }
+
+    private func personPanel(_ person: PersonWithVoice, width: CGFloat? = nil) -> some View {
+        let data = model.panel?.personID == person.personID ? model.panel : nil
+        let loaded = model.selectedPersonID == person.personID && model.hasLoadedSamples
+        return PersonPanelView(
+            person: person,
+            data: data,
+            failed: model.panelFailed,
+            tab: $panel.tab,
+            samples: loaded ? model.samples : [],
+            samplesLoaded: loaded,
+            playingSampleID: player.playingSampleID,
+            now: fixedNow ?? Date(),
+            width: width,
+            detailsEditing: isDetailsEditing,
+            detailsSaveReady: detailsSaveReady,
+            detailsDraft: detailsDraft,
+            detailsFocusField: detailsFocusField,
+            detailsFocusToken: detailsFocusToken,
+            onBeginDetailsEdit: { beginDetailsEdit($0) },
+            onAddDetailsField: { beginDetailsAddField() },
+            onDetailsDraftChange: { detailsDraft = $0 },
+            onSaveDetails: { saveDetails() },
+            onCancelDetails: { cancelDetails() },
+            onSaveNote: { note in saveNote(note, personID: person.personID) },
+            onClose: { closePanel() },
+            onEdit: { beginRename(person) },
+            onRetry: { Task { await model.loadPanel(personID: person.personID) } },
+            onTick: { tick($0) },
+            onOpenMeeting: { controller.showMeetingDocument(id: $0) },
+            onLoadMore: { Task { await model.loadMoreTimeline() } },
+            onPlay: { play($0, personID: person.personID) },
+            onDelete: { sampleToDelete = $0 },
+            onForget: { forgetTarget = person })
+            .environment(\.transcriberPageWidth, pageWidth)
+    }
+
+    private func closePanel() {
+        panel.close()
+        if cellFocus == nil { searchFocused = true }
+    }
+
+    /// An open panel goes with the selection, and closes on a voice nobody named. The id comes
+    /// from the item name alone, so a selection made before the first read lands keeps its panel.
+    private func followPanel(_ selection: String?) {
+        guard let selection else { return }
+        if selection.hasPrefix("person:") {
+            panel.follow(personID: String(selection.dropFirst("person:".count)))
+        } else {
+            panel.follow(personID: nil)
+        }
+    }
+
+    /// A meeting changed, so the counts and the panel read again.
+    private func reloadAfterChange() {
+        guard renderContent == nil, model.hasLoaded else { return }
+        Task {
+            await model.reload()
+            await model.loadPanel(personID: panel.personID)
+        }
+    }
+
+    private func tick(_ task: PersonTask) {
+        if !PersonPanelLogic.write(task, controller: controller) {
+            list.showToast("The task could not be ticked")
+        }
+        Task { await model.loadPanel(personID: panel.personID) }
+    }
+
+    /// Command-J and the bar's Ask: about the person in the panel, else about every meeting.
+    private func ask() {
+        list.panel.close()
+        if let person = panelPerson { ask(about: person) } else { controller.showMeetingChatWindow() }
+    }
+
+    private func ask(about person: PersonWithVoice) {
+        list.panel.close()
+        Task {
+            guard let ids = await model.meetingIDs(personID: person.personID), !ids.isEmpty else {
+                list.showToast("No meetings to ask about")
+                return
+            }
+            controller.showMeetingChat(limitedTo: ids)
         }
     }
 
@@ -224,9 +364,13 @@ struct PeopleView: View {
                     )
                 }
             }
-            .transcriberKeyMonitor(isActive: sheets.presented == nil, editorShortcuts: [PeopleShortcuts.ask, TranscriberEditSession.saveShortcut],
-                              fieldTakesSpace: bareKeys, takesSideArrows: bareKeys) { command, focus in
-                if case .shortcut(let shortcut) = command, shortcut == PeopleShortcuts.ask { list.panel.close(); controller.showMeetingChatWindow(); return true }
+            .transcriberKeyMonitor(isActive: sheets.presented == nil, editorShortcuts: [PeopleShortcuts.ask, TranscriberEditSession.saveShortcut, PeopleShortcuts.detailsSave],
+                              fieldTakesSpace: bareKeys) { command, focus in
+                if case .shortcut(let shortcut) = command, shortcut == PeopleShortcuts.ask { ask(); return true }
+                if case .shortcut(let shortcut) = command, shortcut == PeopleShortcuts.detailsSave, isDetailsEditing {
+                    saveDetails()
+                    return true
+                }
                 // Return on a sample row plays it and leaves the page open, as a click does.
                 if case .activate = command, list.panel.isOpen {
                     let current = list.panel.selectedID(root: state.root)
@@ -237,11 +381,23 @@ struct PeopleView: View {
                     }
                 }
                 if case .shortcut(let shortcut) = command, shortcut == TranscriberEditSession.saveShortcut {
+                    if isDetailsEditing {
+                        saveDetails()
+                        return true
+                    }
                     guard activeCell != nil else { return false }
                     commitCell()
                     return true
                 }
                 if !list.panel.isOpen && !chrome.chatPanelOpen && !TranscriberContextMenuCoordinator.isAnyOpen {
+                    // Escape in the Details form cancels it, unless a menu over the form takes
+                    // the key first and closes itself.
+                    if case .escape = command, isDetailsEditing {
+                        guard !TranscriberMenuPanelHost.shared.isOpen,
+                              !TranscriberDatePanelHost.shared.isOpen else { return false }
+                        cancelDetails()
+                        return true
+                    }
                     // A refused value stays open after the keyboard left it, and Escape still drops it.
                     if case .escape = command, cellFocus == nil, flow.edit != nil {
                         cancelCell()
@@ -249,12 +405,12 @@ struct PeopleView: View {
                     }
                     let outcome = PeopleTable.outcome(for: command, cellFocused: cellFocus != nil,
                                                       selected: Self.selectedRow(state.item), hasQuery: !search.isEmpty,
-                                                      hasRows: !state.order.isEmpty)
+                                                      hasRows: !state.order.isEmpty, panelOpen: panel.isOpen)
                     switch outcome {
                     case .commitCell: commitCell(); return true
                     case .escapeCell: escapeCell(); return true
                     case .play: play(state.item); return true
-                    case .fold(let open): fold(state.item, open: open); return true
+                    case .closeCard: closePanel(); return true
                     case .ignore where cellFocus != nil: return false
                     default: break
                     }
@@ -264,6 +420,8 @@ struct PeopleView: View {
             }
             .onChange(of: player.playingSampleID) { _, _ in redrawSamplePage(root: state.root) }
             .onChange(of: state.order) { previous, current in
+                // A person who left the list takes the panel with them.
+                if let id = panel.personID, !model.people.contains(where: { $0.personID == id }) { panel.close() }
                 // A refresh keeps the chosen row and never chooses one.
                 list.selection = list.selection.flatMap {
                     TranscriberListSelection.reconciled($0, previousOrder: previous, newOrder: current)
@@ -273,7 +431,9 @@ struct PeopleView: View {
                 chrome.bar = content
             }
             .onChange(of: chrome.primaryRequest) { _, _ in
-                if activeCell != nil {
+                if isDetailsEditing {
+                    saveDetails()
+                } else if activeCell != nil {
                     commitCell()
                 } else if isEmptyCollection {
                     if canStartMeeting { startMeeting() }
@@ -281,13 +441,15 @@ struct PeopleView: View {
                     runPrimary(state.item)
                 }
             }
-            .onChange(of: chrome.hintRequest) { _, _ in play(state.item) }
-            .onChange(of: chrome.secondaryRequest) { _, _ in
-                if case .person(let person) = state.item { beginEditEmail(person) }
+            .onChange(of: chrome.askRequest) { _, _ in ask() }
+            .onChange(of: chrome.cancelRequest) { _, _ in
+                if isDetailsEditing { cancelDetails() } else { cancelCell() }
             }
-            .onChange(of: chrome.cancelRequest) { _, _ in cancelCell() }
             .onChange(of: chrome.showErrorRequest) { _, _ in
-                if let refusal = flow.refusal { cellFocus = refusal.edit.cell }
+                if isDetailsEditing, let draft = detailsDraft, let field = draft.firstErrorField {
+                    detailsFocusField = field
+                    detailsFocusToken += 1
+                } else if let refusal = flow.refusal { cellFocus = refusal.edit.cell }
             }
             .onChange(of: chrome.actionsRequest) { _, _ in list.togglePanel(chrome: chrome) }
             .onChange(of: cellFocus) { previous, current in focusMoved(from: previous, to: current) }
@@ -323,13 +485,14 @@ struct PeopleView: View {
             }
     }
 
-    /// The fold and the edit a screenshot of the page opens with, so the reference renders show
+    /// The panel and the edit a screenshot of the page opens with, so the reference renders show
     /// both without a key press. The app itself opens with neither.
     private func applyInitialState() {
         hoveredRow = initialHover
-        if let initialExpanded {
-            expanded = [initialExpanded]
-            Task { await model.loadFoldedMeetings(personID: initialExpanded) }
+        if let initialPanel, let initialSelection,
+           let id = initialSelection.split(separator: ":", maxSplits: 1).last.map(String.init) {
+            panel.open(id)
+            panel.tab = initialPanel
         }
         if let initialEdit {
             flow = .rendered(TranscriberInlineEdit(cell: PeopleCell(row: initialEdit.personID, column: initialEdit.column),
@@ -341,7 +504,8 @@ struct PeopleView: View {
     /// The Actions panel follows the table: a person's samples, meetings and merge candidates load
     /// when the person is selected.
     private func follow(_ item: PeopleListItem?) async {
-        let personID: String? = if case .person(let person) = item { person.personID } else { nil }
+        let selected: String? = if case .person(let person) = item { person.personID } else { nil }
+        let personID = panel.personID ?? selected
         guard personID != model.selectedPersonID else { return }
         await model.select(personID: personID)
     }
@@ -356,28 +520,6 @@ struct PeopleView: View {
 
     // MARK: - 3. TABLE
 
-    @State private var compactLayout = false
-    @State private var searchRowWidth: CGFloat = 0
-    @State private var searchAccessoryWidth: CGFloat = 0
-
-    /// The full placeholder where the search row has room for it, the one whole word where that
-    /// still fits, and no placeholder at all below that, keeping the search glyph in every form.
-    private var searchPlaceholder: String {
-        let full = "Search people or emails…"
-        guard compactLayout else { return full }
-        let short = "Search"
-        let shortWidth = TranscriberTableMeasurement.textWidth(short, size: TranscriberTextFont.body.size)
-        let available = searchRowWidth - searchAccessoryWidth
-            - 2 * TranscriberTheme.spacing16 - TranscriberTheme.spacing10 - PeopleViewMetrics.searchGlyphRoom
-        return available >= shortWidth ? short : ""
-    }
-
-    /// Under this row width the two chips would squeeze the field out, so one icon chip holds the
-    /// choices of both.
-    private var foldsSearchChips: Bool {
-        searchRowWidth > 0 && searchRowWidth < rem(PeopleViewMetrics.searchChipsMinimumWidth)
-    }
-
     private var scopeSections: [TranscriberActionSection] {
         [TranscriberActionSection(id: "people-scope", actions: PeopleScope.allCases.map { option in
             TranscriberAction(id: "people-scope-\(option.rawValue)", title: option.label, symbol: "person.2",
@@ -385,43 +527,24 @@ struct PeopleView: View {
         }, kind: .radio)]
     }
 
-    private var sortChip: TranscriberTableSortChip<PeopleSortKey> {
-        TranscriberTableSortChip(columns: PeopleTable.columns, activeKey: sort.key,
-                            ascending: sort.ascending, compact: compactLayout) { key, ascending in
-            sort = PeopleSort(key: key, ascending: ascending)
-        }
-    }
-
     private var searchRow: some View {
-        TranscriberSearchBar(searchPlaceholder, text: $search, isFocused: $searchFocused,
-                        accessibilityLabel: "Search people", accessibilityIdentifier: "people.search") {
-            HStack(spacing: TranscriberTheme.spacing6) {
-                if foldsSearchChips {
-                    TranscriberMenuTrigger(itemID: "people.scope", title: "People scope and sort, \(scope.label)",
-                                      sections: scopeSections + sortChip.sections, keepsSectionTitles: true,
-                                      help: "Choose who shows and how they sort", variant: .list) {
-                        TranscriberIcon(.funnelSimple, size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                            .transcriberScopeChip()
-                    }
-                } else {
-                    TranscriberMenuTrigger(itemID: "people.scope", title: "People scope",
-                                      sections: scopeSections, keepsSectionTitles: true,
-                                      help: "Show everyone, named voices or unnamed voices", variant: .list) {
-                        TranscriberScopeChipLabel(title: scope.label)
-                            .transcriberScopeChip()
-                    }
-                    sortChip
-                }
+        TranscriberPageBar(search: {
+            TranscriberSearchField("Search people or emails…", text: $search, isFocused: $searchFocused,
+                                   accessibilityLabel: "Search people", accessibilityIdentifier: "people.search",
+                                   chrome: .search, shortPlaceholder: "Search")
+                .transcriberPictureState(initialFocus == nil ? nil : .focused)
+        }, controls: {
+            TranscriberMenuTrigger(itemID: "people.scope", title: "People scope",
+                              sections: scopeSections, keepsSectionTitles: true,
+                              help: "Show everyone, named voices or unnamed voices", variant: .list) {
+                TranscriberScopeChipLabel(title: scope.label)
+                    .transcriberScopeChip()
             }
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { searchAccessoryWidth = $0 }
-            .transcriberPictureState(initialFocus == nil ? nil : .focused)
-        }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { searchRowWidth = $0 }
+        })
     }
 
     @ViewBuilder
-    private func tableColumn(_ state: ListState) -> some View {
+    private func tableColumn(_ state: ListState, panelOpen: Bool) -> some View {
         // A read that failed has no people to show, so the page says so and offers the read again
         // instead of an empty state that would read as a real answer.
         if !model.hasLoaded && model.loadFailed {
@@ -442,8 +565,20 @@ struct PeopleView: View {
             nothingFound
                 .transcriberEmptyPlacement()
         } else {
-            table(state)
+            table(state, panelOpen: panelOpen)
         }
+    }
+
+    /// What the contact bars mean, pinned under the table while the bars show.
+    private var footnote: some View {
+        Text(PeopleTable.contactFootnote(total: model.recentTotal))
+            .font(TranscriberTheme.metadata())
+            .foregroundStyle(TranscriberTheme.textTertiary)
+            .lineLimit(2)
+            .padding(.horizontal, TranscriberTheme.spacing20)
+            .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.sidebar.height), alignment: .leading)
+            .transcriberPageColumn()
+            .padding(.bottom, TranscriberTheme.spacing20)
     }
 
     /// A search or a scope that leaves no row, with the one button that brings everyone back.
@@ -460,20 +595,23 @@ struct PeopleView: View {
         .padding(.horizontal, TranscriberTheme.spacing24)
     }
 
-    private func table(_ state: ListState) -> some View {
+    private func table(_ state: ListState, panelOpen: Bool) -> some View {
         GeometryReader { proxy in
             let rows = state.sections.flatMap(\.items)
-            let margins = PeopleViewMetrics.panelMargins
             let editingEmail: (personID: String, text: String)? = flow.edit.flatMap { edit in
                 guard edit.cell.column == .email else { return nil }
                 return (edit.cell.row, edit.text)
             }
+            // The columns stand between the page insets, inside the outer padding and the row
+            // chrome inset, so the headings, the rows and their lines share both edges.
+            let tableWidth = max(min(proxy.size.width, TranscriberTheme.pageWideMaxWidth)
+                                 - 2 * TranscriberTheme.spacing20, 0)
             let layout = tableWidthMemory.layout(
                 for: rows,
-                tableWidth: min(TranscriberInlineTableLayout.rowWidth(scrollWidth: proxy.size.width, margins: margins),
-                                TranscriberTheme.pageWideMaxWidth - margins),
+                tableWidth: tableWidth,
                 scale: rem(1),
-                editingEmail: editingEmail)
+                editingEmail: editingEmail,
+                panelOpen: panelOpen)
             let unnamedCount = state.sections.first { $0.id == "unnamed" }?.items.count ?? 0
             let showsGroupHint = PeopleTable.groupHintFits(
                 note: "Play a sample to identify the speaker", title: "Needs a name",
@@ -481,15 +619,20 @@ struct PeopleView: View {
             VStack(spacing: 0) {
                 // The headings stand above the scroll view, so they never leave and no row shows
                 // through them or stops behind them.
-                TranscriberTableHeader(layout: layout, activeKey: sort.key, ascending: sort.ascending) { key in
+                TranscriberTableHeader(layout: layout, spacing: TranscriberTheme.spacing16,
+                                  hairlineInset: rem(TranscriberInlineTableMetrics.horizontalInset),
+                                  activeKey: sort.key, ascending: sort.ascending) { key in
                     guard let column = PeopleTable.columns.first(where: { $0.key == key }) else { return }
                     let next = TranscriberInlineTableLayout.headerClick(column, activeKey: sort.key, ascending: sort.ascending)
                     sort = PeopleSort(key: next.key, ascending: next.ascending)
                 }
-                .padding(.horizontal, TranscriberTheme.spacing6)
+                .padding(.horizontal, TranscriberTheme.spacing12)
                 .padding(.top, TranscriberTheme.spacing4)
                 .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
                 tableRows(state, layout: layout, showsGroupHint: showsGroupHint)
+                if PeopleTable.showsBarFootnote(layout) {
+                    footnote
+                }
             }
             .onChange(of: layout.shows(.email), initial: true) { _, shows in hidesEmailColumn = !shows }
         }
@@ -504,16 +647,12 @@ struct PeopleView: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(state.sections) { section in
                         TranscriberTableGroupHeader(title: PeopleTable.groupTitle(section), count: section.items.count,
-                                               needsAction: section.id == "unnamed",
                                                note: section.id == "unnamed" && showsGroupHint
                                                 ? "Play a sample to identify the speaker" : nil,
-                                               isFirst: section.id == state.sections.first?.id)
+                                               style: .plain)
                         ForEach(section.items) { item in
-                            tableRow(item, selected: chosen == item.id, layout: layout)
+                            tableRow(item, selected: chosen == item.id || isShown(item), layout: layout)
                                 .id(item.id)
-                            if case .person(let person) = item, expanded.contains(person.personID) {
-                                foldedMeetings(person, layout: layout)
-                            }
                         }
                         if section.id == "unnamed" && model.unnamedTruncated {
                             Text("Showing the \(PeopleViewModel.unnamedVoiceLimit) most recent unnamed voices.")
@@ -524,10 +663,11 @@ struct PeopleView: View {
                         }
                     }
                 }
-                .padding(.horizontal, TranscriberTheme.spacing6)
+                .padding(.horizontal, TranscriberTheme.spacing12)
                 .padding(.bottom, TranscriberTheme.spacing12)
                 .transcriberPageColumn()
             }
+            .contentMargins(.horizontal, 0, for: .scrollContent)
             .onChange(of: list.scrollTarget) { _, target in
                 guard let target else { return }
                 scroller.scrollTo(target)
@@ -550,8 +690,9 @@ struct PeopleView: View {
                     layout: layout,
                     isSelected: selected,
                     isHovered: hoveredRow == item.id,
-                    isExpanded: expanded.contains(person.personID),
                     isPlaying: isPlaying(item),
+                    recentTotal: model.recentTotal,
+                    now: fixedNow ?? Date(),
                     focus: $cellFocus,
                     isEditing: flow.edit?.cell == PeopleCell(row: person.personID, column: .name),
                     name: cellText(of: person, column: .name),
@@ -564,9 +705,9 @@ struct PeopleView: View {
                     isKeyboardFocused: initialFocus == item.id,
                     onHover: { hovering in hover(item.id, hovering) },
                     onClick: { click(item.id) },
-                    onToggleFold: { toggleFold(person) },
+                    onRename: { beginRename(person) },
+                    onEditEmail: { beginEditEmail(person) },
                     onPlay: { list.selection = item.id; play(item) },
-                    onLockedName: { list.selection = item.id; contactNameTarget = person },
                     onSubmit: commitCell,
                     onTab: { moveFocus(from: $0, backwards: $1) }
                 )
@@ -577,6 +718,7 @@ struct PeopleView: View {
                     isSelected: selected,
                     isHovered: hoveredRow == item.id,
                     isPlaying: isPlaying(item),
+                    now: fixedNow ?? Date(),
                     isKeyboardFocused: initialFocus == item.id,
                     onHover: { hovering in hover(item.id, hovering) },
                     onClick: { click(item.id) },
@@ -595,67 +737,24 @@ struct PeopleView: View {
         )
     }
 
-    /// The meetings folded out under a person: each date at the person's Last met x in the same
-    /// type, a quiet guide under the disclosure tying the lines to their person, and a show-more
-    /// action that folds out the next meetings in place.
-    @ViewBuilder
-    private func foldedMeetings(_ person: PersonWithVoice, layout: TranscriberTableColumnLayout<PeopleSortKey>) -> some View {
-        // The Last met column is measured from the people rows, so a folded date takes its own
-        // width from the column's start rather than truncating in a column sized for other dates.
-        let dateLeading = PeopleTable.foldedMeetingDateLeading(layout: layout)
-        let guide = TranscriberTableDisclosure.width / 2
-        if let meetings = model.foldedMeetings[person.personID] {
-            let limit = foldedLimits[person.personID] ?? PeopleTable.foldedMeetingLimit
-            let folded = PeopleTable.foldedMeetings(meetings, total: person.meetingCount, limit: limit)
-            if folded.shown.isEmpty {
-                TranscriberTableChildRow(title: "No meetings yet", indent: PeopleTableRow.childIndent, guideOffset: guide) {}
-                    .disabled(true)
-            }
-            ForEach(folded.shown) { meeting in
-                TranscriberTableChildRow(title: meeting.title,
-                                    detail: meeting.date.map { PeopleTable.lastMetLabel($0) },
-                                    hint: "Open",
-                                    indent: PeopleTableRow.childIndent,
-                                    detailLeading: dateLeading,
-                                    detailStyle: .value,
-                                    guideOffset: guide) {
-                    controller.showMeetingDocument(id: meeting.id)
-                }
-            }
-            if folded.more > 0 {
-                // The button names the next step and the tooltip names how many remain, so the
-                // date column under it stays empty instead of repeating the count.
-                TranscriberTableChildRow(title: PeopleTable.showMoreLabel(remaining: folded.more),
-                                    indent: PeopleTableRow.childIndent,
-                                    detailLeading: dateLeading,
-                                    guideOffset: guide,
-                                    style: .showMore) {
-                    showMoreMeetings(person, current: limit)
-                }
-                .help("\(PeopleTable.moreMeetingsLabel(folded.more)) of \(person.displayName)")
-            }
-        } else {
-            PeopleLoadingSpinner(label: "Loading meetings")
-                .padding(.leading, PeopleTableRow.childIndent + TranscriberTheme.spacing16)
-                .frame(maxWidth: .infinity, minHeight: rem(TranscriberInlineTableMetrics.rowHeight), alignment: .leading)
-        }
-    }
-
-    /// Folds out the next meetings of a person in place, reading them from the store.
-    private func showMoreMeetings(_ person: PersonWithVoice, current: Int) {
-        let next = PeopleTable.nextFoldedLimit(current: current)
-        foldedLimits[person.personID] = next
-        Task { await model.loadFoldedMeetings(personID: person.personID, limit: next) }
+    private func isShown(_ item: PeopleListItem) -> Bool {
+        guard case .person(let person) = item else { return false }
+        return panel.personID == person.personID
     }
 
     private func hover(_ id: String, _ hovering: Bool) {
         if hovering { hoveredRow = id } else if hoveredRow == id { hoveredRow = nil }
     }
 
-    /// A click selects the row. A click on another row's plain parts leaves the name being
-    /// edited, which then saves as leaving any cell does.
+    /// A click selects the row and opens its person. A click on another row's plain parts leaves
+    /// the name being edited, which then saves as leaving any cell does.
     private func click(_ id: String) {
         list.selection = id
+        if let person = model.people.first(where: { PeopleListLogic.personItemID($0.personID) == id }) {
+            panel.open(person.personID)
+        } else {
+            panel.close()
+        }
         DispatchQueue.main.async {
             if let current = cellFocus, PeopleListLogic.personItemID(current.row) != id {
                 cellFocus = nil
@@ -691,39 +790,39 @@ struct PeopleView: View {
         )
     }
 
-    /// Edit email, from the Actions panel or a right click: the email takes the caret, the same
-    /// way Return puts it in the name.
+    /// Edit email, from a double click, the Actions panel or a right click: the email takes the
+    /// caret.
     private func beginEditEmail(_ person: PersonWithVoice) {
-        let cell = PeopleCell(row: person.personID, column: .email)
-        list.panel.close()
-        list.selection = PeopleListLogic.personItemID(person.personID)
-        list.scrollTarget = list.selection
-        guard openHiddenEmail(person) else { return }
-        DispatchQueue.main.async { cellFocus = cell }
+        begin(.email, of: person)
     }
 
-    /// Without an Email column the field only stands in the row while its edit is open, so the
-    /// edit opens first. False while another cell holds an address that cannot be saved.
-    private func openHiddenEmail(_ person: PersonWithVoice) -> Bool {
-        let cell = PeopleCell(row: person.personID, column: .email)
-        guard hidesEmailColumn, flow.edit?.cell != cell else { return true }
+    /// Opens the field of one cell and hands it the keyboard. The row draws words until then, so
+    /// the edit opens first. False while another cell holds a value that cannot be saved.
+    @discardableResult
+    private func openCell(_ cell: PeopleCell, of person: PersonWithVoice) -> Bool {
+        guard flow.edit?.cell != cell else { return true }
         if case .refused = submitEdit() { return false }
-        flow.begin(cell, original: storedText(of: person, column: .email))
+        flow.begin(cell, original: storedText(of: person, column: cell.column))
         return true
     }
 
-    /// Return or Command-R: the name takes the caret, as Finder renames on Return. A name
-    /// Contacts owns shows where to change it instead.
+    private func begin(_ column: PeopleSortKey, of person: PersonWithVoice) {
+        let cell = PeopleCell(row: person.personID, column: column)
+        list.panel.close()
+        list.selection = PeopleListLogic.personItemID(person.personID)
+        list.scrollTarget = list.selection
+        guard openCell(cell, of: person) else { return }
+        DispatchQueue.main.async { cellFocus = cell }
+    }
+
+    /// A double click, Command-R or Edit: the name takes the caret. A name Contacts owns shows
+    /// where to change it instead.
     private func beginRename(_ person: PersonWithVoice) {
         if person.namedByContacts {
             contactNameTarget = person
             return
         }
-        let cell = PeopleCell(row: person.personID, column: .name)
-        list.panel.close()
-        list.selection = PeopleListLogic.personItemID(person.personID)
-        list.scrollTarget = list.selection
-        DispatchQueue.main.async { cellFocus = cell }
+        begin(.name, of: person)
     }
 
     /// Runs whenever the keyboard moves between names, or out of the table: the value it left saves
@@ -830,17 +929,159 @@ struct PeopleView: View {
                 continue
             }
             list.scrollTarget = PeopleListLogic.personItemID(next.row)
-            if next.column == .email, hidesEmailColumn, let person = people.first(where: { $0.personID == next.row }) {
-                if openHiddenEmail(person) { DispatchQueue.main.async { cellFocus = next } }
-            } else {
-                cellFocus = next
+            if let person = people.first(where: { $0.personID == next.row }), openCell(next, of: person) {
+                DispatchQueue.main.async { cellFocus = next }
             }
             return true
         }
         return false
     }
 
-    // MARK: - 5. PLAYBACK AND FOLDING
+    /// Choosing a merge candidate reads what each choice would keep of their typed details,
+    /// before the confirmation names what is not carried over.
+    func chooseMerge(_ pair: DuplicateMeetingPeople) {
+        mergeChoice = pair
+        mergePreviewPairID = pair.id
+        mergePreviews = [:]
+        guard let first = pair.first.personID, let second = pair.second.personID else { return }
+        Task {
+            let firstPreview = await model.detailsMergePreview(targetID: first, sourceID: second)
+            let secondPreview = await model.detailsMergePreview(targetID: second, sourceID: first)
+            guard mergePreviewPairID == pair.id else { return }
+            var loaded: [String: PersonDetailsMergePreview] = [:]
+            if let firstPreview { loaded[first] = firstPreview }
+            if let secondPreview { loaded[second] = secondPreview }
+            mergePreviews = loaded
+        }
+    }
+
+    /// The words of the merge confirmation, with the typed details each choice leaves behind.
+    static func mergeMessage(pair: DuplicateMeetingPeople,
+                             previews: [String: PersonDetailsMergePreview]) -> String {
+        var message = pair.evidence.hasPrefix("contact:")
+            ? "Both come from the same contact. Their meetings, voices and email addresses are combined, and you can undo the merge from People in Meetings."
+            : "Both use \(pair.evidence). Their meetings, voices and email addresses are combined, and you can undo the merge from People in Meetings."
+        for kept in [pair.first, pair.second] {
+            guard let keptID = kept.personID, let preview = previews[keptID] else { continue }
+            let lines = PersonDetailsLogic.mergeDetailLines(keptName: kept.displayName, preview: preview)
+            if !lines.isEmpty {
+                message += "\n\n" + lines.joined(separator: "\n")
+            }
+        }
+        return message
+    }
+
+    // MARK: - 5. DETAILS EDITING
+
+    /// Opens the Details form of the panel person from its stored words, and hands `field`
+    /// the keyboard. A form already open for this person keeps its words.
+    func beginDetailsEdit(_ field: PersonDetailsField?) {
+        guard let person = panelPerson,
+              let data = model.panel, data.personID == person.personID else { return }
+        if detailsDraftPersonID != person.personID {
+            let stored = PersonDetailsDraft(details: data.details)
+            var draft = stored
+            if initialDetailsChangedWord, !draft.languages.contains("German") {
+                draft.languages.append("German")
+            }
+            detailsDraft = draft
+            detailsInitialDraft = stored
+            detailsDraftPersonID = person.personID
+            _ = detailsDraftGeneration.begin()
+            detailsSaving = false
+        }
+        panel.tab = .details
+        detailsFocusField = field
+        detailsFocusToken += 1
+    }
+
+    /// Add field in read mode: the form opens with one empty own field added.
+    func beginDetailsAddField() {
+        beginDetailsEdit(nil)
+        guard var draft = detailsDraft else { return }
+        let custom = PersonDetailsDraft.Custom()
+        draft.customFields.append(custom)
+        detailsDraft = draft
+        detailsFocusField = .custom(custom.id)
+        detailsFocusToken += 1
+    }
+
+    /// Save and Command-Return: every typed field in one write, or the reasons under the
+    /// fields that refuse it and the form stays open.
+    func saveDetails() {
+        guard isDetailsEditing, let draft = detailsDraft, let personID = detailsDraftPersonID else { return }
+        switch draft.outcome(today: fixedNow ?? Date()) {
+        case .refused(let failures):
+            detailsDraft?.errors = failures
+            if let first = draft.firstErrorField, failures[first.errorKey] != nil {
+                AccessibilityNotification.Announcement(failures[first.errorKey] ?? "").post()
+            }
+        case .saved(let details):
+            detailsSaving = true
+            let token = detailsDraftGeneration.current ?? detailsDraftGeneration.begin()
+            let savedPersonID = personID
+            let savedPersonName = panelPerson?.personID == personID ? panelPerson?.displayName : nil
+            Task {
+                // The result lands only while this draft still stands, so a save that
+                // ends after another person was chosen leaves that draft untouched.
+                var failureText: String?
+                let landed = await CurrentStepGate.run(
+                    stillCurrent: {
+                        detailsDraftGeneration.current == token
+                            && detailsDraftPersonID == savedPersonID
+                    },
+                    step: {
+                        let failure = await model.saveDetails(personID: savedPersonID, details: details)
+                        failureText = failure
+                        return failure
+                    },
+                    onResult: { failure in
+                        if let failure {
+                            if var draft = detailsDraft {
+                                draft.errors[PersonDetailsField.save.errorKey] = failure
+                                detailsDraft = draft
+                            }
+                            AccessibilityNotification.Announcement(failure).post()
+                        } else {
+                            cancelDetails()
+                            list.showToast("Details saved")
+                        }
+                    })
+                guard !landed else {
+                    detailsSaving = false
+                    return
+                }
+                // The form of that person is gone, so a failure is said here or never.
+                if let failureText {
+                    let text = "Details of \(savedPersonName ?? "the person before") were not saved. \(failureText)"
+                    list.showToast(text)
+                    AccessibilityNotification.Announcement(text).post()
+                }
+            }
+        }
+    }
+
+    /// Cancel and Escape: the stored words come back by dropping the draft.
+    func cancelDetails() {
+        detailsDraft = nil
+        detailsInitialDraft = nil
+        detailsDraftPersonID = nil
+        if let token = detailsDraftGeneration.current {
+            detailsDraftGeneration.clear(token)
+        }
+        detailsSaving = false
+    }
+
+    /// The Card note save: one field through the store, then the panel reads again.
+    func saveNote(_ note: String, personID: String) {
+        Task {
+            if let failure = await model.saveNote(personID: personID, note: note) {
+                list.showToast(failure)
+            }
+        }
+    }
+
+    // MARK: - 6. PLAYBACK
 
     /// The sample each person's row last started, so only that row shows Stop.
     @State private var playingSample: [String: Int64] = [:]
@@ -860,14 +1101,14 @@ struct PeopleView: View {
                     return
                 }
                 playingSample[person.personID] = sample.id
-                start(sampleID: sample.id, recordingURL: sample.recordingURL, start: sample.sampleStart, end: sample.sampleEnd)
+                start(sampleID: sample.id, meetingID: sample.meetingID, recordingURL: sample.recordingURL, start: sample.sampleStart, end: sample.sampleEnd)
             }
         case .voice(let voice):
             if player.playingSampleID == voice.id {
                 player.stop()
                 return
             }
-            start(sampleID: voice.id, recordingURL: voice.recordingURL, start: voice.sampleStart, end: voice.sampleEnd)
+            start(sampleID: voice.id, meetingID: voice.meetingID, recordingURL: voice.recordingURL, start: voice.sampleStart, end: voice.sampleEnd)
         case nil:
             break
         }
@@ -917,12 +1158,14 @@ struct PeopleView: View {
             return
         }
         playingSample[personID] = sample.id
-        start(sampleID: sample.id, recordingURL: sample.recordingURL, start: sample.sampleStart, end: sample.sampleEnd)
+        start(sampleID: sample.id, meetingID: sample.meetingID, recordingURL: sample.recordingURL, start: sample.sampleStart, end: sample.sampleEnd)
     }
 
-    private func start(sampleID: Int64, recordingURL: URL?, start: Double?, end: Double?) {
+    private func start(sampleID: Int64, meetingID: Int64, recordingURL: URL?, start: Double?, end: Double?) {
         Task { @MainActor in
-            let result = await player.play(sampleID: sampleID, recordingURL: recordingURL, start: start, end: end)
+            let result = await player.play(
+                sampleID: sampleID, recordingURL: recordingURL, start: start, end: end,
+                hold: controller.meetingAudioHold(for: meetingID))
             // The player only says what the kept file allowed, so the bar explains a refusal.
             if let note = Self.playbackNote(result) { list.showToast(note) }
         }
@@ -938,32 +1181,14 @@ struct PeopleView: View {
         }
     }
 
-    /// The right arrow folds a person's meetings out under the row, the left arrow folds them in.
-    private func fold(_ item: PeopleListItem?, open: Bool) {
-        guard case .person(let person) = item else { return }
-        guard expanded.contains(person.personID) != open else { return }
-        toggleFold(person)
-    }
+    // MARK: - 7. ACTIONS AND BAR
 
-    private func toggleFold(_ person: PersonWithVoice) {
-        if expanded.contains(person.personID) {
-            expanded.remove(person.personID)
-            foldedLimits[person.personID] = nil
-            model.dropFoldedMeetings(personID: person.personID)
-        } else {
-            expanded.insert(person.personID)
-            Task { await model.loadFoldedMeetings(personID: person.personID) }
-        }
-    }
-
-    // MARK: - 6. ACTIONS AND BAR
-
-    /// Return: a person's name takes the caret, or the address of one whose name Contacts owns,
-    /// and an unnamed voice opens its meeting, where its speaker label is named.
+    /// Return: a person's panel opens or closes, and an unnamed voice opens its meeting, where its
+    /// speaker label is named.
     private func runPrimary(_ item: PeopleListItem?) {
         switch item {
         case .person(let person):
-            if person.namedByContacts { beginEditEmail(person) } else { beginRename(person) }
+            panel.toggle(person.personID)
         case .voice(let voice):
             controller.showMeetingDocument(id: voice.meetingID)
         case nil:
@@ -994,12 +1219,12 @@ struct PeopleView: View {
         if !destructiveScreen.isEmpty {
             sections.append(TranscriberActionSection(id: "people-delete", actions: destructiveScreen))
         }
-        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return sections
     }
 
     /// The panel actions of one row, offered again on a right click.
-    private func itemActions(_ item: PeopleListItem) -> [TranscriberAction] {
+    func itemActions(_ item: PeopleListItem) -> [TranscriberAction] {
         switch item {
         case .voice(let voice):
             return [
@@ -1018,7 +1243,17 @@ struct PeopleView: View {
             let meetings = isSelected ? model.meetings : []
             let candidates = isSelected ? model.mergeCandidates : []
             let isPlaying = isPlaying(item)
+            let isShown = panel.personID == person.personID
             var actions = [
+                TranscriberAction(id: "open-card", title: isShown ? "Close card" : PeopleListLogic.openCardTitle,
+                             symbol: "person.crop.rectangle", shortcut: PeopleShortcuts.primary) {
+                    panel.toggle(person.personID)
+                },
+                TranscriberAction(id: "ask-person", title: PeopleListLogic.askTitle(person.displayName),
+                             symbol: "bubble.left.and.text.bubble.right",
+                             shortcut: isShown ? PeopleShortcuts.ask : nil) {
+                    ask(about: person)
+                },
                 TranscriberAction(id: "rename", title: "Rename",
                              symbol: "pencil", shortcut: PeopleShortcuts.rename,
                              subtitle: PeopleTable.renameSubtitle(for: person)) {
@@ -1032,17 +1267,12 @@ struct PeopleView: View {
                              symbol: "play.fill", shortcut: PeopleShortcuts.play, isEnabled: person.sampleCount > 0) {
                     play(item)
                 },
-                TranscriberAction(id: "fold", title: expanded.contains(person.personID) ? "Hide meetings" : "Show meetings",
-                             symbol: "list.bullet.indent",
-                             shortcut: expanded.contains(person.personID) ? .leftArrow : .rightArrow) {
-                    toggleFold(person)
-                },
                 TranscriberAction(id: "merge", title: "Merge with", symbol: "person.2", shortcut: PeopleShortcuts.merge,
                              isEnabled: !candidates.isEmpty,
                              children: [TranscriberActionSection(id: "merge-options", actions: candidates.map { pair in
                                  let other = pair.first.personID == person.personID ? pair.second : pair.first
                                  return TranscriberAction(id: "merge-\(pair.id)", title: other.displayName, symbol: "person.crop.circle") {
-                                     mergeChoice = pair
+                                     chooseMerge(pair)
                                  }
                              })],
                              subtitle: PeopleTable.mergeDisabledReason(candidateCount: candidates.count)) {
@@ -1080,14 +1310,14 @@ struct PeopleView: View {
                                         role: .destructive) {
                 forgetTarget = person
             })
-            return PeopleTable.primaryFirst(actions, for: person)
+            return actions
         }
     }
 
-    private func screenActions() -> [TranscriberAction] {
+    func screenActions() -> [TranscriberAction] {
         var actions = [
             TranscriberAction(id: "ask", title: "Ask about meetings", symbol: "bubble.left.and.text.bubble.right",
-                         shortcut: PeopleShortcuts.ask) {
+                         shortcut: panel.isOpen ? nil : PeopleShortcuts.ask) {
                 list.panel.close()
                 controller.showMeetingChatWindow()
             },
@@ -1119,12 +1349,6 @@ struct PeopleView: View {
     private func barContent(_ state: ListState) -> MeetingsActionBarContent {
         let item = state.item
         let editing = activeCell != nil
-        let plays: Bool = switch item {
-        case .person(let person): person.sampleCount > 0
-        case .voice: true
-        case nil: false
-        }
-        let hint = PeopleTable.playbackHint(available: plays, playing: isPlaying(item), query: search, editing: editing)
         if isEmptyCollection {
             return MeetingsActionBarContent(title: "People",
                                             detail: nil,
@@ -1159,16 +1383,32 @@ struct PeopleView: View {
                                                 errorCount: failed ? 1 : 0,
                                                 isValid: !isBlankName))
         }
-        // A second action takes the key hint's room.
-        let second = PeopleListLogic.secondaryLabel(for: item)
+        // The Details form is a draft like a name or an email: the bar carries its Save and
+        // Cancel, and Actions stays beside them. Save leads with Command-Return, the key that
+        // saves the whole form, and Ask leaves its place while the form stands open.
+        if isDetailsEditing, let draft = detailsDraft, let person = panelPerson {
+            return MeetingsActionBarContent(title: "People",
+                                            detail: nil,
+                                            toast: list.toast,
+                                            primaryLabel: nil,
+                                            editSession: .draft(
+                                                context: "\(person.displayName) · Details",
+                                                isDirty: detailsInitialDraft.map { !draft.hasSameWords(as: $0) } ?? false,
+                                                isSaving: detailsSaving,
+                                                errorCount: draft.errors.count,
+                                                isValid: true,
+                                                saveShortcut: PeopleShortcuts.detailsSave,
+                                                saveFirst: true),
+                                            showsAsk: false)
+        }
+        // With a person open, Ask is about them and the panel itself shows what Return would.
+        let shown = panelPerson
         return MeetingsActionBarContent(title: "People",
                                         detail: nil,
                                         toast: list.toast,
-                                        hintLabel: second == nil ? hint : nil,
-                                        hintShortcut: second != nil || hint == nil ? nil : PeopleShortcuts.play,
-                                        secondaryLabel: second,
-                                        primaryLabel: PeopleListLogic.primaryLabel(for: item),
-                                        context: totals)
+                                        primaryLabel: shown == nil ? PeopleListLogic.primaryLabel(for: item) : nil,
+                                        context: totals,
+                                        askLabel: shown.map { PeopleListLogic.askTitle($0.displayName) })
     }
 
     /// The totals after the page name, or how many of them a search or a scope leaves. Nothing
@@ -1183,7 +1423,7 @@ struct PeopleView: View {
                                                  shownUnnamed: shown("unnamed"))
     }
 
-    // MARK: - 7. DIALOGS
+    // MARK: - 8. DIALOGS
 
     private func dialogs(_ view: some View) -> some View {
         view
@@ -1212,7 +1452,11 @@ struct PeopleView: View {
             ), presenting: sampleToDelete) { sample in
                 Button("Delete sample", role: .destructive) {
                     if player.playingSampleID == sample.id { player.stop() }
-                    Task { await model.deleteSample(id: sample.id) }
+                    Task {
+                        await model.deleteSample(id: sample.id)
+                        // The deleted seconds leave the measured share, so the card reads again.
+                        await model.loadPanel(personID: panel.personID)
+                    }
                 }
                 Button("Cancel", role: .cancel) {}
             } message: { _ in
@@ -1234,8 +1478,8 @@ struct PeopleView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: { pair in
-                Text(pair.evidence.hasPrefix("contact:") ? "Both come from the same contact. Their meetings, voices and email addresses are combined, and you can undo the merge from People in Meetings."
-                     : "Both use \(pair.evidence). Their meetings, voices and email addresses are combined, and you can undo the merge from People in Meetings.")
+                Text(Self.mergeMessage(pair: pair,
+                                       previews: mergePreviewPairID == pair.id ? mergePreviews : [:]))
             }
             .confirmationDialog("Forget all voices?", isPresented: $confirmForgetAll) {
                 Button("Forget all voices", role: .destructive) {
@@ -1248,7 +1492,7 @@ struct PeopleView: View {
             }
     }
 
-    // MARK: - 8. VOICE SETTINGS SHEET
+    // MARK: - 9. VOICE SETTINGS SHEET
 
     /// The switches, the review of older meetings, the calibration and the stored voice data, as the
     /// page drew them below the list before it became a list.
@@ -1277,7 +1521,7 @@ struct PeopleView: View {
         .environment(\.transcriberSettingDefinitions, presentationCatalog.definitions(for: controller))
     }
 
-    // MARK: - 9. SECTIONS
+    // MARK: - 10. SECTIONS
 
     /// The speaker name switches live in Settings only, so this row names them and opens that page.
     private var speakerNamesSection: some View {
@@ -1462,7 +1706,7 @@ struct PeopleView: View {
         .background(TranscriberTheme.backgroundBase)
     }
 
-    // MARK: - 10. HELPERS
+    // MARK: - 11. HELPERS
 
     // The undo a page offers belongs to the last review filed for this database, because a
     // newer finished review replaces the entry the earlier one left.
@@ -1532,7 +1776,7 @@ struct PeopleView: View {
     }
 }
 
-// MARK: - 11. PAGE PIECES
+// MARK: - 12. PAGE PIECES
 
 /// The two sheets the People panel opens.
 enum PeopleSheet: String, Identifiable {
@@ -1712,7 +1956,6 @@ struct PeopleErrorLine: View {
 private enum PeopleViewMetrics {
     /// The room the search glyph takes before its field.
     static var searchGlyphRoom: CGFloat { rem(26) }
-    static var panelMargins: CGFloat { rem(12) }
     /// The narrowest search row that holds both chips with their words and a field of 120.
     static let searchChipsMinimumWidth: CGFloat = 400
     static let emptyCentre: CGFloat = 0.34

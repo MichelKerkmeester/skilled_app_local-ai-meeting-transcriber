@@ -44,6 +44,9 @@ struct TranscriberKeyCap: View {
     var name: String? = nil
     /// The preview cap's width in unzoomed points, scaled with `rem()` alongside the height.
     var width: CGFloat? = nil
+    /// The inline cap's fixed box width in unzoomed points, so caps in a column stand at one
+    /// width. Nil sizes the cap to its glyph, so a long key name stands in one wide cap.
+    var fixedWidth: CGFloat? = nil
     var style: Style = .inline
     var size: Size = .inline
     var isPressed = false
@@ -54,11 +57,13 @@ struct TranscriberKeyCap: View {
     /// Actual size on floating surfaces, the main window zoom elsewhere.
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
-    init(glyph: String, name: String? = nil, width: CGFloat? = nil, style: Style = .inline, isPressed: Bool = false,
+    init(glyph: String, name: String? = nil, width: CGFloat? = nil, fixedWidth: CGFloat? = nil,
+         style: Style = .inline, isPressed: Bool = false,
          size: Size = .inline, isChosen: Bool = false) {
         self.glyph = glyph
         self.name = name
         self.width = width
+        self.fixedWidth = fixedWidth
         self.style = style
         self.isPressed = isPressed
         self.size = size
@@ -106,8 +111,11 @@ struct TranscriberKeyCap: View {
             .font(m.metadata())
             .foregroundStyle(isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
             .lineLimit(1)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, m.spacing5)
-            .frame(minWidth: m.rem(Metrics.inlineMinWidth), minHeight: m.rem(Metrics.inlineMinHeight))
+            .frame(minWidth: fixedWidth.map { m.rem($0) } ?? m.rem(Metrics.inlineMinWidth),
+                   idealWidth: fixedWidth.map { m.rem($0) },
+                   minHeight: m.rem(Metrics.inlineMinHeight))
             .background {
                 ZStack {
                     RoundedRectangle(cornerRadius: m.cornerTiny)

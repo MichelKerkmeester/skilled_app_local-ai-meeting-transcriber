@@ -68,6 +68,8 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
     var subtitle: String? = nil
     var titleInk: Color = TranscriberTheme.textPrimary
     var subtitleInk: Color = TranscriberTheme.textTertiary
+    /// The lines a pane's subtitle may take, more than one for facts that must stay whole.
+    var subtitleLines = 1
     /// The horizontal gap between the leading view and the title block, in unzoomed points.
     var spacing: CGFloat = 10
     /// The gap between the title line and the subtitle, in unzoomed points.
@@ -84,6 +86,10 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
     var combinesAccessibility: Bool = true
     /// The trailing control or status chip of a full-width page header, at the far end of the row.
     var trailing: AnyView? = nil
+    /// The title's type when a pane needs a step above the shared `paneTitle`, or nil for it.
+    /// A host that sets this also sets `titleSize`, the line box the larger title stands in.
+    var titleFont: Font? = nil
+    var titleSize: CGFloat = 15
     let leading: Leading
     let accessory: Accessory
     /// When set, the header draws the shared breadcrumb form: history buttons, the crumb trail
@@ -106,6 +112,9 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
          showsBottomHairline: Bool = false,
          combinesAccessibility: Bool = true,
          trailing: AnyView? = nil,
+         subtitleLines: Int = 1,
+         titleFont: Font? = nil,
+         titleSize: CGFloat = 15,
          @ViewBuilder leading: () -> Leading,
          @ViewBuilder accessory: () -> Accessory) {
         self.title = title
@@ -120,6 +129,9 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
         self.showsBottomHairline = showsBottomHairline
         self.combinesAccessibility = combinesAccessibility
         self.trailing = trailing
+        self.subtitleLines = subtitleLines
+        self.titleFont = titleFont
+        self.titleSize = titleSize
         self.leading = leading()
         self.accessory = accessory()
     }
@@ -242,10 +254,10 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: TranscriberTheme.spacing8) {
                     Text(title)
-                        .font(TranscriberTheme.paneTitle())
+                        .font(titleFont ?? TranscriberTheme.paneTitle())
                         .foregroundStyle(titleInk)
                         .lineLimit(2)
-                        .paneLineBox(15)
+                        .paneLineBox(titleSize)
                         .accessibilityAddTraits(.isHeader)
                     accessory
                 }
@@ -254,7 +266,8 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
                     Text(subtitle)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(subtitleInk)
-                        .lineLimit(1)
+                        .lineLimit(subtitleLines)
+                        .fixedSize(horizontal: false, vertical: subtitleLines > 1)
                         .paneLineBox(12)
                 }
             }

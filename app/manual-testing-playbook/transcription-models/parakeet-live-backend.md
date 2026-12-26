@@ -37,7 +37,7 @@ Preconditions:
 2. Find the **Parakeet Live** row, read its size label and click the row to read the pane.
 3. Click **Download** in the pane and wait until the download ends.
 4. Click **Set active** in the pane.
-5. Open **Settings**, choose **Meetings** and read the rows under **Transcription**.
+5. Open **Settings**, choose **Meetings** and read **Live transcript model** under **During a meeting**.
 6. Run `transcriber-cli transcribe <fixture audio file> --model parakeet-eou-320ms --format json`.
 
 ### Expected Signals

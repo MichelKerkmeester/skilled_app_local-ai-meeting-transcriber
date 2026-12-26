@@ -169,6 +169,16 @@ struct MeetingDocumentColumnWidths {
     let isNarrow: Bool
     let handleRoom: CGFloat
     let railHidden: Bool
+    /// Whether the finished notes page draws its three columns: outline, note and details pane.
+    let isFinishedNotes: Bool
+    /// Whether the outline pane stands beside the note.
+    let showsOutline: Bool
+    /// The width of the outline pane, or zero while it folds away as a menu over the note.
+    let outlineWidth: CGFloat
+    /// The width of the note column beside the outline and the details pane.
+    let noteColumnWidth: CGFloat
+    /// The width of the whole leading column beside the details pane.
+    let leadingWidth: CGFloat
 }
 
 /// Reads the page width for the document, its notes editor and the column widths that follow it.
@@ -176,12 +186,23 @@ struct MeetingDocumentColumn<Content: View>: View {
     @Environment(\.meetingPageWidth) private var pageWidth
     let status: MeetingStatus
     let railIsKnownEmpty: Bool
+    /// Whether the document is the finished notes page, which draws the outline beside the note.
+    let isFinishedNotes: Bool
+    /// Whether the document is the finished transcript page, whose rows take the whole page
+    /// width between the page edges instead of the reading column.
+    let isTranscript: Bool
+    /// Whether the shown note has outline entries at all.
+    let hasOutlineEntries: Bool
     let content: (MeetingDocumentColumnWidths) -> Content
 
-    init(status: MeetingStatus, railIsKnownEmpty: Bool,
+    init(status: MeetingStatus, railIsKnownEmpty: Bool, isFinishedNotes: Bool = false,
+         isTranscript: Bool = false, hasOutlineEntries: Bool = false,
          @ViewBuilder content: @escaping (MeetingDocumentColumnWidths) -> Content) {
         self.status = status
         self.railIsKnownEmpty = railIsKnownEmpty
+        self.isFinishedNotes = isFinishedNotes
+        self.isTranscript = isTranscript
+        self.hasOutlineEntries = hasOutlineEntries
         self.content = content
     }
 
@@ -191,12 +212,37 @@ struct MeetingDocumentColumn<Content: View>: View {
                                        railIsKnownEmpty: railIsKnownEmpty, factor: factor)
         let column = widths.finishedColumn
         let narrow = pageWidth > 0 && MeetingPageLayout.isNarrow(width: pageWidth, factor: factor)
+        let finishedNotes = isFinishedNotes && !narrow
+        let leading = max(widths.blockWidth - widths.railWidth - widths.finishedTrailing, 0)
+        let showsOutline = finishedNotes && MeetingNotesLayoutRules.showsOutline(
+            pageWidth: leading, railWidth: 0,
+            hasEntries: hasOutlineEntries, factor: factor)
+        let outlineWidth = showsOutline ? MeetingNotesLayoutRules.outlineWidth(
+            pageWidth: leading, railWidth: 0, factor: factor) : 0
+        let noteWidth = finishedNotes ? MeetingNotesLayoutRules.noteWidth(
+            pageWidth: leading, railWidth: 0,
+            outlineWidth: outlineWidth, showsOutline: showsOutline, factor: factor) : column
+        // On a narrow page the note column stands centred, so it gives up the page inset on
+        // both sides instead of the narrower fluid gutter.
+        let narrowColumn = isFinishedNotes && narrow
+            ? min(column, max(pageWidth - 2 * MeetingNotesLayoutRules.columnInset(factor: factor), 0))
+            : column
+        // The transcript takes the whole page width between the page edges, so its column
+        // follows the block the title row stands in and not the reading column the notes use.
+        let documentWidth = isTranscript
+            ? MeetingPageLayout.transcriptColumnWidth(pageWidth: pageWidth, factor: factor)
+            : narrowColumn
         let widthsForDocument = MeetingDocumentColumnWidths(
-            columnWidth: column,
+            columnWidth: documentWidth,
             isCompact: narrow || column <= NotesEditorMetrics.narrowContentWidth * factor,
             isNarrow: narrow,
             handleRoom: MeetingPageLayout.handleRoom(inset: widths.documentInset, factor: factor),
-            railHidden: widths.railWidth == 0
+            railHidden: widths.railWidth == 0,
+            isFinishedNotes: finishedNotes,
+            showsOutline: showsOutline,
+            outlineWidth: outlineWidth,
+            noteColumnWidth: noteWidth,
+            leadingWidth: leading
         )
         content(widthsForDocument)
     }
@@ -249,23 +295,31 @@ struct MeetingNoticeColumn<Content: View>: View {
     }
 }
 
-/// Gives the media column its centred width as the page width changes.
+/// Gives the media column its centred width as the page width changes. Over the transcript
+/// the column is the transcript width, so a recording part choice stands over the rows it
+/// belongs to instead of over the narrower reading column.
 struct MeetingMediaColumnFrame: ViewModifier {
     @Environment(\.meetingPageWidth) private var pageWidth
     let status: MeetingStatus
     let railIsKnownEmpty: Bool
+    let usesTranscriptColumn: Bool
 
-    init(status: MeetingStatus, railIsKnownEmpty: Bool) {
+    init(status: MeetingStatus, railIsKnownEmpty: Bool, usesTranscriptColumn: Bool = false) {
         self.status = status
         self.railIsKnownEmpty = railIsKnownEmpty
+        self.usesTranscriptColumn = usesTranscriptColumn
     }
 
     func body(content: Content) -> some View {
         let widths = MeetingPageWidths(pageWidth: pageWidth, status: status,
                                        railIsKnownEmpty: railIsKnownEmpty,
                                        factor: TranscriberTheme.zoom.factor)
+        let width = usesTranscriptColumn
+            ? MeetingPageLayout.transcriptColumnWidth(pageWidth: pageWidth,
+                                                      factor: TranscriberTheme.zoom.factor)
+            : widths.finishedColumn
         content
-            .frame(width: widths.finishedColumn)
+            .frame(width: width)
             .frame(maxWidth: .infinity, alignment: .center)
     }
 }
@@ -321,6 +375,28 @@ struct MeetingFinishedPageColumn: ViewModifier {
                                        railIsKnownEmpty: railIsKnownEmpty,
                                        factor: TranscriberTheme.zoom.factor)
         content.padding(.trailing, widths.finishedTrailing)
+    }
+}
+
+/// Reads the width of the finished page's right column for the pane that stands in it, so
+/// the pane takes exactly the frame width instead of its own fluid width.
+struct MeetingFinishedPaneWidth<Content: View>: View {
+    @Environment(\.meetingPageWidth) private var pageWidth
+    let status: MeetingStatus
+    let railIsKnownEmpty: Bool
+    let content: (CGFloat) -> Content
+
+    init(status: MeetingStatus, railIsKnownEmpty: Bool, @ViewBuilder content: @escaping (CGFloat) -> Content) {
+        self.status = status
+        self.railIsKnownEmpty = railIsKnownEmpty
+        self.content = content
+    }
+
+    var body: some View {
+        let widths = MeetingPageWidths(pageWidth: pageWidth, status: status,
+                                       railIsKnownEmpty: railIsKnownEmpty,
+                                       factor: TranscriberTheme.zoom.factor)
+        content(widths.railWidth)
     }
 }
 
@@ -504,6 +580,10 @@ struct MeetingHeaderInputs: Equatable {
     let isNarrow: Bool
     let headerLineWraps: Bool
     let savedRecordingPath: String?
+    /// Whether the person asked to keep this meeting's audio, for the control on the date line.
+    let keepsAudio: Bool
+    /// Goes up when a keep choice changes, so the header redraws its keep control.
+    let audioCleanupRevision: Int
 }
 
 /// The media above the finished meeting's document: the audio player, the screen recording card
@@ -589,6 +669,13 @@ struct MeetingDocumentInputs: Equatable {
     /// The notes to show, with an edit the store refused or has not written yet. The controller that
     /// keeps those edits cannot be observed.
     let shownNotes: String
+    /// The seconds of the open proof pane, whose time the editor draws marked while it stands.
+    let proofSeconds: Int?
+    /// The line of the heading the editor reports at the top of its view, for the
+    /// outline beside it. The line names the heading itself among repeated headings.
+    let outlineCurrentHeadingLine: Int?
+    /// The latest request to bring an outline entry to the top of the notes.
+    let outlineScrollRequest: MeetingOutlineScrollRequest?
 
     nonisolated static func == (left: Self, right: Self) -> Bool {
         left.announcements == right.announcements
@@ -627,6 +714,11 @@ struct MeetingDocumentInputs: Equatable {
             && left.railIsKnownEmpty == right.railIsKnownEmpty
             && left.savedRecordingPath == right.savedRecordingPath
             && left.shownNotes == right.shownNotes
+            && left.proofSeconds == right.proofSeconds
+            // The current heading line is left out on purpose: the outline beside the
+            // document reads it as page state, so a heading change while scrolling
+            // redraws the pane and not the whole document shell.
+            && left.outlineScrollRequest == right.outlineScrollRequest
     }
 }
 

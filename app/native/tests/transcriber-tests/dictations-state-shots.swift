@@ -21,6 +21,7 @@ enum DictationsStateShots {
 
     static func screens() -> [Shot] {
         [
+            drawingShot(),
             page("15g-dictations-nothing-found", "Dictations searched for a word none holds: the word in the title, what to do and Clear search") { fixture in
                 fixture.show(.dictations)
                 fixture.listSearch = missing
@@ -37,7 +38,7 @@ enum DictationsStateShots {
                 },
             failedShot(),
             own("15h-dictations-many", "Sixty dictations over three days: every row in one form and every day heading with its first row", prepare: seedMany),
-            own("15i-dictations-long", "One dictation of many lines among short ones: closed it stays one line") { fixture in
+            own("15i-dictations-long", "One dictation of many lines among short ones: its whole text wraps in the feed") { fixture in
                 seedMany(fixture)
                 store(String(repeating: "The harbour lantern draft needs one more pass before the review on Friday. ", count: 14), at: SampleLibrary.base, in: fixture)
             },
@@ -49,6 +50,87 @@ enum DictationsStateShots {
             privacyOn(),
             rowMarks(),
         ]
+    }
+
+    /// The approved drawing state: today's five dictations with the latest chosen and
+    /// yesterday's three below, every entry with its sound kept so Play stands in the row.
+    private static func drawingShot() -> Shot {
+        own("dictations-1",
+            "Today's five dictations with the latest one selected, yesterday below: time, app, whole text, words, Play with its length and Copy in one grid, Improve and Into a note under the chosen entry",
+            size: NSSize(width: 1120, height: 660)) { fixture in
+            seedDrawing(fixture)
+        }
+    }
+
+    private static func drawingDate(daysAgo: Int, hour: Int, minute: Int) -> Date {
+        var components = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        components.day = (components.day ?? 1) - daysAgo
+        components.hour = hour
+        components.minute = minute
+        components.second = 0
+        return Calendar.current.date(from: components) ?? Date()
+    }
+
+    private static func seedDrawing(_ fixture: Fixture) {
+        let today: [(Int, Int, String, String, Double)] = [
+            (13, 24, "Mail", "Hi Sam, the old export path stays until the end of January. After that the weekly file comes from the new one. I will write to the partners on Monday.", 21),
+            (12, 48, "Notes", "Ideas for the header: one line less, the date at the left and the search field across the whole width.", 12),
+            (11, 56, "Messages", "I am five minutes late, please start with the budget.", 4),
+            (11, 32, "Mail", "Dear Rune, the accounts are ready. The first training is next Tuesday at ten.", 9),
+            (9, 12, "Browser", "How do other apps show a talk with more than ten speakers?", 5),
+        ]
+        let yesterday: [(Int, Int, String, String, Double)] = [
+            (13, 5, "Notes", "Send the Quillet review notes to Jordan before Friday.", 4),
+            (11, 40, "Mail", "Hi Lena, the roadmap call moves to Monday at ten. Same link as before.", 7),
+            (9, 31, "Messages", "The Vantor numbers are in, I will look tonight.", 3),
+        ]
+        var ids: [Int64] = []
+        for (hour, minute, app, text, duration) in today {
+            let at = drawingDate(daysAgo: 0, hour: hour, minute: minute)
+            ids.append(store(text, at: at, targetAppName: app, duration: duration, in: fixture))
+        }
+        for (hour, minute, app, text, duration) in yesterday {
+            let at = drawingDate(daysAgo: 1, hour: hour, minute: minute)
+            ids.append(store(text, at: at, targetAppName: app, duration: duration, in: fixture))
+        }
+        let soundStore = fixture.controller.dictationAudioStore
+        for id in ids where id > 0 {
+            let take = fixture.support.appendingPathComponent("drawing-take-\(id).wav")
+            try? Data(repeating: 3, count: 1_000).write(to: take)
+            try? soundStore.keep(take, dictationID: id)
+        }
+        seedDrawingSidebar(fixture)
+        fixture.controller.syncAppState()
+    }
+
+    /// The sidebar the drawing shows beside the page: 37 meetings, 14 of them in Client
+    /// projects, and 7 dictionary words. The dictations above already make its count of 8.
+    private static func seedDrawingSidebar(_ fixture: Fixture) {
+        do {
+            let folderID = try fixture.store.createFolder(name: SampleLibrary.clientFolderName)
+            for index in 0..<37 {
+                let start = SampleLibrary.base.addingTimeInterval(-Double(index) * 86_400)
+                try fixture.store.insertMeeting(
+                    title: "Invented fixture meeting \(index + 1)",
+                    calendarEventID: nil,
+                    startTime: start,
+                    endTime: start.addingTimeInterval(1_800),
+                    rawTranscript: "",
+                    formattedNotes: "Invented notes \(index + 1).",
+                    micAudioPath: nil,
+                    systemAudioPath: nil,
+                    savedRecordingPath: nil,
+                    folderID: index < 14 ? folderID : nil)
+            }
+            fixture.controller.updateConfig {
+                $0.customWords = SampleLibrary.dictionaryWords + [
+                    CustomWord(id: SampleLibrary.fixedID(7), word: "invented fixture word",
+                               replacement: nil, addedAt: SampleLibrary.base),
+                ]
+            }
+        } catch {
+            Issue.record("the drawing sidebar was not seeded: \(error)")
+        }
     }
 
     /// A page over a library of its own with no microphone access: the recovery block stands in
@@ -81,11 +163,11 @@ enum DictationsStateShots {
         }).opening { fixture, _ in fixture.appState.failedDictations = failed }
     }
 
-    /// The long dictation opened in place, so its whole text starts on the cleared row line.
+    /// The long dictation in the feed among the short ones, its whole text shown.
     private static func longOpen() -> Shot {
         let text = String(repeating: "The harbour lantern draft needs one more pass before the review on Friday. ", count: 14)
         return Shot(name: "15j-dictations-long-open",
-                    state: "The long dictation opened among the short ones: its whole text starts on the row line, on the baseline of the time and 76 u inside the plate",
+                    state: "The long dictation among the short ones: its whole text wraps in the text column of the feed",
                     size: window, view: { _ in
             guard let fixture = try? Fixture.make(empty: true) else {
                 Issue.record("15j-dictations-long-open has no library")
@@ -160,11 +242,11 @@ enum DictationsStateShots {
 
     @discardableResult
     private static func store(_ text: String, at start: Date, source: String = "dictation", targetAppName: String? = "Notes",
-                              targetAppBundleID: String? = nil, in fixture: Fixture) -> Int64 {
+                              targetAppBundleID: String? = nil, duration: Double = 12, in fixture: Fixture) -> Int64 {
         do {
-            return try fixture.store.insertDictation(text: text, durationSeconds: 12, source: source,
+            return try fixture.store.insertDictation(text: text, durationSeconds: duration, source: source,
                                                      targetAppName: targetAppName, targetAppBundleID: targetAppBundleID,
-                                                     startedAt: start, endedAt: start.addingTimeInterval(12))
+                                                     startedAt: start, endedAt: start.addingTimeInterval(duration))
         } catch {
             Issue.record("a dictation was not saved: \(error)")
             return 0

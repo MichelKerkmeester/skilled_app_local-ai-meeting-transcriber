@@ -188,6 +188,8 @@ public struct DictationRecord: Identifiable, Codable, Equatable, Sendable {
     public let targetAppName: String?
     public let targetAppBundleID: String?
     public let computerUseTrace: ComputerUseTraceRecord?
+    /// The text before an accepted improvement replaced it. Nil until then, and never synced.
+    public let originalText: String?
 
     public init(
         id: Int64,
@@ -199,7 +201,8 @@ public struct DictationRecord: Identifiable, Codable, Equatable, Sendable {
         source: String = "dictation",
         targetAppName: String? = nil,
         targetAppBundleID: String? = nil,
-        computerUseTrace: ComputerUseTraceRecord? = nil
+        computerUseTrace: ComputerUseTraceRecord? = nil,
+        originalText: String? = nil
     ) {
         self.id = id
         self.timestamp = timestamp
@@ -211,6 +214,7 @@ public struct DictationRecord: Identifiable, Codable, Equatable, Sendable {
         self.targetAppName = targetAppName
         self.targetAppBundleID = targetAppBundleID
         self.computerUseTrace = computerUseTrace
+        self.originalText = originalText
     }
 }
 
@@ -966,6 +970,19 @@ public struct DictationStats: Codable, Equatable, Sendable {
     }
 }
 
+/// One local day of dictations: its `yyyy-MM-dd` day and the counts under the history filters.
+public struct DictationDayFigure: Equatable, Sendable {
+    public let day: String
+    public let count: Int
+    public let words: Int
+
+    public init(day: String, count: Int, words: Int) {
+        self.day = day
+        self.count = count
+        self.words = words
+    }
+}
+
 // MARK: - 31. MEETING STATS
 public struct MeetingStats: Codable, Equatable, Sendable {
     public let totalWords: Int
@@ -1002,6 +1019,20 @@ public enum InsightsRange: String, CaseIterable, Codable, Sendable {
             return nil
         }
     }
+
+    /// The period of the same length that ends where this one starts, or nil for All time.
+    public func earlierPeriod(now: Date, calendar: Calendar = .current) -> (start: Date, end: Date)? {
+        guard let start = startDate(now: now, calendar: calendar) else { return nil }
+        let earlier: Date?
+        if self == .twelveMonths {
+            earlier = calendar.date(byAdding: .year, value: -1, to: start)
+        } else {
+            let today = calendar.startOfDay(for: now)
+            let days = (calendar.dateComponents([.day], from: start, to: today).day ?? 0) + 1
+            earlier = calendar.date(byAdding: .day, value: -days, to: start)
+        }
+        return earlier.map { ($0, start) }
+    }
 }
 
 // MARK: - 33. INSIGHTS TOTALS
@@ -1036,17 +1067,21 @@ public struct InsightsDailyActivity: Codable, Sendable, Equatable, Identifiable 
     public let meetingWords: Int
     /// Words per minute over the day's timed dictations, zero on a day without one.
     public let averageWPM: Double
+    /// Recorded seconds of the day's finished meetings.
+    public let meetingSeconds: Double
     public var dictationWords: Int { words - meetingWords }
 
-    public init(date: Date, words: Int, meetings: Int, meetingWords: Int = 0, averageWPM: Double = 0) {
+    public init(date: Date, words: Int, meetings: Int, meetingWords: Int = 0, averageWPM: Double = 0,
+                meetingSeconds: Double = 0) {
         self.date = date
         self.words = words
         self.meetings = meetings
         self.meetingWords = meetingWords
         self.averageWPM = averageWPM
+        self.meetingSeconds = meetingSeconds
     }
 
-    private enum CodingKeys: String, CodingKey { case date, words, meetings, meetingWords, averageWPM }
+    private enum CodingKeys: String, CodingKey { case date, words, meetings, meetingWords, averageWPM, meetingSeconds }
 
     /// A day written before the pace existed still reads, with no pace.
     public init(from decoder: Decoder) throws {
@@ -1056,6 +1091,7 @@ public struct InsightsDailyActivity: Codable, Sendable, Equatable, Identifiable 
         meetings = try container.decode(Int.self, forKey: .meetings)
         meetingWords = try container.decode(Int.self, forKey: .meetingWords)
         averageWPM = try container.decodeIfPresent(Double.self, forKey: .averageWPM) ?? 0
+        meetingSeconds = try container.decodeIfPresent(Double.self, forKey: .meetingSeconds) ?? 0
     }
 }
 
@@ -1143,6 +1179,9 @@ public struct InsightsSnapshot: Codable, Sendable, Equatable {
     public let firstDictation: InsightsFirstDictation?
     /// Nil when Cotypist accepted nothing in the range.
     public let cotypist: InsightsCotypistTotals?
+    /// Recorded seconds of the meetings in the period of the same length before this one. Nil when
+    /// that period held no meeting and for All time, which has no earlier period.
+    public let earlierMeetingSeconds: Double?
 
     public init(
         range: InsightsRange,
@@ -1159,7 +1198,8 @@ public struct InsightsSnapshot: Codable, Sendable, Equatable {
         appUsage: [InsightsUsage] = [],
         meetingTypeUsage: [InsightsUsage] = [],
         firstDictation: InsightsFirstDictation? = nil,
-        cotypist: InsightsCotypistTotals? = nil
+        cotypist: InsightsCotypistTotals? = nil,
+        earlierMeetingSeconds: Double? = nil
     ) {
         self.range = range
         self.generatedAt = generatedAt
@@ -1176,12 +1216,13 @@ public struct InsightsSnapshot: Codable, Sendable, Equatable {
         self.meetingTypeUsage = meetingTypeUsage
         self.firstDictation = firstDictation
         self.cotypist = cotypist
+        self.earlierMeetingSeconds = earlierMeetingSeconds
     }
 
     private enum CodingKeys: String, CodingKey {
         case range, generatedAt, lifetime, selected, dailyActivity, currentStreakDays, longestStreakDays
         case activeDaysInRange, dictationWords, meetingWords, modelUsage, appUsage, meetingTypeUsage
-        case firstDictation, cotypist
+        case firstDictation, cotypist, earlierMeetingSeconds
     }
 
     /// Additive fields decode with defaults so a snapshot written before the meeting type and
@@ -1203,6 +1244,73 @@ public struct InsightsSnapshot: Codable, Sendable, Equatable {
         meetingTypeUsage = try container.decodeIfPresent([InsightsUsage].self, forKey: .meetingTypeUsage) ?? []
         firstDictation = try container.decodeIfPresent(InsightsFirstDictation.self, forKey: .firstDictation)
         cotypist = try container.decodeIfPresent(InsightsCotypistTotals.self, forKey: .cotypist)
+        earlierMeetingSeconds = try container.decodeIfPresent(Double.self, forKey: .earlierMeetingSeconds)
+    }
+}
+
+// MARK: - 39b. INSIGHTS RANKING SOURCE
+/// A person as the ranking names them.
+public struct InsightsRankingPerson: Sendable, Equatable {
+    public let id: String
+    public let name: String
+
+    public init(id: String, name: String) {
+        self.id = id
+        self.name = name
+    }
+}
+
+/// The speech one voice print holds in one meeting. A voice no person is linked to still counts
+/// toward the whole, so a share is never read against the named voices alone.
+public struct InsightsRankingSpeech: Sendable, Equatable {
+    public let personID: String?
+    public let seconds: Double
+
+    public init(personID: String?, seconds: Double) {
+        self.personID = personID
+        self.seconds = seconds
+    }
+}
+
+/// One finished meeting of the period as the ranking reads it. It stays apart from the snapshot, so
+/// nothing that exports the snapshot can reach a name.
+public struct InsightsRankingMeeting: Sendable, Equatable, Identifiable {
+    public let id: Int64
+    public let title: String
+    public let date: Date
+    public let seconds: Double
+    public let folderID: Int64?
+    public let folderName: String?
+    public let templateID: String?
+    public let templateName: String?
+    /// Everyone listed as a participant and not removed, or heard by their voice.
+    public let people: [InsightsRankingPerson]
+    public let speech: [InsightsRankingSpeech]
+
+    public init(id: Int64, title: String, date: Date, seconds: Double, folderID: Int64? = nil,
+                folderName: String? = nil, templateID: String? = nil, templateName: String? = nil,
+                people: [InsightsRankingPerson] = [], speech: [InsightsRankingSpeech] = []) {
+        self.id = id
+        self.title = title
+        self.date = date
+        self.seconds = seconds
+        self.folderID = folderID
+        self.folderName = folderName
+        self.templateID = templateID
+        self.templateName = templateName
+        self.people = people
+        self.speech = speech
+    }
+}
+
+public struct InsightsRankingSource: Sendable, Equatable {
+    public let meetings: [InsightsRankingMeeting]
+    /// The people the app knows to be the owner of this Mac, from the voice of the speaker You.
+    public let ownerPersonIDs: Set<String>
+
+    public init(meetings: [InsightsRankingMeeting] = [], ownerPersonIDs: Set<String> = []) {
+        self.meetings = meetings
+        self.ownerPersonIDs = ownerPersonIDs
     }
 }
 
@@ -1233,12 +1341,43 @@ public struct FolderMeetingRow: Identifiable, Equatable, Sendable {
     public let startTime: String
     public let durationSeconds: Double
     public let folderID: Int64?
+    /// Whether any recording of the meeting is still stored. A meeting whose audio was not kept
+    /// or was deleted later was recorded too, so a reader that lists recorded meetings reads
+    /// this beside the length, without a second read per meeting.
+    public let hasRecording: Bool
 
-    public init(id: Int64, title: String, startTime: String, durationSeconds: Double, folderID: Int64?) {
+    public init(id: Int64, title: String, startTime: String, durationSeconds: Double, folderID: Int64?, hasRecording: Bool = false) {
         self.id = id
         self.title = title
         self.startTime = startTime
         self.durationSeconds = durationSeconds
         self.folderID = folderID
+        self.hasRecording = hasRecording
+    }
+}
+
+// MARK: - 42. MEETING AUDIO GAP STATE
+/// Whether a meeting's transcript is known to miss a part whose transcription failed. A meeting
+/// with no mark is unchecked, and the clean up leaves its audio unless a person confirms otherwise.
+public enum MeetingAudioGapState: String, Codable, Sendable {
+    case clear
+    case gap
+}
+
+/// One recently opened meeting as global search lists it: its present title, start, length and
+/// folder, without the notes or transcript a full record carries.
+public struct RecentMeetingRow: Identifiable, Equatable, Sendable {
+    public let id: Int64
+    public let title: String
+    public let startTime: String
+    public let durationSeconds: Double
+    public let folderName: String?
+
+    public init(id: Int64, title: String, startTime: String, durationSeconds: Double, folderName: String?) {
+        self.id = id
+        self.title = title
+        self.startTime = startTime
+        self.durationSeconds = durationSeconds
+        self.folderName = folderName
     }
 }

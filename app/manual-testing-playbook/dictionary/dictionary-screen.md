@@ -1,7 +1,7 @@
 ---
 title: "MUE-122 -- Dictionary screen"
-description: "This scenario checks Dictionary screen for MUE-122: adding two words in the insertion row, editing a cell in place, then sorting by a column header, searching and filtering the table"
-version: 1.0.0.0
+description: "This scenario checks the Dictionary screen for MUE-122: adding two words in the insertion row, editing one word in its pane with a category and a tag, then sorting by a column heading, searching and filtering by category"
+version: 1.1.0.0
 ---
 
 # MUE-122 -- Dictionary screen
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Dictionary** table: the insertion row Add word opens, a saved word's cells edited where they sit, the tags cell, the column headers that sort and the bar that holds the search field, the filter chip and the sort chip. The count label in the action bar is the quickest way to see whether a filter narrowed the list. The editable table, header sorting, filtering and that count label are what this fork changed on this page.
+This scenario checks the **Dictionary** page. The page lists one row per written word. It shows the word, its category, its heard forms and its correction count. The pane beside the list shows the chosen word. That pane holds the edit of the word. The category chips and the column headings narrow and sort the list. The foot of the page reads the count of words and of corrections.
 
 ---
 
@@ -21,11 +21,11 @@ Needs: none
 Preconditions:
 - Skilled Transcriber is installed and open.
 - No word in the dictionary is spelled `vel more` and no word is spelled `Kestrelite`.
-- The **Dictionary suggestions** switch on the **Dictionary** page is off.
+- The **Dictionary suggestions** switch is off. You find it under **To review** and in Actions.
 
 - Feature ID: MUE-122
 - Feature Name: Dictionary screen
-- Scenario Objective: Two words added in the insertion row of the **Dictionary** table can be edited in their cells, tagged, sorted by a column header, searched and filtered while the count label follows each change.
+- Scenario Objective: Two words added in the insertion row stand as one row each. One of them gets a category and a tag in its pane. The headings sort the list. Search and a category chip each narrow it.
 - Exact Prompt: `I want to sort and filter my dictionary so I can find one word quickly.`
 
 ### Exact Command Sequence
@@ -33,21 +33,21 @@ Preconditions:
 1. Click **Dictionary** in the sidebar.
 2. Press Shift-Command-N, type `Kestrelite` into the **New word** field and press Return.
 3. The **New word** field keeps the caret. Type `vel more`, press Tab, type `Velmoor` into the **Write as** field and press Return. Then press Escape.
-4. Click the **Write as** cell of the `Kestrelite` row, which reads `Same as heard`, type `Kestrel` and press Tab. Then click the **Added** date of the `vel more` row, press Command-T, choose **Add tag…** on the **Tags** page that opens, type `lantern` into the **Search or create a tag** field of the popover and click **Create tag “lantern”**. Then click outside the picker to close it.
-5. Click the **Added** column header.
+4. Click the `Velmoor` row. Click **Edit** at the foot of the pane. Click the `Product` chip under **Category**. Under the heard form `vel more`, click **Add tag**, type `lantern` into the tag field and click **Create tag “lantern”**. Then click **Save**.
+5. Click the **Word** column heading.
 6. Type `Kestr` into the search field at the top of the page.
 7. Press Escape to clear the search field.
-8. Open the filter chip, which reads **All words**, and choose `lantern (1)` under **Tag**.
+8. Click the `Product` chip in the page bar.
 
 ### Expected Signals
 
-- Step 2: Shift-Command-N opens the insertion row and the header reads **Dictionary**, **New word** with the amber **Unsaved** mark and its warning dot as soon as the row opens, before anything is typed, one **Cancel** and **Save** with Command-S. After Return a row for `Kestrelite` appears under the insertion row, the row is empty again with the caret in **New word**, and the count label in the action bar counts the words. Note that count. A new install already lists the word `Skilled Transcriber`.
-- Step 3: a second row for `vel more` appears with `Velmoor` in its **Write as** cell and the count label is one higher than after step 2. This is your total. Every row shows its **Match** percent and band without a click. Each new fixture row's **Added** cell shows its actual date in `dd.MM.yyyy`.
-- Step 4: the cell shows a field well while you type, Tab saves it with the toast `Saved Kestrelite` and the row then reads `Kestrel` in **Write as**. A `lantern` chip shows in the **Tags** cell of the `vel more` row and the filter chip menu lists `lantern (1)` under **Tag**.
-- Step 5: the `Kestrelite` row moves above the `vel more` row, **Added** shows an up arrow and the sort chip reads `Added ↑`, with the full sentence "Sort: Added, Oldest first" in its tooltip and VoiceOver.
-- Step 6: only the `Kestrelite` row is listed, the count label reads `1 of <total>` and the search field shows `Kestr`.
-- Step 7: every word is listed again and the count label reads your total.
-- Step 8: only the `vel more` row is listed with the `lantern` chip and the count label reads `1 of <total>`.
+- Step 2: Shift-Command-N opens the insertion row above the words. The header reads "New word" with **Cancel** and **Save**. After Return a row for `Kestrelite` appears. It has no category and no heard form. Its correction count is 0. The insertion row is empty again with the caret in **New word**.
+- Step 3: a second row for `Velmoor` appears. Its Heard as cell reads `vel more`. The foot of the page counts both new words in its total.
+- Step 4: the pane follows the click. It shows `Velmoor`, the count of its corrections and the chip `vel more` under **Heard as**. After Save the row reads `Product` in the Category column. The pane shows the tag `lantern` under the form when you click the chip `vel more`.
+- Step 5: the `Kestrelite` row stands above the `Velmoor` row. The **Word** heading shows a down arrow. A second click would reverse the order.
+- Step 6: only the `Kestrelite` row is listed. The search field shows `Kestr`.
+- Step 7: every word is listed again.
+- Step 8: only the `Velmoor` row is listed. The `Product` chip is filled as the chosen one.
 
 ### Evidence
 
@@ -55,14 +55,14 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when both rows carry the text you typed, the `Kestrelite` replacement was saved from its own cell, the `lantern` tag is on the `vel more` row and each of the header sort, search and tag controls changes the list as listed.
-- FAIL when a row is missing after a step, a cell edit is lost when the caret leaves it, the count label names a number that does not match the rows on screen or the header sort, search or tag control leaves the list unchanged.
+- PASS when both rows carry the text you typed, the `Velmoor` row carries the category `Product` and the tag `lantern` after the pane edit, and the heading sort, the search and the category chip each change the list as listed.
+- FAIL when a row is missing after a step, a pane edit is lost when you save it, the foot counts a number that does not match the words, or the heading sort, the search or the category chip leaves the list unchanged.
 
 ### Failure Triage
 
-1. Click the clear button beside the filter chip, or choose **Clear filters** in its menu, and check that both rows are listed again.
-2. Quit and reopen Skilled Transcriber, open **Dictionary** and check that both rows and the `lantern` chip are still there.
-3. Check that no other word in the dictionary carries the `lantern` tag, which would make the tag filter list more than one row.
+1. Click the `All` chip or choose **Clear filters** in Actions, and check that both rows are listed again.
+2. Quit and reopen Skilled Transcriber, open **Dictionary** and check that both rows and the `Product` category are still there.
+3. Check that no other word in the dictionary carries the category `Product`, which would make the chip list more than one row.
 
 ---
 
@@ -70,7 +70,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example a word spelled `vel more` or `Kestrelite` already exists and must stay.
-- Undo: choose **Clear filters** in the filter chip, click the `Kestrelite` row, then Command-click the `vel more` row, click **Delete…** and confirm **Delete**. Click the **Added** header again so the sort chip reads `Added ↓`.
+- Undo: click the `All` chip, click the `Kestrelite` row, then Command-click the `Velmoor` row, click **Delete…** and confirm **Delete**. Open Actions, open the **Sort** page and choose **Added, Newest first**.
 
 ---
 

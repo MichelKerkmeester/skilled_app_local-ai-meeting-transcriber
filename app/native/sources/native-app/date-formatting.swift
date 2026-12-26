@@ -51,6 +51,21 @@ enum TranscriberDateFormatting {
         return "\(minutes) min recorded"
     }
 
+    /// Recorded time on its own, such as "12h 40m", "2h" or "0m".
+    static func hoursMinutes(_ seconds: Double) -> String {
+        let totalMinutes = Int((seconds / 60).rounded())
+        let hours = totalMinutes / 60
+        let minutes = totalMinutes % 60
+        if hours == 0 { return "\(minutes)m" }
+        return minutes == 0 ? "\(hours)h" : "\(hours)h \(minutes)m"
+    }
+
+    /// Day and month in numbers, such as "11.11", for a chart axis and the days of a range.
+    static func dayMonth(_ date: Date, calendar: Calendar = .current) -> String {
+        let parts = calendar.dateComponents([.day, .month], from: date)
+        return String(format: "%02d.%02d", parts.day ?? 1, parts.month ?? 1)
+    }
+
     /// A running recording's clock, such as "21:09" or "1:02:09".
     static func elapsedClock(from start: Date, to end: Date) -> String {
         let total = max(Int(end.timeIntervalSince(start)), 0)
@@ -80,10 +95,16 @@ enum TranscriberDateFormatting {
 
     /// The date of a row with its clock time, such as "25.12.2026 9:53". The clock follows the region.
     static func listDateTime(_ date: Date, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        "\(listDate(date, timeZone: timeZone)) \(clockTime(date, locale: locale, timeZone: timeZone))"
+    }
+
+    /// The clock time of a day, such as "9:53" or "13:34": the shortened time of the region,
+    /// with no leading zero on the hour, as every list in the app reads it.
+    static func clockTime(_ date: Date, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
         var clock = Date.FormatStyle(date: .omitted, time: .shortened)
         clock.locale = locale
         clock.timeZone = timeZone
-        return "\(listDate(date, timeZone: timeZone)) \(date.formatted(clock))"
+        return date.formatted(clock)
     }
 
     private static func monthName(_ month: Int?) -> String {

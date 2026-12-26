@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request of 2026-12-22 |
-| **Status** | Open: planned and approved, nothing built. The build waits for the landing of packets 120 to 127 |
+| **Status** | In progress. 14 design rounds are built on branch `d129-rel`, round 15 is reviewed and its repairs wait. All work is paused since 2026-12-25 |
 | **Created** | 2026-12-22 |
 | **Branch** | `w129`, from the identity cleanup head `e46c5208` |
 | **Parent** | `specs/system/010-app-fork-improvements` |

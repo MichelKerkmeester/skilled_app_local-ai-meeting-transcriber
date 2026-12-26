@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/005-meeting-transcript-player",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/005-meeting-transcript-player",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "meeting transcript player",
+      "speaker lanes player",
+      "skip silence playback",
+      "meeting transcript player plan",
+      "meeting transcript player tasks",
+      "meeting transcript player acceptance criteria",
+      "meeting transcript player goal",
+      "meeting transcript player implementation summary"
+    ],
+    "key_topics": [
+      "meeting",
+      "transcript",
+      "player",
+      "speaker",
+      "lanes",
+      "skip",
+      "silence",
+      "playback",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/meeting-transcript-view.swift",
+      "app/native/sources/native-app/design-system/molecules/transcript-turn.swift",
+      "app/native/sources/native-app/meeting-recording-player-view.swift",
+      "app/native/sources/native-app/design-system/organisms/player-controls.swift",
+      "app/native/sources/native-app/meeting-playback-model.swift",
+      "app/native/sources/native-app/meeting-silence-scanner.swift",
+      "app/native/sources/native-app/meeting-detail-view.swift",
+      "app/native/sources/native-app/meeting-speaker-lanes.swift",
+      "app/native/tests/transcriber-tests/meeting-speaker-lanes-tests.swift",
+      "app/native/tests/transcriber-tests/meeting-page-state-shots.swift",
+      "app/feature-catalog/meetings-library/transcript-view.md",
+      "app/feature-catalog/meetings-library/recording-player.md",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
+      "app/native/tests/transcriber-tests/window-resize-meeting-page-tests.swift"
+    ],
+    "entities": [],
+    "causal_summary": "The recording player stands above the tabs and scrolls away from the words",
+    "created_at": "2026-12-26T06:51:55Z",
+    "last_save_at": "2026-12-26T20:24:48.401Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a872ad0a8ccf4e9de2cfd4a3b38af40d85a3c99dc33a73dfaac95c38d9538b2a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b2ec7cd2884a50e5db9d0d84863bb68b2368d685e8356df6aa98ab3688b0ffd9",
+      "plan.md": "9f508ac793c4a8273eee699693a9401307f2584ef88fcaaedb3f0fd8fd219d1d",
+      "tasks.md": "76a3acac5ab39438a352c925e68d65548e398e2567a7025607fb7de179f05a2c",
+      "implementation-summary.md": "63502e71541d0b3562d50c998a4513f9f5b92d47a3bfb1dcd1a1f3df5d9acd91"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

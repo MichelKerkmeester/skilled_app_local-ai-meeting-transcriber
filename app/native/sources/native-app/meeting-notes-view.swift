@@ -48,9 +48,10 @@ struct MeetingNotesView: View {
         TranscriberTheme.font(size: alignsToPageEdge && !usesReadingSurface
             ? MeetingNotesRhythm.compactCodeSize : MeetingNotesRhythm.codeSize, design: .monospaced)
     }
+    // Long text in a pane takes the reading ink, a touch under primary.
     private var bodyInk: Color {
         if usesReadingSurface { return TranscriberTheme.textSecondary }
-        return alignsToPageEdge ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary
+        return alignsToPageEdge ? TranscriberTheme.textReading : TranscriberTheme.textPrimary
     }
     private var bodyLineSpacing: CGFloat {
         if usesReadingSurface { return rem(MeetingPageMetrics.bodyLineSpacing) }

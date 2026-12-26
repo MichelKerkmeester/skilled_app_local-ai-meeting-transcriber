@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/020-chat-page",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/020-chat-page",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chat page",
+      "chat page plan",
+      "chat page tasks",
+      "chat page acceptance criteria",
+      "chat page goal",
+      "chat page implementation summary"
+    ],
+    "key_topics": [
+      "chat",
+      "page",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "feature",
+      "specification",
+      "scope"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scripts/gate-config.sh",
+      "app/scripts/run_ci_test_shard.sh",
+      "app/design-system/README.md",
+      "app/native/sources/native-app/chat-page-view.swift",
+      "app/native/sources/native-app/chat-source-pane.swift",
+      "app/native/sources/native-app/meeting-chat-view.swift",
+      "app/native/sources/native-app/chat-popover-chrome.swift",
+      "app/native/sources/native-app/chat-popover-metrics.swift",
+      "app/native/sources/native-app/chat-settings-inspector.swift",
+      "app/native/sources/native-app/chat-index-layout.swift",
+      "app/native/sources/transcriber-core/meeting-chat-store.swift",
+      "app/native/sources/native-app/dashboard-root-view.swift",
+      "app/native/sources/native-app/models.swift",
+      "app/native/sources/native-app/controller.swift"
+    ],
+    "entities": [],
+    "causal_summary": "Chat is not a page",
+    "created_at": "2026-12-26T06:52:07Z",
+    "last_save_at": "2026-12-26T14:32:44.148Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:020bdaa91b78af299b38bb7106ae32883d74a8b9ec93d430f1535d6322214192",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9a2b526d9aa9ca8387af803dc796d9f896d99330cce25ea53a939598234700c1",
+      "plan.md": "d6c6f8ff2b3bac96184a9634368c215f35a4c2b7f2b9196131f65a9f23023d4b",
+      "tasks.md": "29f549c60810fc18579ba27cb76d86cb80a75ab17a883fff684a5c28d2edf0c3",
+      "implementation-summary.md": "e9af3ad6ff03a818cb45dafec6b5426fc80a9882934779eb3d82d263b8831b89"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

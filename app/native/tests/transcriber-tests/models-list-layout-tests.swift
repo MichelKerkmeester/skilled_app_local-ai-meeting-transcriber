@@ -266,10 +266,12 @@ struct ModelsListLayoutTests {
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app")
         // Fails when the key printed on the bar's button opens the chat somewhere else than the button.
+        // The Ask entries of Settings, Models and Shortcuts open the separate window, as the
+        // sidebar row and the View menu key open the Chat page.
         for file in ["settings-page.swift", "models-view.swift", "shortcuts-view.swift"] {
             let text = try String(contentsOf: sources.appendingPathComponent(file), encoding: .utf8)
-            #expect(text.contains("controller.showMeetingChatIndex()"), "\(file)")
-            #expect(!text.contains("showMeetingChatWindow"), "\(file)")
+            #expect(text.contains("controller.showMeetingChatWindowIndex()"), "\(file)")
+            #expect(!text.contains("controller.showMeetingChatIndex()"), "\(file)")
         }
     }
 

@@ -160,11 +160,11 @@ struct DragHandCursorTests {
 
         let sidebar = try source("native/sources/native-app/design-system/organisms/sidebar-view.swift")
         #expect(sidebar.contains(".dragHandCursor(identifier: cursorHandle)"))
-        #expect(sidebar.contains("appState.folderDrag.begin(.folder(folder.id), cursorHandle: cursorHandle)"))
         #expect(sidebar.components(separatedBy: ".dragHandCursor").count == 2)
-        let chip = sidebar.components(separatedBy: "struct FolderDragFeedbackOverlay").first ?? ""
-        let chipBody = chip.components(separatedBy: "struct FolderDragChip").last ?? ""
-        #expect(!chipBody.contains(".dragHandCursor"))
+        // The app's own drag claims the hand from the one owner for every row it starts on.
+        let session = try source("native/sources/native-app/folder-drag-session.swift")
+        #expect(session.contains("hand.setDragging(true, for: Self.handClaim)"))
+        #expect(session.contains("hand.remove(identifier: Self.handClaim)"))
 
         let order = try source("native/sources/native-app/sidebar-order.swift")
         #expect(order.contains(".dragHandCursor(identifier: cursorHandle)"))

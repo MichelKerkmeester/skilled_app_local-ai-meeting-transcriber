@@ -4,6 +4,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
 
+/// What kind of thing a word names. The person chooses it and nothing guesses it.
+public enum CustomWordCategory: String, Codable, CaseIterable, Identifiable, Sendable {
+    case company, person, product, term
+
+    public var id: String { rawValue }
+    public var title: String { rawValue.capitalized }
+}
+
 /// A user-defined dictionary entry: a word or phrase Transcriber's ASR output should be
 /// corrected to, applied post-transcription by `CustomWordMatcher`.
 public struct CustomWord: Codable, Equatable, Identifiable, Sendable {
@@ -13,6 +21,8 @@ public struct CustomWord: Codable, Equatable, Identifiable, Sendable {
     public var matchingThreshold: Double = 0.85
     public var addedAt: Date?
     public var tags: [String] = []
+    /// Nil while the person has chosen none, which is how every older config reads.
+    public var category: CustomWordCategory?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -21,15 +31,18 @@ public struct CustomWord: Codable, Equatable, Identifiable, Sendable {
         case matchingThreshold = "matching_threshold"
         case addedAt = "added_at"
         case tags
+        case category
     }
 
-    public init(id: UUID = UUID(), word: String, replacement: String?, matchingThreshold: Double = 0.85, addedAt: Date? = nil, tags: [String] = []) {
+    public init(id: UUID = UUID(), word: String, replacement: String?, matchingThreshold: Double = 0.85, addedAt: Date? = nil, tags: [String] = [],
+                category: CustomWordCategory? = nil) {
         self.id = id
         self.word = word
         self.replacement = replacement
         self.matchingThreshold = Self.clampedThreshold(matchingThreshold)
         self.addedAt = addedAt.map(Self.wholeSecond)
         self.tags = Self.normalizedTags(tags)
+        self.category = category
     }
 
     public init(from decoder: Decoder) throws {
@@ -40,6 +53,7 @@ public struct CustomWord: Codable, Equatable, Identifiable, Sendable {
         matchingThreshold = Self.clampedThreshold(try c.decodeIfPresent(Double.self, forKey: .matchingThreshold) ?? 0.85)
         addedAt = (try? c.decode(String.self, forKey: .addedAt)).flatMap(Self.date(fromAddedAt:))
         tags = Self.normalizedTags((try? c.decode([String].self, forKey: .tags)) ?? [])
+        category = (try? c.decode(String.self, forKey: .category)).flatMap(CustomWordCategory.init(rawValue:))
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -50,6 +64,7 @@ public struct CustomWord: Codable, Equatable, Identifiable, Sendable {
         try c.encode(matchingThreshold, forKey: .matchingThreshold)
         try c.encodeIfPresent(addedAt.map(Self.addedAtString(from:)), forKey: .addedAt)
         if !tags.isEmpty { try c.encode(tags, forKey: .tags) }
+        try c.encodeIfPresent(category, forKey: .category)
     }
 
     public var displayLabel: String {

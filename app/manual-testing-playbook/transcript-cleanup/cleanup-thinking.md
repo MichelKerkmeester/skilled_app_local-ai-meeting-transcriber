@@ -35,7 +35,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Settings**, choose **Dictation** and find the **Thinking** row under **Dictation cleanup**. Read its value.
+1. Click **Settings**, choose **Dictation** and find the **Thinking** row under **When you stop**. Read its value.
 2. Drag the **Thinking** slider one step to the right.
 3. Click the **Cleanup model** menu and choose **Chat Latest (Instant)**.
 4. Choose **GPT-6.1 Sol (default)** again and read the **Thinking** row.

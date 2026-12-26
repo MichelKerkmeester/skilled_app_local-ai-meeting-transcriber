@@ -37,7 +37,7 @@ enum TranscriberListMetrics {
     /// The live status dot and the slightly wider open ring of an ended one.
     static let dotSide: CGFloat = 6
     static let ringSide: CGFloat = 7
-    /// The white of the inset top highlight on a selected row and on the action panel.
+    /// The white of the inset top highlight on the action panel.
     static let topHighlightOpacity = TranscriberTheme.topHighlightOpacity
     /// The action panel's own numbers, shared by the panel and the anchored menu placement so
     /// the measured panel and its placement cannot drift apart.
@@ -241,9 +241,8 @@ struct TranscriberDropLine: View {
     }
 }
 
-/// The selected plate of a keyboard list: the selected surface gray with a one point white line
-/// along its top inside edge, so a selected row is lighter than its neighbours and keeps a
-/// key-cap edge without outshining the text on it.
+/// The selected plate of a keyboard list: the plain selected surface gray, so a selected row is
+/// lighter than its neighbours and nothing on it outshines the text.
 struct TranscriberSelectionPlate: View {
     let isSelected: Bool
     var isHovering = false
@@ -257,7 +256,6 @@ struct TranscriberSelectionPlate: View {
             if isSelected {
                 RoundedRectangle(cornerRadius: radius)
                     .fill(TranscriberTheme.surfaceSelected)
-                    .transcriberTopHighlight(radius: radius)
                     .overlay {
                         // The fill alone is too quiet under Increase Contrast, so an edge names the row.
                         if TranscriberTheme.increasesContrast {
@@ -416,6 +414,10 @@ struct TranscriberListRow: View {
     /// The title weight. Rows keep the shared medium default unless a surface such as the chat
     /// history asks for the stronger semibold title.
     var titleWeight: Font.Weight = .medium
+    /// The point size of the line under the title in unzoomed points, for a two line row
+    /// whose second line reads at the title's size. Nil keeps the metadata face that every
+    /// other two line row draws its second line in. The ink stays each form's own.
+    var belowLineSize: CGFloat? = nil
     let isSelected: Bool
     var accessibilityHint: String = "Open"
     /// A static row shows its content without click, double-tap, hover or button actions, for a
@@ -506,6 +508,11 @@ struct TranscriberListRow: View {
         belowForm == nil
     }
 
+    /// The face of the line under the title, at the size a surface asked for or in metadata.
+    private var belowFont: Font {
+        belowLineSize.map { TranscriberTheme.font(size: $0, weight: .regular) } ?? TranscriberTheme.metadata()
+    }
+
     private var lines: TranscriberRowLines {
         TranscriberRowLines.resolve(
             detail: detail,
@@ -594,8 +601,8 @@ struct TranscriberListRow: View {
             case .meta?:
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                     titleLine(lines)
-                    lineText(lines.below, font: TranscriberTheme.metadata())
-                        .font(TranscriberTheme.metadata())
+                    lineText(lines.below, font: belowFont)
+                        .font(belowFont)
                         .foregroundStyle(ink(TranscriberTheme.listAsh))
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -617,8 +624,8 @@ struct TranscriberListRow: View {
                         .foregroundStyle(ink(titleInk))
                         .lineLimit(1)
                         .truncationMode(.tail)
-                    lineText(lines.below, font: TranscriberTheme.metadata())
-                        .font(TranscriberTheme.metadata())
+                    lineText(lines.below, font: belowFont)
+                        .font(belowFont)
                         .foregroundStyle(ink(TranscriberTheme.textSecondary))
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -899,8 +906,8 @@ struct TranscriberListRow: View {
                                      neutralInk: ink(TranscriberTheme.textSecondary))
                         .opacity(shapeOpacity)
                 }
-                lineText(lines.below, font: TranscriberTheme.metadata())
-                    .font(TranscriberTheme.metadata())
+                lineText(lines.below, font: belowFont)
+                    .font(belowFont)
                     .foregroundStyle(ink(TranscriberTheme.textSecondary))
                     .lineLimit(1)
                     .truncationMode(.tail)

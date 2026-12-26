@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check the dictation appears under **Today** on the **Dictations** page, because a dictation that was not saved adds no words.
-2. Click **Refresh** in the Overview row, because the screen keeps its old snapshot until it reloads. Confirm that the active 30-day range has activity before and after the new dictation and that two eligible lifetime dictations existed before it. Record `SKIP` for an unmet range or history state.
+2. Choose **Refresh insights** in Actions, because the screen keeps its old snapshot until it reloads. Confirm that the active 30-day range has activity before and after the new dictation and that two eligible lifetime dictations existed before it. Record `SKIP` for an unmet range or history state.
 3. Return to **About** and check that the Privacy card is gone.
 
 ---

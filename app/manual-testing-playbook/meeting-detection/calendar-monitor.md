@@ -20,8 +20,8 @@ Needs: calendar-event, permission
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- Skilled Transcriber holds Calendar access, shown as **Access granted** with a check icon in the **Calendars on this Mac** card of the **Calendars** section in the **Meetings** pane.
-- Every calendar is included in the **Calendars** section.
+- Skilled Transcriber holds Calendar access, shown as **Access granted** with a check icon in the **Calendars on this Mac** card under **Your calendars** in the **Calendar** pane.
+- Every calendar is included in **Your calendars**.
 - Apple Calendar is open.
 - No event titled `Lantern Orchard check-in` exists today.
 - No meeting is recording.
@@ -58,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Click **Meetings** again to draw the page afresh, then check the **Calendars** section lists the calendar that holds the event.
+1. Click **Meetings** again to draw the page afresh, then in **Settings**, **Calendar**, **Your calendars**, check that it lists the calendar that holds the event.
 2. Check the **Calendars on this Mac** card reads **Access granted** and confirm in System Settings that the switch for Skilled Transcriber is on.
 3. Check that the search field is empty and the scope menu shows **All meetings**, since a search hides the **Up next** line and a folder does not show it.
 4. Check that the fixture event starts before midnight, since cards show only for today.

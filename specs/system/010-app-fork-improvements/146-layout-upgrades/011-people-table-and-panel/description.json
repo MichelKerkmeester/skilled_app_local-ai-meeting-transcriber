@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/011-people-table-and-panel",
+  "description": "Phase 11: people-table-and-panel",
+  "keywords": [
+    "phase",
+    "people-table-and-panel"
+  ],
+  "lastUpdated": "2026-12-26T06:52:01.114Z",
+  "specId": "011",
+  "folderSlug": "people-table-and-panel",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

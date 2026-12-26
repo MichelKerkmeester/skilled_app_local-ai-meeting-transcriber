@@ -1017,6 +1017,34 @@ struct NotesBlockDocument: Equatable, Sendable {
         blocks.firstIndex { $0.id == id }
     }
 
+    /// The markdown line each block starts on, counting the prefix, the blocks and
+    /// the gaps between them. An outline entry carries this line, so the block it
+    /// names is found by its place and not by its words.
+    func startLines() -> [Int] {
+        var line = Self.lineCount(of: prefix)
+        var starts: [Int] = []
+        starts.reserveCapacity(blocks.count)
+        for index in blocks.indices {
+            starts.append(line)
+            line += Self.lineCount(of: blocks[index].serializedSource(lineEnding: "\n"))
+            if index < gaps.count { line += Self.lineCount(of: gaps[index]) }
+        }
+        return starts
+    }
+
+    /// The block holding a markdown line, or nil past the last block.
+    func blockIndex(atLine line: Int) -> Int? {
+        let starts = startLines()
+        guard let last = starts.lastIndex(where: { $0 <= line }) else { return nil }
+        return last
+    }
+
+    private static func lineCount(of text: String) -> Int {
+        if text.isEmpty { return 0 }
+        let newlines = text.reduce(0) { $0 + ($1 == "\n" ? 1 : 0) }
+        return text.hasSuffix("\n") ? newlines : newlines + 1
+    }
+
     func taskItems() -> [NotesTaskItem] {
         blocks.enumerated().compactMap { index, block in
             guard case .task = block.kind, let metadata = block.task else { return nil }

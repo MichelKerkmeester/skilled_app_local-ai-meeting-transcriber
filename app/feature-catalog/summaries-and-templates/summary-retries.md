@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The summary retries setting decides how often Skilled Transcriber runs a failed meeting summary again before it reports the error.
 
-A user meets it as the "Summary retries" number field in the "Meeting notes" section of the "Meetings" pane of Settings. The field accepts zero retries, which turns automatic retries off.
+A user meets it as the "Summary retries" number field in the "After a meeting" section of the "Meetings" pane of Settings. The field accepts zero retries, which turns automatic retries off.
 
 ---
 

@@ -1,26 +1,36 @@
 ---
 title: "Models page"
-description: "The Models screen lists every speech, meeting, cleanup, Quill and Cotypist model in one searchable list grouped by category, with a fixed status column and setting chips per row and the selected model's options and actions in a pane on the right."
+description: "The Models screen opens with four job cards for meetings, dictation, summaries and live captions, each with the model in use and a table of choices, and keeps every model in one searchable list under All models."
 trigger_phrases:
   - "models page"
   - "models screen"
   - "download a speech model"
   - "set active model"
   - "delete a model"
-version: 1.0.1.0
+version: 1.1.0.0
 ---
 
 # Models page
 
 ## 1. OVERVIEW
 
-The Models screen lists every speech, meeting, cleanup, Quill and Cotypist model in one searchable list grouped by category, with a fixed status column and setting chips per row and the selected model's options and actions in a pane on the right.
+The Models screen opens with four job cards for meetings, dictation, summaries and live captions. Each card names the model in use and opens to a table of its choices with their actions. The pane beside the cards shows the chosen row with its scores and the line that says what a switch changes. All models in the page bar opens the full searchable list grouped by category, with a fixed status column and setting chips per row and the selected model's options and actions in a pane on the right.
 
 It is the "Models" tab of the Settings page. A person opens it from that tab, from a "View cleanup models" or "Choose Model…" link, or from the sidebar's Settings row while a cleanup model has an update, to install a model, to compare installed models, or to change the model that dictation and meetings use.
 
 ---
 
 ## 2. HOW IT WORKS
+
+### The four jobs
+
+Meetings, Dictation, Summaries and Live captions stand one under the other under the Models page bar, with Meetings open first. A card names its job, one line of help, the stored model at the right and a chevron. The open card holds a table with the columns Model, Speed, Accuracy and the job name. The Speed and Accuracy columns each stand only where one visible row has a figure. The action column is as wide as its widest button. A row names the model and under it the maker with Built in, On this Mac, the size or where the audio goes. A name or line that does not fit ends in an ellipsis with its whole text in the tooltip. The last column reads In use, Use, Download, Connect, Update, a percent while a download runs, Resume or Retry. The table shows at most four rows with the model in use among them, in use first, then downloaded models, then the recommended one, then the rest in catalog order. The more models row shows the rest in the same table. A hosted row says where the text or audio goes in place of a size. The Summaries card lists the summary services the app has.
+
+Use changes the one job of its card. Meetings writes the final transcript model, Dictation the dictation backend or provider, Summaries the summary provider and Live captions the live model including Off. The pane shows the facts in two columns. Status reads In use for the model of this job, Downloaded for a model on this Mac that serves another job, or the word of its download state. Used for names the jobs the model now does. The pane line says what changes, worked out from the stored choices, such as that Dictation already uses the model. It stands directly over the buttons of this job at the foot of the pane, side by side at one width. When live captions also write the final transcript, the Meetings card reads Same model as live captions, its Use buttons stand disabled and the line says to change Live captions first. A search typed on the job page opens the full list with its results. Cleanup, Quill and Cotypist models stay in the full list. Links and tour steps that name a model open the full list on its row.
+
+A speed comes only from real runs on this Mac. The transcription runtime records the seconds of audio and of transcription for each finished run, without model loading or waiting, and holds no text, title or path. A speed stands after five runs of at least three seconds with two minutes of audio together, worked out over the last fifty such runs. A bar is that speed against the fastest measured model on this Mac. Below the limit the row has no speed bar and the pane says Not measured yet with the runs so far. A hosted model has no measured speed.
+
+An accuracy bar comes only from a published record that holds the model and its variant, the figure, what the figure measures, the test set, the language, the source name, its public address and the date it was read. A record with an empty field is not used and a variant never borrows a sibling figure. Bars draw only within the one reference test set of a language. Any other record stands as text with its source in the pane. A model without a record shows no bar and no number. Where no visible row has a record the Accuracy column leaves the table. No shipped record stands until a figure is collected with its source read and named, so a person sees no Accuracy column and the pane says that no published figure is known.
 
 ### Search, categories and grouping
 
@@ -54,12 +64,15 @@ Speech models leave memory after thirty minutes without use. The transcription c
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models-view.swift` | Handler | line 31: ModelsView declares the Models screen, its list entries, actions and pane cards |
+| `native/sources/native-app/models-view.swift` | Handler | line 46: ModelsView declares the Models screen, its list entries, actions and pane cards |
 | `native/sources/native-app/models-list-layout.swift` | Shared | ModelsListLogic groups, searches and labels the rows; ModelsRowChipResolver picks the row chips; ModelsListRow draws the fixed status column, glyph, name, chips and size |
-| `native/sources/native-app/app-state.swift` | Shared | line 66: ModelsCategory declares the category titles and their order |
+| `native/sources/native-app/app-state.swift` | Shared | line 74: ModelsCategory declares the category titles and their order |
 | `native/sources/native-app/models.swift` | Shared | BackendOption holds the label, the size label, the description, the installed check and the compatibility check for each model |
+| `native/sources/native-app/models-jobs.swift` | Shared | ModelsJob and ModelsJobsLogic hold the four jobs, their rows and order, the stored choices and the effect line |
+| `native/sources/native-app/model-speed-store.swift` | Shared | ModelSpeedStore keeps the measured run times per model on this Mac and ModelSpeedLogic works out when a speed shows |
+| `native/sources/native-app/model-accuracy-records.swift` | Shared | ModelAccuracyRecord holds one published figure with its source and ModelAccuracyLogic decides which records draw a bar |
 | `native/sources/native-app/model-availability-folders.swift` | Shared | line 12: ModelAvailabilityFolders holds the known model folders and the cheap look at their modification dates |
-| `native/sources/native-app/settings-page.swift` | Handler | line 1066: modelsSection draws ModelsView (line 1067) for the models tab that case .models (line 1044) routes to |
+| `native/sources/native-app/settings-page.swift` | Handler | line 1113: modelsSection draws ModelsView (line 1113) for the models tab that case .models (line 1091) routes to |
 
 ### Validation And Tests
 
@@ -70,6 +83,8 @@ Speech models leave memory after thirty minutes without use. The transcription c
 | `native/tests/transcriber-tests/models-list-layout-tests.swift` | Automated test | Suites "Models list layout", "Models row chip resolver", "Models list row layout", "Models row chip actions" and "Models list row accessibility" check the status chips, grouping, search, resolver chip rules, fixed status column, row order, chip click routing, Language readback and row accessibility labels |
 | `native/tests/transcriber-tests/model-maker-tests.swift` | Automated test | Suites "Model maker" and "Models hosted rows" check that every model names a company, the menus carry it and the hosted rows have their categories, states and buttons |
 | `native/tests/transcriber-tests/model-availability-return-tests.swift` | Automated test | Suites "Model availability on return" and "Model availability folders" count the scans over ten returns, with none when nothing moved, one after a changed folder and one when Models is open, and check the folder look and its change detection |
+| `native/tests/transcriber-tests/models-jobs-tests.swift` | Automated test | Suite "Models jobs" checks the card order and stored models, the effect lines, the row order and reachability and that Use changes one job only |
+| `native/tests/transcriber-tests/model-scores-tests.swift` | Automated test | Suite "Model scores" checks the speed limits, the last fifty runs, the store file and the accuracy record rules |
 
 ---
 

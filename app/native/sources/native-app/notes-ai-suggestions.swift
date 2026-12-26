@@ -16,6 +16,7 @@ enum NotesWritingSkill: String, CaseIterable, Equatable, Sendable {
     case proofread
     case shorten
     case blockImprove
+    case dictationImprove
 
     var title: String {
         switch self {
@@ -23,6 +24,7 @@ enum NotesWritingSkill: String, CaseIterable, Equatable, Sendable {
         case .proofread: return "Proofread"
         case .shorten: return "Shorten"
         case .blockImprove: return "Improve writing"
+        case .dictationImprove: return "Improve writing"
         }
     }
 
@@ -36,6 +38,8 @@ enum NotesWritingSkill: String, CaseIterable, Equatable, Sendable {
             return "Shorten this meeting note text without losing its decisions, owners or dates. Return only the shortened text."
         case .blockImprove:
             return "Improve the clarity of this meeting note block. Keep every fact and date. Return only the rewritten block."
+        case .dictationImprove:
+            return "Improve the writing of this dictated text. Keep its meaning, facts and language. Return only the rewritten text."
         }
     }
 }

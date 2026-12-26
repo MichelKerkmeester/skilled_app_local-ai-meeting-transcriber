@@ -6,6 +6,8 @@ A numbered decision in the meeting notes reading surface, with the decision text
 
 **Variants and sizes.** One size. The index is passed formatted as `01`, `02` and so on. `time` is optional, so a decision stored without a source time keeps its text and drops the pill. `highlightTerms` draws shared search highlight runs in the decision text.
 
+**Plain list.** `showsRule: false` draws a bulleted list without hairlines or minimum height at the callout step, and the mark keeps its own width. The Meetings reading area uses it.
+
 **States.** Rest, hover over the time link, focused on the time link and cited through its block. The row itself is static. The time link carries its own rest, hover, focused and active states, and activation seeks the source turn.
 
 **Keyboard and accessibility.** The text is plain selectable text. The time link is the only focus stop and announces `Seek from 03:45` with its button trait. The ordinal is read as part of the row order by VoiceOver.

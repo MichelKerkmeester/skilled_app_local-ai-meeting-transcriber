@@ -21,7 +21,7 @@ Needs: calendar-event, model-download, permission, recording
 Preconditions:
 - Skilled Transcriber is installed and open.
 - Calendar access is granted, so Skilled Transcriber can read the calendar that holds the fixture event.
-- A meeting transcription model is downloaded and the **Transcription** section on the **Meetings** pane names a model.
+- A meeting transcription model is downloaded and the **Final transcript** row in the **After a meeting** section on the **Meetings** pane names a model.
 - Microphone access is granted to Skilled Transcriber.
 - **Default action** reads **Join & transcribe** and no meeting recording is running.
 
@@ -32,8 +32,8 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings…** from the Skilled Transcriber menu and click the **Meetings** tab in the Settings page's section navigation.
-2. Under **Meeting notifications**, read **Default action** and note its value. It reads **Join & transcribe**.
+1. Open **Settings…** from the Skilled Transcriber menu and click the **Notifications** tab in the Settings page's section navigation.
+2. Under **When a meeting starts**, read **Default action** and note its value. It reads **Join & transcribe**.
 3. Set **Default action** to **Transcribe only**.
 4. In Calendar, create the fixture calendar event with a start five minutes from now, a length of 15 minutes and the link in the location field.
 5. Click **Meetings** in the sidebar and click **All meetings** in column 1.
@@ -63,7 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check the fixture event in Calendar. Without a link in its location field the event does not show on the **Up next** line at all while **Only show events with a meeting link** is on, which is the default.
 2. Check that no meeting recording is running. While a recording runs no second one can start, so the card keeps only the part of the default that does not record: **Add to meetings** with **Transcribe only** set, **Join only** with a join default.
-3. Check the **Transcription** section on the **Meetings** pane. When no model is ready, the click shows an alert titled **Meeting failed to start** instead of a recording.
+3. Check the **Final transcript** row in the **After a meeting** section on the **Meetings** pane. When no model is ready, the click shows an alert titled **Meeting failed to start** instead of a recording.
 
 ---
 

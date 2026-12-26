@@ -1,16 +1,16 @@
 ---
-title: "MUE-049 -- Save the meeting recording"
-description: "This scenario checks Save the meeting recording for MUE-049: the save choice decides whether the audio of a meeting is kept, dropped or asked about at the end."
+title: "MUE-049 -- Keep meeting audio"
+description: "This scenario checks Keep meeting audio for MUE-049: the save choice decides whether the audio of a meeting is kept, dropped or asked about at the end."
 version: 1.0.0.0
 ---
 
-# MUE-049 -- Save the meeting recording
+# MUE-049 -- Keep meeting audio
 
 ---
 
 ## 1. OVERVIEW
 
-This scenario checks the **Save meeting recording** setting on its asking value: at the end of a meeting the app asks **Keep meeting audio?** and **Keep Audio** keeps the audio with the meeting. It matters because the default keeps no audio, so a user who wants playback and re-transcription must change the setting.
+This scenario checks the **Keep meeting audio** setting on its asking value: at the end of a meeting the app asks **Keep meeting audio?** and **Keep Audio** keeps the audio with the meeting. It matters because the default keeps no audio, so a user who wants playback and re-transcription must change the setting.
 
 ---
 
@@ -26,14 +26,14 @@ Preconditions:
 - No screen recording will be started for this meeting, because an attached screen recording keeps the audio without the alert.
 
 - Feature ID: MUE-049
-- Feature Name: Save the meeting recording
+- Feature Name: Keep meeting audio
 - Scenario Objective: With the asking value set, the end of a meeting shows **Keep meeting audio?** and **Keep Audio** leaves a playable recording on the meeting.
 - Exact Prompt: `I want Skilled Transcriber to ask me at the end of a meeting whether it should keep the audio.`
 
 ### Exact Command Sequence
 
 1. Open **Settings** and choose **Meetings**.
-2. In the **Recording** section, note the current value of **Save meeting recording** and choose **Ask every time**.
+2. In the **Recording** section, note the current value of **Keep meeting audio** and choose **Ask every time**.
 3. Click **Meetings** in the sidebar, then press Command-N to start a meeting.
 4. Read the fixture script aloud at a normal pace.
 5. Click **Stop**.
@@ -65,7 +65,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check that the meeting had no screen recording, because a screen recording keeps the audio without the alert.
-2. Check that **Save meeting recording** still shows **Ask every time** before the stop.
+2. Check that **Keep meeting audio** still shows **Ask every time** before the stop.
 3. Check the **Recording format** row, which only shows while the setting keeps audio.
 
 ---
@@ -74,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the meeting has a screen recording, which keeps the audio without the alert.
-- Undo: set **Save meeting recording** back to the value you noted, then open each fixture meeting, press Command-K, choose **Delete meeting…** and confirm **Delete**.
+- Undo: set **Keep meeting audio** back to the value you noted, then open each fixture meeting, press Command-K, choose **Delete meeting…** and confirm **Delete**.
 
 ---
 

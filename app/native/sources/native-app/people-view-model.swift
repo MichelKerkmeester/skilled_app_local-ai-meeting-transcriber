@@ -26,6 +26,16 @@ struct PersonWithVoice: Sendable, Equatable, Identifiable {
     var emailIsManual = false
     /// The start of the newest meeting this person took part in, by any route.
     var lastMeetingAt: Date? = nil
+    /// The meetings of the last 30 days that included this person.
+    var recentMeetingCount = 0
+    /// The job title and company typed for this person, shown under the name when either stands.
+    var jobTitle: String? = nil
+    var company: String? = nil
+
+    /// Job title and company under the name, each alone when only one was typed.
+    var subtitle: String? {
+        [jobTitle, company].compactMap { $0 }.joined(separator: " · ").nilIfEmpty
+    }
 
     var id: String { personID }
 
@@ -69,16 +79,20 @@ struct VoiceSampleRecordings: Sendable {
 
     init(meeting: MeetingRecord?, store: DictationStore) {
         guard let meeting else { return }
+        // Audio the clean up deleted plays no sample. The voice itself stays known from its prints.
+        let removedPaths = Set(((try? store.meetingAudioRemovals()) ?? [])
+            .filter { $0.meetingID == meeting.id }.map(\.path))
+        let savedPath = meeting.savedRecordingPath.flatMap { removedPaths.contains($0) ? nil : $0 }
         // Without any text no session stands beside the recording, so the only one is the right one.
         let isOnlyRecording = RecordedSession.count(in: meeting.rawTranscript) == 0
             && (try? store.sessionRecordings(meetingID: meeting.id).isEmpty) == true
         if isOnlyRecording || (try? store.recordingHoldsTranscript(of: meeting)) == true {
-            whole = meeting.savedRecordingPath
+            whole = savedPath
             return
         }
         let sessions = TranscriptTimeBase.sessions(of: meeting.rawTranscript).map(SpeakerIdentityCapture.transcriptLabels(in:))
-        let recordings = [meeting.savedRecordingPath].compactMap { $0 }
-            + ((try? store.sessionRecordings(meetingID: meeting.id)) ?? [])
+        let recordings = [savedPath].compactMap { $0 }
+            + (((try? store.sessionRecordings(meetingID: meeting.id)) ?? []).filter { !removedPaths.contains($0) })
         for path in recordings {
             guard case .at(let index)? = try? store.recordedSession(
                 meetingID: meeting.id, path: path, transcript: meeting.rawTranscript
@@ -324,6 +338,8 @@ final class PeopleViewModel {
     /// an unnamed speaker label without reading the store for every render.
     private(set) var speakerNamesByMeeting: [Int64: [String: String]] = [:]
     private(set) var unnamedTruncated = false
+    /// Every meeting of the last 30 days, which each contact bar is a share of.
+    private(set) var recentTotal = 0
     private(set) var selectedPersonID: String?
     private(set) var samples: [PersonVoiceSample] = []
     private(set) var meetings: [PersonMeetingRow] = []
@@ -336,8 +352,14 @@ final class PeopleViewModel {
     private(set) var hasLoadedSamples = false
     private(set) var samplesFailed = false
     private(set) var errorMessage: String?
-    /// The meetings of each person folded out in the table, read when the row opens.
-    private(set) var foldedMeetings: [String: [PersonMeetingRow]] = [:]
+    /// What the panel reads for its person, nil until the first read lands.
+    private(set) var panel: PersonPanelData?
+    private(set) var panelFailed = false
+    /// The clock of the page, fixed by a reference picture.
+    var now: @MainActor () -> Date = { Date() }
+    private var panelPersonID: String?
+    private var panelRun = 0
+    private var isLoadingPage = false
 
     // Only the newest calibration run may assign its summary, so a slow earlier run cannot
     // overwrite a fresher one and a forgotten voice is never described after it is gone.
@@ -408,17 +430,20 @@ final class PeopleViewModel {
         // when rows are actually held back.
         let linked = linkedParticipant
         let fetchLimit = Self.unnamedVoiceLimit + 1
+        let since = PersonPanelLogic.since(now())
         // A voice print carries an embedding vector, so every read stays inside the detached
         // task: only these plain rows cross back, and no vector is kept on the model.
         do {
             let loaded = try await Task.detached(priority: .userInitiated) {
-                () -> ([PersonWithVoice], [UnnamedVoiceRow], [Int64: [String: String]]) in
+                () -> ([PersonWithVoice], [UnnamedVoiceRow], [Int64: [String: String]], Int) in
                 let store = DictationStore(databaseURL: url)
                 let counts = try store.meetingCountsByPerson()
                 let contactNamed = try store.contactNamedPeople()
                 let facts = try store.meetingPersonFacts()
                 let lastMeetings = try store.lastMeetingStartByPerson()
                 let speakerNames = try store.speakerDisplayNamesByMeeting()
+                let recent = try store.recentContact(since: since)
+                let detailSummaries = try store.personDetailsByPerson()
                 var people = try store.peopleWithVoices().map { person in
                     PersonWithVoice(
                         personID: person.personID,
@@ -430,7 +455,10 @@ final class PeopleViewModel {
                         email: facts[person.personID]?.email,
                         source: facts[person.personID]?.source ?? .local,
                         emailIsManual: facts[person.personID]?.emailIsManual ?? false,
-                        lastMeetingAt: lastMeetings[person.personID]
+                        lastMeetingAt: lastMeetings[person.personID],
+                        recentMeetingCount: recent.byPerson[person.personID] ?? 0,
+                        jobTitle: detailSummaries[person.personID]?.jobTitle,
+                        company: detailSummaries[person.personID]?.company
                     )
                 }
                 // A participant can be linked before they have a confirmed voice.
@@ -441,7 +469,10 @@ final class PeopleViewModel {
                                                   meetingCount: counts[id] ?? 0, namedByContacts: contactNamed.contains(id),
                                                   email: facts[id]?.email, source: facts[id]?.source ?? .local,
                                                   emailIsManual: facts[id]?.emailIsManual ?? false,
-                                                  lastMeetingAt: lastMeetings[id]))
+                                                  lastMeetingAt: lastMeetings[id],
+                                                  recentMeetingCount: recent.byPerson[id] ?? 0,
+                                                  jobTitle: detailSummaries[id]?.jobTitle,
+                                                  company: detailSummaries[id]?.company))
                 }
                 var meetings: [Int64: (title: String, recordings: VoiceSampleRecordings)] = [:]
                 func meetingEntry(_ meetingID: Int64) -> (title: String, recordings: VoiceSampleRecordings) {
@@ -472,13 +503,14 @@ final class PeopleViewModel {
                             recordingPath: entry.recordings.path(ofLabel: voiceprint.speakerLabel)
                         )
                     }
-                return (people, unnamed, speakerNames)
+                return (people, unnamed, speakerNames, recent.total)
             }.value
             guard run > peopleLanded else { return }
             peopleLanded = run
             people = loaded.0
             unnamedVoices = Array(loaded.1.prefix(Self.unnamedVoiceLimit))
             speakerNamesByMeeting = loaded.2
+            recentTotal = loaded.3
             unnamedTruncated = loaded.1.count > Self.unnamedVoiceLimit
             errorMessage = nil
             hasLoaded = true
@@ -667,27 +699,74 @@ final class PeopleViewModel {
         }
     }
 
-    /// Reads the meetings a person folds out under their row, newest first, as the pane once listed
-    /// them. A failed read folds out nothing and leaves the page note to say so.
-    func loadFoldedMeetings(personID: String, limit: Int = PeopleTable.foldedMeetingLimit) async {
+    /// Reads the panel of one person off the main thread, or forgets it for nil. A failed read
+    /// keeps what the panel shows for the same person and marks it, so it can be read again.
+    func loadPanel(personID: String?) async {
+        panelRun += 1
+        let run = panelRun
+        if personID != panelPersonID {
+            panel = nil
+            panelFailed = false
+        }
+        panelPersonID = personID
+        guard let personID, let person = people.first(where: { $0.personID == personID }) else { return }
         let url = databaseURL
+        let others = people.filter { $0.personID != personID }.map(\.displayName)
+        let name = person.displayName
+        let moment = now()
+        // Every page already read is read again, so a change never shortens an open timeline.
+        let shown = panel?.timeline.count ?? 0
         do {
-            let rows = try await Task.detached(priority: .userInitiated) { () -> [PersonMeetingRow] in
-                try DictationStore(databaseURL: url).personMeetings(personID: personID, limit: limit).map { meeting in
-                    PersonMeetingRow(id: meeting.meetingID, title: meeting.title.isEmpty ? "Untitled meeting" : meeting.title,
-                                     date: MeetingBrowserLogic.parseDate(meeting.startTime))
+            let loaded = try await Task.detached(priority: .userInitiated) { () -> PersonPanelData in
+                var data = try PersonPanelLogic.read(databaseURL: url, personID: personID, name: name,
+                                                     others: others, now: moment)
+                while data.hasMore, data.timeline.count < shown {
+                    let page = try PersonPanelLogic.timelinePage(databaseURL: url, personID: personID, name: name,
+                                                                 others: others, offset: data.timeline.count)
+                    data.timeline += page.rows
+                    data.hasMore = page.hasMore
                 }
+                return data
             }.value
-            foldedMeetings[personID] = rows
+            guard run == panelRun else { return }
+            panel = loaded
+            panelFailed = false
         } catch {
-            foldedMeetings[personID] = nil
-            errorMessage = "The meetings of this person could not be loaded."
+            guard run == panelRun else { return }
+            panelFailed = true
         }
     }
 
-    /// Forgets the meetings of a row folded back in, so the next fold reads them fresh.
-    func dropFoldedMeetings(personID: String) {
-        foldedMeetings[personID] = nil
+    /// The next 20 meetings of the timeline.
+    func loadMoreTimeline() async {
+        guard !isLoadingPage, let data = panel, data.hasMore,
+              let person = people.first(where: { $0.personID == data.personID }) else { return }
+        isLoadingPage = true
+        defer { isLoadingPage = false }
+        let run = panelRun
+        let url = databaseURL
+        let others = people.filter { $0.personID != data.personID }.map(\.displayName)
+        let name = person.displayName
+        do {
+            let page = try await Task.detached(priority: .userInitiated) {
+                try PersonPanelLogic.timelinePage(databaseURL: url, personID: data.personID, name: name,
+                                                  others: others, offset: data.timeline.count)
+            }.value
+            guard run == panelRun else { return }
+            panel?.timeline += page.rows
+            panel?.hasMore = page.hasMore
+        } catch {
+            guard run == panelRun else { return }
+            panelFailed = true
+        }
+    }
+
+    /// Every meeting of one person, for a chat limited to them. Nil when the store cannot be read.
+    func meetingIDs(personID: String) async -> [Int64]? {
+        let url = databaseURL
+        return try? await Task.detached(priority: .userInitiated) {
+            try DictationStore(databaseURL: url).personMeetings(personID: personID, limit: Int(Int32.max)).map(\.meetingID)
+        }.value
     }
 
     /// The sample a person's row plays: the newest, from the open person's list when it is
@@ -722,7 +801,8 @@ final class PeopleViewModel {
     nonisolated static func saveFailure(_ error: Error) -> String {
         if let refused = error as? DictationStoreError {
             switch refused {
-            case .invalidPersonName, .personNamedByContacts, .personRenameTaken, .invalidPersonEmail:
+            case .invalidPersonName, .personNamedByContacts, .personRenameTaken, .invalidPersonEmail,
+                 .invalidPersonDetail:
                 return refused.errorDescription ?? PeopleTable.saveFailedMessage
             default: break
             }
@@ -775,6 +855,47 @@ final class PeopleViewModel {
         }
         await reload()
         return nil
+    }
+
+    /// Writes every typed detail of one person. Returns the reason when the store refuses, and
+    /// nil once the details are stored and the people and panel are read again.
+    func saveDetails(personID: String, details: PersonDetails) async -> String? {
+        let url = databaseURL
+        let moment = now()
+        do {
+            try await Task.detached(priority: .userInitiated) {
+                try DictationStore(databaseURL: url).savePersonDetails(personID: personID, details: details, today: moment)
+            }.value
+        } catch {
+            return Self.saveFailure(error)
+        }
+        await reload()
+        await loadPanel(personID: panelPersonID)
+        return nil
+    }
+
+    /// Writes only the note of one person. Returns the reason when the store refuses.
+    func saveNote(personID: String, note: String) async -> String? {
+        let url = databaseURL
+        do {
+            try await Task.detached(priority: .userInitiated) {
+                try DictationStore(databaseURL: url).setPersonNote(personID: personID, note: note)
+            }.value
+        } catch {
+            return Self.saveFailure(error)
+        }
+        await loadPanel(personID: panelPersonID)
+        return nil
+    }
+
+    /// What merging two people would keep of their typed details, for the confirmation words.
+    func detailsMergePreview(targetID: String, sourceID: String) async -> PersonDetailsMergePreview? {
+        let url = databaseURL
+        let moment = now()
+        return try? await Task.detached(priority: .userInitiated) {
+            try DictationStore(databaseURL: url).personDetailsMergePreview(
+                targetID: targetID, sourceID: sourceID, today: moment)
+        }.value
     }
 
     /// Merges two people who share a contact or an email address, keeping `targetID` and its name.

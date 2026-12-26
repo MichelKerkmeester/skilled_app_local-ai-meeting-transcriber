@@ -65,6 +65,8 @@ case "${shard}" in
       SetupSheetFooterStateTests
       MeetingLinksLinePlateTests
       OnboardingProgressTests
+      SetupChecklistTests
+      VoiceTestTests
       FloatingIndicatorVisibilityTests
       FloatingIndicatorPointerInteractionTests
       IndicatorFrameSizeTests
@@ -132,6 +134,7 @@ case "${shard}" in
   dictation-transcription)
     filters=(
       NotchIndicatorTests
+      FloatingRecorderTests
       MedASRTests
       MedASRPreparationTests
       MedASRIntegrationTests
@@ -140,6 +143,7 @@ case "${shard}" in
       DictationCaptureHealthTests
       DictationStartupWatchdogTests
       DictationAudioSessionManagerTests
+      DictationAudioStoreTests
       RouteAwareDictationRecorderTests
       DictationStreamingRecoveryIntegrationTests
       DictationRecoveryTests
@@ -238,6 +242,12 @@ case "${shard}" in
       DictionaryConfigFileTests
       DictionaryExternalChangeTests
       DictionaryTableTests
+      DictionaryWordsTests
+      DictionaryPageActionTests
+      DictionaryCorrectionLogTests
+      DictionaryReviewTests
+      DictionaryReviewAnswerTests
+          DictionaryReviewViewTests
       FailedDictationsBandTests
       FailedDictationsLayoutTests
       MLXSpeechBackendTests
@@ -252,6 +262,8 @@ case "${shard}" in
       ModelIdleKeeperTests
       ModelMakerTests
       ModelsHostedRowTests
+      ModelsJobsTests
+      ModelScoresTests
       ModelsListLayoutTests
       ModelsListRowAccessibilityTests
       ModelsListRowLayoutTests
@@ -316,6 +328,8 @@ case "${shard}" in
       CustomLLMRequestHeadersTests
       SettingsModelFieldTests
       MeetingSummaryClientTests
+      MeetingAudioCleanupTests
+      MeetingSummaryPolicyTests
       MeetingChatStoreTests
       GemmaMeetingChatTests
       LocalChatToolTests
@@ -369,12 +383,14 @@ case "${shard}" in
       AgentTerminalLaunchPlanTests
       CalendarAccountLoopTests
       CalendarMeetingsTests
+      CalendarPageModelTests
       CalendarReaderTests
       ChatAnswerMarkdownTests
       ChatComposerRowTests
       ChatModelPickerTests
       ChatModelSettingsTests
       ChatPageModeTests
+      ChatPageLayoutTests
       ChatPopoverKeyTests
       ChatPopoverLayoutTests
       ChatPopoverNavigationTests
@@ -404,18 +420,23 @@ case "${shard}" in
       FoldersCommandTests
       FolderMeetingRowsStoreTests
       FolderSectionsTests
+      FolderDragRulesTests
+      FolderDragSessionTests
       FolderSummaryTests
       ForkQueryPlanTests
       FormPartsStateTests
       GlobalSearchActionTests
       GlobalSearchMatchTextTests
       GlobalSearchRowTests
+      GlobalSearchLayoutTests
+      GlobalSearchRecentsTests
       GlobalSearchScopeTests
       IPhoneBridgeLinksTests
       IdentityMigrationTests
       ImportedRecordingCopyTests
       InsightsBklitChartTests
       InsightsCardLayoutTests
+      InsightsRankingTests
       InsightsLayoutTests
       ItemContextMenuConventionTests
       ItemContextMenuTests
@@ -460,6 +481,7 @@ case "${shard}" in
       MeetingModelMenuTests
       MeetingNotesCheckboxTests
       MeetingNotesMarkdownBlockTests
+      MeetingNotesOutlineTests
       MeetingNotesPageTests
       MeetingNotesSwitchTests
       MeetingNowOverlayLifecycleTests
@@ -467,6 +489,7 @@ case "${shard}" in
       MeetingNowOverlayTimerTests
       MeetingPageTests
       MeetingPlaybackModelTests
+      MeetingSpeakerLanesTests
       MeetingRecordingAACBitrateTests
       MeetingRecordingChannelTests
       MeetingRecordingFormatDefaultTests
@@ -487,6 +510,8 @@ case "${shard}" in
       MeetingTemplateSnapshotStoreTests
       MeetingTemplatesGuidedStackTests
       MeetingTemplatesPageTests
+      TemplateBlockDocumentTests
+      TemplateBlockEditorTests
       MeetingTemporaryAudioCleanupTests
       MeetingTranscriptRepairTests
       MeetingVocabularyCorpusTests
@@ -504,6 +529,8 @@ case "${shard}" in
       MenuPanelTriggerTests
       MenuPanelV2Tests
       MergedMeetingsBrowserTests
+      MeetingsReadingLayoutTests
+      FoldersTreeTests
       MicrophoneBleedFilterTests
       MicrosoftCalendarClientTests
       MirrorHostTests
@@ -528,6 +555,16 @@ case "${shard}" in
       PeopleSidebarOrderTests
       PeopleStoreTests
       PeopleTableTests
+      PersonPanelTests
+      PersonPanelFactsTests
+      PersonDetailsDraftTests
+      PersonDetailsLogicTests
+      PersonDetailsMergeRemovalTests
+      PersonDetailsMergeWordsTests
+      PersonDetailsMigrationTests
+      PersonDetailsPrivacyTests
+      PersonDetailsStoreTests
+      PersonDetailsViewTests
       PeopleViewModelTests
       PerformanceBudgetTests
       PhosphorIconTests
@@ -546,10 +583,12 @@ case "${shard}" in
       SettingsPageRenderedTests
       SettingsReviewTests
       SettingsSectionListTests
+      SettingsGroupedCardsTests
       SettingsWindowRoutingTests
       SettingsWindowSearchTests
       SettingsWindowTabsTests
       ShortcutsTableTests
+      ShortcutsRowsTests
       SidebarSectionOrderTests
       SidebarSectionTests
       SidebarShortcutTests
@@ -626,17 +665,19 @@ case "${shard}" in
       SpeakerVoiceprintMatcherTests
       StatusPanelMenuTests
       SupportFolderGuardTests
+      TerminalMeetingFilesTests
       TimelineRedirectTests
       TodayBandCalendarTests
       TodayBandPageTests
       TodayInterruptedCardTests
+      TodayTimelineLayoutTests
       TranscriberActionPanelStateTests
       TranscriberFluidScaleTests
       TranscriberInlineTableTests
       TranscriberRowPartTests
       TranscriberSearchBarTests
       TranscriberSearchHighlightTests
-      TranscriberTileGridTests
+      TranscriberTokenCatalogTests
       TranscriberTokenTierTests
       TranscriberToolbarTabsKeysTests
       TranscriberZoomScrollPlaceTests

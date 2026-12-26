@@ -2,15 +2,35 @@
 // MODULE: Meetings Folder Browser
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The Finder-like meetings browser on the Meetings page: the timeline folder tile, the meeting
-// thumbnail, the folder summary in the preview pane, the one-row header path bar whose parts
-// open their places, the list rows and the Miller columns.
-// The rules behind them live in meetings-list-layout.swift.
+// The folder tile and summary of the preview pane, the meeting glyph, the one-row header path
+// bar whose parts open their places and the place row of the empty library. The rules behind
+// them live in meetings-list-layout.swift.
 // MARK: - 1. IMPORTS
 import SwiftUI
 import TranscriberCore
 
-// MARK: - 2. FOLDER TILE
+// MARK: - 2. TILE PLATE
+/// The plate a tile's media draws on, kept on the tile state so every tile lifts and selects the
+/// same way.
+extension TranscriberTileState {
+    var plateFill: Color {
+        switch self {
+        case .rest: return TranscriberTheme.backgroundRaised
+        case .hover: return TranscriberTheme.backgroundHover
+        case .selected: return TranscriberTheme.surfaceSelected
+        }
+    }
+
+    var plateEdge: Color {
+        switch self {
+        case .rest: return TranscriberTheme.textPrimary.opacity(TranscriberTheme.opacitySubtle)
+        case .hover: return TranscriberTheme.surfaceBorder
+        case .selected: return TranscriberTheme.borderStrong
+        }
+    }
+}
+
+// MARK: - 3. FOLDER TILE
 /// The round-four timeline tile: a flat raised plate with a hairline edge whose lower half is an
 /// eight-week timeline of the folder's meetings, one thin bar per meeting at its date, its height
 /// the meeting's length, the newest bar in Mist. The semantic zoom picks the tier from the
@@ -167,40 +187,6 @@ struct FolderTile: View {
         }
         .frame(width: w, height: h)
         .allowsHitTesting(false)
-    }
-}
-
-/// The name under a tile, in primary ink with the selected pill behind it.
-struct FolderTileLabel: View {
-    let text: String
-    let state: TranscriberTileState
-
-    var body: some View {
-        Text(text)
-            .font(TranscriberTheme.captionMedium())
-            .foregroundStyle(TranscriberTheme.textPrimary)
-            .lineLimit(2)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, TranscriberTheme.spacing6)
-            .padding(.vertical, FolderBrowserViewMetrics.tileLabelVerticalInset)
-            .background {
-                if state == .selected {
-                    RoundedRectangle(cornerRadius: FolderBrowserViewMetrics.tileLabelCorner).fill(TranscriberTheme.listIron)
-                }
-            }
-    }
-}
-
-/// The quiet info line under a tile's name.
-struct FolderTileMeta: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(TranscriberTheme.metadata())
-            .foregroundStyle(TranscriberTheme.textTertiary)
-            .lineLimit(1)
     }
 }
 
@@ -364,124 +350,7 @@ struct FolderSummaryDetail: View {
     }
 }
 
-// MARK: - 7. LIST ROW
-/// One row of the list view: the folder or meeting with the columns the header lays out, the
-/// disclosure triangle for a folder that holds subfolders, and the selection plate.
-struct FolderBrowserListRowView: View {
-    let row: FolderBrowserLogic.ListRow
-    let layout: TranscriberTableColumnLayout<FolderListColumn>
-    let now: Date
-    let isSelected: Bool
-    let onSelect: () -> Void
-    let onOpen: () -> Void
-    let onToggleDisclosure: () -> Void
-    /// What a meeting row draws before its name. A folder row has its own glyph.
-    var meetingGlyph: TranscriberListIcon = .symbol("waveform")
-    @State private var isHovered = false
-
-    static let rowHeight: CGFloat = TranscriberInlineTableMetrics.rowHeight
-
-    var body: some View {
-        HStack(spacing: rem(TranscriberInlineTableMetrics.columnGap)) {
-            ForEach(layout.columns) { column in
-                cell(column.key)
-                    .frame(width: layout.width(column.key), alignment: column.alignment)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, rem(TranscriberInlineTableMetrics.horizontalInset))
-        .frame(height: rem(Self.rowHeight))
-        .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovered,
-                                         radius: rem(TranscriberInlineTableMetrics.rowRadius)))
-        .contentShape(Rectangle())
-        .onTapGesture(count: 2, perform: onOpen)
-        .simultaneousGesture(TapGesture().onEnded { onSelect() })
-        .onHover { isHovered = $0 }
-        .accessibilityElement(children: .contain)
-    }
-
-    @ViewBuilder
-    private func cell(_ column: FolderListColumn) -> some View {
-        switch column {
-        case .name: nameCell
-        case .latest: secondaryText(latestText).help(latestText)
-        case .lastMeeting: secondaryText(dateText)
-        case .meetings: numberText(folder.map { "\($0.count)" } ?? "")
-        case .recorded: numberText(durationText)
-        case .people: numberText(folder.map { $0.people.isEmpty ? "" : "\($0.people.count)" } ?? "")
-        }
-    }
-
-    private var folder: FolderSummary? { row.summary }
-    private var meeting: FolderMeetingRow? { row.meeting }
-
-    private var displayName: String {
-        FolderBrowserLogic.listDisplayName(row)
-    }
-
-    private var latestText: String {
-        FolderBrowserLogic.listLatestText(row, now: now)
-    }
-
-    private var dateText: String {
-        FolderBrowserLogic.listDateText(row, now: now)
-    }
-
-    private var durationText: String {
-        FolderBrowserLogic.listDurationText(row)
-    }
-
-    private var nameCell: some View {
-        HStack(spacing: TranscriberTheme.spacing4) {
-            if row.meeting == nil {
-                if row.hasChildren {
-                    TranscriberTableDisclosure(isExpanded: row.isExpanded, label: displayName, onToggle: onToggleDisclosure)
-                } else {
-                    Color.clear.frame(width: TranscriberTableDisclosure.width, height: 1)
-                }
-                TranscriberIcon(row.item == .all ? .calendarBlank : (row.item == .unfiled ? .tray : .folderSimple), size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .frame(width: FolderBrowserViewMetrics.listGlyphSlot)
-                    .accessibilityHidden(true)
-            } else {
-                FolderMeetingGlyph(glyph: meetingGlyph)
-                    .frame(width: FolderBrowserViewMetrics.listGlyphSlot)
-                    .padding(.leading, TranscriberTableDisclosure.width)
-            }
-            Text(displayName)
-                .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: .medium))
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-        }
-        // A subfolder folded out under its parent steps in by one disclosure width per level,
-        // as Finder's list view does, so the outline reads without the triangles.
-        .padding(.leading, CGFloat(row.depth) * TranscriberTableDisclosure.width)
-        .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
-        .frame(minHeight: rem(TranscriberInlineTableMetrics.cellHeight), alignment: .leading)
-        .help(displayName)
-    }
-
-    private func secondaryText(_ text: String) -> some View {
-        Text(text)
-            .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textSecondary)
-            .lineLimit(1)
-            .truncationMode(.tail)
-            .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
-    }
-
-    private func numberText(_ text: String) -> some View {
-        Text(text)
-            .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textTertiary)
-            .monospacedDigit()
-            .lineLimit(1)
-            .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
-    }
-}
-
-// MARK: - 8. MEETING GLYPH
+// MARK: - 5. MEETING GLYPH
 /// The glyph before a meeting listed by name: the quiet waveform, or the glyph of its state in the
 /// state's hue, which VoiceOver reads by its word.
 private struct FolderMeetingGlyph: View {
@@ -500,174 +369,7 @@ private struct FolderMeetingGlyph: View {
     }
 }
 
-// MARK: - 9. COLUMNS
-/// One row that opens a place in a Miller column: All meetings, Unfiled or a folder, on the
-/// selection plate when it is the row the column highlights. Every such row has the same height,
-/// so the newest meeting line is required. A meeting draws as a `TranscriberListRow` instead.
-struct FolderBrowserColumnRow: View {
-    static let height: CGFloat = 38
-    /// The name field's height: a table cell's 28 would push the second line out of the row.
-    static let nameFieldHeight: CGFloat = 22
-
-    let symbol: String
-    let title: String
-    let trailing: String
-    /// The place's newest meeting, as the list view's Latest column words it.
-    let latest: String
-    /// The date of that meeting apart from its title, so a narrow row cuts the title and keeps the
-    /// date. Nil while `latest` says it all.
-    var latestDate: String? = nil
-    var showsChevron = false
-    var isSelected = false
-    var accessibilityLabel: String? = nil
-    let onSelect: () -> Void
-    let onOpen: () -> Void
-    /// The name field that stands in for the title while the folder is renamed.
-    var nameEditor: AnyView? = nil
-    @State private var isHovered = false
-
-    private var latestText: String { latestDate.map { "\(latest), \($0)" } ?? latest }
-
-    var body: some View {
-        if nameEditor == nil {
-            row
-                .contentShape(Rectangle())
-                .onTapGesture(count: 2, perform: onOpen)
-                .simultaneousGesture(TapGesture().onEnded { onSelect() })
-                .onHover { isHovered = $0 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(accessibilityLabel ?? title)
-                .accessibilityValue("Latest, \(latestText)")
-                .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-                .accessibilityAction(.default, onOpen)
-        } else {
-            // No row gestures while editing, so a click in the field places the caret.
-            row
-        }
-    }
-
-    private var row: some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
-            TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .frame(width: FolderBrowserViewMetrics.glyphSlot)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: FolderBrowserViewMetrics.rowTitleDetailSpacing) {
-                if let nameEditor {
-                    nameEditor.frame(height: rem(Self.nameFieldHeight))
-                } else {
-                    Text(title)
-                        .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                }
-                Group {
-                    if let latestDate {
-                        latestLine(date: latestDate)
-                    } else {
-                        // A blank keeps the line's room while there is nothing to say yet.
-                        Text(latest.isEmpty ? " " : latest)
-                    }
-                }
-                .font(TranscriberTheme.metadata())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-            }
-            .lineLimit(1)
-            .truncationMode(.tail)
-            .help("\(title)\n\(latestText)")
-            // The name takes all the room up to the count, so the current folder's name is not the
-            // one that is cut in a narrow column. The count and the caret keep their places at the end.
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if !trailing.isEmpty {
-                Text(trailing)
-                    .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-            if showsChevron {
-                TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .accessibilityHidden(true)
-            }
-        }
-        // The inset of a list row, so the glyphs of places and meetings stand on one line.
-        .padding(.horizontal, rem(TranscriberListMetrics.rowInset))
-        .frame(height: rem(Self.height))
-        .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovered, radius: TranscriberTheme.cornerSmall))
-    }
-
-    /// The newest meeting on one line: the title is cut, the date never.
-    private func latestLine(date: String) -> some View {
-        HStack(spacing: 0) {
-            Text(latest)
-            Text(", \(date)").fixedSize().layoutPriority(1)
-        }
-    }
-}
-
-/// A place that says what it said before keeps its drawing, so a letter typed in the list search
-/// does not measure every place again. The two actions only ever open the place the row names. A
-/// row that is being renamed holds a field and always draws anew.
-extension FolderBrowserColumnRow: Equatable {
-    static func == (left: Self, right: Self) -> Bool {
-        left.nameEditor == nil && right.nameEditor == nil
-            && left.symbol == right.symbol && left.title == right.title && left.trailing == right.trailing
-            && left.latest == right.latest && left.latestDate == right.latestDate
-            && left.showsChevron == right.showsChevron && left.isSelected == right.isSelected
-            && left.accessibilityLabel == right.accessibilityLabel
-    }
-}
-
-// MARK: - 10. COLUMNS BROWSER
-/// Miller columns for the meetings browser with role-aware widths: the places column takes 268
-/// points, 220 on a small page and 200 on the tightest wide one, every ancestor column takes 220 or
-/// the width of a smaller places column, and the active level takes the rest. A deep path that
-/// would leave the active level under 400 points, 320 on the tightest wide page, narrows its
-/// ancestors to 200 and then scrolls the oldest ones out whole. The row scrolls to keep the newest
-/// level in view when a column opens or the window narrows, and always comes to rest on a column.
-struct TranscriberBrowserColumns<Content: View>: View {
-    let columns: [FolderBrowserColumn]
-    let width: CGFloat
-    /// The places column in unzoomed points, narrower on a small page.
-    var places: CGFloat = TranscriberBrowserMetrics.places
-    @ViewBuilder let content: (FolderBrowserColumn, Bool) -> Content
-
-    var body: some View {
-        let widths = FolderBrowserLogic.columnWidths(available: width, count: columns.count, places: places)
-        ScrollViewReader { reader in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 0) {
-                    ForEach(Array(columns.enumerated()), id: \.element.id) { index, column in
-                        let last = column.id == columns.last?.id
-                        content(column, last)
-                            .frame(width: index < widths.count ? widths[index] : widths.last)
-                            .overlay(alignment: .trailing) {
-                                if !last {
-                                    Rectangle().fill(TranscriberTheme.listHairline)
-                                        .frame(width: TranscriberListMetrics.actionPanelHairline)
-                                }
-                            }
-                            .id(column.id)
-                    }
-                }
-                .scrollTargetLayout()
-                .frame(maxHeight: .infinity, alignment: .top)
-            }
-            // A swipe lands on a column edge too, so no column rests cut at the start of the row.
-            .scrollTargetBehavior(.viewAligned)
-            // A deep path opens on its newest column, as Finder scrolls to the browsed level.
-            .onChange(of: columns.last?.id, initial: true) { _, id in
-                if let id { reader.scrollTo(id, anchor: .trailing) }
-            }
-            .onChange(of: width) { _, _ in
-                if let id = columns.last?.id { reader.scrollTo(id, anchor: .trailing) }
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-}
-// MARK: - FOLDER BROWSER VIEW METRICS
+// MARK: - 6. FOLDER BROWSER VIEW METRICS
 /// Unzoomed point lengths for the folder tiles, the preview pane and its fact rows.
 /// The theme applies the window zoom when it reads a length.
 private enum FolderBrowserViewMetrics {
@@ -678,7 +380,6 @@ private enum FolderBrowserViewMetrics {
     static var paneHorizontalInset: CGFloat { rem(18) }
     static var factLabelSpacing: CGFloat { TranscriberTheme.spacing10 }
     static var factRowVerticalInset: CGFloat { rem(1.75) }
-    static var rowTitleDetailSpacing: CGFloat { rem(1) }
     static var tilePadSmall: CGFloat { rem(5) }
     static var tilePadMedium: CGFloat { rem(9) }
     static var tilePadLarge: CGFloat { rem(12) }
@@ -694,37 +395,7 @@ private enum FolderBrowserViewMetrics {
     static var monthNameHalfWidth: CGFloat { rem(11) }
     static var monthNameDrop: CGFloat { rem(7) }
     static var factLabelWidth: CGFloat { rem(80) }
-    /// The leading glyph slot of a place row and of a newest meeting, and the wider one of the list.
+    /// The leading glyph slot of a newest meeting, and the wider one of the list.
     static var glyphSlot: CGFloat { rem(14) }
     static var listGlyphSlot: CGFloat { rem(16) }
-}
-
-// MARK: - BROWSER PANES
-/// The fluid widths of the folder column and the preview beside the Columns form, in unzoomed
-/// points. The screen passes the widths its pane rule proposes and lays out with what comes back,
-/// so the columns and their rows always read the same numbers.
-struct TranscriberBrowserPanes: Equatable {
-    let places: CGFloat
-    /// Zero where the preview gave its room to the list.
-    let preview: CGFloat
-
-    /// The narrowest preview worth drawing while it makes room.
-    static let leastPreview: CGFloat = 200
-
-    /// `page` is the whole page with the preview. The folder column narrows with the page and is
-    /// never dropped. On a narrow page the list keeps its least width and the preview gives way
-    /// first. From there to the compact three pane form the list may be narrower, since the folder
-    /// column was kept on those pages.
-    static func fitting(page: CGFloat, places: CGFloat, preview: CGFloat) -> TranscriberBrowserPanes {
-        let column = min(places, TranscriberFluidLength.sideColumn.points(width: page, factor: 1))
-        guard preview > 0 else { return TranscriberBrowserPanes(places: column, preview: 0) }
-        let spare = page - column - TranscriberPageGrid.mainListMinimum
-        if page < TranscriberPageGrid.narrowBreakpoint {
-            let room = min(preview, spare)
-            return TranscriberBrowserPanes(places: column, preview: room >= leastPreview ? room : 0)
-        }
-        // A preview narrower than the full one grows with the page while the list keeps its room.
-        let fluid = TranscriberFluidLength.sidePanel.points(width: page, factor: 1)
-        return TranscriberBrowserPanes(places: column, preview: max(preview, min(fluid, spare)))
-    }
 }

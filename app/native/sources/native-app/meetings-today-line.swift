@@ -2,14 +2,15 @@
 // MODULE: Meetings Today Line
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The Up next line, which names the next meeting while the Today band is folded.
+// The next meeting as one line of its own, and the capture mode sections and titles that the
+// glyph menus of the folded Today header share with it.
 // MARK: - 1. IMPORTS
 import SwiftUI
 import TranscriberCore
 
 // MARK: - 2. NEXT MEETING
-/// The Up next line, which stands in the place of the folded Today band: the time range, the
-/// event title, the capture mode trigger, the join action and the fold caret on one row while
+/// The next meeting on one line: the time range, the event title, the capture mode trigger, the
+/// join action and the fold caret on one row while
 /// they fit. The row shortens in one order: the count of further meetings reads +N, the time
 /// range shows its start only, then the time alone, then the title truncates, then the model's
 /// name is shortened and the row's own gap narrows. A title cut to a few letters names no
@@ -246,7 +247,7 @@ private struct TodayFoldControlKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /// The fold caret of the Today band while the Up next line stands in its place.
+    /// The fold caret of the Today band for a line that stands in its place.
     var todayFoldControl: AnyView? {
         get { self[TodayFoldControlKey.self] }
         set { self[TodayFoldControlKey.self] = newValue }

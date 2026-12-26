@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/025-models-compare",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/025-models-compare",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "models compare",
+      "phase 25 models compare",
+      "models compare plan",
+      "models compare tasks",
+      "models compare acceptance criteria",
+      "models compare goal",
+      "models compare implementation summary"
+    ],
+    "key_topics": [
+      "models",
+      "compare",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "person",
+      "only"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/meeting-recording-transcriber.swift",
+      "app/native/sources/native-app/transcription-runtime.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/models-view.swift",
+      "app/native/sources/native-app/settings-page.swift",
+      "app/native/tests/transcriber-tests/models-state-shots.swift",
+      "app/design-system/README.md",
+      "app/feature-catalog/transcription-models/models-page.md",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
+      "sk-code--skilled-transcriber/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "A person can only judge a model by switching to it and transcribing a whole meeting again, which replaces the stored transcript",
+    "created_at": "2026-12-26T06:52:12Z",
+    "last_save_at": "2026-12-26T08:18:42.334Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c3f3ed3eb17a8a619970adf1e3347fd35ccb1fba93d5c4aca1e16b7073c4d1aa",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "2f2dfd60cc0b08f13a1e13288a643e15431e9b168497d7e3c88b08fa3703133e",
+      "plan.md": "51bf47fb3a26e6c9e0a3560181ff1791f0227a4b7cd8a23de3b352a208a6c20e",
+      "tasks.md": "653123a60fc220f747c4c5ba06056dea2ffab31f9ffacd70970f5590ebb6fa10",
+      "implementation-summary.md": "9215c4d2b008fc83cdc43e29acda64f17bf5f53050cfe1aff361a6c04dc432e8"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -270,12 +270,12 @@ struct GlobalSearchPresentationTests {
         #expect(model.selection == nil)
     }
 
-    @Test("The panel reads All history until the first search completes")
-    @MainActor func allHistoryUntilFirstSearch() async {
+    @Test("The foot asks to type until the first search completes")
+    @MainActor func typeToSearchUntilFirstSearch() async {
         let model = GlobalSearchPresentation()
         #expect(!model.hasCompletedSearch)
         #expect(GlobalSearchRowLogic.countLine(count: 0, showsPeopleList: false, hasPerson: false, hasMore: false,
-                                               hasCompleted: model.hasCompletedSearch) == "All history")
+                                               hasCompleted: model.hasCompletedSearch) == "Type to search")
         await model.refresh(.init(text: "orchid"), debounce: false) { _ in [] }
         #expect(model.hasCompletedSearch)
         #expect(GlobalSearchRowLogic.countLine(count: 0, showsPeopleList: false, hasPerson: false, hasMore: false,

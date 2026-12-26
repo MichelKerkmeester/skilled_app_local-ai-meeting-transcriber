@@ -35,7 +35,7 @@ A person meets the result in meeting titles, the upcoming meetings list and save
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/calendar-monitor.swift` | Shared | line 100: CalendarMonitor reads events, attendees and available calendars |
+| `native/sources/native-app/calendar-monitor.swift` | Shared | line 106: CalendarMonitor reads events, attendees and available calendars |
 | `native/sources/native-app/controller.swift` | Handler | Starts the monitor and refreshes calendar data on a change |
 | `native/sources/native-app/upcoming-meetings-window.swift` | Shared | `endDate` bounds the upcoming event query |
 | `native/sources/native-app/google-calendar-client.swift` | Shared | `UnifiedCalendarEvent` holds the event, occurrence and attendee values |

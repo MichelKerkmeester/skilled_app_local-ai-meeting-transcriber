@@ -176,7 +176,7 @@ enum SettingsSearchTopHit {
 
 /// Row descriptions shared by the Settings page and its search index, so the two always read the same.
 enum SettingsRowCopy {
-    static let stopRecordingWhenMeetingEnds = "On by default. Stops recording when a call ends with confidence. A certain end stops at once with Undo or counts down first, and an unconfirmed end shows a quiet notice with Stop recording while the recording continues. The silence safety net stops a recording that stays quiet. With this off, a call end shows the notice and the recording continues."
+    static let stopRecordingWhenMeetingEnds = "Stop when the call ends."
     static let callEndCountdown = "Seconds to count down before stopping a certain end from a source that is not reliable."
     static let callEndGrace = "How long the end signal has to hold before the call counts as ended."
     static let callEndMergeFloor = "A next call that starts sooner than this stays in the same recording."
@@ -193,32 +193,75 @@ enum SettingsSearchIndex {
     /// Every heading the Settings panes and Models categories draw, in page order. A test keeps
     /// it in step with the headings and labels in the source.
     static let entries: [SettingsSearchEntry] = [
-        .init(heading: "Startup", destination: .pane(.general), rows: [
+        .init(heading: "When the app starts", destination: .pane(.general), rows: [
             .init("Launch at login", setting: "launch_at_login"),
             .init("Open dashboard on launch", setting: "open_dashboard"),
+            .init("Set up again", detail: "Opens the first-start checklist to change any step."),
         ]),
-        .init(heading: "iCloud sync", destination: .pane(.general), rows: [
-            .init("Sync with iPhone or iPad"),
+        .init(heading: "Sync and storage", destination: .pane(.general), rows: [
+            .init("Sync with iPhone or iPad", terms: "iCloud sync"),
+            .init("App data and downloaded models", terms: "Local storage"),
+            .init("Keep dictation sound", setting: "keep_dictation_sound"),
         ]),
-        .init(heading: "Permissions", destination: .pane(.general), rows: [
-            .init("Microphone"),
-            .init("Accessibility"),
-            .init("Input Monitoring"),
-            .init("Screen Recording"),
-            .init("System Audio"),
-            .init("Calendars"),
-            .init(restartRow, detail: SettingsGeneralCopy.restartExplanation),
+        .init(heading: "Recording", destination: .pane(.meetings), rows: [
+            .init("Stop recording automatically", detail: SettingsRowCopy.stopRecordingWhenMeetingEnds, setting: "meeting_auto_stop", terms: "Stop recording when a meeting ends"),
+            .init("Countdown before stopping", detail: SettingsRowCopy.callEndCountdown, setting: "call_end_countdown_seconds"),
+            .init("Silence safety net", detail: SettingsRowCopy.silenceSafetyNet, setting: "call_end_silence_threshold_seconds"),
+            .init("Wait before stopping", detail: SettingsRowCopy.callEndGrace, setting: "call_end_grace_seconds"),
+            .init("Merge short gaps", detail: SettingsRowCopy.callEndMergeFloor, setting: "call_end_merge_floor_seconds"),
+            .init("Start a new meeting after a gap", detail: SettingsRowCopy.callEndSplitThreshold, setting: "call_end_split_threshold_seconds"),
+            .init("Keep meeting audio", detail: "Save audio on this Mac for playback on the meeting page.", setting: "recording_policy", terms: "Save meeting recording"),
+            .init("Delete audio after", detail: "Deletes meeting audio and its waveform after the chosen time. You keep the notes and transcript.", terms: "Delete meeting audio cleanup retention"),
+            .init("Recording format", detail: "WAV is lossless and keeps your side and the other side on separate channels. M4A uses less storage.", setting: "recording_format"),
+            .init("Re-transcribe after each meeting", detail: "When a meeting ends, the saved recording is transcribed again in full and replaces the live transcript. An edit you make in the meantime is kept.", setting: "auto_full_pass"),
+            .init("Auto-record calendar meetings", setting: "auto_record_meetings"),
+            .init("Capture mode", detail: "Live meeting records the call and your mic, In person the mic only. Each meeting can switch on its Today card or while it records.", setting: "meeting_capture_mode"),
         ]),
-        .init(heading: "Local storage", destination: .pane(.general), rows: [
-            .init("App data and downloaded models"),
+        .init(heading: "Before a meeting", destination: .pane(.meetings), rows: [
+            .init("Show a full-screen notice", detail: "Get a reminder before a meeting on your calendar.", setting: "meeting_now_overlay", terms: "Meeting overlay"),
+            .init("Reminder time", detail: "Count back from the start time on your calendar.", setting: "meeting_now_lead_time", terms: "Overlay lead time"),
         ]),
-        .init(heading: "Data", destination: .pane(.general), rows: [
-            .init("Dictation history", detail: SettingsGeneralCopy.clearDictationsScope, terms: "Clear"),
-            .init("Meeting history", detail: SettingsGeneralCopy.clearMeetingsScope, terms: "Clear"),
+        .init(heading: "During a meeting", destination: .pane(.meetings), rows: [
+            .init("Microphone", detail: "Only affects the app. Changes apply immediately.", setting: "meeting_microphone"),
+            .init("Live transcript model", setting: "live_transcript"),
+            .init("Show transcript on hover", detail: "Over the recording pill or notch.", setting: "meeting_hover_transcript"),
+            .init("Identify in-room speakers", detail: "Playback through speakers can repeat labels. Headphones help.", setting: "diarize_microphone"),
+            .init("Remember voices", detail: "Keeps one voice sample per speaker on this Mac to recognize people later.", setting: "speaker_voice_memory"),
+            .init("Name speakers automatically", detail: "Applies a name only when a voice clearly matches a known person.", setting: "speaker_auto_naming"),
+            .init("Show live speaker names", detail: "Shows a provisional name while the meeting runs.", setting: "speaker_live_names"),
+            .init("Filter speaker bleed from microphone lines", detail: "Drops microphone sentences whose words repeat the call audio in the same moment.", setting: "microphone_bleed_filter"),
+            .init("Microphone bleed overlap threshold", detail: SettingsMeetingsCopy.bleedThresholdExplanation, setting: "microphone_bleed_filter_threshold"),
+            .init(SettingsMeetingsCopy.contextRowTitle, setting: "app_context", terms: "Meeting context Screen context"),
+        ]),
+        .init(heading: "After a meeting", destination: .pane(.meetings), rows: [
+            .init("Write a summary automatically", detail: "Use the folder's template when the recording ends. A short part is still sent to name a new meeting.", setting: "meeting_summary_automatic"),
+            .init("Final transcript", setting: "meeting_model"),
+            .init("Language"),
+            .init("Default template", setting: "meeting_template"),
+            .init("Templates", terms: "Manage templates"),
+            .init("Summary retries", detail: "Tries again when the provider fails to answer."),
+            .init("Auto-export meetings", setting: "auto_export_meetings"),
+            .init("Destination folder"),
+            .init("Content", setting: "export_content"),
+            .init("File format", setting: "export_format"),
+            .init("Enable post-meeting hook", detail: "Runs your chosen executable with your user permissions after each completed meeting. It receives the meeting ID and completion time as JSON on stdin.", setting: "meeting_hook"),
+            .init("Hook details"),
+            .init("Hook script"),
+            .init("Timeout"),
+        ]),
+        .init(heading: "Summaries", destination: .pane(.meetings), rows: [
+            .init("Summary provider", setting: "summary_source"),
+            .init("Chat default model", detail: ChatDefaultSettingsCopy.description),
+            .init("Output token limit", detail: "No added limit lets the model finish naturally. Provider and model limits still apply.", setting: "summary_output_limit"),
+            .init("Custom executable path", detail: "Override the detected Claude Code CLI"),
+            .init("API format", setting: "custom_llm_format"),
+            .init("Endpoint"),
+            .init("API key command", detail: "Runs shell code with your permissions before each request. Failures use the saved API key."),
+            .init("Headers", detail: "Optional authentication or routing headers."),
         ]),
         .init(heading: "Speech recognition", destination: .pane(.dictation), rows: [
             .init("Provider", setting: "dictation_provider"),
-            .init("Watch text appear during hands-free mode", detail: "Preview as you speak. Cleanup runs when you stop.", setting: "buffered_live_dictation"),
+            .init("Dictation model", setting: "dictation_model", terms: "Fallback model"),
             .init("Cohere language"),
             .init("Bodhan language"),
             .init("Whisper language"),
@@ -233,93 +276,52 @@ enum SettingsSearchIndex {
             .init(MistralSettingsCopy.useTitle(.final)),
             .init(MistralSettingsCopy.languagesTitle, detail: MistralSettingsCopy.languagesDetail),
         ]),
-        .init(heading: "Transcription", destination: .pane(.dictation), rows: [
+        .init(heading: "While you speak", destination: .pane(.dictation), rows: [
             .init("Microphone", detail: "Automatic uses system input, or Mac mic with AirPods.", setting: "dictation_microphone"),
-            .init("Dictionary suggestions", detail: "Suggests words from your corrections. Briefly reads focused app text via Accessibility after dictation.", setting: "dictionary_suggestions"),
+            .init("Watch text appear during hands-free mode", detail: "Preview as you speak. Cleanup runs when you stop.", setting: "buffered_live_dictation"),
+            .init("Pause media during dictation", setting: "pause_media"),
+            .init("Mute system audio during dictation", setting: "mute_audio"),
+            .init("App context", setting: "app_context", terms: "Screen context"),
+            .init("Screen OCR context", setting: "ocr_context"),
         ]),
-        .init(heading: "Dictation cleanup", destination: .pane(.dictation), rows: [
+        .init(heading: "When you stop", destination: .pane(.dictation), rows: [
             .init("AI transcript cleanup", setting: "transcript_cleanup"),
             .init("Cleanup source", setting: "cleanup_source"),
             .init("Cleanup model", setting: "cleanup_on_device_model"),
             .init("Cleanup preset", setting: "cleanup_preset"),
             .init("Cleanup prompt"),
-        ]),
-        .init(heading: "App formatting", destination: .pane(.dictation)),
-        .init(heading: "Advanced", destination: .pane(.dictation), rows: [
             .init("Paste shortcut", detail: "Uses your keyboard layout. Re-record a custom shortcut after changing layouts."),
-            .init("Pause media during dictation", setting: "pause_media"),
-            .init("Mute system audio during dictation", setting: "mute_audio"),
-            .init("App context"),
-            .init("Screen OCR context"),
+            .init("Dictionary suggestions", detail: "Suggests words from your corrections. Briefly reads focused app text via Accessibility after dictation.", setting: "dictionary_suggestions"),
+            .init("App formatting", terms: "App formatting templates rules"),
         ]),
-        .init(heading: "Transcription", destination: .pane(.meetings), rows: [
-            .init("Microphone", detail: "Only affects the app. Changes apply immediately.", setting: "meeting_microphone"),
-            .init("Final transcript", setting: "meeting_model"),
-            .init("Language"),
-            .init("Live transcript model", setting: "live_transcript"),
-            .init("Show transcript on hover", detail: "Over the recording pill or notch.", setting: "meeting_hover_transcript"),
-            .init("Identify in-room speakers", detail: "Playback through speakers can repeat labels. Headphones help.", setting: "diarize_microphone"),
-            .init("Remember voices", detail: "Keeps one voice sample per speaker on this Mac to recognize people later.", setting: "speaker_voice_memory"),
-            .init("Name speakers automatically", detail: "Applies a name only when a voice clearly matches a known person.", setting: "speaker_auto_naming"),
-            .init("Show live speaker names", detail: "Shows a provisional name while the meeting runs.", setting: "speaker_live_names"),
-            .init("Filter speaker bleed from microphone lines", detail: "Drops microphone sentences whose words repeat the call audio in the same moment.", setting: "microphone_bleed_filter"),
-            .init("Microphone bleed overlap threshold", detail: SettingsMeetingsCopy.bleedThresholdExplanation, setting: "microphone_bleed_filter_threshold"),
-        ]),
-        .init(heading: "Meeting context", destination: .pane(.meetings), rows: [
-            .init(SettingsMeetingsCopy.contextRowTitle),
-        ]),
-        .init(heading: "Meeting summaries", destination: .pane(.meetings), rows: [
-            .init("Summary provider", setting: "summary_source"),
-            .init("Custom executable path", detail: "Override the detected Claude Code CLI"),
-            .init("Chat default model", detail: ChatDefaultSettingsCopy.description),
-            .init("Output token limit", detail: "No added limit lets the model finish naturally. Provider and model limits still apply.", setting: "summary_output_limit"),
-            .init("API format", setting: "custom_llm_format"),
-            .init("Endpoint"),
-            .init("API key command", detail: "Runs shell code with your permissions before each request. Failures use the saved API key."),
-            .init("Headers", detail: "Optional authentication or routing headers."),
-        ]),
-        .init(heading: "Meeting notes", destination: .pane(.meetings), rows: [
-            .init("Default template", setting: "meeting_template"),
-            .init("Summary retries", detail: "Tries again when the provider fails to answer."),
-            .init("Templates"),
-        ]),
-        .init(heading: "Recording", destination: .pane(.meetings), rows: [
-            .init("Auto-record calendar meetings", setting: "auto_record_meetings"),
-            .init("Capture mode", detail: "Live meeting records the call and your mic, In person the mic only. Each meeting can switch on its Today card or while it records.", setting: "meeting_capture_mode"),
-            .init("Stop recording when a meeting ends", detail: SettingsRowCopy.stopRecordingWhenMeetingEnds, setting: "meeting_auto_stop"),
-            .init("Countdown before stopping", detail: SettingsRowCopy.callEndCountdown, setting: "call_end_countdown_seconds"),
-            .init("Silence safety net", detail: SettingsRowCopy.silenceSafetyNet, setting: "call_end_silence_threshold_seconds"),
-            .init("Wait before stopping", detail: SettingsRowCopy.callEndGrace, setting: "call_end_grace_seconds"),
-            .init("Merge short gaps", detail: SettingsRowCopy.callEndMergeFloor, setting: "call_end_merge_floor_seconds"),
-            .init("Start a new meeting after a gap", detail: SettingsRowCopy.callEndSplitThreshold, setting: "call_end_split_threshold_seconds"),
-            .init("Save meeting recording", setting: "recording_policy"),
-            .init("Recording format", detail: "WAV is lossless and keeps your side and the other side on separate channels. M4A uses less storage.", setting: "recording_format"),
-            .init("Re-transcribe after each meeting", detail: "When a meeting ends, the saved recording is transcribed again in full and replaces the live transcript. An edit you make in the meantime is kept.", setting: "auto_full_pass"),
-        ]),
-        .init(heading: "Auto export", destination: .pane(.meetings), rows: [
-            .init("Auto-export meetings", setting: "auto_export_meetings"),
-            .init("Destination folder"),
-            .init("Content", setting: "export_content"),
-            .init("File format", setting: "export_format"),
-        ]),
-        .init(heading: "Meeting notifications", destination: .pane(.meetings), rows: [
+        .init(heading: "When a meeting starts", destination: .pane(.notifications), rows: [
             .init("Scheduled meetings", detail: "For calendar events with a join link.", setting: "meeting_reminders"),
             .init("Reminder timing", setting: "meeting_reminder_time"),
-            .init("Meeting overlay", detail: "Covers the whole screen when a calendar meeting is about to start.", setting: "meeting_now_overlay"),
-            .init("Overlay lead time", setting: "meeting_now_lead_time"),
             .init("Default action", setting: "meeting_join_action"),
             .init("Auto-detected meetings", detail: "Detects calls from browser, camera, microphone, or app audio activity.", setting: "meeting_detection"),
+            .init("Muted apps", terms: "Muted apps list"),
         ]),
-        .init(heading: "Calendars", destination: .pane(.meetings), rows: [
-            .init("Calendar access"),
+        .init(heading: "Upcoming meetings", destination: .pane(.calendar), rows: [
             .init("Calendar reminder on Meetings", detail: "Says under Today when no calendar can be read.", setting: "calendar_access_row"),
             .init("Upcoming meetings", detail: "How far ahead to show meetings and check reminders.", setting: "upcoming_meetings"),
             .init("Only show events with a meeting link", setting: "calendar_meeting_links_only"),
+            .init("New event", terms: "Calendar note New event button"),
         ]),
-        .init(heading: "Advanced", destination: .pane(.meetings), rows: [
-            .init("Enable post-meeting hook", detail: "Runs your chosen executable with your user permissions after each completed meeting. It receives the meeting ID and completion time as JSON on stdin.", setting: "meeting_hook"),
-            .init("Hook script"),
-            .init("Timeout"),
+        .init(heading: "Your calendars", destination: .pane(.calendar), rows: [
+            .init("Calendar accounts", terms: "Calendar access accounts"),
+        ]),
+        .init(heading: "Permissions", destination: .pane(.privacy), rows: [
+            .init("Microphone"),
+            .init("Accessibility"),
+            .init("Input Monitoring"),
+            .init("Screen Recording"),
+            .init("System Audio"),
+            .init("Calendars"),
+            .init(restartRow, detail: SettingsGeneralCopy.restartExplanation),
+        ]),
+        .init(heading: "Your history", destination: .pane(.privacy), rows: [
+            .init("Dictation history", detail: SettingsGeneralCopy.clearDictationsScope, terms: "Clear"),
+            .init("Meeting history", detail: SettingsGeneralCopy.clearMeetingsScope, terms: "Clear"),
         ]),
         .init(heading: "Menu bar and sounds", destination: .pane(.appearance), rows: [
             .init("Menu bar icon"),
@@ -330,6 +332,7 @@ enum SettingsSearchIndex {
         .init(heading: "Recording indicator", destination: .pane(.appearance), rows: [
             .init("Keep visible when idle", detail: "When off, appears only during recording and processing.", setting: "show_floating_indicator"),
             .init("Position", setting: "indicator_position"),
+            .init("Notch style", detail: "How a meeting is shown: one line under the notch, or two wings beside the camera.", setting: "notch_style"),
             .init("Show keyboard shortcut on hover", setting: "show_hotkey_hover"),
         ]),
         .init(heading: "Themes", destination: .pane(.appearance)),
@@ -721,8 +724,9 @@ struct SettingsSearchResults: View {
         // A name with lines under it is set and padded as the form's described row. A name alone
         // keeps the control-high line, so it stands level with its control.
         let isDescribed = consentWaits || detail != nil || model != nil || reason != nil
-        let verticalPadding = isDescribed ? TranscriberTheme.spacing12
-            : inCards ? SettingsFormMetrics.rowVerticalPadding : rem(SettingsFormMetrics.resultRowVerticalInset)
+        // In cards the row keeps the card row padding, so a found row reads as its pane row does.
+        let verticalPadding = inCards ? TranscriberTheme.spacing8
+            : isDescribed ? TranscriberTheme.spacing12 : rem(SettingsFormMetrics.resultRowVerticalInset)
         let firstLineCentre = isDescribed
             ? rem(SettingsFormMetrics.labelLineHeight) / 2 : SettingsLayout.firstLineHeight / 2
         // A narrow page puts the control under the text, as the form does.
@@ -730,7 +734,8 @@ struct SettingsSearchResults: View {
         let layout = stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing8))
             : AnyLayout(SettingsResultColumns(spacing: rem(SettingsFormMetrics.resultColumnSpacing),
-                                              firstLineCentre: firstLineCentre, rowPadding: verticalPadding))
+                                              firstLineCentre: firstLineCentre, rowPadding: verticalPadding,
+                                              centresAccessory: inCards))
         let textColumn = VStack(alignment: .leading, spacing: rem(SettingsFormMetrics.descriptionSpacing)) {
             TranscriberSearchHighlight(row.title, terms: terms)
                 .font(TranscriberTheme.body())
@@ -820,8 +825,8 @@ struct SettingsSearchResults: View {
             if let granted = grants[row.title] {
                 SettingsPermissionStatus(granted: granted) { onGrant?(row.title) }
             } else {
-                // A permission the reading does not carry is checked on the General pane.
-                Text("Checked in General")
+                // A permission the reading does not carry is checked on the Privacy pane.
+                Text("Checked in Privacy")
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
@@ -863,7 +868,8 @@ struct SettingsSearchResults: View {
 // MARK: - RESULT COLUMNS
 /// The text and the accessory of a found row, side by side. The accessory takes its own width
 /// first and the text the rest, and stands where the form's control would: centred on a text of
-/// one or two lines, on the first line from three on.
+/// one or two lines, on the first line from three on. In a card it stands in the middle at
+/// every line count, as the card row's control does.
 struct SettingsResultColumns: Layout {
     let spacing: CGFloat
     /// The middle of the text's first line. The default is that of a name standing alone in a
@@ -871,23 +877,27 @@ struct SettingsResultColumns: Layout {
     var firstLineCentre: CGFloat = SettingsLayout.firstLineHeight / 2
     /// The padding the row puts above and below this layout.
     var rowPadding: CGFloat = 0
+    /// True in a card, where the accessory centres on the text at any line count.
+    var centresAccessory = false
 
     /// The accessory's top, measured from the text's top. A name standing alone is a control
     /// high, so its line is centred in that height. A described name is a bare line of text, and
     /// its caller passes the middle of that line.
     static func accessoryTop(labelHeight: CGFloat, accessoryHeight: CGFloat,
-                             firstLineCentre: CGFloat = SettingsLayout.firstLineHeight / 2) -> CGFloat {
+                             firstLineCentre: CGFloat = SettingsLayout.firstLineHeight / 2,
+                             centresAccessory: Bool = false) -> CGFloat {
         SettingsRowPlacement.controlTop(labelHeight: labelHeight, controlHeight: accessoryHeight,
-                                        tallHeight: rem(SettingsFormMetrics.tallLabelHeight),
+                                        tallHeight: centresAccessory ? .greatestFiniteMagnitude
+                                            : rem(SettingsFormMetrics.tallLabelHeight),
                                         firstLineCentre: firstLineCentre,
                                         firstControlHeight: SettingsLayout.firstLineHeight)
     }
 
     private func vertical(label: CGSize, accessory: CGSize) -> (top: CGFloat, rise: CGFloat) {
         let top = Self.accessoryTop(labelHeight: label.height, accessoryHeight: accessory.height,
-                                    firstLineCentre: firstLineCentre)
+                                    firstLineCentre: firstLineCentre, centresAccessory: centresAccessory)
         let rise = SettingsRowPlacement.rise(controlTop: top, labelHeight: label.height,
-                                             tallHeight: rem(SettingsFormMetrics.tallLabelHeight),
+                                             tallHeight: centresAccessory ? .greatestFiniteMagnitude : rem(SettingsFormMetrics.tallLabelHeight),
                                              rowPadding: rowPadding)
         return (top, rise)
     }

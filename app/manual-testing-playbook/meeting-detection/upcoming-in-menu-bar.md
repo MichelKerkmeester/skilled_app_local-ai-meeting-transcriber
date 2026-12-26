@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check that **Only show events with a meeting link** is on and that the event carries its link. An event with no join link is dropped from this list.
-2. Check that **Upcoming meetings** on the **Calendars** section still covers the event start. **Today only** reaches midnight.
+2. Check that **Upcoming meetings** in the **Calendar** section still covers the event start. **Today only** reaches midnight.
 3. Check that the event starts within the next hour. A later event moves into a **Today** or **Tomorrow** group instead of the **Starts in** group.
 
 ---

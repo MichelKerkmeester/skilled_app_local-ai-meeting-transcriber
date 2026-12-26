@@ -20,7 +20,7 @@ Needs: recording, model-download
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- **Remember voices** is on. It sits in **Settings** under **Meetings** in the **Transcription** section, and **People** links to it from **Speaker names**.
+- **Remember voices** is on. It sits in **Settings** under **Meetings** in the **During a meeting** section, and **People** links to it from **Speaker names**.
 - A meeting transcription model is downloaded.
 - A fixture audio file exists in a folder you choose. One person reads part A and a second person reads part B, so the file holds two voices.
 - `Captain Teasel` and `Doctor Bramble` exist as people. **People** lists only people who already hold a voice sample, so add both with **Edit people…** (Shift-Command-P) in the imported meeting that step 2 opens.
@@ -34,7 +34,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings**, choose **Meetings** and read the **Remember voices** row in the **Transcription** section.
+1. Open **Settings**, choose **Meetings** and read the **Remember voices** row in the **During a meeting** section.
 2. Click **Meetings** in the sidebar, press Command-K, choose **Import audio file…**, pick the fixture audio file in the panel titled **Import Audio File for Transcription** and click Open.
 3. Wait for the new meeting to open, click **Transcript** and read the labels above the lines.
 4. Click the `Speaker 1` label, then type `Teasel` in **Search people** and click the `Captain Teasel` row.
@@ -47,7 +47,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the **Transcription** section holds a **Remember voices** row, its description reads "Keeps one voice sample per speaker on this Mac to recognize people later." and the switch is on.
+- Step 1: the **During a meeting** section holds a **Remember voices** row, its description reads "Keeps one voice sample per speaker on this Mac to recognize people later." and the switch is on.
 - Step 2: the panel closes and the **Meetings** page shows a **Starting** banner.
 - Step 3: the lines carry numbered labels, and `Speaker 1` and `Speaker 2` sit above them.
 - Step 4: a popover headed **Who is Speaker 1?** opens with a **Search people** field, and the label then reads `Captain Teasel`.

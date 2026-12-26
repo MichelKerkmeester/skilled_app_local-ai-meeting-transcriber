@@ -21,7 +21,7 @@ A user meets it after Stop, when the meeting shows "Re-transcribing" and then th
 
 ## 2. HOW IT WORKS
 
-`autoRetranscribeAfterMeeting` stores the setting in `auto_retranscribe_after_meeting` and starts as true. The setting definition `auto_full_pass` adds the toggle "Re-transcribe the recording after each meeting", and the Settings row reads "Re-transcribe after each meeting" under the recording format row. The row appears only when "Save meeting recording" is not "Never".
+`autoRetranscribeAfterMeeting` stores the setting in `auto_retranscribe_after_meeting` and starts as true. The setting definition `auto_full_pass` adds the toggle "Re-transcribe the recording after each meeting", and the Settings row reads "Re-transcribe after each meeting" under the recording format row. The row appears only when "Keep meeting audio" is not "Never".
 
 After a meeting stops and keeps its recording, `startFinalPass` asks `MeetingFullPassPolicy.shouldStart`. The policy agrees only when the setting is on, the meeting is completed, no keep-or-delete decision is pending and the saved recording path is not empty. The controller also requires `canRetranscribeMeeting`, a selected meeting model that supports meeting transcription and is downloaded. A meeting without these is skipped and one stderr line says so.
 
@@ -51,13 +51,13 @@ A dictation key also takes the models from an automatic pass on this Mac. `makeR
 | `native/sources/native-app/meeting-full-pass-policy.swift` | Shared | line 22: MeetingFullPassPolicy decides when a finished meeting gets a full pass |
 | `native/sources/native-app/meeting-full-pass-policy.swift` | Shared | line 23: shouldStart requires the setting, a completed meeting, no pending decision and a saved recording |
 | `native/sources/native-app/meeting-model-controller.swift` | Handler | line 347: startFinalPass starts the pass after a stop |
-| `native/sources/native-app/controller.swift` | Handler | line 8083: releaseAutomaticFullPasses cancels the running automatic passes |
-| `native/sources/native-app/controller.swift` | Handler | line 8109: retranscribe takes the edit guard and runs the full pass |
+| `native/sources/native-app/controller.swift` | Handler | line 8339: releaseAutomaticFullPasses cancels the running automatic passes |
+| `native/sources/native-app/controller.swift` | Handler | line 8365: retranscribe takes the edit guard and runs the full pass |
 | `native/sources/native-app/controller.swift` | Handler | line 319: editedDuringPass carries the message the strip shows |
-| `native/sources/native-app/controller.swift` | Handler | line 13632: enqueueOrShowMeetingCompletionNotification is skipped for a pass with a guard |
-| `native/sources/native-app/models.swift` | Shared | line 2197: autoRetranscribeAfterMeeting stores the setting and defaults to on |
+| `native/sources/native-app/controller.swift` | Handler | line 14028: enqueueOrShowMeetingCompletionNotification is skipped for a pass with a guard |
+| `native/sources/native-app/models.swift` | Shared | line 2328: autoRetranscribeAfterMeeting stores the setting and defaults to on |
 | `native/sources/native-app/settings-definitions.swift` | Handler | line 36: toggle exposes the auto_full_pass setting |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3646: settingsCompactRow draws "Re-transcribe after each meeting" under the recording format |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3832: settingsCompactRow draws "Re-transcribe after each meeting" under the recording format |
 
 ### Validation And Tests
 

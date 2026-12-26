@@ -42,6 +42,7 @@ struct TranscriberTokenTierTests {
         ("successHex", TranscriberTheme.successHex, TranscriberPalette.successGreenHex),
         ("successTextHex", TranscriberTheme.successTextHex, TranscriberPalette.successGreenHex),
         ("infoHex", TranscriberTheme.infoHex, TranscriberPalette.infoBlueHex),
+        ("upcomingHex", TranscriberTheme.upcomingHex, TranscriberPalette.sandHex),
         ("warningTextHex", TranscriberTheme.warningTextHex, TranscriberPalette.amberHex),
         ("destructiveTextHex", TranscriberTheme.destructiveTextHex, TranscriberPalette.coralHex),
         ("darkInkHex", TranscriberTheme.darkInkHex, TranscriberPalette.voidBlackHex),
@@ -101,6 +102,7 @@ struct TranscriberTokenTierTests {
             ("success", TranscriberTheme.success),
             ("onSuccess", TranscriberTheme.onSuccess),
             ("info", TranscriberTheme.info),
+            ("upcoming", TranscriberTheme.upcoming),
             ("destructiveText", TranscriberTheme.destructiveText),
             ("successText", TranscriberTheme.successText),
             ("warningText", TranscriberTheme.warningText),
@@ -179,6 +181,29 @@ struct TranscriberTokenTierTests {
         ]
         #expect(!others.contains(TranscriberPalette.roseHex))
         #expect(seventh == Color(hex: TranscriberPalette.roseHex))
+    }
+
+    @Test("the step scale is plain and a role scales it once")
+    func stepScaleIsPlainAndScaledOnce() throws {
+        let stepURL = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("native/sources/native-app/design-system/tokens/step.swift")
+        let source = try String(contentsOf: stepURL, encoding: .utf8)
+        let step = try #require(DesignTokenExportTests.enumBody(named: "TranscriberStep", in: source))
+        #expect(!step.contains("TranscriberPalette"), "a step reads the palette")
+        #expect(!step.contains("rem("), "a plain step scales a length")
+        let doubled = TranscriberMetrics(factor: 2)
+        #expect(doubled.spacing12 == 2 * TranscriberStep.space12)
+        #expect(doubled.cornerSmall == 2 * TranscriberStep.corner6)
+        #expect(doubled.glyphSmall == 2 * TranscriberStep.glyph14)
+        #expect(doubled.focusRingWidth == 2 * TranscriberStep.strokeStrong)
+        #expect(doubled.hairline == 1)
+        #expect(doubled.strokeMedium == 2 * TranscriberStep.strokeMedium)
+        #expect(doubled.strokeStrong == 2 * TranscriberStep.strokeStrong)
+        #expect(TranscriberMetrics.fixed.spacing12 == TranscriberStep.space12)
+        #expect(TranscriberMetrics.fixed.strokeMedium == TranscriberStep.strokeMedium)
+        #expect(TranscriberTheme.fixed.hairline == TranscriberStep.strokeHairline)
     }
 
     @Test("the new semantic roles name the sizes the audit found")

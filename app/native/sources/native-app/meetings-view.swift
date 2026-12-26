@@ -212,7 +212,7 @@ enum MeetingBrowserLogic {
         return groups
     }
 
-    private static func dayHeader(for day: Date, now: Date, calendar: Calendar) -> String {
+    static func dayHeader(for day: Date, now: Date, calendar: Calendar) -> String {
         if let relative = relativeDay(for: day, now: now, calendar: calendar) { return relative }
         return day.formatted(.dateTime.weekday(.wide).day().month(.wide))
     }
@@ -228,7 +228,7 @@ enum MeetingBrowserLogic {
         return nil
     }
 
-    private static func matchesTitleQuery(_ meeting: MeetingRecord, query: String) -> Bool {
+    static func matchesTitleQuery(_ meeting: MeetingRecord, query: String) -> Bool {
         guard !query.isEmpty else { return true }
         return meeting.title.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil
     }
@@ -254,7 +254,7 @@ enum MeetingBrowserLogic {
         }
     }
 
-    private static func isAfterThreshold(_ meeting: MeetingRecord, threshold: Date?) -> Bool {
+    static func isAfterThreshold(_ meeting: MeetingRecord, threshold: Date?) -> Bool {
         guard let threshold else { return true }
         guard let date = parseDate(meeting.startTime) else { return false }
         return date >= threshold
@@ -264,8 +264,8 @@ enum MeetingBrowserLogic {
     // menu, and each uncached parse is an ICU call. Only strings with an explicit
     // UTC offset are cached: a local-time string means a different instant when the
     // system time zone changes. Failed parses are not cached.
-    private static let parsedDates = NSCache<NSString, NSDate>()
-    private static let localParserLock = NSLock()
+    static let parsedDates = NSCache<NSString, NSDate>()
+    static let localParserLock = NSLock()
 
     static func parseDate(_ raw: String) -> Date? {
         let key = raw as NSString
@@ -299,12 +299,12 @@ enum MeetingBrowserLogic {
 
     // DateFormatter construction loads ICU symbol tables, which dominated list
     // rendering when every row built its own. One formatter per locale and zone.
-    private static let startTimeFormatterLock = NSLock()
+    static let startTimeFormatterLock = NSLock()
     nonisolated(unsafe) private static var startTimeFormatters: [String: DateFormatter] = [:]
 
     // The 12/24-hour preference can change without changing the locale identifier,
     // so the identifier key alone would keep serving a stale clock format.
-    private static let localeChangeObserver: NSObjectProtocol = NotificationCenter.default.addObserver(
+    static let localeChangeObserver: NSObjectProtocol = NotificationCenter.default.addObserver(
         forName: NSLocale.currentLocaleDidChangeNotification,
         object: nil,
         queue: nil
@@ -314,7 +314,7 @@ enum MeetingBrowserLogic {
         startTimeFormatterLock.unlock()
     }
 
-    private static func startTimeFormatter(locale: Locale, timeZone: TimeZone) -> DateFormatter {
+    static func startTimeFormatter(locale: Locale, timeZone: TimeZone) -> DateFormatter {
         _ = localeChangeObserver
         let key = "\(locale.identifier)|\(timeZone.identifier)"
         startTimeFormatterLock.lock()
@@ -329,7 +329,7 @@ enum MeetingBrowserLogic {
         return formatter
     }
 
-    private static func formatStartTimeFallback(_ raw: String) -> String {
+    static func formatStartTimeFallback(_ raw: String) -> String {
         let clean = raw.replacingOccurrences(of: "T", with: " ")
         if clean.count > 16 {
             return String(clean.prefix(16))
@@ -337,7 +337,7 @@ enum MeetingBrowserLogic {
         return clean
     }
 
-    private static let isoParsers: [ISO8601DateFormatter] = {
+    static let isoParsers: [ISO8601DateFormatter] = {
         let iso1 = ISO8601DateFormatter()
         iso1.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let iso2 = ISO8601DateFormatter()
@@ -345,7 +345,7 @@ enum MeetingBrowserLogic {
         return [iso1, iso2]
     }()
 
-    private static let localParsers: [DateFormatter] = {
+    static let localParsers: [DateFormatter] = {
         let local1: DateFormatter = {
             let f = DateFormatter()
             f.locale = Locale(identifier: "en_US_POSIX")
@@ -369,93 +369,92 @@ struct MeetingsView: View {
     let controller: TranscriberController
     /// The dashboard sidebar the Command-K panel offers to show or hide. Absent outside the
     /// dashboard, so a page drawn on its own lists no sidebar row.
-    @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
+    @Environment(DashboardSidebarPresentation.self) var dashboardSidebar: DashboardSidebarPresentation?
     /// Shared with the dashboard, which draws the bottom edge of the list.
     var chrome = MeetingsListChrome()
     /// The counter scope of this page, empty in the app and the home of a test's own page there.
     var counterScope = ""
-    @Environment(\.meetingsTodayNow) private var fixedNow
-    @Environment(\.meetingsTodayFinishedExpanded) private var finishedExpandedPreset
-    @Environment(\.meetingsListRenderSelection) private var renderSelection
-    @Environment(\.meetingsListCollapsedSections) private var collapsedPreset
-    @Environment(\.meetingsListOpenPanel) private var openPanelOnAppear
-    @Environment(\.meetingsListOpenPanelQuery) private var openPanelQuery
-    @Environment(\.meetingsListOpenPanelPage) private var openPanelPage
-    @Environment(\.meetingsFolderBrowserRender) private var folderRenderState
-    @Environment(\.transcriberPresetSearch) private var presetSearch
-    @State private var isGranolaImportPresented = false
-    @State private var selectedFilter: MeetingBrowserFilter = .all
-    @State private var titleQuery = ""
-    @State private var selectedSort: MeetingBrowserSort = .newestFirst
-    @FocusState private var titleQueryFocused: Bool
+    @Environment(\.meetingsTodayNow) var fixedNow
+    @Environment(\.meetingsTodayFinishedExpanded) var finishedExpandedPreset
+    @Environment(\.meetingsListRenderSelection) var renderSelection
+    @Environment(\.meetingsListCollapsedSections) var collapsedPreset
+    @Environment(\.meetingsListOpenPanel) var openPanelOnAppear
+    @Environment(\.meetingsListOpenPanelQuery) var openPanelQuery
+    @Environment(\.meetingsListOpenPanelPage) var openPanelPage
+    @Environment(\.meetingsFolderBrowserRender) var folderRenderState
+    @Environment(\.transcriberPresetSearch) var presetSearch
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @State var isGranolaImportPresented = false
+    @State var selectedFilter: MeetingBrowserFilter = .all
+    @State var titleQuery = ""
+    @State var selectedSort: MeetingBrowserSort = .newestFirst
+    @FocusState var titleQueryFocused: Bool
     /// How often the search matches in each listed meeting, read from the search index once
     /// the typing settles, keyed by meeting id.
-    @State private var matchCounts: [Int64: Int] = [:]
+    @State var matchCounts: [Int64: Int] = [:]
     // Bumped when the system locale changes so cached start-time labels redraw.
-    @State private var localeChangeVersion = 0
+    @State var localeChangeVersion = 0
     /// The selected stop of the Today band; nil while the browser below holds the selection.
-    @State private var todaySelection: MeetingsListItemID?
+    @State var todaySelection: MeetingsListItemID?
+    /// Whether the resize edge of the Today strip holds the keyboard, so the arrows stay with it.
+    @State var todayResizeFocused = false
     /// The day whose finished group is open in the Today band. The local day keys the state,
     /// so a new day starts collapsed and a new launch or view starts collapsed again.
-    @State private var finishedExpandedDay: Date?
+    @State var finishedExpandedDay: Date?
     /// The height the Today band asks for, which says whether the list fits under it.
-    @State private var todayBandHeight: CGFloat = 0
+    @State var todayBandHeight: CGFloat = 0
     /// Counts the keyboard moves, each of which brings its part of a page that scrolls as one in sight.
-    @State private var pageReveals = 0
-    /// The height of the icon view's list, which says whether one row of folder tiles fits.
-    @State private var iconListHeight: CGFloat = 0
-    @State private var panel = TranscriberActionPanelState()
-    @State private var toast: String?
-    @State private var toastGeneration = 0
-    @State private var renameTarget: MeetingRecord?
-    @State private var lastJoinActivation: TodayCardJoinActivation?
-    @State private var renameText = ""
-    @State private var deleteTarget: MeetingRecord?
-    @State private var newFolderTarget: MeetingRecord?
-    @State private var newFolderName = ""
-    @State private var personFilter: MeetingParticipantDraft?
-    @State private var folderEdit: TranscriberInlineEdit<Int64>?
-    @FocusState private var folderFocus: Int64?
-    @State private var folderToDelete: MeetingFolder?
-    @AppStorage(MeetingsFolderBrowserMemory.storageKey) private var folderBrowserStored = ""
+    @State var pageReveals = 0
+    @State var panel = TranscriberActionPanelState()
+    @State var toast: String?
+    @State var toastGeneration = 0
+    @State var renameTarget: MeetingRecord?
+    @State var lastJoinActivation: TodayCardJoinActivation?
+    @State var renameText = ""
+    @State var deleteTarget: MeetingRecord?
+    @State var newFolderTarget: MeetingRecord?
+    @State var newFolderName = ""
+    @State var personFilter: MeetingParticipantDraft?
+    @State var folderEdit: TranscriberInlineEdit<Int64>?
+    @FocusState var folderFocus: Int64?
+    @State var folderToDelete: MeetingFolder?
+    @AppStorage(MeetingsFolderBrowserMemory.storageKey) var folderBrowserStored = ""
     /// The folder browser's selection in the current place; nil follows the first item.
-    @State private var browserSelection: FolderBrowserItem?
+    @State var browserSelection: FolderBrowserItem?
     /// Selecting below takes the selection out of the Today band, so one stop is selected at a time.
-    private var folderSelection: FolderBrowserItem? {
+    var folderSelection: FolderBrowserItem? {
         get { browserSelection }
         nonmutating set {
             browserSelection = newValue
             todaySelection = nil
         }
     }
-    /// The folders folded open in list view.
-    @State private var folderExpanded: Set<Int64> = []
     /// Type-to-select: the letters typed in a row and when the last one arrived.
-    @State private var folderTypePrefix = ""
-    @State private var folderTypeLastAt = Date.distantPast
-    /// The measured columns of the list view, kept between redraws.
-    @State private var listWidths = FolderBrowserLogic.ListWidthMemory()
-    @State private var folderSummaries = FolderSummaryLogic.SummaryMemory()
+    @State var folderTypePrefix = ""
+    @State var folderTypeLastAt = Date.distantPast
+    @State var folderSummaries = FolderSummaryLogic.SummaryMemory()
     /// The filtered and grouped library of the place on screen, kept between redraws.
-    @State private var placeMemory = FolderBrowserLogic.PlaceMemory()
+    @State var placeMemory = FolderBrowserLogic.PlaceMemory()
     /// The Today overview of the last pass, kept under everything it reads so a width step
     /// inside one minute does not loop every meeting again.
-    @State private var todayOverviews = TodayOverviewMemory()
-    /// True while the icon-size slider holds the keyboard, so the side arrows step it.
-    @State private var folderSliderFocused = false
-    @State private var folderPathFocused = false
-    /// Counts the clicks on the path. The list takes it as its identity, so each click draws it
-    /// afresh from the top, also when the place and the selected row stay the same.
-    @State private var pathVisits = 0
+    @State var todayOverviews = TodayOverviewMemory()
+    @State var folderPathFocused = false
     /// The folder sections folded away in this view; every section opens again with a new view.
-    @State private var collapsedSections: Set<String> = []
+    @State var collapsedSections: Set<String> = []
+    /// The notes Desk and Cards have read, kept between redraws.
+    @State var readingMemory = MeetingsReadingMemory()
+    /// Counts the ticks, so rows and cards draw the new counts at once.
+    @State var readingRevision = 0
+    /// The words typed on the Folders page, apart from the search of the list of meetings.
+    @State var foldersQuery = ""
+    @FocusState var foldersQueryFocused: Bool
 
     /// Everything the keyboard, the action panel and the action bar read from one render.
-    private var scopedMeetings: [MeetingRecord] {
+    var scopedMeetings: [MeetingRecord] {
         appState.meetingRows
     }
 
-    private var browserPresentation: MeetingBrowserPresentation {
+    var browserPresentation: MeetingBrowserPresentation {
         MeetingBrowserLogic.presentation(
             from: scopedMeetings,
             filter: selectedFilter,
@@ -464,7 +463,7 @@ struct MeetingsView: View {
         )
     }
 
-    private var currentDocumentMeeting: MeetingRecord? {
+    var currentDocumentMeeting: MeetingRecord? {
         guard case let .document(id) = appState.meetingsNavigationState else { return nil }
         if appState.selectedMeetingID == id, let selectedMeeting = appState.selectedMeeting {
             return selectedMeeting
@@ -477,6 +476,7 @@ struct MeetingsView: View {
             if let meeting = currentDocumentMeeting {
                 let onBack = {
                     if appState.meetingChatDocumentTarget != nil { controller.returnToMeetingChat() }
+                    else if appState.pageVisits.back.last?.page == .folders { controller.stepPage(forward: false) }
                     else { controller.showMeetingsHome(folderID: appState.selectedFolderID) }
                 }
                 let pass = MeetingPagePass()
@@ -501,6 +501,8 @@ struct MeetingsView: View {
                     .environment(\.meetingPageHostSize, proxy.size)
                     .id(meeting.id)
                 }
+                // The meeting page edits notes the list may have read.
+                .onAppear { readingMemory.forgetAll() }
             } else {
                 browserView
                     .transcriberPageContainer()
@@ -517,8 +519,10 @@ struct MeetingsView: View {
     // MARK: - 1. BROWSER
 
     @ViewBuilder
-    private var browserView: some View {
-        if chrome.showsPeople || appState.meetingsActivity.showsFeed {
+    var browserView: some View {
+        if showsFoldersPage {
+            foldersPage
+        } else if chrome.showsPeople || appState.meetingsActivity.showsFeed {
             VStack(spacing: 0) {
                 meetingStartNotices
                 if chrome.showsPeople {
@@ -534,7 +538,7 @@ struct MeetingsView: View {
     }
 
     /// The People directory keeps the page layout, and the dashboard docks the composer under it.
-    private var peopleView: some View {
+    var peopleView: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing24) {
                 TranscriberSegmentedControl(
@@ -550,198 +554,27 @@ struct MeetingsView: View {
         }
     }
 
-    private var listView: some View { folderBrowserPage }
-
-    /// The search row with everything that narrows the list: the field, the person, sort and scope
-    /// chips, Privacy and the date range. A narrow page puts the field on a line of its own with all
-    /// its controls in one group under it, so both lines read as one search. The sort arrives from
-    /// the render's folder context, so the stored settings are resolved once per render, not again
-    /// here for the row.
-    private func searchRow(width: CGFloat, sort: FolderSort) -> some View {
-        let zoom = TranscriberTheme.zoom.factor
-        let inputs = MeetingsSearchInputs(
-            announcements: appState.libraryAnnouncements,
-            form: MeetingsSearchRowForm.resolve(width: width / zoom, hasFilteredDate: selectedFilter != .all),
-            sort: sort, placeholder: folderSearchPlaceholder, query: titleQuery,
-            matchTotal: TranscriberMatchCount.total(matchCounts.values),
-            isFocused: titleQueryFocused,
-            personFilter: personFilter, selectedFilter: selectedFilter,
-            effectiveLocation: effectiveFolderLocation, zoomFactor: zoom)
-        return MeetingsSearchShell(inputs: inputs, counterScope: counterScope) { inputs in
-            searchRowBody(inputs)
-        }.equatable()
-    }
-
-    /// The search row of one render. Its filters, scope sections and sort sections are built
-    /// here inside the shell, so they follow live app state and are not built on a width step.
-    private func searchRowBody(_ inputs: MeetingsSearchInputs) -> some View {
-        let form = inputs.form
-        let filters = availableFilters
-        let menuSections = scopeSections(showsMeetings: !appState.meetingsActivity.showsFeed,
-                                         location: inputs.effectiveLocation)
-        let sortSections = folderSortMenuSections(inputs.sort)
-        return VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                // The field keeps its place in the tree in every form, so it keeps the caret when
-                // the window crosses from one row to two.
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    TranscriberSearchField(inputs.placeholder, text: $titleQuery, isFocused: $titleQueryFocused,
-                                           accessibilityIdentifier: "meetings.titleFilter",
-                                           trailingText: inputs.matchTotal)
-                        .frame(minWidth: rem(MeetingsSearchRowForm.minimumField),
-                               idealWidth: rem(MeetingsSearchRowForm.minimumField), maxWidth: .infinity)
-                    if form != .twoRows {
-                        // The chips are offered the whole row less the field's least width.
-                        ViewThatFits(in: .horizontal) {
-                            ForEach(form.rungs, id: \.self) { rung in
-                                searchChipRow(rung.form, shortNames: rung.shortNames, tight: rung.tight,
-                                              filters: filters, menuSections: menuSections, sort: inputs.sort,
-                                              sortSections: sortSections, personFilter: inputs.personFilter,
-                                              selectedFilter: inputs.selectedFilter,
-                                              effectiveLocation: inputs.effectiveLocation)
-                            }
-                            // Two filters on the narrowest of these pages fold onto a second line.
-                            TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing8) {
-                                searchChips(.short, shortNames: true, filters: filters, menuSections: menuSections,
-                                            sort: inputs.sort, sortSections: sortSections,
-                                            personFilter: inputs.personFilter, selectedFilter: inputs.selectedFilter,
-                                            effectiveLocation: inputs.effectiveLocation)
-                            }
-                        }
-                        .layoutPriority(1)
-                    }
-                }
-                .padding(.vertical, TranscriberTheme.spacing4)
-                .frame(minHeight: rem(TranscriberPageGrid.searchRowHeight))
-                if form == .twoRows {
-                    // The line under the field starts at the pane's leading edge, so the Privacy
-                    // explanation grows right from its control there.
-                    ViewThatFits(in: .horizontal) {
-                        ForEach([MeetingsSearchRowForm.twoRows, .shortPrivacy, .short], id: \.self) { step in
-                            searchChipRow(step, leadsLine: true, filters: filters, menuSections: menuSections,
-                                          sort: inputs.sort, sortSections: sortSections,
-                                          personFilter: inputs.personFilter, selectedFilter: inputs.selectedFilter,
-                                          effectiveLocation: inputs.effectiveLocation)
-                        }
-                        searchChipRow(.short, shortNames: true, leadsLine: true,
-                                      filters: filters, menuSections: menuSections, sort: inputs.sort,
-                                      sortSections: sortSections, personFilter: inputs.personFilter,
-                                      selectedFilter: inputs.selectedFilter,
-                                      effectiveLocation: inputs.effectiveLocation)
-                        // The narrowest page folds whole chips onto a further line.
-                        TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing8) {
-                            searchChips(.short, shortNames: true, leadsLine: true,
-                                        filters: filters, menuSections: menuSections, sort: inputs.sort,
-                                        sortSections: sortSections, personFilter: inputs.personFilter,
-                                        selectedFilter: inputs.selectedFilter,
-                                        effectiveLocation: inputs.effectiveLocation)
-                        }
-                    }
-                    .padding(.bottom, TranscriberTheme.spacing8)
-                }
-            }
-            .padding(.horizontal, TranscriberTheme.spacing16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .transcriberWindowDragArea()
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
-                    .allowsHitTesting(false)
-            }
-            .dashboardReachesTopEdge()
-            // The bubble of Privacy lies over the note under the row.
-            .zIndex(1)
-            if appState.privateMode {
-                TranscriberPrivacyNote()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, TranscriberTheme.spacing16)
-                    .padding(.vertical, TranscriberTheme.spacing8)
-                    .overlay(alignment: .bottom) {
-                        Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).allowsHitTesting(false)
-                    }
-            }
-        }
-        .zIndex(1)
-    }
-
-    /// The controls of the search row on one line, each at its own width. `tight` closes them up.
-    private func searchChipRow(_ form: MeetingsSearchRowForm, shortNames: Bool = false,
-                               tight: Bool = false,
-                               leadsLine: Bool = false,
-                               filters: [MeetingBrowserFilter] = [],
-                               menuSections: [TranscriberActionSection] = [],
-                               sort: FolderSort? = nil,
-                               sortSections: [TranscriberActionSection] = [],
-                               personFilter: MeetingParticipantDraft? = nil,
-                               selectedFilter: MeetingBrowserFilter = .all,
-                               effectiveLocation: MeetingsFolderLocation = .library) -> some View {
-        HStack(spacing: tight ? TranscriberTheme.spacing4 : TranscriberTheme.spacing8) {
-            searchChips(form, shortNames: shortNames, leadsLine: leadsLine,
-                        filters: filters, menuSections: menuSections, sort: sort, sortSections: sortSections,
-                        personFilter: personFilter, selectedFilter: selectedFilter,
-                        effectiveLocation: effectiveLocation)
-        }
-    }
-
-    /// The person, sort and scope chips, Privacy and the date range. `shortNames` gives the person
-    /// and the place their short forms.
-    @ViewBuilder
-    private func searchChips(_ form: MeetingsSearchRowForm, shortNames: Bool = false,
-                             leadsLine: Bool = false,
-                             filters: [MeetingBrowserFilter] = [],
-                             menuSections: [TranscriberActionSection] = [],
-                             sort: FolderSort? = nil,
-                             sortSections: [TranscriberActionSection] = [],
-                             personFilter: MeetingParticipantDraft? = nil,
-                             selectedFilter: MeetingBrowserFilter = .all,
-                             effectiveLocation: MeetingsFolderLocation = .library) -> some View {
-        let height = rem(TranscriberControlSize.regular.height)
-        if let personFilter {
-            Button { self.personFilter = nil } label: {
-                // A chip that clears itself has the cross in the place of the caret.
-                HStack(spacing: TranscriberTheme.spacing6) {
-                    TranscriberScopeChipLabel(title: shortNames
-                        ? MeetingsSearchRowForm.shortName(personFilter.displayName) : personFilter.displayName)
-                    TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                }
-                .padding(.horizontal, TranscriberTheme.spacing10)
-                .transcriberTriggerChrome(.chip)
-                .fixedSize()
-            }
-            .transcriberTriggerPress()
-            .help("Remove filter for \(personFilter.displayName)")
-            .accessibilityLabel("Remove filter for \(personFilter.displayName)")
-        }
-        folderSortChip(compact: !form.showsSortTitle, sort: sort,
-                       sections: sortSections.isEmpty ? nil : sortSections)
-        scopeMenu(short: shortNames, sections: menuSections.isEmpty ? nil : menuSections,
-                  location: effectiveLocation)
-        TranscriberPrivacyControl(appState: appState, controller: controller,
-                                  showsTitle: form.showsPrivacyTitle,
-                                  explanationGrowsFromLeading: leadsLine)
-            .frame(height: height)
-        StatlineDateMenu(filters: filters.isEmpty ? availableFilters : filters, current: selectedFilter, all: .all,
-                         showsChip: true, showsGlyph: !shortNames, label: { $0.label }) { self.selectedFilter = $0 }
-            .frame(height: height)
-    }
+    var listView: some View { folderBrowserPage }
 
     /// What the match counts answer to: the query and the exact meetings it lists, so a changed
     /// filter or sort reads the counts again. An empty query clears the counts either way.
     /// Derived once per render so the key and the read name the same set, and the library is
     /// filtered and sorted once per letter, not once for the key and again for the read.
-    private struct MatchCountRequest {
+    struct MatchCountRequest {
         let query: String
         let key: String
         let ids: [String]
     }
 
-    private var matchCountRequest: MatchCountRequest {
-        let query = titleQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+    var matchCountRequest: MatchCountRequest { matchCountRequest(for: titleQuery) }
+
+    func matchCountRequest(for words: String) -> MatchCountRequest {
+        let query = words.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else {
             return MatchCountRequest(query: query, key: "|\(selectedFilter)|\(selectedSort)|", ids: [])
         }
         let ids = MeetingBrowserLogic.matchingMeetingIDs(
-            from: scopedMeetings, filter: selectedFilter, sort: selectedSort, titleQuery: titleQuery
+            from: scopedMeetings, filter: selectedFilter, sort: selectedSort, titleQuery: words
         )
         .prefix(GlobalSearchIndex.maximumSummaryCount)
         .map { "meeting:\($0)" }
@@ -754,7 +587,7 @@ struct MeetingsView: View {
     /// index, never per row as the list draws. The last counts stay up until the new read lands,
     /// so they do not blink on each keystroke. Counts only decorate the rows, so a failed read
     /// leaves the rows without them.
-    private func refreshMatchCounts(_ request: MatchCountRequest) async {
+    func refreshMatchCounts(_ request: MatchCountRequest) async {
         guard !request.query.isEmpty else {
             matchCounts = [:]
             return
@@ -774,7 +607,7 @@ struct MeetingsView: View {
     /// The scope chip: the whole library or a folder, a source, an activity feed, or People.
     /// A name longer than `maximum`, in unzoomed points, is cut. The search row passes none, so
     /// its name stands whole, or `short` where the chips have to make room.
-    private func scopeMenu(maximum: CGFloat? = nil, short: Bool = false,
+    func scopeMenu(maximum: CGFloat? = nil, short: Bool = false,
                            sections: [TranscriberActionSection]? = nil,
                            location: MeetingsFolderLocation? = nil) -> some View {
         let resolvedLocation = location ?? effectiveFolderLocation
@@ -812,7 +645,7 @@ struct MeetingsView: View {
 
     /// The scope chip's sections: All meetings, Unfiled and the folders, Activity, Sources when
     /// shown, then People.
-    private func scopeSections(showsMeetings: Bool, location: MeetingsFolderLocation) -> [TranscriberActionSection] {
+    func scopeSections(showsMeetings: Bool, location: MeetingsFolderLocation) -> [TranscriberActionSection] {
         var sections: [TranscriberActionSection] = []
         var meetingRows: [TranscriberAction] = [
             TranscriberAction(id: "scope-all", title: "All meetings", symbol: "calendar",
@@ -869,13 +702,13 @@ struct MeetingsView: View {
 
     /// The live switch as the controller publishes it: the mode it reads back, a switch in flight
     /// and a refusal notice.
-    private var liveCaptureMode: TodayCardCaptureMode? {
+    var liveCaptureMode: TodayCardCaptureMode? {
         let state = appState.meetingCaptureModeSwitch
         guard let mode = state.displayed(active: appState.activeMeetingCaptureMode) else { return nil }
         return TodayCardCaptureMode(mode: mode, isSwitching: state.isSwitching, notice: state.notice)
     }
 
-    private func eventCaptureMode(_ event: UnifiedCalendarEvent) -> MeetingCaptureMode {
+    func eventCaptureMode(_ event: UnifiedCalendarEvent) -> MeetingCaptureMode {
         MeetingCaptureModeControl.eventMode(
             choices: appState.eventCaptureModes,
             eventID: MeetingCaptureModeControl.choiceKey(for: event),
@@ -884,12 +717,12 @@ struct MeetingsView: View {
         )
     }
 
-    private func setCaptureMode(_ mode: MeetingCaptureMode, for event: UnifiedCalendarEvent) {
+    func setCaptureMode(_ mode: MeetingCaptureMode, for event: UnifiedCalendarEvent) {
         controller.setCaptureMode(mode, forEventID: MeetingCaptureModeControl.choiceKey(for: event))
         showToast("\(event.title) records \(mode.label)")
     }
 
-    private func todayMenuSections(_ card: TodayCard) -> [TranscriberActionSection] {
+    func todayMenuSections(_ card: TodayCard) -> [TranscriberActionSection] {
         if case .meeting(let id) = card.id,
            let meeting = scopedMeetings.first(where: { $0.id == id }) {
             return meetingSections(meeting, title: card.title)
@@ -904,16 +737,16 @@ struct MeetingsView: View {
         return []
     }
 
-    private func startModelControl(_ size: MeetingModelControl.Size) -> MeetingStartModelControl {
+    func startModelControl(_ size: MeetingModelControl.Size) -> MeetingStartModelControl {
         MeetingStartModelControl(next: controller.meetingModelMenu(for: .nextMeeting),
                                  standard: controller.defaultMeetingModelMenu, size: size)
     }
 
-    private var isRecordingBusy: Bool {
+    var isRecordingBusy: Bool {
         appState.isMeetingRecording || appState.isMeetingStarting
     }
 
-    private func eventPrimary(_ event: UnifiedCalendarEvent) -> TodayEventPrimary {
+    func eventPrimary(_ event: UnifiedCalendarEvent) -> TodayEventPrimary {
         TodayEventPrimary.resolve(hasMeetingURL: event.meetingURL != nil,
                                   joinDefault: appState.config.meetingJoinDefaultAction,
                                   isRecordingBusy: isRecordingBusy)
@@ -921,7 +754,7 @@ struct MeetingsView: View {
 
     /// The meeting the rows, the preview and the menu take for the recording session, also in the
     /// moment before a start has published its id.
-    private var sessionMeetingID: Int64? {
+    var sessionMeetingID: Int64? {
         MeetingsRecordingOwnership.sessionMeetingID(
             published: appState.activeMeetingCaptureID, isStarting: appState.isMeetingStarting,
             isImporting: appState.activeAudioImportCount > 0, meetings: appState.meetingRows,
@@ -929,7 +762,7 @@ struct MeetingsView: View {
     }
 
     /// The glyph of a meeting a preview or a table lists by name, in step with its row.
-    private func meetingGlyph(_ id: Int64) -> TranscriberListIcon {
+    func meetingGlyph(_ id: Int64) -> TranscriberListIcon {
         guard let meeting = appState.meetingRows.first(where: { $0.id == id }) ?? controller.meetingToDraw(id: id) else {
             return .symbol("waveform")
         }
@@ -939,11 +772,11 @@ struct MeetingsView: View {
             isStarting: appState.isMeetingStarting, isPaused: appState.isMeetingRecordingPaused)
     }
 
-    private func ownsRecording(_ meeting: MeetingRecord) -> Bool {
+    func ownsRecording(_ meeting: MeetingRecord) -> Bool {
         MeetingsRecordingOwnership.ownsRecording(meeting: meeting, recordingID: appState.recordingMeetingID)
     }
 
-    private func meetingSections(_ meeting: MeetingRecord, title: String? = nil) -> [TranscriberActionSection] {
+    func meetingSections(_ meeting: MeetingRecord, title: String? = nil) -> [TranscriberActionSection] {
         let isLive = ownsRecording(meeting)
         let canDiscardProcessing = meeting.status == .processing
             && appState.discardableStopMeetingIDs.contains(meeting.id)
@@ -973,13 +806,13 @@ struct MeetingsView: View {
     }
 
     /// The meeting that really records, whichever row or card is marked.
-    private var recordingMeeting: MeetingRecord? {
+    var recordingMeeting: MeetingRecord? {
         appState.recordingMeetingID.flatMap { id in
             appState.meetingRows.first { $0.id == id } ?? controller.meeting(id: id)
         }
     }
 
-    private func meetingActions(_ meeting: MeetingRecord) -> [String: TranscriberAction] {
+    func meetingActions(_ meeting: MeetingRecord) -> [String: TranscriberAction] {
         let isLive = ownsRecording(meeting)
         var actions: [TranscriberAction] = [
             TranscriberAction(id: "open", title: isLive ? "Open notes" : "Open meeting", symbol: "arrow.up.right.square",
@@ -988,6 +821,12 @@ struct MeetingsView: View {
                          shortcut: MeetingsBottomEdge.copySummaryShortcut,
                          isEnabled: MeetingsPreviewCopy.hasText(meeting)) { _ = copySummary(meeting) },
         ]
+        // Without a summary section the copy above already takes the notes.
+        if MeetingsPreviewCopy.hasSummary(meeting) {
+            actions.append(TranscriberAction(id: "copy-notes", title: "Copy notes", symbol: "doc.on.clipboard") {
+                copyNotes(meeting)
+            })
+        }
         if isLive {
             let paused = appState.isMeetingRecordingPaused
             actions.append(TranscriberAction(id: "stop", title: "Stop recording", symbol: "stop.fill",
@@ -1049,7 +888,7 @@ struct MeetingsView: View {
 
     /// Puts the meeting's summary on the pasteboard and names what was copied in the action bar.
     /// Answers whether the pasteboard took it.
-    private func copySummary(_ meeting: MeetingRecord) -> Bool {
+    func copySummary(_ meeting: MeetingRecord) -> Bool {
         let copy = MeetingsPreviewCopy.copy(for: meeting)
         guard !copy.text.isEmpty else { return false }
         NSPasteboard.general.clearContents()
@@ -1058,9 +897,15 @@ struct MeetingsView: View {
         return true
     }
 
+    func copyNotes(_ meeting: MeetingRecord) {
+        controller.copyToClipboard(MeetingDetailView.notesCopyContent(
+            for: meeting, speakerNames: controller.speakerDisplayNames(meetingID: meeting.id)))
+        showToast("Copied the notes")
+    }
+
     /// A calendar event's actions in sections: the join rows and capture mode under the event
     /// title, Add to meetings and Add to folder, then Hide from Today apart.
-    private func eventSections(_ event: UnifiedCalendarEvent) -> [TranscriberActionSection] {
+    func eventSections(_ event: UnifiedCalendarEvent) -> [TranscriberActionSection] {
         var joinActions: [TranscriberAction] = []
         let primary = eventPrimary(event)
         if let meetingURL = event.meetingURL {
@@ -1114,7 +959,7 @@ struct MeetingsView: View {
         ]
     }
 
-    private func screenActions() -> [TranscriberAction] {
+    func screenActions() -> [TranscriberAction] {
         let busy = appState.isMeetingRecording || appState.isMeetingStarting
         var actions = [
             TranscriberAction(id: "new", title: TranscriberCreationActions.newMeetingTitle, symbol: "person.wave.2",
@@ -1132,11 +977,22 @@ struct MeetingsView: View {
             TranscriberAction(id: "templates", title: "Meeting templates…", symbol: "square.and.pencil") {
                 controller.showMeetingTemplatesManager()
             },
+            TranscriberAction(id: "next-models", title: "Transcription models", symbol: "waveform",
+                              children: controller.meetingModelMenu(for: .nextMeeting).sections),
+            TranscriberAction(id: "calendar", title: "Calendar", symbol: "calendar",
+                              shortcut: SidebarShortcuts.calendar) {
+                openCalendarPage()
+            },
             MeetingsActivityActions.showActivity(current: .meetings) { appState.meetingsActivity = $0 },
             TranscriberAction(id: "people", title: "Show people", symbol: "person.2") { chrome.showsPeople = true },
             MeetingsActivityActions.openInsights { controller.openInsights(section: .meetings) },
             DashboardICloudSyncAction.make(appState: appState, controller: controller),
         ]
+        if !showsFoldersPage {
+            actions.append(TranscriberAction(id: "all-folders", title: "All folders", symbol: "folder") {
+                controller.openFoldersPage()
+            })
+        }
         if emptyStateHasFilters {
             actions.append(TranscriberAction(id: "clear", title: "Clear filters", symbol: "xmark.circle") { clearMeetingFilters() })
         }
@@ -1144,7 +1000,7 @@ struct MeetingsView: View {
     }
 
     /// The folder page of a move: the shared folder list, Unfiled, the folder paths and New folder….
-    private func folderSections(
+    func folderSections(
         selected: Int64?,
         includesUnfiled: Bool = true,
         onPick: @escaping (Int64?, String) -> Void,
@@ -1156,44 +1012,48 @@ struct MeetingsView: View {
 
     // MARK: - 5. ACTION PANEL AND BAR
 
-    private func run(_ action: TranscriberAction) {
+    func run(_ action: TranscriberAction) {
         guard let action = panel.run(action) else { return }
         action.perform()
         // The search field takes the caret back, unless the action opened a field of its own. A
         // folder name saves as soon as it loses the keyboard.
-        if folderEdit == nil && !chrome.chatPanelOpen { titleQueryFocused = true }
+        if folderEdit == nil && !chrome.chatPanelOpen {
+            titleQueryFocused = true
+            foldersQueryFocused = true
+        }
     }
 
     /// The bar's Move opens the folder page afresh. The bar stays clickable over an open panel, so
     /// a second press would otherwise stack another copy of the page.
-    private func runBarMove(in sections: [TranscriberActionSection]) {
+    func runBarMove(in sections: [TranscriberActionSection]) {
         guard let action = TranscriberActionPanelLogic.action(for: MeetingsBottomEdge.moveShortcut, in: sections) else { return }
         panel.close()
         run(action)
     }
 
-    private func toggleActionPanel() {
+    func toggleActionPanel() {
         if panel.isOpen { closeActionPanel() } else { openActionPanel() }
     }
 
-    private func openActionPanel() {
+    func openActionPanel() {
         chrome.chatPanelOpen = false
         panel.open()
         if let openPanelQuery { panel.query = openPanelQuery }
     }
 
-    fileprivate func openExportPage(_ meeting: MeetingRecord) {
+    func openExportPage(_ meeting: MeetingRecord) {
         openActionPanel()
         panel.openPage(title: "Export", sections: exportSections(meeting))
     }
 
-    private func closeActionPanel() {
+    func closeActionPanel() {
         panel.close()
         titleQueryFocused = true
+        foldersQueryFocused = true
     }
 
     /// Opens the panel a picture asks for, on every width and layout the page draws.
-    private func openPresetPanel() {
+    func openPresetPanel() {
         switch openPanelOnAppear {
         case .actions: openActionPanel()
         case .chat: if !chrome.chatPanelOpen { toggleChatPanel() }
@@ -1201,14 +1061,14 @@ struct MeetingsView: View {
         }
     }
 
-    private func toggleChatPanel() {
+    func toggleChatPanel() {
         panel.close()
         chrome.toggleChatPanel()
         // The composer takes the caret as it opens; the search field takes it back on close.
         titleQueryFocused = !chrome.chatPanelOpen
     }
 
-    private func showToast(_ text: String) {
+    func showToast(_ text: String) {
         toast = text
         toastGeneration &+= 1
         let generation = toastGeneration
@@ -1223,7 +1083,7 @@ struct MeetingsView: View {
     /// What every layout of the page asks first: an open item menu keeps its own keys, then the
     /// folder name being typed and the Actions panel take theirs. Nil when none of them is up.
     /// The root comes as a closure built on demand, because a key most often reads none of it.
-    private func handleOpenSurfaceKey(_ command: TranscriberListCommand, root: () -> [TranscriberActionSection]) -> Bool? {
+    func handleOpenSurfaceKey(_ command: TranscriberListCommand, root: () -> [TranscriberActionSection]) -> Bool? {
         if TranscriberContextMenuCoordinator.isAnyOpen { return false }
         if let edit = folderEdit {
             if command == .escape {
@@ -1237,13 +1097,13 @@ struct MeetingsView: View {
     }
 
     /// Escape on a page with nothing open over it: the Ask panel closes, then the search clears.
-    private func handlePageEscape() -> Bool {
+    func handlePageEscape() -> Bool {
         if chrome.chatPanelOpen { chrome.chatPanelOpen = false; titleQueryFocused = true; return true }
         if !titleQuery.isEmpty { titleQuery = ""; return true }
         return false
     }
 
-    private func handlePanelKey(_ command: TranscriberListCommand, root: () -> [TranscriberActionSection]) -> Bool {
+    func handlePanelKey(_ command: TranscriberListCommand, root: () -> [TranscriberActionSection]) -> Bool {
         switch command {
         case .moveUp, .moveDown:
             panel.move(by: command == .moveUp ? -1 : 1, root: root())
@@ -1272,7 +1132,7 @@ struct MeetingsView: View {
 
     // MARK: - 7. JOIN
 
-    private func performJoinAction(
+    func performJoinAction(
         _ action: MeetingJoinDefaultAction,
         for event: UnifiedCalendarEvent,
         meetingURL: URL
@@ -1314,11 +1174,11 @@ struct MeetingsView: View {
 
     // MARK: - 8. EMPTY STATE
 
-    private var availableFilters: [MeetingBrowserFilter] {
+    var availableFilters: [MeetingBrowserFilter] {
         MeetingBrowserLogic.availableFilters(for: scopedMeetings)
     }
 
-    private var emptyCause: MeetingsEmptyCause {
+    var emptyCause: MeetingsEmptyCause {
         MeetingsEmptyCause.resolve(query: titleQuery, location: effectiveFolderLocation,
                                    scope: folderLocationTitle(effectiveFolderLocation), hasFilters: hasListFilters,
                                    onlySource: selectedFilter == .all && personFilter == nil ? appState.meetingOriginFilter : nil,
@@ -1326,7 +1186,7 @@ struct MeetingsView: View {
     }
 
     /// `showsModelControl` is false where the page already shows the default model above the block.
-    private func emptyState(showsModelControl: Bool) -> some View {
+    func emptyState(showsModelControl: Bool) -> some View {
         let cause = emptyCause
         return TranscriberEmptyState(symbol: cause.symbol, title: cause.title,
                                      detail: cause.detail(in: folderLocationTitle(effectiveFolderLocation))) {
@@ -1337,22 +1197,22 @@ struct MeetingsView: View {
 
     /// An empty library spans the unused panes with the one empty state of the page: Start meeting
     /// with its Command-N key cap and Import audio, with no competing Nothing selected pane.
-    private func libraryEmptyState(showsModelControl: Bool) -> some View {
+    func libraryEmptyState(showsModelControl: Bool) -> some View {
         emptyState(showsModelControl: showsModelControl).transcriberEmptyPlacement()
     }
 
     // Filters that hide every meeting make the empty state an undo, not a dead end.
-    private var emptyStateHasFilters: Bool {
+    var emptyStateHasFilters: Bool {
         !titleQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || hasListFilters
     }
 
     /// The source, the date range and the person, without the typed words.
-    private var hasListFilters: Bool {
+    var hasListFilters: Bool {
         appState.meetingOriginFilter != .all || selectedFilter != .all || personFilter != nil
     }
 
     @ViewBuilder
-    private func emptyStateActions(_ cause: MeetingsEmptyCause, showsModelControl: Bool) -> some View {
+    func emptyStateActions(_ cause: MeetingsEmptyCause, showsModelControl: Bool) -> some View {
         if cause.actions == [.create] {
             VStack(spacing: TranscriberTheme.spacing12) {
                 TranscriberCreationActions(
@@ -1371,7 +1231,7 @@ struct MeetingsView: View {
         }
     }
 
-    private func emptyStateButtons(_ cause: MeetingsEmptyCause) -> some View {
+    func emptyStateButtons(_ cause: MeetingsEmptyCause) -> some View {
         ForEach(Array(cause.actions.enumerated()), id: \.offset) { _, action in
             switch action {
             case .clearSearch: emptyStateButton("Clear search") { titleQuery = "" }
@@ -1382,7 +1242,7 @@ struct MeetingsView: View {
         }
     }
 
-    private func emptyStateButton(_ title: String, action: @escaping () -> Void) -> some View {
+    func emptyStateButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button {
             action()
             titleQueryFocused = true
@@ -1394,13 +1254,13 @@ struct MeetingsView: View {
     }
 
     /// Clears what narrows the list and keeps the typed words.
-    private func clearListFilters() {
+    func clearListFilters() {
         selectedFilter = .all
         personFilter = nil
         controller.filterMeetings(origin: .all)
     }
 
-    private func clearMeetingFilters() {
+    func clearMeetingFilters() {
         titleQuery = ""
         clearListFilters()
     }
@@ -1409,16 +1269,14 @@ struct MeetingsView: View {
 
     /// One render's worth of folder browser facts, computed once per body and handed to the
     /// drawing helpers and the keyboard handler.
-    fileprivate struct FolderContext {
-        /// The narrow page draws one list level without the outline and the columns of List.
+    struct FolderContext {
+        /// A narrow page shortens the path and may open a meeting at once for want of a preview.
         let isNarrow: Bool
         let now: Date
         let location: MeetingsFolderLocation
         let settings: FolderBrowserSettings
         let summaries: [FolderSummary]
         let entries: FolderBrowserEntries
-        /// The list view's outline rows, empty in the other views.
-        let listRows: [FolderBrowserLogic.ListRow]
         /// What the current view shows in order: the selection, arrows and type-to-select walk it.
         let visibleItems: [FolderBrowserItem]
         /// The row the person moved to, which alone wears the selection plate. Nil at rest.
@@ -1429,7 +1287,6 @@ struct MeetingsView: View {
         let meetingsByID: [Int64: FolderMeetingRow]
         let locationTitle: String
         let rows: [FolderMeetingRow]
-        let columns: [FolderBrowserColumn]
         var selectedMeeting: MeetingRecord?
         let selectedFolder: FolderSummary?
         /// Every meeting in the current filters as one summary, for the All meetings place.
@@ -1438,29 +1295,25 @@ struct MeetingsView: View {
         let today: TodayState?
         /// Whether a preview pane beside the list shows what is selected.
         let showsPane: Bool
-        /// The pane widths of the page in unzoomed points, for the view this render draws.
-        let panes: MeetingsPaneWidths
-        /// How the tiles of the icon view fill a row, one column where the folders draw as rows.
-        let grid: FolderGridFit
-        /// The icon view draws its folders as list rows, since not one row of tiles fits.
-        let foldersAsRows: Bool
+        /// How many cards a row of Cards holds.
+        let cardColumns: Int
+        /// The date groups of the list.
+        let groups: [MeetingsReadingLayout.Group]
         var selectedEvent: UnifiedCalendarEvent? { today?.selectedEvent }
         /// The meetings on screen from the top down, with the folder, the search and the filters applied.
         var meetingOrder: [Int64] {
             visibleItems.compactMap { if case .meeting(let id) = $0 { id } else { nil } }
         }
-        /// The view whose keys apply. The narrow list walks and opens its places as a column does.
-        var keyView: FolderBrowserViewMode {
-            isNarrow && settings.view == .list ? .columns : settings.view
-        }
     }
 
     /// The Today band of one render: what it draws and the stops the keyboard walks in it.
-    fileprivate struct TodayState {
+    struct TodayState {
         let now: Date
         let overview: TodayOverview
         let isCompact: Bool
         let isFolded: Bool
+        /// The stored row count of the open strip, written when the edge is released.
+        let storedRows: Int
         let isFinishedExpanded: Bool
         /// Nil in a folder, whose band holds no events and so says nothing about the calendar.
         let calendarAccess: CalendarAccessSnapshot?
@@ -1478,60 +1331,47 @@ struct MeetingsView: View {
         var hasContent: Bool { !overview.isEmpty || overview.nextLine != nil || accessNotice != nil }
     }
 
-    /// One tile in the icon grid: a folder summary or a meeting.
-    private struct FolderGridItem: Identifiable {
-        let id: String
-        let item: FolderBrowserItem
-        let folder: FolderSummary?
-        let meeting: FolderMeetingRow?
-    }
-
-    private var effectiveFolderLocation: MeetingsFolderLocation {
+    var effectiveFolderLocation: MeetingsFolderLocation {
         folderRenderState?.location ?? appState.folderBrowserLocation
     }
 
-    private var folderBrowserStore: FolderBrowserStore {
+    var folderBrowserStore: FolderBrowserStore {
         MeetingsFolderBrowserMemory.decode(folderBrowserStored)
     }
 
-    private func folderSettings(for location: MeetingsFolderLocation) -> FolderBrowserSettings {
+    func folderSettings(for location: MeetingsFolderLocation) -> FolderBrowserSettings {
         var settings = MeetingsFolderBrowserMemory.settings(for: location, in: folderBrowserStore)
         if let preset = folderRenderState {
             if let view = preset.view { settings.view = view }
             if let sort = preset.sort { settings.sort = sort }
-            if let iconSize = preset.iconSize { settings.iconSize = iconSize }
         }
         return settings
     }
 
-    private func saveFolderSettings(_ change: (inout FolderBrowserSettings) -> Void) {
+    func saveFolderSettings(_ change: (inout FolderBrowserSettings) -> Void) {
         let location = effectiveFolderLocation
         folderBrowserStored = MeetingsFolderBrowserMemory.encode(
             MeetingsFolderBrowserMemory.updating(folderBrowserStore, location: location, change))
     }
 
-    private func setFolderView(_ view: FolderBrowserViewMode) {
-        saveFolderSettings { $0.view = view }
+    func setFolderView(_ view: FolderBrowserViewMode) {
+        TranscriberMotion.perform { saveFolderSettings { $0.view = view } }
     }
 
-    private func setFolderSort(_ sort: FolderSort) {
+    func setFolderSort(_ sort: FolderSort) {
         saveFolderSettings { $0.sort = sort }
-    }
-
-    private func setFolderIconSize(_ size: FolderIconSize) {
-        saveFolderSettings { $0.iconSize = size }
     }
 
     /// Copies the place's stored settings, so a place still on the width-driven view leaves the
     /// defaults width-driven too, while a picked view becomes the picked default.
-    private func useFolderSettingsAsDefaults() {
+    func useFolderSettingsAsDefaults() {
         let location = effectiveFolderLocation
         folderBrowserStored = MeetingsFolderBrowserMemory.encode(
             MeetingsFolderBrowserMemory.usingAsDefaults(folderBrowserStore, location: location))
         showToast("View defaults saved")
     }
 
-    private func folderLocationTitle(_ location: MeetingsFolderLocation) -> String {
+    func folderLocationTitle(_ location: MeetingsFolderLocation) -> String {
         switch location {
         case .library: return "Meetings"
         case .all: return "All meetings"
@@ -1540,7 +1380,7 @@ struct MeetingsView: View {
         }
     }
 
-    private var folderSearchPlaceholder: String {
+    var folderSearchPlaceholder: String {
         let location = effectiveFolderLocation
         let query = titleQuery.isEmpty
         switch location {
@@ -1550,7 +1390,7 @@ struct MeetingsView: View {
         }
     }
 
-    private func folderGridID(_ item: FolderBrowserItem) -> String {
+    func folderGridID(_ item: FolderBrowserItem) -> String {
         switch item {
         case .all: return "all"
         case .folder(let id): return "folder-\(id)"
@@ -1559,21 +1399,8 @@ struct MeetingsView: View {
         }
     }
 
-    /// Brings the highlighted row or tile into view. Icon view's folder tiles carry the grid's
-    /// String id, while the pinned rows, the meeting rows and the rows of the other views carry
-    /// the item itself.
-    private func scrollToHighlight(_ item: FolderBrowserItem?, view: FolderBrowserViewMode,
-                                   with reader: ScrollViewProxy) {
-        guard let item else { return }
-        if view == .icons, case .folder = item {
-            reader.scrollTo(folderGridID(item))
-        } else {
-            reader.scrollTo(item)
-        }
-    }
-
     /// Everything of a place that no width changes. `placeMemory` keeps it and names what it reads.
-    private func makePlace(location: MeetingsFolderLocation, sort: FolderSort,
+    func makePlace(location: MeetingsFolderLocation, sort: FolderSort,
                            now: Date) -> FolderBrowserLogic.PlaceMemory.Place {
         let filtered = FolderBrowserLogic.filtered(appState.folderBrowserMeetings, people: appState.browserPeople,
                                                    personID: personFilter?.personID)
@@ -1585,31 +1412,22 @@ struct MeetingsView: View {
         let folders = appState.folders
         let (summaries, allSummary) = folderSummaries.summaries(meetings: rows, folders: folders,
                                                                 participants: appState.meetingPeopleByMeeting, now: now)
-        let columns = FolderBrowserLogic.columns(location: location, folders: folders, summaries: summaries,
-                                                meetings: rows, query: titleQuery, sort: sort).map { column in
-            var entries = column.entries
-            entries.meetings = FolderBrowserLogic.sections(entries.meetings, weekly: column.id.hasPrefix("folder-"),
-                                                          now: now, sort: sort).flatMap(\.rows)
-            return FolderBrowserColumn(id: column.id, title: column.title, entries: entries)
-        }
-        return .init(rows: rows, summaries: summaries, allSummary: allSummary, columns: columns,
+        var entries = FolderBrowserLogic.entries(location: location, folders: folders, summaries: summaries,
+                                                 meetings: rows, query: titleQuery, sort: sort)
+        entries.meetings = FolderBrowserLogic.sections(entries.meetings, weekly: location.folderID != nil,
+                                                       now: now, sort: sort).flatMap(\.rows)
+        return .init(rows: rows, summaries: summaries, allSummary: allSummary, entries: entries,
                      meetingsByID: Dictionary(appState.folderBrowserMeetings.map { ($0.id, $0) },
                                               uniquingKeysWith: { first, _ in first }))
     }
 
     /// `width` is the whole page, with the preview.
-    private func makeFolderContext(width: CGFloat, height: CGFloat) -> FolderContext {
+    func makeFolderContext(width: CGFloat, height: CGFloat) -> FolderContext {
         let now = fixedNow ?? TodayOverviewMemory.minuteStart(Date())
         let today = todayState(now: now, height: height)
         let location = effectiveFolderLocation
-        var settings = folderSettings(for: location)
-        let pane = width / TranscriberTheme.zoom.factor
-        var panes = MeetingsPaneWidths.resolve(pane: pane)
-        let isNarrow = panes.isNarrow
-        if settings.pickedView == nil {
-            settings.view = FolderBrowserLogic.defaultView(width: width, zoom: TranscriberTheme.zoom.factor)
-        }
-        if settings.view == .columns { panes = panes.forColumns(pane: pane).fitted(pane: pane) }
+        let settings = folderSettings(for: location)
+        let isNarrow = MeetingsPaneWidths.resolve(pane: width / TranscriberTheme.zoom.factor).isNarrow
         let folders = appState.folders
         let personID = personFilter?.personID
         let place = placeMemory.place(.init(
@@ -1618,15 +1436,10 @@ struct MeetingsView: View {
             participants: appState.meetingPeopleByMeeting, location: location, query: titleQuery,
             sort: settings.sort, clock: .init(now: now)
         )) { makePlace(location: location, sort: settings.sort, now: now) }
-        let (summaries, allSummary, columns) = (place.summaries, place.allSummary, place.columns)
-        let entries = columns.last?.entries ?? FolderBrowserEntries()
-        if settings.view == .columns { panes = panes.forPath(pane: pane, columns: columns.count) }
-        let listRows = settings.view == .list && !isNarrow
-            ? FolderBrowserLogic.listRows(entries: entries, folders: folders, summaries: summaries,
-                                          expanded: folderExpanded, sort: settings.sort,
-                                          allSummary: allSummary)
-            : []
-        let items = FolderBrowserLogic.visibleItems(view: isNarrow ? .columns : settings.view, entries: entries, rows: listRows)
+        let (summaries, allSummary, entries) = (place.summaries, place.allSummary, place.entries)
+        let groups = readingGroups(view: settings.view, location: location, rows: place.rows, entries: entries,
+                                   sort: settings.sort, now: now)
+        let items = groups.flatMap { $0.rows.map { FolderBrowserItem.meeting($0.id) } }
         let chosen = today?.selection != nil ? nil : FolderBrowserLogic.chosenItem(
             presets: [folderRenderState?.selection, renderSelection?.meetingID.map { FolderBrowserItem.meeting($0) }],
             stored: folderSelection, items: items,
@@ -1637,19 +1450,15 @@ struct MeetingsView: View {
         var selectedMeeting: MeetingRecord?
         if case .meeting(let id)? = today?.selectedCard?.id {
             selectedMeeting = scopedMeetings.first { $0.id == id }
+        } else if settings.view == .desk, today?.selectedCard != nil {
+            selectedMeeting = nil
         } else if case .meeting(let id)? = selection {
             selectedMeeting = appState.meetingRows.first { $0.id == id } ?? controller.meetingToDraw(id: id)
         }
         let selectedFolder: FolderSummary? = selection == .all
             ? allSummary : selection.flatMap { FolderBrowserLogic.summary(for: $0, in: summaries) }
-        // An empty list says why across the whole width, without a second empty pane beside it. On
-        // the wide page a card chosen in the Today band still opens the preview.
-        let showsPane = panes.preview > 0 && (!entries.isEmpty || (!isNarrow && today?.selectedCard != nil))
-        let grid = FolderBrowserLogic.gridFit(width: FolderBrowserLogic.rowsColumn(
-                                                  pane: rowsWidth(in: width - (showsPane ? rem(panes.preview) : 0))),
-                                              iconSize: settings.iconSize)
-        let foldersAsRows = settings.view == .icons
-            && iconFoldersDrawAsRows(entries, grid: grid, iconSize: settings.iconSize)
+        // Desk keeps its reading area beside the list and Cards has none.
+        let showsPane = settings.view == .desk && !MeetingsDeskMetrics.isFolded(page: width)
         return FolderContext(
             isNarrow: isNarrow,
             now: now,
@@ -1657,45 +1466,25 @@ struct MeetingsView: View {
             settings: settings,
             summaries: summaries,
             entries: entries,
-            listRows: listRows,
-            visibleItems: items,
+                        visibleItems: items,
             chosen: chosen,
             selection: selection,
             meetingsByID: place.meetingsByID,
             locationTitle: folderLocationTitle(location),
-            rows: place.rows, columns: columns,
+            rows: place.rows,
             selectedMeeting: selectedMeeting,
             selectedFolder: selectedFolder,
             allSummary: allSummary,
             today: today,
             showsPane: showsPane,
-            panes: panes,
-            grid: foldersAsRows ? FolderGridFit(columns: 1, cellWidth: grid.cellWidth, inset: grid.inset) : grid,
-            foldersAsRows: foldersAsRows
+            cardColumns: MeetingsCardsMetrics.columns(page: width),
+            groups: groups
         )
-    }
-
-    /// Whether the folders of this level leave no room for one row of tiles under All meetings and
-    /// Unfiled in the measured list.
-    private func iconFoldersDrawAsRows(_ entries: FolderBrowserEntries, grid: FolderGridFit,
-                                       iconSize: FolderIconSize) -> Bool {
-        guard !entries.folders.isEmpty else { return false }
-        let gap = MeetingsViewMetrics.iconGridSectionSpacing
-        let placesRoom = entries.allCount == nil ? 0
-            : 2 * rem(FolderBrowserColumnRow.height) + TranscriberListMetrics.actionPanelHairline + gap
-        // A list with more below the first tile row gives the foot of its room to the cue.
-        let cue = entries.folders.count > grid.columns || !entries.meetings.isEmpty ? TranscriberTheme.spacing24 : 0
-        return FolderBrowserLogic.iconFoldersDrawAsRows(
-            listHeight: iconListHeight > 0 ? iconListHeight - cue : 0,
-            above: MeetingsViewMetrics.iconGridTopInset + placesRoom + MeetingsViewMetrics.sectionHeadingHeight,
-            headerRoom: FolderBrowserLogic.folderHeaderRoom(
-                tileHeight: rem(iconSize.width) * FolderTile.heightRatio,
-                captionRoom: MeetingsViewMetrics.tileCaptionRoom, gap: gap))
     }
 
     /// True while the library holds nothing at all and no search or filter is active, so one
     /// merged pane replaces the results and the preview.
-    private var isPristineLibrary: Bool {
+    var isPristineLibrary: Bool {
         MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: appState.totalMeetingCount,
                                              hasPreset: folderRenderState != nil,
                                              query: titleQuery,
@@ -1725,34 +1514,20 @@ struct MeetingsView: View {
         }
     }
 
-    private var folderBrowserPage: some View {
+    var folderBrowserPage: some View {
         let request = matchCountRequest
-        return GeometryReader { proxy in
+        return pageAlerts(GeometryReader { proxy in
             if isPristineLibrary {
                 pristineLibraryPage(size: proxy.size)
             } else {
                 browserPage(size: proxy.size)
             }
-        }
+        }, importsInto: appState.selectedFolderID)
         // The composer closes with the browser, not with one of its layouts: a window dragged past
         // the compact width swaps the layout and keeps the question.
         .onDisappear { chrome.chatPanelOpen = false }
         .onReceive(NotificationCenter.default.publisher(for: NSLocale.currentLocaleDidChangeNotification)) { _ in
             localeChangeVersion &+= 1
-        }
-        .onDrop(of: ["public.file-url"], isTargeted: nil) { providers in
-            guard let provider = providers.first else { return false }
-            let folderID = appState.selectedFolderID
-            provider.loadItem(forTypeIdentifier: "public.file-url", options: nil) { item, _ in
-                guard let data = item as? Data,
-                      let urlString = String(data: data, encoding: .utf8),
-                      let url = URL(string: urlString) else { return }
-                guard AudioFileImportController.isSupportedFileURL(url) else { return }
-                DispatchQueue.main.async {
-                    controller.importAudioFileFromURL(url, folderID: folderID)
-                }
-            }
-            return true
         }
         .task(id: request.key) { await refreshMatchCounts(request) }
         .onChange(of: titleQuery) { _, value in
@@ -1763,64 +1538,21 @@ struct MeetingsView: View {
         .onChange(of: effectiveFolderLocation) { _, location in
             if location == .library { titleQuery = "" }
         }
-        .alert("Delete folder?", isPresented: Binding(get: { folderToDelete != nil }, set: { if !$0 { folderToDelete = nil } }),
-               presenting: folderToDelete) { folder in
-            Button("Delete", role: .destructive) { controller.deleteFolder(id: folder.id) }
-            Button("Cancel", role: .cancel) {}
-        } message: { folder in
-            Text("Delete \(folder.name)? Its meetings move to Unfiled. Subfolders are kept.")
-        }
-        .alert("Rename meeting", isPresented: Binding(get: { renameTarget != nil }, set: { if !$0 { renameTarget = nil } })) {
-            TextField("Meeting title", text: $renameText)
-            Button("Rename") {
-                let title = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
-                if let meeting = renameTarget, !title.isEmpty, title != meeting.title {
-                    controller.updateMeetingTitle(id: meeting.id, title: title)
-                    showToast("Renamed to \(title)")
-                }
-                renameTarget = nil
-            }
-            Button("Cancel", role: .cancel) { renameTarget = nil }
-        }
-        .alert(MeetingDeleteCopy.title, isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
-               presenting: deleteTarget) { meeting in
-            Button(MeetingDeleteCopy.button, role: .destructive) {
-                controller.deleteMeeting(id: meeting.id)
-                showToast("Deleted \(meeting.title)")
-                deleteTarget = nil
-            }
-            Button("Cancel", role: .cancel) { deleteTarget = nil }
-        } message: { meeting in
-            Text(MeetingDeleteCopy.message(meetingTitle: meeting.title))
-        }
-        .alert("New folder", isPresented: Binding(get: { newFolderTarget != nil }, set: { if !$0 { newFolderTarget = nil } })) {
-            TextField("Folder name", text: $newFolderName)
-            Button("Create") {
-                let name = newFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
-                if let meeting = newFolderTarget, !name.isEmpty {
-                    controller.createFolderAndMoveMeeting(name: name, meetingID: meeting.id)
-                }
-                newFolderTarget = nil
-            }
-            Button("Cancel", role: .cancel) { newFolderTarget = nil }
-        } message: {
-            Text("Create a new folder and move this meeting into it.")
-        }
     }
 
     /// The one Meetings page. A wide one has the page actions and the panes of `MeetingsPaneWidths`. A
     /// narrow one drops the action row, so its bar keeps Move and Ask, and shows one list level with a
     /// small preview. Rows, notices, the Today band, the menus and every key are the same.
-    private func browserPage(size: CGSize) -> some View {
+    func browserPage(size: CGSize) -> some View {
         let width = size.width
         let context = makeFolderContext(width: width, height: size.height)
-        let columns = context.columns
         let emptyLibrary = context.allSummary.count == 0 && appState.folders.isEmpty && !emptyStateHasFilters
         return TranscriberListScreen(search: {
             VStack(spacing: 0) {
-                browserHeader(context, width: width)
-                if !context.isNarrow { pageActionsRow(context) }
-                searchRow(width: width, sort: context.settings.sort)
+                // At All meetings the action bar names the place, so no path stands above the bar.
+                if context.location != .all && context.location != .library {
+                    browserHeader(context, width: width)
+                }
             }
             // A part that asks for more than the page would widen every part with it and push the
             // rows off their text line, so the header, the band and the panes each hold the width.
@@ -1842,7 +1574,7 @@ struct MeetingsView: View {
                 .padding(.horizontal, TranscriberTheme.spacing16)
             }
             GeometryReader { room in
-                todayAndList(context, columns: columns, size: size, room: room.size.height,
+                todayAndList(context, size: size, room: room.size.height,
                              emptyLibrary: emptyLibrary)
             }
         }
@@ -1853,15 +1585,15 @@ struct MeetingsView: View {
             isActive: true,
             editorShortcuts: [MeetingsBottomEdge.askShortcut],
             fieldTakesSpace: todayTakesSpace(context),
-            takesSideArrows: titleQuery.isEmpty && !panel.isOpen && !folderSliderFocused && !folderPathFocused,
+            takesSideArrows: titleQuery.isEmpty && !panel.isOpen && !folderPathFocused,
             onTypeSelect: { characters in
-                guard !folderSliderFocused, !folderPathFocused, !panel.isOpen,
+                guard !folderPathFocused, !panel.isOpen,
                       folderTypeSelect(characters, context: context) else { return false }
                 pageReveals += 1
                 return true
             }
         ) { command, focus in
-            let used = handleFolderKey(command, focus: focus, context: context, columns: columns)
+            let used = handleFolderKey(command, focus: focus, context: context)
             let moves: [TranscriberListCommand] = [.moveUp, .moveDown, .shortcut(.leftArrow), .shortcut(.rightArrow),
                                                    .shortcut(MeetingsBottomEdge.todayShortcut)]
             if used && moves.contains(command) { pageReveals += 1 }
@@ -1903,7 +1635,6 @@ struct MeetingsView: View {
                 }
                 if let query = preset.query { titleQuery = query }
                 if let selection = preset.selection { folderSelection = selection }
-                folderExpanded = preset.expanded ?? []
                 if let folder = appState.folders.first(where: { $0.id == preset.renaming }) {
                     folderEdit = TranscriberInlineEdit(cell: folder.id, original: folder.name)
                 }
@@ -1919,23 +1650,23 @@ struct MeetingsView: View {
         .onChange(of: chrome.chatPanelOpen) { _, open in
             if !open && !panel.isOpen { titleQueryFocused = true }
         }
-        .onChange(of: appState.folderBrowserLocation) { _, _ in
-            folderExpanded = []
-        }
     }
 
     /// The Today band over the list or the empty library. The band always stands at its own height.
     /// Where what is left under it is less than the list keeps, both scroll as one page, on which
     /// the list takes the whole room once the band has scrolled away.
     @ViewBuilder
-    private func todayAndList(_ context: FolderContext, columns: [FolderBrowserColumn], size: CGSize,
+    func todayAndList(_ context: FolderContext, size: CGSize,
                               room: CGFloat, emptyLibrary: Bool) -> some View {
         let listLeast = rem(TodayBandLayout.listLeastHeight)
         let band = todayBand(context, size: size, maximumHeight: room > 0 ? max(room - listLeast, 0) : nil)
             .fixedSize(horizontal: false, vertical: true)
             .frame(width: size.width, alignment: .leading)
+            // The band stands over the list under it, so the line its edge draws while
+            // held stays whole across the page instead of ending at the pane beside it.
+            .zIndex(1)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { todayBandHeight = $0 }
-        let list = browserList(context, columns: columns, width: size.width, emptyLibrary: emptyLibrary)
+        let list = browserList(context, width: size.width, emptyLibrary: emptyLibrary)
         if context.today != nil && MeetingsListLogic.pageScrollsAsOne(bandHeight: todayBandHeight, room: room,
                                                                       listLeast: listLeast) {
             ScrollViewReader { reader in
@@ -1962,70 +1693,22 @@ struct MeetingsView: View {
     }
 
     @ViewBuilder
-    private func browserList(_ context: FolderContext, columns: [FolderBrowserColumn], width: CGFloat,
-                             emptyLibrary: Bool) -> some View {
-        let panes = context.panes
-        let preview = context.showsPane ? rem(panes.preview) : 0
-        let mainWidth = width - preview
+    func browserList(_ context: FolderContext, width: CGFloat, emptyLibrary: Bool) -> some View {
         if emptyLibrary {
-            // The page actions or the narrow path row already name the default model.
-            libraryEmptyState(showsModelControl: false)
+            libraryEmptyState(showsModelControl: true)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            let showsRootPlaces = context.settings.view == .list && !context.isNarrow
-                && context.location != .library
-                && mainWidth + rem(context.panes.preview) >= rem(MeetingsPaneWidths.listPlacesStart) - 0.5
-            let contentWidth = showsRootPlaces ? mainWidth - rem(panes.places) : mainWidth
-            let zoom = TranscriberTheme.zoom.factor
-            let paneInputs = MeetingsPanesInputs(
-                announcements: appState.libraryAnnouncements,
-                records: MeetingsSharedArray(appState.meetingRows),
-                settings: context.settings, isNarrow: context.isNarrow, location: context.location,
-                showsPane: context.showsPane, showsRootPlaces: showsRootPlaces, places: panes.places,
-                placeRevision: placeMemory.placesMade, folderExpanded: folderExpanded, folderEdit: folderEdit,
-                titleQuery: titleQuery, matchCounts: matchCounts, personFilter: personFilter,
-                selectedFilter: selectedFilter, chosen: context.chosen, selection: context.selection,
-                gridColumns: context.settings.view == .icons ? context.grid.columns : 0,
-                foldersAsRows: context.settings.view == .icons && context.foldersAsRows,
-                now: context.now, fixedNow: fixedNow, zoomFactor: zoom)
-            HStack(spacing: 0) {
-                MeetingsPanesShell(inputs: paneInputs, counterScope: counterScope) { inputs in
-                    folderBrowserMain(context: context, columns: columns, showsRootPlaces: showsRootPlaces,
-                                      places: panes.places, inputs: inputs)
-                }
-                .equatable()
-                .environment(\.meetingsBrowserMainWidth, contentWidth)
-                .environment(\.meetingsBrowserGridFit, context.grid)
-                .id(pathVisits)
-                if context.showsPane {
-                    let previewInputs = MeetingsPreviewInputs(
-                        announcements: appState.libraryAnnouncements,
-                        records: paneInputs.records,
-                        selection: context.selection, selectedMeetingID: context.selectedMeeting?.id,
-                        selectedEvent: context.selectedEvent, titleQuery: titleQuery,
-                        placeRevision: placeMemory.placesMade, now: context.now, fixedNow: fixedNow,
-                        zoomFactor: zoom)
-                    MeetingsPreviewShell(inputs: previewInputs, counterScope: counterScope) { _ in
-                        folderPreviewPane(context: context)
-                    }
-                    .equatable()
-                    .frame(width: preview)
-                    // The facts of a meeting are pinned. In a low window they are cut at
-                    // the edge, and never make the row taller than what is left for the list.
-                    .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
-                    .clipped()
-                    .overlay(alignment: .leading) {
-                        Rectangle().fill(TranscriberTheme.listHairline).frame(width: TranscriberListMetrics.actionPanelHairline)
-                    }
-                }
+            // The bar stands under the Today band, with the meetings it narrows.
+            VStack(spacing: 0) {
+                readingBar(context, width: width)
+                readingList(context, width: width)
             }
-            .frame(width: width, alignment: .leading)
         }
     }
 
     /// A list that ends on whole rows under a fade and "More below", with the scroll bar as the
     /// system setting draws it. `leadingInset` puts those words on the text line of the rows.
-    private func meetingsFadingList<Content: View>(leadingInset: CGFloat,
+    func meetingsFadingList<Content: View>(leadingInset: CGFloat,
                                                    @ViewBuilder content: @escaping () -> Content) -> some View {
         SidebarFadingScroll(surface: TranscriberTheme.backgroundBase, cue: .words(leadingInset: leadingInset),
                             keepsSystemScroller: true, content: content)
@@ -2033,69 +1716,12 @@ struct MeetingsView: View {
 
     /// The room of the rows in a scroll view, clear of an always-visible scroll bar whether or not the
     /// list is long enough to show one, so a search that shortens it moves nothing.
-    private func rowsWidth(in scrollWidth: CGFloat) -> CGFloat {
+    func rowsWidth(in scrollWidth: CGFloat) -> CGFloat {
         TranscriberInlineTableLayout.rowWidth(scrollWidth: scrollWidth, margins: 0)
     }
 
     @ViewBuilder
-    private func folderBrowserMain(context: FolderContext, columns: [FolderBrowserColumn],
-                                   showsRootPlaces: Bool, places: CGFloat,
-                                   inputs: MeetingsPanesInputs) -> some View {
-        switch context.settings.view {
-        case .icons, .list:
-            // A list inside a place keeps the folder column, so the other places stay one click away.
-            let root = showsRootPlaces ? columns.first : nil
-            HStack(spacing: 0) {
-                if let root {
-                    listPlacesColumn(root, context: context)
-                        .frame(width: rem(places))
-                        .overlay(alignment: .trailing) {
-                            Rectangle().fill(TranscriberTheme.listHairline)
-                                .frame(width: TranscriberListMetrics.actionPanelHairline)
-                        }
-                }
-                ScrollViewReader { reader in
-                    Group {
-                        if context.settings.view == .icons { folderIconGrid(context: context, inputs: inputs) }
-                        else if context.isNarrow { narrowListView(context: context, inputs: inputs) }
-                        else { folderListView(context: context, inputs: inputs) }
-                    }
-                    // Also at the start, so Back from a meeting shows the chosen row.
-                    .onChange(of: context.chosen, initial: true) { _, item in
-                        guard let item else { return }
-                        Task { @MainActor in scrollToHighlight(item, view: context.settings.view, with: reader) }
-                    }
-                    // A new folder comes last, so its name field can lie below the window, where a lazy
-                    // list never builds it and the letters would go to the search field.
-                    .onChange(of: folderEdit?.cell, initial: true) { _, id in
-                        guard let id else { return }
-                        Task { @MainActor in scrollToHighlight(.folder(id), view: context.settings.view, with: reader) }
-                    }
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        case .columns:
-            browserColumns(columns, places: places, context: context, inputs: inputs)
-        }
-    }
-
-    /// The library's places beside a list. Like every list of places it marks only the row a person
-    /// moved to. The path already names the place the list stands in.
-    private func listPlacesColumn(_ root: FolderBrowserColumn, context: FolderContext) -> some View {
-        meetingsFadingList(leadingInset: rem(TranscriberPageGrid.listTextInset)) {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                columnPlaces(root, all: context.allSummary, highlighted: context.chosen, now: context.now,
-                             offersNewFolder: context.isNarrow, wholeOnly: true)
-            }
-            .padding(.horizontal, MeetingsViewMetrics.plateInset)
-            .padding(.vertical, TranscriberTheme.spacing8)
-        }
-        .frame(maxHeight: .infinity, alignment: .top)
-    }
-
-    @ViewBuilder
-    private func folderPreviewPane(context: FolderContext) -> some View {
+    func folderPreviewPane(context: FolderContext) -> some View {
         if context.selectedMeeting != nil || context.selectedEvent != nil {
             MeetingsDetailPane(
                 meeting: context.selectedMeeting,
@@ -2121,299 +1747,29 @@ struct MeetingsView: View {
 
     // MARK: FOLDER ICON VIEW
 
-    private func folderGridItems(_ context: FolderContext) -> [FolderGridItem] {
-        var items: [FolderGridItem] = []
-        for folder in context.entries.folders {
-            let key: FolderBrowserItem = folder.id.map { .folder($0) } ?? .unfiled
-            items.append(FolderGridItem(id: folderGridID(key), item: key, folder: folder, meeting: nil))
-        }
-
-        return items
-    }
-
-    @ViewBuilder
-    private func folderIconGrid(context: FolderContext, inputs: MeetingsPanesInputs) -> some View {
-        let folderWidth = context.settings.iconSize.width
-        let folderItems = folderGridItems(context)
-
-        if context.entries.isEmpty {
-            folderEmptyState(context: context)
-        } else {
-            let headerRoom = FolderBrowserLogic.folderHeaderRoom(
-                tileHeight: rem(folderWidth) * FolderTile.heightRatio, captionRoom: MeetingsViewMetrics.tileCaptionRoom,
-                gap: MeetingsViewMetrics.iconGridSectionSpacing)
-            MeetingsMainWidthContent { width in
-                // Rows and tiles rest whole and "More below" stands in its own band under the list, the
-                // rule of the sidebar, so the words never lie over content.
-                let room = rowsWidth(in: width)
-                let column = FolderBrowserLogic.rowsColumn(pane: room)
-                // "More below" stands on the text line of the column, also where the column is centred.
-                SidebarFadingScroll(surface: TranscriberTheme.backgroundBase,
-                                    cue: .words(leadingInset: rem(TranscriberPageGrid.listTextInset) + (room - column) / 2)) {
-                    MeetingsStill(inputs: inputs) { _ in
-                        VStack(alignment: .leading, spacing: MeetingsViewMetrics.iconGridSectionSpacing) {
-                            // Rows keep the pitch they have in List and Columns, and the 14 point gap
-                            // only parts the blocks of the icon view.
-                            if context.entries.allCount != nil {
-                                VStack(alignment: .leading, spacing: 0) {
-                                    pinnedScopes(context.entries, all: context.allSummary, highlighted: context.chosen,
-                                                 now: context.now, wholeOnly: true)
-                                }
-                                .padding(.horizontal, MeetingsViewMetrics.plateInset)
-                            }
-                            if context.foldersAsRows {
-                                VStack(alignment: .leading, spacing: 0) {
-                                    TranscriberListSectionHeader(title: "Folders", count: context.entries.folders.count)
-                                        .meetingsWholeRow(true, room: rem(FolderBrowserColumnRow.height))
-                                    ForEach(context.entries.folders) { folder in
-                                        if let id = folder.id {
-                                            folderListRow(folder, id: id, highlighted: context.chosen, now: context.now)
-                                                .meetingsWholeRow(true)
-                                                .id(folderGridID(.folder(id)))
-                                        }
-                                    }
-                                }
-                                .padding(.horizontal, MeetingsViewMetrics.plateInset)
-                            } else if !folderItems.isEmpty {
-                                if !context.entries.folders.isEmpty {
-                                    TranscriberListSectionHeader(title: "Folders", count: context.entries.folders.count)
-                                        .padding(.horizontal, MeetingsViewMetrics.plateInset)
-                                        .meetingsWholeRow(true, room: headerRoom)
-                                }
-                                MeetingsGridFitContent { fit in
-                                    TranscriberTileGrid(
-                                        items: folderItems,
-                                        selection: Binding(
-                                            get: { context.chosen.map { folderGridID($0) } },
-                                            set: { id in if let id, let item = folderItems.first(where: { $0.id == id }) { folderSelection = item.item } }
-                                        ),
-                                        columns: context.grid.columns,
-                                        // The grid scales the cell itself, so it takes the width before the zoom.
-                                        itemWidth: fit.cellWidth / TranscriberTheme.zoom.factor,
-                                        spacing: TranscriberTheme.spacing4,
-                                        rowSpacing: MeetingsViewMetrics.tileRowSpacing,
-                                        accessibilityLabel: { item in
-                                            item.folder.map { FolderBrowserLogic.tileAccessibilityLabel($0, now: context.now) } ?? ""
-                                        },
-                                        media: { item, state in
-                                            if let folder = item.folder {
-                                                managedFolder(item.item, menuCorner: FolderTile.radius(width: folderWidth)) {
-                                                    FolderTile(summary: folder, width: folderWidth, state: state)
-                                                }
-                                                .meetingsWholeRow(true, room: MeetingsViewMetrics.tileCaptionRoom)
-                                            }
-                                        },
-                                        label: { item, state in
-                                            if let folder = item.folder {
-                                                FolderTileLabel(text: folder.name, state: state)
-                                                    .meetingsWholeRow(true)
-                                            }
-                                        },
-                                        meta: { item, _ in
-                                            if let folder = item.folder {
-                                                FolderTileMeta(text: FolderBrowserLogic.tileInfoLabel(folder))
-                                                    .meetingsWholeRow(true)
-                                            }
-                                        },
-                                        onOpen: { item in _ = folderOpen(item.item, context: context) }
-                                    )
-                                    .padding(.horizontal, fit.inset)
-                                }
-                            }
-                            // Lazy like the other views. A plain stack builds every meeting of the library, and
-                            // builds each one again at every step of a window resize.
-                            LazyVStack(alignment: .leading, spacing: 0) {
-                                historyRows(context.entries, location: context.location, context: context,
-                                            wholeOnly: true)
-                            }
-                            .padding(.horizontal, MeetingsViewMetrics.plateInset)
-                        }
-                        .padding(.top, MeetingsViewMetrics.iconGridTopInset)
-                    }
-                    .equatable()
-                    .frame(width: column, alignment: .topLeading)
-                    .frame(maxWidth: .infinity)
-                }
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { iconListHeight = $0 }
-            }
-        }
-    }
-
     /// The reason a level is empty, in the middle of its free room. It brings its own scroll view,
     /// so it never stands inside another one. An empty folder takes a meeting dropped anywhere in it.
     @ViewBuilder
-    private func folderEmptyState(context: FolderContext) -> some View {
+    func folderEmptyState(context: FolderContext) -> some View {
         // The page actions or the narrow path row already name the default model.
         let placed = emptyState(showsModelControl: false).transcriberEmptyPlacement()
         if emptyCause == .folder {
+            let spot = FolderDropSpot(surface: .emptyFolder, folderID: context.location.folderID)
             placed
                 .contentShape(Rectangle())
-                .onDrop(of: [FolderDragSession.type], isTargeted: nil) { _ in
-                    defer { appState.folderDrag.clear() }
-                    guard let target = context.location.folderID,
-                          case .meeting(let id, let from)? = appState.folderDrag.source, from != target else { return false }
-                    controller.moveMeeting(id: id, toFolder: target)
-                    return true
-                }
+                .background { TranscriberDropOutline(mark: appState.folderDrag.spotMark(spot)) }
+                .folderDropPlate(session: appState.folderDrag) { FolderDropPlate(spot: spot, surface: .emptyFolder) }
         } else {
             placed
-        }
-    }
-
-    // MARK: FOLDER LIST VIEW
-
-    /// The row width arithmetic of the list at a pane width.
-    private func listMetrics(forPaneWidth width: CGFloat) -> (room: CGFloat, column: CGFloat, listWidth: CGFloat) {
-        let room = rowsWidth(in: width)
-        let column = FolderBrowserLogic.rowsColumn(pane: room)
-        let listWidth = max(column - 2 * MeetingsViewMetrics.plateInset, MeetingsViewMetrics.listMinimumWidth)
-        return (room, column, listWidth)
-    }
-
-    /// The table columns of the list at its pane width, with the measured cell widths of one pass.
-    private func listTableLayout(context: FolderContext, rows: [FolderBrowserLogic.ListRow],
-                                 width: CGFloat) -> TranscriberTableColumnLayout<FolderListColumn> {
-        let metrics = listMetrics(forPaneWidth: width)
-        return TranscriberInlineTableLayout.layout(
-            FolderBrowserLogic.visibleListColumns(width: FolderBrowserLogic.rowsColumn(pane: width),
-                                                  scale: TranscriberTheme.zoom.factor),
-            tableWidth: metrics.listWidth,
-            scale: TranscriberTheme.zoom.factor,
-            measuredWidths: listWidths.widths(rows: rows, hasFolders: !context.entries.folders.isEmpty,
-                                              now: context.now))
-    }
-
-    @ViewBuilder
-    private func folderListView(context: FolderContext, inputs: MeetingsPanesInputs) -> some View {
-        let _ = PerformanceCounters.count(.meetingsListDrawing)
-        let rows = context.listRows
-        let activeColumn = FolderListColumn.allCases.first { $0.sortKey == context.settings.sort.key }
-        let layoutCache = MeetingsListLayoutCache()
-        VStack(spacing: 0) {
-            if !context.entries.folders.isEmpty {
-                MeetingsMainWidthContent { width in
-                    let metrics = listMetrics(forPaneWidth: width)
-                    let layout = layoutCache.layout(width: width) {
-                        listTableLayout(context: context, rows: rows, width: width)
-                    }
-                    TranscriberTableHeader(
-                        layout: layout,
-                        activeKey: activeColumn,
-                        ascending: context.settings.sort.ascending,
-                        onSort: { column in
-                            setFolderSort(FolderBrowserLogic.headerClick(column.sortKey, current: context.settings.sort))
-                        }
-                    )
-                    // A centred table keeps its heads over its cells, clear of the scroll bar's room
-                    // as the rows are.
-                    .frame(maxWidth: metrics.column < metrics.room ? metrics.listWidth : .infinity)
-                    .frame(maxWidth: .infinity)
-                    .padding(.trailing, metrics.column < metrics.room ? TranscriberInlineTableLayout.scrollerRoom() : 0)
-                }
-            }
-            if rows.isEmpty {
-                folderEmptyState(context: context)
-            } else {
-                MeetingsMainWidthContent { width in
-                    let metrics = listMetrics(forPaneWidth: width)
-                    // The list stands inside the plate inset, so the words take only what is left of
-                    // the text line.
-                    meetingsFadingList(leadingInset: rem(TranscriberPageGrid.listTextInset) - MeetingsViewMetrics.plateInset
-                                       + max(metrics.room - metrics.column, 0) / 2) {
-                        MeetingsStill(inputs: inputs) { _ in
-                            LazyVStack(alignment: .leading, spacing: MeetingsViewMetrics.historyRowSpacing) {
-                                ForEach(rows.filter { $0.meeting == nil }) { row in
-                                    managedFolder(row.item, renameHeight: FolderBrowserListRowView.rowHeight) {
-                                        MeetingsMainWidthContent { width in
-                                            let layout = layoutCache.layout(width: width) {
-                                                listTableLayout(context: context, rows: rows, width: width)
-                                            }
-                                            FolderBrowserListRowView(
-                                                row: row,
-                                                layout: layout,
-                                                now: context.now,
-                                                isSelected: context.chosen == row.item,
-                                                onSelect: { folderSelection = row.item },
-                                                onOpen: { _ = folderOpen(row.item, context: context) },
-                                                onToggleDisclosure: {
-                                                    if let id = row.summary?.id { toggleFolderExpanded(id) }
-                                                },
-                                                meetingGlyph: row.meeting.map { meetingGlyph($0.id) } ?? .symbol("waveform")
-                                            )
-                                        }
-                                    }
-                                    .meetingsWholeRow(true)
-                                    .id(row.item)
-                                }
-                                historyRows(context.entries, location: context.location, context: context, wholeOnly: true)
-                            }
-                            .padding(.vertical, TranscriberTheme.spacing4)
-                        }
-                        .equatable()
-                        .frame(width: metrics.listWidth, alignment: .leading)
-                        .frame(maxWidth: .infinity)
-                        .keepsPlaceThroughZoom()
-                    }
-                }
-            }
-        }
-        .padding(.horizontal, MeetingsViewMetrics.plateInset)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    /// One list level: the places it holds, then its meetings. An outline with columns has no room here.
-    @ViewBuilder
-    private func narrowListView(context: FolderContext, inputs: MeetingsPanesInputs) -> some View {
-        if context.entries.isEmpty {
-            folderEmptyState(context: context)
-        } else {
-            narrowRows(context: context, inputs: inputs)
-        }
-    }
-
-    private func narrowRows(context: FolderContext, inputs: MeetingsPanesInputs) -> some View {
-        MeetingsMainWidthContent { width in
-            meetingsFadingList(leadingInset: rem(TranscriberPageGrid.listTextInset)) {
-                MeetingsStill(inputs: inputs) { _ in
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        if let level = context.columns.last, level.entries.allCount != nil || !level.entries.folders.isEmpty {
-                            columnPlaces(level, all: context.allSummary, highlighted: context.chosen, now: context.now,
-                                         offersNewFolder: context.isNarrow, wholeOnly: true)
-                        }
-                        historyRows(context.entries, location: context.location, context: context, wholeOnly: true)
-                    }
-                    .padding(.horizontal, MeetingsViewMetrics.plateInset)
-                    .padding(.top, context.location == .library ? TranscriberTheme.spacing8 : 0)
-                    .padding(.bottom, TranscriberTheme.spacing12)
-                }
-                .equatable()
-                .frame(width: rowsWidth(in: width), alignment: .leading)
-                .keepsPlaceThroughZoom()
-            }
-        }
-    }
-
-    private func toggleFolderExpanded(_ id: Int64) {
-        if folderExpanded.contains(id) {
-            folderExpanded.remove(id)
-            // Folding a folder away hides its subfolders, so a selection inside moves up to it
-            // rather than jumping to the top of the list.
-            if case .folder(let selected)? = folderSelection, selected != id,
-               FolderBrowserLogic.ancestorChain(of: selected, in: appState.folders).contains(where: { $0.id == id }) {
-                folderSelection = .folder(id)
-            }
-        } else {
-            folderExpanded.insert(id)
         }
     }
 
     // MARK: FOLDER NAVIGATION AND TOOLBAR
 
-    private func folderNavigate(to location: MeetingsFolderLocation) {
+    func folderNavigate(to location: MeetingsFolderLocation) {
         // A name field that never got the keyboard would hold the keys of the next page.
         endFolderEdit()
         folderSelection = nil
-        folderExpanded = []
         folderTypePrefix = ""
         controller.openFolderBrowser(location)
     }
@@ -2422,30 +1778,27 @@ struct MeetingsView: View {
     /// narrowed, so both end here, while the date range and the source stay as the page's own
     /// settings. A meeting opened from People or an activity feed leaves that page too, since its
     /// path names the Meetings library.
-    private func openPathPlace(_ location: MeetingsFolderLocation) {
+    func openPathPlace(_ location: MeetingsFolderLocation) {
         titleQuery = ""
         personFilter = nil
         chrome.showsPeople = false
         appState.meetingsActivity = .meetings
-        pathVisits += 1
         folderNavigate(to: location)
     }
 
-    private func folderStepBack() {
+    func folderStepBack() {
         endFolderEdit()
         folderSelection = nil
-        folderExpanded = []
         controller.stepPage(forward: false)
     }
 
-    private func folderStepForward() {
+    func folderStepForward() {
         endFolderEdit()
         folderSelection = nil
-        folderExpanded = []
         controller.stepPage(forward: true)
     }
 
-    private func folderGoEnclosing(context: FolderContext) -> Bool {
+    func folderGoEnclosing(context: FolderContext) -> Bool {
         guard let up = FolderBrowserLogic.enclosing(of: context.location, folders: appState.folders) else {
             return false
         }
@@ -2455,7 +1808,7 @@ struct MeetingsView: View {
         return true
     }
 
-    private func folderOpen(_ item: FolderBrowserItem, context: FolderContext) -> Bool {
+    func folderOpen(_ item: FolderBrowserItem, context: FolderContext) -> Bool {
         switch item {
         case .folder(let id):
             folderNavigate(to: .folder(id))
@@ -2472,7 +1825,7 @@ struct MeetingsView: View {
         }
     }
 
-    private func folderCrumbSections(_ crumb: FolderBrowserCrumb, context: FolderContext) -> [TranscriberActionSection] {
+    func folderCrumbSections(_ crumb: FolderBrowserCrumb, context: FolderContext) -> [TranscriberActionSection] {
         let choices = FolderBrowserLogic.menuChoices(
             for: crumb, location: context.location, folders: appState.folders, summaries: context.summaries)
         let destination: MeetingsFolderLocation
@@ -2506,7 +1859,7 @@ struct MeetingsView: View {
                                     actions: actions)]
     }
 
-    private func folderItem(for location: MeetingsFolderLocation) -> FolderBrowserItem {
+    func folderItem(for location: MeetingsFolderLocation) -> FolderBrowserItem {
         switch location {
         case .all, .library: return .all
         case .folder(let id): return .folder(id)
@@ -2514,42 +1867,17 @@ struct MeetingsView: View {
         }
     }
 
-    private func folderViewSwitch(_ settings: FolderBrowserSettings,
-                                  size: TranscriberControlSize = .regular) -> some View {
-        return TranscriberSegmentedControl(
-            options: FolderBrowserViewMode.allCases,
-            selection: Binding(get: { settings.view }, set: { setFolderView($0) }),
-            accessibilityLabel: "View",
-            selectedKind: .tinted,
-            size: .control(size),
-            title: { _ in "" },
-            symbol: { $0.symbol },
-            accessibilityTitle: { $0.label }
-        )
-        .help("View: icons, list or columns (⌃⌘1, ⌃⌘2, ⌃⌘3)")
-    }
-
-    private func folderSortChip(compact: Bool, sort: FolderSort? = nil,
-                                sections: [TranscriberActionSection]? = nil) -> some View {
-        let resolved = sort ?? folderSettings(for: effectiveFolderLocation).sort
-        return TranscriberSortChip(
-            itemID: "folder-sort-chip",
-            title: resolved.key.label,
-            ascending: resolved.ascending,
-            sections: sections ?? folderSortMenuSections(resolved),
-            compact: compact
-        )
-    }
-
-    private func folderSortMenuSections(_ sort: FolderSort) -> [TranscriberActionSection] {
+    func folderSortMenuSections(_ sort: FolderSort, marks: Bool = true,
+                                set: ((FolderSort) -> Void)? = nil) -> [TranscriberActionSection] {
+        let pick = set ?? setFolderSort
         let keys = FolderSortKey.allCases.map { key in
             TranscriberAction(
                 id: "folder-sort-\(key.rawValue)",
                 title: key.label,
                 symbol: key.symbol,
-                isChosen: sort.key == key
+                isChosen: marks && sort.key == key
             ) {
-                setFolderSort(FolderSort(key: key, ascending: key == sort.key ? sort.ascending : key.defaultAscending))
+                pick(FolderSort(key: key, ascending: key == sort.key ? sort.ascending : key.defaultAscending))
             }
         }
         let directions = [true, false].map { ascending in
@@ -2557,9 +1885,9 @@ struct MeetingsView: View {
                 id: "folder-order-\(ascending ? "asc" : "desc")",
                 title: sort.key.directionLabel(ascending: ascending),
                 symbol: ascending ? "arrow.up" : "arrow.down",
-                isChosen: sort.ascending == ascending
+                isChosen: marks && sort.ascending == ascending
             ) {
-                setFolderSort(FolderSort(key: sort.key, ascending: ascending))
+                pick(FolderSort(key: sort.key, ascending: ascending))
             }
         }
         return [
@@ -2570,7 +1898,7 @@ struct MeetingsView: View {
 
     // MARK: FOLDER ACTION PANEL AND BAR
 
-    private func folderActionSections(context: FolderContext) -> [TranscriberActionSection] {
+    func folderActionSections(context: FolderContext) -> [TranscriberActionSection] {
         let _ = PerformanceCounters.count(.meetingsActionTreeBuilds)
         // Every width and zoom builds this one list, whatever the page's action row also offers.
         var own: [TranscriberActionSection] = []
@@ -2595,26 +1923,13 @@ struct MeetingsView: View {
                                             actions: folderSortMenuSections(context.settings.sort).first?.actions ?? []))
         sections.append(TranscriberActionSection(id: "order", title: "Order",
                                             actions: folderSortMenuSections(context.settings.sort).last?.actions ?? []))
-        let sizes = FolderIconSize.allCases.map { size in
-            TranscriberAction(
-                id: "folder-size-\(size.rawValue)",
-                title: size.label,
-                symbol: "square",
-                isChosen: context.settings.iconSize == size
-            ) {
-                setFolderIconSize(size)
-            }
-        }
-        // Inside a folder the icon size only resizes the folder tiles, so the row names that scope.
-        let sizeTitle = FolderBrowserLogic.iconSizeControlTitle(view: context.settings.view, location: context.location)
-        sections.append(TranscriberActionSection(id: "icon-size", title: sizeTitle, actions: sizes))
         sections.append(TranscriberActionSection(id: "defaults", actions: [
             TranscriberAction(id: "folder-use-defaults", title: "Use as defaults", symbol: "pin") {
                 useFolderSettingsAsDefaults()
             },
         ]))
         sections.append(TranscriberActionSection(id: "screen", title: "Meetings", actions: screenActions()))
-        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return Self.panelOrder(meeting: own, export: export, page: sections)
     }
 
@@ -2625,7 +1940,7 @@ struct MeetingsView: View {
         meeting.filter { $0.id != "delete" } + export + page + meeting.filter { $0.id == "delete" }
     }
 
-    private func folderViewActions(_ context: FolderContext) -> [TranscriberAction] {
+    func folderViewActions(_ context: FolderContext) -> [TranscriberAction] {
         var actions = FolderBrowserViewMode.allCases.map { mode in
             TranscriberAction(
                 id: "folder-view-\(mode.rawValue)",
@@ -2640,6 +1955,13 @@ struct MeetingsView: View {
         actions.append(MeetingsActivityActions.dateRange(availableFilters, current: selectedFilter,
                                                         label: { $0.label }) { selectedFilter = $0 })
         if let today = context.today, !today.overview.isEmpty {
+            let stop = TodayTimelineStop.resolved(storedRows: today.storedRows, isFolded: today.isFolded)
+            actions.append(TranscriberAction(id: "today-rows-two", title: "Show today in 2 rows",
+                                             symbol: "rectangle.topthird.inset.filled",
+                                             isChosen: stop == .twoRows) { setTodayStop(.twoRows) })
+            actions.append(TranscriberAction(id: "today-rows-one", title: "Show today in 1 row",
+                                             symbol: "rectangle.bottomthird.inset.filled",
+                                             isChosen: stop == .oneRow) { setTodayStop(.oneRow) })
             actions.append(TranscriberAction(id: "today-fold", title: TodayFinishedGroupLogic.foldTitle(isFolded: today.isFolded),
                                              symbol: today.isFolded ? "chevron.down" : "chevron.up") { toggleTodayFold(today) })
         }
@@ -2656,10 +1978,13 @@ struct MeetingsView: View {
         }
     }
 
-    private func folderActionPanelOverlay(_ context: FolderContext, paneWidth: CGFloat) -> some View {
-        let root = folderActionSections(context: context)
+    func folderActionPanelOverlay(_ context: FolderContext, paneWidth: CGFloat) -> some View {
         let title = context.selectedMeeting?.title ?? context.selectedEvent?.title ?? context.locationTitle
-        return GeometryReader { surface in
+        return actionPanelOverlay(root: folderActionSections(context: context), title: title, paneWidth: paneWidth)
+    }
+
+    func actionPanelOverlay(root: [TranscriberActionSection], title: String, paneWidth: CGFloat) -> some View {
+        GeometryReader { surface in
             // The panel stays 16 u inside the visible width, so a narrow window cuts no word or
             // key cap at the edge.
             let width = TranscriberActionPanelLogic.cappedWidth(maximum: TranscriberListMetrics.actionPanelWidth,
@@ -2686,7 +2011,7 @@ struct MeetingsView: View {
     }
 
     /// What Return does for the marked stop of the band or the marked item of the browser.
-    private func folderPrimaryTitle(_ context: FolderContext) -> String? {
+    func folderPrimaryTitle(_ context: FolderContext) -> String? {
         todayPrimaryTitle(context)
             ?? restingReturnCard(context)?.event.map { eventPrimary($0).label }
             ?? recordingRowTitle(context)
@@ -2694,7 +2019,7 @@ struct MeetingsView: View {
     }
 
     /// The bar and Command-K name the same action for the meeting that records.
-    private func recordingRowTitle(_ context: FolderContext) -> String? {
+    func recordingRowTitle(_ context: FolderContext) -> String? {
         guard let id = context.selectedMeeting?.id, id == appState.recordingMeetingID else { return nil }
         return "Open notes"
     }
@@ -2702,7 +2027,7 @@ struct MeetingsView: View {
     /// The bar: the place, the primary action and Actions. On a wide page Move and Ask stand in the page
     /// action row and leave the bar. A narrow page has no such row, so its bar keeps them and counts
     /// the list where the path row has no room to.
-    private func folderBarContent(_ context: FolderContext, width: CGFloat) -> MeetingsActionBarContent {
+    func folderBarContent(_ context: FolderContext, width: CGFloat) -> MeetingsActionBarContent {
         var content = MeetingsActionBarContent(title: context.locationTitle, detail: nil, toast: toast,
                                                primaryLabel: folderPrimaryTitle(context))
         content.asksInWindow = true
@@ -2712,26 +2037,18 @@ struct MeetingsView: View {
             content.primaryLabel = "Open meeting"
             content.primaryEnabled = false
         }
-        guard context.isNarrow else {
-            content.showsAsk = false
-            return content
-        }
-        // The root lists places alone, so its figures come from the whole library.
-        let counted = context.location == .library ? context.rows : context.entries.meetings
-        content.detail = MeetingsCompactRailLogic.footerDetail(
-            count: counted.count, totalDuration: counted.reduce(0) { $0 + $1.durationSeconds }, availableWidth: width)
+        content.showsAsk = false
         // Move keeps its place with nothing selected, so the bar does not shift as the marker moves.
         // The bar draws the action row's own Move, so the two can never disagree on when it is on.
-        let move = pageActions(context).first { $0.id == "move" }
-        content.secondaryLabel = move?.title
+        content.secondaryLabel = "Move"
         content.secondaryShortcut = MeetingsBottomEdge.moveShortcut
-        content.secondaryEnabled = move?.isEnabled ?? false
+        content.secondaryEnabled = context.selectedMeeting != nil
         return content
     }
 
     // MARK: FOLDER KEYBOARD
 
-    private func folderTypeSelect(_ characters: String, context: FolderContext) -> Bool {
+    func folderTypeSelect(_ characters: String, context: FolderContext) -> Bool {
         guard !characters.isEmpty,
               characters.allSatisfy({ $0.isLetter || $0.isNumber || $0 == " " }) else { return false }
         // Space opens or folds the marked stop of the Today band, as it does from the search field.
@@ -2757,96 +2074,53 @@ struct MeetingsView: View {
     }
 
     /// Whether Up has nothing left above it in the browser, so it goes on into the Today band.
-    private func isAtTop(_ context: FolderContext) -> Bool {
+    func isAtTop(_ context: FolderContext) -> Bool {
         let items = context.visibleItems
         // Nothing stands above a row nobody chose, so Up at rest goes on into the band.
         guard let chosen = context.chosen else { return true }
-        guard context.keyView == .icons, let current = items.firstIndex(of: chosen) else {
-            return chosen == items.first
+        if context.settings.view == .cards, let current = items.firstIndex(of: chosen) {
+            return MeetingsReadingLayout.gridTarget(current, counts: context.groups.map(\.rows.count),
+                                                    columns: context.cardColumns, direction: .up) == nil
         }
-        let next = FolderBrowserLogic.iconIndex(current, count: items.count, columns: context.grid.columns,
-                                                fullRows: context.entries.fullRowCount,
-                                                sectionStart: items.count - context.entries.meetings.count, direction: .up)
-        return next == nil || next == current
+        return chosen == items.first
     }
 
-    private func folderMove(_ offset: Int, context: FolderContext) -> Bool {
+    func folderMove(_ offset: Int, context: FolderContext) -> Bool {
         if offset < 0, let last = context.today?.order.last, isAtTop(context) {
             todaySelection = last
             return true
         }
-        switch context.keyView {
-        case .icons:
-            return folderGridMove(offset < 0 ? .up : .down, context: context)
-        case .list, .columns:
-            let order = context.visibleItems
-            guard !order.isEmpty else { return false }
-            if let next = TranscriberListSelection.moved(context.chosen, in: order, by: offset) {
-                folderSelection = next
-            }
-            return true
+        if context.settings.view == .cards { return cardsMove(offset < 0 ? .up : .down, context: context) }
+        let order = context.visibleItems
+        guard !order.isEmpty else { return false }
+        if let next = TranscriberListSelection.moved(context.chosen, in: order, by: offset) {
+            folderSelection = next
         }
+        return true
     }
 
-    /// One arrow move in icon view. All meetings and Unfiled are a full row each, and the meetings
-    /// start their own row under the folders, so Down from the last folder row lands on the
-    /// meeting below it rather than a tile further on.
-    private func folderGridMove(_ direction: TranscriberTileGridDirection, context: FolderContext) -> Bool {
+    /// One arrow move in Cards. At rest the first arrow marks the first card.
+    func cardsMove(_ direction: TranscriberTileGridDirection, context: FolderContext) -> Bool {
         let items = context.visibleItems
         guard !items.isEmpty else { return false }
-        let current = context.chosen.flatMap { items.firstIndex(of: $0) }
-        let sectionStart = items.count - context.entries.meetings.count
-        if let next = FolderBrowserLogic.iconIndex(current, count: items.count, columns: context.grid.columns,
-                                                   fullRows: context.entries.fullRowCount,
-                                                   sectionStart: sectionStart, direction: direction) {
+        guard let current = context.chosen.flatMap({ items.firstIndex(of: $0) }) else {
+            folderSelection = items.first
+            return true
+        }
+        if let next = MeetingsReadingLayout.gridTarget(current, counts: context.groups.map(\.rows.count),
+                                                       columns: context.cardColumns, direction: direction) {
             folderSelection = items[next]
         }
         return true
     }
 
-    private func folderLeftArrow(context: FolderContext) -> Bool {
-        switch context.keyView {
-        case .icons:
-            return folderGridMove(.left, context: context)
-        case .list:
-            guard let selection = context.chosen, case .folder(let id) = selection else { return false }
-            if folderExpanded.contains(id) {
-                toggleFolderExpanded(id)
-                return true
-            }
-            guard let folder = appState.folders.first(where: { $0.id == id }),
-                  let parentID = folder.parentID,
-                  appState.folders.contains(where: { $0.id == parentID }) else { return false }
-            folderSelection = .folder(parentID)
-            return true
-        case .columns:
-            return folderGoEnclosing(context: context)
-        }
+    /// Left and Right walk the cards of a row. Desk keeps them for its reading area.
+    func folderSideArrow(_ direction: TranscriberTileGridDirection, context: FolderContext) -> Bool {
+        context.settings.view == .cards && cardsMove(direction, context: context)
     }
 
-    private func folderRightArrow(context: FolderContext) -> Bool {
-        switch context.keyView {
-        case .icons:
-            return folderGridMove(.right, context: context)
-        case .list:
-            guard let selection = context.chosen, case .folder(let id) = selection else { return false }
-            guard appState.folders.contains(where: { $0.parentID == id }) else { return false }
-            if !folderExpanded.contains(id) {
-                toggleFolderExpanded(id)
-                return true
-            }
-            return false
-        case .columns:
-            guard let selection = context.chosen else { return false }
-            switch selection {
-            case .all, .folder, .unfiled: return folderOpen(selection, context: context)
-            case .meeting: return false
-            }
-        }
-    }
-
-    private func handleFolderKey(_ command: TranscriberListCommand, focus: TranscriberKeyRouting.Focus,
-                                 context: FolderContext, columns: [FolderBrowserColumn]) -> Bool {
+    func handleFolderKey(_ command: TranscriberListCommand, focus: TranscriberKeyRouting.Focus,
+                                 context: FolderContext) -> Bool {
         // The whole action tree of the panel costs more than a key that never reads it, so it is
         // built on demand and once per key, on the paths that read it: the open panel and a key
         // that may be an action's shortcut. A plain arrow builds none of it.
@@ -2859,11 +2133,10 @@ struct MeetingsView: View {
         }
         if let used = handleOpenSurfaceKey(command, root: root) { return used }
         if folderPathFocused, FolderBrowserLogic.pathKeeps(command) { return false }
-        // The icon-size slider steps with Up and Down too while it holds the keyboard, and
-        // Return means nothing to it, so those keys go to the slider rather than the tiles.
-        if folderSliderFocused {
+        // The resize edge steps between its stops with Up and Down while it holds the keyboard.
+        if todayResizeFocused {
             switch command {
-            case .moveUp, .moveDown, .activate: return false
+            case .moveUp, .moveDown: return false
             default: break
             }
         }
@@ -2893,8 +2166,8 @@ struct MeetingsView: View {
                 guard let selection = context.selection else { return false }
                 return folderOpen(selection, context: context)
             }
-            if shortcut == .leftArrow { return folderLeftArrow(context: context) }
-            if shortcut == .rightArrow { return folderRightArrow(context: context) }
+            if shortcut == .leftArrow { return folderSideArrow(.left, context: context) }
+            if shortcut == .rightArrow { return folderSideArrow(.right, context: context) }
             if let action = TranscriberActionPanelLogic.action(for: shortcut, in: root()) {
                 run(action)
                 return true
@@ -2909,23 +2182,23 @@ struct MeetingsView: View {
 /// The meeting directory uses the same bounded indexed queries as global search.
 private struct MeetingPeopleDirectory: View {
     let controller: TranscriberController
-    @State private var query = ""
-    @State private var people: [MeetingParticipantDraft] = []
-    @State private var selected: MeetingParticipantDraft?
-    @State private var meetings: [GlobalSearchResult] = []
-    @State private var moreMeetings = false
-    @State private var displayedMeetingsRevision: [Int64]?
-    @State private var meetingPageGeneration = UUID()
-    @State private var duplicates: [DuplicateMeetingPeople] = []
-    @State private var history: [MeetingPeopleMerge] = []
-    @State private var candidate: DuplicateMeetingPeople?
-    @State private var peopleError: String?
-    @State private var meetingsError: String?
-    @State private var reviewError: String?
-    @State private var actionError: String?
-    @State private var busy = false
-    @State private var revision = 0
-    @FocusState private var peopleQueryFocused: Bool
+    @State var query = ""
+    @State var people: [MeetingParticipantDraft] = []
+    @State var selected: MeetingParticipantDraft?
+    @State var meetings: [GlobalSearchResult] = []
+    @State var moreMeetings = false
+    @State var displayedMeetingsRevision: [Int64]?
+    @State var meetingPageGeneration = UUID()
+    @State var duplicates: [DuplicateMeetingPeople] = []
+    @State var history: [MeetingPeopleMerge] = []
+    @State var candidate: DuplicateMeetingPeople?
+    @State var peopleError: String?
+    @State var meetingsError: String?
+    @State var reviewError: String?
+    @State var actionError: String?
+    @State var busy = false
+    @State var revision = 0
+    @FocusState var peopleQueryFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
@@ -3076,7 +2349,7 @@ private struct MeetingPeopleDirectory: View {
         }
     }
 
-    private func refreshReview() async {
+    func refreshReview() async {
         do {
             duplicates = try await controller.globalSearchWorker.duplicatePeople()
             history = try await controller.globalSearchWorker.peopleMergeHistory()
@@ -3088,7 +2361,7 @@ private struct MeetingPeopleDirectory: View {
         }
     }
 
-    private func merge(_ pair: DuplicateMeetingPeople, keep: MeetingParticipantDraft) async {
+    func merge(_ pair: DuplicateMeetingPeople, keep: MeetingParticipantDraft) async {
         guard let target = keep.personID else { return }
         let other = pair.first.personID == target ? pair.second.personID : pair.first.personID
         guard let other else { return }
@@ -3099,7 +2372,7 @@ private struct MeetingPeopleDirectory: View {
         } catch { actionError = error.localizedDescription; revision += 1 }
     }
 
-    private func undo(_ merge: MeetingPeopleMerge) async {
+    func undo(_ merge: MeetingPeopleMerge) async {
         busy = true; defer { busy = false }
         do {
             try await controller.globalSearchWorker.undoPeopleMerge(id: merge.id)
@@ -3107,7 +2380,7 @@ private struct MeetingPeopleDirectory: View {
         } catch { actionError = error.localizedDescription }
     }
 
-    private func loadMeetings(_ person: MeetingParticipantDraft, append: Bool) async {
+    func loadMeetings(_ person: MeetingParticipantDraft, append: Bool) async {
         guard !append || !busy else { return }
         if !append { meetingPageGeneration = UUID() }
         let generation = meetingPageGeneration
@@ -3169,62 +2442,10 @@ extension FolderBrowserLogic {
 }
 
 // MARK: - 11. MERGED BROWSER
-private extension MeetingsView {
-    /// The one home of New folder, Move, Copy notes, Export and Ask on a wide page, at every place
-    /// of the library, with the models of the next meeting at the trailing end.
-    func pageActionsRow(_ context: FolderContext) -> some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
-            TranscriberPageActions(actions: pageActions(context), rowHeight: TranscriberPageGrid.actionsRowHeight,
-                                   wordInset: TranscriberPageGrid.listTextInset)
-                .fixedSize(horizontal: true, vertical: false)
-                .accessibilityIdentifier("meetings.pageActions")
-            Spacer(minLength: TranscriberTheme.spacing8)
-            MeetingsModelControlShell(inputs: MeetingsModelControlInputs(
-                announcements: appState.libraryAnnouncements,
-                zoomFactor: TranscriberTheme.zoom.factor),
-                                      counterScope: counterScope) { _ in
-                startModelControl(.fitting)
-            }.equatable()
-        }
-        .padding(.trailing, TranscriberTheme.spacing16)
-        .frame(height: rem(TranscriberPageGrid.actionsRowHeight))
-    }
-
-    private func pageActions(_ context: FolderContext) -> [TranscriberPageAction] {
-        let meeting = context.selectedMeeting
-        return [
-            TranscriberPageAction(id: "new-folder", title: "New folder", symbol: "folder.badge.plus",
-                             help: context.location.folderID == nil ? "Create a folder"
-                                 : "Create a folder in \(context.locationTitle)") {
-                createFolder(parent: context.location.folderID)
-            },
-            TranscriberPageAction(id: "move", title: "Move", symbol: "folder", isEnabled: meeting != nil,
-                             help: "Move the selected meeting, Shift-Command-M") {
-                runBarMove(in: folderActionSections(context: context))
-            },
-            TranscriberPageAction(id: "copy-notes", title: "Copy notes", symbol: "doc.on.doc", isEnabled: meeting != nil,
-                             help: "Copy the selected meeting's notes") {
-                guard let meeting else { return }
-                controller.copyToClipboard(MeetingDetailView.notesCopyContent(
-                    for: meeting, speakerNames: controller.speakerDisplayNames(meetingID: meeting.id)))
-                showToast("Copied the notes")
-            },
-            TranscriberPageAction(id: "export", title: "Export", symbol: "square.and.arrow.up", isEnabled: meeting != nil,
-                             help: "Export the selected meeting") {
-                guard let meeting else { return }
-                openExportPage(meeting)
-            },
-            TranscriberPageAction(id: "ask", title: "Ask", symbol: "bubble.left.and.bubble.right",
-                             help: "Ask about these meetings, Command-J") {
-                // The chat its key and the row of Command-K open, with the same draft and scope.
-                controller.showMeetingChatWindow()
-            },
-        ]
-    }
-
+extension MeetingsView {
     /// The shared Export page for the document the preview shows: the notes, or the transcript of a
     /// meeting that has none, then the full meeting.
-    fileprivate func exportSections(_ meeting: MeetingRecord) -> [TranscriberActionSection] {
+    func exportSections(_ meeting: MeetingRecord) -> [TranscriberActionSection] {
         let current: MeetingExportContent = MeetingsDetailPane.summaryTitle(meeting) == "Transcript" ? .transcript : .notes
         return MeetingExporter.exportSections(currentContent: current) { choice in
             MeetingExporter.export(meeting: meeting, content: choice.content, format: choice.format,
@@ -3243,12 +2464,10 @@ private extension MeetingsView {
         let rows = context.location == .library ? context.rows : context.entries.meetings
         let duration = FolderBrowserLogic.recordedLabel(rows.reduce(0) { $0 + $1.durationSeconds }) ?? "0m"
         let meta = "\(FolderBrowserLogic.countLabel(rows.count)) · \(duration)"
-        let tight = width < MeetingsViewMetrics.tightPathRow
         let zoom = TranscriberTheme.zoom.factor
         let inputs = MeetingsHeaderInputs(
             announcements: appState.libraryAnnouncements,
-            crumbs: crumbs, meta: meta, isNarrow: context.isNarrow, tight: tight,
-            view: context.settings.view, iconSize: context.settings.iconSize, location: context.location,
+            crumbs: crumbs, meta: meta, isNarrow: context.isNarrow, location: context.location,
             zoomFactor: zoom, summaries: MeetingsSharedArray(context.summaries), rowsCount: context.rows.count)
         MeetingsHeaderShell(inputs: inputs, counterScope: counterScope) { inputs in
             TranscriberPathBar(crumbs: inputs.crumbs, meta: inputs.isNarrow ? "" : inputs.meta,
@@ -3256,26 +2475,7 @@ private extension MeetingsView {
                                onFocusChange: { folderPathFocused = $0 }, onOpen: openPathPlace,
                                onBack: folderStepBack, onForward: folderStepForward,
                                menuSections: { folderCrumbSections($0, context: context) }) {
-                let controls = MeetingsHeaderControlInputs(
-                    announcements: inputs.announcements,
-                    isNarrow: inputs.isNarrow, tight: inputs.tight, view: inputs.view,
-                    iconSize: inputs.iconSize, location: inputs.location, zoomFactor: inputs.zoomFactor)
-                MeetingsHeaderControlShell(inputs: controls, counterScope: counterScope) { controls in
-                    HStack(spacing: controls.tight ? TranscriberTheme.spacing4 : TranscriberTheme.spacing8) {
-                        if controls.isNarrow {
-                            startModelControl(.fitting)
-                        } else if controls.view == .icons {
-                            TranscriberSlider(values: FolderIconSize.allCases,
-                                         selection: Binding(get: { context.settings.iconSize }, set: setFolderIconSize),
-                                         label: FolderBrowserLogic.iconSizeControlTitle(view: controls.view,
-                                                                                        location: controls.location),
-                                         valueLabel: { $0.label },
-                                         trackWidth: FolderIconSize.medium.width,
-                                         onFocusChange: { folderSliderFocused = $0 })
-                        }
-                        folderViewSwitch(context.settings, size: controls.tight ? .compact : .regular)
-                    }
-                }.equatable()
+                EmptyView()
             }
         }.equatable()
     }
@@ -3301,375 +2501,11 @@ private extension MeetingsView {
         }
     }
 
-    @ViewBuilder
-    func pinnedScopes(_ entries: FolderBrowserEntries, all: FolderSummary, highlighted: FolderBrowserItem?,
-                      now: Date, wholeOnly: Bool = false) -> some View {
-        if let total = entries.allCount {
-            let newest = FolderBrowserLogic.latestParts(all, now: now)
-            let unfiled = entries.unfiled.map { FolderBrowserLogic.latestParts($0, now: now) }
-            FolderBrowserColumnRow(symbol: "calendar", title: "All meetings", trailing: "\(total)",
-                                   latest: newest.title, latestDate: newest.date,
-                                   showsChevron: true, isSelected: highlighted == .all,
-                                   onSelect: { folderNavigate(to: .all) }, onOpen: { folderNavigate(to: .all) })
-                .equatable()
-                .meetingsWholeRow(wholeOnly)
-                .id(FolderBrowserItem.all)
-            managedFolder(.unfiled) {
-                FolderBrowserColumnRow(symbol: "tray", title: "Unfiled", trailing: "\(entries.unfiled?.count ?? 0)",
-                                       latest: unfiled?.title ?? "No meetings", latestDate: unfiled?.date,
-                                       showsChevron: true, isSelected: highlighted == .unfiled,
-                                       onSelect: { folderNavigate(to: .unfiled) }, onOpen: { folderNavigate(to: .unfiled) })
-                    .equatable()
-            }
-            .meetingsWholeRow(wholeOnly)
-            .id(FolderBrowserItem.unfiled)
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
-        }
-    }
-
-    /// The folder a column stands for, nil for the root, All meetings and Unfiled.
-    func columnFolderID(_ column: FolderBrowserColumn) -> Int64? {
-        column.id.hasPrefix("folder-") ? Int64(column.id.dropFirst("folder-".count)) : nil
-    }
-
-    /// The places a level holds, above its meetings: All meetings and Unfiled at the root, then the
-    /// level's folders under a header. `offersNewFolder` is false where the page action row is on
-    /// screen, so New folder stands once.
-    @ViewBuilder
-    func columnPlaces(_ column: FolderBrowserColumn, all: FolderSummary, highlighted: FolderBrowserItem?, now: Date,
-                      offersNewFolder: Bool, wholeOnly: Bool = false) -> some View {
-        let parent = columnFolderID(column)
-        pinnedScopes(column.entries, all: all, highlighted: highlighted, now: now, wholeOnly: wholeOnly)
-        let folders = column.entries.folders.count
-        // A subfolder column is named by its heading. The root's "Folders" over no folder and no
-        // plus would head nothing.
-        if parent != nil || (column.id == "root" && (folders > 0 || offersNewFolder)) {
-            folderLevelHeader(parent == nil ? "Folders" : column.title, count: parent == nil ? folders : nil,
-                              spoken: "New folder in \(column.title)",
-                              create: offersNewFolder ? { createFolder(parent: parent) } : nil)
-                // The heading leaves with its first row, so it never ends a list on its own.
-                .meetingsWholeRow(wholeOnly, room: folders > 0 ? rem(FolderBrowserColumnRow.height) : 0)
-        }
-        ForEach(column.entries.folders) { folder in
-            if let id = folder.id {
-                folderListRow(folder, id: id, highlighted: highlighted, now: now)
-                    .meetingsWholeRow(wholeOnly)
-                    .id(FolderBrowserItem.folder(id))
-            }
-        }
-    }
-
-    /// A folder as the row of a list, with its name field while it is renamed and its menu otherwise.
-    @ViewBuilder
-    func folderListRow(_ folder: FolderSummary, id: Int64, highlighted: FolderBrowserItem?, now: Date) -> some View {
-        if folderEdit?.cell == id {
-            folderPlaceRow(folder, id: id, highlighted: highlighted, now: now,
-                           nameEditor: AnyView(folderNameField(id, height: FolderBrowserColumnRow.nameFieldHeight)))
-        } else {
-            managedFolder(.folder(id)) {
-                folderPlaceRow(folder, id: id, highlighted: highlighted, now: now)
-            }
-        }
-    }
-
-    /// The line over the folders of a level, with the button that adds one where `create` is given.
-    /// The plus stands on the line of the carets under it, in a target of 24 points.
-    func folderLevelHeader(_ title: String, count: Int? = nil, spoken: String, create: (() -> Void)?) -> some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
-            HStack(spacing: TranscriberTheme.spacing6) {
-                Text(title)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                if let count {
-                    Text("\(count)")
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .fixedSize()
-                }
-            }
-            .font(TranscriberTheme.metadata()).foregroundStyle(TranscriberTheme.textTertiary)
-            .help(title)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(count.map { "\(title), \($0)" } ?? title)
-            .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
-            if let create {
-                Button(action: create) {
-                    TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .frame(width: rem(TranscriberListMetrics.caretHitSize), height: rem(TranscriberListMetrics.caretHitSize))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.transcriber(.quiet))
-                .help(spoken)
-                .accessibilityLabel(spoken)
-            }
-        }
-        .padding(.leading, rem(TranscriberListMetrics.rowInset))
-        .padding(.trailing, rem(TranscriberListMetrics.rowInset)
-                 - (rem(TranscriberListMetrics.caretHitSize) - TranscriberTheme.glyphSmall) / 2)
-        .frame(height: rem(TranscriberBrowserMetrics.place))
-    }
-
-    func browserColumns(_ columns: [FolderBrowserColumn], places: CGFloat, context: FolderContext,
-                        inputs: MeetingsPanesInputs) -> some View {
-        MeetingsMainWidthContent { width in
-            let widths = FolderBrowserLogic.columnWidths(available: width, count: columns.count, places: places)
-            TranscriberBrowserColumns(columns: columns, width: width, places: places) { column, last in
-                let columnInputs = MeetingsColumnInputs(panes: inputs, columnID: column.id, isLast: last)
-                MeetingsColumnShell(inputs: columnInputs, counterScope: counterScope) { _ in
-                    browserColumn(column, last: last, context: context, inputs: inputs)
-                }
-                .equatable()
-                .environment(\.meetingsBrowserColumnWidth, last ? widths.last ?? width : widths.first ?? width)
-            }
-        }
-    }
-
-    func browserColumn(_ column: FolderBrowserColumn, last: Bool, context: FolderContext,
-                       inputs: MeetingsPanesInputs) -> some View {
-        let index = context.columns.firstIndex { $0.id == column.id } ?? 0
-        let next = last ? nil : context.columns[index + 1].id
-        let highlighted = last ? context.chosen : column.entries.items.first { folderGridID($0) == next }
-        let parent = columnFolderID(column)
-        let location = parent.map(MeetingsFolderLocation.folder) ?? (last ? context.location : .library)
-        return ScrollViewReader { reader in
-            Group {
-                if last && column.entries.isEmpty {
-                    VStack(alignment: .leading, spacing: 0) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            columnPlaces(column, all: context.allSummary, highlighted: highlighted, now: context.now,
-                                         offersNewFolder: context.isNarrow)
-                        }
-                        .padding(.horizontal, MeetingsViewMetrics.plateInset)
-                        .frame(maxWidth: rem(TranscriberPageGrid.wideColumn))
-                        .frame(maxWidth: .infinity)
-                        folderEmptyState(context: context)
-                    }
-                    .padding(.top, TranscriberTheme.spacing8)
-                } else {
-                    MeetingsColumnWidthContent { width in
-                        let room = rowsWidth(in: width)
-                        let rowsColumn = FolderBrowserLogic.rowsColumn(pane: room)
-                        meetingsFadingList(leadingInset: rem(TranscriberPageGrid.listTextInset)
-                                           + max(room - rowsColumn, 0) / 2) {
-                            MeetingsStill(inputs: inputs) { _ in
-                                LazyVStack(alignment: .leading, spacing: 0) {
-                                    columnPlaces(column, all: context.allSummary, highlighted: highlighted, now: context.now,
-                                                 offersNewFolder: context.isNarrow, wholeOnly: true)
-                                    historyRows(column.entries, location: location, context: context,
-                                                columnScoped: true, compact: !last, wholeOnly: true)
-                                }
-                                .padding(.horizontal, MeetingsViewMetrics.plateInset)
-                                .padding(.vertical, TranscriberTheme.spacing8)
-                            }
-                            .equatable()
-                            .frame(width: rowsColumn, alignment: .leading)
-                            .frame(maxWidth: .infinity)
-                            .keepsPlaceThroughZoom()
-                        }
-                    }
-                }
-            }
-            .onChange(of: highlighted, initial: true) { _, item in
-                if let item { reader.scrollTo(item) }
-            }
-        }
-    }
-
-    func folderPlaceRow(_ folder: FolderSummary, id: Int64, highlighted: FolderBrowserItem?, now: Date,
-                        nameEditor: AnyView? = nil) -> some View {
-        let newest = FolderBrowserLogic.latestParts(folder, now: now)
-        return FolderBrowserColumnRow(symbol: "folder", title: folder.name, trailing: "\(folder.count)",
-                               latest: newest.title, latestDate: newest.date,
-                               showsChevron: true, isSelected: highlighted == .folder(id),
-                               accessibilityLabel: FolderBrowserLogic.tileAccessibilityLabel(folder, now: now),
-                               onSelect: { folderNavigate(to: .folder(id)) },
-                               onOpen: { folderNavigate(to: .folder(id)) },
-                               nameEditor: nameEditor)
-            .equatable()
-    }
-
-    @ViewBuilder
-    func historyRows(_ entries: FolderBrowserEntries, location: MeetingsFolderLocation, context: FolderContext,
-                     columnScoped: Bool = false, compact: Bool = false, wholeOnly: Bool = false) -> some View {
-        let groups = placeMemory.sections(entries.meetings, weekly: location.folderID != nil,
-                                          now: context.now, sort: context.settings.sort)
-        ForEach(groups) { group in
-            // A day head leaves with its first row, so none stands alone over "More below".
-            TranscriberListSectionHeader(title: group.title)
-                .meetingsWholeRow(wholeOnly, room: rem(TranscriberListMetrics.avatarRowHeight))
-            ForEach(group.rows) { row in
-                if let meeting = appState.meetingRows.first(where: { $0.id == row.id }) ?? controller.meetingToDraw(id: row.id) {
-                    if columnScoped {
-                        MeetingsColumnWidthContent { width in
-                            browserMeeting(meeting, location: location, context: context,
-                                           listWidth: FolderBrowserLogic.rowsColumn(pane: width), compact: compact)
-                        }
-                        .meetingsWholeRow(wholeOnly)
-                        .id(FolderBrowserItem.meeting(row.id))
-                    } else {
-                        MeetingsMainWidthContent { width in
-                            browserMeeting(meeting, location: location, context: context,
-                                           listWidth: FolderBrowserLogic.rowsColumn(pane: width), compact: compact)
-                        }
-                        .meetingsWholeRow(wholeOnly)
-                        .id(FolderBrowserItem.meeting(row.id))
-                    }
-                }
-            }
-        }
-    }
-
-    /// A meeting row of the browser. A compact row sits in a 220 point column that is not the last
-    /// one, so it keeps the title and the date and leaves the people and length to the wider views.
-    /// Its date stands under the title, because beside it a title keeps only a few letters.
-    /// The full row is title-first: the title takes the first line and the folder and match count
-    /// sit on the secondary line, while the state, the faces and the time stay trailing. In a list
-    /// under 400 points only the time and one face or the count of the faces stay trailing.
-    func browserMeeting(_ meeting: MeetingRecord, location: MeetingsFolderLocation, context: FolderContext,
-                        listWidth: CGFloat, compact: Bool = false) -> some View {
-        let item = FolderBrowserItem.meeting(meeting.id)
-        // The narrow page has no folder column beside the row, so a meeting of a folder below or
-        // beside the open one names its whole path. One of the open folder names that folder alone.
-        let own = appState.folders.first { $0.id == meeting.folderID }
-        var folderNames = own.map { [$0.name] } ?? []
-        if context.isNarrow, let own, own.id != location.folderID {
-            folderNames = FolderBrowserLogic.ancestorChain(of: own.id, in: appState.folders).map(\.name)
-        }
-        var folder = folderNames.isEmpty ? "Unfiled" : folderNames.joined(separator: " / ")
-        let links = personLinks(meeting.id)
-        let terms = TranscriberSearchHighlightLogic.terms(in: titleQuery)
-        let recordingIsLive = MeetingsRecordingOwnership.isLive(meeting, liveMeetingID: sessionMeetingID)
-        var shown = MeetingsListLogic.accessories(for: meeting, folderName: nil, recordingIsLive: recordingIsLive,
-                                                  isStarting: appState.isMeetingStarting,
-                                                  isPaused: appState.isMeetingRecordingPaused,
-                                                  fixedColumns: true, now: context.now)
-        if location.folderID != nil, let date = MeetingBrowserLogic.parseDate(meeting.startTime) {
-            // A folder groups by week, so its rows name the day.
-            let day = FolderBrowserLogic.shortDate(date, now: context.now)
-            shown = shown.map { if case .column(_, .time) = $0 { return .column(day, .date) } else { return $0 } }
-        }
-        var subtitle = MeetingsListLogic.rowSubtitle(folder: folder, matchCount: matchCounts[meeting.id])
-        var badge: TranscriberRowBadge?
-        let tight = !compact && MeetingsListLogic.isTightRow(listWidth: listWidth, factor: TranscriberTheme.zoom.factor)
-        let faceLimit = TranscriberAvatarStack.listFaces(width: listWidth / TranscriberTheme.zoom.factor)
-        // A wider list can still be too small for one row: a long title beside a state badge.
-        // Only a row with a state badge is asked, since only the badge can move out of the title's way.
-        let hasBadge = shown.contains { if case .tag = $0 { true } else { false } }
-        let crowded = !compact && !tight && hasBadge
-            && rowCrowdsTitle(meeting.title, accessories: shown, people: links.count,
-                              faceLimit: faceLimit, listWidth: listWidth)
-        var compactDate: String?
-        if compact {
-            for case let .column(text, .date) in shown { compactDate = text }
-            shown = shown.filter { if case .column(_, .time) = $0 { true } else { false } }
-        } else if tight || crowded {
-            (shown, badge, subtitle) = MeetingsListLogic.tightRow(shown, subtitle: subtitle)
-        }
-        // With the badge gone and still no room, the faces give way before the columns do.
-        var oneFace = tight || (crowded && rowCrowdsTitle(meeting.title, accessories: shown, people: links.count,
-                                                          faceLimit: faceLimit, listWidth: listWidth,
-                                                          badgeOnSecondLine: badge != nil))
-        var showsFaces = true
-        var faceAndCount = false
-        // A path too wide for the line loses its front, never the folder the meeting stands in.
-        if !compact, folderNames.count > 1 {
-            let room = secondLineRoom(badge: badge?.text, accessories: shown, people: links.count,
-                                      faceLimit: oneFace ? 1 : faceLimit, listWidth: listWidth).room
-            let others = TranscriberListColumn.tabularWidth(subtitle) - TranscriberListColumn.tabularWidth(folder)
-            let cut = MeetingsListLogic.frontCutPath(folderNames, room: room - others,
-                                                     width: { TranscriberListColumn.tabularWidth($0) })
-            subtitle = subtitle.replacingOccurrences(of: folder, with: cut)
-            folder = cut
-        }
-        if let badge {
-            (subtitle, showsFaces) = tightSecondLine(subtitle, folder: folder, badge: badge.text,
-                                                     accessories: shown, people: links.count,
-                                                     faceLimit: oneFace ? 1 : faceLimit, listWidth: listWidth)
-        }
-        // Last, a title that would be cut takes room from the faces, where the preview names the people.
-        if showsFaces, !compact, !links.isEmpty {
-            func cuts(beside limit: Int?, faceAndCount: Bool = false) -> Bool {
-                rowCrowdsTitle(meeting.title, accessories: shown, people: links.count, faceLimit: limit,
-                               listWidth: listWidth, badgeOnSecondLine: badge != nil, faceAndCount: faceAndCount)
-            }
-            // A face beside the count stands between the full stack and the lone circle. Tight and
-            // crowded rows have already given up room and keep their own form.
-            let offersFaceAndCount = links.count > 1 && !tight && !crowded && !oneFace
-            switch MeetingsListLogic.rowFaces(titleIsCut: cuts(beside: oneFace ? 1 : faceLimit),
-                                              cutBesideFaceAndCount: !offersFaceAndCount
-                                                  || cuts(beside: faceLimit, faceAndCount: true),
-                                              cutBesideOneFace: cuts(beside: 1),
-                                              previewNamesPeople: context.showsPane) {
-            case .full: break
-            case .faceAndCount: faceAndCount = true
-            case .one: oneFace = true
-            case .none: showsFaces = false
-            }
-        }
-        // The row keeps its drawing while what it draws holds, so a key that moves the highlight
-        // rebuilds only the rows that changed. The shell compares every value the row draws and
-        // leaves the actions out, because they read the compared values or live state.
-        func select() {
-            if location != context.location { folderNavigate(to: location) }
-            folderSelection = item
-        }
-        return EquatableMeetingRowView(
-            meeting: meeting, isSelected: context.chosen == item,
-            icon: MeetingsListLogic.icon(for: meeting, recordingIsLive: recordingIsLive,
-                                         isStarting: appState.isMeetingStarting,
-                                         isPaused: appState.isMeetingRecordingPaused),
-            subtitleLine: compact ? compactDate : subtitle, badge: badge, highlights: terms, accessories: shown,
-            links: links, showsFaces: showsFaces, oneFace: oneFace,
-            faceLimit: faceAndCount ? 1 : oneFace ? nil : faceLimit,
-            compact: compact,
-            location: location, contextLocation: context.location, menuItemID: folderGridID(item),
-            onSelect: select, onActivate: { controller.showMeetingDocument(id: meeting.id) },
-            menuSections: { meetingSections(meeting) }, onMenuClose: { titleQueryFocused = true },
-            onDragBegin: { appState.folderDrag.begin(.meeting(meeting.id, from: meeting.folderID)) }
-        )
-        .equatable()
-    }
-
-    /// Measures a meeting row as it would draw in a list of `listWidth` points.
-    func rowCrowdsTitle(_ title: String, accessories: [TranscriberListAccessory], people: Int,
-                        faceLimit: Int?, listWidth: CGFloat, badgeOnSecondLine: Bool = false,
-                        faceAndCount: Bool = false) -> Bool {
-        MeetingsListLogic.cutsTitle(
-            title, rowWidth: rowsWidth(in: listWidth) - 2 * MeetingsViewMetrics.plateInset,
-            accessories: accessories, people: people, faceLimit: faceLimit, badgeOnSecondLine: badgeOnSecondLine,
-            faceAndCount: faceAndCount)
-    }
-
-    /// Fits the words after a row's badge into what the title column has left.
-    func tightSecondLine(_ subtitle: String, folder: String, badge: String,
-                         accessories: [TranscriberListAccessory], people: Int, faceLimit: Int?,
-                         listWidth: CGFloat) -> (subtitle: String, showsFaces: Bool) {
-        let room = secondLineRoom(badge: badge, accessories: accessories, people: people,
-                                  faceLimit: faceLimit, listWidth: listWidth)
-        return MeetingsListLogic.secondLine(subtitle, folder: folder, room: room.room,
-                                            roomWithoutFaces: room.roomWithoutFaces,
-                                            width: { TranscriberListColumn.tabularWidth($0) })
-    }
-
-    /// The room a meeting row has for the words of its second line.
-    func secondLineRoom(badge: String?, accessories: [TranscriberListAccessory], people: Int, faceLimit: Int?,
-                        listWidth: CGFloat) -> (room: CGFloat, roomWithoutFaces: CGFloat) {
-        MeetingsListLogic.meetingRowRoom(
-            rowWidth: rowsWidth(in: listWidth) - 2 * MeetingsViewMetrics.plateInset,
-            accessories: accessories, people: people, faceLimit: faceLimit, badgeOnSecondLine: badge != nil,
-            // The badge pads its word on both sides and stands a gap before the words.
-            beforeWords: badge.map { TranscriberListColumn.tabularWidth($0) + 3 * TranscriberTheme.spacing6 } ?? 0)
-    }
-
     func createFolder(parent: Int64?) {
         let name = "New Folder"
         let id = parent.map { controller.createSubfolder(name: name, parentID: $0) } ?? controller.createFolder(name: name)
         guard let id else { return }
-        folderNavigate(to: parent.map(MeetingsFolderLocation.folder) ?? .library)
-        folderSelection = .folder(id)
-        folderEdit = TranscriberInlineEdit(cell: id, original: name)
+        createFolderOnFoldersPage(id, parent: parent, name: name)
     }
 
     /// Return: saves the name. One a sibling already has keeps the field open and says why.
@@ -3718,17 +2554,8 @@ private extension MeetingsView {
                     .transcriberItemContextMenu(itemID: folderGridID(item), title: folder.name,
                                                 lazySections: { placeActions(folder) },
                                                 cornerRadius: menuCorner)
-                    .onDrag {
-                        appState.folderDrag.begin(.folder(id))
-                    } preview: {
-                        FolderDragChip(title: folder.name)
-                    }
-                    .onDrop(of: [FolderDragSession.type], delegate: FolderDropDelegate(
-                        folderID: id, appState: appState, controller: controller))
+                    .folderDragSource(.folder(id), title: folder.name, session: appState.folderDrag)
             }
-        } else if item == .unfiled {
-            content().onDrop(of: [FolderDragSession.type], delegate: FolderDropDelegate(
-                folderID: nil, appState: appState, controller: controller))
         } else { content() }
     }
 
@@ -3745,13 +2572,194 @@ private extension MeetingsView {
     }
 }
 
+// MARK: - 11b. DESK AND CARDS
+extension MeetingsView {
+    /// The meetings of the place in their date groups. The root lists places alone, so Desk and
+    /// Cards take the whole library there.
+    func readingGroups(view: FolderBrowserViewMode, location: MeetingsFolderLocation, rows: [FolderMeetingRow],
+                       entries: FolderBrowserEntries, sort: FolderSort, now: Date) -> [MeetingsReadingLayout.Group] {
+        return MeetingsReadingLayout.groups(location == .library ? rows : entries.meetings,
+                                            by: view == .desk ? .desk : .cards, sort: sort, now: now)
+    }
+
+    func readingBar(_ context: FolderContext, width: CGFloat) -> some View {
+        let isPrivate = appState.privateMode
+        return VStack(spacing: 0) {
+            MeetingsReadingBar(
+                placeholder: folderSearchPlaceholder, query: $titleQuery, isFocused: $titleQueryFocused,
+                matchTotal: TranscriberMatchCount.total(matchCounts.values),
+                count: FolderBrowserLogic.countLabel(context.visibleItems.count), width: width,
+                filterSections: readingFilterSections(context), view: context.settings.view,
+                onPickView: { setFolderView($0) }
+            ) {
+                MeetingsAllFoldersButton { controller.openFoldersPage() }
+                if let person = personFilter {
+                    MeetingsFilterChip(title: person.displayName) { personFilter = nil }
+                }
+                if selectedFilter != .all {
+                    MeetingsFilterChip(title: selectedFilter.label) { selectedFilter = .all }
+                }
+                if appState.meetingOriginFilter != .all {
+                    MeetingsFilterChip(title: appState.meetingOriginFilter.label) {
+                        controller.filterMeetings(origin: .all)
+                    }
+                }
+                if isPrivate {
+                    TranscriberPrivacyControl(appState: appState, controller: controller)
+                }
+            }
+            .transcriberWindowDragArea()
+            .dashboardReachesTopEdge()
+            // The bubble of Privacy lies over the note under the bar.
+            .zIndex(1)
+            if isPrivate {
+                TranscriberPrivacyNote()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, TranscriberTheme.spacing16)
+                    .padding(.vertical, TranscriberTheme.spacing8)
+                    .overlay(alignment: .bottom) { TranscriberDivider(tone: .list) }
+            }
+        }
+    }
+
+    /// Sort, date range, scope, sources, People and Privacy, which the bar keeps behind Filter.
+    func readingFilterSections(_ context: FolderContext) -> [TranscriberActionSection] {
+        var sections = folderSortMenuSections(context.settings.sort)
+        sections.append(TranscriberActionSection(id: "date", title: "Date", actions: [
+            MeetingsActivityActions.dateRange(availableFilters, current: selectedFilter,
+                                              label: { $0.label }) { selectedFilter = $0 },
+        ]))
+        sections += scopeSections(showsMeetings: true, location: context.location)
+        sections.append(TranscriberActionSection(id: "privacy", actions: [
+            TranscriberAction(id: "privacy", title: "Privacy", symbol: "eye.slash",
+                              mark: appState.privateMode ? .on : .off) {
+                controller.setPrivateMode(!appState.privateMode)
+            },
+        ]))
+        return sections
+    }
+
+    @ViewBuilder
+    func readingList(_ context: FolderContext, width: CGFloat) -> some View {
+        if context.groups.isEmpty {
+            folderEmptyState(context: context)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            let source = readingSource(context, width: width)
+            if context.settings.view == .cards {
+                MeetingsCardsGrid(source: source, width: width)
+            } else {
+                HStack(spacing: 0) {
+                    MeetingsDeskList(source: source)
+                        .frame(width: MeetingsDeskMetrics.listWidth(page: width))
+                    if context.showsPane {
+                        TranscriberDivider(orientation: .vertical, tone: .list)
+                        readingPane(context)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    }
+                }
+            }
+        }
+    }
+
+    func readingSource(_ context: FolderContext, width: CGFloat) -> MeetingsReadingSource {
+        // Read here, so a tick draws the rows again.
+        _ = readingRevision
+        _ = readingMemory.revision
+        let records = Dictionary(appState.meetingRows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let announcements = appState.libraryAnnouncements
+        let memory = readingMemory
+        let folders = appState.folders
+        let entry: (Int64) -> MeetingsReadingMemory.Entry? = { id in
+            memory.entry(id: id, known: records[id], announcements: announcements) { controller.meetingToDraw(id: id) }
+        }
+        let prefetch: ([Int64]) -> Void = { ids in
+            for id in ids {
+                _ = memory.entry(id: id, known: records[id], announcements: announcements) {
+                    controller.meetingToDraw(id: id)
+                }
+            }
+        }
+        var markedID: Int64?
+        if case .meeting(let id)? = context.today?.selectedCard?.id {
+            markedID = id
+        } else if case .meeting(let id)? = context.settings.view == .desk ? context.selection : context.chosen {
+            markedID = id
+        }
+        let opensOnClick = MeetingsDeskMetrics.isFolded(page: width)
+        return MeetingsReadingSource(
+            groups: context.groups, now: context.now, markedID: markedID, matchCounts: matchCounts,
+            entry: entry, record: { records[$0] }, prefetch: prefetch,
+            links: { personLinks($0) },
+            marks: { readingMarks($0, now: context.now) },
+            folderName: { id in folders.first { $0.id == id }?.name ?? "Unfiled" },
+            menuSections: { id in entry(id).map { meetingSections($0.record) } ?? [] },
+            select: { id in
+                folderSelection = .meeting(id)
+                if opensOnClick { controller.showMeetingDocument(id: id) }
+            },
+            open: { controller.showMeetingDocument(id: $0) },
+            drag: appState.folderDrag,
+            menuClosed: { titleQueryFocused = true }
+        )
+    }
+
+    func readingMarks(_ meeting: MeetingRecord, now: Date) -> [TranscriberListAccessory] {
+        MeetingsListLogic.accessories(for: meeting, folderName: nil,
+                                      recordingIsLive: MeetingsRecordingOwnership.isLive(meeting, liveMeetingID: sessionMeetingID),
+                                      isStarting: appState.isMeetingStarting,
+                                      isPaused: appState.isMeetingRecordingPaused,
+                                      fixedColumns: true, now: now)
+    }
+
+    /// The chosen meeting. Notes without a summary, decisions or action items, an agenda, a
+    /// transcript and an event draw as the preview does.
+    @ViewBuilder
+    func readingPane(_ context: FolderContext) -> some View {
+        if let meeting = context.selectedMeeting,
+           let entry = readingMemory.entry(id: meeting.id, known: meeting,
+                                           announcements: appState.libraryAnnouncements, read: { meeting },
+                                           priority: true),
+           entry.notes.hasParts {
+            MeetingsReadingArea(
+                entry: entry,
+                links: personLinks(meeting.id),
+                marks: readingMarks(meeting, now: context.now),
+                folderName: MeetingsListLogic.folderFact(meeting.folderID, folders: appState.folders),
+                searchTerms: TranscriberSearchHighlightLogic.terms(in: titleQuery),
+                onCopySummary: { copySummary($0) },
+                onToggle: { toggleTask(of: entry.record, line: $0) }
+            )
+        } else {
+            folderPreviewPane(context: context)
+        }
+    }
+
+    /// Ticks a task through the guarded save and draws the new counts.
+    func toggleTask(of meeting: MeetingRecord, line: Int) {
+        let warning = MeetingsTaskTick.toggle(line: line, of: meeting, controller: controller)
+        let stored = controller.storedMeeting(id: meeting.id)
+        // The held entry stays while the store holds its text, and a saved tick is flipped in
+        // place, so the pane and the counts stay as the person left them. Only notes that
+        // changed elsewhere are read afresh.
+        let keepsEntry = stored.map { stored in
+            stored.formattedNotes == meeting.formattedNotes
+                || (warning == nil && readingMemory.storeTicked(
+                    record: stored, line: line, announcements: appState.libraryAnnouncements))
+        } ?? false
+        if !keepsEntry { readingMemory.forget(meeting.id) }
+        readingRevision &+= 1
+        if let warning { showToast(warning) }
+    }
+}
+
 // MARK: - 12. PRISTINE LIBRARY
-private extension MeetingsView {
+extension MeetingsView {
     // MARK: PRISTINE LIBRARY
 
-    /// The empty library draws the folder column and one merged empty pane. Folder creation and
-    /// All meetings stay available, the total appears once in the footer and no separate preview
-    /// pane says Nothing selected.
+    /// The empty library draws one merged empty pane under the path. Folder creation stays in
+    /// the actions, the total appears once in the footer and no separate preview pane says
+    /// Nothing selected.
     func pristineLibraryPage(size: CGSize) -> some View {
         let context = makeFolderContext(width: size.width, height: size.height)
         return VStack(spacing: 0) {
@@ -3762,10 +2770,7 @@ private extension MeetingsView {
                 todayBand(context, size: size, maximumHeight: nil)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: 0) {
-                pristineFolderColumn
-                emptyState(showsModelControl: true).transcriberEmptyPlacement()
-            }
+            emptyState(showsModelControl: true).transcriberEmptyPlacement()
         }
         .background(TranscriberTheme.backgroundBase)
         .overlay(alignment: .bottomTrailing) {
@@ -3777,6 +2782,7 @@ private extension MeetingsView {
                                fieldTakesSpace: todayTakesSpace(context)) { command, focus in
             if let used = handleOpenSurfaceKey(command, root: { pristineActionSections }) { return used }
             if folderPathFocused, FolderBrowserLogic.pathKeeps(command) { return false }
+            if todayResizeFocused, command == .moveUp || command == .moveDown { return false }
             return handleTodayKey(command, focus: focus, context: context) ?? handlePristineKey(command)
         }
         .onChange(of: pristineBarContent, initial: true) { _, content in
@@ -3820,56 +2826,12 @@ private extension MeetingsView {
                                  toast: toast)
     }
 
-    /// The place the empty library stands on, for its path and its marked row. New meeting and
-    /// Import audio file into the selected folder, so a selected folder wins over the location.
+    /// The place the empty library stands on, for its path. New meeting and Import audio file
+    /// into the selected folder, so a selected folder wins over the location.
     var pristineLocation: MeetingsFolderLocation {
         let location = appState.selectedFolderID.map { MeetingsFolderLocation.folder($0) } ?? appState.folderBrowserLocation
         // Without a meeting the library root and All meetings are one place.
         return location == .library ? .all : location
-    }
-
-    /// The row the empty library marks. The library root and All meetings mark none, since either
-    /// is where the page rests and nobody chose a row there.
-    var pristineMarkedLocation: MeetingsFolderLocation? {
-        let location = appState.selectedFolderID.map { MeetingsFolderLocation.folder($0) }
-            ?? appState.folderBrowserLocation
-        return location == .all || location == .library ? nil : location
-    }
-
-    var pristineFolderColumn: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            pristineFolderRow(title: "All meetings", symbol: "calendar", location: .all)
-            pristineFolderRow(title: "Unfiled", symbol: "tray", location: .unfiled)
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
-            folderLevelHeader("Folders", count: appState.folders.filter { $0.parentID == nil }.count,
-                              spoken: "New folder", create: { createFolder(parent: nil) })
-            // A new folder is named here. A name field that is never drawn would hold the keys.
-            ForEach(appState.folders.filter { $0.parentID == nil }, id: \.id) { folder in
-                if folderEdit?.cell == folder.id {
-                    folderNameField(folder.id)
-                        .padding(.horizontal, rem(TranscriberListMetrics.rowInset))
-                        .frame(height: rem(FolderBrowserColumnRow.height))
-                } else {
-                    pristineFolderRow(title: folder.name, symbol: "folder", location: .folder(folder.id))
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.vertical, TranscriberTheme.spacing8)
-        .padding(.horizontal, MeetingsViewMetrics.plateInset)
-        .frame(width: rem(MeetingsCompactRailLogic.folderColumnWidth), alignment: .leading)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .overlay(alignment: .trailing) {
-            Rectangle().fill(TranscriberTheme.listHairline).frame(width: TranscriberTheme.hairline)
-        }
-    }
-
-    /// A place of the empty library, so it has no count and no newest meeting to name.
-    func pristineFolderRow(title: String, symbol: String, location: MeetingsFolderLocation) -> some View {
-        FolderBrowserColumnRow(symbol: symbol, title: title, trailing: "", latest: "No meetings",
-                               showsChevron: true, isSelected: location == pristineMarkedLocation,
-                               onSelect: { controller.openFolderBrowser(location) },
-                               onOpen: { controller.openFolderBrowser(location) })
     }
 
     var pristineActionSections: [TranscriberActionSection] {
@@ -3888,11 +2850,11 @@ private extension MeetingsView {
         ]
         var sections = [TranscriberActionSection(id: "create", title: "Create", actions: actions)]
         sections.append(TranscriberActionSection(id: "screen", title: "Meetings", actions: screenActions()))
-        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return sections
     }
 
-    /// The path of an empty library names the place its rows mark, in the row every other place has.
+    /// The path of an empty library names its place, in the row every other place has.
     var pristinePathHeader: some View {
         let crumbs = FolderBrowserLogic.crumbs(location: pristineLocation, selection: nil, folders: appState.folders,
                                                summaries: [], meetings: [])
@@ -3905,7 +2867,7 @@ private extension MeetingsView {
 }
 
 // MARK: - 13. TODAY BAND
-private extension MeetingsView {
+extension MeetingsView {
     func todayState(now rawNow: Date, height: CGFloat) -> TodayState? {
         let calendar = Calendar.current
         let now = fixedNow ?? TodayOverviewMemory.minuteStart(rawNow)
@@ -3927,12 +2889,14 @@ private extension MeetingsView {
         guard scope.shows(overview) else { return nil }
         let isCompact = TodayBandLayout.isCompact(height: height, factor: TranscriberTheme.zoom.factor)
         let isFolded = appState.config.meetingsTodayFolded
+        let storedRows = appState.config.meetingsTodayRows
         let isExpanded = finishedExpandedPreset ?? (finishedExpandedDay == overview.day)
         let order = isFolded ? [] : MeetingsListLogic.order(
             today: overview, groups: [], isFinishedExpanded: isExpanded,
             finishedRowLimit: TodayBandLayout.finishedRowLimit(isCompact: isCompact))
         let selection = [renderSelection, todaySelection].compactMap { $0 }.first { order.contains($0) }
         return TodayState(now: now, overview: overview, isCompact: isCompact, isFolded: isFolded,
+                          storedRows: storedRows,
                           isFinishedExpanded: isExpanded,
                           calendarAccess: scope == .library ? appState.calendarAccess : nil,
                           accessNotice: scope == .library ? appState.calendarAccessNotice : nil,
@@ -3956,6 +2920,7 @@ private extension MeetingsView {
                         isCompact: today.isCompact,
                         holdsSecondRow: TodayBandLayout.holdsSecondRow(height: size.height, factor: zoom),
                         isFolded: today.isFolded,
+                        storedRows: today.storedRows,
                         isFinishedExpanded: today.isFinishedExpanded,
                         isFinishedDisclosureSelected: today.selection == .todayFinishedToggle,
                         calendarAccess: today.calendarAccess,
@@ -3986,12 +2951,24 @@ private extension MeetingsView {
                             isCompact: inputs.isCompact,
                             holdsSecondRow: inputs.holdsSecondRow,
                             isFolded: inputs.isFolded,
+                            storedRows: inputs.storedRows,
                             onToggleFold: { toggleTodayFold(today) },
-                            upNext: upNextLine(today),
+                            onSetStop: { setTodayStop($0) },
+                            onResizeFocus: { todayResizeFocused = $0 },
+                            foldedCaptureMode: today.nextUpcoming.flatMap { $0.event }.map { eventCaptureMode($0) },
+                            onSelectFoldedCaptureMode: { mode in
+                                if let event = today.nextUpcoming?.event { setCaptureMode(mode, for: event) }
+                            },
+                            foldedModels: today.nextUpcoming.flatMap { $0.event }
+                                .flatMap { controller.meetingModelMenu(for: .event($0)) },
+                            foldedExplanation: appState.isMeetingRecording
+                                ? "\(recordingMeeting?.title ?? "A meeting") is recording. Joining opens the call without transcription."
+                                : nil,
                             calendarAccess: inputs.calendarAccess,
                             accessNotice: inputs.accessNotice,
                             onGrantAccess: { Task { await controller.grantCalendarAccess() } },
                             onDismissAccess: { controller.updateConfig { $0.showCalendarAccessRow = false } },
+                            onOpenCalendar: { openCalendarPage() },
                             onSelect: { selectToday($0, context: context) },
                             onActivate: { activateToday(.today($0), context: context) },
                             onRunRowAction: { card, row in runTodayAction(row.action, for: card) },
@@ -4013,26 +2990,34 @@ private extension MeetingsView {
         }
     }
 
-    /// The Up next line, which stands in the place of the band while it is folded.
-    func upNextLine(_ today: TodayState) -> AnyView? {
-        guard today.isFolded, let next = today.nextUpcoming, let event = next.event else { return nil }
-        let recordingTitle = appState.isMeetingRecording ? recordingMeeting?.title ?? "A meeting" : nil
-        return AnyView(
-            FolderBrowserTodayLine(card: next, more: today.overview.upcomingCount - 1, action: eventPrimary(event).label,
-                                   onJoinNext: { runTodayAction(todayRowAction(next).action, for: next) },
-                                   explanation: recordingTitle.map {
-                                       "\($0) is recording. Joining opens the call without transcription."
-                                   },
-                                   captureMode: eventCaptureMode(event),
-                                   onSelectCaptureMode: { setCaptureMode($0, for: event) },
-                                   models: controller.meetingModelMenu(for: .event(event)))
-                .transcriberItemContextMenu(itemID: "next-\(event.id)", title: next.title, sections: todayMenuSections(next))
-        )
+    /// The Calendar button of the Today header and the Calendar row of Actions open the
+    /// Calendar page on today, as the sidebar row opens the page itself.
+    func openCalendarPage() {
+        appState.calendarPageDay = Calendar.current.startOfDay(for: Date())
+        appState.selectedTab = .calendar
     }
 
     func toggleTodayFold(_ today: TodayState) {
         todaySelection = nil
         controller.updateConfig { $0.meetingsTodayFolded = !today.isFolded }
+    }
+
+    /// Writes the stop a pull snapped to. Folding keeps the stored row count, so unfolding
+    /// returns to the rows the strip stood at before it folded.
+    func setTodayStop(_ stop: TodayTimelineStop) {
+        todaySelection = nil
+        controller.updateConfig { config in
+            switch stop {
+            case .folded:
+                config.meetingsTodayFolded = true
+            case .oneRow:
+                config.meetingsTodayFolded = false
+                config.meetingsTodayRows = 1
+            case .twoRows:
+                config.meetingsTodayFolded = false
+                config.meetingsTodayRows = 2
+            }
+        }
     }
 
     /// Opens or closes the finished group and keeps its disclosure selected, so a collapse lands
@@ -4223,19 +3208,9 @@ private extension MeetingsView {
     }
     return MeetingsView(appState: library.controller.appState, controller: library.controller)
         .environment(\.meetingsTodayNow, SampleLibrary.base.addingTimeInterval(1_800))
-        .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(view: .icons))
+        .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(view: .desk))
 }
 #endif
-
-// MARK: - WHOLE ROWS
-private extension View {
-    /// Draws a row or tile only while it stands whole, in the lists that end over a
-    /// "More below" band. `room` is what still has to fit under it, such as a tile's caption.
-    @ViewBuilder
-    func meetingsWholeRow(_ isOn: Bool, room: CGFloat = 0) -> some View {
-        if isOn { modifier(SidebarWholeRow(room: room)) } else { self }
-    }
-}
 
 // MARK: - PAGE PARTS
 /// The two parts of a page that scrolls as one, so the keyboard can bring either in sight.
@@ -4244,34 +3219,17 @@ private enum MeetingsPagePart: Hashable {
 }
 
 // MARK: - MEETINGS VIEW METRICS
-/// Local lengths for the folder preview pane, icon grid and people duplicate rows. The theme
+/// Local lengths for the lists of places and the people duplicate rows. The theme
 /// applies the window zoom when it reads a length.
 private enum MeetingsViewMetrics {
     /// The plates of the lists run this close to the pane, so the text in them, 10 points further
     /// in, stands on the text line of the page.
     static var plateInset: CGFloat { rem(TranscriberPageGrid.listPlateInset) }
-    static var iconGridSectionSpacing: CGFloat { rem(14) }
-    static var tileRowSpacing: CGFloat { rem(14) }
-    /// The gaps and the two caption lines under a folder tile's artwork.
-    static var tileCaptionRoom: CGFloat { rem(44) }
-    /// The narrowest table of the list view.
-    static var listMinimumWidth: CGFloat { rem(240) }
-    static var iconGridTopInset: CGFloat { rem(14) }
-    /// The line of a section heading's words.
-    static var sectionHeadingLine: CGFloat { rem(14) }
-    /// A section heading of the icon view: its top room, its one line of words and its foot.
-    @MainActor static var sectionHeadingHeight: CGFloat {
-        TranscriberListSectionHeader.topInset + sectionHeadingLine + TranscriberTheme.spacing3
-    }
-    static var historyRowSpacing: CGFloat { rem(1) }
-    /// A page narrower than this draws its view buttons compact, so the path keeps room to name
-    /// the place.
-    static var tightPathRow: CGFloat { rem(320) }
     static var duplicateCardCorner: CGFloat { rem(10) }
 }
 
 extension MeetingsView {
-    private func reconcileFolderStates(_ folders: [MeetingFolder]) {
+    func reconcileFolderStates(_ folders: [MeetingFolder]) {
         let remaining = Set(folders.map(\.id))
         if let id = folderEdit?.cell, !remaining.contains(id) {
             folderEdit = nil
@@ -4280,6 +3238,5 @@ extension MeetingsView {
         if let folder = folderToDelete, !remaining.contains(folder.id) { folderToDelete = nil }
         if case .some(.folder(let id)) = browserSelection, !remaining.contains(id) { browserSelection = nil }
         if let id = folderFocus, !remaining.contains(id) { folderFocus = nil }
-        folderExpanded.formIntersection(remaining)
     }
 }

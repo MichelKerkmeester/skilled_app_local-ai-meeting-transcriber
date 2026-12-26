@@ -151,7 +151,8 @@ public enum CustomWordDictionaryCodec {
                 replacement: replacement,
                 matchingThreshold: importedWord.matchingThreshold,
                 addedAt: importedWord.addedAt,
-                tags: importedWord.tags
+                tags: importedWord.tags,
+                category: importedWord.category
             )
             let key = normalizedWordKey(word)
 
@@ -165,7 +166,8 @@ public enum CustomWordDictionaryCodec {
                     replacement: normalizedWord.replacement ?? existingWord.replacement,
                     matchingThreshold: normalizedWord.matchingThreshold,
                     addedAt: existingWord.addedAt ?? normalizedWord.addedAt,
-                    tags: existingWord.tags + normalizedWord.tags
+                    tags: existingWord.tags + normalizedWord.tags,
+                    category: normalizedWord.category ?? existingWord.category
                 )
                 if existingWord == updated {
                     skippedCount += 1
@@ -184,7 +186,8 @@ public enum CustomWordDictionaryCodec {
                         replacement: normalizedWord.replacement,
                         matchingThreshold: normalizedWord.matchingThreshold,
                         addedAt: normalizedWord.addedAt ?? now,
-                        tags: normalizedWord.tags
+                        tags: normalizedWord.tags,
+                        category: normalizedWord.category
                     )
                 )
                 addedCount += 1
@@ -213,6 +216,7 @@ public enum CustomWordDictionaryCodec {
         let matchingThreshold: Double
         let addedAt: String?
         let tags: [String]?
+        let category: CustomWordCategory?
 
         enum CodingKeys: String, CodingKey {
             case word
@@ -220,6 +224,7 @@ public enum CustomWordDictionaryCodec {
             case matchingThreshold = "matching_threshold"
             case addedAt = "added_at"
             case tags
+            case category
         }
 
         init(_ word: CustomWord) {
@@ -228,6 +233,7 @@ public enum CustomWordDictionaryCodec {
             self.matchingThreshold = word.matchingThreshold
             self.addedAt = word.addedAt.map(CustomWord.addedAtString(from:))
             self.tags = word.tags.isEmpty ? nil : word.tags
+            self.category = word.category
         }
     }
 

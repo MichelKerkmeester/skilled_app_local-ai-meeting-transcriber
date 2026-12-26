@@ -57,6 +57,20 @@ public struct GlobalSearchResult: Identifiable, Sendable, Equatable {
     /// How many times the query matches in this item, or nil when it was not counted, such as a
     /// person's meetings listed with no query.
     public var matchCount: Int? = nil
+
+    /// Builds a result outside the search service, such as the panel opening a recent meeting.
+    public init(kind: GlobalSearchKind, sourceID: String, date: Date, title: String, excerpt: String,
+                appName: String, bundleID: String, mediaAvailable: Bool, matchCount: Int? = nil) {
+        self.kind = kind
+        self.sourceID = sourceID
+        self.date = date
+        self.title = title
+        self.excerpt = excerpt
+        self.appName = appName
+        self.bundleID = bundleID
+        self.mediaAvailable = mediaAvailable
+        self.matchCount = matchCount
+    }
 }
 
 // MARK: - 6. GLOBAL SEARCH INDEX

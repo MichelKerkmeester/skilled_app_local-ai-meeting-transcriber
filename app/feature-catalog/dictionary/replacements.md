@@ -23,7 +23,7 @@ A person fills the "Write as" cell when the saved spelling differs from what tra
 
 `CustomWord` stores `word`, an optional `replacement` and `matchingThreshold`, beside fields that other features use. `targetWord` returns the replacement when one exists and the word otherwise. `CustomWordMatcher` writes `targetWord` over the matched words.
 
-Every row shows its "Heard as" and "Write as" cells as fields at rest, with "Same as heard" in an empty Write as cell. A click or Tab puts the caret in a cell, and Return or leaving the cell calls `updateCustomWord`. Emptying the Write as cell saves no replacement, so the saved word becomes the text that is written, while an emptied Heard as cell is refused. The new word row above the table takes a word and its replacement the same way.
+The pane edits one word. It holds the written word, the category and each heard form with its spelling, its match strength and its tags. Save writes the whole edit in one change and keeps the ids of the forms. An emptied heard form is refused. A form whose spelling equals the written word stays a plain word while it was plain before. The new word row above the table takes a word and its replacement as before. Leaving its Write as field blank saves the word with no replacement.
 
 `CustomWordDictionaryCodec` merges an imported entry by its normalized word. In this fork an import without a replacement keeps the existing one. An import with an empty replacement clears it, so the matcher removes the matched word. `encode` writes `replacement` only for entries that have one.
 
@@ -35,8 +35,8 @@ Every row shows its "Heard as" and "Write as" cells as fields at rest, with "Sam
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 9: CustomWord holds the match word and the optional replacement |
-| `native/sources/native-app/dictionary-view.swift` | Handler | `DictionaryTableRow` edits both cells in place and the view saves each cell as it is left |
+| `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 17: CustomWord holds the match word and the optional replacement |
+| `native/sources/transcriber-core/dictionary-groups.swift` | Shared | `DictionaryGroupDraft` holds the edit of one word and saves it in one change |
 | `native/sources/native-app/dictionary-list-layout.swift` | Handler | `DictionaryTable.applying` turns one saved cell into the entry to store |
 | `native/sources/native-app/dictionary-list-layout.swift` | Handler | `DictionaryEditDraft` turns the fields into the entry to store |
 | `native/sources/native-app/controller.swift` | Handler | `addCustomWord` and `updateCustomWord` store the entry |

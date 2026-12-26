@@ -20,9 +20,9 @@ Needs: recording, model-download, permission
 
 Preconditions:
 - Skilled Transcriber is installed and open. No meeting recording is running.
-- In **Settings** under **Meetings**, **Auto-detected meetings** is switched on.
-- In **Settings** under **Meetings**, the **Transcription** section shows a model in the **Final transcript** row, not **No downloaded models**.
-- In **Settings** under **General**, the **Permissions** section shows **Granted** next to **Microphone** and next to **Accessibility**.
+- In **Settings** under **Notifications**, **Auto-detected meetings** is switched on.
+- In **Settings** under **Meetings**, the **After a meeting** section shows a model in the **Final transcript** row, not **No downloaded models**.
+- In **Settings** under **Privacy**, the **Permissions** section shows **Granted** next to **Microphone** and next to **Accessibility**.
 - Google Meet is not listed for automatic recording of detected meetings, because steps 1 to 8 need the card. No screen in the app edits that list, so record `SKIP` when Google Meet is listed. Slack may be listed, since step 9 expects the card or the no-card recording either way.
 - No calendar event starts within the next five minutes.
 

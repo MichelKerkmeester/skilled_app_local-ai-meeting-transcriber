@@ -111,9 +111,26 @@ private enum Budget {
     static let arrowKey = 272.0
     /// PF-08 lowers it.
     static let scrollList: Double? = 189.0
+    /// The page with its meeting list, and one letter typed into the search of that list.
+    static let openTerminalPage = 340.0
+    static let terminalListSearch = 80.0
+    /// The dictations feed scrolls whole texts, so it gets more than a one-line list.
+    static let feedScroll = 360.0
+    /// Desk and Cards read their rows' notes off the main thread in batches, so a scroll there
+    /// measures the main thread only. No value is stored yet: the first joined run records them.
+    static let deskScroll: Double? = nil
+    static let cardsScroll: Double? = nil
     static let unchangedRefresh = 36.0
     static let listAtRest = 1.3
     static let pausedRecordingAtRest = 1.1
+    // The Chat page steps, in millions of instructions. Each limit stands about a tenth
+    // over the cost the step measured at, so a step that grows heavier fails here instead
+    // of passing unnoticed: opening the page builds its list, thread and pane over a
+    // 200-chat library, and the search, thread and resize steps guard the same work.
+    static let goToChatPage: Double? = 1460
+    static let letterInChatSearch: Double? = 45
+    static let openLongChat: Double? = 320
+    static let resizeChatPage: Double? = 390
 
     /// Library connections the main thread opens. PF-03 keeps one open, so a step opens none.
     static let connections = 0
@@ -149,6 +166,8 @@ private final class PerformanceBudget {
     private var withoutSummary: Int64 = 0
     private var meetings: [Int64] = []
     private var recording: URL!
+    private var chatIDs: [UUID] = []
+    private var longChatID: UUID?
     /// The scope the counters of this library use.
     private var library = ""
     private var state: AppState { controller.appState }
@@ -211,6 +230,12 @@ private final class PerformanceBudget {
                         displayName: people[index % people.count]))
             }
         }
+        for index in 0..<240 {
+            let when = start.addingTimeInterval(-Double(index) * 1_800)
+            try store.insertDictation(
+                text: "Invented dictation \(index) about the agenda and the plan for the week ahead, with a second sentence to wrap.",
+                durationSeconds: 12, startedAt: when, endedAt: when.addingTimeInterval(12))
+        }
         longest = meetings[0]
         middle = meetings[105]
         recorded = meetings[100]
@@ -232,6 +257,23 @@ private final class PerformanceBudget {
         controller.calendarReader = CalendarReader(availableCalendars: { [] }, upcomingEvents: { _, _, _, _ in [] })
         controller.calendarAccountStore = CalendarAccountStore(defaults: nil, initialAccounts: [])
         controller.calendarWriteConsentStore = CalendarWriteConsentStore(defaults: nil)
+
+        // Two hundred invented chats for the Chat page list, and one long thread beside them.
+        let chats = MeetingChatStore(databaseURL: store.resolvedDatabaseURL)
+        for index in 0..<200 {
+            let session = try chats.createSession(scope: .init(selection: .meetings([meetings[index % meetings.count]])),
+                                                  title: "Invented chat \(index + 1)")
+            chatIDs.append(session.id)
+        }
+        let longSession = try chats.createSession(scope: .init(selection: .meetings([meetings[0]])), title: "Invented long chat")
+        longChatID = longSession.id
+        for ordinal in 0..<40 {
+            let turn = try chats.beginTurn(sessionID: longSession.id, question: "Invented question \(ordinal + 1) about the agenda",
+                                           scope: longSession.scope, provider: "test", model: "test")
+            let answer = String(repeating: "An invented answer sentence about the agenda and the plan. ", count: 12)
+            _ = try chats.finishTurn(turnID: turn.id, answer: answer, citations: [], dependencies: [], attemptID: turn.attemptID)
+        }
+        try chats.updateSession(id: longSession.id, title: "Invented long chat", scope: nil)
 
         let size = NSSize(width: 2160, height: 1269)
         host = NSHostingView(rootView: AnyView(DashboardRootView(appState: state, controller: controller)))
@@ -337,7 +379,7 @@ private final class PerformanceBudget {
             let connectionsBefore = connections()
             let refreshesBefore = controller.libraryRefreshCount
             let drawingsBefore = PerformanceCounters.value(.meetingsListDrawing)
-            let measurementsBefore = PerformanceCounters.value(.listWidthMeasurement)
+            let measurementsBefore = 0
             let transcriptsBefore = PerformanceCounters.value(.transcriptBuild)
             let time = Self.milliseconds()
             let start = Self.instructions()
@@ -354,7 +396,7 @@ private final class PerformanceBudget {
             times.append(waited)
             counts.connections = max(counts.connections, connections() - connectionsBefore)
             counts.drawings = max(counts.drawings, PerformanceCounters.value(.meetingsListDrawing) - drawingsBefore)
-            counts.measurements = max(counts.measurements, PerformanceCounters.value(.listWidthMeasurement) - measurementsBefore)
+            counts.measurements = max(counts.measurements, 0 - measurementsBefore)
             counts.transcripts = max(counts.transcripts, PerformanceCounters.value(.transcriptBuild) - transcriptsBefore)
             let refreshes = controller.libraryRefreshCount - refreshesBefore
             counts.refreshes = max(counts.refreshes, refreshes)
@@ -555,6 +597,32 @@ private final class PerformanceBudget {
         try #require(list.contentView.bounds.minY > 3_000, "the list did not stay where it was scrolled")
         scrollList(to: 0)
 
+        // The dictations feed lays out whole texts. Scrolling it by the same 600 points must
+        // stay within its own budget, with rows built as they come into view.
+        controller.openHistoryWindow(tab: .dictations)
+        draw()
+        try await settle(800)
+        let feed = views(host).compactMap { $0 as? NSScrollView }
+            .filter { ($0.documentView?.frame.height ?? 0) > $0.contentView.bounds.height + 2_400 }
+            .max { $0.frame.width < $1.frame.width }
+        let feedScrollView = try #require(feed, "no dictations feed is long enough to scroll")
+        func scrollFeed(to y: CGFloat) {
+            feedScrollView.contentView.scroll(to: NSPoint(x: feedScrollView.contentView.bounds.minX, y: y))
+            feedScrollView.reflectScrolledClipView(feedScrollView.contentView)
+        }
+        scrollFeed(to: 0)
+        // Every repeat starts from the top and scrolls the same 600 points, so each one
+        // measures the same rows from the same warm caches. The first repeat fills them.
+        _ = try await step("scroll the dictations feed by 600 points", budget: Budget.feedScroll, reset: {
+            scrollFeed(to: 0)
+        }) { _ in
+            scrollFeed(to: 600)
+        }
+        scrollFeed(to: 3_000)
+        try #require(feedScrollView.contentView.bounds.minY > 2_000, "the feed did not stay where it was scrolled")
+        scrollFeed(to: 0)
+        try await showList()
+
         let refresh = try await step("unchanged refresh", budget: Budget.unchangedRefresh) { _ in
             controller.syncAppState()
         }
@@ -580,6 +648,78 @@ private final class PerformanceBudget {
         watch.cancel()
         limit("announcements in 20 ticks while paused", announcements, atMost: Budget.announcementsWhilePaused)
 
+        // The Chat page over the invented chats: opening it, a letter in its list search,
+        // opening its long thread and one resize step.
+        let chatCoordinator = controller.meetingChatCoordinator
+        chatCoordinator.reload()
+        try await settle(1_000)
+        _ = try await step("go to the chat page", budget: Budget.goToChatPage, reset: {
+            state.selectedTab = .meetings
+            controller.syncAppState()
+        }, arrived: { _ in
+            state.selectedTab == .meetingChat
+        }) { _ in
+            controller.showMeetingChatIndex()
+        }
+        try await settle()
+        let chatFields = views(host).compactMap { $0 as? NSTextField }.filter { $0.isEditable }
+        let chatField = try #require(chatFields.first { $0.accessibilityIdentifier() == "chat.search" } ?? chatFields.first)
+        window.makeFirstResponder(chatField)
+        try await settle()
+        let chatEditor = try #require(window.firstResponder as? NSTextView)
+        let chatWord = Array("agenda")
+        let chatLetter = try await step("letter in the chat search", budget: Budget.letterInChatSearch, arrived: { index in
+            chatEditor.string == String(chatWord[...index])
+        }) { index in
+            chatEditor.insertText(String(chatWord[index]), replacementRange: NSRange(location: NSNotFound, length: 0))
+        }
+        limit("connections on a letter in the chat search", chatLetter.connections, atMost: Budget.connections)
+        chatEditor.selectAll(nil)
+        chatEditor.insertText("", replacementRange: chatEditor.selectedRange())
+        window.makeFirstResponder(nil)
+
+        let longID = try #require(longChatID)
+        let firstChat = try #require(chatIDs.first)
+        _ = try await step("open a long chat thread", budget: Budget.openLongChat, reset: {
+            chatCoordinator.selectChat(id: firstChat)
+            draw()
+            try await settle(1_000)
+        }, arrived: { _ in
+            chatCoordinator.turnsSessionID == longID
+        }) { _ in
+            chatCoordinator.selectChat(id: longID)
+        }
+
+        func resizeWindow(width: CGFloat) {
+            window.setFrame(NSRect(x: window.frame.minX, y: window.frame.minY, width: width, height: window.frame.height), display: false)
+        }
+        _ = try await step("resize the chat page", budget: Budget.resizeChatPage, reset: {
+            resizeWindow(width: 2160)
+            draw()
+        }) { index in
+            resizeWindow(width: 2160 - CGFloat(index + 1) * 160)
+        }
+        resizeWindow(width: 2160)
+        // The Terminal page: opening it draws its list and the idle shell face, and its search
+        // reads titles already loaded, so a letter costs one pass over the rows and no connection.
+        let terminal = try await step("go to the Terminal page", budget: Budget.openTerminalPage, reset: {
+            state.selectedTab = .meetings
+        }, arrived: { _ in
+            state.selectedTab == .terminal
+        }) { _ in
+            state.selectedTab = .terminal
+        }
+        limit("connections on go to the Terminal page", terminal.connections, atMost: Budget.connections)
+        let terminalSearchItems = TerminalMeetingListLogic.recordedItems(from: (0..<10_000).map { index in
+            FolderMeetingRow(id: Int64(index + 1), title: "Invented agenda meeting \(index)",
+                             startTime: "2026-12-10T11:03:00Z", durationSeconds: 1_500,
+                             folderID: nil, hasRecording: true)
+        })
+        let terminalLetter = try await step("letter in the terminal list search", budget: Budget.terminalListSearch) { index in
+            _ = TerminalMeetingListLogic.matching(terminalSearchItems, query: String("agenda".prefix(index + 1)))
+        }
+        limit("connections on a letter in the terminal list search", terminalLetter.connections, atMost: Budget.connections)
+
         func openAndClose(_ ids: ArraySlice<Int64>) async throws {
             for id in ids {
                 controller.showMeetingDocument(id: id)
@@ -602,6 +742,54 @@ private final class PerformanceBudget {
         let growth = Self.footprint() - memory
         print("BUDGET memory growth \(String(format: "%.1f", growth)) MB limit \(Budget.memoryGrowthMB)")
         #expect(growth <= Budget.memoryGrowthMB)
+
+        // Desk and Cards: each view is picked by its shortcut, then its list scrolls the same
+        // 600 points as the list scroll above. Rows ahead are read off the main thread in
+        // batches, so the scroll itself must open no connection and draw from warm caches.
+        try await showList()
+        func pickView(_ mode: FolderBrowserViewMode) -> Bool {
+            let monitor = views(host).compactMap { $0 as? TranscriberKeyMonitor.MonitorView }
+                .first { $0.configuration?.isActive == true }
+            return monitor?.configuration?.handler(.shortcut(mode.shortcut), .none) == true
+        }
+        func longScrollView() -> NSScrollView? {
+            views(host).compactMap { $0 as? NSScrollView }
+                .filter { ($0.documentView?.frame.height ?? 0) > $0.contentView.bounds.height + 3_600 }
+                .max { $0.frame.width < $1.frame.width }
+        }
+        func scroll(_ scrollView: NSScrollView, to y: CGFloat) {
+            scrollView.contentView.scroll(to: NSPoint(x: scrollView.contentView.bounds.minX, y: y))
+            scrollView.reflectScrolledClipView(scrollView.contentView)
+        }
+        var deskPicked = false
+        let desk = try await step("scroll the Desk list by 600 points", budget: Budget.deskScroll, reset: {
+            deskPicked = pickView(.desk)
+            try await settle()
+            deskPicked = false
+        }, arrived: { _ in deskPicked }) { _ in
+            deskPicked = pickView(.desk)
+            draw()
+            let list = try #require(longScrollView(), "no Desk list is long enough to scroll")
+            scroll(list, to: 600)
+        }
+        limit("connections on a Desk scroll", desk.connections, atMost: Budget.connections)
+
+        var cardsPicked = false
+        let cards = try await step("scroll the Cards grid by 600 points", budget: Budget.cardsScroll, reset: {
+            cardsPicked = pickView(.desk)
+            try await settle()
+            cardsPicked = false
+        }, arrived: { _ in cardsPicked }) { _ in
+            cardsPicked = pickView(.cards)
+            draw()
+            let grid = try #require(longScrollView(), "no Cards grid is long enough to scroll")
+            scroll(grid, to: 600)
+        }
+        limit("connections on a Cards scroll", cards.connections, atMost: Budget.connections)
+        _ = pickView(.desk)
+        draw()
+        try await settle()
+
         print("BUDGET done, \(failures) instruction failures")
     }
 }

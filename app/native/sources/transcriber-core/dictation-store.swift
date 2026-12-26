@@ -23,6 +23,9 @@ public enum DictationStoreError: Error, LocalizedError, Equatable {
     case personRenameTaken
     /// A hand-set email address that is not shaped like one, or for a person who no longer exists.
     case invalidPersonEmail
+    /// A typed person detail that fails its check, with the reason to show under its field. The
+    /// reason names the rule only, never the value that was typed.
+    case invalidPersonDetail(String)
     /// The stored transcript no longer matches the text a repair read.
     case staleTranscript(id: Int64)
     /// The stored AI notes no longer match the notes an edit began from.
@@ -31,6 +34,10 @@ public enum DictationStoreError: Error, LocalizedError, Equatable {
     case unchangedTranscript(id: Int64)
     /// The meeting records or is being processed, and its stop writes the transcript.
     case meetingInProgress(id: Int64)
+    /// The dictation text changed after the caller read it, so a replacement would overwrite newer words.
+    case staleDictationText(id: Int64)
+    /// The dictation has no stored original text to restore.
+    case missingOriginalText(id: Int64)
 
     public var errorDescription: String? {
         switch self {
@@ -54,6 +61,8 @@ public enum DictationStoreError: Error, LocalizedError, Equatable {
             return "Someone else already has that name. Choose another name."
         case .invalidPersonEmail:
             return MeetingPersonEmail.formatMessage
+        case .invalidPersonDetail(let message):
+            return message
         case .staleTranscript(let id):
             return "Meeting \(id) changed after its transcript was read."
         case .staleNotes(let id):
@@ -62,6 +71,10 @@ public enum DictationStoreError: Error, LocalizedError, Equatable {
             return "Meeting \(id) already has that transcript."
         case .meetingInProgress(let id):
             return "Meeting \(id) is still recording or being processed. Try again when it is finished."
+        case .staleDictationText(let id):
+            return "Dictation \(id) changed after its text was read."
+        case .missingOriginalText(let id):
+            return "Dictation \(id) has no original text to restore."
         case .staleParticipantSuggestion:
             return "The meeting changed. Find participants again to review current evidence."
         }
@@ -92,12 +105,15 @@ public final class DictationStore {
         set { wordObserverLock.withLock { wordObserver = newValue } }
     }
 
-    private let databaseURL: URL
+    let databaseURL: URL
     private let readOnly: Bool
+    /// A test library names the folder its pre-details backup goes to. Nil derives it from the
+    /// database folder, beside the real library's own folder.
+    public var personDetailsBackupRootOverride: URL?
     private static let dictationColumns = """
     d.id, d.timestamp, d.duration_seconds, d.raw_text, d.app_context, d.word_count, d.source,
     d.target_app_name, d.target_app_bundle_id,
-    t.id, t.final_status, t.final_message, t.trace_json, t.created_at
+    t.id, t.final_status, t.final_message, t.trace_json, t.created_at, d.original_text
     """
     private static let meetingColumns = """
     id, title, start_time, duration_seconds, raw_transcript, formatted_notes, word_count, folder_id, calendar_event_id, mic_audio_path, system_audio_path, saved_recording_path, meeting_status, manual_notes, selected_template_id, selected_template_name, selected_template_kind, selected_template_prompt, selected_template_skeleton, source, follow_up_to_id, follow_up_to_record_name, calendar_occurrence_key, calendar_source, calendar_id, calendar_series_id, calendar_occurrence_start, visual_context, capture_mode, capture_mode_segments, transcription_model, meeting_pauses
@@ -136,6 +152,7 @@ public final class DictationStore {
             source TEXT NOT NULL DEFAULT 'dictation',
             target_app_name TEXT,
             target_app_bundle_id TEXT,
+            original_text TEXT,
             started_at TEXT,
             ended_at TEXT,
             updated_at REAL NOT NULL DEFAULT 0,
@@ -288,6 +305,16 @@ public final class DictationStore {
             session_count INTEGER NOT NULL,
             PRIMARY KEY(meeting_id, path)
         );
+
+        -- One row per recording file the audio clean up removed. The stored path stays on the
+        -- meeting, so a resumed meeting still knows which text came from which session.
+        CREATE TABLE IF NOT EXISTS meeting_audio_removals (
+            meeting_id INTEGER NOT NULL REFERENCES meetings(id) ON DELETE CASCADE,
+            path TEXT NOT NULL,
+            removed_at TEXT NOT NULL,
+            size_bytes INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY(meeting_id, path)
+        );
         """
         try exec(createSQL, db: db)
 
@@ -351,6 +378,7 @@ public final class DictationStore {
             "ALTER TABLE dictations ADD COLUMN transcription_endpoint TEXT",
             "ALTER TABLE dictations ADD COLUMN target_app_name TEXT",
             "ALTER TABLE dictations ADD COLUMN target_app_bundle_id TEXT",
+            "ALTER TABLE dictations ADD COLUMN original_text TEXT",
             "ALTER TABLE meetings ADD COLUMN updated_at REAL NOT NULL DEFAULT 0",
             "ALTER TABLE meetings ADD COLUMN deleted_at REAL",
             "ALTER TABLE meetings ADD COLUMN cloud_record_name TEXT",
@@ -373,7 +401,9 @@ public final class DictationStore {
             "ALTER TABLE meetings ADD COLUMN transcription_model TEXT",
             "ALTER TABLE meeting_resume_snapshots ADD COLUMN saved_recording_path TEXT",
             "ALTER TABLE meetings ADD COLUMN meeting_pauses TEXT",
-            "ALTER TABLE meeting_resume_snapshots ADD COLUMN meeting_pauses TEXT"
+            "ALTER TABLE meeting_resume_snapshots ADD COLUMN meeting_pauses TEXT",
+            "ALTER TABLE meetings ADD COLUMN keep_audio INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE meetings ADD COLUMN audio_gap_state TEXT"
         ] {
             guard sqlite3_exec(db, sql, nil, nil, nil) != SQLITE_OK else { continue }
             // ADD COLUMN has no IF NOT EXISTS, so a duplicate column is the
@@ -434,6 +464,9 @@ public final class DictationStore {
                 try MeetingChatSQL.execute("INSERT INTO local_migrations VALUES('meeting_people_v1',strftime('%s','now'))", db: db)
             }
         }
+        // Typed person details come after the people and their search index stand, and a copy
+        // of the database is made first when people already stand in it.
+        try migratePersonDetails(db: db)
         try installMeetingPeopleSearch(db: db)
         // Migrate local development databases created by the superseded PR. Once only: every later
         // launch and command would turn a person added by hand back into a calendar row, and an
@@ -520,6 +553,7 @@ public final class DictationStore {
         try migrateWordsBeforeCodeSwitchCache(db: db)
         try migrateCotypist(db: db)
         try migrateQuillHistory(db: db)
+        try migrateDictionaryCorrections(db: db)
         try backfillQuillStatisticsIfNeeded(db: db)
         try repairLegacyMacOriginSources(db: db)
         try renameLegacyGranolaImportFolder(db: db)
@@ -1086,7 +1120,8 @@ public final class DictationStore {
         durationSeconds: Double,
         startedAt: Date,
         endedAt: Date,
-        transcriptionModel: DictationModelIdentity? = nil
+        transcriptionModel: DictationModelIdentity? = nil,
+        onInserted: (Int64) -> Void = { _ in }
     ) throws -> String {
         try ContentPrivacy.shared.beginWrite()
         defer { ContentPrivacy.shared.endWrite() }
@@ -1136,6 +1171,7 @@ public final class DictationStore {
             sqlite3_bind_int64(link, 2, id)
             guard sqlite3_step(link) == SQLITE_DONE else { throw lastError(db) }
             try exec("COMMIT", db: db)
+            onInserted(id)
             return text
         } catch {
             sqlite3_exec(db, "ROLLBACK", nil, nil, nil)
@@ -1795,7 +1831,8 @@ public final class DictationStore {
         }
 
         let sql = """
-            SELECT id, title, start_time, duration_seconds, folder_id FROM meetings
+            SELECT id, title, start_time, duration_seconds, folder_id,
+                   mic_audio_path, system_audio_path, saved_recording_path FROM meetings
             WHERE deleted_at IS NULL\(originCondition)
             ORDER BY julianday(start_time) DESC, id DESC
             """
@@ -1804,6 +1841,14 @@ public final class DictationStore {
             throw lastError(db)
         }
         defer { sqlite3_finalize(statement) }
+        var removedSavedPaths: Set<String> = []
+        var removalStatement: OpaquePointer?
+        if sqlite3_prepare_v2(db, "SELECT path FROM meeting_audio_removals", -1, &removalStatement, nil) == SQLITE_OK {
+            defer { sqlite3_finalize(removalStatement) }
+            while sqlite3_step(removalStatement) == SQLITE_ROW {
+                removedSavedPaths.insert(stringColumn(removalStatement, index: 0))
+            }
+        }
         var rows: [FolderMeetingRow] = []
         while sqlite3_step(statement) == SQLITE_ROW {
             rows.append(FolderMeetingRow(
@@ -1811,10 +1856,48 @@ public final class DictationStore {
                 title: stringColumn(statement, index: 1),
                 startTime: stringColumn(statement, index: 2),
                 durationSeconds: sqlite3_column_double(statement, 3),
-                folderID: sqlite3_column_type(statement, 4) == SQLITE_NULL ? nil : sqlite3_column_int64(statement, 4)
+                folderID: sqlite3_column_type(statement, 4) == SQLITE_NULL ? nil : sqlite3_column_int64(statement, 4),
+                hasRecording: [5, 6, 7].contains { index in
+                    guard sqlite3_column_type(statement, Int32(index)) != SQLITE_NULL,
+                          !stringColumn(statement, index: Int32(index)).isEmpty else { return false }
+                    // A saved recording the clean up removed no longer counts as held audio.
+                    return index != 7 || !removedSavedPaths.contains(stringColumn(statement, index: Int32(index)))
+                }
             ))
         }
         return rows
+    }
+
+    /// The live meetings among `ids`, in one query and in the order asked. A meeting that was
+    /// deleted is left out.
+    public func recentMeetingRows(ids: [Int64]) throws -> [RecentMeetingRow] {
+        guard !ids.isEmpty else { return [] }
+        let db = try openForReading()
+        defer { closeAfterReading(db) }
+
+        let sql = """
+            SELECT meetings.id, meetings.title, meetings.start_time, meetings.duration_seconds, meeting_folders.name
+            FROM meetings LEFT JOIN meeting_folders ON meeting_folders.id = meetings.folder_id
+            WHERE meetings.deleted_at IS NULL AND meetings.id IN (\(ids.map { _ in "?" }.joined(separator: ",")))
+            """
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+            throw lastError(db)
+        }
+        defer { sqlite3_finalize(statement) }
+        for (index, id) in ids.enumerated() { sqlite3_bind_int64(statement, Int32(index + 1), id) }
+        var rows: [Int64: RecentMeetingRow] = [:]
+        while sqlite3_step(statement) == SQLITE_ROW {
+            let id = sqlite3_column_int64(statement, 0)
+            rows[id] = RecentMeetingRow(
+                id: id,
+                title: stringColumn(statement, index: 1),
+                startTime: stringColumn(statement, index: 2),
+                durationSeconds: sqlite3_column_double(statement, 3),
+                folderName: sqlite3_column_type(statement, 4) == SQLITE_NULL ? nil : stringColumn(statement, index: 4)
+            )
+        }
+        return ids.compactMap { rows[$0] }
     }
 
     /// The display names of every participant on a live meeting, grouped by meeting id, in the
@@ -2145,6 +2228,31 @@ public final class DictationStore {
             SQLiteText.bind(id, at: Int32(offset + 1), in: statement)
         }
 
+        var rows: [MeetingRecord] = []
+        while sqlite3_step(statement) == SQLITE_ROW {
+            rows.append(makeMeetingRecord(statement))
+        }
+        return rows
+    }
+
+    /// The meetings that start inside one range, in start order. A meeting across midnight belongs
+    /// to the day it starts, so the range reads the start only.
+    public func meetings(startingFrom start: Date, to end: Date) throws -> [MeetingRecord] {
+        guard end > start else { return [] }
+        let db = try openForReading()
+        defer { closeAfterReading(db) }
+        let sql = """
+        SELECT \(Self.meetingColumns) FROM meetings
+        WHERE deleted_at IS NULL AND julianday(start_time) >= julianday(?) AND julianday(start_time) < julianday(?)
+        ORDER BY julianday(start_time) ASC, id ASC
+        """
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+            throw lastError(db)
+        }
+        defer { sqlite3_finalize(statement) }
+        SQLiteText.bind(formatISODate(start), at: 1, in: statement)
+        SQLiteText.bind(formatISODate(end), at: 2, in: statement)
         var rows: [MeetingRecord] = []
         while sqlite3_step(statement) == SQLITE_ROW {
             rows.append(makeMeetingRecord(statement))
@@ -2543,6 +2651,10 @@ public final class DictationStore {
             try MeetingChatSQL.execute("UPDATE meeting_person_identifiers SET person_id=? WHERE person_id=?", [.text(targetID),.text(sourceID)], db: db)
             try MeetingChatSQL.execute("INSERT OR IGNORE INTO meeting_person_emails SELECT ?,email,source_identifier FROM meeting_person_emails WHERE person_id=?", [.text(targetID),.text(sourceID)], db: db)
             try MeetingChatSQL.execute("DELETE FROM meeting_person_emails WHERE person_id=?", [.text(sourceID)], db: db)
+            // Typed details fill the kept person's empty fields and stay on the other person.
+            if try personDetailsTablesExist(db: db) {
+                try mergePersonDetails(targetID: targetID, sourceID: sourceID, mergeID: id, db: db)
+            }
         }
         // Observers read the merged rows after commit, never mid-transaction.
         SpeakerNameChanges.post()
@@ -2589,6 +2701,9 @@ public final class DictationStore {
                   AND e.email=meeting_person_emails.email COLLATE NOCASE AND e.source_identifier=meeting_person_emails.source_identifier)
               """, [.text(target),.text(id),.text(id)], db: db)
             try restoreSpeakerRows(mergeID: id, db: db)
+            if try personDetailsTablesExist(db: db) {
+                try undoPersonDetailsMerge(mergeID: id, targetID: target, db: db)
+            }
             try MeetingChatSQL.execute("UPDATE meeting_people_merges SET undone=1 WHERE id=?", [.text(id)], db: db)
         }
         // Observers read the restored rows after commit, never mid-transaction.
@@ -2722,6 +2837,8 @@ public final class DictationStore {
         case unplacedName
         /// A people merge, undone or not, or a row its undo keeps.
         case peopleMerge
+        /// Typed details a person keeps about this person, in the details tables.
+        case details
     }
 
     /// One kind of use of a person: how many rows, and the meetings of those rows when the kind has one.
@@ -2788,6 +2905,14 @@ public final class DictationStore {
     /// Without it no row is left out: the exemption is spelled with `IS NULL` because `meeting_id=NULL` is never
     /// true, so a NOT around it would hide every typed-name row of every meeting.
     func personUses(personID: String, exemptingMeeting meetingID: Int64?, db: OpaquePointer?) throws -> [PersonUse] {
+        // Typed details count as a use only once their tables stand; before that no detail can
+        // stand in them, so the clause is left out rather than fail on a missing table.
+        let detailsClause = try personDetailsTablesExist(db: db)
+            ? """
+            UNION ALL SELECT 'details', NULL FROM meeting_person_details WHERE person_id=?1 AND (\(Self.detailColumnsPresentSQL))
+            UNION ALL SELECT 'details', NULL FROM meeting_person_custom_fields WHERE person_id=?1
+            """
+            : ""
         let rows = try MeetingChatSQL.rows(
             """
             SELECT CASE WHEN source='calendar' THEN 'calendarAttendee' ELSE 'meetingPeople' END, meeting_id FROM meeting_participants WHERE person_id=?1 AND (source='calendar' OR ?2 IS NULL OR meeting_id<>?2)
@@ -2800,6 +2925,7 @@ public final class DictationStore {
             UNION ALL SELECT 'peopleMerge', NULL FROM meeting_people_merges WHERE target_id=?1 OR source_id=?1
             UNION ALL SELECT 'peopleMerge', NULL FROM meeting_people_merge_speaker_rows WHERE original_person_id=?1
             UNION ALL SELECT 'peopleMerge', meeting_id FROM meeting_people_merge_dropped_names WHERE original_person_id=?1
+            \(detailsClause)
             """,
             [MeetingChatSQL.Value.text(personID), meetingID.map(MeetingChatSQL.Value.integer) ?? MeetingChatSQL.Value.null],
             db: db
@@ -2844,6 +2970,10 @@ public final class DictationStore {
             }
         }
         try MeetingChatSQL.execute("DELETE FROM meeting_person_identifiers WHERE person_id=?", [.text(personID)], db: db)
+        if try personDetailsTablesExist(db: db) {
+            try MeetingChatSQL.execute("DELETE FROM meeting_person_custom_fields WHERE person_id=?", [.text(personID)], db: db)
+            try MeetingChatSQL.execute("DELETE FROM meeting_person_details WHERE person_id=?", [.text(personID)], db: db)
+        }
         try MeetingChatSQL.execute("DELETE FROM meeting_people WHERE id=?", [.text(personID)], db: db)
         return true
     }
@@ -3798,6 +3928,7 @@ public final class DictationStore {
             try afterLifetimeRead()
             let selected = try cachedInsightsTotals(db: db, sinceDay: startDay)
             let cachedDays = try cachedDailyActivity(db: db, sinceDay: startDay, calendar: calendar)
+            let meetingDays = try cachedMeetingSeconds(db: db, sinceDay: startDay)
             let today = calendar.startOfDay(for: now)
             let firstDay = startDate.map { calendar.startOfDay(for: $0) }
                 ?? cachedDays.keys.min()
@@ -3806,7 +3937,8 @@ public final class DictationStore {
             var cursor = min(firstDay, today)
             while cursor <= today {
                 let value = cachedDays[cursor, default: (0, 0, 0, 0)]
-                activity.append(InsightsDailyActivity(date: cursor, words: value.words, meetings: value.meetings, meetingWords: value.meetingWords, averageWPM: value.averageWPM))
+                activity.append(InsightsDailyActivity(date: cursor, words: value.words, meetings: value.meetings, meetingWords: value.meetingWords, averageWPM: value.averageWPM,
+                                                      meetingSeconds: meetingDays[cacheDay(cursor, calendar: calendar)] ?? 0))
                 guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
                 cursor = next
             }
@@ -3833,7 +3965,8 @@ public final class DictationStore {
                 appUsage: try insightsUsage(db: db, sinceDay: startDay, byModel: false),
                 meetingTypeUsage: try insightsMeetingTypeUsage(db: db, sinceDay: startDay),
                 firstDictation: try insightsFirstDictation(db: db, calendar: calendar),
-                cotypist: try insightsCotypist(db: db, since: startDate, now: now)
+                cotypist: try insightsCotypist(db: db, since: startDate, now: now),
+                earlierMeetingSeconds: try earlierMeetingSeconds(db: db, range: range, now: now, calendar: calendar)
             )
             try exec("COMMIT", db: db)
             return snapshot
@@ -4372,6 +4505,29 @@ public final class DictationStore {
         return result
     }
 
+    private func cachedMeetingSeconds(db: OpaquePointer?, sinceDay: String?) throws -> [String: Double] {
+        let rows = try MeetingChatSQL.rows("""
+            SELECT activity_day, SUM(duration_seconds) FROM insights_record_cache
+            WHERE kind = 'meeting' AND meetings > 0 AND activity_day >= ?
+            GROUP BY activity_day
+            """, [.text(sinceDay ?? "")], db: db) { (MeetingChatSQL.text($0, 0), sqlite3_column_double($0, 1)) }
+        return Dictionary(rows, uniquingKeysWith: +)
+    }
+
+    /// The recorded seconds of the period that ends where this one begins, as long as this one.
+    private func earlierMeetingSeconds(db: OpaquePointer?, range: InsightsRange, now: Date,
+                                       calendar: Calendar) throws -> Double? {
+        guard let bounds = range.earlierPeriod(now: now, calendar: calendar) else { return nil }
+        let rows = try MeetingChatSQL.rows("""
+            SELECT COUNT(*), COALESCE(SUM(duration_seconds), 0) FROM insights_record_cache
+            WHERE kind = 'meeting' AND meetings > 0 AND activity_day >= ? AND activity_day < ?
+            """, [.text(cacheDay(bounds.start, calendar: calendar)), .text(cacheDay(bounds.end, calendar: calendar))], db: db) {
+            (count: sqlite3_column_int64($0, 0), seconds: sqlite3_column_double($0, 1))
+        }
+        guard let row = rows.first, row.count > 0 else { return nil }
+        return row.seconds
+    }
+
     /// Reads attribution in the same SQLite snapshot as the cached totals. Old and
     /// remotely synced records remain explicitly unattributed; never infer a model.
     private func insightsUsage(db: OpaquePointer?, sinceDay: String?, byModel: Bool) throws -> [InsightsUsage] {
@@ -4515,6 +4671,204 @@ public final class DictationStore {
         return words
     }
 
+    /// The dictations and words of each local day under the history filters and an optional
+    /// search text, counting every stored dictation of the day and not only a loaded page.
+    public func dictationDayFigures(
+        fromDate: String? = nil,
+        toDate: String? = nil,
+        origin: RecordOriginFilter = .all,
+        targetApplication: DictationTargetApplication? = nil,
+        searchText: String = ""
+    ) throws -> [DictationDayFigure] {
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        let filter = historyFilterConditions(
+            alias: nil,
+            dateColumn: "timestamp",
+            fromDate: fromDate,
+            toDate: toDate,
+            origin: origin,
+            targetApplication: targetApplication
+        )
+        var conditions = filter.conditions
+        var boundValues = filter.boundValues
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !query.isEmpty {
+            let pattern = Self.escapeLikePattern(query)
+            conditions.append("(raw_text LIKE ? ESCAPE '\\' OR app_context LIKE ? ESCAPE '\\')")
+            boundValues.append(pattern)
+            boundValues.append(pattern)
+        }
+        let sql = """
+        SELECT date(timestamp, 'localtime') AS day, COUNT(*), COALESCE(SUM(word_count), 0)
+        FROM dictations
+        WHERE \(conditions.joined(separator: " AND "))
+        GROUP BY day
+        ORDER BY day DESC
+        """
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+            throw lastError(db)
+        }
+        defer { sqlite3_finalize(statement) }
+        for (index, value) in boundValues.enumerated() {
+            SQLiteText.bind(value, at: Int32(index + 1), in: statement)
+        }
+        var figures: [DictationDayFigure] = []
+        while sqlite3_step(statement) == SQLITE_ROW {
+            figures.append(DictationDayFigure(
+                day: stringColumn(statement, index: 0),
+                count: Int(sqlite3_column_int(statement, 1)),
+                words: Int(sqlite3_column_int(statement, 2))
+            ))
+        }
+        return figures
+    }
+
+    /// Every dictation that is not deleted, so kept sound can be matched against the living rows.
+    public func liveDictationIDs() throws -> Set<Int64> {
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "SELECT id FROM dictations WHERE deleted_at IS NULL", -1, &statement, nil) == SQLITE_OK else {
+            throw lastError(db)
+        }
+        defer { sqlite3_finalize(statement) }
+        var ids: Set<Int64> = []
+        var result = sqlite3_step(statement)
+        while result == SQLITE_ROW {
+            ids.insert(sqlite3_column_int64(statement, 0))
+            result = sqlite3_step(statement)
+        }
+        // A read that stops short of the last row is a partial read, and the caller must
+        // hear it as a failure so it deletes nothing on the strength of half the living ids.
+        guard result == SQLITE_DONE else { throw lastError(db) }
+        return ids
+    }
+
+    /// The history row a recovered recording saved its text into, or nil when it saved none.
+    public func dictationID(forRecoveryID recoveryID: UUID) throws -> Int64? {
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        var master: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'dictation_recovery_history'", -1, &master, nil) == SQLITE_OK else {
+            throw lastError(db)
+        }
+        defer { sqlite3_finalize(master) }
+        guard sqlite3_step(master) == SQLITE_ROW else { return nil }
+        var statement: OpaquePointer?
+        let sql = """
+        SELECT r.dictation_id FROM dictation_recovery_history r
+        JOIN dictations d ON d.id = r.dictation_id
+        WHERE r.recovery_id = ? AND d.deleted_at IS NULL
+        """
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+            throw lastError(db)
+        }
+        defer { sqlite3_finalize(statement) }
+        SQLiteText.bind(recoveryID.uuidString, at: 1, in: statement)
+        let status = sqlite3_step(statement)
+        if status == SQLITE_DONE { return nil }
+        guard status == SQLITE_ROW else { throw lastError(db) }
+        return sqlite3_column_int64(statement, 0)
+    }
+
+    /// Replaces a dictation text with an accepted improvement and keeps the spoken text behind
+    /// it. The first original is never overwritten, and the stored word count stays the count of
+    /// what was spoken. Fails without writing when the text changed since it was read.
+    public func replaceDictationText(id: Int64, newText: String, expectedText: String) throws {
+        try ContentPrivacy.shared.beginWrite()
+        defer { ContentPrivacy.shared.endWrite() }
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        try exec("BEGIN IMMEDIATE", db: db)
+        do {
+            var read: OpaquePointer?
+            guard sqlite3_prepare_v2(db, "SELECT raw_text, original_text FROM dictations WHERE id = ? AND deleted_at IS NULL", -1, &read, nil) == SQLITE_OK else {
+                throw lastError(db)
+            }
+            defer { sqlite3_finalize(read) }
+            sqlite3_bind_int64(read, 1, id)
+            let status = sqlite3_step(read)
+            guard status == SQLITE_ROW else {
+                if status == SQLITE_DONE { throw DictationStoreError.dictationNotFound(id: id) }
+                throw lastError(db)
+            }
+            let current = stringColumn(read, index: 0)
+            let storedOriginal = optionalStringColumn(read, index: 1)
+            while sqlite3_step(read) == SQLITE_ROW {}
+            guard current == expectedText else {
+                throw DictationStoreError.staleDictationText(id: id)
+            }
+            var update: OpaquePointer?
+            guard sqlite3_prepare_v2(db, """
+            UPDATE dictations
+            SET raw_text = ?, original_text = ?, updated_at = ?, sync_dirty = 1
+            WHERE id = ? AND deleted_at IS NULL
+            """, -1, &update, nil) == SQLITE_OK else {
+                throw lastError(db)
+            }
+            defer { sqlite3_finalize(update) }
+            SQLiteText.bind(newText, at: 1, in: update)
+            bindOptionalText(storedOriginal ?? current, at: 2, statement: update)
+            sqlite3_bind_double(update, 3, Date().timeIntervalSince1970)
+            sqlite3_bind_int64(update, 4, id)
+            guard try GlobalSearchIndex.stepSourceWrite(update) == SQLITE_DONE else {
+                throw lastError(db)
+            }
+            try exec("COMMIT", db: db)
+        } catch {
+            sqlite3_exec(db, "ROLLBACK", nil, nil, nil)
+            throw error
+        }
+    }
+
+    /// Puts the spoken text back in place of an accepted improvement and drops the stored original.
+    public func undoDictationReplacement(id: Int64) throws {
+        try ContentPrivacy.shared.beginWrite()
+        defer { ContentPrivacy.shared.endWrite() }
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        try exec("BEGIN IMMEDIATE", db: db)
+        do {
+            var read: OpaquePointer?
+            guard sqlite3_prepare_v2(db, "SELECT original_text FROM dictations WHERE id = ? AND deleted_at IS NULL", -1, &read, nil) == SQLITE_OK else {
+                throw lastError(db)
+            }
+            defer { sqlite3_finalize(read) }
+            sqlite3_bind_int64(read, 1, id)
+            let status = sqlite3_step(read)
+            guard status == SQLITE_ROW else {
+                if status == SQLITE_DONE { throw DictationStoreError.dictationNotFound(id: id) }
+                throw lastError(db)
+            }
+            let original = optionalStringColumn(read, index: 0)
+            while sqlite3_step(read) == SQLITE_ROW {}
+            guard let original else {
+                throw DictationStoreError.missingOriginalText(id: id)
+            }
+            var update: OpaquePointer?
+            guard sqlite3_prepare_v2(db, """
+            UPDATE dictations
+            SET raw_text = ?, original_text = NULL, updated_at = ?, sync_dirty = 1
+            WHERE id = ? AND deleted_at IS NULL
+            """, -1, &update, nil) == SQLITE_OK else {
+                throw lastError(db)
+            }
+            defer { sqlite3_finalize(update) }
+            SQLiteText.bind(original, at: 1, in: update)
+            sqlite3_bind_double(update, 2, Date().timeIntervalSince1970)
+            sqlite3_bind_int64(update, 3, id)
+            guard try GlobalSearchIndex.stepSourceWrite(update) == SQLITE_DONE else {
+                throw lastError(db)
+            }
+            try exec("COMMIT", db: db)
+        } catch {
+            sqlite3_exec(db, "ROLLBACK", nil, nil, nil)
+            throw error
+        }
+    }
+
     public func deleteDictation(id: Int64) throws {
         let db = try openDatabase()
         defer { sqlite3_close(db) }
@@ -4522,6 +4876,7 @@ public final class DictationStore {
         let sql = """
         UPDATE dictations
         SET raw_text = '',
+            original_text = NULL,
             app_context = '',
             word_count = 0,
             duration_seconds = 0,
@@ -4628,6 +4983,7 @@ public final class DictationStore {
             """
             UPDATE dictations
             SET raw_text = '',
+                original_text = NULL,
                 app_context = '',
                 word_count = 0,
                 duration_seconds = 0,
@@ -4749,6 +5105,11 @@ public final class DictationStore {
         try exec("DELETE FROM meeting_people_merge_participants", db: db)
         try exec("DELETE FROM meeting_people_merge_emails", db: db)
         try exec("DELETE FROM meeting_people_merge_identifiers", db: db)
+        if try personDetailsTablesExist(db: db) {
+            try exec("DELETE FROM meeting_people_merge_details", db: db)
+            try exec("DELETE FROM meeting_person_custom_fields", db: db)
+            try exec("DELETE FROM meeting_person_details", db: db)
+        }
         try exec("DELETE FROM meeting_people_merges", db: db)
         try clearSpeakerRows(db: db)
         try exec("DELETE FROM meeting_person_emails", db: db)
@@ -5507,6 +5868,158 @@ public final class DictationStore {
             sqlite3_exec(db, "ROLLBACK", nil, nil, nil)
             throw error
         }
+    }
+
+    // MARK: Meeting audio clean up
+
+    /// One meeting as the audio clean up reads it: the facts the guards need and every recording
+    /// path the meeting names, the saved one included. A meeting with no path is left out.
+    public struct MeetingAudioCleanupMeetingSource: Equatable, Sendable {
+        public let id: Int64
+        public let status: MeetingStatus
+        public let hasTranscriptText: Bool
+        public let endedAt: Date?
+        public let keepAudio: Bool
+        public let gapState: MeetingAudioGapState?
+        public let recordingPaths: [String]
+
+        public init(id: Int64, status: MeetingStatus, hasTranscriptText: Bool, endedAt: Date?,
+                    keepAudio: Bool, gapState: MeetingAudioGapState?, recordingPaths: [String]) {
+            self.id = id
+            self.status = status
+            self.hasTranscriptText = hasTranscriptText
+            self.endedAt = endedAt
+            self.keepAudio = keepAudio
+            self.gapState = gapState
+            self.recordingPaths = recordingPaths
+        }
+    }
+
+    /// One recording file the clean up removed, with the date it went and the size it freed.
+    public struct MeetingAudioRemovalRecord: Equatable, Sendable {
+        public let meetingID: Int64
+        public let path: String
+        public let removedAt: Date
+        public let sizeBytes: Int64
+
+        public init(meetingID: Int64, path: String, removedAt: Date, sizeBytes: Int64) {
+            self.meetingID = meetingID
+            self.path = path
+            self.removedAt = removedAt
+            self.sizeBytes = sizeBytes
+        }
+    }
+
+    /// Every meeting that names a recording, for the clean up plan. The end of a meeting is its
+    /// stored end, or its start plus its length when no end was stored.
+    public func meetingAudioCleanupMeetings() throws -> [MeetingAudioCleanupMeetingSource] {
+        let db = try openForReading()
+        defer { closeAfterReading(db) }
+        var sessionPaths: [Int64: [String]] = [:]
+        try withStatement("SELECT meeting_id, path FROM meeting_session_recordings ORDER BY meeting_id, id", db: db, bind: { _ in }) { statement in
+            sessionPaths[sqlite3_column_int64(statement, 0), default: []].append(self.stringColumn(statement, index: 1))
+        }
+        var meetings: [MeetingAudioCleanupMeetingSource] = []
+        try withStatement("""
+            SELECT id, meeting_status, length(trim(coalesce(raw_transcript, ''))) > 0,
+                   end_time, start_time, duration_seconds, keep_audio, audio_gap_state,
+                   saved_recording_path
+            FROM meetings WHERE deleted_at IS NULL ORDER BY id
+            """, db: db, bind: { _ in }) { statement in
+            let id = sqlite3_column_int64(statement, 0)
+            var paths = sessionPaths[id] ?? []
+            if let saved = self.optionalStringColumn(statement, index: 8), !saved.isEmpty, !paths.contains(saved) {
+                paths.append(saved)
+            }
+            guard !paths.isEmpty else { return }
+            let start = self.optionalStringColumn(statement, index: 4).flatMap { self.parseISODate($0) }
+            let duration = sqlite3_column_double(statement, 5)
+            let ended = self.optionalStringColumn(statement, index: 3).flatMap { self.parseISODate($0) }
+                ?? (start != nil && duration > 0 ? start!.addingTimeInterval(duration) : start)
+            meetings.append(MeetingAudioCleanupMeetingSource(
+                id: id,
+                status: MeetingStatus(rawValue: self.stringColumn(statement, index: 1)) ?? .failed,
+                hasTranscriptText: sqlite3_column_int(statement, 2) != 0,
+                endedAt: ended,
+                keepAudio: sqlite3_column_int(statement, 6) != 0,
+                gapState: self.optionalStringColumn(statement, index: 7).flatMap { MeetingAudioGapState(rawValue: $0) },
+                recordingPaths: paths))
+        }
+        return meetings
+    }
+
+    /// The recording paths a resume snapshot still names. A snapshot beside a recording means
+    /// a resume was prepared and its audio is not finished business.
+    public func meetingResumeSnapshotRecordingPaths() throws -> Set<String> {
+        let db = try openForReading()
+        defer { closeAfterReading(db) }
+        var paths: Set<String> = []
+        try withStatement("SELECT saved_recording_path FROM meeting_resume_snapshots WHERE saved_recording_path IS NOT NULL", db: db, bind: { _ in }) { statement in
+            if let path = self.optionalStringColumn(statement, index: 0), !path.isEmpty {
+                paths.insert(path)
+            }
+        }
+        return paths
+    }
+
+    /// Keeps or releases the audio of one meeting. The choice is local to this Mac.
+    public func setMeetingKeepAudio(id: Int64, keep: Bool) throws {
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        try withStatement("UPDATE meetings SET keep_audio = ? WHERE id = ? AND deleted_at IS NULL", db: db, bind: {
+            sqlite3_bind_int($0, 1, keep ? 1 : 0)
+            sqlite3_bind_int64($0, 2, id)
+        })
+    }
+
+    /// The meetings whose owner asked to keep their audio, in one read.
+    public func meetingKeepAudioIDs() throws -> Set<Int64> {
+        let db = try openForReading()
+        defer { closeAfterReading(db) }
+        var ids: Set<Int64> = []
+        try withStatement("SELECT id FROM meetings WHERE keep_audio <> 0 AND deleted_at IS NULL", db: db, bind: { _ in }) { statement in
+            ids.insert(sqlite3_column_int64(statement, 0))
+        }
+        return ids
+    }
+
+    /// Stores whether a meeting's transcript is known to miss a failed part. Nil clears the mark
+    /// back to unchecked, which only a meeting recorded before the mark existed carries.
+    public func setMeetingAudioGapState(id: Int64, state: MeetingAudioGapState?) throws {
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        try withStatement("UPDATE meetings SET audio_gap_state = ? WHERE id = ? AND deleted_at IS NULL", db: db, bind: {
+            self.bindOptionalText(state?.rawValue, at: 1, statement: $0)
+            sqlite3_bind_int64($0, 2, id)
+        })
+    }
+
+    /// Records one removed file for one meeting that named it. A file two meetings share gets
+    /// one record per meeting, so each page can say its audio is gone.
+    public func recordMeetingAudioRemoval(meetingID: Int64, path: String, removedAt: Date, sizeBytes: Int64) throws {
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        try withStatement("INSERT OR IGNORE INTO meeting_audio_removals (meeting_id, path, removed_at, size_bytes) VALUES (?, ?, ?, ?)", db: db, bind: {
+            sqlite3_bind_int64($0, 1, meetingID)
+            self.bindOptionalText(path, at: 2, statement: $0)
+            self.bindOptionalText(ISO8601DateFormatter().string(from: removedAt), at: 3, statement: $0)
+            sqlite3_bind_int64($0, 4, sizeBytes)
+        })
+    }
+
+    /// Every removal record, oldest first.
+    public func meetingAudioRemovals() throws -> [MeetingAudioRemovalRecord] {
+        let db = try openForReading()
+        defer { closeAfterReading(db) }
+        var records: [MeetingAudioRemovalRecord] = []
+        try withStatement("SELECT meeting_id, path, removed_at, size_bytes FROM meeting_audio_removals ORDER BY meeting_id, path", db: db, bind: { _ in }) { statement in
+            records.append(MeetingAudioRemovalRecord(
+                meetingID: sqlite3_column_int64(statement, 0),
+                path: self.stringColumn(statement, index: 1),
+                removedAt: self.optionalStringColumn(statement, index: 2).flatMap { self.parseISODate($0) } ?? Date(),
+                sizeBytes: sqlite3_column_int64(statement, 3)))
+        }
+        return records
     }
 
     private func addSessionRecording(meetingID: Int64, path: String, db: OpaquePointer?) throws {
@@ -8022,7 +8535,8 @@ public final class DictationStore {
             source: stringColumn(statement, index: 6),
             targetAppName: optionalStringColumn(statement, index: 7),
             targetAppBundleID: optionalStringColumn(statement, index: 8),
-            computerUseTrace: trace
+            computerUseTrace: trace,
+            originalText: optionalStringColumn(statement, index: 14)
         )
     }
 
@@ -8641,5 +9155,87 @@ extension DictationStore {
         try exec("COMMIT", db: db)
         committed = true
         return GranolaImportReport(imported: imported, skipped: skipped)
+    }
+}
+
+// MARK: - INSIGHTS RANKING
+extension DictationStore {
+    /// The meetings of the period with who was in them, read from this Mac's library alone. It reads
+    /// the same cached records as the totals, so the ranking and the Meetings figure count the same
+    /// meetings.
+    public func insightsRankingSource(range: InsightsRange, now: Date = Date(),
+                                      calendar: Calendar = .current) throws -> InsightsRankingSource {
+        try withReadDatabase { db in
+            let start = range.startDate(now: now, calendar: calendar).map { cacheDay($0, calendar: calendar) } ?? ""
+            let period = """
+                SELECT record_id FROM insights_record_cache
+                WHERE kind = 'meeting' AND meetings > 0 AND activity_day >= ?1
+                """
+            var people: [Int64: [InsightsRankingPerson]] = [:]
+            for row in try MeetingChatSQL.rows("""
+                SELECT x.meeting_id, p.id, p.display_name
+                FROM (\(Self.personMeetingRows)) x
+                JOIN meeting_people p ON p.id = x.person_id
+                WHERE x.meeting_id IN (\(period))
+                ORDER BY x.meeting_id, p.display_name COLLATE NOCASE, p.id
+                """, [.text(start)], db: db, map: {
+                    (sqlite3_column_int64($0, 0), InsightsRankingPerson(id: MeetingChatSQL.text($0, 1), name: MeetingChatSQL.text($0, 2)))
+                }) {
+                people[row.0, default: []].append(row.1)
+            }
+            var speech: [Int64: [InsightsRankingSpeech]] = [:]
+            // The name a person gave a label wins over what its voice print holds.
+            for row in try MeetingChatSQL.rows("""
+                SELECT v.meeting_id,
+                       COALESCE(a.person_id, CASE WHEN v.confirmed = 1 THEN v.person_id END, ''),
+                       v.speech_seconds
+                FROM meeting_speaker_voiceprints v
+                LEFT JOIN meeting_speaker_assignments a ON a.meeting_id = v.meeting_id AND a.route = v.route
+                    AND a.speaker_label = v.speaker_label AND a.state = 'applied'
+                WHERE v.meeting_id IN (\(period))
+                """, [.text(start)], db: db, map: {
+                    (sqlite3_column_int64($0, 0), MeetingChatSQL.text($0, 1), sqlite3_column_double($0, 2))
+                }) {
+                speech[row.0, default: []].append(InsightsRankingSpeech(personID: row.1.isEmpty ? nil : row.1, seconds: row.2))
+            }
+            let meetings = try MeetingChatSQL.rows("""
+                SELECT m.id, m.title, m.start_time, c.duration_seconds, f.id, f.name,
+                       m.selected_template_id, m.selected_template_name
+                FROM insights_record_cache c
+                JOIN meetings m ON m.id = c.record_id AND m.deleted_at IS NULL
+                LEFT JOIN meeting_folders f ON f.id = m.folder_id
+                WHERE c.kind = 'meeting' AND c.meetings > 0 AND c.activity_day >= ?1
+                ORDER BY julianday(m.start_time) DESC, m.id DESC
+                """, [.text(start)], db: db) { statement in
+                let id = sqlite3_column_int64(statement, 0)
+                let folder: Int64? = sqlite3_column_type(statement, 4) == SQLITE_NULL ? nil : sqlite3_column_int64(statement, 4)
+                let templateID = MeetingChatSQL.text(statement, 6)
+                let templateName = MeetingChatSQL.text(statement, 7).trimmingCharacters(in: .whitespacesAndNewlines)
+                return InsightsRankingMeeting(
+                    id: id, title: MeetingChatSQL.text(statement, 1),
+                    date: self.parseISODate(MeetingChatSQL.text(statement, 2)) ?? Date(timeIntervalSince1970: 0),
+                    seconds: sqlite3_column_double(statement, 3), folderID: folder,
+                    folderName: folder == nil ? nil : MeetingChatSQL.text(statement, 5),
+                    templateID: templateID.isEmpty ? nil : templateID,
+                    templateName: templateName.isEmpty ? nil : templateName,
+                    people: people[id] ?? [], speech: speech[id] ?? [])
+            }
+            let owners = try MeetingChatSQL.rows("""
+                SELECT DISTINCT person_id FROM meeting_speaker_voiceprints
+                WHERE speaker_label = 'You' AND person_id IS NOT NULL
+                """, db: db) { MeetingChatSQL.text($0, 0) }
+            return InsightsRankingSource(meetings: meetings, ownerPersonIDs: Set(owners))
+        }
+    }
+
+    /// The saved notes of the named meetings, for the tasks of one chosen row only.
+    public func insightsMeetingNotes(ids: [Int64]) throws -> [String] {
+        guard !ids.isEmpty else { return [] }
+        return try withReadDatabase { db in
+            try ids.flatMap { id in
+                try MeetingChatSQL.rows("SELECT COALESCE(formatted_notes, '') FROM meetings WHERE id = ? AND deleted_at IS NULL",
+                                        [.integer(id)], db: db) { MeetingChatSQL.text($0, 0) }
+            }
+        }
     }
 }

@@ -63,7 +63,7 @@ struct PeopleTableTests {
         let filtered = PeopleListLogic.sections(people: people, unnamed: [voice], query: "", scope: .everyone)
         let sections = PeopleTable.sections(filtered, sort: PeopleSort(key: .meetings, ascending: false))
         #expect(PeopleListLogic.order(sections) == ["voice:3", "person:b", "person:a", "person:c"])
-        #expect(sections.map(PeopleTable.groupTitle) == ["Needs a name", "Voices"])
+        #expect(sections.map(PeopleTable.groupTitle) == ["Needs a name", "People"])
     }
 
     @Test("A header click sorts by its column and a second click reverses it, numbers and dates from the top")
@@ -111,21 +111,21 @@ struct PeopleTableTests {
         #expect(edit.commit(allowsEmpty: false) == .refuse)
     }
 
-    @Test("Return edits a name or opens an unnamed voice's meeting, Space plays, and the arrows fold a person")
+    @Test("Return opens a person or an unnamed voice's meeting, Space plays, and Escape closes the panel first")
     func keys() {
         func outcome(_ command: TranscriberListCommand, focused: Bool = false, selected: PeopleTable.SelectedRow = .person,
-                     query: Bool = false) -> PeopleTable.Outcome {
-            PeopleTable.outcome(for: command, cellFocused: focused, selected: selected, hasQuery: query, hasRows: true)
+                     query: Bool = false, panel: Bool = false) -> PeopleTable.Outcome {
+            PeopleTable.outcome(for: command, cellFocused: focused, selected: selected, hasQuery: query, hasRows: true,
+                                panelOpen: panel)
         }
-        #expect(outcome(.activate) == .edit)
+        #expect(outcome(.activate) == .openCard)
         #expect(outcome(.activate, selected: .voice) == .openVoiceMeeting)
         #expect(outcome(.activate, selected: .none) == .ignore)
         #expect(outcome(.shortcut(PeopleShortcuts.play)) == .play)
         #expect(outcome(.shortcut(PeopleShortcuts.play), selected: .voice) == .play)
         #expect(outcome(.shortcut(PeopleShortcuts.play), selected: .none) == .ignore)
-        #expect(outcome(.shortcut(.rightArrow)) == .fold(open: true))
-        #expect(outcome(.shortcut(.leftArrow)) == .fold(open: false))
-        #expect(outcome(.shortcut(.rightArrow), selected: .voice) == .ignore)
+        #expect(outcome(.escape, query: true, panel: true) == .closeCard)
+        #expect(outcome(.escape, panel: true) == .closeCard)
         #expect(outcome(.moveDown) == .moveDown)
         #expect(outcome(.escape, query: true) == .clearQuery)
         #expect(outcome(.escape) == .ignore)
@@ -166,20 +166,20 @@ struct PeopleTableTests {
                                             columns: PeopleTable.editableColumns) == nil)
     }
 
-    @Test("A narrow window drops Source, Email, Last met and Meetings in turn, and keeps the name and the voice")
+    @Test("A narrow window drops Contact, Source, Email, Last met and Meetings in turn, and keeps the name and the voice")
     func narrowWindowKeepsNameAndVoice() {
-        // The compact form retains the established drop order when full bars would cost a column.
-        let columns = PeopleTable.compactColumns
-        let wide = TranscriberInlineTableLayout.layout(columns, tableWidth: 900)
+        let items: [PeopleListItem] = [.person(person("a", "Avery Quinn", email: "avery@example.com"))]
+        let wide = PeopleTable.layout(for: items, tableWidth: 1_200, scale: 1)
         #expect(wide.columns.map(\.key) == PeopleSortKey.allCases)
-        let middle = TranscriberInlineTableLayout.layout(columns, tableWidth: 650)
-        #expect(!middle.shows(.source) && middle.shows(.email))
-        let narrow = TranscriberInlineTableLayout.layout(columns, tableWidth: 470)
+        // Contact leaves first and Source next, so the email outlasts both.
+        let middle = PeopleTable.layout(for: items, tableWidth: 676, scale: 1)
+        #expect(!middle.shows(.contact) && !middle.shows(.source) && middle.shows(.email))
+        let narrow = PeopleTable.layout(for: items, tableWidth: 470, scale: 1)
         #expect(narrow.columns.map(\.key) == [.name, .meetings, .voice])
-        let minimum = TranscriberInlineTableLayout.layout(columns, tableWidth: 312)
+        let minimum = PeopleTable.layout(for: items, tableWidth: 312, scale: 1)
         #expect(minimum.columns.map(\.key) == [.name, .voice])
         // At 200 percent the same columns give way at the same unzoomed width.
-        let zoomed = TranscriberInlineTableLayout.layout(columns, tableWidth: 1300, scale: 2)
+        let zoomed = PeopleTable.layout(for: items, tableWidth: 1_352, scale: 2)
         #expect(zoomed.columns.map(\.key) == middle.columns.map(\.key))
     }
 
@@ -189,7 +189,7 @@ struct PeopleTableTests {
         #expect(PeopleListLogic.order(sections) == ["person:c"])
     }
 
-    @Test("The cells, the bar and the folded meetings speak in plain words")
+    @Test("The cells and the bar speak in plain words")
     func words() {
         #expect(PeopleTable.sourceLabel(.contacts) == "Contacts")
         #expect(PeopleTable.sourceLabel(.calendar) == "Calendar")
@@ -205,15 +205,18 @@ struct PeopleTableTests {
         #expect(PeopleTable.barDetail(people: 6, unnamed: 2) == "6 people, 2 voices need a name")
         let voice = UnnamedVoiceRow(id: 3, meetingID: 7, meetingTitle: "Planning", speakerLabel: "Speaker 3", createdAt: now)
         #expect(PeopleTable.unnamedTitle(voice) == "Who is Speaker 3?")
-        #expect(PeopleTable.moreMeetingsLabel(1) == "1 more meeting")
-        #expect(PeopleTable.moreMeetingsLabel(11) == "11 more meetings")
-        let meetings = (1...5).map { PersonMeetingRow(id: Int64($0), title: "Meeting \($0)", date: nil) }
-        let folded = PeopleTable.foldedMeetings(meetings, total: 16)
-        #expect(folded.shown.count == 5 && folded.more == 11)
-        #expect(PeopleTable.foldedMeetings(Array(meetings.prefix(2)), total: 2).more == 0)
+        #expect(PeopleTable.contactLabel(9, of: 24) == "9 of 24 meetings in the last 30 days")
+        #expect(PeopleTable.contactLabel(1, of: 1) == "1 of 1 meeting in the last 30 days")
+        #expect(PeopleTable.contactFootnote(total: 24)
+            == "Each bar shows how many of your 24 meetings in the last 30 days included that person.")
+        #expect(PeopleTable.contactFootnote(total: 1)
+            == "Each bar shows how many of your meetings in the last 30 days included that person. There is 1 meeting in the last 30 days.")
+        #expect(PeopleTable.contactFootnote(total: 0) == "No meetings in the last 30 days.")
         let label = PeopleTable.accessibilityLabel(person("a", "Avery Quinn", email: "avery@example.com", source: .contacts,
-                                                          meetings: 3, samples: 2, contacts: true), now: now)
-        #expect(label.hasPrefix("Avery Quinn, name from Contacts, email avery@example.com, source Contacts, 3 meetings"))
+                                                          meetings: 3, samples: 2, contacts: true),
+                                                   recentTotal: 24, now: now)
+        #expect(label.hasPrefix("Avery Quinn, name from Contacts, email avery@example.com, source Contacts, "))
+        #expect(label.contains("meetings in the last 30 days, 3 meetings"))
     }
 }
 
@@ -342,14 +345,6 @@ extension PeopleTableTests {
         let narrow = TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: 312)
         let zoomed = TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: 1300, scale: 2)
         #expect(narrow.shows(.name) && zoomed.shows(.name))
-        let narrowRow = PeopleTable.unnamedVoicePresentation(voice, layout: narrow)
-        let zoomedRow = PeopleTable.unnamedVoicePresentation(voice, layout: zoomed)
-        #expect(narrowRow.speakerLabel == "Speaker 3")
-        #expect(narrowRow.meetingLine == "Zorvane quarterly planning")
-        #expect(narrowRow.showsMeetingLine)
-        #expect(zoomedRow.speakerLabel == "Speaker 3")
-        #expect(zoomedRow.meetingLine == "Zorvane quarterly planning")
-        #expect(zoomedRow.showsMeetingLine)
         #expect(PeopleTable.unnamedAccessibilityLabel(voice, now: now).contains("Zorvane quarterly planning"))
     }
 
@@ -360,24 +355,16 @@ extension PeopleTableTests {
             .appendingPathComponent("sources/native-app/people-table.swift")
         let source = try String(contentsOf: file, encoding: .utf8)
         #expect(!source.contains("symbol: \"calendar\""))
-        #expect(source.contains(".accessibilityLabel(\"Meeting \\(presentation.meetingLine)\")"))
+        #expect(source.contains(".accessibilityLabel(\"Meeting \\(voice.meetingTitle)\")"))
     }
 
-    @Test("An unnamed voice keeps Play with its sample and drops decorative bars before its title")
+    @Test("An unnamed voice keeps its name and Play in the narrowest table")
     func unnamedVoiceKeepsPlayAtMinimumWidth() {
         let voice = UnnamedVoiceRow(id: 3, meetingID: 7, meetingTitle: "Zorvane quarterly planning",
                                     speakerLabel: "Speaker 3", createdAt: now)
         let factor = TranscriberTheme.zoom.factor
-        let items: [PeopleListItem] = [.voice(voice)]
-        let narrow = PeopleTable.layout(for: items, tableWidth: 312 * factor, scale: factor)
-        let wide = PeopleTable.layout(for: items, tableWidth: 1_600 * factor, scale: factor)
-        let narrowRow = PeopleTable.unnamedVoicePresentation(voice, layout: narrow)
-        let wideRow = PeopleTable.unnamedVoicePresentation(voice, layout: wide)
+        let narrow = PeopleTable.layout(for: [.voice(voice)], tableWidth: 312 * factor, scale: factor)
         #expect(narrow.columns.map(\.key) == [.name, .voice])
-        #expect(narrowRow.showsMeetingLine && narrowRow.showsPlay)
-        // The minimum keeps the compact count form rather than squeezing the name for bars.
-        #expect(!narrowRow.showsDecorativeBars)
-        #expect(wideRow.showsDecorativeBars)
         #expect(PeopleShortcuts.play.label == "Space")
     }
 
@@ -406,93 +393,18 @@ extension PeopleTableTests {
         let short = PeopleTable.layout(for: voice("Sync"), tableWidth: width, scale: scale)
         let name = try #require(short.width(.name))
         #expect(short.shows(.meetings))
-        // Grown until the Name column of the full table can no longer hold it.
+        // Grown past the width the full table can share, so the Name column alone gives way.
         var title = "Zorvane quarterly planning"
-        while PeopleTable.meetingLineWidth(title) <= name { title += " with partners" }
+        while PeopleTable.meetingLineWidth(title) <= name + 160 { title += " with partners" }
         let long = PeopleTable.layout(for: voice(title), tableWidth: width, scale: scale)
         #expect(!long.shows(.meetings))
         #expect(try #require(long.width(.name)) > name)
     }
 
-    @Test("An unnamed voice title ends at the Last met inset after using the empty cells")
-    func unnamedMeetingTitleUsesEmptyCells() throws {
-        let factor = TranscriberTheme.zoom.factor
-        let columns = PeopleTable.columns.filter { $0.key != .meetings }
-        let layout = TranscriberTableColumnLayout(columns: columns, widths: [
-            .name: 170 * factor,
-            .email: 180 * factor,
-            .source: 76 * factor,
-            .lastMet: 88 * factor,
-            .voice: PeopleTable.voiceBarsWidth,
-        ])
-        let dateLeading = try #require(PeopleTable.foldedMeetingDateLeading(layout: layout))
-        let titleWidth = PeopleTable.meetingLineFrameWidth(dateLeading: dateLeading)
-        let titleTrailing = PeopleTable.meetingLineLeading + titleWidth
-        #expect(abs(titleTrailing - (dateLeading - rem(TranscriberInlineTableMetrics.cellInset))) < 0.001)
-        #expect(titleWidth > (layout.width(.name) ?? 0))
-    }
-
-    @Test("A folded-out meeting date starts at the person's Last met x, measured from the leading edge")
-    func foldedMeetingDateAlignsWithLastMet() {
-        let wide = TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: 900)
-        #expect(PeopleTable.foldedMeetingDateColumn(layout: wide) == .lastMet)
-        let gap = TranscriberInlineTableMetrics.columnGap
-        let expected = [PeopleSortKey.name, .email, .source, .meetings]
-            .reduce(CGFloat(0)) { $0 + (wide.width($1) ?? 0) + gap }
-        #expect(PeopleTable.foldedMeetingDateLeading(layout: wide) == expected)
-        // A wider table leaves spare room after the last column. The date must not move with it,
-        // because the person row lays its columns out from the leading edge.
-        let wider = TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: 1600)
-        let widerExpected = [PeopleSortKey.name, .email, .source, .meetings]
-            .reduce(CGFloat(0)) { $0 + (wider.width($1) ?? 0) + gap }
-        #expect(PeopleTable.foldedMeetingDateLeading(layout: wider) == widerExpected)
-        let narrow = TranscriberInlineTableLayout.layout(PeopleTable.columns, tableWidth: 312)
-        #expect(PeopleTable.foldedMeetingDateColumn(layout: narrow) == nil)
-        #expect(PeopleTable.foldedMeetingDateLeading(layout: narrow) == nil)
-    }
-
-    @Test("Voice measures the play button, bars, widest count and cell insets exactly once")
-    func voiceWidthIncludesEveryPart() throws {
-        let factor = TranscriberTheme.zoom.factor
-        let expected = TranscriberTheme.glyphLarge + TranscriberTheme.spacing6 + rem(32)
-            + TranscriberTheme.spacing6
-            + TranscriberTableMeasurement.textWidth(PeopleTable.voiceWidthSample, size: TranscriberInlineTableMetrics.headerLabelSize,
-                                                      weight: .medium)
-            + 2 * rem(TranscriberInlineTableMetrics.cellInset)
-        #expect(abs(PeopleTable.voiceBarsWidth - expected) < 0.001)
-        let column = try #require(PeopleTable.columns.first { $0.key == .voice })
-        // The unscaled minimum and the live measurement can differ by a point of font rounding.
-        #expect(abs(column.minWidth * factor - expected) < 1.5)
-        let measured = PeopleTable.measuredWidths(for: [])
-        #expect((measured[.voice] ?? 0) + 0.001 >= expected)
-    }
-
-    @Test("Voice uses bars only when the full cell fits without taking a column")
-    func voiceBarsHaveACompactFallback() {
-        let factor = TranscriberTheme.zoom.factor
-        let items: [PeopleListItem] = [.person(person("a", "Avery Quinn", samples: 3))]
-        let measurements = PeopleTable.measure(for: items)
-        for width in [CGFloat(312), 470, 650, 900, 1_200, 1_410, 1_440, 1_600] {
-            let compact = PeopleTable.compactLayout(measurements: measurements, tableWidth: width * factor, scale: factor)
-            let chosen = PeopleTable.layout(measurements: measurements, tableWidth: width * factor, scale: factor)
-            for column in compact.columns {
-                #expect(chosen.shows(column.key), "column \(column.key) at \(width)")
-            }
-            if !PeopleTable.showsVoiceBars(layout: chosen) {
-                #expect(chosen == compact, "compact form at \(width)")
-            }
-        }
-        let narrow = PeopleTable.layout(measurements: measurements, tableWidth: 312 * factor, scale: factor)
-        let wide = PeopleTable.layout(measurements: measurements, tableWidth: 1_600 * factor, scale: factor)
-        #expect(!PeopleTable.showsVoiceBars(layout: narrow))
-        #expect(PeopleTable.showsVoiceBars(layout: wide))
-        #expect((wide.width(.voice) ?? 0) + 0.5 >= PeopleTable.voiceBarsWidth)
-    }
-
-    @Test("Meetings right-aligns, and Meetings and Voice keep one width whatever the rows hold")
+    @Test("Meetings and Last met right-align, and Meetings and Voice keep one width whatever the rows hold")
     func countColumnsKeepFixedWidths() {
         #expect(PeopleTable.columns.first { $0.key == .meetings }?.alignsTrailing == true)
-        #expect(PeopleTable.columns.filter(\.alignsTrailing).map(\.key) == [.meetings])
+        #expect(PeopleTable.columns.filter(\.alignsTrailing).map(\.key) == [.meetings, .lastMet])
         let few = PeopleTable.measuredWidths(for: [.person(person("a", "Avery Quinn", meetings: 3, samples: 1))])
         let many = PeopleTable.measuredWidths(for: [.person(person("a", "Avery Quinn", meetings: 105, samples: 3)),
                                                     .person(person("b", "Jordan Vale", meetings: 31, samples: 12))])
@@ -517,7 +429,7 @@ extension PeopleTableTests {
         #expect(PeopleListLogic.sampleRows([samples[0]], playingID: nil).isEmpty)
     }
 
-    @Test("Last met is the newest of the last voice and the newest meeting the person folds out")
+    @Test("Last met is the newest of the last voice and the newest meeting the person took part in")
     func lastMetFollowsTheNewestMeeting() {
         var invited = person("a", "Avery Quinn", daysAgo: 60)
         #expect(invited.lastMetAt == invited.lastHeardAt)
@@ -528,19 +440,6 @@ extension PeopleTableTests {
         #expect(heardLater.lastMetAt == heardLater.lastHeardAt)
         #expect(PeopleTable.sorted([heardLater, invited], by: PeopleSort(key: .lastMet, ascending: false))
             .map(\.personID) == ["b", "a"])
-    }
-
-    @Test("The show-more action names the next step and folds out twenty more each press")
-    func showMoreFoldsOutMore() {
-        let rows = (1...30).map { PersonMeetingRow(id: Int64($0), title: "Fixture \($0)", date: nil) }
-        let first = PeopleTable.foldedMeetings(rows, total: 105)
-        #expect(first.shown.count == 5 && first.more == 100)
-        #expect(PeopleTable.showMoreLabel(remaining: first.more) == "Show 20 more")
-        let next = PeopleTable.nextFoldedLimit(current: PeopleTable.foldedMeetingLimit)
-        #expect(next == 25)
-        let second = PeopleTable.foldedMeetings(rows, total: 105, limit: next)
-        #expect(second.shown.count == 25 && second.more == 80)
-        #expect(PeopleTable.showMoreLabel(remaining: 3) == "Show 3 more")
     }
 
     @Test("A typed email saves lowercased, clears when emptied and refuses a malformed address inline")
@@ -560,7 +459,7 @@ extension PeopleTableTests {
         manual.emailIsManual = true
         #expect(PeopleTable.sourceLabel(for: manual) == "Manual")
         #expect(PeopleTable.sourceLabel(for: person("b", "Jordan Vale", source: .calendar)) == "Calendar")
-        #expect(PeopleTable.accessibilityLabel(manual, now: now).contains("source Manual"))
+        #expect(PeopleTable.accessibilityLabel(manual, recentTotal: 0, now: now).contains("source Manual"))
         let order = PeopleTable.sorted([person("c", "Local One"), manual, person("d", "Cal One", source: .calendar)],
                                        by: PeopleSort(key: .source, ascending: true)).map(\.personID)
         #expect(order == ["d", "a", "c"])
@@ -571,7 +470,7 @@ extension PeopleTableTests {
         let row = PeopleListItem.person(person("jordan", "Jordan Vale"))
         #expect(row.id == PeopleListLogic.personItemID("jordan"))
         #expect(PeopleListLogic.effectiveSelection(PeopleListLogic.personItemID("jordan"), order: [row.id]) == row.id)
-        #expect(PeopleListLogic.primaryLabel(for: row) == "Rename")
+        #expect(PeopleListLogic.primaryLabel(for: row) == "Open card")
     }
 
     // MARK: - Faces as one view
@@ -704,19 +603,6 @@ extension PeopleTableTests {
         let typed = layout(editing: (personID: "a", text: long))
         #expect(!typed.shows(.email))
         #expect(PeopleTable.showsEmailLine(layout: typed, editing: true))
-    }
-
-    @Test("The row actions of a Contacts person start with the address, which is what Return edits")
-    func contactsPersonActionsStartWithEmail() {
-        // Fails when the panel puts the Return cap on a name that cannot be typed here.
-        let actions = ["rename", "edit-email", "play"].map { TranscriberAction(id: $0, title: $0, symbol: "") }
-        let contact = person("a", "Avery Quinn", source: .contacts, contacts: true)
-        let ordered = PeopleTable.primaryFirst(actions, for: contact)
-        #expect(ordered.map(\.id) == ["edit-email", "rename", "play"])
-        #expect(TranscriberActionPanelLogic.startID(in: [TranscriberActionSection(id: "person", actions: ordered)],
-                                                    query: "") == "edit-email")
-        #expect(PeopleTable.primaryFirst(actions, for: person("b", "Jordan Vale")).map(\.id)
-            == ["rename", "edit-email", "play"])
     }
 
     @Test("The address is one field in its column and on the line under the name, so it keeps the keyboard")
@@ -947,6 +833,126 @@ private final class EmailRowModel {
     }
 }
 
+/// The table as the page lays it out: the pinned headings over the scrolling group and rows.
+private struct DrawingTableProbe: View {
+    let layout: TranscriberTableColumnLayout<PeopleSortKey>
+    let person: PersonWithVoice
+    let now: Date
+    @FocusState private var focus: PeopleCell?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TranscriberTableHeader(layout: layout, spacing: TranscriberTheme.spacing16,
+                              hairlineInset: rem(TranscriberInlineTableMetrics.horizontalInset),
+                              activeKey: .lastMet, ascending: false) { _ in }
+                .padding(.horizontal, TranscriberTheme.spacing12)
+                .padding(.top, TranscriberTheme.spacing4)
+                .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    TranscriberTableGroupHeader(title: "Needs a name", count: 1, style: .plain)
+                    PeopleTableRow(person: person, layout: layout, isSelected: true, isHovered: false,
+                                   isPlaying: false, recentTotal: 24, now: now, focus: $focus,
+                                   isEditing: false, name: .constant(person.displayName),
+                                   isEditingEmail: false, email: .constant(person.email ?? ""),
+                                   onHover: { _ in }, onClick: {}, onRename: {}, onEditEmail: {},
+                                   onPlay: {}, onSubmit: {}, onTab: { _, _ in false })
+                }
+                .padding(.horizontal, TranscriberTheme.spacing12)
+                .transcriberPageColumn()
+            }
+            .contentMargins(.horizontal, 0, for: .scrollContent)
+        }
+    }
+}
+
+extension PeopleTableTests {
+    @Test("The drawing columns stand at their widths on one left and right edge")
+    @MainActor
+    func drawingColumnsStandAtDrawingWidths() async throws {
+        _ = NSApplication.shared
+        let factor = TranscriberTheme.zoom.factor
+        let avery = person("a", "Avery Quinn", email: "avery.quinn@example.com", source: .contacts,
+                           meetings: 12, samples: 3)
+        let items: [PeopleListItem] = [
+            .voice(UnnamedVoiceRow(id: 3, meetingID: 7, meetingTitle: "Zorvane quarterly planning",
+                                   speakerLabel: "Speaker 3", createdAt: now)),
+            .person(avery),
+            .person(person("b", "Jordan Vale", email: "jordan.vale@example.com", source: .contacts,
+                           meetings: 9, samples: 3)),
+        ]
+        // A table with room for all of them gives every column its resting width.
+        let wide = PeopleTable.layout(for: items, tableWidth: 884 * factor, scale: factor)
+        let expected: [(PeopleSortKey, CGFloat)] = [
+            (.name, 200), (.email, 204), (.source, 60), (.contact, 100),
+            (.meetings, 56), (.lastMet, 72), (.voice, 96),
+        ]
+        for (key, width) in expected {
+            #expect(abs((wide.width(key) ?? -1) - width * factor) <= 0.5 * factor, "\(key)")
+        }
+        let shownWidth = wide.columns.reduce(CGFloat(0)) { $0 + (wide.width($1.key) ?? 0) }
+        #expect(abs(shownWidth + 6 * 16 * factor - 884 * factor) <= 0.5 * factor)
+        #expect(PeopleTable.showsBarFootnote(wide))
+
+        // Beside the open panel the Name column takes the room Email and Voice give up.
+        let besidePanel = PeopleTable.layout(for: items, tableWidth: 598 * factor, scale: factor, panelOpen: true)
+        #expect(!besidePanel.shows(.email) && !besidePanel.shows(.voice))
+        #expect(abs((besidePanel.width(.name) ?? -1) - 246 * factor) <= 0.5 * factor)
+        #expect(abs((besidePanel.width(.source) ?? -1) - 60 * factor) <= 0.5 * factor)
+        #expect(abs((besidePanel.width(.contact) ?? -1) - 100 * factor) <= 0.5 * factor)
+        #expect(abs((besidePanel.width(.meetings) ?? -1) - 56 * factor) <= 0.5 * factor)
+        #expect(abs((besidePanel.width(.lastMet) ?? -1) - 72 * factor) <= 0.5 * factor)
+
+        // Contact leaves before Source, and with the bars gone the line about them goes too.
+        let narrower = PeopleTable.layout(for: items, tableWidth: 762 * factor, scale: factor)
+        #expect(!narrower.shows(.contact) && narrower.shows(.source) && narrower.shows(.email))
+        #expect(abs((narrower.width(.email) ?? -1) - 198 * factor) <= 0.5 * factor)
+        let smallest = PeopleTable.layout(for: items, tableWidth: 412 * factor, scale: factor)
+        #expect(!smallest.shows(.contact))
+        #expect(!PeopleTable.showsBarFootnote(smallest))
+
+        // The headings, the group title and the faces share one left edge, the trailing
+        // headings end where their numbers end, and the rows stay inside the table width.
+        // Every word is read through the accessibility tree, whose frames stand where the
+        // words stand.
+        let layout = PeopleTable.layout(for: items, tableWidth: 882 * factor, scale: factor)
+        let width = 922 * factor
+        let probe = RenderedViewProbe(DrawingTableProbe(layout: layout, person: avery, now: now),
+                                      width: width, height: 420 * factor)
+        await probe.settle(10, milliseconds: 25)
+        defer { probe.close() }
+        func nodeFrame(_ label: String) throws -> CGRect {
+            let node = try #require(probe.node(label: label), Comment(rawValue: label))
+            return node.frame.offsetBy(dx: -probe.window.frame.minX, dy: 0)
+        }
+        let edge = 2 * factor
+        let headingName = try nodeFrame("Sort by Name")
+        // The group header is one accessibility element for its whole line, inset by the
+        // row chrome inset from its leading edge.
+        let groupLine = try nodeFrame("Needs a name, 1")
+        let groupTitleLeft = groupLine.minX + TranscriberInlineTableMetrics.horizontalInset * factor
+        let rowName = try nodeFrame("Avery Quinn")
+        let faceLeft = rowName.minX - TranscriberTheme.spacing8 - TranscriberAvatarSize.face.side * factor
+        #expect(abs(groupTitleLeft - headingName.minX) <= edge, "group \(groupTitleLeft) heading \(headingName.minX)")
+        #expect(abs(faceLeft - headingName.minX) <= edge + factor, "face \(faceLeft) heading \(headingName.minX)")
+        let headingMeetings = try nodeFrame("Sort by Meetings")
+        let meetingsNumber = try nodeFrame("12 meetings")
+        #expect(abs(headingMeetings.maxX - meetingsNumber.maxX) <= edge,
+                "heading \(headingMeetings.maxX) number \(meetingsNumber.maxX)")
+        let headingLastMet = try nodeFrame("Sort by Last met")
+        let today = try nodeFrame("Last met Today")
+        #expect(abs(headingLastMet.maxX - today.maxX) <= edge,
+                "heading \(headingLastMet.maxX) date \(today.maxX)")
+        let samples = try nodeFrame("3 samples")
+        #expect(samples.maxX <= width - 20 * factor + 2 * factor, "voice ends at \(samples.maxX) of \(width)")
+        if let document = probe.scrollViews.first?.documentView {
+            #expect(document.bounds.width <= width + edge, "rows run to \(document.bounds.width) of \(width)")
+        } else {
+            Issue.record("no scroll view in the probe")
+        }
+    }
+}
+
 /// One person's row with its address open, over the columns the test hands it.
 private struct EmailRowProbe: View {
     let person: PersonWithVoice
@@ -954,11 +960,11 @@ private struct EmailRowProbe: View {
     @FocusState private var focus: PeopleCell?
 
     var body: some View {
-        PeopleTableRow(person: person, layout: model.layout, isSelected: true, isHovered: false, isExpanded: false,
-                       isPlaying: false, focus: $focus, isEditing: false, name: .constant(person.displayName),
+        PeopleTableRow(person: person, layout: model.layout, isSelected: true, isHovered: false,
+                       isPlaying: false, focus: $focus, isEditing: true, name: .constant(person.displayName),
                        isEditingEmail: true,
                        email: Binding(get: { model.email }, set: { model.email = $0 }),
-                       onHover: { _ in }, onClick: {}, onToggleFold: {}, onPlay: {}, onLockedName: {},
+                       onHover: { _ in }, onClick: {}, onRename: {}, onEditEmail: {}, onPlay: {},
                        onSubmit: {}, onTab: { _, _ in false })
     }
 }

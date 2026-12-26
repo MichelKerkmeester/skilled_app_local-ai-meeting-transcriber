@@ -147,7 +147,39 @@ public struct MeetingSilenceScanner {
     }
 }
 
-// MARK: - 5. MEETING SILENCE AUTO STOP
+// MARK: - 5. PLAYBACK SILENCE CACHE
+
+/// The quiet runs of a recording at the playback floor, read once per recording and kept for
+/// the session. A scan reads the whole file, so a second player for the same recording reuses
+/// the runs instead of reading the file again. The split floor of the scanner stays untouched,
+/// because splitting a meeting asks for long pauses only.
+actor MeetingSilencePlaybackCache {
+    static let shared = MeetingSilencePlaybackCache()
+
+    private var memory: [String: [MeetingSilenceGap]] = [:]
+
+    func gaps(for url: URL) throws -> [MeetingSilenceGap] {
+        let key = try Self.key(for: url)
+        if let cached = memory[key] { return cached }
+        let scanner = MeetingSilenceScanner()
+        let result = try scanner.scan(
+            url: url,
+            minimumSilence: MeetingSpeakerLanes.playbackSilenceFloor,
+            minimumSegment: 0
+        )
+        memory[key] = result.gaps
+        return result.gaps
+    }
+
+    private static func key(for url: URL, fileManager: FileManager = .default) throws -> String {
+        let attributes = try fileManager.attributesOfItem(atPath: url.path)
+        let size = (attributes[.size] as? NSNumber)?.uint64Value ?? 0
+        let modified = (attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+        return "\(url.path)|\(size)|\(modified)"
+    }
+}
+
+// MARK: - 6. MEETING SILENCE AUTO STOP
 enum MeetingSilenceNetDecision: Equatable, Sendable {
     case none
     case scheduleStop

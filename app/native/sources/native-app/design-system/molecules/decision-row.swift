@@ -14,14 +14,17 @@ struct TranscriberDecisionRow: View {
     var time: String? = nil
     var highlightTerms: [String] = []
     var onSeek: (() -> Void)? = nil
+    /// False for a plain list, whose rows stand without a hairline between them.
+    var showsRule = true
 
     init(index: String, text: String, time: String? = nil, highlightTerms: [String] = [],
-         onSeek: (() -> Void)? = nil) {
+         onSeek: (() -> Void)? = nil, showsRule: Bool = true) {
         self.index = index
         self.text = text
         self.time = time
         self.highlightTerms = highlightTerms
         self.onSeek = onSeek
+        self.showsRule = showsRule
     }
 
     var body: some View {
@@ -33,9 +36,11 @@ struct TranscriberDecisionRow: View {
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.decisionIndexSize, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .frame(width: rem(MeetingPageMetrics.decisionIndexWidth), alignment: .leading)
+                    .frame(width: showsRule ? rem(MeetingPageMetrics.decisionIndexWidth) : nil, alignment: .leading)
+                // A plain list reads at the callout step, as the summary beside it does.
                 Text(TranscriberSearchHighlightLogic.highlighted(AttributedString(text), terms: highlightTerms))
-                    .font(TranscriberTheme.font(size: MeetingPageMetrics.decisionTextSize))
+                    .font(showsRule ? TranscriberTheme.font(size: MeetingPageMetrics.decisionTextSize)
+                            : TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
@@ -49,13 +54,15 @@ struct TranscriberDecisionRow: View {
                 }
             }
         }
-        .padding(.vertical, TranscriberTheme.spacing6)
-        .frame(minHeight: rem(MeetingPageMetrics.decisionRowMinHeight))
+        .padding(.vertical, showsRule ? TranscriberTheme.spacing6 : 0)
+        .frame(minHeight: showsRule ? rem(MeetingPageMetrics.decisionRowMinHeight) : nil)
         .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(height: TranscriberTheme.hairline)
-                .allowsHitTesting(false)
+            if showsRule {
+                Rectangle()
+                    .fill(TranscriberTheme.listHairline)
+                    .frame(height: TranscriberTheme.hairline)
+                    .allowsHitTesting(false)
+            }
         }
     }
 }

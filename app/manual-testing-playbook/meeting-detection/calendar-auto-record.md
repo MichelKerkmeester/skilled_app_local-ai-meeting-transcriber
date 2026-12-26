@@ -21,7 +21,7 @@ Needs: calendar-event, model-download, permission, recording
 Preconditions:
 - Skilled Transcriber is installed and open.
 - Calendar access is granted, so Skilled Transcriber can read the calendar that holds the fixture event.
-- A meeting transcription model is downloaded and the **Final transcript** row in the **Transcription** section on the **Meetings** pane names a model instead of **No downloaded models**.
+- A meeting transcription model is downloaded and the **Final transcript** row in the **After a meeting** section on the **Meetings** pane names a model instead of **No downloaded models**.
 - Microphone access is granted to Skilled Transcriber.
 - No browser call or meeting app is running and no meeting recording is running.
 - Any post-meeting hook or automatic export you have configured stays as it is and also acts on this recording.
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check the fixture event in Calendar. Its location field must still hold the link and its end time must still be ahead, because an event with no link or no time left is never recorded.
-2. Check the **Transcription** section on the **Meetings** pane. When no model is ready, a recording attempt shows an alert titled **Meeting failed to start**.
+2. Check the **Final transcript** row in the **After a meeting** section on the **Meetings** pane. When no model is ready, a recording attempt shows an alert titled **Meeting failed to start**.
 3. Check that no call app and no browser tab with a call is running. A running call or a refused power read makes Skilled Transcriber ask first with a panel that names the event.
 
 ---

@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The upcoming meetings window sets how far ahead the menu bar and reminder checks reach. The calendar cache and Meetings Today band can also show later events from the widest three-day read.
 
-A person picks it under "Upcoming meetings" in the "Calendars" section of Settings. The row text reads "How far ahead to show meetings and check reminders."
+A person picks it under "Upcoming meetings" in the "Calendar" section of Settings. The row text reads "How far ahead to show meetings and check reminders."
 
 ---
 
@@ -37,7 +37,7 @@ The choices are "Next 6 hours", "Next 12 hours", "Today only", "Two days" and "T
 | `native/sources/native-app/models.swift` | Shared | `upcomingMeetingsDayCount`, `upcomingMeetingsHourCount` and `upcomingMeetingsWindow` hold the selection |
 | `native/sources/native-app/controller.swift` | Handler | `updateUpcomingMeetingsWindow` saves the choice and refreshes calendar data |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `upcoming_meetings` setting |
-| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Upcoming meetings" row in the "Calendars" section |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Upcoming meetings" row in the "Upcoming meetings" section of the "Calendar" pane |
 | `native/sources/native-app/calendar-monitor.swift` | Shared | `upcomingEvents` uses the window end date for the event query |
 | `native/sources/native-app/app-state.swift` | Shared | `laterCalendarEvents` and `todayBandEvents` keep later cache entries available to the Meetings Today band |
 | `native/sources/native-app/status-bar-controller.swift` | Handler | The menu bar reads `visibleUpcomingCalendarEvents` only |

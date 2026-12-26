@@ -21,6 +21,13 @@ final class ActivityListModel {
     var toast: String?
     var expanded: Set<String> = []
     var deleteTarget: TimelineEntry?
+    /// What the Dictations page does for its own row commands. The feed leaves them nil.
+    var onPlaySound: ((TimelineEntry) -> Void)?
+    var onImprove: ((TimelineEntry) -> Void)?
+    var onMakeNote: ((TimelineEntry, Int64?) -> Void)?
+    var onToggleOriginal: ((String) -> Void)?
+    var onUndoImprovement: ((TimelineEntry) -> Void)?
+    var noteFolderSections: ((TimelineEntry) -> [TranscriberActionSection])?
     private var toastGeneration = 0
 
     func showToast(_ text: String) {
@@ -323,11 +330,16 @@ private struct ActivityWholeLine: ViewModifier {
 struct ActivityDetailsView: View {
     let entry: TimelineEntry
     let controller: TranscriberController
+    /// The kept sound of a dictation detail, when the host page offers Play there.
+    var soundURL: URL? = nil
+    var soundPlayer: DictationAudioPlayer? = nil
+    var onSoundMissing: (() -> Void)? = nil
 
     var body: some View {
         switch entry {
         case .dictation(let record):
-            DictationDetailView(record: record)
+            DictationDetailView(record: record, soundURL: soundURL, soundPlayer: soundPlayer,
+                                onSoundMissing: onSoundMissing)
         case .cotypist(let record):
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 ForEach(Array(record.acceptances.enumerated()), id: \.offset) { _, acceptance in
@@ -402,11 +414,20 @@ extension ActivityListModel {
         for row: ActivityRow,
         entry: TimelineEntry,
         controller: TranscriberController,
-        onOpen: @escaping () -> Void
+        onOpen: @escaping () -> Void,
+        hasSound: Bool = false,
+        isPlaying: Bool = false,
+        showsDictationActions: Bool = false,
+        showsOriginal: Bool = false,
+        hasOriginal: Bool = false,
+        privacyMode: Bool = false
     ) -> [TranscriberAction] {
         ActivityActionLogic.items(for: row, entry: entry, isExpanded: expanded.contains(row.id),
-                                  pasteDestination: controller.pasteDestinationName()).map { item in
-            TranscriberAction(
+                                  pasteDestination: controller.pasteDestinationName(), hasSound: hasSound,
+                                  isPlaying: isPlaying, showsDictationActions: showsDictationActions,
+                                  showsOriginal: showsOriginal, hasOriginal: hasOriginal,
+                                  privacyMode: privacyMode).map { item in
+            var action = TranscriberAction(
                 id: item.id.rawValue,
                 title: item.title,
                 symbol: item.symbol,
@@ -416,6 +437,11 @@ extension ActivityListModel {
             ) { [weak self] in
                 self?.perform(item.id, row: row, entry: entry, controller: controller, onOpen: onOpen)
             }
+            if item.id == .noteInFolder {
+                action.children = noteFolderSections?(entry)
+                action.filtersPage = true
+            }
+            return action
         }
     }
 
@@ -443,6 +469,18 @@ extension ActivityListModel {
                 controller.copyToClipboard(ComputerUseTraceFormatter.debugText(for: record))
                 showToast("Trace copied")
             }
+        case .play:
+            onPlaySound?(entry)
+        case .improve:
+            onImprove?(entry)
+        case .note:
+            onMakeNote?(entry, nil)
+        case .noteInFolder:
+            break
+        case .showOriginal:
+            onToggleOriginal?(row.id)
+        case .undoImprovement:
+            onUndoImprovement?(entry)
         case .delete:
             deleteTarget = entry
         }

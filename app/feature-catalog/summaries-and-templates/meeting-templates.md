@@ -43,7 +43,11 @@ The placeholder registry, parser, validator, app-fill renderer, instruction comp
 
 For a prompt-only template, `summaryInstructions` closes the system prompt with "Follow this note template exactly:" and the template prompt, byte-identical to before. For a structured template, the app substitutes the app placeholders and appends the skeleton block after the prompt block and output-language sentence: the skeleton instruction, the model placeholder legend and the rendered output skeleton. A skeleton-only template omits the prompt heading. An eligible recording meeting and a finished, non-processing meeting showing its document, other than a Granola import, show "Change template" with Command-T. The panel has an Auto row, a "Built-in templates" section, a "Custom templates" section when custom templates exist and a "Manage templates…" action that opens the Templates page. A pending choice changes "Regenerate summary" to "Apply template" with Command-R, and `applyMeetingTemplate` performs the re-summary. The default setting with the `meeting_template` id offers the auto template, the built-in templates and the custom templates.
 
-The drawn layout numbers its source lines and rings its well while the keyboard is in it. In one column an empty library keeps the invitation under the starters.
+The Templates page edits a template as blocks beside a live example. A pure reader splits the string that decides the note into a lead part and one block per level two or three heading outside a code fence. The lead and the blocks partition the string, so they join back byte for byte, and opening the page or switching between Blocks and Text writes nothing. A layout template reads its blocks from the layout and shows its whole prompt above them. A prompt only template reads its blocks from the prompt and shows its lead part as the whole note text. A lead part of a layout that holds words stands as its own first card named Top of the note, which cannot move. Each card edits its heading words and its body lines through the ranges the reader gives. A marker shared by every written line is not drawn in its card. It is written back unchanged, and a new written line gets the same marker.
+
+The block list offers Summary, Decisions, Questions, Quotes, Numbers, Per person and Timeline, then the tags title, date and people. The tags insert their placeholders in a layout and rest dimmed in a template without one. A block is added by the list, by Add a block, by Return on a focused block, or by dragging it into the editor. A grip moves its card by drag, by its menu, or by the arrow keys. Remove offers Undo. The template list opens from the caret beside the name in the page bar, with the default mark, Move up and Move down, Change icon and Delete. The name edits in place in the page bar, and its errors stand under it. Text mode keeps the instructions editor, the heading helper, the output layout editor with its line numbers and errors, Insert placeholder, and the disclosure of what is sent to the model. Both modes edit the same draft. A text the layout document editor cannot hold unchanged refuses Blocks and is edited as text only.
+
+The example is built from the draft alone. It starts on one of the two invented meetings, which fill the kinds with invented lines and say the model writes an own heading. The person can pick a recent meeting of this Mac. Its saved notes then fill the section under a heading of the same name, compared without case, and a block with no match says it is not in this meeting. No model runs for the example, and no note of a saved meeting is written into a template.
 
 ---
 
@@ -55,8 +59,8 @@ The drawn layout numbers its source lines and rings its well while the keyboard 
 |---|---|---|
 | `native/sources/transcriber-core/meeting-templates.swift` | Shared | line 149: MeetingTemplates declares the auto template, the built-ins, the skeletons and the resolution rules |
 | `native/sources/transcriber-core/meeting-template-skeleton.swift` | Shared | line 373: MeetingTemplateSkeleton owns the placeholder engine, validation, instruction block and fixture preview |
-| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 713: summaryInstructions places the prompt or the structured skeleton block in the summary instructions |
-| `native/sources/native-app/controller.swift` | Handler | line 4465: createCustomMeetingTemplate stores a new template with its optional skeleton |
+| `native/sources/native-app/meeting-summary-client.swift` | Shared | line 768: summaryInstructions places the prompt or the structured skeleton block in the summary instructions |
+| `native/sources/native-app/controller.swift` | Handler | line 4492: createCustomMeetingTemplate stores a new template with its optional skeleton |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | Covers the template menu on eligible recording and finished meetings |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Declares the `meeting_template` default setting |
 
@@ -68,6 +72,8 @@ The drawn layout numbers its source lines and rings its well while the keyboard 
 | `native/tests/transcriber-tests/meeting-templates-default-fallback-tests.swift` | Automated test | Checks the resolution order, stored snapshot skeleton, built-in starter skeletons and duplicate and reorder logic |
 | `native/tests/transcriber-tests/meeting-summary-client-tests.swift` | Automated test | Checks prompt-only instructions, structured block order, skeleton-only templates and language preservation |
 | `native/tests/transcriber-tests/dictation-store-tests.swift` | Automated test | Checks `selected_template_skeleton` round trips through insert, summary update and transcript update |
+| `native/tests/transcriber-tests/template-block-document-tests.swift` | Automated test | Checks the lossless round trip of every built-in template and of hostile text, plus the range edits |
+| `native/tests/transcriber-tests/template-block-editor-tests.swift` | Automated test | Checks the panel folds, the example for invented and saved meetings, drag placement and the move announcement |
 
 ---
 

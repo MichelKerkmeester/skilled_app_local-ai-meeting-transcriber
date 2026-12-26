@@ -23,7 +23,7 @@ Preconditions:
 - Parakeet Unified is the active dictation model and it is downloaded.
 - The **Voxtral Mini** row under **Transcription · Experimental** offers **Download** in its pane.
 - The MLX shader library is present: `mlx.metallib` sits in `~/.cache/transcriber/models/mlx-speech/`.
-- **Save meeting recording** in **Settings** under **Meetings** is set to **Always**, and the fixture recording kept its audio.
+- **Keep meeting audio** in **Settings** under **Meetings** is set to **Always**, and the fixture recording kept its audio.
 - The fixture recording of the fixture script is completed in **Meetings**.
 - The Mac has a working internet connection and about 3.8 GB of free disk space.
 - The current **Final transcript** value in **Settings**, **Meetings** is noted before step 4.

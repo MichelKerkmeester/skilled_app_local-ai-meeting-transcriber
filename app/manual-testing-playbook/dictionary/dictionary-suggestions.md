@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 This scenario checks that Skilled Transcriber offers the correction a tester makes right after a dictation and that accepting it adds the pair to the dictionary. The accepted entry must carry an added date, so it lands first under **Newest first**. The permission alert is not part of this run and Accessibility access is assumed.
 
-Design wave check: the suggestions row shows its short description under the label and VoiceOver reads the label and the switch value together with the hint. The empty dictionary centers below suggestions without a scroll bar, Add word Shift-Command-N is the primary action in the action bar and Import dictionary Shift-Command-I is the one button in the group, with a visible focus ring.
+Design wave check: the review queue shows the heard word, the written word and its badge, and VoiceOver reads the pair, the badge and the sentence with the heard word named. The empty dictionary centers below suggestions without a scroll bar, Add word Shift-Command-N is the primary action in the action bar and Import dictionary Shift-Command-I is the one button in the group, with a visible focus ring.
 
 ---
 
@@ -30,25 +30,25 @@ Preconditions:
 
 - Feature ID: MUE-127
 - Feature Name: Word suggestions from corrections
-- Scenario Objective: A correction made after one dictation shows on the card and in the **Suggestions** section, and **Add** stores it as the newest word.
+- Scenario Objective: A correction made after one dictation shows on the card and in the review queue, and **Add word** stores it as the newest word.
 - Exact Prompt: `I want Skilled Transcriber to notice the word I keep fixing after a dictation and add it to my dictionary in one click.`
 
 ### Exact Command Sequence
 
 1. Open Skilled Transcriber and click **Dictionary** in the sidebar.
-2. Note whether the **Dictionary suggestions** switch is on and switch it on if it is off.
+2. Press Command-K and note whether suggestions stand on. Turn them on with **Turn suggestions on** if they stand off.
 3. Open TextEdit, make a new document and click in it.
 4. Use your dictation shortcut, say `We keep the Velmoor lanterns` and end the dictation.
 5. In TextEdit, correct the word Skilled Transcriber wrote for `Velmoor` so the sentence reads `We keep the Velmoor lanterns`.
 6. Watch for the card near the recording indicator and wait until it fades.
-7. Return to Skilled Transcriber, click **Dictionary**, open the sort chip, choose **Added** under **Sort by** and **Newest first** under **Order**, and click **Add** on that pair in the **Suggestions** section.
+7. Return to Skilled Transcriber, click **Dictionary** and **To review**. Open the pair for `Velmoor` and click **Add word**. Leave the fix box unticked when no saved meeting holds the heard word.
 
 ### Expected Signals
 
-- Step 2: the switch shows on.
+- Step 2: the panel offers to turn suggestions off, so they stand on.
 - Step 4: the dictated sentence appears in the TextEdit document.
 - Step 6: a small card titled **Add correction?** shows the text Skilled Transcriber heard and `Velmoor`, with **Add** and **Ignore**, then fades after a short countdown.
-- Step 7: the accepted pair leaves the **Suggestions** section and a new word row shows `Velmoor` after its arrow at the top of the list.
+- Step 7: the accepted pair leaves the review queue. A new word row shows `Velmoor` in **All words**.
 
 ### Evidence
 
@@ -56,12 +56,12 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the card offers the corrected pair, the section lists that pair and **Add** leaves a new row with `Velmoor` in **Write as** at the top of the table sorted by **Added**, newest first.
-- FAIL when no card appears after the correction, or the pair is missing from the **Suggestions** section, or the accepted row is absent, or that row does not sort as the newest word.
+- PASS when the card offers the corrected pair, the review queue lists that pair and **Add word** leaves a new row with `Velmoor` in **Write as** at the top of the table sorted by **Added**, newest first.
+- FAIL when no card appears after the correction, or the pair is missing from the review queue, or the accepted row is absent, or that row does not sort as the newest word.
 
 ### Failure Triage
 
-1. Check that the **Dictionary suggestions** switch still shows on.
+1. Check in the Actions panel that suggestions still stand on.
 2. Dictate one more sentence that contains `Velmoor` and fix the word within 45 seconds of the dictation ending, then watch for the card.
 3. Check that the pair is not already a dictionary word, because a stored word suppresses the offer.
 
@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example Accessibility access is not granted to Skilled Transcriber.
-- Undo: select the new `Velmoor` row, press Control-X and click **Delete** in the dialog, then click **Dismiss** on the pair if the pair is still listed and switch **Dictionary suggestions** off if it was off before step 2.
+- Undo: select the new `Velmoor` row, press Control-X and click **Delete** in the dialog, then click **Not a mistake** on the pair if the pair is still listed and turn suggestions off in the Actions panel if they were off before step 2.
 
 ---
 

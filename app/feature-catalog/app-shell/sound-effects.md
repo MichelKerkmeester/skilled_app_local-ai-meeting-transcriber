@@ -48,9 +48,9 @@ The model-ready cue plays through `playModelReady` when an onboarding model fini
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/sound-controller.swift` | Handler | line 48: SoundController plays lifecycle cues and prewarms their sounds |
-| `native/sources/native-app/controller.swift` | Handler | line 15839: shouldPlayDictationLifecycleSounds gates dictation cues on meeting state and output device |
+| `native/sources/native-app/controller.swift` | Handler | line 16241: shouldPlayDictationLifecycleSounds gates dictation cues on meeting state and output device |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 149: settingsDefinitions registers the sound toggles |
-| `native/sources/native-app/models.swift` | Shared | line 2303: soundEnabled declares the sound setting and its default |
+| `native/sources/native-app/models.swift` | Shared | line 2438: soundEnabled declares the sound setting and its default |
 | `native/sources/native-app/settings-view.swift` | Handler | Renders the sound toggles in the Appearance and Quill settings sections |
 | `native/sources/native-app/chime-synth.swift` | Shared | line 9: ChimeSynth synthesizes the chime presets and theme start sounds into WAV data |
 | `native/sources/native-app/overlay-sounds.swift` | Handler | line 77: OverlaySounds names the choices, line 28: OverlaySoundSettings reads and stores them, line 220: OverlaySoundPlayer resolves and plays a choice, line 387: OverlaySoundSession hooks the overlay open and close edges |

@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The summary thinking setting sets the reasoning effort that the ChatGPT and OpenAI backends receive with meeting-summary and meeting-chat requests.
 
-A user meets it as the "Thinking" row of the "Meeting summaries" section in the "Meetings" pane of Settings, and in a meeting chat as the rows of the "Thinking" section on a chat model's settings page in the model menu and as a "Thinking level" menu in the chat settings inspector. The app registers three thinking sliders: Meeting summary thinking, Transcript cleanup thinking and Computer use thinking. Only the ChatGPT and OpenAI backends carry this effort, for both meeting-summary and meeting-chat requests. Chat uses session settings over chatDefault over the summary settings.
+A user meets it as the "Thinking" row of the "Summaries" section in the "Meetings" pane of Settings, and in a meeting chat as the rows of the "Thinking" section on a chat model's settings page in the model menu and as a "Thinking level" menu in the chat settings inspector. The app registers three thinking sliders: Meeting summary thinking, Transcript cleanup thinking and Computer use thinking. Only the ChatGPT and OpenAI backends carry this effort, for both meeting-summary and meeting-chat requests. Chat uses session settings over chatDefault over the summary settings.
 
 ---
 
@@ -35,7 +35,7 @@ The "Thinking" row appears only when the backend is ChatGPT or OpenAI and the mo
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 2257: meetingSummaryReasoningEffort declares the stored level and the policy that validates it |
+| `native/sources/native-app/models.swift` | Shared | line 2389: meetingSummaryReasoningEffort declares the stored level and the policy that validates it |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Declares the `summary_thinking` setting and writes the chosen level |
 | `native/sources/native-app/settings-view.swift` | Handler | Renders the "Thinking" row for the ChatGPT and OpenAI backends |
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | Puts the resolved effort into the OpenAI request body |

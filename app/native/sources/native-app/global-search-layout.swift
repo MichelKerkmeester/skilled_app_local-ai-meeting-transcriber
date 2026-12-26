@@ -114,34 +114,79 @@ enum GlobalSearchSort: String, CaseIterable, Hashable {
 }
 
 // MARK: - 4. ROWS
-/// One result as one line: the kind icon, the title, the excerpt as the subtitle and the app,
-/// a text-only mark and the date on the right.
+/// Which columns a result row has room for. A narrow panel folds the match count first and then
+/// moves the date to the second line.
+enum GlobalSearchRowShape: Equatable {
+    case full, withoutCount, dateBelow
+
+    /// `width` is the panel's width in unzoomed points.
+    static func forPanel(width: CGFloat) -> GlobalSearchRowShape {
+        if width >= GlobalSearchPanelLayout.countColumnLeastWidth { return .full }
+        return width >= GlobalSearchPanelLayout.dateColumnLeastWidth ? .withoutCount : .dateBelow
+    }
+}
+
+/// One result as two lines: the kind icon, the title over the excerpt, then the match count and
+/// the date in columns of their own.
 struct GlobalSearchRow: Equatable {
     let id: String
     let icon: TranscriberListIcon
     let title: String
     let subtitle: String
     let accessories: [TranscriberListAccessory]
+    /// The count a folded column no longer draws, which VoiceOver still reads.
+    var spokenCount: String? = nil
 }
 
 enum GlobalSearchRowLogic {
     static func row(
         for result: GlobalSearchResult,
-        timeZone: TimeZone = .current
+        shape: GlobalSearchRowShape = .full,
+        now: Date = Date(),
+        calendar: Calendar = .current
     ) -> GlobalSearchRow {
-        var accessories: [TranscriberListAccessory] = []
-        if !result.appName.isEmpty { accessories.append(.text(result.appName)) }
-        if let count = TranscriberMatchCount.accessory(result.matchCount) { accessories.append(count) }
-        accessories.append(.column(TranscriberDateFormatting.listDate(result.date, timeZone: timeZone)))
         let title = result.title.isEmpty ? result.kind.searchLabel : result.title
+        let day = dayText(result.date, now: now, calendar: calendar)
+        var below = secondLine(for: result, title: title)
+        let count = result.matchCount.flatMap { $0 > 0 ? TranscriberMatchCount.label($0) : nil }
+        var accessories: [TranscriberListAccessory] = []
+        // An uncounted row keeps the column, so every excerpt ends at one x.
+        if shape == .full { accessories.append(.column(count ?? "", .matchCount)) }
+        if shape == .dateBelow {
+            below = [day, below].filter { !$0.isEmpty }.joined(separator: " · ")
+        } else {
+            accessories.append(.column(day, .date))
+        }
         return GlobalSearchRow(
             id: result.id,
             icon: .symbol(result.kind.rowSymbol),
             title: title,
-            subtitle: subtitle(excerpt: result.excerpt, title: title,
-                               titleIsText: result.kind == .dictation || result.kind == .command),
-            accessories: accessories
+            subtitle: below,
+            accessories: accessories,
+            spokenCount: shape == .full ? nil : count
         )
+    }
+
+    /// The day of a row: the word Today, else the date every list writes.
+    static func dayText(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
+        calendar.isDate(date, inSameDayAs: now)
+            ? "Today" : TranscriberDateFormatting.listDate(date, timeZone: calendar.timeZone)
+    }
+
+    /// The line under a title: the excerpt with the app it came from in front of it, or the app
+    /// alone where the excerpt only repeats the title.
+    static func secondLine(for result: GlobalSearchResult, title: String) -> String {
+        let excerpt = subtitle(excerpt: result.excerpt, title: title,
+                               titleIsText: result.kind == .dictation || result.kind == .command)
+        guard !result.appName.isEmpty else { return excerpt }
+        guard excerpt.isEmpty else { return result.appName + " · " + excerpt }
+        return result.kind == .dictation ? "Dictated in " + result.appName : result.appName
+    }
+
+    /// A recent meeting's second line: its present folder and its recorded length.
+    static func recentMeetingLine(folderName: String?, durationSeconds: Double) -> String {
+        [folderName ?? "Unfiled", MeetingsListFormatting.recordingLength(durationSeconds)]
+            .compactMap { $0 }.joined(separator: " · ")
     }
 
     /// The flattened excerpt without the title it repeats: nothing when the excerpt is the title,
@@ -215,13 +260,13 @@ enum GlobalSearchRowLogic {
         hasMore || (!hasPerson && count >= resultLimit)
     }
 
-    /// The bar's left side: how many rows the list holds and whether there are more. Until the
-    /// first search completes the bar names what the search covers instead of announcing zero
-    /// results. While the rows do not answer what is typed, and after an error, it counts nothing.
+    /// The foot's left side: how many rows the list holds and whether there are more, or the way
+    /// to start while nothing is typed. While the rows do not answer what is typed, and after an
+    /// error, it says nothing.
     static func countLine(count: Int, showsPeopleList: Bool, hasPerson: Bool, hasMore: Bool,
-                          hasCompleted: Bool = true, scope: GlobalSearchScope = .all, isSettled: Bool = true) -> String {
-        guard isSettled else { return "Search" }
-        guard hasCompleted else { return scope == .all ? "All history" : "All " + scope.sentenceName }
+                          hasCompleted: Bool = true, isSettled: Bool = true) -> String {
+        guard isSettled else { return "" }
+        guard hasCompleted else { return typeToSearchMessage }
         if hasPerson && hasMore { return "\(count) meetings · more available" }
         if !showsPeopleList && !hasPerson && count >= resultLimit { return "Top 100 results · narrow your search for more" }
         if showsPeopleList { return count == 1 ? "1 person" : "\(count) people" }
@@ -232,7 +277,7 @@ enum GlobalSearchRowLogic {
     static let preSearchMessage = "Search everything, or start with"
     /// The field's placeholder, following the chosen kind so the words never contradict the scope.
     static func searchPlaceholder(for scope: GlobalSearchScope) -> String {
-        scope == .all ? "Search all history…" : "Search \(scope.sentenceName)…"
+        scope == .all ? "Search meetings and dictations…" : "Search \(scope.sentenceName)…"
     }
     /// The same sentence once a kind is chosen, so it never promises more than the search covers.
     static func preSearchMessage(for scope: GlobalSearchScope) -> String {
@@ -250,6 +295,9 @@ enum GlobalSearchRowLogic {
     }
     /// Copy of a search that is running, and of the error and no-match states' way on.
     static let searchingMessage = "Searching…"
+    static let typeToSearchMessage = "Type to search"
+    static let lastSearchesTitle = "Last searches"
+    static let lastOpenedTitle = "Last opened"
     static let openingMessage = "Opening…"
     static let loadingMoreTitle = "Loading more…"
     static let unavailableMessage = "No matches in what could be searched"
@@ -329,6 +377,7 @@ enum GlobalSearchRowLogic {
 struct GlobalSearchActionItem: Equatable {
     enum ID: Equatable {
         case open, showMeetings, copyText, backToResults, backToPeople, showMore
+        case removeRecent, clearRecentSearches, clearRecentOpened
         case scope(GlobalSearchScope)
         case period(GlobalSearchPeriod)
     }
@@ -352,6 +401,10 @@ struct GlobalSearchActionContext: Equatable {
     var isPreviewing = false
     var canCopyPreview = false
     var appFilter = ""
+    /// The lists under the empty field stand in place of results.
+    var showsRecents = false
+    var hasRecentSearches = false
+    var hasRecentOpened = false
 }
 
 enum GlobalSearchActionLogic {
@@ -380,6 +433,14 @@ enum GlobalSearchActionLogic {
             return items
         }
         var items: [GlobalSearchActionItem] = []
+        if context.showsRecents {
+            return [
+                GlobalSearchActionItem(id: .open, title: "Open", symbol: "arrow.up.right.square",
+                                       shortcut: GlobalSearchShortcuts.primary, isEnabled: context.hasSelection),
+                GlobalSearchActionItem(id: .removeRecent, title: "Remove from recent", symbol: "xmark.circle",
+                                       isEnabled: context.hasSelection),
+            ]
+        }
         if context.showsPeopleList {
             items.append(GlobalSearchActionItem(id: .showMeetings, title: "Show meetings", symbol: "person.wave.2",
                                                 shortcut: GlobalSearchShortcuts.primary, isEnabled: context.hasSelection))
@@ -395,6 +456,18 @@ enum GlobalSearchActionLogic {
         }
         if context.hasPerson {
             items.append(GlobalSearchActionItem(id: .backToPeople, title: "Back to people", symbol: "chevron.left"))
+        }
+        return items
+    }
+
+    /// The commands that empty a recent list, for each list that holds something.
+    static func recentClears(_ context: GlobalSearchActionContext) -> [GlobalSearchActionItem] {
+        var items: [GlobalSearchActionItem] = []
+        if context.hasRecentSearches {
+            items.append(GlobalSearchActionItem(id: .clearRecentSearches, title: "Clear last searches", symbol: "trash"))
+        }
+        if context.hasRecentOpened {
+            items.append(GlobalSearchActionItem(id: .clearRecentOpened, title: "Clear last opened", symbol: "trash"))
         }
         return items
     }
@@ -471,11 +544,25 @@ enum GlobalSearchTransition {
 
     /// The dimmed window behind the panel, as the approved mockup draws it: black at 60 percent.
     static let scrimOpacity: Double = 0.6
-    /// The panel's distance from the top of the window and from its sides and its corner radius. Its
-    /// shadow is the spotlight elevation.
-    static let topInset: CGFloat = 70
-    static let sideInset: CGFloat = 24
-    static let cornerRadius: CGFloat = 14
+    /// The panel's distance from the top of the window. Its shadow is the spotlight elevation.
+    static let topInset: CGFloat = 80
+    /// The room at each side of the panel and under it, on screen: the page gutter of a window
+    /// this wide.
+    @MainActor static func sideInset(windowWidth: CGFloat, factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
+        TranscriberFluidLength.pageGutter.points(width: windowWidth, factor: factor)
+    }
+
+    /// The panel's leading edge in drawn points. The panel centres over the content beside
+    /// the sidebar, so it follows the sidebar when the sidebar is wide, narrow or hidden.
+    /// The page gutter stays at both sides of the window, so a narrow window still holds
+    /// the whole panel. `sidebarWidth` is the drawn width of the inline sidebar column.
+    @MainActor static func panelLeading(windowWidth: CGFloat, sidebarWidth: CGFloat, panelWidth: CGFloat,
+                                          factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
+        let gutter = sideInset(windowWidth: windowWidth, factor: factor)
+        let contentLeading = sidebarWidth > 0 ? sidebarWidth + TranscriberTheme.hairline : 0
+        let centred = contentLeading + (windowWidth - contentLeading - panelWidth) / 2
+        return min(max(centred, gutter), max(gutter, windowWidth - gutter - panelWidth))
+    }
 }
 
 // MARK: - 6. PANEL SIZE
@@ -486,14 +573,27 @@ struct GlobalSearchListFit: Equatable {
     let panel: CGFloat
 }
 
-/// The panel's size in unzoomed points: Raycast's 620 point floating window, as tall as what it
-/// lists. The search line, the action bar, the section headers and the 36 point rows add up, from
-/// three rows' room at the least to the 580 point cap.
+/// The panel's size in unzoomed points: a 680 point floating window, as tall as what it lists.
+/// The search line, the action bar, the section headers and the two line rows add up, from three
+/// rows' room at the least to the 580 point cap.
 enum GlobalSearchPanelLayout {
-    static let width: CGFloat = 620
+    static let width: CGFloat = 680
     static let maximumHeight: CGFloat = 580
-    static let searchLineHeight: CGFloat = 48
+    static let searchLineHeight: CGFloat = 56
+    static let rowHeight = TranscriberRowHeight.twoLine.height
+    static let recentSearchHeight = TranscriberRowHeight.menu.height
+    /// The room over the first section title of a list.
+    static let listTopPadding: CGFloat = 4
+    /// The least panel widths, in unzoomed points, that keep the match count column, the date
+    /// column and the count in the foot beside its keys.
+    static let countColumnLeastWidth: CGFloat = 520
+    static let dateColumnLeastWidth: CGFloat = 420
+    static let footCountLeastWidth: CGFloat = 420
+    /// The kinds under the recent lists before their first layout measures them.
+    static let startBlockHeight: CGFloat = 128
     static let actionBarHeight: CGFloat = 38
+    /// The foot label starts on the edge of the search glyph and the section headings.
+    static let footLeadingInset: CGFloat = 16
     static let sectionHeaderHeight: CGFloat = 27
     static let listBottomPadding: CGFloat = 8
     static let showMoreHeight: CGFloat = 44
@@ -508,8 +608,8 @@ enum GlobalSearchPanelLayout {
     static let shimmerDelay: Duration = .milliseconds(300)
 
     static var minimumHeight: CGFloat {
-        searchLineHeight + actionBarHeight + sectionHeaderHeight
-            + CGFloat(minimumRows) * TranscriberListMetrics.rowHeight + listBottomPadding
+        searchLineHeight + actionBarHeight + listTopPadding + sectionHeaderHeight
+            + CGFloat(minimumRows) * rowHeight + listBottomPadding
     }
 
     /// The list area of an empty, no match or error block: that of the shortest list, so these
@@ -533,20 +633,41 @@ enum GlobalSearchPanelLayout {
     /// The bottom edge of every row from the top of a list: the results in sections of these
     /// sizes, each under its title, or `people` in one run under the top padding.
     static func rowEdges(sections: [Int] = [], people: Int = 0) -> [CGFloat] {
-        var y: CGFloat = people > 0 ? peopleListTopPadding : 0
+        var y: CGFloat = people > 0 ? peopleListTopPadding : listTopPadding
         var edges: [CGFloat] = []
         for rows in sections {
             y += sectionHeaderHeight
             for _ in 0..<rows {
-                y += TranscriberListMetrics.rowHeight
+                y += rowHeight
                 edges.append(y)
             }
         }
         for _ in 0..<people {
-            y += TranscriberListMetrics.rowHeight
+            y += rowHeight
             edges.append(y)
         }
         return edges
+    }
+
+    /// The bottom edge of every recent row from the top of the list, each list under its title.
+    /// A list with nothing in it takes no room.
+    static func recentEdges(searches: Int, meetings: Int) -> [CGFloat] {
+        var y = listTopPadding
+        var edges: [CGFloat] = []
+        for (rows, height) in [(searches, recentSearchHeight), (meetings, rowHeight)] where rows > 0 {
+            y += sectionHeaderHeight
+            for _ in 0..<rows {
+                y += height
+                edges.append(y)
+            }
+        }
+        return edges
+    }
+
+    /// The panel with the recent lists and the kinds under them, never past the cap.
+    static func recentHeight(searches: Int, meetings: Int, startBlock: CGFloat, extraLines: CGFloat = 0) -> CGFloat {
+        let list = (recentEdges(searches: searches, meetings: meetings).last ?? 0) + startBlock + listBottomPadding
+        return min(maximumHeight, max(minimumHeight, searchLineHeight + actionBarHeight + extraLines + list))
     }
 
     /// How a list longer than a panel of `panel` points is cut: on the last whole row that leaves
@@ -565,11 +686,11 @@ enum GlobalSearchPanelLayout {
     /// head is drawn over fewer rows than it counts. A section wholly under the cut shows no head
     /// at rest and all its rows once scrolled to, so it is not one of them.
     static func sectionsCut(sections: [Int], shownRows: CGFloat?) -> [Bool] {
-        var y: CGFloat = 0
+        var y = listTopPadding
         return sections.map { rows in
             y += sectionHeaderHeight
             let first = y
-            y += CGFloat(rows) * TranscriberListMetrics.rowHeight
+            y += CGFloat(rows) * rowHeight
             guard let shownRows else { return false }
             return shownRows > first && shownRows < y - 0.5
         }
@@ -598,8 +719,8 @@ enum GlobalSearchPanelLayout {
     /// height.
     static func height(sections: Int, rows: Int, hasMore: Bool = false, extraLines: CGFloat = 0, fillsCap: Bool = false) -> CGFloat {
         if fillsCap { return maximumHeight }
-        let list = CGFloat(sections) * sectionHeaderHeight + CGFloat(rows) * TranscriberListMetrics.rowHeight
-            + listBottomPadding + (hasMore ? showMoreHeight : 0)
+        let list = (sections > 0 ? listTopPadding : 0) + CGFloat(sections) * sectionHeaderHeight
+            + CGFloat(rows) * rowHeight + listBottomPadding + (hasMore ? showMoreHeight : 0)
         return min(maximumHeight, max(minimumHeight, searchLineHeight + actionBarHeight + extraLines + list))
     }
 }

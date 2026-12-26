@@ -393,58 +393,6 @@ struct ChatComposerButtonStyle: ButtonStyle {
     }
 }
 
-/// A locked name: plain text at rest and the shared ring while the keyboard rests on it.
-struct PeopleLockedNameStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Face(configuration: configuration)
-    }
-
-    private struct Face: View {
-        let configuration: ButtonStyleConfiguration
-        @TranscriberKeyboardFocus private var showsFocus
-
-        var body: some View {
-            configuration.label
-                .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium),
-                                      isFocused: showsFocus, placement: .inside)
-        }
-    }
-}
-
-/// The round play button of a voice: the 20 point drawing in a hit area of 24 by 28, which takes no
-/// extra room in the row.
-struct PeoplePlayButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Face(configuration: configuration)
-    }
-
-    private struct Face: View {
-        /// The click area is narrower than it is high, so a row of voices keeps its columns.
-        private static let hitWidth: CGFloat = 24
-
-        let configuration: ButtonStyleConfiguration
-        @State private var isHovered = false
-        @TranscriberKeyboardFocus private var showsFocus
-        @Environment(\.transcriberLooksEnabled) private var isEnabled
-        @Environment(\.transcriberForcedInteractionState) private var forced
-
-        var body: some View {
-            let interaction = TranscriberInteraction(isHovered: isHovered, isPressed: configuration.isPressed,
-                                                     isFocused: showsFocus, isEnabled: isEnabled, forced: forced)
-            configuration.label
-                .overlay {
-                    Circle().fill(TranscriberTheme.textPrimary.opacity(interaction.overlayOpacity))
-                        .allowsHitTesting(false)
-                }
-                .transcriberFocusRing(Circle(), isFocused: showsFocus)
-                .frame(width: rem(Self.hitWidth), height: TranscriberTheme.controlHeight)
-                .contentShape(Rectangle())
-                .onHover { isHovered = $0 }
-                .padding(.horizontal, -TranscriberTheme.spacing2)
-        }
-    }
-}
-
 /// The recorder's press without a plate of its own, with the shared focus ring around it.
 struct ShortcutRecorderButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {

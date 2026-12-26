@@ -42,7 +42,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: **Key configured** appears in the **Meeting summaries** section.
+- Step 2: **Key configured** appears in the **Summaries** section.
 - Step 3: the **Model** menu reads **Claude Sonnet 5.5 (default)** and the **Custom model ID** and **Workspace ID** rows are visible.
 - Step 5: the notes area shows only `Anthropic check`.
 - Step 6: the **Regenerate summary** action beside the meeting tabs is greyed while the summary runs.

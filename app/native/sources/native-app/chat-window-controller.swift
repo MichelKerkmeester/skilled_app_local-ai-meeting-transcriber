@@ -40,6 +40,8 @@ enum ChatPageMode: String, CaseIterable, Identifiable {
 enum ChatPresentationSurface: Equatable {
     case panel
     case window
+    /// The Chat page in the main window, hosting the same conversation as the panel and window.
+    case page
 }
 
 // MARK: - 2. WINDOW FRAME STORE
@@ -152,7 +154,11 @@ struct ChatWindowContent: View {
                 }
                 Group {
                     if model.mode == .terminal {
-                        AgentTerminalScreen(appState: controller.appState, controller: controller)
+                        // The window shows the page's Agent shell without taking it from a visible
+                        // page: the session's host decides which surface draws the one terminal view.
+                        AgentTerminalScreen(appState: controller.appState, controller: controller,
+                                            session: controller.appState.terminalTabs.windowAgentSession,
+                                            kind: .agent, surface: "Chat window")
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
                         MeetingChatView(

@@ -18,7 +18,7 @@ The top of a detail pane, a main-window page, a full-width library page or an on
 - Use `TranscriberListSectionHeader` inside a list and `PageHeader` at the top of a whole page.
 - Pass the item's status through `titleInk` instead of a local styled Text.
 
-Swift: `TranscriberPaneHeader(title:subtitle:titleInk:subtitleInk:spacing:titleBottomPadding:style:fixedHeight:horizontalInset:showsBottomHairline:combinesAccessibility:trailing:leading:accessory:)` and `TranscriberPaneHeader(crumbs:canGoBack:canGoForward:onBack:onForward:accessory:)` in `design-system/molecules/pane-header.swift`.
+Swift: `TranscriberPaneHeader(title:subtitle:titleInk:subtitleInk:spacing:titleBottomPadding:style:fixedHeight:horizontalInset:showsBottomHairline:combinesAccessibility:trailing:subtitleLines:titleFont:titleSize:leading:accessory:)` and `TranscriberPaneHeader(crumbs:canGoBack:canGoForward:onBack:onForward:accessory:)` in `design-system/molecules/pane-header.swift`. The `pane` style reads `titleFont` and `titleSize` when a host passes them, and the shared `paneTitle` role at 15 points otherwise.
 
 ---
 

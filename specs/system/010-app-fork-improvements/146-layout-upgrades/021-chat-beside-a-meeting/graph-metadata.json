@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/021-chat-beside-a-meeting",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/021-chat-beside-a-meeting",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chat beside a meeting",
+      "chat beside a meeting plan",
+      "chat beside a meeting tasks",
+      "chat beside a meeting acceptance criteria",
+      "chat beside a meeting goal",
+      "chat beside a meeting implementation summary"
+    ],
+    "key_topics": [
+      "chat",
+      "beside",
+      "meeting",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "page",
+      "ask"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/meeting-detail-view.swift",
+      "app/native/sources/native-app/meeting-page-models.swift",
+      "app/native/sources/native-app/meetings-list-layout.swift",
+      "app/native/sources/native-app/meeting-chat-view.swift",
+      "app/native/sources/native-app/meeting-chat-client.swift",
+      "app/native/sources/native-app/meeting-chat-native-harness.swift",
+      "app/native/sources/native-app/meeting-chat-coordinator.swift",
+      "app/native/sources/transcriber-core/meeting-chat-models.swift",
+      "app/native/sources/transcriber-core/meeting-chat-store.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
+      "app/database-schema.md",
+      "app/design-system/README.md",
+      "app/changelog/v0.1.1.0.md"
+    ],
+    "entities": [],
+    "causal_summary": "On a meeting page Ask opens a floating panel over the lower corner of the notes, and other entries open the separate window",
+    "created_at": "2026-12-26T06:52:08Z",
+    "last_save_at": "2026-12-26T08:18:40.277Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f287413317b90bc4cd3971f2a75ead9a8d30bf1aa96b8a3a23305dc11db557f7",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9c07b934688e5fe7c3d2a8903f7c37240dc9c688c98b8af4ca1465e2bdbb1cc7",
+      "plan.md": "603ca6dd1add8fe02b4f74e5468d0307def5d9ec50d2f9d4d2beb1b877bc113c",
+      "tasks.md": "354063753d789efbfc5789f922bc4a533fb4099cf003bca32b320e3b61dd718b",
+      "implementation-summary.md": "24d7c6d98c5c414aa58af0858b914483df5e7df9ddc276a9411b9d27ff5eea11"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

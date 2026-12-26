@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/014-dictionary-review",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/014-dictionary-review",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "dictionary review tab",
+      "review suggestions with audio",
+      "fix all matches",
+      "dictionary review plan",
+      "dictionary review tasks",
+      "dictionary review acceptance criteria",
+      "dictionary review goal",
+      "dictionary review implementation summary"
+    ],
+    "key_topics": [
+      "dictionary",
+      "review",
+      "tab",
+      "suggestions",
+      "audio",
+      "matches",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/dictionary-review-view.swift",
+      "app/native/sources/native-app/dictionary-view.swift",
+      "app/native/sources/native-app/models.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/transcriber-core/dictionary-suggestion-evidence.swift",
+      "app/native/sources/transcriber-core/dictation-store.swift",
+      "app/native/sources/native-app/meeting-transcript-repair.swift",
+      "app/native/sources/native-app/meeting-recording-player-view.swift",
+      "app/feature-catalog/dictionary/dictionary-suggestions.md",
+      "app/manual-testing-playbook/dictionary/dictionary-suggestions.md",
+      "app/native/sources/transcriber-core/meeting-transcript-dictionary.swift",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "sk-code--skilled-transcriber/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "Suggestions are a short list above the words with what was heard, the correction, a count and an app name",
+    "created_at": "2026-12-26T06:52:02Z",
+    "last_save_at": "2026-12-26T19:28:00.168Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f0e96bb7145129854b397ef23c0213f9b57b40b36b92f7537aa6c555e6529c1b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5f8746b30005052f644f5f0150e858838156914df9d83b750c578c0f186c8c71",
+      "plan.md": "2052ba858418977626999784a2b6c1230665a073055b0fae75c764a846c5076a",
+      "tasks.md": "25096ed176a207af6f88736f97bfe7e3c73a71ec47f46e0977897939b56693f6",
+      "implementation-summary.md": "459301d0f0404d84ebdb424bc1f119f0f197963669e6e338c029d1acffe3d597"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

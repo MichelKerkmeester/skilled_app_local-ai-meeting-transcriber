@@ -282,6 +282,7 @@ public struct MeetingChatStore: Sendable {
                 try MeetingChatSQL.execute("INSERT OR IGNORE INTO meeting_chat_history_dependencies SELECT ?,kind,source_id,parent_id FROM meeting_chat_history_dependencies WHERE turn_id=?",
                     [.text(turn.id.uuidString), .text(previous.id.uuidString)], db: db)
             }
+            turn.askedAt = Date()
             if turn.ordinal == 0, session.titleIsAutomatic == true {
                 session.title = String((question.split(whereSeparator: \.isNewline).first ?? "").prefix(64))
             }
@@ -312,7 +313,7 @@ public struct MeetingChatStore: Sendable {
     public func dependenciesAreCurrent(_ dependencies: [MeetingChatDependency]) throws -> Bool {
         try connection { db in try sourcesMatch(dependencies, db: db) }
     }
-    public func finishTurn(turnID: UUID, answer: String, citations: [MeetingChatCitation], dependencies: [MeetingChatDependency], coverage: MeetingChatCoverage? = nil, isDraft: Bool = false, attemptID: UUID? = nil, documentCoverage: [ChatDocumentCoverage]? = nil) throws -> Bool {
+    public func finishTurn(turnID: UUID, answer: String, citations: [MeetingChatCitation], dependencies: [MeetingChatDependency], coverage: MeetingChatCoverage? = nil, isDraft: Bool = false, attemptID: UUID? = nil, documentCoverage: [ChatDocumentCoverage]? = nil, followUps: [String]? = nil, steps: [MeetingChatStep]? = nil) throws -> Bool {
         try connection { db in try MeetingChatSQL.transaction(db: db) {
             guard var turn = try turn(turnID, db: db), turn.state.isPending,
                   attemptID == nil || turn.attemptID == attemptID,
@@ -332,8 +333,11 @@ public struct MeetingChatStore: Sendable {
                 try MeetingChatSQL.execute("INSERT OR REPLACE INTO meeting_chat_dependencies VALUES(?,?,?)", [.text(turnID.uuidString), .integer(dependency.meetingID), .text(dependency.revision)], db: db)
             }
             turn.state = .completed; turn.originalAnswer = answer; turn.citations = citations; turn.error = nil
+            turn.answeredAt = Date()
             turn.documentCoverage = documentCoverage
             turn.coverage = coverage; turn.isDraft = isDraft
+            if let followUps { turn.followUps = followUps }
+            if let steps { turn.steps = steps }
             try saveTurn(turn, db: db)
             return true
         } }
@@ -367,6 +371,7 @@ public struct MeetingChatStore: Sendable {
                 try saveSession(session, db: db)
             }
             turn.state = .finding; turn.originalAnswer = nil; turn.editableDraft = nil; turn.citations = []; turn.documentCoverage = nil
+            turn.followUps = nil; turn.steps = nil; turn.answeredAt = nil
             turn.error = nil; turn.provider = provider; turn.model = model; turn.coverage = nil
             turn.attemptID = UUID()
             try MeetingChatSQL.execute("DELETE FROM meeting_chat_dependencies WHERE turn_id=?", [.text(id.uuidString)], db: db)
@@ -483,7 +488,7 @@ public struct MeetingChatStore: Sendable {
         let whitespace = " \t\n\r\u{000B}\u{000C}\u{0085}\u{00A0}\u{1680}\u{2000}\u{2001}\u{2002}\u{2003}\u{2004}\u{2005}\u{2006}\u{2007}\u{2008}\u{2009}\u{200A}\u{2028}\u{2029}\u{202F}\u{205F}\u{3000}"
         return try connection { db in
             try MeetingChatSQL.rows("""
-                SELECT id,title,start_time,folder_id FROM meetings
+                SELECT id,title,start_time,folder_id,duration_seconds FROM meetings
                 WHERE deleted_at IS NULL AND meeting_status NOT IN ('recording','processing') AND (
                   length(trim(COALESCE(raw_transcript,''),?))>0 OR
                   length(trim(COALESCE(manual_notes,''),?))>0 OR
@@ -492,7 +497,8 @@ public struct MeetingChatStore: Sendable {
                 """, [.text(whitespace), .text(whitespace), .text(whitespace), .text(whitespace)], db: db) {
                 MeetingChatSourceChoice(id: sqlite3_column_int64($0, 0), title: MeetingChatSQL.text($0, 1),
                     startDate: MeetingChatSQL.parseDate(MeetingChatSQL.text($0, 2)) ?? .distantPast,
-                    folderID: sqlite3_column_type($0, 3) == SQLITE_NULL ? nil : sqlite3_column_int64($0, 3))
+                    folderID: sqlite3_column_type($0, 3) == SQLITE_NULL ? nil : sqlite3_column_int64($0, 3),
+                    meetingLengthSeconds: sqlite3_column_double($0, 4) > 0 ? sqlite3_column_double($0, 4) : nil)
             }.sorted { $0.startDate == $1.startDate ? $0.id > $1.id : $0.startDate > $1.startDate }
         }
     }

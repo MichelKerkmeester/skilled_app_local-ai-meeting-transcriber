@@ -155,6 +155,14 @@ enum MeetingPageLayout {
         }
     }
 
+    /// The width of the transcript page between the page edges the title row uses: the whole
+    /// block up to the widest page, less the page inset on each side. The rows, the find line
+    /// and the foot player take this width, centred in the block as the title column is.
+    static func transcriptColumnWidth(pageWidth: CGFloat, factor: CGFloat) -> CGFloat {
+        let block = blockWidth(page: pageWidth, factor: factor)
+        return max(block - 2 * TranscriberTheme.spacing20, 0)
+    }
+
     /// The room the right column takes: the width of a side panel while it has something to show or
     /// may still get it, and none once loading ended without a row. It is scaled already.
     static func contextRailWidth(width: CGFloat, status: MeetingStatus, isKnownEmpty: Bool,
@@ -207,15 +215,15 @@ enum MeetingPageLayout {
     }
 
     /// The narrowest width the find controls need on one row: field, counter, arrows, speaker chip
-    /// and the following indicator with their gaps.
+    /// and a resume button with their gaps.
     static func transcriptFindMinimumWidth(factor: CGFloat) -> CGFloat {
         let field = MeetingPageMetrics.transcriptSearchFieldWidth
         let counter = MeetingPageMetrics.railTalkTimeSize * 8
         let buttons = MeetingPageMetrics.transcriptFindButtonSize * 3
         let chip = MeetingPageMetrics.actionOwnerColumnWidth
-        let following = MeetingPageMetrics.transcriptSpeakerColumnWidth
+        let resume = MeetingPageMetrics.transcriptSpeakerColumnWidth
         let gaps = MeetingPageMetrics.transcriptFindGap * 5
-        return (field + counter + buttons + chip + following + gaps) * factor
+        return (field + counter + buttons + chip + resume + gaps) * factor
     }
 }
 
@@ -261,9 +269,16 @@ enum MeetingHeaderText {
         return formatter.string(from: date)
     }
 
-    /// The header duration line, such as `32m`.
+    /// The header duration line, such as `32 min`. A whole minute and more reads in words, because
+    /// the line stands beside a date and a folder, where a clock form would read as one.
     static func duration(seconds: Double) -> String? {
-        MeetingsListFormatting.duration(seconds)
+        let total = Int(seconds.rounded())
+        guard total > 0 else { return nil }
+        if total < 60 { return "\(total)s" }
+        let minutes = total / 60
+        if minutes < 60 { return "\(minutes) min" }
+        let remainder = minutes % 60
+        return remainder == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(remainder) min"
     }
 
     static func peopleCount(_ count: Int) -> String {
@@ -292,7 +307,7 @@ struct MeetingNotesStructure: Equatable {
         }
     }
 
-    struct ActionItem: Equatable, Identifiable {
+    struct ActionItem: Equatable, Identifiable, Sendable {
         let text: String
         let isDone: Bool
         let owner: String?
@@ -737,6 +752,9 @@ struct MeetingPlayerRenderPreview: Equatable {
     var rate: Float = 1
     var isPlaying = false
     var peaks: [UInt8] = []
+    /// The lane and skip choices a picture pins, or nil for the remembered choice.
+    var lanesShown: Bool? = nil
+    var skipSilence: Bool? = nil
 }
 
 private struct MeetingPlayerRenderPreviewKey: EnvironmentKey {
@@ -757,6 +775,8 @@ private struct MeetingRecordingRenderLevelsKey: EnvironmentKey {
 struct MeetingTranscriptRenderFind: Equatable {
     var query: String
     var matchIndex: Int? = nil
+    /// The stored speaker label a picture pins as chosen, or nil for every speaker.
+    var speaker: String? = nil
 }
 
 private struct MeetingPageRenderDocumentModeKey: EnvironmentKey {
@@ -897,10 +917,11 @@ enum MeetingTabAction: String, CaseIterable, Sendable {
     case addToNotes = "add-to-notes"
     case export
 
+    /// The actions of the title row, the same on both tabs. Regenerate, Add notes and Add to
+    /// notes stand in the Actions panel instead.
     static func actions(for mode: MeetingDocumentMode, offersAddNotes: Bool = false) -> [MeetingTabAction] {
         switch mode {
-        case .notes: return offersAddNotes ? [.template, .regenerate, .addNotes, .export] : [.template, .regenerate, .export]
-        case .transcript: return [.addToNotes, .export]
+        case .notes, .transcript: return [.template, .export]
         }
     }
 
@@ -967,5 +988,292 @@ enum MeetingTranscriptExcerpt {
     /// The quote block Add to notes inserts: the excerpt and the same seek link.
     static func quoteBlock(excerpt: String, timestamp: String, seconds: Int) -> String {
         "> \(excerpt) [\(timestamp)](#t=\(seconds))"
+    }
+}
+
+// MARK: - 21. NOTES OUTLINE AND PROOF
+
+/// One entry of the outline beside the notes: a heading of the note or a chapter line in it,
+/// with the line of the markdown it stands on.
+struct MeetingOutlineEntry: Equatable, Identifiable {
+    let title: String
+    let line: Int
+    /// The clock seconds of a chapter line, or nil for a heading.
+    var seconds: TimeInterval? = nil
+
+    var isChapter: Bool { seconds != nil }
+
+    var id: String { "\(line)|\(title)" }
+}
+
+/// One chapter of the outline as a command that plays it: the entry it stands for and the words
+/// the command carries, with the time first as a chapter list reads.
+struct MeetingChapterPlayItem: Equatable, Identifiable {
+    let entry: MeetingOutlineEntry
+    let title: String
+    let symbol: String
+
+    var id: String { entry.id }
+}
+
+/// One request to bring an outline entry to the top of the notes. The serial lets the same
+/// entry be asked for twice in a row. The line finds the entry itself, so a heading used
+/// twice never takes the reader to its first stand.
+struct MeetingOutlineScrollRequest: Equatable {
+    let serial: Int
+    let title: String
+    let isChapter: Bool
+    let line: Int
+}
+
+/// The outline, proof and fold rules of the finished notes page, as pure values so the views
+/// and the tests read the same answers.
+enum MeetingNotesOutline {
+    /// Every heading and chapter line of the note in the order it is read. Lines inside a code
+    /// fence never count, and a chapter line that opens with heading marks counts once, as a
+    /// chapter.
+    static func entries(in markdown: String) -> [MeetingOutlineEntry] {
+        var found: [MeetingOutlineEntry] = []
+        var inFence = false
+        let lines = markdown.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        for (index, rawLine) in lines.enumerated() {
+            let trimmed = rawLine.trimmingCharacters(in: .whitespaces)
+            if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
+                inFence.toggle()
+                continue
+            }
+            guard !inFence, !trimmed.isEmpty else { continue }
+            if let chapter = chapterEntry(inLine: trimmed) {
+                found.append(MeetingOutlineEntry(title: chapter.title, line: index, seconds: chapter.seconds))
+                continue
+            }
+            guard trimmed.hasPrefix("#") else { continue }
+            let title = headingTitle(in: trimmed)
+            guard !title.isEmpty else { continue }
+            found.append(MeetingOutlineEntry(title: title, line: index))
+        }
+        return found
+    }
+
+    /// The chapter a line opens with, when the line starts with a clock token and a title.
+    private static func chapterEntry(inLine line: String) -> ContextRailModel.Chapter? {
+        guard let chapter = ContextRailModel.chapter(inLine: line) else { return nil }
+        var body = line
+        while body.hasPrefix("#") { body = String(body.dropFirst()) }
+        body = body.trimmingCharacters(in: .whitespaces)
+        guard let first = body.first, first.isNumber,
+              let space = body.firstIndex(where: { $0 == " " || $0 == "\t" }),
+              ContextRailModel.clockSeconds(String(body[..<space])) != nil else { return nil }
+        return chapter
+    }
+
+    /// The words of a heading line without its marks.
+    static func headingTitle(in line: String) -> String {
+        var title = line.trimmingCharacters(in: .whitespaces)
+        while title.hasPrefix("#") { title = String(title.dropFirst()) }
+        title = title.trimmingCharacters(in: .whitespaces)
+        while title.hasSuffix("#") { title = String(title.dropLast()) }
+        return title.trimmingCharacters(in: .whitespaces)
+    }
+
+    /// The entry of the section at a markdown line: the last entry that starts at or before it,
+    /// or the first entry while the reader stands above every entry.
+    static func currentEntry(in entries: [MeetingOutlineEntry], atLine line: Int) -> MeetingOutlineEntry? {
+        entries.last { $0.line <= line } ?? entries.first
+    }
+
+    /// The heading entry at a markdown line: the last heading that starts at or before
+    /// it, or the first heading while the reader stands above every heading. Found by
+    /// line, so a heading used twice names the one being read, not the first of them.
+    static func headingEntry(in entries: [MeetingOutlineEntry], atLine line: Int?) -> MeetingOutlineEntry? {
+        let headings = entries.filter { !$0.isChapter }
+        guard let line else { return headings.first }
+        return headings.last { $0.line <= line } ?? headings.first
+    }
+
+    /// The entry a heading title names, for the editor reporting the heading at the top of its
+    /// view. A title used twice names the first of them.
+    static func entry(in entries: [MeetingOutlineEntry], headingTitle title: String?) -> MeetingOutlineEntry? {
+        guard let title, !title.isEmpty else { return entries.first }
+        let wanted = title.trimmingCharacters(in: .whitespaces)
+        return entries.first { !$0.isChapter && $0.title.caseInsensitiveCompare(wanted) == .orderedSame }
+            ?? entries.first
+    }
+
+    /// Whether the note holds a time link to these seconds.
+    static func containsTimeLink(seconds: Int, in markdown: String) -> Bool {
+        markdown.contains("](#t=\(seconds))")
+    }
+
+    /// The section a pressed time stands in: the entry current at the first line that carries
+    /// the link, or nil where no line carries it.
+    static func sectionTitle(forSeconds seconds: Int, in markdown: String,
+                             entries: [MeetingOutlineEntry]) -> String? {
+        entry(forSeconds: seconds, in: markdown, entries: entries)?.title
+    }
+
+    /// The outline entry a pressed time stands in, or nil where no line carries its link. The
+    /// outline follows it while its proof lines stand beside the note.
+    static func entry(forSeconds seconds: Int, in markdown: String,
+                      entries: [MeetingOutlineEntry]) -> MeetingOutlineEntry? {
+        let marker = "](#t=\(seconds))"
+        let lines = markdown.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        guard let line = lines.firstIndex(where: { $0.contains(marker) }) else { return nil }
+        return currentEntry(in: entries, atLine: line)
+    }
+
+    /// The words of the command that plays a chapter, and of seeking to one while no recording
+    /// can play.
+    static func chapterPlayTitle(canPlay: Bool) -> String {
+        canPlay ? "Play from a chapter" : "Go to a chapter"
+    }
+
+    /// The chapters of the outline as play commands, in reading order. A heading has no time to
+    /// play from, so it stands in no item.
+    static func chapterPlayItems(in entries: [MeetingOutlineEntry], canPlay: Bool) -> [MeetingChapterPlayItem] {
+        entries.filter(\.isChapter).map { entry in
+            MeetingChapterPlayItem(
+                entry: entry,
+                title: "\(ContextRailModel.clockLabel(seconds: entry.seconds ?? 0, padMinutes: true))  \(entry.title)",
+                symbol: canPlay ? "play.fill" : "text.alignleft")
+        }
+    }
+}
+
+/// One spoken line of the proof pane, with the name it shows under and its place in the recording.
+struct MeetingProofLine: Equatable, Identifiable {
+    let id: Int
+    let speaker: String
+    let text: String
+    let timeLabel: String?
+    let seconds: TimeInterval?
+}
+
+/// The lines around a pressed time: two before, the chosen one and two after, fewer at an end.
+struct MeetingProofWindow: Equatable {
+    let lines: [MeetingProofLine]
+    let selectedID: Int?
+
+    var selected: MeetingProofLine? { lines.first { $0.id == selectedID } }
+}
+
+enum MeetingProofRules {
+    /// How many lines the proof pane shows around the chosen one.
+    static let lineCount = 5
+
+    /// The window at a place in the recording. The chosen line is the last one that starts at
+    /// or before the place, the first one while the place stands before every line, and the
+    /// nearest five lines while it stands past the last one.
+    static func window(turns: [TranscriptChatMessage], offsets: [Int: TimeInterval],
+                       place: TimeInterval, names: [String: String]) -> MeetingProofWindow {
+        guard !turns.isEmpty else { return MeetingProofWindow(lines: [], selectedID: nil) }
+        var selectedIndex = 0
+        var foundPlaced = false
+        for (index, turn) in turns.enumerated() {
+            guard let offset = offsets[turn.id] else { continue }
+            foundPlaced = true
+            if offset <= place { selectedIndex = index }
+        }
+        if !foundPlaced { selectedIndex = 0 }
+        let start: Int
+        if turns.count <= lineCount {
+            start = 0
+        } else {
+            start = min(max(selectedIndex - lineCount / 2, 0), turns.count - lineCount)
+        }
+        let slice = turns[start..<min(start + lineCount, turns.count)]
+        let lines = slice.map { turn in
+            MeetingProofLine(
+                id: turn.id,
+                speaker: displaySpeaker(of: turn, names: names),
+                text: turn.text,
+                timeLabel: TranscriptPlayback.timeLabel(turn.timestamp, offset: offsets[turn.id]),
+                seconds: offsets[turn.id])
+        }
+        return MeetingProofWindow(lines: lines, selectedID: turns[selectedIndex].id)
+    }
+
+    /// The name a proof line shows: the applied name of its speaker, else its label, else a
+    /// plain unknown.
+    static func displaySpeaker(of turn: TranscriptChatMessage, names: [String: String]) -> String {
+        guard let label = turn.speaker, !label.isEmpty else { return "Unknown speaker" }
+        return names[label] ?? label
+    }
+
+    /// The first word of a speaker name, as a proof line shows it beside its time. The whole
+    /// name stays in the line's spoken label.
+    static func shortSpeaker(_ name: String) -> String {
+        name.split(separator: " ").first.map(String.init) ?? name
+    }
+}
+
+/// The fold rules of the three columns of the finished notes page. The details pane folds
+/// under the narrow breakpoint, and the outline folds when the note column beside it would
+/// fall under its least width.
+enum MeetingNotesLayoutRules {
+    /// The least width of the note column beside the outline. The outline gives way first,
+    /// then folds away as a menu over the note.
+    static func minimumNoteWidth(factor: CGFloat) -> CGFloat {
+        MeetingPageMetrics.notesOutlineMinimumNoteWidth * factor
+    }
+
+    /// Whether the outline pane stands beside the note at this page width: the note column keeps
+    /// its least width, trailing inset inside it, with the outline at its fluid least width beside it.
+    static func showsOutline(pageWidth: CGFloat, railWidth: CGFloat, hasEntries: Bool,
+                             factor: CGFloat) -> Bool {
+        guard hasEntries, pageWidth > 0 else { return false }
+        let outlineLeast = TranscriberFluidLength.sideColumn.minimum * factor
+        let note = pageWidth - railWidth - outlineLeast - gap(factor: factor)
+        return note >= minimumNoteWidth(factor: factor)
+    }
+
+    /// The width of the outline pane: the fluid side column, narrower only so the note keeps
+    /// its least width, and never under the fluid least width.
+    static func outlineWidth(pageWidth: CGFloat, railWidth: CGFloat, factor: CGFloat) -> CGFloat {
+        let preferred = TranscriberFluidLength.sideColumn.points(width: pageWidth, factor: factor)
+        let least = TranscriberFluidLength.sideColumn.minimum * factor
+        let roomForOutline = pageWidth - railWidth - gap(factor: factor) - minimumNoteWidth(factor: factor)
+        return min(max(preferred, least), max(roomForOutline, least))
+    }
+
+    /// The width of the text of the note column: at most the reading column, and what the page
+    /// leaves beside the outline and the details pane once the column keeps its inset on both
+    /// sides. The leading inset stands in the gap when the outline folds away.
+    static func noteWidth(pageWidth: CGFloat, railWidth: CGFloat, outlineWidth: CGFloat,
+                          showsOutline: Bool, factor: CGFloat) -> CGFloat {
+        let beside = showsOutline ? outlineWidth + gap(factor: factor) : columnInset(factor: factor)
+        let room = max(pageWidth - railWidth - beside, 0)
+        return min(max(room - columnInset(factor: factor), 0), MeetingPageMetrics.contentColumnWidth * factor)
+    }
+
+    /// The gap between the outline and the note, in plain points times the zoom.
+    static func gap(factor: CGFloat) -> CGFloat {
+        MeetingPageMetrics.notesOutlineGap * factor
+    }
+
+    /// The room the note column keeps on both sides, in plain points times the zoom.
+    static func columnInset(factor: CGFloat) -> CGFloat {
+        MeetingPageMetrics.notesColumnInset * factor
+    }
+
+    /// Whether Escape closes the proof pane: it closes over the page, under an open panel.
+    static func escapeClosesProof(isProofOpen: Bool, isPanelOpen: Bool) -> Bool {
+        isProofOpen && !isPanelOpen
+    }
+}
+
+/// The seconds a picture opens the proof pane at. The running app never sets it.
+struct MeetingProofRender: Equatable {
+    var seconds: Int
+}
+
+private struct MeetingProofRenderKey: EnvironmentKey {
+    static let defaultValue: MeetingProofRender? = nil
+}
+
+extension EnvironmentValues {
+    var meetingProofRender: MeetingProofRender? {
+        get { self[MeetingProofRenderKey.self] }
+        set { self[MeetingProofRenderKey.self] = newValue }
     }
 }

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/023-settings-grouped-cards",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/023-settings-grouped-cards",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "settings grouped cards",
+      "phase 23 settings grouped cards",
+      "settings grouped cards plan",
+      "settings grouped cards tasks",
+      "settings grouped cards acceptance criteria",
+      "settings grouped cards goal",
+      "settings grouped cards implementation summary"
+    ],
+    "key_topics": [
+      "settings",
+      "grouped",
+      "cards",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "meetings"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scripts/app.sh",
+      "app/native/sources/native-app/settings-view.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/settings-page.swift",
+      "app/native/sources/native-app/settings-section-list.swift",
+      "app/native/sources/native-app/settings-section-bar.swift",
+      "app/native/sources/native-app/app-state.swift",
+      "app/native/sources/native-app/mistral-connection-settings.swift",
+      "app/native/sources/native-app/dictation-formatting-settings-view.swift",
+      "app/native/sources/native-app/design-system/organisms/setting-row.swift",
+      "app/native/sources/native-app/design-system/organisms/setting-control.swift",
+      "app/native/tests/transcriber-tests/settings-grouped-cards-tests.swift",
+      "app/native/tests/transcriber-tests/settings-section-list-tests.swift",
+      "app/native/tests/transcriber-tests/settings-state-shots.swift"
+    ],
+    "entities": [],
+    "causal_summary": "The Meetings pane is one long list of eight headings named after features",
+    "created_at": "2026-12-26T06:52:10Z",
+    "last_save_at": "2026-12-26T16:04:54.644Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4b2d6c89e41bd0709aeaeac8a34b282f69c3c1b00a4eee5ebb5f2069d156f293",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1cae7e6d4601b9a9685ff36821378ee9fa453996f0e766045a8de67dc0582bc6",
+      "plan.md": "eb7bf2a9200ee07f502094fa9d99d430a4c582dccbd5da081cbf63a52acca619",
+      "tasks.md": "9fad27b19347e64a21db75370631d1e1dd397e5a26606b91cfb366e8bce672e5",
+      "implementation-summary.md": "f9574bc88f363ed4cf3414db15d2037070530979b87131709810fae0583ba963"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

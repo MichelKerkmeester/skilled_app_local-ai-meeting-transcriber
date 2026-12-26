@@ -25,7 +25,7 @@ The records move between folders only with `git mv` and stay byte-identical in t
 
 | File | What it holds | Who reads it |
 | --- | --- | --- |
-| [`features.tsv`](./features.tsv) | One row per recorded feature, tab separated: `name`, `number` and `kind`. `number` is the four digit number the feature had as a patch file, kept as a historical id, and a change that lands later adds its own row with `-` as number. 54 rows after the header at this head. | `scripts/checks/check_catalog_anchors.py --features` |
+| [`features.tsv`](./features.tsv) | One row per recorded feature, tab separated: `name`, `number` and `kind`. `number` is the four digit number the feature had as a patch file, kept as a historical id, and a change that lands later adds its own row with `-` as number. 55 rows after the header at this head. | `scripts/checks/check_catalog_anchors.py --features` |
 | [`markers.json`](./markers.json) | A map from a feature name in `features.tsv` to one string literal of 16 bytes or more that only that feature adds. The build check fails when a marker is in no file of `Contents/MacOS/` of the staged app, which proves each recorded feature is still in the binary after every build. 32 entries at this head. | `scripts/app.sh` build, install and status |
 | [`settings.json`](./settings.json) | The settings the app needs in its config, today `auto_record_detected_meeting_platforms` and `meeting_recording_file_format`. `install` adds a key only when the config does not set it yet, and `build` and `install` check that the binary knows every key. | `scripts/app.sh` build and install |
 | [`../../scripts/app.sh`](../../scripts/app.sh) | The build wrapper: status, build, previews and install. | People and the external runners |

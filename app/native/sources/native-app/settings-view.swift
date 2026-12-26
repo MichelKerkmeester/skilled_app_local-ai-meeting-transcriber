@@ -156,8 +156,10 @@ struct SettingsJumpPanelFit<Panel: View>: View {
 struct SettingsView: View {
     private enum Metrics {
         static let jumpPanelWidth: CGFloat = 260
-        /// Clears the title row's top inset and its 32 point height, so the panel opens under the trigger.
-        static let jumpPanelOffset: CGFloat = 52
+        /// Clears the jump chip in the page bar and its gap, so the panel opens under the trigger.
+        static let jumpPanelOffset: CGFloat = 36
+        /// The space the jump panel's room is measured to: the pane under the page bar.
+        static let jumpSurface = "settings-jump-surface"
     }
 
     let appState: AppState
@@ -202,6 +204,13 @@ struct SettingsView: View {
     @FocusState private var meetingsJumpTriggerFocused: Bool
     @State private var isShowingDictionaryAccessibilityPrompt = false
     @State private var isPreviewingClip = false
+    /// The clean up time waiting for its confirmation dialog, and what that dialog counted.
+    @State private var cleanupPendingRetention: MeetingAudioCleanupRetention?
+    @State private var cleanupIncludeUnmarked = false
+    @State private var cleanupPreview = MeetingAudioCleanupPreview()
+    /// The stamp of the preview refresh now standing, so a count that ends for an
+    /// earlier tick cannot replace the count of the tick shown now.
+    @State private var cleanupPreviewGeneration = ModelDownloadGenerationState()
     @State private var selectedPane: SettingsPane
     private var downloadedBackendOptions: [BackendOption] { BackendOption.compatibleOptions().filter { appState.settingsModelAvailability.contains($0) } }
     private var downloadedPostProcOptions: [PostProcessorOption] { PostProcessorOption.all.filter { appState.settingsModelAvailability.postProcessorIDs.contains($0.id) } }
@@ -247,7 +256,6 @@ struct SettingsView: View {
     }
 
     // Uniform width for menus and fields; switches use `settingsCompactRow`.
-    @Environment(\.transcriberPageWidth) private var pageWidth
     @Environment(\.settingsTrailingRoom) private var trailingRoom
     private let controlWidth = SettingsLayout.controlWidth
     // Model/provider rows use the same default as every other settings control.
@@ -455,20 +463,32 @@ struct SettingsView: View {
     }
 
     private var settingsContent: some View {
-        SettingsPageLayout {
-            settingsForm
+        VStack(spacing: 0) {
+            paneBar
+            SettingsPageLayout {
+                settingsForm
+            }
         }
+        .coordinateSpace(.named(Metrics.jumpSurface))
+    }
+
+    /// The one bar over the scrolling cards: the section name over its hairline, with the
+    /// Meetings jump trigger at its right. It stands outside the scroll, so the title stays
+    /// over the cards while they move under it.
+    private var paneBar: some View {
+        // The bar stands over the scroll, so an open jump panel draws over the cards below it.
+        TranscriberPageBar(title: SettingsTab(selectedPane).title) {
+            if selectedPane == .meetings {
+                meetingsJumpControl
+            }
+        }
+        .zIndex(1)
     }
 
     private var settingsForm: some View {
         ScrollViewReader { scrollProxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    // Meetings draws its own title beside its Jump to section trigger.
-                    if selectedPane != .meetings || isLoadingForm {
-                        paneTitle(SettingsTab(selectedPane).title)
-                            .settingsFormColumn()
-                    }
                     if isLoadingForm {
                         SettingsFormSkeleton()
                     } else {
@@ -498,10 +518,11 @@ struct SettingsView: View {
                 .environment(\.settingsGroupStyle, .formCard)
                 .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }))
                 .frame(maxWidth: SettingsPageMetrics.formWidth)
-                .padding(.horizontal, TranscriberFluidLength.pageGutter.points(width: pageWidth))
+                // The page bar inset, so the pane title and the cards start on one edge.
+                .padding(.horizontal, TranscriberTheme.spacing20)
                 .padding(.top, rem(SettingsFormMetrics.formTopInset))
                 .padding(.bottom, TranscriberTheme.spacing32)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 // The scroll view runs to the window's edge while the form stays by the side list.
                 .padding(.trailing, trailingRoom)
             }
@@ -531,18 +552,18 @@ struct SettingsView: View {
                 selectedPane = pane
             }
             .onChange(of: selectedPane) { _, pane in
-                if pane != .general { appState.requestsPermissionsSettings = false }
+                if pane != .privacy { appState.requestsPermissionsSettings = false }
                 appState.selectedSettingsPane = pane
                 calendarPermission.refresh()
                 if pane == .dictation || pane == .meetings {
                     loadCachedAudioInputDevices()
                 }
             }
-            .task(id: appState.requestsPermissionsSettings && selectedPane == .general && isShown) {
-                guard appState.requestsPermissionsSettings, selectedPane == .general,
+            .task(id: appState.requestsPermissionsSettings && selectedPane == .privacy && isShown) {
+                guard appState.requestsPermissionsSettings, selectedPane == .privacy,
                       isShown else { return }
                 await Task.yield()
-                guard !Task.isCancelled, selectedPane == .general,
+                guard !Task.isCancelled, selectedPane == .privacy,
                       isShown else { return }
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
@@ -581,7 +602,7 @@ struct SettingsView: View {
                         Task { await refreshClaudeCodeAuthStatus() }
                     }
                 }
-                if selectedPane == .general || selectedPane == .meetings {
+                if selectedPane == .privacy || selectedPane == .calendar || selectedPane == .meetings {
                     refreshCalendarSources(reconcileAccess: true)
                 }
             }
@@ -709,7 +730,8 @@ struct SettingsView: View {
         // With App context off, the definition's one reason stands under the label. With it on,
         // the missing Screen Recording grant has its Grant button instead.
         settingsCompactRow("Screen OCR context", description: dictationOCRContextDescription,
-                           availability: appState.config.enableScreenContext ? nil : settingAvailability("ocr_context")) {
+                           availability: appState.config.enableScreenContext ? nil : settingAvailability("ocr_context"),
+                           isIndented: true, dependsOn: "App context") {
             dictationOCRContextControl()
         }
     }
@@ -787,6 +809,12 @@ struct SettingsView: View {
             dictationSettingsPane
         case .meetings:
             meetingsSettingsPane
+        case .notifications:
+            notificationsSettingsPane
+        case .calendar:
+            calendarSettingsPane
+        case .privacy:
+            privacySettingsPane
         case .appearance:
             appearanceSettingsPane
         case .experimental:
@@ -796,28 +824,36 @@ struct SettingsView: View {
 
     private var generalSettingsPane: some View {
         VStack(alignment: .leading, spacing: 0) {
-            settingsSection("Startup") {
+            settingsSection("When the app starts") {
                 settingsCompactRow("Launch at login") {
                     settingsControl("launch_at_login")
                 }
                 if appState.launchAtLoginRegistrationState == .requiresApproval {
                     launchAtLoginApprovalPrompt
+                        .padding(.leading, TranscriberTheme.spacing8)
                 }
                 SettingsDivider()
                 settingsCompactRow("Open dashboard on launch") {
                     settingsControl("open_dashboard")
                 }
+                SettingsDivider()
+                settingsCompactRow("Set up again", description: "Opens the first-start checklist to change any step.") {
+                    formButton("Open") {
+                        controller.showOnboardingAgain()
+                    }
+                }
             }
 
             syncSettingsPane
+        }
+    }
 
+    /// Permissions and the history clears: what the app may read, and what it keeps.
+    private var privacySettingsPane: some View {
+        VStack(alignment: .leading, spacing: 0) {
             permissionsSection
 
-            settingsSection("Local storage") {
-                LocalStorageUsageView()
-            }
-
-            settingsSection("Data") {
+            settingsSection("Your history") {
                 settingsCompactRow("Dictation history", description: SettingsGeneralCopy.clearDictationsScope) {
                     SettingsClearHistoryButton(history: .dictations, controller: controller)
                 }
@@ -849,7 +885,7 @@ struct SettingsView: View {
 
     private var syncSettingsPane: some View {
         VStack(alignment: .leading, spacing: 0) {
-            settingsSection("iCloud sync") {
+            settingsSection("Sync and storage") {
                 // The shared form row, so the card follows its content and the stacked form keeps
                 // the card's padding. The control takes a width only when stacked, because a row
                 // without one never stacks and the button keeps its own width beside the label.
@@ -865,6 +901,10 @@ struct SettingsView: View {
                     ICloudLinkedDeviceRow(device: linkedDevice)
                         .padding(.bottom, TranscriberTheme.spacing12)
                 }
+                SettingsDivider()
+                LocalStorageUsageView()
+                SettingsDivider()
+                DictationSoundSettingsRow(controller: controller)
             }
         }
     }
@@ -1060,7 +1100,9 @@ struct SettingsView: View {
     }
 
     private var dictationModelSettingsSection: some View {
-        settingsSection("Speech recognition") {
+        settingsSection("Speech recognition", menuIDs: ["dictation_provider", "dictation_model", "dictation_fallback_model",
+                                                        "openai_dictation_model", "cohere_language", "bodhan_language",
+                                                        "bodhan_output", "whisper_language"]) {
             settingsRow("Provider", description: providerRowDescription,
                         descriptionTone: providerRowDescription == MistralSettingsCopy.consentWaiting ? .warning : .helper,
                         controlWidth: meetingControlWidth) {
@@ -1093,36 +1135,25 @@ struct SettingsView: View {
                     }
                 }
             }
-            if appState.dictationProvider == .local,
-               displayedDictationBackend?.supportsBufferedLiveTranscription == true {
-                SettingsDivider()
-                settingsCompactRow(
-                    "Watch text appear during hands-free mode",
-                    description: "Preview as you speak. Cleanup runs when you stop.",
-                    availability: settingAvailability("buffered_live_dictation"),
-                    newFeature: .liveDictation
-                ) {
-                    settingsControl("buffered_live_dictation", showsUnavailableReason: false)
-                }
-                .id(FeatureTourTarget.liveDictation.rawValue)
-                .featureTourTarget(.liveDictation)
-            }
             if displayedDictationBackend?.backend == BackendOption.cohereTranscribe.backend {
                 SettingsDivider()
-                settingsRow("Cohere language", controlWidth: meetingControlWidth) {
+                settingsRow("Cohere language", controlWidth: meetingControlWidth, isIndented: true,
+                            dependsOn: appState.dictationProvider.isHosted ? "Fallback model" : "Dictation model") {
                     cohereLanguageMenu
                 }
             }
             if displayedDictationBackend?.backend == BackendOption.bodhanFlex.backend {
                 SettingsDivider()
-                settingsRow("Bodhan language", controlWidth: meetingControlWidth) {
+                settingsRow("Bodhan language", controlWidth: meetingControlWidth, isIndented: true,
+                            dependsOn: appState.dictationProvider.isHosted ? "Fallback model" : "Dictation model") {
                     indicLanguageMenu(model: displayedDictationBackend?.model ?? "")
                 }
                 bodhanOutputMenu(model: displayedDictationBackend?.model ?? "")
             }
             if displayedDictationBackend?.supportsWhisperLanguageSelection == true {
                 SettingsDivider()
-                settingsRow("Whisper language", controlWidth: meetingControlWidth) {
+                settingsRow("Whisper language", controlWidth: meetingControlWidth, isIndented: true,
+                            dependsOn: appState.dictationProvider.isHosted ? "Fallback model" : "Dictation model") {
                     whisperLanguageMenu(model: displayedDictationBackend?.model ?? appState.config.sttModel)
                 }
             }
@@ -1144,7 +1175,7 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var openAIDictationSettingsRows: some View {
-        settingsRow("API key", controlWidth: meetingControlWidth) {
+        settingsRow("API key", controlWidth: meetingControlWidth, isIndented: true, dependsOn: "Provider") {
             PastableSecureField(
                 text: appState.config.openAIAPIKey,
                 placeholder: "sk…",
@@ -1159,11 +1190,11 @@ struct SettingsView: View {
         }
         if controller.hostedDictationModelVisibility.shows(.openAI) {
             SettingsDivider()
-            settingsRow("Model", controlWidth: meetingControlWidth) {
+            settingsRow("Model", controlWidth: meetingControlWidth, isIndented: true, dependsOn: "Provider") {
                 settingsControl("openai_dictation_model")
             }
             SettingsDivider()
-            settingsRow("Connection", controlWidth: meetingControlWidth) {
+            settingsRow("Connection", controlWidth: meetingControlWidth, isIndented: true, dependsOn: "Provider") {
                 openAITestControl
             }
             if case .failed(let message) = openAITestState {
@@ -1235,17 +1266,10 @@ struct SettingsView: View {
         }
     }
 
-    private var meetingTranscriptionSettingsSection: some View {
-        settingsSection("Transcription") {
-            settingsRow(
-                "Microphone",
-                description: "Only affects the app. Changes apply immediately.",
-                controlWidth: meetingControlWidth
-            ) {
-                settingsControl("meeting_microphone")
-                .frame(height: TranscriberTheme.controlHeight)
-            }
-            SettingsDivider()
+    /// The final transcript rows. They stand in the After a meeting card, with the language
+    /// row indented under the model it belongs to.
+    @ViewBuilder
+    private var finalTranscriptRows: some View {
             let finalTranscriptDescription = consentWaitingDescription(
                 for: "meeting_model",
                 fallback: appState.config.meetingFinalHostedModel.isEmpty ? nil : MeetingModelCopy.hostedFinalEffect)
@@ -1264,7 +1288,7 @@ struct SettingsView: View {
             MistralConsentRow(settingID: "meeting_model", controller: controller, appState: appState)
             if usesUnifiedMeetingTranscript {
                 SettingsDivider()
-                settingsRow("Language", controlWidth: meetingControlWidth) {
+                settingsRow("Language", controlWidth: meetingControlWidth, isIndented: true, dependsOn: "Final transcript") {
                     if appState.config.resolvedMeetingLiveCaptionBackend == .nemotron35 {
                         nemotron35LanguageMenu
                     } else {
@@ -1275,20 +1299,32 @@ struct SettingsView: View {
                 }
             } else if appState.selectedMeetingTranscriptionBackend.backend == BackendOption.cohereTranscribe.backend {
                 SettingsDivider()
-                settingsRow("Cohere language", controlWidth: meetingControlWidth) {
+                settingsRow("Cohere language", controlWidth: meetingControlWidth, isIndented: true, dependsOn: "Final transcript") {
                     cohereLanguageMenu
                 }
             } else if appState.selectedMeetingTranscriptionBackend.backend == BackendOption.bodhanFlex.backend {
                 SettingsDivider()
-                settingsRow("Bodhan language", controlWidth: meetingControlWidth) {
+                settingsRow("Bodhan language", controlWidth: meetingControlWidth, isIndented: true, dependsOn: "Final transcript") {
                     indicLanguageMenu(model: appState.selectedMeetingTranscriptionBackend.model)
                 }
                 bodhanOutputMenu(model: appState.selectedMeetingTranscriptionBackend.model)
             } else if appState.selectedMeetingTranscriptionBackend.supportsWhisperLanguageSelection {
                 SettingsDivider()
-                settingsRow("Whisper language", controlWidth: meetingControlWidth) {
+                settingsRow("Whisper language", controlWidth: meetingControlWidth, isIndented: true, dependsOn: "Final transcript") {
                     whisperLanguageMenu(model: appState.selectedMeetingTranscriptionBackend.model)
                 }
+            }
+    }
+
+    private var duringMeetingSettingsSection: some View {
+        settingsSection("During a meeting", menuIDs: ["meeting_microphone", "live_transcript"]) {
+            settingsRow(
+                "Microphone",
+                description: "Only affects the app. Changes apply immediately.",
+                controlWidth: meetingControlWidth
+            ) {
+                settingsControl("meeting_microphone")
+                .frame(height: TranscriberTheme.controlHeight)
             }
             SettingsDivider()
             let liveTranscriptRowDescription = consentWaitingDescription(for: "live_transcript",
@@ -1346,25 +1382,31 @@ struct SettingsView: View {
             ) {
                 settingsControl("microphone_bleed_filter")
             }
-            if appState.config.microphoneBleedFilterEnabled {
-                SettingsDivider()
-                settingsRow(
-                    "Microphone bleed overlap threshold",
-                    description: SettingsMeetingsCopy.bleedThresholdExplanation,
-                    controlWidth: meetingControlWidth
-                ) {
-                    settingsControl("microphone_bleed_filter_threshold")
-                }
+            SettingsDivider()
+            settingsRow(
+                "Microphone bleed overlap threshold",
+                description: SettingsMeetingsCopy.bleedThresholdExplanation,
+                controlWidth: meetingControlWidth, isIndented: true,
+                dependsOn: "Filter speaker bleed from microphone lines"
+            ) {
+                settingsControl("microphone_bleed_filter_threshold")
             }
+            .disabled(!appState.config.microphoneBleedFilterEnabled)
+            SettingsDivider()
+            screenContextRow(SettingsMeetingsCopy.contextRowTitle, includesScreenOCR: true)
         }
     }
 
-    private var dictationCleanupSettingsSection: some View {
-        settingsSection("Dictation cleanup") {
+    /// What happens when dictation stops: cleanup under its switch, then the paste, dictionary
+    /// and formatting rows that apply to the finished text.
+    private var whenYouStopSettingsSection: some View {
+        settingsSection("When you stop", menuIDs: ["cleanup_source", "cleanup_on_device_model", "cleanup_preset",
+                                                   "cleanup_chatgpt_model", "cleanup_openai_model",
+                                                   "cleanup_anthropic_model", "cleanup_thinking"]) {
             settingsCompactRow("AI transcript cleanup") {
                 settingsControl("transcript_cleanup")
             }
-            if appState.config.enablePostProcessor {
+            Group {
                 SettingsDivider()
                 if cleanupModelUsesFixedPrompt {
                     fixedCleanupPromptNotice
@@ -1403,11 +1445,37 @@ struct SettingsView: View {
                     hostedCleanupSettings(for: appState.selectedPostProcessorBackend)
                 }
             }
+            .padding(.leading, TranscriberTheme.spacing24)
+            .disabled(!appState.config.enablePostProcessor)
+            SettingsDivider()
+            settingsRow(
+                "Paste shortcut",
+                description: "Uses your keyboard layout. Re-record a custom shortcut after changing layouts.",
+                controlWidth: meetingControlWidth
+            ) {
+                PasteShortcutControl(controller: controller, appState: appState)
+                    .help("Custom applies to keyboard paste in Dictation, Quill, and Computer Use. Browser Paste commands and live streaming are unchanged. Re-record custom shortcuts after changing keyboard layouts.")
+            }
+            SettingsDivider()
+            settingsCompactRow(
+                "Dictionary suggestions",
+                description: "Suggests words from your corrections. Briefly reads focused app text via Accessibility after dictation."
+            ) {
+                settingsControl("dictionary_suggestions")
+            }
+            SettingsDivider()
+            VStack(alignment: .leading, spacing: 0) {
+                DictationFormattingSettingsView(appState: appState, controller: controller)
+                DictationFormattingFootnote(rules: appState.config.dictationAppFormattingRules)
+            }
+            .id(FeatureTourTarget.appFormatting.rawValue)
+            .featureTourTarget(.appFormatting)
+            .id(SettingsSearchIndex.anchor("App formatting"))
         }
     }
 
     private var quilSettingsSection: some View {
-        settingsSection("Quill", icon: QuillIcon.image()) {
+        settingsSection("Quill", icon: QuillIcon.image(), menuIDs: ["quill_source", "quill_local_model"]) {
             settingsCompactRow(
                 "Rewrite selected text",
                 description: "Highlight text to transform it. With no selection, Quill generates and pastes at the cursor.",
@@ -1440,6 +1508,8 @@ struct SettingsView: View {
                     hostedQuilSettings(for: selectedQuilBackend)
                 }
             }
+            .padding(.leading, TranscriberTheme.spacing24)
+            .disabled(!appState.config.enableQuilMode)
         }
         .id(FeatureTourTarget.quillSettings.rawValue)
         .featureTourTarget(.quillSettings)
@@ -1541,7 +1611,7 @@ struct SettingsView: View {
     @ViewBuilder
     private func bodhanOutputMenu(model: String) -> some View {
         if BodhanModel(rawValue: model)?.isCore == false {
-            settingsRow("Bodhan output", controlWidth: meetingControlWidth) {
+            settingsRow("Bodhan output", controlWidth: meetingControlWidth, isIndented: true, dependsOn: "Bodhan language") {
                 settingsControl("bodhan_output")
             }
         }
@@ -1727,7 +1797,10 @@ struct SettingsView: View {
     }
 
     private var meetingSummarySettingsSection: some View {
-        settingsSection("Meeting summaries") {
+        settingsSection("Summaries", menuIDs: ["summary_source", "summary_chatgpt_model", "summary_openai_model",
+                                               "summary_anthropic_model", "summary_gemma_model",
+                                               "summary_claude_code_model", "summary_thinking",
+                                               "custom_llm_format", "summary_output_limit"]) {
             let disclosure = SettingsMeetingsCopy.summaryDisclosure(
                 provider: appState.selectedMeetingSummaryBackend.label,
                 screenContextOn: appState.config.enableScreenContext)
@@ -1781,6 +1854,7 @@ struct SettingsView: View {
             }
             SettingsDivider()
 
+            Group {
             if appState.selectedMeetingSummaryBackend == .chatGPT {
                 settingsRow("Account", controlWidth: meetingControlWidth) {
                     chatGPTAccountControl()
@@ -1959,6 +2033,8 @@ struct SettingsView: View {
                 .disclosureGroupStyle(settingsDisclosureStyle(ink: TranscriberTheme.textSecondary))
                 }
             }
+            }
+            .padding(.leading, TranscriberTheme.spacing24)
         }
     }
 
@@ -2106,7 +2182,7 @@ struct SettingsView: View {
             dictationModelSettingsSection
             MistralConnectionSettings(controller: controller, appState: appState)
 
-            settingsSection("Transcription") {
+            settingsSection("While you speak", menuIDs: ["dictation_microphone"]) {
                 settingsRow(
                     "Microphone",
                     description: "Automatic uses system input, or Mac mic with AirPods."
@@ -2114,34 +2190,19 @@ struct SettingsView: View {
                     settingsControl("dictation_microphone")
                     .frame(height: TranscriberTheme.controlHeight)
                 }
-                SettingsDivider()
-                settingsCompactRow(
-                    "Dictionary suggestions",
-                    description: "Suggests words from your corrections. Briefly reads focused app text via Accessibility after dictation."
-                ) {
-                    settingsControl("dictionary_suggestions")
-                }
-            }
-
-            dictationCleanupSettingsSection
-
-            VStack(alignment: .leading, spacing: 0) {
-                settingsSection("App formatting", newFeature: .appFormatting) {
-                    DictationFormattingSettingsView(appState: appState, controller: controller)
-                }
-                DictationFormattingFootnote(rules: appState.config.dictationAppFormattingRules)
-            }
-            .id(FeatureTourTarget.appFormatting.rawValue)
-            .featureTourTarget(.appFormatting)
-
-            settingsSection("Advanced") {
-                settingsRow(
-                    "Paste shortcut",
-                    description: "Uses your keyboard layout. Re-record a custom shortcut after changing layouts.",
-                    controlWidth: meetingControlWidth
-                ) {
-                    PasteShortcutControl(controller: controller, appState: appState)
-                        .help("Custom applies to keyboard paste in Dictation, Quill, and Computer Use. Browser Paste commands and live streaming are unchanged. Re-record custom shortcuts after changing keyboard layouts.")
+                if appState.dictationProvider == .local,
+                   displayedDictationBackend?.supportsBufferedLiveTranscription == true {
+                    SettingsDivider()
+                    settingsCompactRow(
+                        "Watch text appear during hands-free mode",
+                        description: "Preview as you speak. Cleanup runs when you stop.",
+                        availability: settingAvailability("buffered_live_dictation"),
+                        newFeature: .liveDictation
+                    ) {
+                        settingsControl("buffered_live_dictation", showsUnavailableReason: false)
+                    }
+                    .id(FeatureTourTarget.liveDictation.rawValue)
+                    .featureTourTarget(.liveDictation)
                 }
                 SettingsDivider()
                 settingsCompactRow("Pause media during dictation") {
@@ -2156,13 +2217,15 @@ struct SettingsView: View {
                 SettingsDivider()
                 dictationOCRContextRow
             }
+
+            whenYouStopSettingsSection
         }
     }
 
     /// Cotypist (experimental, dev builds): on means its input source is active. Turning it on
     /// selects it, or opens Keyboard settings with a guide until the user has added it.
     private var cotypistSettingsSection: some View {
-        settingsSection("Cotypist", newFeature: .cotypist) {
+        settingsSection("Cotypist", newFeature: .cotypist, menuIDs: ["cotypist_length", "cotypist_frequency", "cotypist_word_pause"]) {
             settingsCompactRow("Typeahead suggestions", description: cotypistStatus) {
                 settingsControl("cotypist_enabled")
             }
@@ -2179,8 +2242,10 @@ struct SettingsView: View {
             if cotypist.state == .on {
                 cotypistKeyHints
                     .padding(.bottom, TranscriberTheme.spacing12)
-                cotypistOptions
             }
+            cotypistOptions
+                .padding(.leading, TranscriberTheme.spacing24)
+                .disabled(cotypist.state != .on)
         }
         .id(FeatureTourTarget.cotypistSettings.rawValue)
         .featureTourTarget(.cotypistSettings)
@@ -2205,11 +2270,10 @@ struct SettingsView: View {
             : "Off: suggestions appear only after a space or punctuation.") {
             settingsControl("cotypist_complete_words")
         }
-        if appState.config.cotypistCompleteWords {
-            cotypistSubRow("Pause before completing") {
-                settingsControl("cotypist_word_pause")
-            }
+        cotypistSubRow("Pause before completing") {
+            settingsControl("cotypist_word_pause")
         }
+        .disabled(!appState.config.cotypistCompleteWords)
         SettingsDivider()
         settingsCompactRow("Use on-screen text", description: "Reads the window around the text field. Off while a meeting records.") {
             settingsControl("cotypist_screen_context")
@@ -2493,7 +2557,7 @@ struct SettingsView: View {
 
     private var computerUseSettingsPane: some View {
         VStack(alignment: .leading, spacing: 0) {
-            settingsSection("Computer Use") {
+            settingsSection("Computer Use", menuIDs: ["cua_backend", "cua_model", "cua_thinking"]) {
                 settingsCompactRow("Enable planner") {
                     settingsControl("cua_planner")
                 }
@@ -2511,14 +2575,16 @@ struct SettingsView: View {
                                     isSignedIn: appState.isChatGPTAuthenticated)
                                 : nil,
                             availability: plannerProviderAvailability,
-                            controlWidth: meetingControlWidth) {
+                            controlWidth: meetingControlWidth, isIndented: true, dependsOn: "Enable planner") {
                     settingsControl("cua_backend", showsUnavailableReason: false)
                 }
+                .disabled(!appState.config.enableComputerUsePlanner)
                 SettingsDivider()
                 if !isLocalPlanner {
-                    settingsRow("Account", controlWidth: meetingControlWidth) {
+                    settingsRow("Account", controlWidth: meetingControlWidth, isIndented: true, dependsOn: "Enable planner") {
                         chatGPTAccountControl(selectMeetingSummaryBackend: false)
                     }
+                    .disabled(!appState.config.enableComputerUsePlanner)
                     SettingsDivider()
                 }
                 let plannerModelAvailability = settingAvailability("cua_model")
@@ -2532,7 +2598,7 @@ struct SettingsView: View {
                                 : "Download Gemma in Models to plan on this Mac."))
                         : nil,
                     availability: plannerModelAvailability,
-                    controlWidth: meetingControlWidth
+                    controlWidth: meetingControlWidth, isIndented: true, dependsOn: "Enable planner"
                 ) {
                     // The stored model stays listed when it is not downloaded, so the menu names
                     // it. The identifier is left to the hover help and VoiceOver.
@@ -2543,17 +2609,19 @@ struct SettingsView: View {
                             .union([plannerModel]))
                         .help(plannerModel)
                 }
+                .disabled(!appState.config.enableComputerUsePlanner)
                 if !isLocalPlanner, !ReasoningEffortPolicy.selectableEfforts(for: plannerModel).isEmpty {
                     SettingsDivider()
-                    settingsRow("Thinking", controlWidth: meetingControlWidth) {
+                    settingsRow("Thinking", controlWidth: meetingControlWidth, isIndented: true, dependsOn: "Enable planner") {
                         settingsControl("cua_thinking")
                     }
+                    .disabled(!appState.config.enableComputerUsePlanner)
                 }
                 SettingsDivider()
                 settingsRow(
                     "Execution timeout",
                     description: "Limits desktop observation and actions. Model thinking and time spent answering questions are excluded.",
-                    controlWidth: meetingControlWidth
+                    controlWidth: meetingControlWidth, isIndented: true, dependsOn: "Enable planner"
                 ) {
                     integerInput(
                         label: "Computer use execution timeout",
@@ -2568,189 +2636,314 @@ struct SettingsView: View {
                         unit: { $0 == 1 ? "second" : "seconds" }
                     )
                 }
+                .disabled(!appState.config.enableComputerUsePlanner)
             }
         }
     }
 
-    private var meetingsSettingsPane: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            meetingsJumpHeader
-                // The open jump panel hangs over the cards below, so it draws above them.
-                .zIndex(1)
-            meetingTranscriptionSettingsSection
+    /// The line under the clean up row with the last run. It stands only after a run happened,
+    /// so a fresh install shows no line about a deletion that never ran.
+    private var meetingAudioCleanupLastRunText: String? {
+        let config = appState.config
+        guard let lastRunAt = config.meetingAudioCleanupLastRunAt else { return nil }
+        var text = "Last clean up \(TranscriberDateFormatting.listDateTime(lastRunAt)): \(config.meetingAudioCleanupLastRunRemovedCount) recording\(config.meetingAudioCleanupLastRunRemovedCount == 1 ? "" : "s") deleted, \(LocalStorageUsageView.sizeText(config.meetingAudioCleanupLastRunRemovedBytes)) freed."
+        if config.meetingAudioCleanupLastRunFailedCount > 0 {
+            text += " \(config.meetingAudioCleanupLastRunFailedCount) could not be deleted and will be tried again."
+        }
+        return text
+    }
 
-            settingsSection("Meeting context") {
-                screenContextRow(SettingsMeetingsCopy.contextRowTitle, includesScreenOCR: true)
+    /// Turning the clean up on or shortening its time asks first, with the counts in the
+    /// dialog. Off and a longer time store directly and can only ever keep more audio.
+    private func selectMeetingAudioCleanupRetention(_ retention: MeetingAudioCleanupRetention) {
+        guard retention.needsConfirmation(from: appState.config.meetingAudioCleanupRetention) else {
+            controller.setMeetingAudioCleanupRetention(retention)
+            return
+        }
+        cleanupPendingRetention = retention
+        cleanupIncludeUnmarked = false
+        cleanupPreview = MeetingAudioCleanupPreview()
+        refreshMeetingAudioCleanupPreview()
+    }
+
+    private func refreshMeetingAudioCleanupPreview() {
+        guard let retention = cleanupPendingRetention else { return }
+        let token = cleanupPreviewGeneration.begin()
+        let includeUnmarked = cleanupIncludeUnmarked
+        Task {
+            // The count lands only while the tick it was counted for still stands.
+            await CurrentStepGate.run(
+                stillCurrent: {
+                    cleanupPreviewGeneration.contains(token)
+                        && cleanupPendingRetention == retention
+                        && cleanupIncludeUnmarked == includeUnmarked
+                },
+                step: {
+                    await controller.meetingAudioCleanupPreview(
+                        retention: retention, includeUnmarked: includeUnmarked)
+                },
+                onResult: { cleanupPreview = $0 })
+        }
+    }
+
+    /// What the recording itself does, in the order a meeting meets it: stopping, keeping the
+    /// audio, and whether a calendar meeting records on its own.
+    private var recordingSettingsSection: some View {
+        settingsSection("Recording", menuIDs: ["recording_policy", "recording_format", "meeting_capture_mode",
+                                               "call_end_countdown_seconds", "call_end_grace_seconds",
+                                               "call_end_merge_floor_seconds", "call_end_split_threshold_seconds",
+                                               "call_end_silence_threshold_seconds"]) {
+            settingsCompactRow("Stop recording automatically", description: SettingsRowCopy.stopRecordingWhenMeetingEnds) {
+                settingsControl("meeting_auto_stop")
             }
-
-            meetingSummarySettingsSection
-
-            settingsSection("Meeting notes") {
-                settingsRow("Default template", controlWidth: meetingControlWidth) {
-                    settingsControl("meeting_template")
+            Group {
+                SettingsDivider()
+                settingsRow("Countdown before stopping", description: SettingsRowCopy.callEndCountdown,
+                            isIndented: true, dependsOn: "Stop recording automatically") {
+                    settingsControl("call_end_countdown_seconds")
                 }
                 SettingsDivider()
-                settingsRow(
-                    "Summary retries",
-                    description: "Tries again when the provider fails to answer.",
-                    controlWidth: meetingControlWidth
-                ) {
-                    integerInput(
-                        label: "Summary retries",
-                        value: Binding(
-                            get: {
-                                MeetingSummaryRetryPolicy.clampedRetryCount(appState.config.meetingSummaryRetryCount)
-                            },
-                            set: { newValue in
-                                controller.updateConfig {
-                                    $0.meetingSummaryRetryCount = MeetingSummaryRetryPolicy.clampedRetryCount(newValue)
-                                }
-                            }
-                        ),
-                        range: 0...MeetingSummaryRetryPolicy.maximumRetryCount,
-                        unit: { $0 == 1 ? "retry" : "retries" }
-                    )
+                settingsRow("Silence safety net", description: SettingsRowCopy.silenceSafetyNet,
+                            isIndented: true, dependsOn: "Stop recording automatically") {
+                    settingsControl("call_end_silence_threshold_seconds")
                 }
                 SettingsDivider()
-                settingsRow("Templates", controlWidth: meetingControlWidth) {
-                    formButton("Manage templates…") {
-                        controller.showMeetingTemplatesManager()
-                    }
-                }
-            }
-
-            settingsSection("Recording") {
-                settingsCompactRow("Auto-record calendar meetings") {
-                    settingsControl("auto_record_meetings")
-                }
-                SettingsDivider()
-                settingsRow("Capture mode", description: appState.config.meetingCaptureModeDefault.detail) {
-                    settingsControl("meeting_capture_mode")
-                }
-                SettingsDivider()
-                settingsCompactRow("Stop recording when a meeting ends", description: SettingsRowCopy.stopRecordingWhenMeetingEnds) {
-                    settingsControl("meeting_auto_stop")
-                }
-                if appState.config.meetingAutoStopEnabled {
-                    SettingsDivider()
-                    settingsRow("Countdown before stopping", description: SettingsRowCopy.callEndCountdown) {
-                        settingsControl("call_end_countdown_seconds")
-                    }
-                    SettingsDivider()
-                    settingsRow("Silence safety net", description: SettingsRowCopy.silenceSafetyNet) {
-                        settingsControl("call_end_silence_threshold_seconds")
-                    }
-                    SettingsDivider()
-                    settingsDetails("Advanced call-end timing") {
-                        VStack(alignment: .leading, spacing: 0) {
-                            settingsRow("Wait before stopping", description: SettingsRowCopy.callEndGrace) {
-                                settingsControl("call_end_grace_seconds")
-                            }
-                            SettingsDivider()
-                            settingsRow("Merge short gaps", description: SettingsRowCopy.callEndMergeFloor) {
-                                settingsControl("call_end_merge_floor_seconds")
-                            }
-                            SettingsDivider()
-                            settingsRow("Start a new meeting after a gap", description: SettingsRowCopy.callEndSplitThreshold) {
-                                settingsControl("call_end_split_threshold_seconds")
-                            }
+                settingsDetails("Advanced call-end timing", isIndented: true) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        settingsRow("Wait before stopping", description: SettingsRowCopy.callEndGrace) {
+                            settingsControl("call_end_grace_seconds")
+                        }
+                        SettingsDivider()
+                        settingsRow("Merge short gaps", description: SettingsRowCopy.callEndMergeFloor) {
+                            settingsControl("call_end_merge_floor_seconds")
+                        }
+                        SettingsDivider()
+                        settingsRow("Start a new meeting after a gap", description: SettingsRowCopy.callEndSplitThreshold) {
+                            settingsControl("call_end_split_threshold_seconds")
                         }
                     }
                 }
+            }
+            .disabled(!appState.config.meetingAutoStopEnabled)
+            SettingsDivider()
+            settingsRow("Keep meeting audio", description: "Save audio on this Mac for playback on the meeting page.") {
+                settingsControl("recording_policy")
+            }
+            SettingsDivider()
+            settingsRow(
+                "Delete audio after",
+                description: "Deletes meeting audio and its waveform after the chosen time. You keep the notes and transcript.",
+                isIndented: true, dependsOn: "Keep meeting audio"
+            ) {
+                // No settings definition stands behind this menu, so no voice command, command
+                // line path or synced value can store a confirmed time. Only the dialog can.
+                TranscriberPopUpButton(
+                    itemID: "meeting_audio_cleanup.retention", label: "Delete audio after",
+                    choices: MeetingAudioCleanupRetention.allCases.map {
+                        TranscriberAction(id: $0.rawValue, title: $0.label, symbol: "")
+                    },
+                    selectedIndex: MeetingAudioCleanupRetention.allCases.firstIndex(of: appState.config.meetingAudioCleanupRetention) ?? 0
+                ) { index in
+                    selectMeetingAudioCleanupRetention(MeetingAudioCleanupRetention.allCases[index])
+                }
+                .sheet(isPresented: Binding(
+                    get: { cleanupPendingRetention != nil },
+                    set: { if !$0 { cleanupPendingRetention = nil } }
+                )) {
+                    if let pending = cleanupPendingRetention {
+                        MeetingAudioCleanupConfirmationView(
+                            retention: pending, preview: cleanupPreview,
+                            includeUnmarked: $cleanupIncludeUnmarked,
+                            onCancel: { cleanupPendingRetention = nil },
+                            onConfirm: {
+                                let retention = pending
+                                let includeUnmarked = cleanupIncludeUnmarked
+                                cleanupPendingRetention = nil
+                                Task { await controller.confirmMeetingAudioCleanup(retention: retention, includeUnmarked: includeUnmarked) }
+                            })
+                        .onChange(of: cleanupIncludeUnmarked) { _, _ in refreshMeetingAudioCleanupPreview() }
+                    }
+                }
+            }
+            if let lastRunText = meetingAudioCleanupLastRunText {
+                SettingsNote(lastRunText)
+            }
+            Group {
                 SettingsDivider()
-                settingsRow("Save meeting recording") {
-                    settingsControl("recording_policy")
+                settingsRow(
+                    "Recording format",
+                    description: "WAV is lossless and keeps your side and the other side on separate channels. M4A uses less storage.",
+                    isIndented: true, dependsOn: "Keep meeting audio"
+                ) {
+                    settingsControl("recording_format")
                 }
-                if appState.config.meetingRecordingSavePolicy != .never {
-                    SettingsDivider()
-                    settingsRow(
-                        "Recording format",
-                        description: "WAV is lossless and keeps your side and the other side on separate channels. M4A uses less storage."
-                    ) {
-                        settingsControl("recording_format")
-                    }
-                    SettingsDivider()
-                    settingsCompactRow(
-                        "Re-transcribe after each meeting",
-                        description: "When a meeting ends, the saved recording is transcribed again in full and replaces the live transcript. An edit you make in the meantime is kept."
-                    ) {
-                        settingsControl("auto_full_pass")
-                    }
+                SettingsDivider()
+                settingsCompactRow(
+                    "Re-transcribe after each meeting",
+                    description: "When a meeting ends, the saved recording is transcribed again in full and replaces the live transcript. An edit you make in the meantime is kept.",
+                    isIndented: true, dependsOn: "Keep meeting audio"
+                ) {
+                    settingsControl("auto_full_pass")
                 }
             }
+            .disabled(appState.config.meetingRecordingSavePolicy == .never)
+            SettingsDivider()
+            settingsCompactRow("Auto-record calendar meetings") {
+                settingsControl("auto_record_meetings")
+            }
+            SettingsDivider()
+            settingsRow("Capture mode", description: appState.config.meetingCaptureModeDefault.detail) {
+                settingsControl("meeting_capture_mode")
+            }
+        }
+    }
 
-            settingsSection("Auto export") {
-                settingsCompactRow("Auto-export meetings") {
-                    settingsControl("auto_export_meetings")
-                }
-                if appState.config.autoExportMarkdownEnabled {
-                    SettingsDivider()
-                    settingsRow("Destination folder") {
-                        autoExportFolderPicker
-                    }
-                    SettingsDivider()
-                    settingsRow("Content") {
-                        settingsControl("export_content")
-                    }
-                    SettingsDivider()
-                    settingsRow("File format") {
-                        settingsControl("export_format")
-                    }
+    private var beforeMeetingSettingsSection: some View {
+        settingsSection("Before a meeting", menuIDs: ["meeting_now_lead_time"]) {
+            settingsCompactRow("Show a full-screen notice", description: "Get a reminder before a meeting on your calendar.") {
+                settingsControl("meeting_now_overlay")
+            }
+            SettingsDivider()
+            settingsRow("Reminder time", description: "Count back from the start time on your calendar.",
+                        isIndented: true, dependsOn: "Show a full-screen notice") {
+                settingsControl("meeting_now_lead_time")
+            }
+            .disabled(!appState.config.showMeetingNowOverlay)
+        }
+    }
+
+    /// What the finished meeting gets: its final transcript, template, export and hook.
+    private var afterMeetingSettingsSection: some View {
+        settingsSection("After a meeting", menuIDs: ["meeting_model", "meeting_template", "export_content",
+                                                     "export_format"]) {
+            finalTranscriptRows
+            SettingsDivider()
+            settingsCompactRow(
+                "Write a summary automatically",
+                description: "Use the folder's template when the recording ends. A short part is still sent to name a new meeting."
+            ) {
+                settingsControl("meeting_summary_automatic")
+            }
+            SettingsDivider()
+            settingsRow("Default template", controlWidth: meetingControlWidth,
+                        isIndented: true, dependsOn: "Write a summary automatically") {
+                settingsControl("meeting_template")
+            }
+            .disabled(!appState.config.writeMeetingSummaryAutomatically)
+            SettingsDivider()
+            settingsRow("Templates", controlWidth: meetingControlWidth) {
+                formButton("Manage templates…") {
+                    controller.showMeetingTemplatesManager()
                 }
             }
+            SettingsDivider()
+            settingsRow(
+                "Summary retries",
+                description: "Tries again when the provider fails to answer.",
+                controlWidth: meetingControlWidth
+            ) {
+                integerInput(
+                    label: "Summary retries",
+                    value: Binding(
+                        get: {
+                            MeetingSummaryRetryPolicy.clampedRetryCount(appState.config.meetingSummaryRetryCount)
+                        },
+                        set: { newValue in
+                            controller.updateConfig {
+                                $0.meetingSummaryRetryCount = MeetingSummaryRetryPolicy.clampedRetryCount(newValue)
+                            }
+                        }
+                    ),
+                    range: 0...MeetingSummaryRetryPolicy.maximumRetryCount,
+                    unit: { $0 == 1 ? "retry" : "retries" }
+                )
+            }
+            SettingsDivider()
+            settingsCompactRow("Auto-export meetings") {
+                settingsControl("auto_export_meetings")
+            }
+            Group {
+                SettingsDivider()
+                settingsRow("Destination folder", isIndented: true, dependsOn: "Auto-export meetings") {
+                    autoExportFolderPicker
+                }
+                SettingsDivider()
+                settingsRow("Content", isIndented: true, dependsOn: "Auto-export meetings") {
+                    settingsControl("export_content")
+                }
+                SettingsDivider()
+                settingsRow("File format", isIndented: true, dependsOn: "Auto-export meetings") {
+                    settingsControl("export_format")
+                }
+            }
+            .disabled(!appState.config.autoExportMarkdownEnabled)
+            SettingsDivider()
+            settingsCompactRow(
+                "Enable post-meeting hook",
+                description: "Runs your chosen executable with your user permissions after each completed meeting. It receives the meeting ID and completion time as JSON on stdin."
+            ) {
+                settingsControl("meeting_hook")
+            }
+            settingsDetails("Hook details") {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    SettingsNote("The app runs the file directly, not through a shell, so it must already be runnable on its own. Runs, failures and their stderr are logged to meeting-hook.log in the app's support folder. The hook is stopped after the timeout.")
+                    Text(verbatim: #"{"schemaVersion":1,"event":"meeting.completed","kind":"meeting","id":42,"completedAt":"2026-01-01T12:00:00Z"}"#)
+                        .font(TranscriberTheme.font(size: SettingsViewMetrics.codeSampleSize, design: .monospaced))
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Group {
+                SettingsDivider()
+                settingsRow("Hook script", controlWidth: meetingControlWidth, isIndented: true, dependsOn: "Enable post-meeting hook") {
+                    meetingHookPathPicker
+                }
+                SettingsDivider()
+                settingsRow("Timeout", controlWidth: meetingControlWidth, isIndented: true, dependsOn: "Enable post-meeting hook") {
+                    meetingHookTimeoutControl
+                }
+            }
+            .disabled(!appState.config.meetingHookEnabled)
+        }
+    }
 
-            settingsSection("Meeting notifications") {
+    /// What happens while a meeting starts: a reminder, a detection, and the action a notice offers.
+    private var notificationsSettingsPane: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            settingsSection("When a meeting starts", menuIDs: ["meeting_reminder_time", "meeting_join_action"]) {
                 settingsCompactRow("Scheduled meetings", description: "For calendar events with a join link.") {
                     settingsControl("meeting_reminders")
                 }
-
-                if appState.config.showScheduledMeetingNotifications {
-                    SettingsDivider()
-
-                    settingsRow("Reminder timing") {
-                        settingsControl("meeting_reminder_time")
-                    }
-                }
-
                 SettingsDivider()
-
-                settingsCompactRow("Meeting overlay", description: "Covers the whole screen when a calendar meeting is about to start.") {
-                    settingsControl("meeting_now_overlay")
+                settingsRow("Reminder timing", isIndented: true, dependsOn: "Scheduled meetings") {
+                    settingsControl("meeting_reminder_time")
                 }
-
-                if appState.config.showMeetingNowOverlay {
-                    SettingsDivider()
-
-                    settingsRow("Overlay lead time") {
-                        settingsControl("meeting_now_lead_time")
-                    }
-                }
-
+                .disabled(!appState.config.showScheduledMeetingNotifications)
                 SettingsDivider()
-
                 settingsRow("Default action", description: meetingJoinActionDescription) {
                     settingsControl("meeting_join_action")
                 }
-
                 SettingsDivider()
-
                 settingsCompactRow(
                     "Auto-detected meetings",
                     description: "Detects calls from browser, camera, microphone, or app audio activity."
                 ) {
                     settingsControl("meeting_detection")
                 }
-
-                if appState.config.showMeetingDetectionNotification {
-                    SettingsDivider()
-                    SettingsCardBlock(inset: SettingsFormMetrics.cardBlockCompactInset) {
-                        mutedMeetingDetectionAppsControl
-                    }
+                SettingsDivider()
+                SettingsCardBlock(inset: SettingsFormMetrics.cardBlockCompactInset, isIndented: true) {
+                    mutedMeetingDetectionAppsControl
                 }
-
+                .disabled(!appState.config.showMeetingDetectionNotification)
             }
+        }
+        .onAppear { refreshMeetingCalendarSourcesIfNeeded() }
+    }
 
-            settingsSection("Calendars") {
+    private var calendarSettingsPane: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            settingsSection("Upcoming meetings", menuIDs: ["upcoming_meetings"]) {
                 HStack(spacing: TranscriberTheme.spacing8) {
                     Text(controller.calendarWriteTargets().isEmpty
                          ? CalendarAccountsPresentation.addEventNeedsEditing
@@ -2790,43 +2983,37 @@ struct SettingsView: View {
                 }
             }
 
-            // The accounts and calendar cards stand under the group, not inside it, so each
-            // has one outline.
-            Group {
-                if calendarForms.isOpen {
-                    CalendarEventFormCard(forms: calendarForms)
-                } else {
-                    calendarSourcesControl
-                }
-            }
-            .padding(.top, TranscriberTheme.spacing16)
-
-            settingsSection("Advanced") {
-                settingsCompactRow(
-                    "Enable post-meeting hook",
-                    description: "Runs your chosen executable with your user permissions after each completed meeting. It receives the meeting ID and completion time as JSON on stdin."
-                ) {
-                    settingsControl("meeting_hook")
-                }
-                settingsDetails("Hook details") {
-                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                        SettingsNote("The app runs the file directly, not through a shell, so it must already be runnable on its own. Runs, failures and their stderr are logged to meeting-hook.log in the app's support folder. The hook is stopped after the timeout.")
-                        Text(verbatim: #"{"schemaVersion":1,"event":"meeting.completed","kind":"meeting","id":42,"completedAt":"2026-01-01T12:00:00Z"}"#)
-                            .font(TranscriberTheme.font(size: SettingsViewMetrics.codeSampleSize, design: .monospaced))
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                            .textSelection(.enabled)
-                            .fixedSize(horizontal: false, vertical: true)
+            // The accounts and calendar cards stand under the heading, not inside a card, so
+            // each has one outline.
+            VStack(alignment: .leading, spacing: 0) {
+                SettingsSectionHeading(title: "Your calendars")
+                    .id(SettingsSearchIndex.anchor("Your calendars"))
+                    .padding(.leading, rem(SettingsFormMetrics.cardHeadingInset))
+                    .padding(.top, rem(SettingsFormMetrics.cardHeadingTopSpacing))
+                    .padding(.bottom, rem(SettingsFormMetrics.cardHeadingBottomSpacing))
+                Group {
+                    if calendarForms.isOpen {
+                        CalendarEventFormCard(forms: calendarForms)
+                    } else {
+                        calendarSourcesControl
                     }
                 }
-                SettingsDivider()
-                settingsRow("Hook script", controlWidth: meetingControlWidth) {
-                    meetingHookPathPicker
-                }
-                SettingsDivider()
-                settingsRow("Timeout", controlWidth: meetingControlWidth) {
-                    meetingHookTimeoutControl
-                }
+                .padding(.top, TranscriberTheme.spacing16)
             }
+        }
+        .onAppear {
+            refreshMeetingCalendarSourcesIfNeeded(); controller.refreshCalendarAccounts()
+        }
+    }
+
+    private var meetingsSettingsPane: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            recordingSettingsSection
+            beforeMeetingSettingsSection
+            duringMeetingSettingsSection
+            afterMeetingSettingsSection
+
+            meetingSummarySettingsSection
         }
         .onAppear {
             refreshMeetingCalendarSourcesIfNeeded(); controller.refreshCalendarAccounts()
@@ -2843,11 +3030,10 @@ struct SettingsView: View {
         }
     }
 
-    /// The Meetings page header with one Jump to section trigger opening the shared action
-    /// panel of section headings. Picking a section scrolls to its heading, and Escape closes
-    /// the panel and restores the trigger.
-    private var meetingsJumpHeader: some View {
-        let title = SettingsPaneTitle(title: SettingsTab.meetings.title)
+    /// The Jump to section trigger in the page bar, opening the shared action panel of section
+    /// headings under it. Picking a section scrolls to its heading, and Escape closes the panel
+    /// and restores the trigger.
+    private var meetingsJumpControl: some View {
         let jumpButton = Button {
             meetingsJumpIndex = meetingsJumpCurrent.flatMap(SettingsMeetingsCopy.jumpSections.firstIndex(of:)) ?? 0
             isShowingMeetingsJump.toggle()
@@ -2864,29 +3050,17 @@ struct SettingsView: View {
         .focused($meetingsJumpTriggerFocused)
         .help("Move the page to a section heading")
         .accessibilityIdentifier("settings.meetings.jump")
-        // A column too narrow for both wraps the button to its own line instead of cutting it.
-        return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
-                title
-                Spacer(minLength: TranscriberTheme.spacing8)
-                jumpButton
-            }
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                title
-                jumpButton
-            }
-        }
+        return jumpButton
         .onAppear {
             guard let meetingsJumpRender else { return }
             meetingsJumpCurrent = meetingsJumpRender
             meetingsJumpIndex = SettingsMeetingsCopy.jumpSections.firstIndex(of: meetingsJumpRender) ?? 0
             isShowingMeetingsJump = true
         }
-        .frame(minHeight: rem(SettingsPaneTitle.height))
-        .padding(.top, TranscriberTheme.spacing16)
+        // The open jump panel hangs over the cards below, so it draws above them.
         .overlay(alignment: .topTrailing) {
             if isShowingMeetingsJump {
-                SettingsJumpPanelFit { maximumHeight in
+                SettingsJumpPanelFit(surface: Metrics.jumpSurface) { maximumHeight in
                     TranscriberActionPanel(
                         sections: [SettingsMeetingsCopy.sectionActions(current: meetingsJumpCurrent)],
                         selectedID: meetingsJumpSelectedID,
@@ -2905,7 +3079,8 @@ struct SettingsView: View {
                     )
                 }
                 .onExitCommand { closeMeetingsJump(restoreFocus: true) }
-                .offset(y: rem(Metrics.jumpPanelOffset))
+                // Padding, not offset, so the room the fit measures ends at the panel top.
+                .padding(.top, rem(Metrics.jumpPanelOffset))
             }
         }
         .onChange(of: keyOwner) { _, owner in
@@ -2992,7 +3167,7 @@ struct SettingsView: View {
                     }
                 }
 
-                settingsSection("Recording indicator") {
+                settingsSection("Recording indicator", menuIDs: ["indicator_position"]) {
                     SettingsCardBlock {
                         RecordingIndicatorStylePicker(selection: appState.config.recordingIndicatorStyle,
                             accent: Color(nsColor: RecordingIndicatorPalette.accent), showsTitle: false) { style in
@@ -3002,6 +3177,13 @@ struct SettingsView: View {
                         if appState.config.recordingIndicatorStyle == .notch {
                             SettingsNote("Shows during recording and processing. Click the logo or status to open the app. On external displays, it appears at the top center.")
                                 .padding(.top, TranscriberTheme.spacing8)
+                        }
+                    }
+                    if appState.config.recordingIndicatorStyle == .notch {
+                        SettingsDivider()
+                        settingsRow("Notch style",
+                                    description: "How a meeting is shown: one line under the notch, or two wings beside the camera.") {
+                            settingsControl("notch_style")
                         }
                     }
                     if appState.config.recordingIndicatorStyle != .notch {
@@ -3612,10 +3794,9 @@ struct SettingsView: View {
 
     // MARK: - 4. LAYOUT PRIMITIVES
 
-    /// The open section's name over its groups, the same name the section navigation shows.
-    private func paneTitle(_ title: String) -> some View {
-        SettingsPaneTitle(title: title)
-            .padding(.top, TranscriberTheme.spacing16)
+    /// The one width the menus of a card take, from the longest choice name of its settings.
+    private func cardMenuWidth(ids: [String]) -> CGFloat {
+        SettingsLayout.menuWidth(definitions: presentationCatalog.definitions(for: controller), ids: ids)
     }
 
     private func settingsSection(
@@ -3623,10 +3804,12 @@ struct SettingsView: View {
         icon: NSImage? = nil,
         newFeature: NewFeature? = nil,
         showsHeading: Bool = true,
+        menuIDs: [String]? = nil,
         @ViewBuilder content: () -> some View
     ) -> some View {
         SettingsGroup(title: title, icon: icon, newFeature: newFeature,
-                      anchor: SettingsSearchIndex.anchor(title), showsHeading: showsHeading, content: content)
+                      anchor: SettingsSearchIndex.anchor(title), showsHeading: showsHeading,
+                      menuWidth: menuIDs.map { cardMenuWidth(ids: $0) }, content: content)
     }
 
     /// Menus, fields and compound controls: a bounded trailing column that stacks in narrow windows.
@@ -3636,10 +3819,13 @@ struct SettingsView: View {
         descriptionTone: SettingsNote.Tone = .helper,
         availability: TranscriberSettingAvailability? = nil,
         controlWidth rowControlWidth: CGFloat? = nil,
+        isIndented: Bool = false,
+        dependsOn: String? = nil,
         @ViewBuilder control: () -> some View
     ) -> some View {
         SettingsRow(label: label, description: description, descriptionTone: descriptionTone, availability: availability,
-                    controlWidth: rowControlWidth ?? controlWidth, control: control)
+                    controlWidth: rowControlWidth ?? controlWidth, isIndented: isIndented, dependsOn: dependsOn,
+                    control: control)
     }
 
     /// Switches and small buttons: intrinsic width, so the label keeps the remaining space.
@@ -3648,10 +3834,13 @@ struct SettingsView: View {
         description: String? = nil,
         availability: TranscriberSettingAvailability? = nil,
         newFeature: NewFeature? = nil,
+        isIndented: Bool = false,
+        dependsOn: String? = nil,
         @ViewBuilder control: () -> some View
     ) -> some View {
         SettingsRow(label: label, description: description, availability: availability,
-                    controlWidth: nil, newFeature: newFeature, control: control)
+                    controlWidth: nil, newFeature: newFeature, isIndented: isIndented, dependsOn: dependsOn,
+                    control: control)
     }
 
     /// The availability slots a setting definition reports for its label column.
@@ -3672,7 +3861,8 @@ struct SettingsView: View {
     }
 
     /// Optional setup reference, kept out of the way but available without hovering.
-    private func settingsDetails(_ title: String, @ViewBuilder content: @escaping () -> some View) -> some View {
+    private func settingsDetails(_ title: String, isIndented: Bool = false,
+                                 @ViewBuilder content: @escaping () -> some View) -> some View {
         DisclosureGroup {
             content()
                 .padding(.top, TranscriberTheme.spacing4)
@@ -3680,6 +3870,7 @@ struct SettingsView: View {
             disclosureTitle(title, font: TranscriberTheme.captionMedium())
         }
         .disclosureGroupStyle(settingsDisclosureStyle(ink: TranscriberTheme.textSecondary))
+        .padding(.leading, isIndented ? TranscriberTheme.spacing24 : 0)
         .padding(.bottom, TranscriberTheme.spacing8)
     }
 

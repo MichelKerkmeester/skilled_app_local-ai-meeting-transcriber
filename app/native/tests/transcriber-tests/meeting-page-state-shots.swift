@@ -37,8 +37,8 @@ enum MeetingPageStateShots {
 
     private static func finished() -> [Shot] {
         [
-            notes("04y-meeting-people-panel", "The people count of a meeting open: one row per person and Edit people last") { _ in }
-                .opening { fixture, window in fixture.openItemContextMenu(in: window, where: { $0.hasPrefix("meeting-people-") }) },
+            notes("04y-meeting-people-panel", "A finished meeting with a face under the pointer: the person actions open from the faces in the title row") { _ in }
+                .opening { fixture, window in fixture.openItemContextMenu(in: window, where: { $0.hasPrefix("avatar-") }) },
             Shot(name: "04y2-meeting-people-sheet", state: "The People sheet: everyone in the meeting with a way to remove them, Add person, Find participants and Done",
                  size: NSSize(width: 480, height: 460), prepare: { _ = try? $0.prepareBoardNotesMeeting() }, view: { fixture in
                 AnyView(MeetingPeopleSheet(meetingID: fixture.appState.selectedMeetingID ?? 0, controller: fixture.controller))
@@ -58,17 +58,51 @@ enum MeetingPageStateShots {
                  }, view: { AnyView($0.dashboard.environment(\.meetingPageRenderShowsMyNotes, true)) }),
             page("04za-meeting-follow-up-line", "A follow-up meeting: the meeting before it and the one after it on one line under the date") { thread($0) },
             // Too narrow for the right column at both zooms, so the menu exists at each of them.
-            notes("04zb-meeting-related-menu", "A window without the right column, where the related meetings stand under the date: the menu open, with the same people first and then the folder",
-                  size: NSSize(width: 930, height: 790)) { _ in }
-                .opening { fixture, window in fixture.openItemContextMenu(in: window, where: { $0 == "meeting.links.related" }) },
-            notes("06c-meeting-screen-recording", "A screen recording at rest: one row under the audio player, or on a short page one line of the head, with Show video") { video($0) },
-            Shot(name: "06c2-meeting-screen-recording-opened", state: "A short page after Show video in the head: the recording stands under the audio player with Hide video",
+            Shot(name: "04zb-meeting-related-menu", state: "The transcript tab line without a right column: the Related menu at its trailing end, open, with the people first, then the meetings with the same people and the folder",
+                 size: NSSize(width: 930, height: 790), prepare: { fixture in
+                     reset(fixture)
+                     _ = try? fixture.prepareBoardNotesMeeting()
+                     preview(fixture)
+                     fixture.meetingPageRenderDocumentMode = .transcript
+                 }, view: { AnyView($0.dashboard) })
+                .opening { _, window in
+                    if !TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == "meeting.links.related" }, in: window) {
+                        Issue.record("no related menu trigger to open")
+                    }
+                },
+            notes("06c-meeting-screen-recording", "A screen recording at rest: one row in the details pane under the recording, with Show video") { video($0) },
+            Shot(name: "06c2-meeting-screen-recording-opened", state: "A short page after Show video: the recording stands in the details pane with Hide video",
                  size: operatorSize, zoom: .percent150, prepare: { fixture in
                      reset(fixture)
                      _ = try? fixture.prepareBoardNotesMeeting()
                      preview(fixture)
                      video(fixture)
                  }, view: { AnyView($0.dashboard.environment(\.meetingPageRenderShowsScreenVideo, true)) }),
+            page("31-meeting-audio-removed", "A meeting whose audio the clean up deleted: the reason stands where the player stood") { fixture in
+                let removedPath = fixture.support.appendingPathComponent("meeting-recordings")
+                    .appendingPathComponent("removed.wav").path
+                insert(fixture, title: "Quillet beta review", notes: Fixture.boardNotes, transcript: Fixture.boardTranscript,
+                       recording: removedPath)
+                guard let id = fixture.appState.selectedMeetingID else { return }
+                try? fixture.store.recordMeetingAudioRemoval(
+                    meetingID: id, path: removedPath,
+                    removedAt: Date(timeIntervalSince1970: 1_796_000_000), sizeBytes: 42_000_000)
+                fixture.controller.refreshMeetingAudioCleanupCaches()
+                preview(fixture)
+            },
+            page("31-meeting-audio-kept", "A meeting marked to keep its audio: the keep button on the date line beside the folder chip") { fixture in
+                insert(fixture, title: "Quillet beta review", notes: Fixture.boardNotes, transcript: Fixture.boardTranscript,
+                       recording: fixture.recordingPath)
+                guard let id = fixture.appState.selectedMeetingID else { return }
+                try? fixture.store.setMeetingKeepAudio(id: id, keep: true)
+                fixture.controller.refreshMeetingAudioCleanupCaches()
+                preview(fixture)
+            },
+            page("31-meeting-without-summary", "A finished meeting without a summary: it opens on its transcript") { fixture in
+                insert(fixture, title: "Quillet beta review", notes: "", transcript: Fixture.boardTranscript,
+                       recording: fixture.recordingPath)
+                preview(fixture)
+            },
             page("10n-meeting-failed", "A meeting whose transcription failed: the saved recording, one button to transcribe it again and the notes below") { failed($0) },
             notes("04zc-meeting-retranscription-failed", "A second transcription that stopped: the reason with Try again and Dismiss, on the text column") { fixture in
                 guard let id = fixture.appState.selectedMeetingID else { return }
@@ -102,6 +136,36 @@ enum MeetingPageStateShots {
                 try? FileManager.default.removeItem(at: gone)
                 insert(fixture, title: "Quillet beta review", notes: Fixture.boardNotes, transcript: Fixture.boardTranscript, recording: gone.path)
             },
+            Shot(name: "04-notes-outline", state: "The finished notes at rest: the outline, the note with its times and the details pane with people, facts and recording",
+                 size: NSSize(width: 1_120, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingNotes(fixture)
+                 }, view: { AnyView($0.dashboard) }),
+            Shot(name: "04-notes-proof", state: "A pressed time at 31 seconds: the proof pane with the lines around it stands in place of the details pane",
+                 size: NSSize(width: 1_120, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingNotes(fixture)
+                 }, view: { AnyView($0.dashboard.environment(\.meetingProofRender, MeetingProofRender(seconds: 31))) }),
+            Shot(name: "04-notes-no-times", state: "A finished note without times: no time stands in the text and the details pane stays",
+                 size: NSSize(width: 1_120, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingNotes(fixture, withTimes: false)
+                 }, view: { AnyView($0.dashboard) }),
+            Shot(name: "04-notes-narrow", state: "A narrow window: the outline folds to a menu over the note and the details pane stands below it",
+                 size: NSSize(width: 700, height: 800), prepare: { fixture in
+                     reset(fixture)
+                     drawingNotes(fixture)
+                 }, view: { AnyView($0.dashboard) }),
+            Shot(name: "04-notes-1000", state: "The finished notes in a window 1000 points wide",
+                 size: NSSize(width: 1_000, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingNotes(fixture)
+                 }, view: { AnyView($0.dashboard) }),
+            Shot(name: "04-notes-1920", state: "The finished notes in a window 1920 points wide",
+                 size: NSSize(width: 1_920, height: 1_080), prepare: { fixture in
+                     reset(fixture)
+                     drawingNotes(fixture)
+                 }, view: { AnyView($0.dashboard) }),
         ]
     }
 
@@ -122,6 +186,62 @@ enum MeetingPageStateShots {
             transcript("05s-meeting-transcript-first-match", "The find bar while typing: 1 of 4, with the first match on its own surface") { fixture in
                 fixture.meetingTranscriptRenderFind = MeetingTranscriptRenderFind(query: "exporter", matchIndex: 0)
             },
+            Shot(name: "05-transcript-lanes-open", state: "The transcript with the lanes open in the foot player, playing the line at 48 seconds",
+                 size: NSSize(width: 1_120, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingPlayer(fixture, at: 51, lanesShown: true)
+                 }, view: { AnyView($0.dashboard) }),
+            Shot(name: "05-transcript-lanes-closed", state: "The transcript with the lanes closed: the waveform stands in the foot player, and the search stands on the line at 48 seconds",
+                 size: NSSize(width: 1_120, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingPlayer(fixture, at: 51, lanesShown: false, findQuery: "release note")
+                 }, view: { AnyView($0.dashboard) }),
+            Shot(name: "05-transcript-one-speaker", state: "One speaker chosen: only their rows and their lane stand in the transcript",
+                 size: NSSize(width: 1_120, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingPlayer(fixture, at: 16, lanesShown: true, speakerLabel: "Speaker 2")
+                 }, view: { AnyView($0.dashboard) }),
+            Shot(name: "05-transcript-no-recording", state: "A meeting with no saved recording: rows and find stand without a player",
+                 size: NSSize(width: 1_120, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingNotes(fixture, transcript: drawingPlayerTranscript, usesRecording: false)
+                     fixture.meetingPlayerPreview = nil
+                     fixture.meetingPageRenderDocumentMode = .transcript
+                 }, view: { AnyView($0.dashboard) }),
+            Shot(name: "05-transcript-narrow", state: "The transcript in the smallest window, with the lanes open",
+                 size: NSSize(width: 520, height: 600), prepare: { fixture in
+                     reset(fixture)
+                     drawingPlayer(fixture, at: 51, lanesShown: true)
+                 }, view: { AnyView($0.dashboard) }),
+            Shot(name: "05-transcript-1000", state: "The transcript in a window 1000 points wide, with the lanes open",
+                 size: NSSize(width: 1_000, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     drawingPlayer(fixture, at: 51, lanesShown: true)
+                 }, view: { AnyView($0.dashboard) }),
+            Shot(name: "05-transcript-1920", state: "The transcript in a window 1920 points wide, with the lanes open",
+                 size: NSSize(width: 1_920, height: 1_080), prepare: { fixture in
+                     reset(fixture)
+                     drawingPlayer(fixture, at: 51, lanesShown: true)
+                 }, view: { AnyView($0.dashboard) }),
+            Shot(name: "05-transcript-200", state: "The transcript at 200 percent, with the lanes open",
+                 size: operatorSize, zoom: .percent200, prepare: { fixture in
+                     reset(fixture)
+                     drawingPlayer(fixture, at: 51, lanesShown: true)
+                 }, view: { AnyView($0.dashboard) }),
+            Shot(name: "05-transcript-150", state: "The transcript at 150 percent, with the lanes open",
+                 size: operatorSize, zoom: .percent150, prepare: { fixture in
+                     reset(fixture)
+                     drawingPlayer(fixture, at: 51, lanesShown: true)
+                 }, view: { AnyView($0.dashboard) }),
+            Shot(name: "05-transcript-missing-recording", state: "A stored recording whose file is gone: the foot player says Recording unavailable and the rows and find stand",
+                 size: NSSize(width: 1_120, height: 660), prepare: { fixture in
+                     reset(fixture)
+                     let gone = FileManager.default.temporaryDirectory.appendingPathComponent("gone-transcript-recording.wav")
+                     try? FileManager.default.removeItem(at: gone)
+                     drawingNotes(fixture, transcript: drawingPlayerTranscript, recordingPath: gone.path)
+                     fixture.meetingPlayerPreview = nil
+                     fixture.meetingPageRenderDocumentMode = .transcript
+                 }, view: { AnyView($0.dashboard) }),
         ]
     }
 
@@ -394,6 +514,172 @@ enum MeetingPageStateShots {
             .save([clip])
         fixture.controller.meetingScreenRecording.items = [clip]
     }
+
+    /// The invented meeting of the approved transcript drawings in the transcript tab: the
+    /// same people and length, playing at a pinned place with the lane and silence choices
+    /// the picture states.
+    private static func drawingPlayer(_ fixture: Fixture, at time: TimeInterval, lanesShown: Bool,
+                                      speakerLabel: String? = nil, findQuery: String? = nil) {
+        drawingNotes(fixture, transcript: drawingPlayerTranscript)
+        fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(
+            duration: 1_504, currentTime: time, rate: 1.25, isPlaying: true,
+            peaks: SampleLibrary.waveformPeaks, lanesShown: lanesShown, skipSilence: true)
+        fixture.meetingPageRenderDocumentMode = .transcript
+        if let speakerLabel {
+            fixture.meetingTranscriptRenderFind = MeetingTranscriptRenderFind(query: "", speaker: speakerLabel)
+        } else if let findQuery {
+            fixture.meetingTranscriptRenderFind = MeetingTranscriptRenderFind(query: findQuery, matchIndex: 0)
+        }
+    }
+
+    /// The invented meeting of the approved notes drawings: its title, date, folder, people
+    /// with their talk times, notes sections and the transcript lines the proof pane reads.
+    private static func drawingNotes(_ fixture: Fixture, withTimes: Bool = true,
+                                     transcript: String? = nil, usesRecording: Bool = true,
+                                     recordingPath: String? = nil) {
+        // The library of the drawing: 37 meetings, 14 of them in Client projects, 7 dictionary
+        // words and 8 dictations. The sample library holds 9 meetings, 2 in that folder and 6
+        // words, so the drawing meeting and filler rows bring the counts to the drawn ones. The
+        // meeting stands in the folder the library already has, never a second of the same name.
+        if fixture.appState.config.customWords.count < 7 {
+            fixture.controller.updateConfig {
+                $0.customWords.append(CustomWord(id: SampleLibrary.fixedID(7), word: "Orvel",
+                                                 replacement: nil, addedAt: SampleLibrary.base))
+            }
+        }
+        let folderID = fixture.folderID("Client projects")
+            ?? (try? fixture.store.createFolder(name: "Client projects", parentID: nil))
+        let start = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 9, minute: 53))
+            ?? SampleLibrary.base
+        let notes = withTimes ? drawingTimedNotes : drawingPlainNotes
+        guard let id = try? fixture.store.insertMeeting(
+            title: "Zorvane quarterly planning", calendarEventID: nil, startTime: start,
+            endTime: start.addingTimeInterval(1_504),
+            rawTranscript: transcript ?? drawingTranscript, formattedNotes: notes, micAudioPath: nil, systemAudioPath: nil,
+            savedRecordingPath: recordingPath ?? (usesRecording ? fixture.recordingPath : nil), folderID: folderID) else { return }
+        threadIDs[fixture.store.resolvedDatabaseURL, default: []].append(id)
+        for index in 0..<27 {
+            let fillerStart = SampleLibrary.base.addingTimeInterval(Double(-40 - index) * 86_400)
+            guard let fillerID = try? fixture.store.insertMeeting(
+                title: "Library meeting \(index + 1)", calendarEventID: nil, startTime: fillerStart,
+                endTime: fillerStart.addingTimeInterval(1_500),
+                rawTranscript: "", formattedNotes: "", micAudioPath: nil, systemAudioPath: nil,
+                folderID: index < 11 ? folderID : nil) else { continue }
+            threadIDs[fixture.store.resolvedDatabaseURL, default: []].append(fillerID)
+        }
+        attachDrawingPeople(fixture, meetingID: id)
+        fixture.controller.syncAppState()
+        fixture.open(meeting: id)
+        preview(fixture)
+    }
+
+    private static func attachDrawingPeople(_ fixture: Fixture, meetingID: Int64) {
+        let people: [(name: String, seconds: Double)] = [
+            ("Avery Quinn", 680), ("Jordan Vale", 485), ("Sam Ortega", 339),
+        ]
+        for (index, person) in people.enumerated() {
+            let identifier = "contact:board-" + person.name.lowercased().replacingOccurrences(of: " ", with: "-")
+            let existing = try? fixture.store.searchMeetingPeople(query: person.name)
+                .first { $0.displayName.localizedCaseInsensitiveCompare(person.name) == .orderedSame }
+            let draft = MeetingParticipantDraft(participantIdentifier: identifier, displayName: person.name,
+                                                personID: existing?.personID)
+            try? fixture.store.attachMeetingParticipant(meetingID: meetingID, participant: draft)
+            guard let resolved = try? fixture.store.searchMeetingPeople(query: person.name)
+                    .first(where: { $0.displayName.localizedCaseInsensitiveCompare(person.name) == .orderedSame }),
+                  let personID = resolved.personID else { continue }
+            _ = try? fixture.store.insertSpeakerVoiceprints([
+                SpeakerVoiceprint(
+                    meetingID: meetingID, route: .system, speakerLabel: "Speaker \(index + 1)",
+                    speakerKey: "system:\(index + 1)", personID: nil, confirmed: false,
+                    embedding: [Float](repeating: 0.2 + Float(index) * 0.05, count: SpeakerVoiceprintModel.dimension),
+                    modelKey: SpeakerVoiceprintModel.currentKey, speechSeconds: person.seconds,
+                    sampleStart: 1, sampleEnd: 9)
+            ])
+            try? fixture.store.confirmSpeaker(meetingID: meetingID, route: .system,
+                                              label: "Speaker \(index + 1)", personID: personID)
+        }
+    }
+
+    private static let drawingTranscript = """
+    [00:05] Speaker 1: Thanks for joining. The goal today is to agree on the beta date.
+    [00:14] Speaker 2: Friday works if the export path stays as it is.
+    [00:22] Speaker 1: Then the design partners get the build first.
+    [00:31] Speaker 1: We keep the old path until the migration finishes.
+    [00:48] Speaker 3: I will draft the release note and send it around.
+    [01:02] Speaker 1: Great. Who checks the dictionary import on a clean install?
+    [01:15] Speaker 2: I can take that one, I still have a clean machine from last week.
+    [01:36] Speaker 3: Only that the partner list needs a final check.
+    """
+
+    /// The lines of the approved transcript drawings, with the later lines of the second
+    /// speaker that only their chosen view shows.
+    private static let drawingPlayerTranscript = """
+    [00:05] Speaker 1: Thanks for joining. The goal today is to agree on the beta date.
+    [00:14] Speaker 2: Friday works if the export path stays as it is.
+    [00:22] Speaker 1: Then the design partners get the build first.
+    [00:31] Speaker 1: We keep the old path until the migration finishes.
+    [00:48] Speaker 3: I will draft the release note and send it around.
+    [01:02] Speaker 1: Great. Who checks the dictionary import on a clean install?
+    [01:15] Speaker 2: I can take that one, I still have a clean machine from last week.
+    [01:29] Speaker 1: Perfect. Anything else before we close?
+    [01:36] Speaker 3: Feedback goes into one list for two weeks, I keep it.
+    [06:52] Speaker 2: It has to stay until the migration is through, otherwise two partners lose their weekly file.
+    [07:20] Speaker 2: End of January. I would not promise anything earlier.
+    [11:48] Speaker 2: The import takes two minutes on a clean machine.
+    [12:04] Speaker 2: I ran it twice and both runs looked the same.
+    [12:40] Speaker 2: Nothing else on the import from my side.
+    [15:31] Speaker 2: The export screen can stay as it is for now.
+    [16:10] Speaker 2: Two weeks of feedback sounds right to me.
+    [19:28] Speaker 2: The design partners know the old path well.
+    [20:05] Speaker 2: One list is easier to read than three threads.
+    [22:41] Speaker 2: Friday still works for me.
+    """
+
+    private static let drawingTimedNotes = """
+    ## Summary
+    Friday works for the beta. [00:14](#t=14)
+
+    ## Beta date
+    Friday works if the export path stays the same. [00:14](#t=14) Design partners get the build first. [00:22](#t=22)
+
+    ## Migration
+    The old export path stays until migration ends. [00:31](#t=31) Jordan will test the dictionary import on a clean machine. [01:15](#t=75)
+
+    ## Feedback
+    Sam will collect feedback in one list for two weeks. [01:36](#t=96)
+
+    ## Decisions
+    1. Ship to design partners first. [00:22](#t=22)
+    2. Keep the old export path during migration. [00:31](#t=31)
+
+    ## Action items
+    - [ ] Draft the release note @owner(sam-ortega) @due(2026-12-11) [00:48](#t=48)
+    - [ ] Final check of the partner list @owner(avery-quinn)
+    - [x] Check the dictionary import @owner(jordan-vale) [01:15](#t=75)
+    """
+
+    private static let drawingPlainNotes = """
+    ## Summary
+    Friday works for the beta.
+
+    ## Beta date
+    Friday works if the export path stays the same. Design partners get the build first.
+
+    ## Migration
+    The old export path stays until migration ends. Jordan will test the dictionary import on a clean machine.
+
+    ## Feedback
+    Sam will collect feedback in one list for two weeks.
+
+    ## Decisions
+    1. Ship to design partners first.
+    2. Keep the old export path during migration.
+
+    ## Action items
+    - [ ] Draft the release note @owner(sam-ortega) @due(2026-12-11)
+    - [ ] Final check of the partner list @owner(avery-quinn)
+    - [x] Check the dictionary import @owner(jordan-vale)
+    """
 
     private static func failed(_ fixture: Fixture) {
         guard let id = try? fixture.prepareBoardNotesMeeting(notes: "", transcript: "") else { return }

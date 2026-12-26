@@ -9,6 +9,12 @@ import SwiftUI
 /// keyboard focus, driven by the same forced-state environment the render sheet uses. It is built
 /// only in DEBUG builds and is never part of the normal navigation.
 struct ComponentsScreen: View {
+    private static let litMark: TranscriberDragMark = {
+        let mark = TranscriberDragMark()
+        mark.light = .takes("Drop here to move")
+        return mark
+    }()
+
     @State private var state: TranscriberForcedInteractionState = .rest
 
     var body: some View {
@@ -87,6 +93,12 @@ struct ComponentsScreen: View {
                 Button {} label: { TranscriberIcon(.pencilSimple, size: TranscriberTheme.glyphSmall) }.buttonStyle(.transcriberIcon(size: .compact, tone: .raised))
                 Button {} label: { TranscriberIcon(.gearSix, size: TranscriberTheme.glyphLarge) }.buttonStyle(.transcriberIcon(size: .large, tone: .secondary))
             }
+            sampleRow("Avatar") {
+                TranscriberAvatar(name: "Avery Quinn", size: TranscriberAvatarSize.face.side,
+                                  fontSize: TranscriberAvatarSize.face.initialsSize)
+                TranscriberAvatar(name: "?", size: TranscriberAvatarSize.face.side,
+                                  fontSize: TranscriberAvatarSize.face.initialsSize, isUnknown: true)
+            }
             sampleRow("Switch and badge") {
                 Toggle("", isOn: .constant(true)).labelsHidden().toggleStyle(.transcriberSwitch)
                 Toggle("", isOn: .constant(false)).labelsHidden().toggleStyle(.transcriberSwitch)
@@ -117,6 +129,25 @@ struct ComponentsScreen: View {
                                  leading: { TranscriberIcon(.microphone, size: TranscriberTheme.glyphLarge).foregroundStyle(TranscriberTheme.textSecondary) },
                                  accessory: { TranscriberBadge(text: "Recommended", tone: .neutral, neutralInk: TranscriberTheme.textSecondary) })
             }
+            sampleRow("Page bar") {
+                TranscriberPageBar(title: "Fixture standup", facts: "3 meetings · 1 h 20 min") {
+                    Button {} label: { TranscriberButtonLabel("Export") }.buttonStyle(.transcriber(.secondary, size: .regular))
+                }
+                .frame(maxWidth: rem(520))
+            }
+            sampleRow("Page bar crumb") {
+                TranscriberPageBar(back: "Insights", title: "Who you meet with", onBack: {}) {
+                    Button {} label: { TranscriberButtonLabel("Export") }.buttonStyle(.transcriber(.secondary, size: .regular))
+                }
+                .frame(maxWidth: rem(520))
+            }
+            sampleRow("Table group and meter") {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    TranscriberTableGroupHeader(title: "People", count: 6, style: .plain)
+                        .frame(width: rem(320))
+                    TranscriberInlineMeter(progress: 0.4, width: rem(100), tint: TranscriberTheme.textPrimary)
+                }
+            }
             sampleRow("Notice") {
                 TranscriberNotice(style: .info, message: "Update available: an improved version of this model.")
                     .frame(maxWidth: rem(360))
@@ -125,6 +156,42 @@ struct ComponentsScreen: View {
                 TranscriberListRow(icon: .symbol("waveform"), title: "Fixture standup",
                               accessories: [.tag("Recorded", .neutral)], isSelected: true, onSelect: {}, onActivate: {})
                     .frame(maxWidth: rem(360))
+            }
+            sampleRow("Drag plate") {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    TranscriberDragPlate(title: "Fixture standup", glyph: .waveform)
+                    TranscriberDragPlate(title: "Fixture folder", glyph: .folderSimple, detail: "Place before Personal")
+                }
+            }
+            sampleRow("Drop outline") {
+                TranscriberDropOutline(mark: Self.litMark)
+                    .frame(width: rem(320), height: rem(TranscriberRowHeight.list.height))
+            }
+            sampleRow("Event card") {
+                TranscriberEventCard(title: "Fixture standup",
+                                     meta: [.init(text: "9:53"), .init(text: "·"), .init(text: "in 25 min", tone: .upcoming)],
+                                     barWidth: rem(36), barTone: .upcoming, tone: .upcoming,
+                                     action: TranscriberEventCardAction(label: "Join & transcribe", symbol: .microphone) {})
+                    .frame(width: rem(240), height: rem(44))
+            }
+            sampleRow("Pane divider") {
+                TranscriberPaneDivider(stops: [.init(id: "two", label: "2 rows", offset: 0),
+                                               .init(id: "one", label: "1 row", offset: -48),
+                                               .init(id: "folded", label: "Folded", offset: -82)],
+                                       selection: 0, accessibilityLabel: "Fixture pane height")
+                    .frame(width: rem(240))
+            }
+            sampleRow("Setup checklist row") {
+                VStack(alignment: .leading, spacing: 0) {
+                    TranscriberSetupChecklistRow(number: 1, title: "Speech model",
+                        detail: "Parakeet Unified is ready. Other models are optional.", isDone: true) {}
+                    TranscriberSetupChecklistRow(number: 2, title: "Microphone", isOpen: true) {}
+                    TranscriberSetupChecklistRow(number: 3, title: "Try your voice",
+                        detail: "See your words as you speak") {}
+                    TranscriberSetupChecklistRow(number: 4, title: "Sound of the call",
+                        detail: "Skipped", isSkipped: true) {}
+                }
+                .frame(maxWidth: rem(520), alignment: .leading)
             }
         }
     }
@@ -140,13 +207,56 @@ struct ComponentsScreen: View {
                     Text("Inset card").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textSecondary)
                 }
             }
+            sampleRow("Month picker") {
+                TranscriberMonthPickerView(
+                    month: .constant(componentDay(month: 12, day: 1)),
+                    selected: componentDay(month: 12, day: 10),
+                    focusDay: componentDay(month: 12, day: 10),
+                    today: componentDay(month: 12, day: 10),
+                    recordedDays: Set([9, 10].map { componentDay(month: 12, day: $0) }),
+                    upcomingDays: [componentDay(month: 12, day: 11)],
+                    calendar: Calendar(identifier: .gregorian),
+                    locale: Locale(identifier: "en_150"),
+                    onPick: { _ in },
+                    onToday: {})
+            }
+            sampleRow("Choice chip") {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    TranscriberChoiceChip(title: "All 7", isChosen: true) {}
+                    TranscriberChoiceChip(title: "Company 4") {}
+                }
+            }
+            sampleRow("Detail pane") {
+                TranscriberDetailPane(title: "Fixture standup", facts: "Today 9:53 · 25 min",
+                                      actions: [.init(title: "Open meeting") {}, .init(title: "Ask") {}], onClose: {}) {
+                    TranscriberDetailSection(title: "Decisions", count: 1) {
+                        Text("Ship the beta on Friday").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textPrimary)
+                    }
+                } empty: { EmptyView() }
+                .frame(height: rem(280))
+            }
+            sampleRow("Line chart") {
+                TranscriberLineChart(points: [
+                    TranscriberLineChartPoint(id: 0, axisLabel: "11.11 – 15.11", value: 115 * 60, valueText: "1h 55m"),
+                    TranscriberLineChartPoint(id: 1, axisLabel: "16.11 – 22.11", value: 155 * 60, valueText: "2h 35m"),
+                    TranscriberLineChartPoint(id: 2, axisLabel: "23.11 – 29.11", value: 170 * 60, valueText: "2h 50m"),
+                    TranscriberLineChartPoint(id: 3, axisLabel: "30.11 – 06.12", value: 125 * 60, valueText: "2h 5m"),
+                    TranscriberLineChartPoint(id: 4, axisLabel: "07.12 – 10.12", value: 195 * 60, valueText: "3h 15m"),
+                ], accessibilityLabel: "Meeting hours per week")
+                .frame(width: rem(520))
+            }
             sampleRow("Player controls") {
                 TranscriberPlayerControls(isPlaying: true, isEnabled: true, onTogglePlayback: {}, onSkipBack: {}, onSkipForward: {})
             }
             sampleRow("Action bar") {
-                TranscriberActionBar(title: "Meetings", detail: "8 meetings", titleSymbol: DashboardTab.meetings.barSymbol,
-                                     primaryLabel: "Open meeting", onAsk: {}, onActions: {})
-                    .frame(maxWidth: rem(520))
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    TranscriberActionBar(title: "Meetings", detail: "8 meetings", titleSymbol: DashboardTab.meetings.barSymbol,
+                                         primaryLabel: "Open meeting", onAsk: {}, onActions: {})
+                        .frame(maxWidth: rem(520))
+                    TranscriberActionBar(title: "People", detail: "6 people · 1 unnamed", titleSymbol: DashboardTab.people.barSymbol,
+                                         onAsk: {}, askLabel: "Ask about Jordan", onActions: {})
+                        .frame(maxWidth: rem(520))
+                }
             }
         }
     }
@@ -156,6 +266,12 @@ struct ComponentsScreen: View {
             .font(TranscriberTheme.sectionHeading())
             .foregroundStyle(TranscriberTheme.textSecondary)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    private func componentDay(month: Int, day: Int) -> Date {
+        let calendar = Calendar(identifier: .gregorian)
+        let date = calendar.date(from: DateComponents(year: 2026, month: month, day: day)) ?? Date()
+        return calendar.startOfDay(for: date)
     }
 
     private func sampleRow<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {

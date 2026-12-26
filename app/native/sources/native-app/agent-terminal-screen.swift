@@ -14,8 +14,22 @@ import SwiftUI
 struct AgentTerminalScreen: View {
     let appState: AppState
     let controller: TranscriberController
-    private let session = AgentTerminalSession.shared
+    /// The session this face draws. The Terminal page gives each of its tabs its own, and the chat
+    /// window gives the Agent shell it shares with the page, so one shell stands in one place.
+    let session: AgentTerminalSession
+    /// Which kind of shell the session holds, for the idle face and the launch plan.
+    let kind: TerminalTabKind
+    /// The surface naming this face, for the notice that says where the shell stands instead.
+    var surface: String = "Chat window"
     @State private var notice: AgentTerminalNotice?
+    @Environment(\.terminalRenderPreview) private var renderPreview
+
+    /// The inset the shell stands in on the Terminal page, where the tabs above it share the
+    /// same edge. The chat window has no
+    /// tabs to line up with, so its shell runs edge to edge.
+    private var terminalPageInset: CGFloat {
+        surface == "Terminal page" ? TranscriberTheme.spacing20 : 0
+    }
 
     private var folder: String { appState.config.agentTerminalFolder }
     private var skillFolder: String { appState.config.agentTerminalSkillFolder }
@@ -40,33 +54,78 @@ struct AgentTerminalScreen: View {
         )
     }
 
+    /// True while another surface shows this session's terminal view, so this face says where the
+    /// shell is instead of drawing an empty container. The host revision is read so a change of
+    /// host draws the screen again.
+    private var hostedElsewhere: Bool {
+        _ = session.hostRevision
+        return session.hostSurfaceName != nil && session.hostSurfaceName != surface
+    }
+
+    private var elsewhereText: String {
+        surface == "Chat window"
+            ? "The shell is shown on the Terminal page."
+            : "The shell is shown in the chat window."
+    }
+
     var body: some View {
         let face = self.face
         VStack(spacing: 0) {
             if AgentTerminalScreenPolicy.noticeVisible(in: face) {
                 AgentTerminalContentNoticeView()
             }
-            switch face {
-            case .setup:
-                AgentTerminalSetupView(
-                    agentFolder: folder,
-                    skillFolder: skillFolder,
-                    notice: notice,
-                    onChooseAgentFolder: chooseAgentFolder,
-                    onChooseSkillFolder: chooseSkillFolder,
-                    onPrepare: prepare,
-                    onStart: start
-                )
-            case .running:
-                AgentTerminalView(session: session)
-            case .exited:
-                VStack(spacing: 0) {
-                    AgentTerminalView(session: session)
-                    AgentTerminalExitedBar(code: exitedCode, onRestart: start)
+            if let renderPreview, !appState.privateMode {
+                // A picture draws invented lines here instead of a running shell, so no render
+                // starts a process. The running app never sets the preview.
+                TerminalPreviewView(lines: renderPreview.lines)
+            } else {
+                switch face {
+                case .setup:
+                    switch kind {
+                    case .agent:
+                        AgentTerminalSetupView(
+                            agentFolder: folder,
+                            skillFolder: skillFolder,
+                            notice: notice,
+                            onChooseAgentFolder: chooseAgentFolder,
+                            onChooseSkillFolder: chooseSkillFolder,
+                            onPrepare: prepare,
+                            onStart: start
+                        )
+                    case .shell:
+                        TerminalShellIdleView(notice: notice, onStart: start)
+                    }
+                case .running:
+                    ZStack {
+                        AgentTerminalView(session: session, surface: surface)
+                        if hostedElsewhere {
+                            Text(elsewhereText)
+                                .font(TranscriberTheme.caption())
+                                .foregroundStyle(TranscriberTheme.textSecondary)
+                                .padding(TranscriberTheme.spacing16)
+                        }
+                    }
+                    .padding(.horizontal, terminalPageInset)
+                    .padding(.top, terminalPageInset)
+                case .exited:
+                    VStack(spacing: 0) {
+                        ZStack {
+                            AgentTerminalView(session: session, surface: surface)
+                            if hostedElsewhere {
+                                Text(elsewhereText)
+                                    .font(TranscriberTheme.caption())
+                                    .foregroundStyle(TranscriberTheme.textSecondary)
+                                    .padding(TranscriberTheme.spacing16)
+                            }
+                        }
+                        .padding(.horizontal, terminalPageInset)
+                        .padding(.top, terminalPageInset)
+                        AgentTerminalExitedBar(code: exitedCode, onRestart: start)
+                    }
+                case .disabledPrivateMode:
+                    AgentTerminalDisabledView(stillRunning: session.shellWasStillRunning,
+                                              onShowPrivacySwitch: showPrivacySwitch)
                 }
-            case .disabledPrivateMode:
-                AgentTerminalDisabledView(stillRunning: session.shellWasStillRunning,
-                                          onShowPrivacySwitch: showPrivacySwitch)
             }
         }
         .onChange(of: appState.privateMode) { _, isPrivate in
@@ -83,8 +142,13 @@ struct AgentTerminalScreen: View {
         switch AgentTerminalStartPolicy.decide(trigger: .operatorAction, privateMode: appState.privateMode) {
         case .allowed:
             do {
-                try AgentTerminalFolderPreparer.refreshGuide(in: folder)
-                session.start(plan: try AgentTerminalLaunchPlan.make(config: appState.config))
+                switch kind {
+                case .agent:
+                    try AgentTerminalFolderPreparer.refreshGuide(in: folder)
+                    session.start(plan: try AgentTerminalLaunchPlan.make(config: appState.config))
+                case .shell:
+                    session.start(plan: AgentTerminalLaunchPlan.makePlainShell())
+                }
                 notice = nil
             } catch {
                 notice = AgentTerminalNotice(message: error.localizedDescription, isError: true)
@@ -692,5 +756,87 @@ private struct AgentTerminalRestingScroll<Content: View>: View {
             .frame(height: rem(TranscriberListMetrics.actionPanelFadeHeight))
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+    }
+}
+
+// MARK: - 15. PLAIN SHELL IDLE VIEW
+/// The idle face of a plain shell. It asks for nothing but the Start click, because a shell in the
+/// home folder needs no folder setup, and it starts nothing itself.
+struct TerminalShellIdleView: View {
+    let notice: AgentTerminalNotice?
+    let onStart: () -> Void
+
+    var body: some View {
+        VStack(spacing: TranscriberTheme.spacing16) {
+            TranscriberIcon(.terminalWindow, size: TranscriberTheme.glyphMedium, weight: .line)
+                .foregroundStyle(TranscriberTheme.accentText)
+                .frame(width: rem(32), height: rem(32))
+                .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+                .accessibilityHidden(true)
+            VStack(spacing: TranscriberTheme.spacing4) {
+                Text("Shell")
+                    .font(TranscriberTheme.title2())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Opens a plain login shell in your home folder. No agent folder is needed.")
+                    .font(TranscriberTheme.body())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let notice {
+                Text(notice.message)
+                    .font(TranscriberTheme.captionMedium())
+                    .foregroundStyle(notice.isError ? TranscriberTheme.destructiveText : TranscriberTheme.successText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(notice.isError ? "Error: \(notice.message)" : notice.message)
+            }
+            Button(action: onStart) {
+                HStack(spacing: TranscriberTheme.spacing6) {
+                    TranscriberIcon(.play, size: TranscriberTheme.glyphSmall, weight: .state)
+                    Text("Start shell")
+                        .font(TranscriberControlSize.large.font())
+                }
+                .padding(.horizontal, TranscriberTheme.spacing24)
+                .frame(minWidth: rem(128))
+            }
+            .buttonStyle(.transcriber(.primary, size: .large))
+            .fixedSize()
+            .accessibilityLabel("Start shell in the home folder")
+            Text("Opens a login shell in your home folder. You choose which agent to run, if any.")
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: rem(592))
+        .padding(.horizontal, TranscriberTheme.pageInset)
+        .padding(.top, TranscriberTheme.spacing32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(TranscriberTheme.backgroundBase)
+    }
+}
+
+// MARK: - 16. TERMINAL PREVIEW VIEW
+/// The invented lines a picture draws where a running shell would stand. It is drawn only from the
+/// render preview, so the running app never shows it and no render starts a process.
+struct TerminalPreviewView: View {
+    let lines: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                Text(line.isEmpty ? " " : line)
+                    .font(TranscriberTheme.font(size: AgentTerminalScreenMetrics.pathFontSize, design: .monospaced))
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(TranscriberTheme.spacing20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(TranscriberTheme.backgroundBase)
+        .accessibilityHidden(true)
     }
 }

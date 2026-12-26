@@ -15,15 +15,17 @@ version: 1.0.0.0
 
 The app asks for full macOS Calendar access and shows whether that access is allowed.
 
-A person meets it in the "Calendars" row under Settings > General > Permissions and in the "Calendars on this Mac" card under Settings > Meetings > Calendars. Onboarding asks in its calendar step. The background calendar monitor starts only when access is already granted, so it never prompts on its own.
+A person meets it in the "Calendars" row under Settings > Privacy > Permissions and in the "Calendars on this Mac" card under Settings > Calendar > Your calendars. Onboarding asks in its calendar step. The background calendar monitor starts only when access is already granted, so it never prompts on its own.
 
 ---
 
 ## 2. HOW IT WORKS
 
-`CalendarPermissionState` in `calendar-integration-views.swift` holds the macOS authorization status for onboarding, the Meetings pane and the General permissions row. `granted` is true once macOS reports full access and `canRequest` is true only while macOS has not answered, so a status read never prompts. A request asks through `requestFullAccessToEvents`. `calendarAccessDidChange` on the controller then syncs the calendar monitor and refreshes the calendars and the upcoming events.
+`CalendarPermissionState` in `calendar-integration-views.swift` holds the macOS authorization status for onboarding, the Calendar pane and the Privacy permissions row. `granted` is true once macOS reports full access and `canRequest` is true only while macOS has not answered, so a status read never prompts. A request asks through `requestFullAccessToEvents`. `calendarAccessDidChange` on the controller then syncs the calendar monitor and refreshes the calendars and the upcoming events.
 
-The "Calendars" row under Settings > General > Permissions carries the description "Used to show upcoming meetings and reminders." It reads "Granted" beside a small green dot while access exists. Without access the row offers a button titled "Grant" while macOS can still ask and "Open System Settings" once it cannot, beside an arrow button whose help reads "Open in System Settings". Both open the Calendars pane of Privacy & Security. The "Calendars on this Mac" card under Settings > Meetings > Calendars shows the same state either as "Access granted" with a check or as a notice that reads "Calendar access is off. Allow it to show meetings from calendars on your Mac." while macOS can still ask and "Calendar access is off in macOS." once it cannot, with the action "Allow access" or "Review access". The Settings screen rereads the state when a pane is selected, when the app becomes active and on first display.
+The "Calendars" row under Settings > Privacy > Permissions carries the description "Used to show upcoming meetings and reminders." It reads "Granted" beside a small green dot while access exists. Without access the row offers a button titled "Grant" while macOS can still ask and "Open System Settings" once it cannot, beside an arrow button whose help reads "Open in System Settings". Both open the Calendars pane of Privacy & Security. The "Calendars on this Mac" card under Settings > Calendar > Your calendars shows the same state either as "Access granted" with a check or as a notice that reads "Calendar access is off. Allow it to show meetings from calendars on your Mac." while macOS can still ask and "Calendar access is off in macOS." once it cannot, with the action "Allow access" or "Review access". The Settings screen rereads the state when a pane is selected, when the app becomes active and on first display.
+
+The Calendar page reads the range it shows from the same calendars and accounts with the same filters. It holds its own answers apart from the upcoming lists, so reminders and automatic recording keep the window chosen in Settings. A source that cannot be read names itself on the page, and the recorded meetings still show.
 
 Onboarding includes a calendar step titled "Bring in your calendar" when the setup is for meetings. Its "Calendar access" row reads "Allowed", "Off" or "Waiting for macOS" and offers "Allow access" while macOS can still ask or "Open Settings" once it cannot. A grant calls `calendarAccessDidChange`.
 
@@ -36,7 +38,7 @@ Onboarding includes a calendar step titled "Bring in your calendar" when the set
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/calendar-integration-views.swift` | Shared | line 44: CalendarPermissionState holds the authorization status and requests access, and `CalendarMacCard` draws the "Calendars on this Mac" card |
-| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Calendars" row under General > Permissions and the "Calendars on this Mac" card under Meetings > Calendars |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Calendars" row under Privacy > Permissions and the "Calendars on this Mac" card under Calendar > Your calendars |
 | `native/sources/native-app/onboarding-view.swift` | Handler | Shows the "Calendar access" row in the calendar step and handles its action |
 | `native/sources/native-app/controller.swift` | Handler | `calendarAccessDidChange` syncs the monitor and refreshes the calendar data after a grant |
 

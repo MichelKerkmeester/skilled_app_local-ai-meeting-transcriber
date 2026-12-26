@@ -63,7 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check the **Permissions** section of **Settings** under **General** and confirm that **Microphone** and **Accessibility** are granted.
+1. Check the **Permissions** section of **Settings** under **Privacy** and confirm that **Microphone** and **Accessibility** are granted.
 2. Repeat step 4 while a TextEdit document is focused. A reply that replaces text instead of opening the panel means a text target existed, which keeps Quill in editing mode.
 3. Press the pen button, then repeat step 4 and check whether a fresh panel opens. A second failure with a fresh conversation points at the writing model, not at the panel.
 

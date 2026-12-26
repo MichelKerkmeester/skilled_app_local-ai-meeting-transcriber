@@ -383,7 +383,7 @@ struct MeetingChatClientTests {
         #expect(requests.allSatisfy { $0.sessionID == sessionID })
         #expect(requests[1].user.contains("Ship Friday"))
         #expect(requests[1].user.contains("QUOTED TOOL HISTORY"))
-        #expect(requests[0].system.contains("For a final answer, return exactly two keys"))
+        #expect(requests[0].system.contains("You may also return \"followUps\""))
         #expect(requests[0].system.contains("The final-answer schema does not apply to tool requests"))
         #expect(requests[0].system.contains("never status or markdown"))
         #expect(!requests[0].system.contains("Return only JSON with exactly two keys"))

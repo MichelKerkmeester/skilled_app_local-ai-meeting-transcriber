@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check that the fixture played through the Mac speakers and not through headphones.
-2. Check that **Filter speaker bleed from mic lines** is on in Settings and the overlap threshold is 0.6.
+2. Check that **Filter speaker bleed from microphone lines** is on in Settings and the overlap threshold is 0.6.
 3. Check that the stored recording is a two-channel capture before trying `--mode recording`.
 4. Check the JSON error code and fix field for a refused repair.
 

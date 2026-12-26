@@ -60,8 +60,8 @@ struct ComputerUseSettingsTests {
         controller.appState.selectedSettingsPane = .experimental
         controller.showPermissionsSettings()
         #expect(controller.appState.selectedTab == .settings)
-        #expect(controller.appState.selectedSettingsTab == .general)
-        #expect(controller.appState.selectedSettingsPane == .general)
+        #expect(controller.appState.selectedSettingsTab == .privacy)
+        #expect(controller.appState.selectedSettingsPane == .privacy)
         #expect(controller.appState.requestsPermissionsSettings)
         let settings = controller.settingsDefinitions()
         for id in ["ocr_context", "cotypist_screen_context"] {

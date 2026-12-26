@@ -22,9 +22,23 @@ enum MeetingVocabulary {
         MeetingTranscriptDictionary.apply(to: text, customWords: customWords)
     }
 
+    /// The changed text with what was changed, for a transcript that will be saved.
+    static func applyRecording(to text: String, customWords: [CustomWord])
+        -> (text: String, changedLineCount: Int, corrections: [DictionaryCorrection]) {
+        let report = MeetingTranscriptDictionary.applyReporting(to: text, customWords: customWords)
+        return (report.text, report.changedLineCount, DictionaryCorrection.from(report))
+    }
+
     static func applyOffMain(to text: String, customWords: [CustomWord]) async -> Replacement {
         await Task.detached(priority: .userInitiated) {
             apply(to: text, customWords: customWords)
+        }.value
+    }
+
+    static func applyRecordingOffMain(to text: String, customWords: [CustomWord]) async
+        -> (text: String, changedLineCount: Int, corrections: [DictionaryCorrection]) {
+        await Task.detached(priority: .userInitiated) {
+            applyRecording(to: text, customWords: customWords)
         }.value
     }
 

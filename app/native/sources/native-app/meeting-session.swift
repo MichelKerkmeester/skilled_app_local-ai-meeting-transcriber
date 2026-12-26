@@ -118,6 +118,11 @@ struct MeetingSessionResult {
     var captureModeSegments: [MeetingCaptureModeSegment] = []
     /// The pauses of this session, nil when it had none. A merge with an earlier session keeps them.
     var pausedSession: MeetingPausedSession? = nil
+    /// What the dictionary replaced in this session's transcript, recorded once it is saved.
+    var corrections: [DictionaryCorrection] = []
+    /// Whether a part of either side failed to transcribe in this session. The saved copy
+    /// marks the meeting with it, because the audio is the only copy of that part.
+    var transcriptHadFailures = false
 
     /// The ledger as stored, or nil when the meeting never switched.
     var captureModeSegmentsJSON: String? {
@@ -157,7 +162,9 @@ extension MeetingSessionResult {
             speakerRoutePrints: SpeakerIdentityCapture.shownRoutes(speakerRoutePrints, in: self.rawTranscript),
             captureMode: captureMode,
             captureModeSegments: captureModeSegments,
-            pausedSession: pausedSession
+            pausedSession: pausedSession,
+            corrections: corrections,
+            transcriptHadFailures: transcriptHadFailures
         )
     }
 }
@@ -1555,7 +1562,7 @@ final class MeetingSession {
             meetingStart: meetingStart,
             pauses: pauses
         )
-        let vocabulary = MeetingVocabulary.apply(to: stitchedTranscript, customWords: config.customWords)
+        let vocabulary = MeetingVocabulary.applyRecording(to: stitchedTranscript, customWords: config.customWords)
         let rawTranscript = vocabulary.text
         fputs("[meeting] custom words changed \(vocabulary.changedLineCount) transcript lines\n", stderr)
 
@@ -1610,6 +1617,11 @@ final class MeetingSession {
             // Read notes last: edits made during title generation or screen-context drain
             // must participate in this request, not the earlier title snapshot.
             let manualNotes = await manualNotesProvider?()
+            // With automatic summaries off, a stop writes no summary and sends nothing. The
+            // title above was already asked for, because a new meeting still needs its name.
+            let maySummarize = MeetingSummaryPolicy.mayRequestSummary(
+                switchOn: config.writeMeetingSummaryAutomatically, kind: .stop, hasWrittenSummary: false)
+            if maySummarize {
             do {
                 analytics.finish(transcriptHadFailures ? .partial : .success, model: analyticsModel)
                 formattedNotes = try await MeetingSummaryClient.summarize(
@@ -1632,6 +1644,10 @@ final class MeetingSession {
                     error: error,
                     manualNotes: manualNotes
                 )
+            }
+            } else {
+                analytics.finish(transcriptHadFailures ? .partial : .success, model: analyticsModel)
+                formattedNotes = ""
             }
         }
 
@@ -1682,7 +1698,9 @@ final class MeetingSession {
             speakerRoutePrints: speakerRoutePrints,
             captureMode: captureTrace.withLock { $0.initialMode },
             captureModeSegments: captureTrace.withLock { $0.storedSegments },
-            pausedSession: pauses.isEmpty ? nil : MeetingPausedSession(start: meetingStart, end: endTime, pauses: pauses)
+            pausedSession: pauses.isEmpty ? nil : MeetingPausedSession(start: meetingStart, end: endTime, pauses: pauses),
+            corrections: vocabulary.corrections,
+            transcriptHadFailures: transcriptHadFailures
         )
     }
 

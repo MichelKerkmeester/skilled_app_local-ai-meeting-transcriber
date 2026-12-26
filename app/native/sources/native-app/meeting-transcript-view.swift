@@ -147,6 +147,33 @@ enum TranscriptFind {
         return ordered
     }
 
+    /// The first word of a display name as written: the short form a transcript row
+    /// carries. Comparison lowercases it, so two speakers named Sam and sam still share.
+    static func firstName(of displayName: String) -> String {
+        displayName.split(separator: " ").first.map(String.init) ?? ""
+    }
+
+    /// The first names two speakers share, lowercased. A shared first name would read the
+    /// same on rows of different people, so those rows carry the full name instead.
+    static func sharedFirstNames(in displayNames: [String]) -> Set<String> {
+        var seen = Set<String>()
+        var shared = Set<String>()
+        for name in displayNames {
+            let first = firstName(of: name).lowercased()
+            guard !first.isEmpty else { continue }
+            if !seen.insert(first).inserted { shared.insert(first) }
+        }
+        return shared
+    }
+
+    /// The name a transcript row shows: the first name, or the full name when another
+    /// speaker in the meeting carries the same first name.
+    static func rowName(displayName: String, sharedFirstNames: Set<String>) -> String {
+        let trimmed = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return displayName }
+        return sharedFirstNames.contains(firstName(of: trimmed).lowercased()) ? trimmed : firstName(of: trimmed)
+    }
+
     static func matchIDs(in messages: [TranscriptChatMessage], query: String, speaker: String?) -> [Int] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return [] }
@@ -326,6 +353,22 @@ struct MeetingTranscriptView: View {
     var onQuoteTurn: (TranscriptQuoteTurn?) -> Void = { _ in }
     /// Quotes one row in the notes.
     var onAddToNotes: ((TranscriptQuoteTurn) -> Void)? = nil
+    /// The saved recording the foot player plays, or nil when the meeting has none. A path
+    /// whose file is gone still stands, with `isMissingRecording` telling the player so.
+    var recordingPath: String? = nil
+    var isMissingRecording = false
+    /// The stored talk time per speaker label, for the lane labels. A label without a stored
+    /// time shows no time beside its name.
+    var speakerTalkTimes: [String: TimeInterval] = [:]
+    /// Whether this transcript is the document on screen. Playback passes over spans only
+    /// while it is, because the notes player owns the sound on the other tab.
+    var playbackIsActive = true
+    /// The following choice shared with the page, so the Actions panel can turn following
+    /// on or off while the find line only offers to resume it. Nil keeps the choice here.
+    var following: Binding<TranscriptFollowingState>? = nil
+    /// Told after each read of the recording whether it can be played.
+    var onRecordingRead: (String, Bool) -> Void = { _, _ in }
+    var audioHold: () -> MeetingAudioHold? = { nil }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.meetingPlayerRenderPreview) private var playerPreview
     @Environment(\.meetingTranscriptRenderFind) private var renderFind
@@ -340,7 +383,7 @@ struct MeetingTranscriptView: View {
     /// The rows that hold the query, read once per change of the query, the speaker or the text.
     @State private var matchIDs: [Int] = []
     @State private var pendingRenderFindIndex: Int?
-    @State private var following = TranscriptFollowingState()
+    @State private var ownFollowing = TranscriptFollowingState()
     @State private var activeTurnID: Int?
     @State private var programmaticScrollUntil: Date = .distantPast
     @FocusState private var findFocused: Bool
@@ -363,11 +406,25 @@ struct MeetingTranscriptView: View {
         seekRequest: TranscriptSeekRequest? = nil,
         speakerSections: ((TranscriptChatMessage) -> [TranscriberActionSection])? = nil,
         onQuoteTurn: @escaping (TranscriptQuoteTurn?) -> Void = { _ in },
-        onAddToNotes: ((TranscriptQuoteTurn) -> Void)? = nil
+        onAddToNotes: ((TranscriptQuoteTurn) -> Void)? = nil,
+        recordingPath: String? = nil,
+        isMissingRecording: Bool = false,
+        speakerTalkTimes: [String: TimeInterval] = [:],
+        playbackIsActive: Bool = true,
+        following: Binding<TranscriptFollowingState>? = nil,
+        onRecordingRead: @escaping (String, Bool) -> Void = { _, _ in },
+        audioHold: @escaping () -> MeetingAudioHold? = { nil }
     ) {
         self.speakerSections = speakerSections
         self.onQuoteTurn = onQuoteTurn
         self.onAddToNotes = onAddToNotes
+        self.recordingPath = recordingPath
+        self.isMissingRecording = isMissingRecording
+        self.speakerTalkTimes = speakerTalkTimes
+        self.playbackIsActive = playbackIsActive
+        self.following = following
+        self.onRecordingRead = onRecordingRead
+        self.audioHold = audioHold
         self.transcript = transcript
         self.citationRange = citationRange
         self.speakerNames = speakerNames
@@ -386,11 +443,18 @@ struct MeetingTranscriptView: View {
             in: parsed, meetingStart: meetingStart, pauses: pauses, recordedLength: recordedLength, isImported: isImported))
     }
 
+    private var followingBinding: Binding<TranscriptFollowingState> {
+        following ?? $ownFollowing
+    }
+
+    private var followingState: TranscriptFollowingState { followingBinding.wrappedValue }
+
     var body: some View {
         ScrollViewReader { proxy in
             VStack(alignment: .leading, spacing: 0) {
                 if !messages.isEmpty {
                     findBar(proxy: proxy)
+                        .padding(.top, TranscriberTheme.spacing12)
                         .background {
                             // Command F reaches the field on a page scrolled past it too.
                             if findFocusRequest > 0 { MeetingPageRevealer(serial: findFocusRequest) }
@@ -408,8 +472,19 @@ struct MeetingTranscriptView: View {
                             let shownMessages = TranscriptFind.visibleMessages(messages, speaker: findSpeaker)
                             let cited = citedMessageID
                             let active = effectiveActiveTurnID
+                            // Read once for the list, so a long transcript does not recount
+                            // its speakers for every row it draws.
+                            let shared = sharedFirstNames
+                            if shownMessages.isEmpty {
+                                // A chosen speaker with no line for the search says so in
+                                // words, because an empty page reads as a fault.
+                                Text("No matches")
+                                    .font(TranscriberTheme.body())
+                                    .foregroundStyle(TranscriberTheme.textTertiary)
+                                    .padding(TranscriberTheme.spacing24)
+                            }
                             ForEach(shownMessages) { message in
-                                transcriptTurn(message, cited: cited, active: active)
+                                transcriptTurn(message, cited: cited, active: active, sharedFirstNames: shared)
                                     .background {
                                         if let pageTarget, pageTarget.id == message.id {
                                             MeetingPageRevealer(serial: pageTarget.serial, animated: pageTarget.animated)
@@ -419,7 +494,8 @@ struct MeetingTranscriptView: View {
                             }
                         }
                     }
-                    .padding(.vertical, TranscriberTheme.spacing8)
+                    .padding(.top, TranscriberTheme.spacing12)
+                    .padding(.bottom, TranscriberTheme.spacing8)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
                 }
@@ -442,6 +518,7 @@ struct MeetingTranscriptView: View {
                         bring(id, proxy: proxy)
                     }
                     if let renderFind, findQuery.isEmpty {
+                        if let speaker = renderFind.speaker { findSpeaker = speaker }
                         pendingRenderFindIndex = renderFind.matchIndex
                         findQuery = renderFind.query
                     } else {
@@ -472,6 +549,23 @@ struct MeetingTranscriptView: View {
                 .onChange(of: seekRequest?.serial) { _, _ in
                     applySeekRequest(proxy: proxy)
                 }
+                // The player stands at the foot of the words and stays while the rows scroll.
+                // A meeting with no saved recording has no player, only rows and find.
+                if showsTranscriptPlayer {
+                    MeetingTranscriptPlayerView(
+                        recordingPath: recordingPath ?? "",
+                        playback: playback,
+                        lanes: speakerLanes,
+                        talkTimes: speakerTalkTimes,
+                        onlySpeakerLabel: findSpeaker,
+                        laneName: { speakerNames?.displayName(for: $0) ?? $0 },
+                        onPickSpeaker: pickSpeakerFromLane,
+                        isMissing: isMissingRecording,
+                        isActive: playbackIsActive,
+                        onRead: onRecordingRead,
+                        audioHold: audioHold)
+                    .id(recordingPath ?? "")
+                }
             }
             .onChange(of: findFocusRequest) { _, _ in findFocused = true }
             // A new query or a narrower speaker list renumbers the matches, so the page stands on
@@ -496,32 +590,43 @@ struct MeetingTranscriptView: View {
         TranscriberSearchHighlightLogic.terms(in: findQuery)
     }
 
+    /// The first names two speakers in this transcript share, so rows of those speakers
+    /// carry their full names where a first name alone would read as the other person.
+    private var sharedFirstNames: Set<String> {
+        TranscriptFind.sharedFirstNames(in: TranscriptFind.speakers(in: messages).map {
+            speakerNames?.displayName(for: $0) ?? $0
+        })
+    }
+
     @ViewBuilder
-    private func transcriptTurn(_ message: TranscriptChatMessage, cited: Int?, active: Int?) -> some View {
+    private func transcriptTurn(_ message: TranscriptChatMessage, cited: Int?, active: Int?,
+                                sharedFirstNames: Set<String>) -> some View {
         let speakerTitle = MeetingSpeakerChip.title(label: message.speaker, model: speakerNames)
+        let rowName = TranscriptFind.rowName(displayName: speakerTitle, sharedFirstNames: sharedFirstNames)
         let offset = lineOffsets[message.id]
+        // The play column and the time answer one press: play from this line, or pause while
+        // this line sounds. A line past the end of the recording has neither.
         let timeAction: (() -> Void)? = {
             guard let playback, let offset else { return nil }
             if playerPreview == nil, playback.duration > 0, offset > playback.duration { return nil }
+            let isPlayingTurn = message.id == active && playback.isPlaying
             return {
                 markProgrammaticScroll()
-                playback.seek(toTime: offset)
-                if !playback.isPlaying { playback.toggle() }
+                if isPlayingTurn {
+                    playback.toggle()
+                } else {
+                    playback.seek(toTime: offset)
+                    if !playback.isPlaying { playback.toggle() }
+                }
             }
         }()
         let time = TranscriptPlayback.timeLabel(message.timestamp, offset: offset)
         let addToNotes: (() -> Void)? = onAddToNotes.flatMap { add in
             MeetingTranscriptExcerpt.turn(message, offsets: lineOffsets).map { turn in { add(turn) } }
         }
-        let timeControl = time.map { time in
-            AnyView(
-                TranscriberTimeLink(time: time, verb: .play, isActive: message.id == active,
-                               showsGlyph: timeAction != nil, action: timeAction)
-            )
-        }
         let turn = TranscriberTranscriptTurn(
             time: time,
-            speaker: speakerTitle,
+            speaker: rowName,
             text: message.text,
             avatarName: speakerTitle,
             layout: Self.turnLayout(columnWidth: columnWidth, factor: TranscriberTheme.zoom.factor),
@@ -531,11 +636,12 @@ struct MeetingTranscriptView: View {
             isCited: message.id == cited,
             timeVerb: .play,
             timeAction: timeAction,
-            timeLink: timeControl,
+            onPlay: timeAction,
             speakerTrigger: speakerSections.flatMap {
                 TranscriptSpeakerPicker.trigger(itemID: "transcript-speaker-\(message.id)",
                                                 speaker: speakerTitle, sections: $0(message))
             },
+            speakerAccessibilityLabel: speakerTitle,
             onAddToNotes: addToNotes
         )
         let title = time.map { "\(speakerTitle) \($0)" } ?? speakerTitle
@@ -579,7 +685,37 @@ struct MeetingTranscriptView: View {
         messages.compactMap { message in lineOffsets[message.id].map { (id: message.id, offset: $0) } }
     }
 
+    /// Whether the foot player stands under the rows. A saved recording gives it a file to
+    /// play, a missing one gives it the unavailable words, and a pinned picture gives it a
+    /// position without a file.
+    private var showsTranscriptPlayer: Bool {
+        recordingPath != nil || isMissingRecording || playerPreview != nil
+    }
+
+    /// One lane per speaker from the starts of the lines, on the recording clock. The length
+    /// the meeting stores decides where the last turn ends.
+    private var speakerLanes: [MeetingSpeakerLane] {
+        let duration = playerPreview?.duration ?? recordedLength
+        let turns: [(speaker: String, offset: TimeInterval)] = messages.compactMap { message in
+            guard let speaker = message.speaker, let offset = lineOffsets[message.id] else { return nil }
+            return (speaker: speaker, offset: offset)
+        }
+        return MeetingSpeakerLanes.lanes(turns: turns, duration: duration, talkTimes: speakerTalkTimes)
+    }
+
+    /// A press on a lane name chooses that speaker for the rows, the lane and the sound. A
+    /// second press on the chosen name restores every speaker.
+    private func pickSpeakerFromLane(_ label: String) {
+        findSpeaker = findSpeaker == label ? nil : label
+    }
+
     // MARK: - Find bar
+
+    /// Whether a search stands in the field. The step arrows stand with it, because stepping
+    /// has no meaning while nothing is searched for.
+    private var hasFindQuery: Bool {
+        !findQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     /// One row while the column holds every control with the field still wide enough to type in,
     /// two when it does not. The column itself decides, whatever the page around it does.
@@ -587,11 +723,12 @@ struct MeetingTranscriptView: View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: TranscriberTheme.spacing8) {
                 // First in line for the room, so the space behind the controls never squeezes it.
+                // The field takes the room the row leaves, so the speaker button stands at
+                // the trailing edge and resume following, when it stands, comes after it.
                 findField(proxy: proxy)
                     .layoutPriority(1)
-                findStepButtons(proxy: proxy)
+                if hasFindQuery { findStepButtons(proxy: proxy) }
                 speakerFilter
-                Spacer(minLength: 0)
                 followingIndicator(proxy: proxy)
             }
             // The field starts on the column and the following state ends on it.
@@ -604,7 +741,7 @@ struct MeetingTranscriptView: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(spacing: TranscriberTheme.spacing8) {
                 findField(proxy: proxy)
-                findStepButtons(proxy: proxy)
+                if hasFindQuery { findStepButtons(proxy: proxy) }
             }
             HStack(spacing: TranscriberTheme.spacing8) {
                 speakerFilter
@@ -628,9 +765,9 @@ struct MeetingTranscriptView: View {
         )
         .padding(.horizontal, TranscriberTheme.spacing8)
         // The field gives up width before anything beside it takes a line of its own. Its ideal
-        // width is the least the one row is measured with.
-        .frame(minWidth: 0, idealWidth: rem(Self.findFieldNarrowWidth),
-               maxWidth: rem(MeetingPageMetrics.transcriptSearchFieldWidth))
+        // width is the least the one row is measured with, and it takes the room the row leaves
+        // so the words stand on one line with the speaker choice.
+        .frame(minWidth: 0, idealWidth: rem(Self.findFieldNarrowWidth), maxWidth: .infinity)
         .frame(height: rem(MeetingPageMetrics.transcriptSearchFieldHeight))
         .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .overlay {
@@ -676,62 +813,80 @@ struct MeetingTranscriptView: View {
         }
     }
 
+    /// The speaker choice as one pill: the name opens the speaker list, and a chosen speaker
+    /// carries its remove mark inside the same pill, so clearing the choice needs no menu.
     private var speakerFilter: some View {
-        TranscriberMenuTrigger(
-            itemID: "transcript.find.speaker",
-            title: "Speaker",
-            sections: [TranscriberActionSection(id: "find-speaker", actions:
-                [TranscriberAction(id: "speaker-all", title: "All speakers", symbol: "person.2",
-                              mark: findSpeaker == nil ? .on : .off) { findSpeaker = nil }]
-                + TranscriptFind.speakers(in: messages).map { speaker in
-                    TranscriberAction(id: "speaker-\(speaker)",
-                                 title: speakerNames?.displayName(for: speaker) ?? speaker,
-                                 symbol: "person", mark: findSpeaker == speaker ? .on : .off) {
-                        findSpeaker = speaker
+        HStack(spacing: TranscriberTheme.spacing4) {
+            TranscriberMenuTrigger(
+                itemID: "transcript.find.speaker",
+                title: "Speaker",
+                sections: [TranscriberActionSection(id: "find-speaker", actions:
+                    [TranscriberAction(id: "speaker-all", title: "All speakers", symbol: "person.2",
+                                  mark: findSpeaker == nil ? .on : .off) { findSpeaker = nil }]
+                    + TranscriptFind.speakers(in: messages).map { speaker in
+                        TranscriberAction(id: "speaker-\(speaker)",
+                                     title: speakerNames?.displayName(for: speaker) ?? speaker,
+                                     symbol: "person", mark: findSpeaker == speaker ? .on : .off) {
+                            findSpeaker = speaker
+                        }
+                    }, kind: .radio)],
+                keepsSectionTitles: true,
+                variant: .list
+            ) {
+                HStack(spacing: TranscriberTheme.spacing4) {
+                    Text(findSpeaker.map { speakerNames?.displayName(for: $0) ?? $0 } ?? "All speakers")
+                        .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                    if findSpeaker == nil {
+                        TranscriberIcon(.caretDown, size: rem(MeetingPageMetrics.metadataIconSize))
+                            .foregroundStyle(TranscriberTheme.textTertiary)
                     }
-                }, kind: .radio)],
-            keepsSectionTitles: true,
-            variant: .list
-        ) {
-            HStack(spacing: TranscriberTheme.spacing4) {
-                Text(findSpeaker.map { speakerNames?.displayName(for: $0) ?? $0 } ?? "All speakers")
-                    .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                TranscriberIcon(.caretDown, size: rem(MeetingPageMetrics.metadataIconSize))
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                }
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(height: TranscriberTheme.controlHeight)
-            .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+            if findSpeaker != nil {
+                Button {
+                    findSpeaker = nil
+                } label: {
+                    TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.transcriber(.quiet, disabledPlate: false))
+                .help("Show all speakers")
+                .accessibilityLabel("Show all speakers")
+            }
+        }
+        .padding(.leading, TranscriberTheme.spacing8)
+        .padding(.trailing, findSpeaker == nil ? TranscriberTheme.spacing8 : 0)
+        .frame(height: TranscriberTheme.controlHeight)
+        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+        .overlay {
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
+                .allowsHitTesting(false)
         }
         .fixedSize()
     }
 
+    /// Resume following stands at the end of the find line only while the reader has
+    /// scrolled away from the playing line. While following, the find line holds no words
+    /// for it, and the Actions panel carries the choice that turns following off.
     @ViewBuilder
     private func followingIndicator(proxy: ScrollViewProxy) -> some View {
-        if playback != nil {
-            if following.isSuspended {
-                Button {
-                    following.resume()
-                    if let id = activeTurnID { scroll(to: id, proxy: proxy, force: true) }
-                } label: {
-                    TranscriberButtonLabel(TranscriptFollowingState.resumeLabel)
-                }
-                .buttonStyle(.transcriber(.quiet, size: .regular))
-                .fixedSize()
-                .help("Resume following the transcript")
-                .accessibilityLabel(TranscriptFollowingState.resumeLabel)
-            } else {
-                HStack(spacing: TranscriberTheme.spacing4) {
-                    TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
-                    Text(TranscriptFollowingState.followingLabel)
-                        .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
-                }
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
-                .fixedSize()
-                .accessibilityElement(children: .combine)
+        if playback != nil, followingState.isSuspended {
+            Button {
+                followingBinding.wrappedValue.resume()
+                if let id = activeTurnID { scroll(to: id, proxy: proxy, force: true) }
+            } label: {
+                TranscriberButtonLabel(TranscriptFollowingState.resumeLabel)
             }
+            .buttonStyle(.transcriber(.quiet, size: .regular))
+            .fixedSize()
+            .help("Resume following the transcript")
+            .accessibilityLabel(TranscriptFollowingState.resumeLabel)
         }
     }
 
@@ -754,7 +909,7 @@ struct MeetingTranscriptView: View {
             return
         }
         findIndex = index
-        if playback?.isPlaying == true { following.manualScroll() }
+        if playback?.isPlaying == true { followingBinding.wrappedValue.manualScroll() }
         scroll(to: matchIDs[index], proxy: proxy, force: true)
     }
 
@@ -767,7 +922,7 @@ struct MeetingTranscriptView: View {
     }
 
     private func scroll(to id: Int, proxy: ScrollViewProxy, force: Bool = false, animated: Bool = true) {
-        guard force || following.isFollowing else { return }
+        guard force || followingState.isFollowing else { return }
         markProgrammaticScroll()
         if animated, TranscriptFollowingState.scrollMode(reduceMotion: reduceMotion) == .animated {
             withAnimation(TranscriberMotion.reveal) {
@@ -791,13 +946,13 @@ struct MeetingTranscriptView: View {
     private func handleScrollOffset() {
         guard Date() >= programmaticScrollUntil else { return }
         guard playback?.isPlaying == true else { return }
-        if following.isFollowing { following.manualScroll() }
+        if followingState.isFollowing { followingBinding.wrappedValue.manualScroll() }
     }
 
     private func handleActiveTurn(_ id: Int?, playing: Bool, proxy: ScrollViewProxy) {
         guard activeTurnID != id else { return }
         activeTurnID = id
-        guard following.followsActiveTurn(isPlaying: playing), let id else { return }
+        guard followingState.followsActiveTurn(isPlaying: playing), let id else { return }
         scroll(to: id, proxy: proxy)
     }
 

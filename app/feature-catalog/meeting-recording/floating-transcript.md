@@ -1,19 +1,19 @@
 ---
 title: "Transcript beside the indicator"
-description: "Hovering the recording indicator during a meeting shows a compact live transcript panel beside it."
+description: "Hovering the recording indicator during a meeting shows a compact live transcript panel under the hover card."
 trigger_phrases:
   - "transcript beside the indicator"
   - "floating transcript"
   - "show meeting transcript on hover"
   - "meeting transcript panel"
-version: 1.0.0.0
+version: 1.1.0.0
 ---
 
 # Transcript beside the indicator
 
 ## 1. OVERVIEW
 
-Hovering the recording indicator during a meeting shows a compact live transcript panel beside it.
+Hovering the recording indicator during a meeting shows a compact live transcript panel under the hover card.
 
 A user sees it while a meeting records and uses its header to open the notes, switch between Live meeting and In person, pause or resume, hide the panel or copy the transcript. With a capture mode known the header shows no dot and no "Live" word, while "Paused" appears when paused. The capture mode row under the header shows the dot with the mode label and its detail. Only while no capture mode is known does the header show the dot with "Live" or "Paused".
 
@@ -21,7 +21,7 @@ A user sees it while a meeting records and uses its header to open the notes, sw
 
 ## 2. HOW IT WORKS
 
-`FloatingIndicatorController` owns a `FloatingMeetingTranscriptPanelController` and shows the panel when the pointer rests on the recording pill. The notch indicator hosts its own instance with `usesNotchBackground` set. `FloatingMeetingTranscriptPlacement` puts the panel on the side with room next to the indicator. It applies `screenInset` and clamps the frame to the visible screen.
+`FloatingIndicatorController` owns a `FloatingMeetingTranscriptPanelController` and shows the panel under the recorder card when the pointer rests on the recorder. `MeetingRecorderPlacement.transcriptFrame` puts the panel under the recorder, above it where there is no room below and beside it where neither fits, clamped to the visible screen. With the Wings notch style the notch indicator hosts its own instance with `usesNotchBackground` set, and the panel follows the island there.
 
 The header shows "Live transcript" as a button that opens the meeting notes. With a capture mode known it shows no dot and no "Live" word ("Paused" appears when paused), while the capture mode row under the header shows the dot with the mode label and its detail. Only while no capture mode is known does it show the dot with "Live" or "Paused". It also shows a pause button with the help text "Pause meeting" or "Resume meeting", a chevron that hides the panel and a copy control. Under the header, one row holds the model control of the running meeting, and a note when a live model dropped out. The panel stays open while the model list is open. The body lists the captions in order and opens at the bottom.
 
@@ -36,7 +36,8 @@ The panel uses a 360 by 320 point frame from `panelSize`. `FirstMouseHostingView
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/floating-meeting-transcript-panel.swift` | Handler | line 177: FloatingMeetingTranscriptPanelController hosts the panel and routes its clicks |
-| `native/sources/native-app/floating-indicator-controller.swift` | Handler | line 320: meetingTranscriptPanel shows the panel beside the floating indicator |
+| `native/sources/native-app/floating-indicator-controller.swift` | Handler | line 363: meetingTranscriptPanel shows the panel under the recorder card |
+| `native/sources/native-app/meeting-recorder-view.swift` | Shared | line 181: transcriptFrame places the panel under, above or beside the recorder |
 | `native/sources/native-app/notch-indicator-controller.swift` | Handler | line 283: meetingTranscript hosts the notch variant of the panel |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `meeting_hover_transcript` toggle |
 

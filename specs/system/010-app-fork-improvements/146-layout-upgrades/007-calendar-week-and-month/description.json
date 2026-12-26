@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/007-calendar-week-and-month",
+  "description": "Phase 7: calendar-week-and-month",
+  "keywords": [
+    "phase",
+    "calendar-week-and-month"
+  ],
+  "lastUpdated": "2026-12-26T06:51:57.813Z",
+  "specId": "007",
+  "folderSlug": "calendar-week-and-month",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

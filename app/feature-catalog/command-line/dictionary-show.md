@@ -35,10 +35,10 @@ When the stored `custom_words` value does not decode, the words searched are the
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1111: DictionaryShowCommand declares the command and its word or id argument and emits the payload |
-| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 106: show reads the dictionary and builds the payload of one word |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1144: DictionaryShowCommand declares the command and its word or id argument and emits the payload |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 248: show reads the dictionary and builds the payload of one word |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 152: resolve finds a word by id or by its text and refuses a text two words share |
-| `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 131: normalizedWordKey ignores case and runs of spaces, as the import does |
+| `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 242: normalizedWordKey ignores case and runs of spaces, as the import does |
 
 ### Validation And Tests
 

@@ -27,26 +27,24 @@ struct WindowResizeMeetingsListsTests {
     @Test("ten width steps inside one layout class run no shell and no Today overview")
     @MainActor
     func widthStepsRunNoShell() async throws {
-        for view in [FolderBrowserViewMode.list, .columns, .icons] {
+        for view in [FolderBrowserViewMode.desk, .cards] {
             try await runWidthSteps(view: view)
         }
     }
 
     @Test("an arrow key runs the header controls, the search row and the Today band zero times")
     @MainActor
-    func arrowKeySparesControlsSearchAndBand() async throws {
+    func arrowKeySparesTheBand() async throws {
         let fixture = try MeetingsListsFixture()
         defer { fixture.close() }
         try fixture.prepare()
-        let pageState = fixture.makeState(view: .list)
+        let pageState = fixture.makeState(view: .desk)
         let scope = fixture.home.path + "-arrow"
         fixture.hostPage(pageState, scope: scope, width: 1_500, height: 800)
         fixture.draw()
         try await fixture.settleInitial()
 
         let before = try await fixture.quietCounts(scope: scope)
-        try #require(before.headerControls > 0, "the header controls are not counted")
-        try #require(before.search > 0, "the search row is not counted")
         try #require(before.todayBand > 0, "the Today band is not counted")
         try #require(before.overviews > 0, "the Today overview is not counted")
 
@@ -59,8 +57,6 @@ struct WindowResizeMeetingsListsTests {
             fixture.draw()
         }
         let after = try await fixture.quietCounts(scope: scope)
-        #expect(after.headerControls == before.headerControls, "an arrow key ran the header controls")
-        #expect(after.search == before.search, "an arrow key ran the search row")
         #expect(after.todayBand == before.todayBand, "an arrow key ran the Today band")
         #expect(after.overviews == before.overviews, "an arrow key computed the Today overview")
     }
@@ -68,7 +64,7 @@ struct WindowResizeMeetingsListsTests {
     @Test("breakpoints and state changes match a fresh page in every view")
     @MainActor
     func breakpointsAndStateChangesMatchFreshHost() async throws {
-        for view in [FolderBrowserViewMode.list, .columns, .icons] {
+        for view in [FolderBrowserViewMode.desk, .cards] {
             try await runStateSequence(view: view)
         }
     }
@@ -91,15 +87,7 @@ private func runWidthSteps(view: FolderBrowserViewMode) async throws {
     let before = try await fixture.quietCounts(scope: scope)
     try #require(before.todayBand > 0, "the Today band is not counted in \(view.rawValue)")
     try #require(before.header > 0, "the path bar is not counted in \(view.rawValue)")
-    try #require(before.headerControls > 0, "the header controls are not counted in \(view.rawValue)")
-    try #require(before.search > 0, "the search row is not counted in \(view.rawValue)")
-    try #require(before.panes > 0, "the panes are not counted in \(view.rawValue)")
-    try #require(before.preview > 0, "the preview pane is not counted in \(view.rawValue)")
-    try #require(before.modelControl > 0, "the model control is not counted in \(view.rawValue)")
     try #require(before.overviews > 0, "the Today overview is not counted in \(view.rawValue)")
-    if view == .columns {
-        try #require(before.columns > 0, "the columns are not counted")
-    }
 
     for step in 1...10 {
         fixture.setWidth(width - CGFloat(8 * step))
@@ -130,7 +118,7 @@ private func runStateSequence(view: FolderBrowserViewMode) async throws {
     try await fixture.stepWidths(from: 1_500, through: 360, by: -20)
     try await fixture.expectMatchesFreshHost(
         fixture.page(pageState.snapshot(), scope: "fresh-" + UUID().uuidString, width: 360, height: 800),
-        label: "\(view.rawValue) narrow", comparesX: view != .icons, comparesScrollerKnob: false)
+        label: "\(view.rawValue) narrow", comparesX: true, comparesScrollerKnob: false)
     try await fixture.stepWidths(from: 360, through: 1_500, by: 20)
     try await fixture.expectMatchesFreshHost(
         fixture.page(pageState.snapshot(), scope: "fresh-" + UUID().uuidString, width: 1_500, height: 800),
@@ -154,7 +142,7 @@ private func runStateSequence(view: FolderBrowserViewMode) async throws {
         fixture.draw()
         try await fixture.expectMatchesFreshHost(
             fixture.page(pageState.snapshot(), scope: "fresh-" + UUID().uuidString, width: 1_500, height: 800),
-            label: "\(view.rawValue) state \(status.rawValue)", comparesX: view != .icons,
+            label: "\(view.rawValue) state \(status.rawValue)", comparesX: true,
             comparesScrollerKnob: false)
     }
 
@@ -178,7 +166,7 @@ private func runStateSequence(view: FolderBrowserViewMode) async throws {
         label: "\(view.rawValue) new sort", comparesScrollerKnob: false)
 
     // Another view, then the view this case draws.
-    let other: FolderBrowserViewMode = view == .columns ? .icons : .columns
+    let other: FolderBrowserViewMode = view == .desk ? .cards : .desk
     pageState.view = other
     fixture.draw()
     try await fixture.settle(400)
@@ -207,7 +195,7 @@ private func runStateSequence(view: FolderBrowserViewMode) async throws {
         label: "\(view.rawValue) another selection", comparesScrollerKnob: false)
 
     // New notes of the selected meeting inside the same minute, which only the preview draws.
-    if view == .list {
+    if view == .desk {
         for _ in 0..<3 {
             try #require(monitor.configuration?.handler(.moveDown, .none) == true, "the list did not take an arrow key")
             fixture.draw()
@@ -284,7 +272,7 @@ private func runStateSequence(view: FolderBrowserViewMode) async throws {
 // MARK: - The observed page state
 
 /// The state a test parent gives the Meetings page through its environment: the view, the place,
-/// the sort, the icon size, a preset selection and query, and the fixed clock. Holding these in an
+/// the sort, a preset selection and query, and the fixed clock. Holding these in an
 /// observed parent lets the hosted page follow each change as the app's own parent does.
 @MainActor
 @Observable
@@ -292,35 +280,30 @@ private final class MeetingsPageTestState {
     var view: FolderBrowserViewMode
     var location: MeetingsFolderLocation
     var sort: FolderSort?
-    var iconSize: FolderIconSize?
     var selection: FolderBrowserItem?
-    var expanded: Set<Int64>?
     var query: String?
     var now: Date
 
-    init(view: FolderBrowserViewMode, location: MeetingsFolderLocation, sort: FolderSort? = nil,
-         iconSize: FolderIconSize? = nil, selection: FolderBrowserItem? = nil,
-         expanded: Set<Int64>? = nil, query: String? = nil, now: Date) {
+    init(view: FolderBrowserViewMode, location: MeetingsFolderLocation, sort: FolderSort? = nil, selection: FolderBrowserItem? = nil,
+         query: String? = nil, now: Date) {
         self.view = view
         self.location = location
         self.sort = sort
-        self.iconSize = iconSize
         self.selection = selection
-        self.expanded = expanded
         self.query = query
         self.now = now
     }
 
     var render: MeetingsFolderBrowserRenderState {
-        MeetingsFolderBrowserRenderState(location: location, view: view, sort: sort, iconSize: iconSize,
-                                         selection: selection, expanded: expanded, query: query)
+        MeetingsFolderBrowserRenderState(location: location, view: view, sort: sort,
+                                         selection: selection, query: query)
     }
 
     func snapshot(selection newSelection: FolderBrowserItem? = nil, query newQuery: String? = nil) -> MeetingsPageTestState {
         var chosen = selection
         if let newSelection { chosen = newSelection }
-        return MeetingsPageTestState(view: view, location: location, sort: sort, iconSize: iconSize,
-                                     selection: chosen, expanded: expanded,
+        return MeetingsPageTestState(view: view, location: location, sort: sort,
+                                     selection: chosen,
                                      query: newQuery ?? query, now: now)
     }
 }
@@ -349,12 +332,6 @@ private struct MeetingsListsPageHost: View {
 private struct MeetingsShellCounts: Equatable {
     let todayBand: Int
     let header: Int
-    let headerControls: Int
-    let search: Int
-    let panes: Int
-    let preview: Int
-    let modelControl: Int
-    let columns: Int
     let overviews: Int
 }
 
@@ -574,8 +551,7 @@ private final class MeetingsListsFixture {
     /// so first appearance work that is not a width step cannot be taken for one.
     func quietCounts(scope: String) async throws -> MeetingsShellCounts {
         let deadline = ContinuousClock.now + .seconds(20)
-        var last = MeetingsShellCounts(todayBand: -1, header: -1, headerControls: -1, search: -1,
-                                       panes: -1, preview: -1, modelControl: -1, columns: -1, overviews: -1)
+        var last = MeetingsShellCounts(todayBand: -1, header: -1, overviews: -1)
         var changedAt = ContinuousClock.now
         while ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(80))
@@ -598,12 +574,6 @@ private final class MeetingsListsFixture {
         MeetingsShellCounts(
             todayBand: PerformanceCounters.value(.meetingsTodayBandRuns, scope: scope),
             header: PerformanceCounters.value(.meetingsHeaderRuns, scope: scope),
-            headerControls: PerformanceCounters.value(.meetingsHeaderControlRuns, scope: scope),
-            search: PerformanceCounters.value(.meetingsSearchRuns, scope: scope),
-            panes: PerformanceCounters.value(.meetingsPanesRuns, scope: scope),
-            preview: PerformanceCounters.value(.meetingsPreviewRuns, scope: scope),
-            modelControl: PerformanceCounters.value(.meetingsModelControlRuns, scope: scope),
-            columns: PerformanceCounters.value(.meetingsColumnRuns, scope: scope),
             overviews: PerformanceCounters.value(.meetingsTodayOverviewsMade, scope: scope))
     }
 

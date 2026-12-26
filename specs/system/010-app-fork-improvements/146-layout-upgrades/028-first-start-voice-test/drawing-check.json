@@ -1,0 +1,14 @@
+{
+ "rounds": [],
+ "design_system": {
+  "changed": [
+   "app/design-system/README.md",
+   "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+   "app/assets/screenshots/screens/index.md",
+   "app/assets/screenshots/manifest.tsv"
+  ]
+ },
+ "code_skill": {
+  "unchanged": "No shared part was added or changed, so the code skill names no new shared part. The voice test card is page-local in voice-test-card.swift and draws only shared parts. The session rules stand in voice-test-session.swift beside it. The wanted code skill text stands in the phase handover for the main session to join."
+ }
+}

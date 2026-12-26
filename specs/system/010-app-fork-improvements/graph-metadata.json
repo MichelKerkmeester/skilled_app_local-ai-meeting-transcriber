@@ -139,7 +139,17 @@
     "system/010-app-fork-improvements/134-settings-section-headings-and-conflict-button",
     "system/010-app-fork-improvements/135-see-through-meeting-notice",
     "system/010-app-fork-improvements/136-remove-widgets",
-    "system/010-app-fork-improvements/133-loop-performance"
+    "system/010-app-fork-improvements/133-loop-performance",
+    "system/010-app-fork-improvements/137-insights-editable-dashboard",
+    "system/010-app-fork-improvements/138-sidebar-sections-draggable",
+    "system/010-app-fork-improvements/139-cli-meeting-folders",
+    "system/010-app-fork-improvements/140-drag-hand-cursor",
+    "system/010-app-fork-improvements/141-list-dates",
+    "system/010-app-fork-improvements/142-sidebar-full-names",
+    "system/010-app-fork-improvements/143-list-date-beside-time",
+    "system/010-app-fork-improvements/144-resizable-panels",
+    "system/010-app-fork-improvements/145-layout-proposals",
+    "system/010-app-fork-improvements/146-layout-upgrades"
   ],
   "manual": {
     "depends_on": [],
@@ -181,143 +191,10 @@
       ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
       ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "decision-record.md",
-        "kind": "doc",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "manual-testing-playbook.md",
-        "kind": "doc",
-        "path": "manual-testing-playbook/manual-testing-playbook.md",
-        "source": "derived"
-      },
-      {
-        "name": "code-quality-standards.md",
-        "kind": "doc",
-        "path": ".skilled/skills/sk-code/shared/references/universal/code-quality-standards.md",
-        "source": "derived"
-      },
-      {
-        "name": "SKILL.md",
-        "kind": "doc",
-        "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Skilled Transcriber",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Packet",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Decisions Frozen",
-        "kind": "proper_noun",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "no",
-        "kind": "key_phrase",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "gates",
-        "kind": "key_phrase",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "its",
-        "kind": "key_phrase",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "operation",
-        "kind": "key_phrase",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "Decision Record",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Operator Decisions",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Every Swift",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "The Codex",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phone Bridge Card",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "The app research in packet 009 ranked 15 improvements to the Skilled Transcriber macOS app and named three more: speaker labeling, words split mid-transcript and meeting chat's hidden excerpt cap with English-only stop words",
     "created_at": "2026-12-05T11:11:18Z",
-    "last_save_at": "2026-12-25T09:29:35.014Z",
+    "last_save_at": "2026-12-26T07:36:19.115Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -325,10 +202,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:327669290feefc449e12cb3fd128ccce505ced48f0f7eb4d99774caddff29dfb",
+    "source_fingerprint": "sha256:85be789fc4296a0aad40211bebe2ee228edf6180dbfcd0ae41b3728394b4b2aa",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b7f11c7c95f9469e683025002b259da56679cf2edcc998539aea36d8800e8497",
+      "spec.md": "a61f65e3a5ec556323e81bc33e2fd0ba4dcd959dcbf76d5596fa4729a94f49f0",
       "decision-record.md": "82e435cfc060e825305d660ad9e7002d89d4ce4cc2fc711b7022cb5d0e3d4baa"
     },
     "last_active_child_id": "system/010-app-fork-improvements/132-research-app-speed-and-memory",

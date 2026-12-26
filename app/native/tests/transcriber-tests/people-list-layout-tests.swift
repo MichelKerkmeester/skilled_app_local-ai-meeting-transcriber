@@ -58,9 +58,9 @@ struct PeopleListLayoutTests {
         #expect(PeopleListLogic.sampleLength(unranged) == "1:15")
     }
 
-    @Test("Return edits a person's name or names an unnamed voice, and the first row is selected by default")
+    @Test("Return opens a person's panel or names an unnamed voice, and the first row is selected by default")
     func primaryAndSelection() {
-        #expect(PeopleListLogic.primaryLabel(for: .person(person("a", "Avery Quinn"))) == "Rename")
+        #expect(PeopleListLogic.primaryLabel(for: .person(person("a", "Avery Quinn"))) == "Open card")
         #expect(PeopleListLogic.primaryLabel(for: .voice(voice(3, "Speaker 3", meeting: "m"))) == "Name voice")
         #expect(PeopleListLogic.primaryLabel(for: nil) == nil)
         #expect(PeopleListLogic.effectiveSelection(nil, order: ["person:a", "voice:3"]) == "person:a")
@@ -225,10 +225,10 @@ struct PeopleStoreTests {
 
 // MARK: - 3. LIBRARY PAGES
 extension PeopleListLayoutTests {
-    @Test("One Rename verb, a subtitle explaining the name, and a stated reason Merge is disabled")
+    @Test("Return opens the card, a subtitle explains the name, and a stated reason Merge is disabled")
     func peopleActionPanelNamesOneVerbAndMergeReason() {
         let named = person("a", "Avery Quinn")
-        #expect(PeopleListLogic.primaryLabel(for: .person(named)) == "Rename")
+        #expect(PeopleListLogic.primaryLabel(for: .person(named)) == "Open card")
         #expect(PeopleListLogic.primaryLabel(for: .voice(voice(3, "Speaker 3", meeting: "m"))) == "Name voice")
         // Fails when a Contacts person is told the name changes here, or a line is long enough to end in dots.
         let local = person("a", "Avery Quinn")
@@ -253,20 +253,15 @@ extension PeopleListLayoutTests {
         #expect(PeopleListLogic.emptyStateHelp.contains("transcriber-cli speakers assign"))
     }
 
-    @Test("Return goes to the address of a person Contacts names, and the label, the button and the second action agree")
-    func returnEditsTheEmailContactsCannotName() {
+    @Test("Return opens a person, whoever named them, and names an unnamed voice")
+    func returnOpensThePerson() {
         var fromContacts = person("c", "Robin Sample")
         fromContacts.namedByContacts = true
-        // Fails when Return offers to rename a name that cannot be typed here.
-        #expect(PeopleListLogic.primaryLabel(for: .person(fromContacts)) == "Edit email")
-        #expect(PeopleListLogic.secondaryLabel(for: .person(fromContacts)) == nil)
-        let local = person("a", "Avery Quinn")
-        #expect(PeopleListLogic.primaryLabel(for: .person(local)) == "Rename")
-        #expect(PeopleListLogic.secondaryLabel(for: .person(local)) == "Edit email")
+        #expect(PeopleListLogic.primaryLabel(for: .person(fromContacts)) == "Open card")
+        #expect(PeopleListLogic.primaryLabel(for: .person(person("a", "Avery Quinn"))) == "Open card")
         let unnamed = PeopleListItem.voice(voice(3, "Speaker 3", meeting: "Planning"))
         #expect(PeopleListLogic.primaryLabel(for: unnamed) == "Name voice")
-        #expect(PeopleListLogic.secondaryLabel(for: unnamed) == nil)
-        #expect(PeopleListLogic.secondaryLabel(for: nil) == nil)
+        #expect(PeopleListLogic.askTitle("Jordan Vale") == "Ask about Jordan")
     }
 
     @Test("The lit range is the actual filter match in the displayed name and address")

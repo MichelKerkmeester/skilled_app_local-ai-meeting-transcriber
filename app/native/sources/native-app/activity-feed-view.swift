@@ -509,7 +509,7 @@ struct ActivityFeedView: View {
                                                                       onOpen: { open(entry) })))
         }
         sections.append(TranscriberActionSection(id: "screen", title: "Activity", actions: screenActions()))
-        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return sections
     }
 

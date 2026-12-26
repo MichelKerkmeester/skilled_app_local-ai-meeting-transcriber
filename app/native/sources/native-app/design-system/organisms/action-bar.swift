@@ -38,8 +38,9 @@ enum TranscriberActionBarPlacement: Equatable {
 // MARK: - 0b. EDIT SESSION
 /// One open draft as the page header shows it: what it edits, whether it differs from the saved
 /// copy, how many problems block Save and whether Save may run. A page hands one to its bar while
-/// a draft is open, and the bar draws Cancel with Escape and Save with Command-S in place of the
-/// item actions, so an edit on any page finishes in the same two buttons.
+/// a draft is open, and the bar draws Cancel with Escape and Save in place of the item actions, so
+/// an edit on any page finishes in the same two buttons. A form whose save key is not Command-S
+/// names it, and a form that reads Save first sets `saveFirst`.
 struct TranscriberEditSession: Equatable {
     enum Status: Equatable {
         /// Open and still equal to the saved copy, so Save stays disabled.
@@ -59,6 +60,11 @@ struct TranscriberEditSession: Equatable {
     var isValid = true
     /// False on a page that knows Cancel would undo and close nothing, so the button rests.
     var hasSomethingToCancel = true
+    /// The key the bar names beside Save. Command-S unless the form sets another, such as
+    /// Command-Return for a form that saves as a whole.
+    var saveKeyShortcut: TranscriberShortcut = TranscriberShortcut("s", .command)
+    /// True puts the filled Save before Cancel, for a form that leads with its save.
+    var saveFirst = false
 
     static let saveShortcut = TranscriberShortcut("s", .command)
 
@@ -91,11 +97,14 @@ struct TranscriberEditSession: Equatable {
     /// The session for a draft compared against its saved copy.
     static func draft(context: String? = nil, isDirty: Bool, isSaving: Bool = false,
                       errorCount: Int = 0, isValid: Bool = true,
-                      hasSomethingToCancel: Bool = true) -> TranscriberEditSession {
+                      hasSomethingToCancel: Bool = true,
+                      saveShortcut: TranscriberShortcut = TranscriberEditSession.saveShortcut,
+                      saveFirst: Bool = false) -> TranscriberEditSession {
         TranscriberEditSession(context: context,
                                status: isSaving ? .saving : (isDirty ? .unsaved : .editing),
                                errorCount: errorCount, isValid: isValid,
-                               hasSomethingToCancel: hasSomethingToCancel)
+                               hasSomethingToCancel: hasSomethingToCancel,
+                               saveKeyShortcut: saveShortcut, saveFirst: saveFirst)
     }
 }
 
@@ -240,6 +249,8 @@ struct TranscriberActionBar: View {
     /// open draft draws Cancel with its Escape word in `editButtons`.
     var primaryEscapeHint = false
     var onAsk: (() -> Void)? = nil
+    /// The words on Ask, for a page that asks about one chosen thing.
+    var askLabel = "Ask"
     /// False while the screen cannot open Chat, such as while it records a key. Ask stays in its
     /// place and dims, so the bar never shifts under the pointer.
     var askEnabled = true
@@ -325,6 +336,16 @@ struct TranscriberActionBar: View {
 
     /// The bar height in unzoomed points. The chat history footer keeps its compact 36 point bar.
     var barHeight: CGFloat = TranscriberActionBar.height
+    /// The leading inset in unzoomed points, for a surface whose other lines start at
+    /// another edge. Nil keeps the page bar inset of every page header.
+    var leadingInset: CGFloat? = nil
+    /// True draws a footer label that stands in place of the name in the quiet caption
+    /// face, for a panel whose foot only names a count. A header name keeps the standing
+    /// semibold face either way.
+    var showsQuietLeadingLabel = false
+    /// True puts a divider between the shared actions too, as a panel foot does between
+    /// its Open, Actions and Close. The one divider after the page's own actions stays.
+    var separatesSharedActions = false
 
     @ViewBuilder
     var body: some View {
@@ -498,7 +519,7 @@ struct TranscriberActionBar: View {
     /// The bar's insets, fill and rule around its one or two lines.
     private func surface(@ViewBuilder _ lines: () -> some View) -> some View {
         lines()
-            .padding(.leading, rem(TranscriberPageGrid.barTitleInset))
+            .padding(.leading, rem(leadingInset ?? TranscriberPageGrid.barTitleInset))
             .padding(.trailing, TranscriberTheme.spacing12)
             .frame(maxWidth: .infinity)
             // A header bar lets a press on its empty parts through to the strip that moves the window.
@@ -561,10 +582,15 @@ struct TranscriberActionBar: View {
             }
             // A page whose header below names it passes no title, and keeps no empty slot.
             if !name.isEmpty {
+                let quiet = showsQuietLeadingLabel && replacesTitle
                 Group {
                     if shimmersTitle {
                         // The secondary ink, since a light sweep does not show over white words.
                         TranscriberShimmer(shownName)
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                    } else if quiet {
+                        Text(shownName)
+                            .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     } else {
                         Text(shownName)
@@ -706,12 +732,13 @@ struct TranscriberActionBar: View {
         let footerChrome = !placement.isHeader
         if hasAsk, let onAsk {
             focusedSlot(.ask, active: active) {
-                barButton("Ask", shortcut: TranscriberShortcut("j", .command), showsKey: keys,
+                barButton(askLabel, shortcut: TranscriberShortcut("j", .command), showsKey: keys,
                           ink: askEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary,
                           action: onAsk)
                     .disabled(!askEnabled)
             }
         }
+        if separatesSharedActions, hasAsk, showsActions { barDivider }
         if showsActions {
             focusedSlot(.actions, active: active,
                         ignoresForcedFocus: footerChrome && pictureFocusedSlot != .actions) {
@@ -719,6 +746,7 @@ struct TranscriberActionBar: View {
                           ink: TranscriberTheme.textSecondary, action: onActions)
             }
         }
+        if separatesSharedActions, hasAsk || showsActions, onClose != nil { barDivider }
         if let onClose {
             focusedSlot(.close, active: active, ignoresForcedFocus: footerChrome) {
                 barButton(closeLabel, shortcut: .escape, showsKey: keys, ink: TranscriberTheme.textSecondary, action: onClose)
@@ -862,22 +890,33 @@ struct TranscriberActionBar: View {
         }
     }
 
-    /// Cancel with Escape as a quiet action, then Save with Command-S as the one filled button,
-    /// bordered and inert until the draft differs and passes its checks.
+    /// Cancel with Escape as a quiet action and Save as the one filled button, bordered and
+    /// inert until the draft differs and passes its checks. A session that leads with Save
+    /// draws the filled button first, with the key it names.
     private func editButtons(_ session: TranscriberEditSession, showsKeys: Bool,
                              active: TranscriberActionBarFocusedSlot) -> some View {
         HStack(spacing: TranscriberTheme.spacing8) {
+            if session.saveFirst {
+                saveButton(session, showsKeys: showsKeys, active: active)
+            }
             focusedSlot(.cancel, active: active) {
                 barButton("Cancel", shortcut: .escape, showsKey: showsKeys, ink: TranscriberTheme.textSecondary,
                           action: onCancel)
                     .disabled(!session.canCancel)
             }
-            focusedSlot(.save, active: active) {
-                filledButton("Save", shortcut: TranscriberEditSession.saveShortcut, showsKey: showsKeys,
-                             isPrimary: session.canSave, action: onSave)
-                    .disabled(!session.canSave)
-                    .accessibilityIdentifier("action-bar-save")
+            if !session.saveFirst {
+                saveButton(session, showsKeys: showsKeys, active: active)
             }
+        }
+    }
+
+    private func saveButton(_ session: TranscriberEditSession, showsKeys: Bool,
+                            active: TranscriberActionBarFocusedSlot) -> some View {
+        focusedSlot(.save, active: active) {
+            filledButton("Save", shortcut: session.saveKeyShortcut, showsKey: showsKeys,
+                         isPrimary: session.canSave, action: onSave)
+                .disabled(!session.canSave)
+                .accessibilityIdentifier("action-bar-save")
         }
     }
 

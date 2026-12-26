@@ -1,16 +1,16 @@
 ---
-title: "MUE-067 -- Stop recording when a meeting ends"
-description: "This scenario checks Stop recording when a meeting ends for MUE-067: the switch turns on and a call end stops the recording at once, after a countdown or behind a quiet notice"
+title: "MUE-067 -- Stop recording automatically"
+description: "This scenario checks Stop recording automatically for MUE-067: the switch turns on and a call end stops the recording at once, after a countdown or behind a quiet notice"
 version: 1.0.0.0
 ---
 
-# MUE-067 -- Stop recording when a meeting ends
+# MUE-067 -- Stop recording automatically
 
 ---
 
 ## 1. OVERVIEW
 
-This scenario checks the **Stop recording when a meeting ends** switch and what a call end does to a running recording. A tracked browser call stops at once and shows the **Meeting stopped** notice with **Undo**. An untracked call shows the configured countdown with **Keep recording** and **Stop now**. With the switch off or an unconfirmed end, the quiet notice reads **The call seems to have ended** over **Recording is still running.** with **Stop recording** while the recording runs on. The **Meeting signal lost** advisory reads **Recording continues even if this notice closes.** and keeps its **Stop recording** button, but it appears only for a source with no end rule, so closing a browser tab never raises it. The silence-net check records the configured threshold and countdown. It keeps both streams quiet past that threshold and through the resulting countdown before it judges the stop.
+This scenario checks the **Stop recording automatically** switch and what a call end does to a running recording. A tracked browser call stops at once and shows the **Meeting stopped** notice with **Undo**. An untracked call shows the configured countdown with **Keep recording** and **Stop now**. With the switch off or an unconfirmed end, the quiet notice reads **The call seems to have ended** over **Recording is still running.** with **Stop recording** while the recording runs on. The **Meeting signal lost** advisory reads **Recording continues even if this notice closes.** and keeps its **Stop recording** button, but it appears only for a source with no end rule, so closing a browser tab never raises it. The silence-net check records the configured threshold and countdown. It keeps both streams quiet past that threshold and through the resulting countdown before it judges the stop.
 
 ---
 
@@ -20,22 +20,22 @@ Needs: recording, permission
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- Skilled Transcriber holds the Accessibility permission, shown as **Granted** next to **Accessibility** in the **General** pane of Settings.
-- **Auto-detected meetings** is turned on in the **Meeting notifications** section of the **Meetings** pane in Settings.
+- Skilled Transcriber holds the Accessibility permission, shown as **Granted** next to **Accessibility** in the **Privacy** pane of Settings.
+- **Auto-detected meetings** is turned on in the **When a meeting starts** section of the **Notifications** pane in Settings.
 - Chrome is open and no tab is on a meeting link.
 - No meeting is recording.
 - No calendar event in Skilled Transcriber carries the fixture meeting link.
 - `auto_record_detected_meeting_platforms` does not list the fixture sources, so each source offers its detected-meeting prompt.
 
 - Feature ID: MUE-067
-- Feature Name: Stop recording when a meeting ends
+- Feature Name: Stop recording automatically
 - Scenario Objective: With the switch on, ending the call stops the recording: a tracked browser call stops at once with **Undo**, an untracked one counts down with **Keep recording** and **Stop now**, and an unconfirmed end shows the quiet notice with **Stop recording** while the recording runs on.
 - Exact Prompt: `I want Skilled Transcriber to notice when my call ends and offer to stop the recording.`
 
 ### Exact Command Sequence
 
-1. In **Settings**, click **Meetings**, scroll to the **Recording** section and note whether **Stop recording when a meeting ends** is on. Record `call_end_silence_threshold_seconds` and `call_end_countdown_seconds` under **Advanced call-end timing**. The silence threshold defaults to 600 seconds and is clamped to 300...1800. The countdown defaults to 10 seconds.
-2. Turn the **Stop recording when a meeting ends** switch on and read the description under the row.
+1. In **Settings**, click **Meetings**, scroll to the **Recording** section and note whether **Stop recording automatically** is on. Record `call_end_silence_threshold_seconds` and `call_end_countdown_seconds` under **Advanced call-end timing**. The silence threshold defaults to 600 seconds and is clamped to 300...1800. The countdown defaults to 10 seconds.
+2. Turn the **Stop recording automatically** switch on and read the description under the row.
 3. Open a Chrome tab at `https://meet.google.com/abc-defg-hij` and keep that tab in the front window.
 4. Click the Skilled Transcriber window, then click the Chrome window again and wait for a **meeting detected** prompt.
 5. Click **Start transcribing** in that prompt.
@@ -83,7 +83,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no detected recording ever starts so there is no call signal to lose.
-- Undo: set **Stop recording when a meeting ends** back to the value you noted in step 1. Restore `call_end_silence_threshold_seconds` and `call_end_countdown_seconds` to the values recorded in step 1. Then select each fixture meeting row in **Meetings**, press Control-X and confirm with **Delete**.
+- Undo: set **Stop recording automatically** back to the value you noted in step 1. Restore `call_end_silence_threshold_seconds` and `call_end_countdown_seconds` to the values recorded in step 1. Then select each fixture meeting row in **Meetings**, press Control-X and confirm with **Delete**.
 
 ---
 

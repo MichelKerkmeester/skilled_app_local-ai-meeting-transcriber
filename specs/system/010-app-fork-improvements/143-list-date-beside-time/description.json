@@ -1,0 +1,21 @@
+{
+  "specFolder": "system/010-app-fork-improvements/143-list-date-beside-time",
+  "description": "A meeting row shows either its clock time or its day, never both",
+  "keywords": [
+    "meetings",
+    "list",
+    "date",
+    "time",
+    "row"
+  ],
+  "lastUpdated": "2026-12-25T22:00:00.000Z",
+  "specId": "143",
+  "folderSlug": "list-date-beside-time",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

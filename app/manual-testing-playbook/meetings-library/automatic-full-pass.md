@@ -20,7 +20,7 @@ Needs: recording, model-download
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- **Save meeting recording** in **Settings** under **Meetings** is set to **Always**. Note your value first.
+- **Keep meeting audio** in **Settings** under **Meetings** is set to **Always**. Note your value first.
 - **Re-transcribe after each meeting** is on. It is on by default and sits under **Recording format**. Note your value first.
 - A meeting transcription model is downloaded in **Models**.
 - No meeting is recording and no meeting is being re-transcribed.
@@ -32,7 +32,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Settings and click **Meetings**. Confirm **Re-transcribe after each meeting** is on and **Save meeting recording** is `Always`.
+1. Open Settings and click **Meetings**. Confirm **Re-transcribe after each meeting** is on and **Keep meeting audio** is `Always`.
 2. Click **Meetings** in the sidebar and press Command-N.
 3. Read the first two lines of the fixture script aloud and click **Stop**. Read the warning and confirm Stop recording (or press Command-Delete).
 4. Watch the meeting row and the meeting header right after **Stop**.
@@ -63,7 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check **Re-transcribe after each meeting** is on and **Save meeting recording** is `Always`.
+1. Check **Re-transcribe after each meeting** is on and **Keep meeting audio** is `Always`.
 2. Check **Models** for a downloaded meeting transcription model.
 3. Check no other meeting is recording or transcribing and no keep-or-delete alert is open.
 4. When the strip ends with **You edited this meeting before its final transcript was ready, so your version was kept.**, something outside the editor changed the transcript or the notes during the pass, and the pass left them as they were.
@@ -74,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no meeting transcription model is downloaded.
-- Undo: turn **Re-transcribe after each meeting** and **Save meeting recording** back to the values you noted, then delete the fixture meetings with **Delete meeting…** in the Command-K panel.
+- Undo: turn **Re-transcribe after each meeting** and **Keep meeting audio** back to the values you noted, then delete the fixture meetings with **Delete meeting…** in the Command-K panel.
 
 ---
 

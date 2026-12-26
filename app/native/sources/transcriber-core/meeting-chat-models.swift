@@ -14,8 +14,13 @@ public struct MeetingChatScope: Codable, Equatable, Sendable {
     public var selection: MeetingChatSelection
     public var startDate: Date?
     public var endDateExclusive: Date?
-    public init(selection: MeetingChatSelection = .all, startDate: Date? = nil, endDateExclusive: Date? = nil) {
+    /// True when the date range is the moving last 30 days rather than two fixed dates, so a
+    /// remembered scope rebases onto the day it is read on. Optional so scopes stored before it
+    /// existed decode as a fixed range.
+    public var isLast30Days: Bool? = nil
+    public init(selection: MeetingChatSelection = .all, startDate: Date? = nil, endDateExclusive: Date? = nil, isLast30Days: Bool? = nil) {
         self.selection = selection; self.startDate = startDate; self.endDateExclusive = endDateExclusive
+        self.isLast30Days = isLast30Days
     }
 }
 
@@ -140,6 +145,30 @@ public struct MeetingChatTurn: Codable, Identifiable, Sendable {
     public var skillTitle: String? = nil
     public var skillRecentMeetingScope: MeetingChatScope? = nil
     public var documentCoverage: [ChatDocumentCoverage]? = nil
+    /// Up to two follow-up questions the model returned with the answer. Missing on answers
+    /// written before the field existed, which draw no follow-ups.
+    public var followUps: [String]? = nil
+    /// The steps the answer really ran, stored when it finished. Missing on older answers and
+    /// on answers still running, whose steps come from the live activities instead.
+    public var steps: [MeetingChatStep]? = nil
+    /// When the question was sent. Missing on turns stored before the field existed, which
+    /// draw no time over their messages.
+    public var askedAt: Date? = nil
+    /// When the answer finished. Missing while an answer streams and on older turns.
+    public var answeredAt: Date? = nil
+}
+
+/// One step an answer ran: a search, a read or the writing itself, with the state it ended in.
+public struct MeetingChatStep: Codable, Equatable, Sendable {
+    public enum State: String, Codable, Sendable {
+        case done, running, failed
+    }
+    public var title: String
+    public var detail: String?
+    public var state: State
+    public init(title: String, detail: String? = nil, state: State) {
+        self.title = title; self.detail = detail; self.state = state
+    }
 }
 
 public struct MeetingChatCoverage: Codable, Equatable, Sendable {
@@ -182,6 +211,9 @@ public struct MeetingChatSourceChoice: Identifiable, Sendable {
     public let title: String
     public let startDate: Date
     public let folderID: Int64?
+    /// The saved recording length in seconds, or nil when the meeting has none. A source can
+    /// only offer Play from a place in a recording that exists.
+    public var meetingLengthSeconds: Double? = nil
 }
 
 /// A shared history representation keeps selection and provider budgets identical.

@@ -35,7 +35,7 @@ The "Options" section holds the `double_tap_dictation` switch on its "Hands-free
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 2210: enableDoubleTapDictation stores the switch that the controller copies to each monitor |
+| `native/sources/native-app/models.swift` | Shared | line 2341: enableDoubleTapDictation stores the switch that the controller copies to each monitor |
 | `native/sources/native-app/hotkey-monitor.swift` | Handler | Detects the second tap inside doubleTapWindow and runs the hands-free start and stop |
 | `native/sources/native-app/controller.swift` | Handler | Applies enableDoubleTapDictation to the dictation, Quill and computer use monitors |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `double_tap_dictation` switch with the label "Double tap dictation" |

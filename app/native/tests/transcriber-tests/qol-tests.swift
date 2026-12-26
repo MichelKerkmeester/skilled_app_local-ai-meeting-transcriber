@@ -5,6 +5,7 @@
 import AppKit
 import Testing
 import Foundation
+import HeadlessPresentationTestSupport
 import TranscriberCore
 @testable import TranscriberApp
 
@@ -1063,30 +1064,33 @@ struct FloatingIndicatorPointerInteractionTests {
         let pill = try #require(NSApp.windows.flatMap { $0.contentView?.subviews ?? [] }
             .compactMap { $0 as? HoverIndicatorView }.first { $0.owner === indicator })
         let root = try #require(pill.superview)
-        #expect(root.bounds.width > pill.bounds.width)
-        #expect(pill.bounds.size == NSSize(width: 76, height: 22))
-        let buttons = pill.subviews.compactMap { $0 as? NSButton }.filter { !$0.isHidden }
-        #expect(buttons.count == 2)
-        // Check the animated geometry after multiple real timer ticks, not just
-        // setup: the timer previously moved the bars on top of a control.
-        let bars = try #require(pill.layer?.sublayers).filter { $0.cornerRadius == 1.5 && $0.frame.width == 3 }
-        #expect(bars.count == 5)
-        let waveform = bars.reduce(CGRect.null) { $0.union($1.frame) }
-        #expect(waveform.width == 27)
-        #expect(waveform.midX == pill.bounds.midX)
-        #expect(bars[0].frame.height == bars[4].frame.height)
-        #expect(bars[1].frame.height == bars[3].frame.height)
-        for button in buttons { #expect(!waveform.intersects(button.frame)) }
-        // Resolve through the actual parent hit-test, rather than calling the
-        // controller callback directly (which missed this regression).
-        for x in [CGFloat(64), 12] {
-            let localPoint = NSPoint(x: x, y: pill.bounds.midY)
-            let hit = try #require(root.hitTest(pill.convert(localPoint, to: root)) as? NSButton)
+        #expect(root.bounds.height > pill.bounds.height)
+        #expect(pill.bounds.size == NSSize(width: 416, height: 148))
+        // The drawn buttons only take a press in a window that is really on screen.
+        TranscriberHeadlessPresentationOrderInTransparent(try #require(pill.window))
+        try await Task.sleep(for: .milliseconds(50))
+        // Resolve through the actual parent hit-test, so a control the pill swallows fails here.
+        let model = indicator.recorderModel
+        for control: MeetingRecorderControl in [.pause, .stop] {
+            let frame = try #require(MeetingRecorderLayout.frame(of: control, width: model.width, expanded: true,
+                                                                 upward: model.opensUpward, noteOpen: false))
+            let center = NSPoint(x: frame.midX, y: pill.isFlipped ? frame.midY : pill.bounds.height - frame.midY)
+            let hit = try #require(root.hitTest(pill.convert(center, to: root)))
+            #expect(hit !== pill && hit.isDescendant(of: pill))
             #expect(hit.acceptsFirstMouse(for: nil))
-            let action = try #require(hit.action)
-            #expect(hit.target === indicator)
-            #expect(NSApp.sendAction(action, to: hit.target, from: hit))
+            // Press through the window as the mouse does, so the button itself has to answer.
+            let panel = try #require(pill.window)
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                panel.sendEvent(try #require(NSEvent.mouseEvent(
+                    with: type, location: pill.convert(center, to: nil), modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
+                    eventNumber: 0, clickCount: 1, pressure: 1)))
+            }
+            let pressed = { control == .pause ? pauseCount == 1 : stopCount == 1 }
+            for _ in 0..<50 where !pressed() { try await Task.sleep(for: .milliseconds(20)) }
+            #expect(pressed(), "\(control)")
         }
+        indicator.handleOptionClick()
         let transcript = try #require(root.subviews.first { $0 !== pill })
         let window = try #require(pill.window)
         let pausePoint = NSPoint(x: transcript.frame.maxX - 92, y: transcript.frame.maxY - 21)
@@ -1094,7 +1098,7 @@ struct FloatingIndicatorPointerInteractionTests {
             with: .leftMouseDown, location: pausePoint, modifierFlags: [], timestamp: 0,
             windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
         window.sendEvent(pauseEvent)
-        #expect(pauseCount == 1)
+        #expect(pauseCount == 2)
         #expect(stopCount == 1)
         #expect(discardCount == 1)
     }
@@ -1114,7 +1118,7 @@ struct FloatingIndicatorPointerInteractionTests {
         let pill = try #require(NSApp.windows.flatMap { $0.contentView?.subviews ?? [] }
             .compactMap { $0 as? HoverIndicatorView }.first { $0.owner === indicator })
         let window = try #require(pill.window)
-        #expect(window.frame.size == NSSize(width: 76, height: 22))
+        #expect(window.frame.size == NSSize(width: 416, height: 48))
         #expect(indicator.currentFrame == window.frame)
     }
 
@@ -1162,14 +1166,14 @@ struct FloatingIndicatorPointerInteractionTests {
             indicator.closeIfIdle()
             #expect(transcript.superview === root)
             #expect(!transcript.isHidden)
-            #expect(root.bounds.width > pill.bounds.width)
+            #expect(root.bounds.height > pill.bounds.height)
             // Close only the hover transcript before measuring the compact pill.
             indicator.setHovered(false)
             try await Task.sleep(for: .milliseconds(250))
             let frame = try #require(indicator.currentFrame)
             #expect(abs(frame.midX - originalFrame.midX) < 1)
             #expect(abs(frame.midY - originalFrame.midY) < 1)
-            #expect(frame.size == NSSize(width: 76, height: 22))
+            #expect(frame.size == NSSize(width: 416, height: 48))
             #expect(pill.window?.isVisible == true)
             #expect(indicator.powerProvider?() == -24)
         }
@@ -1224,7 +1228,7 @@ struct FloatingIndicatorPointerInteractionTests {
         indicator.ensureVisible(config: config)
         try await Task.sleep(for: .milliseconds(250))
         #expect(transcript.superview == nil)
-        #expect(window.frame.size == NSSize(width: 76, height: 22))
+        #expect(window.frame.size == NSSize(width: 416, height: 148))
     }
 
     @MainActor

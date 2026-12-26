@@ -120,73 +120,12 @@ struct MeetingsAreaDesignTests {
 
     // MARK: - Browser columns
 
-    private static func columnWidths(_ available: CGFloat, _ count: Int, places: CGFloat = 268) -> [CGFloat] {
-        FolderBrowserLogic.columnWidths(available: available, count: count, places: places,
-                                        ancestor: TranscriberBrowserMetrics.ancestor,
-                                        tight: TranscriberBrowserMetrics.tightPlaces,
-                                        minimum: TranscriberPageGrid.mainListMinimum,
-                                        pairedMinimum: TranscriberBrowserMetrics.pairedList)
-    }
-
-    @Test func columnWidthsGiveTheActiveLevelTheRemainder() {
-        #expect(Self.columnWidths(900, 2) == [268, 632])
-        #expect(Self.columnWidths(900, 3) == [220, 220, 460])
-        #expect(Self.columnWidths(900, 1) == [900])
-        #expect(Self.columnWidths(900, 0).isEmpty)
-        #expect(TranscriberBrowserMetrics.places == 268)
-        #expect(TranscriberBrowserMetrics.ancestor == 220)
-        #expect(TranscriberBrowserMetrics.rail == 68)
-    }
-
-    /// 639 and 684 points are what a full preview leaves at windows of 1120 and 1225.
-    @Test func aDeepFolderKeepsAReadableListAndScrolls() {
-        #expect(Self.columnWidths(639, 2, places: 220) == [220, 419])
-        #expect(Self.columnWidths(684, 2) == [268, 416])
-        // A crowded path narrows its ancestors, and the oldest ones stand whole before the row.
-        #expect(Self.columnWidths(639, 3) == [200, 200, 439])
-        #expect(Self.columnWidths(684, 3) == [200, 200, 484])
-        #expect(Self.columnWidths(639, 4) == [200, 200, 200, 439])
-        #expect(Self.columnWidths(684, 5) == [200, 200, 200, 200, 484])
-        // The places never leave the row while the list beside them can still be read.
-        #expect(Self.columnWidths(476, 2, places: 220) == [220, 256])
-        // A row narrower than the minimum gives the level the whole row.
-        #expect(Self.columnWidths(360, 3) == [200, 200, 360])
-    }
-
-    /// The page at a window of 1225. The preview narrows to its floor first, then the ancestors, and
-    /// what scrolls out is a whole number of columns, so none is partly in sight.
-    @Test(arguments: [3, 4, 5]) func aDeepPathGivesUpRoomInOneOrder(count: Int) {
-        let pane: CGFloat = 1_029
-        let start = MeetingsPaneWidths.resolve(pane: pane).forColumns(pane: pane).fitted(pane: pane)
-        let panes = start.forPath(pane: pane, columns: count)
-        #expect(panes.preview == MeetingsPaneWidths.previewFloor && panes.places == start.places)
-        let room = pane - panes.preview
-        let widths = FolderBrowserLogic.columnWidths(available: room, count: count, places: panes.places)
-        #expect(widths.count == count && widths.dropLast().allSatisfy { $0 == 200 }, "\(widths)")
-        // The last three levels are in sight: the row's start is the edge of the column before them.
-        #expect(widths.suffix(3).reduce(0, +) == room, "\(widths) in \(room)")
-        // A short path keeps the preview it had.
-        #expect(start.forPath(pane: pane, columns: 2) == start)
-    }
-
-    /// The tightest wide page scrolled a deep folder until its parent was a strip of 100 points.
-    @Test(arguments: [763, 843, 903]) func aDeepFolderKeepsItsParentInSightOnTheTightPage(pane: Int) {
-        let panes = MeetingsPaneWidths.resolve(pane: CGFloat(pane))
-        let room = CGFloat(pane) - panes.preview
-        let widths = FolderBrowserLogic.columnWidths(available: room, count: 4, places: panes.places)
-        #expect(widths.count == 4 && widths.dropLast().allSatisfy { $0 == 200 })
-        #expect(widths[3] >= 320 && widths[2] + widths[3] <= room, "\(widths) in \(room)")
-        // Beside the places alone the list has what the pane widths promise.
-        #expect(FolderBrowserLogic.columnWidths(available: room, count: 2, places: panes.places) == [200, panes.list])
-    }
-
-    /// An unpicked view keeps the folder column at every width of the wide page and gives the list
+    /// The folder views keep the folder column at every width of the wide page and give the list
     /// 320 points from 760 and 400 from 904. Under 904 the list was the smallest of the three panes.
     @Test(arguments: [1.0, 1.5]) func theListGetsItsRoomFirst(zoom: Double) {
         for points in stride(from: 760, through: 2400, by: 1) {
             let pane = CGFloat(points)
             let widths = MeetingsPaneWidths.resolve(pane: pane)
-            #expect(FolderBrowserLogic.resolvedView(picked: nil, width: pane * zoom, zoom: zoom) == .columns, "\(points)")
             #expect(widths.list >= (pane >= 904 ? 400 : 320), "\(points)")
             #expect(widths.list > widths.preview && widths.list > widths.places, "\(points)")
             #expect(widths.preview + widths.places + widths.list == pane, "\(points)")
@@ -194,8 +133,6 @@ struct MeetingsAreaDesignTests {
         for points in stride(from: 320, to: 760, by: 1) {
             let pane = CGFloat(points)
             #expect(MeetingsPaneWidths.resolve(pane: pane).isNarrow)
-            #expect(FolderBrowserLogic.resolvedView(picked: nil, width: pane * zoom, zoom: zoom) == .list)
-            #expect(FolderBrowserLogic.resolvedView(picked: .columns, width: pane * zoom, zoom: zoom) == .columns)
         }
     }
 
@@ -227,21 +164,6 @@ struct MeetingsAreaDesignTests {
                                         others: keepsFolderColumn ? [] : panes.filter { $0 > 0 }.map { $0 * factor })
         }
         #expect(findings.isEmpty, "\(findings)")
-    }
-
-    @Test func nestedColumnsKeepDatesAndPath() {
-        let summaries = Self.summaries()
-        let nested = FolderBrowserLogic.columns(location: .folder(5), folders: Self.folders,
-                                                summaries: summaries, meetings: Self.rows, sort: .default)
-        #expect(nested.map(\.title) == ["Meetings", "Client projects", "Workshops"])
-        #expect(nested.last?.entries.meetings.map(\.title) == ["Quillet design review", "Quillet handoff"])
-        let crumbs = FolderBrowserLogic.crumbs(location: .folder(5), selection: nil, folders: Self.folders,
-                                               summaries: summaries, meetings: Self.rows)
-        #expect(crumbs.map(\.title) == ["Meetings", "Client projects", "Workshops"])
-        let parent = FolderBrowserLogic.columns(location: .folder(4), folders: Self.folders,
-                                                summaries: summaries, meetings: Self.rows, sort: .default)
-        #expect(parent.last?.entries.folders.map(\.name) == ["Workshops"])
-        #expect(parent.last?.entries.meetings.map(\.title) == ["Brennix setup"])
     }
 
     @Test func rootFocusDiffersFromOpenedPlace() {
@@ -383,38 +305,6 @@ struct MeetingsAreaDesignTests {
         #expect(FolderBrowserLogic.tileInfoLabel(FolderSummaryLogic.summary(for: 5, in: Self.summaries())!) == "2 meetings")
     }
 
-    @Test func folderListCollapsesLatestFirst() {
-        let wide = FolderBrowserLogic.visibleListColumns(width: TranscriberBrowserMetrics.listTightWidth + 180, scale: 1).map(\.key)
-        #expect(wide.contains(.latest))
-        let tight = FolderBrowserLogic.visibleListColumns(width: TranscriberBrowserMetrics.listTightWidth - 220, scale: 1).map(\.key)
-        #expect(!tight.contains(.latest))
-        #expect(tight.contains(.name))
-        #expect(tight.contains(.lastMeeting))
-        #expect(tight.contains(.meetings))
-        #expect(TranscriberBrowserMetrics.listTightWidth == 720)
-    }
-
-    /// Ten arrow keys redraw the list ten times. The columns are measured once in a place with
-    /// folders and never in one without.
-    @Test func listColumnsAreMeasuredOnce() {
-        let entries = FolderBrowserLogic.columns(location: .folder(4), folders: Self.folders, summaries: Self.summaries(),
-                                                 meetings: Self.rows, sort: .default).last?.entries ?? FolderBrowserEntries()
-        let rows = FolderBrowserLogic.listRows(entries: entries, folders: Self.folders, summaries: Self.summaries(),
-                                               expanded: [], sort: .default, allSummary: Self.summaries()[0])
-        #expect(!entries.folders.isEmpty)
-        let memory = FolderBrowserLogic.ListWidthMemory()
-        for _ in 0..<10 { _ = memory.widths(rows: rows, hasFolders: false, now: Self.now, factor: 1) }
-        #expect(memory.measurements == 0)
-        for _ in 0..<10 { _ = memory.widths(rows: rows, hasFolders: true, now: Self.now, factor: 1) }
-        #expect(memory.measurements == 1)
-        #expect(memory.widths(rows: rows, hasFolders: true, now: Self.now, factor: 1)
-                == FolderBrowserLogic.measuredListWidths(rows: rows, now: Self.now))
-        _ = memory.widths(rows: rows, hasFolders: true, now: Self.now, factor: 1.5)
-        #expect(memory.measurements == 2)
-        _ = memory.widths(rows: Array(rows.dropLast()), hasFolders: true, now: Self.now, factor: 1.5)
-        #expect(memory.measurements == 3)
-    }
-
     @Test func folderHeaderSeparatesDirectCounts() {
         let summaries = Self.summaries()
         let client = FolderSummaryLogic.summary(for: 4, in: summaries)!
@@ -425,12 +315,6 @@ struct MeetingsAreaDesignTests {
         #expect(FolderBrowserLogic.locationMeta(location: .folder(4), summaries: summaries,
                                                 folders: Self.folders, totalMeetings: Self.rows.count)
             .contains("3 in all"))
-    }
-
-    @Test func folderIconSizeNamesScope() {
-        #expect(FolderBrowserLogic.iconSizeControlTitle(view: .icons, location: .folder(5)) == "Folder icon size")
-        #expect(FolderBrowserLogic.iconSizeControlTitle(view: .icons, location: .all) == "Icon size")
-        #expect(FolderBrowserLogic.iconSizeControlTitle(view: .list, location: .folder(5)) == "Icon size")
     }
 
     @Test func compactSortAnnouncesFieldAndOrder() {
@@ -453,7 +337,7 @@ struct MeetingsAreaDesignTests {
 
     @Test func folderActionSeparatesCreationFromView() {
         let viewTitles = FolderBrowserViewMode.allCases.map(\.label)
-        #expect(viewTitles == ["Icons", "List", "Columns"])
+        #expect(viewTitles == ["Desk", "Cards", "Icons", "List", "Columns"])
         #expect(!viewTitles.contains("New folder"))
         let source = try? Self.source("app/native/sources/native-app/meetings-view.swift")
         #expect(source?.contains("TranscriberActionSection(id: \"new\", title: \"New\"") == true)
@@ -490,23 +374,6 @@ struct MeetingsAreaDesignTests {
         let item = TranscriberSearchHighlightLogic.attributed("Store page copy", terms: terms)
         #expect(heading.runs.contains { $0.backgroundColor != nil })
         #expect(!item.runs.contains { $0.backgroundColor != nil })
-    }
-
-    /// Both widths draw one preview and one row, so a match is marked in each of them.
-    @Test func previewAndRowsMarkTheSearch() throws {
-        let view = try Self.source("app/native/sources/native-app/meetings-view.swift")
-        let row = try Self.source("app/native/sources/native-app/meetings-row-shell.swift")
-        #expect(view.components(separatedBy: "MeetingsDetailPane(").count == 2)
-        #expect(view.components(separatedBy: "EquatableMeetingRowView(").count == 2)
-        #expect(!view.contains("TranscriberListRow("))
-        #expect(row.components(separatedBy: "TranscriberListRow(").count == 2)
-        #expect(view.contains("searchTerms: TranscriberSearchHighlightLogic.terms(in: titleQuery)"))
-        #expect(view.contains("highlights: terms"))
-        #expect(row.contains("titleHighlights: highlights"))
-        let columns = FolderBrowserLogic.columns(location: .folder(5), folders: Self.folders,
-                                                 summaries: Self.summaries(), meetings: Self.rows,
-                                                 query: "Quillet", sort: .default)
-        #expect(columns.last?.entries.meetings.map(\.title) == ["Quillet design review", "Quillet handoff"])
     }
 
     @Test func meetingSearchKeepsBothTotalsAndFocus() {
@@ -581,23 +448,6 @@ struct MeetingsAreaDesignTests {
         #expect(notes.contains("var scrolls = true"))
     }
 
-    /// Columns picked on a narrow page give the open folder its width: the parent takes its least
-    /// first, and the preview gives up points while the list would be under 400.
-    @Test func narrowColumnsKeepTheOpenFolderReadable() {
-        // The fluid widths never take the preview off a page that shows it.
-        for pane in [CGFloat(620), 744, 1029, 1400] {
-            let present = MeetingsPaneWidths.resolve(pane: pane).forColumns(pane: pane)
-            #expect((present.fitted(pane: pane).preview > 0) == (present.preview > 0))
-        }
-        let at743 = MeetingsPaneWidths.resolve(pane: 743).forColumns(pane: 743)
-        #expect(at743.places == 200 && at743.preview == 200)
-        #expect(FolderBrowserLogic.columnWidths(available: 743 - at743.preview, count: 2, places: at743.places) == [200, 343])
-        #expect(MeetingsPaneWidths.resolve(pane: 620).forColumns(pane: 620).preview == 0)
-        #expect(MeetingsPaneWidths.resolve(pane: 670).forColumns(pane: 670).preview == MeetingsPaneWidths.previewFloor)
-        let wide = MeetingsPaneWidths.resolve(pane: 1_029)
-        #expect(wide.forColumns(pane: 1_029) == wide)
-    }
-
     /// A chip asks for the ideal size of its label, so a plain maximum width would let a long name through.
     @Test func aLongNameIsCutInsideItsChip() {
         func width(_ title: String) -> CGFloat {
@@ -607,28 +457,6 @@ struct MeetingsAreaDesignTests {
         let long = width("Regional partner programme and launches")
         #expect(long > width("Unfiled"))
         #expect(long <= 84 + 40)
-    }
-
-    /// The tiles, the places and the meetings start on the text line of the page.
-    @Test func everyLevelStartsOnTheTextLine() {
-        for width in [CGFloat(360), 455, 658, 1_000] {
-            let fit = FolderBrowserLogic.gridFit(width: rem(width), iconSize: .medium)
-            let sideRoom = (fit.cellWidth - rem(FolderIconSize.medium.width)) / 2
-            #expect(abs(fit.inset + sideRoom - rem(TranscriberPageGrid.listTextInset)) < 0.01)
-        }
-        // A 461 point list holds a fourth tile where the full side room would leave a hole.
-        #expect(FolderBrowserLogic.gridFit(width: rem(461), iconSize: .medium).columns == 4)
-        #expect(TranscriberPageGrid.listPlateInset + TranscriberListMetrics.rowInset == TranscriberPageGrid.listTextInset)
-        for size in FolderIconSize.allCases { #expect(size.cellWidth == size.width + 26) }
-    }
-
-    /// Numbers read loosely when they start at the left of their column.
-    @Test func numbersEndUnderTheEndOfTheirHeader() {
-        for column in FolderBrowserLogic.listColumns {
-            #expect(column.alignsTrailing == (column.sortStyle == .number), "\(column.title)")
-        }
-        #expect(FolderBrowserListRowView.rowHeight == 36)
-        #expect(FolderBrowserColumnRow.height == 38)
     }
 
     /// The badge of a row, the older list item and the pane name a failed meeting with one word.
@@ -1013,16 +841,12 @@ struct MeetingsAreaDesignTests {
 
     // MARK: - Rail, narrow window and Ask shell
 
-    @Test func aPickedViewStaysPickedAtEveryWidth() {
-        for width in [CGFloat(379), 671, 900, 1225] {
-            for view in FolderBrowserViewMode.allCases {
-                #expect(FolderBrowserLogic.resolvedView(picked: view, width: width, zoom: 1) == view)
-            }
+    @Test func aPickedViewStaysPicked() {
+        for view in FolderBrowserViewMode.allCases {
+            var settings = FolderBrowserSettings()
+            settings.view = view
+            #expect(settings.pickedView == view)
         }
-        #expect(FolderBrowserLogic.resolvedView(picked: nil, width: 671, zoom: 1) == .list)
-        #expect(FolderBrowserLogic.resolvedView(picked: nil, width: 900, zoom: 1) == .columns)
-        // The operator's 1225 point window at 150 percent is the narrow page.
-        #expect(FolderBrowserLogic.resolvedView(picked: nil, width: 930, zoom: 1.5) == .list)
     }
 
     @Test func overlayReturnsFocusAndBlocksDimmedCommands() {
@@ -1061,7 +885,7 @@ struct MeetingsAreaDesignTests {
     @Test func globalSearchRouteUsesSharedPanel() {
         let dashboard = try? Self.source("app/native/sources/native-app/dashboard-root-view.swift")
         #expect(dashboard?.contains("SearchResultsView") == false)
-        #expect(dashboard?.contains("GlobalSearchOverlay(controller: controller, appState: appState)") == true)
+        #expect(dashboard?.contains("GlobalSearchOverlay(controller: controller, appState: appState, sidebar: sidebarPresentation)") == true)
         let panel = try? Self.source("app/native/sources/native-app/global-search-panel.swift")
         #expect(panel?.contains("struct GlobalSearchPanel") == true)
         #expect(panel?.contains("appState.globalSearchPresented = false") == true)
@@ -1076,7 +900,7 @@ struct MeetingsAreaDesignTests {
         let overlay = try? Self.source("app/native/sources/native-app/global-search-panel.swift")
         #expect(overlay?.contains(".onTapGesture { appState.globalSearchPresented = false }") == true)
         #expect(GlobalSearchPanelLayout.width > 0)
-        #expect(GlobalSearchPanelLayout.searchLineHeight == 48)
+        #expect(GlobalSearchPanelLayout.searchLineHeight == 56)
         #expect(GlobalSearchPanelLayout.actionBarHeight == 38)
     }
 
@@ -1173,7 +997,10 @@ private final class MeetingsListPage {
         probe = RenderedViewProbe(AnyView(
             MeetingsView(appState: controller.appState, controller: controller, chrome: chrome)
                 .environment(\.transcriberPresetSearch, search)
-                .environment(\.meetingsFolderBrowserRender, view.map { MeetingsFolderBrowserRenderState(view: $0) })
+                // The harness reads the folder views, so a test that names none takes the one its width
+                // suits.
+                .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(
+                    view: view ?? .desk))
         ), width: width, height: 760)
     }
 
@@ -1274,37 +1101,6 @@ extension MeetingsAreaDesignTests {
         #expect(await page.reaches { page.chrome.bar?.primaryEnabled == false })
         #expect(page.chrome.bar?.primaryLabel == "Open meeting")
         #expect(page.chrome.bar?.secondaryEnabled == false)
-    }
-
-    @Test("In the Columns list of a 1120 window a row of three people draws a face and the count of two more")
-    func aFaceAndTheCountInTheColumnsListAt1120() async throws {
-        let page = try MeetingsListPage(width: rem(1_120 - DashboardWindowLayout.sidebarWidth - 1), view: .columns)
-        defer { page.close() }
-        // A scroll bar that always shows takes room from the row, and the Mac can switch its style while
-        // the tests run. So the title is the longest one that calls for this step in the room there is.
-        let list = MeetingsPaneWidths.resolve(pane: 1_120 - DashboardWindowLayout.sidebarWidth - 1).list
-        let row = TranscriberInlineTableLayout.rowWidth(scrollWidth: list, margins: 0) - 2 * TranscriberPageGrid.listPlateInset
-        func cuts(_ title: String, faceAndCount: Bool) -> Bool {
-            MeetingsListLogic.cutsTitle(
-                title, rowWidth: row, accessories: [.column("9:53", .time), .column("25m", .length)], people: 3,
-                faceLimit: TranscriberAvatarStack.listFaces(width: list), faceAndCount: faceAndCount)
-        }
-        let words = "Zorvane quarterly planning"
-        let title = try #require(words.indices.reversed().map { String(words[...$0]) }.first {
-            cuts($0, faceAndCount: false) && !cuts($0, faceAndCount: true)
-        })
-        let start = Date().addingTimeInterval(-86_400)
-        let id = try page.store.insertMeeting(
-            title: title, calendarEventID: nil, startTime: start,
-            endTime: start.addingTimeInterval(1_500), rawTranscript: "", formattedNotes: "", micAudioPath: nil,
-            systemAudioPath: nil)
-        for name in ["Avery Quinn", "Jordan Vale", "Sam Ortega"] {
-            let address = name.lowercased().replacingOccurrences(of: " ", with: ".") + "@example.com"
-            try page.store.attachMeetingParticipant(meetingID: id, participant: MeetingParticipantDraft(
-                participantIdentifier: "email:\(address)", displayName: name, emailAddress: address))
-        }
-        page.controller.syncAppState()
-        #expect(await page.reaches { page.probe.nodes.contains { $0.label == "2 more people" } })
     }
 
     /// The cue is hidden from VoiceOver, so no rendered node names it and this reads the source.
@@ -1433,20 +1229,6 @@ extension MeetingsAreaDesignTests {
         #expect(page.chrome.meetingOrder == [page.ids[1]])
         #expect(await page.key(.escape))
         #expect(await page.reaches { page.shows(MeetingsListPage.titles[0]) })
-    }
-
-    /// The second match stands below the window before the search shortens the list, and its row
-    /// has to be drawn once it moves up into sight.
-    @Test func aSearchDrawsEveryRowItCounts() async throws {
-        let older = (1...9).map { "Older sync \($0)" } + ["Fen-Karu launch retro"]
-        let page = try MeetingsListPage(width: 1028, search: "launch", older: older, view: .columns)
-        defer { page.close() }
-        await page.show()
-        let found = ["Halvik launch standup", "Fen-Karu launch retro"]
-        #expect(await page.reaches { page.shows("2 meetings") })
-        #expect(await page.reaches {
-            found.allSatisfy { title in page.row(title).map { page.draws($0) } == true }
-        })
     }
 
     @Test func aRowOfTheOpenFolderNamesThatFolderAlone() async throws {

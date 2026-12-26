@@ -898,6 +898,45 @@ extension NotesBlockEditorTests {
 
     /// Guards against a nested list that loses its depth, its ticks or its numbering when the page
     /// draws it, and against words that are left out of a block that holds more than items.
+    /// Guards against a source time reading as a link in the text, and against a mark that
+    /// stands only behind the time and not behind its sentence. The chosen time reads strong on
+    /// a plate over its whole sentence, the other stays quiet, and both keep their links, so a
+    /// press still reaches the page.
+    @Test("A source time reads small and grey, and its sentence carries the mark")
+    func sourceTimeReadsQuiet() throws {
+        let source = "First sentence here. [00:14](#t=14) Second sentence follows. [00:31](#t=31) Third one.\n"
+        let controller = NotesBlockEditorSession(markdown: source, width: 720).controller
+        controller.markedTimeSeconds = 31
+        let storage = try #require(controller.textView.textStorage)
+        let text = storage.string as NSString
+        let quiet = text.range(of: "00:14")
+        let marked = text.range(of: "00:31")
+        try #require(quiet.location != NSNotFound)
+        try #require(marked.location != NSNotFound)
+        func fontAt(_ range: NSRange) -> NSFont? {
+            storage.attribute(.font, at: range.location, effectiveRange: nil) as? NSFont
+        }
+        #expect(abs((fontAt(quiet)?.pointSize ?? 0) - rem(MeetingPageMetrics.timeLinkPlainFontSize)) < 0.6)
+        #expect(abs((fontAt(marked)?.pointSize ?? 0) - rem(MeetingPageMetrics.timeLinkPlainFontSize)) < 0.6)
+        #expect(storage.attribute(.foregroundColor, at: quiet.location, effectiveRange: nil) as? NSColor
+                == NSColor(TranscriberTheme.textTertiary))
+        #expect(storage.attribute(.foregroundColor, at: marked.location, effectiveRange: nil) as? NSColor
+                == NSColor(TranscriberTheme.textPrimary))
+        #expect(((storage.attribute(.underlineStyle, at: quiet.location, effectiveRange: nil) as? NSNumber)?.intValue ?? 0) == 0)
+        #expect(((storage.attribute(.underlineStyle, at: marked.location, effectiveRange: nil) as? NSNumber)?.intValue ?? 0) == 0)
+        #expect(storage.attribute(.link, at: quiet.location, effectiveRange: nil) != nil)
+        #expect(storage.attribute(.link, at: marked.location, effectiveRange: nil) != nil)
+        #expect(controller.textView.linkTextAttributes?.isEmpty == true)
+        func backgroundAt(_ word: String) -> NSColor? {
+            storage.attribute(.backgroundColor, at: text.range(of: word).location, effectiveRange: nil) as? NSColor
+        }
+        #expect(backgroundAt("Second") == NSColor(TranscriberTheme.surfacePrimary))
+        #expect(backgroundAt("First") == nil)
+        #expect(backgroundAt("Third") == nil)
+        #expect(storage.attribute(.backgroundColor, at: marked.location, effectiveRange: nil) as? NSColor
+                == NSColor(TranscriberTheme.surfacePrimary))
+    }
+
     @Test("An indented list keeps its levels, tasks and numbers when it is drawn")
     func nestedListKeepsItsShape() throws {
         let source = "  - [x] Ship the build @owner(riley-park)\n    1. First\n    1. Second\n  - Notes"

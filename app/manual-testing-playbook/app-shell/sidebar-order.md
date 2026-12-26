@@ -47,6 +47,7 @@ Preconditions:
 15. Click the menu bar icon, choose **Quit**, and open Skilled Transcriber again from the Applications folder.
 16. Drag **Dictionary** over the **Capture** heading, drag the **Capture** heading over **Dictionary**, and drag a folder and a synthetic meeting over a heading. Cancel each drag.
 17. Open a heading menu and choose **Reset sidebar order**.
+18. Read where **Calendar** stands and its key under the pointer. Move **Calendar** down with its row menu, then up twice. Press Command-8 and read the page. Choose **Reset sidebar order** again.
 
 ### Expected Signals
 
@@ -65,6 +66,7 @@ Preconditions:
 - Step 15: the arranged rows and sections hold their places after the relaunch.
 - Step 16: a row drag shows no section mark, a section drag shows no row mark, and folder and meeting drags show no section mark. Rows inside a section keep their own drops, and no mark remains after release. Every cancelled drag releases its hand and restores the arrow. Movable destination rows and whole folder rows keep the arrow because a click opens them.
 - Step 17: **Reset sidebar order** restores the default rows and Library, Capture, App, and stores an empty value.
+- Step 18: **Calendar** stands straight after **Meetings** by default and keeps Command-8 wherever it is moved. The numbered keys of the other rows do not move with it. Reset puts it back after Meetings.
 
 ### Evidence
 

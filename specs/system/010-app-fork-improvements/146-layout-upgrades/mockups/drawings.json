@@ -1,0 +1,315 @@
+{
+ "frame": "1120x660",
+ "phases": {
+  "001-shared-page-parts": {
+   "drawings": [],
+   "reason": "Shared parts only. Each is checked in the first page phase that uses it."
+  },
+  "002-meetings-day-timeline": {
+   "drawings": [
+    "meetings-1",
+    "meetings-2",
+    "meetings-3",
+    "meetings-5"
+   ]
+  },
+  "003-meetings-timeline-view": {
+   "drawings": [
+    "meetings-6",
+    "meetings-7"
+   ]
+  },
+  "004-meeting-notes-outline": {
+   "drawings": [
+    "notes-1",
+    "notes-2"
+   ]
+  },
+  "005-meeting-transcript-player": {
+   "drawings": [
+    "transcript-1",
+    "transcript-2",
+    "transcript-3"
+   ]
+  },
+  "006-calendar-day-view": {
+   "drawings": [
+    "today-1",
+    "today-4",
+    "today-5"
+   ]
+  },
+  "007-calendar-week-and-month": {
+   "drawings": [
+    "today-2",
+    "today-3"
+   ]
+  },
+  "008-folders-in-one-list": {
+   "drawings": [
+    "folders-1"
+   ]
+  },
+  "009-folders-drag-target": {
+   "drawings": [
+    "folders-2"
+   ]
+  },
+  "010-search-panel": {
+   "drawings": [
+    "search-1",
+    "search-2"
+   ]
+  },
+  "011-people-table-and-panel": {
+   "drawings": [
+    "people-1",
+    "people-2",
+    "people-5"
+   ]
+  },
+  "012-people-personal-details": {
+   "drawings": [
+    "people-3",
+    "people-4"
+   ]
+  },
+  "013-dictionary-words": {
+   "drawings": [
+    "dictionary-1"
+   ]
+  },
+  "014-dictionary-review": {
+   "drawings": [
+    "dictionary-2"
+   ]
+  },
+  "015-templates-block-editor": {
+   "drawings": [
+    "templates-1",
+    "templates-2",
+    "templates-3"
+   ]
+  },
+  "016-templates-resizable-panels": {
+   "drawings": [
+    "templates-4"
+   ]
+  },
+  "017-dictations-feed": {
+   "drawings": [
+    "dictations-1"
+   ]
+  },
+  "018-insights-story-and-ranking": {
+   "drawings": [
+    "insights-1",
+    "insights-2",
+    "insights-3"
+   ]
+  },
+  "019-insights-fluid-layout": {
+   "drawings": [
+    "insights-4",
+    "insights-5"
+   ]
+  },
+  "020-chat-page": {
+   "drawings": [
+    "chat-1",
+    "chat-2",
+    "chat-3"
+   ]
+  },
+  "021-chat-beside-a-meeting": {
+   "drawings": [
+    "chat-4"
+   ]
+  },
+  "022-terminal-meeting-files": {
+   "drawings": [
+    "terminal-1"
+   ]
+  },
+  "023-settings-grouped-cards": {
+   "drawings": [
+    "settings-1"
+   ]
+  },
+  "024-models-jobs": {
+   "drawings": [
+    "models-1"
+   ]
+  },
+  "025-models-compare": {
+   "drawings": [
+    "models-2"
+   ]
+  },
+  "026-shortcuts-in-row": {
+   "drawings": [
+    "shortcuts-1"
+   ]
+  },
+  "027-first-start-checklist": {
+   "drawings": [
+    "onboarding-1",
+    "onboarding-3"
+   ]
+  },
+  "028-first-start-voice-test": {
+   "drawings": [
+    "onboarding-2"
+   ]
+  },
+  "029-floating-recorder": {
+   "drawings": [
+    "floating-1"
+   ]
+  },
+  "030-meetings-desk-and-cards": {
+   "drawings": [
+    "meetings-1",
+    "meetings-4"
+   ]
+  },
+  "031-audio-cleanup-and-automatic-summary": {
+   "drawings": [
+    "settings-1"
+   ]
+  },
+  "032-token-system": {
+   "drawings": [],
+   "reason": "No drawing of its own. Each token is checked in the pages and pictures that draw with it: the start pictures stay identical apart from the named visible corrections."
+  },
+  "033-component-pages": {
+   "drawings": [],
+   "reason": "No drawing of its own. Each component is checked in the picture run that draws it; its gallery picture stands unchanged."
+  },
+  "034-designer-quick-steps": {
+   "drawings": [],
+   "reason": "No drawing of its own. Each recipe, look and check is proven on the pages it names, with the pictures identical apart from the listed ellipsis sites."
+  },
+  "035-design-panel": {
+   "drawings": [],
+   "reason": "No drawing of its own. The panel is Debug only. Each step is proven in the pages and pictures it names, with the default pictures unchanged."
+  }
+ },
+ "titles": {
+  "meetings-1": "Desk with the day strip at two rows",
+  "meetings-2": "Desk with the strip pulled to one row, so the list shows more meetings",
+  "meetings-3": "The lower edge being pulled from two rows to one",
+  "meetings-4": "Cards with the day strip",
+  "meetings-5": "The strip folded to one line, with the next meeting and Join",
+  "meetings-6": "Timeline view with two weeks",
+  "meetings-7": "Timeline with an older meeting chosen, its hours marked on the axis",
+  "notes-1": "At rest: outline, text with times, people, facts and recording",
+  "notes-2": "A time was pressed: the lines behind the sentence are open",
+  "transcript-1": "Lanes open in the player",
+  "transcript-2": "Lanes closed: one line at the foot",
+  "transcript-3": "One person chosen: only their lines and their lane",
+  "today-1": "Day, today: the hours with the prep list beside them",
+  "today-2": "Week 50: the chosen meeting has its summary at the right",
+  "today-3": "Month December: the chosen day opens a list at the right",
+  "today-4": "Another day, 9 December: what it left open, Today leads back",
+  "today-5": "The date title pressed: jump to any date",
+  "folders-1": "Two folders open, one meeting chosen",
+  "folders-2": "A meeting is dragged into another folder",
+  "search-1": "Quillet typed, results in groups",
+  "search-2": "Nothing typed yet, the last searches and meetings",
+  "people-1": "The full table shows contact over the last 30 days.",
+  "people-2": "Jordan’s card shows open tasks and recent meetings.",
+  "people-3": "Jordan’s details show what you typed about work, life and contact.",
+  "people-4": "You edit every detail in place, and each one is optional.",
+  "people-5": "Jordan’s timeline shows what happened at each meeting.",
+  "dictionary-1": "See what the app heard and where it made corrections.",
+  "dictionary-2": "Review each suggestion to accept it, dismiss it or come back later.",
+  "templates-1": "Editing a template",
+  "templates-2": "A block is dragged in, and the example shows it",
+  "templates-3": "The pointer on a block: a short hint says what it writes",
+  "templates-4": "Every panel can be pulled wider or narrower, a double click on the edge brings back the standard width",
+  "dictations-1": "Today’s five dictations with the latest one selected, yesterday below",
+  "insights-1": "The page: story, your four figures, then your cards with the ranking among them",
+  "insights-2": "The ranking opened: people, folders or templates with their details",
+  "insights-3": "Further down: the other cards stay and can be dragged as today",
+  "insights-4": "Window 1000 wide: text and charts at 90 percent, the four figures still fit in one line",
+  "insights-5": "Window 1920 wide: text at full size, three cards in a row and nothing to scroll",
+  "chat-1": "New chat: the scope, four suggestions and the meetings it reads",
+  "chat-2": "While it answers: the steps, the text as it comes and Stop",
+  "chat-3": "Finished: numbered sources with the first one opened",
+  "chat-4": "Beside a meeting: the docked chat and its suggestion in the note",
+  "terminal-1": "Zorvane is ready to open in the shell.",
+  "settings-1": "Meeting audio stays on this Mac for 90 days.",
+  "models-1": "The job Meetings is open, Parakeet is chosen",
+  "models-2": "Compare: the same minute, written by both, differences marked",
+  "shortcuts-1": "Resume recording is waiting for new keys.",
+  "onboarding-1": "A permission: one card, one reason, one button",
+  "onboarding-2": "The voice test: your words appear while you speak",
+  "onboarding-3": "All done: every step can be opened again",
+  "floating-1": "Hovering reveals the meeting and more controls."
+ },
+ "scaled": {
+  "insights-4": "Draws a window 1000 wide inside the frame",
+  "insights-5": "Draws a window 1920 wide inside the frame",
+  "floating-1": "Draws a floating card over a desktop"
+ },
+ "views": {
+  "029-floating-recorder": [
+   "150-percent",
+   "200-percent"
+  ]
+ },
+ "digests": {
+  "chat-1": "eb94f01fd1cb4961463330476b3214b4fdde619394d8c73e82040c8d2ecfd242",
+  "chat-2": "c7279ad1a8d4e9be093e43c89676dd3484838e5c5c3a8a72d372f7616094c8f2",
+  "chat-3": "679484d77954b2026f30237eaefd42d0fd4167ad0c57dfe442defb9791b9acf0",
+  "chat-4": "f2859a56b393a0a8b566edb2fb03eb226d9039009fdad7e6d6cea68c0ebf8d5e",
+  "dictations-1": "0b0bc3f6bd6dfcce854f7fee87989852c0d394a10ca4c6756ea418015097245f",
+  "dictionary-1": "2c0788ad314863be9579621228a229d8c5acf3180561bda638f7da76907c2aab",
+  "dictionary-2": "3b25ff8f0e5215f6b942ab63c8738b6052800c30276d364c9c2009ebed6c1932",
+  "floating-1": "06f990a07d6fd495e548e292e0d77beec9c8aedf3f675b6853756e747531dbb2",
+  "folders-1": "bc6f25c76ffb160c14c9f5a729e10e0ebd965e330035f90a080e07ca3a0fae37",
+  "folders-2": "89f68e51303997867c8f5c774176f824fa3ad402c8e87c0edeb780f07f2615a2",
+  "insights-1": "6b2f88592ad3ef42915d02c1540d827d60b247b4a34b2f4e5d6df965ad85162b",
+  "insights-2": "18f3c4120e12e897470b4a8673c2eececda5685db914de5ecf5a53060af96323",
+  "insights-3": "d2b300a04ea8d4eb0939cf7f5a16436741b3eff2a9f8e3ab1f6fdf98c52637e3",
+  "insights-4": "af627a8f3920eae1d207b828ae6adadc8cd49401c1ddf1aa6939095df7faa050",
+  "insights-5": "4ab855358026418ec5645bc41fb8b9fdcc3a5a283e01fb1820e9ac82c33295f4",
+  "meetings-1": "1479d6ec8347b128b0ad168e7b4c33733a57063354721440e6d6e3d06c067dc4",
+  "meetings-2": "fb406af891bcace4ea2c2fd079a4c547fb69434ac6a7ca233caae91137242b53",
+  "meetings-3": "ae34f5b9a2e21df99d74999dafadce11ee67afdd36f24317a37621ed714b5b46",
+  "meetings-4": "be405e702abe9f4d1eb7800d0612e59fd9024806c3e239b55c65f02eb064aef1",
+  "meetings-5": "44fd06727da98d537f7ec4cdfd45ab93ea1fd10f8d456503c27084890428b004",
+  "meetings-6": "f6c4e2f45fa0af049be43ec05901defaf9e89ca8dd3800277ac1eddfe7682673",
+  "meetings-7": "c4271889451cc1b5777f8a76c8a2c22f15e0cae3aa88a5c96ff197088d2adf97",
+  "models-1": "38673176a30e5d53a994fc95c612b69b12dbe5e529a7e7400a2d6f85b0abe6d5",
+  "models-2": "46bfdfddceb47120cbcc6ed756fdf24d90b156e25f91003b3fec86a3efceb6b8",
+  "notes-1": "290cb1e9559195d85ed2eee295ab5b5a0886bd7061b7bac1e1409613531f7f01",
+  "notes-2": "b9c813313fb656f56b2efd161c302dbc95adc3be980b14ee602c1828ae49ce82",
+  "onboarding-1": "49cefb50c1fc982f0bf89ff4f7b00dc9385bc8b75c690c6e76735b88a575ae37",
+  "onboarding-2": "d190a1575ccc895dfc18caa77b74755f5c306ed75cce257bbc17489e3d0a57a1",
+  "onboarding-3": "0746e37ab8389dbe8f69e0efd3f7f1e58b6d00b2a9b19f8184cc2a554e0d5498",
+  "people-1": "e4894fceea500b623ef83264d89b29e215b70ab849af8698ecb7e1873b4b0209",
+  "people-2": "8d52d311b0d3288e96bf7844d8d599485e7775229c4c81da3754e343dfc81cae",
+  "people-3": "24970ac2c6882166b210cf844ee17126171d6d1d8f935778148c97e389391c63",
+  "people-4": "f5f06951be1ffcbc852370f8fefdede53e1c793b01ec47f9a3aac135cc55d2d1",
+  "people-5": "0f9d1aec9dc2df9a09ae86e6588022f2ae82e9450f79abe20e6699ca0b346273",
+  "search-1": "70c1ff689b761042ac0149ab830882989141657cf9813dcf9ab556893b47b79f",
+  "search-2": "60f2e221d23517fed1cf6d11215dd7151d10043872bf9b3a5b9c3076f8f4771e",
+  "settings-1": "042e8a9bebf8c88e9d656f84a667e75d43b7cf54ba1f4c61ce119c357d769bd7",
+  "shortcuts-1": "865c628e3bee284784ca224ec669b166187107b448dfe35fcef3ad162b7c9571",
+  "templates-1": "9f82d78bf2bedd0cd8aa698391a45d7a1323788a453ee74433d0e01165c011fb",
+  "templates-2": "cb8b0edb1435b7d942436dceeb65d0d1433c465016f5ffe6e6cf119490712895",
+  "templates-3": "d6a22c1c7abbb2cb47e837327bdd38f590724ac478fab1797e5f6c6f2c0d253d",
+  "templates-4": "20ff9360bc1b2c0b7dda55f9423a52d046315dd65086c27bc61b8a8bec6b548d",
+  "terminal-1": "2c9cf047848c638f953c970a31bba010263c0bdc1e288618f39671a9a0939ee7",
+  "today-1": "6432b9bed19cc48cce2d8ca544f1c13fc5c1c62bedfa3a20f9f2dff71687814e",
+  "today-2": "381b6a7fd32f87dcc669c4c66db2f6336604b5e73bea43ca4dfdf04b815515cd",
+  "today-3": "553746c0aa3aba3cda5bdb012d8bc8a2697532ff5751f7f031b26cc1e10a3f7f",
+  "today-4": "13b40e81561ca5f4fa238eefc8b303138e89e5e4ea6c658240a04b36e3166653",
+  "today-5": "7874a8c682617307a3d8bee32658e2020d83469c397b4681c2f7d5339b4619a3",
+  "transcript-1": "d4d9cce79b41ebd4ada0dbe7f63749a53a0dcddfb2c7c945b5d92b561f5281d2",
+  "transcript-2": "0a44ce929c4df51612fe632b26852d601e0be7541f8c3974a895b06540495ce7",
+  "transcript-3": "6072c9b82e91afc028f6552c0e5e4f70b12663ff82704ec4e0059e69c26b8f13"
+ }
+}

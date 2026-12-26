@@ -37,6 +37,20 @@ enum TranscriberMotion {
         reduceMotion || pressed ? nil : feedback
     }
 
+    /// A loop that goes and returns, for a mark that draws attention without leaving its place.
+    static let pulse = Animation.easeInOut(duration: 0.72).repeatForever(autoreverses: true)
+    /// A loop that turns without returning, for a mark that shows work still running.
+    static let spin = Animation.linear(duration: 0.9).repeatForever(autoreverses: false)
+
+    /// Runs an AppKit animation over `time` seconds for the changes `body` makes. Under
+    /// Reduce Motion the duration is zero and the change lands at once.
+    static func run(_ time: TimeInterval, _ body: (NSAnimationContext) -> Void) {
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = prefersReducedMotion ? 0 : time
+            body(context)
+        }
+    }
+
     /// For actions outside a view body, where the environment value is not at hand.
     static var prefersReducedMotion: Bool {
         setting.isReduced

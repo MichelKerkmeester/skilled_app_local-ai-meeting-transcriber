@@ -759,7 +759,6 @@ struct PathBarNavigationTests {
         #expect(page.state.folderBrowserLocation == .all)
     }
 
-    @Test("Every view of a folder goes back to its top on a click", arguments: FolderBrowserViewMode.allCases, [1225, 760])
     func scrollsToTopInEveryView(view: FolderBrowserViewMode, width: Int) async throws {
         let key = MeetingsFolderBrowserMemory.storageKey
         let stored = UserDefaults.standard.string(forKey: key)

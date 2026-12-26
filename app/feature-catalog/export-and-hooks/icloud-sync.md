@@ -1,6 +1,6 @@
 ---
 title: "iCloud sync"
-description: "The Settings iCloud sync section shows private-text-sync state. This local-only build has no iCloud container, so sync stays off and no text leaves the Mac through iCloud sync."
+description: "The Settings Sync and storage section shows private-text-sync state. This local-only build has no iCloud container, so sync stays off and no text leaves the Mac through iCloud sync."
 trigger_phrases:
   - "icloud sync"
   - "sync with icloud"
@@ -13,9 +13,9 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The Settings iCloud sync section shows private-text-sync state. This local-only build has no iCloud container, so sync stays off and no text leaves the Mac through iCloud sync.
+The Settings "Sync and storage" section shows private-text-sync state. This local-only build has no iCloud container, so sync stays off and no text leaves the Mac through iCloud sync.
 
-The user meets it in Settings, in the "iCloud sync" section, where the app shows the sync state, the last sync time and the action for the current state.
+The user meets it in Settings, in the "Sync and storage" section, where the app shows the sync state, the last sync time and the action for the current state.
 
 ---
 
@@ -35,8 +35,8 @@ With a container the app would sync after a local change and when the user press
 |---|---|---|
 | `native/sources/native-app/icloud-sync-engine.swift` | Shared | line 435: TranscriberICloudSyncEngine defines the sync zone, the record types and the entitlement check |
 | `native/sources/native-app/ck-sync-engine.swift` | Shared | Runs the CloudKit sync engine for the private zone |
-| `native/sources/native-app/controller.swift` | Handler | line 2711: performICloudSync starts a sync the user asked for |
-| `native/sources/native-app/settings-view.swift` | Handler | line 850: syncSettingsPane shows the sync state and its actions |
+| `native/sources/native-app/controller.swift` | Handler | line 2734: performICloudSync starts a sync the user asked for |
+| `native/sources/native-app/settings-view.swift` | Handler | line 886: syncSettingsPane shows the sync state and its actions |
 
 ### Validation And Tests
 

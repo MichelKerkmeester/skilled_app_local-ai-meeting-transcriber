@@ -1,0 +1,20 @@
+{
+ "rounds": [],
+ "design_system": {
+  "changed": [
+   "app/design-system/components/line-chart/README.md",
+   "app/design-system/components/bar-chart/README.md",
+   "app/design-system/components/calendar-heatmap/README.md",
+   "app/design-system/components/page-bar/README.md",
+   "app/design-system/components/stat-strip/README.md",
+   "app/design-system/components/sparkline/README.md",
+   "app/design-system/components.json",
+   "app/design-system/README.md",
+   "app/design-system/design-system.html",
+   "app/native/sources/native-app/design-system/components-screen.swift",
+   "app/assets/screenshots/components/index.md",
+   "app/assets/screenshots/components/dark/line-chart.png"
+  ]
+ },
+ "code_skill": {}
+}

@@ -89,7 +89,7 @@ struct TranscriberListSelectionTests {
         #expect(TranscriberListSelection.reconciled("d", previousOrder: before, newOrder: []) == nil)
     }
 
-    @Test("The selection walks active Today cards, the finished disclosure, expanded finished rows only while open, then the rows")
+    @Test("The selection walks every Today card on the strip, the finished disclosure, expanded finished rows only while open, then the rows")
     func todayCardsComeFirst() {
         let calendar = ListFixture.calendar
         let today = TodayOverviewLogic.overview(
@@ -104,14 +104,14 @@ struct TranscriberListSelectionTests {
         )
         let collapsedOrder = MeetingsListLogic.order(today: today, groups: groups)
         let expandedOrder = MeetingsListLogic.order(today: today, groups: groups, isFinishedExpanded: true)
-        #expect(collapsedOrder == [.today(.event("e1")), .todayFinishedToggle, .meeting(1), .meeting(2)])
-        #expect(expandedOrder == [.today(.event("e1")), .todayFinishedToggle, .today(.meeting(1)), .meeting(1), .meeting(2)])
-        #expect(collapsedOrder.contains(.today(.meeting(1))) == false)
+        #expect(collapsedOrder == [.today(.meeting(1)), .today(.event("e1")), .todayFinishedToggle, .meeting(1), .meeting(2)])
+        #expect(expandedOrder == [.today(.meeting(1)), .today(.event("e1")), .todayFinishedToggle, .todayFinishedRow(.meeting(1)), .meeting(1), .meeting(2)])
+        #expect(collapsedOrder.contains(.today(.meeting(1))))
         #expect(MeetingsListLogic.effectiveSelection(nil, order: collapsedOrder) == .meeting(1))
         #expect(MeetingsListLogic.effectiveSelection(.meeting(2), order: collapsedOrder) == .meeting(2))
         #expect(MeetingsListLogic.effectiveSelection(.meeting(99), order: collapsedOrder) == .meeting(1))
         #expect(MeetingsListLogic.effectiveSelection(nil, order: [.today(.event("e1"))]) == .today(.event("e1")))
-        #expect(MeetingsListLogic.effectiveSelection(.today(.meeting(1)), order: collapsedOrder) == .meeting(1))
+        #expect(MeetingsListLogic.effectiveSelection(.today(.meeting(1)), order: collapsedOrder) == .today(.meeting(1)))
         #expect(MeetingsListLogic.nextMeetingItem(in: collapsedOrder, today: today, now: ListFixture.now, recordingID: nil)
                 == MeetingsNextMeeting(item: .today(.event("e1")), expandsFinished: false))
         #expect(MeetingsListLogic.nextMeetingItem(in: [.meeting(1)], today: nil, now: ListFixture.now, recordingID: nil) == nil)
@@ -179,7 +179,7 @@ struct TranscriberListSelectionTests {
             now: ListFixture.now, calendar: calendar
         )
         let endedOrder = MeetingsListLogic.order(today: ended, groups: [])
-        #expect(endedOrder == [.todayFinishedToggle])
+        #expect(endedOrder == [.today(.meeting(1)), .todayFinishedToggle])
         #expect(MeetingsListLogic.nextMeetingItem(in: endedOrder, today: ended, now: ListFixture.now, recordingID: nil)
                 == MeetingsNextMeeting(item: .today(.meeting(1)), expandsFinished: true))
 
@@ -194,7 +194,7 @@ struct TranscriberListSelectionTests {
                 == MeetingsNextMeeting(item: .today(.meeting(1)), expandsFinished: false))
     }
 
-    @Test("Collapsed and expanded selection order puts active cards, the disclosure and visible finished rows in place")
+    @Test("Collapsed and expanded selection order puts strip cards, the disclosure and visible finished rows in place")
     func collapsedAndExpandedSelectionOrder() {
         let meetings = [
             ListFixture.meeting(1, "Finished morning", start: ListFixture.date(hour: 9), status: .completed),
@@ -214,15 +214,17 @@ struct TranscriberListSelectionTests {
         let collapsed = MeetingsListLogic.order(today: overview, groups: groups)
         let expanded = MeetingsListLogic.order(today: overview, groups: groups, isFinishedExpanded: true)
 
-        #expect(collapsed == [.today(.meeting(2)), .today(.meeting(4)), .today(.event("e1")), .today(.event("e2")),
+        #expect(collapsed == [.today(.meeting(2)), .today(.meeting(1)), .today(.meeting(3)), .today(.meeting(4)),
+                              .today(.event("e1")), .today(.event("e2")),
                               .todayFinishedToggle, .meeting(1), .meeting(2), .meeting(3), .meeting(4)])
-        #expect(expanded == [.today(.meeting(2)), .today(.meeting(4)), .today(.event("e1")), .today(.event("e2")),
-                             .todayFinishedToggle, .today(.meeting(1)), .today(.meeting(3)),
+        #expect(expanded == [.today(.meeting(2)), .today(.meeting(1)), .today(.meeting(3)), .today(.meeting(4)),
+                             .today(.event("e1")), .today(.event("e2")),
+                             .todayFinishedToggle, .todayFinishedRow(.meeting(1)), .todayFinishedRow(.meeting(3)),
                              .meeting(1), .meeting(2), .meeting(3), .meeting(4)])
-        #expect(!collapsed.contains(.today(.meeting(1))))
-        #expect(!collapsed.contains(.today(.meeting(3))))
-        #expect(expanded.contains(.today(.meeting(1))))
-        #expect(expanded.contains(.today(.meeting(3))))
+        #expect(collapsed.contains(.today(.meeting(1))))
+        #expect(collapsed.contains(.today(.meeting(3))))
+        #expect(expanded.contains(.todayFinishedRow(.meeting(1))))
+        #expect(expanded.contains(.todayFinishedRow(.meeting(3))))
     }
 
     @Test("Disclosure toggles by click, Return and Space; Return on a finished row opens the meeting")
@@ -275,6 +277,9 @@ struct TranscriberListSelectionTests {
         #expect(!MeetingsListLogic.isFinishedRow(.todayFinishedToggle, today: overview))
         #expect(MeetingsListLogic.selectionAfterFinishedCollapse(
             stored: .today(.meeting(1)), effective: .meeting(1), today: overview,
+            previousOrder: expanded, newOrder: collapsed) == .today(.meeting(1)))
+        #expect(MeetingsListLogic.selectionAfterFinishedCollapse(
+            stored: .todayFinishedRow(.meeting(1)), effective: .todayFinishedRow(.meeting(1)), today: overview,
             previousOrder: expanded, newOrder: collapsed) == .todayFinishedToggle)
         #expect(MeetingsListLogic.selectionAfterFinishedCollapse(
             stored: .today(.event("e1")), effective: .today(.event("e1")), today: overview,
@@ -547,7 +552,7 @@ struct TodayOverviewTests {
         #expect(overview.cards.map(\.id) == [.meeting(2), .meeting(1), .meeting(3), .event("e1"), .event("e2")])
         #expect(overview.cards.map(\.kind) == [.recorded(.processing), .recorded(.completed), .live, .upcoming, .upcoming])
         #expect(overview.cards.map(\.statusLabel) == ["Processing", "Notes ready", "Recording", "Coming up", "Coming up"])
-        #expect(overview.countLine == "2 recorded · 1 live · 2 coming up")
+        #expect(overview.countLine == "2 recorded · 1 live · 2 to come")
         #expect(overview.nextLine == nil)
         #expect(overview.nowFraction > 0 && overview.nowFraction < 1)
         #expect(overview.spans.count == 5)
@@ -639,7 +644,7 @@ struct TodayOverviewTests {
                                       calendarEventID: "series", calendarOccurrence: series[0].resolvedCalendarOccurrence)
         let twice = TodayOverviewLogic.overview(meetings: [recording], upcoming: series, now: ListFixture.now, calendar: ListFixture.calendar)
         #expect(twice.cards.map(\.id) == [.meeting(2), .event("series")] && twice.cards.last?.start == series[1].startDate)
-        #expect(overview.countLine == "1 recorded · 1 coming up")
+        #expect(overview.countLine == "1 recorded · 1 to come")
 
         // The series moved to four o'clock while the app was closed, so nothing links it to the page.
         var later = ListFixture.event("series", "Standup", start: ListFixture.date(hour: 16))
@@ -949,7 +954,7 @@ struct TodayOverviewTests {
         #expect(TodayFinishedGroupLogic.overflowLine(overflowCount: 0) == nil)
     }
 
-    @Test("Zero upcoming day with only finished meetings keeps the header, next line, collapsed disclosure and day line")
+    @Test("Zero upcoming day with only finished meetings keeps the header, next line, collapsed disclosure and strip")
     func zeroUpcomingFinishedOnly() {
         let overview = TodayOverviewLogic.overview(
             meetings: [
@@ -968,7 +973,8 @@ struct TodayOverviewTests {
         #expect(group.finished.map(\.id) == [.meeting(1), .meeting(2)])
         #expect(group.showsDisclosure)
         #expect(group.disclosureLabel == "Finished (2)")
-        #expect(MeetingsListLogic.order(today: overview, groups: []) == [.todayFinishedToggle])
+        #expect(MeetingsListLogic.order(today: overview, groups: [])
+            == [.today(.meeting(1)), .today(.meeting(2)), .todayFinishedToggle])
     }
 
     @Test("Seven finished meetings show five recent rows and a two-meeting overflow line")
@@ -988,10 +994,16 @@ struct TodayOverviewTests {
         #expect(group.overflowCount == 2)
         #expect(group.overflowLine == "2 earlier in the meetings list below")
         let cappedOrder = MeetingsListLogic.order(today: overview, groups: [], isFinishedExpanded: true)
-        #expect(cappedOrder.filter { if case .today = $0 { return true }; return false }.count == 5)
-        #expect(cappedOrder.prefix(6) == [.todayFinishedToggle, .today(.meeting(3)), .today(.meeting(4)),
-                                          .today(.meeting(5)), .today(.meeting(6)), .today(.meeting(7))])
-        #expect(!cappedOrder.contains(.today(.meeting(1))))
+        #expect(cappedOrder.filter { item in
+            if case .today = item { return true }
+            if case .todayFinishedRow = item { return true }
+            return false
+        }.count == 12)
+        #expect(cappedOrder.prefix(8) == [.today(.meeting(1)), .today(.meeting(2)), .today(.meeting(3)),
+                                          .today(.meeting(4)), .today(.meeting(5)), .today(.meeting(6)),
+                                          .today(.meeting(7)), .todayFinishedToggle])
+        // The earliest finished meeting stands on the strip only, and not again among the rows.
+        #expect(cappedOrder.filter { $0 == .today(.meeting(1)) }.count == 1)
         let fits = (0..<5).map { index in
             ListFixture.meeting(Int64(index + 1), "Fits \(index)", start: ListFixture.date(hour: 8 + index), minutes: 25)
         }
@@ -1337,26 +1349,6 @@ struct MeetingsFiguresLineTests {
 
 @Suite("Meetings short and narrow pages")
 struct MeetingsShortPageTests {
-    @Test("On a short page at 150 percent no Folders heading draws without a whole tile under it")
-    func foldersHeadingLeavesWithItsFirstRow() {
-        // At factor 1.5 the pinned rows leave less than a heading and one tile under them.
-        let factor: CGFloat = 1.5
-        let room = FolderBrowserLogic.folderHeaderRoom(tileHeight: 96 * FolderTile.heightRatio * factor,
-                                                       captionRoom: 44 * factor, gap: 14 * factor)
-        var header = CGRect(x: 0, y: 250, width: 600, height: 45)
-        #expect(SidebarScrollFadeLogic.standsWhole(row: header, viewportHeight: 400))
-        header.size.height += room
-        #expect(!SidebarScrollFadeLogic.standsWhole(row: header, viewportHeight: 400))
-    }
-
-    @Test("Columns on a 744 pane give the preview its floor so the list is not cut at 320")
-    func narrowColumnsKeepTheList() {
-        let panes = MeetingsPaneWidths.resolve(pane: 744).forColumns(pane: 744)
-        #expect(panes.preview == MeetingsPaneWidths.previewFloor && panes.places == 200)
-        #expect(FolderBrowserLogic.columnWidths(available: 744 - panes.preview, count: 2, places: panes.places) == [200, 344])
-        #expect(panes.fitted(pane: 744) == panes)
-    }
-
     @Test("Faces leave before a title is cut, but only while the preview names the people")
     func facesLeaveBeforeTheTitle() {
         #expect(!MeetingsListLogic.keepsFaces(titleIsCut: true, previewNamesPeople: true))
@@ -1437,21 +1429,6 @@ struct MeetingsShortPageTests {
         #expect(MeetingsListLogic.frontCutPath(names, room: 120, width: width) == "…/ Workshops")
         #expect(MeetingsListLogic.frontCutPath(names, room: 100, width: width) == "Workshops")
         #expect(MeetingsListLogic.frontCutPath(["Workshops"], room: 20, width: width) == "Workshops")
-    }
-
-    @Test("Icon view draws its folders as rows only while not one row of tiles fits")
-    func folderRowsStandInForTiles() {
-        // All meetings and Unfiled, the heading and one medium tile row, at 150 percent.
-        let factor: CGFloat = 1.5
-        let above = (14 + 2 * 38 + 14 + 27) * factor + 1
-        let tiles = FolderBrowserLogic.folderHeaderRoom(tileHeight: 96 * FolderTile.heightRatio * factor,
-                                                        captionRoom: 44 * factor, gap: 14 * factor)
-        #expect(FolderBrowserLogic.iconFoldersDrawAsRows(listHeight: 310, above: above, headerRoom: tiles))
-        #expect(!FolderBrowserLogic.iconFoldersDrawAsRows(listHeight: above + tiles, above: above, headerRoom: tiles))
-        // At 100 percent a window of the same height holds the tiles.
-        #expect(!FolderBrowserLogic.iconFoldersDrawAsRows(listHeight: 400, above: above / factor,
-                                                          headerRoom: tiles / factor))
-        #expect(!FolderBrowserLogic.iconFoldersDrawAsRows(listHeight: 0, above: above, headerRoom: tiles))
     }
 
     @Test("The band and the list scroll as one page only where the list's least room is not left")

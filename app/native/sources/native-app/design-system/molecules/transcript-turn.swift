@@ -3,10 +3,11 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // One speaker turn of a saved or a live transcript. The saved layout gives every turn the same
-// left edge: a time gutter, a fixed speaker column and the message text. A narrow column draws both
-// fixed columns narrower, so time, avatar, name and first line stay on one centre line. Only a
-// column too narrow for that stacks the speaker above the message. The live layout puts the avatar, name and time above an
-// indented message so a streaming tail can end in coral dots.
+// columns on one line: a play column, a plain time, a face, a name and the words right of them.
+// A narrow column draws the speaker column wider beside narrower words, so time, avatar, name
+// and first line stay on one centre line. Only a column too narrow for that stacks the speaker
+// above the message. The live layout puts the avatar, name and time above an indented message
+// so a streaming tail can end in coral dots.
 // Search matches come only from the shared highlight, while the playing row, the current match and
 // a citation keep their own surface states.
 import SwiftUI
@@ -37,11 +38,17 @@ struct TranscriberTranscriptTurn: View {
     var timeVerb: TranscriberTimeLink.Verb = .play
     var timeAction: (() -> Void)? = nil
     var timeLink: AnyView? = nil
+    /// Plays this turn from its time, drawn as a glyph column before the time. The playing
+    /// turn shows pause in the same column, so the row reads play, time, face, name and words.
+    var onPlay: (() -> Void)? = nil
     /// Wraps the avatar and name in a control, such as the people picker trigger a page builds,
     /// so the turn stays a molecule and the page owns the panel.
     var speakerTrigger: ((AnyView) -> AnyView)? = nil
     /// Explains the shown name, such as a live guess that is not final.
     var speakerHelp: String? = nil
+    /// The full speaker name VoiceOver reads while the row shows a shorter form, so a short
+    /// name on screen never hides who is speaking from a listener.
+    var speakerAccessibilityLabel: String? = nil
     /// Puts this turn in the notes. The button shows on hover and while the keyboard holds it.
     var onAddToNotes: (() -> Void)? = nil
     @State private var isHovered = false
@@ -49,16 +56,18 @@ struct TranscriberTranscriptTurn: View {
 
     static let addToNotesTitle = "Add to notes"
 
-    /// The compact columns: the time column still holds "1:02:03" with its play glyph, and the
-    /// speaker column a two word name beside the avatar.
-    private static let compactTimeGutterWidth: CGFloat = 72
+    /// The compact columns: the time column still holds its digits, and the speaker column a
+    /// longer name beside the avatar while the words take what room is left.
+    private static let compactTimeGutterWidth: CGFloat = 48
     private static let compactSpeakerColumnWidth: CGFloat = 104
 
     init(time: String? = nil, speaker: String, text: String, avatarName: String? = nil,
          layout: Layout = .gutter, highlightTerms: [String] = [], isActive: Bool = false,
          isCurrentMatch: Bool = false, isCited: Bool = false, isPartial: Bool = false, timeVerb: TranscriberTimeLink.Verb = .play,
-         timeAction: (() -> Void)? = nil, timeLink: AnyView? = nil, speakerTrigger: ((AnyView) -> AnyView)? = nil,
-         speakerHelp: String? = nil, onAddToNotes: (() -> Void)? = nil) {
+         timeAction: (() -> Void)? = nil, timeLink: AnyView? = nil, onPlay: (() -> Void)? = nil,
+         speakerTrigger: ((AnyView) -> AnyView)? = nil,
+         speakerHelp: String? = nil, speakerAccessibilityLabel: String? = nil,
+         onAddToNotes: (() -> Void)? = nil) {
         self.time = time
         self.speaker = speaker
         self.text = text
@@ -72,8 +81,10 @@ struct TranscriberTranscriptTurn: View {
         self.timeVerb = timeVerb
         self.timeAction = timeAction
         self.timeLink = timeLink
+        self.onPlay = onPlay
         self.speakerTrigger = speakerTrigger
         self.speakerHelp = speakerHelp
+        self.speakerAccessibilityLabel = speakerAccessibilityLabel
         self.onAddToNotes = onAddToNotes
     }
 
@@ -125,7 +136,7 @@ struct TranscriberTranscriptTurn: View {
         onFirstLine(TranscriberTheme.font(size: MeetingPageMetrics.transcriptMessageSize)) {
             messageText
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptMessageSize))
-                .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
+                .foregroundStyle(TranscriberTheme.textPrimary)
                 .lineSpacing(rem(MeetingPageMetrics.transcriptMessageLineSpacing))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(isCurrentMatch ? .isSelected : [])
@@ -133,36 +144,31 @@ struct TranscriberTranscriptTurn: View {
         }
     }
 
-    /// The time gutter and the row's states, the same around both saved forms.
+    /// The time gutter and the row's states, the same around both saved forms. The play column
+    /// stands on every saved row, drawn or empty, so a line without a place to play keeps the
+    /// same columns as the lines beside it and the words never shift between rows.
     private func savedRow<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
+            Group {
+                if let onPlay {
+                    playButton(onPlay)
+                } else {
+                    Color.clear
+                }
+            }
+            .frame(width: rem(MeetingPageMetrics.transcriptPlayColumnWidth))
+            .frame(height: firstLineHeight)
             timeGutter
                 .frame(height: firstLineHeight)
             content()
         }
-        .padding(.horizontal, rem(MeetingPageMetrics.transcriptRowPadding))
-        .padding(.vertical, rem(MeetingPageMetrics.transcriptRowTopPadding))
+        .padding(.trailing, rem(MeetingPageMetrics.transcriptRowTrailingPadding))
+        .padding(.vertical, rem(MeetingPageMetrics.transcriptRowVerticalPadding))
         .background {
-            if isActive {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .fill(TranscriberTheme.backgroundRaised)
-            } else if isCurrentMatch || isCited {
+            if isActive || isCurrentMatch || isCited {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
                     .fill(TranscriberTheme.surfaceSelected)
             }
-        }
-        .overlay {
-            if isActive {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                    .allowsHitTesting(false)
-            }
-        }
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(height: TranscriberTheme.hairline)
-                .allowsHitTesting(false)
         }
         .overlay(alignment: .topTrailing) { addToNotesButton }
         .contentShape(Rectangle())
@@ -170,7 +176,7 @@ struct TranscriberTranscriptTurn: View {
     }
 
     /// The box of a saved row's first line. Time, avatar, name and words share its centre line.
-    private var firstLineHeight: CGFloat { rem(MeetingPageMetrics.transcriptTimePillHeight) }
+    private var firstLineHeight: CGFloat { rem(MeetingPageMetrics.transcriptFirstLineHeight) }
 
     /// Centres the first line of a text in the first line box. Later lines hang below it. A blank
     /// reference in the same font gives the baseline, so no line height is measured.
@@ -199,13 +205,33 @@ struct TranscriberTranscriptTurn: View {
                         in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             .opacity(shows ? 1 : 0)
             // Centred on the first line: the row's top inset and half its box, less half the button.
-            .padding(.top, TranscriberTheme.spacing10)
+            .padding(.top, TranscriberTheme.spacing2)
             .padding(.trailing, TranscriberTheme.spacing6)
             .help(Self.addToNotesTitle)
             .accessibilityLabel(Self.addToNotesTitle)
         }
     }
 
+    /// The glyph that plays this turn, or pauses it while it sounds. The time beside it plays
+    /// too, so the column and the digits answer the same press.
+    private func playButton(_ action: @escaping () -> Void) -> some View {
+        let label = time.map { TranscriberTimeLinkLogic.accessibilityLabel(time: $0, verb: timeVerb) }
+            ?? (isActive ? "Pause recording" : "Play recording")
+        return Button(action: action) {
+            TranscriberIcon(isActive ? .pause : .play, size: TranscriberTheme.glyphSmall,
+                            weight: .line)
+                .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.transcriber(.quiet, disabledPlate: false))
+        .help(label)
+        .accessibilityLabel(label)
+    }
+
+    /// The plain time of a saved row. It carries the play press beside the play glyph and
+    /// draws as quiet text without a plate, so the digits scan down one column. A custom
+    /// time link from the caller still takes precedence over the plain time.
     @ViewBuilder
     private var timeGutter: some View {
         let trimmed = time?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -215,16 +241,34 @@ struct TranscriberTranscriptTurn: View {
             } else if trimmed.isEmpty {
                 Color.clear
             } else if let timeAction {
-                TranscriberTimeLink(time: trimmed, verb: timeVerb, isActive: isActive, action: timeAction)
+                Button(action: timeAction) {
+                    plainTime(trimmed)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.transcriber(.quiet, disabledPlate: false))
+                .help(TranscriberTimeLinkLogic.help(time: trimmed, verb: timeVerb))
+                .accessibilityLabel(TranscriberTimeLinkLogic.accessibilityLabel(time: trimmed, verb: timeVerb))
             } else {
-                TranscriberTimeLink(time: trimmed, verb: timeVerb, isActive: isActive, showsGlyph: false)
+                plainTime(trimmed)
+                    .accessibilityLabel(trimmed)
             }
         }
-        // A time without a button keeps the pill's side room, so its digits end under the others.
-        .padding(.trailing, timeAction == nil ? rem(MeetingPageMetrics.timeLinkPaddingX) : 0)
-        // Times end on one line, so their digits stand in columns whatever their length.
-        .frame(width: rem(layout == .compactGutter ? Self.compactTimeGutterWidth
-            : MeetingPageMetrics.transcriptTimeGutterWidth), alignment: .trailing)
+        // Times start on one line, so their digits stand in a column whatever their length.
+        .frame(width: rem(timeGutterWidth), alignment: .leading)
+    }
+
+    private func plainTime(_ trimmed: String) -> some View {
+        Text(trimmed)
+            .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptTimeSize, weight: .medium))
+            .monospacedDigit()
+            .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
+            .lineLimit(1)
+    }
+
+    private var timeGutterWidth: CGFloat {
+        if onPlay != nil { return MeetingPageMetrics.transcriptPlayTimeGutterWidth }
+        return layout == .compactGutter ? Self.compactTimeGutterWidth
+            : MeetingPageMetrics.transcriptTimeGutterWidth
     }
 
     private var speakerNameRow: some View {
@@ -235,6 +279,7 @@ struct TranscriberTranscriptTurn: View {
             onFirstLine(speakerFont) {
                 Text(speaker)
                     .font(speakerFont)
+                    .accessibilityLabel(speakerAccessibilityLabel ?? speaker)
                     .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                     // The name wraps whole, never cut mid-word: its first line stays in the
                     // first-line box with the avatar and the time, and any further line hangs
@@ -246,7 +291,7 @@ struct TranscriberTranscriptTurn: View {
     }
 
     private var speakerFont: Font {
-        TranscriberTheme.font(size: MeetingPageMetrics.transcriptSpeakerNameSize, weight: .semibold)
+        TranscriberTheme.font(size: MeetingPageMetrics.transcriptSpeakerNameSize, weight: .medium)
     }
 
     private var messageText: some View {

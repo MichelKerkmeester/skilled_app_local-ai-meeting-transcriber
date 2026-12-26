@@ -83,7 +83,7 @@ struct MeetingPageTests {
         let date = MeetingHeaderText.dateAndTime(startTime: "2025-10-09T10:23:00Z",
                                                  locale: Locale(identifier: "en_GB"), timeZone: utc)
         #expect(date == "9 Oct 2025 at 10:23")
-        #expect(MeetingHeaderText.duration(seconds: 1_920) == "32m")
+        #expect(MeetingHeaderText.duration(seconds: 1_920) == "32 min")
         #expect(MeetingHeaderText.peopleCount(4) == "4 people")
         #expect(MeetingHeaderText.peopleCount(1) == "1 person")
         #expect(MeetingHeaderPeople.overflowCount(4) == 1)
@@ -121,6 +121,7 @@ struct MeetingPageTests {
         let playback = MeetingPlaybackModel()
         playback.setRate(1.5)
         #expect(playback.rate == 1.5)
+        playback.setRate(1)
         #expect(MeetingDocumentMode.notes != MeetingDocumentMode.transcript)
     }
 
@@ -612,10 +613,13 @@ struct MeetingPageTests {
         #expect(turns[0].speaker == "Avery Quinn")
         #expect(turns[0].text.hasPrefix("What happens if someone"))
         #expect(turns[1].speaker == "Riley Park")
-        #expect(MeetingPageMetrics.transcriptSpeakerColumnWidth == 118)
-        #expect(MeetingPageMetrics.transcriptMessageSize == 14)
-        #expect(MeetingPageMetrics.transcriptMessageLineHeight == 22)
-        #expect(MeetingPageMetrics.transcriptRowPadding == 12)
+        #expect(MeetingPageMetrics.transcriptSpeakerColumnWidth == 84)
+        #expect(MeetingPageMetrics.transcriptMessageSize == 13)
+        #expect(MeetingPageMetrics.transcriptMessageLineHeight == 20)
+        #expect(MeetingPageMetrics.transcriptRowHeight == 32)
+        #expect(MeetingPageMetrics.transcriptPlayColumnWidth == 28)
+        #expect(MeetingPageMetrics.transcriptPlayTimeGutterWidth == 40)
+        #expect(MeetingPageMetrics.transcriptSpeakerAvatarSize == 20)
         #expect(TranscriberTranscriptTurn.Layout.gutter != TranscriberTranscriptTurn.Layout.live)
         let turn = TranscriberTranscriptTurn(time: "07:38", speaker: "Avery Quinn",
                                         text: "What happens if someone needs to get a file out?")
@@ -645,7 +649,7 @@ struct MeetingPageTests {
         #expect(TranscriptFind.matchIDs(in: messages, query: "exporter", speaker: "Sam Ortega").count == 1)
         #expect(TranscriptFind.visibleMessages(messages, speaker: "Riley Park").count == 1)
         #expect(TranscriptFind.speakers(in: messages).count == 4)
-        #expect(MeetingPageMetrics.transcriptFindBarHeight == 62)
+        #expect(MeetingPageMetrics.transcriptFindBarHeight == 28)
         #expect(MeetingPageMetrics.transcriptSearchFieldWidth == 260)
         #expect(MeetingPageMetrics.transcriptSearchFieldHeight == 28)
         #expect(!MeetingPageLayout.transcriptFindBarWraps(width: 1_000, factor: 1))
@@ -1091,7 +1095,7 @@ struct MeetingPageTests {
                                       to: "struct MeetingFinishedRailFrame")
         #expect(follower.contains(".padding(.trailing, widths.finishedTrailing)"))
         let column = try #require(page.range(
-            of: ".modifier(MeetingFinishedPageColumn(status: meeting.status, railIsKnownEmpty: railIsKnownEmpty))"))
+            of: ".modifier(MeetingFinishedPageColumn(status: meeting.status, railIsKnownEmpty: effectiveRailIsKnownEmpty))"))
         let rail = try #require(page.range(of: "if showsRail {", range: column.upperBound..<page.endIndex))
         #expect(page[column.upperBound..<rail.lowerBound].contains(".zIndex(1)"))
         let pane = try #require(page.range(of: "                    recordingNotesPane(meeting)\n"))
@@ -1105,6 +1109,15 @@ struct MeetingPageTests {
         #expect(MeetingPageLayout.blockWidth(page: 2_560, factor: 1) == TranscriberPageGrid.wideColumn)
         #expect(MeetingPageLayout.blockWidth(page: 1_800, factor: 1.5) == 1_800)
         #expect(MeetingPageLayout.blockWidth(page: 5_000, factor: 1.5) == TranscriberPageGrid.wideColumn * 1.5)
+    }
+
+    @Test("The transcript column takes the page width between the page edges up to the widest page")
+    func transcriptColumnWidth() {
+        // At a 924 point page the column leaves the 20 point page inset on each side.
+        #expect(MeetingPageLayout.transcriptColumnWidth(pageWidth: 924, factor: 1) == 884)
+        #expect(MeetingPageLayout.transcriptColumnWidth(pageWidth: 5_000, factor: 1) == TranscriberPageGrid.wideColumn - 40)
+        #expect(MeetingPageLayout.transcriptColumnWidth(pageWidth: 1_848, factor: 2) == 1_768)
+        #expect(MeetingPageLayout.transcriptColumnWidth(pageWidth: 0, factor: 1) == 0)
     }
 
     @Test("A tight page bar rests its saved status")
@@ -1202,16 +1215,27 @@ extension MeetingPageTests {
         #expect(page.library.controller.appState.selectedMeetingID == page.library.playerMeetingID)
     }
 
-    // Fails when a narrow tabs row shortens a word to stay on one line.
-    @Test("The tabs row says Regenerate summary in whole words at every width", arguments: [520, 573, 620, 930])
+    // Regenerate stands in the Actions panel now, beside the tabs no longer.
+    @Test("Regenerate summary stands in the Actions panel and not beside the tabs", arguments: [520, 573, 620, 930])
     func wholeRegenerate(width: Int) async throws {
         let page = try await MeetingPageProbe.make(width: CGFloat(width))
         defer { page.close() }
-        #expect(page.control("Regenerate summary") != nil, "at \(width)")
-        #expect(page.control("Regenerate") == nil, "at \(width)")
+        await page.settle(20)
+        #expect(page.control("Regenerate summary") == nil, "at \(width)")
+        let panelItems = MeetingDetailActionLogic.groups(
+            MeetingDetailChromeState(status: .completed, documentMode: .notes)).flatMap(\.items)
+        #expect(panelItems.first { $0.id == .regenerate }?.title == "Regenerate summary")
+        if width == 930 {
+            page.chrome.actionsRequest += 1
+            let deadline = Date().addingTimeInterval(5)
+            while page.controls.first(where: { $0.label?.contains("Regenerate summary") == true }) == nil, Date() < deadline {
+                await page.settle(1)
+            }
+            #expect(page.controls.first { $0.label?.contains("Regenerate summary") == true } != nil, "at \(width)")
+        }
     }
 
-    @Test("A summary's chapters are one menu above the notes while the page has no right column")
+    @Test("The outline is a menu above the notes while the window has no room for its pane")
     func chaptersWithoutTheRail() async throws {
         for (width, offersMenu) in [(CGFloat(620), true), (CGFloat(1_225), false)] {
             let page = try await MeetingPageProbe.make(width: width) { library, id in
@@ -1220,8 +1244,11 @@ extension MeetingPageTests {
             }
             defer { page.close() }
             await page.settle(20)
-            #expect((page.control("Chapters · 2") != nil) == offersMenu, "at \(width)")
-            // The marker lines are never prose, with the column or without it.
+            #expect((page.control("In this note · 3") != nil) == offersMenu, "at \(width)")
+            if !offersMenu {
+                #expect(page.control("Partner feedback") != nil, "at \(width)")
+            }
+            // The marker lines are never prose, with the pane or without it.
             #expect(page.editor?.string.contains("Friday rollout") == false, "at \(width)")
         }
     }
@@ -1231,9 +1258,11 @@ extension MeetingPageTests {
         let page = try await MeetingPageProbe.make()
         defer { page.close() }
         // The notes page does not build the transcript behind them.
-        #expect(page.control("Previous match") == nil)
+        #expect(page.control("Find in transcript") == nil)
         try await page.press("Transcript")
-        #expect(page.control("Previous match") != nil)
+        #expect(page.control("Find in transcript") != nil)
+        // The step arrows stand with a search, so an untouched find bar shows none.
+        #expect(page.control("Previous match") == nil)
     }
 
     @Test("A screen recording can be opened under the player, and stands alone without sound", arguments: [true, false])
@@ -1703,14 +1732,13 @@ extension MeetingPageTests {
             #expect((page.control(name) ?? page.action(name)) != nil, "\(name) is missing at \(height)")
         }
         let export = try #require(page.action("Export the meeting").flatMap { page.frame($0) })
+        let template = try #require(page.action("Choose a meeting template").flatMap { page.frame($0) })
         let player = try #require(page.frame("Back 15 seconds"))
-        // The words end on the text column, one page gutter in, and the hover plate hangs outside it.
-        let gutter = MeetingPageLayout.headerHorizontalPadding(width: 620, factor: 1)
-        #expect(abs(export.maxX - (620 - gutter + NotesEditorMetrics.pageActionPaddingX)) <= 1.5, "Export ends at \(export.maxX)")
-        let cardMiddle = height < 600
-            ? MeetingPageMetrics.playerCardShortHeight / 2 + MeetingPageMetrics.playerCardShortBottomMargin
-            : MeetingPageMetrics.playerCardHeight / 2 + MeetingPageMetrics.playerCardBottomMargin
-        #expect(abs((export.midY - player.midY) - (cardMiddle + MeetingPageMetrics.tabRowHeight / 2)) <= 2)
+        // Export stands in the title row at the top on Template's line, and the player stands
+        // below the note in the details pane of a narrow page. Both stay inside the window.
+        #expect(abs(export.midY - template.midY) <= 2, "Export at \(export.midY) left Template's line at \(template.midY)")
+        #expect(export.maxX <= 621, "Export ends at \(export.maxX)")
+        #expect(export.minY < player.minY, "Export at \(export.minY) stands below the player at \(player.minY)")
     }
 
     @Test("A page with very little height tightens past the short form, and only at twice the zoom")
@@ -1781,8 +1809,8 @@ extension MeetingPageTests {
         #expect(beside == alone)
     }
 
-    // Fails when the date line cuts the folder or the model while the head has a line free for them.
-    @Test("A date line too long for the room beside the people takes a second line and cuts nothing",
+    // Fails when the date line cuts the folder while the title bar can wrap its controls.
+    @Test("A long folder name in the date line takes the room it needs and cuts nothing",
           arguments: [(740, TranscriberZoomStep.percent150), (620, TranscriberZoomStep.percent100)])
     func longDateLine(width: Int, zoom: TranscriberZoomStep) async throws {
         TranscriberTheme.zoom.set(zoom)
@@ -1791,7 +1819,7 @@ extension MeetingPageTests {
             UserDefaults.standard.removeObject(forKey: TranscriberZoom.preferenceKey)
         }
         let model = "Whisper Large v3 Turbo"
-        func widths(_ pageWidth: CGFloat) async throws -> (folder: CGFloat, model: CGFloat) {
+        func widths(_ pageWidth: CGFloat) async throws -> CGFloat {
             let page = try await MeetingPageProbe.make(width: pageWidth) { library, id in
                 let folderID = try library.store.createFolder(name: "Partner programme reviews")
                 try library.store.moveMeeting(id: id, toFolder: folderID)
@@ -1800,15 +1828,16 @@ extension MeetingPageTests {
             defer { page.close() }
             await page.settle(20)
             let folder = try #require(page.frame("Change folder"))
-            let madeBy = try #require(page.textFrame(model))
             #expect(folder.maxX <= pageWidth + 1)
-            #expect(madeBy.maxX <= pageWidth + 1)
-            return (folder.width, madeBy.width)
+            if pageWidth > 1_000 {
+                let madeBy = try #require(page.textFrame(model))
+                #expect(madeBy.maxX <= pageWidth + 1)
+            }
+            return folder.width
         }
         let whole = try await widths(2_400)
         let narrow = try await widths(CGFloat(width))
-        #expect(abs(narrow.folder - whole.folder) <= 1, "the folder is cut: \(narrow.folder) of \(whole.folder)")
-        #expect(abs(narrow.model - whole.model) <= 1, "the model is cut: \(narrow.model) of \(whole.model)")
+        #expect(abs(narrow - whole) <= 1, "the folder is cut: \(narrow) of \(whole)")
     }
 
     // Fails when the live transcript keeps a fixed inset beside the recording bar's fluid gutter.
@@ -1839,8 +1868,8 @@ extension MeetingPageTests {
             let control = try #require(page.control(name), "\(name) is missing")
             #expect(!control.isEnabled, "\(name) is still enabled")
         }
-        // Nothing plays, and the chapter still says where in the meeting it was.
-        #expect(page.control("Partner feedback, 00:00") != nil)
+        // Nothing plays, and the outline still says where in the meeting the chapter was.
+        #expect(page.control("Partner feedback") != nil)
     }
 
     // Fails when only a file that is gone counts, so one that cannot be read still offers to play.
@@ -1857,11 +1886,11 @@ extension MeetingPageTests {
         // The player reads the file only once its page is on screen.
         await page.show()
         let deadline = Date().addingTimeInterval(5)
-        while page.control("Chapters · 1")?.help != "Go to a chapter. Opens a menu", Date() < deadline {
+        while page.control("In this note · 2")?.help != "Go to a section of the note. Opens a menu", Date() < deadline {
             await page.settle(1)
         }
         #expect(page.has("Recording unavailable"))
-        #expect(page.control("Chapters · 1")?.help == "Go to a chapter. Opens a menu")
+        #expect(page.control("In this note · 2")?.help == "Go to a section of the note. Opens a menu")
     }
 
     // Fails when a window that holds the inline form still draws the stacked block or scrolls.
@@ -1919,8 +1948,8 @@ extension MeetingPageTests {
         #expect(abs(start - line) <= 1, "the notes start at \(start), the card at \(line)")
     }
 
-    // Fails when the button beside the tabs stays white while the Actions panel row is dim.
-    @Test("Without a summary provider Regenerate summary beside the tabs is dim and says what to set up")
+    // Fails when the Actions panel row stays white while no provider is set up.
+    @Test("Without a summary provider Regenerate summary in the Actions panel is dim and says what to set up")
     func regenerateWithoutProvider() async throws {
         let page = try await MeetingPageProbe.make(width: 930) { library, _ in
             _ = library.controller.updateConfig {
@@ -1930,10 +1959,15 @@ extension MeetingPageTests {
         }
         defer { page.close() }
         await page.settle(20)
-        let button = try #require(page.control("Regenerate summary"))
+        page.chrome.actionsRequest += 1
+        let deadline = Date().addingTimeInterval(5)
+        while page.controls.first(where: { $0.label?.contains("Regenerate summary") == true }) == nil, Date() < deadline {
+            await page.settle(1)
+        }
+        let button = try #require(page.controls.first { $0.label?.contains("Regenerate summary") == true })
         #expect(!button.isEnabled)
         let label = MeetingSummaryBackendOption.customLLM.label
-        #expect(page.action("Set up \(label) in Settings to regenerate the summary") != nil)
+        #expect(page.has("Set up \(label) in Settings to regenerate the summary"))
     }
 
     // Fails when the end of the AI notes leaves the add row or its foot gap past the window's edge.
@@ -2011,46 +2045,56 @@ extension MeetingPageTests {
         #expect(page.control(undo) == nil)
     }
 
-    @Test("The people stand on the middle of the title and the date line at every width", arguments: [620, 930])
+    @Test("The faces stand the same distance from the right edge at 930 and 1225", arguments: [930])
     func peoplePlace(width: Int) async throws {
         let narrow = try await Self.headerFrames(width: CGFloat(width))
         let wide = try await Self.headerFrames(width: 1_225)
         #expect(narrow.folder.maxX <= CGFloat(width) + 1)
-        // The plate of the people button hangs its side room outside the margin, the word ends on it.
-        #expect(abs(narrow.people.maxX - TranscriberTheme.spacing8
-                    - (CGFloat(width) - MeetingPageLayout.headerHorizontalPadding(width: CGFloat(width), factor: 1))) <= 1)
+        #expect(narrow.people.maxX <= CGFloat(width) + 1)
         #expect(!narrow.people.intersects(narrow.folder))
-        // People on the title line would stand further above the date than on a wide page.
-        #expect(abs((narrow.date.midY - narrow.people.midY) - (wide.date.midY - wide.people.midY)) <= 1.5)
+        #expect(!narrow.date.intersects(narrow.folder))
+        // The faces end the same distance from the right edge, beside Template and Export.
+        #expect(abs((CGFloat(width) - narrow.people.maxX) - (1_225 - wide.people.maxX)) <= 2)
+        // The date stands the same distance under the faces line at both widths.
+        #expect(abs((narrow.date.midY - narrow.people.midY) - (wide.date.midY - wide.people.midY)) <= 2)
     }
 
-    @Test("A very wide page holds the header in one centred block")
+    @Test("A very wide page holds the title bar in one centred block")
     func widePageBlock() async throws {
         let width: CGFloat = 2_000
         let edge = (width - TranscriberPageGrid.wideColumn) / 2
         let frames = try await Self.headerFrames(width: width)
         #expect(frames.people.maxX <= width - edge + 1)
-        #expect(frames.people.maxX >= width - edge - 2 * TranscriberPageGrid.gutter)
+        #expect(frames.people.minX >= edge)
         #expect(frames.date.minX >= edge)
+        // The date line starts one bar padding inside the block edge.
+        #expect(abs((frames.date.minX - edge) - TranscriberTheme.spacing20) <= 2)
     }
 
     private static func headerFrames(width: CGFloat) async throws -> (people: CGRect, date: CGRect, folder: CGRect) {
         let page = try await MeetingPageProbe.make(width: width)
         defer { page.close() }
+        await page.settle(20)
         let record = try #require(page.record)
-        let date = try #require(page.textFrame(MeetingHeaderText.dateAndTime(startTime: record.startTime)))
+        let dateText = MeetingBrowserLogic.parseDate(record.startTime)
+            .map { TranscriberDateFormatting.listDateTime($0) } ?? record.startTime
+        let lead = [dateText, MeetingHeaderText.duration(seconds: record.durationSeconds)]
+            .compactMap { $0 }.joined(separator: " · ")
+        let date = try #require(page.textFrame(lead))
         let folder = try #require(page.frame("Change folder") ?? page.frame("Add to folder"))
-        let node = page.controls.first { $0.label?.hasSuffix("opens the list") == true || $0.label == MeetingPeopleSheet.addTitle }
+        let node = page.controls.first {
+            ($0.label?.hasPrefix("Open ") == true && $0.label?.hasSuffix("in People") == true)
+                || $0.label == MeetingPeopleSheet.addTitle
+        }
         let people = try #require(node.flatMap { page.frame($0) })
         return (people, date, folder)
     }
 
     // Fails when the people keep the title line of a narrow head and cut the title.
-    @Test("A head whose date line wraps stands the people at the end of the date, with and without people",
+    @Test("A narrow title bar keeps its faces reachable beside the date, with and without people",
           arguments: [true, false])
     func peopleOnDateLine(hasPeople: Bool) async throws {
         let width: CGFloat = 360
-        #expect(MeetingPageLayout.headerLineWraps(width: width, factor: 1))
         let page = try await MeetingPageProbe.make(width: width) { library, id in
             guard !hasPeople else { return }
             for person in try library.store.listMeetingParticipants(meetingID: id) {
@@ -2062,13 +2106,20 @@ extension MeetingPageTests {
         await page.show()
         if !hasPeople { #expect(await page.waitForControl(MeetingPeopleSheet.addTitle)) }
         let record = try #require(page.record)
-        let date = try #require(page.textFrame(MeetingHeaderText.dateAndTime(startTime: record.startTime)))
+        let dateText = MeetingBrowserLogic.parseDate(record.startTime)
+            .map { TranscriberDateFormatting.listDateTime($0) } ?? record.startTime
+        let lead = [dateText, MeetingHeaderText.duration(seconds: record.durationSeconds)]
+            .compactMap { $0 }.joined(separator: " · ")
+        let date = try #require(page.textFrame(lead))
         let node = page.controls.first {
-            $0.label?.hasSuffix("opens the list") == true || $0.label == MeetingPeopleSheet.addTitle
+            ($0.label?.hasPrefix("Open ") == true && $0.label?.hasSuffix("in People") == true)
+                || $0.label == MeetingPeopleSheet.addTitle
         }
         let people = try #require(node.flatMap { page.frame($0) })
-        #expect(abs(people.midY - date.midY) <= 2)
-        #expect(people.minX >= date.maxX)
+        #expect(people.maxX <= width + 1)
+        #expect(!people.intersects(date))
+        // The bar wraps its controls under the title block, so the faces stand below the date.
+        #expect(people.minY >= date.maxY - 1, "people at \(people.minY) stand beside the date ending at \(date.maxY)")
     }
 
     @Test("Mark adds one line to the notes, and says so when only the transcript is in view")

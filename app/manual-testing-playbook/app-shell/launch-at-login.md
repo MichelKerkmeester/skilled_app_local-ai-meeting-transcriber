@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Launch at login** switch in the **General** pane. Turning it on must register Skilled Transcriber as a macOS login item. Turning it off must remove it again.
+This scenario checks the **Launch at login** switch in the **General** pane under **When the app starts**. Turning it on must register Skilled Transcriber as a macOS login item. Turning it off must remove it again.
 
 ---
 

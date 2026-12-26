@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded and selected in Settings.
 - A fixture audio file of the fixture script exists in a folder you choose. Part A and part B are read by two different people, so the file holds two voices. A single reader gives no speaker labels and this scenario has nothing to name.
-- **Remember voices** is on in **Settings**, under **Meetings**, in **Transcription**. The **Speaker names** row on **People** links there. Note your value first.
+- **Remember voices** is on in **Settings**, under **Meetings**, in **During a meeting**. The **Speaker names** row on **People** links there. Note your value first.
 - No meeting is recording and no model download is running.
 
 - Feature ID: MUE-216

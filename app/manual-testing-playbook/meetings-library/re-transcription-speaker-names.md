@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - A meeting transcription model is downloaded in **Models**.
 - A fixture audio file of the fixture script exists in a folder you choose and plays with speech. Part A and part B are read by two different people, so the file holds two voices.
-- **Remember voices** is **On** in **Settings**, under **Meetings**, in **Transcription**. The **Speaker names** row on **People** links there. The default is **On**.
+- **Remember voices** is **On** in **Settings**, under **Meetings**, in **During a meeting**. The **Speaker names** row on **People** links there. The default is **On**.
 - No meeting is recording and no model download is running.
 - **People** lists neither fixture person with a voice sample. The steps forget the voice of `Doctor Bramble`.
 
@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Open **People** and check that `Captain Teasel` holds one voice sample with 10 s of speech or more and that `Doctor Bramble` holds none. The steps forget his voice on purpose.
-2. Check that **Remember voices** and **Name speakers automatically** are **On** in **Settings**, under **Meetings**, in **Transcription**.
+2. Check that **Remember voices** and **Name speakers automatically** are **On** in **Settings**, under **Meetings**, in **During a meeting**.
 3. If the transcript shows a suggestion reading `Speaker 1 may be Captain Teasel` instead of the name, the match only reached the suggestion floor. Accept it with **Use**, whose help text reads **Use this name**, and run the re-transcription again.
 
 ---

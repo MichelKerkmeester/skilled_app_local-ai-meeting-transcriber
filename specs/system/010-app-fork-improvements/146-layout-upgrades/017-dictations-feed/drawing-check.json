@@ -1,0 +1,17 @@
+{
+ "builder": "Muse Ember",
+ "rounds": [],
+ "views": {},
+ "operator": {
+  "answer": "",
+  "date": ""
+ },
+ "design_system": {
+  "changed": [
+   "app/design-system/README.md"
+  ]
+ },
+ "code_skill": {
+  "unchanged": "No shared part changed. DictationFeedRowView is page-local to the Dictations page. The wanted code skill text stands in the handover beside the report for the main session to join."
+ }
+}

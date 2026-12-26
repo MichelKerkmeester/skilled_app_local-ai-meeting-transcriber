@@ -222,7 +222,8 @@ enum AudioFileImportController {
             }
         }
 
-        diarizedTranscript = MeetingVocabulary.apply(to: diarizedTranscript, customWords: config.customWords).text
+        let vocabulary = MeetingVocabulary.applyRecording(to: diarizedTranscript, customWords: config.customWords)
+        diarizedTranscript = vocabulary.text
 
         try Task.checkCancellation()
 
@@ -250,6 +251,11 @@ enum AudioFileImportController {
         let now = Date()
         let startTime = now.addingTimeInterval(-duration)
         let formattedNotes: String
+        // With automatic summaries off, an import writes no summary and sends nothing. The
+        // title above was already asked for, because a new meeting still needs its name.
+        let maySummarize = MeetingSummaryPolicy.mayRequestSummary(
+            switchOn: config.writeMeetingSummaryAutomatically, kind: .fileImport, hasWrittenSummary: false)
+        if maySummarize {
         do {
             formattedNotes = try await MeetingSummaryClient.summarize(
                 transcript: summaryTranscript,
@@ -268,6 +274,9 @@ enum AudioFileImportController {
                 error: error,
                 manualNotes: ""
             )
+        }
+        } else {
+            formattedNotes = ""
         }
 
         try Task.checkCancellation()
@@ -296,6 +305,10 @@ enum AudioFileImportController {
         }
 
         await controller.recordTranscriptModel(meetingID: meetingID, model: MeetingFinalModel.id(for: context.backend))
+        // The whole file transcribed without a failed part, so the meeting starts out checked.
+        try? controller.dictationStore.setMeetingAudioGapState(id: meetingID, state: .clear)
+        DictionaryCorrectionWriter.record(vocabulary.corrections, source: .meeting, sourceID: meetingID,
+            transcript: diarizedTranscript, databaseURL: await controller.dictationStore.resolvedDatabaseURL)
 
         return ImportResult(
             meetingID: meetingID,

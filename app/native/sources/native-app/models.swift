@@ -1698,6 +1698,13 @@ enum TranscriptCleanupPrompts {
 }
 
 // MARK: - 18. DICTIONARY SUGGESTION
+/// Where a suggestion came from. A correction stands for a fix a person typed after a
+/// dictation, and a near match for a word a saved transcript holds near a dictionary word.
+enum DictionarySuggestionSource: String, Codable, Equatable, Sendable {
+    case correction
+    case nearMatch = "near_match"
+}
+
 struct DictionarySuggestion: Codable, Equatable, Identifiable, Sendable {
     let id: UUID
     var observed: String
@@ -1706,6 +1713,10 @@ struct DictionarySuggestion: Codable, Equatable, Identifiable, Sendable {
     var occurrenceCount: Int = 1
     var createdAt: String = DictionarySuggestion.timestamp()
     var lastSeenAt: String = DictionarySuggestion.timestamp()
+    var source: DictionarySuggestionSource?
+    /// The day the person put this suggestion aside until, as a calendar day. It holds no
+    /// sentence, so the config never carries meeting text for a waiting word.
+    var snoozedUntilDay: String?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -1715,6 +1726,8 @@ struct DictionarySuggestion: Codable, Equatable, Identifiable, Sendable {
         case occurrenceCount = "occurrence_count"
         case createdAt = "created_at"
         case lastSeenAt = "last_seen_at"
+        case source
+        case snoozedUntilDay = "snoozed_until_day"
     }
 
     init(
@@ -1724,7 +1737,9 @@ struct DictionarySuggestion: Codable, Equatable, Identifiable, Sendable {
         appContext: String = "",
         occurrenceCount: Int = 1,
         createdAt: String = DictionarySuggestion.timestamp(),
-        lastSeenAt: String = DictionarySuggestion.timestamp()
+        lastSeenAt: String = DictionarySuggestion.timestamp(),
+        source: DictionarySuggestionSource? = nil,
+        snoozedUntilDay: String? = nil
     ) {
         self.id = id
         self.observed = observed
@@ -1733,6 +1748,8 @@ struct DictionarySuggestion: Codable, Equatable, Identifiable, Sendable {
         self.occurrenceCount = max(occurrenceCount, 1)
         self.createdAt = createdAt
         self.lastSeenAt = lastSeenAt
+        self.source = source
+        self.snoozedUntilDay = snoozedUntilDay
     }
 
     init(from decoder: Decoder) throws {
@@ -1744,10 +1761,19 @@ struct DictionarySuggestion: Codable, Equatable, Identifiable, Sendable {
         occurrenceCount = max((try? c.decode(Int.self, forKey: .occurrenceCount)) ?? 1, 1)
         createdAt = (try? c.decode(String.self, forKey: .createdAt)) ?? DictionarySuggestion.timestamp()
         lastSeenAt = (try? c.decode(String.self, forKey: .lastSeenAt)) ?? DictionarySuggestion.timestamp()
+        source = (try? c.decode(String.self, forKey: .source)).flatMap(DictionarySuggestionSource.init(rawValue:))
+        snoozedUntilDay = try? c.decode(String.self, forKey: .snoozedUntilDay)
     }
 
     var key: String {
         Self.key(observed: observed, replacement: replacement)
+    }
+
+    /// Whether the queue shows this suggestion on one calendar day. A suggestion put aside
+    /// for the next day stands aside until that day.
+    func isVisible(onDay day: String) -> Bool {
+        guard let snoozedUntilDay, !snoozedUntilDay.isEmpty else { return true }
+        return day >= snoozedUntilDay
     }
 
     var customWord: CustomWord {
@@ -1784,6 +1810,41 @@ struct DictionarySuggestion: Codable, Equatable, Identifiable, Sendable {
             .split(whereSeparator: \.isWhitespace)
             .joined(separator: " ")
             .lowercased()
+    }
+}
+
+/// The calendar day the review queue counts and puts suggestions aside by.
+enum DictionaryReviewDay {
+    static func string(for date: Date) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    static func tomorrow(after date: Date) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return string(for: calendar.date(byAdding: .day, value: 1, to: date) ?? date)
+    }
+
+    /// The first moment of the day after a date, in the current calendar day reckoning.
+    static func startOfNextDay(after date: Date) -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        let start = calendar.startOfDay(for: date)
+        return calendar.date(byAdding: .day, value: 1, to: start) ?? date
+    }
+
+    /// Whether a shown day is over at a moment, so an open page can stand at the new day.
+    static func isNewDay(_ shownDay: String, at date: Date) -> Bool {
+        string(for: date) != shownDay
+    }
+
+    /// The count of answers given today in a config. A count kept for another day reads as
+    /// none, so the bar never carries yesterday into today.
+    static func reviewedToday(count: Int, day: String, today: String) -> Int {
+        day == today ? max(count, 0) : 0
     }
 }
 
@@ -1825,6 +1886,20 @@ enum IndicatorAnchor: String, Codable, CaseIterable {
         case .bottomCenter: return "Bottom center"
         case .bottomTrailing: return "Bottom right"
         case .custom: return "Custom"
+        }
+    }
+}
+
+// MARK: - NOTCH MEETING STYLE
+/// How a meeting is shown with the Notch place: one line under the notch, or two wings beside the camera.
+enum NotchMeetingStyle: String, Codable, CaseIterable {
+    case line
+    case wings
+
+    var label: String {
+        switch self {
+        case .line: return "Line"
+        case .wings: return "Wings"
         }
     }
 }
@@ -2133,7 +2208,44 @@ private enum LegacyAutoStopCodingKey: String, CodingKey {
     case zoomMeetingAutoStopEnabled = "zoom_meeting_auto_stop_enabled"
 }
 
-// MARK: - 28. APP CONFIG
+// MARK: - 28. DICTATION SOUND RETENTION
+/// How long the sound of a dictation is kept on this Mac, in days. Off keeps none.
+enum DictationSoundRetention: String, Codable, CaseIterable, Sendable {
+    case off
+    case oneDay = "1"
+    case sevenDays = "7"
+    case thirtyDays = "30"
+    case ninetyDays = "90"
+
+    static let `default`: DictationSoundRetention = .sevenDays
+
+    var label: String {
+        switch self {
+        case .off: return "Off"
+        case .oneDay: return "1 day"
+        case .sevenDays: return "7 days"
+        case .thirtyDays: return "30 days"
+        case .ninetyDays: return "90 days"
+        }
+    }
+
+    /// The kept time in days, or nil when nothing is kept.
+    var days: Int? {
+        switch self {
+        case .off: return nil
+        case .oneDay: return 1
+        case .sevenDays: return 7
+        case .thirtyDays: return 30
+        case .ninetyDays: return 90
+        }
+    }
+
+    static func resolved(_ raw: String?) -> DictationSoundRetention {
+        raw.flatMap(DictationSoundRetention.init(rawValue:)) ?? .default
+    }
+}
+
+// MARK: - 29. APP CONFIG
 struct AppConfig: Codable, Equatable {
     var dictationHotkey: HotkeyConfig = .default
     var enablePushToTalk: Bool = true
@@ -2165,6 +2277,9 @@ struct AppConfig: Codable, Equatable {
     var meetingTranscriptionBackend: String = BackendOption.whisper.backend
     var meetingTranscriptionModel: String = BackendOption.whisper.model
     var meetingSummaryBackend: String = MeetingSummaryBackendOption.chatGPT.backend
+    var dictationSoundRetention: String = DictationSoundRetention.default.rawValue
+    /// The hosted provider the person said yes to for Improve, empty until then.
+    var dictationImproveHostedProvider: String = ""
     var defaultMeetingTemplateID: String = MeetingTemplates.autoID
     var whisperModel: String = BackendOption.whisper.model
     var idleTimeout: Double = 120
@@ -2191,6 +2306,22 @@ struct AppConfig: Codable, Equatable {
     /// on the detection prompt. Empty keeps the prompt for every platform.
     var autoRecordDetectedMeetingPlatforms: [String] = []
     var meetingRecordingSavePolicy: MeetingRecordingSavePolicy = .never
+    // The stored clean up time. Off on every new and updated install, and a copied or edited
+    // value does nothing on its own because the confirmed time below must match it.
+    var meetingAudioCleanupRetention: MeetingAudioCleanupRetention = .off
+    // The time a person confirmed in the dialog. Only that dialog writes this value.
+    var meetingAudioCleanupConfirmedRetention: MeetingAudioCleanupRetention? = nil
+    var meetingAudioCleanupConfirmedIncludeUnmarked: Bool = false
+    // The files the dialog counted, bound to the first run after it. Nil means no run is pending.
+    var meetingAudioCleanupCountedPaths: [String]? = nil
+    // Removals written down before the files went, so a quit in between is recorded on the next run.
+    var meetingAudioCleanupPendingRemovals: [MeetingAudioCleanupPendingRemoval] = []
+    var meetingAudioCleanupLastRunAt: Date? = nil
+    var meetingAudioCleanupLastRunRemovedCount: Int = 0
+    var meetingAudioCleanupLastRunRemovedBytes: Int64 = 0
+    var meetingAudioCleanupLastRunFailedCount: Int = 0
+    // On until a person switches it off. With it off, a stop and an import write no summary.
+    var writeMeetingSummaryAutomatically: Bool = true
     var meetingRecordingFileFormat: String = MeetingRecordingFileFormat.wav.rawValue
     /// Runs a full pass over the saved recording when a meeting ends, so the
     /// transcript and notes are rebuilt without a second click from the user.
@@ -2232,6 +2363,7 @@ struct AppConfig: Codable, Equatable {
     var showHotkeyOnFloatingIndicator: Bool = false
     var indicatorHoverStyle: IndicatorHoverStyle = .classic
     var indicatorAnchor: IndicatorAnchor = .midTrailing
+    var notchMeetingStyle: NotchMeetingStyle = .line
     var savedFloatingIndicatorAnchor: IndicatorAnchor? = nil
     var dashboardWindowFrame: WindowFrame? = nil
     var indicatorOrigin: CGPointCodable? = nil
@@ -2298,6 +2430,9 @@ struct AppConfig: Codable, Equatable {
     var dictionarySuggestions: [DictionarySuggestion] = []
     var dismissedDictionarySuggestionKeys: [String] = []
     var enableDictionaryCorrectionPrompts: Bool = false
+    var enableNearMatchSuggestions: Bool = false
+    var dictionaryReviewReviewedCount: Int = 0
+    var dictionaryReviewReviewedDay: String = ""
     var enableAutomaticDiagnosticIssuePrompts: Bool = false
     var folderOrder: [Int64] = []
     var soundEnabled: Bool = true
@@ -2316,6 +2451,9 @@ struct AppConfig: Codable, Equatable {
     var calendarMeetingLinksOnly: Bool = true
     var showCalendarAccessRow: Bool = true
     var meetingsTodayFolded: Bool = false
+    /// The row count of the Today strip while it stands open, one or two. A stored value that
+    /// is not one or two reads as two, and folding keeps it for the next opening.
+    var meetingsTodayRows: Int = 2
     var enablePostProcessor: Bool = false
     var quilBackend: String = TranscriptCleanupBackendOption.gemma4LiteRT.backend
     var quilModel: String = Gemma4LiteRTModel.e2b.repoID
@@ -2382,6 +2520,8 @@ struct AppConfig: Codable, Equatable {
     var contributionLinkedInClicked: Bool = false
     /// The achievement unlock dates and whether the first silent backfill has run.
     var achievementLedger = AchievementLedger()
+    /// The scope used last in a chat, so a new chat starts with it. Nil before any was used.
+    var chatLastScope: MeetingChatScope? = nil
 
     enum CodingKeys: String, CodingKey {
         case dictationHotkey = "dictation_hotkey"
@@ -2415,6 +2555,8 @@ struct AppConfig: Codable, Equatable {
         case meetingTranscriptionBackend = "meeting_transcription_backend"
         case meetingTranscriptionModel = "meeting_transcription_model"
         case meetingSummaryBackend = "meeting_summary_backend"
+        case dictationSoundRetention = "dictation_sound_retention"
+        case dictationImproveHostedProvider = "dictation_improve_hosted_provider"
         case defaultMeetingTemplateID = "default_meeting_template_id"
         case whisperModel = "whisper_model"
         case idleTimeout = "idle_timeout"
@@ -2438,6 +2580,16 @@ struct AppConfig: Codable, Equatable {
         case callEndSplitThresholdSeconds = "call_end_split_threshold_seconds"
         case callEndSilenceThresholdSeconds = "call_end_silence_threshold_seconds"
         case meetingRecordingSavePolicy = "meeting_recording_save_policy"
+        case meetingAudioCleanupRetention = "meeting_audio_cleanup_retention"
+        case meetingAudioCleanupConfirmedRetention = "meeting_audio_cleanup_confirmed_retention"
+        case meetingAudioCleanupConfirmedIncludeUnmarked = "meeting_audio_cleanup_confirmed_include_unmarked"
+        case meetingAudioCleanupCountedPaths = "meeting_audio_cleanup_counted_paths"
+        case meetingAudioCleanupPendingRemovals = "meeting_audio_cleanup_pending_removals"
+        case meetingAudioCleanupLastRunAt = "meeting_audio_cleanup_last_run_at"
+        case meetingAudioCleanupLastRunRemovedCount = "meeting_audio_cleanup_last_run_removed_count"
+        case meetingAudioCleanupLastRunRemovedBytes = "meeting_audio_cleanup_last_run_removed_bytes"
+        case meetingAudioCleanupLastRunFailedCount = "meeting_audio_cleanup_last_run_failed_count"
+        case writeMeetingSummaryAutomatically = "write_meeting_summary_automatically"
         case meetingRecordingFileFormat = "meeting_recording_file_format"
         case autoRetranscribeAfterMeeting = "auto_retranscribe_after_meeting"
         case diarizeMicrophoneAudio = "diarize_microphone_audio"
@@ -2460,6 +2612,7 @@ struct AppConfig: Codable, Equatable {
         case showHotkeyOnFloatingIndicator = "show_hotkey_on_floating_indicator"
         case indicatorHoverStyle = "indicator_hover_style"
         case indicatorAnchor = "indicator_anchor"
+        case notchMeetingStyle = "notch_meeting_style"
         case savedFloatingIndicatorAnchor = "saved_floating_indicator_anchor"
         case dashboardWindowFrame = "dashboard_window_frame"
         case indicatorOrigin = "indicator_origin"
@@ -2478,6 +2631,7 @@ struct AppConfig: Codable, Equatable {
         case claudeCodeExecutablePath = "claude_code_executable_path"
         case meetingSummaryReasoningEffort = "meeting_summary_reasoning_effort"
         case chatDefault = "chat_default"
+        case chatLastScope = "chat_last_scope"
         case meetingSummaryMaxOutputTokens = "meeting_summary_max_output_tokens"
         case meetingSummaryRetryCount = "meeting_summary_retry_count"
         case ollamaURL = "ollama_url"
@@ -2506,6 +2660,9 @@ struct AppConfig: Codable, Equatable {
         case dictionarySuggestions = "dictionary_suggestions"
         case dismissedDictionarySuggestionKeys = "dismissed_dictionary_suggestion_keys"
         case enableDictionaryCorrectionPrompts = "enable_dictionary_correction_prompts"
+        case enableNearMatchSuggestions = "enable_near_match_suggestions"
+        case dictionaryReviewReviewedCount = "dictionary_review_reviewed_count"
+        case dictionaryReviewReviewedDay = "dictionary_review_reviewed_day"
         case enableAutomaticDiagnosticIssuePrompts = "enable_automatic_diagnostic_issue_prompts"
         case folderOrder = "folder_order"
         case soundEnabled = "sound_enabled"
@@ -2524,6 +2681,7 @@ struct AppConfig: Codable, Equatable {
         case calendarMeetingLinksOnly = "calendar_meeting_links_only"
         case showCalendarAccessRow = "show_calendar_access_row"
         case meetingsTodayFolded = "meetings_today_folded"
+        case meetingsTodayRows = "meetings_today_rows"
         case enablePostProcessor = "enable_post_processor"
         case quilBackend = "quil_backend"
         case quilModel = "quil_model"
@@ -2639,6 +2797,11 @@ struct AppConfig: Codable, Equatable {
         meetingSummaryBackend = MeetingSummaryBackendOption.resolved(
             (try? c.decode(String.self, forKey: .meetingSummaryBackend)) ?? defaults.meetingSummaryBackend
         ).backend
+        dictationSoundRetention = DictationSoundRetention.resolved(
+            (try? c.decode(String.self, forKey: .dictationSoundRetention)) ?? defaults.dictationSoundRetention
+        ).rawValue
+        dictationImproveHostedProvider = (try? c.decode(String.self, forKey: .dictationImproveHostedProvider))
+            ?? defaults.dictationImproveHostedProvider
         defaultMeetingTemplateID = (try? c.decode(String.self, forKey: .defaultMeetingTemplateID)) ?? defaults.defaultMeetingTemplateID
         whisperModel = (try? c.decode(String.self, forKey: .whisperModel)) ?? defaults.whisperModel
         idleTimeout = (try? c.decode(Double.self, forKey: .idleTimeout)) ?? defaults.idleTimeout
@@ -2688,6 +2851,22 @@ struct AppConfig: Codable, Equatable {
             (try? c.decode(Double.self, forKey: .callEndSilenceThresholdSeconds)) ?? defaults.callEndSilenceThresholdSeconds
         )
         meetingRecordingSavePolicy = (try? c.decode(MeetingRecordingSavePolicy.self, forKey: .meetingRecordingSavePolicy)) ?? defaults.meetingRecordingSavePolicy
+        meetingAudioCleanupRetention = (try? c.decode(MeetingAudioCleanupRetention.self, forKey: .meetingAudioCleanupRetention)) ?? defaults.meetingAudioCleanupRetention
+        meetingAudioCleanupConfirmedRetention = (try? c.decodeIfPresent(MeetingAudioCleanupRetention.self, forKey: .meetingAudioCleanupConfirmedRetention)) ?? defaults.meetingAudioCleanupConfirmedRetention
+        meetingAudioCleanupConfirmedIncludeUnmarked = (try? c.decode(Bool.self, forKey: .meetingAudioCleanupConfirmedIncludeUnmarked)) ?? defaults.meetingAudioCleanupConfirmedIncludeUnmarked
+        // A counted set that stands in the config but cannot be read bounds the first run
+        // to nothing, because a dropped bound would let that run delete uncounted files.
+        if c.contains(.meetingAudioCleanupCountedPaths) {
+            meetingAudioCleanupCountedPaths = (try? c.decodeIfPresent([String].self, forKey: .meetingAudioCleanupCountedPaths)) ?? []
+        } else {
+            meetingAudioCleanupCountedPaths = defaults.meetingAudioCleanupCountedPaths
+        }
+        meetingAudioCleanupPendingRemovals = (try? c.decode([MeetingAudioCleanupPendingRemoval].self, forKey: .meetingAudioCleanupPendingRemovals)) ?? defaults.meetingAudioCleanupPendingRemovals
+        meetingAudioCleanupLastRunAt = (try? c.decodeIfPresent(Date.self, forKey: .meetingAudioCleanupLastRunAt)) ?? defaults.meetingAudioCleanupLastRunAt
+        meetingAudioCleanupLastRunRemovedCount = (try? c.decode(Int.self, forKey: .meetingAudioCleanupLastRunRemovedCount)) ?? defaults.meetingAudioCleanupLastRunRemovedCount
+        meetingAudioCleanupLastRunRemovedBytes = (try? c.decode(Int64.self, forKey: .meetingAudioCleanupLastRunRemovedBytes)) ?? defaults.meetingAudioCleanupLastRunRemovedBytes
+        meetingAudioCleanupLastRunFailedCount = (try? c.decode(Int.self, forKey: .meetingAudioCleanupLastRunFailedCount)) ?? defaults.meetingAudioCleanupLastRunFailedCount
+        writeMeetingSummaryAutomatically = (try? c.decode(Bool.self, forKey: .writeMeetingSummaryAutomatically)) ?? defaults.writeMeetingSummaryAutomatically
         let decodedMeetingRecordingFileFormat = (try? c.decode(String.self, forKey: .meetingRecordingFileFormat))
             ?? defaults.meetingRecordingFileFormat
         meetingRecordingFileFormat = MeetingRecordingFileFormat(rawValue: decodedMeetingRecordingFileFormat)?.rawValue
@@ -2739,6 +2918,7 @@ struct AppConfig: Codable, Equatable {
             ?? defaults.indicatorHoverStyle
         indicatorAnchor = (try? c.decode(IndicatorAnchor.self, forKey: .indicatorAnchor))
             ?? ((try? c.decodeIfPresent(CGPointCodable.self, forKey: .indicatorOrigin)) != nil ? .custom : .midTrailing)
+        notchMeetingStyle = (try? c.decode(NotchMeetingStyle.self, forKey: .notchMeetingStyle)) ?? defaults.notchMeetingStyle
         savedFloatingIndicatorAnchor = try? c.decode(IndicatorAnchor.self, forKey: .savedFloatingIndicatorAnchor)
         dashboardWindowFrame = try? c.decode(WindowFrame.self, forKey: .dashboardWindowFrame)
         indicatorOrigin = try? c.decode(CGPointCodable.self, forKey: .indicatorOrigin)
@@ -2761,6 +2941,7 @@ struct AppConfig: Codable, Equatable {
         gemmaChatModel = (try? c.decode(String.self, forKey: .gemmaChatModel)) ?? defaults.gemmaChatModel
         claudeCodeModel = (try? c.decode(String.self, forKey: .claudeCodeModel)) ?? defaults.claudeCodeModel
         claudeCodeExecutablePath = (try? c.decode(String.self, forKey: .claudeCodeExecutablePath)) ?? defaults.claudeCodeExecutablePath
+        chatLastScope = try? c.decodeIfPresent(MeetingChatScope.self, forKey: .chatLastScope)
         chatDefault = (try? c.decodeIfPresent(MeetingChatSettings.self, forKey: .chatDefault)).flatMap { settings in
             guard let backend = settings.backend,
                   !MeetingSummaryBackendOption.all.contains(where: { $0.backend == backend }) else { return settings }
@@ -2818,6 +2999,9 @@ struct AppConfig: Codable, Equatable {
         dictionarySuggestions = (try? c.decode(DictationFormattingEntries<DictionarySuggestion>.self, forKey: .dictionarySuggestions).values) ?? defaults.dictionarySuggestions
         dismissedDictionarySuggestionKeys = (try? c.decode([String].self, forKey: .dismissedDictionarySuggestionKeys)) ?? defaults.dismissedDictionarySuggestionKeys
         enableDictionaryCorrectionPrompts = (try? c.decode(Bool.self, forKey: .enableDictionaryCorrectionPrompts)) ?? defaults.enableDictionaryCorrectionPrompts
+        enableNearMatchSuggestions = (try? c.decode(Bool.self, forKey: .enableNearMatchSuggestions)) ?? defaults.enableNearMatchSuggestions
+        dictionaryReviewReviewedCount = (try? c.decode(Int.self, forKey: .dictionaryReviewReviewedCount)) ?? defaults.dictionaryReviewReviewedCount
+        dictionaryReviewReviewedDay = (try? c.decode(String.self, forKey: .dictionaryReviewReviewedDay)) ?? defaults.dictionaryReviewReviewedDay
         enableAutomaticDiagnosticIssuePrompts = (try? c.decode(Bool.self, forKey: .enableAutomaticDiagnosticIssuePrompts)) ?? defaults.enableAutomaticDiagnosticIssuePrompts
         folderOrder = (try? c.decode([Int64].self, forKey: .folderOrder)) ?? defaults.folderOrder
         soundEnabled = (try? c.decode(Bool.self, forKey: .soundEnabled)) ?? defaults.soundEnabled
@@ -2841,6 +3025,8 @@ struct AppConfig: Codable, Equatable {
         calendarMeetingLinksOnly = (try? c.decode(Bool.self, forKey: .calendarMeetingLinksOnly)) ?? defaults.calendarMeetingLinksOnly
         showCalendarAccessRow = (try? c.decode(Bool.self, forKey: .showCalendarAccessRow)) ?? defaults.showCalendarAccessRow
         meetingsTodayFolded = (try? c.decode(Bool.self, forKey: .meetingsTodayFolded)) ?? defaults.meetingsTodayFolded
+        let storedTodayRows = (try? c.decode(Int.self, forKey: .meetingsTodayRows)) ?? defaults.meetingsTodayRows
+        meetingsTodayRows = [1, 2].contains(storedTodayRows) ? storedTodayRows : 2
         enablePostProcessor = (try? c.decode(Bool.self, forKey: .enablePostProcessor)) ?? defaults.enablePostProcessor
         quilBackend = TranscriptCleanupBackendOption
             .resolved((try? c.decode(String.self, forKey: .quilBackend)) ?? defaults.quilBackend)
@@ -2993,7 +3179,7 @@ struct AppConfig: Codable, Equatable {
     var callEndSilenceThresholdSeconds: Double = 600
 }
 
-// MARK: - 29. WINDOW FRAME
+// MARK: - 30. WINDOW FRAME
 struct WindowFrame: Codable, Equatable {
     let x: Double
     let y: Double
@@ -3001,7 +3187,7 @@ struct WindowFrame: Codable, Equatable {
     let height: Double
 }
 
-// MARK: - 30. CG POINT CODABLE
+// MARK: - 31. CG POINT CODABLE
 struct CGPointCodable: Codable, Equatable {
     let x: Double
     let y: Double
@@ -3036,7 +3222,7 @@ struct CGPointCodable: Codable, Equatable {
     }
 }
 
-// MARK: - 31. DICTATION STATE
+// MARK: - 32. DICTATION STATE
 enum DictationState: String {
     case idle
     case preparing
@@ -3044,7 +3230,7 @@ enum DictationState: String {
     case transcribing
 }
 
-// MARK: - 32. MODEL MAKER
+// MARK: - 33. MODEL MAKER
 /// The company that made a model: who trained its weights, or the base a fine-tune started from.
 /// Never the runtime that runs it and never who converted it. Every list of models reads it here,
 /// so one model names the same company everywhere.

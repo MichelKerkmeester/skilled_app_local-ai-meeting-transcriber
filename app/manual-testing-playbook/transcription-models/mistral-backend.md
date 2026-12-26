@@ -24,7 +24,7 @@ Preconditions:
 - The fixture audio file is saved as `lantern-orchard.m4a` on the Desktop, with part A and part B read by two different people.
 - **Parakeet Live** and one meeting transcription model are downloaded in **Models**, to act as the fallback.
 - Microphone access and system audio access are granted.
-- Note the values of the rows **Provider**, **Live transcript model**, **Final transcript** and **Save meeting recording** first.
+- Note the values of the rows **Provider**, **Live transcript model**, **Final transcript** and **Keep meeting audio** first.
 - Note the existing **Languages you speak** value before step 3.
 
 - Feature ID: MUE-267
@@ -73,7 +73,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no Mistral key with API usage is held.
-- Undo: set **Languages you speak** back to the exact value you noted before step 3 and set **Provider**, **Live transcript model**, **Final transcript** and **Save meeting recording** back to the values you noted. If you click **Remove** in the **Mistral** section to withdraw a key this run added, restore the noted language value afterwards because **Remove** does not restore the earlier language array. Delete the fixture meeting and the dictation.
+- Undo: set **Languages you speak** back to the exact value you noted before step 3 and set **Provider**, **Live transcript model**, **Final transcript** and **Keep meeting audio** back to the values you noted. If you click **Remove** in the **Mistral** section to withdraw a key this run added, restore the noted language value afterwards because **Remove** does not restore the earlier language array. Delete the fixture meeting and the dictation.
 
 ---
 

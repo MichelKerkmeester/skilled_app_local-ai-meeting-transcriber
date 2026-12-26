@@ -1,6 +1,6 @@
 ---
 title: "MUE-261 -- Agent terminal"
-description: "This scenario checks the agent terminal for MUE-261: the permanent notice on every face, a shell that starts only on an explicit click, and private mode ending a running shell and hiding the Terminal row."
+description: "This scenario checks the Terminal page for MUE-261: the recorded meeting list beside the shell, a drag that inserts a number without running it, the permanent notice on every face, a shell that starts only on an explicit click, and private mode ending a running shell and hiding the Terminal row."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the Terminal page of the chat window. The page must show a permanent notice that names the provider, transcriber-cli, the agent folder and what the agent probably and cannot do, on its start face, its running face and its disabled face. No shell may start before the operator clicks Start. While private mode is on, a running shell must end, the page must show its disabled message and the Terminal row must disappear from the sidebar. Switching private mode off must bring the row and the start face back.
+This scenario checks the Terminal page of the main window. The page must show the recorded meetings beside the shell, a permanent notice that names the provider, transcriber-cli, the agent folder and what the agent probably and cannot do, on its start face, its running face and its disabled face. No shell may start before the operator clicks Start. Dragging a meeting into a running shell must insert only its number, with no newline, so nothing runs until the operator presses Return. While private mode is on, a running shell must end, the page must show its disabled message and the Terminal row must disappear from the sidebar. Switching private mode off must bring the row and the start face back.
 
 ---
 
@@ -27,34 +27,42 @@ Preconditions:
 - Feature ID: MUE-261
 - Feature Name: Agent terminal
 - Scenario Title: Agent terminal
-- Scenario Objective: Confirm that the notice stays visible on every face, no shell starts before Start, and private mode ends a running shell, shows the disabled message and hides the Terminal row until private mode is switched off.
-- Exact Prompt: `I want a terminal in the chat window that tells me plainly what the agent can read, starts only when I ask, and stops when I turn private mode on.`
+- Scenario Objective: Confirm that the meeting list stands beside the shell, a drag inserts only a number and runs nothing, the notice stays visible on every face, no shell starts before Start, and private mode ends a running shell, shows the disabled message and hides the Terminal row until private mode is switched off.
+- Exact Prompt: `I want a terminal page that tells me plainly what the agent can read, starts only when I ask, lets me drag a meeting number into the shell without running it, and stops when I turn private mode on.`
 
 ### Exact Command Sequence
 
-1. In the sidebar, click **Terminal** in the chat window group, next to **Chat**.
-2. Read the page. Note the notice at the top and the Start button. Do not click Start yet.
-3. Click **Choose** next to **Agent folder** and pick the temporary folder. Then click **Prepare folder**.
-4. Read the page again and wait a few seconds. Confirm no shell has opened.
-5. Click **Start** and wait for the shell prompt.
-6. Read the notice again above the running shell.
-7. Open **Meetings**, choose **All activity**, and switch **Privacy** on in the gray line.
-8. Return to the chat window and read the page and the sidebar.
-9. Open **Meetings** again and switch **Privacy** off.
-10. Return to the chat window and read the page and the sidebar.
+1. In the sidebar, click **Terminal** in the App group, next to **Chat**. The Terminal page opens in the main window.
+2. Read the page. Note the recorded meetings at the left, the Shell and Agent tabs at the right and the notice above the shell. On the Shell tab, note the **Start shell** button. Do not click Start yet.
+3. Drag one meeting row into the shell area. Confirm nothing is inserted, because no shell is running.
+4. Click **Start shell** on the Shell tab and wait for the shell prompt. Read the notice again above the running shell.
+5. Drag the same meeting row into the shell. Read the inserted number at the prompt. Confirm nothing ran: no output follows the number.
+6. Press **Return** once yourself and confirm the shell answers with an error for that number alone, or with the meeting when the command was `meetings get`. Then clear the line.
+7. Hold Option and drag the row again. Confirm the quoted title stands at the prompt as typed words, still without a newline. Press Control-C to clear it.
+8. Click the **Agent** tab. Click **Choose** next to **Agent folder** and pick the temporary folder. Then click **Prepare folder**.
+9. Read the page again and wait a few seconds. Confirm no shell has opened on the Agent tab either.
+10. Switch back to the **Shell** tab and confirm the plain shell and its output are still there.
+11. Open **Meetings**, choose **All activity**, and switch **Privacy** on in the gray line.
+12. Return to the Terminal page and read the page and the sidebar.
+13. Open **Meetings** again and switch **Privacy** off.
+14. Return to the Terminal page and read the page and the sidebar.
 
 ### Expected Signals
 
-- Step 1: the Terminal page opens in the chat window.
-- Step 2: the notice sits at the top of the page and leads with **Agents send files and transcriber-cli output to their own model provider.** The second sentence names the summary model setting, inherited microphone, contacts, calendar and automation permissions and that the notice cannot restrict shell commands. The page centers on **Agent terminal** and **Run claude, opencode or pi from your agent folder.** The separate card row reads **Link your entire meeting library** with **This adds AGENTS.md and links the skill and all saved meetings. Agents in this folder can read every meeting.** and its own **Prepare folder** button. The **Start shell** button is shown with **Opens a shell in the agent folder. You choose which agent to run.** and no shell is running.
-- Step 3: the chosen folder path appears on the page and the folder is prepared by the separate **Prepare folder** action.
-- Step 4: the page still shows the start face with the **Start shell** button and no shell has opened. Preparing the folder alone never starts a shell.
-- Step 5: the shell opens in the terminal surface and answers input.
-- Step 6: the same notice is still visible above the running shell.
-- Step 7: the Privacy switch is lit.
-- Step 8: the running shell has ended, the page shows **Privacy mode is on** with **Terminal is unavailable. Turn Privacy mode off with the switch on Meetings.** and the **Show Privacy switch** button instead of the shell, no setup or Start control remains in the tab order, the notice is still visible, and the **Terminal** row has disappeared from the sidebar.
-- Step 9: the Privacy switch is no longer lit.
-- Step 10: the **Terminal** row is back in the sidebar and the page shows the start face again with the notice and the Start button.
+- Step 1: the Terminal page opens in the main window. Recorded meetings stand at the left under their month heading, the Shell tab is chosen at the right, and the Terminal row is selected in the sidebar.
+- Step 2: the notice stands above the shell and leads with **Agents send files and transcriber-cli output to their own model provider.** The second sentence names the summary model setting, inherited microphone, contacts, calendar and automation permissions and that the notice cannot restrict shell commands. The Shell start face reads **Shell** and **Opens a plain login shell in your home folder. No agent folder is needed.** with its **Start shell** button, and no shell is running.
+- Step 3: nothing is inserted, because the drop works only while a process runs in the shown tab.
+- Step 4: the plain shell opens in the home folder and answers input. The same notice is still visible above it.
+- Step 5: exactly the digits of the meeting number stand at the prompt, with no hash, no title and no newline after them. No command has run.
+- Step 6: only now does the shell act on the line, because the operator pressed Return.
+- Step 7: the title stands between single quotes as typed words, still without a newline, and Control-C clears it without running it.
+- Step 8: the Agent tab shows the folder setup. The chosen folder path appears on the page and the separate **Prepare folder** action prepares it. The card row still reads **Link your entire meeting library** with its consequence and its own button.
+- Step 9: the Agent tab still shows its start face with **Start shell** and **Opens a shell in the agent folder. You choose which agent to run.** Preparing the folder alone never starts a shell.
+- Step 10: the Shell tab shows the same plain shell with its earlier output, because switching tabs keeps each process.
+- Step 11: the Privacy switch is lit.
+- Step 12: every tab's shell has ended, the whole page shows **Privacy mode is on** with **Terminal is unavailable. Turn Privacy mode off with the switch on Meetings.** and the **Show Privacy switch** button instead of the list and the shells, no setup or Start control remains in the tab order, the notice is still visible, and the **Terminal** row has disappeared from the sidebar.
+- Step 13: the Privacy switch is no longer lit.
+- Step 14: the **Terminal** row is back in the sidebar and the page shows the list and the start faces again with the notice.
 
 ### Evidence
 
@@ -62,8 +70,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the notice is visible on the start face, the running face and the disabled face, no shell starts before Start is clicked, private mode ends a running shell and hides the Terminal row, and switching private mode off brings the row and the start face back.
-- FAIL when the notice is missing on any face, a shell starts before Start is clicked, private mode leaves the shell running or the Terminal row visible, or the row and the start face do not return after private mode is switched off.
+- PASS when the list stands beside the shell, a drag inserts only the number or the quoted title and runs nothing, the notice is visible on the start face, the running face and the disabled face, no shell starts before Start is clicked, each tab keeps its process, private mode ends every running shell and hides the Terminal row, and switching private mode off brings the row and the start faces back.
+- FAIL when a drag inserts a hash, a newline or more than the number or title, when the notice is missing on any face, a shell starts before Start is clicked, private mode leaves a shell running or the Terminal row visible, or the row and the start faces do not return after private mode is switched off.
 
 ### Failure Triage
 

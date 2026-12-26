@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/032-token-system",
+  "description": "Phase 32: token-system",
+  "keywords": [
+    "phase",
+    "token-system"
+  ],
+  "lastUpdated": "2026-12-26T21:30:00.000Z",
+  "specId": "032",
+  "folderSlug": "token-system",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/013-dictionary-words",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/013-dictionary-words",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "dictionary words page",
+      "dictionary categories",
+      "heard as corrections",
+      "dictionary words plan",
+      "dictionary words tasks",
+      "dictionary words acceptance criteria",
+      "dictionary words goal",
+      "dictionary words implementation summary"
+    ],
+    "key_topics": [
+      "dictionary",
+      "words",
+      "page",
+      "categories",
+      "heard",
+      "corrections",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/dictionary-view.swift",
+      "app/native/sources/native-app/dictionary-list-layout.swift",
+      "app/native/sources/native-app/dictionary-browser-views.swift",
+      "app/native/sources/native-app/dictionary-word-detail-view.swift",
+      "app/native/sources/transcriber-core/custom-word-matcher.swift",
+      "app/native/sources/transcriber-core/custom-word-dictionary.swift",
+      "app/native/sources/transcriber-core/dictionary-browser.swift",
+      "app/native/sources/transcriber-core/dictionary-correction-log.swift",
+      "app/native/sources/transcriber-core/dictation-store.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/transcription-runtime.swift",
+      "app/native/sources/native-app/audio-file-import-controller.swift",
+      "app/native/sources/native-app/meeting-session.swift",
+      "app/database-schema.md"
+    ],
+    "entities": [],
+    "causal_summary": "The Dictionary lists each heard form as its own row with a match strength, tags and a date",
+    "created_at": "2026-12-26T06:52:02Z",
+    "last_save_at": "2026-12-26T17:25:47.290Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:bc31ea1e67b9e1faf08d511af6f9b68eef3477d35576f3b3162853ba127fee83",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "35f43dd10ecc680a6c26e65de726b9a7754937e2070f2fade6d3542d85ae3d11",
+      "plan.md": "0818d9b864d1771886a4a2a54daf84e3bda028b7525596aad9e2df9dea92b357",
+      "tasks.md": "7e7408b0356c3c9e1221c0e1df8fc544f0688ddde06d748eada9aa732e82003e",
+      "implementation-summary.md": "f945c6b747cb31a41d535e9d1517e9a9c80bde27b7673b996c99c516435039d4"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

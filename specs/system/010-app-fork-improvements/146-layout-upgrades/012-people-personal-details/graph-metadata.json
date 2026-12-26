@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/012-people-personal-details",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/012-people-personal-details",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "people personal details",
+      "job title location age gender",
+      "person details tab",
+      "people personal details plan",
+      "people personal details tasks",
+      "people personal details acceptance criteria",
+      "people personal details goal",
+      "people personal details implementation summary"
+    ],
+    "key_topics": [
+      "people",
+      "personal",
+      "details",
+      "job",
+      "title",
+      "location",
+      "age",
+      "gender",
+      "person",
+      "tab",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/transcriber-core/person-details-store.swift",
+      "app/native/sources/transcriber-core/dictation-store.swift",
+      "app/native/sources/transcriber-core/speaker-identity-store.swift",
+      "app/native/sources/native-app/person-details-view.swift",
+      "app/native/sources/native-app/person-card-view.swift",
+      "app/native/sources/native-app/people-table.swift",
+      "app/native/sources/native-app/people-view-model.swift",
+      "app/native/sources/native-app/people-list-layout.swift",
+      "app/native/sources/native-app/people-view.swift",
+      "app/database-schema.md",
+      "app/feature-catalog/meetings-library/people-page.md",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "sk-code--skilled-transcriber/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "A person in the app is a name, email addresses, source identifiers and voice samples",
+    "created_at": "2026-12-26T06:52:01Z",
+    "last_save_at": "2026-12-26T17:17:13.063Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3f478d7d2694b533ebed14479a9d39efd058c976b0f22a65006033890f21d44c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "580d9dc419200083234c167af922dde9177403179e85a71819dd5d1c3ea7c5c0",
+      "plan.md": "ad0588ce5ac96c5e600230f40163f220ee017d890d6c39b9fca2c94417924c6a",
+      "tasks.md": "35a7f7974d9d80100ccf233ec324816368bc9f386077eb45484fb5f582492d78",
+      "implementation-summary.md": "5d777f2717fd5e9b58dde6a3f4cb2a8234fcf6d73d4736e1c2046c86808e0f0f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

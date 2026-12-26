@@ -32,7 +32,7 @@ struct WindowAppearanceTests {
         #expect(Array(restored.suffix(3)) == [.insights, .templates, .people])
         #expect(SidebarOrder.encode(Array(restored.dropLast(3)),
             sectionOrder: SidebarOrder.sectionOrder(from: legacy))
-            == "section:library,section:capture,section:app,meetingChat,dictations,meetings,dictionary")
+            == "section:library,section:capture,section:app,meetingChat,dictations,meetings,calendar,dictionary")
         #expect(restored.contains(.insights))
         let moved = SidebarOrder.inserting(.insights, relativeTo: .dictations, after: false, in: legacy)
         #expect(Array(SidebarOrder.tabs(from: moved).prefix(3)) == [.meetingChat, .insights, .dictations])

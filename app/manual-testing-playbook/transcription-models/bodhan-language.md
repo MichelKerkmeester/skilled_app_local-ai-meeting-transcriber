@@ -20,7 +20,7 @@ Needs: model-download
 
 Preconditions:
 - Skilled Transcriber is open.
-- **Provider** in **Settings** → **Dictations** → **Speech recognition** is **Local**.
+- **Provider** in **Settings** → **Dictation** → **Speech recognition** is **Local**.
 - The variant shown in the **Bodhan Core** card and the variant shown in the **Bodhan Flex** card are downloaded and no download is running.
 - The dictation model is not a Bodhan model, so the **Bodhan Core** card offers **Set active**.
 
@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no Bodhan model is downloaded.
-- Undo: first set **Bodhan language** in **Settings** → **Dictations** → **Speech recognition** back to the value you noted in step 3, while a Bodhan model is still the dictation model. Then on **Models** click **Set active** on the card you noted in step 1.
+- Undo: first set **Bodhan language** in **Settings** → **Dictation** → **Speech recognition** back to the value you noted in step 3, while a Bodhan model is still the dictation model. Then on **Models** click **Set active** on the card you noted in step 1.
 
 ---
 

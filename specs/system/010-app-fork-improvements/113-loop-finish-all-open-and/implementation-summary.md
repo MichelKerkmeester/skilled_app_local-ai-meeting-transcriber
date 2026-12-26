@@ -111,9 +111,7 @@ Explain what the user gains, not what files you touched.]
 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
-<!-- FILL: Name one real limit and the workaround. GOOD: `--keep` deletes the older archives for good. Copy `logs/archive/` aside first when a run may cut too deep. WEAK: No limitations. -->
-
-1. **[YOUR_VALUE_HERE: Limitation]** [YOUR_VALUE_HERE: Specific detail with workaround if one exists.]
+1. **A meeting recorded before the pauses were stored keeps its early times.** Finding 14 of the audio part of the second review is repaired for new recordings: the pauses are stored in `meeting_pauses` and a line shows the time on the clock. Nothing on disk says how long an older meeting was paused, so a line after its pause still reads early by that length. Playing the line opens the right place. The repair is not compiled and not run.
 <!-- /ANCHOR:limitations -->
 
 ---

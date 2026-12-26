@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/027-first-start-checklist",
+  "description": "Phase 27: first-start-checklist",
+  "keywords": [
+    "phase",
+    "first-start-checklist"
+  ],
+  "lastUpdated": "2026-12-26T06:52:14.990Z",
+  "specId": "027",
+  "folderSlug": "first-start-checklist",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The Meetings screen is a keyboard browser of meetings: an action bar heading the page, one header row with the path and the view switch, a row of page actions, a search row with Privacy and the date range, the Today band, and one row per meeting. The browser and its three views are described in [folder-browser.md](folder-browser.md). Its scope menu also turns it into the activity feed that replaced the Timeline page.
+The Meetings screen is a keyboard browser of meetings: an action bar heading the page, a page bar with search, chips, the count, Filter and the view switch, the Today band and the meetings in Desk or Cards. The browser is described in [folder-browser.md](folder-browser.md). Its scope menu also turns it into the activity feed that replaced the Timeline page.
 
 The user opens it from the "Meetings" item in the sidebar. The page has no title: the path header is the top of the page.
 
@@ -24,9 +24,9 @@ The user opens it from the "Meetings" item in the sidebar. The page has no title
 
 ## 2. HOW IT WORKS
 
-At every place of a page of 760 points or more the shared `TranscriberPageActions` row stands under the path, 36 points high, with New folder, Move, Copy notes, Export and Ask, and the transcription models of the next meeting at its end. New folder makes the folder inside the open one. Export opens the shared Export page of the action panel, with the shown document and the full meeting as PDF and Markdown each. Ask opens the chat window, as Command-J and the Actions panel do. The 38 point `TranscriberActionBar` header keeps the place, Open meeting and Actions. A narrower page has no action row: its bar keeps Move and Ask, and the models stand in the path row. The search field reads "Search meetings…" and narrows the rows to the meetings whose title holds the typed text, ignoring case and accents. The scope menu on its right reads "All meetings" or the folder being shown, with an up and down chevron, and lists every folder by its path, the record sources when the device filter applies, an "Activity" section with "All activity", "Dictations", "Cotypist" and "Quill", and "People", which opens the people directory with its "Meetings" and "People" switch. An activity turns the page into the activity feed, described in [meetings-activity.md](meetings-activity.md), and the chip then reads its name. "All meetings", a folder or a source turns it back. The Last meeting sort chip stands before it. iCloud sync is the action panel's "Sync with iCloud" command, or "Set up iCloud sync…" while sync is off. A failed sync shows "iCloud sync failed" with a Retry button in the action bar until it syncs again.
+The search field reads "Search meetings…" and narrows the meetings to those whose title holds the typed text, ignoring case and accents. The Filter menu holds the sort, the date range, the folder or source being shown and Privacy. The 38 point `TranscriberActionBar` header keeps the place, Move while a meeting is selected, Open meeting and Actions. New folder, Copy notes, Export and Ask are in the Actions panel, and Ask also answers Command-J. An activity turns the page into the activity feed, described in [meetings-activity.md](meetings-activity.md). iCloud sync is the action panel's "Sync with iCloud" command, or "Set up iCloud sync…" while sync is off. A failed sync shows "iCloud sync failed" with a Retry button in the action bar until it syncs again.
 
-The page has no line of figures. Those stand on the activity feed, on Dictations and on Insights. The right end of the search row holds the "Privacy" switch bound to `private_mode`, a small gray switch with a Slate track and an Ash knob, and the date menu with "All time", "Last 2 days", "Last week", "Last 2 weeks", "Last month" and "Last 3 months", which narrows the list as the action panel's "Date range" does and shows the chosen range's name in an accent capsule. `MeetingsSearchRowForm` decides what gives way as the row narrows: first the word Privacy, then the name of the sort, and under 480 points Privacy and the date menu take a line of their own over the search. The search field keeps at least 160 points, or 72 beside the total of a search in the short form. A person filter is a chip with the name and a cross that removes it. A long folder or person name is cut inside its chip. While privacy is on, a note under the search row reads "Only meetings and their recordings are saved on this Mac. Cotypist is paused."
+The page has no line of figures. Those stand on the activity feed, on Dictations and on Insights. A date range, a person, Privacy and another narrowing stand as chips in the page bar, each with a cross that removes it. A long folder or person name is cut inside its chip. While privacy is on, a note reads "Only meetings and their recordings are saved on this Mac. Cotypist is paused."
 
 At All meetings and at the Meetings root the Today band stands above the list across the full width, described in [today-overview.md](today-overview.md), and steps aside while a search or a person filter is set. A live, processing or failed meeting is a card there and also a row with its status tag.
 
@@ -34,7 +34,7 @@ The rows arrive in day groups from `FolderBrowserLogic.sections`, each under a s
 
 In a page of 667 points or more a detail pane on the right follows the selection: the title, status, date and length, the people, the folder and the template, then the notes, the agenda typed before the meeting or the transcript. The facts stay pinned at the top while the whole text scrolls under them, drawn by the meeting page's own renderer: headings, bold and italic, bullet and numbered lists, checkboxes and quotes, with nothing cut off. The people line shows two names and a count such as "+5", which opens the whole list, and a hover lists everyone; a bare address reads as the name in front of its at sign, so "jordan.vale@example.com" shows as "Jordan Vale". A calendar event shows its time, guests and link host. A narrower window hides the pane, and a click on a row then opens the meeting as before.
 
-A quiet copy button sits right of a meeting's title in the pane. Its tooltip reads "Copy summary (⇧⌘C)" when the notes have a summary section, else "Copy notes (⇧⌘C)". It puts the meeting's summary on the pasteboard as markdown: the text under the first heading that names a summary, such as "## Summary" or "## Meeting Summary", up to the next heading of the same or a higher level, without the heading itself. Notes with no such heading, or with an empty summary section or a "Summary failed" heading, copy whole, and so do an agenda or a transcript when the meeting has no notes. The button shows a check for a moment, and the action bar names what was copied for three seconds: "Copied the summary", or "Copied the notes", "Copied the agenda" or "Copied the transcript". The button is dimmed when the meeting has no text yet. The Command-K panel action does the same for the selected meeting with Shift-Command-C, under the same title, in a narrow window too, as the meeting page copies its notes with that key.
+A quiet copy button sits beside a meeting's title in the pane, or at the end of the faces line where the title takes the whole width. Its tooltip reads "Copy summary (⇧⌘C)" when the notes have a summary section, else "Copy notes (⇧⌘C)". It puts the meeting's summary on the pasteboard as markdown: the text under the first heading that names a summary, such as "## Summary" or "## Meeting Summary", up to the next heading of the same or a higher level, without the heading itself. Notes with no such heading, or with an empty summary section or a "Summary failed" heading, copy whole, and so do an agenda or a transcript when the meeting has no notes. The button shows a check for a moment, and the action bar names what was copied for three seconds: "Copied the summary", or "Copied the notes", "Copied the agenda" or "Copied the transcript". The button is dimmed when the meeting has no text yet. The Command-K panel action does the same for the selected meeting with Shift-Command-C, under the same title, in a narrow window too, as the meeting page copies its notes with that key.
 
 The keyboard, the action bar and the action panel are described in [meetings-list-keyboard.md](meetings-list-keyboard.md). Return or a double click runs the selected row's primary action, "Open meeting", which calls `showMeetingDocument` and replaces the list with the meeting page. Escape on the meeting page goes back to the list while no text input holds the keyboard.
 
@@ -42,9 +42,29 @@ An empty list says why, through `MeetingsEmptyCause`. A search without a match n
 
 ---
 
-A pristine library with no meetings, query or filter merges the results and preview into one pane: the 252 point folder column holds All meetings and Unfiled, each a two-line place row reading "No meetings", the Folders add action and each top-level folder, with the row and the path following the place the page stands on, All meetings at the start, beside one centered "No meetings yet" state with "Record a meeting or use an audio file.", a "Start meeting" with its Command-N key cap and an "Import audio" from the shared `TranscriberCreationActions` pair. The action bar states "0 meetings" once, Command-J, Command-K and the Actions panel work from the keyboard, no separate "Nothing selected" pane appears, unavailable history, sort and scope tools stay hidden and the saved view preference stays untouched until the first meeting exists. The compact rail and preview thresholds scale with the live zoom factor, so a zoomed window crosses them at the same unzoomed width. Both widths are one page, `browserPage`, with the panes of `MeetingsPaneWidths`.
+A pristine library with no meetings, query or filter merges the results and preview into one pane: the path names the place the page stands on, above one centered "No meetings yet" state with "Record a meeting or use an audio file.", a "Start meeting" with its Command-N key cap and an "Import audio" from the shared `TranscriberCreationActions` pair. Folder creation stays in the actions, and a folder for a first meeting is chosen in the sidebar or the path. The action bar states "0 meetings" once, Command-J, Command-K and the Actions panel work from the keyboard, no separate "Nothing selected" pane appears, unavailable history, sort and scope tools stay hidden and the saved view preference stays untouched until the first meeting exists. The compact rail and preview thresholds scale with the live zoom factor, so a zoomed window crosses them at the same unzoomed width. Both widths are one page, `browserPage`, with the panes of `MeetingsPaneWidths`.
 
 ---
+
+### Desk and Cards
+
+A place without a picked view opens in Desk. Under the Today band one `TranscriberPageBar` holds the search field, the meeting count, "Filter", the switch Desk and Cards and "Views". In a folder or Unfiled the path row stays at the top. At All meetings the action bar names the place. Under 700 points the count leaves the bar, and a narrow bar gives its controls a second line.
+
+"Filter" holds Sort by, Order, the date range, the scope with folders, activity, sources and People, and Privacy. A person, a date range and a record source stand as chips with a cross. While Privacy is on, a Privacy switch stands in the bar with its note under it.
+
+Desk groups the meetings as "Today", "Earlier this week", "Last week" and then months, newest first, each heading with count and recorded length. A row has the title over start and length, the state marks and "N open" for open action items. The chosen row wears a plain plate, and its meeting is read in the area beside the list: title, date, time, length and folder, faces, the copy button, the summary, the decisions, the action items with "N open", then any other section of the notes. Notes without a summary, decisions or action items, an agenda, a transcript and a calendar event draw as the preview does.
+
+A click on a checkbox flips that line of the notes and saves it only while the stored text is the one that was read. A refused save keeps the stored text and says so.
+
+Cards groups by "This week", "Last week" and months in a grid of cards, three at 1120 points and never more than five. A card has start and length, title, two lines of summary and a foot with faces and "N open", or "All done" when every task is ticked.
+
+Both views start the same drag onto a folder, and a right click or Command-K opens the meeting menu. "Copy notes" is a row of the menu when the notes have a summary, and "Transcription models" is a row of the Actions panel. The action bar holds Open meeting, Move and Actions. Under 760 points the reading area folds away, a click opens the meeting and the grid takes one or two cards. The four arrows walk the grid.
+
+---
+
+### All folders
+
+The entry All folders stands in the bar of Desk and Cards and in Actions. It opens the Folders page described in [folder-browser.md](folder-browser.md).
 
 ## 3. SOURCE FILES
 
@@ -52,20 +72,26 @@ A pristine library with no meetings, query or filter merges the results and prev
 
 | File | Layer | Role |
 |---|---|---|
+| `native/sources/native-app/meetings-reading-layout.swift` | Shared | date groups, note parts, open counts and grid moves |
+| `native/sources/native-app/meetings-desk-view.swift` | View | the Desk list and its rows |
+| `native/sources/native-app/meetings-cards-view.swift` | View | the Cards grid |
+| `native/sources/native-app/meetings-reading-view.swift` | View | the reading area and the copy button |
+| `native/sources/native-app/meetings-page-controls.swift` | View | the page bar, the chips and the view switch |
+| `native/tests/transcriber-tests/meetings-reading-layout-tests.swift` | Automated test | groups, note parts, card foot, grid moves and the guarded tick |
 | `native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 16: DesignReviewExperimentalTests covers the pristine Meetings pane and the compact rail decisions |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 3521: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 3025: MeetingsEmptyLibraryLogic and MeetingsCompactRailLogic decide the pristine library and compact rail |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 367: MeetingsView builds the path header, the page actions, the search row, the rows, the detail pane and the action bar |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 560: searchRow draws the search field, the chips, the Privacy switch, the date menu and the privacy note |
+| `native/sources/native-app/meetings-page-controls.swift` | View | line 55: MeetingsReadingBar draws the search field, the chips, the count, Filter and the view switch |
 | `native/sources/native-app/design-system/molecules/stats-line.swift` | Shared | line 85: TranscriberPrivacyControl binds the Privacy switch to `private_mode` |
-| `native/sources/native-app/activity-list-components.swift` | Shared | line 498: StatlineDateMenu draws the date menu at the end of the search row |
-| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 59: MeetingsListLogic orders the selection and builds each row's accessories |
-| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 827: MeetingsDetailPane draws the pane that follows the selection |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 725: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 1052: copySummary puts the text on the pasteboard and names it in the action bar |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 3500: TranscriberListSectionHeader draws one section header per date group |
-| `native/sources/native-app/meetings-view.swift` | Handler | line 2573: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2763: sections groups the rows by day, or by week and month inside a folder |
-| `native/sources/native-app/design-system/molecules/list-row.swift` | Shared | line 367: TranscriberListRow draws the one-line row with its accessories and selection plate |
+| `native/sources/native-app/activity-list-components.swift` | Shared | line 536: StatlineDateMenu draws the date menu at the end of the search row |
+| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 64: MeetingsListLogic orders the selection and builds each row's accessories |
+| `native/sources/native-app/meetings-list-layout.swift` | Handler | line 842: MeetingsDetailPane draws the pane that follows the selection |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 740: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 891: copySummary puts the text on the pasteboard and names it in the action bar |
+| `native/sources/native-app/meetings-desk-view.swift` | View | line 129: TranscriberListSectionHeader draws one section header per date group |
+| `native/sources/native-app/meetings-view.swift` | Handler | line 1901: folderActionSections lists the view, sort and Use as defaults in the action panel |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2395: sections groups the rows by day, or by week and month inside a folder |
+| `native/sources/native-app/design-system/molecules/list-row.swift` | Shared | line 365: TranscriberListRow draws the one-line row with its accessories and selection plate |
 | `native/sources/native-app/controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |
 
 ### Validation And Tests

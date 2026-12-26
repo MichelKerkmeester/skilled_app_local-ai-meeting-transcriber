@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/019-insights-fluid-layout",
+  "description": "Phase 19: insights-fluid-layout",
+  "keywords": [
+    "phase",
+    "insights-fluid-layout"
+  ],
+  "lastUpdated": "2026-12-26T06:52:07.559Z",
+  "specId": "019",
+  "folderSlug": "insights-fluid-layout",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

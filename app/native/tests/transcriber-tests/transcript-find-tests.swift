@@ -84,6 +84,22 @@ struct TranscriptFindTests {
         #expect(TranscriptFind.speakers(in: found) == ["Speaker 2", "Speaker 1"])
     }
 
+    @Test("a row carries the first name unless two speakers share it")
+    func rowNames() {
+        let shared = TranscriptFind.sharedFirstNames(in: ["Avery Quinn", "Jordan Vale", "Sam Ortega"])
+        #expect(shared.isEmpty)
+        #expect(TranscriptFind.rowName(displayName: "Avery Quinn", sharedFirstNames: shared) == "Avery")
+        #expect(TranscriptFind.rowName(displayName: "Jordan Vale", sharedFirstNames: shared) == "Jordan")
+        let alike = TranscriptFind.sharedFirstNames(in: ["Sam Ortega", "Sam Reyes", "Avery Quinn"])
+        #expect(alike == ["sam"])
+        #expect(TranscriptFind.rowName(displayName: "Sam Ortega", sharedFirstNames: alike) == "Sam Ortega")
+        #expect(TranscriptFind.rowName(displayName: "Sam Reyes", sharedFirstNames: alike) == "Sam Reyes")
+        #expect(TranscriptFind.rowName(displayName: "Avery Quinn", sharedFirstNames: alike) == "Avery")
+        #expect(TranscriptFind.rowName(displayName: "Unknown speaker", sharedFirstNames: alike) == "Unknown")
+        let numbered = TranscriptFind.sharedFirstNames(in: ["Speaker 1", "Speaker 2"])
+        #expect(TranscriptFind.rowName(displayName: "Speaker 1", sharedFirstNames: numbered) == "Speaker 1")
+    }
+
     @Test("stepping wraps at both ends and starts from either edge")
     func stepping() {
         #expect(TranscriptFind.step(from: nil, count: 0, forward: true) == nil)

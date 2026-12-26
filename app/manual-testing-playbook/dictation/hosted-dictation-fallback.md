@@ -20,7 +20,7 @@ Needs: recording, network-backend, api-key, model-download, permission
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- The **Provider** row in the **Dictations** pane of **Settings** is set to **OpenAI** with a saved API key and a transcription model chosen.
+- The **Provider** row in the **Dictation** pane of **Settings** is set to **OpenAI** with a saved API key and a transcription model chosen.
 - A local model listed in the **Fallback model** menu is downloaded and selected there.
 - Microphone and Accessibility are granted to Skilled Transcriber in System Settings.
 - The **Privacy** switch on the **Meetings** page is off.
@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings** in the sidebar and choose the **Dictations** pane.
+1. Open **Settings** in the sidebar and choose the **Dictation** pane.
 2. Read the **Speech recognition** section and look at the model row under **Provider**.
 3. Switch Wi-Fi off from the menu bar of macOS.
 4. Open TextEdit, click in the document, start a dictation with your dictation shortcut, read aloud the fixture line about the Kestrelite frames, then stop it.

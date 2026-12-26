@@ -152,10 +152,11 @@ extension View {
     /// a Graphite hairline under it. In the dashboard the line asks to sit at the window's top
     /// edge, under the see-through titlebar, and its empty parts move the window; a sheet passes
     /// false for both.
-    func transcriberListSearchBar(dragsWindow: Bool = true) -> some View {
+    func transcriberListSearchBar(dragsWindow: Bool = true,
+                                  height: CGFloat = TranscriberListComponentsMetrics.searchBarHeight) -> some View {
         self
             .padding(.horizontal, TranscriberTheme.spacing16)
-            .frame(height: rem(TranscriberListComponentsMetrics.searchBarHeight))
+            .frame(height: rem(height))
             .frame(maxWidth: .infinity)
             .transcriberWindowDragArea(dragsWindow)
             .overlay(alignment: .bottom) {
@@ -291,7 +292,7 @@ struct WindowDragStrip: NSViewRepresentable {
 
 // MARK: - TRANSCRIBER LIST COMPONENTS METRICS
 /// Local lengths of the list screen's search line and reorderable rows.
-private enum TranscriberListComponentsMetrics {
+enum TranscriberListComponentsMetrics {
     /// The search line at the top of a list screen. It is a bar that reaches under the titlebar,
     /// not a row of the list, so it stands off the row heights.
     static let searchBarHeight: CGFloat = 48

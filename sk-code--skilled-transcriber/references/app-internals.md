@@ -45,6 +45,14 @@ Distilled from `app/AGENTS.md` before the app contract became a pointer, plus `s
 - Never commit database files, private transcripts or query results containing user content.
 - Use SQLite's backup API for live snapshots rather than copying a database and its WAL separately.
 - Do not repair user data through ad hoc SQL writes. Store APIs maintain tombstones, sync bookkeeping, source invalidation, derived indexes and media cleanup.
+- Kept dictation sound lives in `DictationAudioStore`: one WAV per dictation, named by its id, in a folder only the user can read and that backups leave out. It never syncs, exports or reaches a model, a hook or the CLI. Its path is never logged with text.
+- A clean up of kept sound takes the living ids as an optional, and nil deletes nothing. `DictationStore.liveDictationIDs` throws on a read that stops short, so a failed read never deletes a file. A staged file stays registered until its row is saved.
+- The sound is kept after the text is delivered and off the main actor. A take that started in private mode keeps none.
+- A setting that deletes files when it is lowered carries `deletionConfirmation`, so voice and the form ask the same question.
+- Typed person details live in `person-details-store.swift`, keyed by person. Only the Details form and the Card note write them. A details save writes the email only when the form changed it, through `writeManualEmail` in its own transaction.
+- `migratePersonDetails` copies the database before it makes its tables, when people already stand in it. A failed copy leaves no tables and no mark, so the next launch tries again. Every read asks `personDetailsTablesExist` first.
+- A merge fills only empty details of the kept person and journals each one. Undo restores a value only while the filled text still stands. A person with typed details counts as used.
+- A test puts a marker in every person detail and walks the prompt, chat history, export, CLI, search index and sync paths. Add a new outgoing path to it.
 - Chat history, memory and retrieval indexes are local-only. A new field does not implicitly belong in CloudKit, telemetry, exports or CLI output.
 
 ---

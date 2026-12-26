@@ -108,17 +108,17 @@ enum MeetingModelShots {
                 $0.showToday()
                 $0.seedTodayEvents()
             }.opening(opening("meetings.models.start")),
-            page("01s-meetings-models-next-event", "The next calendar event on the folded Today line with its own model choice, and the menu that changes it for that event alone") { fixture in
+            page("01s-meetings-models-next-event", "The next calendar event in the folded header with its own model choice, and the menu that changes it for that event alone") { fixture in
                 fixture.seedModelLibrary()
                 connect(fixture)
                 fixture.showToday()
                 fixture.seedTodayEvents()
-                // The event's model menu lives on the Up next line, which only the folded band draws.
+                // The event's model menu is the glyph menu in the folded header.
                 fixture.controller.updateConfig { $0.meetingsTodayFolded = true }
                 if let event = fixture.appState.visibleUpcomingCalendarEvents.first {
                     fixture.controller.storeMeetingModelChoice(.init(finalID: MeetingFinalModel.mistralID), for: .event(event))
                 }
-            }.opening(opening("folder-today-models")),
+            }.opening(opening("today-folded-models")),
             page("04r-meeting-model-made-by", "A finished meeting whose header names the model that made its transcript, with a failed pass that offers Retry") { fixture in
                 let id = fixture.transcriptMeetingID
                 fixture.controller.recordTranscriptModel(meetingID: id, model: MeetingFinalModel.id(for: .parakeetUnified))

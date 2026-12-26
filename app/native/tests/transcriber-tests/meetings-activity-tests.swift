@@ -156,7 +156,7 @@ struct TimelineRedirectTests {
     func noTimelineRow() throws {
         #expect(!SidebarOrder.defaults.map(\.sidebarLabel).contains("Timeline"))
         let commandThree = TranscriberShortcut("3", .command)
-        let thirdRow = SidebarOrder.displayOrder(from: "")[2]
+        let thirdRow = SidebarShortcuts.destinations(in: "")[2].tab
         #expect(SidebarShortcuts.destinations(in: "").filter { $0.shortcut == commandThree }.map(\.tab) == [thirdRow])
         let delegate = AppDelegate()
         delegate.sidebarOrderDefaults = try #require(UserDefaults(suiteName: "timeline-row-\(UUID())"))

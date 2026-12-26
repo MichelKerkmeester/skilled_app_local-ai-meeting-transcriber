@@ -70,9 +70,9 @@ struct OnboardingProgressTests {
         #expect(progress.onboardingUseCaseRawValue == OnboardingUseCase.dictation.rawValue)
     }
 
-    @Test("current schema is five and old schema steps migrate to the six-view flow")
+    @Test("current schema is six and old schema steps migrate to the six-view flow")
     func schemaMigration() throws {
-        #expect(OnboardingProgress.currentSchemaVersion == 5)
+        #expect(OnboardingProgress.currentSchemaVersion == 6)
         #expect(OnboardingProgress.migratedStep(from: 0) == 0)
         #expect(OnboardingProgress.migratedStep(from: 1) == 1)
         #expect(OnboardingProgress.migratedStep(from: 2) == 2)
@@ -103,6 +103,45 @@ struct OnboardingProgressTests {
         #expect(progress.modelDownloadProgress == 0.62)
         #expect(progress.modelDownloadStatus == "350 of 565 MB")
         #expect(progress.meetingStartChoice == .askMe)
+    }
+
+    @Test("a version five walk resumes with its passed steps done on the checklist")
+    func schemaFiveMigratesPassedSteps() throws {
+        let json = """
+        {
+          "schemaVersion": 5,
+          "currentStep": 5,
+          "userName": "Test User",
+          "selectedBackendKey": "fluidaudio",
+          "selectedModelKey": "FluidInference/parakeet-tdt-0.6b-v3-coreml",
+          "hotkeyKeyCode": 61,
+          "hotkeyLabel": "Right Option",
+          "onboardingUseCaseRawValue": "dictation_and_meetings"
+        }
+        """
+        let progress = try JSONDecoder().decode(OnboardingProgress.self, from: Data(json.utf8))
+        #expect(progress.currentStep == OnboardingFlow.dictationTestStep)
+        #expect(progress.doneSteps == [.speechModel, .microphone, .soundOfCall, .dictationKey, .writeInApps])
+        #expect(progress.skippedSteps.isEmpty)
+        #expect(progress.userName == "Test User")
+        #expect(progress.hotkey == HotkeyConfig(keyCode: 61, label: "Right Option"))
+    }
+
+    @Test("done and skipped checklist steps round-trip in version six")
+    func checklistStepsRoundTrip() throws {
+        let progress = OnboardingProgress(
+            currentStep: OnboardingFlow.dictationTestStep,
+            userName: "Test User",
+            selectedBackendKey: BackendOption.parakeetUnified.backend,
+            selectedModelKey: BackendOption.parakeetUnified.model,
+            hotkey: .default,
+            doneSteps: [.speechModel, .microphone],
+            skippedSteps: [.calendar]
+        )
+        let decoded = try JSONDecoder().decode(OnboardingProgress.self, from: JSONEncoder().encode(progress))
+        #expect(decoded.schemaVersion == 6)
+        #expect(decoded.doneSteps == [.speechModel, .microphone])
+        #expect(decoded.skippedSteps == [.calendar])
     }
 
     @Test("meeting start choice defaults to Ask me and round-trips Manual")

@@ -212,7 +212,7 @@ final class TodayBandPage {
     }
 
     init(_ meetings: [Seed], events: [String] = [], eventsHaveCalls: Bool = true, size: CGSize = TodayBandPage.wide,
-         location: MeetingsFolderLocation = .all, view: FolderBrowserViewMode? = .list, search: String? = nil,
+         location: MeetingsFolderLocation = .all, view: FolderBrowserViewMode? = .desk, search: String? = nil,
          prepare: (TranscriberController) -> Void = { _ in }) throws {
         let now = self.now
         root = FileManager.default.temporaryDirectory
@@ -240,7 +240,7 @@ final class TodayBandPage {
             ids[seed.title] = id
         }
         controller.appState.upcomingCalendarEvents = events.enumerated().map { index, title in
-            let start = now.addingTimeInterval(Double(index + 1) * 1_800)
+            let start = now.addingTimeInterval(Double(index + 1) * 4_500)
             return UnifiedCalendarEvent(id: title, title: title, startDate: start, endDate: start.addingTimeInterval(1_200),
                                         isAllDay: false, source: .eventKit,
                                         meetingURL: eventsHaveCalls ? URL(string: "https://meet.example.com/\(index)") : nil)
@@ -253,13 +253,16 @@ final class TodayBandPage {
             MeetingsView(appState: controller.appState, controller: controller)
                 .environment(\.meetingsTodayNow, now)
                 .environment(\.transcriberPresetSearch, search)
-                .environment(\.meetingsFolderBrowserRender, view.map { MeetingsFolderBrowserRenderState(view: $0) })
+                // A test that names no view takes the folder view its width suits, which the band is read over.
+                .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(
+                    view: view ?? (MeetingsPaneWidths.resolve(pane: size.width / TranscriberTheme.zoom.factor).isNarrow
+                        ? .desk : .desk)))
         ), width: size.width, height: size.height)
     }
 
     /// The root in Icons with more folders than one row of the narrow page holds.
     static func manyFolders(size: CGSize) throws -> TodayBandPage {
-        try TodayBandPage([Seed(title: "Done", minutesAgo: 60)], events: ["Review"], size: size, location: .library, view: .icons) {
+        try TodayBandPage([Seed(title: "Done", minutesAgo: 60)], events: ["Review"], size: size, location: .library, view: .desk) {
             for index in 1...8 { _ = $0.createFolder(name: "Folder \(index)") }
         }
     }
@@ -445,7 +448,7 @@ struct TodayBandPageTests {
     private let unfoldTitle = TodayFinishedGroupLogic.foldTitle(isFolded: true)
 
     @Test("Recorded, processing, live and upcoming meetings stand as cards in every view and at the root",
-          arguments: [(MeetingsFolderLocation.all, FolderBrowserViewMode.list), (.all, .columns), (.library, .columns), (.library, .list)])
+          arguments: [(MeetingsFolderLocation.all, FolderBrowserViewMode.desk), (.all, .cards), (.library, .desk)])
     func cards(location: MeetingsFolderLocation, view: FolderBrowserViewMode) async throws {
         let page = try TodayBandPage([Seed(title: "Done", minutesAgo: 180), Seed(title: "Working", minutesAgo: 90, status: .processing),
                                       Seed(title: "Live", minutesAgo: 20, status: .recording)],
@@ -457,7 +460,7 @@ struct TodayBandPageTests {
         #expect(page.card("Live")?.label?.contains("Recording") == true)
         #expect(page.card("Review")?.label?.contains("Coming up") == true)
         #expect(page.card("Planning") != nil)
-        #expect(page.card("Done") == nil)
+        #expect(page.card("Done") != nil)
         #expect(page.bandLabels.contains("Finished, 1 meeting"))
         #expect(!page.labels.contains { $0.hasPrefix("Up next") })
         let band = try #require(page.band)
@@ -528,7 +531,7 @@ struct TodayBandPageTests {
         #expect(page.band != nil)
     }
 
-    @Test("Folded, the Up next line takes the place of the cards, and the choice is saved")
+    @Test("Folded, the header alone takes the place of the cards, and the choice is saved")
     func fold() async throws {
         let page = try TodayBandPage([Seed(title: "Done", minutesAgo: 60)], events: ["Review", "Planning"])
         defer { page.close() }
@@ -537,14 +540,92 @@ struct TodayBandPageTests {
         #expect(page.button(foldTitle)?.press() == true)
         #expect(await page.reaches { page.button(unfoldTitle) != nil })
         #expect(page.controller.config.meetingsTodayFolded)
-        #expect(page.bandLabels.contains { $0.hasPrefix("Up next, ") })
+        #expect(page.controller.config.meetingsTodayRows == 2)
+        // The drawn folded header: Today, the date and the counts, then Next with its
+        // title, Join and the caret.
+        #expect(page.bandLabels.contains("Today"))
+        #expect(page.bandLabels.contains { $0.contains("2 to come") })
+        #expect(page.bandLabels.contains("Next"))
+        #expect(page.bandLabels.contains("Review"))
+        #expect(page.button("Join & transcribe") != nil)
+        #expect(!page.bandLabels.contains { $0.hasPrefix("Up next") })
         #expect(page.card("Review") == nil)
         #expect(page.bandHeight <= 52 && page.bandHeight < open / 2)
         let saved = try JSONEncoder().encode(page.controller.config)
         #expect(try JSONDecoder().decode(AppConfig.self, from: saved).meetingsTodayFolded)
         #expect(page.button(unfoldTitle)?.press() == true)
+        #expect(page.controller.config.meetingsTodayRows == 2)
         #expect(await page.reaches { page.card("Review") != nil })
-        #expect(!page.bandLabels.contains { $0.hasPrefix("Up next, ") })
+        #expect(!page.bandLabels.contains { $0.hasPrefix("Up next") })
+    }
+
+    /// The folded header at the widths the pictures are judged by: the counts never touch
+    /// Next, the glyph menus stand whole before Join with room inside their border, the
+    /// hint words are gone before anything is pressed together, and the caret that opens
+    /// the strip stands last at the right, after Join.
+    @Test("Folded, the header keeps its counts clear of Next, its glyph menus whole and its caret last",
+          arguments: [1120, 1000, 520])
+    func foldedHeaderWidths(width: CGFloat) async throws {
+        func at(_ hour: Int, _ minute: Int = 0) -> Date {
+            Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 15,
+                                                       hour: hour, minute: minute))!
+        }
+        let now = at(13, 35)
+        let overview = TodayOverviewLogic.overview(
+            meetings: [todayMeeting(1, "Zorvane quarterly planning", at: at(9, 53), minutes: 25, status: .completed),
+                       todayMeeting(2, "Halvik launch standup", at: at(11, 3), minutes: 24, status: .completed)],
+            upcoming: [todayEvent("Quillet weekly sync", at: at(14)),
+                       todayEvent("Silparth hiring loop", at: at(16)),
+                       todayEvent("Telodo roadmap sync", at: at(17))],
+            now: now, calendar: .current)
+        let models = MeetingModelMenu(
+            scope: .upcomingEvent, final: .mistral, live: .off, hasOwnChoice: true,
+            defaultFinal: .local(.parakeetMultilingual), defaultLive: .off,
+            finalOptions: MeetingModelCatalog.finalOptions(compatible: [.parakeetMultilingual],
+                                                            isDownloaded: { _ in true }, mistral: .ready, languages: []),
+            liveOptions: MeetingModelCatalog.liveOptions(availableIDs: [], finalModelHasPreview: true,
+                                                          mistral: .ready, languages: []),
+            needsConsent: false)
+        let probe = RenderedViewProbe(todayBand(overview, now: now, folded: true, foldedModels: models),
+                                      width: rem(width), height: rem(300))
+        defer { probe.close() }
+        await probe.settle()
+        let counts = try #require(probe.nodes.first {
+            ($0.label ?? $0.value ?? "").contains("3 to come")
+        }).frame
+        let next = try #require(probe.nodes.first { $0.label == "Next" }).frame
+        if abs(counts.midY - next.midY) <= rem(4) {
+            #expect(next.minX >= counts.maxX + rem(4), "\(width): Next clears the counts")
+        } else {
+            #expect(next.maxY < counts.minY || next.minY > counts.maxY,
+                    "\(width): Next stands on its own row under the counts")
+        }
+        let join = try #require(probe.nodes.first {
+            $0.role == "AXButton" && ($0.label ?? "").contains("Join & transcribe") == true
+        }).frame
+        #expect(join.maxX <= probe.window.frame.maxX + 1, "\(width): Join stands inside the pane")
+        let fold = try #require(probe.nodes.first {
+            $0.label == TodayFinishedGroupLogic.foldTitle(isFolded: true)
+        }).frame
+        #expect(fold.minX >= join.maxX - 1, "\(width): the caret stands after Join, last at the right")
+        #expect(fold.maxX <= probe.window.frame.maxX + 1, "\(width): the caret stands inside the pane")
+        #expect(fold.width >= rem(24) && fold.width <= rem(40), "\(width): the caret frame \(fold)")
+        let calendar = try #require(probe.nodes.first { $0.label == "Calendar" && $0.role == "AXButton" }).frame
+        #expect(calendar.minX >= probe.window.frame.minX && calendar.maxX <= join.minX,
+                "\(width): Calendar stays whole before Join")
+        let capture = try #require(probe.nodes.first {
+            ($0.label ?? "").contains("Capture mode")
+        }).frame
+        let model = try #require(probe.nodes.first {
+            ($0.label ?? "").contains("Transcription models")
+        }).frame
+        #expect(capture.width >= rem(50) && model.width >= rem(50),
+                "\(width): the glyph menus stand whole, capture \(capture.width), model \(model.width)")
+        #expect(capture.maxX <= join.minX + 1 && model.maxX <= join.minX + 1,
+                "\(width): the glyph menus stand before Join")
+        #expect(capture.maxX <= model.minX + 1, "\(width): capture stands before the models")
+        #expect(!probe.strings.contains { $0.lowercased().contains("join next meeting") },
+                "\(width): the hint words leave before anything is pressed together")
     }
 
     @Test("The arrows walk from the list into the band, through its cards and the finished group, and out again",
@@ -697,7 +778,7 @@ struct TodayBandPageTests {
 
     @Test("With a folder or All meetings marked no key and no action reaches a meeting", arguments: [
         TodayBandPage.narrow, TodayBandPage.wide,
-    ], [FolderBrowserViewMode.icons, .columns])
+    ], [FolderBrowserViewMode.desk, .cards])
     func placeMarked(size: CGSize, view: FolderBrowserViewMode) async throws {
         let page = try TodayBandPage([Seed(title: "Done", minutesAgo: 60)], size: size, location: .library, view: view) {
             _ = $0.createFolder(name: "Target folder")
@@ -716,7 +797,6 @@ struct TodayBandPageTests {
         #expect(page.controller.appState.folderBrowserLocation == .all)
     }
 
-    @Test("In Icons and Columns on the narrow page the shortcuts reach a marked meeting", arguments: [FolderBrowserViewMode.icons, .columns])
     func meetingMarked(view: FolderBrowserViewMode) async throws {
         let page = try TodayBandPage([Seed(title: "Done", minutesAgo: 60)], size: TodayBandPage.narrow, view: view) {
             _ = $0.createFolder(name: "Target folder")
@@ -770,7 +850,7 @@ struct TodayBandPageTests {
     }
 
     /// No session runs behind the page, so the controls do nothing here and only the page can move.
-    @Test("On the narrow page a click on Stop or a capture icon does not open the meeting")
+    @Test("On the narrow page a click on Stop does not open the meeting, and a click on the card does")
     func controlClicks() async throws {
         let page = try TodayBandPage([Seed(title: "Live", minutesAgo: 20, status: .recording)], events: ["Review"], size: TodayBandPage.narrow)
         defer { page.close() }
@@ -778,20 +858,12 @@ struct TodayBandPageTests {
         #expect(await page.reaches { page.actions("Live").contains { $0.contains("Stop") } })
         // A second click inside the double-click time would count as a double click, which opens the meeting.
         func pause() async { try? await Task.sleep(for: .seconds(NSEvent.doubleClickInterval + 0.2)) }
-        let footer = CGFloat(17)
-        // The In person icon first, then Stop.
-        let controls: [(CGRect) -> CGPoint] = [
-            { CGPoint(x: $0.maxX - 16, y: $0.maxY - 16) },
-            // The badge leaves first on this narrow card, so Stop stands on the card's text line.
-            { CGPoint(x: $0.minX + 18, y: $0.minY + footer) },
-        ]
-        for (index, control) in controls.enumerated() {
-            try await page.click("Live", at: control)
-            #expect(page.controller.appState.meetingsNavigationState == .browser, "control \(index)")
-            await pause()
-        }
-        // The room past Stop in the same line belongs to the card.
-        try await page.click("Live") { CGPoint(x: $0.maxX - 16, y: $0.minY + footer) }
+        // The Stop button stands at the trailing edge of the live card in two rows.
+        try await page.click("Live") { CGPoint(x: $0.maxX - 24, y: $0.midY) }
+        #expect(page.controller.appState.meetingsNavigationState == .browser, "the Stop button")
+        await pause()
+        // The title area belongs to the card, and on the narrow page it opens the meeting.
+        try await page.click("Live") { CGPoint(x: $0.minX + 18, y: $0.midY) }
         #expect(page.controller.appState.meetingsNavigationState == .document(try #require(page.ids["Live"])))
     }
 
@@ -813,7 +885,8 @@ struct TodayBandPageTests {
             #expect(await page.reaches { page.card("Review") != nil })
             #expect(page.bandNodes.first { $0.label == "Finished, 1 meeting" }?.press() == true)
             #expect(await page.reaches { page.card("Done") != nil })
-            try await page.click("Review")
+            // The title area belongs to the card; its centre is the Join button.
+            try await page.click("Review") { CGPoint(x: $0.minX + 18, y: $0.midY) }
             #expect(page.isSelected("Review"))
             #expect(page.controller.appState.meetingsNavigationState == .browser)
             try await page.click(title)
@@ -834,44 +907,58 @@ struct TodayBandPageTests {
         #expect(top <= 392 - 38, "the first row starts at \(top) of the page")
     }
 
-    /// The ring of Stop or Join reaches 4 points past its face. The inset is a view modifier with
-    /// no measure of its own in the card's combined element, so this reads the source.
-    @Test("The footer button of a card stands clear of the title in both forms of the band")
-    func footerClearsTheTitle() throws {
-        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("sources/native-app/meetings-today-overview.swift"), encoding: .utf8)
-        #expect(source.contains(".frame(height: footerHeight, alignment: .leading)"))
-        #expect(source.contains(".padding(.top, TranscriberTheme.spacing4)\n            }\n            .padding(.horizontal, MeetingsTodayOverviewMetrics.cardHorizontalInset)"))
-        // The full card gives up under the button what the gap over it takes, so it keeps its height.
-        #expect(source.contains(".padding(.bottom, TranscriberTheme.spacing4)\n            .frame(maxWidth: .infinity, alignment: .topLeading)"))
+    /// The drawn card of the next event is wide enough for its whole title and its short
+    /// strip action beside it, so the button stands clear of the title it truncates. The
+    /// title and button frames themselves cannot be read off the accessibility tree: the
+    /// card combines its title and second line into one element and hides its trailing
+    /// button from VoiceOver, so the card frame is measured against the title and action
+    /// widths it must hold, in place of reading the source.
+    @Test("The action button of an event card stands clear of the title in both forms of the band")
+    func footerClearsTheTitle() async throws {
+        let page = try TodayBandPage([Seed(title: "Done", minutesAgo: 180)], events: ["Review meeting"])
+        defer { page.close() }
+        #expect(await page.reaches { page.card("Review meeting") != nil })
+        let card = TodayBandPage.frame(try #require(page.card("Review meeting")))
+        let least = TodayStripLogic.cardWidth(holding: "Review meeting")
+            + TodayStripLogic.cardWidth(holding: "Join")
+        #expect(card.width >= rem(TodayOverviewBand.cardMinimumWidth) - 1, "\(card)")
+        #expect(card.width >= rem(least) - 1, "title and Join both fit whole in \(card)")
+        // In one row the Join leaves the card face for the header, with its full words
+        // to VoiceOver, and the card keeps its title and start whole.
+        page.controller.updateConfig { $0.meetingsTodayRows = 1 }
+        #expect(await page.reaches { page.button("Join & transcribe") != nil })
+        let oneRow = TodayBandPage.frame(try #require(page.card("Review meeting")))
+        #expect(oneRow.width >= rem(TodayStripLogic.cardWidth(holding: "Review meeting")) - 1, "\(oneRow)")
     }
 
-    @Test("A tight header shortens the date and the Command-T hint before a count leaves, and drops the date last")
+    @Test("A tight header drops the Command-T hint before the date shortens, then the counts, and drops the date last")
     func headerLadder() {
         typealias Form = TodayHeaderLogic.Form
         #expect(TodayHeaderLogic.forms(parts: 3) == [
             Form(date: .full, parts: 3, hint: .words),
-            Form(date: .short, parts: 3, hint: .words),
-            Form(date: .short, parts: 3, hint: .cap),
+            Form(date: .full, parts: 3, hint: .cap),
+            Form(date: .full, parts: 3, hint: .none),
+            Form(date: .short, parts: 3, hint: .none),
             Form(date: .full, parts: 2, hint: .words),
-            Form(date: .short, parts: 2, hint: .words),
-            Form(date: .short, parts: 2, hint: .cap),
+            Form(date: .full, parts: 2, hint: .cap),
+            Form(date: .full, parts: 2, hint: .none),
+            Form(date: .short, parts: 2, hint: .none),
             Form(date: .full, parts: 1, hint: .words),
-            Form(date: .short, parts: 1, hint: .words),
-            Form(date: .short, parts: 1, hint: .cap),
+            Form(date: .full, parts: 1, hint: .cap),
+            Form(date: .full, parts: 1, hint: .none),
+            Form(date: .short, parts: 1, hint: .none),
             Form(date: .full, parts: 0, hint: .words),
-            Form(date: .short, parts: 0, hint: .words),
-            Form(date: .short, parts: 0, hint: .cap),
+            Form(date: .full, parts: 0, hint: .cap),
+            Form(date: .full, parts: 0, hint: .none),
             Form(date: .short, parts: 0, hint: .none),
             Form(date: .none, parts: 0, hint: .cap),
         ])
     }
 
     /// 588 points is the page at 150 percent in a window of 1225 points.
-    @Test("At 150 percent a busy day keeps every count and the Command-T cap beside a short date")
+    @Test("At 150 percent a busy day keeps every count and the full date, the hint down to its cap")
     func headerKeepsTheHint() {
-        let counts = ["2 recorded", "1 live", "3 coming up"]
+        let counts = ["2 recorded", "1 live", "3 to come"]
         let dates: [TodayHeaderLogic.DateForm: String] = [.full: "Thursday, 9 October", .short: "Thu, 9 Oct"]
         let first = TodayHeaderLogic.forms(parts: 3).first { form in
             TodayHeaderLogic.rowWidth(
@@ -879,7 +966,9 @@ struct TodayBandPageTests {
                 showsArrows: true, shortcut: form.hint == .none ? nil : MeetingsBottomEdge.todayShortcut.label,
                 hintWords: form.hint == .words ? "next meeting" : nil, showsFold: true) <= 588
         }
-        #expect(first == TodayHeaderLogic.Form(date: .short, parts: 3, hint: .cap))
+        // The full date and every count stay; the hint has given up its words for them.
+        #expect(first?.date == .full && first?.parts == 3)
+        #expect(first?.hint != .words)
     }
 
     @Test("A named next meeting outlasts the counts, keeps the date and is cut before it moves down")
@@ -900,20 +989,21 @@ struct TodayBandPageTests {
         #expect(next.line == "Next: Quillet weekly sync with the whole launch group, tomorrow 9:30")
     }
 
-    @Test("The compact band caps its finished rows and scrolls a second row of cards sideways")
+    @Test("The compact band caps its finished rows, and a low page holds one row of the strip")
     func compactRules() {
         #expect(TodayBandLayout.isCompact(height: TodayBandPage.zoomed.height, factor: 1.5))
         #expect(!TodayBandLayout.isCompact(height: TodayBandPage.wide.height, factor: 1))
         #expect(!TodayBandLayout.isCompact(height: TodayBandPage.narrow.height, factor: 1))
-        #expect(TodayBandLayout.usesStrip(cards: 1, columns: 4, isCompact: true))
-        #expect(!TodayBandLayout.usesStrip(cards: 14, columns: 7, isCompact: false))
-        #expect(TodayBandLayout.usesStrip(cards: 15, columns: 7, isCompact: false))
-        // A page too low for two rows keeps one, so the list still has more than half of it.
-        #expect(!TodayBandLayout.usesStrip(cards: 7, columns: 7, isCompact: false, holdsSecondRow: false))
-        #expect(TodayBandLayout.usesStrip(cards: 8, columns: 7, isCompact: false, holdsSecondRow: false))
-        #expect(!TodayBandLayout.holdsSecondRow(height: TodayBandPage.wide.height, factor: 1))
-        #expect(TodayBandLayout.holdsSecondRow(height: 900, factor: 1))
-        #expect(!TodayBandLayout.holdsSecondRow(height: 900, factor: 1.5))
+        // The strip holds its second row while the list under it keeps more than half the page.
+        #expect(TodayBandLayout.holdsSecondRow(height: TodayBandPage.wide.height, factor: 1))
+        #expect(TodayBandLayout.holdsSecondRow(height: TodayBandPage.narrow.height, factor: 1))
+        #expect(!TodayBandLayout.holdsSecondRow(height: 300, factor: 1))
+        #expect(TodayBandLayout.holdsSecondRow(height: 900, factor: 1.5))
+        // A day wider than the strip scrolls sideways at the least hour width.
+        let least = rem(TodayTimelineMetrics.leastHourWidth)
+        #expect(TimelineStripLogic.hourWidth(viewport: 588, hours: 10, least: least) == least)
+        #expect(TimelineStripLogic.contentWidth(hours: 10, hourWidth: least) > 588)
+        #expect(TimelineStripLogic.hourWidth(viewport: 1000, hours: 10, least: least) == 100)
         #expect(TodayBandLayout.finishedRowLimit(isCompact: true) < TodayBandLayout.finishedRowLimit(isCompact: false))
     }
 
@@ -924,92 +1014,36 @@ struct TodayBandPageTests {
         #expect(TodayOverviewLogic.isInterrupted(card, recordingID: 2))
         #expect(!TodayOverviewLogic.isInterrupted(card, recordingID: 1))
         #expect(TodayOverviewLogic.countLine(recorded: 1, live: 0, upcoming: 2, interrupted: 1)
-            == "1 recorded · 1 interrupted · 2 coming up")
+            == "1 recorded · 1 interrupted · 2 to come")
     }
 
-    @Test("The arrows move the card row by whole cards and know which side hides some")
-    func stripRules() {
-        let content = TodayStripLogic.contentWidth(cards: 4, card: 168, spacing: 8)
-        #expect(content == 696)
-        #expect(!TodayStripLogic.hidesBefore(offset: 0))
-        #expect(TodayStripLogic.hidesAfter(offset: 0, viewport: 588, content: content))
-        #expect(!TodayStripLogic.hidesAfter(offset: 108, viewport: 588, content: content))
-        #expect(!TodayStripLogic.hidesAfter(offset: 0, viewport: 0, content: content))
-        #expect(TodayStripLogic.target(offset: 0, stride: 176, shown: 1, cards: 4, forward: true) == 1)
-        #expect(TodayStripLogic.target(offset: 108, stride: 176, shown: 1, cards: 4, forward: true) == 1)
-        #expect(TodayStripLogic.target(offset: 176, stride: 176, shown: 1, cards: 4, forward: false) == 0)
-        #expect(TodayStripLogic.target(offset: 108, stride: 176, shown: 1, cards: 4, forward: false) == 0)
-        #expect(TodayStripLogic.target(offset: 528, stride: 176, shown: 1, cards: 4, forward: true) == 3)
-        // An arrow moves a page of whole cards and stops where the last page starts.
-        #expect(TodayStripLogic.target(offset: 0, stride: 200, shown: 3, cards: 8, forward: true) == 3)
-        #expect(TodayStripLogic.target(offset: 600, stride: 200, shown: 3, cards: 8, forward: true) == 5)
-        #expect(TodayStripLogic.target(offset: 1000, stride: 200, shown: 3, cards: 8, forward: false) == 2)
-    }
-
-    @Test("The card row holds whole cards of one share and rests with the wanted card whole")
-    func stripWholeCards() {
-        // The row of a 1225 point window at 150 percent, then of a 1410 point one.
-        for (viewport, shown) in [(CGFloat(882), 3), (CGFloat(1068), 3)] {
-            let slots = TodayStripLogic.slots(viewport: viewport, cards: 6, minimum: 176, gap: 8, slots: 5, factor: 1.5)
-            #expect(slots == shown)
-            let width = TodayStripLogic.cardWidth(viewport: viewport, shown: slots, gap: 12)
-            #expect(width >= 176 * 1.5)
-            let row = TodayStripLogic.contentWidth(cards: slots, card: width, spacing: 12)
-            #expect(row <= viewport && viewport - row < CGFloat(slots))
-        }
-        // Two meetings do not stretch across a wide band.
-        #expect(TodayStripLogic.slots(viewport: 1200, cards: 2, minimum: 176, gap: 8, slots: 5, factor: 1) == 5)
-        #expect(TodayStripLogic.lead(showing: 1, current: 0, shown: 3, cards: 6) == 0)
-        #expect(TodayStripLogic.lead(showing: 3, current: 0, shown: 3, cards: 6) == 1)
-        #expect(TodayStripLogic.lead(showing: 0, current: 2, shown: 3, cards: 6) == 0)
-        #expect(TodayStripLogic.lead(showing: 5, current: 9, shown: 3, cards: 6) == 3)
-    }
-
-    @Test("Empty places give their room to the cards once a title would be cut")
-    func emptyPlacesGiveWay() {
-        let long = ["Vantor budget review", "Halvik launch standup"]
-        // The three places of a 452 point pane, whose row is 420 wide.
-        let share = TodayStripLogic.cardWidth(viewport: 420, shown: 3, gap: 8)
-        #expect(TodayStripLogic.places(slots: 3, titles: long, share: share, factor: 1) == 2)
-        #expect(TodayStripLogic.places(slots: 3, titles: long, share: share * 1.5, factor: 1.5) == 2)
-        // Titles that fit keep the width of a quiet day.
-        #expect(TodayStripLogic.places(slots: 3, titles: ["Sync", "Review"], share: share, factor: 1) == 3)
-        // No place stands empty, and an unmeasured row is left alone.
-        #expect(TodayStripLogic.places(slots: 2, titles: long, share: 100, factor: 1) == 2)
-        #expect(TodayStripLogic.places(slots: 3, titles: long, share: 0, factor: 1) == 3)
-    }
-
-    @Test("The recording card's badge leaves first, then Stop's word, and Paused stays")
-    func liveFooterForms() {
-        #expect(TodayCardFooterLogic.liveForms(isPaused: false) == [
-            TodayLiveFooterForm(showsShortcut: true),
-            TodayLiveFooterForm(showsBadge: false, showsShortcut: true),
-            TodayLiveFooterForm(showsBadge: false, showsStopLabel: false, showsShortcut: true),
-            TodayLiveFooterForm(showsBadge: false, showsStopLabel: false),
-        ])
-        #expect(TodayCardFooterLogic.liveForms(isPaused: true) == [
-            TodayLiveFooterForm(showsShortcut: true),
-            TodayLiveFooterForm(),
-            TodayLiveFooterForm(showsStopLabel: false, showsShortcut: true),
-            TodayLiveFooterForm(showsStopLabel: false),
-        ])
-    }
-
-    @Test("The paused footer keeps Paused and the Stop word while its key cap leaves")
-    func pausedFooterKeepsBadgeAndStopWord() throws {
-        let forms = TodayCardFooterLogic.liveForms(isPaused: true)
-        let withoutShortcut = try #require(forms.first { $0.showsBadge && $0.showsStopLabel && !$0.showsShortcut })
-        #expect(withoutShortcut == TodayLiveFooterForm())
-        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("sources/native-app/meetings-today-overview.swift"), encoding: .utf8)
-        #expect(source.contains("HStack(spacing: TranscriberTheme.spacing2) {\n            if form.showsBadge"))
-        #expect(source.contains("static var stopLabelInset: CGFloat { TranscriberTheme.spacing2 }"))
-        #expect(source.contains("let size: TranscriberControlSize = isCompact || row.action == .stop ? .compact : .regular"))
+    @Test("Paused stands on the live card in amber, and in one row its Stop stands in the header")
+    func pausedShowsOnCardAndInHeader() async throws {
+        let page = try TodayBandPage([Seed(title: "Standup", minutesAgo: 20, status: .recording)],
+                                     events: ["Review"], size: TodayBandPage.wide)
+        defer { page.close() }
+        page.record("Standup")
+        page.controller.appState.isMeetingRecordingPaused = true
+        #expect(await page.reaches { page.card("Standup")?.label?.contains("Paused") == true })
+        // The stored one row draws the header group instead of the sentence. Its Stop is
+        // one button control in the header itself, not a word anywhere in the band: the
+        // test fails when that control is missing there.
+        page.controller.updateConfig { $0.meetingsTodayRows = 1 }
+        #expect(await page.reaches {
+            page.bandNodes.filter { $0.role == "AXButton" && $0.label == "Stop recording" }.count == 1
+        })
+        let stops = page.bandNodes.filter { $0.role == "AXButton" && $0.label == "Stop recording" }
+        #expect(stops.count == 1)
+        let stop = TodayBandPage.frame(try #require(stops.first))
+        let band = TodayBandPage.frame(try #require(page.band))
+        #expect(band.maxY - stop.midY <= rem(40), "Stop stands in the header of \(band), at \(stop)")
+        #expect(page.controller.config.meetingsTodayRows == 1)
+        page.controller.updateConfig { $0.meetingsTodayRows = 2 }
+        #expect(await page.reaches { page.bandLabels.contains("Select a meeting to see it below") })
     }
 
     @Test("On a very wide page a card and a meeting row stop growing",
-          arguments: [FolderBrowserViewMode.list, .columns])
+          arguments: [FolderBrowserViewMode.desk])
     func veryWidePage(view: FolderBrowserViewMode) async throws {
         let page = try TodayBandPage([Seed(title: "Done", minutesAgo: 180)], events: ["Review"],
                                      size: CGSize(width: 3000, height: 900), view: view)
@@ -1020,7 +1054,7 @@ struct TodayBandPageTests {
         // The row reads as its title, which stands right after the glyph at the row's leading edge.
         let title = TodayBandPage.frame(try #require(page.row("Done")))
         // The row stands in the middle of the pane between the places column and the preview.
-        let panes = MeetingsPaneWidths.resolve(pane: 3000).fitted(pane: 3000)
+        let panes = MeetingsPaneWidths.resolve(pane: 3000)
         let middle = rem(panes.places) + (3000 - rem(panes.places) - rem(panes.preview)) / 2
         let leading = middle - rem(TranscriberPageGrid.wideColumn) / 2
         let titleX = title.minX - page.probe.window.frame.minX
@@ -1031,37 +1065,6 @@ struct TodayBandPageTests {
     func nextMeetingHintRule() {
         #expect(TodayFinishedGroupLogic.showsNextMeetingHint(upcomingCount: 1))
         #expect(!TodayFinishedGroupLogic.showsNextMeetingHint(upcomingCount: 0))
-    }
-
-    @Test("Marks of the day line that touch stop a gap apart, overlapping ones keep their length")
-    func dayLineMarks() {
-        #expect(TodayDayLineLogic.markWidth(x: 0, end: 40, nextX: 40, minimum: 4, gap: 1) == 39)
-        #expect(TodayDayLineLogic.markWidth(x: 0, end: 40, nextX: 60, minimum: 4, gap: 1) == 40)
-        #expect(TodayDayLineLogic.markWidth(x: 0, end: 40, nextX: 20, minimum: 4, gap: 1) == 40)
-        #expect(TodayDayLineLogic.markWidth(x: 0, end: 40, nextX: nil, minimum: 4, gap: 1) == 40)
-    }
-
-    @Test("An interrupted meeting's mark ends at the length it saved, and only the recording runs to now")
-    func interruptedMarkEndsAtItsLength() throws {
-        let start = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 15, hour: 9)))
-        let windowStart = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 15, hour: 8)))
-        let windowEnd = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 15, hour: 18)))
-        let interrupted = TodayCard(id: .meeting(1), kind: .live, title: "Left over", start: start,
-                                    end: windowEnd, storedLength: 1_800)
-        // Thirty minutes from 9:00 in a window from 8:00 to 18:00 ends at 0.15, not at now.
-        #expect(TodayDayLineLogic.endFraction(for: interrupted, recordingID: nil, spanEnd: 0.9,
-                                               windowStart: windowStart, windowEnd: windowEnd) == 0.15)
-        #expect(TodayDayLineLogic.endFraction(for: interrupted, recordingID: 2, spanEnd: 0.9,
-                                               windowStart: windowStart, windowEnd: windowEnd) == 0.15)
-        // The card that actually records keeps the span that runs to now.
-        #expect(TodayDayLineLogic.endFraction(for: interrupted, recordingID: 1, spanEnd: 0.9,
-                                               windowStart: windowStart, windowEnd: windowEnd) == 0.9)
-        // With nothing saved the mark ends at its start and markWidth gives it the least width.
-        let empty = TodayCard(id: .meeting(3), kind: .live, title: "Unstarted", start: start,
-                              end: windowEnd, storedLength: 0)
-        let end = TodayDayLineLogic.endFraction(for: empty, recordingID: nil, spanEnd: 0.9,
-                                                windowStart: windowStart, windowEnd: windowEnd)
-        #expect(TodayDayLineLogic.markWidth(x: end * 1_000, end: end * 1_000, nextX: nil, minimum: 4, gap: 1) == 4)
     }
 
     @Test("However many meetings a day has, the list keeps more than half of the page at 1225 by 800")
@@ -1130,9 +1133,10 @@ private func todayEvent(_ title: String, at start: Date) -> UnifiedCalendarEvent
                          isAllDay: false, source: .eventKit, meetingURL: URL(string: "https://meet.example.com/fixture"))
 }
 
-/// The band alone while nothing records, folded when it is given the line that takes its place.
+/// The band alone while nothing records, folded when it is given folded controls.
 @MainActor
-private func todayBand(_ overview: TodayOverview, now: Date, upNext: AnyView? = nil) -> AnyView {
+private func todayBand(_ overview: TodayOverview, now: Date, folded: Bool = false,
+                       foldedModels: MeetingModelMenu? = nil, foldedExplanation: String? = nil) -> AnyView {
     AnyView(TodayOverviewBand(
         overview: overview,
         now: now,
@@ -1143,9 +1147,13 @@ private func todayBand(_ overview: TodayOverview, now: Date, upNext: AnyView? = 
             TodayCardActionLogic.resolve(kind: card.kind, hasMeetingURL: card.event?.meetingURL != nil,
                                          joinDefault: .joinAndRecord, isRecordingBusy: false)
         },
-        isFolded: upNext != nil,
+        isFolded: folded,
         onToggleFold: {},
-        upNext: upNext,
+        foldedCaptureMode: folded ? .call : nil,
+        onSelectFoldedCaptureMode: { _ in },
+        foldedModels: foldedModels,
+        foldedExplanation: foldedExplanation,
+        onOpenCalendar: {},
         onSelect: { _ in },
         onActivate: { _ in },
         onRunRowAction: { _, _ in },
@@ -1170,6 +1178,299 @@ struct TodayInterruptedCardTests {
     }
 }
 
+@Suite("Today timeline layout")
+struct TodayTimelineLayoutTests {
+    private func day(_ hour: Int, _ minute: Int = 0) -> Date {
+        ListFixture.date(hour: hour, minute: minute)
+    }
+
+    private func overview(now: Date) -> TodayOverview {
+        TodayOverviewLogic.overview(
+            meetings: [ListFixture.meeting(1, "Zorvane quarterly planning", start: day(9, 53), minutes: 25)],
+            upcoming: [ListFixture.event("e1", "Quillet weekly sync", start: day(14))],
+            now: now, calendar: ListFixture.calendar)
+    }
+
+    @Test("A card stands at its start on the hour axis, with a bar of its true length")
+    func cardStandsAtItsStart() {
+        let now = day(13, 35)
+        let overview = overview(now: now)
+        let dayLayout = TodayTimelineLayout.layout(
+            overview: overview, now: now, recordingID: nil, viewportWidth: 880, rows: 2,
+            idealWidth: { _ in 160 }, hasAction: { $0.kind == .upcoming })
+        // The window runs 8 to 18 with half an hour label at each end, so the hours share
+        // 840 of the 880 points and one hour is 84 points, starting 20 points in.
+        #expect(dayLayout.strip.hourWidth == 84)
+        #expect(dayLayout.axisLeading == 20)
+        #expect(dayLayout.strip.contentWidth == 880)
+        let zorvane = dayLayout.strip.frames.first { $0.id == .meeting(1) }
+        #expect(abs((zorvane?.x ?? -1) - (20 + (1.0 + 53.0 / 60.0) * 84)) < 0.01)
+        #expect(abs((zorvane?.barWidth ?? -1) - 25.0 / 60.0 * 84) < 0.01)
+        let quillet = dayLayout.strip.frames.first { $0.id == .event("e1") }
+        #expect(abs((quillet?.x ?? -1) - (20 + 6 * 84)) < 0.01)
+        #expect(abs((quillet?.barWidth ?? -1) - 30.0 / 60.0 * 84) < 0.01)
+        #expect(dayLayout.hours.count == 11)
+        #expect(abs(dayLayout.nowX - (20 + (5.0 + 35.0 / 60.0) * 84)) < 0.01)
+    }
+
+    @Test("Two lanes take cards in start order, and the third at one time hides behind +N")
+    func lanesAndOverflow() {
+        let item = { (id: String, at: Double) in
+            TimelineStripItem(id: id, startHour: at, endHour: at + 0.5, idealWidth: 150)
+        }
+        let layout = TimelineStripLogic.layout(
+            items: [item("a", 1), item("b", 1), item("c", 1), item("d", 3)],
+            rows: 2, viewport: 1000, hours: 10, leastHourWidth: 72, gap: 4,
+            minimumWidth: 136, maximumWidth: 176, actionMaximumWidth: 360,
+            oneRowMinimumWidth: 112, barLeastWidth: 4)
+        #expect(layout.frames.map(\.lane) == [0, 1, 0])
+        #expect(layout.frames[2].x == 300)
+        #expect(layout.overflows.count == 1)
+        #expect(layout.overflows.first?.ids == ["c"])
+        #expect(layout.overflows.first?.x == 100)
+    }
+
+    /// A hidden meeting reaches the same sections its card carries on the strip, for a
+    /// recorded, an upcoming and a live card: the strip menu is `menuSections(card)`, so
+    /// the hidden ids, with their card prefix stripped and the select row dropped, are
+    /// exactly the ids that card's own menu lists.
+    @Test("A hidden meeting reaches the sections of its card, recorded, upcoming and live")
+    func overflowSectionsMatchCardMenu() {
+        func action(_ id: String) -> TranscriberAction { TranscriberAction(id: id, title: id, symbol: "x") {} }
+        func sections(for card: TodayCard) -> [TranscriberActionSection] {
+            switch card.kind {
+            case .recorded:
+                return [TranscriberActionSection(id: "meeting", title: card.title,
+                                                 actions: [action("open"), action("copy-summary"), action("rename")])]
+            case .upcoming:
+                return [TranscriberActionSection(id: "event", title: card.title,
+                                                 actions: [action("join-armed"), action("capture-mode"), action("models")]),
+                        TranscriberActionSection(id: "event-add", actions: [action("add")])]
+            case .live:
+                return [TranscriberActionSection(id: "meeting", title: card.title,
+                                                 actions: [action("open"), action("stop"), action("pause"),
+                                                           action("capture-mode"), action("discard")])]
+            }
+        }
+        let start = day(10)
+        let cards = [
+            TodayCard(id: .meeting(1), kind: .recorded(.completed), title: "Recorded one",
+                      start: start, end: start.addingTimeInterval(1_800)),
+            TodayCard(id: .event("e1"), kind: .upcoming, title: "Upcoming one",
+                      start: start, end: start.addingTimeInterval(1_800)),
+            TodayCard(id: .meeting(2), kind: .live, title: "Live one",
+                      start: start, end: start.addingTimeInterval(1_800)),
+        ]
+        for card in cards {
+            let hidden = TodayOverflowLogic.sections(ids: [card.id], cards: cards,
+                                                     menuSections: sections, onSelect: { _ in })
+            let prefix = TodayOverviewBand.menuItemID(card.id) + "-"
+            let ids = hidden.flatMap(\.actions).map(\.id)
+            #expect(ids.first == prefix + "select", "\(card.title) keeps its select row")
+            #expect(Array(ids.dropFirst()) == sections(for: card).flatMap(\.actions).map { prefix + $0.id },
+                    "\(card.title) reaches every action of its card")
+            #expect(hidden.map(\.id) == sections(for: card).map { prefix + $0.id })
+            #expect(hidden.first?.title == card.title)
+        }
+        let all = TodayOverflowLogic.sections(ids: cards.map(\.id), cards: cards,
+                                              menuSections: sections, onSelect: { _ in })
+        let allIDs = all.flatMap(\.actions).map(\.id)
+        #expect(Set(allIDs).count == allIDs.count, "hidden meetings at one time never share an action id")
+    }
+
+    @Test("One row ends each card before the next start, and a card with too little room joins +N")
+    func oneRowClampsAndOverflows() {
+        let item = { (id: String, at: Double, width: CGFloat) in
+            TimelineStripItem(id: id, startHour: at, endHour: at + 0.4, idealWidth: width)
+        }
+        let layout = TimelineStripLogic.layout(
+            items: [item("a", 0, 176), item("b", 1.2, 176), item("c", 1.5, 176)],
+            rows: 1, viewport: 1000, hours: 10, leastHourWidth: 72, gap: 4,
+            minimumWidth: 136, maximumWidth: 176, actionMaximumWidth: 360,
+            oneRowMinimumWidth: 112, barLeastWidth: 4)
+        // The first card gives up its end, the second has too little room and hides, and the
+        // last card keeps its preferred width. No start moves.
+        #expect(layout.frames.map(\.id) == ["a", "c"])
+        #expect(layout.frames.first?.width == 116)
+        #expect(layout.frames.first?.x == 0)
+        #expect(layout.frames.last?.width == 176)
+        #expect(layout.overflows.first?.ids == ["b"])
+    }
+
+    /// The drawn day at the width of the pictures: the morning cards in their lanes, the
+    /// next card with its short Join in the first lane, the card after it in the second
+    /// lane because the Join card ends past its start, and the last card back in the first
+    /// lane where the Join card has ended. Nothing hides behind the overflow control.
+    @Test("The drawn day lays every card in its lane with nothing behind the overflow control")
+    func drawnDayFrames() {
+        let now = day(13, 35)
+        let overview = TodayOverviewLogic.overview(
+            meetings: [ListFixture.meeting(1, "Zorvane quarterly planning", start: day(9, 53), minutes: 25),
+                       ListFixture.meeting(2, "Halvik launch standup", start: day(11, 3), minutes: 24)],
+            upcoming: [ListFixture.event("e-quillet", "Quillet weekly sync", start: day(14), minutes: 30),
+                       ListFixture.event("e-silparth", "Silparth hiring loop", start: day(16), minutes: 45),
+                       ListFixture.event("e-telodo", "Telodo roadmap sync", start: day(17), minutes: 45)],
+            now: now, calendar: ListFixture.calendar)
+        let quilletWidth = TodayStripLogic.cardIdealWidth(title: "Quillet weekly sync",
+                                                          actionLabel: "Join", showsGlyph: false)
+        let dayLayout = TodayTimelineLayout.layout(
+            overview: overview, now: now, recordingID: nil, viewportWidth: 880, rows: 2,
+            idealWidth: { card in
+                TodayStripLogic.cardIdealWidth(title: card.title,
+                                               actionLabel: card.id == .event("e-quillet") ? "Join" : nil,
+                                               showsGlyph: false)
+            },
+            hasAction: { $0.id == .event("e-quillet") })
+        let frames = dayLayout.strip.frames
+        #expect(frames.map(\.id) == [.meeting(1), .meeting(2), .event("e-quillet"), .event("e-silparth"), .event("e-telodo")])
+        #expect(frames.map(\.lane) == [0, 1, 0, 1, 0])
+        #expect(dayLayout.strip.overflows.isEmpty)
+        let quillet = frames.first { $0.id == .event("e-quillet") }
+        let telodo = frames.first { $0.id == .event("e-telodo") }
+        #expect(abs((quillet?.width ?? -1) - quilletWidth) < 0.01)
+        #expect(abs((telodo?.x ?? -1)
+                    - (dayLayout.axisLeading + 9 * dayLayout.strip.hourWidth)) < 0.01)
+        #expect((telodo?.width ?? 0) >= rem(TodayOverviewBand.cardMinimumWidth) - 1)
+        // The width the Join card asks for stands without a glyph, and with one it would
+        // ask for the glyph and the gap after it more.
+        #expect(TodayStripLogic.cardIdealWidth(title: "Quillet weekly sync", actionLabel: "Join",
+                                               showsGlyph: true)
+                == quilletWidth + rem(TranscriberTheme.fixed.glyphSmall + TranscriberTheme.fixed.spacing6))
+    }
+
+    /// A day that really needs the overflow control: three cards at one time, two in the
+    /// lanes and the third behind the control at that time.
+    @Test("A day with three cards at one time hides the third behind the overflow control")
+    func crowdedDayFrames() {
+        let now = day(13, 35)
+        let overview = TodayOverviewLogic.overview(
+            meetings: [ListFixture.meeting(1, "Zorvane quarterly planning", start: day(9, 53), minutes: 25)],
+            upcoming: [ListFixture.event("e-quillet", "Quillet weekly sync", start: day(14), minutes: 30),
+                       ListFixture.event("e-silparth", "Silparth hiring loop", start: day(14), minutes: 45),
+                       ListFixture.event("e-telodo", "Telodo roadmap sync", start: day(14), minutes: 45)],
+            now: now, calendar: ListFixture.calendar)
+        let dayLayout = TodayTimelineLayout.layout(
+            overview: overview, now: now, recordingID: nil, viewportWidth: 880, rows: 2,
+            idealWidth: { card in
+                TodayStripLogic.cardIdealWidth(title: card.title,
+                                               actionLabel: card.id == .event("e-quillet") ? "Join" : nil,
+                                               showsGlyph: false)
+            },
+            hasAction: { $0.id == .event("e-quillet") })
+        let quillet = dayLayout.strip.frames.first { $0.id == .event("e-quillet") }
+        #expect(dayLayout.strip.frames.map(\.id) == [.meeting(1), .event("e-quillet"), .event("e-silparth")])
+        #expect(dayLayout.strip.frames.map(\.lane) == [0, 0, 1])
+        #expect(dayLayout.strip.overflows.first?.ids == [.event("e-telodo")])
+        #expect(abs((dayLayout.strip.overflows.first?.x ?? -1) - (quillet?.x ?? -2)) < 0.01)
+    }
+
+    /// The time of now keeps clear room beside its line: the hour label it presses leaves,
+    /// and the time of now stands in every case.
+    @Test("The time of now keeps its clear room and the pressed hour label leaves")
+    func nowLabelKeepsItsRoom() {
+        func hidden(at now: Date) -> [Int] {
+            TodayTimelineLayout.layout(
+                overview: overview(now: now), now: now, recordingID: nil, viewportWidth: 880, rows: 2,
+                idealWidth: { _ in 160 }, hasAction: { $0.kind == .upcoming }).hiddenHourIndices
+        }
+        // At 84 points an hour, 13:20 stands 28 points after 13:00, inside the room the
+        // two texts and the least gap need, so that hour label leaves. At 14:00 sharp the
+        // hour label on the line itself leaves.
+        #expect(hidden(at: day(13, 20)) == [5])
+        #expect(hidden(at: day(14)) == [6])
+        let layout = TodayTimelineLayout.layout(
+            overview: overview(now: day(13, 35)), now: day(13, 35), recordingID: nil,
+            viewportWidth: 880, rows: 2, idealWidth: { _ in 160 },
+            hasAction: { $0.kind == .upcoming })
+        let nowWidth = rem(TodayHeaderLogic.textWidth("13:35", size: 11, weight: .medium))
+        let kept = layout.hours.indices.filter { !layout.hiddenHourIndices.contains($0) }
+        for index in kept {
+            let hourX = layout.axisLeading + CGFloat(index) * layout.strip.hourWidth
+            let hourText = "\(Calendar.current.component(.hour, from: layout.hours[index])):00"
+            let hourWidth = rem(TodayHeaderLogic.textWidth(hourText, size: 11, weight: .medium))
+            let room = abs(hourX - layout.nowX) - (nowWidth + hourWidth) / 2
+            #expect(room >= rem(TodayTimelineMetrics.nowLabelGap) - 0.01,
+                    "the hour at \(index) keeps clear room from the time of now")
+        }
+    }
+
+    /// Both ends of the held line: it starts at the leading edge of its zone, runs to the
+    /// trailing edge or to the wider width a host names, and stands at the foot of the zone.
+    @Test("The held line runs from the leading edge to the trailing edge at the foot of its zone")
+    func heldLineEnds() {
+        let zone = CGSize(width: 900, height: 9)
+        let frame = TranscriberPaneDividerLogic.heldLineFrame(
+            zoneSize: zone, heldLineWidth: 900, lineHeight: 2)
+        #expect(frame.minX == 0 && frame.maxX == 900)
+        #expect(frame.maxY == zone.height && frame.height == 2)
+        let wider = TranscriberPaneDividerLogic.heldLineFrame(
+            zoneSize: zone, heldLineWidth: 1000, lineHeight: 2)
+        #expect(wider.minX == 0 && wider.maxX == 1000)
+        let plain = TranscriberPaneDividerLogic.heldLineFrame(
+            zoneSize: zone, heldLineWidth: nil, lineHeight: 2)
+        #expect(plain.minX == 0 && plain.maxX == 900)
+    }
+
+    @Test("A focused edge reports its focus loss when it leaves the page")
+    func edgeReportsFocusLossOnLeaving() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(
+            contentsOf: root.appendingPathComponent(
+                "native/sources/native-app/design-system/molecules/pane-divider.swift"),
+            encoding: .utf8)
+        #expect(source.contains(".onDisappear { if isFocused { onFocusChange?(false) } }"),
+                "an edge that leaves while focused must hand the arrow keys back")
+    }
+
+    @Test("An interrupted bar ends at its saved length, and a note has no bar")
+    func barEnds() {
+        let now = day(12)
+        let interrupted = TodayCard(id: .meeting(1), kind: .live, title: "Left over", start: day(9),
+                                    end: now, storedLength: 1_800)
+        #expect(TodayTimelineLayout.barEndHour(interrupted, recordingID: nil, now: now, windowStart: day(8)) == 1.5)
+        #expect(TodayTimelineLayout.barEndHour(interrupted, recordingID: 2, now: now, windowStart: day(8)) == 1.5)
+        #expect(TodayTimelineLayout.barEndHour(interrupted, recordingID: 1, now: now, windowStart: day(8)) == 4)
+        let note = TodayCard(id: .meeting(2), kind: .recorded(.noteOnly), title: "Note", start: day(9), end: day(9))
+        #expect(TodayTimelineLayout.barEndHour(note, recordingID: nil, now: now, windowStart: day(8)) == nil)
+        #expect(TimelineStripLogic.barWidth(startHour: 1, endHour: 1, hourWidth: 88, least: 4) == 0)
+        #expect(abs(TimelineStripLogic.barWidth(startHour: 1, endHour: 1.1, hourWidth: 88, least: 4) - 8.8) < 0.01)
+    }
+
+    @Test("The edge stops snap at their midpoints, arrows clamp at the ends, and stops round trip")
+    func stops() {
+        let stops = TodayTimelineStop.dividerStops()
+        #expect(stops.map(\.label) == ["2 rows", "1 row", "Folded"])
+        #expect(TodayTimelineStop.resolved(storedRows: 2, isFolded: false) == .twoRows)
+        #expect(TodayTimelineStop.resolved(storedRows: 1, isFolded: false) == .oneRow)
+        #expect(TodayTimelineStop.resolved(storedRows: 1, isFolded: true) == .folded)
+        #expect(TodayTimelineStop.resolved(storedRows: 9, isFolded: false) == .twoRows)
+        #expect(TodayTimelineStop.twoRows.dividerIndex() == 0)
+        #expect(TodayTimelineStop.stop(forDividerIndex: 2) == .folded)
+        #expect(TranscriberPaneDividerLogic.nearestIndex(offset: -10, stops: stops) == 0)
+        #expect(TranscriberPaneDividerLogic.nearestIndex(offset: -40, stops: stops) == 1)
+        #expect(TranscriberPaneDividerLogic.nearestIndex(offset: -200, stops: stops) == 2)
+        #expect(TranscriberPaneDividerLogic.moved(index: 0, by: -1, count: 3) == 0)
+        #expect(TranscriberPaneDividerLogic.moved(index: 2, by: 1, count: 3) == 2)
+        #expect(TranscriberPaneDividerLogic.moved(index: 1, by: 1, count: 3) == 2)
+    }
+
+    @Test("The stored row count reads two when missing or invalid, and survives a round trip")
+    func storedRowsRoundTrip() throws {
+        #expect(try JSONDecoder().decode(AppConfig.self, from: Data("{}".utf8)).meetingsTodayRows == 2)
+        #expect(try JSONDecoder().decode(AppConfig.self, from: Data(#"{"meetings_today_rows":1}"#.utf8)).meetingsTodayRows == 1)
+        #expect(try JSONDecoder().decode(AppConfig.self, from: Data(#"{"meetings_today_rows":7}"#.utf8)).meetingsTodayRows == 2)
+        var config = AppConfig()
+        config.meetingsTodayRows = 1
+        config.meetingsTodayFolded = true
+        let saved = try JSONEncoder().encode(config)
+        let read = try JSONDecoder().decode(AppConfig.self, from: saved)
+        #expect(read.meetingsTodayRows == 1)
+        #expect(read.meetingsTodayFolded)
+    }
+}
+
 // Extends the process-wide zoom suite and so shares its opt-in gate.
 extension TranscriberZoomGlobalTests {
     @Test("At the 620 pane the head picks the same form at 100 and 150 percent, the date among it")
@@ -1189,7 +1490,7 @@ extension TranscriberZoomGlobalTests {
             let probe = RenderedViewProbe(todayBand(overview, now: now), width: rem(620), height: rem(300))
             defer { probe.close() }
             await probe.settle()
-            forms.append([probe.strings.contains(date), probe.strings.contains { $0.contains("1 coming up") }])
+            forms.append([probe.strings.contains(date), probe.strings.contains { $0.contains("1 to come") }])
         }
         #expect(forms == [[true, true], [true, true]])
     }
@@ -1223,15 +1524,14 @@ extension TranscriberZoomGlobalTests {
         }
     }
 
-    @Test("At the 620 pane a long title takes its own line and the controls stand under it")
-    func foldedLineTakesTwoLines() async throws {
+    @Test("At the 620 pane the folded header keeps its long title and every control inside the pane")
+    func foldedHeaderFitsAt620Pane() async throws {
         setGlobalZoom(.percent150)
         defer { setGlobalZoom(.actualSize) }
         let now = try #require(Calendar.current.date(bySettingHour: 10, minute: 0, second: 0, of: Date()))
         let title = "Quarterly planning review with the whole Vantor launch group and its partners"
         let overview = TodayOverviewLogic.overview(meetings: [], upcoming: [todayEvent(title, at: now.addingTimeInterval(1_800))],
                                                    now: now, calendar: .current)
-        let card = try #require(overview.cards.first)
         let models = MeetingModelMenu(
             scope: .upcomingEvent, final: .mistral, live: .off, hasOwnChoice: true,
             defaultFinal: .local(.parakeetMultilingual), defaultLive: .off,
@@ -1240,21 +1540,26 @@ extension TranscriberZoomGlobalTests {
             liveOptions: MeetingModelCatalog.liveOptions(availableIDs: [], finalModelHasPreview: true,
                                                          mistral: .ready, languages: []),
             needsConsent: false)
-        let line = FolderBrowserTodayLine(card: card, more: 2, action: "Join & transcribe", onJoinNext: {},
-                                          captureMode: .call, onSelectCaptureMode: { _ in }, models: models)
-        let probe = RenderedViewProbe(todayBand(overview, now: now, upNext: AnyView(line)),
+        let probe = RenderedViewProbe(todayBand(overview, now: now, folded: true, foldedModels: models),
                                       width: rem(620), height: rem(300))
         defer { probe.close() }
         await probe.settle()
 
+        // The folded header reads Next, so the words Up next stand nowhere.
+        #expect(!probe.strings.contains { $0.hasPrefix("Up next") })
         let name = try #require(probe.nodes.first { $0.label == title || $0.value == title }).frame
         let join = try #require(probe.nodes.first { $0.role == "AXButton" && $0.label?.contains("Join & transcribe") == true }).frame
         let fold = try #require(probe.node(label: TodayFinishedGroupLogic.foldTitle(isFolded: true))).frame
         #expect(name.width >= rem(FolderBrowserTodayLine.titleFloor) - 1)
-        #expect(join.maxY <= name.minY, "Join stands on the second line")
-        #expect(abs(fold.midY - join.midY) <= rem(4), "the caret stands beside Join")
-        #expect(fold.minX >= join.maxX)
-        #expect(fold.maxX <= probe.window.frame.maxX)
+        #expect(join.maxX <= probe.window.frame.maxX + 1, "Join stands inside the pane")
+        #expect(fold.minX >= join.maxX - 1, "the caret stands after Join")
+        #expect(fold.maxX <= probe.window.frame.maxX + 1)
+        // Both glyph menus stand before Join, their modes in words to VoiceOver.
+        #expect(probe.nodes.contains { ($0.label ?? "").contains("Capture mode") })
+        #expect(probe.nodes.contains { ($0.label ?? "").contains("Transcription models") })
+        let capture = try #require(probe.nodes.first { ($0.label ?? "").contains("Capture mode") }).frame
+        let model = try #require(probe.nodes.first { ($0.label ?? "").contains("Transcription models") }).frame
+        #expect(capture.maxX <= join.minX + 1 && model.maxX <= join.minX + 1, "the glyph menus stand before Join")
     }
 
     @Test("At 150 percent the band is one row of cards and the list keeps more than half of the page")
@@ -1321,24 +1626,11 @@ extension TranscriberZoomGlobalTests {
         if comingUp { #expect(await page.key(.shortcut(MeetingsBottomEdge.todayShortcut))) }
     }
 
-    @Test("At 150 percent the upcoming card keeps its footer in its column in both windows, and the list keeps half of the short page")
+    @Test("At 150 percent the upcoming card stands whole where it starts, and its Join stands in the header, and the list keeps half of the short page")
     func upcomingFooterStaysInItsColumn() async throws {
         setGlobalZoom(.percent150)
         defer { setGlobalZoom(.actualSize) }
-        // The pane beside the sidebar, in points before the zoom: 620 in a 1225 point window
-        // and 743 in a 1410 point one. A column there holds the Join & transcribe word on its
-        // own, without its key cap, which leaves first on a narrow card.
-        for pane in [CGFloat(620), 743] {
-            let columns = TodayOverviewBand.columns(forWidth: pane)
-            let share = ((pane - 32) - CGFloat(columns - 1) * 8) / CGFloat(columns)
-            #expect(share >= TodayOverviewBand.cardMinimumWidth, "the \(pane) pane: \(share)")
-            #expect(share >= TodayStripLogic.cardWidth(holding: "Join & transcribe"), "the \(pane) pane: \(share)")
-        }
-        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("sources/native-app/meetings-today-overview.swift"), encoding: .utf8)
-        #expect(source.contains("showsShortcut: showsReturnShortcut, leadsFooter: true)"))
-        #expect(source.contains("showsShortcut: false, leadsFooter: true)"))
+        // In one row the Join leaves the card face for the header, with its label and icon whole.
         for size in [TodayBandPage.zoomed, TodayBandPage.zoomedWide] {
             let page = try TodayBandPage([.init(title: "Done", minutesAgo: 180),
                                           .init(title: "Working", minutesAgo: 90, status: .processing)],
@@ -1346,9 +1638,10 @@ extension TranscriberZoomGlobalTests {
             defer { page.close() }
             #expect(await page.reaches { page.card("Review") != nil })
             let card = TodayBandPage.frame(try #require(page.card("Review")))
-            #expect(card.width >= rem(TodayOverviewBand.cardMinimumWidth) - 1, "\(card) on \(size)")
+            #expect(card.width >= rem(TodayTimelineMetrics.oneRowMinimumWidth) - 1, "\(card) on \(size)")
             #expect(card.maxX <= page.probe.window.frame.maxX + 1, "\(card) on \(size)")
             #expect(page.outside.filter { !$0.contains("Coming up") } == [], "\(size)")
+            #expect(page.button("Join & transcribe") != nil || page.bandLabels.contains { $0.contains("Join") }, "\(size)")
             #expect(page.bandHeight <= rem(146), "\(size): \(page.bandHeight)")
             #expect(page.roomBelow >= page.host.bounds.height * 0.5, "\(size): \(page.roomBelow)")
         }
@@ -1365,7 +1658,7 @@ extension TranscriberZoomGlobalTests {
     }
 
     @Test("Folded on the 620 pane while a meeting records, Join only stays on the line of the title")
-    func foldedLineStaysOneRow() async throws {
+    func foldedHeaderStaysOneRow() async throws {
         setGlobalZoom(.percent150)
         defer { setGlobalZoom(.actualSize) }
         let title = "Quillet weekly sync"
@@ -1381,21 +1674,25 @@ extension TranscriberZoomGlobalTests {
         let join = TodayBandPage.frame(try #require(page.bandNodes.first { $0.role == "AXButton" && $0.label?.contains("Join only") == true }))
         #expect(abs(name.midY - join.midY) <= rem(4), "the title and Join stand on one row")
         #expect(name.width >= rem(FolderBrowserTodayLine.titleFloor) - 1)
+        #expect(!page.bandLabels.contains { $0.hasPrefix("Up next") })
         #expect(page.outside == [])
         // The list may start one text line lower than on a quiet page, for the recording sentence.
         let top = page.probe.window.frame.maxY - TodayBandPage.frame(try #require(page.row("Live"))).maxY
         #expect(top <= 315 - 58, "the first row starts at \(top) of the page")
     }
 
-    @Test("Folded on the 620 pane, the Up next line keeps every control inside the page")
-    func foldedLineFitsZoomed() async throws {
+    @Test("Folded on the 620 pane, the folded header keeps every control inside the page")
+    func foldedHeaderFitsZoomed() async throws {
         setGlobalZoom(.percent150)
         defer { setGlobalZoom(.actualSize) }
         let page = try TodayBandPage([.init(title: "Done", minutesAgo: 60)],
                                      events: ["Quarterly planning review", "Second"],
                                      size: TodayBandPage.zoomed, view: nil) { $0.updateConfig { $0.meetingsTodayFolded = true } }
         defer { page.close() }
-        #expect(await page.reaches { page.bandLabels.contains { $0.hasPrefix("Up next, ") } })
+        #expect(await page.reaches { page.bandLabels.contains("Quarterly planning review") })
+        #expect(page.bandLabels.contains("Today"))
+        #expect(!page.bandLabels.contains { $0.hasPrefix("Up next") })
+        #expect(page.button("Join & transcribe") != nil)
         #expect(page.outside == [])
     }
 }

@@ -434,6 +434,7 @@ struct NotchIndicatorTests {
         defer { indicator.close(); try? FileManager.default.removeItem(at: directory) }
         var config = AppConfig()
         if useNotch { config.indicatorAnchor = .notch }
+        config.notchMeetingStyle = .wings
         store.save(config)
         indicator.setToggleDictation(true, config: config)
         indicator.setCursorInsertionStopped(true, config: config)
@@ -476,6 +477,7 @@ struct NotchIndicatorTests {
         defer { indicator.close(); try? FileManager.default.removeItem(at: directory) }
         var config = AppConfig()
         config.indicatorAnchor = .notch
+        config.notchMeetingStyle = .wings
         store.save(config)
         let message = "Preparing the selected model"
         switch kind {
@@ -559,6 +561,7 @@ struct NotchIndicatorTests {
         defer { indicator.close(); try? FileManager.default.removeItem(at: directory) }
         var config = AppConfig()
         config.indicatorAnchor = .notch
+        config.notchMeetingStyle = .wings
         store.save(config)
         switch kind {
         case .loading: indicator.showLoading("Preparing")
@@ -597,6 +600,7 @@ struct NotchIndicatorTests {
         let store = makeTestConfigStore(supportDirectory: directory)
         var config = AppConfig()
         config.indicatorAnchor = .notch
+        config.notchMeetingStyle = .wings
         config.showFloatingIndicator = false
         var loads = 0
         let notch = makeNotch()
@@ -616,6 +620,7 @@ struct NotchIndicatorTests {
         for _ in 0..<10 { indicator.showLoading("Downloading 50%") }
         #expect(loads == 1)
         config.indicatorAnchor = .notch
+        config.notchMeetingStyle = .wings
         indicator.refreshMeetingTranscriptPreference(config: config)
         indicator.showLoading("Downloading 50%")
         #expect(notch.isVisible)
@@ -637,6 +642,7 @@ struct NotchIndicatorTests {
         defer { indicator.close(); try? FileManager.default.removeItem(at: directory) }
         var config = AppConfig()
         config.indicatorAnchor = .notch
+        config.notchMeetingStyle = .wings
         store.save(config)
         indicator.showLoading("Preparing")
         #expect(indicator.isShowingLoading)
@@ -662,6 +668,7 @@ struct NotchIndicatorTests {
         defer { indicator.close(); try? FileManager.default.removeItem(at: directory) }
         var config = AppConfig()
         config.indicatorAnchor = .notch
+        config.notchMeetingStyle = .wings
         store.save(config)
         indicator.showLoading("Preparing")
         indicator.showSuccess("Ready")
@@ -682,6 +689,7 @@ struct NotchIndicatorTests {
         defer { indicator.close(); try? FileManager.default.removeItem(at: directory) }
         var config = AppConfig()
         config.indicatorAnchor = .notch
+        config.notchMeetingStyle = .wings
         store.save(config)
         indicator.showLoading("Preparing")
         #expect(!notch.isVisible)
@@ -854,6 +862,7 @@ struct NotchIndicatorTests {
         defer { indicator.close(); try? FileManager.default.removeItem(at: directory) }
         var config = AppConfig()
         config.indicatorAnchor = .notch
+        config.notchMeetingStyle = .wings
         indicator.setComputerUseCancellationAvailable(true)
         indicator.showComputerUseTranscript("Open Calendar", config: config)
         let frame = try #require(notch.screenFrame)
@@ -875,6 +884,7 @@ struct NotchIndicatorTests {
         defer { indicator.close(); try? FileManager.default.removeItem(at: directory) }
         var config = AppConfig()
         config.indicatorAnchor = .notch
+        config.notchMeetingStyle = .wings
         store.save(config)
         indicator.showLoading("Warming up")
         indicator.setState(state, config: config)
@@ -1168,68 +1178,6 @@ struct NotchIndicatorTests {
         // A notice has the slot to itself.
         #expect(bar.recordingIsland(in: screen, notice: "Done", pause: pause)
             == bar.recordingIsland(in: screen, notice: "Done"))
-    }
-
-    @Test("the classic meeting pill grows with its notice and keeps room for stop and discard")
-    @MainActor
-    func meetingFeedbackPillSize() {
-        #expect(FloatingIndicatorController.meetingFeedbackSize(for: "Done", screenWidth: 1512) == NSSize(width: 220, height: 40))
-        let notice = "Dictation wasn't pasted. Find it in Dictations."
-        let text = (notice as NSString).size(withAttributes: [.font: AppFonts.font(size: 11, weight: .semibold)]).width
-        #expect(FloatingIndicatorController.meetingFeedbackSize(for: notice, screenWidth: 1512).width >= text + 98 + 4)
-        #expect(FloatingIndicatorController.meetingFeedbackSize(for: notice, screenWidth: 200).width == 200)
-    }
-
-    @Test("a pill dragged to a screen edge returns to its place after a wide notice, and a drag moves that place")
-    @MainActor
-    func customPillReturnsAfterANotice() async throws {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let store = makeTestConfigStore(supportDirectory: directory)
-        let screen = try #require(NSScreen.main?.visibleFrame)
-        var config = AppConfig()
-        config.indicatorAnchor = .custom
-        config.indicatorOrigin = CGPointCodable(x: screen.maxX - 40, y: screen.midY)
-        store.save(config)
-        var pill: OffscreenPillPanel?
-        let indicator = FloatingIndicatorController(configStore: store, makePanel: { frame in
-            let panel = OffscreenPillPanel(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: true)
-            panel.isReleasedWhenClosed = false
-            pill = panel
-            return panel
-        })
-        defer { indicator.close() }
-        func settles(_ matches: (NSRect) -> Bool) async throws -> NSRect {
-            for _ in 0..<100 where !(indicator.currentFrame.map(matches) ?? false) {
-                try await Task.sleep(for: .milliseconds(50))
-            }
-            let frame = try #require(indicator.currentFrame)
-            #expect(matches(frame), "\(frame)")
-            return frame
-        }
-        func showNotice() async throws {
-            indicator.showWarning("Dictation wasn't pasted. Find it in Dictations.", duration: 60)
-            let wide = FloatingIndicatorController.meetingFeedbackSize(
-                for: "Dictation wasn't pasted. Find it in Dictations.", screenWidth: screen.width).width
-            _ = try await settles { $0.width == wide && $0.maxX <= screen.maxX }
-        }
-        indicator.setMeetingRecording(true, config: config)
-        indicator.setState(.recording, config: config)
-        let before = try await settles { $0.size == NSSize(width: 76, height: 22) && abs($0.midX - (screen.maxX - 40)) <= 1 }
-        for _ in 0..<2 {
-            try await showNotice()
-            indicator.hideLoading()
-            // The first frame is read while the pill may still move its last fraction of a point.
-            _ = try await settles { $0.size == before.size && abs($0.minX - before.minX) <= 1 && abs($0.minY - before.minY) <= 1 }
-        }
-        // A pill dragged away stays where it was dropped.
-        _ = indicator.pointerDragBegan()
-        let panel = try #require(pill)
-        panel.setFrameOrigin(NSPoint(x: screen.midX, y: before.minY))
-        let dropped = try #require(indicator.currentFrame)
-        try await showNotice()
-        indicator.hideLoading()
-        _ = try await settles { abs($0.minX - dropped.minX) <= 1 && $0.size == before.size }
     }
 
     @Test("island bars never fall below the visible minimum and ripple outwards from the centre")
@@ -1745,10 +1693,4 @@ struct NotchIndicatorTests {
             topInset: 32, left: CGRect(x: 0, y: 868, width: 800, height: 32),
             right: CGRect(x: 700, y: 868, width: 740, height: 32)) == nil)
     }
-}
-
-/// The classic pill's panel, which acts as visible without ever being ordered onto the screen.
-private final class OffscreenPillPanel: InteractiveFloatingPanel {
-    override var isVisible: Bool { true }
-    override func orderFrontRegardless() {}
 }

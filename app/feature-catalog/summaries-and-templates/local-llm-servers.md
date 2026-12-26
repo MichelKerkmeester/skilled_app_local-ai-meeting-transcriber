@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The Ollama and LM Studio backends send meeting notes to a model server that the user runs.
 
-A user meets the URL rows in the "Meeting summaries" section after choosing Ollama or LM Studio as the summary backend.
+A user meets the URL rows in the "Summaries" section after choosing Ollama or LM Studio as the summary backend.
 
 ---
 
@@ -37,10 +37,10 @@ The Ollama summary request uses `ollamaSummaryTimeout` and the title request use
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 2270: ollamaURL declares the server address with its default |
+| `native/sources/native-app/models.swift` | Shared | line 2402: ollamaURL declares the server address with its default |
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | Sends notes to Ollama and LM Studio and builds the LM Studio endpoint |
 | `native/sources/transcriber-core/ollama-context-policy.swift` | Shared | line 11: OllamaContextPolicy reads the limits of a model and sizes the context for a request |
-| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Ollama URL" and "LM Studio URL" rows in the "Meeting summaries" section |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Ollama URL" and "LM Studio URL" rows in the "Summaries" section |
 
 ### Validation And Tests
 

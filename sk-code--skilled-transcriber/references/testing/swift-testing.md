@@ -62,6 +62,7 @@ Distilled from `app/AGENTS.md` lines 3-66 before the app contract became a point
 - The test-only target `HeadlessPresentationTestSupport` takes over `NSWindow` ordering when the test bundle loads, so the gate runs on a machine in use.
 - A test must not depend on a window being on screen or key. `cacheDisplay(in:to:)` renders a laid-out window without ordering it in.
 - A view that only answers synthetic clicks in a real window uses `TranscriberHeadlessPresentationOrderInTransparent(window)` and counts only windows with a visible alpha.
+- A test never calls `performClick`. It runs an event loop of its own, whose late stop ends the run loop of the test process with exit 0 and no end line. Send the action of the button, or press through `sendEvent` on a window that is ordered in.
 - The same target gives the test process a temporary home and seals the real one. A run that ends with signal 9 opened the person's library, models, preferences or Keychain. The README of `app/native/tests/headless-presentation-test-support/` shows how a hand run brings cloned models.
 - Temporary files go to `FileManager.default.temporaryDirectory`, never to `NSTemporaryDirectory()` or a written `/tmp` path. In a test host that is one folder, removed when the host ends. A bare `NSTemporaryDirectory()` in the test target reaches the same folder through a stand-in in `support-folder-guard-tests.swift`. A file a person has to look at afterwards goes to `TranscriberTestHostKeptFolder()` under a fixed name.
 

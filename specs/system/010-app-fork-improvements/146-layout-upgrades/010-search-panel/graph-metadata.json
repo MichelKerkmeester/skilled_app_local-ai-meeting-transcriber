@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/010-search-panel",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/010-search-panel",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "search panel",
+      "phase 10 search panel",
+      "search panel plan",
+      "search panel tasks",
+      "search panel acceptance criteria",
+      "search panel goal",
+      "search panel implementation summary"
+    ],
+    "key_topics": [
+      "search",
+      "panel",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "result",
+      "one"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/global-search-layout.swift",
+      "app/native/sources/native-app/global-search-panel.swift",
+      "app/native/sources/native-app/global-search-recents.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/tests/transcriber-tests/global-search-recents-tests.swift",
+      "app/native/tests/transcriber-tests/global-search-layout-tests.swift",
+      "app/native/tests/transcriber-tests/global-search-presentation-tests.swift",
+      "app/native/tests/transcriber-tests/chat-search-state-shots.swift",
+      "scripts/gate-config.sh",
+      "app/scripts/run_ci_test_shard.sh",
+      "app/design-system/README.md",
+      "app/maintenance/README.md",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
+      "sk-code--skilled-transcriber/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "A result is one line that holds the title, the excerpt, the app, the count and the date, so text starts at different places",
+    "created_at": "2026-12-26T06:51:59Z",
+    "last_save_at": "2026-12-26T15:05:11.818Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:5c32c08a10c4ba47103ece73dc29e1c267bbe6389ea12170d366880221a2b73a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1e2c818dc33eaa9430538cbee10d39cbc1979c7ea90374a55a9920dca6c682b8",
+      "plan.md": "8fa0a95769f49a8d292a0ae011ed441876ea8e57b58642cdafbdf953bec310f4",
+      "tasks.md": "a245f6d181b5e2a7f99043356983c5f955e9465cbcf51d2185578ac1c9ede55e",
+      "implementation-summary.md": "0c5e959730202b0e015ee43aa4dff0a8f6c9cd92755b2b3476ca676510675122"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

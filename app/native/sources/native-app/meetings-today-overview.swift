@@ -2,8 +2,9 @@
 // MODULE: Meetings Today Overview
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The band at the top of the Meetings list: every meeting of the current local day as a small
-// card in time order (recorded, live and coming up), a count line and a thin day line.
+// The band at the top of the Meetings list: every meeting of the current local day on an hour
+// axis as a card at its start time (recorded, live and coming up), a count line, and a lower
+// edge that pulls the strip between two rows, one row and folded.
 // MARK: - 1. IMPORTS
 import AppKit
 import EventKit
@@ -158,8 +159,9 @@ enum TodayBandLayout {
         height < TranscriberMetrics(factor: factor).rem(compactHeightThreshold)
     }
 
-    /// The page height from which two rows of cards still leave the list more than half of it.
-    static let secondRowHeightThreshold: CGFloat = 860
+    /// The page height from which two rows of the strip still leave the list more than half of
+    /// the page: twice the height of the two row band, since the list keeps at least that much.
+    static let secondRowHeightThreshold: CGFloat = 356
 
     static func holdsSecondRow(height: CGFloat, factor: CGFloat) -> Bool {
         height >= TranscriberMetrics(factor: factor).rem(secondRowHeightThreshold)
@@ -181,35 +183,11 @@ enum TodayBandLayout {
     static func finishedRowLimit(isCompact: Bool) -> Int {
         isCompact ? 2 : TodayFinishedGroupLogic.expandedRowLimit
     }
-
-    /// Whether the cards stand in one row that scrolls sideways: a third row of cards would push
-    /// the list away, a second one does so on a page without the height for it, and the compact
-    /// band has room for one row only, with cards of one width.
-    static func usesStrip(cards: Int, columns: Int, isCompact: Bool, holdsSecondRow: Bool = true) -> Bool {
-        isCompact || cards > (holdsSecondRow ? 2 : 1) * max(1, columns)
-    }
 }
 
-/// The arithmetic of the card row that scrolls sideways: whole cards of one width, one gap apart.
+/// The arithmetic the timeline strip still reads by name: how wide a card must be to hold its
+/// words, and whether the day hides on either side of what shows.
 enum TodayStripLogic {
-    /// How many whole cards share the row. A quiet day keeps at least `slots` places, so one
-    /// meeting does not stretch edge to edge, unless `places` gives the empty ones away. An
-    /// unmeasured row takes one card per card.
-    static func slots(viewport: CGFloat, cards: Int, minimum: CGFloat, gap: CGFloat, slots: Int,
-                      factor: CGFloat) -> Int {
-        TranscriberFluidLength.columns(width: viewport, column: minimum, gap: gap,
-                                       limit: max(cards, slots), factor: factor)
-    }
-
-    /// The places the row is shared among: `slots`, or one for each card once places stand empty
-    /// and a title would be cut in its `share`, which is a length as drawn.
-    static func places(slots: Int, titles: [String], share: CGFloat, factor: CGFloat) -> Int {
-        guard share > 0, !titles.isEmpty, titles.count < slots else { return slots }
-        let metrics = TranscriberMetrics(factor: factor)
-        let isCut = titles.contains { metrics.rem(cardWidth(holding: $0)) > share }
-        return isCut ? titles.count : slots
-    }
-
     /// The card width that holds `title` whole, in plain points: the title in the card's medium
     /// caption and the card's two side insets. The zoom only multiplies it, so one row gets one
     /// answer at every step.
@@ -217,79 +195,81 @@ enum TodayStripLogic {
         TodayHeaderLogic.textWidth(title, size: 12, weight: .medium) + 2 * TranscriberTheme.fixed.spacing12
     }
 
-    /// The equal share of the row each of `shown` cards takes, in points as drawn. It rounds down,
-    /// so the next card never shows a sliver at the far edge.
-    static func cardWidth(viewport: CGFloat, shown: Int, gap: CGFloat) -> CGFloat {
-        guard shown > 0 else { return 0 }
-        return max(0, ((viewport - CGFloat(shown - 1) * gap) / CGFloat(shown)).rounded(.down))
-    }
-
-    /// The card at the leading edge that shows `target` whole among `shown`. The row stays where
-    /// it is while the card is already in view and otherwise moves as little as it can.
-    static func lead(showing target: Int, current: Int, shown: Int, cards: Int) -> Int {
-        let last = max(0, cards - shown)
-        let kept = min(last, max(0, current))
-        if target < kept { return max(0, target) }
-        if target >= kept + shown { return min(last, target - shown + 1) }
-        return kept
-    }
-
-    static func contentWidth(cards: Int, card: CGFloat, spacing: CGFloat) -> CGFloat {
-        CGFloat(cards) * card + CGFloat(max(0, cards - 1)) * spacing
+    /// The width a card wants in plain points: its title whole, and beside it the action it
+    /// carries. A glyph on the action takes its own width and the gap after it, so a card
+    /// that needs the room in a lane never pays for a glyph it does not draw.
+    static func cardIdealWidth(title: String, actionLabel: String?, showsGlyph: Bool) -> CGFloat {
+        var width = cardWidth(holding: title)
+        if let actionLabel {
+            width += cardWidth(holding: actionLabel)
+            if showsGlyph {
+                width += TranscriberTheme.fixed.glyphSmall + TranscriberTheme.fixed.spacing6
+            }
+        }
+        return width
     }
 
     static func hidesBefore(offset: CGFloat) -> Bool { offset > 0.5 }
 
-    /// Nothing counts as hidden before the row has been measured.
+    /// Nothing counts as hidden before the strip has been measured.
     static func hidesAfter(offset: CGFloat, viewport: CGFloat, content: CGFloat) -> Bool {
         viewport > 0 && content - offset - viewport > 0.5
     }
+}
 
-    /// The card an arrow brings to the leading edge: one page of whole cards further or back.
-    static func target(offset: CGFloat, stride: CGFloat, shown: Int, cards: Int, forward: Bool) -> Int {
-        guard cards > 0, stride > 0 else { return 0 }
-        let position = offset / stride
-        let page = max(1, shown)
-        let index = forward ? Int((position + 0.01).rounded(.down)) + page
-            : Int((position - 0.01).rounded(.up)) - page
-        return min(max(0, cards - page), max(0, index))
+/// The sections a "+N" control lists for its hidden meetings. Each hidden meeting reaches
+/// the same sections its card carries, taken from the host's card menu sections and not from
+/// a second list, with its ids prefixed by its card so several hidden meetings can stand in
+/// one panel. A select row for the meeting itself stands first, as the control offered before.
+enum TodayOverflowLogic {
+    static func sections(ids: [TodayCardID], cards: [TodayCard],
+                         menuSections: (TodayCard) -> [TranscriberActionSection],
+                         onSelect: @escaping (TodayCardID) -> Void) -> [TranscriberActionSection] {
+        ids.flatMap { id -> [TranscriberActionSection] in
+            guard let card = cards.first(where: { $0.id == id }) else { return [] }
+            let prefix = TodayOverviewBand.menuItemID(id) + "-"
+            let select = TranscriberAction(id: prefix + "select", title: card.title,
+                                           symbol: "arrow.up.right.square") { onSelect(id) }
+            var sections = menuSections(card).map { prefixed($0, prefix) }
+            if sections.isEmpty {
+                return [TranscriberActionSection(id: prefix + "select-section", title: card.title,
+                                                 actions: [select])]
+            }
+            sections[0].actions.insert(select, at: 0)
+            return sections
+        }
+    }
+
+    private static func prefixed(_ section: TranscriberActionSection, _ prefix: String) -> TranscriberActionSection {
+        TranscriberActionSection(id: prefix + section.id, title: section.title,
+                                 actions: section.actions.map { prefixed($0, prefix) },
+                                 note: section.note, kind: section.kind, staysOpen: section.staysOpen,
+                                 isSearchable: section.isSearchable, pageSearch: section.pageSearch)
+    }
+
+    private static func prefixed(_ action: TranscriberAction, _ prefix: String) -> TranscriberAction {
+        TranscriberAction(
+            id: prefix + action.id, title: action.title, symbol: action.symbol,
+            symbolInMarkColumn: action.symbolInMarkColumn, shortcut: action.shortcut, role: action.role,
+            isEnabled: action.isEnabled, shortcutIsMenuOwned: action.shortcutIsMenuOwned,
+            children: action.children.map { $0.map { prefixed($0, prefix) } },
+            filtersPage: action.filtersPage, isChosen: action.isChosen, badges: action.badges,
+            searchTerms: action.searchTerms, alternate: action.alternate,
+            detail: action.detail.map { TranscriberActionDetail(title: $0.title, sections: $0.sections.map { prefixed($0, prefix) }) },
+            identifier: action.identifier, subtitle: action.subtitle, stateTone: action.stateTone,
+            preview: action.preview, isSearchOnly: action.isSearchOnly, mark: action.mark,
+            valueText: action.valueText, valueIsStep: action.valueIsStep,
+            highlightTerms: action.highlightTerms, highlightsQuery: action.highlightsQuery,
+            avatarName: action.avatarName, perform: action.perform)
     }
 }
 
-/// The scroll state of the card row a fixture render settles, counted in cards: the card at the
-/// leading edge and the most cards the row shows. The band turns the counts into points with its
-/// measured stride, so the reading follows the zoom exactly once and one declaration serves both
-/// zooms.
+/// The scroll state of the strip a fixture render settles, counted in cards: the card at the
+/// leading edge. The band scrolls that card to the leading edge, so the reading follows the day
+/// at every zoom with one declaration.
 struct TodayStripRenderState: Equatable {
     var leadingCard: Int
     var visibleCards: Int
-}
-
-/// One way the last line of the recording card stands.
-struct TodayLiveFooterForm: Hashable {
-    var showsBadge = true
-    var showsStopLabel = true
-    var showsShortcut = false
-}
-
-enum TodayCardFooterLogic {
-    /// The forms of the recording card's last line, the card taking the first that fits. The badge
-    /// leaves first, because the time line already says live, then Stop loses its word, and the key
-    /// cap stays to the last. A paused card keeps its badge, the one word on it that says Paused,
-    /// and its key cap leaves before the word Stop does.
-    static func liveForms(isPaused: Bool) -> [TodayLiveFooterForm] {
-        let full = TodayLiveFooterForm(showsShortcut: true)
-        if isPaused {
-            return [full, TodayLiveFooterForm(), TodayLiveFooterForm(showsStopLabel: false, showsShortcut: true),
-                    TodayLiveFooterForm(showsStopLabel: false)]
-        }
-        return [
-            full,
-            TodayLiveFooterForm(showsBadge: false, showsShortcut: true),
-            TodayLiveFooterForm(showsBadge: false, showsStopLabel: false, showsShortcut: true),
-            TodayLiveFooterForm(showsBadge: false, showsStopLabel: false),
-        ]
-    }
 }
 
 /// The width each one-row form of the band header needs, in plain points. Text measured as drawn
@@ -314,6 +294,11 @@ enum TodayHeaderLogic {
         case words, cap, none
     }
 
+    /// What the Calendar button draws as: the glyph with its word, the glyph alone, or nothing.
+    enum CalendarButton {
+        case words, glyph, none
+    }
+
     /// One one-row form of the header: how the date reads, how many parts of the count line
     /// stay from the leading end, what the next-meeting hint draws and whether the name of the next
     /// meeting is cut.
@@ -324,10 +309,11 @@ enum TodayHeaderLogic {
         var shortensTitle = false
     }
 
-    /// The one-row forms, widest first. The next-meeting hint is an action to click, so it stays as
-    /// long as it can: the date shortens for it, then its words leave and the bare cap stands, and
-    /// then the count line loses its parts from the trailing end. Only a header without any count
-    /// drops the hint, and the date leaves last, because it stands nowhere else.
+    /// The one-row forms, widest first. The Command-T hint leaves before the date does: its
+    /// words go, then its cap, then the hint itself, and only then does the date shorten. The
+    /// count line then loses its parts from the trailing end, each part keeping the full date
+    /// before the hint returns for it in the same order. The date leaves last, because it
+    /// stands nowhere else.
     ///
     /// The line that names the next meeting is no part to drop, since that meeting stands nowhere
     /// else. The counts leave before it, then its name is cut while the time stays whole, and where
@@ -340,10 +326,10 @@ enum TodayHeaderLogic {
                 + [Form(date: .full, parts: 0, hint: .none, shortensTitle: true)]
         }
         return counts.flatMap { [Form(date: .full, parts: $0, hint: .words),
-                                 Form(date: .short, parts: $0, hint: .words),
-                                 Form(date: .short, parts: $0, hint: .cap)] }
-            + [Form(date: .short, parts: 0, hint: .none),
-               Form(date: .none, parts: 0, hint: .cap)]
+                                 Form(date: .full, parts: $0, hint: .cap),
+                                 Form(date: .full, parts: $0, hint: .none),
+                                 Form(date: .short, parts: $0, hint: .none)] }
+            + [Form(date: .none, parts: 0, hint: .cap)]
     }
 
     /// What stands before the name of the next meeting: the counts that are left.
@@ -353,7 +339,7 @@ enum TodayHeaderLogic {
 
     static func rowWidth(date: String?, parts: [String], finished: String?, showsArrows: Bool,
                          shortcut: String?, hintWords: String?, showsFold: Bool,
-                         next: TodayNextLine? = nil, shortensTitle: Bool = false) -> CGFloat {
+                         next: TodayNextLine? = nil, shortensTitle: Bool = false, calendar: CalendarButton = .none) -> CGFloat {
         var words = [textWidth("Today", size: 14, weight: .semibold)]
         if let date { words.append(textWidth(date, size: 12)) }
         if let next {
@@ -380,6 +366,10 @@ enum TodayHeaderLogic {
             controls.append(2 * 4 + cap + label)
         }
         if showsFold { controls.append(control) }
+        if calendar != .none {
+            let label = calendar == .words ? 6 + textWidth("Calendar", size: 12, weight: .medium) : 0
+            controls.append(2 * 4 + disclosureIconBox + label)
+        }
 
         return row(words) + wordsGap + row(controls)
     }
@@ -388,7 +378,7 @@ enum TodayHeaderLogic {
         widths.reduce(0, +) + CGFloat(max(0, widths.count - 1)) * spacing
     }
 
-    fileprivate static func textWidth(_ text: String, size: CGFloat, weight: NSFont.Weight = .regular) -> CGFloat {
+    static func textWidth(_ text: String, size: CGFloat, weight: NSFont.Weight = .regular) -> CGFloat {
         (text as NSString).size(withAttributes: [.font: AppFonts.font(size: size, weight: weight)]).width.rounded(.up)
     }
 }
@@ -402,29 +392,6 @@ enum TodayLiveClockLogic {
         if let recorded { return recorded.clock(at: now) }
         guard !isPaused else { return nil }
         return MeetingsListFormatting.liveClock(now.timeIntervalSince(start)) ?? "00:00"
-    }
-}
-
-/// The width of one mark on the day line.
-enum TodayDayLineLogic {
-    /// Where a card's mark ends, as a share of the drawn window. A recording without a running
-    /// capture ends at the length it saved, so its mark stops there and runs under nothing later.
-    /// The card that actually records keeps the span the overview gave it, which runs to now.
-    static func endFraction(for card: TodayCard, recordingID: Int64?, spanEnd: Double,
-                            windowStart: Date, windowEnd: Date) -> Double {
-        guard TodayOverviewLogic.isInterrupted(card, recordingID: recordingID) else { return spanEnd }
-        let length = windowEnd.timeIntervalSince(windowStart)
-        guard length > 0 else { return spanEnd }
-        let end = card.start.addingTimeInterval(card.storedLength)
-        return min(1, max(0, end.timeIntervalSince(windowStart) / length))
-    }
-
-    /// A mark that runs into the next one stops a gap short of it, so two meetings that touch do
-    /// not draw as one long bar. Meetings that overlap by more keep their length.
-    static func markWidth(x: CGFloat, end: CGFloat, nextX: CGFloat?, minimum: CGFloat, gap: CGFloat) -> CGFloat {
-        let width = max(minimum, end - x)
-        guard let nextX, nextX > x + gap, end - nextX < gap, x + width > nextX - gap else { return width }
-        return nextX - x - gap
     }
 }
 
@@ -510,11 +477,11 @@ enum TodayOverviewLogic {
         if recorded > 0 { parts.append("\(recorded) recorded") }
         if live > 0 { parts.append("\(live) live") }
         if interrupted > 0 { parts.append("\(interrupted) interrupted") }
-        if upcoming > 0 { parts.append("\(upcoming) coming up") }
+        if upcoming > 0 { parts.append("\(upcoming) to come") }
         return parts.isEmpty ? ["No meetings"] : parts
     }
 
-    /// "3 recorded · 1 live · 1 coming up", leaving out the parts that are zero.
+    /// "3 recorded · 1 live · 1 to come", leaving out the parts that are zero.
     static func countLine(recorded: Int, live: Int, upcoming: Int, interrupted: Int = 0) -> String {
         countParts(recorded: recorded, live: live, upcoming: upcoming, interrupted: interrupted)
             .joined(separator: " · ")
@@ -630,6 +597,10 @@ private struct MeetingsTodayStripRenderKey: EnvironmentKey {
     static let defaultValue: TodayStripRenderState? = nil
 }
 
+private struct MeetingsTodayTimelinePreviewKey: EnvironmentKey {
+    static let defaultValue: TodayTimelineStop? = nil
+}
+
 extension EnvironmentValues {
     /// A fixed moment for the Today band and the day headers. Nil follows the clock; the
     /// screenshot reference sets it so its invented meetings fall on the drawn day.
@@ -645,11 +616,18 @@ extension EnvironmentValues {
         set { self[MeetingsTodayFinishedExpandedKey.self] = newValue }
     }
 
-    /// The settled scroll state of the card row for a fixture render, in cards. Nil leaves the
+    /// The settled scroll state of the strip for a fixture render, in cards. Nil leaves the
     /// live scroll geometry in charge, as the app runs; the app never sets it.
     var meetingsTodayStripRender: TodayStripRenderState? {
         get { self[MeetingsTodayStripRenderKey.self] }
         set { self[MeetingsTodayStripRenderKey.self] = newValue }
+    }
+
+    /// The stop a fixture render holds the strip and its edge at, so a held pull can be drawn.
+    /// Nil leaves the stored stop in charge, as the app runs; the app never sets it.
+    var meetingsTodayTimelinePreview: TodayTimelineStop? {
+        get { self[MeetingsTodayTimelinePreviewKey.self] }
+        set { self[MeetingsTodayTimelinePreviewKey.self] = newValue }
     }
 }
 
@@ -666,14 +644,15 @@ struct TodayOverviewBand: View {
     /// Whether that recording is paused, and the recorded time its clock reads.
     var isPaused = false
     var recordedTime: MeetingRecordedTime? = nil
-    /// How many cards share one row at most: as many as fit the band, never more than the day has.
+    /// How many cards share one row at most. Kept for the hosts that pass it; the timeline
+    /// lays its cards out by the clock instead.
     var columns: Int = TodayOverviewBand.maximumColumns
     let rowAction: (TodayCard) -> TodayCardRowAction?
     /// Whether Command-T joins the next meeting now, or only selects a card.
     var joinsNext = false
     /// What Command-T runs, for a click on its hint. Nil leaves the hint as words.
     var onNextMeeting: (() -> Void)? = nil
-    /// Whether the finished meetings are open below the active cards.
+    /// Whether the finished meetings are open below the strip.
     var isFinishedExpanded = false
     /// Whether the disclosure itself is the selected keyboard stop.
     var isFinishedDisclosureSelected = false
@@ -688,14 +667,29 @@ struct TodayOverviewBand: View {
     var isCompact = false
     /// Whether the page is high enough for two rows of cards.
     var holdsSecondRow = true
-    /// Folded, the band is the Up next line, or its header when no event is coming today.
+    /// Folded, the band is its header alone, as in one row but without the strip.
     var isFolded = false
+    /// The stored row count of the open strip, one or two. A low page draws one row and keeps it.
+    var storedRows: Int = 2
     var onToggleFold: (() -> Void)? = nil
-    var upNext: AnyView? = nil
+    /// Runs when the edge is pulled to a stop, with the new stop. Nil leaves the edge inert.
+    var onSetStop: ((TodayTimelineStop) -> Void)? = nil
+    /// Reports while the resize edge holds the keyboard, so the page leaves the arrows to it.
+    var onResizeFocus: (Bool) -> Void = { _ in }
+    /// The folded header's controls for the next event, drawn as glyph menus before its Join:
+    /// how it is captured, its transcription models and why joining opens the call without
+    /// transcription while another meeting records. Nil where the next event offers none.
+    var foldedCaptureMode: MeetingCaptureMode? = nil
+    var onSelectFoldedCaptureMode: ((MeetingCaptureMode) -> Void)? = nil
+    var foldedModels: MeetingModelMenu? = nil
+    var foldedExplanation: String? = nil
     var calendarAccess: CalendarAccessSnapshot? = nil
     var accessNotice: CalendarAccessNotice? = nil
     var onGrantAccess: () -> Void = {}
     var onDismissAccess: () -> Void = {}
+    /// Opens the Calendar page from the header. Nil leaves the header without the button, as
+    /// the fixture renders draw it.
+    var onOpenCalendar: (() -> Void)? = nil
     let onSelect: (TodayCardID) -> Void
     let onActivate: (TodayCardID) -> Void
     let onRunRowAction: (TodayCard, TodayCardRowAction) -> Void
@@ -704,51 +698,24 @@ struct TodayOverviewBand: View {
     /// Nil leaves the band at its own height.
     var maximumHeight: CGFloat? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// The whole band, the finished rows as drawn and as long as they are. What the band takes
-    /// beside the rows is the difference of the first two.
-    @State private var bandHeight: CGFloat = 0
+    @Environment(\.meetingsTodayStripRender) private var stripRenderPreset
+    @Environment(\.meetingsTodayTimelinePreview) private var timelinePreviewPreset
+    /// The whole band as drawn, and the finished rows as drawn and as long as they are.
+    /// What the band takes beside the rows is the difference of the two heights.
+    @State private var bandSize: CGSize = .zero
+
+    private var bandHeight: CGFloat { bandSize.height }
     @State private var finishedShownHeight: CGFloat = 0
     @State private var finishedContentHeight: CGFloat = 0
-    /// How far the card row has been scrolled and how much of it shows.
-    @State private var stripOffset: CGFloat = 0
+    /// The stop a pull is heading for, while the edge is held. The strip already draws it.
+    @State private var previewStop: TodayTimelineStop?
+    /// How wide the strip shows, and how far it has been scrolled sideways.
     @State private var stripViewport: CGFloat = 0
-    /// How wide the cards that stand without scrolling have their row.
-    @State private var gridWidth: CGFloat = 0
-    /// The card an arrow asked the row to bring to its leading edge.
-    @State private var stripRequest: Int?
-    @Environment(\.meetingsTodayStripRender) private var stripRenderPreset
-    /// The scroll readings the fades and the arrows draw from: the fixture's settled state when
-    /// one stands, otherwise the live scroll geometry. The counts turn into points with the same
-    /// stride the arrows step by, so the reading scales with the zoom exactly once.
-    private var settledStripOffset: CGFloat {
-        guard let preset = stripRenderPreset else { return stripOffset }
-        return CGFloat(preset.leadingCard) * stripStride
-    }
-    private var settledStripViewport: CGFloat {
-        guard let preset = stripRenderPreset else { return stripViewport }
-        return CGFloat(min(preset.visibleCards, stripShown)) * stripStride
-    }
-    /// How many whole cards the row shows at its measured width.
-    private var stripShown: Int {
-        let slots = TodayStripLogic.slots(viewport: stripViewport, cards: finishedGroup.active.count,
-                                          minimum: Self.stripCardMinimumWidth, gap: TranscriberTheme.fixed.spacing8,
-                                          slots: Self.minimumColumns, factor: TranscriberTheme.zoom.factor)
-        return places(slots: slots, width: stripViewport, cards: finishedGroup.active)
-    }
-    /// Cards of one row share one width. Empty places give their room to them once a title would
-    /// be cut, and each card still stops at its widest.
-    private func places(slots: Int, width: CGFloat, cards: [TodayCard]) -> Int {
-        let share = TodayStripLogic.cardWidth(viewport: width, shown: slots, gap: TranscriberTheme.spacing8)
-        return TodayStripLogic.places(slots: slots, titles: cards.map(\.title),
-                                      share: min(share, rem(Self.cardMaximumWidth)),
-                                      factor: TranscriberTheme.zoom.factor)
-    }
-    private var stripCardSide: CGFloat {
-        guard stripViewport > 0 else { return rem(Self.stripCardMinimumWidth) }
-        return min(TodayStripLogic.cardWidth(viewport: stripViewport, shown: stripShown, gap: TranscriberTheme.spacing8),
-                   rem(Self.cardMaximumWidth))
-    }
-    private var stripStride: CGFloat { stripCardSide + TranscriberTheme.spacing8 }
+    @State private var stripOffset: CGFloat = 0
+    /// The offset an arrow asked the strip to settle at.
+    @State private var scrollTargetX: CGFloat?
+    private static let bandSpace = "today-band"
+    private static let stripSpace = "today-strip"
 
     private var finishedGroup: TodayFinishedGroup {
         TodayFinishedGroupLogic.group(overview, rowLimit: TodayBandLayout.finishedRowLimit(isCompact: isCompact))
@@ -757,102 +724,167 @@ struct TodayOverviewBand: View {
     /// An empty day has nothing to fold away.
     private var foldsAway: Bool { isFolded && !overview.isEmpty }
 
-    /// Whether the band draws its cards and ends on the day line.
-    private var showsDayLine: Bool { !overview.isEmpty && !foldsAway }
+    /// The stop the strip stands at: the stored stop, one row on a low page, or the stop a
+    /// picture or a held edge previews.
+    private var effectiveStop: TodayTimelineStop {
+        if let timelinePreviewPreset { return timelinePreviewPreset }
+        if let previewStop { return previewStop }
+        let stored = TodayTimelineStop.resolved(storedRows: storedRows, isFolded: isFolded)
+        if stored == .twoRows && (isCompact || !holdsSecondRow) { return .oneRow }
+        return stored
+    }
 
-    /// The compact band and a day with nothing but finished meetings keep the disclosure in the
-    /// header, so the day line follows at once.
-    private var disclosureInHeader: Bool { isCompact || finishedGroup.active.isEmpty }
+    /// Folded, the header alone takes the place of the strip: no disclosure, arrows or hint.
+    private var foldedShown: Bool { effectiveStop == .folded && !overview.isEmpty }
+
+    /// Whether the band draws its axis and cards.
+    private var showsStrip: Bool { !overview.isEmpty && effectiveStop != .folded }
+
+    /// The disclosure stands in the header in the timeline form.
+    private var disclosureInHeader: Bool { true }
 
     private var interruptedCount: Int {
         overview.cards.filter { TodayOverviewLogic.isInterrupted($0, recordingID: recordingID) }.count
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: isCompact ? TranscriberTheme.spacing2 : TranscriberTheme.spacing6) {
-            if foldsAway, let upNext {
-                upNext.environment(\.todayFoldControl, onToggleFold == nil ? nil : AnyView(foldButton))
-            } else {
-                header
-            }
+        VStack(alignment: .leading, spacing: isCompact ? TranscriberTheme.spacing2
+            : rem(TodayTimelineMetrics.headerStripSpacing)) {
+            header
             if let accessNotice {
                 TranscriberNotice(presentation: .bar, message: accessNotice.message, symbol: "calendar",
                                   actionTitle: accessNotice.action, action: onGrantAccess,
                                   dismissHelp: "Hide. Settings, Meetings turns it back on",
                                   onDismiss: onDismissAccess)
             }
-            if showsDayLine {
-                if !finishedGroup.active.isEmpty {
-                    cards(finishedGroup.active)
-                }
-                if finishedGroup.showsDisclosure && (!disclosureInHeader || isFinishedExpanded) {
+            if showsStrip {
+                timeline(TodayTimelineLayout.layout(
+                    overview: overview, now: now, recordingID: recordingID,
+                    viewportWidth: stripViewportWidth, rows: effectiveStop.storedRows ?? 1,
+                    idealWidth: { idealWidth(for: $0) }, hasAction: { showsCardAction($0) }))
+                if finishedGroup.showsDisclosure && isFinishedExpanded {
                     finishedSection
                 }
-                TodayDayLine(overview: overview, recordingID: recordingID, onPick: pickFromDayLine)
-                    .padding(.top, MeetingsTodayOverviewMetrics.dayLineInset)
-                    .padding(.bottom, MeetingsTodayOverviewMetrics.dayLineInset)
             }
         }
         .padding(.horizontal, TranscriberTheme.spacing16)
-        .padding(.top, isCompact ? TranscriberTheme.spacing4 : TranscriberTheme.spacing12)
-        // The day line brings its own air under the track. A band that ends on the header keeps
-        // the same room below as above.
-        .padding(.bottom, showsDayLine ? TranscriberTheme.spacing2
-            : isCompact ? TranscriberTheme.spacing4 : TranscriberTheme.spacing12)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bandHeight = $0 }
+        .padding(.top, showsStrip || foldedShown ? TranscriberTheme.spacing8
+            : isCompact ? TranscriberTheme.spacing4 : TranscriberTheme.spacing8)
+        .padding(.bottom, showsStrip || foldedShown ? TranscriberTheme.spacing8
+            : isCompact ? TranscriberTheme.spacing4 : TranscriberTheme.spacing8)
+        .coordinateSpace(.named(Self.bandSpace))
+        .overlay(alignment: .bottom) {
+            if showsStrip { resizeEdge }
+        }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { bandSize = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Today")
     }
 
-    /// The header gives up its parts in one order, each part whole: the date shortens, the hint of the
-    /// next meeting keeps its cap without its words, the counts leave from the trailing end, and only
-    /// then the hint and the date go. The Finished disclosure, the arrows and the fold caret
-    /// stay whole, and no word is cut mid-word, except the name of a next meeting on a later day,
-    /// which ends in an ellipsis so that its time stays. Each form asks for the width
-    /// `TodayHeaderLogic` gives it, so one pane width picks one form at every zoom.
+    /// The lower edge of the strip, at the foot of the band. A pull previews the stop it will
+    /// snap to, and only the release writes the stored stop.
+    @ViewBuilder
+    private var resizeEdge: some View {
+        if onSetStop != nil {
+            let day = TodayTimelineLayout.layout(
+                overview: overview, now: now, recordingID: recordingID,
+                viewportWidth: stripViewportWidth, rows: effectiveStop.storedRows ?? 1,
+                idealWidth: { idealWidth(for: $0) }, hasAction: { showsCardAction($0) })
+            TranscriberPaneDivider(
+                stops: TodayTimelineStop.dividerStops(),
+                selection: effectiveStop.dividerIndex(),
+                previewIndex: previewStop?.dividerIndex() ?? timelinePreviewPreset?.dividerIndex(),
+                coordinateSpaceName: Self.bandSpace,
+                // The held line runs across the whole page the strip stands on, from the
+                // leading edge of the band to the right edge of the drawn day.
+                heldLineWidth: TranscriberTheme.spacing16 + day.strip.contentWidth,
+                accessibilityLabel: "Today strip height",
+                onCommit: { index in
+                    let stop = TodayTimelineStop.stop(forDividerIndex: index)
+                    previewStop = nil
+                    if reduceMotion {
+                        onSetStop?(stop)
+                    } else {
+                        withAnimation(TranscriberMotion.animation(TranscriberMotion.feedback, reduceMotion: reduceMotion)) {
+                            onSetStop?(stop)
+                        }
+                    }
+                },
+                onPreview: { index in
+                    previewStop = index.map { TodayTimelineStop.stop(forDividerIndex: $0) }
+                },
+                onFocusChange: onResizeFocus
+            )
+            // The edge stands on the lower edge of the strip, over the padding under it,
+            // so the line a pull draws lies where the strip ends.
+            .offset(y: -TranscriberTheme.spacing8 - TranscriberTheme.hairline)
+        }
+    }
+
+    // MARK: HEADER
+
+    /// The header gives up its parts in one order, each part whole: the sentence that invites a
+    /// selection leaves first, then the Command-T hint loses its words, its cap and itself,
+    /// then the date shortens, the counts leave from the trailing end, and only then the date
+    /// goes. In one row and folded the next meeting and its button stand at the right in place
+    /// of the sentence, folded with its capture mode and model glyph menus before Join and
+    /// the Command-T words in the Join tooltip. The Finished disclosure, the arrows and the
+    /// fold caret stay whole, and no word
+    /// is cut mid-word, except the name of a next meeting on a later day, which ends in an
+    /// ellipsis so that its time stays. Each form asks for the width `TodayHeaderLogic` gives it,
+    /// so one pane width picks one form at every zoom.
     private var header: some View {
         let parts = headerParts
         let next = overview.next
+        let showsSentence = effectiveStop == .twoRows && !overview.isEmpty
         return ViewThatFits(in: .horizontal) {
+            headerRow(parts: parts, form: TodayHeaderLogic.forms(parts: parts.count, namesNext: next != nil).first
+                      ?? TodayHeaderLogic.Form(date: .full, parts: parts.count, hint: .words),
+                      sentence: showsSentence)
             ForEach(TodayHeaderLogic.forms(parts: parts.count, namesNext: next != nil), id: \.self) { form in
                 headerRow(parts: Array(parts.prefix(form.parts)), date: form.date, hint: form.hint,
-                          next: next, shortensTitle: form.shortensTitle)
+                          next: next, shortensTitle: form.shortensTitle, sentence: false)
             }
             twoLineHeader(parts: parts, next: next)
         }
         .frame(minHeight: rem(TranscriberBrowserMetrics.control))
     }
 
-    /// The header of a page too narrow for one row: the name with the date, what still fits of the
-    /// count and the fold caret, then the Finished disclosure, the next meeting of a later day, the
-    /// arrows and the Command-T cap. No control runs past the page.
+    /// The header of a page too narrow for one row: the name with the date and what still fits
+    /// of the count, then the Finished disclosure, the next meeting of a later day, the next
+    /// meeting of today in one row, the arrows, the Command-T cap and the fold caret last.
+    /// No control runs past the page.
     private func twoLineHeader(parts: [String], next: TodayNextLine?) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-            HStack(spacing: MeetingsTodayOverviewMetrics.headerSpacing) {
-                ViewThatFits(in: .horizontal) {
-                    headerText(parts, date: .full)
-                    headerText(Array(parts.prefix(1)), date: .full)
-                    headerText([], date: .full)
-                    headerText(Array(parts.prefix(1)), date: .none)
-                    headerText([], date: .none)
-                }
-                Spacer(minLength: 0)
-                if !overview.isEmpty { foldButton }
+            ViewThatFits(in: .horizontal) {
+                headerText(parts, date: .full)
+                headerText(Array(parts.prefix(1)), date: .full)
+                headerText([], date: .full)
+                headerText(Array(parts.prefix(1)), date: .none)
+                headerText([], date: .none)
             }
             if !overview.isEmpty || next != nil {
                 HStack(spacing: MeetingsTodayOverviewMetrics.headerSpacing) {
-                    if disclosureInHeader && !foldsAway && finishedGroup.showsDisclosure { finishedDisclosure }
+                    if finishedGroup.showsDisclosure && !foldedShown { finishedDisclosure }
                     if let next {
                         nextMeetingLine([], next, shortensTitle: true)
                             .layoutPriority(1)
                     }
-                    Spacer(minLength: 0)
-                    if !foldsAway { stripArrows }
+                    Spacer(minLength: MeetingsTodayOverviewMetrics.headerSpacing)
+                    calendarButton
+                    if showsNextGroup { headerNextGroup }
+                    if !foldedShown { stripArrows }
                     // The hint keeps its words while the row under the name has room for them.
-                    ViewThatFits(in: .horizontal) {
-                        nextMeetingHint(showsWords: true)
-                        nextMeetingHint(showsWords: false)
+                    // Folded, its words stand in the Join tooltip instead.
+                    if !foldedShown {
+                        ViewThatFits(in: .horizontal) {
+                            nextMeetingHint(showsWords: true)
+                            nextMeetingHint(showsWords: false)
+                        }
                     }
+                    // The caret stands last at the right in every form of the header, after
+                    // the controls of the row it closes.
+                    if !overview.isEmpty { foldButton }
                 }
             }
         }
@@ -874,30 +906,53 @@ struct TodayOverviewBand: View {
         }
     }
 
+    private func headerRow(parts: [String], form: TodayHeaderLogic.Form, sentence: Bool) -> some View {
+        headerRow(parts: parts, date: form.date, hint: form.hint, next: overview.next,
+                  shortensTitle: form.shortensTitle, sentence: sentence)
+    }
+
     private func headerRow(parts: [String], date: TodayHeaderLogic.DateForm, hint: TodayHeaderLogic.Hint,
-                           next: TodayNextLine?, shortensTitle: Bool) -> some View {
+                           next: TodayNextLine?, shortensTitle: Bool, sentence: Bool) -> some View {
         let showsControls = !overview.isEmpty
-        let showsFinished = showsControls && disclosureInHeader && !foldsAway && finishedGroup.showsDisclosure
-        let showsHint = showsControls && hint != .none
+        let showsFinished = showsControls && !foldedShown && finishedGroup.showsDisclosure
+        // Folded, the Command-T words stand in the Join tooltip instead of the header.
+        let showsHint = showsControls && !foldedShown && hint != .none
             && TodayFinishedGroupLogic.showsNextMeetingHint(upcomingCount: overview.upcomingCount)
+        let day = TodayTimelineLayout.layout(
+            overview: overview, now: now, recordingID: recordingID,
+            viewportWidth: stripViewportWidth, rows: effectiveStop.storedRows ?? 1,
+            idealWidth: { idealWidth(for: $0) }, hasAction: { showsCardAction($0) })
         let width = TodayHeaderLogic.rowWidth(
             date: dayText(date), parts: parts,
             finished: showsFinished ? finishedGroup.disclosureLabel : nil,
-            showsArrows: showsControls && !foldsAway && showsStripArrows,
+            showsArrows: showsControls && !foldedShown && timelineScrolls(day),
             shortcut: showsHint ? MeetingsBottomEdge.todayShortcut.label : nil,
             hintWords: showsHint && hint == .words
                 ? TodayFinishedGroupLogic.commandTitle(joins: joinsNext).lowercased() : nil,
             showsFold: showsControls && onToggleFold != nil,
-            next: next, shortensTitle: shortensTitle)
+            next: next, shortensTitle: shortensTitle,
+            calendar: onOpenCalendar == nil ? .none : showsNextGroup ? .glyph : .words)
+            + (sentence ? TodayHeaderLogic.textWidth(MeetingsTodayOverviewMetrics.selectSentence, size: 12)
+                + TodayHeaderLogic.spacing : 0)
+            + (showsNextGroup ? nextGroupWidth : 0)
         return HStack(spacing: 0) {
             headerText(parts, date: date, next: next, shortensTitle: shortensTitle)
                 .layoutPriority(1)
             Spacer(minLength: rem(TodayHeaderLogic.wordsGap))
-            if showsControls {
-                HStack(spacing: MeetingsTodayOverviewMetrics.headerSpacing) {
+            HStack(spacing: MeetingsTodayOverviewMetrics.headerSpacing) {
+                calendarButton
+                if showsControls {
+                    if sentence {
+                        Text(MeetingsTodayOverviewMetrics.selectSentence)
+                            .font(TranscriberTheme.caption())
+                            .foregroundStyle(TranscriberTheme.textTertiary)
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
                     if showsFinished { finishedDisclosure }
-                    if !foldsAway { stripArrows }
-                    if hint != .none { nextMeetingHint(showsWords: hint == .words) }
+                    if !foldedShown { stripArrows }
+                    if showsNextGroup { headerNextGroup }
+                    if showsHint { nextMeetingHint(showsWords: hint == .words) }
                     foldButton
                 }
             }
@@ -987,37 +1042,688 @@ struct TodayOverviewBand: View {
         }
     }
 
-    /// Whether the card row hides cards on either side.
-    private var stripHides: (before: Bool, after: Bool) {
-        let content = TodayStripLogic.contentWidth(cards: finishedGroup.active.count, card: stripCardSide,
-                                                   spacing: TranscriberTheme.spacing8)
-        return (TodayStripLogic.hidesBefore(offset: settledStripOffset),
-                TodayStripLogic.hidesAfter(offset: settledStripOffset, viewport: settledStripViewport, content: content))
-    }
-
-    private var showsStripArrows: Bool {
-        TodayBandLayout.usesStrip(cards: finishedGroup.active.count, columns: min(columns, Self.maximumColumns),
-                                  isCompact: isCompact, holdsSecondRow: holdsSecondRow)
-            && (stripHides.before || stripHides.after)
-    }
-
-    /// The two ways along the card row by click, while part of it is out of sight.
+    /// The Calendar button of the header, first among the header controls. It stays while the
+    /// header shortens its words, and the width forms above count it. Beside the next meeting
+    /// and its button it is the glyph alone, so the date and the counts keep their room.
     @ViewBuilder
-    private var stripArrows: some View {
-        if showsStripArrows {
-            let hidden = stripHides
-            HStack(spacing: 0) {
-                stripArrow(.caretLeft, title: "Earlier cards", isEnabled: hidden.before, forward: false)
-                stripArrow(.caretRight, title: "Later cards", isEnabled: hidden.after, forward: true)
+    private var calendarButton: some View {
+        if let onOpenCalendar {
+            Button(action: onOpenCalendar) {
+                HStack(spacing: TranscriberTheme.spacing6) {
+                    TranscriberIcon(.calendarBlank, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                    if !showsNextGroup {
+                        Text("Calendar")
+                            .font(TranscriberTheme.captionMedium())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .lineLimit(1)
+                    }
+                }
+                .padding(.horizontal, TranscriberTheme.spacing4)
+                .frame(height: rem(TranscriberBrowserMetrics.control))
+                .contentShape(Rectangle())
+            }
+            .fixedSize()
+            .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall)))
+            .help("Calendar (\(SidebarShortcuts.calendar.label))")
+            .accessibilityLabel("Calendar")
+            .accessibilityIdentifier("meetings.today.calendar")
+        }
+    }
+
+    // MARK: ONE ROW GROUP
+
+    /// The first meeting still to come, which takes the brighter edge.
+    private var nextCardID: TodayCardID? {
+        overview.cards.first { $0.kind == .upcoming }?.id
+    }
+
+    private var nextCard: TodayCard? {
+        overview.cards.first { $0.kind == .upcoming }
+    }
+
+    /// The card of the meeting that records, whose Stop the one row header carries.
+    private var liveCard: TodayCard? {
+        TodayFinishedGroupLogic.recordingCard(in: overview.cards, recordingID: recordingID)
+    }
+
+    /// Whether the one row or folded header carries the next meeting or the live Stop at its right.
+    private var showsNextGroup: Bool {
+        (effectiveStop == .oneRow || effectiveStop == .folded) && !overview.isEmpty
+            && (liveCard != nil || nextCard != nil)
+    }
+
+    /// The width the next group asks for in plain points, so the header forms measure it whole.
+    private var nextGroupWidth: CGFloat {
+        if effectiveStop == .folded, let nextCard, let row = rowAction(nextCard), row.action != .none {
+            let title = min(TodayHeaderLogic.textWidth(nextCard.title, size: 12, weight: .medium),
+                            MeetingsTodayOverviewMetrics.nextGroupTitleMaximum)
+            let time = foldedNextTime(nextCard)
+            // Every part stands at its drawn width with one gap before each part after the
+            // first, the button insets over its word and one gap after it to the fold caret,
+            // so the measure asks for the room the drawing takes.
+            var width = TodayHeaderLogic.textWidth("Next", size: 12)
+                + TodayHeaderLogic.spacing
+                + title
+                + TodayHeaderLogic.spacing
+                + TodayHeaderLogic.textWidth(time, size: 12)
+            if foldedCaptureMode != nil {
+                width += TodayHeaderLogic.spacing + MeetingsTodayOverviewMetrics.foldedGlyphMenuWidth
+            }
+            if foldedModels != nil {
+                width += TodayHeaderLogic.spacing + MeetingsTodayOverviewMetrics.foldedGlyphMenuWidth
+            }
+            return width + TodayHeaderLogic.spacing
+                + TodayHeaderLogic.textWidth(row.stripLabel, size: 12, weight: .medium)
+                + 2 * TranscriberControlSize.regular.sidePadding
+                + TodayHeaderLogic.spacing
+        }
+        if let liveCard {
+            return TodayHeaderLogic.textWidth("Stop", size: 12, weight: .medium)
+                + MeetingsTodayOverviewMetrics.nextGroupSlack
+        }
+        guard let nextCard, let row = rowAction(nextCard), row.action != .none else { return 0 }
+        let title = min(TodayHeaderLogic.textWidth(nextCard.title, size: 12, weight: .medium),
+                        MeetingsTodayOverviewMetrics.nextGroupTitleMaximum)
+        let until = MeetingBrowserLogic.timeUntilLabel(start: nextCard.start, end: nextCard.end, now: now) ?? ""
+        return TodayHeaderLogic.textWidth("Next", size: 12)
+            + TodayHeaderLogic.spacing
+            + title
+            + TodayHeaderLogic.textWidth(until, size: 12)
+            + TodayHeaderLogic.textWidth(row.stripLabel, size: 12, weight: .medium)
+            + MeetingsTodayOverviewMetrics.nextGroupSlack
+    }
+
+    /// The folded header's time for the next meeting: its start and the wait together, such
+    /// as "14:00, in 25 min", where the one row header reads the wait alone.
+    private func foldedNextTime(_ card: TodayCard) -> String {
+        let start = card.start.formatted(date: .omitted, time: .shortened)
+        guard let until = MeetingBrowserLogic.timeUntilLabel(start: card.start, end: card.end, now: now)
+        else { return start }
+        return "\(start), \(until)"
+    }
+
+    /// In one row and folded, the next meeting with its Join or the live Stop stands in the
+    /// header, since the cards give their trailing edge up to the next start. Folded keeps
+    /// the next meeting even while one records, with the reason in its title tooltip, and
+    /// carries the capture mode and model glyph menus directly before Join.
+    @ViewBuilder
+    private var headerNextGroup: some View {
+        if effectiveStop == .folded, let nextCard, let row = rowAction(nextCard), row.action != .none {
+            foldedNextGroup(nextCard, row)
+        } else if let liveCard {
+            let row = rowAction(liveCard)
+            Button {
+                if let row { onRunRowAction(liveCard, row) }
+            } label: {
+                TranscriberButtonLabel("Stop", leading: .stop)
+            }
+            .buttonStyle(.transcriber(.primary, size: .regular))
+            .help(row?.helpText ?? "Stop recording")
+            .accessibilityLabel("Stop recording")
+            .disabled(row?.action != .stop)
+            .fixedSize(horizontal: true, vertical: false)
+        } else if let nextCard, let row = rowAction(nextCard), row.action != .none {
+            HStack(spacing: MeetingsTodayOverviewMetrics.headerSpacing) {
+                Text("Next")
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .lineLimit(1)
+                    .fixedSize()
+                nextTitle(nextCard.title, help: nextCard.title)
+                if let until = MeetingBrowserLogic.timeUntilLabel(start: nextCard.start, end: nextCard.end, now: now) {
+                    Text(until)
+                        .font(TranscriberTheme.caption())
+                        .monospacedDigit()
+                        .foregroundStyle(TranscriberTheme.upcoming)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                headerJoinButton(nextCard, row)
             }
         }
     }
 
-    private func stripArrow(_ icon: TranscriberPhosphorName, title: String, isEnabled: Bool, forward: Bool) -> some View {
+    /// The folded header group: Next, its title, its start and wait together, the capture
+    /// mode and model glyph menus, then Join. The title tooltip holds the full range and
+    /// the reason joining opens the call without transcription while a meeting records.
+    private func foldedNextGroup(_ card: TodayCard, _ row: TodayCardRowAction) -> some View {
+        let range = "\(card.start.formatted(date: .omitted, time: .shortened)) to \(card.end.formatted(date: .omitted, time: .shortened))"
+        let titleHelp = foldedExplanation.map { "\(range). \($0)" } ?? range
+        return HStack(spacing: MeetingsTodayOverviewMetrics.headerSpacing) {
+            Text("Next")
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .lineLimit(1)
+                .fixedSize()
+            nextTitle(card.title, help: titleHelp)
+            Text(foldedNextTime(card))
+                .font(TranscriberTheme.caption())
+                .monospacedDigit()
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .lineLimit(1)
+                .fixedSize()
+                .help(titleHelp)
+            foldedCaptureMenu(card)
+            foldedModelMenu
+            headerJoinButton(card, row)
+        }
+        .transcriberItemContextMenu(
+            itemID: Self.menuItemID(card.id),
+            title: card.title,
+            sections: menuSections(card),
+            isEnabled: !menuSections(card).isEmpty,
+            cornerRadius: TranscriberTheme.cornerMedium,
+            onSelect: { onMenuSelect(card) },
+            onClose: onMenuClose
+        )
+    }
+
+    /// The next title at its measured width, so Next, title and time stand together with
+    /// one gap each instead of the title spreading into the room a wider title could take.
+    private func nextTitle(_ title: String, help: String) -> some View {
+        let width = min(TodayHeaderLogic.textWidth(title, size: 12, weight: .medium),
+                        MeetingsTodayOverviewMetrics.nextGroupTitleMaximum)
+        return Text(title)
+            .font(TranscriberTheme.captionMedium())
+            .foregroundStyle(TranscriberTheme.textPrimary)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .frame(width: rem(width), alignment: .leading)
+            .help(help)
+    }
+
+    /// The header Join: the short strip word on its face, the full action in words to
+    /// VoiceOver and Command-T in its tooltip, since the key joins the next meeting from
+    /// anywhere on the page.
+    private func headerJoinButton(_ card: TodayCard, _ row: TodayCardRowAction) -> some View {
         Button {
-            stripRequest = TodayStripLogic.target(
-                offset: settledStripOffset, stride: stripStride, shown: stripShown,
-                cards: finishedGroup.active.count, forward: forward)
+            onRunRowAction(card, row)
+        } label: {
+            TranscriberButtonLabel(row.stripLabel, leading: .microphone)
+        }
+        .buttonStyle(.transcriber(.primary, size: .regular))
+        .help("\(row.label) (Command-T)")
+        .accessibilityLabel(row.label)
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    /// The folded capture mode as a glyph menu before Join, with its present sections and
+    /// its mode in words in the tooltip and to VoiceOver. An event without a call to join
+    /// is recorded in the room, so its glyph carries no menu, as the folded line drew it.
+    @ViewBuilder
+    private func foldedCaptureMenu(_ card: TodayCard) -> some View {
+        if let foldedCaptureMode {
+            let title = FolderBrowserTodayLine.captureTitle(foldedCaptureMode)
+            let glyph = HStack(spacing: TranscriberTheme.spacing6) {
+                TranscriberStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: foldedCaptureMode),
+                                      size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .accessibilityHidden(true)
+                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, TranscriberTheme.spacing10)
+            .frame(minHeight: rem(TranscriberControlSize.regular.height))
+            .contentShape(Rectangle())
+            if FolderBrowserTodayLine.offersCaptureChoice(card), let onSelectFoldedCaptureMode {
+                TranscriberMenuTrigger(
+                    itemID: "today-folded-capture-mode", title: title,
+                    sections: FolderBrowserTodayLine.captureSections(current: foldedCaptureMode,
+                                                                     select: onSelectFoldedCaptureMode),
+                    keepsSectionTitles: true,
+                    help: "\(title). Choose how the next meeting is captured"
+                ) { glyph.transcriberTriggerChrome(.chip) }
+            } else {
+                glyph
+                    .help(title)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(title)
+            }
+        }
+    }
+
+    /// The folded transcription models as a glyph menu before Join, with its present
+    /// sections and both model names in words in the tooltip and to VoiceOver.
+    @ViewBuilder
+    private var foldedModelMenu: some View {
+        if let foldedModels {
+            TranscriberMenuTrigger(
+                itemID: "today-folded-models",
+                title: MeetingModelControl.accessibilityLabel(final: foldedModels.final, live: foldedModels.live),
+                sections: foldedModels.sections,
+                keepsSectionTitles: true, placeholder: "Search models…",
+                width: MeetingModelControlMetrics.panelWidth,
+                queryLabel: "Search models", emptyMessage: "No matching models",
+                help: MeetingModelControl.help(final: foldedModels.final, live: foldedModels.live),
+                variant: .listWithField
+            ) {
+                HStack(spacing: TranscriberTheme.spacing6) {
+                    TranscriberStoredIcon(symbol: foldedModels.final.isHosted || foldedModels.live.isHosted ? "cloud" : "waveform",
+                                          size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .accessibilityHidden(true)
+                    TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, TranscriberTheme.spacing10)
+                .frame(minHeight: rem(TranscriberControlSize.regular.height))
+                .contentShape(Rectangle())
+                .transcriberTriggerChrome(.chip)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var foldButton: some View {
+        if let onToggleFold {
+            Button(action: onToggleFold) {
+                TranscriberIcon(effectiveStop == .folded ? .caretDown : .caretUp, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .frame(width: rem(TranscriberBrowserMetrics.control), height: rem(TranscriberBrowserMetrics.control))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall)))
+            .help(TodayFinishedGroupLogic.foldTitle(isFolded: effectiveStop == .folded))
+            .accessibilityLabel(TodayFinishedGroupLogic.foldTitle(isFolded: effectiveStop == .folded))
+            .accessibilityIdentifier("meetings.today.fold")
+        }
+    }
+
+    // MARK: TIMELINE
+
+    /// The width the strip shows itself, before it is measured. A day wider than this scrolls.
+    private var stripViewportWidth: CGFloat {
+        stripViewport > 0 ? stripViewport : rem(TodayOverviewBand.cardMinimumWidth) * 4
+    }
+
+    private func timelineScrolls(_ day: TodayTimelineLayout.Day) -> Bool {
+        stripViewport > 0 && day.strip.contentWidth > stripViewport + 1
+    }
+
+    /// Whether the strip hides its day on either side at the measured offset.
+    private func timelineHides(_ day: TodayTimelineLayout.Day) -> (before: Bool, after: Bool) {
+        (TodayStripLogic.hidesBefore(offset: stripOffset),
+         TodayStripLogic.hidesAfter(offset: stripOffset, viewport: stripViewport,
+                                    content: day.strip.contentWidth))
+    }
+
+    /// The width a card wants before the layout clamps it: its title whole, and beside it the
+    /// action it carries in two rows.
+    private func idealWidth(for card: TodayCard) -> CGFloat {
+        let row = showsCardAction(card) ? rowAction(card) : nil
+        return rem(TodayStripLogic.cardIdealWidth(
+            title: card.title, actionLabel: row?.stripLabel,
+            showsGlyph: row?.action == .stop))
+    }
+
+    /// Whether a card draws its trailing action on its face. In one row Join and Stop stand in
+    /// the header instead, and every card keeps both in its menu and on Return.
+    private func showsCardAction(_ card: TodayCard) -> Bool {
+        guard effectiveStop == .twoRows, let row = rowAction(card), row.action != .none else { return false }
+        switch row.action {
+        case .stop: return liveCard?.id == card.id
+        case .join, .addToMeetings: return card.id == nextCardID
+        case .none: return false
+        }
+    }
+
+    /// The axis and the strip on one sideways scroll, so the hours and their cards move together.
+    private func timeline(_ day: TodayTimelineLayout.Day) -> some View {
+        let rows = effectiveStop.storedRows ?? 1
+        let stripHeight = rem(rows == 2 ? TodayTimelineMetrics.twoRowStripHeight : TodayTimelineMetrics.cardHeight)
+        let axisHeight = rem(TodayTimelineMetrics.axisHeight)
+        let stripTop = axisHeight + rem(TodayTimelineMetrics.stopAxisGap)
+        return ScrollViewReader { reader in
+            ScrollView(.horizontal, showsIndicators: false) {
+                ZStack(alignment: .topLeading) {
+                    ForEach(Array(day.hours.enumerated()), id: \.offset) { index, hour in
+                        let x = day.axisLeading + CGFloat(index) * day.strip.hourWidth
+                        Rectangle()
+                            .fill(TranscriberTheme.listHairline)
+                            .frame(width: TranscriberTheme.hairline, height: stripHeight)
+                            .offset(x: x, y: stripTop)
+                            .allowsHitTesting(false)
+                        // An hour the time of now presses against leaves its label, so the
+                        // time of now keeps clear room beside its line.
+                        if !day.hiddenHourIndices.contains(index) {
+                            hourLabel(hour, at: x, contentWidth: day.strip.contentWidth)
+                        }
+                    }
+                    Rectangle()
+                        .fill(TranscriberTheme.recording)
+                        .frame(width: TranscriberTheme.hairline, height: stripHeight)
+                        .offset(x: day.nowX - TranscriberTheme.hairline / 2, y: stripTop)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                    nowLabel(day)
+                    Color.clear
+                        .frame(width: TranscriberTheme.hairline, height: TranscriberTheme.hairline)
+                        .offset(x: day.nowX, y: stripTop)
+                        .id(Self.nowAnchor)
+                    ForEach(day.strip.frames, id: \.id) { frame in
+                        if let card = overview.cards.first(where: { $0.id == frame.id }) {
+                            timelineCard(card, frame: frame, stripTop: stripTop)
+                        }
+                    }
+                    ForEach(Array(day.strip.overflows.enumerated()), id: \.offset) { _, overflow in
+                        overflowControl(overflow)
+                            .offset(x: overflow.x, y: stripTop)
+                            .id(Self.overflowAnchor(overflow.x))
+                    }
+                }
+                .frame(width: day.strip.contentWidth, height: stripTop + stripHeight, alignment: .topLeading)
+                .onGeometryChange(for: CGFloat.self) { -$0.frame(in: .named(Self.stripSpace)).minX } action: { stripOffset = $0 }
+            }
+            .coordinateSpace(.named(Self.stripSpace))
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { stripViewport = $0 }
+            .overlay { stripFade(day) }
+            .onChange(of: selection, initial: true) { _, _ in settleStrip(day, with: reader) }
+            .onChange(of: stripViewport) { _, _ in settleStrip(day, with: reader) }
+            .onChange(of: scrollTargetX) { _, x in
+                guard let x, let anchor = anchorNear(x: x, in: day) else { return }
+                withAnimation(TranscriberMotion.animation(TranscriberMotion.feedback, reduceMotion: reduceMotion)) {
+                    reader.scrollTo(anchor, anchor: .leading)
+                }
+                scrollTargetX = nil
+            }
+        }
+        .frame(height: stripTop + stripHeight)
+    }
+
+    private static let nowAnchor = "today-timeline-now"
+
+    private static func overflowAnchor(_ x: CGFloat) -> String { "today-timeline-overflow-\(Int(x.rounded()))" }
+
+    /// The hour label centred on its gridline. The axis keeps half a label before its first
+    /// line and after its last, so no label is pushed off its line at either end.
+    private func hourLabel(_ hour: Date, at x: CGFloat, contentWidth: CGFloat) -> some View {
+        let labelWidth = rem(MeetingsTodayOverviewMetrics.hourLabelWidth)
+        let calendar = Calendar.current
+        return Text("\(calendar.component(.hour, from: hour)):00")
+            .font(TranscriberTheme.metadata())
+            .monospacedDigit()
+            .foregroundStyle(TranscriberTheme.textTertiary)
+            .lineLimit(1)
+            .frame(width: labelWidth, alignment: .center)
+            .offset(x: x - labelWidth / 2, y: TranscriberTheme.spacing4)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    /// The time of now in coral over its line, centred on the line as the hour labels are.
+    private func nowLabel(_ day: TodayTimelineLayout.Day) -> some View {
+        let labelWidth = rem(MeetingsTodayOverviewMetrics.hourLabelWidth)
+        let calendar = Calendar.current
+        let text = String(format: "%d:%02d", calendar.component(.hour, from: now), calendar.component(.minute, from: now))
+        return Text(text)
+            .font(TranscriberTheme.metadata())
+            .monospacedDigit()
+            .foregroundStyle(TranscriberTheme.recording)
+            .lineLimit(1)
+            .frame(width: labelWidth, alignment: .center)
+            .offset(x: day.nowX - labelWidth / 2, y: TranscriberTheme.spacing4)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    /// Brings the selected card, else now, into the strip while it stands outside what shows.
+    private func settleStrip(_ day: TodayTimelineLayout.Day, with reader: ScrollViewProxy) {
+        guard stripViewport > 0 else { return }
+        if let preset = stripRenderPreset,
+           day.strip.frames.indices.contains(preset.leadingCard) {
+            reader.scrollTo(Self.cardAnchor(day.strip.frames[preset.leadingCard].id), anchor: .leading)
+            return
+        }
+        let visible = stripOffset...stripOffset + stripViewport
+        if let selection, let frame = day.strip.frames.first(where: { $0.id == selection }) {
+            if frame.x < visible.lowerBound || frame.x + frame.width > visible.upperBound {
+                reader.scrollTo(Self.cardAnchor(selection), anchor: .leading)
+            }
+            return
+        }
+        if day.nowX < visible.lowerBound || day.nowX > visible.upperBound {
+            reader.scrollTo(Self.nowAnchor, anchor: .center)
+        }
+    }
+
+    /// The anchor nearest a scroll offset, among the standing cards, the overflow controls and now.
+    private func anchorNear(x: CGFloat, in day: TodayTimelineLayout.Day) -> String? {
+        var best: (distance: CGFloat, id: String)?
+        func consider(_ at: CGFloat, _ id: String) {
+            let distance = abs(at - x)
+            if best == nil || distance < best!.distance { best = (distance, id) }
+        }
+        for frame in day.strip.frames { consider(frame.x, Self.cardAnchor(frame.id)) }
+        for overflow in day.strip.overflows { consider(overflow.x, Self.overflowAnchor(overflow.x)) }
+        consider(day.nowX, Self.nowAnchor)
+        return best?.id
+    }
+
+    private static func cardAnchor(_ id: TodayCardID) -> String { "today-timeline-card-\(menuItemID(id))" }
+
+    /// One card on the strip at its frame, with its menu.
+    private func timelineCard(_ card: TodayCard, frame: TimelineStripFrame<TodayCardID>, stripTop: CGFloat) -> some View {
+        let showAction = showsCardAction(card)
+        let row = showAction ? rowAction(card) : nil
+        let laneStep = rem(TodayTimelineMetrics.cardHeight + TodayTimelineMetrics.laneGap)
+        return TranscriberEventCard(
+            title: card.title,
+            meta: metaParts(card),
+            barWidth: frame.barWidth,
+            barTone: barTone(card),
+            tone: eventTone(card),
+            isSelected: selection == card.id,
+            action: row.map { resolved in
+                // The card face carries the word alone, so the title keeps the room beside
+                // it. Only the header button carries the glyph of the action it runs.
+                TranscriberEventCardAction(label: resolved.stripLabel,
+                                           symbol: resolved.action == .stop ? .stop : nil,
+                                           help: resolved.helpText) {
+                    onRunRowAction(card, resolved)
+                }
+            },
+            accessibilityLabel: spokenCard(card),
+            accessibilityActions: spokenActions(card),
+            onSelect: { onSelect(card.id) },
+            onActivate: { onActivate(card.id) }
+        )
+        .frame(width: frame.width, height: rem(TodayTimelineMetrics.cardHeight))
+        .offset(x: frame.x, y: stripTop + CGFloat(frame.lane) * laneStep)
+        .transcriberItemContextMenu(
+            itemID: Self.menuItemID(card.id),
+            title: card.title,
+            sections: menuSections(card),
+            isEnabled: !menuSections(card).isEmpty,
+            cornerRadius: TranscriberTheme.cornerMedium,
+            onSelect: { onMenuSelect(card) },
+            onClose: onMenuClose
+        )
+        .id(Self.cardAnchor(card.id))
+    }
+
+    /// The "+N" control at a hidden time. Its panel lists each hidden meeting with the
+    /// sections of its card, so nothing is hidden that cannot be reached or acted on.
+    private func overflowControl(_ overflow: TimelineStripOverflow<TodayCardID>) -> some View {
+        let sections = TodayOverflowLogic.sections(ids: overflow.ids, cards: overview.cards,
+                                                   menuSections: menuSections, onSelect: onSelect)
+        return TranscriberMenuTrigger(
+            itemID: Self.overflowAnchor(overflow.x),
+            title: "\(overflow.ids.count) more at this time",
+            sections: sections,
+            help: "\(overflow.ids.count) more at this time"
+        ) {
+            Text("+\(overflow.ids.count)")
+                .font(TranscriberTheme.captionMedium())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .frame(width: rem(MeetingsTodayOverviewMetrics.overflowWidth),
+                       height: rem(TodayTimelineMetrics.cardHeight))
+                .background(TranscriberTheme.surfacePrimary)
+                .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+                .overlay {
+                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                        .strokeBorder(TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
+                }
+        }
+        .accessibilityLabel("\(overflow.ids.count) more at this time")
+    }
+
+    /// The second line of a card: its start and length, or its state in the colour of that state.
+    private func metaParts(_ card: TodayCard) -> [TranscriberEventCardMetaPart] {
+        let start = card.start.formatted(date: .omitted, time: .shortened)
+        var parts = [TranscriberEventCardMetaPart(text: start, tone: .tertiary)]
+        func add(_ text: String, _ tone: TranscriberEventCardMetaTone) {
+            parts.append(TranscriberEventCardMetaPart(text: "·", tone: .tertiary))
+            parts.append(TranscriberEventCardMetaPart(text: text, tone: tone))
+        }
+        switch card.kind {
+        case .live:
+            if isInterrupted(card) {
+                if let duration = MeetingsListFormatting.shortDuration(card.storedLength) { add(duration, .secondary) }
+                add("Interrupted", .warning)
+            } else if isPaused, liveCard?.id == card.id {
+                add(TranscriberRecordingBarLogic.pausedLabel, .warning)
+                if let clock = liveClock(card) { add(clock, .secondary) }
+            } else if let clock = liveClock(card) {
+                add("live \(clock)", .live)
+            }
+        case .upcoming:
+            if card.id == nextCardID,
+               let until = MeetingBrowserLogic.timeUntilLabel(start: card.start, end: card.end, now: now) {
+                add(until, .upcoming)
+            } else if let duration = MeetingsListFormatting.shortDuration(card.end.timeIntervalSince(card.start)) {
+                add(duration, .secondary)
+            }
+        case .recorded(let status):
+            switch status {
+            case .processing: add("Processing", .warning)
+            case .failed: add("Failed", .live)
+            case .completed, .noteOnly, .recording:
+                if let duration = MeetingsListFormatting.shortDuration(card.end.timeIntervalSince(card.start)) {
+                    add(duration, .secondary)
+                }
+            }
+        }
+        return parts
+    }
+
+    private func isInterrupted(_ card: TodayCard) -> Bool {
+        card.kind == .live && liveCard?.id != card.id
+    }
+
+    private func eventTone(_ card: TodayCard) -> TranscriberEventCardTone {
+        switch card.kind {
+        case .recorded: return .recorded
+        case .upcoming: return .upcoming
+        case .live: return isInterrupted(card) ? .recorded : .live
+        }
+    }
+
+    private func barTone(_ card: TodayCard) -> TranscriberEventCardBarTone {
+        switch card.kind {
+        case .upcoming: return .upcoming
+        case .live: return isInterrupted(card) ? .warning : .live
+        case .recorded: return .neutral
+        }
+    }
+
+    /// The row action a card may run now, for its spoken action and its overflow row. A recorded
+    /// card has none, and a Stop needs the meeting that records.
+    private func spokenRowAction(_ card: TodayCard) -> TodayCardRowAction? {
+        guard let row = rowAction(card), row.action != .none else { return nil }
+        if row.action == .stop, liveCard?.id != card.id { return nil }
+        return row
+    }
+
+    private func spokenCard(_ card: TodayCard) -> String {
+        var parts = [card.title, spokenTime(card),
+                     isInterrupted(card) ? "Interrupted"
+                         : (isPaused && liveCard?.id == card.id)
+                         ? TranscriberRecordingBarLogic.pausedLabel : card.statusLabel]
+        if let capture = shownCaptureMode(card) { parts.append(capture.mode.label) }
+        return parts.joined(separator: ", ")
+    }
+
+    private func shownCaptureMode(_ card: TodayCard) -> TodayCardCaptureMode? {
+        isInterrupted(card) ? nil : captureMode(card)
+    }
+
+    private func spokenActions(_ card: TodayCard) -> [TranscriberEventCardAccessibilityAction] {
+        var actions: [TranscriberEventCardAccessibilityAction] = []
+        if let row = spokenRowAction(card) {
+            actions.append(TranscriberEventCardAccessibilityAction(title: row.accessibilityName) {
+                onRunRowAction(card, row)
+            })
+        }
+        if let capture = shownCaptureMode(card), !capture.isSwitching {
+            actions.append(TranscriberEventCardAccessibilityAction(
+                title: MeetingCaptureModeControl.switchTitle(from: capture.mode)) {
+                onSetCaptureMode(card, capture.mode.toggled)
+            })
+        }
+        return actions
+    }
+
+    private func liveClock(_ card: TodayCard) -> String? {
+        let paused = isPaused && liveCard?.id == card.id
+        return TodayLiveClockLogic.clock(recorded: recordedTime, start: card.start, now: now, isPaused: paused)
+    }
+
+    /// What VoiceOver reads for a card's time, with the countdown for an upcoming one.
+    private func spokenTime(_ card: TodayCard) -> String {
+        let time = timeText(card)
+        guard card.kind == .upcoming,
+              let until = MeetingBrowserLogic.timeUntilLabel(start: card.start, end: card.end, now: now) else { return time }
+        return "\(time), \(until)"
+    }
+
+    private func timeText(_ card: TodayCard) -> String {
+        let start = card.start.formatted(date: .omitted, time: .shortened)
+        switch card.kind {
+        case .upcoming:
+            return "\(start) to \(card.end.formatted(date: .omitted, time: .shortened))"
+        case .live:
+            if isInterrupted(card) { return Self.timeText(start, length: card.storedLength) }
+            guard let clock = liveClock(card) else { return start }
+            let paused = isPaused && liveCard?.id == card.id
+            return paused ? "\(start) · \(clock)" : "\(start) · live \(clock)"
+        case .recorded:
+            return Self.timeText(start, length: card.end.timeIntervalSince(card.start))
+        }
+    }
+
+    /// The start and the length, or the start alone for a meeting with no recorded second.
+    private static func timeText(_ start: String, length: TimeInterval) -> String {
+        guard let duration = MeetingsListFormatting.shortDuration(length) else { return start }
+        return "\(start) · \(duration)"
+    }
+
+    // MARK: STRIP ARROWS
+
+    /// The two ways along the strip while part of the day is out of sight.
+    @ViewBuilder
+    private var stripArrows: some View {
+        let day = TodayTimelineLayout.layout(
+            overview: overview, now: now, recordingID: recordingID,
+            viewportWidth: stripViewportWidth, rows: effectiveStop.storedRows ?? 1,
+            idealWidth: { idealWidth(for: $0) }, hasAction: { showsCardAction($0) })
+        if timelineScrolls(day) {
+            let hidden = timelineHides(day)
+            HStack(spacing: 0) {
+                stripArrow(.caretLeft, title: "Earlier hours", isEnabled: hidden.before, forward: false, day: day)
+                stripArrow(.caretRight, title: "Later hours", isEnabled: hidden.after, forward: true, day: day)
+            }
+        }
+    }
+
+    private func stripArrow(_ icon: TranscriberPhosphorName, title: String, isEnabled: Bool,
+                            forward: Bool, day: TodayTimelineLayout.Day) -> some View {
+        Button {
+            scrollTargetX = TimelineStripLogic.scrollTarget(
+                offset: stripOffset, viewport: stripViewport, content: day.strip.contentWidth, forward: forward)
         } label: {
             TranscriberIcon(icon, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
@@ -1030,172 +1736,26 @@ struct TodayOverviewBand: View {
         .accessibilityLabel(title)
     }
 
-    /// The soft edge of the card row on each side that hides cards: a fade from the page ground to
-    /// clear, laid over the viewport. The leading fade is as wide as the card's side inset, so it
-    /// ends where the resting card's text starts, and the trailing fade keeps 24 points. The row
-    /// rests on whole cards, so the fade is the sign that more follow. Only the sides that hide
-    /// cards draw it, from the live scroll geometry, and it takes no clicks.
-    private func stripFade(cards: Int) -> some View {
-        let content = TodayStripLogic.contentWidth(cards: cards, card: stripCardSide,
-                                                   spacing: TranscriberTheme.spacing8)
-        let before = TodayStripLogic.hidesBefore(offset: settledStripOffset)
-        let after = TodayStripLogic.hidesAfter(offset: settledStripOffset, viewport: settledStripViewport, content: content)
+    /// The soft edge of the strip on each side that hides the day, laid over the viewport and
+    /// taking no clicks.
+    private func stripFade(_ day: TodayTimelineLayout.Day) -> some View {
+        let hidden = timelineHides(day)
         let ground = TranscriberTheme.backgroundBase
         return HStack(spacing: 0) {
-            LinearGradient(colors: [before ? ground : .clear, .clear], startPoint: .leading, endPoint: .trailing)
+            LinearGradient(colors: [hidden.before ? ground : .clear, .clear], startPoint: .leading, endPoint: .trailing)
                 .frame(width: TranscriberTheme.spacing12)
             Spacer(minLength: 0)
-            LinearGradient(colors: [.clear, after ? ground : .clear], startPoint: .leading, endPoint: .trailing)
+            LinearGradient(colors: [.clear, hidden.after ? ground : .clear], startPoint: .leading, endPoint: .trailing)
                 .frame(width: TranscriberTheme.spacing24)
         }
         .allowsHitTesting(false)
     }
 
-    /// A mark of the day line selects its card. A finished meeting opens the group first, and one
-    /// the group does not list opens as the meeting itself.
-    private func pickFromDayLine(_ id: TodayCardID) {
-        guard finishedGroup.finished.contains(where: { $0.id == id }) else { return onSelect(id) }
-        guard finishedGroup.expandedRows.contains(where: { $0.id == id }) else { return onActivate(id) }
-        if !isFinishedExpanded { onToggleFinished() }
-        onSelect(id)
-    }
+    // MARK: FINISHED
 
-    @ViewBuilder
-    private var foldButton: some View {
-        if let onToggleFold {
-            Button(action: onToggleFold) {
-                TranscriberIcon(isFolded ? .caretDown : .caretUp, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .frame(width: rem(TranscriberBrowserMetrics.control), height: rem(TranscriberBrowserMetrics.control))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall)))
-            .help(TodayFinishedGroupLogic.foldTitle(isFolded: isFolded))
-            .accessibilityLabel(TodayFinishedGroupLogic.foldTitle(isFolded: isFolded))
-            .accessibilityIdentifier("meetings.today.fold")
-        }
-    }
-
-    /// Up to two rows of cards edge to edge. More of them, or a second row the page has no height for,
-    /// stand in one row that scrolls sideways and follows the selected card.
-    @ViewBuilder
-    private func cards(_ cards: [TodayCard]) -> some View {
-        let columns = min(self.columns, Self.maximumColumns)
-        if TodayBandLayout.usesStrip(cards: cards.count, columns: columns, isCompact: isCompact, holdsSecondRow: holdsSecondRow) {
-            ScrollViewReader { reader in
-                ScrollView(.horizontal) {
-                    HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
-                        ForEach(cards) { card in
-                            cardView(card).frame(width: stripCardSide).id(card.id)
-                        }
-                    }
-                    .scrollTargetLayout()
-                    .onGeometryChange(for: CGFloat.self) { -$0.frame(in: .named(Self.stripSpace)).minX } action: { stripOffset = $0 }
-                }
-                .scrollTargetBehavior(.viewAligned)
-                .coordinateSpace(.named(Self.stripSpace))
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { stripViewport = $0 }
-                .overlay { stripFade(cards: cards.count) }
-                .scrollIndicators(.never)
-                .fixedSize(horizontal: false, vertical: true)
-                .onChange(of: selection, initial: true) { settleStrip(cards, with: reader) }
-                // A new width holds another number of cards, so the row settles on whole ones again.
-                .onChange(of: stripViewport) { settleStrip(cards, with: reader) }
-                .onChange(of: stripRequest) { _, index in
-                    guard let index, cards.indices.contains(index) else { return }
-                    withAnimation(TranscriberMotion.animation(TranscriberMotion.feedback, reduceMotion: reduceMotion)) {
-                        reader.scrollTo(cards[index].id, anchor: .leading)
-                    }
-                    stripRequest = nil
-                }
-            }
-        } else {
-            let slots = max(1, min(columns, max(cards.count, Self.minimumColumns)))
-            LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(maximum: rem(Self.cardMaximumWidth)),
-                                                   spacing: TranscriberTheme.spacing8, alignment: .top),
-                               count: places(slots: slots, width: gridWidth, cards: cards)),
-                alignment: .leading,
-                spacing: TranscriberTheme.spacing8
-            ) {
-                ForEach(cards) { card in
-                    cardView(card).id(card.id)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
-        }
-    }
-
-    /// Brings the selected card, else the recording or next one, into the row with a whole card
-    /// at the leading edge.
-    private func settleStrip(_ cards: [TodayCard], with reader: ScrollViewProxy) {
-        if let preset = stripRenderPreset, cards.indices.contains(preset.leadingCard) {
-            // A fixture render settles the row on its own leading card, so the drawn position
-            // and the readings the fades and arrows draw from agree.
-            reader.scrollTo(cards[preset.leadingCard].id, anchor: .leading)
-            return
-        }
-        let target = selection ?? TodayFinishedGroupLogic.recordingCard(in: cards, recordingID: recordingID)?.id ?? nextCardID
-        guard let target, let index = cards.firstIndex(where: { $0.id == target }), stripViewport > 0 else { return }
-        // Without a selection the recording or next card rests amid what comes before and after it.
-        let current = selection == nil ? index - (stripShown - 1) / 2
-            : stripStride > 0 ? Int((stripOffset / stripStride).rounded()) : 0
-        let lead = TodayStripLogic.lead(showing: index, current: current, shown: stripShown, cards: cards.count)
-        reader.scrollTo(cards[lead].id, anchor: .leading)
-    }
-
-    private func cardView(_ card: TodayCard) -> some View {
-        let sections = menuSections(card)
-        return TodayCardView(
-            card: card,
-            now: now,
-            isNext: card.id == nextCardID,
-            isSelected: selection == card.id,
-            isRecordingActive: recordingID != nil,
-            ownsRecording: recordingID.map { card.id == .meeting($0) } ?? false,
-            isPaused: isPaused,
-            recordedTime: recordedTime,
-            rowAction: rowAction(card),
-            isCompact: isCompact,
-            showsReturnShortcut: TodayCardActionLogic.showsReturnShortcut(
-                on: card.id, selection: selection, nextCardID: nextCardID
-            ),
-            captureMode: captureMode(card),
-            onSetCaptureMode: { onSetCaptureMode(card, $0) },
-            onSelect: { onSelect(card.id) },
-            onActivate: { onActivate(card.id) },
-            onRunRowAction: { onRunRowAction(card, $0) }
-        )
-        .transcriberItemContextMenu(
-            itemID: Self.menuItemID(card.id),
-            title: card.title,
-            sections: sections,
-            isEnabled: !sections.isEmpty,
-            cornerRadius: TranscriberCardStyle.inset.radius,
-            onSelect: { onMenuSelect(card) },
-            onClose: onMenuClose
-        )
-    }
-
-    /// The registry id of a card, matching the Meetings list's keyboard open path.
-    static func menuItemID(_ id: TodayCardID) -> String {
-        switch id {
-        case .meeting(let id): return "today-meeting-\(id)"
-        case .event(let id): return "today-event-\(id)"
-        }
-    }
-
-    /// The quiet finished section below the active grid: one disclosure and, when open, the
-    /// capped compact rows with the quiet line that points at the meetings list below.
+    /// The open finished rows below the strip, with the quiet line that points at the list below.
     private var finishedSection: some View {
         VStack(alignment: .leading, spacing: MeetingsTodayOverviewMetrics.finishedSectionSpacing) {
-            // The disclosure belongs to the cards above it, so it keeps the band's left text line
-            // at every width while the rows it opens stand with the list.
-            if !disclosureInHeader {
-                finishedDisclosure
-                    .frame(maxWidth: MeetingsTodayOverviewMetrics.finishedColumnWidth, alignment: .leading)
-            }
             if isFinishedExpanded {
                 fittedFinishedRows
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { finishedShownHeight = $0 }
@@ -1288,12 +1848,10 @@ struct TodayOverviewBand: View {
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                if !disclosureInHeader { Spacer(minLength: 0) }
             }
-            .padding(.horizontal, disclosureInHeader ? TranscriberTheme.spacing4 : MeetingsTodayOverviewMetrics.disclosureHorizontalInset)
-            .fixedSize(horizontal: disclosureInHeader, vertical: false)
-            .frame(maxWidth: disclosureInHeader ? nil : .infinity,
-                   minHeight: disclosureInHeader ? rem(TranscriberBrowserMetrics.control) : TranscriberTheme.controlHeight, alignment: .leading)
+            .padding(.horizontal, TranscriberTheme.spacing4)
+            .fixedSize(horizontal: true, vertical: false)
+            .frame(minHeight: rem(TranscriberBrowserMetrics.control), alignment: .leading)
             .background(TranscriberSelectionPlate(isSelected: isFinishedDisclosureSelected, radius: MeetingsTodayOverviewMetrics.disclosureCorner))
             .contentShape(Rectangle())
         }
@@ -1312,6 +1870,14 @@ struct TodayOverviewBand: View {
     /// the row titles and the overflow line start at one left edge.
     private static var finishedTitleInset: CGFloat { rem(10 + 15 + 10) }
 
+    /// The registry id of a card, matching the Meetings list's keyboard open path.
+    static func menuItemID(_ id: TodayCardID) -> String {
+        switch id {
+        case .meeting(let id): return "today-meeting-\(id)"
+        case .event(let id): return "today-event-\(id)"
+        }
+    }
+
     static let maximumColumns = 8
     static let cardMinimumWidth: CGFloat = 136
     /// The narrowest card of the row that scrolls sideways, wide enough for its Stop or Join and
@@ -1319,15 +1885,12 @@ struct TodayOverviewBand: View {
     static let stripCardMinimumWidth: CGFloat = 176
     /// The widest a card grows, so a very wide window keeps a meeting a card and not a banner.
     static let cardMaximumWidth: CGFloat = 360
-    private static let stripSpace = "today-strip"
+    /// The widest a card holding Join or Stop grows: its title keeps the start of its words
+    /// beside the button, and the next start keeps its lane.
+    static let actionCardMaximumWidth: CGFloat = 236
     /// A quiet day keeps cards at a fifth of the band while their titles fit it, so one meeting
     /// does not stretch edge to edge.
     static let minimumColumns = 5
-
-    /// The first meeting still to come, which takes the brighter edge.
-    private var nextCardID: TodayCardID? {
-        overview.cards.first { $0.kind == .upcoming }?.id
-    }
 
     /// The cards a row holds at a band width: as many as keep each card readable. The owner
     /// passes no more than the day has, so a day of five fills one row edge to edge.
@@ -1345,465 +1908,6 @@ struct TodayCardCaptureMode: Equatable {
     var notice: String? = nil
 }
 
-/// One meeting of the day: a time line, the title and a footer with its state. Recorded ones are
-/// muted, the live one is edged in coral with Stop, and upcoming ones name their Return action.
-/// Upcoming and live cards carry the capture mode control at the end of the time line, clear of
-/// the footer's action and its key cap.
-private struct TodayCardView: View {
-    let card: TodayCard
-    let now: Date
-    var isNext = false
-    let isSelected: Bool
-    let isRecordingActive: Bool
-    /// Whether this card's meeting is the one that records, so its Stop stops this meeting.
-    let ownsRecording: Bool
-    var isPaused = false
-    var recordedTime: MeetingRecordedTime? = nil
-    let rowAction: TodayCardRowAction?
-    var isCompact = false
-    var showsReturnShortcut = true
-    var captureMode: TodayCardCaptureMode? = nil
-    var onSetCaptureMode: (MeetingCaptureMode) -> Void = { _ in }
-    let onSelect: () -> Void
-    let onActivate: () -> Void
-    let onRunRowAction: (TodayCardRowAction) -> Void
-    @State private var isHovering = false
-    @State private var isRowHovering = false
-    /// Where the card's own controls stand, so a click on one never counts as a click on the card.
-    @State private var controlFrames: [TodayCardHitTarget: CGRect] = [:]
-    @State private var width: CGFloat = 0
-
-    private var isInterrupted: Bool { card.kind == .live && !ownsRecording }
-    /// The card of the meeting that records, the only coral one.
-    private var isLive: Bool { card.kind == .live && ownsRecording }
-    private var isLivePaused: Bool { isLive && isPaused }
-    /// An interrupted meeting records nothing, so there is no mode to switch.
-    private var shownCaptureMode: TodayCardCaptureMode? { isInterrupted ? nil : captureMode }
-
-    /// A card this wide has room for the larger mode signs. The cards of one band share a width.
-    private var captureSize: MeetingCaptureModeSwitch.Size {
-        width >= rem(MeetingsTodayOverviewMetrics.wideCardWidth) ? .compact : .mini
-    }
-
-    /// The compact card closes its footer around a lower button, so the list under the band
-    /// starts higher.
-    private var footerHeight: CGFloat {
-        isCompact ? TranscriberTheme.compactControlHeight : TranscriberTheme.controlHeight
-    }
-
-    /// Every card keeps this height for its time line, with or without the mode signs.
-    private var timeLineHeight: CGFloat {
-        let segment = captureSize == .compact ? MeetingCaptureModeSwitchMetrics.iconCompactSegment
-            : MeetingCaptureModeSwitchMetrics.iconMiniSegment
-        return rem(segment.height + 2 * MeetingCaptureModeSwitchMetrics.inset)
-    }
-
-    var body: some View {
-        TranscriberCard(style: .inset, inset: 0, fill: cardFill, border: borderColor) {
-            VStack(alignment: .leading, spacing: MeetingsTodayOverviewMetrics.cardTextSpacing) {
-                timeLine
-                    .frame(height: timeLineHeight)
-                Text(card.title)
-                    .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(card.kind == .recorded(.processing) ? TranscriberTheme.textSecondary
-                        : TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                footer
-                    .frame(height: footerHeight, alignment: .leading)
-                    // The focus ring of the footer's button reaches 4 past its face and must clear
-                    // the title's descenders. The full card's bottom inset gives up what this adds,
-                    // so only the compact card grows, which has no inset to spare under its ring.
-                    .padding(.top, TranscriberTheme.spacing4)
-            }
-            .padding(.horizontal, MeetingsTodayOverviewMetrics.cardHorizontalInset)
-            .padding(.top, isCompact ? TranscriberTheme.spacing4 : TranscriberTheme.spacing8)
-            .padding(.bottom, TranscriberTheme.spacing4)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-        }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .contentShape(RoundedRectangle(cornerRadius: TranscriberCardStyle.inset.radius))
-        .onTapGesture(count: 2, perform: onActivate)
-        // The gesture runs beside the buttons inside the card, so the place of the click decides.
-        .simultaneousGesture(SpatialTapGesture().onEnded {
-            if case .select = TodayCardHitRouting.resolve(target: hitTarget($0.location), rowAction: resolvedRowAction) {
-                onSelect()
-            }
-        })
-        .coordinateSpace(.named(Self.hitSpace))
-        .onHover { isHovering = $0 }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(accessibilityLabel)
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction(.default, onActivate)
-        .accessibilityActions {
-            if let row = visibleRowAction {
-                Button(row.accessibilityName) {
-                    runRowAction(row)
-                }
-            }
-            if let captureMode = shownCaptureMode, !captureMode.isSwitching {
-                Button(MeetingCaptureModeControl.switchTitle(from: captureMode.mode)) {
-                    onSetCaptureMode(captureMode.mode.toggled)
-                }
-            }
-        }
-    }
-
-    /// The row action the band resolved, or the card's own state when no owner supplied one.
-    private var resolvedRowAction: TodayCardRowAction {
-        rowAction ?? TodayCardActionLogic.resolve(
-            kind: card.kind,
-            hasMeetingURL: card.event?.meetingURL != nil,
-            joinDefault: .fallback,
-            isRecordingBusy: isRecordingActive
-        )
-    }
-
-    /// The row action that may run now: a recorded card has none and a Stop row needs its
-    /// own meeting to record, so an interrupted card cannot stop another meeting or finalize nothing.
-    private var visibleRowAction: TodayCardRowAction? {
-        let row = resolvedRowAction
-        guard row.action != .none, isRowEnabled(row) else { return nil }
-        return row
-    }
-
-    private static let hitSpace = "today-card"
-
-    /// The part of the card a click landed on. A control that is off or gone belongs to the body.
-    private func hitTarget(_ location: CGPoint) -> TodayCardHitTarget {
-        if visibleRowAction != nil, controlFrames[.actionRow]?.contains(location) == true { return .actionRow }
-        if shownCaptureMode != nil, controlFrames[.captureMode]?.contains(location) == true { return .captureMode }
-        return .body
-    }
-
-    private func isRowEnabled(_ row: TodayCardRowAction) -> Bool {
-        row.action != .stop || ownsRecording
-    }
-
-    private func runRowAction(_ row: TodayCardRowAction) {
-        switch TodayCardHitRouting.resolve(target: .actionRow, rowAction: row) {
-        case .run:
-            onRunRowAction(row)
-        case .select:
-            onSelect()
-        case .switchCaptureMode:
-            break
-        }
-    }
-
-    /// A running recording's clock ticks each second, as the sidebar's does. Every other time
-    /// line stands with the band's own minute.
-    @ViewBuilder
-    private var timeLine: some View {
-        if isLive, !isLivePaused, recordedTime != nil {
-            SwiftUI.TimelineView(.periodic(from: .now, by: 1)) { context in
-                timeRow(at: context.date)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        } else {
-            timeRow(at: now)
-        }
-    }
-
-    /// The time, then the capture mode control at the far end. A narrow upcoming card drops the
-    /// end time before the control would push the start time out.
-    @ViewBuilder
-    private func timeRow(at date: Date) -> some View {
-        if let captureMode = shownCaptureMode {
-            HStack(alignment: .center, spacing: TranscriberTheme.spacing4) {
-                ViewThatFits(in: .horizontal) {
-                    timeLabel(timeText(at: date)).fixedSize()
-                    timeLabel(compactTimeText(at: date)).fixedSize()
-                    timeLabel(compactTimeText(at: date))
-                }
-                .layoutPriority(1)
-                Spacer(minLength: 0)
-                MeetingCaptureModeSwitch(mode: captureMode.mode, size: captureSize, notice: captureMode.notice,
-                                         onSelect: { mode in
-                    if case .switchCaptureMode = TodayCardHitRouting.resolve(target: .captureMode,
-                                                                             rowAction: resolvedRowAction) {
-                        onSetCaptureMode(mode)
-                    }
-                })
-                    .disabled(captureMode.isSwitching)
-                    // The control keeps its room before the time text takes the line, so a long
-                    // time drops to its compact form instead of pushing the switch out of the card.
-                    .layoutPriority(2)
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.hitSpace)) } action: { controlFrames[.captureMode] = $0 }
-            }
-        } else {
-            timeLabel(timeText(at: date))
-        }
-    }
-
-    private func timeLabel(_ text: String) -> some View {
-        Text(text)
-            .font(TranscriberTheme.caption())
-            .monospacedDigit()
-            .foregroundStyle(isLivePaused ? TranscriberTheme.warningText
-                : isLive ? TranscriberTheme.destructiveText : TranscriberTheme.textTertiary)
-            .lineLimit(1)
-            .truncationMode(.tail)
-    }
-
-    private var accessibilityLabel: String {
-        var parts = [card.title, accessibilityTime,
-                     isInterrupted ? "Interrupted" : isLivePaused ? TranscriberRecordingBarLogic.pausedLabel : card.statusLabel]
-        if let captureMode = shownCaptureMode { parts.append(captureMode.mode.label) }
-        return parts.joined(separator: ", ")
-    }
-
-    @ViewBuilder
-    private var footer: some View {
-        switch card.kind {
-        case .live where isInterrupted:
-            TranscriberBadge(text: "Interrupted", tone: .warning)
-        case .live:
-            ViewThatFits(in: .horizontal) {
-                ForEach(TodayCardFooterLogic.liveForms(isPaused: isLivePaused), id: \.self) { form in
-                    liveFooter(form, rowAction: resolvedRowAction)
-                }
-            }
-        case .upcoming:
-            if resolvedRowAction.action != .none {
-                // The key cap leaves first on a narrow card, so the word, the face, Return and
-                // the help stay inside the card at every width.
-                ViewThatFits(in: .horizontal) {
-                    rowButton(resolvedRowAction, showsLabel: true,
-                              showsShortcut: showsReturnShortcut, leadsFooter: true)
-                    rowButton(resolvedRowAction, showsLabel: true,
-                              showsShortcut: false, leadsFooter: true)
-                }
-            }
-        case .recorded(let status):
-            TranscriberBadge(text: card.statusLabel, tone: status == .processing ? .warning : (status == .failed ? .destructive : .neutral),
-                        neutralInk: TranscriberTheme.textSecondary)
-        }
-    }
-
-    private func liveFooter(_ form: TodayLiveFooterForm, rowAction: TodayCardRowAction) -> some View {
-        // The tight row gives a paused card its badge and Stop word before the key cap.
-        HStack(spacing: TranscriberTheme.spacing2) {
-            if form.showsBadge {
-                TranscriberBadge(text: "● " + TranscriberRecordingBarLogic.stateLabel(isPaused: isLivePaused),
-                                 tone: isLivePaused ? .warning : .destructive)
-                    .fixedSize()
-            }
-            rowButton(rowAction, showsLabel: form.showsStopLabel, showsShortcut: form.showsShortcut,
-                      leadsFooter: !form.showsBadge)
-        }
-    }
-
-    /// The action row is the one control of the footer that stops or joins, with its word and key
-    /// cap as its click target. Stop draws a bordered compact button, and the next card and the
-    /// selected one draw theirs as high as the footer. The others appear once the pointer is on the
-    /// card. The card's named action reads `spokenShortcut` in words while the visible row stays
-    /// hidden from VoiceOver, so one action is read per card and the row is not read twice. A button that leads the footer hangs its face
-    /// into the card's inset, so its word stands on the line of the time and the title whether or
-    /// not the face is drawn. One that follows the badge stays clear of it.
-    private func rowButton(_ row: TodayCardRowAction, showsLabel: Bool, showsShortcut: Bool,
-                           leadsFooter: Bool) -> some View {
-        let showsFace = row.action == .stop || isNext || isSelected || isHovering
-        // Stop keeps the compact face in either footer, with the regular click area.
-        let size: TranscriberControlSize = isCompact || row.action == .stop ? .compact : .regular
-        return Button { runRowAction(row) } label: {
-            rowLabel(row, showsLabel: showsLabel, showsShortcut: showsShortcut)
-        }
-        .buttonStyle(.transcriber(showsFace ? .secondary : .quiet, size: size, extendsHitArea: true))
-        .onHover { isRowHovering = $0 }
-        // The click area reaches past the face, so the card must count it as the row's as well.
-        .onGeometryChange(for: CGRect.self) {
-            $0.frame(in: .named(Self.hitSpace))
-        } action: {
-            let outset = TranscriberButtonStyle.hitOutset(size: size, extendsHitArea: true)
-            controlFrames[.actionRow] = $0.insetBy(dx: -rem(outset), dy: -rem(outset))
-        }
-        .offset(x: leadsFooter ? -rowInset(row) : 0)
-        .help(row.helpText)
-        .accessibilityHidden(true)
-    }
-
-    /// Stop shares its line with the badge and its key cap, so its face is tighter than the others.
-    private func rowInset(_ row: TodayCardRowAction) -> CGFloat {
-        row.action == .stop ? MeetingsTodayOverviewMetrics.stopLabelInset : MeetingsTodayOverviewMetrics.rowLabelInset
-    }
-
-    private func rowLabel(_ row: TodayCardRowAction, showsLabel: Bool, showsShortcut: Bool) -> some View {
-        HStack(spacing: row.action == .stop ? TranscriberTheme.spacing2 : TranscriberTheme.spacing4) {
-            if row.action == .stop {
-                // The coral stop glyph on the secondary face. Stop is filled red only in the
-                // recording bar; here the glyph carries the state beside the word.
-                TranscriberIcon(.stop, size: TranscriberTheme.glyphSmall, weight: .state)
-                    .foregroundStyle(TranscriberTheme.destructiveText)
-                    .accessibilityHidden(true)
-            }
-            if showsLabel {
-                Text(row.label)
-                    .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-            if showsShortcut {
-                TranscriberShortcutHint(shortcut: row.shortcut)
-            }
-        }
-        .padding(.horizontal, rowInset(row))
-    }
-
-    private var fill: Color {
-        // The selected card draws the hover fill even while it records; the coral edge still
-        // marks it as the live one.
-        if isSelected { return TranscriberTheme.backgroundHover }
-        if isLive { return TranscriberTheme.recording.opacity(0.08) }
-        return TranscriberTheme.backgroundBase
-    }
-
-    private var cardFill: Color {
-        if isHovering && !isSelected && !isRowHovering { return TranscriberTheme.backgroundHover }
-        return fill
-    }
-
-    private var borderColor: Color {
-        if isLive { return TranscriberTheme.recording.opacity(0.45) }
-        if isSelected { return TranscriberTheme.textTertiary }
-        return isNext ? TranscriberTheme.borderStrong : TranscriberTheme.listBorder
-    }
-
-    private func liveClock(at date: Date) -> String? {
-        TodayLiveClockLogic.clock(recorded: recordedTime, start: card.start, now: date, isPaused: isLivePaused)
-    }
-
-    private func timeText(at date: Date) -> String {
-        let start = card.start.formatted(date: .omitted, time: .shortened)
-        switch card.kind {
-        case .upcoming:
-            return "\(start) to \(card.end.formatted(date: .omitted, time: .shortened))"
-        case .live:
-            // Nothing runs an interrupted recording, so it reads the length it saved, as its row does.
-            if isInterrupted { return Self.timeText(start, length: card.storedLength) }
-            guard let clock = liveClock(at: date) else { return start }
-            return isLivePaused ? "\(start) · \(clock)" : "\(start) · live \(clock)"
-        case .recorded:
-            return Self.timeText(start, length: card.end.timeIntervalSince(card.start))
-        }
-    }
-
-    /// The start and the length, or the start alone for a meeting with no recorded second.
-    private static func timeText(_ start: String, length: TimeInterval) -> String {
-        guard let duration = MeetingsListFormatting.shortDuration(length) else { return start }
-        return "\(start) · \(duration)"
-    }
-
-    /// The start alone, or for the live card the start and its minutes, when the full line
-    /// would crowd the capture mode control.
-    private func compactTimeText(at date: Date) -> String {
-        let start = card.start.formatted(date: .omitted, time: .shortened)
-        switch card.kind {
-        case .live:
-            if isInterrupted { return Self.timeText(start, length: card.storedLength) }
-            guard let clock = liveClock(at: date) else { return start }
-            return isLivePaused ? clock : "live \(clock)"
-        case .upcoming, .recorded:
-            return start
-        }
-    }
-
-    /// The countdown the card no longer draws stays in what VoiceOver reads.
-    private var accessibilityTime: String {
-        let time = timeText(at: now)
-        guard card.kind == .upcoming,
-              let until = MeetingBrowserLogic.timeUntilLabel(start: card.start, end: card.end, now: now) else { return time }
-        return "\(time), \(until)"
-    }
-}
-
-/// The thin line under the cards: one mark per meeting across the drawn hours and the current
-/// time as a coral tick. A mark names its meeting on hover and picks its card on a click.
-private struct TodayDayLine: View {
-    let overview: TodayOverview
-    let recordingID: Int64?
-    let onPick: (TodayCardID) -> Void
-
-    var body: some View {
-        GeometryReader { proxy in
-            let width = proxy.size.width
-            let marks = marks(across: width)
-            ZStack(alignment: .leading) {
-                Capsule().fill(TranscriberTheme.listHairline).frame(height: MeetingsTodayOverviewMetrics.dayTrackHeight)
-                ForEach(marks, id: \.card.id) { mark in
-                    Capsule()
-                        .fill(color(of: mark.card))
-                        .frame(width: mark.width, height: MeetingsTodayOverviewMetrics.dayTrackHeight)
-                        .offset(x: mark.x)
-                }
-                Capsule()
-                    .fill(TranscriberTheme.recording)
-                    .frame(width: MeetingsTodayOverviewMetrics.nowTickWidth,
-                           height: MeetingsTodayOverviewMetrics.dayLineHeight)
-                    .offset(x: min(max(0, overview.nowFraction * width - MeetingsTodayOverviewMetrics.nowTickWidth / 2),
-                                   width - MeetingsTodayOverviewMetrics.nowTickWidth))
-            }
-            .frame(height: MeetingsTodayOverviewMetrics.dayLineHeight)
-            // The targets are taller than the line and take no room of their own.
-            .overlay(alignment: .leading) {
-                ZStack(alignment: .leading) {
-                    ForEach(marks, id: \.card.id) { mark in
-                        let target = max(mark.width, TranscriberTheme.spacing24)
-                        Color.clear
-                            .frame(width: target, height: TranscriberTheme.spacing24)
-                            .contentShape(Rectangle())
-                            .help("\(mark.card.title), \(mark.card.start.formatted(date: .omitted, time: .shortened))")
-                            .onTapGesture { onPick(mark.card.id) }
-                            .offset(x: mark.x - (target - mark.width) / 2)
-                    }
-                }
-                .frame(width: width, alignment: .leading)
-            }
-        }
-        .frame(height: MeetingsTodayOverviewMetrics.dayLineHeight)
-        .accessibilityHidden(true)
-    }
-
-    private struct Mark {
-        let card: TodayCard
-        let x: CGFloat
-        let width: CGFloat
-    }
-
-    /// The spans stand in the order of the cards.
-    private func marks(across width: CGFloat) -> [Mark] {
-        let spans = overview.spans
-        return spans.indices.compactMap { index in
-            guard index < overview.cards.count else { return nil }
-            let card = overview.cards[index]
-            let x = spans[index].start * width
-            let nextX = index + 1 < spans.count ? spans[index + 1].start * width : nil
-            let end = TodayDayLineLogic.endFraction(for: card, recordingID: recordingID,
-                                                    spanEnd: spans[index].end,
-                                                    windowStart: overview.windowStart,
-                                                    windowEnd: overview.windowEnd) * width
-            return Mark(card: card, x: x,
-                        width: TodayDayLineLogic.markWidth(x: x, end: end, nextX: nextX,
-                                                           minimum: MeetingsTodayOverviewMetrics.dayMarkMinimum,
-                                                           gap: MeetingsTodayOverviewMetrics.dayMarkGap))
-        }
-    }
-
-    private func color(of card: TodayCard) -> Color {
-        if TodayOverviewLogic.isInterrupted(card, recordingID: recordingID) { return TranscriberTheme.transcribing }
-        switch card.kind {
-        case .live: return TranscriberTheme.recording
-        case .upcoming: return TranscriberTheme.borderStrong
-        case .recorded:
-            // Processing and failed spans draw in full Iron. A finished meeting is settled, so it
-            // draws one step quieter, still clear of the hairline track, which slate is not.
-            return TodayFinishedGroupLogic.isFinished(card) ? TranscriberTheme.listIron.opacity(0.6) : TranscriberTheme.onAccent
-        }
-    }
-}
-
 // MARK: - 6. FORMATTING
 enum MeetingsListFormatting {
     /// The length of a recording, "25m" or "1h 05m"; nil for a meeting with no recorded second,
@@ -1818,7 +1922,8 @@ enum MeetingsListFormatting {
 /// Local lengths for the Today band, its cards and the finished section. The theme applies the
 /// window zoom when it reads a length.
 private enum MeetingsTodayOverviewMetrics {
-    static var dayLineInset: CGFloat { TranscriberTheme.spacing2 }
+    /// The sentence at the right of the two row header, which leaves first in a narrow header.
+    static var selectSentence: String { "Select a meeting to see it below" }
     static var headerSpacing: CGFloat { rem(TodayHeaderLogic.spacing) }
     static var finishedSectionSpacing: CGFloat { rem(2) }
     static var finishedColumnWidth: CGFloat {
@@ -1829,19 +1934,17 @@ private enum MeetingsTodayOverviewMetrics {
     static var overflowTrailingInset: CGFloat { rem(10) }
     static var overflowTopInset: CGFloat { rem(2) }
     static var finishedDisclosureSpacing: CGFloat { rem(TodayHeaderLogic.spacing) }
-    static var disclosureHorizontalInset: CGFloat { rem(10) }
-    static var cardTextSpacing: CGFloat { TranscriberTheme.spacing2 }
-    static var cardHorizontalInset: CGFloat { TranscriberTheme.spacing12 }
-    /// The side room inside the face of the row button, which a button that leads the footer hangs back.
-    static var rowLabelInset: CGFloat { TranscriberTheme.spacing8 }
-    static var stopLabelInset: CGFloat { TranscriberTheme.spacing2 }
-    static let wideCardWidth: CGFloat = 180
     static var disclosureIconBox: CGFloat { rem(TodayHeaderLogic.disclosureIconBox) }
     static var disclosureCorner: CGFloat { rem(7) }
-    /// The day line: its hairline track, the marks on it and the taller tick that says now.
-    static var dayLineHeight: CGFloat { rem(10) }
-    static var dayTrackHeight: CGFloat { rem(4) }
-    static var dayMarkMinimum: CGFloat { rem(4) }
-    static var dayMarkGap: CGFloat { rem(1) }
-    static var nowTickWidth: CGFloat { rem(2) }
+    /// The width an hour label takes, centred on its gridline.
+    static let hourLabelWidth: CGFloat = TodayTimelineMetrics.hourLabelWidth
+    /// The width of the "+N" control at a hidden time.
+    static let overflowWidth: CGFloat = 48
+    /// The folded glyph menu in plain points: the glyph and its caret, the gap between
+    /// them and the side insets of the shared chip label.
+    static let foldedGlyphMenuWidth: CGFloat = 2 * 10 + 2 * 14 + 6
+    /// The slack the next group measure keeps, so a form that fits on paper also fits drawn.
+    static let nextGroupSlack: CGFloat = 64
+    /// The widest a next meeting's title grows in the one row header, in plain points.
+    static let nextGroupTitleMaximum: CGFloat = 200
 }

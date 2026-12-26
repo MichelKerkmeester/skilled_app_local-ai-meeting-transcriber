@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/001-shared-page-parts",
+  "description": "Phase 1: shared-page-parts",
+  "keywords": [
+    "phase",
+    "shared-page-parts"
+  ],
+  "lastUpdated": "2026-12-26T06:51:51.982Z",
+  "specId": "001",
+  "folderSlug": "shared-page-parts",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

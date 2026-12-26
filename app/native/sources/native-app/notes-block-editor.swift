@@ -405,6 +405,15 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     var citationBlockID: UUID? {
         didSet { if citationBlockID != oldValue { applyStylesPreservingSelection() } }
     }
+    /// The seconds of the time whose proof lines stand beside the note, drawn marked in the text.
+    var markedTimeSeconds: Int? {
+        didSet { if markedTimeSeconds != oldValue { applyStylesPreservingSelection() } }
+    }
+    /// Takes a press on a time link in the text and says what the owning page does with it.
+    var onTimeLinkPress: ((Int) -> Void)?
+    /// Whether the sentence plate of the marked time already stands on the page being styled, so
+    /// a time that occurs twice marks only its first sentence.
+    private var markedSentenceDrawn = false
     private(set) var publicationCount = 0
     private(set) var lastPublishedMarkdown: String?
     private(set) var isRestyleDeferred = false
@@ -524,6 +533,9 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             .backgroundColor: NSColor(TranscriberTheme.textSelection),
             .foregroundColor: NSColor(TranscriberTheme.textPrimary),
         ]
+        // Link runs carry their own ink and underline, so the text view lays none over them. A
+        // source time then reads in its quiet ink, while another link keeps the line its run asks for.
+        textView.linkTextAttributes = [:]
         textView.isAutomaticQuoteSubstitutionEnabled = false
         textView.isAutomaticDashSubstitutionEnabled = false
         textView.isAutomaticTextReplacementEnabled = false
@@ -768,6 +780,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         } else {
             styledScale = scale
         }
+        markedSentenceDrawn = false
         let result = NSMutableAttributedString(string: page.shownText)
         let whole = NSRange(location: 0, length: result.length)
         result.addAttribute(.foregroundColor, value: baseColor, range: whole)
@@ -1034,6 +1047,31 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         scrollView.reflectScrolledClipView(clip)
     }
 
+    /// Scrolls the block of an outline entry to the top of the view. A chapter line the page
+    /// hides brings the first block after it there instead, because the marker itself stands
+    /// in no laid out text.
+    func scrollToOutlineEntry(title: String, isChapter: Bool, line: Int) {
+        let wanted = title.trimmingCharacters(in: .whitespaces)
+        let blocks = document.blocks
+        func matches(_ block: NotesBlock) -> Bool {
+            if isChapter {
+                return block.isChapterMarker
+                    && (block.text.contains(wanted) || block.source.contains(wanted))
+            }
+            guard case .heading = block.kind else { return false }
+            return block.renderedText.trimmingCharacters(in: .whitespaces)
+                .caseInsensitiveCompare(wanted) == .orderedSame
+        }
+        // The entry line names its block by place. The words only prove the line
+        // still stands for the entry asked for, and a moved note falls back to them.
+        let atLine = document.blockIndex(atLine: line).flatMap { blocks.indices.contains($0) && matches(blocks[$0]) ? $0 : nil }
+        guard let index = atLine ?? blocks.firstIndex(where: matches) else { return }
+        measureBlockFrames()
+        let target = blocks[index...].first { blockFrames[$0.id] != nil && blockFrames[$0.id]!.height > 0 }
+        guard let target else { return }
+        scrollToTop(of: target.id)
+    }
+
     /// Scrolls a block to the top of the view, or as near to it as the page reaches.
     private func scrollToTop(of blockID: UUID) {
         // The text view takes the height of its text in a layout pass, and the scroll ends there.
@@ -1101,6 +1139,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         }
         let baseSize = textSize(fontPointSize(for: block))
         let isRendered = presentation == .rendered
+        var previousTimeEnd: Int?
         for span in (isRendered ? block.drawnInline.derivedSpans : inline.spans) {
             let location = blockRange.location + span.contentRange.location
             let upper = location + span.contentRange.length
@@ -1124,10 +1163,35 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             if let link = span.link {
                 attributed.addAttribute(.notesInlineLink, value: link, range: range)
                 if link.hasPrefix("#t=") {
-                    attributed.addAttribute(.foregroundColor, value: accentColor, range: range)
+                    // A source time reads as quiet metadata beside its sentence, in a smaller
+                    // grey face without a line. The link attribute stays, so a press still hands
+                    // its seconds to the page through the delegate. The time whose proof lines
+                    // stand beside the note reads strong, on a plate behind its whole sentence.
+                    let isMarked = markedTimeSeconds.map { link == "#t=\($0)" } ?? false
+                    attributed.addAttribute(.foregroundColor,
+                                            value: NSColor(isMarked ? TranscriberTheme.textPrimary
+                                                                     : TranscriberTheme.textTertiary),
+                                            range: range)
+                    attributed.addAttribute(.font,
+                                            value: AppFonts.font(size: textSize(MeetingPageMetrics.timeLinkPlainFontSize),
+                                                                 weight: isMarked ? .semibold : .medium),
+                                            range: range)
+                    attributed.addAttribute(.underlineStyle, value: NSNumber(value: 0), range: range)
+                    if let url = URL(string: link) {
+                        attributed.addAttribute(.link, value: url, range: range)
+                    }
+                    if isMarked, !markedSentenceDrawn,
+                       let sentence = markedSentenceRange(on: attributed, blockRange: blockRange,
+                                                          timeRange: range, previousTimeEnd: previousTimeEnd) {
+                        attributed.addAttribute(.backgroundColor,
+                                                value: NSColor(TranscriberTheme.surfacePrimary), range: sentence)
+                        markedSentenceDrawn = true
+                    }
+                    previousTimeEnd = NSMaxRange(range)
                 } else if let url = URL(string: link) {
                     attributed.addAttribute(.link, value: url, range: range)
                     attributed.addAttribute(.foregroundColor, value: accentColor, range: range)
+                    attributed.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: range)
                 }
             }
             if let color = span.color {
@@ -1135,6 +1199,56 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
                 attributed.addAttribute(.foregroundColor, value: nsColor(for: color), range: range)
             }
         }
+    }
+
+    /// The range of the sentence a marked time ends: from the end of the time before it in its
+    /// block, else from the end of the sentence before it, else from the block's start, through
+    /// the time itself. A full stop right before a time ends this sentence, never starts it.
+    private func markedSentenceRange(on attributed: NSMutableAttributedString, blockRange: NSRange,
+                                     timeRange: NSRange, previousTimeEnd: Int?) -> NSRange? {
+        guard timeRange.location >= blockRange.location,
+              NSMaxRange(timeRange) <= NSMaxRange(blockRange) else { return nil }
+        let whole = attributed.string as NSString
+        var sentenceStart = blockRange.location
+        if let previousTimeEnd, previousTimeEnd > blockRange.location, previousTimeEnd <= timeRange.location {
+            sentenceStart = previousTimeEnd
+            if sentenceStart < whole.length, whole.substring(with: NSRange(location: sentenceStart, length: 1)) == " " {
+                sentenceStart += 1
+            }
+        } else {
+            let before = whole.substring(with: NSRange(location: blockRange.location,
+                                                       length: timeRange.location - blockRange.location)) as NSString
+            var searchEnd = before.length
+            while searchEnd > 0 {
+                var latestRange: NSRange?
+                var latestLength = 0
+                for separator in [". ", "? ", "! ", "\n"] {
+                    let found = before.range(of: separator, options: .backwards,
+                                             range: NSRange(location: 0, length: searchEnd))
+                    if found.location != NSNotFound {
+                        if let current = latestRange {
+                            if found.location > current.location {
+                                latestRange = found
+                                latestLength = separator.count
+                            }
+                        } else {
+                            latestRange = found
+                            latestLength = separator.count
+                        }
+                    }
+                }
+                guard let boundary = latestRange else { break }
+                let after = boundary.location + latestLength
+                let rest = before.substring(from: after)
+                let token = rest.split(separator: " ").first.map(String.init) ?? ""
+                if !token.isEmpty, ContextRailModel.clockSeconds(token) == nil {
+                    sentenceStart = blockRange.location + after
+                    break
+                }
+                searchEnd = boundary.location
+            }
+        }
+        return NSRange(location: sentenceStart, length: NSMaxRange(timeRange) - sentenceStart)
     }
 
     private func nsColor(for colorName: String) -> NSColor {
@@ -1239,6 +1353,20 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         }
         textView.scrollRangeToVisible(textView.selectedRange())
         takeKeyboard()
+    }
+
+    /// Puts a line below the notes without moving the caret or taking the keyboard, for a line that
+    /// comes from outside the page.
+    func appendLine(_ line: String) {
+        commitComposition()
+        let selection = textView.selectedRange()
+        if let last = page.lastBlockKeepingLines {
+            perform(.addLine(below: last, line))
+        } else {
+            let end = NSRange(location: textView.string.utf16.count, length: 0)
+            insertOwnStep(MeetingMark.insertion(prefix: line, textBeforeCursor: textView.string), replacing: end)
+        }
+        textView.setSelectedRange(page.clamped(selection))
     }
 
     // MARK: Text from the page around
@@ -1392,6 +1520,16 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     var holdsNewText: Bool { textView.hasMarkedText() || !textView.string.isIdentical(to: page.shownText) }
 
     // MARK: Text change, IME and publish
+
+    /// A press on a time link in the text hands its seconds to the page. Every other link
+    /// keeps the system handling it had.
+    func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
+        guard let url = link as? URL else { return false }
+        let address = url.absoluteString
+        guard address.hasPrefix("#t="), let seconds = Int(address.dropFirst(3)), seconds >= 0 else { return false }
+        onTimeLinkPress?(seconds)
+        return true
+    }
 
     func textView(_ textView: NSTextView, shouldChangeTextInRanges affectedRanges: [NSValue],
                   replacementStrings: [String]?) -> Bool {
@@ -1867,7 +2005,9 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             var piece = AttributedString((storage.string as NSString).substring(with: part))
             if let font = attributes[.font] as? NSFont { piece.swiftUI.font = Font(font as CTFont) }
             if let ink = attributes[.foregroundColor] as? NSColor { piece.swiftUI.foregroundColor = Color(nsColor: ink) }
-            if attributes[.underlineStyle] != nil { piece.swiftUI.underlineStyle = Text.LineStyle.single }
+            if ((attributes[.underlineStyle] as? NSNumber)?.intValue ?? 0) != 0 {
+                piece.swiftUI.underlineStyle = Text.LineStyle.single
+            }
             if attributes[.strikethroughStyle] != nil { piece.swiftUI.strikethroughStyle = Text.LineStyle.single }
             result += piece
         }
@@ -2122,7 +2262,9 @@ final class NotesBlockEditorSession: ObservableObject {
     /// The time now. It is asked at the press, because the page is not drawn again each second.
     var playheadSeconds: () -> Int = { 0 }
     var onMarkdownChange: (String) -> Void = { _ in }
-    var onSeek: (Int) -> Void = { _ in }
+    var onSeek: (Int) -> Void = { _ in } {
+        didSet { controller.onTimeLinkPress = onSeek }
+    }
     var onAskBlock: (NotesAskQuote) -> Void = { _ in }
     var onRequestMeetingChat: () -> Void = {}
     var isNarrow = false
@@ -2885,6 +3027,11 @@ final class NotesBlockEditorSession: ObservableObject {
         controller.textView.scrollRangeToVisible(controller.textView.selectedRange())
     }
 
+    /// Adds a line from outside the page, leaving the person where they are.
+    func appendLine(_ line: String) {
+        controller.appendLine(line)
+    }
+
     /// Puts a mark below the notes and the caret behind it, in the note where both can be seen.
     func addMark(_ prefix: String) {
         showTasks(byOwner: false)
@@ -2951,6 +3098,14 @@ struct NotesBlockEditor: View {
     var playheadSeconds: () -> Int = { 0 }
     var searchTerms: [String] = []
     var citationBlockID: UUID? = nil
+    /// The seconds of the time whose proof lines stand beside the editor, drawn marked.
+    var markedTimeSeconds: Int? = nil
+    /// A request to bring an outline entry to the top of the editor.
+    var outlineScrollRequest: MeetingOutlineScrollRequest? = nil
+    /// Told the line of the heading at the top of the editor view, so an outline beside
+    /// it can follow the reading. The line names the heading itself, so a heading used
+    /// twice still follows the one being read. Nil while no heading stands there.
+    var onCurrentHeadingChange: ((Int?) -> Void)? = nil
     var savedStatus: NotesSavedStatus = .saved
     var isCompact: Bool = false
     /// Whether a time chip plays its source turn. False seeks it and draws no play glyph,
@@ -2977,6 +3132,9 @@ struct NotesBlockEditor: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var session: NotesBlockEditorSession
     @State private var didApplyRender = false
+    /// The heading block last told to the page, so a layout pass that moves nothing tells nothing.
+    @State private var reportedOutlineBlock: Int? = nil
+    @State private var didReportOutlineHeading = false
     @State private var floatingBarWidth: CGFloat = 0
     @State private var groupedTaskFrames: [UUID: CGRect] = [:]
     /// The height of the words of each task by owner, which says how many lines they take.
@@ -2987,6 +3145,8 @@ struct NotesBlockEditor: View {
     init(markdown: String, columnWidth: CGFloat, hidesChapterLines: Bool, handle: NotesEditorHandle? = nil,
          people: [String] = [], referenceDate: Date = Date(),
          playheadSeconds: @escaping () -> Int = { 0 }, searchTerms: [String] = [], citationBlockID: UUID? = nil,
+         markedTimeSeconds: Int? = nil, outlineScrollRequest: MeetingOutlineScrollRequest? = nil,
+         onCurrentHeadingChange: ((Int?) -> Void)? = nil,
          savedStatus: NotesSavedStatus = .saved, topGap: CGFloat = NotesEditorMetrics.documentTopGap,
          leadingRoom: CGFloat = NotesEditorMetrics.narrowInset, isCompact: Bool = false,
          playsTimes: Bool = true,
@@ -3009,6 +3169,9 @@ struct NotesBlockEditor: View {
         self.playheadSeconds = playheadSeconds
         self.searchTerms = searchTerms
         self.citationBlockID = citationBlockID
+        self.markedTimeSeconds = markedTimeSeconds
+        self.outlineScrollRequest = outlineScrollRequest
+        self.onCurrentHeadingChange = onCurrentHeadingChange
         self.savedStatus = savedStatus
         self.topGap = topGap
         self.leadingRoom = leadingRoom
@@ -3071,6 +3234,7 @@ struct NotesBlockEditor: View {
             session.onMessage = onMessage
             session.controller.searchTerms = searchTerms
             session.controller.citationBlockID = citationBlockID
+            session.controller.markedTimeSeconds = markedTimeSeconds
             session.isNarrow = compact
             session.setHidesChapterLines(hidesChapterLines)
             // An editor that gets the keyboard is typed on in the note itself. Asked before the handle
@@ -3115,6 +3279,27 @@ struct NotesBlockEditor: View {
             session.controller.citationBlockID = newValue
             if newValue != nil { session.showTasks(byOwner: false) }
         }
+        .onChange(of: markedTimeSeconds) { _, newValue in
+            session.controller.markedTimeSeconds = newValue
+        }
+        .onChange(of: outlineScrollRequest?.serial ?? 0) { _, _ in
+            guard let outlineScrollRequest else { return }
+            session.controller.scrollToOutlineEntry(title: outlineScrollRequest.title,
+                                                    isChapter: outlineScrollRequest.isChapter,
+                                                    line: outlineScrollRequest.line)
+        }
+        .onChange(of: session.editorGeometry) { _, geometry in
+            reportCurrentHeading(geometry)
+        }
+        .onChange(of: session.selectedBlockID) { _, _ in
+            reportCurrentHeading(session.editorGeometry)
+        }
+        .onChange(of: markdown) { _, _ in
+            // An edit above the reported heading moves its line, so the next
+            // layout pass tells the page again.
+            reportedOutlineBlock = nil
+            didReportOutlineHeading = false
+        }
         .onChange(of: config) { _, newValue in session.config = newValue }
         .onChange(of: reduceMotion) { _, newValue in session.reduceMotion = newValue }
         .onChange(of: columnWidth) { _, _ in
@@ -3123,6 +3308,25 @@ struct NotesBlockEditor: View {
         .onChange(of: TranscriberTheme.zoom.factor) { _, _ in
             session.controller.setWidth(session.controller.textContainer.size.width)
         }
+    }
+
+    /// The heading at the top of the view: the last heading block whose frame starts at or
+    /// above the top lines, told onward by its markdown line only when it changes.
+    private func reportCurrentHeading(_ geometry: NotesEditorGeometry) {
+        guard let onCurrentHeadingChange else { return }
+        let blocks = session.controller.document.blocks
+        let headings = blocks.indices.filter {
+            if case .heading = blocks[$0].kind { return geometry.frames[blocks[$0].id] != nil }
+            return false
+        }
+        let topLimit = rem(MeetingPageMetrics.notesOutlineGap) * 2
+        let current = headings.last { (geometry.frames[blocks[$0].id]?.minY ?? .infinity) <= topLimit }
+            ?? headings.first
+        guard !didReportOutlineHeading || current != reportedOutlineBlock else { return }
+        let line = current.map { session.controller.document.startLines()[$0] }
+        didReportOutlineHeading = true
+        reportedOutlineBlock = current
+        onCurrentHeadingChange(line)
     }
 
     /// Without an action item there is nothing to group, so the note itself shows.

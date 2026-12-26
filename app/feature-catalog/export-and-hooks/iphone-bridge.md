@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The setup sheet shows a QR code and a copyable link for iPhone or iPad, but this local-only build cannot start discovery or pair a device.
 
-The user meets it in Settings, in the "iCloud sync" section, in the row "Sync with iPhone or iPad". The same flow appears on the sync notice in the action bar of the Dictations screen.
+The user meets it in Settings, in the "Sync and storage" section, in the row "Sync with iPhone or iPad". The same flow appears on the sync notice in the action bar of the Dictations screen.
 
 ---
 
@@ -36,8 +36,8 @@ In a build with an iCloud container, discovery asks for a bridge device refresh 
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/iphone-bridge-card.swift` | Handler | line 102: ICloudSyncFlowPolicy selects the sync button for the bridge state |
-| `native/sources/native-app/settings-view.swift` | Handler | line 850: syncSettingsPane repeats the flow in Settings |
-| `native/sources/native-app/controller.swift` | Handler | line 2715: beginIPhoneBridgeDeviceDiscovery waits for the device |
+| `native/sources/native-app/settings-view.swift` | Handler | line 886: syncSettingsPane repeats the flow in Settings |
+| `native/sources/native-app/controller.swift` | Handler | line 2738: beginIPhoneBridgeDeviceDiscovery waits for the device |
 | `native/sources/native-app/iphone-bridge-links.swift` | Shared | line 7: IPhoneBridgeLinks builds the deep link the QR code carries |
 
 ### Validation And Tests

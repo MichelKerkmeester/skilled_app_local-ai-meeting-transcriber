@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/144-resizable-panels",
+  "spec_folder": "system/010-app-fork-improvements/144-resizable-panels",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "resizable panels",
+      "drag panel width",
+      "panel divider",
+      "resizable panels plan",
+      "resizable panels tasks",
+      "resizable panels acceptance criteria",
+      "resizable panels implementation summary"
+    ],
+    "key_topics": [
+      "resizable",
+      "panels",
+      "drag",
+      "panel",
+      "width",
+      "divider",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/design-system/tokens/fluid.swift",
+      "app/native/sources/native-app/meetings-list-layout.swift",
+      "app/native/sources/native-app/dashboard-root-view.swift",
+      "app/native/sources/native-app/meeting-page-models.swift",
+      "app/native/sources/native-app/models-list-layout.swift",
+      "app/native/sources/native-app/meeting-templates-view.swift",
+      "app/native/sources/native-app/settings-page.swift",
+      "app/native/sources/native-app/chat-popover-metrics.swift",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift"
+    ],
+    "entities": [],
+    "causal_summary": "Every panel has a width the app works out from the window, and no divider can be dragged",
+    "created_at": "2026-12-25T22:00:00Z",
+    "last_save_at": "2026-12-26T08:41:42.718Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:6de69569c52686f70dafbc08509c1eb8e8fcf28e9bdb878f01939d68950a7f6d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3065616c372a923ba6e1fc41f175e0babd7736e8e2e8729aa1ef9c004371457d",
+      "plan.md": "50826783baca18e69b5ddf6185d66094ab57def42ae28021393a47122ffb438a",
+      "tasks.md": "d230aa40c3ac8e7ceb6b0bee18bf021bb6b44c5e876e3880dfaf74c03a7cd2ef",
+      "implementation-summary.md": "f753b6ee5f84b6de161a6a03bea563e6c617513bdc41ffbfb2d07950cf16d72a"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

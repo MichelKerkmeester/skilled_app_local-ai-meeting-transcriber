@@ -1,0 +1,12 @@
+{
+ "rounds": [],
+ "design_system": {
+  "changed": [
+   "app/design-system/README.md",
+   "app/design-system/components/setting-control/README.md",
+   "app/design-system/components/search-field/README.md",
+   "app/design-system/components/settings-form-skeleton/README.md"
+  ]
+ },
+ "code_skill": {}
+}

@@ -32,13 +32,15 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar and click **Meetings** in the row of settings sections.
-2. In **Meeting notes**, note the name in the **Default template** row, open its menu and choose **Stand-up**.
+2. In **After a meeting**, note the name in the **Default template** row, open its menu and choose **Stand-up**.
 3. Click **Meetings** in the sidebar and open the fixture recording.
 4. Press Command-T, which opens **Change template** in the action panel.
 5. Choose **Stand-up** under **Built-in templates**.
 6. Press Command-K and read the notes actions, then press Command-R.
 7. Wait until the notes stop changing and read the headings of the notes.
 8. Press Command-K, choose **Regenerate with** and then the entry that starts with **Use Settings**, then read the headings again.
+9. Click **Templates** in the sidebar, open **Stand-up** from the caret beside the name, and read the cards beside the example.
+10. Drag **Questions** from the block list into the editor, then switch to **Text** and back to **Blocks**, and read the same words in both.
 
 ### Expected Signals
 
@@ -48,6 +50,8 @@ Preconditions:
 - Step 6: the summary entry reads **Apply template** with `⌘R`, and Command-R starts the run.
 - Step 7: the notes carry the headings **Yesterday**, **Today** and **Blockers**.
 - Step 8: the notes still carry those headings.
+- Step 9: the starter stands read only as cards under its instructions, with no grips, and the example shows a section for each card.
+- Step 10: the Questions card stands where it was dropped, the example gains its section marked new while it is dragged, and Text shows the same stored words.
 - When the keyboard reaches the drawn layout by keyboard navigation, a ring stands around the layout box, and a click into the box draws none.
 
 ### Evidence
@@ -56,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the default row holds the chosen template, the template page lists the built-in templates, applying one changes the notes to its headings and the next run keeps them
+- PASS when the default row holds the chosen template, the template page lists the built-in templates, applying one changes the notes to its headings, the next run keeps them, and a block dragged into a starter copy stands in Text with the same words
 - FAIL when the built-in list is missing, a chosen template does not change the menu entry or the notes, or the notes fall back to the earlier headings
 
 ### Failure Triage

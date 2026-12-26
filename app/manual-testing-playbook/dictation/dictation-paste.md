@@ -24,7 +24,7 @@ Preconditions:
 - The fixture script from the root playbook is at hand to read aloud.
 - A local dictation model is downloaded and selected in **Dictations**.
 - Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber.
-- **Paste shortcut** in the **Advanced** section of **Dictations** shows **Automatic (⌘V)**.
+- **Paste shortcut** in the **When you stop** section of the **Dictation** pane shows **Automatic (⌘V)**.
 - The switch in the **Dictation** section of **Shortcuts** is on, the **Recording mode** menu shows **Hold to talk** and the shortcut badge shows `Right ⌥`.
 
 - Feature ID: MUE-007

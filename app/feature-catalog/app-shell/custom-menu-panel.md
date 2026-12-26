@@ -43,19 +43,19 @@ The status item no longer owns an `NSMenu`. `StatusBarController` opens the Menu
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 15: TranscriberMenuPanelVariant names the four Menu panel variants |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 109: TranscriberMenuPanelLayout places a panel and fits a list width |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 401: TranscriberMenuPanelKeyboard maps the full keyboard table |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 451: TranscriberMenuAccessibilityBuilder builds the menu role tree |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 606: TranscriberMenuPanelModel holds the live state of one hosted panel |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 862: TranscriberMenuPanelWindow is the borderless non-activating floating host window |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 886: TranscriberMenuPanelHost presents and closes the one floating Menu panel |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 1563: TranscriberPopUpButton is the closed pop-up control showing its current value |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 112: TranscriberMenuPanelLayout places a panel and fits a list width |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 404: TranscriberMenuPanelKeyboard maps the full keyboard table |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 454: TranscriberMenuAccessibilityBuilder builds the menu role tree |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 609: TranscriberMenuPanelModel holds the live state of one hosted panel |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 865: TranscriberMenuPanelWindow is the borderless non-activating floating host window |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 889: TranscriberMenuPanelHost presents and closes the one floating Menu panel |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 1566: TranscriberPopUpButton is the closed pop-up control showing its current value |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 9: TranscriberActionMark and TranscriberActionGroupKind extend the row and section model |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 830: TranscriberActionPanel draws the panel with back row, mark column and value text |
-| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 25: TranscriberCalendarLogic holds the locale calendar, grid and typed date rules |
-| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 237: TranscriberDatePickerModel holds the open calendar state |
-| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 351: TranscriberCalendarPanelView draws the month grid and date entry |
-| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 675: TranscriberDateField is the closed date field with calendar button |
+| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 27: TranscriberCalendarLogic holds the locale calendar, grid and typed date rules |
+| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 264: TranscriberDatePickerModel holds the open calendar state |
+| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 378: TranscriberCalendarPanelView draws the month grid and date entry |
+| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 934: TranscriberDateField is the closed date field with calendar button |
 | `native/sources/native-app/custom-panel.swift` | Shared | line 16: TranscriberFloatingPanelSurface draws the Menu panel surface around custom content |
 | `native/sources/native-app/folder-sections.swift` | Shared | line 12: TranscriberFolderSections builds one folder list for every folder picker |
 | `native/sources/native-app/status-panel-menu.swift` | Handler | line 31: StatusPanelMenu orders the status panel root and pages |

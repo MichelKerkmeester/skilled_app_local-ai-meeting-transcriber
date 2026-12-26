@@ -132,10 +132,14 @@ struct InsightsBklitChartTests {
         let view = try Self.source("insights-view.swift")
         #expect(!view.contains("TranscriberPaneHeader("))
         #expect(!view.contains("TranscriberPaneCrumb("))
-        #expect(view.contains("title: \"Insights\","))
-        // The read over the figures stands between the title and its glyph, which stay in the bar.
-        #expect(view.contains("detail: isUpdating ? \"Updating figures\" : isRefreshing && snapshot != nil ? \"Refreshing local insights\" : nil,\n            titleSymbol: .chartBar,"))
-        #expect(view.contains("pageActionLabel: \"Save image\""))
+        #expect(view.contains("title: \"All stats stay on this Mac.\","))
+        // The read over the figures stands after the title, which stays in the bar.
+        #expect(view.contains("detail: isUpdating ? \"Updating figures\" : isRefreshing && snapshot != nil ? \"Refreshing local insights\" : nil,"))
+        #expect(!view.contains("titleSymbol: .chartBar"))
+        // Save image is the filled button of the page bar now, not of the header bar.
+        #expect(view.contains("TranscriberPageBar(title: \"Overview\", facts: dateRangeText, inset: grid.margin + grid.gutter)"))
+        #expect(view.contains("TranscriberButtonLabel(\"Save image\")"))
+        #expect(view.contains("buttonStyle(.transcriber(.primary))"))
         // No page header stands under the bar, so the bar draws the rule itself.
         #expect(view.contains("onActions: { togglePanel() },\n            placement: .headerWithRule"))
         // Escape is the way back now that the header's Back button is gone.
@@ -172,9 +176,15 @@ struct InsightsBklitChartTests {
         #expect(view.contains("@AppStorage(InsightsPageLogic.rangePreferenceKey) private var range: InsightsRange = .thirtyDays"))
         #expect(view.contains(".accessibilityLabel(\"Time range\")"))
         #expect(view.contains("Refreshing local insights"))
-        #expect(view.contains("Refresh local insights"))
+        // Refresh left the page bar and stands in Actions only.
+        #expect(!view.contains("Refresh local insights"))
         #expect(view.contains("Save image"))
         #expect(view.contains("buttonStyle(.transcriber(.primary))"))
+        // Cards stands in the page bar too, as a glyph when the header is tight. Its entries
+        // stay in Actions with the same menu sections.
+        #expect(view.contains("cardsButton(glyphOnly: cardsGlyphOnly)"))
+        #expect(view.contains("pageBar(cardsGlyphOnly: tight, detailWidth: proxy.size.width)"))
+        #expect(view.contains("sections.append(contentsOf: cardMenuSections(layout: layoutSession.layout, available: available))"))
         let sections = InsightsPageLogic.actionSections(
             range: .thirtyDays, metric: .words, snapshot: Self.wideSnapshot(),
             firstDictation: nil, refresh: {}, save: {}, copy: {}, ask: {}, openDictations: {},
@@ -184,6 +194,35 @@ struct InsightsBklitChartTests {
         #expect(period.actions.filter(\.isChosen).map(\.title) == ["30 days"])
         #expect(sections.flatMap(\.actions).contains { $0.title == "Save image" })
         #expect(sections.flatMap(\.actions).contains { $0.title == "Refresh insights" })
+    }
+
+    @Test("the dense strip stands at its drawn height and the regular strip keeps its own")
+    func denseStripHeight() {
+        #expect(abs(TranscriberStatStripMetrics.denseCellsHeight - rem(85)) <= 1)
+        #expect(abs(TranscriberStatStripMetrics.cellsHeight - rem(116)) <= 1)
+        #expect(TranscriberStatStripMetrics.denseGap < TranscriberStatStripMetrics.regularGap)
+        #expect(TranscriberChartMetrics.plotHeightStory == rem(80))
+        #expect(TranscriberChartMetrics.plotHeightNarrow == rem(132))
+        #expect(InsightsPageMetrics.cardGap == TranscriberTheme.spacing12)
+        #expect(InsightsPageMetrics.contentTop == TranscriberTheme.spacing12)
+    }
+
+    // The dashed grid lines stand clear of the raised card they are drawn on, quiet but there.
+    @Test("chart grid lines stand clear of the card behind them")
+    func gridLinesStandClearOfTheCard() throws {
+        func luminance(_ hex: Int) -> Double {
+            let r = Double((hex >> 16) & 0xFF), g = Double((hex >> 8) & 0xFF), b = Double(hex & 0xFF)
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b
+        }
+        let card = luminance(Int(TranscriberTheme.backgroundRaisedHex))
+        let axis = luminance(Int(TranscriberPalette.ashHex))
+        let drawn = TranscriberTheme.opacityMedium * axis + (1 - TranscriberTheme.opacityMedium) * card
+        #expect(drawn - card > 20, "grid \(drawn) against card \(card)")
+        let line = try Self.source("design-system/organisms/line-chart.swift")
+        #expect(line.contains("chartAxisLabel.opacity(TranscriberTheme.opacityMedium)"))
+        #expect(!line.contains("index == 0 ? TranscriberTheme.chartAxisLabel : TranscriberTheme.chartGrid"))
+        let bar = try Self.source("design-system/organisms/bar-chart.swift")
+        #expect(bar.contains("chartAxisLabel.opacity(TranscriberTheme.opacityMedium)"))
     }
 
     @MainActor
@@ -214,7 +253,7 @@ struct InsightsBklitChartTests {
         let calendar = Self.utc
         let label = InsightsPageLogic.dateRangeLabel(range: .thirtyDays, now: Self.now,
                                                      activity: snapshot.dailyActivity, calendar: calendar)
-        #expect(label == "20 Nov – 19 Dec 2026")
+        #expect(label == "20.11.2026 – 19.12.2026")
         // Ninety days over an activity that covers them names their own first day.
         let ninetyStart = calendar.date(from: DateComponents(year: 2026, month: 9, day: 21))!
         let ninetyActivity = (0..<90).map { offset in
@@ -223,11 +262,11 @@ struct InsightsBklitChartTests {
         }
         let ninety = InsightsPageLogic.dateRangeLabel(range: .ninetyDays, now: Self.now,
                                                       activity: ninetyActivity, calendar: calendar)
-        #expect(ninety == "21 Sep – 19 Dec 2026")
+        #expect(ninety == "21.09.2026 – 19.12.2026")
         // A shorter activity starts the label on the first day the chart draws, not before it.
         let clamped = InsightsPageLogic.dateRangeLabel(range: .ninetyDays, now: Self.now,
                                                        activity: snapshot.dailyActivity, calendar: calendar)
-        #expect(clamped == "20 Nov – 19 Dec 2026")
+        #expect(clamped == "20.11.2026 – 19.12.2026")
         #expect(clamped == label)
         // Twelve months names the year and starts on the first day its chart draws.
         let yearStart = calendar.date(from: DateComponents(year: 2025, month: 12, day: 20))!
@@ -236,12 +275,15 @@ struct InsightsBklitChartTests {
             return InsightsDailyActivity(date: date, words: 100, meetings: 0, meetingWords: 0, averageWPM: 120)
         }
         #expect(InsightsPageLogic.dateRangeLabel(range: .twelveMonths, now: Self.now, activity: yearDays, calendar: calendar)
-            == "20 Dec 2025 – 19 Dec 2026")
+            == "20.12.2025 – 19.12.2026")
 
         let items = InsightsPageLogic.periodItems(snapshot)
-        #expect(items.map(\.label) == ["Words dictated", "Words transcribed", "Meetings", "Dictation pace"])
+        #expect(items.map(\.label) == ["Words dictated", "Meeting words", "Meetings", "Dictation pace"])
         #expect(items.map(\.value) == [15755.formatted(), 48360.formatted(), 24.formatted(), 138.formatted()])
-        #expect(items.map(\.caption) == ["184 sessions", "In meetings", "12h 40m recorded", "Words per minute"])
+        #expect(items.map(\.caption) == ["184 dictations", "Transcribed", "12h 40m recorded", "Words per minute"])
+        // Green stands for the dictation figures and blue for the meeting figures.
+        #expect(items.map(\.trendColor) == [TranscriberTheme.chartCategory2, TranscriberTheme.chartCategory1,
+                                           TranscriberTheme.chartCategory1, TranscriberTheme.chartCategory2])
 
         let lifetime = InsightsPageLogic.lifetimeItems(snapshot)
         #expect(lifetime.map(\.value) == [58412.formatted(), 174620.formatted(), 86.formatted(), "131 WPM"])
@@ -270,10 +312,15 @@ struct InsightsBklitChartTests {
         #expect(InsightsPageLogic.countText(74) == 74.formatted())
         #expect(InsightsPageLogic.countText(2_552) == 2_552.formatted(.number.notation(.compactName)))
 
-        let dates = points.map(\.date)
-        let ticks = TranscriberBarChartLogic.xTickIndices(dates: dates, calendar: calendar)
-        #expect(ticks == [0, 5, 11, 16, 21, 26, 29])
-        #expect(ticks.compactMap { points[$0].tickLabel } == ["20 Nov", "25 Nov", "1 Dec", "6 Dec", "11 Dec", "16 Dec", "19 Dec"])
+        // A month of days is labelled a week apart, in day and month numbers.
+        let labelled = points.indices.filter { points[$0].tickLabel != nil }
+        #expect(labelled == [0, 7, 14, 21, 28])
+        #expect(labelled.compactMap { points[$0].tickLabel } == ["20.11", "27.11", "04.12", "11.12", "18.12"])
+        // In one colour a bar with nothing is a grey stub and a bar with words takes the colour.
+        #expect(TranscriberBarChartLogic.barColor(points[2], fraction: 0, ramp: .solid(TranscriberTheme.chartCategory2))
+            == TranscriberTheme.chartTrack)
+        #expect(TranscriberBarChartLogic.barColor(points[19], fraction: 0.4, ramp: .solid(TranscriberTheme.chartCategory2))
+            == TranscriberTheme.chartCategory2)
 
         #expect(TranscriberChartMotion.barDelay(index: 0, count: 30) == 0)
         let lastEnd = TranscriberChartMotion.reveal + TranscriberChartMotion.barDelay(index: 29, count: 30)
@@ -291,7 +338,7 @@ struct InsightsBklitChartTests {
         let footer = InsightsPageLogic.busiestFooter(points: points, firstDictation: nil, now: Self.now,
                                                      calendar: calendar, unitName: InsightsMetric.words.unitName)
         #expect(footer.label == "Busiest day")
-        #expect(footer.value == "9 Dec · \(1320.formatted()) words")
+        #expect(footer.value == "09.12.2026 · \(1320.formatted()) words")
         #expect(InsightsPageLogic.activeDaysCaption(active: 24, total: 30) == "24 of 30 days active")
 
         let weekly = InsightsPageLogic.chartPoints(snapshot: snapshot, range: .twelveMonths, metric: .words, calendar: calendar)
@@ -310,7 +357,7 @@ struct InsightsBklitChartTests {
         let meetingFooter = InsightsPageLogic.busiestFooter(points: meetingPoints, firstDictation: nil, now: Self.now,
                                                             calendar: calendar, unitName: InsightsMetric.meetings.unitName)
         #expect(meetingFooter.label == "Busiest day")
-        #expect(meetingFooter.value == "5 Dec · 4 meetings")
+        #expect(meetingFooter.value == "05.12.2026 · 4 meetings")
         #expect(!meetingFooter.value.contains("words"))
         let view = try? Self.source("insights-view.swift")
         #expect(view?.contains("unitName: metric.unitName") == true)
@@ -353,6 +400,8 @@ struct InsightsBklitChartTests {
         let lastColumn = TranscriberChartMotion.cellDelay(column: 6, columns: 7) + TranscriberChartMotion.cellSettle
         #expect(abs(lastColumn - 1.1) < 0.0001)
         #expect(TranscriberChartMotion.cellDelay(column: 3, columns: 7) > 0)
+        // A cell grows in from sixty percent of its size, named as a chart metric.
+        #expect(abs(TranscriberChartMetrics.cellEntranceScale - 0.6) < 0.0001)
 
         let peakDay = days[19]
         #expect(TranscriberCalendarHeatmapLogic.tooltipText(for: peakDay, calendar: calendar) == "9 Dec · \(1320.formatted()) words")
@@ -367,6 +416,7 @@ struct InsightsBklitChartTests {
         #expect(heatmapSource?.contains("var unitName: String = \"words\"") == true)
         #expect(heatmapSource?.contains("var singularUnitName: String = \"word\"") == true)
         #expect(heatmapSource?.contains("TranscriberDateFormatting.shortDate") == true)
+        #expect(heatmapSource?.contains("TranscriberChartMetrics.cellEntranceScale") == true)
         #expect(heatmapSource?.contains("levelIndex(value: Int, maximum: Int)") == false)
 
         #expect(snapshot.currentStreakDays == 6)
@@ -441,7 +491,7 @@ struct InsightsBklitChartTests {
         let cards = try #require(view.range(of: "private func cardRows"))
         let next = try #require(view.range(of: "private func editableCard", range: cards.upperBound..<view.endIndex))
         let rows = String(view[cards.lowerBound..<next.lowerBound])
-        #expect(rows.contains("InsightsCardFlowLayout(cards: visible, narrow: inputs.narrow, gap: inputs.cardGap)"))
+        #expect(rows.contains("InsightsCardFlowLayout(cards: visible, columns: inputs.columns, gap: inputs.cardGap)"))
         #expect(rows.contains("ForEach(visible, id: \\.self)"))
         // Two cards that share a row stretch to one height until one of them is opened.
         #expect(rows.contains("appBreakdownCard(data, tight: inputs.tight,"))
@@ -450,8 +500,9 @@ struct InsightsBklitChartTests {
         #expect(rows.contains("modelBreakdownCard(data, inputs: inputs,"))
         #expect(rows.contains("stretches: !inputs.openBreakdowns.contains(.models)"))
         let pair: [InsightsCard] = [.apps, .meetingTypes]
-        #expect(InsightsCardLayout.packing(pair, narrow: false) == [pair])
-        #expect(InsightsCardLayout.packing(pair, narrow: true) == [[.apps], [.meetingTypes]])
+        #expect(InsightsCardLayout.packing(pair, columns: 2) == [pair])
+        #expect(InsightsCardLayout.packing(pair, columns: 1) == [[.apps], [.meetingTypes]])
+        #expect(InsightsCardLayout.packing(pair, columns: 3) == [pair])
     }
 
     @Test("Breakdown rows stay visual and the chart tooltip fades with the tooltip roles")
@@ -610,7 +661,7 @@ struct InsightsBklitChartTests {
 
         let items = InsightsPageLogic.periodItems(snapshot)
         #expect(items.map(\.value) == ["24", "0", "0", "96"])
-        #expect(items.map(\.caption) == ["1 session", "No meetings yet", "0 min recorded", "Words per minute"])
+        #expect(items.map(\.caption) == ["1 dictation", "No meetings yet", "0 min recorded", "Words per minute"])
         let points = InsightsPageLogic.chartPoints(snapshot: snapshot, range: .thirtyDays, metric: .words, calendar: calendar)
         let footer = InsightsPageLogic.busiestFooter(points: points, firstDictation: snapshot.firstDictation,
                                                      now: Self.now, calendar: calendar, unitName: InsightsMetric.words.unitName)
@@ -646,6 +697,27 @@ struct InsightsBklitChartTests {
 
     // MARK: - 11. Narrow layout
 
+    // The four figures stand four in one line or two by two, never three, at every width.
+    @MainActor
+    @Test("the four figures stand four in one line when they fit whole and two by two otherwise")
+    func figuresStandFourOrTwoByTwo() async throws {
+        let items = InsightsPageLogic.periodItems(Self.wideSnapshot())
+        func columns(at width: CGFloat, size: TranscriberStatStrip.Size) async -> Int {
+            let probe = RenderedViewProbe(
+                TranscriberStatStrip(items: items, size: size, layout: .cells,
+                                     accessibilityLabel: "Period totals", showsIcons: false),
+                width: width * TranscriberTheme.zoom.factor, height: 400 * TranscriberTheme.zoom.factor)
+            defer { probe.close() }
+            await probe.settle(16)
+            let lines = probe.nodes.filter { $0.label?.hasSuffix(" trend") == true }
+            #expect(lines.count == 4, "at width \(width): \(probe.strings)")
+            return Set(lines.map { $0.frame.minX.rounded() }).count
+        }
+        #expect(await columns(at: 866, size: .dense) == 4)
+        #expect(await columns(at: 477, size: .compact) == 2)
+        #expect(await columns(at: 1192, size: .dense) == 4)
+    }
+
     @Test("narrow layout keeps four totals and the period pop-up sits beside Overview at every width")
     func narrowLayoutKeepsFourTotals() throws {
         #expect(InsightsPageLogic.isNarrow(detailWidth: 671))
@@ -654,15 +726,15 @@ struct InsightsBklitChartTests {
         #expect(wide.count == 4)
         #expect(InsightsPageLogic.periodItems(Self.firstDictationSnapshot()).count == 4)
         let strip = try Self.source("design-system/molecules/stat-strip.swift")
-        #expect(strip.contains("case regular, compact"))
+        #expect(strip.contains("case regular, compact, dense"))
         #expect(strip.contains("EqualCells(columns: columns"))
         #expect(TranscriberChartMetrics.plotHeightNarrow < TranscriberChartMetrics.plotHeight)
         #expect(TranscriberChartMetrics.cellHeightNarrow < TranscriberChartMetrics.cellHeight)
         #expect(TranscriberChartMetrics.heatmapCardHeightNarrow < TranscriberChartMetrics.heatmapCardHeight)
         let view = try Self.source("insights-view.swift")
         #expect(view.contains("TranscriberMenuTrigger(\n            itemID: \"insights.range\""))
-        #expect(view.contains("TranscriberScopeChipLabel(title: InsightsPageLogic.rangeLabel(range))"))
-        #expect(view.contains(".transcriberScopeChip()"))
+        #expect(view.contains("TranscriberButtonLabel(InsightsPageLogic.rangeLabel(range), leading: .caretDown)"))
+        #expect(!view.contains("TranscriberScopeChipLabel(title: InsightsPageLogic.rangeLabel(range))"))
         #expect(view.contains("size: narrow ? .compact : .regular"))
         #expect(view.contains("if narrow {"))
         #expect(view.contains("gap: inputs.cardGap"))
@@ -794,14 +866,15 @@ struct InsightsBklitChartTests {
         let items = InsightsPageLogic.periodItems(Self.wideSnapshot())
         let words = items.first { $0.id == "words" }
         #expect(words?.showsTrend == true)
-        #expect(words?.trend.count == Self.wideSnapshot().dailyActivity.count)
+        // One point per week, starting Monday, not one per day.
+        #expect(words?.trend.map(\.value) == [615, 3205, 3495, 4330, 4110])
         #expect(words?.trend.last?.label.hasSuffix("words") == true)
         #expect(words?.trend.last?.label.contains(" · ") == true)
         #expect(items.first { $0.id == "pace" }?.showsTrend == false)
         let mixed = [InsightsDailyActivity(date: Self.now, words: 500, meetings: 1, meetingWords: 400, averageWPM: 120),
                      InsightsDailyActivity(date: Self.now.addingTimeInterval(86_400), words: 0, meetings: 0),
                      InsightsDailyActivity(date: Self.now.addingTimeInterval(172_800), words: 60, meetings: 0, averageWPM: 140)]
-        #expect(InsightsPageLogic.trend(mixed, unit: ("word", "words"), calendar: Self.utc, value: \.dictationWords).map(\.value) == [100, 0, 60])
+        #expect(InsightsPageLogic.trend(mixed, unit: ("word", "words"), calendar: Self.utc, value: \.dictationWords).map(\.value) == [100, 60])
         let pace = InsightsPageLogic.paceTrend(mixed, calendar: Self.utc)
         #expect(pace.map(\.value) == [120, 140])
         #expect(pace.first?.label.hasSuffix(" · 120 WPM") == true)
@@ -812,6 +885,9 @@ struct InsightsBklitChartTests {
         let positions = TranscriberSparklineLogic.positions([2, 4, 6])
         #expect(positions.map(\.y) == [0, 0.5, 1])
         #expect(TranscriberSparklineLogic.positions([5, 5]).map(\.y) == [0.5, 0.5])
+        // From zero, a steady pace keeps most of the peak instead of stretching between its ends.
+        #expect(abs((TranscriberSparklineLogic.zeroPositions([128, 146, 131, 141, 144]).map(\.y).last ?? -1) - 144.0 / 146.0) < 0.001)
+        #expect(abs((TranscriberSparklineLogic.zeroPositions([128, 146, 131, 141, 144]).map(\.y).first ?? -1) - 128.0 / 146.0) < 0.001)
     }
 
     @Test("one word band colours the bar, the calendar cell and the weekly average alike")

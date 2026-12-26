@@ -7,6 +7,7 @@
 // MARK: - 1. IMPORTS
 import AppKit
 import Foundation
+import SwiftUI
 import TranscriberCore
 
 // MARK: - 2. SHORTCUTS
@@ -803,7 +804,10 @@ struct DictionaryEditDraft: Equatable {
 /// sets one to draw a cell being edited, with the text typed into it, and the marked words.
 enum DictionaryOpenState: Equatable {
     case none
-    case editing(DictionaryCell, text: String?)
+    /// One word chosen in the list, by the id of any of its entries.
+    case selected(UUID)
+    /// The pane open in edit mode on one word.
+    case editing(UUID)
     /// The insertion row open after Add word, holding the typed spellings.
     case adding(word: String, replacement: String)
     case marked(Set<UUID>)
@@ -812,6 +816,129 @@ enum DictionaryOpenState: Equatable {
     case matchPanel(UUID)
     /// The pointer resting on a word's row.
     case hovered(UUID)
+}
+
+// MARK: - 6b. GROUPED TABLE
+/// The columns of the table of written words. Widths come from the measured cells of every word.
+/// Heard as leaves first and Category next, so Word and Corrections always show.
+struct DictionaryColumns: Equatable {
+    let word: CGFloat
+    /// Nil when the column does not show.
+    let category: CGFloat?
+    let heard: CGFloat?
+    let corrections: CGFloat
+
+    /// The measured preferred widths, in points on screen.
+    struct Measured: Equatable {
+        var word: CGFloat
+        var category: CGFloat
+        var corrections: CGFloat
+    }
+
+    /// Unzoomed floors: a word keeps this much before a column leaves, and a list of forms reads
+    /// only with this much.
+    static let wordMinimum: CGFloat = 112
+    static let wordMaximum: CGFloat = 220
+    static let categoryMinimum: CGFloat = 80
+    static let heardMinimum: CGFloat = 160
+    static let correctionsMinimum: CGFloat = 72
+
+    static func plan(width: CGFloat, measured: Measured, gap: CGFloat, scale: CGFloat) -> DictionaryColumns {
+        let word = min(max(measured.word, wordMinimum * scale), wordMaximum * scale)
+        let category = max(measured.category, categoryMinimum * scale)
+        let corrections = max(measured.corrections, correctionsMinimum * scale)
+        let heard = width - word - category - corrections - 3 * gap
+        if heard >= heardMinimum * scale {
+            return DictionaryColumns(word: word.rounded(.down), category: category.rounded(.down),
+                                     heard: heard.rounded(.down), corrections: corrections.rounded(.down))
+        }
+        let rest = width - category - corrections - 2 * gap
+        if rest >= wordMinimum * scale {
+            return DictionaryColumns(word: max(rest, 0).rounded(.down), category: category.rounded(.down),
+                                     heard: nil, corrections: corrections.rounded(.down))
+        }
+        return DictionaryColumns(word: max(width - corrections - gap, 0).rounded(.down), category: nil,
+                                 heard: nil, corrections: corrections.rounded(.down))
+    }
+}
+
+/// How the word pane enters: at once under Reduce Motion, with a fade otherwise.
+enum DictionaryPaneMotion: Equatable {
+    case identity
+    case blended
+
+    static func choice(reduceMotion: Bool) -> DictionaryPaneMotion {
+        reduceMotion ? .identity : .blended
+    }
+
+    var anyTransition: AnyTransition {
+        self == .identity ? .identity : .opacity
+    }
+}
+
+/// The words the page says about the words.
+enum DictionaryPageCopy {
+    static let noCategory = "No category"
+    static let edit = "Edit"
+    static let save = "Save"
+    static let cancel = "Cancel"
+    static let addForm = "Add a heard form"
+    static let reviewEmptyTitle = "Nothing to review"
+    static let reviewEmptyDetail = "Suggested corrections stand here until you decide."
+
+    static func day(_ date: Date) -> String { DictionaryTable.addedLabel(date) }
+
+    static func words(_ count: Int) -> String { count == 1 ? "1 word" : "\(count) words" }
+
+    static func corrections(_ count: Int) -> String { count == 1 ? "1 correction" : "\(count) corrections" }
+
+    /// "7 words · 98 corrections since 26.12.2026".
+    static func footer(words count: Int, corrections total: Int, since: Date?) -> String {
+        var text = "\(words(count)) · \(corrections(total))"
+        if let since { text += " since \(day(since))" }
+        return text
+    }
+
+    /// The pane's line under the word: the count with the day counting began, then the last use.
+    static func facts(count: Int, since: Date?, lastUsed: Date?, now: Date = Date()) -> String {
+        let began = since.map { " since \(day($0))" } ?? ""
+        guard count > 0 else { return "No corrections counted yet\(since.map { ", counting since \(day($0))" } ?? "")" }
+        var text = corrections(count) + began
+        // The last use is one unbreakable phrase, so a facts line that needs two lines breaks
+        // between the count with its day and the last use, never inside the phrase.
+        if let lastUsed { text += " · Last\u{00A0}used\u{00A0}\(relativeDay(lastUsed, now: now))" }
+        return text
+    }
+
+    static func relativeDay(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
+        if calendar.isDate(date, inSameDayAs: now) { return "today" }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
+           calendar.isDate(date, inSameDayAs: yesterday) { return "yesterday" }
+        return day(date)
+    }
+
+    static func rowLabel(word: String, category: CustomWordCategory?, heard: [String], count: Int) -> String {
+        [word, category?.title ?? noCategory,
+         heard.isEmpty ? "no heard forms" : "heard as \(heard.joined(separator: ", "))",
+         corrections(count)].joined(separator: ", ")
+    }
+
+    static func deleteTitle(words count: Int) -> String { DictionaryBrowser.deleteTitle(count: count) }
+
+    static func deleteMessage(words: Int, forms: Int) -> String {
+        let subject = words == 1 ? "the word" : "the selected words"
+        let count = forms == 1 ? "its 1 form" : (words == 1 ? "all \(forms) of its forms" : "all \(forms) of their forms")
+        return "This removes \(subject) and \(count) from the dictionary. Export the dictionary first to keep a copy."
+    }
+
+    static func problem(_ problem: DictionaryGroupDraft.Problem) -> String {
+        switch problem {
+        case .emptyWord: return "A word can't be empty"
+        case .emptyForm: return "A heard form can't be empty"
+        case .noForm: return "A word needs one form. Delete the word to remove it"
+        case .taken(let spelling): return "\(spelling) already exists"
+        }
+    }
 }
 
 // MARK: - 7. ACTION IDS

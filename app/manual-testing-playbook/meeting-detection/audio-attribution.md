@@ -20,7 +20,7 @@ Needs: permission
 
 Preconditions:
 - Skilled Transcriber is installed and open. No meeting recording is running.
-- In **Settings** under **Meetings**, **Auto-detected meetings** is switched on and **Auto-record calendar meetings** is switched off.
+- In **Settings**, **Auto-detected meetings** is switched on under **Notifications** and **Auto-record calendar meetings** is switched off under **Meetings**.
 - Zoom is installed and the macOS microphone request from Zoom is already answered, so Zoom can use the microphone.
 - No platform is listed for automatic recording of detected meetings. No screen in the app edits that list, so record `SKIP` when Zoom is listed.
 - No calendar event starts within the next five minutes.

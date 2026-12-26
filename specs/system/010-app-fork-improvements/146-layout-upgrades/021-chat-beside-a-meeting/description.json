@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/021-chat-beside-a-meeting",
+  "description": "Phase 21: chat-beside-a-meeting",
+  "keywords": [
+    "phase",
+    "chat-beside-a-meeting"
+  ],
+  "lastUpdated": "2026-12-26T06:52:09.172Z",
+  "specId": "021",
+  "folderSlug": "chat-beside-a-meeting",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

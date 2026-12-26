@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Scheduled meeting reminders show a panel for a calendar meeting with a join link at its start time or a chosen lead time before it.
 
-A person sets it in Settings, on the "Meetings" pane under "Meeting notifications", with the "Scheduled meetings" switch and the "Reminder timing" menu. The reminder itself appears as a panel over other windows.
+A person sets it in Settings, on the "Notifications" pane under "When a meeting starts", with the "Scheduled meetings" switch and the "Reminder timing" menu. The reminder itself appears as a panel over other windows.
 
 ---
 
@@ -37,12 +37,12 @@ The primary button runs the action that `resolved` picks on `MeetingJoinDefaultA
 |---|---|---|
 | `native/sources/native-app/scheduled-meeting-notification-lead-time.swift` | Shared | line 7: ScheduledMeetingNotificationLeadTime declares the lead time choices and their seconds |
 | `native/sources/native-app/scheduled-meeting-notification-policy.swift` | Shared | line 114: upcomingCandidates selects the events that earn a reminder |
-| `native/sources/native-app/controller.swift` | Handler | line 5387: checkUpcomingCalendarNotifications shows the reminder from the calendar refresh |
+| `native/sources/native-app/controller.swift` | Handler | line 5414: checkUpcomingCalendarNotifications shows the reminder from the calendar refresh |
 | `native/sources/native-app/meeting-notification-controller.swift` | Handler | Builds the panel, its countdown and its split action button |
 | `native/sources/native-app/meeting-join-default-action.swift` | Shared | Supplies the action labels that the primary button and the dropdown show |
-| `native/sources/native-app/models.swift` | Shared | line 2178: scheduledMeetingNotificationLeadTime stores the chosen lead time |
+| `native/sources/native-app/models.swift` | Shared | line 2293: scheduledMeetingNotificationLeadTime stores the chosen lead time |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `meeting_reminders` toggle and the `meeting_reminder_time` menu |
-| `native/sources/native-app/settings-view.swift` | Handler | Renders the "Meeting notifications" section with the "Scheduled meetings" and "Reminder timing" rows |
+| `native/sources/native-app/settings-view.swift` | Handler | Renders the "When a meeting starts" section of the "Notifications" pane with the "Scheduled meetings" and "Reminder timing" rows |
 
 ### Validation And Tests
 

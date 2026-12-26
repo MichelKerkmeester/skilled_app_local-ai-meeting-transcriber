@@ -1,6 +1,6 @@
 ---
 title: "Agent terminal"
-description: "The Terminal face of the separate chat window starts a login shell in the operator's agent folder only when the operator clicks Start, shows a permanent notice about where content goes and is off in private mode."
+description: "The Terminal page in the main window stands a recorded-meeting list beside Shell and Agent tabs, starts a shell only when the operator clicks Start, inserts a meeting number or quoted title by drag without running it, shows a permanent notice about where content goes and is off in private mode."
 trigger_phrases:
   - "agent terminal"
   - "terminal guardrails"
@@ -12,9 +12,9 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The Agent terminal is the Terminal face of the separate chat window. It opens a login shell in an agent folder the operator chooses, so `claude`, `opencode` or `pi` runs beside the library with the Skilled Transcriber skill linked in. Three guardrails surround it: the shell starts only when the operator clicks Start, a permanent notice says where the content an agent reads goes, and the terminal is off while private mode is on.
+The Terminal page is a page of the main window. At the left stands the list of recorded meetings, newest first under their month headings. At the right stands the shell under **Shell** and **Agent** tabs, so `claude`, `opencode` or `pi` runs beside the library with the Skilled Transcriber skill linked in. The separate chat window keeps its Terminal face and shows the same Agent shell. Three guardrails surround every tab: the shell starts only when the operator clicks Start, a permanent notice says where the content an agent reads goes, and the terminal is off while private mode is on.
 
-A user meets it in the sidebar as the **Terminal** row under **Chat**, which opens the chat window in Terminal mode.
+A user meets it in the sidebar as the **Terminal** row under **Chat**, which opens the Terminal page. Dragging a meeting row into the shell inserts its number, and Option-dragging inserts its quoted title. Nothing inserted ends with a newline, so only the person runs a command.
 
 ---
 
@@ -44,7 +44,21 @@ The guide bars reading the current library folder and the folder an earlier vers
 
 ### The session
 
-`AgentTerminalSession` owns the one SwiftTerm view and its process. It holds no terminal and no process until `start` runs, quitting the app hangs the shell up, and the terminal font follows the main window zoom while the view and its shell stay.
+`AgentTerminalSession` owns one SwiftTerm view and its process. It holds no terminal and no process until `start` runs, quitting the app hangs the shell up, and the terminal font follows the main window zoom while the view and its shell stay. `insertMeetingText` sends a meeting number or quoted title to a running process and refuses while nothing runs.
+
+### The meeting list and the drag
+
+`TerminalMeetingListLogic` reads the folder browser rows the app already loaded and keeps the recorded meetings only, newest first under their month headings with the count of shown recordings. The find field narrows by title from those loaded titles, so a letter typed there opens no connection. A row carries a custom drag type with only the choice and the meeting number. The drop target on the terminal refuses every other drag kind, reads the title back from the list as it stands at the drop, and inserts nothing for a meeting deleted while the list was open. Return inserts the number and Option-Return the quoted title, and the row menu names both. A long title ends in an ellipsis with the full title on hover.
+
+`TerminalDropText` is the one rule that makes the inserted text. The number is digits only, without the hash the list draws. A title loses every control character to a space and then stands between single quotes, with each single quote inside closed, escaped and reopened, so zsh, bash and sh read exactly the title. When the program in the terminal has bracketed paste on, the bytes go inside it. No inserted text ends with a newline.
+
+### The tabs
+
+`TerminalTabStore` on the app state holds one session per tab. It starts with a plain **Shell** tab and an **Agent** tab. The Shell tab holds a plain login shell in the home folder and asks for no folder setup. The Agent tab holds the setup of today and starts its shell in the agent folder. **New tab**, Command-T and the plus add a tab of the shown kind and start no process. A tab can be closed, and closing a running one asks first. Each tab keeps its own process while another tab shows.
+
+The page follows the window width. Below 704 unzoomed points of content the list folds into a **Meetings** button that opens it over the shell, and the shell keeps at least 420 points visible. The list width is the `sidePanel` fluid length.
+
+One terminal view can stand in one place at a time. `AgentTerminalView` names its surface and the session keeps the host: the surface that shows the view keeps it, and the other surface says where the shell is. The chat window shows the Agent session through `terminalTabs.windowAgentSession`, and the window keeps its Terminal after the Agent tab was closed by falling back to the shared session.
 
 ---
 
@@ -57,15 +71,22 @@ The guide bars reading the current library folder and the folder an earlier vers
 | `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 43: decide allows a start only for the operator's action and only while private mode is off |
 | `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 72: text holds the one permanent notice about where content goes |
 | `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 76: face turns the screen off in private mode whatever the session holds |
-| `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 121: sidebarItemVisible hides the Terminal row while private mode is on |
+| `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 139: sidebarItemVisible hides the Terminal row while private mode is on |
 | `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 10: face chooses what the screen draws from private mode and the session state |
-| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 83: decide routes the Start button through the policy before any shell starts |
-| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 47: AgentTerminalContentNoticeView draws the permanent notice at the top of every face |
-| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 68: AgentTerminalDisabledView shows the disabled message while private mode is on |
-| `native/sources/native-app/agent-terminal-view.swift` | Handler | line 58: endForPrivateMode ends a running shell when private mode turns on |
+| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 142: decide routes the Start button through the policy before any shell starts |
+| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 592: AgentTerminalContentNoticeView draws the permanent notice at the top of every face |
+| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 629: AgentTerminalDisabledView shows the disabled message while private mode is on |
+| `native/sources/native-app/agent-terminal-view.swift` | Handler | line 149: endForPrivateMode ends a running shell when private mode turns on |
 | `native/sources/native-app/agent-terminal-launch-plan.swift` | Shared | line 56: make builds the login shell plan and refuses a missing folder |
+| `native/sources/native-app/terminal-drop-text.swift` | Shared | line 16: TerminalDropText holds the one rule that sanitizes and quotes a title and wraps bracketed paste |
+| `native/sources/native-app/terminal-meeting-list.swift` | Handler | line 109: TerminalMeetingListLogic groups the recorded meetings by month and searches their loaded titles |
+| `native/sources/native-app/terminal-meeting-list.swift` | Handler | line 20: TerminalDragSession carries the choice and number of the drag a row starts |
+| `native/sources/native-app/terminal-page-view.swift` | Handler | line 47: TerminalTabStore holds one session per tab and starts no process |
+| `native/sources/native-app/terminal-page-view.swift` | Handler | line 432: TerminalDropDelegate refuses foreign drags and inserts only while a process runs |
+| `native/sources/native-app/agent-terminal-launch-plan.swift` | Shared | line 89: makePlainShell builds the plain login shell plan in the home folder |
+| `native/sources/native-app/agent-terminal-view.swift` | Handler | line 110: insertMeetingText sends the drop text to the running process inside bracketed paste when the program asked for it |
 | `native/sources/transcriber-core/content-privacy.swift` | Shared | line 12: didChangeNotification posts every real change of the private mode |
-| `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 121: sidebarItemVisible hides the Terminal row in the full sidebar while private mode is on |
+| `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 139: sidebarItemVisible hides the Terminal row in the full sidebar while private mode is on |
 
 ### Validation And Tests
 
@@ -75,6 +96,7 @@ The guide bars reading the current library folder and the folder an earlier vers
 | `native/tests/transcriber-tests/agent-terminal-launch-plan-tests.swift` | Automated test | Checks the launch plan an allowed start builds and that it carries no meeting text |
 | `native/tests/transcriber-tests/agent-terminal-folder-preparer-tests.swift` | Automated test | Checks that preparing the folder is idempotent and never starts a shell |
 | `native/tests/transcriber-tests/chat-page-mode-tests.swift` | Automated test | Checks the window modes the Terminal face lives in |
+| `native/tests/transcriber-tests/terminal-meeting-files-tests.swift` | Automated test | Checks the quoting table in zsh and sh, the control character table, the list grouping and search, the tab sessions, the width fold and the page wiring |
 | `native/tests/transcriber-tests/screenshot-reference-render-tests.swift` | Automated test | Draws the Terminal faces from fixture data, idle with the notice and disabled in private mode |
 
 ---

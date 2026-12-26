@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/006-calendar-day-view",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/006-calendar-day-view",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "calendar day view",
+      "day with preparation",
+      "calendar date picker",
+      "calendar day view plan",
+      "calendar day view tasks",
+      "calendar day view acceptance criteria",
+      "calendar day view goal",
+      "calendar day view implementation summary"
+    ],
+    "key_topics": [
+      "calendar",
+      "day",
+      "view",
+      "preparation",
+      "date",
+      "picker",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/app-state.swift",
+      "app/native/sources/native-app/sidebar-order.swift",
+      "app/native/sources/native-app/design-system/organisms/sidebar-view.swift",
+      "app/native/sources/native-app/page-history-routing.swift",
+      "app/native/sources/native-app/ui-inspection-server.swift",
+      "app/native/sources/native-app/dashboard-root-view.swift",
+      "app/native/sources/native-app/meetings-today-overview.swift",
+      "app/native/sources/native-app/meetings-view.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/calendar-monitor.swift",
+      "app/native/sources/native-app/google-calendar-client.swift",
+      "app/native/sources/transcriber-core/dictation-store.swift",
+      "app/native/sources/native-app/design-system/organisms/date-field.swift",
+      "app/native/sources/native-app/design-system/tokens/fluid.swift"
+    ],
+    "entities": [],
+    "causal_summary": "The app shows today only, in the Today band of the Meetings page",
+    "created_at": "2026-12-26T06:51:56Z",
+    "last_save_at": "2026-12-26T18:02:53.394Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:0782db7f735adbb849ff5c877706981de0e63605de995ab9aaf2ba4c20e8a351",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "2220d6b95bd58646c7af61814a6d419ba2b931e1f5227dbbad2fdc2ccd3f5d5c",
+      "plan.md": "9def9c8f0ee9b56d3efc207e460b7769d235e9d1385337372c22e6382e78c5fd",
+      "tasks.md": "ff52305daa24cbcddc8ae68b7ce7a24378fb5333680c43db234e559482818644",
+      "implementation-summary.md": "0df25c5334007dd2705967c05323cc65e75b02da35bdf45ab87f3208a3512c1f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

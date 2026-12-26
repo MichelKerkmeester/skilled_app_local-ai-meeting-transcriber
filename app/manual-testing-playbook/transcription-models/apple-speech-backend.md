@@ -22,7 +22,7 @@ Preconditions:
 - **Dictations** shows **Record voice note**, which it does only when the setup chose voice notes. Without that button, replace the voice note step by a dictation: hold the dictation key in an empty TextEdit document and read the same text. That also needs Accessibility.
 - Skilled Transcriber is installed and open on macOS 26 or later.
 - The **Apple Speech** card appears in **Models**, **Transcription**.
-- In **Settings**, **Dictations**, **Speech recognition**, **Provider** is **Local**.
+- In **Settings**, **Dictation**, **Speech recognition**, **Provider** is **Local**.
 - Skilled Transcriber holds Microphone permission in macOS Privacy & Security.
 - The Mac has an internet connection for the first use of a speech language.
 - Note the **Live transcript model** value in **Settings**, **Meetings** before step 1, so Undo can put it back.
@@ -42,7 +42,7 @@ Preconditions:
 6. Open **Dictations** in the sidebar, click **Record voice note** and read the fixture script aloud.
 7. Click **Stop voice note** and wait for the list to change.
 8. Open **Models**, click the **Apple Speech** row under the **Live meetings** heading and click **Set active** in the pane if its chip does not already read **Active**.
-9. Open **Settings**, choose **Meetings** and read the rows under **Transcription**.
+9. Open **Settings**, choose **Meetings** and read **Live transcript model** under **During a meeting** and **Final transcript** under **After a meeting**.
 
 ### Expected Signals
 

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/018-insights-story-and-ranking",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/018-insights-story-and-ranking",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "insights story and ranking",
+      "phase 18 insights story and ranking",
+      "who you meet with",
+      "insights story and ranking plan",
+      "insights story and ranking tasks",
+      "insights story and ranking acceptance criteria",
+      "insights story and ranking goal",
+      "insights story and ranking implementation summary"
+    ],
+    "key_topics": [
+      "insights",
+      "story",
+      "ranking",
+      "phase",
+      "meet",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/insights-view.swift",
+      "app/native/sources/native-app/insights-ranking-view.swift",
+      "app/native/sources/native-app/insights-ranking.swift",
+      "app/native/sources/native-app/insights-layout.swift",
+      "app/native/sources/native-app/design-system/organisms/line-chart.swift",
+      "app/native/sources/transcriber-core/storage-models.swift",
+      "app/native/sources/transcriber-core/dictation-store.swift",
+      "app/native/sources/native-app/dashboard-root-view.swift",
+      "app/native/tests/transcriber-tests/insights-ranking-tests.swift",
+      "app/native/tests/transcriber-tests/insights-card-layout-tests.swift",
+      "app/native/tests/transcriber-tests/insights-bklit-chart-tests.swift",
+      "app/native/tests/transcriber-tests/insights-state-shots.swift",
+      "app/feature-catalog/search-and-insights/insights.md",
+      "app/manual-testing-playbook/search-and-insights/insights.md"
+    ],
+    "entities": [],
+    "causal_summary": "Insights shows totals and breakdowns of one period",
+    "created_at": "2026-12-26T06:52:06Z",
+    "last_save_at": "2026-12-26T17:37:51.580Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:be4412332a36b4e1a29f27c48879014bfb1f7fade837b88fb1b39381b88cf50a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "bd635e96043ff31206196fe528e2e5bd07603258275814c7f10527decd81b6b0",
+      "plan.md": "9f4996cc1b5bbb4c8c0c31c2f6c9afa8bf50d7d1d9aee56a035aa415f6c8d44a",
+      "tasks.md": "31e4a1d558032c4d25c20605338b2628983e0dff5ba0653e34d9e171b9f6b0c3",
+      "implementation-summary.md": "89aa1a843b5a2dbe52ec980086ff1ad0ed7c8713013ea43f6b97cefa03e07400"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

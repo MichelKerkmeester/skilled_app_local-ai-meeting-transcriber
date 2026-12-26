@@ -5,7 +5,7 @@ trigger_phrases:
   - "sk-code-skilled-transcriber"
   - "skilled transcriber sk-code surface"
   - "transcriber surface mode"
-version: 0.1.4.0
+version: 0.1.5.0
 ---
 
 # sk-code-skilled-transcriber: Skilled Transcriber sk-code surface

@@ -20,9 +20,9 @@ Needs: recording, permission
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- Skilled Transcriber holds the Microphone and System Audio permissions in **Settings**, **General**, **Permissions**.
-- **Auto-detected meetings** is turned on in the **Meeting notifications** section of the **Meetings** pane in Settings.
-- **Stop recording when a meeting ends** is turned on in the **Recording** section.
+- Skilled Transcriber holds the Microphone and System Audio permissions in **Settings**, **Privacy**, **Permissions**.
+- **Auto-detected meetings** is turned on in the **When a meeting starts** section of the **Notifications** pane in Settings.
+- **Stop recording automatically** is turned on in the **Recording** section.
 - No meeting is recording.
 - No calendar event in Skilled Transcriber carries the fixture meeting link.
 - `auto_record_detected_meeting_platforms` does not list the fixture sources, so each source offers its detected-meeting prompt.
@@ -34,7 +34,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. In **Settings**, click **Meetings**, scroll to the **Recording** section, turn on **Stop recording when a meeting ends** and note **Countdown before stopping**, **Silence safety net** and the rows under **Advanced call-end timing**. Record `call_end_silence_threshold_seconds` (600 seconds by default, clamped to 300...1800) and `call_end_countdown_seconds` (10 seconds by default).
+1. In **Settings**, click **Meetings**, scroll to the **Recording** section, turn on **Stop recording automatically** and note **Countdown before stopping**, **Silence safety net** and the rows under **Advanced call-end timing**. Record `call_end_silence_threshold_seconds` (600 seconds by default, clamped to 300...1800) and `call_end_countdown_seconds` (10 seconds by default).
 2. Open a Chrome tab at `https://meet.google.com/abc-defg-hij`, start a recording from the **meeting detected** prompt and run `transcriber-cli meetings signals --bundle com.google.Chrome --watch --seconds 60 --follow-log` while the call is live.
 3. Leave the call from the call page so the browser stops its mic client, keep the diagnostic capture running for thirty seconds, and read the output.
 4. Stop the prior recording if it is still running. Start a Slack desktop call and wait for its detected-meeting prompt. Click **Start transcribing**, verify the new meeting's **Recording** tag and the armed Slack source in `transcriber-cli meetings signals --bundle com.tinyspeck.slackmacgap --watch --seconds 60 --follow-log`, then end the call while the diagnostic capture runs before and after the end.

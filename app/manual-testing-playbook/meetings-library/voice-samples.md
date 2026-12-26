@@ -20,7 +20,7 @@ Needs: recording, model-download
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- **Remember voices** is on in **Settings**, under **Meetings**, in **Transcription**. The **Speaker names** row on **People** links there. Note your value first, because a sample is kept only while it is on.
+- **Remember voices** is on in **Settings**, under **Meetings**, in **During a meeting**. The **Speaker names** row on **People** links there. Note your value first, because a sample is kept only while it is on.
 - A fixture audio file of the fixture script exists in a folder you choose. Part A and part B are read by two different people, so the file holds two voices.
 - A meeting transcription model is downloaded and selected in Settings.
 - `Captain Teasel` and `Doctor Bramble` hold no stored sample. The **Voices** list on the **People** page has no row for either name.

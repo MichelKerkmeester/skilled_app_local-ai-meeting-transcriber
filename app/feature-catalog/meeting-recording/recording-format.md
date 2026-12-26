@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The Recording format setting chooses the file type of the meeting recording that Skilled Transcriber saves to disk. In this fork the default is WAV (lossless), and a saved recording keeps the microphone and the system audio on separate channels. M4A still takes less space.
 
-The person sets it in the "Meetings" pane of Settings, under the "Recording" group. The row appears only when "Save meeting recording" is not "Never".
+The person sets it in the "Meetings" pane of Settings, under the "Recording" group. The row appears only when "Keep meeting audio" is not "Never".
 
 ---
 
@@ -49,14 +49,14 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 | `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 540: transcodeWAVToM4AAsync falls back to the preset export |
 | `native/sources/native-app/wav-writer.swift` | Shared | line 14: header writes the channel count into the format chunk |
 | `native/sources/native-app/wav-writer.swift` | Shared | line 42: repairIncrementalWAV keeps whole frames of the declared channels |
-| `native/sources/native-app/meeting-session.swift` | Handler | line 315: MeetingRecordingWriter opens the retained writer with two channels |
+| `native/sources/native-app/meeting-session.swift` | Handler | line 322: MeetingRecordingWriter opens the retained writer with two channels |
 | `native/sources/native-app/meeting-recording-transcriber.swift` | Shared | line 16: RecordingAudioWindowReader writes mono chunks from a stereo or mono file |
 | `native/sources/native-app/meeting-recording-transcriber.swift` | Shared | line 133: DiarizationPCMWindowReader averages or picks a channel before resampling |
-| `native/sources/native-app/models.swift` | Shared | line 2194: meetingRecordingFileFormat stores the choice and defaults to wav |
-| `native/sources/native-app/models.swift` | Shared | line 2984: resolvedMeetingRecordingFileFormat resolves the stored value |
-| `native/sources/native-app/settings-definitions.swift` | Handler | line 688: recording_format exposes the format menu |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3633: settingsRow renders the "Recording format" menu |
-| `native/sources/native-app/controller.swift` | Handler | line 12619: persistTemporaryRecordingAsync receives the resolved format on the stop path |
+| `native/sources/native-app/models.swift` | Shared | line 2325: meetingRecordingFileFormat stores the choice and defaults to wav |
+| `native/sources/native-app/models.swift` | Shared | line 3170: resolvedMeetingRecordingFileFormat resolves the stored value |
+| `native/sources/native-app/settings-definitions.swift` | Handler | line 696: recording_format exposes the format menu |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3816: settingsRow renders the "Recording format" menu |
+| `native/sources/native-app/controller.swift` | Handler | line 13015: persistTemporaryRecordingAsync receives the resolved format on the stop path |
 
 ### Validation And Tests
 
@@ -80,6 +80,6 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 - Origin: fork-changed (two-channel-recording)
 
 Related references:
-- [recording-save-policy.md](recording-save-policy.md) - Save the meeting recording
+- [recording-save-policy.md](recording-save-policy.md) - Keep meeting audio
 - [discard-recording.md](discard-recording.md) - Discard a recording
 - [../meetings-library/re-transcription.md](../meetings-library/re-transcription.md) - Re-transcribe a recording reads a saved two-channel file

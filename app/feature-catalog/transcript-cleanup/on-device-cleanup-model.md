@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 An on-device cleanup model is a pinned set of files that the app checks by size and SHA-256 before it loads the weights.
 
-A user meets it as the "Cleanup model" row under an on-device "Cleanup source" in the "Dictation cleanup" section of the "Dictation" settings pane and as a card in the "Cleanup" category of the "Models" screen.
+A user meets it as the "Cleanup model" row under an on-device "Cleanup source" in the "When you stop" section of the "Dictation" settings pane and as a card in the "Cleanup" category of the "Models" screen.
 
 ---
 

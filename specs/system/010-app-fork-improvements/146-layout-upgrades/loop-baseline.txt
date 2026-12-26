@@ -1,0 +1,785 @@
+State of every loop item before the first join, measured on da395c501052e6b373f32992000030145cbe07ee, 2026-12-26T08:45:01Z.
+
+== build-001
+open for the operator: AC-010
+open for the operator: AC-013
+001-shared-page-parts: a criterion is not Met: AC-014 
+001-shared-page-parts: no check yet
+RESULT: FAILED
+001-shared-page-parts: the review fails
+001-shared-page-parts: no test receipt
+001-shared-page-parts: the tests are not proven
+RESULT: FAILED
+exit 1
+
+== build-002
+open for the operator: AC-005
+open for the operator: AC-015
+002-meetings-day-timeline: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-016 
+002-meetings-day-timeline: no check yet
+RESULT: FAILED
+002-meetings-day-timeline: the review fails
+002-meetings-day-timeline: no test receipt
+002-meetings-day-timeline: the tests are not proven
+002-meetings-day-timeline: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-003
+open for the operator: AC-015
+003-meetings-timeline-view: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-016 
+003-meetings-timeline-view: no check yet
+RESULT: FAILED
+003-meetings-timeline-view: the review fails
+003-meetings-timeline-view: no test receipt
+003-meetings-timeline-view: the tests are not proven
+003-meetings-timeline-view: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-004
+open for the operator: AC-010
+open for the operator: AC-015
+004-meeting-notes-outline: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-011 AC-012 AC-013 AC-014 AC-016 
+004-meeting-notes-outline: no check yet
+RESULT: FAILED
+004-meeting-notes-outline: the review fails
+004-meeting-notes-outline: no test receipt
+004-meeting-notes-outline: the tests are not proven
+004-meeting-notes-outline: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-005
+open for the operator: AC-011
+open for the operator: AC-016
+005-meeting-transcript-player: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-012 AC-013 AC-014 AC-015 AC-017 
+005-meeting-transcript-player: no check yet
+RESULT: FAILED
+005-meeting-transcript-player: the review fails
+005-meeting-transcript-player: no test receipt
+005-meeting-transcript-player: the tests are not proven
+005-meeting-transcript-player: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-006
+open for the operator: AC-015
+open for the operator: AC-020
+006-calendar-day-view: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-016 AC-017 AC-018 AC-019 AC-021 
+006-calendar-day-view: no check yet
+RESULT: FAILED
+006-calendar-day-view: the review fails
+006-calendar-day-view: no test receipt
+006-calendar-day-view: the tests are not proven
+006-calendar-day-view: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-007
+open for the operator: AC-009
+open for the operator: AC-014
+007-calendar-week-and-month: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-010 AC-011 AC-012 AC-013 AC-015 
+007-calendar-week-and-month: no check yet
+RESULT: FAILED
+007-calendar-week-and-month: the review fails
+007-calendar-week-and-month: no test receipt
+007-calendar-week-and-month: the tests are not proven
+007-calendar-week-and-month: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-008
+open for the operator: AC-017
+open for the operator: AC-022
+008-folders-in-one-list: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-018 AC-019 AC-020 AC-021 AC-023 
+008-folders-in-one-list: no check yet
+RESULT: FAILED
+008-folders-in-one-list: the review fails
+008-folders-in-one-list: no test receipt
+008-folders-in-one-list: the tests are not proven
+008-folders-in-one-list: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-009
+open for the operator: AC-003
+open for the operator: AC-005
+open for the operator: AC-008
+open for the operator: AC-015
+009-folders-drag-target: a criterion is not Met: AC-001 AC-002 AC-004 AC-006 AC-007 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-016 
+009-folders-drag-target: no check yet
+RESULT: FAILED
+009-folders-drag-target: the review fails
+009-folders-drag-target: no test receipt
+009-folders-drag-target: the tests are not proven
+009-folders-drag-target: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-010
+open for the operator: AC-008
+open for the operator: AC-013
+010-search-panel: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-009 AC-010 AC-011 AC-012 AC-014 
+010-search-panel: no check yet
+RESULT: FAILED
+010-search-panel: the review fails
+010-search-panel: no test receipt
+010-search-panel: the tests are not proven
+010-search-panel: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-011
+open for the operator: AC-017
+011-people-table-and-panel: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-018 
+011-people-table-and-panel: no check yet
+RESULT: FAILED
+011-people-table-and-panel: the review fails
+011-people-table-and-panel: no test receipt
+011-people-table-and-panel: the tests are not proven
+011-people-table-and-panel: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-012
+open for the operator: AC-022
+012-people-personal-details: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 AC-020 AC-021 AC-023 
+012-people-personal-details: no check yet
+RESULT: FAILED
+012-people-personal-details: the review fails
+012-people-personal-details: no test receipt
+012-people-personal-details: the tests are not proven
+012-people-personal-details: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-013
+open for the operator: AC-015
+013-dictionary-words: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-016 
+013-dictionary-words: no check yet
+RESULT: FAILED
+013-dictionary-words: the review fails
+013-dictionary-words: no test receipt
+013-dictionary-words: the tests are not proven
+013-dictionary-words: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-014
+open for the operator: AC-016
+014-dictionary-review: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-017 
+014-dictionary-review: no check yet
+RESULT: FAILED
+014-dictionary-review: the review fails
+014-dictionary-review: no test receipt
+014-dictionary-review: the tests are not proven
+014-dictionary-review: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-015
+open for the operator: AC-018
+015-templates-block-editor: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-019 
+015-templates-block-editor: no check yet
+RESULT: FAILED
+015-templates-block-editor: the review fails
+015-templates-block-editor: no test receipt
+015-templates-block-editor: the tests are not proven
+015-templates-block-editor: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-016
+open for the operator: AC-007
+open for the operator: AC-011
+016-templates-resizable-panels: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-008 AC-009 AC-010 AC-012 
+016-templates-resizable-panels: no check yet
+RESULT: FAILED
+016-templates-resizable-panels: the review fails
+016-templates-resizable-panels: no test receipt
+016-templates-resizable-panels: the tests are not proven
+016-templates-resizable-panels: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-017
+open for the operator: AC-009
+open for the operator: AC-022
+017-dictations-feed: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 AC-020 AC-021 AC-023 
+017-dictations-feed: no check yet
+RESULT: FAILED
+017-dictations-feed: the review fails
+017-dictations-feed: no test receipt
+017-dictations-feed: the tests are not proven
+017-dictations-feed: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-018
+open for the operator: AC-019
+018-insights-story-and-ranking: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-020 
+018-insights-story-and-ranking: no check yet
+RESULT: FAILED
+018-insights-story-and-ranking: the review fails
+018-insights-story-and-ranking: no test receipt
+018-insights-story-and-ranking: the tests are not proven
+018-insights-story-and-ranking: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-019
+open for the operator: AC-013
+019-insights-fluid-layout: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-014 
+019-insights-fluid-layout: no check yet
+RESULT: FAILED
+019-insights-fluid-layout: the review fails
+019-insights-fluid-layout: no test receipt
+019-insights-fluid-layout: the tests are not proven
+019-insights-fluid-layout: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-020
+open for the operator: AC-024
+020-chat-page: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 AC-020 AC-021 AC-022 AC-023 AC-025 
+020-chat-page: no check yet
+RESULT: FAILED
+020-chat-page: the review fails
+020-chat-page: no test receipt
+020-chat-page: the tests are not proven
+020-chat-page: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-021
+open for the operator: AC-019
+021-chat-beside-a-meeting: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-020 
+021-chat-beside-a-meeting: no check yet
+RESULT: FAILED
+021-chat-beside-a-meeting: the review fails
+021-chat-beside-a-meeting: no test receipt
+021-chat-beside-a-meeting: the tests are not proven
+021-chat-beside-a-meeting: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-022
+open for the operator: AC-019
+022-terminal-meeting-files: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-020 
+022-terminal-meeting-files: no check yet
+RESULT: FAILED
+022-terminal-meeting-files: the review fails
+022-terminal-meeting-files: no test receipt
+022-terminal-meeting-files: the tests are not proven
+022-terminal-meeting-files: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-023
+open for the operator: AC-008
+open for the operator: AC-009
+open for the operator: AC-014
+023-settings-grouped-cards: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-010 AC-011 AC-012 AC-013 AC-015 
+023-settings-grouped-cards: no check yet
+RESULT: FAILED
+023-settings-grouped-cards: the review fails
+023-settings-grouped-cards: no test receipt
+023-settings-grouped-cards: the tests are not proven
+023-settings-grouped-cards: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-024
+open for the operator: AC-011
+open for the operator: AC-012
+open for the operator: AC-017
+024-models-jobs: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-013 AC-014 AC-015 AC-016 AC-018 
+024-models-jobs: no check yet
+RESULT: FAILED
+024-models-jobs: the review fails
+024-models-jobs: no test receipt
+024-models-jobs: the tests are not proven
+024-models-jobs: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-025
+open for the operator: AC-012
+open for the operator: AC-013
+open for the operator: AC-018
+025-models-compare: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-014 AC-015 AC-016 AC-017 AC-019 
+025-models-compare: no check yet
+RESULT: FAILED
+025-models-compare: the review fails
+025-models-compare: no test receipt
+025-models-compare: the tests are not proven
+025-models-compare: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-026
+open for the operator: AC-009
+open for the operator: AC-010
+open for the operator: AC-015
+026-shortcuts-in-row: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-011 AC-012 AC-013 AC-014 AC-016 
+026-shortcuts-in-row: no check yet
+RESULT: FAILED
+026-shortcuts-in-row: the review fails
+026-shortcuts-in-row: no test receipt
+026-shortcuts-in-row: the tests are not proven
+026-shortcuts-in-row: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-027
+open for the operator: AC-002
+open for the operator: AC-012
+open for the operator: AC-013
+open for the operator: AC-018
+027-first-start-checklist: a criterion is not Met: AC-001 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-014 AC-015 AC-016 AC-017 AC-019 
+027-first-start-checklist: no check yet
+RESULT: FAILED
+027-first-start-checklist: the review fails
+027-first-start-checklist: no test receipt
+027-first-start-checklist: the tests are not proven
+027-first-start-checklist: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-028
+open for the operator: AC-001
+open for the operator: AC-011
+open for the operator: AC-012
+open for the operator: AC-017
+028-first-start-voice-test: a criterion is not Met: AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-013 AC-014 AC-015 AC-016 AC-018 
+028-first-start-voice-test: no check yet
+RESULT: FAILED
+028-first-start-voice-test: the review fails
+028-first-start-voice-test: no test receipt
+028-first-start-voice-test: the tests are not proven
+028-first-start-voice-test: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-029
+open for the operator: AC-017
+029-floating-recorder: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-018 
+029-floating-recorder: no check yet
+RESULT: FAILED
+029-floating-recorder: the review fails
+029-floating-recorder: no test receipt
+029-floating-recorder: the tests are not proven
+029-floating-recorder: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-030
+open for the operator: AC-017
+030-meetings-desk-and-cards: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-018 
+030-meetings-desk-and-cards: no check yet
+RESULT: FAILED
+030-meetings-desk-and-cards: the review fails
+030-meetings-desk-and-cards: no test receipt
+030-meetings-desk-and-cards: the tests are not proven
+030-meetings-desk-and-cards: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== build-031
+open for the operator: AC-015
+open for the operator: AC-016
+open for the operator: AC-021
+031-audio-cleanup-and-automatic-summary: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-017 AC-018 AC-019 AC-020 AC-022 
+031-audio-cleanup-and-automatic-summary: no check yet
+RESULT: FAILED
+031-audio-cleanup-and-automatic-summary: the review fails
+031-audio-cleanup-and-automatic-summary: no test receipt
+031-audio-cleanup-and-automatic-summary: the tests are not proven
+031-audio-cleanup-and-automatic-summary: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-001
+001-shared-page-parts: the status is not Complete
+001-shared-page-parts: no page phase that uses the parts passes its drawing check
+001-shared-page-parts: a criterion is not Met: AC-010 AC-013 AC-014 
+001-shared-page-parts: no check yet
+RESULT: FAILED
+001-shared-page-parts: the review fails
+001-shared-page-parts: no test receipt
+001-shared-page-parts: the tests are not proven
+RESULT: FAILED
+exit 1
+
+== close-002
+002-meetings-day-timeline: the status is not Complete
+002-meetings-day-timeline: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 
+002-meetings-day-timeline: no check yet
+RESULT: FAILED
+002-meetings-day-timeline: the review fails
+002-meetings-day-timeline: no test receipt
+002-meetings-day-timeline: the tests are not proven
+002-meetings-day-timeline: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-003
+003-meetings-timeline-view: the status is not Complete
+003-meetings-timeline-view: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 
+003-meetings-timeline-view: no check yet
+RESULT: FAILED
+003-meetings-timeline-view: the review fails
+003-meetings-timeline-view: no test receipt
+003-meetings-timeline-view: the tests are not proven
+003-meetings-timeline-view: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-004
+004-meeting-notes-outline: the status is not Complete
+004-meeting-notes-outline: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 
+004-meeting-notes-outline: no check yet
+RESULT: FAILED
+004-meeting-notes-outline: the review fails
+004-meeting-notes-outline: no test receipt
+004-meeting-notes-outline: the tests are not proven
+004-meeting-notes-outline: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-005
+005-meeting-transcript-player: the status is not Complete
+005-meeting-transcript-player: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 
+005-meeting-transcript-player: no check yet
+RESULT: FAILED
+005-meeting-transcript-player: the review fails
+005-meeting-transcript-player: no test receipt
+005-meeting-transcript-player: the tests are not proven
+005-meeting-transcript-player: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-006
+006-calendar-day-view: the status is not Complete
+006-calendar-day-view: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 AC-020 AC-021 
+006-calendar-day-view: no check yet
+RESULT: FAILED
+006-calendar-day-view: the review fails
+006-calendar-day-view: no test receipt
+006-calendar-day-view: the tests are not proven
+006-calendar-day-view: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-007
+007-calendar-week-and-month: the status is not Complete
+007-calendar-week-and-month: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 
+007-calendar-week-and-month: no check yet
+RESULT: FAILED
+007-calendar-week-and-month: the review fails
+007-calendar-week-and-month: no test receipt
+007-calendar-week-and-month: the tests are not proven
+007-calendar-week-and-month: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-008
+008-folders-in-one-list: the status is not Complete
+008-folders-in-one-list: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 AC-020 AC-021 AC-022 AC-023 
+008-folders-in-one-list: no check yet
+RESULT: FAILED
+008-folders-in-one-list: the review fails
+008-folders-in-one-list: no test receipt
+008-folders-in-one-list: the tests are not proven
+008-folders-in-one-list: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-009
+009-folders-drag-target: the status is not Complete
+009-folders-drag-target: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 
+009-folders-drag-target: no check yet
+RESULT: FAILED
+009-folders-drag-target: the review fails
+009-folders-drag-target: no test receipt
+009-folders-drag-target: the tests are not proven
+009-folders-drag-target: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-010
+010-search-panel: the status is not Complete
+010-search-panel: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 
+010-search-panel: no check yet
+RESULT: FAILED
+010-search-panel: the review fails
+010-search-panel: no test receipt
+010-search-panel: the tests are not proven
+010-search-panel: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-011
+011-people-table-and-panel: the status is not Complete
+011-people-table-and-panel: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 
+011-people-table-and-panel: no check yet
+RESULT: FAILED
+011-people-table-and-panel: the review fails
+011-people-table-and-panel: no test receipt
+011-people-table-and-panel: the tests are not proven
+011-people-table-and-panel: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-012
+012-people-personal-details: the status is not Complete
+012-people-personal-details: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 AC-020 AC-021 AC-022 AC-023 
+012-people-personal-details: no check yet
+RESULT: FAILED
+012-people-personal-details: the review fails
+012-people-personal-details: no test receipt
+012-people-personal-details: the tests are not proven
+012-people-personal-details: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-013
+013-dictionary-words: the status is not Complete
+013-dictionary-words: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 
+013-dictionary-words: no check yet
+RESULT: FAILED
+013-dictionary-words: the review fails
+013-dictionary-words: no test receipt
+013-dictionary-words: the tests are not proven
+013-dictionary-words: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-014
+014-dictionary-review: the status is not Complete
+014-dictionary-review: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 
+014-dictionary-review: no check yet
+RESULT: FAILED
+014-dictionary-review: the review fails
+014-dictionary-review: no test receipt
+014-dictionary-review: the tests are not proven
+014-dictionary-review: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-015
+015-templates-block-editor: the status is not Complete
+015-templates-block-editor: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 
+015-templates-block-editor: no check yet
+RESULT: FAILED
+015-templates-block-editor: the review fails
+015-templates-block-editor: no test receipt
+015-templates-block-editor: the tests are not proven
+015-templates-block-editor: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-016
+016-templates-resizable-panels: the status is not Complete
+016-templates-resizable-panels: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 
+016-templates-resizable-panels: no check yet
+RESULT: FAILED
+016-templates-resizable-panels: the review fails
+016-templates-resizable-panels: no test receipt
+016-templates-resizable-panels: the tests are not proven
+016-templates-resizable-panels: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-017
+017-dictations-feed: the status is not Complete
+017-dictations-feed: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 AC-020 AC-021 AC-022 AC-023 
+017-dictations-feed: no check yet
+RESULT: FAILED
+017-dictations-feed: the review fails
+017-dictations-feed: no test receipt
+017-dictations-feed: the tests are not proven
+017-dictations-feed: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-018
+018-insights-story-and-ranking: the status is not Complete
+018-insights-story-and-ranking: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 AC-020 
+018-insights-story-and-ranking: no check yet
+RESULT: FAILED
+018-insights-story-and-ranking: the review fails
+018-insights-story-and-ranking: no test receipt
+018-insights-story-and-ranking: the tests are not proven
+018-insights-story-and-ranking: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-019
+019-insights-fluid-layout: the status is not Complete
+019-insights-fluid-layout: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 
+019-insights-fluid-layout: no check yet
+RESULT: FAILED
+019-insights-fluid-layout: the review fails
+019-insights-fluid-layout: no test receipt
+019-insights-fluid-layout: the tests are not proven
+019-insights-fluid-layout: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-020
+020-chat-page: the status is not Complete
+020-chat-page: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 AC-020 AC-021 AC-022 AC-023 AC-024 AC-025 
+020-chat-page: no check yet
+RESULT: FAILED
+020-chat-page: the review fails
+020-chat-page: no test receipt
+020-chat-page: the tests are not proven
+020-chat-page: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-021
+021-chat-beside-a-meeting: the status is not Complete
+021-chat-beside-a-meeting: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 AC-020 
+021-chat-beside-a-meeting: no check yet
+RESULT: FAILED
+021-chat-beside-a-meeting: the review fails
+021-chat-beside-a-meeting: no test receipt
+021-chat-beside-a-meeting: the tests are not proven
+021-chat-beside-a-meeting: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-022
+022-terminal-meeting-files: the status is not Complete
+022-terminal-meeting-files: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 AC-020 
+022-terminal-meeting-files: no check yet
+RESULT: FAILED
+022-terminal-meeting-files: the review fails
+022-terminal-meeting-files: no test receipt
+022-terminal-meeting-files: the tests are not proven
+022-terminal-meeting-files: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-023
+023-settings-grouped-cards: the status is not Complete
+023-settings-grouped-cards: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 
+023-settings-grouped-cards: no check yet
+RESULT: FAILED
+023-settings-grouped-cards: the review fails
+023-settings-grouped-cards: no test receipt
+023-settings-grouped-cards: the tests are not proven
+023-settings-grouped-cards: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-024
+024-models-jobs: the status is not Complete
+024-models-jobs: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 
+024-models-jobs: no check yet
+RESULT: FAILED
+024-models-jobs: the review fails
+024-models-jobs: no test receipt
+024-models-jobs: the tests are not proven
+024-models-jobs: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-025
+025-models-compare: the status is not Complete
+025-models-compare: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 
+025-models-compare: no check yet
+RESULT: FAILED
+025-models-compare: the review fails
+025-models-compare: no test receipt
+025-models-compare: the tests are not proven
+025-models-compare: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-026
+026-shortcuts-in-row: the status is not Complete
+026-shortcuts-in-row: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 
+026-shortcuts-in-row: no check yet
+RESULT: FAILED
+026-shortcuts-in-row: the review fails
+026-shortcuts-in-row: no test receipt
+026-shortcuts-in-row: the tests are not proven
+026-shortcuts-in-row: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-027
+027-first-start-checklist: the status is not Complete
+027-first-start-checklist: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 
+027-first-start-checklist: no check yet
+RESULT: FAILED
+027-first-start-checklist: the review fails
+027-first-start-checklist: no test receipt
+027-first-start-checklist: the tests are not proven
+027-first-start-checklist: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-028
+028-first-start-voice-test: the status is not Complete
+028-first-start-voice-test: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 
+028-first-start-voice-test: no check yet
+RESULT: FAILED
+028-first-start-voice-test: the review fails
+028-first-start-voice-test: no test receipt
+028-first-start-voice-test: the tests are not proven
+028-first-start-voice-test: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-029
+029-floating-recorder: the status is not Complete
+029-floating-recorder: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 
+029-floating-recorder: no check yet
+RESULT: FAILED
+029-floating-recorder: the review fails
+029-floating-recorder: no test receipt
+029-floating-recorder: the tests are not proven
+029-floating-recorder: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-030
+030-meetings-desk-and-cards: the status is not Complete
+030-meetings-desk-and-cards: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 
+030-meetings-desk-and-cards: no check yet
+RESULT: FAILED
+030-meetings-desk-and-cards: the review fails
+030-meetings-desk-and-cards: no test receipt
+030-meetings-desk-and-cards: the tests are not proven
+030-meetings-desk-and-cards: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== close-031
+031-audio-cleanup-and-automatic-summary: the status is not Complete
+031-audio-cleanup-and-automatic-summary: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 AC-020 AC-021 AC-022 
+031-audio-cleanup-and-automatic-summary: no check yet
+RESULT: FAILED
+031-audio-cleanup-and-automatic-summary: the review fails
+031-audio-cleanup-and-automatic-summary: no test receipt
+031-audio-cleanup-and-automatic-summary: the tests are not proven
+031-audio-cleanup-and-automatic-summary: no app commit names this phase
+RESULT: FAILED
+exit 1
+
+== divider-144
+open for the operator: AC-006
+144-resizable-panels: a criterion is not Met: AC-001 AC-002 AC-003 AC-004 AC-005 AC-007 AC-008 
+144-resizable-panels: no check yet
+RESULT: FAILED
+144-resizable-panels: the review fails
+144-resizable-panels: no test receipt
+144-resizable-panels: the tests are not proven
+144-resizable-panels: no app commit names this phase
+RESULT: FAILED
+exit 1

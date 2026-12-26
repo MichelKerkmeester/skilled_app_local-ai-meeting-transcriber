@@ -33,8 +33,8 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings…** from the Skilled Transcriber menu and click the **Meetings** tab in the Settings page's section navigation.
-2. Under **Meeting notifications**, read **Reminder timing** and note the value. It reads **At start** on a fresh install.
+1. Open **Settings…** from the Skilled Transcriber menu and click the **Notifications** tab in the Settings page's section navigation.
+2. Under **When a meeting starts**, read **Reminder timing** and note the value. It reads **At start** on a fresh install.
 3. Set **Reminder timing** to `3 minutes before`.
 4. In Calendar, create the fixture calendar event with a start five minutes from now, a length of 15 minutes and the link in the location field.
 5. Click **Meetings** in the sidebar, open **All meetings** and find that event on the **Up next** line.

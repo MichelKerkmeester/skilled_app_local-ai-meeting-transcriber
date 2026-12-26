@@ -1,6 +1,6 @@
 {
   "specFolder": "system/010-app-fork-improvements/129-design-rereview",
-  "description": "Build the approved design re-review of the app in slices",
+  "description": "Several parts of the app look finished in a picture and are not wired: the notes switch is never drawn on a finished meeting",
   "keywords": [
     "approved",
     "design",
@@ -8,7 +8,7 @@
     "app",
     "slices"
   ],
-  "lastUpdated": "2026-12-22T06:43:18.839Z",
+  "lastUpdated": "2026-12-25T22:10:00.000Z",
   "specId": "129",
   "folderSlug": "design-rereview",
   "parentChain": [

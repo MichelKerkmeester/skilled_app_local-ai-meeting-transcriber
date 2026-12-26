@@ -757,7 +757,7 @@ struct ChatWindowControllerTests {
         #expect(strip.contains("window.performDrag(with: event)"))
     }
 
-    @Test("sidebar Chat and Command-J open the same one window and keep the library page")
+    @Test("sidebar Chat opens the Chat page, and the separate window still toggles on its own")
     func sidebarAndCommandJOpenOneWindow() throws {
         let (controller, directory) = try makeController()
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -767,8 +767,8 @@ struct ChatWindowControllerTests {
         }
         controller.appState.selectedTab = .meetings
         controller.showMeetingChatIndex()
-        #expect(controller.appState.selectedTab == .meetings)
-        #expect(controller.isChatWindowShowing)
+        #expect(controller.appState.selectedTab == .meetingChat)
+        #expect(!controller.isChatWindowShowing)
         controller.showMeetingChatWindow()
         #expect(controller.isChatWindowShowing)
         controller.toggleMeetingChatWindow()
@@ -781,7 +781,7 @@ struct ChatWindowControllerTests {
 @MainActor
 @Suite("Chat popover navigation")
 struct ChatPopoverNavigationTests {
-    @Test("no sidebar item, command or deep link reaches the retired Chat page")
+    @Test("the sidebar Chat row reaches the Chat page, and the window stays reachable for the terminal")
     func noPathReachesRetiredPage() {
         let sources = ChatPopoverTestSources.appSources
         #expect(!sources.isEmpty)
@@ -789,13 +789,19 @@ struct ChatPopoverNavigationTests {
         for source in sources {
             #expect(!source.text.contains("ChatTerminalPage"), "\(source.name) still names ChatTerminalPage")
             #expect(!source.text.contains("ChatPageModeSwitch"), "\(source.name) still names ChatPageModeSwitch")
-            #expect(!source.text.contains("selectedTab = .meetingChat"), "\(source.name) still opens the retired page")
         }
         let dashboard = sources.first { $0.name == "dashboard-root-view.swift" }?.text ?? ""
-        #expect(dashboard.contains("MeetingsView(appState: appState, controller: controller, chrome: meetingsChrome)"))
+        #expect(dashboard.contains("case .meetingChat:"))
+        #expect(dashboard.contains("ChatPageView(appState: appState, controller: controller)"))
+        let controller = sources.first { $0.name == "controller.swift" }?.text ?? ""
+        #expect(controller.contains("func showMeetingChatIndex()"))
+        #expect(controller.contains("appState.selectedTab = .meetingChat"))
+        #expect(controller.contains("func showMeetingChatWindow"))
         let sidebar = sources.first { $0.name.hasSuffix("sidebar-view.swift") }?.text ?? ""
-        #expect(sidebar.contains("controller.showMeetingChatWindow(mode: mode)"))
-        #expect(sidebar.contains("ChatPageMode.terminal.label"))
+        #expect(sidebar.contains("controller.showMeetingChatIndex()"))
+        #expect(sidebar.contains("sidebarItem(tab: .terminal"))
+        #expect(sidebar.contains("DashboardTab.terminal.sidebarLabel"))
+        #expect(!sidebar.contains("sidebarWindowItem(mode: .terminal"))
     }
 
     @Test("the window sidebar lists the same sessions, groups and item actions as the old index")

@@ -36,7 +36,7 @@ struct WindowResizeMeetingPageTests {
         let before = try await fixture.quietCounts(scope: scope)
         try #require(before.total > 0, "the meeting page shells are not counted")
         try #require(before.pathBar > 0, "the path bar shell is not counted")
-        try #require(before.header > 0, "the header shell is not counted")
+        #expect(before.header == 0, "a finished page draws its title bar without the header shell")
         try #require(before.media > 0, "the media shell is not counted")
         try #require(before.document > 0, "the document shell is not counted")
         let factor = TranscriberTheme.zoom.factor
@@ -75,7 +75,7 @@ struct WindowResizeMeetingPageTests {
         let before = try await fixture.quietCounts(scope: scope)
         try #require(before.total > 0, "the meeting page shells are not counted")
         try #require(before.pathBar > 0, "the path bar shell is not counted")
-        try #require(before.header > 0, "the header shell is not counted")
+        #expect(before.header == 0, "a finished page draws its title bar without the header shell")
         try #require(before.media > 0, "the media shell is not counted")
         try #require(before.document > 0, "the document shell is not counted")
 

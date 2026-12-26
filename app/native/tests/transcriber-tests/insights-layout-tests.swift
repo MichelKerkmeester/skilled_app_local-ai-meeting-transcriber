@@ -128,8 +128,16 @@ struct InsightsLayoutTests {
         }
         let snapshot = Self.snapshot(apps: usage(apps),
                                      types: usage(["Standup", "Review", "Planning", "Workshop", "Retro"]))
+        // Without Daily activity the two breakdowns share their row again, as they do further down.
+        let suite = "InsightsLayoutTests.paired.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = InsightsLayoutStore(defaults: defaults)
+        store.save(InsightsCardLayout(hidden: [.dailyActivity]))
         let view = InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot },
-                                loadCuriosity: { _, _ in nil }, onBack: {}, clock: { Self.now })
+                                loadCuriosity: { _, _ in nil }, onBack: {}, clock: { Self.now },
+                                layoutStore: store)
         let probe = RenderedViewProbe(view, width: 1000 * TranscriberTheme.zoom.factor, height: 2000 * TranscriberTheme.zoom.factor)
         defer { probe.close() }
         await probe.settle()
@@ -173,8 +181,16 @@ struct InsightsLayoutTests {
             models: [InsightsUsage(id: "whisper:small", name: "Whisper Small", sessions: 96, words: 8400, backend: "whisper"),
                      InsightsUsage(id: "unknown", name: "Not recorded", sessions: 36, words: 2255)],
             cotypist: InsightsCotypistTotals(wordsAccepted: 4210, suggestionsAccepted: 612, acceptanceRate: 0.38, rateDays: 14))
+        // Hide the cards ahead of them so the model and typing cards share their row.
+        let suite = "InsightsLayoutTests.models.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = InsightsLayoutStore(defaults: defaults)
+        store.save(InsightsCardLayout(hidden: [.dailyActivity, .ranking, .streak, .apps, .meetingTypes]))
         let view = InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot },
-                                loadCuriosity: { _, _ in nil }, onBack: {}, clock: { Self.now })
+                                loadCuriosity: { _, _ in nil }, onBack: {}, clock: { Self.now },
+                                layoutStore: store)
         let probe = RenderedViewProbe(view, width: 1000 * TranscriberTheme.zoom.factor, height: 2000 * TranscriberTheme.zoom.factor)
         defer { probe.close() }
         await probe.settle()
@@ -276,6 +292,247 @@ struct InsightsLayoutTests {
                 .sizeThatFits(in: NSSize(width: width * TranscriberTheme.zoom.factor, height: 2000)).height
         }
         // Four rows against two.
-        #expect(height(278) > height(600) * 1.5, "\(height(278)) against \(height(600))")
+        #expect(height(240) > height(600) * 1.5, "\(height(240)) against \(height(600))")
+    }
+
+    @Test("the story and Daily activity take their lowest allowed heights at the drawing width")
+    func storyAndDailyTakeLowestHeights() async throws {
+        var frames: [String: CGRect] = [:]
+        let snapshot = InsightsBoardFixture.wide
+        let view = InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot },
+                                loadCuriosity: { _, _ in nil }, onBack: {}, clock: { snapshot.generatedAt },
+                                onLayout: { frames[$0] = $1 })
+        let probe = RenderedViewProbe(view, width: 1120 * TranscriberTheme.zoom.factor,
+                                       height: 1600 * TranscriberTheme.zoom.factor)
+        defer { probe.close() }
+        await probe.settle()
+        let factor = TranscriberTheme.zoom.factor
+        let story = try #require(frames["story"], "no story frame in \(frames.keys)")
+        let strip = try #require(frames["strip"], "no strip frame in \(frames.keys)")
+        let chart = try #require(frames["chart"], "no chart frame in \(frames.keys)")
+        // The story plot takes the lower drawn step, so the card stands near its drawn height.
+        // The totals card takes the dense strip height. Daily activity takes the height of its
+        // parts: the plot, its axis labels and the foot line. The gaps are the drawn 12.
+        #expect(story.height <= 212 * factor, "story \(story.height / factor)")
+        #expect(abs(strip.height / factor - TranscriberStatStripMetrics.denseCellsHeight) <= 2,
+                "strip \(strip.height / factor)")
+        #expect(chart.height <= 248 * factor, "daily activity \(chart.height / factor)")
+        #expect(abs((strip.minY - story.maxY) / factor - 12) <= 3,
+                "gap under the story \((strip.minY - story.maxY) / factor)")
+        #expect(abs((chart.minY - strip.maxY) / factor - 12) <= 3,
+                "gap over daily activity \((chart.minY - strip.maxY) / factor)")
+    }
+
+    @Test("the five drawing names stand whole in the ranking list at the drawing width")
+    func rankingNamesStandWholeAtDrawingWidth() async throws {
+        let people = [("avery", "Avery Quinn", 370.0), ("jordan", "Jordan Vale", 285.0),
+                      ("sam", "Sam Ortega", 210.0), ("rune", "Rune Brandt", 80.0), ("lena", "Lena Mori", 40.0)]
+        let source = InsightsRankingSource(meetings: people.enumerated().map { index, person in
+            InsightsRankingMeeting(id: Int64(index + 1), title: "Meeting \(index + 1)", date: Self.now,
+                                   seconds: person.2 * 60, folderID: nil, folderName: nil,
+                                   templateID: nil, templateName: nil,
+                                   people: [InsightsRankingPerson(id: person.0, name: person.1)], speech: [])
+        })
+        let rows = InsightsRanking.rows(source, segment: .people)
+        let view = InsightsRankingView(source: source, failed: false, range: .thirtyDays, now: Self.now,
+                                       dates: "11.11.2026 – 10.12.2026", narrow: false,
+                                       route: .constant(InsightsRankingRoute(segment: .people, selected: "jordan")),
+                                       rangePicker: { EmptyView() }, loadNotes: nil, onBack: {}, onRetry: {},
+                                       onOpen: { _ in }, onOpenMeeting: { _ in })
+        let probe = RenderedViewProbe(view, width: 920 * TranscriberTheme.zoom.factor,
+                                       height: 660 * TranscriberTheme.zoom.factor)
+        defer { probe.close() }
+        await probe.settle()
+        let factor = TranscriberTheme.zoom.factor
+        let font = TranscriberTheme.nativeFont(size: 12, weight: .semibold)
+        // What a row keeps beside the name: place, face, time, the gaps, its side inset and
+        // the least meter the shared rows allow. The name comes first, so what is left of the
+        // measured row for the name must hold the name whole.
+        let besideName = InsightsRankingMetrics.placeWidth + rem(TranscriberAvatarSize.face.side)
+            + InsightsRankingMetrics.timeWidth + TranscriberTheme.spacing6 * 4
+            + TranscriberTheme.spacing8 * 2 + TranscriberListMetrics.meterMinWidth
+        #expect(rows.count == 5, "\(rows.map(\.name))")
+        for row in rows {
+            let rowFrame = try #require(probe.nodes
+                .filter { ($0.label ?? "").contains(row.name) }
+                .map(\.frame).max { $0.width < $1.width }, "no row for \(row.name) in \(probe.strings)")
+            let nameWidth = (row.name as NSString).size(withAttributes: [.font: font]).width
+            #expect(rowFrame.width - besideName >= nameWidth - factor,
+                    "\(row.name) row \(rowFrame.width / factor), name \(nameWidth / factor)")
+        }
+    }
+
+    /// Five people with their drawn times, for the ranking card on the first screen.
+    private static func fivePeopleSource() -> InsightsRankingSource {
+        let people = [("avery", "Avery Quinn", 370.0), ("jordan", "Jordan Vale", 285.0),
+                      ("sam", "Sam Ortega", 210.0), ("rune", "Rune Brandt", 80.0), ("lena", "Lena Mori", 40.0)]
+        return InsightsRankingSource(meetings: people.enumerated().map { index, person in
+            InsightsRankingMeeting(id: Int64(index + 1), title: "Meeting \(index + 1)", date: Self.now,
+                                   seconds: person.2 * 60, folderID: nil, folderName: nil,
+                                   templateID: nil, templateName: nil,
+                                   people: [InsightsRankingPerson(id: person.0, name: person.1)], speech: [])
+        })
+    }
+
+    // At the drawing size the Busiest day foot line and the fifth ranking row stand inside the
+    // window: the story ends, the figures end and both lower cards close within 660 points.
+    @Test("at 1120 by 660 the foot line and the fifth person stand inside the window")
+    func firstScreenStandsInsideTheDrawingWindow() async throws {
+        var frames: [String: CGRect] = [:]
+        let snapshot = InsightsBoardFixture.wide
+        let view = InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot },
+                                loadCuriosity: { _, _ in nil }, onBack: {},
+                                loadRanking: { _ in Self.fivePeopleSource() },
+                                clock: { snapshot.generatedAt },
+                                onLayout: { frames[$0] = $1 })
+        let factor = TranscriberTheme.zoom.factor
+        let probe = RenderedViewProbe(view, width: 1120 * factor, height: 660 * factor)
+        defer { probe.close() }
+        await probe.settle()
+        let window = probe.window.frame
+        let chart = try #require(frames["chart"], "no chart frame in \(frames.keys)")
+        // Screen frames count upwards, so a card inside the window ends at or above its foot.
+        #expect(chart.minY >= window.minY - 2, "daily activity ends at \(chart.minY), window at \(window.minY)")
+        let busiest = try #require(probe.node(containing: "Busiest day"), "no foot line in \(probe.strings)").frame
+        #expect(busiest.minY >= window.minY - 2 && busiest.maxY <= window.maxY + 2,
+                "foot line \(busiest) outside window \(window)")
+        let fifth = try #require(probe.node(label: "5, Lena Mori, 40m"), "no fifth row in \(probe.strings)").frame
+        #expect(fifth.minY >= window.minY - 2 && fifth.maxY <= window.maxY + 2,
+                "fifth row \(fifth) outside window \(window)")
+    }
+
+    // Beside the taller streaks card the five ranking rows spread over the card height the row
+    // gives them, so no empty room stands under the fifth person.
+    @Test("the ranking rows spread over the height of the card beside them")
+    func rankingRowsSpreadOverTheirCard() async throws {
+        let suite = "InsightsLayoutTests.spread.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = InsightsLayoutStore(defaults: defaults)
+        store.save(InsightsCardLayout(hidden: [.dailyActivity, .typingSuggestions, .models]))
+        let snapshot = InsightsBoardFixture.wide
+        let view = InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot },
+                                loadCuriosity: { _, _ in nil }, onBack: {},
+                                loadRanking: { _ in Self.fivePeopleSource() },
+                                clock: { snapshot.generatedAt },
+                                layoutStore: store)
+        let factor = TranscriberTheme.zoom.factor
+        let probe = RenderedViewProbe(view, width: 1120 * factor, height: 2000 * factor)
+        defer { probe.close() }
+        await probe.settle()
+        let card = try #require(probe.node(label: "Who you meet with card")).frame
+        let names = ["Avery Quinn", "Jordan Vale", "Sam Ortega", "Rune Brandt", "Lena Mori"]
+        let rows = try names.map { name in
+            try #require(probe.nodes.first { ($0.label ?? "").contains(name) && ($0.label ?? "").contains(",") },
+                         "no row for \(name) in \(probe.strings)").frame
+        }
+        let fifth = try #require(rows.last)
+        // The fifth row ends within its card padding and the last row gap of the card foot.
+        #expect(fifth.minY - card.minY <= (InsightsPageMetrics.cardPadding + TranscriberTheme.spacing20) * 2,
+                "fifth row stands \(fifth.minY - card.minY) over the card foot")
+        // Five packed rows would span their own heights plus the small gaps alone.
+        let packed = CGFloat(names.count) * InsightsRankingMetrics.cardRowHeight
+            + CGFloat(names.count - 1) * TranscriberTheme.spacing4
+        #expect(rows.first!.maxY - fifth.minY > packed + TranscriberTheme.spacing12,
+                "rows span \(rows.first!.maxY - fifth.minY) against packed \(packed)")
+    }
+
+    @Test("one column under 900, two from there, three from a content of 1112, fewer at a larger zoom")
+    func columnRuleSweepsWidthsAndZooms() {
+        #expect(InsightsPageLogic.columnCount(detailWidth: 400) == 1)
+        #expect(InsightsPageLogic.columnCount(detailWidth: 899) == 1)
+        #expect(InsightsPageLogic.columnCount(detailWidth: 900) == 2)
+        #expect(InsightsPageLogic.columnCount(detailWidth: 1159) == 2)
+        #expect(InsightsPageLogic.columnCount(detailWidth: 1160) == 3)
+        #expect(InsightsPageLogic.columnCount(detailWidth: 1920) == 3)
+        #expect(InsightsPageLogic.columnCount(detailWidth: 4400) == 3)
+        // The same window holds fewer columns at 150 and 200 percent.
+        #expect(InsightsPageLogic.columnCount(detailWidth: 1626, factor: TranscriberZoomStep.percent150.factor) == 2)
+        #expect(InsightsPageLogic.columnCount(detailWidth: 1528, factor: TranscriberZoomStep.percent200.factor) == 1)
+        #expect(InsightsPageLogic.columnCount(detailWidth: 1350, factor: TranscriberZoomStep.percent150.factor) == 2)
+        // At 5120 and a scale of 1.12 the layout of 1920 stands, the column at its widest.
+        let widest = InsightsPageLogic.column(detailWidth: 5120, factor: 1.12)
+        #expect(abs(widest.content / 1.12 - 1192) <= 2, "content \(widest.content / 1.12)")
+        #expect(InsightsPageLogic.columnCount(detailWidth: 5120, factor: 1.12) == 3)
+        #expect(InsightsPageLogic.columnCount(detailWidth: 4899, factor: 1.12) == 3)
+
+        let rows = InsightsCardLayout().packedRows(available: Set(InsightsCard.allCases), columns: 3)
+        let content = InsightsPageLogic.column(detailWidth: 1920).content
+        let gap = InsightsPageMetrics.cardGap
+        func width(_ card: InsightsCard) -> CGFloat {
+            InsightsPageLogic.cardWidth(card, rows: rows, columns: 3, content: content, gap: gap)
+        }
+        #expect(abs(width(.periodTotals) - content) <= 1, "period totals \(width(.periodTotals))")
+        #expect(abs(width(.dailyActivity) - (content - gap) * 2 / 3) <= 1, "daily activity \(width(.dailyActivity))")
+        #expect(abs(width(.ranking) - (content - gap) / 3) <= 1, "ranking \(width(.ranking))")
+        // A row that cannot be filled shares its width among its cards.
+        #expect(abs(width(.models) - (content - gap) / 2) <= 1, "models \(width(.models))")
+        #expect(abs(width(.typingSuggestions) - (content - gap) / 2) <= 1,
+                "typing suggestions \(width(.typingSuggestions))")
+    }
+
+    /// The frames of the named cards in a hosted page, for the column tests.
+    @MainActor
+    private func cardFrames(_ probe: RenderedViewProbe<some View>, _ names: [String]) throws -> [String: CGRect] {
+        try Dictionary(uniqueKeysWithValues: names.map { name in
+            (name, try #require(probe.node(label: "\(name) card"), "no \(name) card").frame)
+        })
+    }
+
+    @Test("at a page of 1723 Daily activity takes two of three and the next row holds three cards")
+    func threeColumnsPackTheStandardRows() async throws {
+        let snapshot = Self.snapshot(models: [InsightsUsage(id: "whisper:small", name: "Whisper Small", sessions: 96, words: 8400, backend: "whisper")],
+                                     cotypist: InsightsCotypistTotals(wordsAccepted: 4210, suggestionsAccepted: 612, acceptanceRate: 0.38, rateDays: 14))
+        let view = InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot },
+                                loadCuriosity: { _, _ in nil }, onBack: {}, clock: { Self.now })
+        let factor = TranscriberTheme.zoom.factor
+        let probe = RenderedViewProbe(view, width: 1723 * factor, height: 2600 * factor)
+        defer { probe.close() }
+        await settle(probe)
+        let names = ["Daily activity", "Who you meet with", "Dictation streaks", "Dictations by app", "Meetings by type"]
+        let frames = try cardFrames(probe, names)
+        let daily = try #require(frames["Daily activity"])
+        let ranking = try #require(frames["Who you meet with"])
+        #expect(abs(daily.minY - ranking.minY) <= 2, "daily \(daily) beside ranking \(ranking)")
+        #expect(abs(daily.width - 2 * ranking.width) <= 2 * factor, "daily \(daily.width) against ranking \(ranking.width)")
+        let streaks = try #require(frames["Dictation streaks"])
+        let apps = try #require(frames["Dictations by app"])
+        let types = try #require(frames["Meetings by type"])
+        #expect(abs(streaks.minY - apps.minY) <= 2 && abs(apps.minY - types.minY) <= 2,
+                "streaks \(streaks), apps \(apps), types \(types)")
+        #expect(streaks.minX < apps.minX && apps.minX < types.minX, "the row reads in order")
+        let window = probe.window.frame
+        for frame in frames.values {
+            #expect(frame.minX >= window.minX - 2 && frame.maxX <= window.maxX + 2, "card \(frame) outside \(window)")
+        }
+    }
+
+    @Test("a resize across the column border repacks the cards in place")
+    func resizeAcrossColumnsRepacksInPlace() async throws {
+        let view = InsightsView(initialSection: .words, loadSnapshot: { _ in Self.snapshot() },
+                                loadCuriosity: { _, _ in nil }, onBack: {}, clock: { Self.now })
+        let factor = TranscriberTheme.zoom.factor
+        let probe = RenderedViewProbe(view, width: 914 * factor, height: 2600 * factor)
+        defer { probe.close() }
+        await settle(probe)
+        let names = ["Daily activity", "Who you meet with", "Dictation streaks"]
+        var frames = try cardFrames(probe, names)
+        var daily = try #require(frames["Daily activity"])
+        var ranking = try #require(frames["Who you meet with"])
+        #expect(abs(daily.width - ranking.width) <= 2 * factor, "two columns: \(daily.width) against \(ranking.width)")
+
+        let size = NSSize(width: 1723 * factor, height: 2600 * factor)
+        probe.window.setContentSize(size)
+        probe.window.contentView?.frame = NSRect(origin: .zero, size: size)
+        await settle(probe)
+        frames = try cardFrames(probe, names)
+        daily = try #require(frames["Daily activity"])
+        ranking = try #require(frames["Who you meet with"])
+        let streaks = try #require(frames["Dictation streaks"])
+        #expect(abs(daily.minY - ranking.minY) <= 2, "daily \(daily) beside ranking \(ranking) after the resize")
+        #expect(abs(daily.width - 2 * ranking.width) <= 2 * factor,
+                "three columns after the resize: \(daily.width) against \(ranking.width)")
+        #expect(streaks.minY < daily.minY, "streaks \(streaks) after daily activity \(daily)")
     }
 }

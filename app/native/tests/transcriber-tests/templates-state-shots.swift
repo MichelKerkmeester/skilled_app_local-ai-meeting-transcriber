@@ -16,7 +16,7 @@ enum TemplatesStateShots {
     static func screens() -> [Shot] {
         [
             page("57s-templates-starter",
-                 "The one to one starter on one page, read only: its instructions, its layout as the document it makes with a chip for each placeholder and no plus or grip, and the sample result with the starter's own headings",
+                 "The one to one starter in Blocks mode, read only: the block list dimmed, its instructions whole above the cards of its layout with no grips, and the example beside them",
                  size: NSSize(width: 1440, height: 1500)) { fixture in
                 let starter = MeetingTemplates.builtIns.first { $0.skeleton?.contains("## Commitments") == true }
                 fixture.templatesRenderState = TemplatesPageRenderState(selection: starter?.id)
@@ -93,21 +93,22 @@ enum TemplatesStateShots {
                 fixture.templatesRenderState = state
             },
             page("57y-templates-row-states",
-                 "The list with one row selected, one under the pointer and one with the keyboard, three different looks",
+                 "The structured template open in Blocks mode: the layout lines as cards above the example of the invented meeting",
+                 size: board) { fixture in
+                fixture.templatesRenderState = TemplatesPageRenderState(
+                    selection: SampleLibrary.structuredTemplateID,
+                    draft: MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate))
+            },
+            page("57y2-templates-row-drop",
+                 "The Decisions block dragged in over the structured template: the slot where it lands and the section marked new in the example",
                  size: board) { fixture in
                 var state = TemplatesPageRenderState(
                     selection: SampleLibrary.structuredTemplateID,
-                    rowStates: [SampleLibrary.promptOnlyTemplateID: .hover, MeetingTemplates.autoID: .focused])
-                state.staysOnList = true
-                fixture.templatesRenderState = state
-            },
-            page("57y2-templates-row-drop",
-                 "A template dragged over a row: the 2 point line shows where it lands",
-                 size: board) { fixture in
-                // A drag starts on the list, so one column shows the list and not the open template.
-                var state = TemplatesPageRenderState(
-                    selection: SampleLibrary.promptOnlyTemplateID, dropTarget: SampleLibrary.structuredTemplateID)
-                state.staysOnList = true
+                    draft: MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate))
+                state.dragKind = .decisions
+                state.dragInsertionIndex = 1
+                state.dragOrigin = CGPoint(x: 100, y: 150)
+                state.dragTranslation = CGSize(width: 430, height: 120)
                 fixture.templatesRenderState = state
             },
             page("57z-templates-new-draft",
@@ -127,12 +128,10 @@ enum TemplatesStateShots {
                 fixture.templatesRenderState = open { $0.skeleton = "# {{title}}\n{{owner}}\n{{mood}}\n## Summary\n{{summary}}\n{{room}}" }
             },
             withScrollBars(page("57zc-templates-many",
-                 "Twenty custom templates, two of them with long names that end in dots before the plate edge: the list scrolls alone beside a still editor",
+                 "Twenty custom templates behind the name menu: one of them open in Blocks mode while the page bar keeps its name whole",
                  size: board) { fixture in
                 seedMany(fixture)
-                var state = TemplatesPageRenderState(selection: "sample-3")
-                state.staysOnList = true
-                fixture.templatesRenderState = state
+                fixture.templatesRenderState = TemplatesPageRenderState(selection: "sample-3")
             }),
             page("57zd-templates-imported", "The result of an import in one quiet notice with its close button",
                  size: board) { fixture in
@@ -164,7 +163,7 @@ enum TemplatesStateShots {
                                                                         opensIconPicker: true)
             },
             page("57zh-templates-list-one-column",
-                 "The list alone at 150 percent zoom, as the page opens in the usual window: Custom, Import and New, then the starters, with 24 at both sides",
+                 "No template open at 150 percent zoom: the caret beside where a name will stand, New template at the right of the bar and the first template invitation on its board",
                  size: NSSize(width: 1225, height: 800), zoom: .percent150) { fixture in
                 fixture.templatesRenderState = TemplatesPageRenderState()
             },
@@ -199,6 +198,90 @@ enum TemplatesStateShots {
                 state.saveError = "Could not save the template to config.json."
                 fixture.templatesRenderState = state
             },
+            page("templates-1", "The drawing: Client call edited as blocks beside the Brennix Labs onboarding example, the Next steps card chosen",
+                 size: NSSize(width: 1120, height: 660)) { fixture in
+                seedDrawingTemplate(fixture)
+                fixture.templatesRenderState = drawingState()
+            },
+            page("templates-blocks-editing", "Client call edited as blocks beside its example, the Next steps card chosen",
+                 size: NSSize(width: 1120, height: 660)) { fixture in
+                seedDrawingTemplate(fixture)
+                fixture.templatesRenderState = drawingState()
+            },
+            page("templates-2", "The drawing: the Decisions block dragged in, its row dashed, the drop slot where it lands and the new section marked in the example",
+                 size: NSSize(width: 1120, height: 660)) { fixture in
+                seedDrawingTemplate(fixture)
+                var state = drawingState()
+                state.chosenBlockIndex = nil
+                state.dragKind = .decisions
+                state.dragInsertionIndex = 1
+                state.dragOrigin = CGPoint(x: 100, y: 140)
+                state.dragTranslation = CGSize(width: 560, height: 167)
+                fixture.templatesRenderState = state
+            },
+            page("templates-blocks-dragging", "The Decisions block dragged in over the editor, with the ghost at the pointer and the new section marked in the example",
+                 size: NSSize(width: 1120, height: 660)) { fixture in
+                seedDrawingTemplate(fixture)
+                var state = drawingState()
+                state.chosenBlockIndex = nil
+                state.dragKind = .decisions
+                state.dragInsertionIndex = 1
+                state.dragOrigin = CGPoint(x: 100, y: 140)
+                state.dragTranslation = CGSize(width: 560, height: 167)
+                fixture.templatesRenderState = state
+            },
+            page("templates-3", "The drawing: the pointer on the Quotes block, its hint card beside it saying what the block writes",
+                 size: NSSize(width: 1120, height: 660)) { fixture in
+                seedDrawingTemplate(fixture)
+                var state = drawingState()
+                state.hintKind = .quotes
+                fixture.templatesRenderState = state
+            },
+            page("templates-blocks-hint", "The hint of the Quotes block beside its row",
+                 size: NSSize(width: 1120, height: 660)) { fixture in
+                seedDrawingTemplate(fixture)
+                var state = drawingState()
+                state.hintKind = .quotes
+                fixture.templatesRenderState = state
+            },
+            page("templates-blocks-starter", "The one to one starter read only in Blocks mode: no grips, the block list dimmed, the example invented",
+                 size: NSSize(width: 1440, height: 1000)) { fixture in
+                let starter = MeetingTemplates.builtIns.first { $0.skeleton?.contains("## Commitments") == true }
+                fixture.templatesRenderState = TemplatesPageRenderState(selection: starter?.id)
+            },
+            page("templates-blocks-text", "Client call in Text mode: the instructions and the stored layout as text, the example still beside them",
+                 size: NSSize(width: 1440, height: 1000)) { fixture in
+                seedDrawingTemplate(fixture)
+                var state = drawingState()
+                state.blocksMode = .text
+                fixture.templatesRenderState = state
+            },
+            page("templates-blocks-empty", "A new empty template: the whole note empty above Add a block, with the line that invites a drag",
+                 size: NSSize(width: 1120, height: 660)) { fixture in
+                fixture.templatesRenderState = TemplatesPageRenderState(draft: .init())
+            },
+            page("templates-blocks-folded", "The page under the two column breakpoint: the example folds behind its button in the page bar",
+                 size: NSSize(width: 800, height: 660)) { fixture in
+                fixture.sidebarPresentation.update(isCompact: true)
+                seedDrawingTemplate(fixture)
+                fixture.templatesRenderState = drawingState()
+            },
+            page("templates-blocks-folded-small", "The page under the small breakpoint: the block list folds into Add a block and the editor stands alone",
+                 size: NSSize(width: 500, height: 660)) { fixture in
+                fixture.sidebarPresentation.update(isCompact: true)
+                seedDrawingTemplate(fixture)
+                fixture.templatesRenderState = drawingState()
+            },
+            page("templates-blocks-150", "Client call in Blocks mode at 150 percent zoom in a wide window",
+                 size: NSSize(width: 1440, height: 900), zoom: .percent150) { fixture in
+                seedDrawingTemplate(fixture)
+                fixture.templatesRenderState = drawingState()
+            },
+            page("templates-blocks-40", "A template of 40 blocks: the list and the page bar stay while the editor and the example scroll together",
+                 size: NSSize(width: 1120, height: 660)) { fixture in
+                seedManyBlocksTemplate(fixture)
+                fixture.templatesRenderState = TemplatesPageRenderState(selection: "drawing-many-blocks")
+            },
         ]
     }
 
@@ -206,6 +289,72 @@ enum TemplatesStateShots {
     /// The width of the board, high enough to hold the layout of an open template.
     private static let tall = NSSize(width: 1440, height: 1300)
     private static let longName = "Quarterly planning and retrospective review for the whole product team"
+
+    /// The template of the approved drawings, stored and the default, as the drawings show it:
+    /// three sections whose written lines carry the markers the cards hide, under one
+    /// instruction for the whole note.
+    private static let drawingTemplate = CustomMeetingTemplate(
+        id: "drawing-client-call",
+        name: "Client call",
+        prompt: "Use short sentences. Name each speaker.",
+        icon: "message.fill",
+        skeleton: "## Needs\n- Use the client’s words to describe each request.\n\n"
+            + "## Answers\n- Name the person who gave each answer.\n\n"
+            + "## Next steps\n- [ ] Give each task an owner and a due date. "
+            + "Use the date that was said in the call.\n")
+
+    private static func drawingDraft() -> MeetingTemplatesPageLogic.Draft {
+        MeetingTemplatesPageLogic.Draft(template: drawingTemplate)
+    }
+
+    /// Stores the drawing template as the default, so the page opens on it clean.
+    private static func seedDrawingTemplate(_ fixture: Fixture) {
+        _ = fixture.controller.updateConfig {
+            $0.customMeetingTemplates = [
+                SampleLibrary.promptOnlyTemplate, SampleLibrary.structuredTemplate, drawingTemplate,
+            ]
+            $0.defaultMeetingTemplateID = drawingTemplate.id
+        }
+    }
+
+    /// Stores a template of 40 blocks, so the picture can measure the long column.
+    private static func seedManyBlocksTemplate(_ fixture: Fixture) {
+        let skeleton = (1...40).map { "## Section \($0)\n- Line for section \($0)." }
+            .joined(separator: "\n\n") + "\n"
+        let template = CustomMeetingTemplate(
+            id: "drawing-many-blocks",
+            name: "Many blocks",
+            prompt: "Use short sentences. Name each speaker.",
+            icon: "message.fill",
+            skeleton: skeleton)
+        _ = fixture.controller.updateConfig {
+            $0.customMeetingTemplates = [template]
+            $0.defaultMeetingTemplateID = template.id
+        }
+    }
+
+    /// The invented meeting of the approved drawings, with the notes its sections show.
+    private static let drawingMeeting = TemplateBlockExampleMeeting(
+        id: -1,
+        title: "Brennix Labs onboarding",
+        dateLabel: "08.12.2026 at 10:30",
+        lengthLabel: "35 min",
+        notes: "## Needs\n- Training before Christmas\n- One account per person\n\n"
+            + "## Answers\n- **Jordan** offered training on Tuesday.\n"
+            + "- **Sam** said the accounts were ready.\n\n"
+            + "## Next steps\n- [ ] Book the first training · 15.12.2026 · JV\n"
+            + "- [ ] Send the account list · 11.12.2026 · SO\n")
+
+    /// The drawing state at rest: Client call open, its example on the invented meeting and the
+    /// Next steps card chosen.
+    private static func drawingState() -> TemplatesPageRenderState {
+        var state = TemplatesPageRenderState(selection: "drawing-client-call", draft: drawingDraft())
+        state.exampleChoice = .saved(meetingID: -1)
+        state.exampleOverride = drawingMeeting
+        state.chosenBlockIndex = 2
+        state.staysOnList = true
+        return state
+    }
 
     /// 40 lines, the third one long enough to wrap in a narrow window and the fourth one wrong.
     private static let longLayout: String = {
@@ -220,8 +369,11 @@ enum TemplatesStateShots {
                              _ change: (inout MeetingTemplatesPageLogic.Draft) -> Void) -> TemplatesPageRenderState {
         var draft = MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate)
         change(&draft)
-        return TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID, draft: draft,
-                                        editor: editor, focus: focus)
+        var state = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID, draft: draft,
+                                             editor: editor, focus: focus)
+        // The document states these shots draw stand in Text mode, where the layout editor is.
+        state.blocksMode = .text
+        return state
     }
 
     private static func seedMany(_ fixture: Fixture) {

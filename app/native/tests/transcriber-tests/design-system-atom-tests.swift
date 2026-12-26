@@ -115,6 +115,7 @@ struct DesignSystemAtomTests {
         #expect(TranscriberStatusTone.neutral.fill == TranscriberTheme.surfacePrimary)
         #expect(TranscriberStatusTone.neutral.border == TranscriberTheme.surfaceBorder)
         let hues = [TranscriberTheme.accentPalette.values.text, TranscriberTheme.successHex, TranscriberTheme.infoHex,
+                    TranscriberTheme.upcomingHex,
                     TranscriberTheme.warningTextHex, TranscriberTheme.destructiveTextHex]
         for hue in hues {
             for surface in TranscriberTheme.textSurfaceHexes() {

@@ -35,10 +35,10 @@ The play button, Space on the selected row and "Play sample" in the Command-K pa
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/people-table.swift` | Handler | line 315: PeopleVoiceCell shows the play button, the sample bars and the sample count of a row |
-| `native/sources/native-app/people-view-model.swift` | Handler | line 696: firstSample finds the sample a row plays, from the open person's list or read on its own |
-| `native/sources/native-app/people-view-model.swift` | Handler | line 580: deleteSample removes one sample, reads the person's samples again and keeps a failure message for the page |
-| `native/sources/native-app/speaker-sample-player.swift` | Shared | line 89: playableRange decides from the kept recording whether a stored range can play |
+| `native/sources/native-app/people-table.swift` | Handler | line 399: PeopleVoiceCell shows the play button and the sample count of a row |
+| `native/sources/native-app/people-view-model.swift` | Handler | line 775: firstSample finds the sample a row plays, from the open person's list or read on its own |
+| `native/sources/native-app/people-view-model.swift` | Handler | line 612: deleteSample removes one sample, reads the person's samples again and keeps a failure message for the page |
+| `native/sources/native-app/speaker-sample-player.swift` | Shared | line 91: playableRange decides from the kept recording whether a stored range can play |
 | `native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 204: removeVoiceSample deletes a sample and rebuilds the automatic names it backed in one transaction |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 189: meetingIDsWithAutomaticNames lists the meetings where the matcher, not a user, named the person |
 | `native/sources/native-app/people-view.swift` | Handler | Plays the newest sample on Space or the row's button, lists "Delete a sample" in the panel, asks before a delete and pins the error note for a failed delete |

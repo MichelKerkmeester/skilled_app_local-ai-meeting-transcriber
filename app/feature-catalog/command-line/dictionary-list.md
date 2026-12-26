@@ -41,13 +41,13 @@ Each word carries `id`, `word`, `replacement`, `thresholdPercent`, `tags` and `a
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1111: DictionaryListCommand declares the command, its filter, sort and limit options and emits the payload |
-| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 168: query maps each flag onto the Dictionary screen's query and refuses a value outside its choices |
-| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 129: list filters, sorts and limits the words and builds the counts and the tag counts |
-| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 137: warnings explains a list that holds the built-in default |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1119: DictionaryListCommand declares the command, its filter, sort and limit options and emits the payload |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 186: query maps each flag onto the Dictionary screen's query and refuses a value outside its choices |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 224: list filters, sorts and limits the words and builds the counts and the tag counts |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 138: warnings explains a list that holds the built-in default |
 | `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 246: visible applies the screen's filters and order |
 | `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 279: countLabel builds the screen's count label |
-| `native/sources/transcriber-core/dictionary-config-file.swift` | Shared | line 29: read reads the dictionary of config.json and tells a stored list from the built-in default |
+| `native/sources/transcriber-core/dictionary-config-file.swift` | Shared | line 127: read reads the dictionary of config.json and tells a stored list from the built-in default |
 | `native/sources/transcriber-core/dictionary-browser.swift` | Shared | line 273: canonicalTag trims a tag and makes each run of spaces one, as edit stores it |
 | `native/sources/transcriber-cli/cli.swift` | Shared | line 416: main runs the dictionary commands itself, so each refusal exits with its own code |
 | `native/sources/transcriber-cli/cli.swift` | Shared | line 456: exit turns a dictionary call the parser refuses into `invalid_input` with exit 4 |

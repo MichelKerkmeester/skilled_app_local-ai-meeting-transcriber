@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import SwiftUI
 import Testing
 import TranscriberCore
 @testable import TranscriberApp
@@ -71,9 +72,6 @@ extension DictionaryBrowserTests {
         #expect(DictionaryListLogic.scopeLabel(sorted, tagCounts: tags) == "Clients")
         #expect(DictionaryListLogic.searchPlaceholder == "Search words…")
         #expect(DictionaryListLogic.headerCount(visible: 3, total: 35) == "3 of 35")
-        #expect(DictionaryListLogic.fittingPlaceholder("Search words…", room: 1_000) == "Search words…")
-        #expect(DictionaryListLogic.fittingPlaceholder("Search words…", room: 60 * TranscriberTheme.zoom.factor) == "Search")
-        #expect(DictionaryListLogic.fittingPlaceholder("Search words…", room: 10) == "")
     }
 
     @Test("A search tints the same text in a word and its replacement that the filter matched")
@@ -360,6 +358,117 @@ extension DictionaryBrowserTests {
         }
     }
 
+    /// The image's pixels as red, green, blue and alpha, row by row from the top.
+    private static func rgba(_ image: CGImage) -> [UInt8]? {
+        let width = image.width
+        var pixels = [UInt8](repeating: 0, count: width * image.height * 4)
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: width, height: image.height,
+                                          bitsPerComponent: 8, bytesPerRow: width * 4,
+                                          space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: image.height))
+            return true
+        }
+        return drawn ? pixels : nil
+    }
+
+    // Fails when the chip strokes a raw capsule, whose ends stand outside the curve as a short
+    // straight line: its outline then leaves the shared capsule shape the buttons draw.
+    @Test("a choice chip outline is a clean pill at its ends")
+    @MainActor
+    func choiceChipEndsAreClean() throws {
+        let chip = TranscriberChoiceChip(title: "", isChosen: true) {}
+        let renderer = ImageRenderer(content: chip.fixedSize())
+        renderer.scale = 4
+        let image = try #require(renderer.cgImage)
+        let reference = TranscriberControlShape.capsule
+            .fill(TranscriberTheme.surfaceSelected)
+            .overlay {
+                TranscriberControlShape.capsule.strokeBorder(TranscriberTheme.borderStrong, lineWidth: 1)
+            }
+            .frame(width: CGFloat(image.width) / 4, height: CGFloat(image.height) / 4)
+        let referenceRenderer = ImageRenderer(content: reference)
+        referenceRenderer.scale = 4
+        let referenceImage = try #require(referenceRenderer.cgImage)
+        #expect(referenceImage.width == image.width && referenceImage.height == image.height)
+        let chipPixels = try #require(Self.rgba(image))
+        let referencePixels = try #require(Self.rgba(referenceImage))
+        var differing = 0
+        var total = 0
+        for index in stride(from: 3, to: chipPixels.count, by: 4) {
+            total += 1
+            if abs(Int(chipPixels[index]) - Int(referencePixels[index])) > 40 { differing += 1 }
+        }
+        #expect(differing <= total / 200,
+                "\(differing) of \(total) pixels of the chip outline stand off the shared capsule")
+    }
+
+    // Fails when the search placeholder is cut mid-word: at the smallest width the page gives
+    // the field and at 200 percent the short form must stand whole inside the field.
+    @Test("the dictionary search placeholder is never cut at the smallest width or at 200 percent")
+    @MainActor
+    func searchPlaceholderNeverCut() throws {
+        defer { TranscriberTheme.zoom.set(.percent100) }
+        for zoom in [TranscriberZoomStep.percent100, .percent200] {
+            TranscriberTheme.zoom.set(zoom)
+            for width in [CGFloat(300), 220] {
+                let renderer = ImageRenderer(content: DictionarySearchProbe().frame(width: width))
+                renderer.scale = 2
+                let image = try #require(renderer.cgImage)
+                let pixels = try #require(Self.rgba(image))
+                let top = image.height * 35 / 100
+                let bottom = image.height * 65 / 100
+                var inkEnd = 0
+                for y in top..<bottom {
+                    for x in 0..<image.width {
+                        let offset = (y * image.width + x) * 4
+                        if pixels[offset + 3] > 200, pixels[offset] > 80 {
+                            inkEnd = max(inkEnd, x)
+                        }
+                    }
+                }
+                #expect(inkEnd > 0, "no placeholder drew at \(width) points and \(zoom)")
+                #expect(inkEnd < Int((width - 14) * 2),
+                        "placeholder ink ends at \(inkEnd) of \(image.width) at \(width) points and \(zoom)")
+            }
+        }
+    }
+
+    // Fails when the pane entrance stops following Reduce Motion: the settled pane must draw
+    // whole and at full strength under either setting, from the identity transition.
+    @Test("the pane renders whole at once under Reduce Motion")
+    @MainActor
+    func paneRendersUnderReduceMotion() throws {
+        #expect(DictionaryPaneMotion.choice(reduceMotion: true) == .identity)
+        #expect(DictionaryPaneMotion.choice(reduceMotion: false) == .blended)
+        let packageRoot = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let viewSource = try String(contentsOf: packageRoot
+            .appendingPathComponent("sources/native-app/dictionary-view.swift"), encoding: .utf8)
+        #expect(viewSource.components(separatedBy: "DictionaryPaneMotion.choice(reduceMotion: reduceMotion)").count == 3,
+                "both pane entrances must take their transition from the Reduce Motion choice")
+        let group = try #require(DictionaryGroups.make([
+            CustomWord(word: "half week", replacement: "Halvik", category: .company),
+        ]).first)
+        func render(reduceMotion: Bool) throws -> [UInt8] {
+            let view = DictionaryPaneProbe(group: group).environment(\.transcriberReducedMotion, reduceMotion)
+            let renderer = ImageRenderer(content: view.frame(width: 300, height: 420))
+            renderer.scale = 2
+            let image = try #require(renderer.cgImage)
+            return try #require(Self.rgba(image))
+        }
+        let still = try render(reduceMotion: true)
+        let moving = try render(reduceMotion: false)
+        #expect(still == moving, "the pane draws to a different settled picture under Reduce Motion")
+        #expect(still.indices.contains { offset in
+            offset % 4 == 3 && still[offset] == 255
+        }, "no full-strength ink drew")
+        #expect(still.indices.contains { offset in
+            offset % 4 == 0 && still[offset] > 200
+        }, "the pane title did not draw at full strength")
+    }
+
     @Test("Nothing found names the search, and one button brings back every word")
     func nothingFoundWords() {
         var query = DictionaryQuery()
@@ -371,5 +480,39 @@ extension DictionaryBrowserTests {
         query.search = "  "
         #expect(DictionaryListLogic.nothingFound(query: query, total: 1)
             == .init(title: "No words match the filters", detail: "Clear the filters to see the one word.", action: "Clear filters"))
+    }
+}
+
+/// The dictionary search field as the page draws it, at rest with its short placeholder.
+private struct DictionarySearchProbe: View {
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        TranscriberSearchField(DictionaryListLogic.searchPlaceholder, text: .constant(""),
+                               isFocused: $focused, chrome: .boxed, shortPlaceholder: "Search")
+    }
+}
+
+/// The word pane of one group, as the page draws it beside the list.
+private struct DictionaryPaneProbe: View {
+    let group: DictionaryGroup
+    @FocusState private var cellFocus: DictionaryCell?
+    @State private var draft: DictionaryGroupDraft?
+    @State private var shownForm: UUID?
+
+    var body: some View {
+        DictionaryWordDetailView(
+            group: group,
+            facts: DictionaryPageCopy.facts(count: 31, since: nil, lastUsed: nil),
+            sentences: [],
+            draft: $draft,
+            shownForm: $shownForm,
+            focus: $cellFocus,
+            allTags: [],
+            onEdit: {},
+            onSave: {},
+            onCancel: {},
+            onAddForm: {},
+            onOpenSentence: { _ in })
     }
 }

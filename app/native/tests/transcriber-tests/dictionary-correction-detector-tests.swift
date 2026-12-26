@@ -588,6 +588,44 @@ struct DictionarySuggestionConfigTests {
 
         #expect(suggestion.appDisplayName == "Codex")
     }
+
+    @Test("near matches stand off at first, and an older config without the keys reads off")
+    func nearMatchesOffByDefault() throws {
+        #expect(AppConfig().enableNearMatchSuggestions == false)
+        let decoded = try JSONDecoder().decode(AppConfig.self, from: Data("{}".utf8))
+        #expect(decoded.enableNearMatchSuggestions == false)
+        #expect(decoded.dictionaryReviewReviewedCount == 0)
+        #expect(decoded.dictionaryReviewReviewedDay.isEmpty)
+    }
+
+    @Test("the near match switch, the reviewed count and a suggestion source survive a round trip")
+    func reviewConfigRoundTrip() throws {
+        var config = AppConfig()
+        config.enableNearMatchSuggestions = true
+        config.dictionaryReviewReviewedCount = 3
+        config.dictionaryReviewReviewedDay = "2026-12-26"
+        config.dictionarySuggestions = [
+            DictionarySuggestion(observed: "tolodo", replacement: "Telodo", source: .nearMatch,
+                                 snoozedUntilDay: "2026-12-27"),
+        ]
+        let decoded = try JSONDecoder().decode(AppConfig.self, from: try JSONEncoder().encode(config))
+        #expect(decoded.enableNearMatchSuggestions == true)
+        #expect(decoded.dictionaryReviewReviewedCount == 3)
+        #expect(decoded.dictionaryReviewReviewedDay == "2026-12-26")
+        #expect(decoded.dictionarySuggestions.first?.source == .nearMatch)
+        #expect(decoded.dictionarySuggestions.first?.snoozedUntilDay == "2026-12-27")
+    }
+
+    @Test("a suggestion put aside stands aside until its day, and yesterdays count reads as none")
+    func visibilityAndCount() {
+        var suggestion = DictionarySuggestion(observed: "brannix", replacement: "Brennix")
+        #expect(suggestion.isVisible(onDay: "2026-12-26"))
+        suggestion.snoozedUntilDay = "2026-12-27"
+        #expect(!suggestion.isVisible(onDay: "2026-12-26"))
+        #expect(suggestion.isVisible(onDay: "2026-12-27"))
+        #expect(DictionaryReviewDay.reviewedToday(count: 5, day: "2026-12-26", today: "2026-12-26") == 5)
+        #expect(DictionaryReviewDay.reviewedToday(count: 5, day: "2026-12-25", today: "2026-12-26") == 0)
+    }
 }
 
 @Suite("Dictionary correction substitution guard")

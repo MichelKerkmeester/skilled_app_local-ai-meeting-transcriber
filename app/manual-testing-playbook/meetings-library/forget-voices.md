@@ -20,7 +20,7 @@ Needs: model-download
 
 Preconditions:
 - Skilled Transcriber is open.
-- **Remember voices** and **Name speakers automatically** are on in **Settings**, under **Meetings**, in **Transcription**. The **Speaker names** row on **People** links there. Both start on. A voice is kept and matched only while they are on, so note your values first.
+- **Remember voices** and **Name speakers automatically** are on in **Settings**, under **Meetings**, in **During a meeting**. The **Speaker names** row on **People** links there. Both start on. A voice is kept and matched only while they are on, so note your values first.
 - A fixture audio file of the fixture script exists in a folder you choose and it plays with speech. Part A and part B are read by two different people and each part holds at least 10 seconds of speech.
 - **Meetings** holds an earlier import of that fixture audio file whose two speakers were named through the speaker column: `Captain Teasel` for part A and `Doctor Bramble` for part B. Click each avatar or name in the speaker column and choose the person in **Search people**. **People** lists both under **Voices**. Press Command-K and choose **Import audio file…** to import the file, and name its two speakers first if the library has no such import. Add both people with Shift-Command-P (**Edit people…**).
 - A meeting transcription model is downloaded and selected in Settings.

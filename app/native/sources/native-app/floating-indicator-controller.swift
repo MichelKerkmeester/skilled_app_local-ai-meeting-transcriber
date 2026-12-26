@@ -33,6 +33,45 @@ class InteractiveFloatingPanel: NSPanel {
     }
 }
 
+/// The window of the meeting recorder. It never brings the app forward, and it takes the keyboard
+/// only while its note field is typed in, so the app in front keeps it for everything else.
+final class MeetingRecorderPanel: InteractiveFloatingPanel {
+    var acceptsKeyboard = false
+    var keyHandler: ((MeetingRecorderKey) -> Bool)?
+    /// The right-click menu of the recorder, given the press point in window points and true on
+    /// the press and false on the release, so the menu opens once while both halves stay off the
+    /// buttons below.
+    var secondaryClickHandler: ((_ point: NSPoint, _ pressed: Bool) -> Bool)?
+    /// An Option-click anywhere on the recorder discards, as it does on the pill.
+    var optionClickHandler: ((_ point: NSPoint) -> Bool)?
+
+    override var canBecomeKey: Bool { acceptsKeyboard }
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown, let key = Self.recorderKey(event), keyHandler?(key) == true { return }
+        // The hosted view owns its buttons, so the context menu and Option-click are taken here,
+        // before they can act as a press on the button under the pointer.
+        if event.type == .rightMouseDown, secondaryClickHandler?(event.locationInWindow, true) == true { return }
+        if event.type == .rightMouseUp, secondaryClickHandler?(event.locationInWindow, false) == true { return }
+        if event.type == .leftMouseUp, event.modifierFlags.contains(.option),
+           optionClickHandler?(event.locationInWindow) == true { return }
+        super.sendEvent(event)
+    }
+
+    static func recorderKey(_ event: NSEvent) -> MeetingRecorderKey? {
+        switch event.keyCode {
+        case 48: return event.modifierFlags.contains(.shift) ? .backTab : .tab
+        case 36, 76: return .activate
+        case 53: return .escape
+        default: return nil
+        }
+    }
+}
+
+private final class MeetingRecorderHostingView: NSHostingView<MeetingRecorderView> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
 private final class FloatingIndicatorButton: NSButton {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
@@ -97,6 +136,10 @@ final class HoverIndicatorView: NSView {
             return nil
         }
         guard let hit = super.hitTest(point) else { return nil }
+        // The meeting recorder draws its own buttons. A press beside them drags or opens.
+        if let owner, owner.showsMeetingRecorder {
+            return owner.recorderControlContains(localPoint, in: self) ? hit : self
+        }
         // Labels and glass are decoration; keep clicks and drags on the pill
         // responder. Explicit meeting and computer-use buttons own their actions.
         return hit is NSButton ? hit : self
@@ -198,7 +241,7 @@ final class HoverIndicatorView: NSView {
     }
 
     override func rightMouseUp(with event: NSEvent) {
-        owner?.handleOptionClick()
+        owner?.handleSecondaryClick()
     }
 }
 
@@ -376,8 +419,18 @@ final class FloatingIndicatorController: NSObject {
     var onPositionSaved: ((CGPoint) -> Void)?
     var isToggleDictation = false
     private var stopLayer: CALayer?
-    private var meetingDiscardButton: NSButton?
-    private var meetingStopButton: NSButton?
+    let recorderModel = MeetingRecorderModel()
+    private var recorderHostingView: MeetingRecorderHostingView?
+    /// Where the line stands while the recorder is shown. The card is placed from it.
+    private(set) var recorderLineFrame: NSRect?
+    private var recorderResignObserver: NSObjectProtocol?
+    var showsMeetingRecorder: Bool { panel is MeetingRecorderPanel }
+    /// The running meeting and the title the app gives it.
+    var meetingContext: (() -> (id: Int64, title: String)?)?
+    var onAddMeetingNote: ((Int64, String?, Bool) -> Bool)?
+    /// Meeting recording modes, offered in the recorder's menu while the live transcript is off.
+    private var meetingCaptureMode = MeetingCaptureModePresentation()
+    private var dictationStopButtons: (cancel: NSButton?, finish: NSButton?)
     private var computerUseStopButton: NSButton?
     private var transcribingTitle = "Transcribing"
     private var instructionTranscriptText: String?
@@ -423,11 +476,24 @@ final class FloatingIndicatorController: NSObject {
         }
         notchIndicator.powerProvider = { [weak self] in self?.powerProvider?() ?? -160 }
         notchIndicator.recordedTime = { [weak self] in self?.recordedTime?() }
+        recorderModel.recordedTime = { [weak self] in self?.recordedTime?() }
+        recorderModel.meetingID = { [weak self] in self?.meetingContext?()?.id }
+        recorderModel.addNote = { [weak self] in self?.onAddMeetingNote?($0, $1, $2) ?? false }
+        recorderModel.onPause = { [weak self] in self?.onToggleMeetingPause?() }
+        recorderModel.onStop = { [weak self] in self?.onStopMeeting?() }
+        recorderModel.onOpen = { [weak self] in self?.openMeetingNotesFromTranscript() }
+        recorderModel.onNoteOpenChanged = { [weak self] in self?.recorderNoteChanged(open: $0) }
+        recorderModel.onClose = { [weak self] in self?.collapseRecorder() }
         NotificationCenter.default.addObserver(self, selector: #selector(displayConfigurationChanged),
             name: NSApplication.didChangeScreenParametersNotification, object: nil)
     }
 
     @objc private func displayConfigurationChanged() {
+        if showsMeetingRecorder, let config = lastLoadedConfig {
+            recorderLineFrame = nil
+            setState(state, config: config)
+            return
+        }
         guard let config = lastLoadedConfig, config.indicatorAnchor == .notch || notchIndicator.quillAnswer != nil else { return }
         // Status messages and terminal results belong to presentation, not the idle recorder.
         // Moving it must not replay idle or restart its dismissal deadline.
@@ -564,6 +630,7 @@ final class FloatingIndicatorController: NSObject {
     func pointerDragBegan() -> Bool {
         activeCustomCenter = nil
         let originBeforeCollapse = panel?.frame.origin
+        collapseRecorder()
         hideMeetingTranscript()
         return panel?.frame.origin != originBeforeCollapse
     }
@@ -594,8 +661,12 @@ final class FloatingIndicatorController: NSObject {
             onCancelDictation?()
             return
         }
-        // Meeting commands belong to the explicit buttons. The waveform/body
-        // remains available for dragging without accidentally ending a meeting.
+        // Meeting commands belong to the explicit buttons. A press on the rest of the recorder
+        // opens the app, so nothing there can end a meeting by accident.
+        if showsMeetingRecorder {
+            if !recorderModel.isNoteOpen { onOpenHome?() }
+            return
+        }
         guard !isMeetingRecording else { return }
         if isComputerUseCancellationAvailable {
             if (x ?? 0) < 34 { onCancelComputerUse?() }
@@ -636,6 +707,55 @@ final class FloatingIndicatorController: NSObject {
         onStopMeeting?()
     }
 
+    func handleSecondaryClick() {
+        guard showsMeetingRecorder else { return handleOptionClick() }
+        let sections = recorderMenuSections()
+        guard !sections.isEmpty else { return }
+        var request = TranscriberMenuPanelRequest(title: MeetingRecorderCopy.lineLabel, sections: sections,
+                                                  variant: .context)
+        request.staysActualSize = true
+        // The app in front keeps the keyboard.
+        request.takesKeyboard = false
+        TranscriberMenuPanelHost.shared.present(request, anchor: .pointer(pointerLocation()))
+    }
+
+    /// Discard, and while the live transcript is off also the recording mode its panel carries.
+    func recorderMenuSections() -> [TranscriberActionSection] {
+        guard isMeetingRecording, !recorderModel.isStarting else { return [] }
+        var sections: [TranscriberActionSection] = []
+        let config = lastLoadedConfig ?? configStore.loadForReading()
+        let capture = meetingCaptureMode
+        if !config.showMeetingTranscriptOnIndicatorHover, let current = capture.mode {
+            var actions = MeetingCaptureModeControl.order.map { mode in
+                var action = TranscriberAction(id: "recorder.capture.\(mode.label)", title: mode.label, symbol: "")
+                action.isChosen = mode == current
+                action.mark = mode == current ? .on : .off
+                action.isEnabled = !capture.isSwitching
+                action.subtitle = MeetingCaptureModeControl.sourceDetail(for: mode)
+                action.perform = { [weak self] in
+                    if mode != current { self?.onSetMeetingCaptureMode?(mode) }
+                }
+                return action
+            }
+            if let notice = capture.notice {
+                var retry = TranscriberAction(id: "recorder.capture.retry", title: TranscriberRecordingBarLogic.retryTitle,
+                                              symbol: "exclamationmark.triangle")
+                retry.subtitle = notice
+                retry.perform = { [weak self] in self?.onRetryMeetingCaptureMode?() }
+                actions.append(retry)
+            }
+            sections.append(TranscriberActionSection(id: "recorder.capture",
+                                                     title: TranscriberRecordingBarLogic.captureModeTitle,
+                                                     actions: actions, kind: .radio))
+        }
+        var discard = TranscriberAction(id: "recorder.discard", title: MeetingRecorderCopy.discardTitle,
+                                        symbol: MeetingDiscardCopy.symbol)
+        discard.role = .destructive
+        discard.perform = { [weak self] in self?.handleOptionClick() }
+        sections.append(TranscriberActionSection(id: "recorder.discard", actions: [discard]))
+        return sections
+    }
+
     func handleOptionClick() {
         if hasDictationOverlap {
             onCancelDictation?()
@@ -653,6 +773,12 @@ final class FloatingIndicatorController: NSObject {
             for: frame,
             preservesCollapsedLeftEdge: preservesCollapsedLeftEdge
         )
+        if showsMeetingRecorder {
+            // A later notice reads the last loaded settings, so they take the dragged place at once.
+            recorderLineFrame = frame
+            lastLoadedConfig?.indicatorAnchor = .custom
+            lastLoadedConfig?.indicatorOrigin = CGPointCodable(x: center.x, y: center.y)
+        }
         onPositionSaved?(center)
     }
 
@@ -672,6 +798,11 @@ final class FloatingIndicatorController: NSObject {
             retireMeetingFeedback()
         }
         if recording && !isMeetingRecording { meetingPowerProvider = powerProvider }
+        if !recording {
+            // A note typed before the stop goes into the meeting before the recorder leaves.
+            recorderModel.commitNote(leaving: true)
+            recorderModel.reset()
+        }
         isMeetingRecording = recording
         recordingWaveformMode = .level
         if recording {
@@ -742,6 +873,7 @@ final class FloatingIndicatorController: NSObject {
         }
         isMeetingRecordingPaused = paused
         meetingTranscriptPanel.setPaused(paused)
+        recorderModel.isPaused = paused
         guard isMeetingRecording else { return }
         if hasDictationOverlap { setState(dictationPresentation, config: config); return }
         // Preserve ordinary floating hover controls. A feedback refresh uses
@@ -752,6 +884,7 @@ final class FloatingIndicatorController: NSObject {
 
     /// The live meeting's capture mode for both live transcript panels, the floating one and the notch's.
     func setMeetingCaptureMode(_ presentation: MeetingCaptureModePresentation) {
+        meetingCaptureMode = presentation
         meetingTranscriptPanel.setCaptureMode(presentation)
         notchIndicator.setMeetingCaptureMode(presentation)
     }
@@ -810,10 +943,9 @@ final class FloatingIndicatorController: NSObject {
         panel.ignoresMouseEvents = false
         let screen = NSScreen.screens.first(where: { $0.frame.intersects(indicatorFrame) }) ?? NSScreen.main
         guard let visibleFrame = screen?.visibleFrame else { return }
-        let transcriptFrame = FloatingMeetingTranscriptPlacement.frame(
-            beside: indicatorFrame,
-            visibleFrame: visibleFrame
-        )
+        let transcriptFrame = showsMeetingRecorder
+            ? MeetingRecorderPlacement.transcriptFrame(recorder: indicatorFrame, visibleFrame: visibleFrame)
+            : FloatingMeetingTranscriptPlacement.frame(beside: indicatorFrame, visibleFrame: visibleFrame)
         let expandedFrame = indicatorFrame.union(transcriptFrame)
         panel.setFrame(expandedFrame, display: true)
         containerView.frame = NSRect(origin: .zero, size: expandedFrame.size)
@@ -1001,6 +1133,7 @@ final class FloatingIndicatorController: NSObject {
             && config.indicatorAnchor != .notch
         // Normalize the expanded panel before laying out its compact indicator;
         // otherwise its old child offset survives inside a newly smaller window.
+        let showedMeetingTranscript = meetingTranscriptPanel.isVisible
         hideMeetingTranscript()
         lastLoadedConfig = config
         let previousState = self.state
@@ -1047,6 +1180,16 @@ final class FloatingIndicatorController: NSObject {
             isHovered = false
         }
         preservesCollapsedLeftEdge = state == .idle && isHovered
+        let startsMeeting = meetingStartupPending && state == .preparing && !microphoneStartupPending
+        let recordsMeeting = isMeetingRecording && !hasDictationOverlap && state == .recording
+        let keepsWings = config.indicatorAnchor == .notch && config.notchMeetingStyle == .wings
+        if (recordsMeeting || startsMeeting) && !keepsWings && instructionMode == nil {
+            showMeetingRecorder(config: config, starting: startsMeeting)
+            // A refresh of the recorder keeps the live transcript that was open.
+            if showedMeetingTranscript && recorderModel.isExpanded { showRecorderTranscript() }
+            return
+        }
+        retireMeetingRecorder()
         if !config.showFloatingIndicator && config.indicatorAnchor != .notch && state == .idle {
             close()
             return
@@ -1261,7 +1404,7 @@ final class FloatingIndicatorController: NSObject {
                 (animated ? panel.animator() : panel).alphaValue = style.alpha
                 (animated ? contentView.animator() : contentView).frame = NSRect(origin: .zero, size: targetFrame.size)
             } completionHandler: { completion() }
-            layoutMeetingControls(in: targetFrame.size)
+            layoutDictationButtons(in: targetFrame.size)
             layoutDictationOverlap(in: targetFrame.size)
             layoutComputerUseStopButton(in: targetFrame.size)
         }, restore: { [weak self] in
@@ -1294,6 +1437,7 @@ final class FloatingIndicatorController: NSObject {
     func prepareForNotchPresentation() {
         hoverExitWorkItem?.cancel()
         isHovered = false
+        retireMeetingRecorder()
         hideMeetingTranscript()
         stopWaveformAnimation()
         panel?.orderOut(nil)
@@ -1711,6 +1855,17 @@ final class FloatingIndicatorController: NSObject {
 
     func setHovered(_ hovered: Bool) {
         guard !notchIndicator.isVisible else { return }
+        if showsMeetingRecorder {
+            guard !isDragging else { return }
+            if hovered {
+                hoverExitWorkItem?.cancel()
+                expandRecorder()
+            } else {
+                isMeetingTranscriptManuallyDismissed = false
+                collapseRecorder()
+            }
+            return
+        }
         if state == .recording, isMeetingRecording, !hasDictationOverlap, !isShowingLoading, !isDragging {
             guard hovered else {
                 isMeetingTranscriptManuallyDismissed = false
@@ -1737,7 +1892,7 @@ final class FloatingIndicatorController: NSObject {
     }
 
     func scheduleHoverExit() {
-        if state == .recording, isMeetingRecording, meetingTranscriptPanel.isVisible {
+        if showsMeetingRecorder || (state == .recording && isMeetingRecording && meetingTranscriptPanel.isVisible) {
             scheduleMeetingTranscriptHoverExit()
             return
         }
@@ -1778,6 +1933,7 @@ final class FloatingIndicatorController: NSObject {
     }
 
     func close() {
+        retireMeetingRecorder()
         let pendingQuestion = question
         question = nil
         questionHostingView = nil
@@ -1792,8 +1948,7 @@ final class FloatingIndicatorController: NSObject {
         preservesCollapsedLeftEdge = false
         panel?.close()
         panel = nil
-        meetingDiscardButton = nil
-        meetingStopButton = nil
+        dictationStopButtons = (nil, nil)
         containerView = nil
         contentView = nil
         iconLabel = nil
@@ -1855,25 +2010,256 @@ final class FloatingIndicatorController: NSObject {
             guard let self else { return }
             guard !self.pointerIsInsidePanel(),
                   !self.meetingTranscriptPanel.containsMouseLocation(at: self.pointerLocation()) else { return }
-            self.hideMeetingTranscript()
+            if self.showsMeetingRecorder { self.collapseRecorder() } else { self.hideMeetingTranscript() }
         }
         hoverExitWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.18, execute: workItem)
     }
 
+    // MARK: - MEETING RECORDER
+
+    private func showMeetingRecorder(config: AppConfig, starting: Bool) {
+        notchIndicator.hide()
+        if !showsMeetingRecorder {
+            retirePill()
+            createRecorderPanel()
+        }
+        guard let panel else { return }
+        recorderModel.isPaused = isMeetingRecordingPaused
+        recorderModel.isStarting = starting
+        recorderModel.title = meetingContext?()?.title ?? "Meeting"
+        recorderModel.notice = meetingFeedbackMessage
+        recorderModel.isLoading = isShowingLoading
+        let meetingPower = meetingPowerProvider ?? powerProvider
+        recorderModel.power = { meetingPower?() ?? -160 }
+        if !starting { powerProvider = meetingPower }
+        if !isDragging {
+            let savedPlace = config.indicatorOrigin.map { CGPoint(x: $0.x, y: $0.y) }
+            // A line that was dragged keeps its place while its state changes.
+            let held = config.indicatorAnchor == .custom
+                ? recorderLineFrame.map { CGPoint(x: $0.midX, y: $0.midY) } : nil
+            recorderLineFrame = recorderPlacement(anchor: config.indicatorAnchor, center: held ?? savedPlace)
+            applyRecorderFrame()
+        }
+        panel.alphaValue = 1
+        panel.orderFrontRegardless()
+    }
+
+    private func recorderPlacement(anchor: IndicatorAnchor, center: CGPoint?) -> NSRect? {
+        let screens = NSScreen.screens
+        let screen: NSScreen? = anchor == .custom
+            ? center.flatMap { point in screens.first { $0.visibleFrame.contains(point) } } ?? NSScreen.main
+            : NSScreen.main
+        guard let screen else { return nil }
+        return MeetingRecorderPlacement.lineFrame(anchor: anchor, savedCenter: center,
+                                                  visibleFrame: screen.visibleFrame, screenFrame: screen.frame,
+                                                  topInset: screen.safeAreaInsets.top)
+    }
+
+    private var recorderVisibleFrame: NSRect? {
+        guard let line = recorderLineFrame else { return nil }
+        let screen = NSScreen.screens.first { $0.frame.intersects(line) } ?? NSScreen.main
+        return screen?.visibleFrame
+    }
+
+    private func createRecorderPanel() {
+        let panel = MeetingRecorderPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+                                         backing: .buffered, defer: false)
+        panel.isReleasedWhenClosed = false
+        panel.level = .floating
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = true
+        panel.hidesOnDeactivate = false
+        panel.isMovableByWindowBackground = false
+        panel.becomesKeyOnlyIfNeeded = true
+        panel.appearance = NSAppearance(named: TranscriberTheme.appKitAppearanceName)
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+        panel.leftMouseDownHandler = { [weak self] windowPoint in
+            self?.meetingTranscriptPanel.handleClick(atWindowPoint: windowPoint) ?? false
+        }
+        panel.keyHandler = { [weak self] in self?.recorderModel.handle($0) ?? false }
+        panel.secondaryClickHandler = { [weak self] point, pressed in
+            guard let self, self.recorderPointIsOnRecorder(point) else { return false }
+            if pressed { self.handleSecondaryClick() }
+            return true
+        }
+        panel.optionClickHandler = { [weak self] point in
+            guard let self, !self.isDragging, self.recorderPointIsOnRecorder(point) else { return false }
+            self.handleOptionClick()
+            return true
+        }
+        recorderResignObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didResignKeyNotification, object: panel, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.recorderLostKeyboard() }
+        }
+        let containerView = NSView(frame: .zero)
+        containerView.wantsLayer = true
+        let contentView = HoverIndicatorView(frame: .zero)
+        contentView.owner = self
+        contentView.wantsLayer = true
+        let hosting = MeetingRecorderHostingView(rootView: MeetingRecorderView(model: recorderModel))
+        hosting.sizingOptions = []
+        contentView.addSubview(hosting)
+        containerView.addSubview(contentView)
+        panel.contentView = containerView
+        self.panel = panel
+        self.containerView = containerView
+        self.contentView = contentView
+        recorderHostingView = hosting
+    }
+
+    /// The small capsule of dictation leaves before the recorder takes its place.
+    private func retirePill() {
+        guard panel != nil else { return }
+        hideMeetingTranscript()
+        stopWaveformAnimation()
+        // The controller owns the panel, so its close must not release it as well.
+        panel?.close()
+        panel = nil
+        dictationStopButtons = (nil, nil)
+        containerView = nil
+        contentView = nil
+        iconLabel = nil
+        textLabel = nil
+        meetingOverlapStatusView = nil
+        meetingOverlapTitleView = nil
+        glassView = nil
+        tintLayer = nil
+        micIconView = nil
+        wandIconView = nil
+        quillIconView = nil
+        recordingMarkView = nil
+        loadingSpinner = nil
+        idleShortcutPillView = nil
+        idleIconBackgroundLayer = nil
+        computerUseStopButton = nil
+    }
+
+    private func retireMeetingRecorder() {
+        guard showsMeetingRecorder else { return }
+        hideMeetingTranscript()
+        hoverExitWorkItem?.cancel()
+        if let recorderResignObserver { NotificationCenter.default.removeObserver(recorderResignObserver) }
+        recorderResignObserver = nil
+        // The draft of an open note stays, and the field returns with the recorder.
+        recorderModel.isExpanded = false
+        recorderModel.focus = nil
+        recorderLineFrame = nil
+        panel?.close()
+        panel = nil
+        containerView = nil
+        contentView = nil
+        recorderHostingView = nil
+    }
+
+    /// Sizes the window to the line or the card. Nothing here runs while the time changes.
+    private func applyRecorderFrame() {
+        guard let panel, let containerView, let contentView, let line = recorderLineFrame else { return }
+        let showsTranscript = meetingTranscriptPanel.isVisible
+        hideMeetingTranscript()
+        recorderModel.width = line.width
+        let frame = recorderModel.isExpanded
+            ? MeetingRecorderPlacement.cardFrame(line: line, noteOpen: recorderModel.isNoteOpen,
+                                                 upward: recorderModel.opensUpward)
+            : line
+        panel.setFrame(frame, display: true)
+        containerView.frame = NSRect(origin: .zero, size: frame.size)
+        contentView.frame = containerView.bounds
+        recorderHostingView?.frame = contentView.bounds
+        contentView.layer?.cornerRadius = recorderModel.isExpanded ? TranscriberTheme.fixed.cornerPanel : line.height / 2
+        contentView.updateTrackingAreas()
+        panel.invalidateShadow()
+        if showsTranscript && recorderModel.isExpanded { showRecorderTranscript() }
+    }
+
+    private func expandRecorder() {
+        guard showsMeetingRecorder, let line = recorderLineFrame, let visible = recorderVisibleFrame else { return }
+        if !recorderModel.isExpanded {
+            recorderModel.title = meetingContext?()?.title ?? "Meeting"
+            recorderModel.opensUpward = MeetingRecorderPlacement.opensUpward(line: line, visibleFrame: visible)
+            recorderModel.isExpanded = true
+            applyRecorderFrame()
+        }
+        showRecorderTranscript()
+    }
+
+    private func showRecorderTranscript() {
+        guard !isMeetingTranscriptManuallyDismissed, !recorderModel.isStarting,
+              !meetingTranscriptPanel.isVisible,
+              (lastLoadedConfig ?? configStore.loadForReading()).showMeetingTranscriptOnIndicatorHover else { return }
+        showMeetingTranscript()
+    }
+
+    private func collapseRecorder() {
+        // A field that is typed in keeps its card until Return or Escape.
+        guard showsMeetingRecorder, recorderModel.isExpanded,
+              !(recorderModel.isNoteOpen && !isDragging) else { return }
+        hideMeetingTranscript()
+        recorderModel.isExpanded = false
+        recorderModel.focus = nil
+        applyRecorderFrame()
+    }
+
+    private func recorderNoteChanged(open: Bool) {
+        guard let panel = panel as? MeetingRecorderPanel else { return }
+        panel.acceptsKeyboard = open
+        applyRecorderFrame()
+        if open {
+            panel.makeKey()
+        } else {
+            if panel.isKeyWindow {
+                // Ordering it out hands the keyboard back to the app in front.
+                panel.orderOut(nil)
+                panel.orderFrontRegardless()
+            }
+            scheduleMeetingTranscriptHoverExit()
+        }
+    }
+
+    /// A click elsewhere ends an empty note. A typed one stays until Return or Escape.
+    private func recorderLostKeyboard() {
+        guard recorderModel.isNoteOpen, panel?.isKeyWindow != true,
+              recorderModel.draft.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        recorderModel.closeNote()
+    }
+
+    /// Stores a note that is still in the field, before a question or a stop that may drop it.
+    func commitPendingMeetingNote() {
+        recorderModel.commitNote(leaving: true)
+    }
+
+    func recorderControlContains(_ point: NSPoint, in view: NSView) -> Bool {
+        let model = recorderModel
+        let top = CGPoint(x: point.x, y: view.isFlipped ? point.y : view.bounds.height - point.y)
+        if model.isExpanded, model.isNoteOpen,
+           MeetingRecorderLayout.noteFrame(width: model.width, upward: model.opensUpward).contains(top) {
+            return true
+        }
+        return MeetingRecorderControl.allCases.contains { control in
+            MeetingRecorderLayout.frame(of: control, width: model.width, expanded: model.isExpanded,
+                                        upward: model.opensUpward, noteOpen: model.isNoteOpen)?.contains(top) == true
+        }
+    }
+
+    /// Whether a point in window points stands on the recorder itself, not on the transcript
+    /// that shares its window while it is open.
+    func recorderPointIsOnRecorder(_ windowPoint: NSPoint) -> Bool {
+        guard showsMeetingRecorder, let pill = contentView else { return false }
+        return pill.bounds.contains(pill.convert(windowPoint, from: nil))
+    }
+
     // MARK: - 1. STOP LAYER (TOGGLE DICTATION)
 
-    @objc private func discardMeetingFromPill() {
-        if hasDictationOverlap { onCancelDictation?() } else { onDiscardMeeting?() }
-    }
-    @objc private func stopMeetingFromPill() {
-        if hasDictationOverlap { onStopToggleDictation?() } else { onStopMeeting?() }
-    }
+    @objc private func cancelDictationFromPill() { onCancelDictation?() }
+    @objc private func finishDictationFromPill() { onStopToggleDictation?() }
 
-    private func layoutMeetingControls(in size: NSSize) {
-        guard isMeetingRecording, state == .recording || hasDictationOverlap, let contentView else {
-            meetingDiscardButton?.isHidden = true
-            meetingStopButton?.isHidden = true
+    /// Finish and Cancel of a dictation during a meeting.
+    private func layoutDictationButtons(in size: NSSize) {
+        guard hasDictationOverlap, let contentView else {
+            dictationStopButtons.cancel?.isHidden = true
+            dictationStopButtons.finish?.isHidden = true
             return
         }
         func configure(_ existing: NSButton?, symbol: String, label: String,
@@ -1888,32 +2274,20 @@ final class FloatingIndicatorController: NSObject {
             }
             button.image = TranscriberGlyphImage.image(symbol: symbol, size: IndicatorGlyphSize.button)
             button.isBordered = false
-            // Discard stays quieter than Stop, the main way to end a meeting.
-            // Stop wears the recording red, so the three controls cannot be mixed up.
-            button.contentTintColor = symbol == MeetingDiscardCopy.symbol
-                ? TranscriberTheme.nsHex(TranscriberTheme.textSecondaryHex)
-                : (symbol == "stop.fill" && !hasDictationOverlap
-                    ? TranscriberTheme.nsHex(TranscriberTheme.recordingFillHex) : .white)
+            button.contentTintColor = .white
             button.toolTip = label
             button.setAccessibilityLabel(label)
-            (button.cell as? FloatingIndicatorButtonCell)?.imageHorizontalOffset = hasDictationOverlap
-                ? (symbol == "stop.fill" ? 3 : -3) : 0
-            button.frame = NSRect(x: x, y: 0, width: 22, height: size.height)
+            (button.cell as? FloatingIndicatorButtonCell)?.imageHorizontalOffset = symbol == "stop.fill" ? 3 : -3
+            button.frame = NSRect(x: x, y: 0, width: 28, height: size.height)
             button.isHidden = false
             if button.superview == nil { contentView.addSubview(button) }
             return button
         }
-        meetingDiscardButton = configure(meetingDiscardButton, symbol: hasDictationOverlap ? "xmark" : MeetingDiscardCopy.symbol,
-            label: hasDictationOverlap ? "Cancel dictation" : MeetingDiscardCopy.help,
-            x: hasDictationOverlap ? size.width - 30 : 1, action: #selector(discardMeetingFromPill))
-        meetingStopButton = configure(meetingStopButton, symbol: "stop.fill",
-            label: hasDictationOverlap ? "Finish dictation" : "Stop meeting recording",
-            x: hasDictationOverlap ? size.width - 54 : size.width - 23, action: #selector(stopMeetingFromPill))
-        if overlapMeetingStatus != nil {
-            meetingDiscardButton?.frame = NSRect(x: size.width - 30, y: 0, width: 28, height: size.height)
-            meetingStopButton?.frame = NSRect(x: size.width - 58, y: 0, width: 28, height: size.height)
-            meetingStopButton?.isHidden = state != .recording
-        }
+        dictationStopButtons.cancel = configure(dictationStopButtons.cancel, symbol: "xmark", label: "Cancel dictation",
+            x: size.width - 30, action: #selector(cancelDictationFromPill))
+        dictationStopButtons.finish = configure(dictationStopButtons.finish, symbol: "stop.fill",
+            label: "Finish dictation", x: size.width - 58, action: #selector(finishDictationFromPill))
+        dictationStopButtons.finish?.isHidden = state != .recording
     }
 
     static func dictationOverlapText(state: DictationState, insertionStopReason: BufferedDictationInsertionStopReason?) -> NSAttributedString {
@@ -1928,75 +2302,43 @@ final class FloatingIndicatorController: NSObject {
         NSSize(width: ceil(text.size().width) + 124, height: 28)
     }
 
-    /// The meeting pill while it shows a notice: wide enough to read the whole sentence beside
-    /// the 98 points the insets and the stop and discard buttons take.
-    static func meetingFeedbackSize(for message: String, screenWidth: CGFloat) -> NSSize {
-        let text = (message as NSString).size(withAttributes: [.font: AppFonts.font(size: IndicatorTextSize.metadata, weight: .semibold)]).width
-        return NSSize(width: min(screenWidth, 520, max(220, ceil(text) + 6 + 98)), height: 40)
-    }
-
     private func layoutDictationOverlap(in size: NSSize) {
         if !hasDictationOverlap {
             meetingOverlapStatusView?.isHidden = true
             meetingOverlapTitleView?.isHidden = true
         }
-        guard let status = overlapMeetingStatus, let contentView, let textLabel, let detail = iconLabel else { return }
-        if hasDictationOverlap {
-            let text = Self.dictationOverlapText(state: state, insertionStopReason: insertionStopReason)
-            textLabel.isHidden = true
-            let titleView = meetingOverlapTitleView ?? MeetingOverlapTitleView(frame: .zero)
-            if titleView.superview == nil { contentView.addSubview(titleView) }
-            meetingOverlapTitleView = titleView
-            titleView.attributedText = text
-            titleView.frame = NSRect(x: 8, y: 0, width: size.width - 116, height: size.height)
-            titleView.toolTip = cursorInsertionStopped ? insertionStoppedDetail : status
-            titleView.setAccessibilityElement(true)
-            titleView.setAccessibilityLabel(cursorInsertionStopped ? "\(insertionStoppedDetail) \(status)." : "\(text.string). \(status).")
-            titleView.isHidden = false
-            detail.isHidden = true
-            let statusView = meetingOverlapStatusView ?? MeetingOverlapStatusView(frame: .zero)
-            if statusView.superview == nil { contentView.addSubview(statusView) }
-            meetingOverlapStatusView = statusView
-            statusView.paused = isMeetingRecordingPaused
-            statusView.frame = NSRect(x: size.width - 107, y: (size.height - 14) / 2, width: 14, height: 14)
-            statusView.toolTip = status
-            statusView.setAccessibilityElement(true)
-            statusView.setAccessibilityLabel(status)
-            statusView.isHidden = false
-            wandIconView?.isHidden = true
-            if state == .transcribing {
-                ensureLoadingSpinner(in: contentView)
-                loadingSpinner?.frame = NSRect(x: size.width - 80, y: (size.height - 14) / 2, width: 14, height: 14)
-                loadingSpinner?.isHidden = false
-                loadingSpinner?.startAnimation(nil)
-            } else {
-                loadingSpinner?.stopAnimation(nil)
-                loadingSpinner?.isHidden = true
-            }
-            return
-        }
-        textLabel.stringValue = meetingFeedbackMessage ?? (state == .preparing ? "Preparing" : (state == .recording ? (insertionStopReason?.compactTitle ?? "Dictating") : "Transcribing"))
-        configureTextLabelForTranscript(false)
-        textLabel.alignment = .left
-        textLabel.font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .semibold)
-        textLabel.textColor = cursorInsertionStopped ? NSColor.transcriberHex(TranscriberTheme.warningTextHex) : .white
-        textLabel.toolTip = cursorInsertionStopped ? insertionStoppedDetail : nil
-        textLabel.setAccessibilityLabel(cursorInsertionStopped ? insertionStoppedDetail : textLabel.stringValue)
-        textLabel.frame = NSRect(x: 8, y: size.height - 17, width: size.width - 98, height: 14)
-        textLabel.isHidden = false
-        textLabel.alphaValue = 1
-        detail.alignment = .left
-        detail.stringValue = status
-        detail.font = AppFonts.font(size: IndicatorTextSize.metadata, weight: .regular)
-        detail.textColor = TranscriberTheme.nsHex(TranscriberTheme.textSecondaryHex)
-        detail.frame = NSRect(x: 8, y: 5, width: size.width - 98, height: 14)
-        detail.isHidden = false
+        guard hasDictationOverlap, let status = overlapMeetingStatus,
+              let contentView, let textLabel, let detail = iconLabel else { return }
+        let text = Self.dictationOverlapText(state: state, insertionStopReason: insertionStopReason)
+        textLabel.isHidden = true
+        let titleView = meetingOverlapTitleView ?? MeetingOverlapTitleView(frame: .zero)
+        if titleView.superview == nil { contentView.addSubview(titleView) }
+        meetingOverlapTitleView = titleView
+        titleView.attributedText = text
+        titleView.frame = NSRect(x: 8, y: 0, width: size.width - 116, height: size.height)
+        titleView.toolTip = cursorInsertionStopped ? insertionStoppedDetail : status
+        titleView.setAccessibilityElement(true)
+        titleView.setAccessibilityLabel(cursorInsertionStopped ? "\(insertionStoppedDetail) \(status)." : "\(text.string). \(status).")
+        titleView.isHidden = false
+        detail.isHidden = true
+        let statusView = meetingOverlapStatusView ?? MeetingOverlapStatusView(frame: .zero)
+        if statusView.superview == nil { contentView.addSubview(statusView) }
+        meetingOverlapStatusView = statusView
+        statusView.paused = isMeetingRecordingPaused
+        statusView.frame = NSRect(x: size.width - 107, y: (size.height - 14) / 2, width: 14, height: 14)
+        statusView.toolTip = status
+        statusView.setAccessibilityElement(true)
+        statusView.setAccessibilityLabel(status)
+        statusView.isHidden = false
         wandIconView?.isHidden = true
         if state == .transcribing {
             ensureLoadingSpinner(in: contentView)
-            loadingSpinner?.frame = NSRect(x: size.width - 79, y: (size.height - 16) / 2, width: 16, height: 16)
+            loadingSpinner?.frame = NSRect(x: size.width - 80, y: (size.height - 14) / 2, width: 14, height: 14)
             loadingSpinner?.isHidden = false
             loadingSpinner?.startAnimation(nil)
+        } else {
+            loadingSpinner?.stopAnimation(nil)
+            loadingSpinner?.isHidden = true
         }
     }
 
@@ -2876,9 +3218,8 @@ final class FloatingIndicatorController: NSObject {
             screen = mainVisibleFrame
         }
         let size: NSSize
-        if overlapMeetingStatus != nil {
-            size = hasDictationOverlap ? Self.dictationOverlapSize(for: Self.dictationOverlapText(state: state, insertionStopReason: insertionStopReason))
-                : Self.meetingFeedbackSize(for: meetingFeedbackMessage ?? "", screenWidth: screen.width)
+        if hasDictationOverlap {
+            size = Self.dictationOverlapSize(for: Self.dictationOverlapText(state: state, insertionStopReason: insertionStopReason))
         } else { switch state {
         case .idle:
             if config.indicatorHoverStyle == .shortcutPill {

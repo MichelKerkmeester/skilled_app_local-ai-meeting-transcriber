@@ -99,7 +99,7 @@ struct TranscriberMetrics: Equatable {
     }
 
     // Layout
-    var pageTop: CGFloat { rem(8) }
+    var pageTop: CGFloat { rem(TranscriberStep.space8) }
     /// The one side margin of cards and forms. A meeting page and a list page keep their own.
     var pageInset: CGFloat { rem(TranscriberPageGrid.gutter) }
     var readingWidth: CGFloat { rem(720) }
@@ -127,31 +127,31 @@ struct TranscriberMetrics: Equatable {
     var setupWaveformMinHeight: CGFloat { rem(3) }
     /// Off-scale steps the shared components draw: the 3, 5, 9, 10 and 14 point insets and gaps
     /// of key caps, notices, list rows and the action panel.
-    var spacing2: CGFloat { rem(2) }
-    var spacing3: CGFloat { rem(3) }
-    var spacing4: CGFloat { rem(4) }
-    var spacing5: CGFloat { rem(5) }
-    var spacing6: CGFloat { rem(6) }
-    var spacing8: CGFloat { rem(8) }
-    var spacing9: CGFloat { rem(9) }
-    var spacing10: CGFloat { rem(10) }
-    var spacing12: CGFloat { rem(12) }
-    var spacing14: CGFloat { rem(14) }
-    var spacing16: CGFloat { rem(16) }
-    var spacing20: CGFloat { rem(20) }
-    var spacing24: CGFloat { rem(24) }
-    var spacing32: CGFloat { rem(32) }
+    var spacing2: CGFloat { rem(TranscriberStep.space2) }
+    var spacing3: CGFloat { rem(TranscriberStep.space3) }
+    var spacing4: CGFloat { rem(TranscriberStep.space4) }
+    var spacing5: CGFloat { rem(TranscriberStep.space5) }
+    var spacing6: CGFloat { rem(TranscriberStep.space6) }
+    var spacing8: CGFloat { rem(TranscriberStep.space8) }
+    var spacing9: CGFloat { rem(TranscriberStep.space9) }
+    var spacing10: CGFloat { rem(TranscriberStep.space10) }
+    var spacing12: CGFloat { rem(TranscriberStep.space12) }
+    var spacing14: CGFloat { rem(TranscriberStep.space14) }
+    var spacing16: CGFloat { rem(TranscriberStep.space16) }
+    var spacing20: CGFloat { rem(TranscriberStep.space20) }
+    var spacing24: CGFloat { rem(TranscriberStep.space24) }
+    var spacing32: CGFloat { rem(TranscriberStep.space32) }
     /// The smaller and mid-step corners of the shared components: the mixed mark dash, the
     /// inline key cap and row swatch, the list row focus ring and selection plate, and the
     /// floating action panel.
-    var cornerMicro: CGFloat { rem(1) }
-    var cornerTiny: CGFloat { rem(4) }
-    var cornerSmall: CGFloat { rem(6) }
-    var cornerSelection: CGFloat { rem(8) }
-    var cornerMedium: CGFloat { rem(8) }
-    var cornerPanel: CGFloat { rem(12) }
-    var cornerLarge: CGFloat { rem(16) }
-    var cornerXL: CGFloat { rem(20) }
+    var cornerMicro: CGFloat { rem(TranscriberStep.corner1) }
+    var cornerTiny: CGFloat { rem(TranscriberStep.corner4) }
+    var cornerSmall: CGFloat { rem(TranscriberStep.corner6) }
+    var cornerSelection: CGFloat { rem(TranscriberStep.corner8) }
+    var cornerMedium: CGFloat { rem(TranscriberStep.corner8) }
+    var cornerPanel: CGFloat { rem(TranscriberStep.corner12) }
+    var cornerLarge: CGFloat { rem(TranscriberStep.corner16) }
+    var cornerXL: CGFloat { rem(TranscriberStep.corner20) }
 
     // Control and glyph lengths, so a field, a switch, a pane header and an icon square name
     // their height and size instead of repeating the number.
@@ -159,20 +159,20 @@ struct TranscriberMetrics: Equatable {
     var compactControlHeight: CGFloat { rem(TranscriberControlSize.compact.height) }
     var largeControlHeight: CGFloat { rem(TranscriberControlSize.large.height) }
     /// A one point rule. Hairlines stay one point at every zoom.
-    var hairline: CGFloat { 1 }
+    var hairline: CGFloat { TranscriberStep.strokeHairline }
     /// The shared keyboard focus ring: a two point `accentText` stroke outside a two point
     /// gap, so the ring clears pale primary fills and selected plates on every surface.
-    var focusRingWidth: CGFloat { rem(2) }
-    var focusRingGap: CGFloat { rem(2) }
+    var focusRingWidth: CGFloat { rem(TranscriberStep.strokeStrong) }
+    var focusRingGap: CGFloat { rem(TranscriberStep.space2) }
     /// Phosphor glyph frames are 1.2 times the SF point size they replace, so these five
     /// roles carry the optical size directly: 10 inside a chip or a metadata mark, 14 for menus
     /// and rows, 16 for the sidebar and fields, 20 for headers and sheet titles and 32 for empty
     /// states.
-    var glyphMicro: CGFloat { rem(10) }
-    var glyphSmall: CGFloat { rem(14) }
-    var glyphMedium: CGFloat { rem(16) }
-    var glyphLarge: CGFloat { rem(20) }
-    var glyphDisplay: CGFloat { rem(32) }
+    var glyphMicro: CGFloat { rem(TranscriberStep.glyph10) }
+    var glyphSmall: CGFloat { rem(TranscriberStep.glyph14) }
+    var glyphMedium: CGFloat { rem(TranscriberStep.glyph16) }
+    var glyphLarge: CGFloat { rem(TranscriberStep.glyph20) }
+    var glyphDisplay: CGFloat { rem(TranscriberStep.glyph32) }
     /// Phosphor stroke weights: Bold for line glyphs, Fill for state glyphs and Regular for
     /// display sizes of 24 points and up.
     var glyphWeightLine: TranscriberPhosphorWeight { .bold }
@@ -360,14 +360,17 @@ enum TranscriberTheme {
     static let listBorderHex = TranscriberPalette.slateHex
     /// With Increase Contrast it draws as `borderStrong`.
     static var listBorder: Color { increasesContrast ? borderStrong : Color(hex: listBorderHex) }
-    /// Raycast's Iron: the fill of a person's initials and of a meeting's icon square in a list.
-    static let listIronHex = TranscriberPalette.ironHex
-    static let listIron = Color(hex: listIronHex)
-    /// Raycast's Ash for labels in a detail pane and a keyboard list's chrome: row times,
-    /// durations, app names and section headers. It is lighter than the tertiary text, so it
-    /// keeps 4.5:1 on a selected row too.
-    static let listAshHex = TranscriberPalette.ashHex
-    static let listAsh = Color(hex: listAshHex)
+    /// The fill of a person's initials and of a meeting's icon square in a list.
+    @available(*, deprecated, renamed: "surfaceMarkHex")
+    static let listIronHex = surfaceMarkHex
+    @available(*, deprecated, renamed: "surfaceMark")
+    static let listIron: Color = surfaceMark
+    /// Labels in a detail pane and a keyboard list chrome: row times, durations, app names
+    /// and section headers.
+    @available(*, deprecated, renamed: "textLabelHex")
+    static let listAshHex = textLabelHex
+    @available(*, deprecated, renamed: "textLabel")
+    static let listAsh: Color = textLabel
 
     // MARK: - 3. TEXT HIERARCHY
 
@@ -449,7 +452,7 @@ enum TranscriberTheme {
     /// feature tour keep a stronger one of their own, because they hold the whole window.
     static let scrimOpacity: Double = 0.30
     static var scrim: Color { shadow.opacity(scrimOpacity) }
-    /// The white line along the top edge of a raised surface or a selected row.
+    /// The white line along the top edge of a raised surface.
     static let topHighlightOpacity: Double = 0.07
     static var topHighlight: Color { textPrimary.opacity(topHighlightOpacity) }
 
@@ -472,6 +475,10 @@ enum TranscriberTheme {
     /// Raycast's Info Blue: on-screen agent activity, the computer-use cursor and status.
     static let infoHex = TranscriberPalette.infoBlueHex
     static let info             = Color(hex: infoHex)
+    /// Warm Sand: a meeting that is still to come, on its time, edge, wash and calendar ring. It stays
+    /// apart from the amber of work in progress and from the green of a finished state.
+    static let upcomingHex = TranscriberPalette.sandHex
+    static let upcoming         = Color(hex: upcomingHex)
     /// The Claude brand coral of the Claude Code sign-in mark.
     static let claudeBrandHex = TranscriberPalette.claudeBrandHex
     static let claudeBrand = Color(hex: claudeBrandHex)
@@ -699,6 +706,10 @@ enum TranscriberTheme {
     static var largeControlHeight: CGFloat { metrics.largeControlHeight }
     /// A one point rule. Hairlines do not follow the zoom.
     static var hairline: CGFloat { metrics.hairline }
+    /// A stroke half a step above the hairline, for a rule that must read over a fill.
+    static var strokeMedium: CGFloat { metrics.strokeMedium }
+    /// A two point stroke, for a rule that must stand apart from every fill.
+    static var strokeStrong: CGFloat { metrics.strokeStrong }
     /// The shared focus ring width and gap: a two point `accentText` stroke outside a two
     /// point gap on every focusable control and selected plate.
     static var focusRingWidth: CGFloat { metrics.focusRingWidth }
@@ -736,12 +747,12 @@ enum TranscriberTheme {
 
     /// One set of opacities for fills, strokes and dimmed content, so two tints that mean the
     /// same thing carry the same strength. The accent tints keep their own roles above.
-    static let opacityFaint: Double = 0.05
-    static let opacitySubtle: Double = 0.10
-    static let opacityLight: Double = 0.20
-    static let opacityMedium: Double = 0.40
-    static let opacityStrong: Double = 0.60
-    static let opacityHeavy: Double = 0.80
+    static let opacityFaint: Double = TranscriberStep.opacityFaint
+    static let opacitySubtle: Double = TranscriberStep.opacitySubtle
+    static let opacityLight: Double = TranscriberStep.opacityLight
+    static let opacityMedium: Double = TranscriberStep.opacityMedium
+    static let opacityStrong: Double = TranscriberStep.opacityStrong
+    static let opacityHeavy: Double = TranscriberStep.opacityHeavy
 
     // MARK: - 8. CORNER RADII
 
@@ -923,13 +934,20 @@ enum TranscriberChartMetrics {
     // Bars.
     static var barCornerRadius: CGFloat { rem(4) }
     static let barSlotInset = 0.16
+    /// The white laid over a series colour for the peak bar and for today in a streak, so the one
+    /// that matters reads lighter without a second hue.
+    static let peakWash = 0.6
+    /// A streak's earlier days draw the series colour this faint, under the current run.
+    static let pastStreakOpacity = 0.33
     static var zeroBarHeight: CGFloat { rem(2) }
     static let dimmedOpacity = 0.3
     static var plotHeight: CGFloat { rem(156) }
     static var plotHeightNarrow: CGFloat { rem(132) }
+    /// The drawn plot between its axis lines, for a chart that stands over two lines of text.
+    static var plotHeightStory: CGFloat { rem(80) }
     static var plotLeadingMargin: CGFloat { rem(36) }
     static var plotTrailingMargin: CGFloat { rem(12) }
-    static var plotTopMargin: CGFloat { rem(24) }
+    static var plotTopMargin: CGFloat { rem(12) }
     static var axisLabelGap: CGFloat { rem(10) }
     /// The point size of the axis labels' `metadata` role, unscaled: a font applies the zoom itself.
     static var axisLabelSize: CGFloat { 11 }
@@ -943,6 +961,8 @@ enum TranscriberChartMetrics {
     static var cellHeightNarrow: CGFloat { rem(20) }
     static var cellGap: CGFloat { rem(4) }
     static var cellCornerRadius: CGFloat { rem(4) }
+    /// A cell grows from this share of its full size, so the sweep reads as growth beside its neighbours.
+    static let cellEntranceScale = 0.6
     static var heatmapWidth: CGFloat { rem(298) }
     static var heatmapWidthNarrow: CGFloat { rem(266) }
     static var heatmapCardWidth: CGFloat { rem(340) }

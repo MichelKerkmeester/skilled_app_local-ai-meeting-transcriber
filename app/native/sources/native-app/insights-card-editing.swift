@@ -214,7 +214,7 @@ enum InsightsCardEditingMetrics {
 /// rebuilding it inside a new row. The packing rule is the same pure rule the layout tests read.
 struct InsightsCardFlowLayout: Layout {
     let cards: [InsightsCard]
-    let narrow: Bool
+    let columns: Int
     let gap: CGFloat
 
     struct Cache {
@@ -223,7 +223,7 @@ struct InsightsCardFlowLayout: Layout {
 
     func makeCache(subviews: Subviews) -> Cache {
         let positions = Dictionary(uniqueKeysWithValues: cards.enumerated().map { ($0.element, $0.offset) })
-        let rows = InsightsCardLayout.packing(cards, narrow: narrow).map { row in
+        let rows = InsightsCardLayout.packing(cards, columns: columns).map { row in
             row.map { positions[$0]! }
         }
         return Cache(rows: rows)
@@ -262,18 +262,14 @@ struct InsightsCardFlowLayout: Layout {
         }
     }
 
+    /// A full row divides its width by span. A row that cannot be filled shares its width
+    /// among the cards it holds, so a lone card takes the whole row.
     private func rowWidths(row: [Int], width: CGFloat, subviews: Subviews) -> [CGFloat] {
+        let spans = row.map { cards[$0].span(columns: columns) }
+        let total = CGFloat(spans.reduce(0, +))
+        guard total > 0 else { return row.map { _ in max(0, width) } }
         let available = max(0, width - gap * CGFloat(max(0, row.count - 1)))
-        if row.count == 1 { return [max(0, width)] }
-        // The streak grid keeps its own width beside Daily activity, on either side of it.
-        if Set(row.map { cards[$0] }) == [.dailyActivity, .streak] {
-            let streakFirst = cards[row[0]] == .streak
-            let ideal = subviews[row[streakFirst ? 0 : 1]].sizeThatFits(.unspecified).width
-            let streak = min(max(0, ideal), available)
-            return streakFirst ? [streak, available - streak] : [available - streak, streak]
-        }
-        let width = available / 2
-        return [width, width]
+        return spans.map { available * CGFloat($0) / total }
     }
 
     private func rowHeight(row: [Int], width: CGFloat, subviews: Subviews) -> CGFloat {
@@ -302,7 +298,6 @@ struct InsightsCardEditingActions {
 struct InsightsEditableCard<Content: View>: View {
     let card: InsightsCard
     let inputs: InsightsCardsInputs
-    let lone: Bool
     let restingHover: Bool
     let focusedCard: FocusState<InsightsCard?>.Binding
     let actions: InsightsCardEditingActions
@@ -317,12 +312,10 @@ struct InsightsEditableCard<Content: View>: View {
     private var gripDragging: Bool { dragging && dragSession.cursorSource == .grip }
     private var headingDragging: Bool { dragging && dragSession.cursorSource == .heading }
     private var showsControls: Bool { hovering || restingHover || focused || hideFocused || dragging }
-    private var fillsRow: Bool { card != .streak || inputs.narrow || lone }
-
     var body: some View {
         content()
             .id(card)
-            .frame(maxWidth: fillsRow ? .infinity : nil)
+            .frame(maxWidth: .infinity)
             .accessibilityElement(children: .contain)
             .accessibilityLabel("\(card.title) card")
             .accessibilityIdentifier(InsightsCardEditing.itemID(card))
@@ -379,9 +372,11 @@ struct InsightsEditableCard<Content: View>: View {
                     .frame(width: InsightsCardEditingMetrics.gripWidth,
                            height: InsightsCardEditingMetrics.controlHeight)
                     .contentShape(Rectangle())
+                    // A quiet grip at rest, clear under the pointer or the keyboard.
+                    .opacity(showsControls ? 1 : TranscriberTheme.opacityLight)
             }
             .buttonStyle(TranscriberRevealedButtonStyle(base: .transcriber(.quiet, compresses: false),
-                                                        isVisible: showsControls))
+                                                        isVisible: true))
             .insightsCardDrag(actions, dragSession: dragSession, source: .grip)
             .dragHandCursor(identifier: "insights-card-grip-\(card.rawValue)",
                             isDragging: gripDragging, isVisible: showsControls)

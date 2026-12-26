@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/023-settings-grouped-cards",
+  "description": "Phase 23: settings-grouped-cards",
+  "keywords": [
+    "phase",
+    "settings-grouped-cards"
+  ],
+  "lastUpdated": "2026-12-26T06:52:10.938Z",
+  "specId": "023",
+  "folderSlug": "settings-grouped-cards",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

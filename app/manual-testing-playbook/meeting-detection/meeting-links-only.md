@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check the event in Calendar. The location field must be empty and the change saved.
 2. Check that a minute has passed. Skilled Transcriber rereads the calendar on a timer and when the calendar changes.
-3. Check that **Upcoming meetings** on the **Calendars** section still covers the event start. **Today only** reaches midnight.
+3. Check that **Upcoming meetings** in the **Calendar** section still covers the event start. **Today only** reaches midnight.
 
 ---
 

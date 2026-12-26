@@ -275,7 +275,7 @@ struct OnboardingRedesignTests {
         #expect(OnboardingSetupState.shortcutCapLabel(for: HotkeyConfig(keyCode: 58, label: "Left Option")) == "⌥ Left Option")
         let chord = HotkeyConfig.combination(modifiers: [.control, .option], keyCode: 49)
         #expect(OnboardingSetupState.shortcutCapLabel(for: chord) == "⌃⌥Space")
-        #expect(OnboardingSetupState.practiceSubtitle(for: .default) == "Hold Right Option and say a sentence. Release the key to finish.")
+        #expect(OnboardingSetupState.practiceSubtitle(for: .default) == "Hold right Option and say a sentence. Release the key to finish.")
     }
 
     @Test("A held left modifier keeps its side and cap when a second key is pressed")
@@ -819,14 +819,27 @@ struct OnboardingRedesignTests {
         }
     }
 
-    @Test("Try it during a download shows the shared track, bytes, percentage and time, unlike the ready card")
+    @Test("The voice test during a download shows the track, bytes, percentage and time, unlike the ready card")
     @MainActor
     func tryDownloadDiffersFromReady() throws {
-        let ready = try drawnOnboarding(step: OnboardingFlow.dictationTestStep, fixture: OnboardingRenderFixture())
+        var readyFixture = OnboardingRenderFixture()
+        readyFixture.voiceTestPresentation = VoiceTestPresentation(
+            phase: .listening,
+            sentence: "Avery sends the notes to Jordan on Friday.",
+            committedText: "Avery sends the notes to Jordan on ",
+            tailText: "Fri", elapsedSeconds: 4, isRecording: true, loudEnough: true,
+            heardSomething: true,
+            waveformLevels: OnboardingSetupState.fixtureWaveformLevels(),
+            deviceName: "MacBook microphone")
+        let ready = try drawnOnboarding(step: OnboardingFlow.dictationTestStep, fixture: readyFixture)
         var downloading = OnboardingRenderFixture()
-        downloading.practicePhase = .unavailable("Downloading Parakeet Unified...")
         downloading.modelReady = false
         downloading.modelDownloadSnapshot = downloadSnapshot()
+        downloading.voiceTestPresentation = VoiceTestPresentation(
+            phase: .unavailable,
+            sentence: "Avery sends the notes to Jordan on Friday.",
+            unavailableMessage: "Downloading Parakeet Unified...",
+            deviceName: "MacBook microphone")
         let download = try drawnOnboarding(step: OnboardingFlow.dictationTestStep, fixture: downloading)
         #expect(ready != download)
         #expect(download.contains { $0.contains("350 of 565 MB") })
@@ -840,7 +853,7 @@ struct OnboardingRedesignTests {
     func practiceCardKeepsItsHeight() throws {
         // The line under the card stands lower when the card grows.
         func lineUnderTheCard(_ fixture: OnboardingRenderFixture) throws -> CGRect {
-            let elements = try drawnOnboardingElements(step: OnboardingFlow.dictationTestStep, fixture: fixture)
+            let elements = try drawnOnboardingElements(step: OnboardingFlow.Step.hotkey.rawValue, fixture: fixture)
             return try #require(elements.first { element in element.text.contains { $0.contains("be saved") } }).frame
         }
         var downloading = OnboardingRenderFixture()

@@ -1,6 +1,6 @@
 ---
-title: "Save the meeting recording"
-description: "The Save meeting recordings setting decides whether the audio of a meeting is dropped, kept without a question or kept after an answer."
+title: "Keep meeting audio"
+description: "The Keep meeting audio setting decides whether the audio of a meeting is dropped, kept without a question or kept after an answer."
 trigger_phrases:
   - "save the meeting recording"
   - "save meeting recordings setting"
@@ -9,13 +9,13 @@ trigger_phrases:
 version: 1.0.0.0
 ---
 
-# Save the meeting recording
+# Keep meeting audio
 
 ## 1. OVERVIEW
 
-The Save meeting recordings setting decides whether the audio of a meeting is dropped, kept without a question or kept after an answer.
+The Keep meeting audio setting decides whether the audio of a meeting is dropped, kept without a question or kept after an answer.
 
-The user meets it in Settings as the "Save meeting recording" menu and at the end of a meeting as the alert "Keep meeting audio?".
+The user meets it in Settings as the "Keep meeting audio" menu and at the end of a meeting as the alert "Keep meeting audio?".
 
 ---
 
@@ -49,10 +49,10 @@ A step that fails, for example because the disk is full, leaves the file and its
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 2193: meetingRecordingSavePolicy stores the choice and defaults to never |
-| `native/sources/native-app/settings-definitions.swift` | Handler | line 149: settingsDefinitions declares the "Save meeting recordings" menu |
-| `native/sources/native-app/controller.swift` | Handler | line 12654: shouldRetainMeetingRecording maps the policy and the file state to a keep or discard answer |
-| `native/sources/native-app/meeting-session.swift` | Handler | line 1948: setupRetainedRecordingWriterIfNeeded opens the temporary track, with never as well when a final pass can still need it |
+| `native/sources/native-app/models.swift` | Shared | line 2308: meetingRecordingSavePolicy stores the choice and defaults to never |
+| `native/sources/native-app/settings-definitions.swift` | Handler | line 149: settingsDefinitions declares the `recording_policy` menu behind the "Keep meeting audio" row |
+| `native/sources/native-app/controller.swift` | Handler | line 13050: shouldRetainMeetingRecording maps the policy and the file state to a keep or discard answer |
+| `native/sources/native-app/meeting-session.swift` | Handler | line 1966: setupRetainedRecordingWriterIfNeeded opens the temporary track, with never as well when a final pass can still need it |
 | `native/sources/native-app/meeting-recording-writer.swift` | Shared | line 291: persistTemporaryRecordingAsync validates the temporary audio and writes the recording file |
 
 ### Validation And Tests

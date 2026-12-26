@@ -866,7 +866,7 @@ struct InsightsTests {
     }
 
     @MainActor
-    @Test("a failed first read offers Try again and keeps Refresh in the overview row")
+    @Test("a failed first read offers Try again and keeps the page bar with Refresh in Actions")
     func errorStateKeepsRefresh() async throws {
         struct Failure: Error {}
         let view = InsightsView(initialSection: .words, loadSnapshot: { _ in throw Failure() },
@@ -876,7 +876,13 @@ struct InsightsTests {
         await probe.settle()
         #expect(probe.node(containing: "Couldn't load your activity") != nil)
         #expect(probe.node(containing: "Try again") != nil)
-        #expect(probe.node(label: "Refresh local insights") != nil)
+        #expect(probe.node(containing: "Overview") != nil)
+        let actions = try #require(probe.nodes.first {
+            ($0.label ?? "").hasPrefix("Actions") && $0.role == NSAccessibility.Role.button.rawValue
+        })
+        #expect(actions.press())
+        await probe.settle()
+        #expect(probe.node(containing: "Refresh insights") != nil)
     }
 
     @Test("a date from another year names its year")
@@ -888,7 +894,7 @@ struct InsightsTests {
         #expect(TranscriberDateFormatting.date(december, seenFrom: january, calendar: calendar) == "10 Dec 2025")
         #expect(TranscriberDateFormatting.date(january, seenFrom: january, calendar: calendar) == "10 Jan")
         #expect(InsightsPageLogic.dateRangeLabel(range: .ninetyDays, now: january, activity: [], calendar: calendar)
-            .hasPrefix("13 Oct 2025 – "))
+            .hasPrefix("13.10.2025 – "))
     }
 
     @MainActor
@@ -1128,12 +1134,12 @@ struct InsightsTests {
 
         let daily = footer(try day(2026, 12, 9), .daily)
         #expect(daily.label == "Busiest day")
-        #expect(daily.value == "9 Dec · 7 words")
+        #expect(daily.value == "09.12.2026 · 7 words")
         let weekly = footer(try day(2026, 2, 9), .weekly)
         #expect(weekly.label == "Busiest week")
-        #expect(weekly.value == "9 Feb – 15 Feb · 7 words")
+        #expect(weekly.value == "09.02.2026 – 15.02.2026 · 7 words")
         // A week across the new year names the year that is not this one.
-        #expect(footer(try day(2025, 12, 29), .weekly).value == "29 Dec 2025 – 4 Jan · 7 words")
+        #expect(footer(try day(2025, 12, 29), .weekly).value == "29.12.2025 – 04.01.2026 · 7 words")
         let monthly = footer(try day(2026, 2, 1), .monthly)
         #expect(monthly.label == "Busiest month")
         #expect(monthly.value == "Feb · 7 words")
@@ -1181,7 +1187,7 @@ struct InsightsTests {
     }
 
     @MainActor
-    @Test("Copy image puts the period's picture on the pasteboard, from the button and the action panel")
+    @Test("Copy image puts the period's picture on the pasteboard, from the action panel")
     func copyImage() async throws {
         let snapshot = Self.pageSnapshot()
         let sections = InsightsPageLogic.actionSections(
@@ -1196,7 +1202,13 @@ struct InsightsTests {
         defer { pasteboard.releaseGlobally() }
         let probe = await Self.drawnPage(snapshot, pasteboard: pasteboard)
         defer { probe.close() }
-        let button = try #require(probe.node(label: "Copy image"))
+        // Copy image stands in Actions now, beside Save image on the page bar.
+        let actions = try #require(probe.nodes.first {
+            ($0.label ?? "").hasPrefix("Actions") && $0.role == NSAccessibility.Role.button.rawValue
+        })
+        #expect(actions.press())
+        await probe.settle()
+        let button = try #require(probe.node(containing: "Copy image"))
         #expect(button.press())
         await probe.settle()
         #expect(pasteboard.canReadObject(forClasses: [NSImage.self], options: nil))
@@ -1214,15 +1226,18 @@ struct InsightsTests {
         answers.yield(InsightsFigures(snapshot: snapshot, isUpdating: true))
         await probe.settle()
         #expect(probe.node(containing: "Dictations by app") != nil)
-        // The page name and glyph stay while the newer figures are on their way.
-        #expect(probe.nodes.contains { ($0.label ?? "").hasPrefix("Insights") })
+        // The header bar's own title stays while the newer figures are on their way.
+        #expect(probe.strings.contains { $0.contains("All stats stay on this Mac") })
         #expect(probe.strings.contains { $0.contains("Updating figures") })
-        #expect(probe.node(label: "Refreshing local insights") != nil)
         answers.yield(InsightsFigures(snapshot: snapshot, isUpdating: false))
+        await probe.settle()
+        // With the figures current and the read still open, the header bar says it is refreshing.
+        #expect(probe.node(containing: "Refreshing local insights") != nil)
+        #expect(probe.strings.contains { $0.contains("Refreshing local insights") })
         answers.finish()
         await probe.settle()
         #expect(!probe.strings.contains { $0.contains("Updating figures") })
-        #expect(probe.node(label: "Refresh local insights") != nil)
+        #expect(!probe.strings.contains { $0.contains("Refreshing local insights") })
     }
 
     @Test("Insights keeps the shared gutter and its column at every width and zoom")

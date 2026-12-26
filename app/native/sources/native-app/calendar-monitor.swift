@@ -81,6 +81,9 @@ struct CalendarReader: Sendable {
                                    _ now: Date) -> [UnifiedCalendarEvent]
     /// Where the events are now that an answer left out. One that is gone is left out here as well.
     var currentEvents: @Sendable (_ missing: [UnifiedCalendarEvent], _ now: Date) -> [UnifiedCalendarEvent] = { _, _ in [] }
+    /// The events of one shown range, in either direction of the present day. The Calendar page
+    /// reads its own range here and never writes the upcoming lists the reminders act on.
+    var eventsInRange: @Sendable (_ range: DateInterval, _ disabledCalendarIDs: Set<String>) -> [UnifiedCalendarEvent] = { _, _ in [] }
     /// What macOS lets the app read. Reading it never prompts.
     var accessStatus: @Sendable () -> EKAuthorizationStatus = { .notDetermined }
     var requestAccess: @Sendable () async throws -> Bool = { false }
@@ -92,6 +95,9 @@ struct CalendarReader: Sendable {
                                            disabledCalendarIDs: disabledCalendarIDs, now: now)
         },
         currentEvents: { missing, now in CalendarMonitor.currentEvents(missing, now: now) },
+        eventsInRange: { range, disabledCalendarIDs in
+            CalendarMonitor.events(in: range, disabledCalendarIDs: disabledCalendarIDs)
+        },
         accessStatus: { EKEventStore.authorizationStatus(for: .event) },
         requestAccess: { try await EKEventStore().requestFullAccessToEvents() }
     )
@@ -276,6 +282,22 @@ final class CalendarMonitor {
         return UnifiedCalendarEvent
             .filter(events.compactMap(Self.unified), disabledCalendarIDs: disabledCalendarIDs)
             .filter { $0.endDate > now && $0.startDate < future }
+            .sorted { $0.startDate < $1.startDate }
+    }
+
+    /// The timed events that overlap one range, with the disabled calendars left out and all-day
+    /// events dropped by the shared mapping. It reads a fresh store, as the upcoming read does, so
+    /// a moved event is read at its new time.
+    static func events(
+        in range: DateInterval,
+        disabledCalendarIDs: Set<String> = []
+    ) -> [UnifiedCalendarEvent] {
+        let freshStore = EKEventStore()
+        let predicate = freshStore.predicateForEvents(withStart: range.start, end: range.end, calendars: nil)
+        let events = freshStore.events(matching: predicate)
+        return UnifiedCalendarEvent
+            .filter(events.compactMap(Self.unified), disabledCalendarIDs: disabledCalendarIDs)
+            .filter { $0.endDate > range.start && $0.startDate < range.end }
             .sorted { $0.startDate < $1.startDate }
     }
 

@@ -20,8 +20,8 @@ Needs: permission
 
 Preconditions:
 - Skilled Transcriber is installed and open. No meeting recording is running.
-- In **Settings** under **Meetings**, **Auto-detected meetings** is switched on and **Auto-record calendar meetings** is switched off.
-- In **Settings** under **General**, the **Permissions** section shows **Granted** next to **Accessibility**, so Skilled Transcriber can read the page address of another app.
+- In **Settings**, **Auto-detected meetings** is switched on under **Notifications** and **Auto-record calendar meetings** is switched off under **Meetings**.
+- In **Settings** under **Privacy**, the **Permissions** section shows **Granted** next to **Accessibility**, so Skilled Transcriber can read the page address of another app.
 - No platform is listed for automatic recording of detected meetings. No screen in the app edits that list, so record `SKIP` when a platform is listed.
 - No card is on screen when you start.
 - No calendar event starts within the next five minutes.
@@ -34,7 +34,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click the Skilled Transcriber icon in the menu bar and choose **Settings…**.
-2. Click the **Meetings** tab in the Settings page's section navigation.
+2. Click the **Notifications** tab in the Settings page's section navigation.
 3. Click the **Auto-detected meetings** switch off.
 4. In Safari, open `https://meet.google.com/abc-defg-hij`.
 5. Watch the top right corner of the screen for 30 seconds.
@@ -45,7 +45,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: **Meeting notifications** holds the **Auto-detected meetings** row with the text "Detects calls from browser, camera, microphone, or app audio activity." and the **Muted apps** disclosure below it, which opens over a grid of app buttons and adds the number of muted apps to its title when there are any.
+- Step 2: **When a meeting starts** in **Notifications** holds the **Auto-detected meetings** row with the text "Detects calls from browser, camera, microphone, or app audio activity." and the **Muted apps** disclosure below it, which opens over a grid of app buttons and adds the number of muted apps to its title when there are any.
 - Step 3: the **Muted apps** disclosure disappears.
 - Step 5: no card appears in the top right corner while the switch is off.
 - Step 7: the **Muted apps** disclosure comes back.

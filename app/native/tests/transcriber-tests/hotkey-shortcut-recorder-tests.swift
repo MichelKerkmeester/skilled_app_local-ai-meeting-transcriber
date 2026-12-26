@@ -281,6 +281,24 @@ struct HotkeyShortcutRecorderTests {
         recorder.cancel()
     }
 
+    @Test("a shortcut save stands until its handed-in step lands, and no second save starts before it")
+    func commitWaitsOnSignal() async throws {
+        let store = ShortcutCommitStore()
+        let first = try #require(store.begin(target: .dictation, config: ShortcutAssignment.dictation.defaultHotkey))
+        #expect(store.pending == first)
+        let signal = CommitSignal()
+        let save = Task { await store.run(first) { await signal.park() } }
+        await signal.waitUntilEntered()
+        #expect(store.pending == first, "the save stands while its step waits")
+        #expect(store.begin(target: .dictation, config: ShortcutAssignment.dictation.defaultHotkey) == nil,
+                "a second save never starts before the first lands")
+        signal.release()
+        await save.value
+        #expect(store.pending == nil, "the landed save frees its slot")
+        #expect(store.begin(target: .dictation, config: ShortcutAssignment.dictation.defaultHotkey) != nil,
+                "the next save starts once the first landed")
+    }
+
     @Test("a click in a text field ends the recording and still reaches the field, and a click elsewhere does neither")
     func clickInFieldEndsRecording() throws {
         var handler: ((NSEvent) -> NSEvent?)?
@@ -316,5 +334,33 @@ struct HotkeyShortcutRecorderTests {
     private func event(_ type: NSEvent.EventType, key: UInt16, flags: NSEvent.ModifierFlags = []) throws -> NSEvent {
         try #require(NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags, timestamp: 0,
             windowNumber: 0, context: nil, characters: "", charactersIgnoringModifiers: "", isARepeat: false, keyCode: key))
+    }
+}
+
+/// Hands one step to a test and holds it until the test lets it go. The wait
+/// ends on the signal alone, never on a time.
+@MainActor
+private final class CommitSignal {
+    private var parked: [CheckedContinuation<Void, Never>] = []
+    private var enteredWaiters: [CheckedContinuation<Void, Never>] = []
+    private(set) var entered = false
+
+    func park() async {
+        await withCheckedContinuation { continuation in
+            parked.append(continuation)
+            entered = true
+            enteredWaiters.forEach { $0.resume() }
+            enteredWaiters = []
+        }
+    }
+
+    func waitUntilEntered() async {
+        if entered { return }
+        await withCheckedContinuation { enteredWaiters.append($0) }
+    }
+
+    func release() {
+        parked.forEach { $0.resume() }
+        parked = []
     }
 }

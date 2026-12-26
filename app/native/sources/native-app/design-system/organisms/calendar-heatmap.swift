@@ -26,6 +26,19 @@ struct TranscriberCalendarHeatmapPage: Identifiable, Equatable {
     let days: [TranscriberCalendarHeatmapDay]
 }
 
+/// What the colour of a day says.
+enum TranscriberCalendarHeatmapColoring: Equatable {
+    /// The words of the day, on the five step scale.
+    case words
+    /// Whether the day is in the current run of days, in an earlier run or empty.
+    case streak
+}
+
+/// Where a day stands in a streak calendar.
+enum TranscriberCalendarStreakState: Equatable {
+    case empty, past, current, today
+}
+
 // MARK: - 3. HEATMAP LOGIC
 /// The pure calendar rules: Monday-first columns, week rows padded with empty cells, the
 /// five-step sequential level, month paging for long ranges, focus text and streak counts.
@@ -140,6 +153,44 @@ enum TranscriberCalendarHeatmapLogic {
         value == 1 ? "1 \(singularUnitName)" : "\(value.formatted()) \(unitName)"
     }
 
+    /// The days of the run that ends today. Empty while today has no activity, as the current streak is.
+    static func currentRun(days: [TranscriberCalendarHeatmapDay], now: Date, calendar: Calendar = .current) -> Set<Date> {
+        let active = Set(days.filter { $0.value > 0 }.map { calendar.startOfDay(for: $0.date) })
+        var run: Set<Date> = []
+        var cursor = calendar.startOfDay(for: now)
+        while active.contains(cursor) {
+            run.insert(cursor)
+            guard let before = calendar.date(byAdding: .day, value: -1, to: cursor) else { break }
+            cursor = before
+        }
+        return run
+    }
+
+    static func streakState(for day: TranscriberCalendarHeatmapDay, run: Set<Date>, now: Date,
+                            calendar: Calendar = .current) -> TranscriberCalendarStreakState {
+        guard day.value > 0 else { return .empty }
+        guard run.contains(calendar.startOfDay(for: day.date)) else { return .past }
+        return calendar.isDate(day.date, inSameDayAs: now) ? .today : .current
+    }
+
+    /// The date of each empty slot after today in the drawn weeks, keyed by week and column, so the
+    /// calendar can draw the days still to come.
+    static func upcoming(weeks: [[TranscriberCalendarHeatmapDay?]], month: Date?, now: Date,
+                         calendar: Calendar = .current) -> [Int: Date] {
+        var slots: [Int: Date] = [:]
+        let today = calendar.startOfDay(for: now)
+        for (row, week) in weeks.enumerated() {
+            guard let column = week.firstIndex(where: { $0 != nil }), let known = week[column]?.date else { continue }
+            for slot in week.indices where week[slot] == nil {
+                guard let date = calendar.date(byAdding: .day, value: slot - column, to: calendar.startOfDay(for: known)),
+                      date > today,
+                      month.map({ calendar.isDate($0, equalTo: date, toGranularity: .month) }) ?? true else { continue }
+                slots[row * columnCount + slot] = date
+            }
+        }
+        return slots
+    }
+
     /// Current and longest runs of active days, counting today for the current streak only while
     /// today itself has activity.
     static func streaks(days: [TranscriberCalendarHeatmapDay], now: Date, calendar: Calendar = .current) -> (current: Int, longest: Int) {
@@ -226,6 +277,7 @@ struct TranscriberCalendarHeatmap: View {
     var singularUnitName: String = "word"
     /// The month page shown, when the card draws its pager beside its own title.
     var pageIndex: Binding<Int>? = nil
+    var coloring: TranscriberCalendarHeatmapColoring = .words
     @State private var cursor = TranscriberChartCursor<Date>()
     @State private var storedPageIndex = 0
     @FocusState private var focused: Bool
@@ -270,6 +322,11 @@ struct TranscriberCalendarHeatmap: View {
             weekdayHeader
             WeeklyGrid(weeks: weeks, cellHeight: cellHeight, width: resolvedWidth,
                        calendar: calendar, activeDate: activeDate, today: now, reduceMotion: reduceMotion,
+                       coloring: coloring,
+                       run: TranscriberCalendarHeatmapLogic.currentRun(days: days, now: now, calendar: calendar),
+                       upcoming: coloring == .streak
+                           ? TranscriberCalendarHeatmapLogic.upcoming(weeks: weeks, month: page?.monthStart, now: now, calendar: calendar)
+                           : [:],
                        unitName: unitName, singularUnitName: singularUnitName,
                        onHover: { date in if let date { cursor.hover(date) } else { cursor.endHover() } },
                        onActivate: { date in cursor.hover(date) })
@@ -286,7 +343,12 @@ struct TranscriberCalendarHeatmap: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Spacer(minLength: 0)
                     // Twice the cell gap above the key, so it reads apart from the last week.
-                    TranscriberCalendarHeatmapLegend(unitName: unitName)
+                    Group {
+                        switch coloring {
+                        case .words: TranscriberCalendarHeatmapLegend(unitName: unitName)
+                        case .streak: TranscriberCalendarStreakLegend(span: Self.span(page?.days ?? days, calendar: calendar))
+                        }
+                    }
                         .frame(height: legendHeight)
                         .padding(.top, TranscriberCalendarHeatmapMetrics.legendGap)
                 }
@@ -313,6 +375,13 @@ struct TranscriberCalendarHeatmap: View {
         .accessibilityValue(activeDay.map { TranscriberCalendarHeatmapLogic.accessibilityValue(
             for: $0, calendar: calendar, unitName: unitName, singularUnitName: singularUnitName) } ?? "No day selected")
         .accessibilityHint("Use the arrow keys to read daily counts")
+    }
+
+    /// The first and last day drawn, such as "11.11 – 10.12".
+    private static func span(_ days: [TranscriberCalendarHeatmapDay], calendar: Calendar) -> String {
+        let dates = days.map(\.date)
+        guard let first = dates.min(), let last = dates.max() else { return "" }
+        return "\(TranscriberDateFormatting.dayMonth(first, calendar: calendar)) – \(TranscriberDateFormatting.dayMonth(last, calendar: calendar))"
     }
 
     private var weekdayHeader: some View {
@@ -379,6 +448,9 @@ private struct WeeklyGrid: View {
     let activeDate: Date?
     let today: Date
     let reduceMotion: Bool
+    let coloring: TranscriberCalendarHeatmapColoring
+    let run: Set<Date>
+    let upcoming: [Int: Date]
     let unitName: String
     let singularUnitName: String
     let onHover: (Date?) -> Void
@@ -391,7 +463,7 @@ private struct WeeklyGrid: View {
 
     var body: some View {
         VStack(spacing: gap) {
-            ForEach(Array(weeks.enumerated()), id: \.offset) { _, week in
+            ForEach(Array(weeks.enumerated()), id: \.offset) { row, week in
                 HStack(spacing: gap) {
                     ForEach(0..<TranscriberCalendarHeatmapLogic.columnCount, id: \.self) { column in
                         if let day = week[column] {
@@ -399,10 +471,26 @@ private struct WeeklyGrid: View {
                                         isToday: calendar.isDate(day.date, inSameDayAs: today),
                                         isDimmed: activeDate != nil && !calendar.isDate(day.date, inSameDayAs: activeDate ?? today),
                                         column: column, width: cellWidth, height: cellHeight,
+                                        state: coloring == .streak ? TranscriberCalendarHeatmapLogic.streakState(
+                                            for: day, run: run, now: today, calendar: calendar) : nil,
                                         reduceMotion: reduceMotion, calendar: calendar,
                                         unitName: unitName, singularUnitName: singularUnitName,
                                         onHover: { hovering in onHover(hovering ? day.date : nil) },
                                         onActivate: { onActivate(day.date) })
+                        } else if let date = upcoming[row * TranscriberCalendarHeatmapLogic.columnCount + column] {
+                            RoundedRectangle(cornerRadius: TranscriberCalendarHeatmapMetrics.radius)
+                                .strokeBorder(TranscriberTheme.chartTrack,
+                                              style: StrokeStyle(lineWidth: TranscriberTheme.hairline,
+                                                                 dash: [TranscriberBarChartMetrics.dashOn, TranscriberBarChartMetrics.dashOff]))
+                                .overlay {
+                                    Text("\(calendar.component(.day, from: date))")
+                                        .font(TranscriberTheme.metadata())
+                                        .monospacedDigit()
+                                        .foregroundStyle(TranscriberTheme.textTertiary)
+                                }
+                                .frame(width: cellWidth, height: cellHeight)
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel("\(TranscriberDateFormatting.shortDate(date, calendar: calendar)), upcoming")
                         } else {
                             Color.clear
                                 .frame(width: cellWidth, height: cellHeight)
@@ -425,6 +513,8 @@ private struct HeatmapCell: View {
     let column: Int
     let width: CGFloat
     let height: CGFloat
+    /// The day's place in a streak calendar, or nil on the word scale.
+    let state: TranscriberCalendarStreakState?
     let reduceMotion: Bool
     let calendar: Calendar
     let unitName: String
@@ -434,13 +524,37 @@ private struct HeatmapCell: View {
     @State private var settled = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotionSetting
 
+    private var fill: Color {
+        switch state {
+        case nil: return TranscriberCalendarHeatmapLogic.color(level: level)
+        case .empty: return TranscriberCalendarHeatmapLogic.color(level: 0)
+        case .past: return TranscriberTheme.chartCategory2.opacity(TranscriberChartMetrics.pastStreakOpacity)
+        case .current, .today: return TranscriberTheme.chartCategory2
+        }
+    }
+
+    private var ink: Color {
+        switch state {
+        case nil: return TranscriberCalendarHeatmapLogic.ink(level: level, isDimmed: isDimmed)
+        case .empty: return TranscriberTheme.textTertiary
+        case .past: return TranscriberTheme.textPrimary
+        case .current, .today: return isDimmed ? TranscriberTheme.textSecondary : TranscriberTheme.backgroundBase
+        }
+    }
+
     var body: some View {
         RoundedRectangle(cornerRadius: TranscriberCalendarHeatmapMetrics.radius)
-            .fill(TranscriberCalendarHeatmapLogic.color(level: level)
-                .opacity(isDimmed ? TranscriberChartMetrics.dimmedOpacity : 1))
+            .fill(fill.opacity(isDimmed ? TranscriberChartMetrics.dimmedOpacity : 1))
             .frame(width: width, height: height)
             .overlay {
-                if isToday {
+                if state == .today {
+                    RoundedRectangle(cornerRadius: TranscriberCalendarHeatmapMetrics.radius)
+                        .fill(TranscriberTheme.textPrimary.opacity(isDimmed ? 0 : TranscriberChartMetrics.peakWash))
+                }
+            }
+            .overlay {
+                // A streak calendar already draws a dictated today lighter.
+                if isToday, state != .today {
                     RoundedRectangle(cornerRadius: TranscriberCalendarHeatmapMetrics.radius)
                         .stroke(TranscriberTheme.textPrimary, lineWidth: TranscriberCalendarHeatmapMetrics.todayOutlineWidth)
                         .padding(TranscriberCalendarHeatmapMetrics.todayOutlineInset)
@@ -451,9 +565,9 @@ private struct HeatmapCell: View {
                 Text("\(calendar.component(.day, from: day.date))")
                     .font(TranscriberTheme.metadata())
                     .monospacedDigit()
-                    .foregroundStyle(TranscriberCalendarHeatmapLogic.ink(level: level, isDimmed: isDimmed))
+                    .foregroundStyle(ink)
             }
-            .scaleEffect(settled ? 1 : 0.6)
+            .scaleEffect(settled ? 1 : TranscriberChartMetrics.cellEntranceScale)
             .opacity(settled ? 1 : 0)
             .onAppear {
                 if reduceMotion || reduceMotionSetting {
@@ -540,5 +654,32 @@ struct TranscriberCalendarHeatmapLegend: View {
         .foregroundStyle(TranscriberTheme.textTertiary)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Fewer \(unitName) to more \(unitName), five steps")
+    }
+}
+
+// MARK: - 9. STREAK LEGEND
+/// The key of a streak calendar: the days it shows, then the two cells that carry no colour.
+struct TranscriberCalendarStreakLegend: View {
+    let span: String
+
+    var body: some View {
+        HStack(spacing: TranscriberCalendarHeatmapMetrics.legendGap) {
+            Text(span)
+            Spacer(minLength: TranscriberTheme.spacing8)
+            RoundedRectangle(cornerRadius: TranscriberCalendarHeatmapMetrics.swatchRadius)
+                .fill(TranscriberCalendarHeatmapLogic.color(level: 0))
+                .frame(width: TranscriberCalendarHeatmapMetrics.swatchSize, height: TranscriberCalendarHeatmapMetrics.swatchSize)
+            Text("No dictation")
+            RoundedRectangle(cornerRadius: TranscriberCalendarHeatmapMetrics.swatchRadius)
+                .strokeBorder(TranscriberTheme.chartTrack,
+                              style: StrokeStyle(lineWidth: TranscriberTheme.hairline, dash: [TranscriberBarChartMetrics.dashOn / 2]))
+                .frame(width: TranscriberCalendarHeatmapMetrics.swatchSize, height: TranscriberCalendarHeatmapMetrics.swatchSize)
+                .padding(.leading, TranscriberTheme.spacing8)
+            Text("Upcoming")
+        }
+        .font(TranscriberTheme.metadata())
+        .foregroundStyle(TranscriberTheme.textTertiary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(span). Empty cells had no dictation, dashed cells are upcoming days")
     }
 }

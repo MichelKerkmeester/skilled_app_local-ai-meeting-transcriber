@@ -11,8 +11,12 @@ struct TranscriberAvatar: View {
     let name: String
     var size = TranscriberAvatarSize.row.side
     var fontSize = TranscriberAvatarSize.row.initialsSize
+    /// A voice nobody has named: an empty circle with a dashed edge in place of the filled face.
+    var isUnknown = false
     @Environment(\.transcriberZoomExempt) private var exempt
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
+
+    private static let unknownDash: CGFloat = 2
 
     /// The first letters of up to two words, uppercased, or a question mark when the name has no
     /// letters. One case serves every surface that draws the shared face.
@@ -30,7 +34,14 @@ struct TranscriberAvatar: View {
             .minimumScaleFactor(0.7)
             .foregroundStyle(TranscriberTheme.textPrimary)
             .frame(width: m.rem(size), height: m.rem(size))
-            .background(TranscriberTheme.listIron, in: Circle())
+            .background(isUnknown ? Color.clear : TranscriberTheme.listIron, in: Circle())
+            .overlay {
+                if isUnknown {
+                    Circle().strokeBorder(TranscriberTheme.borderStrong,
+                                          style: StrokeStyle(lineWidth: TranscriberTheme.hairline,
+                                                             dash: [m.rem(Self.unknownDash)]))
+                }
+            }
             .accessibilityHidden(true)
     }
 }

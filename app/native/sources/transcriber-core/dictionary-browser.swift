@@ -333,7 +333,8 @@ public enum DictionaryEdits {
         guard let index = words.firstIndex(where: { $0.id == id }) else { return nil }
         let original = words[index]
         let copy = CustomWord(word: original.word, replacement: original.replacement,
-                              matchingThreshold: original.matchingThreshold, addedAt: now, tags: original.tags)
+                              matchingThreshold: original.matchingThreshold, addedAt: now, tags: original.tags,
+                              category: original.category)
         var result = words
         result.insert(copy, at: index + 1)
         return (result, copy.id)

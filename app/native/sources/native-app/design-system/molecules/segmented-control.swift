@@ -3,13 +3,12 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // One segmented control for the app's two treatments: the switch style, a track of quiet buttons
-// on a form or toolbar whose chosen segment takes a button kind, and the keyed style, Raycast's
+// on a form or toolbar whose chosen segment takes a button kind, and the keyed style, a
 // page-header well with a raised edge, a 7 point radius, 12 point labels and an optional key cap.
-// The two used to be separate components. They merge here with the `style` axis, following
-// Mantine's SegmentedControl for the data-driven segments and sliding indicator and Ark UI's
-// Segment Group for the radio group part model (Root, Item, Label, Indicator). The keyboard is
-// the WAI-ARIA radio group: arrows move and choose, Home and End jump to the ends, and the
-// chosen segment carries the selected trait to VoiceOver. Every length is a theme token or a
+// The `style` axis joins the two, following Mantine's SegmentedControl for the data-driven
+// segments and Ark UI's Segment Group for the radio group part model (Root, Item, Label).
+// The keyboard is the WAI-ARIA radio group: arrows move and choose, Home and End jump to the
+// ends, and the chosen segment carries the selected trait to VoiceOver. Every length is a theme token or a
 // `rem` step, under the Dark Raycast roles.
 // MARK: - 1. IMPORTS
 import SwiftUI
@@ -37,6 +36,12 @@ enum TranscriberSegmentedControlLogic {
                             selectedKind: TranscriberButtonStyle.Kind) -> TranscriberButtonStyle.Kind {
         guard isSelected else { return .quiet }
         return isUnset ? .secondary : selectedKind
+    }
+
+    /// The face of a keyed segment. The chosen segment always takes the tinted plate, so the
+    /// page header well and a tinted switch in a form read as one chosen state.
+    static func keyedKind(isSelected: Bool) -> TranscriberButtonStyle.Kind {
+        segmentKind(isSelected: isSelected, isUnset: false, selectedKind: .tinted)
     }
 
     /// Whether a segment draws the selection outline. A tinted or unset selection always carries
@@ -70,7 +75,7 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
     @Binding var selection: Option
     let accessibilityLabel: String
     /// `.primary` for a switch that is the page's own choice, and `.tinted` for a filter that sits
-    /// below a page's primary action. The keyed style draws its own accent plate.
+    /// below a page's primary action. The keyed style ignores it and always takes the tinted plate.
     let selectedKind: TranscriberButtonStyle.Kind
     let size: Size
     let style: Style
@@ -90,7 +95,6 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
     @Environment(\.transcriberForcedInteractionState) private var forcedInteraction
     @Environment(\.transcriberZoomExempt) private var exempt
     @FocusState private var focusedOption: Option?
-    @Namespace private var indicatorNamespace
     /// Actual size under the notch preview and other exempt surfaces, and the main window zoom elsewhere.
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
@@ -256,6 +260,8 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
 
     private func keyedSegment(_ option: Option) -> some View {
         let isSelected = selection == option
+        let isControlEnabled = isEnabled && forcedInteraction != .disabled
+        let kind = TranscriberSegmentedControlLogic.keyedKind(isSelected: isSelected)
         let name = accessibilityTitle(option) ?? title(option)
         let key = shortcut(option)
         return Button {
@@ -264,23 +270,24 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
             HStack(spacing: m.spacing6) {
                 Text(title(option))
                     .font(m.captionMedium())
-                    .foregroundStyle(isSelected ? TranscriberTheme.onAccent : TranscriberTheme.textSecondary)
+                    // The tinted plate takes its ink from the tint, not from the switch kind above.
+                    .foregroundStyle(isSelected ? (isControlEnabled ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
+                                     : isControlEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
                 if let key {
                     TranscriberShortcutHint(shortcut: key)
                 }
             }
             .padding(.horizontal, m.spacing10)
             .frame(minHeight: m.controlHeight - trackInset * 2)
-            .background {
-                if isSelected {
-                    RoundedRectangle(cornerRadius: m.cornerSmall)
-                        .fill(TranscriberTheme.accent)
-                        .matchedGeometryEffect(id: "segmented-control-indicator", in: indicatorNamespace)
-                }
-            }
+            // The tint alone is a quiet selection cue, so the outline carries the state too.
+            .transcriberSelectionOutline(TranscriberSegmentedControlLogic.showsSelectionOutline(
+                isSelected: isSelected, selectedKind: .tinted, isEnabled: isEnabled,
+                forcedInteraction: forcedInteraction), radius: segmentRadius)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriber(.quiet, disabledPlate: false))
+        .buttonStyle(.transcriber(kind, shape: .rounded(segmentRadius), disabledPlate: false,
+                                  usesDefaultHeight: false,
+                                  verticalHitOutset: TranscriberHitFloor.verticalOutset(height: plainSegmentHeight)))
         .focused($focusedOption, equals: option)
         .segmentedControlKeys(option, selection: $selection, focused: $focusedOption, options: options)
         .help(key.map { "\(name) (\($0.label))" } ?? name)

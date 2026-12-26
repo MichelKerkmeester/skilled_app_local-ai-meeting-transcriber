@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that each history button in the General settings pane opens its own confirmation and that only the confirmed button removes the saved items. The buttons delete everything in one press, so a confirmation that names the wrong history or a cancel that still deletes is the failure that costs a user their notes.
+This scenario checks that each history button in the **Your history** section of the **Privacy** settings pane opens its own confirmation and that only the confirmed button removes the saved items. The buttons delete everything in one press, so a confirmation that names the wrong history or a cancel that still deletes is the failure that costs a user their notes.
 
 ---
 
@@ -32,11 +32,11 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Dictations** in the sidebar and note the rows in the list.
-2. Click **Settings** in the sidebar and choose **General** in the section picker.
-3. Click **Clear dictation history**, read the alert and click **Cancel**.
-4. Click **Clear meeting history**, read the alert and click **Cancel**.
+2. Click **Settings** in the sidebar and choose **Privacy** in the section picker.
+3. In the **Your history** section, click **Clear…** on the **Dictation history** row, read the alert and click **Cancel**.
+4. Click **Clear…** on the **Meeting history** row, read the alert and click **Cancel**.
 5. Click **Dictations** in the sidebar.
-6. Only in a spare account or new install, as the preconditions say: click **Settings** in the sidebar, click **Clear dictation history** and click **Clear Dictations**.
+6. Only in a spare account or new install, as the preconditions say: click **Settings** in the sidebar, choose **Privacy**, click **Clear…** on the **Dictation history** row and click **Clear Dictations**.
 7. Click **Dictations** in the sidebar.
 
 ### Expected Signals

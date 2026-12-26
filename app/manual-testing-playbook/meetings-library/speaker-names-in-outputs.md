@@ -25,7 +25,7 @@ Preconditions:
 - A fixture audio file of the fixture script exists in a folder you choose. Part A is read by one person and part B by another. The file plays with speech.
 - A finished meeting made from that file is in **Meetings**. Its speaker columns read **Speaker 1** and **Speaker 2** and no name. Press Command-K and choose **Import audio file…** if the library has none.
 - That meeting lists `Captain Teasel` and `Doctor Bramble`. Add a missing one with **Edit people…** (Shift-Command-P) on the meeting page, then **Add person** and **Enter a name…**, then click **Add** in the alert that opens.
-- **Summary provider** in **Settings** under **Meeting summaries** is set to a provider that answers and its key is saved. Meeting chat uses the same model.
+- **Summary provider** in **Settings** under **Summaries** is set to a provider that answers and its key is saved. Meeting chat uses the same model.
 
 - Feature ID: MUE-214
 - Feature Name: Speaker names in exports, summaries and chat
@@ -47,7 +47,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: **Transcript** is the selected tab and the pane holds speaker gutter turns. Each turn has a leading time-link pill, an avatar and name in the fixed speaker column and message text beside them. The speaker columns read **Speaker 1** and **Speaker 2**.
+- Step 1: **Transcript** is the selected tab and the pane holds speaker gutter turns. Each turn has a play glyph and a time, an avatar and name in the fixed speaker column and message text beside them. The speaker columns read **Speaker 1** and **Speaker 2**.
 - Step 2: the avatar or name opens the shared action panel with the query label **Search people** and the placeholder **Search people…**. The list holds `Captain Teasel`. After the click the panel closes and that speaker column reads `Captain Teasel`.
 - Step 3: the same panel opens for the other speaker. Every named speaker column shows `Captain Teasel` or `Doctor Bramble` and no named column shows a numbered label. A column whose label is **Multiple speakers** or **Unknown speaker** keeps that label.
 - Step 4: the new document holds the meeting title as a heading, then a line for the date, the duration and the word count, then the transcript. Every spoken line replaces its numbered label with `Captain Teasel:` or `Doctor Bramble:`, after the time when the line carries one, and no line still reads **Speaker 1** or **Speaker 2** there.

@@ -281,6 +281,7 @@ extension SpeakerCLI {
     static let speakerUseRefusalReason = "Speaker names, suggestions, voice samples, rejections or unplaced names still point at them, "
         + "and only a person nothing points at is removed; `transcriber-cli speakers show <meeting-id>` lists them per meeting."
     static let peopleMergeRefusalReason = "A people merge refers to them, and its record, kept even after an undo, needs the person."
+    static let typedDetailsRefusalReason = "Typed details about this person are kept on the People page, and removing the person would lose them. Clear the details there first, then run the command again."
 
     /// The fix for a person in meetings' people: the app's list removes them, and the command can then run again.
     static func meetingPeopleFix(_ meetingIDs: [Int64]) -> String {
@@ -314,6 +315,7 @@ extension SpeakerCLI {
         if kinds.contains(.otherIdentifier) { parts.append(otherIdentifierRefusalReason) }
         if !kinds.isDisjoint(with: [.appliedName, .suggestion, .voicePrint, .rejection, .unplacedName]) { parts.append(speakerUseRefusalReason) }
         if kinds.contains(.peopleMerge) { parts.append(peopleMergeRefusalReason) }
+        if kinds.contains(.details) { parts.append(typedDetailsRefusalReason) }
         return parts.joined(separator: " ")
     }
 

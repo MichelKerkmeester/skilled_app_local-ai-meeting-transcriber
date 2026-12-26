@@ -56,6 +56,18 @@ enum TranscriberSparklineLogic {
         }
     }
 
+    /// Each point as a share of the peak, from zero at the foot to one at the peak, so a
+    /// steady series stands level instead of stretched between its lowest and highest samples.
+    static func zeroPositions(_ values: [Double]) -> [CGPoint] {
+        guard !values.isEmpty else { return [] }
+        let peak = values.max() ?? 0
+        let step = values.count > 1 ? 1 / Double(values.count - 1) : 0
+        return values.enumerated().map { index, value in
+            CGPoint(x: values.count > 1 ? Double(index) * step : 0.5,
+                    y: peak > 0 ? value / peak : 0)
+        }
+    }
+
     /// The Bezier handles between each pair of points of a monotone curve, which rounds the line
     /// without ever rising above a peak or dipping below a low the samples do not have.
     static func handles(_ points: [CGPoint]) -> [(first: CGPoint, second: CGPoint)] {
@@ -155,7 +167,9 @@ extension View {
 /// A small trend curve with a soft area fill in one chart colour, after bklit's sparkline. The
 /// curve is the smoothed trend, and the tooltip names the day's own date and value. It
 /// draws itself in from the left on first show, and hovering it pins a dot on the nearest
-/// sample with a tooltip naming its date and value. Reduce Motion shows the line at once.
+/// sample with a tooltip naming its date and value. Reduce Motion shows the line at once. A
+/// straight form draws the samples from zero with no fill, for a figure whose steadiness is
+/// itself the reading.
 struct TranscriberSparkline: View {
     let points: [TranscriberSparklinePoint]
     let color: Color
@@ -166,6 +180,12 @@ struct TranscriberSparkline: View {
     var width: CGFloat = TranscriberChartMetrics.sparklineWidth
     /// Below, for a figure whose label stands right over the line.
     var tooltipSide: TranscriberSparklineTooltipSide = .above
+    /// Straight segments through the samples as they are, with no smoothing.
+    var straight = false
+    /// False leaves the area under the line clear.
+    var showsArea = true
+    /// From zero, so the line keeps the share of the peak each sample holds.
+    var fromZero = false
 
     @State private var drawn = false
     @State private var hoveredIndex: Int?
@@ -174,17 +194,28 @@ struct TranscriberSparkline: View {
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
-            let positions = TranscriberSparklineLogic.positions(TranscriberSparklineLogic.trend(points.map(\.value)))
+            let values = straight ? points.map(\.value) : TranscriberSparklineLogic.trend(points.map(\.value))
+            let positions = fromZero ? TranscriberSparklineLogic.zeroPositions(values)
+                : TranscriberSparklineLogic.positions(values)
             // The lowest sample stays above the floor, so the area under it still shows.
             let rise = size.height * (1 - TranscriberChartMetrics.sparklineFloor)
-            let mapped = positions.map { CGPoint(x: $0.x * size.width, y: (1 - $0.y) * rise) }
+            let mapped = positions.map { position -> CGPoint in
+                if fromZero {
+                    let inset = TranscriberTheme.spacing2
+                    return CGPoint(x: position.x * size.width,
+                                   y: size.height - inset - position.y * (size.height - inset * 2))
+                }
+                return CGPoint(x: position.x * size.width, y: (1 - position.y) * rise)
+            }
             ZStack(alignment: .topLeading) {
-                area(mapped, size: size)
-                    .fill(LinearGradient(colors: [color.opacity(TranscriberChartMetrics.sparklineFillOpacity), color.opacity(0)],
-                                         startPoint: .top, endPoint: .bottom))
-                    .mask(alignment: .leading) {
-                        Rectangle().frame(width: size.width * (drawn ? 1 : 0))
-                    }
+                if showsArea {
+                    area(mapped, size: size)
+                        .fill(LinearGradient(colors: [color.opacity(TranscriberChartMetrics.sparklineFillOpacity), color.opacity(0)],
+                                             startPoint: .top, endPoint: .bottom))
+                        .mask(alignment: .leading) {
+                            Rectangle().frame(width: size.width * (drawn ? 1 : 0))
+                        }
+                }
                 line(mapped)
                     .trim(from: 0, to: drawn ? 1 : 0)
                     .stroke(color, style: StrokeStyle(lineWidth: TranscriberChartMetrics.sparklineLineWidth, lineCap: .round, lineJoin: .round))
@@ -201,7 +232,7 @@ struct TranscriberSparkline: View {
                         .position(point)
                     let card = proxy.bounds(of: .named(TranscriberChartTooltip.bounds))
                     let frame = card?.insetBy(dx: TranscriberTheme.spacing8, dy: 0) ?? CGRect(origin: .zero, size: size)
-                    let trendLine = TranscriberSparklineLogic.trendLine(points.map(\.value), at: activeIndex)
+                    let trendLine = straight ? nil : TranscriberSparklineLogic.trendLine(points.map(\.value), at: activeIndex)
                     tooltip(points[activeIndex].label, trend: trendLine)
                         .transcriberChartTooltip(
                             x: point.x,
@@ -238,6 +269,14 @@ struct TranscriberSparkline: View {
         Path { path in
             guard let first = mapped.first else { return }
             path.move(to: first)
+            addSegments(mapped, to: &path)
+        }
+    }
+
+    private func addSegments(_ mapped: [CGPoint], to path: inout Path) {
+        if straight {
+            for point in mapped.dropFirst() { path.addLine(to: point) }
+        } else {
             addCurve(mapped, to: &path)
         }
     }
@@ -253,7 +292,7 @@ struct TranscriberSparkline: View {
             guard let first = mapped.first, let last = mapped.last else { return }
             path.move(to: CGPoint(x: first.x, y: size.height))
             path.addLine(to: first)
-            addCurve(mapped, to: &path)
+            addSegments(mapped, to: &path)
             path.addLine(to: CGPoint(x: last.x, y: size.height))
             path.closeSubpath()
         }

@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/003-meetings-timeline-view",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/003-meetings-timeline-view",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "meetings timeline view",
+      "meetings timeline view plan",
+      "meetings timeline view tasks",
+      "meetings timeline view acceptance criteria",
+      "meetings timeline view goal",
+      "meetings timeline view implementation summary"
+    ],
+    "key_topics": [
+      "meetings",
+      "timeline",
+      "view",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "browser",
+      "views"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/meetings-list-layout.swift",
+      "app/native/sources/native-app/meetings-view.swift",
+      "app/native/tests/transcriber-tests/meetings-folder-browser-tests.swift",
+      "app/native/tests/transcriber-tests/meetings-state-shots.swift",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
+      "app/feature-catalog/meetings-library/folder-browser.md",
+      "app/manual-testing-playbook/meetings-library/folder-browser.md",
+      "app/maintenance/README.md",
+      "sk-code--skilled-transcriber/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "The Meetings browser has the views Icons, List and Columns, and phase 030 adds Desk and Cards",
+    "created_at": "2026-12-26T06:51:53Z",
+    "last_save_at": "2026-12-26T08:18:33.693Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:fb68b36c3893feb917073cf3d981ce6cd1bf049260a09eeb805f892968c3cc5d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "58c4c12939ed8b58ae6d037b5d931b43084aa027ee19821bde4606fc88f95c05",
+      "plan.md": "5f10a51fbaf567da3a10ba4fef75623815c7d0d41f0fd399f4cb4043c0e33359",
+      "tasks.md": "be70c92e8b3d3b9352fbef45ded777378f4bbbe314d20209029d94470f752770",
+      "implementation-summary.md": "488caa8ea151eb95b08e74762afa9ffe043dcae6aeaf693bf2bd07330a6fb5a5"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

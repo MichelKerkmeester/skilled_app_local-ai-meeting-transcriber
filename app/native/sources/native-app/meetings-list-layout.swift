@@ -12,22 +12,27 @@ import TranscriberCore
 // MARK: - 2. ITEMS
 /// One stop of the Meetings list selection. A meeting of today appears twice, as its Today card
 /// and as its list row, and the two are separate stops. The finished group adds one disclosure
-/// stop below the active cards and its expanded rows only while the group is open.
+/// stop below the strip cards and its expanded rows only while the group is open.
 enum MeetingsListItemID: Hashable {
     case today(TodayCardID)
     case todayFinishedToggle
+    /// One expanded finished row below the strip. It walks as its own stop beside the card of
+    /// the same meeting on the strip, so the arrows never land on the wrong copy.
+    case todayFinishedRow(TodayCardID)
     case meeting(Int64)
 
     var meetingID: Int64? {
         switch self {
-        case .meeting(let id), .today(.meeting(let id)): return id
-        case .today(.event), .todayFinishedToggle: return nil
+        case .meeting(let id), .today(.meeting(let id)), .todayFinishedRow(.meeting(let id)): return id
+        case .today(.event), .todayFinishedRow(.event), .todayFinishedToggle: return nil
         }
     }
 
     var todayCardID: TodayCardID? {
-        if case .today(let id) = self { return id }
-        return nil
+        switch self {
+        case .today(let id), .todayFinishedRow(let id): return id
+        case .todayFinishedToggle, .meeting: return nil
+        }
     }
 
     var eventID: String? {
@@ -57,9 +62,10 @@ enum MeetingsListActivation: Equatable {
 }
 
 enum MeetingsListLogic {
-    /// The order the arrow keys walk: active Today cards first in time order, then one finished
-    /// disclosure when meetings are finished, then its expanded rows only while open, then every
-    /// row in display order.
+    /// The order the arrow keys walk: every Today card on the strip in start order, then one
+    /// finished disclosure when meetings are finished, then its expanded rows only while open,
+    /// then every row in display order. A finished meeting stands on the strip and, while the
+    /// disclosure is open, again among its rows, as every meeting stands twice on this page.
     static func order(
         today: TodayOverview?,
         groups: [MeetingDayGroup],
@@ -69,11 +75,11 @@ enum MeetingsListLogic {
         var items: [MeetingsListItemID] = []
         if let today {
             let group = TodayFinishedGroupLogic.group(today, rowLimit: finishedRowLimit)
-            items = group.active.map { MeetingsListItemID.today($0.id) }
+            items = today.cards.map { MeetingsListItemID.today($0.id) }
             if group.showsDisclosure {
                 items.append(.todayFinishedToggle)
                 if isFinishedExpanded {
-                    items += group.expandedRows.map { MeetingsListItemID.today($0.id) }
+                    items += group.expandedRows.map { MeetingsListItemID.todayFinishedRow($0.id) }
                 }
             }
         }
@@ -104,9 +110,13 @@ enum MeetingsListLogic {
         previousOrder: [MeetingsListItemID],
         newOrder: [MeetingsListItemID]
     ) -> MeetingsListItemID? {
-        if let stored, !newOrder.contains(stored),
-           isFinishedRow(stored, today: today), newOrder.contains(.todayFinishedToggle) {
-            return .todayFinishedToggle
+        if let stored, isFinishedRow(stored, today: today) {
+            // The finished card stays on the strip after a collapse, so its stop survives. Only
+            // a finished meeting the strip does not hold hands the stop to the disclosure.
+            if newOrder.contains(stored) { return stored }
+            if !newOrder.contains(stored), newOrder.contains(.todayFinishedToggle) {
+                return .todayFinishedToggle
+            }
         }
         return TranscriberListSelection.reconciled(effective, previousOrder: previousOrder, newOrder: newOrder)
     }
@@ -580,7 +590,7 @@ enum MeetingsBottomEdge {
         if documentOpen { return (chatPanelOpen ? .panel : .collapsed, false) }
         guard [.dictations, .meetings, .people].contains(tab) else { return (.none, false) }
         guard !searchActive else { return (.docked, false) }
-        if tab == .meetings, navigation != .browser || showsPeople { return (.docked, false) }
+        if tab == .meetings, (navigation != .browser && navigation != .folders) || showsPeople { return (.docked, false) }
         return (chatPanelOpen ? .panel : .collapsed, true)
     }
 }
@@ -615,6 +625,9 @@ struct MeetingsActionBarContent: Equatable {
     var showsAsk = true
     /// True on a page whose Command-J opens the chat window, so its Ask opens the same one.
     var asksInWindow = false
+    /// The words on Ask where it asks about one thing, such as "Ask about Jordan". The screen
+    /// answers the press itself through `askRequest`.
+    var askLabel: String? = nil
 }
 
 /// The state the Meetings list and the meeting page share with the dashboard: the bottom edge
@@ -634,6 +647,8 @@ final class MeetingsListChrome {
     var primaryRequest = 0
     /// Bumped by the bar; the list opens or closes its action panel.
     var actionsRequest = 0
+    /// Bumped by the bar's Ask where the screen named its own words for it.
+    var askRequest = 0
     /// Bumped by the bar; the screen runs the second action the bar names.
     var secondaryRequest = 0
     /// Bumped by the bar; the screen runs the key hint the bar names.
@@ -839,8 +854,6 @@ struct MeetingsDetailPane: View {
     /// Copies the meeting's summary and answers whether the pasteboard took it; nil hides the button.
     var onCopySummary: ((MeetingRecord) -> Bool)? = nil
     @State private var people: [String] = []
-    /// The meeting whose summary was just copied, so its button shows a check for a moment.
-    @State private var copiedMeetingID: Int64?
     /// The measured height of the pinned facts, so a short pane can tell how much room they leave.
     @State private var factsHeight: CGFloat = 0
     @State private var paneHeight: CGFloat = 0
@@ -871,7 +884,6 @@ struct MeetingsDetailPane: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { paneHeight = $0 }
         .background(TranscriberTheme.backgroundBase)
         .task(id: meeting?.id) {
-            copiedMeetingID = nil
             if !links.isEmpty { return }
             if let presetPeople { people = presetPeople; return }
             people = []
@@ -895,7 +907,7 @@ struct MeetingsDetailPane: View {
                                                      isPaused: controller.appState.isMeetingRecordingPaused))
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let onCopySummary {
-                    copySummaryButton(meeting, perform: onCopySummary)
+                    MeetingsCopySummaryButton(meeting: meeting, perform: onCopySummary)
                 }
             }
             keyGrid {
@@ -973,29 +985,6 @@ struct MeetingsDetailPane: View {
                     .frame(maxWidth: .infinity, alignment: .topLeading)
             }
         }
-    }
-
-    /// The quiet icon button beside the title that copies the summary, or the notes when they
-    /// have none; it shows a check for a moment after a copy, while the action bar names what was copied.
-    private func copySummaryButton(_ meeting: MeetingRecord, perform: @escaping (MeetingRecord) -> Bool) -> some View {
-        let copied = copiedMeetingID == meeting.id
-        let canCopy = MeetingsPreviewCopy.hasText(meeting)
-        let title = MeetingsPreviewCopy.title(for: meeting)
-        return Button {
-            guard perform(meeting) else { return }
-            copiedMeetingID = meeting.id
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(MeetingsPreviewCopy.confirmationSeconds))
-                if copiedMeetingID == meeting.id { copiedMeetingID = nil }
-            }
-        } label: {
-            TranscriberIcon((copied) ? .check : .copy, size: TranscriberTheme.glyphSmall)
-                .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
-        }
-        .buttonStyle(.transcriber(.quiet, disabledPlate: false))
-        .disabled(!canCopy)
-        .help("\(title) (\(MeetingsBottomEdge.copySummaryShortcut.label))")
-        .accessibilityLabel(copied ? "Copied" : title)
     }
 
     private func personChip(_ link: TranscriberPersonLink) -> some View {
@@ -1660,7 +1649,7 @@ enum FolderSortKey: String, CaseIterable, Hashable, Codable, Sendable {
         }
     }
 
-    /// The list view's column header.
+    /// The words of the key over its column.
     var columnTitle: String {
         switch self {
         case .name: return "Name"
@@ -1713,84 +1702,33 @@ struct FolderSort: Equatable, Hashable, Codable, Sendable {
     var chipLabel: String { "\(key.label) \(ascending ? "↑" : "↓")" }
 }
 
-/// The three Finder views the view switch offers, in switch order.
+/// The views of the Meetings page, in switch order. A stored name of another view reads as no pick.
 enum FolderBrowserViewMode: String, CaseIterable, Hashable, Codable, Sendable {
-    case icons, list, columns
+    case desk, cards
 
     var label: String {
         switch self {
-        case .icons: return "Icons"
-        case .list: return "List"
-        case .columns: return "Columns"
+        case .desk: return "Desk"
+        case .cards: return "Cards"
         }
     }
 
     var symbol: String {
         switch self {
-        case .icons: return "square.grid.2x2"
-        case .list: return "list.bullet"
-        case .columns: return "rectangle.split.3x1"
+        case .desk: return "list.bullet"
+        case .cards: return "square.grid.2x2"
         }
     }
 
     /// Command-1, 2 and 3 jump to sidebar rows, so the view keys take Control too.
     var shortcut: TranscriberShortcut {
         switch self {
-        case .icons: return TranscriberShortcut("1", [.control, .command])
-        case .list: return TranscriberShortcut("2", [.control, .command])
-        case .columns: return TranscriberShortcut("3", [.control, .command])
+        case .desk: return TranscriberShortcut("4", [.control, .command])
+        case .cards: return TranscriberShortcut("5", [.control, .command])
         }
     }
 
-    var toggled: FolderBrowserViewMode {
-        switch self {
-        case .icons: return .list
-        case .list: return .columns
-        case .columns: return .icons
-        }
-    }
-}
-
-/// The three icon sizes the slider steps through: 48, 96 and 144 points at 100 percent.
-enum FolderIconSize: String, CaseIterable, Hashable, Codable, Sendable {
-    case small, medium, large
-
-    var width: CGFloat {
-        switch self {
-        case .small: return 48
-        case .medium: return 96
-        case .large: return 144
-        }
-    }
-
-    var label: String {
-        switch self {
-        case .small: return "Small"
-        case .medium: return "Medium"
-        case .large: return "Large"
-        }
-    }
-
-    /// The room beside a tile, into which its name may run.
-    static let cellSideRoom: CGFloat = 13
-    /// The space one tile takes in the grid, tile plus its side padding for the name.
-    var cellWidth: CGFloat { width + 2 * Self.cellSideRoom }
-
-    var next: FolderIconSize {
-        switch self {
-        case .small: return .medium
-        case .medium: return .large
-        case .large: return .large
-        }
-    }
-
-    var previous: FolderIconSize {
-        switch self {
-        case .small: return .small
-        case .medium: return .small
-        case .large: return .medium
-        }
-    }
+    var toggled: FolderBrowserViewMode { self == .desk ? .cards : .desk }
 }
 
 /// The semantic zoom of a folder tile, picked from the unzoomed width so text never drops below
@@ -1814,19 +1752,32 @@ enum TranscriberTileState: Equatable, Hashable, Sendable {
     case rest, hover, selected
 }
 
-/// What the folder browser opens with in one place. View, sort and icon size are remembered per
-/// folder, falling back to the defaults.
+/// What the folder browser opens with in one place. View and sort are remembered per folder,
+/// falling back to the defaults.
 struct FolderBrowserSettings: Equatable, Codable, Sendable {
-    /// The view the person chose for this place, or nil while the place follows the width.
+    /// The view the person chose for this place, or nil while the place opens in Desk.
     var pickedView: FolderBrowserViewMode?
-    /// The view to draw. Without a pick it reads Columns, and the browser replaces that with
-    /// `FolderBrowserLogic.defaultView(width:zoom:)` when it knows the width. Setting it is a pick.
+    /// The view to draw. Setting it is a pick.
     var view: FolderBrowserViewMode {
-        get { pickedView ?? .columns }
+        get { pickedView ?? .desk }
         set { pickedView = newValue }
     }
     var sort: FolderSort = .default
-    var iconSize: FolderIconSize = .medium
+}
+
+extension FolderBrowserSettings {
+    /// A view name this build does not know reads as no pick, so the place keeps its sort. A
+    /// stored icon size is ignored.
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        let name = try values.decodeIfPresent(String.self, forKey: .pickedView)
+        self.init(pickedView: name.flatMap(FolderBrowserViewMode.init(rawValue:)),
+                  sort: try values.decodeIfPresent(FolderSort.self, forKey: .sort) ?? .default)
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case pickedView, sort
+    }
 }
 
 /// The stored memory of the folder browser: one default and a per-folder override where the
@@ -1835,6 +1786,8 @@ struct FolderBrowserSettings: Equatable, Codable, Sendable {
 struct FolderBrowserStore: Equatable, Codable, Sendable {
     var defaults = FolderBrowserSettings()
     var folders: [String: FolderBrowserSettings] = [:]
+    /// The sort of the Folders page, nil while it keeps the order of the sidebar.
+    var foldersSort: FolderSort?
 }
 
 extension PerformanceCounters.Name {
@@ -1863,9 +1816,9 @@ enum MeetingsFolderBrowserMemory {
         }
     }
 
-    /// Runs once per install: rewrites the stored places so every one follows the width again,
+    /// Runs once per install: rewrites the stored places so every one opens in Desk again,
     /// and drops the retired Date and Folder grouping choice. The old `view` key is not decoded,
-    /// so re-encoding keeps each place's sort and icon size and loses only its view.
+    /// so re-encoding keeps each place's sort and loses only its view.
     static func migrate(_ defaults: UserDefaults) {
         defaults.removeObject(forKey: "meetings_grouping")
         let marker = storageKey + ".responsive"
@@ -1908,6 +1861,12 @@ enum MeetingsFolderBrowserMemory {
         return next
     }
 
+    static func sortingFolders(_ store: FolderBrowserStore, by sort: FolderSort?) -> FolderBrowserStore {
+        var next = store
+        next.foldersSort = sort
+        return next
+    }
+
     /// "Use as defaults": the current place's settings become the default for every folder and
     /// the per-folder overrides are cleared, as Finder's Use as Defaults resets its views.
     static func usingAsDefaults(_ store: FolderBrowserStore, location: MeetingsFolderLocation) -> FolderBrowserStore {
@@ -1936,22 +1895,12 @@ struct FolderBrowserEntries: Equatable {
 
     var isEmpty: Bool { folders.isEmpty && unfiled == nil && meetings.isEmpty }
 
-    /// All meetings and Unfiled, which Icons draws as a full row each above its tiles.
-    var fullRowCount: Int { (allCount == nil ? 0 : 1) + (unfiled == nil ? 0 : 1) }
-
     var items: [FolderBrowserItem] {
         var order: [FolderBrowserItem] = allCount == nil ? [] : [.all]
         if unfiled != nil { order.append(.unfiled) }
         order += folders.compactMap { $0.id.map(FolderBrowserItem.folder) }
         return order + meetings.map { .meeting($0.id) }
     }
-}
-
-/// A column of the Finder column view: one folder level, named by its header.
-struct FolderBrowserColumn: Identifiable, Equatable {
-    let id: String
-    let title: String
-    let entries: FolderBrowserEntries
 }
 
 /// A part of the header path bar. A part names a place or the selected meeting, and `hasMenu`
@@ -2052,45 +2001,8 @@ struct FolderBrowserHistory: Equatable, Sendable {
     }
 }
 
-/// The list view's columns. Every column but Latest sorts; Latest shows the newest meeting by
-/// title and date as round three planned.
-enum FolderListColumn: Hashable, CaseIterable, Sendable {
-    case name, latest, lastMeeting, meetings, recorded, people
-
-    var title: String {
-        switch self {
-        case .name: return "Name"
-        case .latest: return "Latest"
-        case .lastMeeting: return "Last meeting"
-        case .meetings: return "Meetings"
-        case .recorded: return "Recorded"
-        case .people: return "People"
-        }
-    }
-
-    var sortKey: FolderSortKey? {
-        switch self {
-        case .name: return .name
-        case .latest: return nil
-        case .lastMeeting: return .lastMeeting
-        case .meetings: return .meetingCount
-        case .recorded: return .recordedTime
-        case .people: return .people
-        }
-    }
-
-    var sortStyle: TranscriberSortDirectionStyle? {
-        switch self {
-        case .name: return .text
-        case .latest: return nil
-        case .lastMeeting: return .date
-        case .meetings, .recorded, .people: return .number
-        }
-    }
-}
-
 /// The rules of the folder browser: the summaries' sort order, what a level holds, the path bar
-/// and its menus, the column levels, the history and the grid keyboard. All pure, so the tests
+/// and its menus, the history and the keys. All pure, so the tests
 /// pin the behaviour without a window.
 enum FolderBrowserLogic {
     static let backShortcut = TranscriberShortcut("[", .command)
@@ -2358,41 +2270,7 @@ enum FolderBrowserLogic {
 
     // MARK: COLUMNS
 
-    /// The Miller columns: the top level first, then one column per folder on the way down to the
-    /// browsed folder, whose own contents close the row.
-    static func columns(
-        location: MeetingsFolderLocation,
-        folders: [MeetingFolder],
-        summaries: [FolderSummary],
-        meetings: [FolderMeetingRow],
-        query: String = "",
-        sort: FolderSort
-    ) -> [FolderBrowserColumn] {
-        let rootEntries = entries(location: .library, folders: folders, summaries: summaries, meetings: meetings,
-                                  query: "", sort: sort)
-        var columns = [FolderBrowserColumn(id: "root", title: "Meetings", entries: rootEntries)]
-        switch location {
-        case .library:
-            break
-        case .folder(let id):
-            for folder in ancestorChain(of: id, in: folders) {
-                let level = entries(location: .folder(folder.id), folders: folders, summaries: summaries,
-                                    meetings: meetings, query: query, sort: sort)
-                columns.append(FolderBrowserColumn(id: "folder-\(folder.id)", title: folder.name, entries: level))
-            }
-        case .all:
-            let level = entries(location: .all, folders: folders, summaries: summaries, meetings: meetings,
-                                query: query, sort: sort)
-            columns.append(FolderBrowserColumn(id: "all", title: "All meetings", entries: level))
-        case .unfiled:
-            let level = entries(location: .unfiled, folders: folders, summaries: summaries, meetings: meetings,
-                                query: query, sort: sort)
-            columns.append(FolderBrowserColumn(id: "unfiled", title: "Unfiled", entries: level))
-        }
-        return columns
-    }
-
-    /// The width each Miller column takes: an even share of the room the browser has, never
+    /// The width each of several columns takes: an even share of the room the browser has, never
     /// narrower than `minimum` and never wider than `maximum`, so two or three levels fill the
     /// page instead of leaving most of it empty, and a deep path scrolls.
     static func columnWidth(available: CGFloat, count: Int, minimum: CGFloat, maximum: CGFloat) -> CGFloat {
@@ -2414,119 +2292,7 @@ enum FolderBrowserLogic {
         return SidebarFolderRename.warning(for: name, renaming: folder, in: folders)
     }
 
-    /// Role-aware widths for the merged browser's columns. The places column and every ancestor
-    /// keep their own width and the active level takes the rest. Where that would leave the active
-    /// level under `minimum`, the ancestors take `tight`, and where that is not enough the oldest
-    /// columns scroll out whole, so the row rests on a column edge and no column is partly in sight.
-    /// Two columns are the places beside the active level. They share the row down to
-    /// `pairedMinimum`, so the places stay in sight.
-    static func columnWidths(available: CGFloat, count: Int, places: CGFloat, ancestor: CGFloat,
-                             tight: CGFloat, minimum: CGFloat, pairedMinimum: CGFloat) -> [CGFloat] {
-        guard count > 0 else { return [] }
-        let room = max(available, 0)
-        guard count > 1 else { return [room] }
-        if count == 2 {
-            let first = min(places, room)
-            return [first, max(room - first, min(room, pairedMinimum))]
-        }
-        let levels = count - 1
-        if room >= ancestor * CGFloat(levels) + minimum - 0.5 {
-            return Array(repeating: ancestor, count: levels) + [room - ancestor * CGFloat(levels)]
-        }
-        // How many ancestors fit beside the active level. The others stand before the row's start.
-        let fitting = tight > 0 ? Int(((room - minimum + 0.5) / tight).rounded(.down)) : 0
-        let shown = min(max(fitting, 0), levels)
-        return Array(repeating: tight, count: levels)
-            + [max(room - tight * CGFloat(shown), min(room, minimum))]
-    }
-
-    /// The same widths at the current zoom, with the places column in unzoomed points. The tightest
-    /// wide page passes a places column under the width of an ancestor. Its ancestors take that
-    /// width too, and the open level gives up points down to 320, so its parent stays in sight.
-    /// A crowded path narrows its ancestors to the tight places width first.
-    static func columnWidths(available: CGFloat, count: Int, places: CGFloat) -> [CGFloat] {
-        let ancestor = rem(min(places, TranscriberBrowserMetrics.ancestor))
-        let full = rem(TranscriberPageGrid.mainListMinimum)
-        let minimum = places < TranscriberBrowserMetrics.ancestor
-            ? min(full, max(available - ancestor, rem(TranscriberBrowserMetrics.tightList))) : full
-        return columnWidths(available: available, count: count, places: rem(places), ancestor: ancestor,
-                            tight: min(ancestor, rem(TranscriberBrowserMetrics.tightPlaces)),
-                            minimum: minimum, pairedMinimum: rem(TranscriberBrowserMetrics.pairedList))
-    }
-
-    /// What has to fit under the "Folders" heading before it draws: the gap to the grid and one
-    /// whole tile row with its caption.
-    static func folderHeaderRoom(tileHeight: CGFloat, captionRoom: CGFloat, gap: CGFloat) -> CGFloat {
-        gap + tileHeight + captionRoom
-    }
-
-    /// Whether the folders of the icon view draw as list rows, because not one whole row of tiles
-    /// fits in the list. `above` is what stands over the first tile, the heading included, and
-    /// `headerRoom` what has to fit under the heading, both in points as drawn like `listHeight`.
-    /// A list not measured yet keeps its tiles.
-    static func iconFoldersDrawAsRows(listHeight: CGFloat, above: CGFloat, headerRoom: CGFloat) -> Bool {
-        listHeight > 0 && above + headerRoom > listHeight + 0.5
-    }
-
-    // MARK: GRID KEYBOARD
-
-    /// The icon grid across a row of `width` points as drawn. The tiles stand on the text lines of
-    /// the page and a cell gives up the side room of its name before the row gives up a column, so
-    /// a narrow page leaves no wide hole after its last tile. A small tile keeps that room, or its
-    /// name would be cut to a few letters.
-    static func gridFit(width: CGFloat, iconSize: FolderIconSize) -> FolderGridFit {
-        let tile = rem(iconSize.width)
-        let edge = rem(TranscriberPageGrid.listTextInset)
-        let spacing = TranscriberTheme.spacing4
-        let natural = 2 * rem(FolderIconSize.cellSideRoom) + spacing
-        let least = iconSize == .small ? natural : TranscriberTheme.spacing12
-        let area = max(width - 2 * edge, tile)
-        let columns = max(1, Int((area + least) / (tile + least)))
-        let gap = columns > 1 ? min(natural, (area - CGFloat(columns) * tile) / CGFloat(columns - 1)) : natural
-        let side = max((gap - spacing) / 2, 0)
-        return FolderGridFit(columns: columns, cellWidth: tile + 2 * side, inset: max(edge - side, 0))
-    }
-
-    /// The tile index one arrow move lands on in a grid of `columns`.
-    static func movedIndex(_ index: Int?, count: Int, columns: Int, direction: TranscriberTileGridDirection) -> Int? {
-        TranscriberTileGridLayout.moved(index, count: count, columns: columns, direction: direction)
-    }
-
-    /// The same move in icon view, where the meetings start a new row after the folders.
-    static func movedIndex(_ index: Int?, count: Int, columns: Int, sectionStart: Int,
-                           direction: TranscriberTileGridDirection) -> Int? {
-        TranscriberTileGridLayout.moved(index, count: count, columns: columns, sectionStart: sectionStart, direction: direction)
-    }
-
-    /// The same move with `fullRows` items above the tiles that take a row each. They are walked one
-    /// by one, and the tiles below count their columns from their own first tile.
-    static func iconIndex(_ index: Int?, count: Int, columns: Int, fullRows: Int, sectionStart: Int,
-                          direction: TranscriberTileGridDirection) -> Int? {
-        guard fullRows > 0, let index, (0..<count).contains(index) else {
-            return movedIndex(index, count: count, columns: columns, sectionStart: sectionStart, direction: direction)
-        }
-        if index < fullRows {
-            switch direction {
-            case .up: return max(index - 1, 0)
-            case .down: return min(index + 1, count - 1)
-            case .left, .right: return index
-            }
-        }
-        let local = index - fullRows
-        if direction == .up, local < max(columns, 1) && (local < sectionStart - fullRows || sectionStart <= fullRows) {
-            return fullRows - 1
-        }
-        return movedIndex(local, count: count - fullRows, columns: columns, sectionStart: sectionStart - fullRows,
-                          direction: direction).map { $0 + fullRows }
-    }
-
-    /// The items a view shows in order, which the selection, the arrow keys and type-to-select
-    /// walk: the outline's visible rows in list view, with expanded subfolders, and the level's
-    /// own folders, Unfiled and meetings in icon and column view.
-    static func visibleItems(view: FolderBrowserViewMode, entries: FolderBrowserEntries,
-                             rows: [ListRow]) -> [FolderBrowserItem] {
-        view == .list ? rows.map(\.item) : entries.items
-    }
+    // MARK: KEYBOARD
 
     /// The neighbour to select once a move took the selected meeting out of the list: the item that
     /// slid into its place, or the new last one. Nil when the move left the selection alone.
@@ -2540,160 +2306,26 @@ enum FolderBrowserLogic {
     /// Type-to-select: the next item whose title starts with the typed prefix, searching on from
     /// the current one and wrapping round. Nil when nothing matches.
     static func typeSelectIndex(titles: [String], prefix: String, from current: Int?) -> Int? {
-        TranscriberTileGridLayout.typeSelectIndex(titles: titles, prefix: prefix, from: current)
-    }
-
-    // MARK: LIST ROWS
-
-    /// One visible row of the list view: a folder at its outline depth, Unfiled, or a meeting.
-    struct ListRow: Identifiable, Equatable {
-        let item: FolderBrowserItem
-        let depth: Int
-        let hasChildren: Bool
-        let isExpanded: Bool
-        let summary: FolderSummary?
-        let meeting: FolderMeetingRow?
-
-        var id: String {
-            switch item {
-            case .all: return "all"
-            case .folder(let id): return "folder-\(id)"
-            case .unfiled: return "unfiled"
-            case .meeting(let id): return "meeting-\(id)"
+        guard !prefix.isEmpty, !titles.isEmpty else { return nil }
+        let start = current ?? -1
+        for offset in 1...titles.count {
+            let index = (start + offset) % titles.count
+            if titles[index].range(of: prefix, options: [.caseInsensitive, .diacriticInsensitive, .anchored]) != nil {
+                return index
             }
         }
+        return nil
     }
 
-    /// The rows the list view draws: the level's folders at depth zero, each expanded folder's
-    /// subfolders right under it at the next depth, Unfiled last, then the level's meetings.
-    static func listRows(
-        entries: FolderBrowserEntries,
-        folders: [MeetingFolder],
-        summaries: [FolderSummary],
-        expanded: Set<Int64>,
-        sort: FolderSort,
-        allSummary: FolderSummary? = nil
-    ) -> [ListRow] {
-        var rows: [ListRow] = []
-        func appendFolder(_ summary: FolderSummary, depth: Int) {
-            guard let id = summary.id else { return }
-            let children = folders.filter { $0.parentID == id }
-                .compactMap { FolderSummaryLogic.summary(for: $0.id, in: summaries) }
-            let isExpanded = expanded.contains(id)
-            rows.append(ListRow(item: .folder(id), depth: depth, hasChildren: !children.isEmpty,
-                                isExpanded: isExpanded, summary: summary, meeting: nil))
-            guard isExpanded else { return }
-            for child in sorted(children, by: sort) {
-                appendFolder(child, depth: depth + 1)
-            }
-        }
-        if entries.allCount != nil {
-            rows.insert(ListRow(item: .all, depth: 0, hasChildren: false, isExpanded: false, summary: allSummary,
-                                meeting: nil), at: 0)
-        }
-        if let unfiled = entries.unfiled {
-            rows.append(ListRow(item: .unfiled, depth: 0, hasChildren: false, isExpanded: false,
-                                summary: unfiled, meeting: nil))
-        }
-        for folder in entries.folders { appendFolder(folder, depth: 0) }
-        for meeting in entries.meetings {
-            rows.append(ListRow(item: .meeting(meeting.id), depth: 0, hasChildren: false, isExpanded: false,
-                                summary: nil, meeting: meeting))
-        }
-        return rows
-    }
+    // MARK: SELECTION
 
-    /// The folder ids of the visible rows, so a selected folder that is not one of the level's
-    /// own folders (an expanded parent, for example) still resolves to its summary.
+    /// The summary of the folder or Unfiled row a selection stands on.
     static func summary(for item: FolderBrowserItem, in summaries: [FolderSummary]) -> FolderSummary? {
         switch item {
         case .folder(let id): return FolderSummaryLogic.summary(for: id, in: summaries)
         case .unfiled: return FolderSummaryLogic.summary(for: nil, in: summaries)
         case .all, .meeting: return nil
         }
-    }
-
-    /// The list view's columns: Name first, then Latest, then the four sortable facts. Latest
-    /// and Recorded give way first in a narrow window.
-    static let listColumns: [TranscriberTableColumn<FolderListColumn>] = [
-        TranscriberTableColumn(key: .name, title: FolderListColumn.name.title, minWidth: 195, sortStyle: .text),
-        TranscriberTableColumn(key: .latest, title: FolderListColumn.latest.title, minWidth: 110, dropOrder: 3, sortStyle: nil),
-        TranscriberTableColumn(key: .lastMeeting, title: FolderListColumn.lastMeeting.title, minWidth: 96, dropOrder: 2, sortStyle: .date),
-        TranscriberTableColumn(key: .meetings, title: FolderListColumn.meetings.title, minWidth: 66, sortStyle: .number, alignsTrailing: true),
-        TranscriberTableColumn(key: .recorded, title: FolderListColumn.recorded.title, minWidth: 68, dropOrder: 1, sortStyle: .number,
-                               alignsTrailing: true),
-        TranscriberTableColumn(key: .people, title: FolderListColumn.people.title, minWidth: 52, sortStyle: .number, alignsTrailing: true),
-    ]
-
-    // MARK: LIST CELL WORDS
-
-    /// The Name cell's word: the fixed All meetings label, the folder name or the meeting title.
-    static func listDisplayName(_ row: ListRow) -> String {
-        if row.item == .all { return "All meetings" }
-        if let folder = row.summary { return folder.name }
-        if let meeting = row.meeting { return meeting.title }
-        return ""
-    }
-
-    /// The Latest cell: the newest meeting's title and date, or the header alone.
-    static func listLatestText(_ row: ListRow, now: Date) -> String {
-        guard let folder = row.summary else { return "" }
-        return latestLabel(folder, now: now)
-    }
-
-    /// The Last meeting cell: the newest date short, or None for an empty folder.
-    static func listDateText(_ row: ListRow, now: Date, calendar: Calendar = .current) -> String {
-        if let folder = row.summary {
-            return folder.newestDate.map { shortDate($0, now: now, calendar: calendar) } ?? "No meetings"
-        }
-        guard let meeting = row.meeting, let date = MeetingBrowserLogic.parseDate(meeting.startTime) else { return "" }
-        return shortDate(date, now: now, calendar: calendar)
-    }
-
-    /// The Recorded cell: the rolled-up duration or the single meeting's short length.
-    static func listDurationText(_ row: ListRow) -> String {
-        if let folder = row.summary { return recordedLabel(folder.totalDuration) ?? "" }
-        return MeetingsListFormatting.recordingLength(row.meeting?.durationSeconds ?? 0) ?? ""
-    }
-
-    static func listMeetingsText(_ row: ListRow) -> String {
-        row.summary.map { "\($0.count)" } ?? ""
-    }
-
-    static func listPeopleText(_ row: ListRow) -> String {
-        row.summary.map { $0.people.isEmpty ? "" : "\($0.people.count)" } ?? ""
-    }
-
-    /// The preferred width of each list column in points at the current zoom, measured from the
-    /// header and every visible row in the current list, not only the rows a lazy stack has
-    /// drawn. A folder's disclosure and glyph, and a folded-out subfolder's indent, are part of
-    /// the Name cell's need.
-    static func measuredListWidths(rows: [ListRow], now: Date) -> [FolderListColumn: CGFloat] {
-        let sortable: (FolderListColumn) -> Bool = { column in
-            listColumns.first { $0.key == column }?.isSortable ?? false
-        }
-        let maxDepth = rows.map(\.depth).max() ?? 0
-        return [
-            .name: TranscriberTableMeasurement.preferredWidth(
-                header: FolderListColumn.name.title, values: rows.map(listDisplayName),
-                cellSize: TranscriberListMetrics.titleSize, cellWeight: .medium,
-                sortable: sortable(.name), extra: 40, maxDepth: maxDepth, depthStep: 16),
-            .latest: TranscriberTableMeasurement.preferredWidth(
-                header: FolderListColumn.latest.title, values: rows.map { listLatestText($0, now: now) },
-                cellSize: 12, sortable: sortable(.latest)),
-            .lastMeeting: TranscriberTableMeasurement.preferredWidth(
-                header: FolderListColumn.lastMeeting.title, values: rows.map { listDateText($0, now: now) },
-                cellSize: 12, sortable: sortable(.lastMeeting)),
-            .meetings: TranscriberTableMeasurement.preferredWidth(
-                header: FolderListColumn.meetings.title, values: rows.map(listMeetingsText),
-                cellSize: 12, sortable: sortable(.meetings)),
-            .recorded: TranscriberTableMeasurement.preferredWidth(
-                header: FolderListColumn.recorded.title, values: rows.map(listDurationText),
-                cellSize: 12, sortable: sortable(.recorded)),
-            .people: TranscriberTableMeasurement.preferredWidth(
-                header: FolderListColumn.people.title, values: rows.map(listPeopleText),
-                cellSize: 12, sortable: sortable(.people)),
-        ]
     }
 
     /// The place on screen and what it was made from. The width of the page changes none of it, so a
@@ -2732,7 +2364,7 @@ enum FolderBrowserLogic {
             let rows: [FolderMeetingRow]
             let summaries: [FolderSummary]
             let allSummary: FolderSummary
-            let columns: [FolderBrowserColumn]
+            let entries: FolderBrowserEntries
             let meetingsByID: [Int64: FolderMeetingRow]
         }
 
@@ -2745,7 +2377,7 @@ enum FolderBrowserLogic {
 
         private var key: Key?
         private var value: Place?
-        /// One entry for each list on screen: the columns view shows several places side by side.
+        /// One entry for each list on screen, so two lists do not work out each other's sections again.
         private var sectionValues: [(key: SectionKey, sections: [Section])] = []
         /// How often each part was worked out, for the test of a resize.
         private(set) var placesMade = 0
@@ -2769,60 +2401,6 @@ enum FolderBrowserLogic {
             sectionValues.append((key, made))
             sectionsMade += 1
             return made
-        }
-    }
-
-    /// The measured widths of one list view, kept until its rows, the day, the zoom or the font
-    /// change. Measuring sets every cell of every row in type, so a list without folders, which
-    /// draws no columns, measures nothing, and an arrow key measures nothing again.
-    @MainActor
-    final class ListWidthMemory {
-        private struct RowKey: Equatable {
-            let item: FolderBrowserItem
-            let depth: Int
-            let name: String
-            let latest: FolderLatestMeeting?
-            let count: Int
-            let duration: TimeInterval
-            let people: Int
-            let meeting: FolderMeetingRow?
-
-            init(_ row: ListRow) {
-                item = row.item
-                depth = row.depth
-                name = row.summary?.name ?? ""
-                latest = row.summary?.newestMeetings.first
-                count = row.summary?.count ?? 0
-                duration = row.summary?.totalDuration ?? 0
-                people = row.summary?.people.count ?? 0
-                meeting = row.meeting
-            }
-        }
-
-        private struct Key: Equatable {
-            let rows: [RowKey]
-            let day: Date
-            let factor: CGFloat
-            let font: String
-        }
-
-        private var key: Key?
-        private var widths: [FolderListColumn: CGFloat] = [:]
-        /// How often the rows were measured.
-        private(set) var measurements = 0
-
-        func widths(rows: [ListRow], hasFolders: Bool, now: Date,
-                    factor: CGFloat = TranscriberTheme.zoom.factor) -> [FolderListColumn: CGFloat] {
-            guard hasFolders else { return [:] }
-            let next = Key(rows: rows.map(RowKey.init), day: Calendar.current.startOfDay(for: now), factor: factor,
-                           font: AppFonts.family)
-            if next != key {
-                key = next
-                measurements += 1
-                PerformanceCounters.count(.listWidthMeasurement)
-                widths = FolderBrowserLogic.measuredListWidths(rows: rows, now: now)
-            }
-            return widths
         }
     }
 
@@ -2865,7 +2443,7 @@ enum FolderBrowserLogic {
             ?? TranscriberDateFormatting.listDate(date, timeZone: calendar.timeZone)
     }
 
-    /// The Latest column: the newest meeting's title and date, or "No meetings".
+    /// The newest meeting's title and date, or "No meetings".
     static func latestLabel(_ summary: FolderSummary, now: Date, calendar: Calendar = .current) -> String {
         let parts = latestParts(summary, now: now, calendar: calendar)
         return parts.date.map { "\(parts.title), \($0)" } ?? parts.title
@@ -2943,13 +2521,6 @@ enum FolderBrowserLogic {
     }
 }
 
-/// How many tiles a row of the icon view holds, with the cell and the side inset in points as drawn.
-struct FolderGridFit: Equatable {
-    let columns: Int
-    let cellWidth: CGFloat
-    let inset: CGFloat
-}
-
 /// What a fixture render pins in the folder browser: where it starts, how it draws and what it
 /// selects. The app never sets it.
 struct MeetingsFolderBrowserRenderState: Equatable {
@@ -2957,9 +2528,7 @@ struct MeetingsFolderBrowserRenderState: Equatable {
     var personCard = false
     var view: FolderBrowserViewMode?
     var sort: FolderSort?
-    var iconSize: FolderIconSize?
     var selection: FolderBrowserItem?
-    var expanded: Set<Int64>?
     var query: String?
     /// A folder shown in its name field.
     var renaming: Int64?
@@ -2995,17 +2564,6 @@ extension FolderBrowserLogic {
         return result
     }
 
-    /// Columns wherever the page is wide enough for its panes, so the folder column is always in
-    /// sight there, and one List on the narrow page. The width is the whole page with the preview.
-    static func defaultView(width: CGFloat, zoom: CGFloat) -> FolderBrowserViewMode {
-        MeetingsPaneWidths.resolve(pane: width / max(zoom, 0.01)).isNarrow ? .list : .columns
-    }
-
-    /// The view a place draws: the picked one, else what the width of the page decides.
-    static func resolvedView(picked: FolderBrowserViewMode?, width: CGFloat, zoom: CGFloat) -> FolderBrowserViewMode {
-        picked ?? defaultView(width: width, zoom: zoom)
-    }
-
     /// The Return action of the selected browser row, which always names what it opens.
     static func primaryActionTitle(selection: FolderBrowserItem?) -> String? {
         switch selection {
@@ -3021,24 +2579,11 @@ extension FolderBrowserLogic {
         "\(summary.directCount) directly in \(name)"
     }
 
-    /// The icon-size control's name: inside a folder view that only resizes folder tiles it names
-    /// that scope, elsewhere it stays the general Icon size.
-    static func iconSizeControlTitle(view: FolderBrowserViewMode, location: MeetingsFolderLocation) -> String {
-        location.folderID != nil && view == .icons ? "Folder icon size" : "Icon size"
-    }
-
     /// The width the rows take in a pane of `width` points as drawn: the pane's own, up to the widest
     /// list of the app. On a wider pane a row would hold its title at one end and its time and
     /// length a screen away at the other.
     static func rowsColumn(pane width: CGFloat, factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
         min(width, TranscriberPageGrid.wideColumn * factor)
-    }
-
-    /// The list columns at a width: the non-sortable Latest column collapses first when the table
-    /// is too tight for every column, while the full values stay in the preview.
-    static func visibleListColumns(width: CGFloat, scale: CGFloat = 1) -> [TranscriberTableColumn<FolderListColumn>] {
-        let tight = width < TranscriberBrowserMetrics.listTightWidth * max(scale, 0.01)
-        return tight ? listColumns.filter { $0.key != .latest } : listColumns
     }
 
     /// The meetings a person took part in, matched by person id rather than display name, so two
@@ -3097,17 +2642,16 @@ extension FolderBrowserLogic {
 }
 
 // MARK: - 10b. PANE WIDTHS
-/// The panes of the Meetings page in unzoomed points, all from the width of the page. The meeting
-/// list gets its room first: a small page takes the narrow preview and the narrow folder column,
-/// and only a page with room to spare lets the preview grow. The folder column is there at every
-/// width the panes stand side by side. Under 904 points it and the preview take their smallest
-/// form, so the list is never the smallest pane.
+/// The widths the Meetings page splits into, in unzoomed points, all from the width of the page. The
+/// meeting list gets its room first: a small page takes the narrow preview, and only a page with room
+/// to spare lets the preview grow. Under 904 points the preview takes its smallest form, so the list
+/// is never the smallest pane.
 struct MeetingsPaneWidths: Equatable {
     /// Zero where a narrow page has no room for it.
     let preview: CGFloat
-    /// On the narrow page the folder column stands beside the list only after a pick of Columns.
+    /// The room kept for a column of folders when the list's width is worked out.
     let places: CGFloat
-    /// What the list keeps beside the preview and, on the wide page, the folder column.
+    /// What the list keeps beside the preview and, on the wide page, the folder room.
     let list: CGFloat
     let isNarrow: Bool
 
@@ -3137,45 +2681,6 @@ struct MeetingsPaneWidths: Equatable {
             : TranscriberPageGrid.previewCompact
         let places = isWide ? TranscriberBrowserMetrics.places : TranscriberBrowserMetrics.ancestor
         return MeetingsPaneWidths(preview: preview, places: places, list: pane - preview - places, isNarrow: false)
-    }
-}
-
-extension MeetingsPaneWidths {
-    /// The least the preview keeps while it makes room for the open folder.
-    static let previewFloor: CGFloat = 200
-    /// From here a list inside a place keeps the folder column beside it.
-    static let listPlacesStart: CGFloat = TranscriberPageGrid.narrowBreakpoint
-
-    /// The panes of Columns picked on a narrow page. The parent column takes its least width first,
-    /// and the preview gives up points while the list would still be under its least width. Only
-    /// the wide page, which keeps the folder column, lets a list go narrower.
-    func forColumns(pane: CGFloat) -> MeetingsPaneWidths {
-        guard isNarrow else { return self }
-        let parent = TranscriberBrowserMetrics.tightPlaces
-        let shown = preview > 0
-            ? max(min(preview, pane - parent - TranscriberPageGrid.mainListMinimum), Self.previewFloor) : 0
-        return MeetingsPaneWidths(preview: shown, places: parent, list: max(pane - shown, 0), isNarrow: true)
-    }
-
-    /// The panes of Columns on a path of three levels or more. The preview gives up points first,
-    /// down to its floor, while the levels at their own width would leave the open one under its
-    /// least. The columns give the rest themselves.
-    func forPath(pane: CGFloat, columns: Int) -> MeetingsPaneWidths {
-        guard columns > 2, preview > 0 else { return self }
-        let levels = min(places, TranscriberBrowserMetrics.ancestor) * CGFloat(columns - 1)
-        let shown = max(min(preview, pane - levels - TranscriberPageGrid.mainListMinimum),
-                        min(preview, Self.previewFloor))
-        return MeetingsPaneWidths(preview: shown, places: places,
-                                  list: pane - shown - (isNarrow ? 0 : places), isNarrow: isNarrow)
-    }
-
-    /// The panes of Columns with the fluid folder column and preview. A preview the page shows
-    /// stays on it: where the three cannot all keep their limits, the widths stay as they are.
-    func fitted(pane: CGFloat) -> MeetingsPaneWidths {
-        let fit = TranscriberBrowserPanes.fitting(page: pane, places: places, preview: preview)
-        guard preview == 0 || fit.preview > 0 else { return self }
-        return MeetingsPaneWidths(preview: fit.preview, places: fit.places,
-                                  list: pane - fit.preview - (isNarrow ? 0 : fit.places), isNarrow: isNarrow)
     }
 }
 
@@ -3296,8 +2801,7 @@ enum MeetingsDetailPaneMetrics {
 
 // MARK: - 12. COMPACT RAIL
 /// The sizes of the narrow Meetings page: one list level beside a small preview, which goes before it
-/// would squeeze a title. It draws the same rows and answers the same keys as the wide page, and a
-/// picked Columns or Icons view stays picked.
+/// would squeeze a title. It draws the same rows and answers the same keys as the wide page.
 enum MeetingsCompactRailLogic {
     static let previewWidth: CGFloat = 243
     static let minimumListWidth: CGFloat = 424

@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Right-clicking, Control-clicking or pressing Shift-F10 on an item opens the shared action panel anchored to it with only that item's actions, and Command-K labels its item and page groups.
 
-A person meets it on every list row, Today card, the Up next line, chip, sidebar row, search result and template row that has item actions. The floating panel starts at a derived screen point, then flips and clamps inside the screen's visible frame.
+A person meets it on every list row, Today card, chip, sidebar row, search result and template row that has item actions. The floating panel starts at a derived screen point, then flips and clamps inside the screen's visible frame.
 
 ---
 
@@ -33,7 +33,7 @@ Shift-F10 and the context-menu key map to the item menu command, the panel owns 
 
 ### Surfaces
 
-Meetings rows, Today cards and the Up next line, the Activity and Dictations rows, People rows, Dictionary, Models, Shortcuts, the Chat index, history and composer skill rows, browser folder rows, sidebar tabs, the meeting page, transcript bubbles, the speaker chip, search results and template rows adopt the modifier with their existing item-action builders. Insights and voice samples have no item actions: Insights uses page buttons, and a voice sample plays from its person's row, whose menu deletes it.
+Meetings rows, Today cards, the Activity and Dictations rows, People rows, Dictionary, Models, Shortcuts, the Chat index, history and composer skill rows, browser folder rows, sidebar tabs, the meeting page, transcript bubbles, the speaker chip, search results and template rows adopt the modifier with their existing item-action builders. Insights and voice samples have no item actions: Insights uses page buttons, and a voice sample plays from its person's row, whose menu deletes it.
 
 ---
 
@@ -54,7 +54,7 @@ Meetings rows, Today cards and the Up next line, the Activity and Dictations row
 | `native/sources/native-app/design-system/molecules/list-row.swift` | Shared | line 44: actionPanelWidth holds the panel width in TranscriberListMetrics |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 830: TranscriberActionPanel draws the shared panel and its section headers |
 | `native/sources/native-app/list-keyboard.swift` | Handler | line 39: TranscriberListCommand carries the context menu command |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 545: TranscriberItemContextMenuPresenter mounts once over the window |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 543: TranscriberItemContextMenuPresenter mounts once over the window |
 | `native/sources/native-app/meetings-row-shell.swift` | Handler | line 90: transcriberItemContextMenu attaches the meeting item actions to a row |
 
 ### Validation And Tests

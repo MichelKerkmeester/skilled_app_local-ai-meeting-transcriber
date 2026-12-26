@@ -23,7 +23,7 @@ Preconditions:
 - A meeting transcription model is downloaded with **Models**.
 - Microphone access is granted for Skilled Transcriber in System Settings.
 - A headset or another second audio input is connected and you can speak into it.
-- In the **Meetings** settings pane the **Microphone** row reads **Automatic**.
+- In the **Meetings** settings pane under **During a meeting** the **Microphone** row reads **Automatic**.
 - The fixture script is open and ready to read aloud.
 
 - Feature ID: MUE-037
@@ -34,7 +34,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open the menu bar icon and choose **Settings…**.
-2. Choose **Meetings** and check that **Microphone** reads **Automatic** under **Transcription**.
+2. Choose **Meetings** and check that **Microphone** reads **Automatic** under **During a meeting**.
 3. Open the menu bar icon and choose **Start meeting recording**.
 4. Read the opening line of the fixture script into the Mac built-in microphone.
 5. Open System Settings and choose the headset as the sound input.

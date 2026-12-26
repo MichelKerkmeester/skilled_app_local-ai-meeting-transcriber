@@ -20,7 +20,7 @@ Needs: recording, permission
 
 Preconditions:
 - Skilled Transcriber is installed and open, and setup is finished, so the dashboard opens in place of the setup window.
-- Microphone and System Audio access are granted for Skilled Transcriber, shown under **Settings**, **General**, **Permissions**.
+- Microphone and System Audio access are granted for Skilled Transcriber, shown under **Settings**, **Privacy**, **Permissions**.
 - A meeting transcription model is ready under **Models**.
 - Open the **View** menu and note the **Zoom Level** line, so that Undo can return to it.
 - Under **System Settings**, **Keyboard**, **Text Input**, the input sources hold the US layout, one non-US layout such as German, and Japanese Romaji. Note which of them you added for this run.

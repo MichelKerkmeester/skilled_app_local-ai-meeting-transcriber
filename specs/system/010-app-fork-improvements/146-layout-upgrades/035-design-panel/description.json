@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/035-design-panel",
+  "description": "Phase 35: design-panel",
+  "keywords": [
+    "phase",
+    "design-panel"
+  ],
+  "lastUpdated": "2026-12-26T21:40:00.000Z",
+  "specId": "035",
+  "folderSlug": "design-panel",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

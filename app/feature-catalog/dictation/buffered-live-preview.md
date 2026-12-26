@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Buffered live dictation writes committed text into the focused app while the user speaks, before the final transcript replaces it.
 
-The user turns on the "Watch text appear during hands-free mode" switch in the "Dictations" screen.
+The user turns on the "Watch text appear during hands-free mode" switch in the "Dictation" pane of Settings, under "While you speak".
 
 ---
 
@@ -36,11 +36,11 @@ When the user stops, `finishStandardDictationStop` closes the delivery and `deli
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/buffered-dictation-preview-delivery.swift` | Handler | line 11: BufferedDictationPreviewDelivery keeps one pending preview per revision and delivers committed text one write at a time |
-| `native/sources/native-app/controller.swift` | Handler | line 16330: beginBufferedDictationIfNeeded captures the target app and connects the buffered session and delivery |
+| `native/sources/native-app/controller.swift` | Handler | line 16732: beginBufferedDictationIfNeeded captures the target app and connects the buffered session and delivery |
 | `native/sources/native-app/live-dictation-text-target.swift` | Shared | Writes and rewrites the owned text range in the focused editor |
 | `native/sources/native-app/buffered-dictation-finalizer.swift` | Shared | BufferedDictationFinalizer.deliver writes the final transcript through the live target |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Defines the `buffered_live_dictation` switch and its model requirements |
-| `native/sources/native-app/settings-view.swift` | Handler | Shows the switch beside the dictation model in the "Dictations" screen |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the switch in the "While you speak" section of the "Dictation" pane |
 | `native/sources/native-app/models.swift` | Shared | Stores `enableBufferedLiveDictation` and declares `supportsBufferedLiveTranscription` |
 
 ### Validation And Tests

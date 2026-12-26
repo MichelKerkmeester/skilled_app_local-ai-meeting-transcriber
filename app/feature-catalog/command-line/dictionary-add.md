@@ -49,17 +49,17 @@ The payload carries `action`, `dryRun`, `changed`, `written`, `configPath`, `bac
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1112: DictionaryAddCommand declares the command, its replacement, threshold and tag options and the dry run flag |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1184: DictionaryAddCommand declares the command, its replacement, threshold and tag options and the dry run flag |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 751: adding trims each word and refuses a blank word, a word already present and a threshold outside the range |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 729: canonicalTags spells each tag as the dictionary already spells it |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 497: commit runs the dry run or the write, posts the notice, checks the file after a running app had time to react and retries once |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 420: DictionaryWritePayload holds the fields every dictionary write prints |
 | `native/sources/transcriber-cli/cli.swift` | Shared | line 102: CLIError gives `config_changed` exit 7 and `config_overwritten` exit 8 |
-| `native/sources/transcriber-core/dictionary-config-file.swift` | Shared | line 32: threshold refuses a percent outside 70 to 95 instead of clamping it |
-| `native/sources/transcriber-core/dictionary-config-file.swift` | Shared | line 72: write makes the dated backup, swaps the file only when it is unchanged and reads it back |
+| `native/sources/transcriber-core/dictionary-config-file.swift` | Shared | line 158: threshold refuses a percent outside 70 to 95 instead of clamping it |
+| `native/sources/transcriber-core/dictionary-config-file.swift` | Shared | line 222: write makes the dated backup, swaps the file only when it is unchanged and reads it back |
 | `native/sources/transcriber-core/dictionary-config-file.swift` | Shared | line 169: render replaces the bytes of custom_words only and checks the result decodes |
-| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 571: afterFirstWrite says the first write landed and names each backup on every later failure |
-| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 553: storedNotes says a write over a file without custom_words stored the built-in default with the change |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 624: afterFirstWrite says the first write landed and names each backup on every later failure |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 616: storedNotes says a write over a file without custom_words stored the built-in default with the change |
 | `native/sources/transcriber-core/paths.swift` | Shared | line 103: postAcrossProcesses posts the notice the running app relays, for immediate delivery |
 | `native/sources/native-app/dictionary-external-change-relay.swift` | Shared | line 12: DictionaryExternalChangeRelay takes the words the command wrote into the running app's copy, and reads the file once when it starts |
 

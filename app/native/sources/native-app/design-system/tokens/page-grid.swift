@@ -11,23 +11,26 @@ enum TranscriberPageGrid {
     // MARK: - 1. ROWS UNDER THE WINDOW TITLE
     /// The page bar, always the first row, and the inset of its title.
     static let barHeight: CGFloat = 38
-    static let barTitleInset: CGFloat = 12
+    static let barTitleInset: CGFloat = TranscriberStep.space12
     /// The path row, always the second row of a page that has a path.
     static let pathRowHeight: CGFloat = TranscriberBrowserMetrics.header
     static let actionsRowHeight: CGFloat = 36
     static let searchRowHeight: CGFloat = 48
+    /// The room over and under a large control in the page bar, and the height that makes.
+    static let pageBarInset: CGFloat = TranscriberStep.space10
+    static let pageBarHeight: CGFloat = TranscriberControlSize.large.height + 2 * pageBarInset
 
     // MARK: - 2. EDGES AND GAPS
     /// The side margin of cards and forms, at every window width.
-    static let gutter: CGFloat = 24
+    static let gutter: CGFloat = TranscriberStep.space24
     /// A list page runs its plates closer to the edge, with the text on a line of its own.
-    static let listPlateInset: CGFloat = 6
-    static let listTextInset: CGFloat = 16
+    static let listPlateInset: CGFloat = TranscriberStep.space6
+    static let listTextInset: CGFloat = TranscriberStep.space16
     /// The plates of a side list column, as Settings and Templates draw it, on both sides.
-    static let sideListInset: CGFloat = 12
+    static let sideListInset: CGFloat = TranscriberStep.space12
     /// The first content under the bar on a page of cards, and the gap between two cards.
-    static let contentTop: CGFloat = 20
-    static let cardGap: CGFloat = 16
+    static let contentTop: CGFloat = TranscriberStep.space20
+    static let cardGap: CGFloat = TranscriberStep.space16
 
     // MARK: - 3. COLUMNS
     static let readingColumn: CGFloat = MeetingPageMetrics.contentColumnWidth

@@ -17,7 +17,7 @@ enum LibraryStateShots {
     /// The operator's window. It is drawn at 150 percent.
     private static let operatorWindow = NSSize(width: 1225, height: 800)
 
-    static func screens() -> [Shot] { people() + dictionary() }
+    static func screens() -> [Shot] { people() + dictionary() + DictionaryDrawingShots.screens() }
 
     static func components() -> [Shot] { [] }
 
@@ -214,12 +214,12 @@ enum LibraryStateShots {
                            "Dictionary with a new word that exists: the stacked fields, the reason and Open word in one plate",
                            open: .adding(word: "zorvane", replacement: "")),
             dictionaryPage("17k-dictionary-duplicate-rename",
-                           "Dictionary with a word renamed to one that exists: the reason inside the row's own plate",
-                           open: .editing(DictionaryCell(row: SampleLibrary.fixedID(3), column: .word), text: "Zorvane")),
-            dictionaryPage("17l-dictionary-tags-panel", "Dictionary with the tags panel open under the fifth row's count button",
+                           "Dictionary with the pane in edit mode on one word: the written word, its category and each heard form",
+                           open: .editing(SampleLibrary.fixedID(3))),
+            dictionaryPage("17l-dictionary-tags-panel", "Dictionary with the tags panel open under one word's row",
                            open: .tagsPanel(SampleLibrary.fixedID(2))),
             dictionaryPage("17m-dictionary-match-panel",
-                           "Dictionary with the match panel open under its cell: percent, slider and the three presets",
+                           "Dictionary with the match panel open under one word's row: percent, slider and the three presets",
                            open: .matchPanel(SampleLibrary.fixedID(2))),
             dictionaryPage("17n-dictionary-nothing-found",
                            "Dictionary searched for a word it does not hold: no headings, the search named and Clear search",
@@ -235,13 +235,13 @@ enum LibraryStateShots {
             scrolledDictionary("17o3-dictionary-many-end",
                                "Dictionary with sixty words scrolled to the end: the last row rests 12 above the bottom edge",
                                to: 1),
-            dictionaryPage("17p-dictionary-suggestions", "Dictionary with two suggestions above the words", suggestions: [
+            dictionaryPage("17p-dictionary-suggestions", "Dictionary To review with the first suggestion open and no meeting match", suggestions: [
                 DictionarySuggestion(id: SampleLibrary.fixedID(901), observed: "brennick", replacement: "Brennix",
                                      appContext: "Mail", occurrenceCount: 3),
                 DictionarySuggestion(id: SampleLibrary.fixedID(902), observed: "tello do", replacement: "Telodo",
                                      appContext: "Notes", occurrenceCount: 2),
-            ]),
-            dictionaryPage("17q-dictionary-hover", "Dictionary with the pointer on a row that is not selected: the add button beside its tags",
+            ], page: .review),
+            dictionaryPage("17q-dictionary-hover", "Dictionary with the pointer on a row that is not selected",
                            open: .hovered(SampleLibrary.fixedID(4))),
         ]
     }
@@ -250,11 +250,13 @@ enum LibraryStateShots {
     private static func dictionaryPage(_ name: String, _ state: String, open: DictionaryOpenState = .none,
                                        words: [CustomWord] = SampleLibrary.dictionaryWords,
                                        suggestions: [DictionarySuggestion] = [], search: String? = nil,
-                                       filter: DictionaryThresholdFilter = .all) -> Shot {
+                                       filter: DictionaryThresholdFilter = .all,
+                                       page: DictionaryPageView = .words) -> Shot {
         Shot(name: name, state: state, size: operatorWindow, prepare: { fixture in
             TranscriberFocusModality.shared.setInput(.pointer)
             DictionaryBrowserState.shared.openState = open
             DictionaryBrowserState.shared.query.threshold = filter
+            DictionaryBrowserState.shared.page = page
             fixture.show(.dictionary)
             fixture.listSearch = search
         }, view: { fixture in
@@ -268,6 +270,7 @@ enum LibraryStateShots {
             }
             DictionaryBrowserState.shared.openState = open
             DictionaryBrowserState.shared.query.threshold = filter
+            DictionaryBrowserState.shared.page = page
             own.show(.dictionary)
             return own.dashboard
         })

@@ -57,6 +57,7 @@ Future UI work reads this file first. A new role takes its value from the Raycas
 | transcribing | #FFC531 |
 | success | #59D499 |
 | info | #56C2FF |
+| upcoming | #E8C9A0 |
 | destructiveText | #FF6363 |
 | warningText | #FFC531 |
 <!-- role-map:end -->
@@ -174,6 +175,7 @@ The six surfaces are Raycast's ladder tinted warm. Raycast's Void Black `#040506
 | transcribing | Skilled Transcriber extension: Signal Amber (section 4) |
 | success | Success Green, given a status role by the Skilled Transcriber extension (section 4) |
 | info | Info Blue, given a status role by the Skilled Transcriber extension (section 4) |
+| upcoming | Skilled Transcriber extension: Warm Sand (section 4) |
 | destructiveText | Coral Pulse: Raycast's own app draws destructive actions in this red |
 | warningText | Skilled Transcriber extension: Signal Amber (section 4) |
 
@@ -224,6 +226,7 @@ The interface is achromatic. Color marks meaning and nothing else: live and reco
 | Signal Amber | `#FFC531` | Skilled Transcriber extension | Transcribing and processing, warnings and "needs input" notices | Decoration |
 | Success Green | `#59D499` | Raycast wash, status role by the Skilled Transcriber extension | Done, connected, installed and granted states, their badges and dots, the screen capture menu bar dot, the track of a switch that is on (`TranscriberSwitchStyle`) | Any action button: the old green Join and support buttons are neutral now |
 | Info Blue | `#56C2FF` | Raycast wash, status role by the Skilled Transcriber extension | The computer-use cursor highlight and the edge of its pill, the "Computer use" notch title, the "Update" chip and update notice of the Models page | Links, selection, focus, any button, the recording player |
+| Warm Sand | `#E8C9A0` | Skilled Transcriber extension | A meeting that is still to come: its time, its leading edge, a faint wash on its block and its ring in the month picker | Drop targets, links, selection, focus, any button |
 | Mist | `#E6E6E6` | Raycast | Primary fills, accent text, focus, the recording player's play button, played waveform and playhead | |
 | Iron | `#454647` | Raycast | Labels on Mist | |
 | Ash | `#9C9C9D` | Raycast | Detail pane labels (`listAsh`), the knob of the compact switch while off | |
@@ -368,6 +371,7 @@ Every pair was computed with the app's own WCAG formula. Text needs 4.5:1, a fie
 | Success Green text on the six surfaces, and on green tints over deep, base and raised | 7.28 |
 | Signal Amber text on the six surfaces | 9.98 |
 | Info Blue on the six surfaces | 7.93 |
+| Warm Sand on the six surfaces | 9.99 |
 | Played waveform (Mist) on the raised well | 14.56 |
 | Played waveform (Mist) against the unplayed bars, and against the previewed bars | 4.38, 2.75 |
 | Unplayed waveform (white at 0.36) on the raised well | 3.33 |

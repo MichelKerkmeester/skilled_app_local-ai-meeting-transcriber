@@ -21,16 +21,20 @@ struct TranscriberWordFlowLayout: Layout {
         let result = layout(proposal: ProposedViewSize(width: bounds.width, height: proposal.height), subviews: subviews)
         for (index, point) in result.points.enumerated() {
             subviews[index].place(at: CGPoint(x: bounds.minX + point.x, y: bounds.minY + point.y),
-                                  anchor: .topLeading, proposal: .unspecified)
+                                  anchor: .topLeading,
+                                  proposal: ProposedViewSize(width: result.sizes[index].width, height: result.sizes[index].height))
         }
     }
 
-    func layout(sizes: [CGSize], width: CGFloat) -> (size: CGSize, points: [CGPoint]) {
+    func layout(sizes: [CGSize], width: CGFloat) -> (size: CGSize, points: [CGPoint], sizes: [CGSize]) {
+        // An item wider than the row keeps the row width and ends in an ellipsis inside its
+        // own view instead of drawing past the edge of the container.
+        let clamped = sizes.map { CGSize(width: min($0.width, width), height: $0.height) }
         var points: [CGPoint] = []
         var x: CGFloat = 0
         var y: CGFloat = 0
         var rowHeight: CGFloat = 0
-        for size in sizes {
+        for size in clamped {
             if x > 0, x + size.width > width {
                 x = 0
                 y += rowHeight + spacing
@@ -40,10 +44,10 @@ struct TranscriberWordFlowLayout: Layout {
             x += size.width + spacing
             rowHeight = max(rowHeight, size.height)
         }
-        return (CGSize(width: width, height: y + rowHeight), points)
+        return (CGSize(width: width, height: y + rowHeight), points, clamped)
     }
 
-    private func layout(proposal: ProposedViewSize, subviews: Subviews) -> (size: CGSize, points: [CGPoint]) {
+    private func layout(proposal: ProposedViewSize, subviews: Subviews) -> (size: CGSize, points: [CGPoint], sizes: [CGSize]) {
         layout(sizes: subviews.map { $0.sizeThatFits(.unspecified) }, width: proposal.width ?? rem(Self.unboundedWidth))
     }
 }

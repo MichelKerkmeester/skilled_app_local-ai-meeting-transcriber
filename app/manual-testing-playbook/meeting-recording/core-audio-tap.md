@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the General pane reports the System Audio permission and that a meeting started in a silent room captures sound played by another app. The private aggregate device uses the single name `\(AppIdentity.displayName) System Audio` and tries the device UIDs `com.skilled.transcriber.system-audio-tap` and `com.skilled.transcriber.system-audio-tap-fallback`. These internals and the rebuild retry policy are not checked here.
+This scenario checks that the Privacy pane reports the System Audio permission and that a meeting started in a silent room captures sound played by another app. The private aggregate device uses the single name `\(AppIdentity.displayName) System Audio` and tries the device UIDs `com.skilled.transcriber.system-audio-tap` and `com.skilled.transcriber.system-audio-tap-fallback`. These internals and the rebuild retry policy are not checked here.
 
 ---
 
@@ -28,13 +28,13 @@ Preconditions:
 
 - Feature ID: MUE-039
 - Feature Name: Core Audio tap capture
-- Scenario Objective: The General pane reports System Audio access and a meeting that starts in silence captures a file another app plays.
+- Scenario Objective: The Privacy pane reports System Audio access and a meeting that starts in silence captures a file another app plays.
 - Exact Prompt: `I want to check that Skilled Transcriber has system audio access and that my meeting records what another app plays.`
 
 ### Exact Command Sequence
 
 1. Open the menu bar icon and choose **Settings…**.
-2. Choose **General** and find **System Audio** under **Permissions**.
+2. Choose **Privacy** and find **System Audio** under **Permissions**.
 3. If the row shows **Grant**, click it and allow the request.
 4. Open the menu bar icon and choose **Start meeting recording** while the room is silent.
 5. Wait five seconds and look at the meeting header.

@@ -12,7 +12,7 @@ A continuous slider with a track, fill, marks and thumb. Tier 1, a single compon
 
 **Usage.**
 
-- Use it for the folder browser icon size slider and the Dictionary threshold slider.
+- Use it for the Dictionary threshold slider.
 - Use `TranscriberSteppedSlider` for a small set of named steps.
 
 Swift: `TranscriberSlider(...)` and `TranscriberRangeSliderTrack` in `slider.swift`, sharing `TranscriberSliderTrack` in `stepped-slider.swift` with `TranscriberSteppedSlider`.

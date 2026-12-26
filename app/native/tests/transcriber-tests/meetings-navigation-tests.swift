@@ -422,7 +422,8 @@ struct MeetingsNavigationTests {
         let wide = NSSize(width: rem(MeetingsCompactRailLogic.compactDetailWidthThreshold + 300), height: height)
         let compact = NSSize(width: rem(MeetingsCompactRailLogic.compactDetailWidthThreshold - 160), height: height)
         let hosting = NSHostingView(rootView: AnyView(
-            MeetingsView(appState: controller.appState, controller: controller, chrome: chrome)))
+            MeetingsView(appState: controller.appState, controller: controller, chrome: chrome)
+                .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(view: .desk))))
         let window = OffscreenFocusWindow(hosting, size: wide)
         defer { window.orderOut(nil) }
         try await window.settle { chrome.bar != nil }
@@ -464,7 +465,7 @@ struct MeetingsNavigationTests {
         let probe = RenderedViewProbe(
             MeetingsView(appState: controller.appState, controller: controller, chrome: chrome)
                 .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(
-                    location: .all, view: .list, selection: .meeting(meetingID))),
+                    location: .all, view: .desk, selection: .meeting(meetingID))),
             width: rem(width), height: rem(700))
         defer { probe.close() }
         // The page selects the meeting from its first draw on, whether or not its bar names Move.

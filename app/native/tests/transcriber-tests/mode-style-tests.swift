@@ -24,7 +24,7 @@ struct TranscriberModeStyleTests {
         "listHairline", "listBorder", "listIron",
         "textPrimary", "textSecondary", "textTertiary", "defaultAccent",
         "onAccent", "toggleAccent", "joinAction", "joinActionSecondary",
-        "recording", "transcribing", "success", "info", "destructiveText", "warningText",
+        "recording", "transcribing", "success", "info", "upcoming", "destructiveText", "warningText",
     ]
 
     /// The six surfaces text and accent text are read on.
@@ -285,6 +285,7 @@ struct TranscriberModeStyleTests {
             ("transcribing", TranscriberTheme.transcribing),
             ("success", TranscriberTheme.success),
             ("info", TranscriberTheme.info),
+            ("upcoming", TranscriberTheme.upcoming),
             ("destructiveText", TranscriberTheme.destructiveText),
             ("warningText", TranscriberTheme.warningText),
         ]

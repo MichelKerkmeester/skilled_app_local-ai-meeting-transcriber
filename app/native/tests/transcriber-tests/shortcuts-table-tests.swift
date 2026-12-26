@@ -16,22 +16,9 @@ struct ShortcutsTableTests {
 
     // MARK: Page end
 
-    @Test("Scrolled to its end the small page keeps the Quill delay whole below the conflict chip")
+    @Test("Scrolled to its end the small page keeps the Quill delay whole in sight")
     func pageEndInSight() async throws {
         try await expectShortcutsPageEndInSight()
-    }
-
-    @Test("The column headings stay at the top and leave with the last row")
-    func pinnedHeadings() {
-        func offset(_ blockTop: CGFloat) -> CGFloat {
-            ShortcutsTableLogic.pinnedHeaderOffset(blockTop: blockTop, blockHeight: 500, headerHeight: 28)
-        }
-        // At rest, and while the page rubber-bands past its top, the headings stay with the block.
-        #expect(offset(0) == 0 && offset(12) == 0)
-        #expect(offset(-200) == 200)
-        // Past the last row they ride out with the block instead of standing over Options.
-        #expect(offset(-472) == 472 && offset(-600) == 472)
-        #expect(ShortcutsTableLogic.pinnedHeaderOffset(blockTop: -40, blockHeight: 20, headerHeight: 28) == 0)
     }
 
     // MARK: Rows
@@ -50,19 +37,25 @@ struct ShortcutsTableTests {
         #expect(scope("Edit the selected name or email", .people) == ShortcutsScope.lists)
     }
 
-    @Test("The page's one bar carries the count, Record, and Clear and Cancel while recording")
+    @Test("The page's one bar carries the count, Record and Reset all, and Clear while recording")
     func publishedBar() {
         let resting = ShortcutsTableLogic.sectionBar(count: 64, isRecording: false, offersClear: false,
+                                                     offersReset: true, resetEnabled: false,
                                                      primaryLabel: "Record shortcut", toast: nil) { _ in }
         #expect(resting.title == "Shortcuts")
         #expect(resting.count == "64 shortcuts")
         #expect(resting.primary?.label == "Record shortcut")
         #expect(resting.primary?.shortcut == .returnKey)
-        #expect(resting.secondary == nil)
+        // Fails when Reset all shows enabled at the defaults, or carries a key a capture would take.
+        #expect(resting.secondary?.label == "Reset all")
+        #expect(resting.secondary?.isEnabled == false)
+        #expect(resting.secondary?.shortcut == nil)
         #expect(!resting.isRecordingKeys)
         // Fails when a filtered table reads like the whole one, or counts one row as several.
         let filtered = ShortcutsTableLogic.sectionBar(count: 3, total: 64, isRecording: false, offersClear: false,
+                                                      offersReset: true, resetEnabled: true,
                                                       primaryLabel: nil, toast: nil) { _ in }
+        #expect(filtered.secondary?.isEnabled == true)
         #expect(filtered.count == "3 of 64 shortcuts")
         #expect(ShortcutsTableLogic.countLabel(1) == "1 shortcut")
         let recording = ShortcutsTableLogic.sectionBar(count: 64, isRecording: true, offersClear: true,
@@ -77,33 +70,18 @@ struct ShortcutsTableTests {
         #expect(resting != recording)
     }
 
-    @Test("The narrowest page closes the key and switch columns so an action keeps whole words")
-    func tightColumns() {
-        // 520 points of window at 150 percent leave a page of about 278 unzoomed points.
-        #expect(TranscriberPageGrid.isBelow(ShortcutsTableMetrics.tightBreakpoint, width: 278 * 1.5, factor: 1.5))
-        #expect(!TranscriberPageGrid.isBelow(ShortcutsTableMetrics.tightBreakpoint, width: 451 * 1.5, factor: 1.5))
-        #expect(ShortcutsTableMetrics.compactActionWidth(pageWidth: 278, tight: false) == 34)
-        #expect(ShortcutsTableMetrics.compactActionWidth(pageWidth: 278, tight: true) == 90)
+    @Test("The compact page sets the keys and buttons under the text of a row")
+    func compactColumns() throws {
+        // 520 points of window at 150 percent are below the breakpoint, and 930 at 150 percent are above it.
+        #expect(TranscriberPageGrid.isBelow(ShortcutsTableMetrics.compactBreakpoint, width: 451 * 1.5, factor: 1.5))
+        #expect(!TranscriberPageGrid.isBelow(ShortcutsTableMetrics.compactBreakpoint, width: 930, factor: 1.5))
+        #expect(ShortcutsTableMetrics.rowHeight == TranscriberRowHeight.twoLine.height)
         #expect(ShortcutsTableMetrics.recorderHeight == TranscriberControlSize.regular.height)
-    }
-
-    @Test("A narrow page gives the blocked reason its room")
-    func narrowColumns() throws {
-        // 930 points at 150 percent are 620 unzoomed points, the operator's daily pane.
-        #expect(TranscriberPageGrid.isBelow(TranscriberPageGrid.narrowBreakpoint, width: 930, factor: 1.5))
-        #expect(!TranscriberPageGrid.isBelow(TranscriberPageGrid.narrowBreakpoint, width: 930, factor: 1))
-        #expect(ShortcutsTableMetrics.narrowActionWidth == 220)
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/shortcuts-view.swift"), encoding: .utf8)
-        // Fails when the reason is cut to "Mic ac..." instead of moving under its row.
-        #expect(view.contains("ViewThatFits(in: .horizontal)"))
-        #expect(view.contains("columns(showsReason: false)"))
-        #expect(view.contains("narrow ? nil : rem(ShortcutsTableMetrics.scopeWidth)"))
-        // Fails when a wide page skips the check again: at 819 points the reason has 187.
-        #expect(!view.contains("if narrow && availabilityKind"))
-        #expect(TranscriberPageGrid.isBelow(ShortcutsTableMetrics.compactBreakpoint, width: 451 * 1.5, factor: 1.5))
-        #expect(!TranscriberPageGrid.isBelow(ShortcutsTableMetrics.compactBreakpoint, width: 930, factor: 1.5))
+        // Fails when a compact page keeps the keys beside the text and cuts one of them.
+        #expect(view.contains("textBlock\n                    trailing()"))
     }
 
     @Test("A blocked row with one grant missing does not say it again under the row")
@@ -139,7 +117,11 @@ struct ShortcutsTableTests {
             .appendingPathComponent("sources/native-app/shortcuts-view.swift"), encoding: .utf8)
         // Fails when a scroll animates with its own curve, which ignores Reduce Motion.
         #expect(!view.contains("easeInOut"))
-        #expect(view.components(separatedBy: "reduceMotion: reduceMotion").count == 3)
+        #expect(view.components(separatedBy: "reduceMotion: reduceMotion").count == 4)
+        // Fails when the caret blinks under Reduce Motion, or holds still in a live recording.
+        #expect(ShortcutRecorderCell.caretOpacity(isLive: true, reduceMotion: true, visible: false) == 1)
+        #expect(ShortcutRecorderCell.caretOpacity(isLive: true, reduceMotion: false, visible: false) == 0)
+        #expect(ShortcutRecorderCell.caretOpacity(isLive: false, reduceMotion: false, visible: false) == 1)
     }
 
     @Test("The page rows stand together in number order and carry the note about the sidebar")
@@ -171,19 +153,19 @@ struct ShortcutsTableTests {
         // Fails when the prompt stays beside the caps, where the column cut it to "Pre...".
         #expect(!ShortcutRecorderCell.showsRecordingPrompt(held: [.command]))
         #expect(!ShortcutRecorderCell.showsRecordingPrompt(held: .function))
-        // Fails when five caps stand side by side and cover the Scope column.
+        // Fails when five caps stand side by side and overflow the field.
         #expect(ShortcutRecorderCell.heldCaps([.command, .shift]) == ["⇧", "⌘"])
         #expect(ShortcutRecorderCell.heldCaps([.function, .control, .option, .shift, .command]) == ["fn ⌃⌥⇧⌘"])
     }
 
-    @Test("Fixed stands once on a row and only an editable key cap carries a caret")
-    func fixedOnceAndCaretOnEditableCaps() throws {
+    @Test("Fixed stands on a fixed row and editable caps carry no caret")
+    func fixedRowWord() throws {
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/shortcuts-view.swift"), encoding: .utf8)
-        // Fails when the key cell prints Fixed beside the availability column's Fixed.
-        #expect(!view.contains("Text(\"Fixed\")"))
-        #expect(view.components(separatedBy: "TranscriberIcon(.caretDown").count == 2)
+        #expect(view.contains("Text(\"Fixed\")"))
+        // Fails when a caretDown marks the editable caps again beside their Edit button.
+        #expect(!view.contains("TranscriberIcon(.caretDown"))
     }
 
     @Test("Every menu key and every global shortcut is a row, the menu keys fixed")
@@ -249,18 +231,19 @@ struct ShortcutsTableTests {
         ) == ShortcutHotkeyPolicy.commonGlobalShortcutWarning)
     }
 
-    @Test("The action, shortcut and scope columns keep their fixed widths and availability takes the rest")
+    @Test("The keys stand in three straight columns and the capture field keeps its width")
     func columns() {
-        #expect(ShortcutsTableMetrics.actionWidth == 306)
-        #expect(ShortcutsTableMetrics.shortcutWidth == 116)
-        #expect(ShortcutsTableMetrics.scopeWidth == 148)
+        #expect(ShortcutsTableMetrics.keysWidth == 128)
+        #expect(ShortcutsTableMetrics.keyCapWidth == 24)
+        #expect(ShortcutsTableMetrics.captureWidth == 160)
+        #expect(ShortcutsTableMetrics.buttonsWidth == 64)
         let view = (try? String(contentsOf: URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/shortcuts-view.swift"), encoding: .utf8)) ?? ""
-        #expect(view.contains("rem(ShortcutsTableMetrics.actionWidth)"))
-        #expect(view.contains("rem(ShortcutsTableMetrics.shortcutWidth)"))
-        #expect(view.contains("rem(ShortcutsTableMetrics.scopeWidth)"))
-        #expect(view.contains(".frame(maxWidth: .infinity, alignment: .trailing)"))
+        #expect(view.contains("rem(ShortcutsTableMetrics.keysWidth)"))
+        #expect(view.contains("rem(ShortcutsTableMetrics.captureWidth)"))
+        // Fails when the Scope and Availability headings return over the rows.
+        #expect(!view.contains("ShortcutsColumnHeader"))
     }
 
     // MARK: Search
@@ -379,7 +362,7 @@ struct ShortcutsTableTests {
         await probe.settle(12)
         #expect(controller.isCapturingShortcut)
         // The recorder speaks its state as its value, which stands in for the words it draws.
-        #expect(probe.nodes.contains { $0.label == "Quill shortcut key" && $0.value == "Recording" })
+        #expect(probe.nodes.contains { $0.label == "Press new keys" })
 
         let escape = try #require(NSEvent.keyEvent(
             with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
@@ -538,9 +521,8 @@ private func expectShortcutsPageEndInSight() async throws {
     #expect(quillField.frame.minY < quill.frame.maxY && quillField.frame.maxY > quill.frame.minY)
     #expect(quill.frame.minY >= window.minY - 1 && quill.frame.maxY <= window.maxY + 1)
     #expect(quillField.frame.minY >= window.minY - 1 && quillField.frame.maxY <= window.maxY + 1)
-    // Screen frames count upward, so a row below the chip ends under the chip's lower edge.
-    #expect(quill.frame.maxY <= conflictChip.frame.minY + 1)
-    #expect(quillField.frame.maxY <= conflictChip.frame.minY + 1)
+    // The chip stands in the fixed head over the scroll, clear of every row it jumps between.
+    #expect(conflictChip.frame.height > 0)
 
     // The tree can name a row that was never drawn, so the pixels are read as well: a blank page
     // holds no light ink at all.
@@ -584,32 +566,21 @@ extension ShortcutsTableTests {
         #expect(current == held)
     }
 
-    @Test("the width classes step at the same breakpoints as the page rules, and the width rounds down")
-    func widthDecisionsStepAtTheBreakpoints() {
+    @Test("the compact class steps at the compact breakpoint, and the width rounds down")
+    func widthDecisionsStepAtTheBreakpoint() {
         let factor: CGFloat = 1.5
-        let narrowAt = TranscriberPageGrid.narrowBreakpoint * factor
         let compactAt = ShortcutsTableMetrics.compactBreakpoint * factor
-        let tightAt = ShortcutsTableMetrics.tightBreakpoint * factor
-        // Above each breakpoint the class holds. On it, the class has stepped.
-        #expect(!ShortcutsTableWidthDecisions.decided(width: narrowAt, factor: factor).narrow)
-        #expect(ShortcutsTableWidthDecisions.decided(width: narrowAt - 1, factor: factor).narrow)
+        // Above the breakpoint the wide row holds. On it, the compact row has stepped in.
         #expect(!ShortcutsTableWidthDecisions.decided(width: compactAt, factor: factor).compact)
         #expect(ShortcutsTableWidthDecisions.decided(width: compactAt - 1, factor: factor).compact)
-        #expect(!ShortcutsTableWidthDecisions.decided(width: tightAt, factor: factor).tight)
-        #expect(ShortcutsTableWidthDecisions.decided(width: tightAt - 1, factor: factor).tight)
-        // The classes agree with the rules the page read before, at every sample width.
         for width in [200, 400, 559, 560, 759, 760, 1_100, 1_500].map({ CGFloat($0) * factor }) {
             let decisions = ShortcutsTableWidthDecisions.decided(width: width, factor: factor)
-            #expect(decisions.narrow == TranscriberPageGrid.isBelow(TranscriberPageGrid.narrowBreakpoint,
-                                                                    width: width, factor: factor))
             #expect(decisions.compact == TranscriberPageGrid.isBelow(ShortcutsTableMetrics.compactBreakpoint,
                                                                      width: width, factor: factor))
-            #expect(decisions.tight == TranscriberPageGrid.isBelow(ShortcutsTableMetrics.tightBreakpoint,
-                                                                   width: width, factor: factor))
         }
         #expect(ShortcutsTableWidthDecisions.decided(width: 1_500.75, factor: factor).width == 1_500)
-        // An unmeasured width holds the wide classes, as before the first measure.
+        // An unmeasured width holds the wide class, as the fluid lengths hold theirs.
         let unmeasured = ShortcutsTableWidthDecisions.decided(width: 0, factor: factor)
-        #expect(!unmeasured.narrow && !unmeasured.compact && !unmeasured.tight)
+        #expect(!unmeasured.compact)
     }
 }

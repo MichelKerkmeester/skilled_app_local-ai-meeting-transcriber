@@ -35,12 +35,12 @@ The choice is stored in `gemmaChatModel`. The `gemmaMLX` backend reads it as its
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 1316: gemmaChatModel stores the selected on-device Gemma model |
+| `native/sources/native-app/models.swift` | Shared | line 2386: gemmaChatModel stores the selected on-device Gemma model |
 | `native/sources/native-app/gemma4-litert-backend.swift` | Shared | Defines `Gemma4LiteRTModel` and the general-purpose model list |
 | `native/sources/native-app/gemma-meeting-chat.swift` | Shared | Defines `nativeChatModelID` and `GemmaChatCapabilities` |
 | `native/sources/native-app/meeting-text-generation-client.swift` | Shared | Routes the local backend to the native Gemma chat runtime |
 | `native/sources/native-app/gemma-native-audio-transcriber.swift` | Shared | Runs the prompt with `generateChat` on the local model |
-| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Model" row and its description in "Meeting summaries" |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Model" row and its description in "Summaries" |
 
 ### Validation And Tests
 

@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/146-layout-upgrades/012-people-personal-details",
+  "description": "Phase 12: people-personal-details",
+  "keywords": [
+    "phase",
+    "people-personal-details"
+  ],
+  "lastUpdated": "2026-12-26T06:52:01.921Z",
+  "specId": "012",
+  "folderSlug": "people-personal-details",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "146-layout-upgrades"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -30,7 +30,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar, then click the **Meetings** tab in the Settings page's section navigation.
-2. Find the **Summary retries** row in **Meeting notes** and note the number in the field and the word at its right.
+2. Find the **Summary retries** row in **After a meeting** and note the number in the field and the word at its right.
 3. Click the plus-circle button labelled **Increase Summary retries** beside the field until the number stops rising.
 4. Click the minus-circle button labelled **Decrease Summary retries** beside the field until the number stops falling.
 5. Click the plus-circle button labelled **Increase Summary retries** beside the field once.

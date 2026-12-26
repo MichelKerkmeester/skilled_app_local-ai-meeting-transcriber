@@ -53,9 +53,14 @@ struct OnboardingView: View {
     @State private var grantingPermissionKind: OnboardingPermissionRowModel.Kind?
     @State private var waitingPermissionKind: OnboardingPermissionRowModel.Kind?
     @State private var hasCompletedPermissionsStep: Bool
-    /// The access step's height at the usual gaps, and the room the step area has for it.
-    @State private var accessRegularHeight: CGFloat = 0
-    @State private var stepAreaHeight: CGFloat = 0
+    @State private var openChecklistStep: TranscriberSetupChecklistStep?
+    @State private var storedDoneSteps: Set<TranscriberSetupChecklistStep>
+    @State private var storedSkippedSteps: Set<TranscriberSetupChecklistStep>
+    @State private var showsWelcomeEditor = false
+    @State private var isReopening: Bool
+    @State private var microphoneRefused: Bool
+    @State private var choseModelInThisSitting = false
+    @State private var grantedPermissionInThisSitting = false
 
     // Shortcut recorder
     @State private var selectedHotkey: HotkeyConfig
@@ -91,6 +96,7 @@ struct OnboardingView: View {
     @State private var isDictationTesting = false
     @State private var isDictationTestMonitorActive = false
     @State private var hasFinishedOnboarding = false
+    @StateObject private var voiceTestSession = VoiceTestSession()
 
     static let permissionsStep = OnboardingFlow.permissionsStep
     static let dictationTestStep = OnboardingFlow.dictationTestStep
@@ -149,6 +155,55 @@ struct OnboardingView: View {
         fixture?.permissionContinueEnabled ?? requiredPermissionsGranted
     }
 
+    private var returnRunsPrimary: Bool {
+        OnboardingSetupState.returnRunsPrimary(
+            view: viewKind,
+            holdingShortcutKey: shortcutPreviewKeyCode != nil || !shortcutPressedKeyCodes.isEmpty
+        )
+    }
+
+    private var checklistSteps: [TranscriberSetupChecklistStep] {
+        SetupChecklistLogic.steps(for: selectedUseCase)
+    }
+
+    private var checklistFacts: SetupChecklistFacts {
+        SetupChecklistFacts(
+            modelReady: selectedModelReady,
+            permissions: currentPermissionSnapshot,
+            useCoreAudioTap: appState.config.useCoreAudioTap,
+            voiceTestPassed: voiceTestSession.presentation.phase == .matched,
+            calendarGranted: calendarPermission.granted
+        )
+    }
+
+    private var derivedDoneSteps: Set<TranscriberSetupChecklistStep> {
+        SetupChecklistLogic.derivedDoneSteps(for: selectedUseCase, facts: checklistFacts)
+    }
+
+    private var effectiveDoneSteps: Set<TranscriberSetupChecklistStep> {
+        SetupChecklistLogic.effectiveDoneSteps(
+            stored: storedDoneSteps,
+            derived: derivedDoneSteps,
+            for: selectedUseCase
+        )
+    }
+
+    private var effectiveSkippedSteps: Set<TranscriberSetupChecklistStep> {
+        SetupChecklistLogic.effectiveSkippedSteps(
+            stored: storedSkippedSteps,
+            done: effectiveDoneSteps,
+            for: selectedUseCase
+        )
+    }
+
+    private var allChecklistStepsDone: Bool {
+        !checklistSteps.isEmpty && effectiveDoneSteps.count == checklistSteps.count
+    }
+
+    private var checklistCountLabel: String {
+        SetupChecklistLogic.countLabel(done: effectiveDoneSteps.count, of: checklistSteps.count)
+    }
+
     init(
         controller: TranscriberController,
         appState: AppState,
@@ -162,6 +217,8 @@ struct OnboardingView: View {
         initialMeetingStartChoice: OnboardingMeetingStartChoice = .askMe,
         initialModelDownloadProgress: Double? = nil,
         initialModelDownloadStatus: String? = nil,
+        initialDoneSteps: Set<TranscriberSetupChecklistStep> = [],
+        initialSkippedSteps: Set<TranscriberSetupChecklistStep> = [],
         fixture: OnboardingRenderFixture? = nil
     ) {
         self.controller = controller
@@ -173,8 +230,40 @@ struct OnboardingView: View {
 
         if let fixture {
             let effectiveStep = OnboardingFlow.normalizedStep(initialStep, for: fixture.useCase)
-            let model = OnboardingSetupState.resolvedOnboardingModel(fixture.backend)
-            _currentStep = State(initialValue: effectiveStep)
+            let model = OnboardingSetupState.resolvedOnboardingModel(
+                fixture.backend, keepsLiveSelection: fixture.isReopening)
+            let fixtureFacts = SetupChecklistFacts(
+                modelReady: fixture.modelReady,
+                permissions: fixture.permissions,
+                useCoreAudioTap: fixture.useCoreAudioTap,
+                voiceTestPassed: fixture.voiceTestPresentation?.phase == .matched,
+                calendarGranted: fixture.calendarGranted
+            )
+            let fixtureSteps = SetupChecklistLogic.steps(for: fixture.useCase)
+            let fixtureStoredDone = fixture.checklistDoneSteps
+                ?? SetupChecklistLogic.migratedDoneSteps(fromLegacyStep: effectiveStep, useCase: fixture.useCase)
+            let fixtureDone = SetupChecklistLogic.effectiveDoneSteps(
+                stored: fixtureStoredDone,
+                derived: SetupChecklistLogic.derivedDoneSteps(for: fixture.useCase, facts: fixtureFacts),
+                for: fixture.useCase
+            )
+            let fixtureSkipped = SetupChecklistLogic.effectiveSkippedSteps(
+                stored: fixture.checklistSkippedSteps,
+                done: fixtureDone,
+                for: fixture.useCase
+            )
+            let fixtureOpen = fixture.checklistOpenStep
+                ?? (fixtureDone.count == fixtureSteps.count
+                    ? nil
+                    : SetupChecklistLogic.checklistStep(forLegacyStep: effectiveStep, useCase: fixture.useCase)
+                        ?? SetupChecklistLogic.firstPendingStep(steps: fixtureSteps, done: fixtureDone, skipped: fixtureSkipped))
+            _showsWelcomeEditor = State(initialValue: fixture.checklistWelcomeOpen)
+            _openChecklistStep = State(initialValue: fixtureOpen)
+            _storedDoneSteps = State(initialValue: fixtureDone)
+            _storedSkippedSteps = State(initialValue: fixtureSkipped)
+            _isReopening = State(initialValue: fixture.isReopening)
+            _microphoneRefused = State(initialValue: fixture.microphoneRefused)
+            _currentStep = State(initialValue: fixtureOpen.map(SetupChecklistLogic.legacyStep(for:)) ?? effectiveStep)
             _hasCompletedPermissionsStep = State(initialValue: OnboardingFlow.hasCompletedPermissionsStep(resumingAt: effectiveStep))
             _userName = State(initialValue: fixture.userName)
             _selectedUseCase = State(initialValue: fixture.useCase)
@@ -237,15 +326,47 @@ struct OnboardingView: View {
             dictationTestStep: Self.dictationTestStep,
             useCoreAudioTap: appState.config.useCoreAudioTap
         )
-        let sanitizedInitialBackend = OnboardingSetupState.resolvedOnboardingModel(initialBackend)
+        let keepsLiveSelection = appState.config.hasCompletedOnboarding
+        let sanitizedInitialBackend = OnboardingSetupState.resolvedOnboardingModel(
+            initialBackend, keepsLiveSelection: keepsLiveSelection)
         let modelGatedInitialStep = OnboardingFlow.modelGatedResumeStep(
             requestedStep: permissionGatedInitialStep,
             initialBackend: initialBackend,
             resolvedBackend: sanitizedInitialBackend
         )
         let effectiveInitialStep = OnboardingFlow.normalizedStep(modelGatedInitialStep, for: initialUseCase)
-
-        _currentStep = State(initialValue: effectiveInitialStep)
+        let initialCalendarPermission = CalendarPermissionState()
+        // A live model already on this Mac is ready without starting its download again.
+        let liveModelReady = keepsLiveSelection && sanitizedInitialBackend.isDownloaded
+        let initialFacts = SetupChecklistFacts(
+            modelReady: liveModelReady,
+            permissions: initialPermissions,
+            useCoreAudioTap: appState.config.useCoreAudioTap,
+            voiceTestPassed: initialDoneSteps.contains(.tryVoice),
+            calendarGranted: initialCalendarPermission.granted
+        )
+        let initialSteps = SetupChecklistLogic.steps(for: initialUseCase)
+        let initialDone = SetupChecklistLogic.effectiveDoneSteps(
+            stored: initialDoneSteps,
+            derived: SetupChecklistLogic.derivedDoneSteps(for: initialUseCase, facts: initialFacts),
+            for: initialUseCase
+        )
+        let initialSkipped = SetupChecklistLogic.effectiveSkippedSteps(
+            stored: initialSkippedSteps,
+            done: initialDone,
+            for: initialUseCase
+        )
+        let initialOpen = initialDone.count == initialSteps.count
+            ? nil
+            : SetupChecklistLogic.checklistStep(forLegacyStep: effectiveInitialStep, useCase: initialUseCase)
+                ?? SetupChecklistLogic.firstPendingStep(steps: initialSteps, done: initialDone, skipped: initialSkipped)
+        _openChecklistStep = State(initialValue: initialOpen)
+        _storedDoneSteps = State(initialValue: initialDone)
+        _storedSkippedSteps = State(initialValue: initialSkipped)
+        _isReopening = State(initialValue: appState.config.hasCompletedOnboarding)
+        _microphoneRefused = State(initialValue: AVCaptureDevice.authorizationStatus(for: .audio) == .denied
+            || AVCaptureDevice.authorizationStatus(for: .audio) == .restricted)
+        _currentStep = State(initialValue: initialOpen.map(SetupChecklistLogic.legacyStep(for:)) ?? effectiveInitialStep)
         _hasCompletedPermissionsStep = State(initialValue: OnboardingFlow.hasCompletedPermissionsStep(resumingAt: effectiveInitialStep))
         _userName = State(initialValue: initialUserName.isEmpty
             ? OnboardingSetupState.initialName(stored: appState.config.userName, macFullName: NSFullUserName())
@@ -263,8 +384,9 @@ struct OnboardingView: View {
         _inputMonitoringGranted = State(initialValue: initialInputMonitoringGranted)
         _screenRecordingGranted = State(initialValue: initialScreenRecordingGranted)
         _systemAudioGranted = State(initialValue: initialSystemAudioRequested)
-        _modelDownloadProgress = State(initialValue: sanitizedInitialBackend == initialBackend ? initialModelDownloadProgress : nil)
-        _modelDownloadStatus = State(initialValue: sanitizedInitialBackend == initialBackend ? initialModelDownloadStatus : nil)
+        _modelReadyBackend = State(initialValue: liveModelReady ? sanitizedInitialBackend : nil)
+        _modelDownloadProgress = State(initialValue: !keepsLiveSelection && sanitizedInitialBackend == initialBackend ? initialModelDownloadProgress : nil)
+        _modelDownloadStatus = State(initialValue: !keepsLiveSelection && sanitizedInitialBackend == initialBackend ? initialModelDownloadStatus : nil)
         _microphoneDeviceName = State(initialValue: deviceName)
     }
 
@@ -278,23 +400,96 @@ struct OnboardingView: View {
             || step == OnboardingFlow.finishStep
     }
 
-    var body: some View {
-        HStack(spacing: 0) {
-            TranscriberSetupSteps(model: OnboardingFlow.setupStepsModel(for: selectedUseCase, currentStep: currentStep))
-            VStack(alignment: .leading, spacing: 0) {
-                stepArea
-                    .frame(width: TranscriberTheme.setupContentWidth)
-                // The bar's buttons keep the content column, its ground runs to the window's edge.
-                footerBar
-                    .frame(width: TranscriberTheme.setupContentWidth)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background {
-                        ZStack(alignment: .top) {
-                            TranscriberTheme.backgroundRaised
-                            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
-                        }
-                    }
+    @ViewBuilder
+    private var doneStartButton: some View {
+        if selectedUseCase.includesMeetings {
+            Button {
+                leaveSetup(opening: .meetings, startMeeting: true)
+            } label: {
+                TranscriberButtonLabel("Start meeting", leading: .microphone)
             }
+            .buttonStyle(.transcriber(.primary, size: .regular))
+            .keyboardShortcut(.defaultAction)
+        }
+    }
+
+    private var doneOpenButton: some View {
+        Button {
+            leaveSetup(opening: OnboardingFlow.completionTab(for: selectedUseCase), startMeeting: false)
+        } label: {
+            TranscriberButtonLabel("Open Transcriber", leading: .caretRight)
+        }
+        .buttonStyle(.transcriber(.secondary, size: .regular))
+    }
+
+    private var checklistContent: some View {
+        VStack(alignment: .leading, spacing: 0) {
+                    Text(allChecklistStepsDone ? "You’re ready" : "Set up in three minutes")
+                        .font(TranscriberTheme.font(size: TranscriberPaneHeaderSetupMetrics.titleSize, weight: .semibold))
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Color.clear.frame(height: TranscriberTheme.spacing12)
+                    HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing12) {
+                        Text(checklistCountLabel)
+                            .font(TranscriberTheme.calloutSemibold())
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                            .monospacedDigit()
+                            .accessibilityLabel(checklistCountLabel)
+                        Spacer(minLength: TranscriberTheme.spacing12)
+                        Text(allChecklistStepsDone ? "Select a step to change it." : "Everything stays on this Mac.")
+                            .font(TranscriberTheme.callout())
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    Color.clear.frame(height: TranscriberTheme.spacing8)
+                    TranscriberProgressBar(
+                        fraction: SetupChecklistLogic.fraction(done: effectiveDoneSteps.count, of: checklistSteps.count),
+                        tint: TranscriberTheme.success,
+                        label: "Setup progress"
+                    )
+                    .accessibilityLabel(checklistCountLabel)
+                    Color.clear.frame(height: TranscriberTheme.spacing16)
+                    welcomeSummaryRow
+                    if showsWelcomeEditor {
+                        Color.clear.frame(height: TranscriberTheme.spacing12)
+                        welcomeView
+                    }
+                    Color.clear.frame(height: TranscriberTheme.spacing8)
+                    checklistList
+                    if allChecklistStepsDone {
+                        Color.clear.frame(height: TranscriberTheme.spacing20)
+                        // Below the column width the two done buttons stand on top of each other.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                                doneStartButton
+                                doneOpenButton
+                            }
+                            .frame(width: TranscriberTheme.setupContentWidth, alignment: .leading)
+                            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                                doneStartButton
+                                doneOpenButton
+                            }
+                        }
+                        Color.clear.frame(height: TranscriberTheme.spacing24)
+                        doneFacts
+                            .modifier(SidebarWholeRow())
+                    }
+        }
+                .frame(maxWidth: TranscriberTheme.setupContentWidth, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.horizontal, TranscriberTheme.spacing20)
+                .padding(.top, TranscriberTheme.spacing24)
+                .padding(.bottom, TranscriberTheme.spacing32)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            headerBar
+            ScrollView {
+                checklistContent
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .focusSection()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(TranscriberTheme.backgroundBase)
@@ -302,11 +497,48 @@ struct OnboardingView: View {
         .onAppear {
             guard !isFixture else { return }
             if analytics == nil { analytics = AnalyticsAttempt(.onboarding) }
+            startPermissionPolling()
             saveProgress(atStep: currentStep)
         }
         .onDisappear {
             analytics?.finish(controller.appState.config.hasCompletedOnboarding ? .success : .cancelled)
             analytics = nil
+            stopVoiceTest(.windowClosed)
+            guard !isFixture else { return }
+            stopPermissionPolling()
+            systemAudioPermission.cancel()
+            controller.dismissSystemPermissionGuide()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+            stopVoiceTest(.quit)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .transcriberOnboardingWindowWillClose)) { _ in
+            guard !isFixture, !hasFinishedOnboarding else { return }
+            leaveSetup(
+                opening: OnboardingFlow.completionTab(for: selectedUseCase),
+                startMeeting: false,
+                finishLater: true
+            )
+        }
+        .onKeyPress(.escape) {
+            if showsWelcomeEditor {
+                showsWelcomeEditor = false
+                return .handled
+            }
+            if openChecklistStep == .tryVoice {
+                skipVoiceTest()
+                return .handled
+            }
+            if openChecklistStep != nil {
+                closeOpenStep()
+                return .handled
+            }
+            return .ignored
+        }
+        .onKeyPress(.return) {
+            if nameFieldFocused { return .ignored }
+            guard returnRunsPrimary else { return .ignored }
+            return runPrimaryActionForOpenStep() ? .handled : .ignored
         }
         .onChange(of: currentStep) { previous, step in
             guard !isFixture else { return }
@@ -325,23 +557,49 @@ struct OnboardingView: View {
             }
             saveProgress(atStep: step)
         }
-        .onChange(of: userName) { _, _ in
+        .onChange(of: userName) { _, name in
             guard !isFixture else { return }
+            if isReopening {
+                controller.updateConfig { config in
+                    config.userName = name
+                }
+            }
             saveProgress(atStep: currentStep)
         }
         .onChange(of: selectedUseCase) { previousUseCase, newUseCase in
             if previousUseCase != newUseCase {
                 hasCompletedPermissionsStep = false
             }
-            if !orderedSteps.contains(currentStep) {
-                currentStep = OnboardingFlow.normalizedStep(currentStep, for: selectedUseCase)
+            let applicable = SetupChecklistLogic.steps(for: newUseCase)
+            if let open = openChecklistStep, !applicable.contains(open) {
+                let done = SetupChecklistLogic.effectiveDoneSteps(
+                    stored: storedDoneSteps,
+                    derived: derivedDoneSteps,
+                    for: newUseCase
+                )
+                let skipped = SetupChecklistLogic.effectiveSkippedSteps(
+                    stored: storedSkippedSteps,
+                    done: done,
+                    for: newUseCase
+                )
+                let fallback = SetupChecklistLogic.firstPendingStep(steps: applicable, done: done, skipped: skipped)
+                openChecklistStep = fallback
+                currentStep = fallback.map(SetupChecklistLogic.legacyStep(for:)) ?? currentStep
             }
             guard !isFixture else { return }
+            if isReopening, previousUseCase != newUseCase {
+                controller.updateConfig { config in
+                    config.onboardingUseCase = newUseCase.rawValue
+                }
+            }
             resetModelDownloadForBackendChange()
             saveProgress(atStep: currentStep)
         }
         .onChange(of: selectedBackend) { _, _ in
             guard !isFixture else { return }
+            if isReopening {
+                controller.applyReopenedOnboardingModel(selectedBackend)
+            }
             resetModelDownloadForBackendChange()
             if viewKind == .model {
                 ensureModelDownloadStarted()
@@ -365,186 +623,315 @@ struct OnboardingView: View {
         }
         .onChange(of: modelReadyBackend) { _, _ in
             startDictationTestMonitorIfReady()
+            startVoiceTestIfNeeded()
             resetPracticeAvailabilityIfReady()
+            guard !isFixture else { return }
+            saveProgress(atStep: currentStep)
+            advanceAfterOpenStepCompletes()
         }
         .onChange(of: isModelStillDownloading) { _, _ in
             startDictationTestMonitorIfReady()
+            startVoiceTestIfNeeded()
             resetPracticeAvailabilityIfReady()
         }
         .font(TranscriberTheme.body())
     }
 
-    // MARK: - 3. CONTENT AND FOOTER
-
-    @ViewBuilder
-    private var currentStepContent: some View {
-        switch viewKind {
-        case .welcome: welcomeView
-        case .model: modelView
-        case .hotkey: shortcutView
-        case .access: accessView
-        case .tryIt: tryItView
-        case .calendar: calendarView
-        case .finish: finishView
-        }
-    }
-
-    @ViewBuilder
-    private var stepArea: some View {
-        if Self.stepContentScrolls(zoomFactor: TranscriberTheme.zoom.factor, step: currentStep) {
-            GeometryReader { proxy in
-                // Rows rest whole above the fixed footer, and a band says when more wait below.
-                SidebarFadingScroll(surface: TranscriberTheme.backgroundBase,
-                                    cue: .words(leadingInset: TranscriberTheme.spacing32),
-                                    keepsSystemScroller: true) {
-                    framedStepContent
-                        .frame(minHeight: proxy.size.height, alignment: .topLeading)
+    private var headerBar: some View {
+        HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+            TranscriberSetupBrandMark()
+                .frame(width: rem(20), height: rem(20))
+                .accessibilityHidden(true)
+            Text("Transcriber")
+                .font(TranscriberTheme.paneTitle())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+            Spacer(minLength: 0)
+            if allChecklistStepsDone {
+                Button {
+                    leaveSetup(opening: OnboardingFlow.completionTab(for: selectedUseCase), startMeeting: false)
+                } label: {
+                    TranscriberButtonLabel("Close", leading: .x)
                 }
-                .scrollBounceBehavior(.basedOnSize)
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+                .keyboardShortcut("w", modifiers: .command)
+                .accessibilityHint("Closes setup")
+            } else {
+                Button {
+                    leaveSetup(
+                        opening: OnboardingFlow.completionTab(for: selectedUseCase),
+                        startMeeting: false,
+                        finishLater: true
+                    )
+                } label: {
+                    TranscriberButtonLabel("Finish setup later")
+                }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+                .keyboardShortcut("w", modifiers: .command)
+                .accessibilityHint("Closes setup and keeps your progress")
             }
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stepAreaHeight = $0 }
-        } else {
-            framedStepContent
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
+        .padding(.horizontal, TranscriberTheme.spacing20)
+        .frame(height: rem(TranscriberPageGrid.pageBarHeight))
+        .overlay(alignment: .bottom) {
+            TranscriberDivider(tone: .list)
+                .allowsHitTesting(false)
+        }
+        .accessibilityElement(children: .contain)
     }
 
-    private var framedStepContent: some View {
-        currentStepContent
-            .padding(.top, TranscriberTheme.setupContentTopPadding)
-            // The last card never rests against the footer's line, also scrolled to its end.
-            .padding(.bottom, TranscriberTheme.spacing8)
-            .padding(.horizontal, TranscriberTheme.spacing32)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
+    private var welcomeSummaryRow: some View {
+        HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+            Text("What you use it for")
+                .font(TranscriberTheme.headline())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+            Text(useCaseSummary)
+                .font(TranscriberTheme.callout())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .lineLimit(1)
+            Spacer(minLength: TranscriberTheme.spacing8)
+            Button {
+                showsWelcomeEditor.toggle()
+            } label: {
+                TranscriberButtonLabel(showsWelcomeEditor ? "Done" : "Change", size: .compact)
+            }
+            .buttonStyle(.transcriber(.secondary, size: .compact))
+            .accessibilityLabel(showsWelcomeEditor ? "Done editing your name and use" : "Change your name and what you use it for")
+        }
+        .modifier(SidebarWholeRow())
     }
 
-    private func stepHeader(_ title: String, _ subtitle: String) -> some View {
-        TranscriberPaneHeader(
-            title: title,
-            subtitle: subtitle,
-            subtitleInk: TranscriberTheme.textSecondary,
-            style: .setup
+    private var useCaseSummary: String {
+        if selectedUseCase == .everything { return "Everything" }
+        let titles: [String] = [
+            selectedUseCase.includesVoiceNotes ? "Voice notes" : nil,
+            selectedUseCase.includesDictation ? "Dictation" : nil,
+            selectedUseCase.includesMeetings ? "Meetings" : nil,
+        ].compactMap { $0 }
+        return titles.joined(separator: " and ")
+    }
+
+    private var checklistList: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(checklistSteps.enumerated()), id: \.element) { index, step in
+                VStack(alignment: .leading, spacing: 0) {
+                    TranscriberSetupChecklistRow(
+                        number: index + 1,
+                        title: step.title,
+                        detail: openChecklistStep == step ? nil : checklistRowDetail(for: step),
+                        isDone: effectiveDoneSteps.contains(step),
+                        isSkipped: effectiveSkippedSteps.contains(step),
+                        isOpen: openChecklistStep == step,
+                        showsSeparator: openChecklistStep != step
+                    ) {
+                        toggleStep(step)
+                    }
+                    if openChecklistStep == step {
+                        stepCard(for: step)
+                            .padding(.leading, TranscriberTheme.spacing32 + TranscriberTheme.spacing8)
+                            .padding(.top, TranscriberTheme.spacing8)
+                            .padding(.bottom, TranscriberTheme.spacing16)
+                            .modifier(SidebarWholeRow())
+                        Rectangle()
+                            .fill(TranscriberTheme.listHairline)
+                            .frame(height: TranscriberTheme.hairline)
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+        }
+        .animation(
+            TranscriberMotion.animation(TranscriberMotion.navigation, reduceMotion: reduceMotion),
+            value: openChecklistStep
         )
     }
 
-    private var returnRunsPrimary: Bool {
-        OnboardingSetupState.returnRunsPrimary(
-            view: viewKind,
-            holdingShortcutKey: shortcutPreviewKeyCode != nil || !shortcutPressedKeyCodes.isEmpty
+    private func checklistRowDetail(for step: TranscriberSetupChecklistStep) -> String {
+        OnboardingSetupState.checklistRowDetail(
+            step: step,
+            isDone: effectiveDoneSteps.contains(step),
+            isSkipped: effectiveSkippedSteps.contains(step),
+            modelLabel: selectedBackend.label,
+            modelIsDownloading: isModelStillDownloading || modelDownloadPresentation.phase == .downloading,
+            modelDownloadFailed: modelDownloadPresentation.phase == .failed,
+            hotkeyName: OnboardingSetupState.shortcutName(of: selectedHotkey)
         )
     }
 
     @ViewBuilder
-    private var footerBar: some View {
-        switch viewKind {
-        case .welcome:
-            TranscriberActionBar(
-                title: "Welcome",
-                style: .setup,
-                setupPrimaryLabel: "Continue",
-                setupPrimaryEnabled: welcomeCanContinue,
-                onSetupPrimary: { goToNextStep() },
-                setupPrimaryIsDefault: returnRunsPrimary
-            )
-        case .model:
-            TranscriberActionBar(
-                title: "Speech model",
-                style: .setup,
-                setupLeadingLabel: "Back",
-                onSetupLeading: { goToPreviousStep() },
-                setupPrimaryLabel: "Continue",
-                setupPrimaryEnabled: selectedBackend.isCompatible(currentOSVersion: modelOSVersion),
-                onSetupPrimary: { goToNextStep() },
-                setupPrimaryIsDefault: returnRunsPrimary
-            )
-        case .hotkey:
-            TranscriberActionBar(
-                title: "Shortcut",
-                style: .setup,
-                setupLeadingLabel: "Back",
-                onSetupLeading: { goToPreviousStep() },
-                setupPrimaryLabel: "Continue",
-                onSetupPrimary: { goToNextStep() },
-                setupPrimaryIsDefault: returnRunsPrimary
-            )
-        case .access:
-            TranscriberActionBar(
-                title: "Access",
-                style: .setup,
-                setupLeadingLabel: "Back",
-                onSetupLeading: { goToPreviousStep() },
-                setupQuietLabel: "Set up later",
-                onSetupQuiet: { skipPermissions() },
-                setupPrimaryLabel: "Continue",
-                setupPrimaryEnabled: accessContinueEnabled,
-                onSetupPrimary: { advancePastPermissions() },
-                setupPrimaryIsDefault: returnRunsPrimary
-            )
-        case .tryIt:
-            let footer = OnboardingSetupState.practiceFooter(for: effectivePracticePhase)
-            TranscriberActionBar(
-                title: "Try dictation",
-                style: .setup,
-                setupLeadingLabel: "Back",
-                onSetupLeading: { goToPreviousStep() },
-                setupPrimaryLabel: footer.label,
-                onSetupPrimary: { goToNextStep() },
-                setupPrimaryKind: footer.kind,
-                setupPrimaryIsDefault: returnRunsPrimary
-            )
+    private func stepCard(for step: TranscriberSetupChecklistStep) -> some View {
+        switch step {
+        case .speechModel:
+            modelView
+        case .microphone:
+            microphoneCard
+        case .tryVoice:
+            tryVoiceCard
+        case .soundOfCall:
+            soundOfCallCard
+        case .dictationKey:
+            dictationKeyCard
+        case .writeInApps:
+            writeInAppsCard
         case .calendar:
-            let footer = OnboardingSetupState.calendarFooter(granted: calendarPermission.granted)
-            TranscriberActionBar(
-                title: "Calendar",
-                style: .setup,
-                setupLeadingLabel: "Back",
-                onSetupLeading: { goToPreviousStep() },
-                setupPrimaryLabel: footer.label,
-                onSetupPrimary: { goToNextStep() },
-                setupPrimaryKind: footer.kind,
-                setupPrimaryIsDefault: returnRunsPrimary
-            )
-        case .finish:
-            TranscriberActionBar(
-                title: "Finish",
-                style: .setup,
-                setupLeadingLabel: "Back",
-                onSetupLeading: { goToPreviousStep() },
-                setupPrimaryLabel: completionButtonTitle,
-                setupPrimaryShowsArrow: false,
-                onSetupPrimary: { finishOnboarding() },
-                setupPrimaryIsDefault: returnRunsPrimary
-            )
+            calendarView
         }
     }
 
-    // MARK: - 4. NAVIGATION AND PROGRESS
-
-    private func goToNextStep() {
-        if let next = OnboardingFlow.nextStep(after: currentStep, for: selectedUseCase) {
-            TranscriberMotion.perform(TranscriberMotion.navigation) {
-                currentStep = next
+    private func skipRow(for step: TranscriberSetupChecklistStep, title: String = "Skip step") -> some View {
+        HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+            Spacer(minLength: 0)
+            Button {
+                skipStep(step)
+            } label: {
+                TranscriberButtonLabel(title, size: .compact)
             }
+            .buttonStyle(.transcriber(.quiet, size: .compact, extendsHitArea: true))
+            .accessibilityHint("Skips this step for now. It stays on the list.")
+        }
+        .padding(.top, TranscriberTheme.spacing12)
+    }
+
+    // MARK: - 3. CHECKLIST NAVIGATION
+
+    private func toggleStep(_ step: TranscriberSetupChecklistStep) {
+        if openChecklistStep == step {
+            closeOpenStep()
+        } else {
+            openStep(step)
         }
     }
 
-    private func goToPreviousStep() {
-        if let previous = OnboardingFlow.previousStep(before: currentStep, for: selectedUseCase) {
-            TranscriberMotion.perform(TranscriberMotion.navigation) {
-                currentStep = previous
-            }
+    private func openStep(_ step: TranscriberSetupChecklistStep) {
+        if step == .dictationKey {
+            offerPermissionRestartIfNeeded()
         }
-    }
-
-    private func goToStep(_ step: Int) {
         TranscriberMotion.perform(TranscriberMotion.navigation) {
-            currentStep = OnboardingFlow.normalizedStep(step, for: selectedUseCase)
+            openChecklistStep = step
+            currentStep = SetupChecklistLogic.legacyStep(for: step)
+        }
+        if step == .microphone || step == .soundOfCall || step == .writeInApps {
+            refreshPermissions()
+            refreshSystemAudioPermission()
+        }
+        if step == .calendar {
+            refreshCalendarPermission()
+        }
+        saveProgress(atStep: currentStep)
+    }
+
+    private func closeOpenStep() {
+        TranscriberMotion.perform(TranscriberMotion.navigation) {
+            openChecklistStep = nil
+        }
+        saveProgress(atStep: currentStep)
+    }
+
+    private func skipStep(_ step: TranscriberSetupChecklistStep) {
+        // A skipped permission step leaves no guide standing over the next step.
+        if !isFixture, step == .microphone || step == .soundOfCall
+            || step == .dictationKey || step == .writeInApps {
+            controller.dismissSystemPermissionGuide()
+        }
+        storedSkippedSteps.insert(step)
+        openNextPendingStep(after: step)
+        saveProgress(atStep: currentStep)
+    }
+
+    private func completeStep(_ step: TranscriberSetupChecklistStep) {
+        storedDoneSteps.formUnion(effectiveDoneSteps)
+        storedDoneSteps.insert(step)
+        storedSkippedSteps.remove(step)
+        openNextPendingStep(after: step)
+        saveProgress(atStep: currentStep)
+    }
+
+    /// Opens the next step that is neither done nor skipped, or closes the card when none waits.
+    private func openNextPendingStep(after step: TranscriberSetupChecklistStep) {
+        let next = SetupChecklistLogic.nextPendingStep(
+            after: step,
+            steps: checklistSteps,
+            done: effectiveDoneSteps,
+            skipped: effectiveSkippedSteps
+        )
+        if let next {
+            openStep(next)
+        } else {
+            openChecklistStep = nil
         }
     }
 
-    private func saveProgress(atStep step: Int? = nil) {
-        guard !hasFinishedOnboarding else { return }
-        let progress = OnboardingProgress(
+    /// A grant or a success inside the open card turns its step done and opens the next one.
+    private func advanceAfterOpenStepCompletes() {
+        guard let open = openChecklistStep, effectiveDoneSteps.contains(open) else { return }
+        completeStep(open)
+    }
+
+    /// The permission restart stands before the practice test, and only once a permission
+    /// was granted in this sitting that practice needs in place.
+    private func offerPermissionRestartIfNeeded() {
+        guard !isFixture, SetupChecklistLogic.shouldOfferPermissionRestart(
+            grantedInThisSitting: grantedPermissionInThisSitting,
+            includesPushToTalk: selectedUseCase.includesPushToTalk,
+            requiredPermissionsGranted: requiredPermissionsGranted
+        ) else { return }
+        saveProgressAndRestart()
+    }
+
+    /// Return runs the main button of the open card. The shortcut card gives it up while a key
+    /// is held, because that card is listening to key presses.
+    @discardableResult
+    private func runPrimaryActionForOpenStep() -> Bool {
+        guard let open = openChecklistStep else {
+            if showsWelcomeEditor {
+                showsWelcomeEditor = false
+                return true
+            }
+            return false
+        }
+        switch open {
+        case .speechModel:
+            guard modelDownloadPresentation.phase == .failed else { return false }
+            retryModelDownload()
+            return true
+        case .microphone:
+            return runMicrophonePrimaryAction()
+        case .tryVoice:
+            guard voiceTestPresentation.canAccept else { return false }
+            acceptVoiceTest()
+            return true
+        case .soundOfCall:
+            return runPermissionPrimaryAction(for: appState.config.useCoreAudioTap ? .systemAudio : .screenRecording)
+        case .dictationKey:
+            return runPermissionPrimaryAction(for: .inputMonitoring)
+        case .writeInApps:
+            return runPermissionPrimaryAction(for: .accessibility)
+        case .calendar:
+            let row = OnboardingSetupState.calendarAccessRow(
+                granted: calendarPermission.granted,
+                canRequest: calendarPermission.canRequest,
+                requesting: calendarPermission.requesting
+            )
+            guard row.actionTitle != nil else { return false }
+            handleCalendarAccess()
+            return true
+        }
+    }
+
+    @discardableResult
+    private func runPermissionPrimaryAction(for kind: OnboardingPermissionRowModel.Kind) -> Bool {
+        guard let row = permissionRows.first(where: { $0.kind == kind }), !row.granted else { return false }
+        handlePermissionAction(row)
+        return true
+    }
+
+    private func makeProgress(atStep step: Int? = nil) -> OnboardingProgress {
+        let done = storedDoneSteps.union(effectiveDoneSteps)
+        let skipped = SetupChecklistLogic.effectiveSkippedSteps(
+            stored: storedSkippedSteps,
+            done: done,
+            for: selectedUseCase
+        )
+        return OnboardingProgress(
             currentStep: step ?? currentStep,
             userName: userName,
             selectedBackendKey: selectedBackend.backend,
@@ -555,28 +942,28 @@ struct OnboardingView: View {
             onboardingUseCaseRawValue: selectedUseCase.rawValue,
             meetingStartChoice: meetingStartChoice,
             modelDownloadProgress: modelDownloadProgress,
-            modelDownloadStatus: modelDownloadStatus
+            modelDownloadStatus: modelDownloadStatus,
+            doneSteps: done,
+            skippedSteps: skipped
         )
-        OnboardingProgress.save(progress)
+    }
+
+    private func saveProgress(atStep step: Int? = nil) {
+        guard !hasFinishedOnboarding, !isFixture else { return }
+        OnboardingProgress.save(makeProgress(atStep: step))
     }
 
     private func saveProgressAndRestart() {
         controller.confirmPermissionRestart(onboarding: true, beforeRestart: {
-            saveProgress(atStep: Self.dictationTestStep)
+            OnboardingProgress.save(makeProgress(atStep: SetupChecklistLogic.legacyStep(for: .dictationKey)))
         }, onLater: {
             hasCompletedPermissionsStep = false
         })
     }
-
     // MARK: - 5. WELCOME
 
     private var welcomeView: some View {
         VStack(alignment: .leading, spacing: 0) {
-            stepHeader(
-                "Welcome to \(AppIdentity.displayName)",
-                "Turn conversations into notes and dictate into any app on your Mac."
-            )
-            Color.clear.frame(height: TranscriberTheme.spacing32)
             Text("Your name")
                 .font(TranscriberTheme.captionSemibold())
                 .foregroundStyle(TranscriberTheme.textSecondary)
@@ -726,22 +1113,25 @@ struct OnboardingView: View {
     }
 
     private var modelView: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            stepHeader(
-                "Choose a speech model",
-                "The same model transcribes your meetings and dictation on this Mac."
-            )
-            Color.clear.frame(height: TranscriberTheme.spacing32)
-            HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
-                ForEach(OnboardingSetupState.modelCards(selected: selectedBackend, currentOSVersion: modelOSVersion),
-                        id: \.option.model) { card in
-                    modelCard(card)
-                        .modifier(SidebarWholeRow())
+        TranscriberCard(style: .inset, inset: TranscriberTheme.spacing16) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("The same model transcribes your meetings and dictation on this Mac.")
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Color.clear.frame(height: TranscriberTheme.spacing16)
+                HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
+                    ForEach(OnboardingSetupState.modelCards(selected: selectedBackend, currentOSVersion: modelOSVersion),
+                            id: \.option.model) { card in
+                        modelCard(card)
+                            .modifier(SidebarWholeRow())
+                    }
                 }
+                .fixedSize(horizontal: false, vertical: true)
+                Color.clear.frame(height: TranscriberTheme.spacing24)
+                downloadBlock
+                skipRow(for: .speechModel, title: "Skip for now")
             }
-            .fixedSize(horizontal: false, vertical: true)
-            Color.clear.frame(height: TranscriberTheme.spacing32)
-            downloadBlock
         }
         .onAppear {
             guard !isFixture else { return }
@@ -841,6 +1231,7 @@ struct OnboardingView: View {
 
     private func selectBackend(_ option: BackendOption) {
         guard option != selectedBackend else { return }
+        choseModelInThisSitting = true
         selectedBackend = option
     }
 
@@ -985,17 +1376,20 @@ struct OnboardingView: View {
 
     private func resumeModelDownload() {
         isModelPaused = false
-        ensureModelDownloadStarted()
+        ensureModelDownloadStarted(userInitiated: true)
     }
 
     private func retryModelDownload() {
         modelDownloadError = nil
         modelDownloadSnapshot = nil
         isModelPaused = false
-        ensureModelDownloadStarted()
+        ensureModelDownloadStarted(userInitiated: true)
     }
 
-    private func ensureModelDownloadStarted() {
+    private func ensureModelDownloadStarted(userInitiated: Bool = false) {
+        guard userInitiated || SetupChecklistLogic.autoStartsModelDownload(
+            isReopening: isReopening, choseModelInThisSitting: choseModelInThisSitting
+        ) else { return }
         if let reason = selectedBackend.incompatibilityReason() {
             modelDownloadError = reason
             return
@@ -1307,29 +1701,90 @@ struct OnboardingView: View {
 
     // MARK: - 7. SHORTCUT
 
-    private var shortcutView: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            stepHeader(
-                "Set your dictation shortcut",
-                "Hold a key to dictate. Release it to insert the text at your cursor."
-            )
-            Color.clear.frame(height: TranscriberTheme.spacing32)
-            shortcutRecorderPanel
-            Color.clear.frame(height: TranscriberTheme.spacing24)
-            Text("Supported keys")
-                .font(TranscriberTheme.captionSemibold())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .modifier(SidebarWholeRow(room: TranscriberTheme.setupChipRowGap + TranscriberTheme.compactControlHeight))
-            Color.clear.frame(height: TranscriberTheme.setupChipRowGap)
-            HStack(spacing: TranscriberTheme.spacing8) {
-                ForEach(OnboardingSetupState.supportedKeyChips, id: \.self) { key in
-                    TranscriberKeyCap(glyph: key, style: .chip)
+    private var dictationKeyCard: some View {
+        TranscriberCard(style: .inset, inset: TranscriberTheme.spacing16) {
+            VStack(alignment: .leading, spacing: 0) {
+                if let row = permissionRows.first(where: { $0.kind == .inputMonitoring }) {
+                    permissionRowView(row)
+                        .modifier(SidebarWholeRow())
                 }
+                Color.clear.frame(height: TranscriberTheme.spacing16)
+                Rectangle()
+                    .fill(TranscriberTheme.listHairline)
+                    .frame(height: TranscriberTheme.hairline)
+                    .accessibilityHidden(true)
+                Color.clear.frame(height: TranscriberTheme.spacing16)
+                Text("Hold a key to dictate. Release it to insert the text at your cursor.")
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Color.clear.frame(height: TranscriberTheme.spacing16)
+                shortcutRecorderContent
+                Color.clear.frame(height: TranscriberTheme.spacing24)
+                Text("Supported keys")
+                    .font(TranscriberTheme.captionSemibold())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .modifier(SidebarWholeRow(room: TranscriberTheme.setupChipRowGap + TranscriberTheme.compactControlHeight))
+                Color.clear.frame(height: TranscriberTheme.setupChipRowGap)
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    ForEach(OnboardingSetupState.supportedKeyChips, id: \.self) { key in
+                        TranscriberKeyCap(glyph: key, style: .chip)
+                    }
+                }
+                .modifier(SidebarWholeRow())
+                Color.clear.frame(height: TranscriberTheme.spacing24)
+                Rectangle()
+                    .fill(TranscriberTheme.listHairline)
+                    .frame(height: TranscriberTheme.hairline)
+                    .accessibilityHidden(true)
+                Color.clear.frame(height: TranscriberTheme.spacing16)
+                practiceSection
+                skipRow(for: .dictationKey)
             }
+        }
+        .onAppear {
+            startHotkeyRecordingIfNeeded()
+            startPracticeIfNeeded()
+        }
+        .onDisappear {
+            stopHotkeyRecording()
+            stopPracticeLifecycle()
+        }
+    }
+
+    /// The practice dictation with the key, below the recorder that sets the key.
+    private var practiceSection: some View {
+        let presentation = effectivePracticePresentation
+        return VStack(alignment: .leading, spacing: 0) {
+            // The practice needs permissions its own step does not grant, so it names the step
+            // that does and opens it, instead of failing in silence.
+            if let missing = SetupChecklistLogic.missingStepBeforePractice(for: selectedUseCase, facts: checklistFacts) {
+                TranscriberNotice(
+                    style: .warning,
+                    title: "One more step first",
+                    message: missingPracticeMessage(for: missing),
+                    actionTitle: "Open step",
+                    action: { openStep(missing) }
+                )
+                .modifier(SidebarWholeRow())
+                Color.clear.frame(height: TranscriberTheme.spacing16)
+            }
+            Text(OnboardingSetupState.practiceSubtitle(for: selectedHotkey))
+                .font(TranscriberTheme.callout())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .modifier(SidebarWholeRow())
+            Color.clear.frame(height: TranscriberTheme.spacing12)
+            practiceCard(presentation)
+            Color.clear.frame(height: TranscriberTheme.spacing16)
+            TranscriberNotice(
+                style: .info,
+                presentation: .bar,
+                message: presentation.discardNotice,
+                symbol: "lock"
+            )
             .modifier(SidebarWholeRow())
         }
-        .onAppear { startHotkeyRecordingIfNeeded() }
-        .onDisappear { stopHotkeyRecording() }
     }
 
     /// The held key, else the current one. A combination is no single cap, so it marks none.
@@ -1355,10 +1810,9 @@ struct OnboardingView: View {
         )
     }
 
-    private var shortcutRecorderPanel: some View {
+    private var shortcutRecorderContent: some View {
         let face = shortcutFace
-        return TranscriberCard(style: .inset, inset: TranscriberTheme.spacing20) {
-            VStack(alignment: .leading, spacing: 0) {
+        return VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: TranscriberTheme.spacing8) {
                     if face.showsRecordingDot {
                         Circle()
@@ -1380,19 +1834,28 @@ struct OnboardingView: View {
                     }
                 }
                 Color.clear.frame(height: TranscriberTheme.spacing32)
-                HStack(alignment: .center, spacing: TranscriberTheme.spacing6) {
-                    ForEach(Array(OnboardingSetupState.shortcutCaps(for: shortcutCapKeyCode).enumerated()), id: \.offset) { index, cap in
-                        TranscriberKeyCap(
-                            glyph: cap.glyph,
-                            name: cap.name.isEmpty ? nil : cap.name,
-                            width: cap.width,
-                            style: .preview,
-                            isPressed: pressedCapIndex == index,
-                            isChosen: chosenCapIndex == index
-                        )
+                // Below the column width the caps give up width together, so the keyboard stays whole.
+                // A narrowed cap shows its glyph alone, because half a key name says less than none.
+                GeometryReader { proxy in
+                    let caps = OnboardingSetupState.shortcutCaps(for: shortcutCapKeyCode)
+                    let totalWidth = caps.reduce(0) { $0 + $1.width }
+                        + TranscriberTheme.spacing6 * CGFloat(max(caps.count - 1, 0))
+                    let capScale = totalWidth > 0 ? min(1, proxy.size.width / totalWidth) : 1
+                    HStack(alignment: .center, spacing: TranscriberTheme.spacing6) {
+                        ForEach(Array(caps.enumerated()), id: \.offset) { index, cap in
+                            TranscriberKeyCap(
+                                glyph: cap.glyph,
+                                name: cap.name.isEmpty || (capScale < 1 && !cap.glyph.isEmpty) ? nil : cap.name,
+                                width: cap.width * capScale,
+                                style: .preview,
+                                isPressed: pressedCapIndex == index,
+                                isChosen: chosenCapIndex == index
+                            )
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .center)
                 }
-                .frame(maxWidth: .infinity, alignment: .center)
+                .frame(height: rem(TranscriberKeyCap.Metrics.previewHeight))
                 .modifier(SidebarWholeRow())
                 Color.clear.frame(height: TranscriberTheme.spacing24)
                 Text(face.keyName)
@@ -1404,7 +1867,6 @@ struct OnboardingView: View {
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .center)
-            }
         }
     }
 
@@ -1479,6 +1941,9 @@ struct OnboardingView: View {
 
     private func storeCapturedShortcut(_ completed: HotkeyConfig) {
         selectedHotkey = completed
+        if isReopening, !isFixture {
+            controller.applyReopenedOnboardingHotkey(completed)
+        }
         hotkeyCaptureState = HotkeyShortcutCaptureState(target: .dictation)
         shortcutPressedKeyCodes = []
         shortcutPreviewKeyCode = nil
@@ -1519,77 +1984,140 @@ struct OnboardingView: View {
         )
     }
 
-    private var accessView: some View {
-        let compact = OnboardingSetupState.accessTakesCompactRhythm(
-            regularHeight: accessRegularHeight, availableHeight: stepAreaHeight)
-        let headerGap = compact ? TranscriberTheme.spacing16 : TranscriberTheme.spacing32
-        let groupGap = compact ? TranscriberTheme.spacing16 : TranscriberTheme.spacing24
-        // What the shorter gaps take off, added back so the measure is the same in both rhythms
-        // and the choice cannot swing between them.
-        let saved = compact
-            ? TranscriberTheme.spacing32 - headerGap
-                + (selectedUseCase.includesMeetings ? TranscriberTheme.spacing24 - groupGap : 0)
-            : 0
-        // The room above and under the stack counts, so the gaps close before the page overflows.
-        let outsideStack = TranscriberTheme.setupContentTopPadding + TranscriberTheme.spacing8 + saved
-        return VStack(alignment: .leading, spacing: 0) {
-            stepHeader(
-                "Set up access on your Mac",
-                "You can change these permissions later in System Settings."
-            )
-            Color.clear.frame(height: headerGap)
-            permissionsCard
-            if selectedUseCase.includesMeetings {
-                Color.clear.frame(height: groupGap)
-                Text("Meeting setup")
-                    .font(TranscriberTheme.headline())
+    private var microphoneCard: some View {
+        TranscriberCard(style: .inset, inset: TranscriberTheme.spacing16) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                    TranscriberIcon(.microphone, size: TranscriberTheme.glyphMedium)
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                    Text(OnboardingSetupState.microphoneCardTitle)
+                        .font(TranscriberTheme.headline())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                }
+                .modifier(SidebarWholeRow())
+                Color.clear.frame(height: TranscriberTheme.spacing8)
+                Text(OnboardingSetupState.microphoneCardBody)
+                    .font(TranscriberTheme.body())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    // The heading never stands alone over the card it names.
-                    .modifier(SidebarWholeRow(room: TranscriberTheme.spacing12
-                        + rem(TranscriberListMetrics.setupControlRowHeight)))
+                    .lineSpacing(TranscriberTheme.spacing3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .modifier(SidebarWholeRow())
+                if microphoneRefused && !micGranted {
+                    Color.clear.frame(height: TranscriberTheme.spacing12)
+                    Text(OnboardingSetupState.microphoneRefusedMessage)
+                        .font(TranscriberTheme.callout())
+                        .foregroundStyle(TranscriberTheme.destructiveText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .modifier(SidebarWholeRow())
+                }
+                Color.clear.frame(height: TranscriberTheme.spacing16)
+                if micGranted {
+                    HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                        TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state)
+                            .foregroundStyle(TranscriberTheme.successText)
+                        Text("Microphone access allowed")
+                            .font(TranscriberTheme.headline())
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                        Spacer(minLength: 0)
+                    }
+                    .modifier(SidebarWholeRow())
+                } else {
+                    HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                        Button {
+                            runMicrophonePrimaryAction()
+                        } label: {
+                            TranscriberButtonLabel(microphonePrimaryTitle)
+                        }
+                        .buttonStyle(.transcriber(.primary, size: .regular))
+                        Button {
+                            skipStep(.microphone)
+                        } label: {
+                            TranscriberButtonLabel("Skip microphone")
+                        }
+                        .buttonStyle(.transcriber(.secondary, size: .regular))
+                        .accessibilityHint("Skips the microphone step for now. It stays on the list.")
+                    }
+                    .modifier(SidebarWholeRow())
+                }
                 Color.clear.frame(height: TranscriberTheme.spacing12)
-                meetingSetupCard
+                Text(waitingPermissionKind == .microphone && !micGranted
+                    ? "Waiting for macOS. If no question appears, open Settings."
+                    : OnboardingSetupState.microphoneCardHint)
+                    .font(TranscriberTheme.captionSemibold())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                     .modifier(SidebarWholeRow())
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.height + outsideStack } action: { accessRegularHeight = $0 }
+        .animation(TranscriberMotion.animation(TranscriberMotion.reveal, reduceMotion: reduceMotion), value: permissionRows)
         .onAppear {
             guard !isFixture else { return }
-            startPermissionPolling()
-            refreshSystemAudioPermission()
+            refreshPermissions()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             guard !isFixture else { return }
             refreshPermissions()
-            refreshSystemAudioPermission()
-        }
-        .onDisappear {
-            guard !isFixture else { return }
-            stopPermissionPolling()
-            systemAudioPermission.cancel()
-            controller.dismissSystemPermissionGuide()
         }
     }
 
-    private var permissionsCard: some View {
-        TranscriberCard(style: .inset, inset: 0, fill: TranscriberTheme.backgroundRaised, border: TranscriberTheme.surfaceBorder) {
-            VStack(spacing: 0) {
-                ForEach(Array(permissionRows.enumerated()), id: \.element.id) { index, row in
-                    if index > 0 {
-                        Rectangle()
-                            .fill(TranscriberTheme.listHairline)
-                            .frame(height: TranscriberTheme.hairline)
-                            .padding(.horizontal, rem(TranscriberListMetrics.setupHorizontalPadding))
-                            .accessibilityHidden(true)
-                    }
+    private var microphonePrimaryTitle: String {
+        if microphoneRefused { return "Open Settings" }
+        if waitingPermissionKind == .microphone { return "Open Settings" }
+        return "Allow microphone"
+    }
+
+    @discardableResult
+    private func runMicrophonePrimaryAction() -> Bool {
+        guard !micGranted else { return false }
+        if microphoneRefused || waitingPermissionKind == .microphone {
+            openSystemSettingsForPermission(.microphone)
+            return true
+        }
+        guard let row = permissionRows.first(where: { $0.kind == .microphone }) else { return false }
+        handlePermissionAction(row)
+        return true
+    }
+
+    private var soundOfCallCard: some View {
+        TranscriberCard(style: .inset, inset: TranscriberTheme.spacing16) {
+            VStack(alignment: .leading, spacing: 0) {
+                if let row = permissionRows.first(where: { $0.kind == .systemAudio || $0.kind == .screenRecording }) {
                     permissionRowView(row)
                         .modifier(SidebarWholeRow())
                 }
+                Color.clear.frame(height: TranscriberTheme.spacing16)
+                Rectangle()
+                    .fill(TranscriberTheme.listHairline)
+                    .frame(height: TranscriberTheme.hairline)
+                    .accessibilityHidden(true)
+                Color.clear.frame(height: TranscriberTheme.spacing12)
+                meetingSetupRow
+                skipRow(for: .soundOfCall)
+            }
+        }
+        .animation(TranscriberMotion.animation(TranscriberMotion.reveal, reduceMotion: reduceMotion), value: permissionRows)
+        .onAppear {
+            guard !isFixture else { return }
+            refreshSystemAudioPermission()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            guard !isFixture else { return }
+            refreshSystemAudioPermission()
+        }
+    }
+
+    private var writeInAppsCard: some View {
+        TranscriberCard(style: .inset, inset: TranscriberTheme.spacing16) {
+            VStack(alignment: .leading, spacing: 0) {
+                if let row = permissionRows.first(where: { $0.kind == .accessibility }) {
+                    permissionRowView(row)
+                        .modifier(SidebarWholeRow())
+                }
+                skipRow(for: .writeInApps)
             }
         }
         .animation(TranscriberMotion.animation(TranscriberMotion.reveal, reduceMotion: reduceMotion), value: permissionRows)
     }
-
     private func permissionRowView(_ row: OnboardingPermissionRowModel) -> some View {
         TranscriberListRow(
             icon: .symbol(row.icon),
@@ -1618,8 +2146,7 @@ struct OnboardingView: View {
         return [status]
     }
 
-    private var meetingSetupCard: some View {
-        TranscriberCard(style: .inset, inset: 0, fill: TranscriberTheme.backgroundRaised, border: TranscriberTheme.surfaceBorder) {
+    private var meetingSetupRow: some View {
             TranscriberListRow(
                 icon: .symbol("person.2"),
                 title: "When a call starts",
@@ -1641,7 +2168,6 @@ struct OnboardingView: View {
                 onActivate: {}
             )
             .frame(height: rem(TranscriberListMetrics.setupControlRowHeight))
-        }
     }
 
     private func handlePermissionAction(_ row: OnboardingPermissionRowModel) {
@@ -1742,10 +2268,10 @@ struct OnboardingView: View {
     }
 
     private func refreshSystemAudioPermission(request: Bool = false) {
-        guard viewKind == .access, selectedUseCase.includesMeetings,
+        guard selectedUseCase.includesMeetings,
               appState.config.useCoreAudioTap else { return }
         systemAudioPermission.check(request: request) { granted in
-            guard viewKind == .access, !hasFinishedOnboarding else { return }
+            guard !hasFinishedOnboarding else { return }
             systemAudioGranted = granted
             if granted {
                 if waitingPermissionKind == .systemAudio {
@@ -1763,7 +2289,9 @@ struct OnboardingView: View {
     }
 
     private func refreshPermissions() {
-        micGranted = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
+        let microphoneStatus = AVCaptureDevice.authorizationStatus(for: .audio)
+        micGranted = microphoneStatus == .authorized
+        microphoneRefused = microphoneStatus == .denied || microphoneStatus == .restricted
         accessibilityGranted = AXIsProcessTrusted()
         inputMonitoringGranted = CGPreflightListenEventAccess()
         screenRecordingGranted = CGPreflightScreenCaptureAccess()
@@ -1777,6 +2305,7 @@ struct OnboardingView: View {
     }
 
     private func notePermissionGranted(_ kind: OnboardingPermissionRowModel.Kind) {
+        grantedPermissionInThisSitting = true
         if PermissionDragGuidePermission(permissionName: OnboardingSetupState.permissionTitle(kind)) != nil {
             controller.dismissSystemPermissionGuide()
         }
@@ -1786,6 +2315,7 @@ struct OnboardingView: View {
         grantingPermissionKind = nil
         saveProgress(atStep: currentStep)
         controller.bringOnboardingToFront()
+        advanceAfterOpenStepCompletes()
     }
 
     private func startPermissionPolling() {
@@ -1802,32 +2332,6 @@ struct OnboardingView: View {
     private func stopPermissionPolling() {
         permissionPollTimer?.invalidate()
         permissionPollTimer = nil
-    }
-
-    private func advancePastPermissions() {
-        controller.dismissSystemPermissionGuide()
-        let action = OnboardingFlow.permissionAdvanceAction(
-            for: selectedUseCase,
-            currentStepIndex: currentStepIndex,
-            orderedStepCount: orderedSteps.count,
-            hasCompletedPermissionsStep: hasCompletedPermissionsStep
-        )
-        hasCompletedPermissionsStep = true
-        switch action {
-        case .restartForDictationTest:
-            saveProgressAndRestart()
-        case .finish:
-            finishOnboarding()
-        case .next:
-            goToNextStep()
-        }
-    }
-
-    private func skipPermissions() {
-        controller.dismissSystemPermissionGuide()
-        hasCompletedPermissionsStep = true
-        let destination = OnboardingFlow.setUpLaterDestination(from: currentStep, for: selectedUseCase)
-        goToStep(destination)
     }
 
     // MARK: - 9. TRY IT
@@ -1847,7 +2351,7 @@ struct OnboardingView: View {
                 return "Preparing \(selectedBackend.label) for this Mac."
             }
             if isModelStillDownloading {
-                return "Downloading \(selectedBackend.label)..."
+                return "Downloading \(selectedBackend.label)…"
             }
             return "Preparing \(selectedBackend.label) for your first test."
         }
@@ -1883,26 +2387,233 @@ struct OnboardingView: View {
         )
     }
 
-    private var tryItView: some View {
-        let presentation = effectivePracticePresentation
-        return VStack(alignment: .leading, spacing: 0) {
-            stepHeader(
-                "Try dictation",
-                OnboardingSetupState.practiceSubtitle(for: selectedHotkey)
-            )
-            Color.clear.frame(height: TranscriberTheme.spacing32)
-            practiceCard(presentation)
-            Color.clear.frame(height: TranscriberTheme.spacing16)
-            TranscriberNotice(
-                style: .info,
-                presentation: .bar,
-                message: presentation.discardNotice,
-                symbol: "lock"
-            )
-            .modifier(SidebarWholeRow())
+    private var voiceTestPresentation: VoiceTestPresentation {
+        if let fixture {
+            return fixture.voiceTestPresentation ?? VoiceTestPresentation(
+                phase: .unavailable,
+                sentence: VoiceTestSentences.sentence(forCode: "en"),
+                unavailableMessage: "The voice test is not ready yet.",
+                deviceName: fixture.microphoneDeviceName)
         }
-        .onAppear { startPracticeIfNeeded() }
-        .onDisappear { stopPracticeLifecycle() }
+        return voiceTestSession.presentation
+    }
+
+    private var voiceTestShowsDownload: Bool {
+        voiceTestPresentation.phase == .unavailable
+            && !selectedModelReady
+            && (modelDownloadPresentation.phase == .downloading
+                || modelDownloadPresentation.phase == .paused)
+    }
+
+    private var voiceTestSelectedDeviceLabel: String {
+        if let selectedUID = appState.config.dictationInputDeviceUID,
+           let device = controller.cachedDictationInputDevices().first(where: { $0.uid == selectedUID }) {
+            return device.name
+        }
+        return microphoneDeviceName
+    }
+
+    private var voiceTestMicrophoneOptions: [VoiceTestMicrophoneOption] {
+        if isFixture {
+            return [VoiceTestMicrophoneOption(uid: nil, label: voiceTestPresentation.deviceName)]
+        }
+        var options = [VoiceTestMicrophoneOption(uid: nil, label: "Automatic")]
+        options += controller.cachedDictationInputDevices().map {
+            VoiceTestMicrophoneOption(uid: $0.uid, label: $0.name)
+        }
+        if let selectedUID = appState.config.dictationInputDeviceUID,
+           !options.contains(where: { $0.uid == selectedUID }) {
+            options.append(VoiceTestMicrophoneOption(uid: selectedUID, label: "Selected microphone unavailable"))
+        }
+        return options
+    }
+
+    private var tryVoiceCard: some View {
+        VoiceTestCard(
+            presentation: voiceTestPresentation,
+            microphoneOptions: voiceTestMicrophoneOptions,
+            selectedMicrophoneUID: isFixture ? nil : appState.config.dictationInputDeviceUID,
+            showsDownload: voiceTestShowsDownload,
+            downloadPresentation: modelDownloadPresentation,
+            onSelectMicrophone: selectVoiceTestMicrophone,
+            onUnavailableAction: { openStep(.microphone) },
+            onSkip: { skipVoiceTest() },
+            onAgain: { againVoiceTest() },
+            onAccept: { acceptVoiceTest() }
+        )
+        .onAppear { startVoiceTestIfNeeded() }
+        .onDisappear { stopVoiceTest(.cardClosed) }
+        .onReceive(Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()) { _ in
+            guard !isFixture else { return }
+            voiceTestSession.tick()
+        }
+    }
+
+    /// Why no attempt can run here, or nil when the microphone and model stand ready.
+    private var voiceTestUnavailableMessage: String? {
+        if !selectedModelReady {
+            if let modelDownloadError { return modelDownloadError }
+            if isModelPreparingAfterDownload {
+                return "Preparing \(selectedBackend.label) for this Mac."
+            }
+            if isModelStillDownloading {
+                return "Downloading \(selectedBackend.label)…"
+            }
+            return "Preparing \(selectedBackend.label) for your first test."
+        }
+        if !micGranted {
+            return OnboardingSetupState.voiceTestMicrophoneMissingMessage
+        }
+        if AVCaptureDevice.default(for: .audio) == nil {
+            return Self.noMicrophoneMessage
+        }
+        return nil
+    }
+
+    private func startVoiceTestIfNeeded() {
+        guard !isFixture, openChecklistStep == .tryVoice,
+              !voiceTestSession.presentation.isRecording else { return }
+        // A standing match keeps its verdict while the model that gave it is still here.
+        if voiceTestSession.presentation.phase == .matched,
+           let verdictIdentity = voiceTestSession.verdictModelIdentity,
+           BackendOption.all.contains(where: { "\($0.backend)|\($0.model)" == verdictIdentity && controller.hasDownloaded($0) }) {
+            return
+        }
+        installVoiceTestMicrophoneBlocker()
+        ensureModelDownloadStarted()
+        let sentence = VoiceTestSentences.sentence(forCode: VoiceTestSentences.code(
+            backend: selectedBackend, config: appState.config))
+        let deviceName = voiceTestSelectedDeviceLabel
+        let kind = VoiceTestModelKind.kind(for: selectedBackend)
+        if kind == .unsupported {
+            voiceTestSession.showUnavailable(
+                message: OnboardingSetupState.voiceTestUnsupportedMessage,
+                sentence: sentence, deviceName: deviceName)
+            return
+        }
+        if let message = voiceTestUnavailableMessage {
+            voiceTestSession.showUnavailable(
+                message: message, sentence: sentence, deviceName: deviceName,
+                actionTitle: selectedModelReady && !micGranted ? "Open step" : nil)
+            return
+        }
+        let backend = selectedBackend
+        let config = appState.config
+        let coordinator = controller.transcriptionCoordinator
+        let capture = VoiceTestRecorderCapture()
+        capture.preferredInputDeviceID = voiceTestPreferredDeviceID()
+        let liveFactory: VoiceTestSession.LiveSessionFactory? = kind == .live ? { onUpdate, onFailure in
+            let session: any VoiceTestModelSession = try coordinator.makeBufferedTranscriptionSession(
+                backend: backend,
+                whisperLanguage: config.resolvedWhisperLanguage,
+                parakeetLanguage: config.resolvedParakeetLanguage,
+                bodhanLanguage: config.resolvedBodhanLanguage,
+                bodhanOutputMode: config.resolvedBodhanOutputMode,
+                onUpdate: onUpdate, onFailure: onFailure)
+            return session
+        } : nil
+        let fileTranscriber: VoiceTestSession.FileTranscriber? = kind == .afterPause ? { url in
+            try await coordinator.transcribeDictation(
+                at: url, backend: backend,
+                bodhanLanguage: config.resolvedBodhanLanguage,
+                whisperLanguage: config.resolvedWhisperLanguage,
+                parakeetLanguage: config.resolvedParakeetLanguage,
+                appleSpeechLanguage: config.resolvedAppleSpeechLanguage,
+                enablePostProcessor: false, customWords: []).text
+        } : nil
+        voiceTestSession.configure(
+            sentence: sentence,
+            isLiveModel: kind == .live,
+            temporaryFolder: FileManager.default.temporaryDirectory
+                .appendingPathComponent("transcriber-native-voice-test", isDirectory: true),
+            clock: SystemUptimeClock(),
+            capture: capture,
+            makeLiveSession: liveFactory,
+            transcribeFile: fileTranscriber,
+            deviceName: deviceName,
+            modelIdentity: "\(backend.backend)|\(backend.model)")
+        voiceTestSession.start()
+        if voiceTestSession.presentation.isRecording {
+            registerVoiceTestStopHandler()
+        }
+    }
+
+    /// The blocker the session asks before it opens the capture, so opening and Again share one rule.
+    private func installVoiceTestMicrophoneBlocker() {
+        voiceTestSession.microphoneBlocker = { [weak controller] in
+            controller?.voiceTestMicrophoneBlockReason()
+        }
+    }
+
+    /// A running test registers here, so a meeting or a dictation start can stop it through the controller.
+    private func registerVoiceTestStopHandler() {
+        let session = voiceTestSession
+        controller.voiceTestStopHandler = {
+            session.stop(reason: .meetingStarted)
+        }
+    }
+
+    /// Again goes through the same microphone rule as opening, and a blocked card names the owner instead of recording.
+    private func againVoiceTest() {
+        guard !isFixture else { return }
+        installVoiceTestMicrophoneBlocker()
+        if let reason = controller.voiceTestMicrophoneBlockReason() {
+            voiceTestSession.showUnavailable(
+                message: reason, sentence: voiceTestPresentation.sentence,
+                deviceName: voiceTestPresentation.deviceName)
+            controller.voiceTestStopHandler = nil
+            return
+        }
+        if voiceTestSession.presentation.phase == .unavailable {
+            startVoiceTestIfNeeded()
+            return
+        }
+        voiceTestSession.again()
+        if voiceTestSession.presentation.isRecording {
+            registerVoiceTestStopHandler()
+        }
+    }
+
+    private func voiceTestPreferredDeviceID() -> AudioObjectID? {
+        guard let selectedUID = appState.config.dictationInputDeviceUID else { return nil }
+        return controller.cachedDictationInputDevices().first { $0.uid == selectedUID }?.deviceID
+    }
+
+    private func selectVoiceTestMicrophone(_ uid: String?) {
+        guard !isFixture else { return }
+        controller.selectDictationInputDeviceUID(uid)
+        stopVoiceTest(.cardClosed)
+        startVoiceTestIfNeeded()
+    }
+
+    /// Every exit stops the one capture the session owns and clears its meeting handler.
+    private func stopVoiceTest(_ reason: VoiceTestStopReason) {
+        guard !isFixture else { return }
+        voiceTestSession.stop(reason: reason)
+        controller.voiceTestStopHandler = nil
+    }
+
+    private func skipVoiceTest() {
+        stopVoiceTest(.stepSkipped)
+        skipStep(.tryVoice)
+    }
+
+    private func acceptVoiceTest() {
+        guard voiceTestPresentation.canAccept else { return }
+        completeStep(.tryVoice)
+    }
+
+    private func missingPracticeMessage(for step: TranscriberSetupChecklistStep) -> String {
+        switch step {
+        case .microphone:
+            return "Microphone access is needed to try dictation. Open the Microphone step to allow it."
+        case .dictationKey:
+            return "The Dictation key step grants Input Monitoring, which the practice test needs to hear your key."
+        case .writeInApps:
+            return "The Write in other apps step grants Accessibility, which inserting dictated text needs."
+        default:
+            return "Open the \(step.title) step first."
+        }
     }
 
     private func practiceCard(_ presentation: OnboardingPracticePresentation) -> some View {
@@ -2059,7 +2770,7 @@ struct OnboardingView: View {
         if !presentation.transcript.isEmpty { return presentation.transcript }
         switch presentation.phase {
         case .idle:
-            return "Hold \(OnboardingSetupState.shortcutName(of: selectedHotkey)) to start."
+            return "Hold \(OnboardingSetupState.sentenceShortcutName(of: selectedHotkey)) to start."
         case .listening:
             return "Listening..."
         case .processing:
@@ -2126,7 +2837,7 @@ struct OnboardingView: View {
         controller.dictationTestBackend = selectedBackend
         controller.dictationTestCohereLanguage = selectedCohereLanguage
         controller.dictationTestRecordingStarted = {
-            guard currentStep == OnboardingFlow.dictationTestStep else { return }
+            guard currentStep == SetupChecklistLogic.legacyStep(for: .dictationKey) else { return }
             practiceElapsed = 0
             practiceStartedAt = Date()
             practiceTranscript = ""
@@ -2137,7 +2848,7 @@ struct OnboardingView: View {
             startPracticeTimer()
         }
         controller.dictationTestRecordingStopped = {
-            guard currentStep == OnboardingFlow.dictationTestStep else { return }
+            guard currentStep == SetupChecklistLogic.legacyStep(for: .dictationKey) else { return }
             isDictationTesting = false
             stopPracticeTimer()
             if case .listening = practicePhase {
@@ -2145,7 +2856,7 @@ struct OnboardingView: View {
             }
         }
         controller.dictationTestCallback = { text in
-            guard currentStep == OnboardingFlow.dictationTestStep else { return }
+            guard currentStep == SetupChecklistLogic.legacyStep(for: .dictationKey) else { return }
             isDictationTesting = false
             stopPracticeTimer()
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -2157,7 +2868,7 @@ struct OnboardingView: View {
             }
         }
         controller.dictationTestFailureCallback = { message in
-            guard currentStep == OnboardingFlow.dictationTestStep else { return }
+            guard currentStep == SetupChecklistLogic.legacyStep(for: .dictationKey) else { return }
             isDictationTesting = false
             stopPracticeTimer()
             practicePhase = .failure(message)
@@ -2181,7 +2892,7 @@ struct OnboardingView: View {
         guard !isFixture else { return }
         let action = OnboardingFlow.dictationTestMonitorAction(
             currentStep: currentStep,
-            dictationTestStep: Self.dictationTestStep,
+            dictationTestStep: SetupChecklistLogic.legacyStep(for: .dictationKey),
             modelReady: selectedModelReady,
             monitorActive: isDictationTestMonitorActive,
             dictationTesting: isDictationTesting
@@ -2205,7 +2916,7 @@ struct OnboardingView: View {
     }
 
     private func resetPracticeAvailabilityIfReady() {
-        guard !isFixture, viewKind == .tryIt else { return }
+        guard !isFixture, openChecklistStep == .dictationKey else { return }
         if selectedModelReady, case .unavailable(_) = practicePhase {
             practicePhase = .idle
         }
@@ -2214,7 +2925,7 @@ struct OnboardingView: View {
     private func startPracticeTimer() {
         stopPracticeTimer()
         let timer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { _ in
-            guard currentStep == OnboardingFlow.dictationTestStep, isDictationTesting else { return }
+            guard currentStep == SetupChecklistLogic.legacyStep(for: .dictationKey), isDictationTesting else { return }
             if let started = practiceStartedAt {
                 practiceElapsed = max(0, Int(Date().timeIntervalSince(started)))
             }
@@ -2254,8 +2965,12 @@ struct OnboardingView: View {
 
     private var calendarView: some View {
         VStack(alignment: .leading, spacing: 0) {
-            stepHeader(OnboardingSetupState.calendarTitle, OnboardingSetupState.calendarSubtitle)
-            Color.clear.frame(height: TranscriberTheme.spacing32)
+            Text(OnboardingSetupState.calendarSubtitle)
+                .font(TranscriberTheme.callout())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .modifier(SidebarWholeRow())
+            Color.clear.frame(height: TranscriberTheme.spacing12)
             TranscriberCard(style: .inset, inset: 0, fill: TranscriberTheme.backgroundRaised, border: TranscriberTheme.surfaceBorder) {
                 VStack(spacing: 0) {
                     calendarAccessSetupRow
@@ -2275,6 +2990,9 @@ struct OnboardingView: View {
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.destructiveText)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            if !calendarPermission.granted {
+                skipRow(for: .calendar, title: "Skip calendar")
             }
         }
         .onAppear {
@@ -2341,7 +3059,11 @@ struct OnboardingView: View {
         Task { @MainActor in
             await calendarPermission.requestAccess()
             controller.bringOnboardingToFront()
-            if calendarPermission.granted { await controller.calendarAccessDidChange() }
+            if calendarPermission.granted {
+                saveProgress(atStep: currentStep)
+                advanceAfterOpenStepCompletes()
+                await controller.calendarAccessDidChange()
+            }
         }
     }
 
@@ -2349,6 +3071,8 @@ struct OnboardingView: View {
         let wasGranted = calendarPermission.granted
         calendarPermission.refresh()
         guard !wasGranted, calendarPermission.granted, !calendarPermission.requesting else { return }
+        saveProgress(atStep: currentStep)
+        advanceAfterOpenStepCompletes()
         Task { @MainActor in await controller.calendarAccessDidChange() }
     }
 
@@ -2364,17 +3088,16 @@ struct OnboardingView: View {
         OnboardingSetupState.quickReferenceRows(for: selectedUseCase, hotkey: selectedHotkey)
     }
 
-    private var completionButtonTitle: String {
-        OnboardingFlow.completionTab(for: selectedUseCase) == .meetings ? "Open Meetings" : "Open Dictations"
-    }
-
-    private var finishView: some View {
+    /// What stands under the list once every step is done: the quick reference keys, the model
+    /// line and who writes the summaries.
+    private var doneFacts: some View {
         VStack(alignment: .leading, spacing: 0) {
-            stepHeader(
-                OnboardingSetupState.finishTitle(name: userName),
-                OnboardingSetupState.finishSubtitle(for: selectedUseCase)
-            )
-            Color.clear.frame(height: TranscriberTheme.spacing32)
+            Text(OnboardingSetupState.finishSubtitle(for: selectedUseCase))
+                .font(TranscriberTheme.callout())
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .modifier(SidebarWholeRow())
+            Color.clear.frame(height: TranscriberTheme.spacing16)
             HStack(spacing: TranscriberTheme.spacing8) {
                 Text("Quick reference")
                     .font(TranscriberTheme.captionSemibold())
@@ -2437,7 +3160,13 @@ struct OnboardingView: View {
             .font(TranscriberTheme.captionMedium())
             .foregroundStyle(TranscriberTheme.textSecondary)
             .lineLimit(1)
-            Button { finishOnboarding(showingSummarySettings: true) } label: {
+            Button {
+                leaveSetup(
+                    opening: OnboardingFlow.completionTab(for: selectedUseCase),
+                    startMeeting: false,
+                    showingSummarySettings: true
+                )
+            } label: {
                 TranscriberButtonLabel("Choose", size: .compact)
             }
             .buttonStyle(.transcriber(.secondary, size: .compact, extendsHitArea: true))
@@ -2508,10 +3237,40 @@ struct OnboardingView: View {
         }
     }
 
-    private func finishOnboarding(showingSummarySettings: Bool = false) {
+    /// Leaves setup. The first run writes its settings once here and opens the requested page.
+    /// A reopened setup writes nothing by itself, because each step already wrote what changed.
+    /// Finish later keeps the progress file, so reopening shows the same done and skipped steps.
+    private func leaveSetup(
+        opening tab: DashboardTab,
+        startMeeting: Bool,
+        finishLater: Bool = false,
+        showingSummarySettings: Bool = false
+    ) {
         guard !hasFinishedOnboarding else { return }
+        stopVoiceTest(.windowClosed)
         hasFinishedOnboarding = true
-        OnboardingProgress.clear()
+        if isReopening {
+            if !isFixture {
+                OnboardingProgress.save(makeProgress(atStep: currentStep))
+            }
+            controller.closeReopenedOnboarding(opening: tab)
+            if showingSummarySettings {
+                controller.openSettings(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Meeting summaries"))
+            }
+            if startMeeting {
+                DispatchQueue.main.async { [controller] in
+                    controller.startMeetingFromCurrentPage()
+                }
+            }
+            return
+        }
+        if !isFixture {
+            if finishLater {
+                OnboardingProgress.save(makeProgress(atStep: currentStep))
+            } else {
+                OnboardingProgress.clear()
+            }
+        }
         let shouldContinueModelPreparation = modelDownloadTask != nil && modelReadyBackend != selectedBackend
         if shouldContinueModelPreparation {
             modelDownloadGeneration = UUID()
@@ -2545,10 +3304,15 @@ struct OnboardingView: View {
             apiKey: nil,
             anthropicWorkspaceID: nil,
             meetingStartChoice: meetingStartChoice,
-            completionTab: OnboardingFlow.completionTab(for: selectedUseCase)
+            completionTab: tab
         )
         if showingSummarySettings {
-            controller.openSettings(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Meeting summaries"))
+            controller.openSettings(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Summaries"))
+        }
+        if startMeeting {
+            DispatchQueue.main.async { [controller] in
+                controller.startMeetingFromCurrentPage()
+            }
         }
     }
 }

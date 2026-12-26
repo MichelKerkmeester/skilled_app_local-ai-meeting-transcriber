@@ -1019,6 +1019,26 @@ struct TemplatesPage: View {
     @State private var banner: TemplatesBannerMessage?
     @State private var isImporting = false
     @State private var previewFixtureID: String = MeetingTemplatesPageLogic.defaultFixture().id
+    /// Which face of the draft the editor column shows: its blocks or its stored text.
+    @State private var blocksMode: TemplateBlocksMode = .blocks
+    /// The block workspace state the page bar and its keys reach: hint, drag and chosen card.
+    @State private var blocksState = TemplateBlocksWorkspaceState()
+    /// Where the live example takes its lines from, starting on an invented meeting.
+    @State private var exampleChoice: TemplateBlockExampleChoice = .initial
+    /// The recent meetings of this Mac the example menu offers. The entries carry no
+    /// notes text, and the list clears when the page leaves.
+    @State private var savedExampleMeetings: [TemplateBlockExampleMeeting] = []
+    /// The notes of the chosen saved meeting, read for that choice alone.
+    @State private var chosenExampleMeeting: TemplateBlockExampleMeeting?
+    /// Marks each chosen-meeting read, so a slower earlier read never lands under
+    /// a later choice.
+    @State private var exampleChoiceSerial = 0
+    /// The example meeting a picture draws, which the app never sets.
+    @State private var exampleOverride: TemplateBlockExampleMeeting?
+    /// True while the name in the page bar edits as a field instead of reading as text.
+    @State private var editingName = false
+    /// The stored string a removed block came from, held for its Undo.
+    @State private var removedBlockBackup: (previous: String, fromSkeleton: Bool)?
     /// True while the layout shows as the text it is stored as.
     @State private var showsRawLayout = false
     /// The draft whose layout was switched between its two editors. Both stay, so each keeps its
@@ -1152,7 +1172,6 @@ struct TemplatesPage: View {
                 primaryShortcut: invitesFirstTemplate ? nil : .returnKey,
                 // In one column the invitation under the starters holds the one filled button.
                 primaryProminence: invitesFirstTemplate && !isListPage ? .filled : .quiet,
-                onAsk: { controller.showMeetingChatWindow() },
                 onActions: { togglePanel() },
                 placement: .headerWithRule,
                 editSession: editSession,
@@ -1201,11 +1220,22 @@ struct TemplatesPage: View {
             keeperReady = false
             applyRenderStateIfNeeded()
             restoreKeptDraftIfNeeded()
-            DispatchQueue.main.async { keeperReady = true }
+            loadSavedExampleMeetings()
+            DispatchQueue.main.async {
+                keeperReady = true
+                // Through the same request a click makes, so an unsaved draft is asked about first.
+                if let id = appState.templatesDestination {
+                    appState.templatesDestination = nil
+                    requestSelection(id)
+                }
+            }
         }
         .onDisappear {
             keeperReady = false
             panel.close()
+            savedExampleMeetings = []
+            chosenExampleMeeting = nil
+            exampleChoiceSerial &+= 1
             keepDraftOnTheWayOut(waitsForWrite: false)
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
@@ -1332,75 +1362,621 @@ struct TemplatesPage: View {
 
     private var pageContent: some View {
         GeometryReader { proxy in
-            let singleColumn = MeetingTemplatesPageLogic.showsSingleColumn(width: proxy.size.width)
-            let columns = MeetingTemplatesPageLogic.columns(pageWidth: proxy.size.width, singleColumn: singleColumn)
+            let width = proxy.size.width
+            let gutter = TranscriberFluidLength.pageGutter.points(width: width)
             VStack(alignment: .leading, spacing: 0) {
-                // A banner keeps the full width under the bar, above both columns.
                 if let banner {
                     bannerView(banner)
-                        .padding(.horizontal, columns.gutter)
+                        .padding(.horizontal, gutter)
                         .padding(.top, TranscriberTheme.spacing16)
                 }
                 if renderState == nil, let movedNotice = draftKeeper.movedNotice {
                     TranscriberNotice(style: .info, presentation: .panel, message: movedNotice,
                                       dismissHelp: "Dismiss kept draft message",
                                       onDismiss: { draftKeeper.dismissMovedNotice() })
-                        .padding(.horizontal, columns.gutter)
+                        .padding(.horizontal, gutter)
                         .padding(.top, TranscriberTheme.spacing16)
                 }
                 if renderState == nil, let notice = draftKeeper.notice {
                     TranscriberNotice(style: .info, presentation: .panel, message: notice)
-                        .padding(.horizontal, columns.gutter)
+                        .padding(.horizontal, gutter)
                         .padding(.top, TranscriberTheme.spacing16)
                 }
-                // The detail keeps its place in one row in either shape, so a resize never rebuilds the
-                // layout editor and loses its caret and undo steps. In two columns there is no padding
-                // around them: the list's plates stand by the sidebar and the divider runs from the
-                // bar's rule to the window edge.
-                HStack(alignment: .top, spacing: 0) {
-                    if !singleColumn || !narrowShowsDetail {
-                        Group {
-                            if singleColumn && invitesFirstTemplate {
-                                invitingListPage(margin: columns.gutter)
-                            } else {
-                                listColumn(inset: columns.listInset,
-                                           margin: singleColumn ? columns.gutter : columns.listInset)
+                if let pendingAction {
+                    leaveBanner(pendingAction)
+                        .padding(.horizontal, gutter)
+                }
+                if hasOpenTemplate {
+                    blocksPageBar(width: width)
+                    if showNameError || saveError != nil {
+                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+                            if showNameError {
+                                titleErrorText(MeetingTemplatesPageLogic.nameErrorMessage)
+                            }
+                            if let saveError {
+                                titleErrorText(saveError)
                             }
                         }
-                        .padding(.top, TranscriberTheme.spacing16)
-                        .frame(width: singleColumn ? nil : columns.listWidth)
-                        if !singleColumn {
-                            Rectangle()
-                                .fill(TranscriberTheme.listHairline)
-                                .frame(width: TranscriberTheme.hairline)
-                        }
+                        .padding(.horizontal, TranscriberTheme.spacing20)
+                        .padding(.top, TranscriberTheme.spacing8)
                     }
-                    if !singleColumn || narrowShowsDetail {
-                        // The document takes its own width and centres in the room beside the list,
-                        // so a wide window balances the columns.
-                        detailPane(singleColumn: singleColumn, width: columns.editorWidth, margin: columns.gutter)
-                            .frame(width: columns.editorWidth)
-                            .padding(.leading, columns.columnGap)
-                            .padding(.trailing, singleColumn ? 0 : columns.gutter)
-                            .frame(maxWidth: .infinity, alignment: .top)
+                    if draft == nil, let starter = selectedDefinition {
+                        let notice = MeetingTemplatesPageLogic.openStarterNotice(
+                            isAuto: starter.kind == .auto)
+                        TemplatesStarterNotice(title: notice.title, message: notice.message)
+                            .padding(.horizontal, TranscriberTheme.spacing20)
+                            .padding(.top, TranscriberTheme.spacing12)
                     }
+                    if let backup = removedBlockBackup {
+                        TranscriberNotice(style: .info, presentation: .panel, message: "Block removed.",
+                                          actionTitle: "Undo",
+                                          action: { restoreRemovedBlock(backup) })
+                            .padding(.horizontal, TranscriberTheme.spacing20)
+                            .padding(.top, TranscriberTheme.spacing12)
+                    }
+                    if let reason = blocksUnavailableReason {
+                        TranscriberNotice(style: .info, presentation: .panel, message: reason)
+                            .padding(.horizontal, TranscriberTheme.spacing20)
+                            .padding(.top, TranscriberTheme.spacing12)
+                    }
+                    // Both faces stay mounted while the other shows, as the two layout editors
+                    // do, so a switch back keeps each face its place in the draft.
+                    ZStack(alignment: .topLeading) {
+                        blocksWorkspaceView(width: width)
+                            .modifier(TemplatesKeptEditor(isShown: effectiveBlocksMode == .blocks))
+                        textColumn(width: width)
+                            .modifier(TemplatesKeptEditor(isShown: effectiveBlocksMode == .text))
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                } else {
+                    TranscriberPageBar(search: {
+                        nameMenuTrigger(title: "Select a template")
+                    }, controls: {
+                        newTemplateBarButton
+                    })
+                    noSelectionState
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .padding(.horizontal, singleColumn ? columns.gutter : 0)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .onChange(of: singleColumn, initial: true) { _, single in isSingleColumn = single }
-            // Typing elsewhere ends an earlier jump, so a rebuilt layout editor never takes the keys
-            // from the field that is being typed in.
+            .onChange(of: MeetingTemplatesPageLogic.showsSingleColumn(width: width), initial: true) {
+                _, single in isSingleColumn = single
+            }
             .onChange(of: nameFocused) { _, focused in if focused { skeletonFocusRequest = 0 } }
             .onChange(of: promptFocused) { _, focused in if focused { skeletonFocusRequest = 0 } }
             .onChange(of: TranscriberPageGrid.isBelow(MeetingTemplatesPageLogic.leaveStackBreakpoint,
-                                                      width: proxy.size.width), initial: true) { _, below in
+                                                      width: width), initial: true) { _, below in
                 stacksLeaveButtons = below
             }
         }
         .transcriberPageContainer()
     }
+
+    /// Whether a template stands open on the page, as a draft or as a starter to read.
+    private var hasOpenTemplate: Bool {
+        draft != nil || selectedDefinition != nil
+    }
+
+    /// The stored string the blocks are read from, and whether a layout decides it.
+    private var currentBlocksSource: (text: String, hasLayout: Bool)? {
+        if let draft {
+            let layout = TemplateBlocksLogic.hasLayout(skeleton: draft.skeleton)
+            return (layout ? draft.skeleton : draft.prompt, layout)
+        }
+        if let starter = selectedDefinition {
+            let layout = TemplateBlocksLogic.hasLayout(skeleton: starter.skeleton ?? "")
+            return (layout ? (starter.skeleton ?? "") : starter.promptBody, layout)
+        }
+        return nil
+    }
+
+    private var blocksUnavailableReason: String? {
+        guard let current = currentBlocksSource else { return nil }
+        return TemplateBlocksLogic.unavailableReason(source: current.text)
+    }
+
+    private var effectiveBlocksMode: TemplateBlocksMode {
+        blocksUnavailableReason == nil ? blocksMode : .text
+    }
+
+    private var exampleChoiceBinding: Binding<TemplateBlockExampleChoice> {
+        Binding(
+            get: { exampleChoice },
+            set: { choice in
+                chooseExample(choice)
+            }
+        )
+    }
+
+    /// Takes one example choice. A saved choice reads its notes now, off the main
+    /// thread, and an invented choice drops a read still in flight.
+    private func chooseExample(_ choice: TemplateBlockExampleChoice) {
+        exampleChoice = choice
+        switch choice {
+        case .invented(let fixtureID):
+            previewFixtureID = fixtureID
+            exampleChoiceSerial &+= 1
+            chosenExampleMeeting = nil
+        case .saved(let meetingID):
+            loadChosenExampleMeeting(meetingID)
+        }
+    }
+
+    /// Reads the notes of one saved meeting for the example, off the main thread.
+    /// The result lands only while this choice still stands, so a meeting deleted
+    /// or rewritten since the menu was read shows its notes as they now are.
+    private func loadChosenExampleMeeting(_ meetingID: Int64) {
+        guard renderState == nil else { return }
+        exampleChoiceSerial &+= 1
+        let serial = exampleChoiceSerial
+        if chosenExampleMeeting?.id != meetingID { chosenExampleMeeting = nil }
+        let databaseURL = controller.dictationStore.resolvedDatabaseURL
+        Task { @MainActor in
+            let record = await Task.detached(priority: .userInitiated) { () -> MeetingRecord? in
+                do { return try DictationStore(databaseURL: databaseURL).meeting(id: meetingID) }
+                catch { return nil }
+            }.value
+            guard exampleChoiceSerial == serial,
+                  case .saved(let chosenID) = exampleChoice, chosenID == meetingID else { return }
+            guard let record else {
+                chosenExampleMeeting = nil
+                return
+            }
+            let notes = record.formattedNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ? record.manualNotes : record.formattedNotes
+            chosenExampleMeeting = TemplateBlockExampleMeeting(
+                id: record.id, title: record.title,
+                dateLabel: TemplateBlocksLogic.savedDateLabel(startTime: record.startTime),
+                lengthLabel: TemplateBlocksLogic.lengthLabel(seconds: record.durationSeconds),
+                notes: notes)
+        }
+    }
+
+    private func restoreRemovedBlock(_ backup: (previous: String, fromSkeleton: Bool)) {
+        if backup.fromSkeleton {
+            draft?.skeleton = backup.previous
+        } else {
+            draft?.prompt = backup.previous
+        }
+        removedBlockBackup = nil
+    }
+
+    // MARK: Page bar
+
+    private func blocksPageBar(width: CGFloat) -> some View {
+        TranscriberPageBar(measureTitle: displayName, leading: {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                nameControl
+                nameMenuTrigger(title: displayName)
+                Text(TemplateBlocksLogic.blockCountText(currentBlocksSource.map {
+                    TemplateBlockDocument(source: $0.text).blocks.count } ?? 0))
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .lineLimit(1)
+            }
+            .transcriberMenuAnchor(iconAnchor)
+        }, controls: {
+            defaultSwitchControl(width: width)
+            if !TemplateBlocksLogic.panels(width: width, mode: .blocks).showsExampleInline {
+                if TranscriberPageGrid.isBelow(520, width: width) {
+                    Button {
+                        blocksState.showsFoldedExample.toggle()
+                    } label: {
+                        TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall)
+                            .frame(width: rem(TranscriberControlSize.regular.height),
+                                   height: rem(TranscriberControlSize.regular.height))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.transcriberIcon(size: .regular))
+                    .help(blocksState.showsFoldedExample ? "Show the editor" : "Show the example")
+                    .accessibilityLabel("Example")
+                    .accessibilityValue(blocksState.showsFoldedExample ? "Shown" : "Hidden")
+                } else {
+                    Button {
+                        blocksState.showsFoldedExample.toggle()
+                    } label: {
+                        TranscriberButtonLabel("Example")
+                    }
+                    .buttonStyle(.transcriber(.secondary, size: .regular))
+                    .help(blocksState.showsFoldedExample ? "Show the editor" : "Show the example")
+                    .accessibilityLabel("Example")
+                    .accessibilityValue(blocksState.showsFoldedExample ? "Shown" : "Hidden")
+                }
+            }
+            TranscriberSegmentedControl(
+                options: [TemplateBlocksMode.blocks, TemplateBlocksMode.text],
+                selection: Binding(
+                    get: { effectiveBlocksMode },
+                    set: { mode in
+                        guard mode != .blocks || blocksUnavailableReason == nil else { return }
+                        takeComposedText()
+                        blocksMode = mode
+                    }),
+                accessibilityLabel: "Template editor",
+                selectedKind: .tinted,
+                title: { $0.title },
+                symbol: { $0.symbol }
+            )
+            if !TranscriberPageGrid.isBelow(520, width: width) {
+                duplicateBarButton
+            }
+            newTemplateBarButton
+        })
+    }
+
+    private var displayName: String {
+        if let draft {
+            let name = MeetingTemplatesPageLogic.singleLineName(draft.name)
+                .trimmingCharacters(in: .whitespaces)
+            return name.isEmpty ? MeetingTemplatesPageLogic.untitledName : name
+        }
+        return selectedDefinition?.title ?? MeetingTemplatesPageLogic.untitledName
+    }
+
+    @ViewBuilder
+    private var nameControl: some View {
+        if draft != nil {
+            if editingName {
+                TextField("", text: nameBinding,
+                          prompt: Text(MeetingTemplatesPageLogic.untitledName)
+                              .foregroundStyle(TranscriberTheme.textTertiary))
+                    .textFieldStyle(.plain)
+                    .font(TranscriberTheme.title2Semibold())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .lineLimit(1)
+                    .frame(maxWidth: rem(TranscriberPageBarMetrics.titleMinimum))
+                    .focused($nameFocused)
+                    .onSubmit { editingName = false }
+                    .onChange(of: nameFocused) { _, focused in
+                        if !focused { editingName = false }
+                    }
+                    .accessibilityLabel("Template name")
+            } else {
+                Button {
+                    editingName = true
+                    nameFocused = true
+                } label: {
+                    Text(displayName)
+                        .font(TranscriberTheme.title2Semibold())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .help(displayName)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.transcriber(.quiet, size: .compact, usesDefaultHeight: false))
+                .accessibilityLabel("Template name, \(displayName)")
+                .accessibilityHint("Click to edit the name")
+            }
+        } else {
+            Text(displayName)
+                .font(TranscriberTheme.title2Semibold())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .help(displayName)
+                .accessibilityLabel(displayName)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    private func nameMenuTrigger(title: String) -> some View {
+        TranscriberMenuTrigger(
+            itemID: "template-name-menu",
+            title: "Templates",
+            sections: nameMenuSections(),
+            kind: .quiet
+        ) {
+            TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .frame(width: rem(TranscriberControlSize.compact.height),
+                       height: rem(TranscriberControlSize.compact.height))
+                .contentShape(Rectangle())
+        }
+        .help(title)
+        .accessibilityLabel("Choose a template")
+    }
+
+    /// The name menu: the own templates and the starters with the default mark, then the ways to
+    /// add, copy, rename the icon, reorder and delete the open template.
+    private func nameMenuSections() -> [TranscriberActionSection] {
+        var sections: [TranscriberActionSection] = []
+        if !customTemplates.isEmpty {
+            sections.append(TranscriberActionSection(id: "custom", title: "Your templates", actions:
+                customTemplates.map { template in
+                    TranscriberAction(
+                        id: "open-\(template.id)", title: template.name,
+                        symbol: MeetingTemplates.normalizedCustomIcon(named: template.icon),
+                        isChosen: currentTemplateID == template.id,
+                        badges: template.id == defaultID
+                            ? [TranscriberActionBadge(text: "Default")] : [],
+                        subtitle: template.id == defaultID ? "Default for new meetings" : nil) {
+                        requestSelection(template.id)
+                    }
+                }))
+        }
+        let starterActions: [TranscriberAction] = starters.map { definition in
+            TranscriberAction(
+                id: "open-\(definition.id)", title: definition.title, symbol: definition.icon,
+                isChosen: currentTemplateID == definition.id,
+                badges: definition.id == defaultID
+                    ? [TranscriberActionBadge(text: "Default")] : [],
+                subtitle: definition.id == defaultID ? "Default for new meetings" : nil) {
+                if isNewDraft {
+                    startDraft(from: definition)
+                } else {
+                    requestSelection(definition.id)
+                }
+            }
+        }
+        sections.append(TranscriberActionSection(id: "starters", title: "Starters", actions: starterActions))
+        var actions: [TranscriberAction] = [
+            TranscriberAction(id: "new", title: "New template", symbol: "plus",
+                              shortcut: TemplatesShortcuts.newTemplate) { beginNewTemplate() },
+            TranscriberAction(id: "duplicate", title: "Duplicate", symbol: "plus.square.on.square",
+                              shortcut: TemplatesShortcuts.duplicate,
+                              isEnabled: currentTemplateID != nil) {
+                if let currentTemplateID { requestDuplicate(currentTemplateID) }
+            },
+            TranscriberAction(id: "change-icon", title: "Change icon", symbol: "person.crop.circle",
+                              isEnabled: draft != nil) { showIconPicker = true },
+            TranscriberAction(id: "move-up", title: "Move up", symbol: "arrow.up",
+                              isEnabled: canMoveCurrentTemplate(.up)) {
+                if let currentTemplateID { moveTemplate(id: currentTemplateID, direction: .up) }
+            },
+            TranscriberAction(id: "move-down", title: "Move down", symbol: "arrow.down",
+                              isEnabled: canMoveCurrentTemplate(.down)) {
+                if let currentTemplateID { moveTemplate(id: currentTemplateID, direction: .down) }
+            },
+        ]
+        if isNewDraft {
+            // A new draft begins from any template in the library, as the form under the name
+            // offered before: the starters first, then the person's own templates.
+            actions.append(TranscriberAction(
+                id: "start-from", title: "Start from a starter", symbol: "plus",
+                children: startFromSections()))
+        }
+        sections.append(TranscriberActionSection(id: "template-actions", actions: actions))
+        if let id = draft?.id, let template = customTemplates.first(where: { $0.id == id }) {
+            sections.append(TranscriberActionSection(id: "template-delete", actions: [
+                TranscriberAction(id: "delete", title: "Delete…", symbol: "trash",
+                                  role: .destructive, isEnabled: !isDirty) {
+                    templateToDelete = template
+                },
+            ]))
+        }
+        return sections
+    }
+
+    private var currentTemplateID: String? {
+        draft?.id ?? selection
+    }
+
+    private func canMoveCurrentTemplate(_ direction: MeetingTemplatesPageLogic.MoveDirection) -> Bool {
+        guard !isDirty, let currentTemplateID,
+              let index = customTemplates.firstIndex(where: { $0.id == currentTemplateID }) else { return false }
+        return MeetingTemplatesPageLogic.destinationIndex(
+            from: index, direction: direction, count: customTemplates.count) != nil
+    }
+
+    @ViewBuilder
+    private func defaultSwitchControl(width: CGFloat) -> some View {
+        if let starter = selectedDefinition, draft == nil {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                if !TranscriberPageGrid.isBelow(520, width: width) {
+                    Text(MeetingTemplatesPageLogic.defaultSwitchTitle)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                }
+                Toggle(MeetingTemplatesPageLogic.defaultSwitchTitle, isOn: Binding(
+                    get: { defaultID == starter.id },
+                    set: { on in
+                        controller.updateDefaultMeetingTemplate(
+                            id: on ? starter.id : MeetingTemplates.autoID)
+                    }))
+                    .labelsHidden()
+                    .toggleStyle(.transcriberSwitch)
+                    .controlSize(.small)
+            }
+            .help(MeetingTemplatesPageLogic.defaultSwitchHelp)
+            .accessibilityElement(children: .contain)
+        } else if let current = draft {
+            let storedID = current.id.flatMap { id in
+                customTemplates.contains(where: { $0.id == id }) ? id : nil
+            }
+            let original = storedID == defaultID
+            HStack(spacing: TranscriberTheme.spacing8) {
+                if !TranscriberPageGrid.isBelow(520, width: width) {
+                    Text(MeetingTemplatesPageLogic.defaultSwitchTitle)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .lineLimit(1)
+                }
+                Toggle(MeetingTemplatesPageLogic.defaultSwitchTitle, isOn: Binding(
+                    get: { draftDefault ?? original },
+                    set: { draftDefault = $0 == original ? nil : $0 }))
+                    .labelsHidden()
+                    .toggleStyle(.transcriberSwitch)
+                    .controlSize(.small)
+            }
+            .help(MeetingTemplatesPageLogic.defaultSwitchHelp)
+            .accessibilityElement(children: .contain)
+        }
+    }
+
+    private var duplicateBarButton: some View {
+        Button {
+            if let currentTemplateID { requestDuplicate(currentTemplateID) }
+        } label: {
+            TranscriberIcon(.copy, size: TranscriberTheme.glyphSmall)
+                .frame(width: rem(TranscriberControlSize.regular.height),
+                       height: rem(TranscriberControlSize.regular.height))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
+        .disabled(currentTemplateID == nil)
+        .help("Duplicate")
+        .accessibilityLabel("Duplicate")
+    }
+
+    private var newTemplateBarButton: some View {
+        Button {
+            beginNewTemplate()
+        } label: {
+            TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
+                .frame(width: rem(TranscriberControlSize.regular.height),
+                       height: rem(TranscriberControlSize.regular.height))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
+        .help("New template")
+        .accessibilityLabel("New template")
+    }
+
+    // MARK: Workspace and text column
+
+    @ViewBuilder
+    private func blocksWorkspaceView(width: CGFloat) -> some View {
+        if let current = draft {
+            let layout = TemplateBlocksLogic.hasLayout(skeleton: current.skeleton)
+            TemplateBlocksWorkspace(
+                source: layout ? draftBinding.skeleton : draftBinding.prompt,
+                prompt: draftBinding.prompt,
+                hasLayout: layout,
+                isReadOnly: false,
+                pageWidth: width,
+                mode: .constant(.blocks),
+                exampleChoice: exampleChoiceBinding,
+                savedMeetings: savedExampleMeetings,
+                exampleOverride: exampleOverride,
+                chosenMeeting: chosenExampleMeeting,
+                state: blocksState,
+                onRemoveBlock: { previous, fromSkeleton in
+                    removedBlockBackup = (previous: previous, fromSkeleton: fromSkeleton)
+                }
+            )
+        } else if let starter = selectedDefinition {
+            TemplateBlocksWorkspace(
+                source: .constant(starter.skeleton ?? starter.promptBody),
+                prompt: .constant(starter.promptBody),
+                hasLayout: TemplateBlocksLogic.hasLayout(skeleton: starter.skeleton ?? ""),
+                isReadOnly: true,
+                pageWidth: width,
+                mode: .constant(.blocks),
+                exampleChoice: exampleChoiceBinding,
+                savedMeetings: savedExampleMeetings,
+                exampleOverride: exampleOverride,
+                chosenMeeting: chosenExampleMeeting,
+                state: blocksState,
+                onRemoveBlock: { _, _ in }
+            )
+        }
+    }
+
+    /// The live example beside either face, from the same choice and draft.
+    private var examplePanelView: some View {
+        TemplateBlockExamplePanel(
+            source: currentBlocksSource?.text ?? "",
+            choice: exampleChoice,
+            savedMeetings: savedExampleMeetings,
+            overrideMeeting: exampleOverride,
+            chosenMeeting: chosenExampleMeeting,
+            inserted: blocksState.insertedSection,
+            chosenBlockIndex: blocksState.chosenBlockIndex,
+            onChoice: { exampleChoiceBinding.wrappedValue = $0 }
+        )
+    }
+
+    /// The stored text as its two editors, the heading helper and what is sent to the model.
+    /// The example stays beside it, folded behind its button at a narrow width as in Blocks.
+    private func textColumn(width: CGFloat) -> some View {
+        let panels = TemplateBlocksLogic.panels(width: width, mode: .text)
+        return HStack(alignment: .top, spacing: 0) {
+            if !panels.showsExampleInline && blocksState.showsFoldedExample {
+                examplePanelView
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+            ScrollView {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing32) {
+                    if let current = draft {
+                        let check = MeetingTemplatesPageLogic.validateSave(
+                            name: current.name, prompt: current.prompt, skeleton: current.skeleton)
+                        instructionsEditor(
+                            current: current,
+                            normalizedSkeleton: check.normalizedSkeleton,
+                            headingSkeleton: MeetingTemplatesPageLogic.skeletonFromPromptHeadings(current.prompt))
+                        layoutEditor(
+                            current: current,
+                            diagnostics: check.skeletonDiagnostics,
+                            normalizedSkeleton: check.normalizedSkeleton
+                        )
+                        .zIndex(1)
+                        instructionTailView(current)
+                    } else if let starter = selectedDefinition {
+                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+                            TranscriberFormSectionHeader("Instructions")
+                            starterInstructions(starter.promptBody)
+                        }
+                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+                            if let skeleton = starter.skeleton,
+                               TemplateBlocksLogic.hasLayout(skeleton: skeleton) {
+                                starterLayout(skeleton, id: starter.id)
+                            } else {
+                                TranscriberFormSectionHeader(
+                                    "Output layout",
+                                    help: "None. \(starter.title) uses the layout written in its instructions.")
+                            }
+                        }
+                        .zIndex(1)
+                        instructionTailView(MeetingTemplatesPageLogic.Draft(starter: starter))
+                    }
+                }
+                .frame(maxWidth: TranscriberTheme.editorColumnMaxWidth, alignment: .leading)
+                .padding(.horizontal, TranscriberTheme.spacing20)
+                .padding(.top, TranscriberTheme.spacing16)
+                .padding(.bottom, TranscriberTheme.spacing24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { documentArea = $0 }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+                if panels.showsExampleInline {
+                    Rectangle()
+                        .fill(TranscriberTheme.listHairline)
+                        .frame(width: TranscriberTheme.hairline)
+                        .frame(maxHeight: .infinity)
+                    examplePanelView
+                        .frame(width: TranscriberFluidLength.exampleColumn.points(width: width),
+                               alignment: .leading)
+                        .background(TranscriberTheme.backgroundRaised)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    /// Reads the recent meetings of this Mac once, off the main thread, for the example
+    /// menu. Only the words the menu shows are kept. The notes of a meeting are read
+    /// when the person chooses it, never for the meetings nobody picks.
+    private func loadSavedExampleMeetings() {
+        guard renderState == nil, savedExampleMeetings.isEmpty else { return }
+        let databaseURL = controller.dictationStore.resolvedDatabaseURL
+        Task { @MainActor in
+            let records = await Task.detached(priority: .userInitiated) {
+                (try? DictationStore(databaseURL: databaseURL).recentMeetings(limit: 10)) ?? []
+            }.value
+            let mapped = records.map { record -> TemplateBlockExampleMeeting in
+                TemplateBlockExampleMeeting(
+                    id: record.id, title: record.title,
+                    dateLabel: TemplateBlocksLogic.savedDateLabel(startTime: record.startTime),
+                    lengthLabel: TemplateBlocksLogic.lengthLabel(seconds: record.durationSeconds),
+                    notes: "")
+            }
+            if savedExampleMeetings.isEmpty { savedExampleMeetings = mapped }
+        }
+    }
+
 
     // MARK: - 5. ACTION PANEL
 
@@ -1463,7 +2039,7 @@ struct TemplatesPage: View {
                          shortcut: TemplatesShortcuts.exportFile,
                          isEnabled: !customTemplates.isEmpty) { exportTemplates() },
         ]))
-        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return sections
     }
 
@@ -1510,208 +2086,6 @@ struct TemplatesPage: View {
 
     // MARK: - 6. LIST COLUMN
 
-    /// The list with its plates `inset` from the column's edges and its scroll bar in the
-    /// `margin` at its right. It ends on whole rows, and says so while more lie below.
-    @ViewBuilder
-    private func listColumn(inset: CGFloat, margin: CGFloat) -> some View {
-        TemplatesMarginScroll(margin: margin, isList: true) {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                listRows
-            }
-        }
-        .padding(.horizontal, inset)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    @ViewBuilder
-    private var listRows: some View {
-        customHeader
-            .modifier(TemplatesWholeRow())
-        ForEach(customTemplates) { template in
-            customRow(template)
-                .modifier(TemplatesWholeRow())
-        }
-        TranscriberListSectionHeader(title: MeetingTemplatesPageLogic.startersHeading, count: starters.count,
-                                     countLabel: "\(starters.count) starters")
-            // A heading never stands at the foot without the first row it names.
-            .modifier(TemplatesWholeRow(room: rem(MeetingTemplatesPageLogic.rowHeight(hasSubtitle: false))))
-            .padding(.top, customTemplates.isEmpty ? TranscriberTheme.spacing8 : TranscriberTheme.spacing16)
-        ForEach(starters) { definition in
-            starterRow(definition)
-                .modifier(TemplatesWholeRow())
-        }
-    }
-
-    /// The one column page with no custom template and nothing open: the invitation stands under
-    /// the starters, placed as in the empty pane. Where the window is too low for both, they scroll
-    /// as one.
-    private func invitingListPage(margin: CGFloat) -> some View {
-        ViewThatFits(in: .vertical) {
-            VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 0) { listRows }
-                    .coordinateSpace(.named(templatesListContentSpace))
-                noSelectionState
-                    .frame(minHeight: TemplatesViewMetrics.invitationRoom)
-            }
-            TemplatesMarginScroll(margin: margin, isList: true, snapsToWholeRows: false) {
-                VStack(alignment: .leading, spacing: 0) {
-                    listRows
-                    emptyBlock(showsGlyph: false)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, TranscriberTheme.spacing16)
-                        .padding(.bottom, TranscriberTheme.spacing16)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    /// The Custom heading with the two ways to add a template beside it, so import and creation
-    /// stay visible whether or not the operator has any templates yet. It is as high as its
-    /// buttons and shares its line with the kind of the open template beside the list.
-    private var customHeader: some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
-            // The heading is never cut: beside a narrow list Import becomes its glyph instead. The
-            // heading's own space above and below would push it off the middle of the row.
-            TranscriberListSectionHeader(title: "Custom", count: customTemplates.isEmpty ? nil : customTemplates.count,
-                                         countLabel: "\(customTemplates.count) custom")
-                .fixedSize(horizontal: true, vertical: false)
-                .padding(.top, -TranscriberListSectionHeader.topInset)
-                .padding(.bottom, -TranscriberTheme.spacing3)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: TranscriberTheme.spacing6) { addTemplateButtons }
-                HStack(spacing: TranscriberTheme.spacing6) {
-                    importGlyphButton
-                    newTemplateButton
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .trailing)
-        }
-        .frame(height: TemplatesViewMetrics.firstRowHeight)
-        .padding(.bottom, TranscriberTheme.spacing8)
-    }
-
-    private func starterRow(_ definition: MeetingTemplateDefinition) -> some View {
-        let isSelected = selection == definition.id && draft == nil
-        // Starter rows carry no chips: the heading says they are read only, and Auto's
-        // fallback role is explained once in its detail and named to VoiceOver.
-        let label = "\(definition.title), \(kindLabel(definition.kind)) starter\(definition.kind == .auto ? ", fallback" : "")\(defaultID == definition.id ? ", default" : ""), \(definition.skeleton == nil ? "no output layout" : "has output layout")"
-        let subtitle = MeetingTemplatesPageLogic.listMetadata(isDefault: defaultID == definition.id,
-                                                             hasLayout: definition.skeleton != nil,
-                                                             isStarter: true)
-        return TranscriberListRow(
-            icon: .symbol(definition.icon),
-            title: definition.title,
-            subtitle: subtitle,
-            subtitleBelowTitle: true,
-            accessories: [],
-            rowHeight: MeetingTemplatesPageLogic.rowHeight(hasSubtitle: subtitle != nil),
-            isSelected: isSelected,
-            accessibilityHint: "View starter",
-            onSelect: { requestSelection(definition.id) },
-            onActivate: { requestSelection(definition.id) }
-        )
-        .focusable()
-        .focused($listRowFocus, equals: definition.id)
-        .templatesRowFocusRing(isFocused: listRowFocus == definition.id)
-        // Only a picture forces a row's look.
-        .transcriberPictureState(renderState?.rowStates[definition.id])
-        .help(definition.title)
-        .accessibilityLabel(Text(label))
-    }
-
-    private func customRow(_ template: CustomMeetingTemplate) -> some View {
-        let isSelected = selection == template.id && draft?.id == template.id
-        // Secondary metadata sits on its own line below the name instead of squeezing the title.
-        let label = "\(template.name), custom\(defaultID == template.id ? ", default" : ""), \(template.skeleton == nil ? "no output layout" : "has output layout")"
-        let subtitle = MeetingTemplatesPageLogic.listMetadata(isDefault: defaultID == template.id,
-                                                             hasLayout: template.skeleton != nil,
-                                                             isStarter: false)
-        let index = customTemplates.firstIndex(where: { $0.id == template.id })
-        return TranscriberListRow(
-            icon: .symbol(MeetingTemplates.normalizedCustomIcon(named: template.icon)),
-            title: template.name,
-            subtitle: subtitle,
-            subtitleBelowTitle: true,
-            accessories: [],
-            rowHeight: MeetingTemplatesPageLogic.rowHeight(hasSubtitle: subtitle != nil),
-            isSelected: isSelected,
-            accessibilityHint: "Edit template",
-            showsDropLine: dropTargetID == template.id,
-            onSelect: { requestSelection(template.id) },
-            onActivate: {
-                requestSelection(template.id)
-                nameFocused = true
-            }
-        )
-        .focusable()
-        .focused($listRowFocus, equals: template.id)
-        .templatesRowFocusRing(isFocused: listRowFocus == template.id)
-        // Only a picture forces a row's look.
-        .transcriberPictureState(renderState?.rowStates[template.id])
-        .help(template.name)
-        .accessibilityLabel(Text(label))
-        .transcriberItemContextMenu(
-            itemID: Self.menuItemID(template.id),
-            title: template.name,
-            sections: templateMenuSections(template, index: index),
-            onSelect: { requestSelection(template.id) }
-        )
-        .accessibilityAction(named: "Move up") {
-            moveTemplate(id: template.id, direction: .up)
-        }
-        .accessibilityAction(named: "Move down") {
-            moveTemplate(id: template.id, direction: .down)
-        }
-        .draggable(template.id)
-        .dropDestination(for: String.self) { items, _ in
-            guard !isDirty,
-                  let sourceID = items.first,
-                  let targetIndex = customTemplates.firstIndex(where: { $0.id == template.id }),
-                  sourceID != template.id else { return false }
-            return controller.moveCustomMeetingTemplate(id: sourceID, toIndex: targetIndex)
-        } isTargeted: { targeted in
-            // An unsaved draft refuses the drop, so no line promises one.
-            if targeted, !isDirty {
-                dropTargetID = template.id
-            } else if dropTargetID == template.id {
-                dropTargetID = nil
-            }
-        }
-    }
-
-    /// The registry id of a custom template row, which the context-menu key opens by.
-    static func menuItemID(_ id: String) -> String { "template-\(id)" }
-
-    /// The actions a custom template row offers in the anchored item menu: edit and duplicate,
-    /// then reorder, then delete. Reorder and delete wait while the draft has unsaved edits.
-    private func templateMenuSections(_ template: CustomMeetingTemplate, index: Int?) -> [TranscriberActionSection] {
-        [
-            TranscriberActionSection(id: "template", title: template.name, actions: [
-                TranscriberAction(id: "edit", title: "Edit", symbol: "pencil") { requestSelection(template.id) },
-                TranscriberAction(id: "duplicate", title: "Duplicate", symbol: "plus.square.on.square") {
-                    requestDuplicate(template.id)
-                },
-            ]),
-            TranscriberActionSection(id: "order", actions: [
-                TranscriberAction(id: "move-up", title: "Move up", symbol: "arrow.up",
-                             isEnabled: !isDirty && index != 0) {
-                    moveTemplate(id: template.id, direction: .up)
-                },
-                TranscriberAction(id: "move-down", title: "Move down", symbol: "arrow.down",
-                             isEnabled: !isDirty && index != customTemplates.count - 1) {
-                    moveTemplate(id: template.id, direction: .down)
-                },
-            ]),
-            TranscriberActionSection(id: "delete", actions: [
-                TranscriberAction(id: "delete", title: "Delete…", symbol: "trash", role: .destructive,
-                             isEnabled: !isDirty) {
-                    templateToDelete = template
-                },
-            ]),
-        ]
-    }
-
     // MARK: - 7. DETAIL PANE
 
     /// The compact Back control, shared by the narrow detail header row.
@@ -1730,123 +2104,6 @@ struct TemplatesPage: View {
         }
         .buttonStyle(.transcriber(.quiet, size: .regular))
         .accessibilityLabel("Back to templates")
-    }
-
-    @ViewBuilder
-    private func detailPane(singleColumn: Bool, width: CGFloat, margin: CGFloat) -> some View {
-        if draft != nil {
-            documentPane(margin: margin) {
-                detailHeaderRow(singleColumn: singleColumn,
-                                label: MeetingTemplatesPageLogic.editorKindLabel(isNew: isNewDraft))
-            } content: {
-                editorPane(width: width)
-            }
-        } else if let definition = selectedDefinition {
-            documentPane(margin: margin) {
-                detailHeaderRow(singleColumn: singleColumn, label: "Starter")
-            } content: {
-                starterDetail(definition, width: width)
-            }
-        } else {
-            noSelectionState
-                .overlay(alignment: .topLeading) {
-                    if singleColumn {
-                        backButton
-                            .padding(.top, TranscriberTheme.spacing16)
-                    }
-                }
-        }
-    }
-
-    /// An open template: its first row 16 under the bar, on one line with New in the list, then
-    /// the document 24 under it with its scroll bar in the margin.
-    private func documentPane<Header: View, Content: View>(
-        margin: CGFloat,
-        @ViewBuilder header: () -> Header,
-        @ViewBuilder content: @escaping () -> Content
-    ) -> some View {
-        // The scroll view begins a ring's width higher and pads its content back, so the focus
-        // ring of the first field is not cut at the top.
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing24 - TemplatesViewMetrics.ringRoom) {
-            header()
-            TemplatesMarginScroll(margin: margin) {
-                content()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, TemplatesViewMetrics.ringRoom)
-                    .padding(.bottom, TranscriberTheme.spacing24)
-            }
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { documentArea = $0 }
-        }
-        .padding(.top, TranscriberTheme.spacing16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    /// The row above the document: what is open, after Back in one column. Save and Cancel live in the
-    /// page header, so the document carries no commit buttons of its own. In one column the list is
-    /// out of sight, so the row also carries its two ways to add a template, on a line of their own
-    /// where the first one cannot hold them.
-    @ViewBuilder
-    private func detailHeaderRow(singleColumn: Bool, label: String) -> some View {
-        if singleColumn {
-            TemplatesNarrowHeaderLayout(rowHeight: TemplatesViewMetrics.firstRowHeight,
-                                        spacing: TranscriberTheme.spacing8) {
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    backButton
-                    templateKindLabel(label)
-                }
-                HStack(spacing: TranscriberTheme.spacing8) { addTemplateButtons }
-            }
-        } else {
-            HStack(spacing: TranscriberTheme.spacing8) {
-                templateKindLabel(label)
-                Spacer(minLength: TranscriberTheme.spacing8)
-            }
-            .frame(height: TemplatesViewMetrics.firstRowHeight)
-        }
-    }
-
-    /// Names what kind of template is open, in both layouts.
-    private func templateKindLabel(_ label: String) -> some View {
-        Text(label)
-            .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textSecondary)
-            .lineLimit(1)
-    }
-
-    @ViewBuilder
-    private var addTemplateButtons: some View {
-        Button { importTemplates() } label: {
-            TranscriberButtonLabel(MeetingTemplatesPageLogic.importTitle(isImporting: isImporting))
-                .foregroundStyle(isImporting ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
-        }
-        .buttonStyle(.transcriber(.quiet, size: .regular))
-        .fixedSize()
-        .disabled(isImporting)
-        .help("Import templates from a JSON file")
-        newTemplateButton
-    }
-
-    private var newTemplateButton: some View {
-        Button { beginNewTemplate() } label: { TranscriberButtonLabel("New", leading: .plus) }
-            .buttonStyle(.transcriber(.secondary, size: .regular))
-            .fixedSize()
-            .help("New template")
-            .accessibilityLabel("New template")
-    }
-
-    /// Import as its glyph, for a list head with no room for the word.
-    private var importGlyphButton: some View {
-        Button { importTemplates() } label: {
-            TranscriberStoredIcon(symbol: "square.and.arrow.down", size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(isImporting ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
-                .frame(width: rem(TranscriberControlSize.regular.height),
-                       height: rem(TranscriberControlSize.regular.height))
-        }
-        .buttonStyle(.transcriber(.quiet, size: .regular))
-        .fixedSize()
-        .disabled(isImporting)
-        .help("Import templates")
-        .accessibilityLabel("Import templates")
     }
 
     /// Leaving the narrow detail with unsaved changes asks before discarding them.
@@ -1896,52 +2153,6 @@ struct TemplatesPage: View {
         }
     }
 
-    /// A starter as the same document, read only: the icon and name with Set as default beside it,
-    /// the read-only notice, the instructions as reading text, the layout as the document it makes
-    /// and the sample result. Duplicate to edit is the page header's primary action.
-    @ViewBuilder
-    private func starterDetail(_ definition: MeetingTemplateDefinition, width: CGFloat) -> some View {
-        let hasLayout = !(definition.skeleton ?? "").isEmpty
-        let notice = MeetingTemplatesPageLogic.openStarterNotice(isAuto: definition.kind == .auto)
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing32) {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing24) {
-                documentHeader(title: definition.title) {
-                    starterIcon(definition.icon)
-                } trailing: {
-                    if defaultID == definition.id {
-                        TranscriberBadge(text: "Default", tone: .neutral)
-                    } else {
-                        Button {
-                            controller.updateDefaultMeetingTemplate(id: definition.id)
-                        } label: {
-                            TranscriberButtonLabel("Set as default")
-                        }
-                        .buttonStyle(.transcriber(.secondary, size: .regular))
-                    }
-                }
-                TemplatesStarterNotice(title: notice.title, message: notice.message)
-            }
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                TranscriberFormSectionHeader("Instructions")
-                starterInstructions(definition.promptBody)
-            }
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                if let skeleton = definition.skeleton, hasLayout {
-                    starterLayout(skeleton, id: definition.id)
-                } else {
-                    TranscriberFormSectionHeader(
-                        "Output layout",
-                        help: "None. \(definition.title) uses the layout written in its instructions."
-                    )
-                }
-            }
-            .zIndex(1)
-            sampleColumn(MeetingTemplatesPageLogic.Draft(starter: definition))
-        }
-        .frame(maxWidth: TranscriberTheme.editorColumnMaxWidth, alignment: .leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
     @ViewBuilder
     private func starterLayout(_ skeleton: String, id: String) -> some View {
         let readable = TemplateLayoutText.canEditAsDocument(skeleton)
@@ -1970,22 +2181,6 @@ struct TemplatesPage: View {
         }
     }
 
-    /// A starter's icon. It opens nothing, so it has no caret, and it keeps the width of the icon
-    /// button so the name stands where a custom template has it.
-    private func starterIcon(_ symbol: String) -> some View {
-        iconChipLabel(symbol)
-            .hidden()
-            .overlay {
-                TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphLarge)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                    .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-            }
-            .accessibilityHidden(true)
-    }
-
     /// A starter's instructions in the well of a custom template, with the editor's inset, type
     /// and line spacing and the heading marks kept as text, so the page reads the same before and
     /// after Duplicate to edit. It carries no accessibility label, because a label on static text
@@ -2005,81 +2200,6 @@ struct TemplatesPage: View {
     }
 
     // MARK: - 8. EDITOR
-
-    /// A custom template as one document: the icon and name with a status line, the default switch
-    /// with its effect spelled out, the instructions, the output layout and the sample result, all
-    /// in one column.
-    @ViewBuilder
-    private func editorPane(width: CGFloat) -> some View {
-        let current = draftBinding.wrappedValue
-        let check = MeetingTemplatesPageLogic.validateSave(
-            name: current.name,
-            prompt: current.prompt,
-            skeleton: current.skeleton
-        )
-        let diagnostics = check.skeletonDiagnostics
-        let normalizedSkeleton = check.normalizedSkeleton
-        let headingSkeleton = MeetingTemplatesPageLogic.skeletonFromPromptHeadings(current.prompt)
-
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing32) {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing24) {
-                HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
-                    iconButton(current: current)
-                        .padding(.top, TemplatesViewMetrics.titleIconTopInset)
-                    // What is wrong stands under the name, on the line its text starts on.
-                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-                        titleField(current: current)
-                        titleStatus(isNew: current.id == nil)
-                    }
-                }
-
-                defaultSwitchRow(current: current,
-                                 stacks: MeetingTemplatesPageLogic.stacksDefaultSwitch(columnWidth: width))
-            }
-
-            instructionsEditor(current: current, normalizedSkeleton: normalizedSkeleton,
-                               headingSkeleton: headingSkeleton)
-
-            layoutEditor(
-                current: current,
-                diagnostics: diagnostics,
-                normalizedSkeleton: normalizedSkeleton
-            )
-            // A menu of the layout may lie over what stands around it in the document.
-            .zIndex(1)
-
-            sampleColumn(current)
-        }
-        .frame(maxWidth: TranscriberTheme.editorColumnMaxWidth, alignment: .leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// The line under the name: what keeps the draft from being saved, and for a new draft the
-    /// way to begin from a starter.
-    @ViewBuilder
-    private func titleStatus(isNew: Bool) -> some View {
-        if isNew || showNameError || saveError != nil {
-            HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                    if showNameError {
-                        titleErrorText(MeetingTemplatesPageLogic.nameErrorMessage)
-                    }
-                    if let saveError {
-                        titleErrorText(saveError)
-                    }
-                }
-                .padding(.leading, TemplatesViewMetrics.titleTextInset)
-                Spacer(minLength: 0)
-                if isNew {
-                    TranscriberMenuButton(
-                        itemID: "templates-start-from",
-                        title: "Start from a starter",
-                        sections: startFromSections()
-                    )
-                }
-            }
-        }
-    }
 
     private func titleErrorText(_ message: String) -> some View {
         Text(message)
@@ -2121,119 +2241,6 @@ struct TemplatesPage: View {
         )
     }
 
-    /// The name as the document title: large borderless type that edits in place on a click,
-    /// wraps a long name over as many lines as it needs and shows the shared ring after a key.
-    /// Return moves on to the instructions rather than saving, since the draft commits from the
-    /// header.
-    private func titleField(current: MeetingTemplatesPageLogic.Draft) -> some View {
-        TextField("", text: nameBinding, prompt: Text(MeetingTemplatesPageLogic.untitledName)
-            .foregroundStyle(TranscriberTheme.textTertiary), axis: .vertical)
-            .textFieldStyle(.plain)
-            .lineLimit(nil)
-            .fixedSize(horizontal: false, vertical: true)
-            .font(TranscriberTheme.title1())
-            .foregroundStyle(TranscriberTheme.textPrimary)
-            .focused($nameFocused)
-            .onSubmit { promptFocused = true }
-            .padding(.horizontal, TemplatesViewMetrics.titleTextInset)
-            .padding(.vertical, TemplatesViewMetrics.titleVerticalPadding)
-            .frame(minHeight: TemplatesViewMetrics.titleFieldHeight)
-            .overlay {
-                if showNameError {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                        .strokeBorder(TranscriberTheme.destructiveText, lineWidth: TranscriberTheme.focusRingWidth)
-                        .allowsHitTesting(false)
-                }
-            }
-            // The ring stands outside the field with its gap, so an error edge stays red under it.
-            .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium),
-                                  isFocused: nameFocused)
-            .accessibilityLabel("Template name")
-            .onChange(of: current.name) { _, newValue in
-                if !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    showNameError = false
-                }
-            }
-    }
-
-    /// The icon and caret of the icon button.
-    private func iconChipLabel(_ icon: String) -> some View {
-        HStack(spacing: TranscriberTheme.spacing4) {
-            TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphLarge)
-                .foregroundStyle(TranscriberTheme.textSecondary)
-            TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
-                .foregroundStyle(TranscriberTheme.textTertiary)
-        }
-        .padding(.horizontal, TranscriberTheme.spacing10)
-        .frame(height: TemplatesViewMetrics.titleIconSize)
-    }
-
-    /// The title row of a read document. A name that fits one line has its badge or button 12 after
-    /// it. A longer one takes the full width, as the name field does, and what follows it goes
-    /// under the name, so a starter and its copy break the name at the same word.
-    private func documentHeader<Icon: View, Trailing: View>(
-        title: String,
-        @ViewBuilder icon: () -> Icon,
-        @ViewBuilder trailing: () -> Trailing
-    ) -> some View {
-        HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
-            icon()
-                .padding(.top, TemplatesViewMetrics.titleIconTopInset)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: TranscriberTheme.spacing12 - TemplatesViewMetrics.titleTextInset) {
-                    documentTitle(title)
-                        .fixedSize()
-                    trailing()
-                        .fixedSize()
-                    Spacer(minLength: 0)
-                }
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-                    documentTitle(title)
-                    trailing()
-                        .fixedSize()
-                        .padding(.leading, TemplatesViewMetrics.titleTextInset)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    /// The title of a read document, set on the measures of the name field so it does not move
-    /// between a starter and its copy.
-    private func documentTitle(_ title: String) -> some View {
-        Text(title)
-            .font(TranscriberTheme.title1())
-            .foregroundStyle(TranscriberTheme.textPrimary)
-            .lineLimit(nil)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, TemplatesViewMetrics.titleTextInset)
-            .padding(.vertical, TemplatesViewMetrics.titleVerticalPadding)
-            .frame(minHeight: TemplatesViewMetrics.titleFieldHeight)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    /// The icon as a button left of the name, with a caret that says it opens a choice. It opens
-    /// the icon grid in a titled popover, so the choice sits where the icon shows.
-    private func iconButton(current: MeetingTemplatesPageLogic.Draft) -> some View {
-        Button {
-            showIconPicker = true
-        } label: {
-            iconChipLabel(current.icon)
-        }
-        .buttonStyle(.transcriber(.raised))
-        .transcriberMenuAnchor(iconAnchor)
-        .help("Choose an icon")
-        .accessibilityLabel("Icon, \(selectedIconLabel(current.icon))")
-        .accessibilityHint("Opens the icon picker")
-        .onChange(of: showIconPicker) { _, show in
-            if show {
-                presentIconPicker()
-            } else {
-                TranscriberCustomPanelHost.shared.close(notify: false)
-            }
-        }
-    }
-
     /// The icon grid on the floating Menu panel surface, below the icon button.
     private func presentIconPicker() {
         TranscriberCustomPanelHost.shared.present(width: TemplatesViewMetrics.iconPanelWidth,
@@ -2248,44 +2255,6 @@ struct TemplatesPage: View {
             .frame(width: rem(TemplatesViewMetrics.iconPanelWidth))
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Icon picker")
-        }
-    }
-
-    /// The default switch as a settings row closed by a hairline: what it does on the left and the
-    /// switch on the right. The switch is staged in the draft and takes effect on Save.
-    @ViewBuilder
-    private func defaultSwitchRow(current: MeetingTemplatesPageLogic.Draft, stacks: Bool) -> some View {
-        let storedID = current.id.flatMap { id in customTemplates.contains(where: { $0.id == id }) ? id : nil }
-        let original = storedID == defaultID
-        let isOn = draftDefault ?? original
-        let row = stacks
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing8))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: TranscriberTheme.spacing12))
-        row {
-            VStack(alignment: .leading, spacing: TemplatesViewMetrics.defaultSwitchTextSpacing) {
-                Text(MeetingTemplatesPageLogic.defaultSwitchTitle)
-                    .font(TranscriberTheme.calloutSemibold())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                Text(MeetingTemplatesPageLogic.defaultSwitchHelp)
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Toggle(
-                MeetingTemplatesPageLogic.defaultSwitchTitle,
-                isOn: Binding(
-                    get: { isOn },
-                    set: { draftDefault = $0 == original ? nil : $0 }
-                )
-            )
-            .labelsHidden()
-            .toggleStyle(.transcriberSwitch)
-            .controlSize(.small)
-        }
-        .padding(.bottom, TranscriberTheme.spacing24)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
         }
     }
 
@@ -2595,42 +2564,28 @@ struct TemplatesPage: View {
         }
     }
 
-    /// The sample meeting filled into the template, which follows every change, and behind a
-    /// disclosure the exact text the model gets.
-    private func sampleColumn(_ current: MeetingTemplatesPageLogic.Draft) -> some View {
+    /// The exact text the model gets for this draft, behind its disclosure in Text mode.
+    private func instructionTailView(_ current: MeetingTemplatesPageLogic.Draft) -> some View {
         let fixture = MeetingTemplatesPageLogic.fixture(id: previewFixtureID)
-        let content = MeetingTemplatesPageLogic.previewContent(prompt: current.prompt,
-                                                               skeleton: current.skeleton, fixture: fixture)
         let tailText = MeetingTemplateSkeleton.instructionTail(
             prompt: current.prompt,
             skeleton: MeetingTemplatesPageLogic.normalizedSkeletonText(current.skeleton),
             fixture: fixture
         )
-        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-            TranscriberFormSectionHeader(MeetingTemplatesPageLogic.sampleResultTitle)
-            TranscriberSampleNotesPreview(
-                content: content,
-                // One sample does not show whether a template also fits another kind of meeting.
-                choice: SampleNotesChoice(options: MeetingTemplateSkeleton.fixtures.map(\.id),
-                                          selection: $previewFixtureID,
-                                          title: { MeetingTemplatesPageLogic.previewSampleTitle(for: $0) }),
-                notesHint: MeetingTemplatesPageLogic.previewSampleNotice
-            )
-            DisclosureGroup("What is sent to the model", isExpanded: $showInstructionTail) {
-                Text(tailText)
-                    .font(TranscriberTheme.font(size: TemplatesViewMetrics.templateCodeSize, design: .monospaced))
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(TranscriberTheme.spacing12)
-                    .transcriberTextArea()
-                    .padding(.top, TranscriberTheme.spacing6)
-            }
-            .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }))
-            .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textSecondary)
+        return DisclosureGroup("What is sent to the model", isExpanded: $showInstructionTail) {
+            Text(tailText)
+                .font(TranscriberTheme.font(size: TemplatesViewMetrics.templateCodeSize, design: .monospaced))
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(TranscriberTheme.spacing12)
+                .transcriberTextArea()
+                .padding(.top, TranscriberTheme.spacing6)
         }
+        .disclosureGroupStyle(TranscriberDisclosureStyle(metric: { rem($0) }))
+        .font(TranscriberTheme.caption())
+        .foregroundStyle(TranscriberTheme.textSecondary)
     }
 
     @ViewBuilder
@@ -2692,6 +2647,18 @@ struct TemplatesPage: View {
         }
         if let previewFixtureID = renderState.previewFixtureID {
             self.previewFixtureID = previewFixtureID
+        }
+        if let blocksMode = renderState.blocksMode { self.blocksMode = blocksMode }
+        if let exampleChoice = renderState.exampleChoice { self.exampleChoice = exampleChoice }
+        exampleOverride = renderState.exampleOverride
+        blocksState.chosenBlockIndex = renderState.chosenBlockIndex
+        blocksState.hintKind = renderState.hintKind
+        blocksState.showsFoldedExample = renderState.showsFoldedExample
+        if let dragKind = renderState.dragKind {
+            blocksState.dragKind = dragKind
+            blocksState.dragOrigin = renderState.dragOrigin ?? .zero
+            blocksState.dragTranslation = renderState.dragTranslation
+            blocksState.dragInsertionIndex = renderState.dragInsertionIndex
         }
         showsRawLayout = renderState.showsRawLayout
         if renderState.showInstructionTail {
@@ -2784,7 +2751,10 @@ struct TemplatesPage: View {
         // by the time its action runs. Both editors are therefore read directly, from the
         // editor itself.
         takeComposedText(from: layoutEditorHandle.textView, field: \.skeleton, shown: showsRawEditor)
-        takeComposedText(from: promptEditorHandle.textView, field: \.prompt, shown: true)
+        // Both faces stand in the page, so the instructions editor is the marked one in its area.
+        let markedPrompt = TemplatesLayoutEditorHandle.textView(
+            inAreaOf: promptEditorHandle.anchor) { $0.hasMarkedText() }
+        takeComposedText(from: markedPrompt ?? promptEditorHandle.textView, field: \.prompt, shown: true)
         let layout = layoutHandle.session?.controller
         let window = layout?.textView.window ?? layoutEditorHandle.textView?.window ?? NSApp.keyWindow
         // The name and any other field hand their text on when told of a change.
@@ -2847,6 +2817,10 @@ struct TemplatesPage: View {
             storedTemplate = nil
         }
         narrowShowsDetail = true
+        blocksMode = .blocks
+        blocksState.reset()
+        editingName = false
+        removedBlockBackup = nil
     }
 
     private func beginNewTemplate() {
@@ -2872,6 +2846,10 @@ struct TemplatesPage: View {
         showContentError = false
         saveError = nil
         narrowShowsDetail = true
+        blocksMode = .blocks
+        blocksState.reset()
+        editingName = false
+        removedBlockBackup = nil
     }
 
     private func requestDuplicate(_ id: String) {
@@ -2919,6 +2897,10 @@ struct TemplatesPage: View {
         showContentError = false
         saveError = nil
         narrowShowsDetail = true
+        blocksMode = .blocks
+        blocksState.reset()
+        editingName = false
+        removedBlockBackup = nil
     }
 
     private func startDraft(from definition: MeetingTemplateDefinition) {
@@ -2945,6 +2927,10 @@ struct TemplatesPage: View {
         showContentError = false
         saveError = nil
         narrowShowsDetail = true
+        blocksMode = .blocks
+        blocksState.reset()
+        editingName = false
+        removedBlockBackup = nil
     }
 
     private func run(_ action: PendingAction) {
@@ -3100,6 +3086,10 @@ struct TemplatesPage: View {
         draftDefault = nil
         keptLayoutEditors = nil
         layoutEditorHandle.savedSelection = nil
+        layoutEditorHandle.selectionSource = nil
+        if let editor = layoutEditorHandle.textView, editor.window?.firstResponder === editor {
+            editor.window?.makeFirstResponder(nil)
+        }
         if let id = draft?.id, let custom = customTemplates.first(where: { $0.id == id }) {
             draft = MeetingTemplatesPageLogic.Draft(template: custom)
             storedTemplate = custom
@@ -3155,6 +3145,15 @@ struct TemplatesPage: View {
     ) -> Bool {
         if TranscriberContextMenuCoordinator.isAnyOpen { return false }
         if panel.isOpen { return handlePanelKey(command, root: root) }
+        // Escape first closes the hint and cancels the drag, changing nothing.
+        if case .escape = command, blocksState.hintKind != nil {
+            blocksState.hintKind = nil
+            return true
+        }
+        if case .escape = command, blocksState.isDraggingBlock {
+            blocksState.cancelDrag()
+            return true
+        }
         if pendingAction != nil {
             // The guard takes Escape and Return as Keep editing, and only the header's own keys
             // still reach the page.
@@ -3188,9 +3187,9 @@ struct TemplatesPage: View {
         case .escape:
             return cancelOrLeave()
         case .itemMenu:
-            guard focus == .none, let selected = selection,
-                  customTemplates.contains(where: { $0.id == selected }) else { return false }
-            return TranscriberSecondaryClickRegistry.shared.trigger(itemID: Self.menuItemID(selected))
+            guard focus == .none, hasOpenTemplate else { return false }
+            return TranscriberMenuTriggerRegistry.shared.open(
+                matching: { $0 == "template-name-menu" }, in: NSApp.keyWindow)
         case .shortcut(let shortcut):
             if shortcut == TemplatesShortcuts.save, draft != nil {
                 // Composed text may be the only change there is.
@@ -3250,6 +3249,7 @@ struct TemplatesPage: View {
             persistDraft()
         case .edit:
             narrowShowsDetail = true
+            editingName = true
             nameFocused = true
         case .duplicate:
             if let selection { requestDuplicate(selection) }
@@ -3271,6 +3271,10 @@ struct TemplatesPage: View {
         case .instructions: showContentError = true
         case .layout: break
         }
+        // The instructions and the layout stand as editors in Text mode, so the jump lands there.
+        if target != .name, blocksMode == .blocks, blocksUnavailableReason == nil {
+            blocksMode = .text
+        }
         focusError(target)
     }
 
@@ -3280,7 +3284,10 @@ struct TemplatesPage: View {
         guard let current = draft else { return }
         switch target {
         case .name:
-            DispatchQueue.main.async { nameFocused = true }
+            DispatchQueue.main.async {
+                editingName = true
+                nameFocused = true
+            }
             AccessibilityNotification.Announcement(MeetingTemplatesPageLogic.nameErrorMessage).post()
         case .instructions:
             DispatchQueue.main.async { promptFocused = true }
@@ -4010,6 +4017,24 @@ struct TemplatesPageRenderState: Equatable {
     var opensIconPicker = false
     /// Keeps the one-column page on its list, where an open template would replace it.
     var staysOnList = false
+    /// The face of the draft the blocks workspace shows.
+    var blocksMode: TemplateBlocksMode? = nil
+    /// Where the live example takes its lines from.
+    var exampleChoice: TemplateBlockExampleChoice? = nil
+    /// The meeting the example draws in place of a picked one, with its invented notes.
+    var exampleOverride: TemplateBlockExampleMeeting? = nil
+    /// The card the caret chose, by its place among the blocks.
+    var chosenBlockIndex: Int? = nil
+    /// The palette block the hint stands beside.
+    var hintKind: TemplateBlockKind? = nil
+    /// A kind being dragged in, drawn as if the pointer held it.
+    var dragKind: TemplateBlockKind? = nil
+    var dragInsertionIndex: Int? = nil
+    /// Where the dragged ghost starts, in workspace points, and how far the pointer carried it.
+    var dragOrigin: CGPoint? = nil
+    var dragTranslation: CGSize = .zero
+    /// True while a folded page shows the example in the editor place.
+    var showsFoldedExample = false
 }
 
 private struct TemplatesPageRenderStateKey: EnvironmentKey {

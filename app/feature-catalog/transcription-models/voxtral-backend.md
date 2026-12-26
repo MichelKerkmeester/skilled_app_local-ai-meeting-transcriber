@@ -61,8 +61,8 @@ Measured on this Mac with the Homebrew MLX shader library: Voxtral transcribed a
 | `native/sources/transcriber-core/managed-asr-model-downloads.swift` | Shared | line 368: voxtralMini4Bit downloads the pinned Voxtral Mini files into the MLX speech folder |
 | `native/sources/native-app/models.swift` | Shared | line 11: BackendOption.voxtralMini declares the "Voxtral Mini" row in the `experimental` list, shown under the "Transcription · Experimental" heading |
 | `native/sources/native-app/models.swift` | Shared | line 355: supportsMeetingTranscription accepts the `mlx-speech` backend |
-| `native/sources/native-app/transcription-runtime.swift` | Shared | line 2513: transcribeWithMLXSpeech sends the model and a nil language to MLXSpeechTranscriber |
-| `native/sources/native-app/models-view.swift` | Handler | line 3343: deleteModelFiles removes the Voxtral Mini cache folder |
+| `native/sources/native-app/transcription-runtime.swift` | Shared | line 2532: transcribeWithMLXSpeech sends the model and a nil language to MLXSpeechTranscriber |
+| `native/sources/native-app/models-view.swift` | Handler | line 4419: deleteModelFiles removes the Voxtral Mini cache folder |
 | `native/sources/native-app/native-file-transcriber.swift` | Shared | line 22: voxtralMini maps `voxtral-mini` to the MLX speech backend |
 | `native/sources/transcriber-cli/transcribe-command.swift` | Handler | line 32: voxtralMini accepts `--model voxtral-mini` |
 | `native/Package.swift` | Shared | line 29: mlx-audio-swift is pinned by revision 6fd938669e45412f5c35e011e7086ecd20397dbd, the v0.1.7 release named in the line-28 comment, the last that accepts the pinned mlx-swift 0.32.3 (line 27) and swift-transformers 1.3.2 (line 26) |

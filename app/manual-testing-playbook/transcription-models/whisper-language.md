@@ -20,7 +20,7 @@ Needs: model-download
 
 Preconditions:
 - Skilled Transcriber is open.
-- **Provider** in **Settings** → **Dictations** → **Speech recognition** is **Local**.
+- **Provider** in **Settings** → **Dictation** → **Speech recognition** is **Local**.
 - **Whisper Large Turbo Multilingual** and **Whisper Tiny English** are both downloaded from **Models** and neither download is running.
 - The dictation model is not a Whisper model. The **Variant** picker of the **Whisper** card then starts on **Whisper Small Multilingual**, so its button may read **Download** until a step selects a downloaded variant.
 

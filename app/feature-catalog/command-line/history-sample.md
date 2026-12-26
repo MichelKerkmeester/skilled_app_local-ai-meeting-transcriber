@@ -40,7 +40,7 @@ The payload holds `from`, `until`, `meetings`, `history` and `coverage`. `covera
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/history-command.swift` | Handler | line 19: HistorySample declares the interval options and the source list and prints the history packet |
+| `native/sources/transcriber-cli/history-command.swift` | Handler | line 22: HistorySample declares the interval options and the source list and prints the history packet |
 | `native/sources/transcriber-core/history-access.swift` | Shared | Buckets the interval, retrieves meetings and revalidates every source |
 | `native/sources/transcriber-core/history-reader.swift` | Shared | Reads each optional source class over the interval |
 | `native/sources/transcriber-core/history-kind.swift` | Shared | Declares the accepted source names |

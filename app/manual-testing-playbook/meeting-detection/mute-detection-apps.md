@@ -20,8 +20,8 @@ Needs: permission
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- Skilled Transcriber holds the Accessibility permission, shown as **Granted** next to **Accessibility** in the **General** pane of Settings.
-- **Auto-detected meetings** is turned on in the **Meeting notifications** section of the **Meetings** pane in Settings.
+- Skilled Transcriber holds the Accessibility permission, shown as **Granted** next to **Accessibility** in the **Privacy** pane of Settings.
+- **Auto-detected meetings** is turned on in the **When a meeting starts** section of the **Notifications** pane in Settings.
 - Google Meet (`googleMeet`) is not listed in `auto_record_detected_meeting_platforms`. Record `SKIP` when it is listed.
 - Chrome is open and no tab is on a meeting link.
 - No calendar event in Skilled Transcriber carries the fixture meeting link, so the detected call takes the platform name.
@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. In **Settings**, click **Meetings**, then find the **Meeting notifications** section and check that the switch for **Auto-detected meetings** is on.
+1. In **Settings**, click **Notifications**, then find the **When a meeting starts** section and check that the switch for **Auto-detected meetings** is on.
 2. Open the **Muted apps** disclosure in that section, note which app buttons already carry a tick, then click **Chrome** if it shows no tick.
 3. Open a Chrome tab at `https://meet.google.com/abc-defg-hij` and keep that tab in the front window.
 4. Click the Skilled Transcriber window, then click the Chrome window again and stay in Chrome for a minute.
@@ -58,7 +58,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check that **Accessibility** shows **Granted** in the **General** pane of Settings and grant it if it does not.
+1. Check that **Accessibility** shows **Granted** in the **Privacy** pane of Settings and grant it if it does not.
 2. Check that the switch for **Auto-detected meetings** is on and that no other notification sits on screen.
 3. If no prompt appears after unmuting, check whether `googleMeet` is listed in `auto_record_detected_meeting_platforms`. A listed platform starts recording instead of showing the prompt, so judge that branch as auto-record behavior rather than a mute-detection failure.
 4. Close every other tab that points at a meeting link and bring the fixture tab to the front window again.

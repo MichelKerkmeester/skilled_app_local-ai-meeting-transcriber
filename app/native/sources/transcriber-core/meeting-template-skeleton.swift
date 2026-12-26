@@ -404,6 +404,41 @@ package enum MeetingTemplateSkeleton {
         fixtures[0]
     }
 
+    /// The line an invented example shows where the model would write a section of its own.
+    package static let modelWritesLine = "The model writes this from your instruction."
+
+    /// The length an invented meeting runs, shown beside its date in the example.
+    package static func previewLength(for fixtureID: String) -> String {
+        switch fixtureID {
+        case fixtureCustomerCall.id: return "28 min"
+        default: return "42 min"
+        }
+    }
+
+    /// Invented lines for one block kind, drawn in the example while the chosen meeting is an
+    /// invented one, so each kind shows the shape of what it writes.
+    package static func inventedLines(for kind: TemplateBlockKind) -> [String] {
+        switch kind {
+        case .summary:
+            return ["A short overview of what the meeting covered and what it settled."]
+        case .decisions:
+            return ["- Eight people will join the first group.", "- Use the team list to create accounts."]
+        case .questions:
+            return ["- Who owns the review before Friday?", "- Does the pilot need a second group?"]
+        case .quotes:
+            return ["- \"We keep the old path until the migration finishes.\" Sam"]
+        case .numbers:
+            return ["- 8 people in the first group.", "- 2 weeks of feedback."]
+        case .perPerson:
+            return ["- Sam: accounts are ready.", "- Jordan: training offered on Tuesday."]
+        case .timeline:
+            return ["- 10:05 Kickoff.", "- 10:20 Training agreed."]
+        }
+    }
+
+    /// Invented task lines for a heading that asks for the next steps or the action items.
+    package static let inventedTaskLines = ["- [ ] Book the first training", "- [ ] Send the account list"]
+
     package static func formatDate(_ date: Date, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
         let formatter = DateFormatter()
         formatter.locale = locale

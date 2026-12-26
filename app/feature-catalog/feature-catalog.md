@@ -184,7 +184,7 @@ The notch surface shows dictation and meeting activity around the camera notch a
 
 #### Current Reality
 
-Upstream feature. It starts at `NotchIndicatorController` in `notch-indicator-controller.swift`, and a recording meeting draws the fork's recording island, `RecordingIslandView` in `recording-island.swift`, with close, the running recorded time, live waveform bars, pause and stop on even gaps.
+Upstream feature. It starts at `NotchIndicatorController` in `notch-indicator-controller.swift`, and a recording meeting in the Wings style draws the fork's recording island, `RecordingIslandView` in `recording-island.swift`, with close, the running recorded time, live waveform bars, pause and stop on even gaps. In the Line style, the standard, the meeting shows the recorder line under the notch instead.
 
 #### Source Files
 
@@ -824,7 +824,7 @@ See [`meeting-recording/pause-resume-recording.md`](meeting-recording/pause-resu
 
 #### Description
 
-Each meeting records as a Live meeting, the call audio plus your mic with the speakers split, or In person, the mic alone. The mode is picked on a Today card, from the Up next line's menu or a live row's actions, in the notification or in Settings, and switches while the meeting records.
+Each meeting records as a Live meeting, the call audio plus your mic with the speakers split, or In person, the mic alone. The mode is picked on a Today card, from the folded Today header or a live row's actions, in the notification or in Settings, and switches while the meeting records.
 
 #### Current Reality
 
@@ -948,11 +948,11 @@ See [`meeting-recording/system-diarization-failure.md`](meeting-recording/system
 
 ---
 
-### Save the meeting recording
+### Keep meeting audio
 
 #### Description
 
-The Save meeting recordings setting decides whether the audio of a meeting is dropped, kept without a question or kept after an answer.
+The Keep meeting audio setting decides whether the audio of a meeting is dropped, kept without a question or kept after an answer.
 
 #### Current Reality
 
@@ -1286,7 +1286,7 @@ See [`meeting-detection/auto-record-detected.md`](meeting-detection/auto-record-
 
 ---
 
-### Stop recording when a meeting ends
+### Stop recording automatically
 
 #### Description
 
@@ -1516,7 +1516,7 @@ See [`meetings-library/meetings-screen.md`](meetings-library/meetings-screen.md)
 
 #### Description
 
-The Today band at the top of the Meetings page shows live, upcoming, processing and failed meetings of the current local day as cards in time order, with finished meetings behind one quiet Finished disclosure, a count line and a day line. It folds to the Up next line and says what is missing when no calendar can be read. Each card's action row is a button: Stop on a live card and the armed join or Add to meetings action on an upcoming card, with a warning before Stop finalizes the recording.
+The Today band at the top of the Meetings page shows live, upcoming, processing and failed meetings of the current local day as cards on an hour axis with a line at the present time, with finished meetings behind one quiet Finished disclosure and a count line. Its lower edge pulls between two rows, one row and the header alone, and it says what is missing when no calendar can be read. Each card's action row is a button: Stop on a live card and the armed join or Add to meetings action on an upcoming card, with a warning before Stop finalizes the recording.
 
 #### Current Reality
 
@@ -1525,6 +1525,22 @@ Fork feature `raycast-layout-pilot`. It starts at `TodayOverviewLogic` in `meeti
 #### Source Files
 
 See [`meetings-library/today-overview.md`](meetings-library/today-overview.md) for full implementation and test file listings.
+
+---
+
+### Calendar day
+
+#### Description
+
+The Calendar page shows one day with its hours at the left and what to prepare or what was left open at the right. It opens from the sidebar, from the Calendar button in the Today header, from Actions and from the View menu on Command 8. A press on the date title opens a month picker with week numbers and dots. The page reads only the range it shows and writes none of the upcoming lists.
+
+#### Current Reality
+
+Fork feature `calendar-day-view`. It starts at `CalendarPageView` in `calendar-page-view.swift`, and the day rules start at `CalendarPageModel` in `calendar-page-model.swift`.
+
+#### Source Files
+
+See [`meetings-library/calendar-day.md`](meetings-library/calendar-day.md) for full implementation and test file listings.
 
 ---
 
@@ -1584,7 +1600,7 @@ The Meetings page is one Finder-style browser: column 1 lists All meetings, Unfi
 
 #### Current Reality
 
-Upstream feature that the fork feature `meetings-list-review` changed. The browser starts at `folderBrowserPage` in `meetings-view.swift`. Its rules start at `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, its views start at `TranscriberBrowserColumns` in `meetings-folder-browser.swift` and `TranscriberPathBar` in `path-bar.swift`, and its people parts start at `TranscriberPersonTrigger` in `person-card.swift`.
+Upstream feature that the fork feature `meetings-list-review` changed. The browser starts at `folderBrowserPage` in `meetings-view.swift`. Its rules start at `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, its views start at `FolderTile` in `meetings-folder-browser.swift` and `TranscriberPathBar` in `path-bar.swift`, and its people parts start at `TranscriberPersonTrigger` in `person-card.swift`.
 
 #### Source Files
 
@@ -3180,7 +3196,7 @@ See [`export-and-hooks/granola-import.md`](export-and-hooks/granola-import.md) f
 
 #### Description
 
-The Settings iCloud sync section shows private-text-sync state. This local-only build has no iCloud container, so sync stays off and no text leaves the Mac through iCloud sync.
+The Settings "Sync and storage" section shows private-text-sync state. This local-only build has no iCloud container, so sync stays off and no text leaves the Mac through iCloud sync.
 
 #### Current Reality
 
@@ -3924,7 +3940,7 @@ Settings, Models, Shortcuts and About are one regular page in the main window wi
 
 #### Current Reality
 
-Upstream feature that the fork features `speaker-identification` and `settings-modal` changed. It starts at `SettingsPageView` in `settings-page.swift`, `SettingsSectionHistory` in `settings-page.swift` and `SettingsView` in `settings-view.swift`. Every caller opens the page through `openSettings` on the controller, and the sidebar keeps one Settings row at its foot, selected while the page is open. The page draws the Settings header with Find, Ask and Actions, a full-width search header, a side list of sections from a 1024 point window and header tabs below it, and each pane's groups in cards in a centred 784 point column.
+Upstream feature that the fork features `speaker-identification` and `settings-modal` changed. It starts at `SettingsPageView` in `settings-page.swift`, `SettingsSectionHistory` in `settings-page.swift` and `SettingsView` in `settings-view.swift`. Every caller opens the page through `openSettings` on the controller, and the sidebar keeps one Settings row at its foot, selected while the page is open. The page draws the Settings header with Find, Ask and Actions, a full-width search header, a side list of sections from a 1024 point window and one section menu below it, and each pane's groups in cards in a centred 784 point column.
 
 #### Source Files
 
@@ -4172,11 +4188,11 @@ See [`app-shell/diagnostics.md`](app-shell/diagnostics.md) for full implementati
 
 ---
 
-### Local storage usage
+### App data and downloaded models
 
 #### Description
 
-The Local storage section of Settings shows how much disk space the app data and downloaded models use.
+The "Sync and storage" section of Settings shows how much disk space the app data and downloaded models use.
 
 #### Current Reality
 
@@ -4256,7 +4272,7 @@ See [`app-shell/app-intents.md`](app-shell/app-intents.md) for full implementati
 
 #### Description
 
-Clear history deletes every saved dictation or every saved meeting after a destructive confirmation in the General settings pane.
+Clear history deletes every saved dictation or every saved meeting after a destructive confirmation in the Privacy settings pane.
 
 #### Current Reality
 
@@ -4375,7 +4391,7 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `auto-record-detected-meetings` | [Detected meeting notifications](meeting-detection/detection-notification-setting.md) | fork-changed |
 | `auto-record-detected-meetings` | [Auto-record detected meetings](meeting-detection/auto-record-detected.md) | fork-added |
 | `call-end-detection` | [Call-end detection](meeting-detection/call-end-detection.md) | fork-added |
-| `call-end-detection` | [Stop recording when a meeting ends](meeting-detection/auto-stop-meeting.md) | fork-changed |
+| `call-end-detection` | [Stop recording automatically](meeting-detection/auto-stop-meeting.md) | fork-changed |
 | `call-end-detection` | [Split a stored long recording](meetings-library/split-recording.md) | fork-added |
 | `capture-mode-switch` | [Live meeting or In person](meeting-recording/capture-mode.md) | fork-added |
 | `harden-meeting-hook-runner` | [Post-meeting hook](export-and-hooks/meeting-hook.md) | fork-changed |
@@ -4487,7 +4503,7 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `mode-style-references` | [Theme and appearance](app-shell/theme.md) | fork-changed |
 | `mode-style-references` | [Keyboard focus rings](app-shell/keyboard-focus.md) | fork-changed |
 | `dark-only-raycast` | [Dashboard window](app-shell/dashboard-window.md) | fork-changed |
-| `raycast-full-look` | [Local storage usage](app-shell/storage-usage.md) | fork-changed |
+| `raycast-full-look` | [App data and downloaded models](app-shell/storage-usage.md) | fork-changed |
 | `raycast-layout-pilot` | [Today overview](meetings-library/today-overview.md) | fork-added |
 | `raycast-layout-pilot` | [Meetings list keyboard and actions](meetings-library/meetings-list-keyboard.md) | fork-added |
 | `raycast-layout-meeting-detail` | [Meeting detail view](meetings-library/meeting-detail.md) | fork-changed |
@@ -4512,3 +4528,4 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `mistral-transcription` | [Mistral transcription](transcription-models/mistral-backend.md) | fork-added |
 | `meeting-model-choice` | [Model choice per meeting](meeting-recording/meeting-model-choice.md) | fork-added |
 | `insights-editable-cards` | [Insights](search-and-insights/insights.md) | fork-changed |
+| `calendar-day-view` | [Calendar day](meetings-library/calendar-day.md) | fork-added |

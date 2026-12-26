@@ -2,6 +2,7 @@
 // MODULE: Transcriber Elevation
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import SwiftUI
 
 /// How far a surface floats above the page. Black is the only shadow color, so two panels of one
@@ -68,5 +69,16 @@ extension View {
     /// a surface that floats only part of the time.
     func transcriberElevation(_ level: TranscriberElevation?) -> some View {
         modifier(TranscriberElevationModifier(level: level))
+    }
+}
+
+extension CALayer {
+    /// Casts the shadow of an elevation level, scaled as the surface scales. A layer that
+    /// keeps actual size passes `TranscriberMetrics.fixed`.
+    func transcriberElevation(_ level: TranscriberElevation, metrics: TranscriberMetrics = .live) {
+        shadowColor = NSColor.transcriberHex(TranscriberTheme.darkInkHex).cgColor
+        shadowOpacity = Float(level.opacity)
+        shadowRadius = metrics.rem(level.radius)
+        shadowOffset = CGSize(width: 0, height: metrics.rem(level.y))
     }
 }

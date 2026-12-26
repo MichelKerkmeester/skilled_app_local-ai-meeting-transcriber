@@ -45,7 +45,10 @@ struct TranscriberFluidLength: Equatable {
     /// The side margin of a page of cards or a form: 16 up to a page of 400, 24 from 600.
     static let pageGutter = TranscriberFluidLength(minimum: 16, share: 0.04, maximum: 24)
     /// The gap between two cards: 12 up to a page of 444, 16 from 593.
-    static let cardGap = TranscriberFluidLength(minimum: 12, share: 0.027, maximum: 16)
+    static let fluidCardGap = TranscriberFluidLength(minimum: 12, share: 0.027, maximum: 16)
+    /// The fluid gap between two cards, under its page grid name.
+    @available(*, deprecated, renamed: "fluidCardGap")
+    static let cardGap = fluidCardGap
     /// The gap between two columns of a page: 16 up to a page of 533, 24 from 800.
     static let columnGap = TranscriberFluidLength(minimum: 16, share: 0.03, maximum: 24)
     /// A side column of places or names beside the main list.
@@ -54,6 +57,15 @@ struct TranscriberFluidLength: Equatable {
     /// A preview, rail or inspector beside the page.
     static let sidePanel = TranscriberFluidLength(minimum: TranscriberBrowserMetrics.compactPreview, share: 0.3,
                                                   maximum: TranscriberBrowserMetrics.preview)
+    /// The block list of the Templates page, beside its editor.
+    static let blockColumn = TranscriberFluidLength(minimum: 160, share: 0.2, maximum: 180)
+    /// The live example beside the Templates editor.
+    static let exampleColumn = TranscriberFluidLength(minimum: TranscriberBrowserMetrics.compactPreview,
+                                                      share: 0.375,
+                                                      maximum: TranscriberBrowserMetrics.preview)
+    /// The hour column of a day page beside its cards: 320 points up to a page of about 744, then a
+    /// share of the page to 440.
+    static let dayHours = TranscriberFluidLength(minimum: 320, share: 0.43, maximum: 440)
 }
 
 private struct TranscriberPageWidthKey: EnvironmentKey {

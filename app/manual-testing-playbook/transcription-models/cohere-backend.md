@@ -23,7 +23,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - macOS is version 15 or later.
 - The **Cohere Transcribe** model is downloaded in **Models**.
-- In **Settings**, **Dictations**, **Speech recognition**, **Provider** is **Local**.
+- In **Settings**, **Dictation**, **Speech recognition**, **Provider** is **Local**.
 - Skilled Transcriber holds Microphone permission in macOS Privacy & Security.
 
 - Feature ID: MUE-028

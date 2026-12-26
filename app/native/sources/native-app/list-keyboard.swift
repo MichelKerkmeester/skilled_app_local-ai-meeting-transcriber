@@ -229,6 +229,8 @@ struct TranscriberKeyMonitor: NSViewRepresentable {
                   let shortcut = TranscriberShortcut(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers,
                                                 flags: event.modifierFlags) else { return false }
             if let owner = Self.owner(in: window), owner !== self { return false }
+            // A running drag takes Escape for itself, so the page stays as it is.
+            if event.keyCode == 53, FolderDragSession.running?.cancelForEscape() == true { return true }
             // A held Delete goes on editing and never runs a row.
             if shortcut.key == .delete, event.isARepeat { return false }
             if listKeysSuspended, !ownsKeys, TranscriberKeyRouting.isListKey(shortcut) { return false }

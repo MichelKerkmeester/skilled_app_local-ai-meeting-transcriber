@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/019-insights-fluid-layout",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/019-insights-fluid-layout",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "insights fluid layout",
+      "phase 19 insights fluid layout",
+      "insights three columns",
+      "insights fluid layout plan",
+      "insights fluid layout tasks",
+      "insights fluid layout acceptance criteria",
+      "insights fluid layout goal",
+      "insights fluid layout implementation summary"
+    ],
+    "key_topics": [
+      "insights",
+      "fluid",
+      "layout",
+      "phase",
+      "three",
+      "columns",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/insights-view.swift",
+      "app/native/sources/native-app/insights-layout.swift",
+      "app/native/sources/native-app/insights-card-editing.swift",
+      "app/native/sources/native-app/insights-ranking-view.swift",
+      "app/native/tests/transcriber-tests/insights-layout-tests.swift",
+      "app/native/tests/transcriber-tests/insights-card-layout-tests.swift",
+      "app/native/tests/transcriber-tests/insights-state-shots.swift",
+      "app/design-system/README.md",
+      "app/feature-catalog/search-and-insights/insights.md",
+      "app/manual-testing-playbook/search-and-insights/insights.md",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
+      "specs/system/010-app-fork-improvements/146-layout-upgrades/019-insights-fluid-layout/spec.md",
+      "sk-code--skilled-transcriber/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "Insights has one or two columns only",
+    "created_at": "2026-12-26T06:52:06Z",
+    "last_save_at": "2026-12-26T19:40:28.857Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:586596c039c9a044911ae5922cd1fcdba76fc4a0e354916579a37ea8149ff7fc",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9047d40753f0c62e42d6bc0875587f23dce546a8a309fb98a813bfc08bfcb7d1",
+      "plan.md": "eb29aef4f9e9ed35c60b44616d8f1e0e60ff33f97fe5656d5c5ca903e711f1d5",
+      "tasks.md": "67eca74f29355c9ed20dd55bc86492d603b267434d82b177b518c6add3ef25ca",
+      "implementation-summary.md": "9eb553e38c0e142529d960783450884610fef8c25b4da66f21a10cd170f8701c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

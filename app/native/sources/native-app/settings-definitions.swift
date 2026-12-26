@@ -291,6 +291,14 @@ extension TranscriberController {
             self.updateConfig { $0.indicatorAnchor = anchor }
             self.refreshIndicatorVisibility()
         }
+        add("notch_style", "Notch style", NotchMeetingStyle.allCases.map { Choice(id: $0.rawValue, label: $0.label) },
+            read: { $0.notchMeetingStyle.rawValue }, unavailable: { _ in
+                self.config.recordingIndicatorStyle == .notch ? nil : "Choose the Notch indicator style first."
+            }) { value in
+            guard let style = NotchMeetingStyle(rawValue: value) else { return }
+            self.updateConfig { $0.notchMeetingStyle = style }
+            self.refreshIndicatorVisibility()
+        }
         textMenu("menu_icon", "Menu bar icon", MenuBarIconRenderer.options.map { .init(id: $0.id, label: $0.label) }, \.menuBarIcon)
 
         toggle("cua_planner", "Computer use model planner", \.enableComputerUsePlanner)
@@ -687,6 +695,7 @@ extension TranscriberController {
         menu("meeting_capture_mode", "Default capture mode", MeetingCaptureModeDefault.allCases, \.meetingCaptureModeDefault, title: { $0.label })
         textMenu("recording_format", "Meeting recording format", MeetingRecordingFileFormat.allCases.map { .init(id: $0.rawValue, label: $0.displayName) }, \.meetingRecordingFileFormat)
         toggle("auto_full_pass", "Re-transcribe the recording after each meeting", \.autoRetranscribeAfterMeeting)
+        toggle("meeting_summary_automatic", "Write a summary automatically", \.writeMeetingSummaryAutomatically)
         textMenu("export_content", "Meeting export content", MeetingExportContent.allCases.map { .init(id: $0.rawValue, label: $0.displayName) }, \.autoExportMarkdownContent)
         textMenu("export_format", "Meeting export format", MeetingAutoExportFileFormat.allCases.map { .init(id: $0.rawValue, label: $0.displayName) }, \.autoExportFileFormat)
         add("upcoming_meetings", "Upcoming meetings window", UpcomingMeetingsWindow.allCases.map { .init(id: $0.settingID, label: $0.label) },
@@ -812,6 +821,24 @@ extension TranscriberController {
             self.updateConfig { $0.claudeCodeModel = value }
         }
         textMenu("custom_llm_format", "Custom LLM API format", CustomLLMFormat.allCases.map { .init(id: $0.rawValue, label: $0.label) }, \.customLLMFormat)
+
+        add("keep_dictation_sound", "Keep dictation sound", DictationSoundRetention.allCases.map { Choice(id: $0.rawValue, label: $0.label) },
+            read: { $0.dictationSoundRetention }) { value in
+            self.updateConfig { $0.dictationSoundRetention = value }
+            self.scheduleDictationSoundCleanup()
+        }
+        settings[settings.count - 1].deletionConfirmation = { config, value in
+            let current = DictationSoundRetention.resolved(config.dictationSoundRetention)
+            let next = DictationSoundRetention.resolved(value)
+            guard next != current else { return nil }
+            if next.days == nil {
+                return "Turn off keeping dictation sound? All kept dictation sound will be deleted. This cannot be undone."
+            }
+            if let nextDays = next.days, let currentDays = current.days, nextDays < currentDays {
+                return "Keep dictation sound for \(next.label)? Sound older than that will be deleted. This cannot be undone."
+            }
+            return nil
+        }
 
         let templates = [Choice(id: MeetingTemplates.autoID, label: MeetingTemplates.auto.title)]
             + builtInMeetingTemplates().map { Choice(id: $0.id, label: $0.title) }

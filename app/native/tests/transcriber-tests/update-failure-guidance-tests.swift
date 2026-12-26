@@ -293,9 +293,9 @@ struct SidebarHitAreaTests {
         #expect(sidebar.contains("private func meetingFilterRow("))
         #expect(sidebar.contains("private func folderRenameField"))
         #expect(sidebar.contains("ForEach(folderTree.visibleFolders)"))
-        #expect(sidebar.contains("controller.openFolderBrowser(.folder(folder.id))"))
-        #expect(sidebar.contains("FolderDropDelegate("))
-        #expect(sidebar.contains(".onDrop(of: [FolderDragSession.type]"))
+        #expect(sidebar.contains("controller.openFoldersPage(revealing: folder.id)"))
+        #expect(sidebar.contains(".folderDragSource(.folder(folder.id)"))
+        #expect(sidebar.contains(".folderDropPlate(session: appState.folderDrag)"))
         let browser = try source("meetings-view.swift")
         #expect(browser.contains("func pinnedScopes("))
     }

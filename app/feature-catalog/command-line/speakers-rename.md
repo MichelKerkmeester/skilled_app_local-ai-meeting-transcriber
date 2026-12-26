@@ -43,8 +43,8 @@ The payload carries `action`, `meetingID`, `label`, `route`, `dryRun`, `changed`
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/speakers-command.swift` | Handler | line 921: SpeakersRenameCommand declares the command, its label, person and route options and the dry run flag |
-| `native/sources/transcriber-cli/speakers-command.swift` | Shared | line 157: write refuses a label with no name, skips a rename to the same person and prints the undo to the previous person |
+| `native/sources/transcriber-cli/speakers-command.swift` | Handler | line 1115: SpeakersRenameCommand declares the command, its label, person and route options and the dry run flag |
+| `native/sources/transcriber-cli/speakers-command.swift` | Shared | line 399: write refuses a label with no name, skips a rename to the same person and prints the undo to the previous person |
 | `native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 32: assign confirms the new person on the label |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 887: confirmSpeaker replaces the name and confirms the print in one transaction |
 

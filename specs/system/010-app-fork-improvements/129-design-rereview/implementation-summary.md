@@ -9,16 +9,16 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/129-design-rereview"
-    last_updated_at: "2026-12-22T07:30:00Z"
+    last_updated_at: "2026-12-25T22:10:00Z"
     last_updated_by: "design-planner"
-    recent_action: "Planned the slices with the operator's answers of both rounds"
-    next_safe_action: "Check the landed head, then build slice A0"
+    recent_action: "Reviewed round 15, repairs wait"
+    next_safe_action: "Wait until the operator says resume, then plan round 15"
     blockers:
-      - "Packets 120 to 127 have not landed"
+      - "All work is paused by the operator"
     key_files:
       - "slices.md"
       - "decision-record.md"
-    completion_pct: 5
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---
@@ -35,7 +35,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 129-design-rereview |
-| **Completed** | Not completed, planning only |
+| **Completed** | Not completed, 14 of at most 16 rounds built |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -44,7 +44,11 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-No app code. `slices.md` holds 201 items in seventeen slices, the operator's answers of both rounds and the check of the 59 high-impact items against the lane code.
+The design loop draws every screen, reviews the pictures, builds the repairs and joins them. Rounds 1 to 14 are built on branch `d129-rel`. Round 14 was drawn at `2c8357740`.
+
+Round 15, on 25 December 2026: all 60 reviews are done and 6 of the 7 checks of their findings. 39 repairs are confirmed so far, the last check and the plan are open. The operator chose to wait for the workers until 28 December and then paused all work. Round 16 is the last one, and what is left goes on a list.
+
+`slices.md` was the plan at the start. It holds 201 items in seventeen slices, the operator's answers of both rounds and the check of the 59 high-impact items against the lane code.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -81,7 +85,7 @@ Eight reviews of surfaces and two of the whole app were merged into one plan, al
 | High-impact items against the lane code | 59 read. None rejected as a whole. `slices.md` section 10 lists what is partly fixed or corrected |
 | File owners in stage 2 | No file named twice in the table of `slices.md` section 4 |
 | `validate.sh --strict` on this folder | `RESULT: PASSED` |
-| Build, gates and renders | Not run, nothing was built |
+| Build, suites and pictures | Run in every built round on branch `d129-rel`. The one full test before the landing is open |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -89,7 +93,7 @@ Eight reviews of surfaces and two of the whole app were merged into one plan, al
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. The head the build starts from does not exist yet. Section 1 of `slices.md` checks it.
+1. The last check of round 15 and its plan are open.
 2. Medium and low items were not all read in code again.
-3. The widths for the search row and the Widgets page are worked out, not rendered.
+3. The Widgets page that `slices.md` still names was removed by packet `136-remove-widgets`.
 <!-- /ANCHOR:limitations -->

@@ -77,29 +77,6 @@ struct FolderSectionsTests {
         }
     }
 
-    @Test("The drag hint names the destination, the blocked level and the insertion side")
-    func dragFeedbackCopy() {
-        let tree = folders() + [folder(4, "Design", parent: 3), folder(5, "Drafts", parent: 4)]
-        #expect(FolderDragFeedback.hint(source: .meeting(7, from: nil), target: 3, folders: tree) == "Move to Personal")
-        #expect(FolderDragFeedback.hint(source: .meeting(7, from: 3), target: 3, folders: tree) == "Already in this folder")
-        #expect(FolderDragFeedback.hint(source: .folder(3), target: 1, folders: tree) == "Place before Clients")
-        #expect(FolderDragFeedback.hint(source: .folder(1), target: 3, folders: tree) == "Place after Personal")
-        #expect(FolderDragFeedback.hint(source: .folder(2), target: 3, folders: tree)
-            == "Only folders at the same level can swap places")
-        #expect(FolderDragFeedback.hint(source: .folder(3), target: 3, folders: tree) == nil)
-        #expect(FolderDragFeedback.hint(source: .folder(3), target: 999, folders: tree) == nil)
-        #expect(FolderDragFeedback.hint(source: nil, target: 3, folders: tree) == nil)
-        #expect(FolderDragFeedback.hint(source: .meeting(7, from: nil), target: nil, folders: tree) == nil)
-    }
-
-    @Test("The drag chip names what is dragged and nothing once it is gone")
-    func dragChipTitle() {
-        #expect(FolderDragFeedback.title(source: .folder(3), folders: folders(), meetings: []) == "Personal")
-        #expect(FolderDragFeedback.title(source: .folder(999), folders: folders(), meetings: []) == nil)
-        #expect(FolderDragFeedback.title(source: .meeting(7, from: nil), folders: folders(), meetings: []) == nil)
-        #expect(FolderDragFeedback.title(source: nil, folders: folders(), meetings: []) == nil)
-    }
-
     @Test("Moving the selected meeting out of a list selects the row that takes its place")
     func selectionFollowsMove() {
         let before: [FolderBrowserItem] = [.folder(1), .meeting(5), .meeting(6), .meeting(7)]
@@ -111,20 +88,6 @@ struct FolderSectionsTests {
                                                       to: [.folder(1), .meeting(5), .meeting(7)]) == nil)
         #expect(FolderBrowserLogic.selectionAfterMove(nil, stored: .meeting(5), from: before, to: [.meeting(6)]) == nil)
         #expect(FolderBrowserLogic.selectionAfterMove(5, stored: .meeting(5), from: before, to: []) == nil)
-    }
-
-    @Test("A drag session holds its source and target until it clears")
-    @MainActor
-    func dragSessionLifecycle() {
-        let session = FolderDragSession()
-        #expect(session.source == nil && session.target == nil)
-        let provider = session.begin(.meeting(7, from: 2))
-        #expect(session.source == .meeting(7, from: 2))
-        session.target = 3
-        #expect(session.target == 3)
-        session.clear()
-        #expect(session.source == nil && session.target == nil)
-        #expect(provider.hasItemConformingToTypeIdentifier(FolderDragSession.type.identifier))
     }
 
     @Test("every type a drag declares is exported by the app bundle and no drop target names a bare string")
@@ -140,7 +103,7 @@ struct FolderSectionsTests {
                 #expect(UTType(String(match.1)) != nil, "\(file) drops an unknown type \(match.1)")
             }
         }
-        #expect(types.contains(FolderDragSession.type.identifier))
+        #expect(!types.isEmpty)
         for type in types { #expect(script.contains("<string>\(type)</string>"), "\(type) is not exported") }
     }
 

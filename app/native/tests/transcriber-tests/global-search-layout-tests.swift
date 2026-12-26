@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import SwiftUI
 import Testing
 @testable import TranscriberCore
 @testable import TranscriberApp
@@ -12,6 +13,11 @@ import Testing
 private enum SearchFixture {
     static let utc = TimeZone(identifier: "UTC")!
     static let morning = Date(timeIntervalSince1970: 1_760_003_580)
+    static var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = utc
+        return calendar
+    }
 
     static func result(
         _ kind: GlobalSearchKind = .dictation,
@@ -83,17 +89,55 @@ struct GlobalSearchScopeTests {
 // MARK: - 3. ROWS
 @Suite("Global search rows")
 struct GlobalSearchRowTests {
-    @Test("A result is one line: kind icon, title, flattened excerpt, app and date")
+    @Test("A result is two lines: kind icon, title over the app and excerpt, count and date columns")
     func resultRow() {
         let row = GlobalSearchRowLogic.row(
             for: SearchFixture.result(excerpt: "Send the notes\nto finance", app: "Mail"),
-            timeZone: SearchFixture.utc)
+            calendar: SearchFixture.calendar)
         #expect(row.icon == .symbol("mic"))
         #expect(row.title == "Weekly review")
-        #expect(row.subtitle == "Send the notes to finance")
-        #expect(row.accessories.first == .text("Mail"))
-        #expect(row.accessories.count == 2)
-        if case .column(let date, _) = row.accessories.last { #expect(date.contains("2025")) } else { Issue.record("no date column") }
+        #expect(row.subtitle == "Mail · Send the notes to finance")
+        #expect(row.accessories == [.column("", .matchCount), .column("09.10.2025")])
+        #expect(row.spokenCount == nil)
+    }
+
+    /// Guards a row with no excerpt that loses the app it came from.
+    @Test("A row without an excerpt names its app on the second line, and keeps the row's height")
+    func secondLineWithoutExcerpt() {
+        let dictation = SearchFixture.result(title: "Send the notes", excerpt: "Send the notes", app: "Notes")
+        #expect(GlobalSearchRowLogic.row(for: dictation).subtitle == "Dictated in Notes")
+        let meeting = SearchFixture.result(.meeting, title: "Send the notes", excerpt: "", app: "Zoom")
+        #expect(GlobalSearchRowLogic.row(for: meeting).subtitle == "Zoom")
+        #expect(GlobalSearchRowLogic.row(for: SearchFixture.result(excerpt: "")).subtitle.isEmpty)
+        #expect(GlobalSearchPanelLayout.rowHeight == TranscriberRowHeight.twoLine.height)
+    }
+
+    @Test("Today is named, every other day is its date")
+    func dayText() {
+        let calendar = SearchFixture.calendar
+        #expect(GlobalSearchRowLogic.dayText(SearchFixture.morning, now: SearchFixture.morning, calendar: calendar) == "Today")
+        #expect(GlobalSearchRowLogic.dayText(SearchFixture.morning, now: SearchFixture.morning.addingTimeInterval(86_400),
+                                             calendar: calendar) == "09.10.2025")
+    }
+
+    @Test("A narrow row folds the count column, then moves the date to the second line")
+    func foldedColumns() {
+        var result = SearchFixture.result(excerpt: "to finance")
+        result.matchCount = 2
+        let narrow = GlobalSearchRowLogic.row(for: result, shape: .withoutCount, calendar: SearchFixture.calendar)
+        #expect(narrow.accessories == [.column("09.10.2025")])
+        #expect(narrow.spokenCount == "2 matches")
+        let narrowest = GlobalSearchRowLogic.row(for: result, shape: .dateBelow, calendar: SearchFixture.calendar)
+        #expect(narrowest.accessories.isEmpty)
+        #expect(narrowest.subtitle == "09.10.2025 · to finance")
+        #expect(narrowest.spokenCount == "2 matches")
+    }
+
+    @Test("A recent meeting's second line is its folder and length")
+    func recentMeetingLine() {
+        #expect(GlobalSearchRowLogic.recentMeetingLine(folderName: "Product", durationSeconds: 1_800) == "Product · 30m")
+        #expect(GlobalSearchRowLogic.recentMeetingLine(folderName: nil, durationSeconds: 1_440) == "Unfiled · 24m")
+        #expect(GlobalSearchRowLogic.recentMeetingLine(folderName: "Product", durationSeconds: 0) == "Product")
     }
 
     @Test("A subtitle that only repeats the title is dropped; a real excerpt stays")
@@ -105,7 +149,7 @@ struct GlobalSearchRowTests {
         #expect(GlobalSearchRowLogic.subtitle(excerpt: "agreed to ship\nthe beta", title: "Vantor budget review")
             == "agreed to ship the beta")
         let row = GlobalSearchRowLogic.row(for: SearchFixture.result(title: "Send the notes", excerpt: "Send the notes"),
-                                           timeZone: SearchFixture.utc)
+                                           calendar: SearchFixture.calendar)
         #expect(row.subtitle.isEmpty)
     }
 
@@ -132,9 +176,9 @@ struct GlobalSearchRowTests {
         #expect(GlobalSearchRowLogic.sectionTitle(kind: .meeting, count: 100, hasMore: true) == "Meetings · 100+")
     }
 
-    @Test("The panel is 620 points wide and as tall as its rows, between three rows and the cap")
+    @Test("The panel is 680 points wide and as tall as its rows, between three rows and the cap")
     func panelSize() {
-        #expect(GlobalSearchPanelLayout.width == 620)
+        #expect(GlobalSearchPanelLayout.width == 680)
         #expect(GlobalSearchPanelLayout.height(sections: 1, rows: 1) == GlobalSearchPanelLayout.minimumHeight)
         let six = GlobalSearchPanelLayout.height(sections: 3, rows: 6)
         #expect(six > GlobalSearchPanelLayout.minimumHeight && six < GlobalSearchPanelLayout.maximumHeight)
@@ -142,8 +186,8 @@ struct GlobalSearchRowTests {
         #expect(GlobalSearchPanelLayout.height(sections: 0, rows: 0, fillsCap: true) == GlobalSearchPanelLayout.maximumHeight)
         // An open action panel grows a short panel only as far as it needs, never to the cap.
         let short = GlobalSearchPanelLayout.height(sections: 2, rows: 3)
-        let withPanel = GlobalSearchPanelLayout.height(withActionPanel: 184, over: short)
-        #expect(abs(withPanel - 283) < 0.001, "48 + 7 + 184 + 6 + 38, got \(withPanel)")
+        let withPanel = GlobalSearchPanelLayout.height(withActionPanel: 186, over: short)
+        #expect(abs(withPanel - 293) < 0.001, "56 + 7 + 186 + 6 + 38, got \(withPanel)")
         #expect(GlobalSearchPanelLayout.height(withActionPanel: 100, over: short) == short)
         #expect(GlobalSearchPanelLayout.height(withActionPanel: 900, over: short) == GlobalSearchPanelLayout.maximumHeight)
     }
@@ -164,17 +208,17 @@ struct GlobalSearchRowTests {
     @Test("A longer list ends on a whole row over the More below line")
     func longListsEndOnWholeRows() throws {
         let chrome = GlobalSearchPanelLayout.searchLineHeight + GlobalSearchPanelLayout.actionBarHeight
-        // Thirty people at the cap: twelve whole rows, the line and no more.
+        // Thirty people at the cap: ten whole rows, the line and no more.
         let people = try #require(GlobalSearchPanelLayout.listFit(
             panel: GlobalSearchPanelLayout.maximumHeight, chrome: chrome,
             edges: GlobalSearchPanelLayout.rowEdges(people: 30)))
-        let peopleRows: CGFloat = 6 + 12 * 36
+        let peopleRows: CGFloat = 6 + 10 * 44
         #expect(people.rows == peopleRows)
         #expect(people.panel == chrome + people.rows + 24)
-        // Six sections of five over a window of 520 by 600 stop under the second section's fourth row.
+        // Six sections of five over a window of 520 by 600 stop under the second section's second row.
         let results = try #require(GlobalSearchPanelLayout.listFit(
             panel: 506, chrome: chrome, edges: GlobalSearchPanelLayout.rowEdges(sections: Array(repeating: 5, count: 6))))
-        let wholeRows: CGFloat = 2 * 27 + 9 * 36
+        let wholeRows: CGFloat = 4 + 2 * 27 + 7 * 44
         #expect(results.rows == wholeRows)
         #expect(results.panel <= 506)
         #expect(GlobalSearchPanelLayout.listFit(panel: 580, chrome: chrome,
@@ -192,7 +236,7 @@ struct GlobalSearchRowTests {
     /// shortest list.
     @Test("The empty, no match and error panels are as high as the shortest list")
     func emptyPanelHeight() {
-        #expect(GlobalSearchPanelLayout.emptyHeight() == 229)
+        #expect(GlobalSearchPanelLayout.emptyHeight() == 265)
         #expect(GlobalSearchPanelLayout.emptyHeight() == GlobalSearchPanelLayout.minimumHeight)
     }
 
@@ -209,11 +253,11 @@ struct GlobalSearchRowTests {
     /// Guards a head that counts eight meetings over six drawn rows as if the list were whole.
     @Test("A section cut by the panel's height takes the plus")
     func sectionsCutByHeight() {
-        // One head of 27 and six of eight rows of 36.
-        #expect(GlobalSearchPanelLayout.sectionsCut(sections: [8], shownRows: 27 + 6 * 36) == [true])
+        // One head of 27 and six of eight rows of 44, under the list's top padding.
+        #expect(GlobalSearchPanelLayout.sectionsCut(sections: [8], shownRows: 4 + 27 + 6 * 44) == [true])
         #expect(GlobalSearchPanelLayout.sectionsCut(sections: [8], shownRows: nil) == [false])
         // The cut goes through the second section alone: the first is whole, the third not drawn.
-        let shown: CGFloat = 27 + 3 * 36 + 27 + 2 * 36
+        let shown: CGFloat = 4 + 27 + 3 * 44 + 27 + 2 * 44
         #expect(GlobalSearchPanelLayout.sectionsCut(sections: [3, 5, 4], shownRows: shown) == [false, true, false])
         #expect(GlobalSearchRowLogic.sectionTitle(kind: .meeting, count: 8, hasMore: true) == "Meetings · 8+")
     }
@@ -249,8 +293,8 @@ struct GlobalSearchRowTests {
         #expect(GlobalSearchRowLogic.preSearchMessage(for: .kind(.meeting)) == "Search meetings, or start with")
         #expect(GlobalSearchRowLogic.preSearchMessage(for: .kind(.quill)) == "Search Quill, or start with")
         #expect(GlobalSearchScope.kind(.chat).label == "Chats")
-        #expect(GlobalSearchRowLogic.countLine(count: 0, showsPeopleList: false, hasPerson: false, hasMore: false,
-                                               hasCompleted: false, scope: .kind(.meeting)) == "All meetings")
+        #expect(GlobalSearchRowLogic.searchPlaceholder(for: .all) == "Search meetings and dictations…")
+        #expect(GlobalSearchRowLogic.searchPlaceholder(for: .kind(.meeting)) == "Search meetings…")
     }
 
     /// Guards sections cut at 100 rows that read as complete, and a foot that counts rows of an
@@ -262,13 +306,13 @@ struct GlobalSearchRowTests {
         #expect(!GlobalSearchRowLogic.isCut(count: 100, hasPerson: true, hasMore: false))
         #expect(GlobalSearchRowLogic.isCut(count: 100, hasPerson: true, hasMore: true))
         #expect(GlobalSearchRowLogic.countLine(count: 7, showsPeopleList: false, hasPerson: false, hasMore: false,
-                                               isSettled: false) == "Search")
+                                               isSettled: false) == "")
     }
 
     @Test("An untitled result shows its kind")
     func untitledResult() {
         let row = GlobalSearchRowLogic.row(for: SearchFixture.result(.meeting, title: "", media: true),
-                                           timeZone: SearchFixture.utc)
+                                           calendar: SearchFixture.calendar)
         #expect(row.title == "Meetings")
         #expect(row.icon == .symbol("waveform"))
         #expect(GlobalSearchScope.kind(.meeting).symbol == "person.wave.2")
@@ -284,9 +328,9 @@ struct GlobalSearchRowTests {
             == "Top 100 results · narrow your search for more")
         #expect(GlobalSearchRowLogic.countLine(count: 100, showsPeopleList: false, hasPerson: true, hasMore: true)
             == "100 meetings · more available")
-        // Before any query the bar names the library until the first search completes.
+        // Before any query the foot says how to start.
         #expect(GlobalSearchRowLogic.countLine(count: 0, showsPeopleList: false, hasPerson: false, hasMore: false,
-                                               hasCompleted: false) == "All history")
+                                               hasCompleted: false) == "Type to search")
     }
 
     @Test("The trigger names both choices, and the no-match copy follows the active filters")
@@ -345,6 +389,23 @@ struct GlobalSearchActionTests {
         #expect(people.first?.symbol == GlobalSearchScope.kind(.meeting).symbol)
     }
 
+    @Test("A recent row opens or leaves the list, and each list with entries can be cleared")
+    func recentActions() {
+        let context = GlobalSearchActionContext(hasSelection: true, showsRecents: true,
+                                                hasRecentSearches: true, hasRecentOpened: true)
+        let items = GlobalSearchActionLogic.primary(context)
+        #expect(items.map(\.id) == [.open, .removeRecent])
+        #expect(items.map(\.title) == ["Open", "Remove from recent"])
+        #expect(items.first?.shortcut == .returnKey)
+        #expect(GlobalSearchActionLogic.recentClears(context).map(\.title) == ["Clear last searches", "Clear last opened"])
+        #expect(GlobalSearchActionLogic.recentClears(.init(showsRecents: true, hasRecentOpened: true)).map(\.id)
+                    == [.clearRecentOpened])
+        #expect(GlobalSearchActionLogic.recentClears(.init()).isEmpty)
+        for symbol in items.map(\.symbol) + GlobalSearchActionLogic.recentClears(context).map(\.symbol) + ["clock"] {
+            #expect(TranscriberGlyphTranslation.descriptor(for: symbol) != nil, "\(symbol) has no glyph")
+        }
+    }
+
     @Test("A preview offers copy and back; a failed refresh cannot copy")
     func previewActions() {
         let items = GlobalSearchActionLogic.primary(.init(isPreviewing: true, canCopyPreview: false))
@@ -389,8 +450,8 @@ struct GlobalSearchActionTests {
 
     @Test("A bounded action panel keeps its filter and footer and only its list scrolls")
     func boundedActionPanel() {
-        // At the short 283 point panel the open action panel has 184 points between header and footer.
-        #expect(GlobalSearchPanelLayout.actionPanelMaximumHeight(panelHeight: 283) == 184)
+        // At the short 291 point panel the open action panel has 184 points between header and footer.
+        #expect(GlobalSearchPanelLayout.actionPanelMaximumHeight(panelHeight: 291) == 184)
         let cap = TranscriberActionPanelLogic.listHeight(
             maximumHeight: 184, showsFilterField: true, hasBackRow: false,
             hasPreview: false, footerReserved: 0)
@@ -406,6 +467,88 @@ struct GlobalSearchActionTests {
             hasPreview: false, footerReserved: 0) == TranscriberListMetrics.actionPanelScrollCap)
     }
 
+    /// Guards what VoiceOver reads at the panel itself: a result, a result whose count
+    /// column folded away, a recent search and a recent meeting.
+    @Test("VoiceOver reads a result, a folded result, a recent search and a recent meeting")
+    @MainActor func voiceOverReadsRows() async throws {
+        func day(_ number: Int) -> Date {
+            Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: number, hour: 9, minute: 53))
+                ?? Date(timeIntervalSince1970: 0)
+        }
+        let now = day(10)
+        let storeURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("transcriber-search-vo-test-\(UUID().uuidString).db")
+        let store = DictationStore(databaseURL: storeURL)
+        try store.migrateIfNeeded()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: FileManager.default.temporaryDirectory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: makeTestConfigStore())
+        let result = GlobalSearchResult(kind: .meeting, sourceID: "1", date: day(9),
+                                        title: "Halvik launch standup",
+                                        excerpt: "… the store page reuses the Quillet screenshot frame.",
+                                        appName: "", bundleID: "", mediaAvailable: false, matchCount: 2)
+        func probe(_ view: AnyView, width: CGFloat, height: CGFloat) async -> RenderedViewProbe<AnyView> {
+            let probe = RenderedViewProbe(view, width: width, height: height)
+            await probe.settle(16, milliseconds: 25)
+            return probe
+        }
+        // A result at the full width reads its title, excerpt, count and day.
+        let full = await probe(AnyView(
+            GlobalSearchPanel(controller: controller, appState: controller.appState, initialText: "Quillet")
+                .environment(\.globalSearchRenderState, GlobalSearchRenderState(results: [result]))
+                .environment(\.meetingsTodayNow, now)), width: 700, height: 620)
+        defer { full.close() }
+        let fullSpoken = full.strings.joined(separator: " ")
+        #expect(fullSpoken.contains("Halvik launch standup"), "\(fullSpoken)")
+        #expect(fullSpoken.contains("store page reuses"), "\(fullSpoken)")
+        #expect(fullSpoken.contains("2 matches"), "\(fullSpoken)")
+        #expect(fullSpoken.contains("09.12.2026"), "\(fullSpoken)")
+        // A result in a narrow panel folds the count column away and still reads it,
+        // with the day moved to its second line.
+        let folded = await probe(AnyView(
+            GlobalSearchPanel(controller: controller, appState: controller.appState, initialText: "Quillet",
+                              containerSize: CGSize(width: 440, height: 660))
+                .environment(\.globalSearchRenderState, GlobalSearchRenderState(results: [result]))
+                .environment(\.meetingsTodayNow, now)), width: 440, height: 620)
+        defer { folded.close() }
+        let foldedSpoken = folded.strings.joined(separator: " ")
+        #expect(foldedSpoken.contains("Halvik launch standup"), "\(foldedSpoken)")
+        #expect(foldedSpoken.contains("store page reuses"), "\(foldedSpoken)")
+        #expect(foldedSpoken.contains("2 matches"), "\(foldedSpoken)")
+        #expect(foldedSpoken.contains("09.12.2026"), "\(foldedSpoken)")
+        // A recent search reads its words and day, a recent meeting its title, folder,
+        // length and day.
+        let suite = "global-search-vo-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var recents = GlobalSearchRecentsStore(defaults: defaults, isPrivate: { false })
+        let folderID = try store.createFolder(name: "Client projects")
+        let meetingID = try store.insertMeeting(title: "Zorvane quarterly planning", calendarEventID: nil,
+                                                startTime: day(10), endTime: day(10).addingTimeInterval(1_500),
+                                                rawTranscript: "", formattedNotes: "", micAudioPath: nil,
+                                                systemAudioPath: nil, folderID: folderID)
+        recents.now = { day(10) }
+        recents.recordSearch("Quillet")
+        recents.now = { day(9) }
+        recents.recordSearch("release note")
+        recents.now = { day(10) }
+        recents.recordMeeting(meetingID)
+        controller.globalSearchRecents = recents
+        let recent = await probe(AnyView(
+            GlobalSearchPanel(controller: controller, appState: controller.appState)
+                .environment(\.meetingsTodayNow, now)), width: 700, height: 620)
+        defer { recent.close() }
+        let searchNode = try #require(recent.node(containing: "release note"))
+        #expect(searchNode.text.joined(separator: " ").contains("09.12.2026"), "\(searchNode.text.joined(separator: " "))")
+        let todayNode = try #require(recent.node(containing: "Quillet"))
+        #expect(todayNode.text.joined(separator: " ").contains("Today"), "\(todayNode.text.joined(separator: " "))")
+        let meetingNode = try #require(recent.node(containing: "Zorvane quarterly planning"))
+        let meetingSpoken = meetingNode.text.joined(separator: " ")
+        #expect(meetingSpoken.contains("Client projects"), "\(meetingSpoken)")
+        #expect(meetingSpoken.contains("25m"), "\(meetingSpoken)")
+        #expect(meetingSpoken.contains("Today"), "\(meetingSpoken)")
+    }
+
     @Test("Arrows and Return stay with the search field, and a suspended monitor stands aside")
     func focusRules() {
         #expect(GlobalSearchFocusLogic.routesListKey(fieldFocused: true, composing: false))
@@ -414,5 +557,243 @@ struct GlobalSearchActionTests {
         #expect(TranscriberKeyMonitor.isActive(true, suspended: false))
         #expect(!TranscriberKeyMonitor.isActive(true, suspended: true))
         #expect(!TranscriberKeyMonitor.isActive(false, suspended: false))
+    }
+}
+
+// MARK: - 5. LAYOUT
+@Suite("Global search layout")
+struct GlobalSearchLayoutTests {
+    /// Guards a panel that reaches past a small or a zoomed window, or that stops following a wide one.
+    @Test("From 520 by 600 to 1920 points at every zoom step the panel stays inside its window",
+          arguments: [CGFloat(1), 1.5, 2], [CGSize(width: 520, height: 600), CGSize(width: 800, height: 700),
+                                            CGSize(width: 1000, height: 700), CGSize(width: 1120, height: 660),
+                                            CGSize(width: 1920, height: 1200)])
+    @MainActor func staysInside(factor: CGFloat, window: CGSize) {
+        let side = GlobalSearchTransition.sideInset(windowWidth: window.width, factor: factor)
+        #expect(side >= 16 * factor && side <= 24 * factor)
+        let room = CGSize(width: window.width - 2 * side,
+                          height: window.height - GlobalSearchTransition.topInset * factor - side)
+        let width = min(GlobalSearchPanelLayout.width * factor, room.width)
+        #expect(width > 0 && width + 2 * side <= window.width)
+        let height = GlobalSearchPanelLayout.drawnHeight(content: GlobalSearchPanelLayout.maximumHeight, zoom: factor,
+                                                         available: room.height, inWindow: true)
+        #expect(height + GlobalSearchTransition.topInset * factor + side <= window.height)
+    }
+
+    /// Guards a panel centred in the window beside a sidebar and not over
+    /// the content. The sidebar widths are the dashboard's own at every form.
+    @Test("The panel centres over the content beside the sidebar, inside the page gutter")
+    @MainActor func panelCentresOverContent() {
+        func leading(_ window: CGFloat, _ sidebar: CGFloat, _ panel: CGFloat) -> CGFloat {
+            GlobalSearchTransition.panelLeading(windowWidth: window, sidebarWidth: sidebar, panelWidth: panel, factor: 1)
+        }
+        // Wide sidebar: 196 beside the content, the panel centred over what is left.
+        let wide = DashboardWindowLayout.inlineWidth(for: .inline, factor: 1)
+        #expect(abs(leading(1120, wide, 680) - 318.5) < 0.001)
+        // Narrow rail, and no sidebar at all.
+        let rail = DashboardWindowLayout.inlineWidth(for: .rail, factor: 1)
+        #expect(abs(leading(1120, rail, 680) - 254.5) < 0.001)
+        #expect(abs(leading(1120, 0, 680) - 220) < 0.001)
+        // The smallest window clamps to the gutter at both sides and still holds the panel.
+        let gutter = GlobalSearchTransition.sideInset(windowWidth: 520, factor: 1)
+        let narrowPanel = 520 - 2 * gutter
+        #expect(abs(leading(520, wide, narrowPanel) - gutter) < 0.001)
+        #expect(leading(520, wide, narrowPanel) + narrowPanel + gutter <= 520 + 0.001)
+        // A wide window keeps the gutter at the far side too.
+        #expect(leading(1920, wide, 680) + 680 + GlobalSearchTransition.sideInset(windowWidth: 1920, factor: 1) <= 1920)
+    }
+
+    /// Guards a panel drawn centred in the window, measured on screen in the whole dashboard, so
+    /// a sidebar model that never reaches the overlay shows here.
+    /// The search field stands a fixed way inside the panel's leading edge at every
+    /// sidebar form, so the shifts between forms are the panel's own.
+    @Test("The drawn panel follows the sidebar wide, narrow and hidden")
+    @MainActor func drawnPanelFollowsSidebar() async throws {
+        let store = try makePanelStore()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: FileManager.default.temporaryDirectory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: makeTestConfigStore())
+        controller.appState.globalSearchPresented = true
+        func fieldLeading(_ view: some View) async -> CGFloat {
+            let probe = RenderedViewProbe(view, width: 1120, height: 660)
+            await probe.settle(16, milliseconds: 25)
+            defer { probe.close() }
+            guard let field = probe.node(containing: "Search meetings and dictations") else { return -1 }
+            return field.frame.minX - probe.window.frame.minX
+        }
+        func dashboard(_ sidebar: DashboardSidebarPresentation) -> DashboardRootView {
+            DashboardRootView(appState: controller.appState, controller: controller, sidebarPresentation: sidebar)
+        }
+        let wideX = await fieldLeading(dashboard(DashboardSidebarPresentation()))
+        let narrow = DashboardSidebarPresentation()
+        narrow.toggle()
+        let narrowX = await fieldLeading(dashboard(narrow))
+        let hidden = DashboardSidebarPresentation()
+        hidden.update(isHidden: true)
+        // The dashboard hides its sidebar in a narrow window alone, so this form stands by itself.
+        let hiddenX = await fieldLeading(GlobalSearchOverlay(controller: controller, appState: controller.appState,
+                                                             sidebar: hidden))
+        #expect(wideX > 0 && narrowX > 0 && hiddenX > 0, "wide \(wideX), narrow \(narrowX), hidden \(hiddenX)")
+        // Half the sidebar edge moves a centred panel by half of it.
+        #expect(abs((wideX - hiddenX) - 98.5) < 2, "wide-hidden \(wideX - hiddenX)")
+        #expect(abs((narrowX - hiddenX) - 34.5) < 2, "narrow-hidden \(narrowX - hiddenX)")
+    }
+
+    private func makePanelStore() throws -> DictationStore {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("transcriber-panel-frame-test-\(UUID().uuidString).db")
+        let store = DictationStore(databaseURL: url)
+        try store.migrateIfNeeded()
+        return store
+    }
+
+    @Test("The count column folds first, then the date moves down, then the foot keeps the keys alone")
+    func foldingOrder() {
+        #expect(GlobalSearchRowShape.forPanel(width: 680) == .full)
+        #expect(GlobalSearchRowShape.forPanel(width: GlobalSearchPanelLayout.countColumnLeastWidth) == .full)
+        #expect(GlobalSearchRowShape.forPanel(width: GlobalSearchPanelLayout.countColumnLeastWidth - 1) == .withoutCount)
+        #expect(GlobalSearchRowShape.forPanel(width: GlobalSearchPanelLayout.dateColumnLeastWidth - 1) == .dateBelow)
+        #expect(GlobalSearchPanelLayout.countColumnLeastWidth > GlobalSearchPanelLayout.dateColumnLeastWidth)
+        #expect(GlobalSearchPanelLayout.footCountLeastWidth <= GlobalSearchPanelLayout.dateColumnLeastWidth)
+    }
+
+    /// Guards a shape chosen by number alone. Drawn rows at the three panel widths the
+    /// thresholds divide at keep a long title whole while a column still stands beside
+    /// it, and the same row drawn full at the narrow width is cut, so the check bites.
+    @Test("Drawn rows at the three shapes keep their title whole beside the columns that stand")
+    @MainActor func drawnRowsFoldWhole() throws {
+        func natural(_ text: String, size: CGFloat, weight: NSFont.Weight) -> CGFloat {
+            ceil((text as NSString).size(withAttributes: [.font: AppFonts.font(size: size, weight: weight)]).width)
+        }
+        func letters(_ letter: String, target: CGFloat, size: CGFloat, weight: NSFont.Weight) -> String {
+            var text = ""
+            while natural(text, size: size, weight: weight) < target { text += letter }
+            return text
+        }
+        let dateWidth = TranscriberListColumn.date.width()
+        let countWidth = TranscriberListColumn.matchCount.width()
+        // The words start past the row inset, the glyph box and their gap.
+        let textStart: CGFloat = 35
+        func columnsStart(_ shape: GlobalSearchRowShape, panelWidth: CGFloat) -> CGFloat {
+            let rowWidth = panelWidth - 12
+            switch shape {
+            case .full: return rowWidth - 10 - dateWidth - 8 - countWidth
+            case .withoutCount: return rowWidth - 10 - dateWidth
+            case .dateBelow: return rowWidth - 10
+            }
+        }
+        // Long enough to be cut if the count column still stood at 519 points, short
+        // enough to stand whole at every shape the thresholds choose.
+        let target = columnsStart(.full, panelWidth: 519) - textStart + 24
+        let title = letters("x", target: target, size: 13, weight: .semibold)
+        let excerpt = letters("y", target: target, size: 13, weight: .regular)
+        var result = SearchFixture.result(.meeting, title: title, excerpt: excerpt, app: "")
+        result.matchCount = 2
+        func drawn(_ shape: GlobalSearchRowShape, panelWidth: CGFloat) throws -> (pixels: [UInt8], width: Int, height: Int) {
+            let row = GlobalSearchRowLogic.row(for: result, shape: shape, now: SearchFixture.morning,
+                                               calendar: SearchFixture.calendar)
+            let view = TranscriberListRow(icon: row.icon, title: row.title, subtitle: row.subtitle,
+                subtitleBelowTitle: true, accessories: row.accessories, rowHeight: GlobalSearchPanelLayout.rowHeight,
+                titleWeight: .semibold, belowLineSize: TranscriberListMetrics.titleSize,
+                isSelected: false, onSelect: {}, onActivate: {}).frame(width: panelWidth - 12)
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 2
+            let image = try #require(renderer.cgImage)
+            return (try #require(Self.rgba(image)), image.width, image.height)
+        }
+        func inkEnd(_ drawn: (pixels: [UInt8], width: Int, height: Int), yRange: Range<Int>, beforeX: Int) -> Int {
+            for x in stride(from: min(beforeX, drawn.width) - 1, through: 0, by: -1)
+            where yRange.contains(where: { y in y < drawn.height && drawn.pixels[(y * drawn.width + x) * 4 + 3] > 96 }) {
+                return x
+            }
+            return -1
+        }
+        func inkCount(_ drawn: (pixels: [UInt8], width: Int, height: Int), xRange: Range<Int>) -> Int {
+            var count = 0
+            for y in 0..<drawn.height {
+                for x in xRange where x < drawn.width && drawn.pixels[(y * drawn.width + x) * 4 + 3] > 96 { count += 1 }
+            }
+            return count
+        }
+        let titleNatural = natural(title, size: 13, weight: .semibold)
+        let excerptNatural = natural(excerpt, size: 13, weight: .regular)
+        var derivedNarrow: [UInt8]?
+        for panelWidth in [CGFloat(680), 519, 419] {
+            let shape = GlobalSearchRowShape.forPanel(width: panelWidth)
+            let start = columnsStart(shape, panelWidth: panelWidth)
+            let proof = try drawn(shape, panelWidth: panelWidth)
+            if panelWidth == 519 { derivedNarrow = proof.pixels }
+            let titleEnd = inkEnd(proof, yRange: 0..<44, beforeX: Int(start * 2))
+            #expect(titleEnd >= Int((textStart + titleNatural - 4) * 2),
+                    "title cut at \(panelWidth) in shape \(shape): ink to \(titleEnd), whole to \((textStart + titleNatural) * 2)")
+            if shape != .dateBelow {
+                let excerptRow = GlobalSearchRowLogic.row(for: result, shape: shape, now: SearchFixture.morning,
+                                                          calendar: SearchFixture.calendar)
+                let excerptNatural = natural(excerptRow.subtitle, size: 13, weight: .regular)
+                let excerptEnd = inkEnd(proof, yRange: 44..<proof.height, beforeX: Int(start * 2))
+                #expect(excerptEnd >= Int((textStart + excerptNatural - 4) * 2),
+                        "excerpt cut at \(panelWidth) in shape \(shape): ink to \(excerptEnd), whole to \((textStart + excerptNatural) * 2)")
+            }
+            // The count column stands at the wide width.
+            let countRegion = Int((panelWidth - 12 - 10 - dateWidth - 8 - countWidth) * 2)..<Int((panelWidth - 12 - 10 - dateWidth - 8) * 2)
+            if shape == .full {
+                #expect(inkCount(proof, xRange: countRegion) > 0, "no count column drawn at \(panelWidth)")
+            }
+        }
+        // The same row drawn full at the narrow width is cut, so the checks above bite,
+        // and the derived drawing differs from it: the column has folded away.
+        #expect(titleNatural > columnsStart(.full, panelWidth: 519) - textStart)
+        #expect(excerptNatural < columnsStart(.withoutCount, panelWidth: 519) - textStart)
+        let forced = try drawn(.full, panelWidth: 519)
+        #expect(derivedNarrow != nil && derivedNarrow != forced.pixels, "the narrow row drew as the full row")
+        let forcedStart = columnsStart(.full, panelWidth: 519)
+        let forcedEnd = inkEnd(forced, yRange: 0..<44, beforeX: Int(forcedStart * 2))
+        #expect(forcedEnd < Int((textStart + titleNatural - 4) * 2), "forced full row at 519 was not cut, ink to \(forcedEnd)")
+    }
+
+    private static func rgba(_ image: CGImage) -> [UInt8]? {
+        let width = image.width
+        let height = image.height
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: width, height: height,
+                                          bitsPerComponent: 8, bytesPerRow: width * 4,
+                                          space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        return drawn ? pixels : nil
+    }
+
+    @Test("The recent lists stand under their titles, and the panel holds them with the kinds")
+    func recentSizes() {
+        // Three searches of 32 and four meetings of 44, each list under a title of 27.
+        let edges = GlobalSearchPanelLayout.recentEdges(searches: 3, meetings: 4)
+        #expect(edges.count == 7)
+        let firstEdge: CGFloat = 4 + 27 + 32
+        #expect(edges.first == firstEdge)
+        let lists: CGFloat = 4 + 2 * 27 + 3 * 32 + 4 * 44
+        #expect(edges.last == lists)
+        // A list with nothing in it has no title.
+        #expect(GlobalSearchPanelLayout.recentEdges(searches: 0, meetings: 1) == [4 + 27 + 44])
+        let both = GlobalSearchPanelLayout.recentHeight(searches: 3, meetings: 4, startBlock: 100)
+        let around: CGFloat = 56 + 38 + 100 + 8
+        #expect(both == lists + around)
+        #expect(GlobalSearchPanelLayout.recentHeight(searches: 3, meetings: 4, startBlock: 400)
+                    == GlobalSearchPanelLayout.maximumHeight)
+        #expect(GlobalSearchPanelLayout.recentHeight(searches: 1, meetings: 0, startBlock: 0)
+                    == GlobalSearchPanelLayout.minimumHeight)
+    }
+
+    /// Guards a row choice or a recent list that slides or resizes with an animation.
+    @Test("Only the panel's fade animates, and not at all with Reduce Motion")
+    func nothingElseMoves() throws {
+        #expect(GlobalSearchTransition.animation(reduceMotion: true) == nil)
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("sources/native-app/global-search-panel.swift")
+        let panel = try String(contentsOf: file, encoding: .utf8)
+        #expect(panel.components(separatedBy: ".animation(GlobalSearchTransition.animation(").count == 2)
+        #expect(!panel.contains("withAnimation"))
     }
 }

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/015-templates-block-editor",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/015-templates-block-editor",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "templates block editor",
+      "phase 15 templates block editor",
+      "template blocks and example",
+      "templates block editor plan",
+      "templates block editor tasks",
+      "templates block editor acceptance criteria",
+      "templates block editor goal",
+      "templates block editor implementation summary"
+    ],
+    "key_topics": [
+      "templates",
+      "block",
+      "editor",
+      "phase",
+      "template",
+      "blocks",
+      "example",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/meeting-templates-view.swift",
+      "app/native/sources/native-app/design-system/tokens/fluid.swift",
+      "app/native/sources/transcriber-core/meeting-template-skeleton.swift",
+      "app/native/tests/transcriber-tests/templates-state-shots.swift",
+      "app/native/tests/transcriber-tests/meeting-templates-page-tests.swift",
+      "app/design-system/README.md",
+      "app/feature-catalog/summaries-and-templates/meeting-templates.md",
+      "app/manual-testing-playbook/summaries-and-templates/meeting-templates.md",
+      "specs/system/010-app-fork-improvements/146-layout-upgrades/015-templates-block-editor/spec.md",
+      "sk-code--skilled-transcriber/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "A template is edited as one long form: name, default switch, an instructions field, an output layout and a sample result under them",
+    "created_at": "2026-12-26T06:52:03Z",
+    "last_save_at": "2026-12-26T08:18:37.921Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:9b56c1b407c6fbcab7b072f2170245b9fdc95b557d0961549b15890a466bfc48",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f99c048468a750b33f5cc6ec02e23ad999c6d30ceebba0e73399edafb94613b0",
+      "plan.md": "74c80190048781bfa64a9d6419186e98f8097e782eb54db0a7cf16b2fa176378",
+      "tasks.md": "95a88355d362dbaf215ad5d524fff488f2249e5cfe6a09e1a31891a692cbd380",
+      "implementation-summary.md": "fee0554607e573a6f38a13ff206210ca22745a989eeeebbbe4d828cd44b273df"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

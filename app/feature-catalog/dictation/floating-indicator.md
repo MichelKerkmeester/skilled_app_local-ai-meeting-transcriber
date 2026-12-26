@@ -6,7 +6,7 @@ trigger_phrases:
   - "floating indicator"
   - "always show floating indicator"
   - "floating indicator position"
-version: 1.0.0.0
+version: 1.1.0.0
 ---
 
 # Floating recording indicator
@@ -21,7 +21,7 @@ The user meets it as a panel of its own, so a dictation can be stopped or cancel
 
 ## 2. HOW IT WORKS
 
-`FloatingIndicatorController` owns a borderless `InteractiveFloatingPanel` and a `HoverIndicatorView` that tracks the pointer. Entering that view calls `setHovered(true)` and leaving it calls `scheduleHoverExit`. A click on the pill reaches `handleClick`. While a dictation records and no meeting does, a click in the first 30 points cancels the dictation and a click on the rest stops it. An Option-click or a right click calls `handleOptionClick`, which cancels a dictation or discards a meeting.
+`FloatingIndicatorController` owns a borderless `InteractiveFloatingPanel` and a `HoverIndicatorView` that tracks the pointer. Entering that view calls `setHovered(true)` and leaving it calls `scheduleHoverExit`. A click on the pill reaches `handleClick`. While a dictation records and no meeting does, a click in the first 30 points cancels the dictation and a click on the rest stops it. An Option-click calls `handleOptionClick`, which cancels a dictation or discards a meeting. A right click opens the recorder menu during a meeting and calls `handleOptionClick` otherwise. A click on the meeting recorder outside its buttons opens the app.
 
 Dragging moves the panel once the pointer passes `dragThreshold` in `FloatingIndicatorPointerIntent`. When the pointer is released after a drag, `savePosition` sends the new center through `onPositionSaved`.
 
@@ -35,7 +35,7 @@ Three settings shape the panel. "Always show floating indicator" (the "Keep visi
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/floating-indicator-controller.swift` | Handler | line 83: FloatingIndicatorController owns the panel, the pointer handling and the status messages |
+| `native/sources/native-app/floating-indicator-controller.swift` | Handler | line 318: FloatingIndicatorController owns the panel, the pointer handling and the status messages |
 | `native/sources/native-app/notch-indicator-controller.swift` | Handler | `NotchIndicatorController` holds the notch surface that the floating panel falls back from |
 | `native/sources/native-app/settings-definitions.swift` | Handler | The `show_floating_indicator` and `indicator_position` definitions write the config and refresh visibility, and `show_hotkey_hover` writes the config |
 

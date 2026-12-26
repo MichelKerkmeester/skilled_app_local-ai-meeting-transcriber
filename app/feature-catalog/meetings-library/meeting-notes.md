@@ -56,12 +56,12 @@ A click on a checkbox square in a finished meeting's notes ticks or unticks that
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-notes-view.swift` | Handler | line 8: MeetingNotesView draws read-only list previews and imported manual notes |
-| `native/sources/native-app/notes-block-editor.swift` | Handler | line 2940: NotesBlockEditor draws and edits the blocks on the approved meeting page |
+| `native/sources/native-app/notes-block-editor.swift` | Handler | line 3087: NotesBlockEditor draws and edits the blocks on the approved meeting page |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | `MeetingDetailView.documentReader` hosts NotesBlockEditor and the read-only Granola import |
 | `native/sources/native-app/design-system/molecules/decision-row.swift` | Shared | line 11: TranscriberDecisionRow draws a numbered decision with its time link |
-| `native/sources/native-app/design-system/molecules/action-item-row.swift` | Shared | line 133: TranscriberActionItemRow draws an action item with owner and due columns |
+| `native/sources/native-app/design-system/molecules/action-item-row.swift` | Shared | line 135: TranscriberActionItemRow draws an action item with owner and due columns |
 | `native/sources/native-app/design-system/atoms/time-link.swift` | Shared | line 40: TranscriberTimeLink draws the note source-time pill |
-| `native/sources/native-app/meeting-page-models.swift` | Shared | line 281: MeetingNotesStructure parses decisions, action items and chapter markers |
+| `native/sources/native-app/meeting-page-models.swift` | Shared | line 296: MeetingNotesStructure parses decisions, action items and chapter markers |
 | `native/sources/native-app/design-system/organisms/markdown-block.swift` | Shared | line 12: TranscriberMarkdownBlock parses the blocks for the notes and for Chat answers |
 | `native/sources/native-app/design-system/organisms/markdown-layout.swift` | Shared | `TranscriberMarkdownBox`, `TranscriberMarkdownTableLayout` and `TranscriberMarkdownQuoteBars` lay out code, tables and quotes for the notes and for Chat answers |
 | `native/sources/native-app/design-system/molecules/block-handle.swift` | Shared | line 27: TranscriberBlockHandle draws the insert and grip controls and line 115 applies the shared drag pointer to the grip alone |

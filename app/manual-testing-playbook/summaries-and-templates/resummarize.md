@@ -34,17 +34,17 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Note the current **Summary provider** value. Click **Settings**, choose **Meetings** and set **Summary provider** to **OpenAI**.
-2. Click **API key**, paste the key and press Tab. Under **Meeting notes**, click **Manage templates…**.
+2. Click **API key**, paste the key and press Tab. Under **After a meeting**, click **Manage templates…** in the **Templates** row.
 3. Click **New template**, type `Lantern Recap` into the title field (its placeholder reads **Untitled template**), type `Begin the notes with the exact line SNAPSHOT TEMPLATE.` into **Instructions** and press Command-S (or click **Save**).
 4. Open the fixture recording. Press Command-T and choose `Lantern Recap` under **Custom templates**.
 5. Press Command-K, choose **Regenerate with** and then **OpenAI** > **GPT-6.1 Sol (default)**. Wait until the **Regenerate summary** action is enabled again and the notes stop changing. The notes contain `SNAPSHOT TEMPLATE`.
-6. Go to **Settings** > **Meetings** > **Manage templates…**, click the `Lantern Recap` row, change **Instructions** to `Begin the notes with the exact line EDITED TEMPLATE.` and press Command-S (or click **Save**).
+6. Go to **Settings** > **Meetings** > **After a meeting** > **Manage templates…**, click the `Lantern Recap` row, change **Instructions** to `Begin the notes with the exact line EDITED TEMPLATE.` and press Command-S (or click **Save**).
 7. Return to the fixture meeting. Click into the notes text under **Notes**, select all and type `Neutral notes`. The notes block editor is always editable and autosaves (Saving then Saved on this Mac), and there is no **Done** button.
 8. Press Command-K, choose **Regenerate with** and then **OpenAI** > **GPT-6.1 Sol (default)**. Wait until the **Regenerate summary** action is enabled again and the notes stop changing.
 
 ### Expected Signals
 
-- Step 2: **Key configured** appears in the **Meeting summaries** section.
+- Step 2: **Key configured** appears in the **Summaries** section.
 - Step 3: a `Lantern Recap` row appears under **Custom** and its **Instructions** hold the marker sentence.
 - Step 5: the notes contain `SNAPSHOT TEMPLATE`.
 - Step 6: the `Lantern Recap` row's **Instructions** read the new marker sentence.

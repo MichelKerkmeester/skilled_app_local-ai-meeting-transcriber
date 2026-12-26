@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the permission rows in **General**: one row per system permission, the state read from macOS, a second button that opens the matching System Settings pane and a last row that offers a restart. These rows are the only place where a missing permission is explained after setup, so a wrong state here sends a user hunting for a fault that is really a switch in System Settings. Verify the state against System Settings itself, not against what the row promises.
+This scenario checks the permission rows in **Privacy**: one row per system permission, the state read from macOS, a second button that opens the matching System Settings pane and a last row that offers a restart. These rows are the only place where a missing permission is explained after setup, so a wrong state here sends a user hunting for a fault that is really a switch in System Settings. Verify the state against System Settings itself, not against what the row promises.
 
 ---
 
@@ -31,7 +31,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar.
-2. Click **General**.
+2. Click **Privacy**.
 3. Scroll to the **Permissions** heading.
 4. Read the rows for **Microphone**, **Accessibility**, **Input Monitoring**, **Screen Recording** and **Calendars**.
 5. Move the pointer over the small arrow button at the end of one of those rows and read its tooltip.
@@ -41,7 +41,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the **General** pane shows the headings **General** and **Permissions**, with **Local storage** and **Data** below them.
+- Step 2: the **Privacy** pane shows the headings **Permissions** and **Your history**.
 - Step 4: each row shows either **Granted** with a small green dot or a **Grant** button, and the **Calendars** row shows **Grant** or **Open System Settings**.
 - Step 5: the tooltip reads **Open in System Settings**.
 - Step 6: System Settings opens in front on the pane for that permission.

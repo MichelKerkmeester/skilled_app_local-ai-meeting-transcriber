@@ -20,7 +20,7 @@ Needs: model-download
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- The **Final transcript** row in the **Transcription** section of **Settings** under **Meetings** names a downloaded meeting model.
+- The **Final transcript** row in the **After a meeting** section of **Settings** under **Meetings** names a downloaded meeting model.
 - **Remember voices** is **On** in **Settings** under **Meetings**. A name still applies with the switch off, but then no voice sample is kept. Note your value first.
 - A fixture audio file of the fixture script exists in a folder you choose, with part A read by one person and part B read by a different person, so the import finds two voices. A file read by one person gives a transcript without numbered labels.
 - The library holds one completed meeting imported from that file. If the library has none, press Command-K and choose **Import audio file…** to import it.
@@ -53,7 +53,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: every saved turn has a leading time-link pill, an avatar and name in the speaker column and message text beside them. The speaker column includes **Speaker 1** and **Speaker 2**.
+- Step 2: every saved turn has a play glyph and a time, an avatar and name in the speaker column and message text beside them. The speaker column includes **Speaker 1** and **Speaker 2**.
 - Step 3: the shared action panel opens from the avatar or name in the speaker column.
 - Step 4: the panel has the query label **Search people** and the placeholder **Search people…**. It lists the fixture people, **New person…** and **Just this line**.
 - Step 5: the list narrows to `Captain Teasel`.

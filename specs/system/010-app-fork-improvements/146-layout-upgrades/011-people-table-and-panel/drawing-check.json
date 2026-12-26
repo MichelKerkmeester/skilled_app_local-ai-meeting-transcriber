@@ -1,0 +1,23 @@
+{
+ "rounds": [],
+ "design_system": {
+  "changed": [
+   "app/design-system/README.md",
+   "app/design-system/components/avatar/README.md",
+   "app/design-system/components/action-bar/README.md",
+   "app/design-system/components/detail-pane/README.md",
+   "app/design-system/components/editable-table/README.md",
+   "app/native/sources/native-app/design-system/components-screen.swift",
+   "app/assets/screenshots/components/dark/avatar.png",
+   "app/assets/screenshots/components/dark/detail-pane.png",
+   "app/assets/screenshots/components/dark/inline-table-parts.png",
+   "app/native/sources/native-app/design-system/atoms/avatar.swift",
+   "app/native/sources/native-app/design-system/organisms/action-bar.swift",
+   "app/native/sources/native-app/design-system/organisms/detail-pane.swift",
+   "app/native/sources/native-app/design-system/organisms/editable-table.swift",
+   "app/native/sources/native-app/design-system/atoms/screen-control-styles.swift",
+   "app/native/sources/native-app/inline-table-layout.swift"
+  ]
+ },
+ "code_skill": {}
+}

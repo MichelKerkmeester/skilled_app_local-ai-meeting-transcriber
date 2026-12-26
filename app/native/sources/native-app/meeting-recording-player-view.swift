@@ -8,13 +8,27 @@ import CryptoKit
 import SwiftUI
 
 // MARK: - 2. RECORDING WAVEFORM DATA
-private struct RecordingWaveformData: Equatable {
+/// The peaks of one recording over its whole length. The review reads the same peaks and
+/// slices the stretch one line speaks in, so both surfaces draw one recording the same way.
+struct RecordingWaveformData: Equatable {
     static let defaultBucketCount = 512
     private static let cacheMagic = Data("MWF1".utf8)
     private static let cacheVersion: UInt16 = 1
 
     let peaks: [UInt8]
     let duration: TimeInterval
+
+    /// The peaks between two seconds of the recording, clamped to its length. A stretch
+    /// that starts past the end holds no peaks, so a caller can fall back to a plain bar.
+    func slice(from start: TimeInterval, to end: TimeInterval) -> [UInt8] {
+        guard duration > 0, !peaks.isEmpty else { return [] }
+        let from = min(max(start, 0), duration)
+        let to = min(max(end, from), duration)
+        guard to > from else { return [] }
+        let first = min(peaks.count - 1, Int(from / duration * Double(peaks.count)))
+        let last = max(first + 1, min(peaks.count, Int((to / duration * Double(peaks.count)).rounded(.up))))
+        return Array(peaks[first..<min(last, peaks.count)])
+    }
 
     static func load(from url: URL, bucketCount: Int = defaultBucketCount) throws -> RecordingWaveformData {
         let file = try AVAudioFile(forReading: url)
@@ -267,7 +281,7 @@ enum RecordingWaveformCacheFiles {
 }
 
 // MARK: - 4. RECORDING WAVEFORM CACHE
-private actor RecordingWaveformCache {
+actor RecordingWaveformCache {
     static let shared = RecordingWaveformCache()
 
     private var memory: [String: RecordingWaveformData] = [:]
@@ -334,17 +348,24 @@ struct MeetingRecordingPlayerView: View {
     private let keepsOneRow: Bool
     private let waveHeight: CGFloat
     private let isMissing: Bool
+    private let keepsPlaybackLoaded: Bool
     private let onRead: (String, Bool) -> Void
+    private let audioHold: () -> MeetingAudioHold?
 
     @StateObject private var ownPlayback = MeetingPlaybackModel()
 
     /// `keepsOneRow` holds the controls on one line at every width, for a card that has no room to
     /// grow. `isMissing` draws the unavailable player without reading a file. `waveHeight` is in
     /// unzoomed points. `onRead` hears after each read of the file whether it can be played.
+    /// `keepsPlaybackLoaded` keeps a shared playback loaded with its place when this player
+    /// leaves, so another player for the same recording takes it over without a reload.
+    /// `audioHold` keeps the audio clean up off the recording while it is read and loaded.
     init(recordingPath: String, playback: MeetingPlaybackModel? = nil, showsChrome: Bool = true,
          showsControls: Bool = true, keepsOneRow: Bool = false, isMissing: Bool = false,
          waveHeight: CGFloat = MeetingPageMetrics.playerWaveHeight,
-         onRead: @escaping (String, Bool) -> Void = { _, _ in }) {
+         keepsPlaybackLoaded: Bool = false,
+         onRead: @escaping (String, Bool) -> Void = { _, _ in },
+         audioHold: @escaping () -> MeetingAudioHold? = { nil }) {
         self.recordingPath = recordingPath
         self.sharedPlayback = playback
         self.showsChrome = showsChrome
@@ -352,14 +373,17 @@ struct MeetingRecordingPlayerView: View {
         self.keepsOneRow = keepsOneRow
         self.isMissing = isMissing
         self.waveHeight = waveHeight
+        self.keepsPlaybackLoaded = keepsPlaybackLoaded
         self.onRead = onRead
+        self.audioHold = audioHold
     }
 
     var body: some View {
         MeetingRecordingPlayerContent(recordingPath: recordingPath, playback: sharedPlayback ?? ownPlayback,
                                       showsChrome: showsChrome, showsControls: showsControls,
                                       keepsOneRow: keepsOneRow, isMissing: isMissing, waveHeight: waveHeight,
-                                      onRead: onRead)
+                                      keepsPlaybackLoaded: keepsPlaybackLoaded,
+                                      onRead: onRead, audioHold: audioHold)
     }
 }
 
@@ -371,7 +395,9 @@ private struct MeetingRecordingPlayerContent: View {
     let keepsOneRow: Bool
     let isMissing: Bool
     let waveHeight: CGFloat
+    var keepsPlaybackLoaded = false
     let onRead: (String, Bool) -> Void
+    let audioHold: () -> MeetingAudioHold?
     @Environment(\.meetingPlayerRenderPreview) private var pinned: MeetingPlayerRenderPreview?
 
     @State private var waveform: RecordingWaveformData?
@@ -417,7 +443,7 @@ private struct MeetingRecordingPlayerContent: View {
         }
         .onDisappear {
             removeSpaceMonitor()
-            playback.unload()
+            if !keepsPlaybackLoaded { playback.unload() }
         }
     }
 
@@ -588,16 +614,21 @@ private struct MeetingRecordingPlayerContent: View {
 
     @MainActor
     private func loadRecording() async {
-        playback.unload()
+        let url = URL(fileURLWithPath: recordingPath)
+        // A player that keeps a shared playback already loaded with this file only reads
+        // the waveform again, so the place and the play state survive the handover.
+        let alreadyLoaded = keepsPlaybackLoaded && playback.isLoaded && playback.loadedPath == recordingPath
+        if !alreadyLoaded { playback.unload() }
+        // Taken before the first read, so the clean up never removes a file that is opening.
+        let hold = alreadyLoaded ? nil : audioHold()
         waveform = nil
         loadFailed = false
 
-        let url = URL(fileURLWithPath: recordingPath)
         do {
             let loadedWaveform = try await Task.detached(priority: .utility) {
                 try await RecordingWaveformCache.shared.waveform(for: url)
             }.value
-            try playback.load(url: url)
+            if !alreadyLoaded { try playback.load(url: url, hold: hold) }
             waveform = loadedWaveform
             onRead(recordingPath, true)
         } catch {

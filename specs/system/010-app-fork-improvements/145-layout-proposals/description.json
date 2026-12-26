@@ -1,0 +1,21 @@
+{
+  "specFolder": "system/010-app-fork-improvements/145-layout-proposals",
+  "description": "The design rounds repair the present layouts and never set another one beside them",
+  "keywords": [
+    "design",
+    "layout",
+    "proposals",
+    "research",
+    "mockups"
+  ],
+  "lastUpdated": "2026-12-25T22:00:00.000Z",
+  "specId": "145",
+  "folderSlug": "layout-proposals",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

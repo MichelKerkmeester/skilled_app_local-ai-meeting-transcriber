@@ -61,7 +61,7 @@ struct ChatPageModeTests {
         #expect(state.chatPageMode == .terminal)
     }
 
-    @Test("An entry opens the separate chat window in Chat mode and leaves the library page in place")
+    @Test("The sidebar entry opens the Chat page, and a meeting's entry keeps the separate window")
     func entriesSetOrKeepTheMode() throws {
         _ = NSApplication.shared
         let (controller, directory) = try makeController()
@@ -71,9 +71,9 @@ struct ChatPageModeTests {
         controller.appState.selectedTab = .meetings
 
         controller.showMeetingChatIndex()
-        #expect(controller.appState.selectedTab == .meetings)
+        #expect(controller.appState.selectedTab == .meetingChat)
         #expect(controller.appState.chatPageMode == .chat)
-        #expect(controller.isChatWindowShowing)
+        #expect(!controller.isChatWindowShowing)
 
         controller.closeMeetingChatWindow()
         controller.appState.selectedTab = .meetings

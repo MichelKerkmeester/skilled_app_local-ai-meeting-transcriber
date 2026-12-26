@@ -210,38 +210,11 @@ struct FolderSummaryTests {
 @Suite("Places column heading")
 @MainActor
 struct PlacesColumnHeadingTests {
-    @Test("The root heading counts its folders, and no heading stands where no folder follows")
-    func rootHeading() async throws {
-        let filled = try TodayBandPage([.init(title: "Done", minutesAgo: 60)], location: .library, view: .columns) {
-            _ = $0.createFolder(name: "Client projects")
-        }
-        defer { filled.close() }
-        #expect(await filled.reaches { filled.labels.contains("Folders, 1") })
-
-        let bare = try TodayBandPage([.init(title: "Done", minutesAgo: 60)], location: .library, view: .columns)
-        defer { bare.close() }
-        #expect(await bare.reaches { bare.labels.contains { $0.contains("Unfiled") } })
-        #expect(!bare.labels.contains { $0 == "Folders" || $0.hasPrefix("Folders, ") })
-    }
 }
 
 // MARK: - 3. SORTING, ENTRIES, PATH AND HISTORY
 @Suite("Folder browser")
 struct FolderBrowserTests {
-    @Test("The folder column narrows with the page, and the preview gives way before the list does")
-    func fluidPanes() {
-        let fitting = TranscriberBrowserPanes.fitting
-        // The page the board draws keeps both widths, and a grown preview keeps its own.
-        #expect(fitting(1244, 268, 344) == TranscriberBrowserPanes(places: 268, preview: 344))
-        #expect(fitting(1600, 268, 400) == TranscriberBrowserPanes(places: 268, preview: 400))
-        #expect(fitting(1000, 220, 284) == TranscriberBrowserPanes(places: 220, preview: 300))
-        // Between the narrow page and the compact form the list may give up points.
-        #expect(fitting(800, 200, 243) == TranscriberBrowserPanes(places: 200, preview: 243))
-        // On a narrow page the list keeps 400 and the preview goes, never the folder column.
-        #expect(fitting(744, 200, 224) == TranscriberBrowserPanes(places: 200, preview: 0))
-        #expect(fitting(744, 200, 0) == TranscriberBrowserPanes(places: 200, preview: 0))
-    }
-
     @Test("Folder and document visits traverse both ways and branch")
     func meetingVisits() {
         var visits = DashboardVisits()
@@ -382,17 +355,6 @@ struct FolderBrowserTests {
         #expect(FolderBrowserLogic.headerClick(nil, current: current) == current)
         #expect(FolderSortKey.name.defaultAscending)
         #expect(!FolderSortKey.lastMeeting.defaultAscending)
-    }
-
-    @Test("The list columns map to the five sort keys and Latest does not sort")
-    func listColumns() {
-        #expect(FolderBrowserLogic.listColumns.count == 6)
-        #expect(FolderBrowserLogic.listColumns.map(\.title) == ["Name", "Latest", "Last meeting", "Meetings", "Recorded", "People"])
-        #expect(FolderBrowserLogic.listColumns.first { $0.key == .latest }?.isSortable == false)
-        #expect(FolderBrowserLogic.listColumns.first { $0.key == .lastMeeting }?.sortStyle == .date)
-        #expect(FolderListColumn.allCases.compactMap(\.sortKey).count == 5)
-        // The head and every value of a figure column share one trailing edge.
-        #expect(FolderBrowserLogic.listColumns.filter(\.alignsTrailing).map(\.key) == [.meetings, .recorded, .people])
     }
 
     @Test("At the root, entries are the top-level folders, pinned scopes first and no meetings")
@@ -542,52 +504,12 @@ struct FolderBrowserTests {
         #expect(!FolderBrowserLogic.pathKeeps(.shortcut(FolderBrowserLogic.backShortcut)))
     }
 
-    @Test("The list view walks its visible outline rows, the other views the level's own items")
-    func visibleItemsFollowView() {
-        let summaries = FolderFixture.summaries()
-        let entries = FolderBrowserLogic.entries(location: .library, folders: FolderFixture.folders,
-                                                 summaries: summaries, meetings: FolderFixture.rows,
-                                                 sort: FolderSort(key: .name, ascending: true))
-        let rows = FolderBrowserLogic.listRows(entries: entries, folders: FolderFixture.folders,
-                                               summaries: summaries, expanded: [4],
-                                               sort: FolderSort(key: .name, ascending: true))
-        let list = FolderBrowserLogic.visibleItems(view: .list, entries: entries, rows: rows)
-        #expect(list.contains(.folder(5)))
-        #expect(list.firstIndex(of: .folder(5)) == list.firstIndex(of: .folder(4)).map { $0 + 1 })
-        #expect(FolderBrowserLogic.visibleItems(view: .icons, entries: entries, rows: rows) == entries.items)
-        #expect(FolderBrowserLogic.visibleItems(view: .columns, entries: entries, rows: rows) == entries.items)
-        #expect(!entries.items.contains(.folder(5)))
-    }
-
     @Test("Miller columns share the room evenly between a floor and a ceiling")
     func millerColumnWidth() {
         #expect(FolderBrowserLogic.columnWidth(available: 701, count: 2, minimum: 220, maximum: 330) == 330)
         #expect(FolderBrowserLogic.columnWidth(available: 692, count: 3, minimum: 220, maximum: 330) == 230)
         #expect(FolderBrowserLogic.columnWidth(available: 500, count: 4, minimum: 220, maximum: 330) == 220)
         #expect(FolderBrowserLogic.columnWidth(available: 0, count: 0, minimum: 220, maximum: 330) == 220)
-    }
-
-    @Test("Column view shows one column per level from the top down to the browsed folder")
-    func millerColumns() {
-        let summaries = FolderFixture.summaries()
-        let columns = FolderBrowserLogic.columns(location: .folder(5), folders: FolderFixture.folders,
-                                                 summaries: summaries, meetings: FolderFixture.rows,
-                                                 sort: FolderSort.default)
-        #expect(columns.map(\.title) == ["Meetings", "Clients", "Northwind"])
-        #expect(columns[0].entries.folders.map(\.name) == ["Dailies", "Clients", "Archive"])
-        #expect(columns[1].entries.folders.map(\.name) == ["Northwind"])
-        #expect(columns[2].entries.meetings.map(\.title) == ["Northwind kickoff"])
-
-        let root = FolderBrowserLogic.columns(location: .library, folders: FolderFixture.folders,
-                                              summaries: summaries, meetings: FolderFixture.rows,
-                                              sort: FolderSort.default)
-        #expect(root.count == 1)
-
-        let unfiled = FolderBrowserLogic.columns(location: .unfiled, folders: FolderFixture.folders,
-                                                 summaries: summaries, meetings: FolderFixture.rows,
-                                                 sort: FolderSort.default)
-        #expect(unfiled.map(\.title) == ["Meetings", "Unfiled"])
-        #expect(unfiled[1].entries.meetings.map(\.title) == ["Loose note"])
     }
 
     @Test("History pushes the place left behind, back and forward walk it, and a new move drops forward")
@@ -619,22 +541,22 @@ struct FolderBrowserTests {
         #expect(FolderBrowserLogic.enclosing(of: .unfiled, folders: FolderFixture.folders) == .library)
     }
 
-    @Test("View, sort and icon size are remembered per folder, with Use as defaults resetting the rest")
+    @Test("View and sort are remembered per folder, with Use as defaults resetting the rest")
     func perFolderMemory() {
         var store = FolderBrowserStore()
         #expect(MeetingsFolderBrowserMemory.settings(for: .library, in: store) == FolderBrowserSettings())
-        store = MeetingsFolderBrowserMemory.updating(store, location: .folder(1)) { $0.view = .list }
+        store = MeetingsFolderBrowserMemory.updating(store, location: .folder(1)) { $0.view = .cards }
         store = MeetingsFolderBrowserMemory.updating(store, location: .folder(1)) { $0.sort = FolderSort(key: .name, ascending: true) }
-        #expect(MeetingsFolderBrowserMemory.settings(for: .folder(1), in: store).view == .list)
+        #expect(MeetingsFolderBrowserMemory.settings(for: .folder(1), in: store).view == .cards)
         #expect(MeetingsFolderBrowserMemory.settings(for: .folder(1), in: store).sort == FolderSort(key: .name, ascending: true))
         #expect(MeetingsFolderBrowserMemory.settings(for: .folder(2), in: store) == FolderBrowserSettings())
         #expect(MeetingsFolderBrowserMemory.settings(for: .library, in: store) == FolderBrowserSettings())
 
         let used = MeetingsFolderBrowserMemory.usingAsDefaults(store, location: .folder(1))
-        #expect(used.defaults.view == .list)
+        #expect(used.defaults.view == .cards)
         #expect(used.defaults.sort == FolderSort(key: .name, ascending: true))
         #expect(used.folders.isEmpty)
-        #expect(MeetingsFolderBrowserMemory.settings(for: .folder(2), in: used).view == .list)
+        #expect(MeetingsFolderBrowserMemory.settings(for: .folder(2), in: used).view == .cards)
 
         let encoded = MeetingsFolderBrowserMemory.encode(store)
         #expect(MeetingsFolderBrowserMemory.decode(encoded) == store)
@@ -643,35 +565,6 @@ struct FolderBrowserTests {
         #expect(MeetingsFolderBrowserMemory.key(for: .library) == "library")
         #expect(MeetingsFolderBrowserMemory.key(for: .unfiled) == "unfiled")
         #expect(MeetingsFolderBrowserMemory.key(for: .folder(7)) == "folder-7")
-    }
-
-    @Test("The three views cycle, and Control-Command-1, 2 and 3 switch them")
-    func viewModes() {
-        #expect(FolderBrowserViewMode.allCases == [.icons, .list, .columns])
-        #expect(FolderBrowserViewMode.icons.toggled == .list)
-        #expect(FolderBrowserViewMode.list.toggled == .columns)
-        #expect(FolderBrowserViewMode.columns.toggled == .icons)
-        #expect(FolderBrowserViewMode.icons.shortcut == TranscriberShortcut("1", [.control, .command]))
-        #expect(FolderBrowserViewMode.list.shortcut == TranscriberShortcut("2", [.control, .command]))
-        #expect(FolderBrowserViewMode.columns.shortcut == TranscriberShortcut("3", [.control, .command]))
-        #expect(FolderBrowserLogic.backShortcut == TranscriberShortcut("[", .command))
-        #expect(FolderBrowserLogic.forwardShortcut == TranscriberShortcut("]", .command))
-        #expect(FolderBrowserLogic.enclosingShortcut == TranscriberShortcut(key: .upArrow, .command))
-    }
-
-    @Test("The three icon sizes and the tile tiers sit on the 64 and 120 point boundaries")
-    func iconSizesAndTiers() {
-        #expect(FolderIconSize.small.width == 48)
-        #expect(FolderIconSize.medium.width == 96)
-        #expect(FolderIconSize.large.width == 144)
-        #expect(FolderIconSize.small.next == .medium)
-        #expect(FolderIconSize.large.previous == .medium)
-        #expect(FolderTileTier(unzoomedWidth: 48) == .small)
-        #expect(FolderTileTier(unzoomedWidth: 63.9) == .small)
-        #expect(FolderTileTier(unzoomedWidth: 64) == .medium)
-        #expect(FolderTileTier(unzoomedWidth: 119.9) == .medium)
-        #expect(FolderTileTier(unzoomedWidth: 120) == .large)
-        #expect(FolderTileTier(unzoomedWidth: 144) == .large)
     }
 
     @Test("Records, counts and labels read the way the tiles, columns and pane show them")
@@ -710,32 +603,6 @@ struct FolderBrowserTests {
         #expect(FolderBrowserLogic.locationDetail(location: .folder(6), summaries: summaries, folders: FolderFixture.folders, totalMeetings: 7) == "Empty")
     }
 
-    @Test("The list view folds subfolders open under their parent, folders first and pinned scopes first")
-    func listRows() {
-        let summaries = FolderFixture.summaries()
-        let entries = FolderBrowserLogic.entries(location: .library, folders: FolderFixture.folders,
-                                                 summaries: summaries, meetings: FolderFixture.rows,
-                                                 sort: FolderSort.default)
-        let collapsed = FolderBrowserLogic.listRows(entries: entries, folders: FolderFixture.folders,
-                                                    summaries: summaries, expanded: [], sort: .default)
-        #expect(collapsed.map(\.item) == [.all, .unfiled, .folder(1), .folder(4), .folder(6)])
-        #expect(collapsed.allSatisfy { $0.depth == 0 })
-        #expect(collapsed.map(\.hasChildren) == [false, false, true, true, false])
-
-        let expanded = FolderBrowserLogic.listRows(entries: entries, folders: FolderFixture.folders,
-                                                   summaries: summaries, expanded: [1], sort: FolderSort(key: .name, ascending: true))
-        #expect(expanded.map(\.item) == [.all, .unfiled, .folder(1), .folder(2), .folder(3), .folder(4), .folder(6)])
-        #expect(expanded.map(\.depth) == [0, 0, 0, 1, 1, 0, 0])
-        #expect(expanded[3].isExpanded == false)
-
-        let inside = FolderBrowserLogic.entries(location: .folder(1), folders: FolderFixture.folders,
-                                                summaries: summaries, meetings: FolderFixture.rows,
-                                                sort: FolderSort.default)
-        let rows = FolderBrowserLogic.listRows(entries: inside, folders: FolderFixture.folders,
-                                               summaries: summaries, expanded: [], sort: .default)
-        #expect(rows.map(\.item) == [.folder(2), .folder(3), .meeting(1), .meeting(6)])
-    }
-
     @Test("Search narrows only the meetings, and an empty match reads as a search miss")
     func searchEmpty() {
         let summaries = FolderFixture.summaries()
@@ -752,124 +619,6 @@ struct FolderBrowserTests {
 }
 
 // MARK: - 4. GRID KEYBOARD
-@Suite("Transcriber tile grid")
-struct TranscriberTileGridTests {
-    @Test("Arrow keys walk the grid in two dimensions and clamp at its edges")
-    func arrowMoves() {
-        #expect(TranscriberTileGridLayout.moved(nil, count: 7, columns: 3, direction: .right) == 0)
-        #expect(TranscriberTileGridLayout.moved(nil, count: 7, columns: 3, direction: .down) == 0)
-        #expect(TranscriberTileGridLayout.moved(nil, count: 7, columns: 3, direction: .left) == 6)
-        #expect(TranscriberTileGridLayout.moved(nil, count: 7, columns: 3, direction: .up) == 6)
-        #expect(TranscriberTileGridLayout.moved(0, count: 7, columns: 3, direction: .right) == 1)
-        #expect(TranscriberTileGridLayout.moved(0, count: 7, columns: 3, direction: .left) == 0)
-        #expect(TranscriberTileGridLayout.moved(0, count: 7, columns: 3, direction: .down) == 3)
-        #expect(TranscriberTileGridLayout.moved(0, count: 7, columns: 3, direction: .up) == 0)
-        #expect(TranscriberTileGridLayout.moved(6, count: 7, columns: 3, direction: .down) == 6)
-        #expect(TranscriberTileGridLayout.moved(6, count: 7, columns: 3, direction: .right) == 6)
-        // The last row has one tile, so moving right from the row end stays put.
-        #expect(TranscriberTileGridLayout.moved(5, count: 7, columns: 3, direction: .right) == 5)
-        #expect(TranscriberTileGridLayout.moved(4, count: 7, columns: 3, direction: .down) == 4)
-        #expect(TranscriberTileGridLayout.moved(1, count: 7, columns: 3, direction: .up) == 1)
-        #expect(TranscriberTileGridLayout.moved(0, count: 0, columns: 3, direction: .right) == nil)
-    }
-
-    @Test("Meetings start a new row after the folders, and Up and Down cross between the two")
-    func sectionMoves() {
-        func move(_ from: Int?, _ direction: TranscriberTileGridDirection, count: Int = 6, start: Int = 1) -> Int? {
-            TranscriberTileGridLayout.moved(from, count: count, columns: 4, sectionStart: start, direction: direction)
-        }
-        // One folder, then five meetings in rows of four and one.
-        #expect(move(0, .right) == 0)
-        #expect(move(0, .down) == 1)
-        #expect(move(1, .left) == 1)
-        #expect(move(1, .down) == 5)
-        #expect(move(4, .up) == 0)
-        #expect(move(4, .right) == 4)
-        #expect(move(5, .up) == 1)
-        // Four folders over two meetings: Down from the fourth lands on the nearest meeting.
-        #expect(move(3, .down, start: 4) == 5)
-        #expect(move(5, .up, start: 4) == 1)
-        // No second section behaves as one grid.
-        #expect(move(0, .down, count: 7, start: 0) == TranscriberTileGridLayout.moved(0, count: 7, columns: 4, direction: .down))
-        #expect(move(nil, .down) == 0)
-    }
-
-    @Test("Space goes to the marked stop of the Today band and letters go to the list")
-    func spaceInTheTodayBand() {
-        #expect(FolderBrowserLogic.spaceBelongsToToday(" ", selection: .todayFinishedToggle))
-        #expect(!FolderBrowserLogic.spaceBelongsToToday("a", selection: .todayFinishedToggle))
-        #expect(!FolderBrowserLogic.spaceBelongsToToday(" ", selection: nil))
-    }
-
-    @Test("A folder name that a sibling has is refused on the Meetings page as in the sidebar")
-    func renameRefusesASiblingsName() {
-        let folders = [MeetingFolder(id: 1, name: "Clients", createdAt: ""), MeetingFolder(id: 2, name: "Team", createdAt: ""),
-                       MeetingFolder(id: 3, name: "Clients", parentID: 2, createdAt: "")]
-        func warning(_ id: Int64, _ text: String) -> String? {
-            FolderBrowserLogic.renameWarning(TranscriberInlineEdit(cell: id, original: folders.first { $0.id == id }?.name ?? "", text: text),
-                                             in: folders)
-        }
-        #expect(warning(2, " clients ") == "Name already in use")
-        #expect(warning(2, "Clients 2") == nil)
-        #expect(warning(2, "Team") == nil)
-        #expect(warning(2, "  ") == nil)
-        #expect(warning(3, "Team") == nil)
-    }
-
-    @Test("Type-to-select finds the next title with the typed prefix and wraps round")
-    func typeSelect() {
-        let titles = ["Dailies", "Clients", "Archive", "Unfiled", "Clients archive"]
-        #expect(TranscriberTileGridLayout.typeSelectIndex(titles: titles, prefix: "c", from: nil) == 1)
-        #expect(TranscriberTileGridLayout.typeSelectIndex(titles: titles, prefix: "cl", from: 1) == 4)
-        #expect(TranscriberTileGridLayout.typeSelectIndex(titles: titles, prefix: "d", from: 2) == 0)
-        #expect(TranscriberTileGridLayout.typeSelectIndex(titles: titles, prefix: "u", from: 0) == 3)
-        #expect(TranscriberTileGridLayout.typeSelectIndex(titles: titles, prefix: "zz", from: nil) == nil)
-        #expect(TranscriberTileGridLayout.typeSelectIndex(titles: titles, prefix: "", from: nil) == nil)
-        #expect(TranscriberTileGridLayout.typeSelectIndex(titles: [], prefix: "a", from: nil) == nil)
-    }
-
-    @Test("In Icons the arrows take All meetings and Unfiled one by one above the tiles", arguments: [3, 8])
-    func iconIndexWalksTheFullRows(folders: Int) {
-        // Two full rows, then the folders in rows of six, then two meetings in a row of their own.
-        let start = 2 + folders
-        func move(_ index: Int, _ direction: TranscriberTileGridDirection) -> Int? {
-            FolderBrowserLogic.iconIndex(index, count: start + 2, columns: 6, fullRows: 2, sectionStart: start, direction: direction)
-        }
-        #expect(move(0, .up) == 0)
-        #expect(move(0, .down) == 1)
-        #expect(move(1, .down) == 2)
-        #expect(move(1, .up) == 0)
-        for tile in 2..<(2 + min(folders, 6)) { #expect(move(tile, .up) == 1) }
-        #expect(move(2, .down) == (folders == 3 ? start : 8))
-        #expect(move(3, .right) == 4)
-        #expect(move(2, .left) == 2)
-        #expect(move(start, .up).map { $0 >= 2 && $0 < start } == true)
-        // Without folders the meetings follow the two rows at once.
-        #expect(FolderBrowserLogic.iconIndex(2, count: 4, columns: 6, fullRows: 2, sectionStart: 2, direction: .up) == 1)
-        // A page without the two rows keeps the plain grid.
-        #expect(FolderBrowserLogic.iconIndex(1, count: 4, columns: 6, fullRows: 0, sectionStart: 4, direction: .up) == 1)
-    }
-
-    @Test("The grid asks for at least one column and follows the width and icon size")
-    func gridColumns() {
-        let medium = FolderBrowserLogic.gridFit(width: rem(900), iconSize: .medium).columns
-        let small = FolderBrowserLogic.gridFit(width: rem(900), iconSize: .small).columns
-        let large = FolderBrowserLogic.gridFit(width: rem(900), iconSize: .large).columns
-        #expect(small > medium && medium > large)
-        #expect(large >= 1)
-        #expect(FolderBrowserLogic.gridFit(width: rem(10), iconSize: .large).columns == 1)
-    }
-
-    @Test("Folders whose names end in numbers sort by the number")
-    func foldersSortNumerically() {
-        let folders = [FolderFixture.folder(1, "Project 10"), FolderFixture.folder(2, "Project 2"),
-                       FolderFixture.folder(3, "Project 1")]
-        let summaries = FolderSummaryLogic.summaries(meetings: [], folders: folders, participants: [:], now: FolderFixture.now)
-            .filter { !$0.isUnfiled }
-        #expect(FolderBrowserLogic.sorted(summaries, by: FolderSort(key: .name, ascending: true)).map(\.name)
-            == ["Project 1", "Project 2", "Project 10"])
-    }
-}
 
 // MARK: - 5. STORE ROWS
 @Suite("Folder meeting rows")
@@ -915,43 +664,27 @@ struct FolderMeetingRowsStoreTests {
 @Suite("Merged meetings browser")
 @MainActor
 struct MergedMeetingsBrowserTests {
-    @Test(arguments: [1.0, 1.5])
-    func responsiveView(zoom: Double) {
-        let room = TranscriberPageGrid.narrowBreakpoint * zoom
-        #expect(FolderBrowserLogic.defaultView(width: room, zoom: zoom) == .columns)
-        #expect(FolderBrowserLogic.defaultView(width: room - 1, zoom: zoom) == .list)
-        #expect(FolderBrowserSettings().view == .columns)
+    @Test("A place without a pick opens in Desk")
+    func unpickedPlaceOpensInDesk() {
+        #expect(FolderBrowserSettings().pickedView == nil)
+        #expect(FolderBrowserSettings().view == .desk)
     }
 
-    @Test func migrationKeepsSortAndSize() throws {
-        let suite = UUID().uuidString
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let key = MeetingsFolderBrowserMemory.storageKey
-        let legacy = #"{"view":"icons","sort":{"key":"name","ascending":true},"iconSize":"large"}"#
-        defaults.set("{\"defaults\":\(legacy),\"folders\":{\"folder-5\":\(legacy)}}", forKey: key)
-        defaults.set("folder", forKey: "meetings_grouping")
-        MeetingsFolderBrowserMemory.migrate(defaults)
-        var store = MeetingsFolderBrowserMemory.decode(defaults.string(forKey: key) ?? "")
-        #expect(defaults.object(forKey: "meetings_grouping") == nil)
+    @Test("A stored view this build does not know reads as no pick and keeps the sort")
+    func unknownViewReadsAsNoPick() {
+        let stored = #"{"defaults":{"pickedView":"timeline","sort":{"key":"name","ascending":true},"iconSize":"large"},"folders":{}}"#
+        let store = MeetingsFolderBrowserMemory.decode(stored)
         #expect(store.defaults.pickedView == nil)
-        #expect(store.folders["folder-5"]?.pickedView == nil)
-        #expect(store.folders["folder-5"]?.sort == FolderSort(key: .name, ascending: true))
-        #expect(store.folders["folder-5"]?.iconSize == .large)
-        store.defaults.view = .icons
-        defaults.set(MeetingsFolderBrowserMemory.encode(store), forKey: key)
-        MeetingsFolderBrowserMemory.migrate(defaults)
-        #expect(MeetingsFolderBrowserMemory.decode(defaults.string(forKey: key) ?? "") == store)
+        #expect(store.defaults.view == .desk)
+        #expect(store.defaults.sort == FolderSort(key: .name, ascending: true))
     }
 
-    @Test func mergedColumns() {
-        let rows = FolderFixture.rows
-        for location in [MeetingsFolderLocation.all, .unfiled, .folder(5)] {
-            let columns = FolderBrowserLogic.columns(location: location, folders: FolderFixture.folders,
-                                                     summaries: FolderFixture.summaries(), meetings: rows, sort: .default)
-            #expect(columns[0].entries.items.prefix(2) == [.all, .unfiled])
-            let expected = location == .all ? rows : rows.filter { $0.folderID == location.folderID }
-            #expect(Set(columns.last!.entries.meetings.map(\.id)) == Set(expected.map(\.id)))
+    @Test("A picked view is kept through the stored text")
+    func pickedViewRoundTrips() {
+        for view in FolderBrowserViewMode.allCases {
+            let store = MeetingsFolderBrowserMemory.updating(FolderBrowserStore(), location: .all) { $0.view = view }
+            let read = MeetingsFolderBrowserMemory.decode(MeetingsFolderBrowserMemory.encode(store))
+            #expect(MeetingsFolderBrowserMemory.settings(for: .all, in: read).view == view)
         }
     }
 
@@ -1016,7 +749,8 @@ struct MergedMeetingsBrowserTests {
         let first = MeetingsFolderBrowserMemory.decode(stored)
         let second = MeetingsFolderBrowserMemory.decode(stored)
         #expect(first == second)
-        #expect(first.folders[unique]?.pickedView == .list)
+        #expect(first.folders[unique]?.pickedView == nil)
+        #expect(first.folders[unique]?.sort == FolderSort(key: .lastMeeting, ascending: false))
         #expect(PerformanceCounters.value(.folderBrowserDecode, scope: stored) - before == 1)
     }
 }
@@ -1040,7 +774,7 @@ struct PlaceMemoryTests {
 
     private func place(_ rows: [FolderMeetingRow]) -> FolderBrowserLogic.PlaceMemory.Place {
         .init(rows: rows, summaries: [], allSummary: FolderSummaryLogic.librarySummary(meetings: rows, now: now),
-              columns: [], meetingsByID: [:])
+              entries: FolderBrowserEntries(allCount: nil), meetingsByID: [:])
     }
 
     @Test("a resize works out the place and its day sections once")

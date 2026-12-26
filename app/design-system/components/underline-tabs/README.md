@@ -16,9 +16,10 @@ The underlined tab row of a page header or pane. Tier 1, a single component. Fol
 - Use `TranscriberToolbarTabs` for the Settings page section navigation.
 
 - Pass `scrolls` where the row can be wider than its place. The tabs then scroll in a `TranscriberTabScroller`, which keeps the open tab in sight, over a rule that stays put. While the row scrolls, each edge of the scroller holds an inset of the caret glyph and `spacing8`, outside the scrolling place, so no tab rests under a caret. A row that fits takes no inset. A caller that sizes whole tabs itself fills `TranscriberTabStripLogic.restingPlace` and passes `tabsFillRestingPlace`.
+- Pass `barHeight` inside a Page bar. The labels then sit on its middle line and the bar draws the rule.
 - Use `TranscriberUnderlineTabsBlock` where the tabs carry actions. It draws one line, then one line without the tab key caps, then the actions under the tabs. The rule always lies at the foot of the tab line with the underline of the open tab, and in that last form the actions take the line below it.
 
-Swift: `TranscriberUnderlineTabs(options:selection:accessibilityLabel:title:shortcut:showsKeyCaps:scrolls:drawsRule:)`, `TranscriberUnderlineTabsBlock(options:selection:accessibilityLabel:title:shortcut:isTabsDisabled:actions:)`, its parts `TranscriberUnderlineTab` and `TranscriberTabScroller` and the model `TranscriberUnderlineTabsLogic` in `underline-tabs.swift`.
+Swift: `TranscriberUnderlineTabs(options:selection:accessibilityLabel:title:badge:accessibilityTitle:shortcut:showsKeyCaps:scrolls:drawsRule:barHeight:)`, `TranscriberUnderlineTabsBlock(options:selection:accessibilityLabel:title:shortcut:isTabsDisabled:actions:)`, its parts `TranscriberUnderlineTab` and `TranscriberTabScroller` and the model `TranscriberUnderlineTabsLogic` in `underline-tabs.swift`. Pass `accessibilityTitle` where VoiceOver must read more than the drawn label, such as whether a terminal tab's shell is running. Pass `badge` for a small bordered plate after the title, such as the count of the Sources tab; VoiceOver reads the title and the badge together.
 
 ---
 

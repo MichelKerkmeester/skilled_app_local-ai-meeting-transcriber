@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The post-meeting hook runs an executable the user chooses after each completed meeting and records the run in a log.
 
-The user meets it in Settings, in the "Advanced" section, where "Enable post-meeting hook" turns it on, "Hook script" picks the file and "Timeout" sets the limit. In this fork, the log reports the real exit status and rotates into `meeting-hook.log.1`, the payload carries optional meeting details and a timeout signals the process group the hook leads.
+The user meets it in Settings, in the "After a meeting" section, where "Enable post-meeting hook" turns it on, "Hook script" picks the file and "Timeout" sets the limit. In this fork, the log reports the real exit status and rotates into `meeting-hook.log.1`, the payload carries optional meeting details and a timeout signals the process group the hook leads.
 
 ---
 
@@ -50,8 +50,8 @@ The runner waits up to `meetingHookTimeoutSeconds`, never less than 1. On timeou
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-hook-runner.swift` | Shared | line 64: MeetingHookRunner builds the payload, runs the executable and writes the log |
-| `native/sources/native-app/controller.swift` | Handler | line 12418: persistCompletedMeetingResultAndDispatchHook dispatches the hook after the meeting is stored |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3997: meetingHookPathPicker chooses and clears the hook executable |
+| `native/sources/native-app/controller.swift` | Handler | line 12805: persistCompletedMeetingResultAndDispatchHook dispatches the hook after the meeting is stored |
+| `native/sources/native-app/settings-view.swift` | Handler | line 4188: meetingHookPathPicker chooses and clears the hook executable |
 | `native/sources/native-app/moved-skill-paths.swift` | Shared | MovedSkillPaths follows the one known move of the filing script |
 | `native/sources/native-app/meetings-view.swift` | Handler | Shows the notice when the hook cannot run |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `meeting_hook` switch |

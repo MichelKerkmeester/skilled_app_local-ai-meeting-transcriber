@@ -1,6 +1,6 @@
 ---
 title: "MUE-096 -- Custom LLM endpoint"
-description: "This scenario checks Custom LLM endpoint for MUE-096: the Custom LLM rows appear in Meeting Summaries and the API format choice swaps the endpoint and key placeholders"
+description: "This scenario checks Custom LLM endpoint for MUE-096: the Custom LLM rows appear in Summaries and the API format choice swaps the endpoint and key placeholders"
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the rows that **Custom LLM** adds to **Meeting summaries** and how **API format** changes the placeholders of **Endpoint** and **API key**. It also adds one header row and removes it again. Sending notes to a server is not tested here, because that needs a server the user runs, which the blocker names.
+This scenario checks the rows that **Custom LLM** adds to **Summaries** and how **API format** changes the placeholders of **Endpoint** and **API key**. It also adds one header row and removes it again. Sending notes to a server is not tested here, because that needs a server the user runs, which the blocker names.
 
 ---
 

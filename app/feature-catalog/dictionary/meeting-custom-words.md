@@ -23,7 +23,7 @@ A person who saved names, brands or internal terms in the Dictionary destination
 
 `MeetingVocabulary.apply` walks the transcript line by line. `splitSpeakerPrefix` takes a leading timestamp and speaker name off each line. Only the remaining spoken text goes through `CustomWordMatcher.apply`. The speaker label keeps its original spelling. The result is a `Replacement` that carries the new text and `changedLineCount`. A replacement that holds a line break is flattened to spaces before the matcher runs, so a meeting transcript keeps its line count.
 
-The finished meeting transcript takes this path after the mic and system segments are merged, so the notes and the automatic title are built from the corrected text. A live meeting calls `liveLine` for each new caption and writes the timestamp, the speaker and the corrected words as one line. A re-transcription calls `applyOffMain` on the diarized transcript. An imported recording calls `apply` after diarization.
+The finished meeting transcript takes this path after the mic and system segments are merged, so the notes and the automatic title are built from the corrected text. A live meeting calls `liveLine` for each new caption and writes the timestamp, the speaker and the corrected words as one line. A re-transcription calls `applyRecordingOffMain` on the diarized transcript. An imported recording calls `applyRecording` after diarization. The recording variants also return the corrections they made. Once the corrected transcript is saved, the corrections go to the local correction table. Live caption lines record nothing.
 
 `hintTerms` turns the same dictionary into the term list that a meeting model can receive. It reads each entry's `targetWord`, drops blank targets and repeats, then stops at `hintTermLimit`.
 
@@ -36,7 +36,7 @@ The finished meeting transcript takes this path after the mic and system segment
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/transcriber-core/meeting-transcript-dictionary.swift` | Shared | line 55: MeetingTranscriptDictionary holds the line rule: splitSpeakerPrefix, the applyReporting line walk and changedLineCount |
-| `native/sources/native-app/meeting-vocabulary.swift` | Shared | Forwards splitSpeakerPrefix, apply and applyOffMain to MeetingTranscriptDictionary as the app-side face of the line rule |
+| `native/sources/native-app/meeting-vocabulary.swift` | Shared | Forwards splitSpeakerPrefix, apply and applyOffMain to MeetingTranscriptDictionary as the app-side face of the line rule, and adds the recording variants that also return the corrections |
 | `native/sources/native-app/meeting-session.swift` | Shared | Applies the dictionary to the stitched transcript before the title and the notes |
 | `native/sources/native-app/controller.swift` | Handler | Builds live caption lines with `liveLine` and re-runs the replacement on a re-transcribed meeting |
 | `native/sources/native-app/audio-file-import-controller.swift` | Handler | Runs the replacement on an imported recording after diarization |

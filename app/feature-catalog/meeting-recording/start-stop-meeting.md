@@ -52,15 +52,15 @@ When the live system chunks leave speech uncovered, the stop compares them with 
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-capture-lifecycle.swift` | Shared | line 26: MeetingCaptureLifecycle owns the capture lifetime and orders the two drivers |
-| `native/sources/native-app/meeting-session.swift` | Shared | line 641: start prepares the audio pipeline and calls the lifecycle |
-| `native/sources/native-app/controller.swift` | Handler | line 9962: startMeetingRecording creates the live meeting and installs capture |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4006: recordingBar sends the "Stop" control of TranscriberRecordingBar to the controller |
+| `native/sources/native-app/meeting-session.swift` | Shared | line 648: start prepares the audio pipeline and calls the lifecycle |
+| `native/sources/native-app/controller.swift` | Handler | line 10321: startMeetingRecording creates the live meeting and installs capture |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4613: recordingBar sends the "Stop" control of TranscriberRecordingBar to the controller |
 | `native/sources/native-app/meeting-capture-status.swift` | Shared | line 42: MeetingPermissionQuestion finds an open macOS question, in the file that also holds the texts of a start |
 | `native/sources/native-app/meeting-start-notices.swift` | Component | line 8: MeetingStartFailureNotice offers the two ways on after a failed start |
 | `native/sources/native-app/design-system/molecules/starting-bar.swift` | Component | line 10: TranscriberStartingBar stands where the recording bar comes until sound is recorded |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 1849: settleDeletedLiveMeetings ends the recording status of empty deleted rows |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 1932: settleDeletedLiveMeetings ends the recording status of empty deleted rows |
 | `native/sources/native-app/meeting-capture-shutdown.swift` | Shared | line 10: MeetingCaptureShutdown runs both driver stops under one deadline |
-| `native/sources/native-app/meeting-session.swift` | Shared | line 2536: repairSystemSegmentsIfNeeded repairs uncovered system speech from the ranges of the recording |
+| `native/sources/native-app/meeting-session.swift` | Shared | line 2554: repairSystemSegmentsIfNeeded repairs uncovered system speech from the ranges of the recording |
 | `native/sources/native-app/system-repair-range-reader.swift` | Shared | line 19: SystemRepairRangeReader reads one range of a finished recording |
 
 ### Validation And Tests

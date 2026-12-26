@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the **Microphone** menu in the **Transcription** section lists the input devices of this Mac and keeps the chosen one after a restart. The dictation at the end shows that recording still works with the chosen device.
+This scenario checks that the **Microphone** menu in the **While you speak** section lists the input devices of this Mac and keeps the chosen one after a restart. The dictation at the end shows that recording still works with the chosen device.
 
 ---
 
@@ -20,7 +20,7 @@ Needs: recording, model-download, permission
 
 Preconditions:
 - Skilled Transcriber is installed and open.
-- The **Microphone** row in the **Dictations** pane of **Settings** is set to **Automatic**.
+- The **Microphone** row in the **Dictation** pane of **Settings** is set to **Automatic**.
 - A local dictation model is downloaded from **Models**.
 - Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber in System Settings.
 - TextEdit is open with an empty document.
@@ -32,8 +32,8 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings** in the sidebar and choose the **Dictations** pane.
-2. Find the **Transcription** section and open the **Microphone** menu.
+1. Open **Settings** in the sidebar and choose the **Dictation** pane.
+2. Find the **While you speak** section and open the **Microphone** menu.
 3. Choose one input device from the menu.
 4. Quit Skilled Transcriber, open it again and return to the **Microphone** row in **Settings**.
 5. Open TextEdit, click in the document, start a dictation with your dictation shortcut, say the fixture line about the Kestrelite frames and stop it.

@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 A person chooses which calendars supply meetings and hides the other calendars from the meeting lists.
 
-The choices sit in the "Calendars" section of Settings after calendar access is granted. The app stores hidden calendar identifiers in `disabledCalendarIDs`. Connected Google and Microsoft accounts use the same include switch per account.
+The choices sit under "Your calendars" in the "Calendar" section of Settings after calendar access is granted. The app stores hidden calendar identifiers in `disabledCalendarIDs`. Connected Google and Microsoft accounts use the same include switch per account.
 
 ---
 
@@ -35,7 +35,7 @@ When every calendar is hidden, the upcoming list can be empty. The settings list
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 2315: disabledCalendarIDs stores hidden calendar IDs in the app config |
+| `native/sources/native-app/models.swift` | Shared | line 2450: disabledCalendarIDs stores hidden calendar IDs in the app config |
 | `native/sources/native-app/settings-view.swift` | Handler | `calendarSourcesControl` draws the calendar buttons and sends each change |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Defines a per-calendar setting with "Included" and "Hidden" choices |
 | `native/sources/native-app/calendar-monitor.swift` | Shared | `upcomingEvents` filters events from hidden calendars |

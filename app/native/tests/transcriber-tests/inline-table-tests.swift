@@ -77,32 +77,6 @@ struct TranscriberInlineTableTests {
         #expect(atDouble.width(.note) == (atNormal.width(.note) ?? 0) * 2)
     }
 
-    @Test("A short-name folder list gives Latest the spare room")
-    func shortFolderNamesGiveLatestTheRoom() {
-        let measured: [FolderListColumn: CGFloat] = [
-            .name: 195, .latest: 230, .lastMeeting: 96, .meetings: 66, .recorded: 68, .people: 52,
-        ]
-        let layout = TranscriberInlineTableLayout.layout(FolderBrowserLogic.listColumns, tableWidth: 1000,
-                                                    measuredWidths: measured)
-        #expect(layout.shows(.name) && layout.shows(.latest))
-        #expect((layout.width(.latest) ?? 0) > (layout.width(.name) ?? 0))
-        #expect((layout.width(.latest) ?? 0) >= 230)
-        #expect((layout.width(.name) ?? 0) >= 195)
-    }
-
-    @Test("A long-title meeting list keeps Name readable")
-    func longTitleMeetingListKeepsNameReadable() {
-        let measured: [FolderListColumn: CGFloat] = [
-            .name: 520, .latest: 200, .lastMeeting: 96, .meetings: 66, .recorded: 68, .people: 52,
-        ]
-        let layout = TranscriberInlineTableLayout.layout(FolderBrowserLogic.listColumns, tableWidth: 1000,
-                                                    measuredWidths: measured)
-        #expect(layout.columns.map(\.key) == FolderListColumn.allCases)
-        #expect((layout.width(.name) ?? 0) >= 400)
-        #expect((layout.width(.name) ?? 0) > (layout.width(.latest) ?? 0))
-        #expect((layout.width(.latest) ?? 0) == 200)
-    }
-
     @Test("Columns never exceed the table width at any width or zoom")
     func columnsNeverExceedTableWidth() {
         for width in [120.0, 300.0, 480.0, 680.0, 900.0, 1225.0] as [CGFloat] {
@@ -115,22 +89,6 @@ struct TranscriberInlineTableTests {
                 #expect(total + fixed <= width + 0.001, "width \(width) scale \(scale)")
             }
         }
-    }
-
-    @Test("Drop order holds at narrow widths and at two zoom factors")
-    func dropOrderHoldsAtTwoZoomFactors() {
-        let atNormal = TranscriberInlineTableLayout.layout(FolderBrowserLogic.listColumns, tableWidth: 560,
-                                                      measuredWidths: [.name: 400, .latest: 320, .lastMeeting: 120,
-                                                                        .meetings: 70, .recorded: 72, .people: 60])
-        let doubled: [FolderListColumn: CGFloat] = [.name: 800, .latest: 640, .lastMeeting: 240,
-                                                    .meetings: 140, .recorded: 144, .people: 120]
-        let atDouble = TranscriberInlineTableLayout.layout(FolderBrowserLogic.listColumns, tableWidth: 1120, scale: 2,
-                                                      measuredWidths: doubled)
-        #expect(atNormal.columns.map(\.key) == atDouble.columns.map(\.key))
-        #expect(!atNormal.shows(.recorded))
-        #expect(atNormal.shows(.name) && atNormal.shows(.latest))
-        let total = atNormal.columns.reduce(0) { $0 + (atNormal.width($1.key) ?? 0) }
-        #expect(total + TranscriberInlineTableLayout.fixedWidth(atNormal.columns, scale: 1) <= 560)
     }
 
     @Test("When the need exceeds the room the column most over its fair share gives way first")

@@ -169,12 +169,17 @@ struct TranscriberTableHeader<Key: Hashable>: View {
     let layout: TranscriberTableColumnLayout<Key>
     /// Room before the first column, such as for the check boxes of marked rows.
     var leadingInset: CGFloat = 0
+    /// The gap between two columns, for a table whose rows use a wider gap than the shared one.
+    var spacing: CGFloat = rem(TranscriberInlineTableMetrics.columnGap)
+    /// Room inside both ends of the hairline under the headings, for a table whose row lines
+    /// stop short of the edges.
+    var hairlineInset: CGFloat = 0
     let activeKey: Key?
     let ascending: Bool
     let onSort: (Key) -> Void
 
     var body: some View {
-        HStack(spacing: rem(TranscriberInlineTableMetrics.columnGap)) {
+        HStack(spacing: spacing) {
             if leadingInset > 0 {
                 Color.clear.frame(width: max(leadingInset - rem(TranscriberInlineTableMetrics.columnGap), 0), height: 1)
             }
@@ -188,7 +193,9 @@ struct TranscriberTableHeader<Key: Hashable>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(TranscriberTheme.backgroundBase)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).allowsHitTesting(false)
+            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1)
+                .padding(.horizontal, hairlineInset)
+                .allowsHitTesting(false)
         }
     }
 
@@ -205,8 +212,7 @@ struct TranscriberTableHeader<Key: Hashable>: View {
         }
         .font(TranscriberTheme.font(size: TranscriberInlineTableMetrics.headerLabelSize, weight: .medium))
         .foregroundStyle(isActive ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-        .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset))
-        .padding(.leading, rem(column.headerInset))
+        .padding(.horizontal, rem(TranscriberInlineTableMetrics.cellInset + column.headerInset))
         .frame(maxWidth: .infinity, minHeight: rem(TranscriberInlineTableMetrics.headerHeight), alignment: column.alignment)
         .contentShape(Rectangle())
 
@@ -287,17 +293,23 @@ private enum TranscriberTableMarkMetrics {
 struct TranscriberInlineMeter: View {
     /// From 0 to 1.
     let progress: Double
+    /// Nil draws the short meter of a threshold.
+    var width: CGFloat? = nil
+    var tint: Color = TranscriberTheme.textSecondary
+    /// False draws an empty track, for a value that is zero.
+    var minimumFill = true
 
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 Capsule().fill(TranscriberTheme.surfacePrimary)
                 Capsule()
-                    .fill(TranscriberTheme.textSecondary)
-                    .frame(width: max(proxy.size.width * min(max(progress, 0), 1), TranscriberTableMarkMetrics.meterMinimumFill))
+                    .fill(tint)
+                    .frame(width: max(proxy.size.width * min(max(progress, 0), 1),
+                                      minimumFill ? TranscriberTableMarkMetrics.meterMinimumFill : 0))
             }
         }
-        .frame(width: TranscriberTableMarkMetrics.meterWidth, height: TranscriberTableMarkMetrics.meterHeight)
+        .frame(width: width ?? TranscriberTableMarkMetrics.meterWidth, height: TranscriberTableMarkMetrics.meterHeight)
         .accessibilityHidden(true)
     }
 }
@@ -314,8 +326,51 @@ struct TranscriberTableGroupHeader: View {
     var note: String? = nil
     /// False for a group after the first, which takes room above it.
     var isFirst = true
+    var style: Style = .caps
 
+    /// `caps` is the small capital heading of a list section. `plain` is a heading in sentence case
+    /// over rows that carry their own hairlines, with no room above a later group.
+    enum Style: Equatable {
+        case caps, plain
+    }
+
+    @ViewBuilder
     var body: some View {
+        if style == .plain { plain } else { caps }
+    }
+
+    private var plain: some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            Text(title)
+                .font(TranscriberTheme.captionSemibold())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .lineLimit(1)
+            Text("\(count)")
+                .font(TranscriberTheme.caption())
+                .monospacedDigit()
+                .foregroundStyle(TranscriberTheme.textTertiary)
+            if let note {
+                Text(note)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .lineLimit(1)
+            }
+        }
+        .padding(.horizontal, rem(TranscriberInlineTableMetrics.horizontalInset))
+        .frame(height: rem(TranscriberRowHeight.menu.height))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) {
+            TranscriberDivider(tone: .list)
+                .padding(.horizontal, rem(TranscriberInlineTableMetrics.horizontalInset))
+                .allowsHitTesting(false)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(TranscriberTablePinnedGroup.title(title, count: count))
+        .accessibilityHint(note ?? "")
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var caps: some View {
         HStack(spacing: TranscriberTheme.spacing6) {
             if needsAction {
                 Circle().fill(TranscriberTheme.warningText)

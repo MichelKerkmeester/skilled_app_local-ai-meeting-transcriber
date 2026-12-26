@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/011-people-table-and-panel",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/011-people-table-and-panel",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "people table and panel",
+      "people contact bars",
+      "person card timeline voice",
+      "people table and panel plan",
+      "people table and panel tasks",
+      "people table and panel acceptance criteria",
+      "people table and panel goal",
+      "people table and panel implementation summary"
+    ],
+    "key_topics": [
+      "people",
+      "table",
+      "panel",
+      "contact",
+      "bars",
+      "person",
+      "card",
+      "timeline",
+      "voice",
+      "plan",
+      "tasks",
+      "acceptance"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/people-view.swift",
+      "app/native/sources/native-app/people-table.swift",
+      "app/native/sources/native-app/people-table-layout.swift",
+      "app/native/sources/native-app/people-view-model.swift",
+      "app/native/sources/native-app/person-card-view.swift",
+      "app/native/sources/transcriber-core/speaker-identity-store.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/feature-catalog/meetings-library/people-page.md",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
+      "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift",
+      "sk-code--skilled-transcriber/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "The People page is a table with fold-out meetings and no place that shows one person",
+    "created_at": "2026-12-26T06:52:00Z",
+    "last_save_at": "2026-12-26T16:35:31.243Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e8bfcc2ddc887102164b1449b1b106032e4763fa79ece0b9b148ecd6ca656156",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c91406cc6179582b3e69c3c7eb3dfc78990753613c05c8255a2549bb52286dc0",
+      "plan.md": "0fea433eeb274b3c08684ee6dc55644eaff008ae272859c041f5b73d5bc549c1",
+      "tasks.md": "10b6766dfb4eeb95f8ff52d6b2a98e9c69f84405e949e69ca71c3c580b811201",
+      "implementation-summary.md": "4186a22aee09d62a81e1b3afb0ea95e21ce673f6509aeb9124cd49bd6bc05f4a"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

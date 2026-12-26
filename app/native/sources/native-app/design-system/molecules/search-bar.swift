@@ -133,6 +133,12 @@ struct TranscriberSearchField: View {
     var size: TranscriberControlSize
     /// A short word before the clear button, such as "2 of 4" of a stepped search.
     var trailingText: String?
+    /// The leading symbol's size in unzoomed points, for a field whose glyphs sit a step
+    /// smaller than the list bar's. Nil keeps the field chrome's size for its chrome.
+    var leadingSymbolSize: CGFloat? = nil
+    /// True draws the clear button as a plain cross, for a floating panel. Every list
+    /// field keeps the circled cross by default.
+    var showsPlainClearButton = false
 
     /// A plain field whose keys stay in the editor, with optional submit, tab and empty-Escape
     /// callbacks. The picker callbacks belong to the `keys` initializer instead.
@@ -149,11 +155,15 @@ struct TranscriberSearchField: View {
         font: TranscriberTextFont = .body,
         size: TranscriberControlSize = .regular,
         trailingText: String? = nil,
-        shortPlaceholder: String? = nil
+        shortPlaceholder: String? = nil,
+        leadingSymbolSize: CGFloat? = nil,
+        showsPlainClearButton: Bool = false
     ) {
         self.placeholder = placeholder
         self.shortPlaceholder = shortPlaceholder ?? TranscriberSearchFieldLogic.shortPlaceholder(placeholder)
         self.trailingText = trailingText
+        self.leadingSymbolSize = leadingSymbolSize
+        self.showsPlainClearButton = showsPlainClearButton
         _text = text
         self.isFocused = isFocused
         self.accessibilityLabel = accessibilityLabel
@@ -180,10 +190,14 @@ struct TranscriberSearchField: View {
         chrome: TranscriberFieldStyle.Chrome = .bare,
         font: TranscriberTextFont = .body,
         size: TranscriberControlSize = .regular,
-        shortPlaceholder: String? = nil
+        shortPlaceholder: String? = nil,
+        leadingSymbolSize: CGFloat? = nil,
+        showsPlainClearButton: Bool = false
     ) {
         self.placeholder = placeholder
         self.shortPlaceholder = shortPlaceholder ?? TranscriberSearchFieldLogic.shortPlaceholder(placeholder)
+        self.leadingSymbolSize = leadingSymbolSize
+        self.showsPlainClearButton = showsPlainClearButton
         _text = text
         self.isFocused = isFocused
         self.accessibilityLabel = accessibilityLabel
@@ -210,6 +224,7 @@ struct TranscriberSearchField: View {
                     .transcriberPickerField(placeholder, value: text, isFocused: isFocused.wrappedValue,
                                        leadingSymbol: "magnifyingglass", font: font.font,
                                        accessibilityLabel: accessibilityLabel, chrome: chrome,
+                                       leadingSymbolSize: leadingSymbolSize,
                                        shortPlaceholder: shortPlaceholder, size: size)
                     .background(TranscriberCaretAtEndOnFocus(isFocused: isFocused.wrappedValue).accessibilityHidden(true))
                     .accessibilityIdentifier(accessibilityIdentifier ?? "")
@@ -222,6 +237,7 @@ struct TranscriberSearchField: View {
                     .transcriberField(placeholder, value: text, isFocused: isFocused.wrappedValue,
                                  leadingSymbol: "magnifyingglass", font: font.font,
                                  accessibilityLabel: accessibilityLabel, chrome: chrome,
+                                 leadingSymbolSize: leadingSymbolSize,
                                  shortPlaceholder: shortPlaceholder, size: size)
                     .background(TranscriberCaretAtEndOnFocus(isFocused: isFocused.wrappedValue).accessibilityHidden(true))
                     .onSubmit { onSubmit?() }
@@ -247,7 +263,7 @@ struct TranscriberSearchField: View {
                     .fixedSize()
             }
             if TranscriberSearchFieldLogic.showsClearButton(text: text) {
-                TranscriberSearchClearButton(action: clear)
+                TranscriberSearchClearButton(action: clear, showsPlain: showsPlainClearButton)
             }
         }
     }
@@ -372,14 +388,22 @@ final class TranscriberSearchFieldPickerCoordinator: NSObject, NSTextFieldDelega
 }
 
 /// The x at the trailing edge of a search field: a gray circled cross that brightens under the
-/// pointer. It never takes the keyboard, so Tab and the caret stay in the field.
+/// pointer, or a plain cross on a floating panel that asks for it. It never takes the keyboard,
+/// so Tab and the caret stay in the field.
 private struct TranscriberSearchClearButton: View {
     let action: () -> Void
+    var showsPlain = false
     @State private var isHovering = false
 
     var body: some View {
         Button(action: action) {
-            TranscriberIcon(.xCircle, size: TranscriberTheme.glyphMedium, weight: .state)
+            Group {
+                if showsPlain {
+                    TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
+                } else {
+                    TranscriberIcon(.xCircle, size: TranscriberTheme.glyphMedium, weight: .state)
+                }
+            }
                 .foregroundStyle(isHovering ? TranscriberTheme.textSecondary : TranscriberTheme.listAsh)
                 .frame(width: TranscriberTheme.glyphLarge, height: TranscriberTheme.glyphLarge)
                 .contentShape(Rectangle())
@@ -445,8 +469,18 @@ struct TranscriberSearchBar<Accessory: View>: View {
     var accessibilityLabel: String?
     var accessibilityIdentifier: String?
     var dragsWindow: Bool
+    /// The line's height in unzoomed points, for a floating panel whose search line is taller.
+    var height: CGFloat
+    /// The field's leading symbol size in unzoomed points, passed to the field.
+    var leadingSymbolSize: CGFloat?
+    /// True draws the field's clear button as a plain cross, passed to the field.
+    var showsPlainClearButton = false
     var onSubmit: (() -> Void)?
     var onTab: (() -> Void)?
+    /// The chrome of the field. A list bar is bare and the bar's hairline is its boundary;
+    /// a page whose field stands in the page, as the Dictations feed draws it, takes the
+    /// shared search form with its well and resting edge.
+    var chrome: TranscriberFieldStyle.Chrome
     let accessory: Accessory
 
     init(
@@ -457,10 +491,17 @@ struct TranscriberSearchBar<Accessory: View>: View {
         accessibilityLabel: String? = nil,
         accessibilityIdentifier: String? = nil,
         dragsWindow: Bool = true,
+        height: CGFloat = TranscriberListComponentsMetrics.searchBarHeight,
         onSubmit: (() -> Void)? = nil,
         onTab: (() -> Void)? = nil,
+        chrome: TranscriberFieldStyle.Chrome = .bare,
+        leadingSymbolSize: CGFloat? = nil,
+        showsPlainClearButton: Bool = false,
         @ViewBuilder accessory: () -> Accessory
     ) {
+        self.height = height
+        self.leadingSymbolSize = leadingSymbolSize
+        self.showsPlainClearButton = showsPlainClearButton
         self.placeholder = placeholder
         _text = text
         self.isFocused = isFocused
@@ -470,6 +511,7 @@ struct TranscriberSearchBar<Accessory: View>: View {
         self.dragsWindow = dragsWindow
         self.onSubmit = onSubmit
         self.onTab = onTab
+        self.chrome = chrome
         self.accessory = accessory()
     }
 
@@ -477,7 +519,9 @@ struct TranscriberSearchBar<Accessory: View>: View {
         HStack(spacing: TranscriberTheme.spacing10) {
             TranscriberSearchField(placeholder, text: $text, isFocused: isFocused,
                               accessibilityLabel: accessibilityLabel,
-                              accessibilityIdentifier: accessibilityIdentifier, onSubmit: onSubmit, onTab: onTab)
+                              accessibilityIdentifier: accessibilityIdentifier, onSubmit: onSubmit, onTab: onTab,
+                              chrome: chrome, leadingSymbolSize: leadingSymbolSize,
+                              showsPlainClearButton: showsPlainClearButton)
             if let count {
                 Text(count)
                     .font(TranscriberTheme.caption())
@@ -488,7 +532,7 @@ struct TranscriberSearchBar<Accessory: View>: View {
             }
             accessory
         }
-        .transcriberListSearchBar(dragsWindow: dragsWindow)
+        .transcriberListSearchBar(dragsWindow: dragsWindow, height: height)
     }
 }
 
@@ -501,10 +545,11 @@ extension TranscriberSearchBar where Accessory == EmptyView {
         accessibilityLabel: String? = nil,
         accessibilityIdentifier: String? = nil,
         dragsWindow: Bool = true,
-        onSubmit: (() -> Void)? = nil
+        onSubmit: (() -> Void)? = nil,
+        chrome: TranscriberFieldStyle.Chrome = .bare
     ) {
         self.init(placeholder, text: text, isFocused: isFocused, count: count,
                   accessibilityLabel: accessibilityLabel, accessibilityIdentifier: accessibilityIdentifier,
-                  dragsWindow: dragsWindow, onSubmit: onSubmit) { EmptyView() }
+                  dragsWindow: dragsWindow, onSubmit: onSubmit, chrome: chrome) { EmptyView() }
     }
 }

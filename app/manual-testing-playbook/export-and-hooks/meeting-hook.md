@@ -33,7 +33,7 @@ Preconditions:
 
 1. Open TextEdit, type `hook test` and press Command-C so the clipboard holds that text.
 2. Open Skilled Transcriber and click **Settings** in the sidebar.
-3. Choose **Meetings** at the top of Settings and scroll to **Advanced**.
+3. Choose **Meetings** at the top of Settings and scroll to **After a meeting**.
 4. Turn on **Enable post-meeting hook**.
 5. Click the folder button whose help text reads **Choose hook script**.
 6. In the panel titled **Choose a hook script**, press Shift-Command-G, type `/usr/bin/pbcopy`, press Return and click **Choose Script**.

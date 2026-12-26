@@ -72,6 +72,13 @@ struct ChatPopoverMetrics: Equatable {
 
     // Messages
     var messageSpacing: CGFloat { rem(28) }
+    /// The gap between the parts of one exchange on the Chat page: divider, question and
+    /// answer stand one ladder step of 12 points apart, so a whole exchange fits the window
+    /// height beside the composer. The window and the panel keep the wider shared spacing.
+    var pageMessageSpacing: CGFloat { rem(12) }
+    /// The room above the page composer inside its column: with the thread's foot padding
+    /// the card stands 12 points under the last message.
+    var pageComposerTopPadding: CGFloat { rem(4) }
     var messageColumnMaximumWidth: CGFloat { rem(752) }
     var messagePadding: CGFloat { rem(24) }
     var userPillHorizontalPadding: CGFloat { rem(12) }
@@ -497,6 +504,56 @@ struct ChatQuestionGridLayout: Layout {
     }
 }
 
+/// Two columns exactly, or one where two do not fit: the new chat's suggestions and
+/// scope cards. Each cell takes the column width the bounds leave, so the pair always ends
+/// on the right edge its column started from. Widths are drawn points.
+struct ChatTwoColumnLayout: Layout {
+    let spacing: CGFloat
+    /// The least column that still reads as a column, in drawn points.
+    let minimumColumnWidth: CGFloat
+
+    init(spacing: CGFloat = TranscriberTheme.spacing12, minimumColumnWidth: CGFloat = rem(200)) {
+        self.spacing = spacing
+        self.minimumColumnWidth = minimumColumnWidth
+    }
+
+    /// Two columns where two least columns with their gap fit the width, else one.
+    static func columns(width: CGFloat, spacing: CGFloat, minimumColumnWidth: CGFloat) -> Int {
+        width >= 2 * minimumColumnWidth + spacing ? 2 : 1
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard !subviews.isEmpty else { return .zero }
+        let width = proposal.width ?? (2 * minimumColumnWidth + spacing)
+        let columns = Self.columns(width: width, spacing: spacing, minimumColumnWidth: minimumColumnWidth)
+        let cellWidth = (width - CGFloat(columns - 1) * spacing) / CGFloat(columns)
+        let heights = subviews.map { $0.sizeThatFits(ProposedViewSize(width: cellWidth, height: nil)).height }
+        var total: CGFloat = 0
+        for start in stride(from: 0, to: heights.count, by: columns) {
+            if total > 0 { total += spacing }
+            total += heights[start..<min(start + columns, heights.count)].max() ?? 0
+        }
+        return CGSize(width: width, height: total)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        let columns = Self.columns(width: bounds.width, spacing: spacing, minimumColumnWidth: minimumColumnWidth)
+        let cellWidth = (bounds.width - CGFloat(columns - 1) * spacing) / CGFloat(columns)
+        var y = bounds.minY
+        for start in stride(from: 0, to: subviews.count, by: columns) {
+            let end = min(start + columns, subviews.count)
+            let rowHeight = (start..<end).map { subviews[$0].sizeThatFits(ProposedViewSize(width: cellWidth, height: nil)).height }.max() ?? 0
+            for index in start..<end {
+                subviews[index].place(at: CGPoint(x: bounds.minX + CGFloat(index - start) * (cellWidth + spacing), y: y),
+                                      anchor: .topLeading,
+                                      proposal: ProposedViewSize(width: cellWidth, height: rowHeight))
+            }
+            y += rowHeight + spacing
+        }
+    }
+}
+
 // MARK: - 7. CHAT POPOVER FIND
 /// Find in chat searches the open conversation's turns, questions and answers alike, keeps a turn
 /// only when it holds every word of the query, and names the turn a hit scrolls to.
@@ -549,5 +606,37 @@ extension EnvironmentValues {
     var chatRenderComposerDraft: String? {
         get { self[ChatRenderComposerDraftKey.self] }
         set { self[ChatRenderComposerDraftKey.self] = newValue }
+    }
+}
+
+// MARK: - 8b. CHAT PAGE PREVIEW
+/// Whether the screenshot reference draws the Chat page with invented turns, steps and meeting
+/// choices instead of the coordinator's own. The app never sets these.
+private struct ChatPagePreviewTurnsKey: EnvironmentKey {
+    static let defaultValue: [MeetingChatTurn]? = nil
+}
+
+private struct ChatPagePreviewActivitiesKey: EnvironmentKey {
+    static let defaultValue: [MeetingChatActivity]? = nil
+}
+
+private struct ChatPagePreviewChoicesKey: EnvironmentKey {
+    static let defaultValue: [MeetingChatSourceChoice]? = nil
+}
+
+extension EnvironmentValues {
+    var chatPagePreviewTurns: [MeetingChatTurn]? {
+        get { self[ChatPagePreviewTurnsKey.self] }
+        set { self[ChatPagePreviewTurnsKey.self] = newValue }
+    }
+
+    var chatPagePreviewActivities: [MeetingChatActivity]? {
+        get { self[ChatPagePreviewActivitiesKey.self] }
+        set { self[ChatPagePreviewActivitiesKey.self] = newValue }
+    }
+
+    var chatPagePreviewChoices: [MeetingChatSourceChoice]? {
+        get { self[ChatPagePreviewChoicesKey.self] }
+        set { self[ChatPagePreviewChoicesKey.self] = newValue }
     }
 }

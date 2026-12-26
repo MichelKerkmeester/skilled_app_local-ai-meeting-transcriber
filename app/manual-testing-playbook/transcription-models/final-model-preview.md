@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Press Command-comma, choose **Meetings** and read the rows under **Transcription**.
+1. Press Command-comma, choose **Meetings** and read **Live transcript model** under **During a meeting** and **Final transcript** under **After a meeting**.
 2. Open the **Live transcript model** menu and read its choices.
 3. Choose **Preview of the final model** and read the line under the **Live transcript model** row.
 4. Open the **Final transcript** menu, choose **Phonon-2.5** and read the **Live transcript model** row again.

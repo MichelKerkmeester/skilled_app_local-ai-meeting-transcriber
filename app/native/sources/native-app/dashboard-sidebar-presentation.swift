@@ -291,10 +291,27 @@ enum DashboardSidebarCommand {
         }
     }
 
-    /// The untitled last section of a dashboard page's Command-K panel, holding the sidebar row.
-    /// Empty when the sidebar cannot be toggled, so a page never shows a row that does nothing.
-    static func panelSections(_ presentation: DashboardSidebarPresentation?) -> [TranscriberActionSection] {
-        guard let action = panelAction(presentation) else { return [] }
-        return [TranscriberActionSection(id: panelSectionID, actions: [action])]
+    /// The last sections of a dashboard page's Command-K panel: the sidebar row, and the
+    /// setup row when the page hands over what runs it. A row whose command cannot run is
+    /// left out, so a page never shows a row that does nothing.
+    static func panelSections(
+        _ presentation: DashboardSidebarPresentation?,
+        setUpAgain: (() -> Void)? = nil
+    ) -> [TranscriberActionSection] {
+        var sections: [TranscriberActionSection] = []
+        if let action = panelAction(presentation) {
+            sections.append(TranscriberActionSection(id: panelSectionID, actions: [action]))
+        }
+        if let setUpAgain {
+            sections.append(TranscriberActionSection(id: "setup", actions: [
+                TranscriberAction(
+                    id: "setup-again",
+                    title: SetupChecklistLogic.reopenActionTitle,
+                    symbol: "checklist",
+                    perform: setUpAgain
+                ),
+            ]))
+        }
+        return sections
     }
 }

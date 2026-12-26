@@ -24,7 +24,7 @@ Preconditions:
 - Skilled Transcriber was set up so that dictation goes to the frontmost app and not to a voice note.
 - The fixture script from the root playbook is at hand to read aloud.
 - The **Nemotron 3.5 Multilingual** model is downloaded from **Models**.
-- In **Dictations**, **Provider** is **Local** and **Dictation model** is **Nemotron 3.5 Multilingual**.
+- In **Settings**, **Dictation**, **Speech recognition**, **Provider** is **Local** and **Dictation model** is **Nemotron 3.5 Multilingual**.
 - Microphone, Accessibility and Input Monitoring are granted to Skilled Transcriber.
 - The switch in the **Dictation** section of **Shortcuts** is on, the **Hands-free mode** switch under **Options** is on and the shortcut badge shows `Right ⌥`.
 
@@ -35,7 +35,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings** in the sidebar and choose **Dictations**.
+1. Open **Settings** in the sidebar and choose **Dictation**.
 2. In the **Speech recognition** section, read the **Provider** row and the **Dictation model** row.
 3. Open TextEdit, make a new document and click in it.
 4. Tap the right Option key twice in quick succession and let go after each tap.

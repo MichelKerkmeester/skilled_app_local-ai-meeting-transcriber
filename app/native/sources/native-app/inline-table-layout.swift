@@ -58,8 +58,10 @@ struct TranscriberTableColumn<Key: Hashable>: Identifiable, Equatable {
     /// True for a count column, whose values and header label right-align so digits of the same
     /// place share one x down the column.
     var alignsTrailing = false
-    /// Extra room before the header name, in points at 100 percent zoom, for a column whose
-    /// values start after a disclosure arrow, so the name stands over the values.
+    /// Extra room around the header name, in points at 100 percent zoom, for a column whose
+    /// values start after a disclosure arrow, so the name stands over the values. A negative
+    /// inset stands the name flush with the column edge, as a trailing heading flush with the
+    /// values it heads needs.
     var headerInset: CGFloat = 0
     /// For a column whose value is useless when cut, such as an address, and that has a
     /// `dropOrder`: it shows only with room for its widest value or for this width, whichever

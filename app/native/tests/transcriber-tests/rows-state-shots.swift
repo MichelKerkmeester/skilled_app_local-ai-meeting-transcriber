@@ -45,17 +45,14 @@ enum RowsStateShots {
                                      isChecked: .constant(true), checkLabel: "In menu, Daily recap", checkboxTrails: true)
                 TranscriberTableGroupHeader(title: "Needs a name", count: 2, needsAction: true)
                 TranscriberTableGroupHeader(title: "Voices", count: 6, isFirst: false)
+                TranscriberTableGroupHeader(title: "People", count: 6, style: .plain)
             }
         }
     }
 
     private static var facesAndChips: Shot {
-        shot("faces-and-task-chips", "Voice sample bars at rest and playing, and task chips with every value, a long time and no value, in one column each") {
+        shot("faces-and-task-chips", "Task chips with every value, a long time and no value, in one column each") {
             VStack(alignment: .leading, spacing: rem(12)) {
-                HStack(spacing: rem(16)) {
-                    PeopleSampleBars().frame(width: rem(32), height: rem(12))
-                    PeopleSampleBars(isPlaying: true).frame(width: rem(32), height: rem(12))
-                }
                 TranscriberTaskChips(owner: "Avery Quinn", due: "Today", timestamp: "08:41",
                                 onOwner: {}, onDue: {}, onTimestamp: {})
                 TranscriberTaskChips(owner: "Jordan Vale", due: "Fri 10 Oct", timestamp: "1:02:03",

@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/016-templates-resizable-panels",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/016-templates-resizable-panels",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "templates resizable panels",
+      "phase 16 templates resizable panels",
+      "template panel widths",
+      "templates resizable panels plan",
+      "templates resizable panels tasks",
+      "templates resizable panels acceptance criteria",
+      "templates resizable panels goal",
+      "templates resizable panels implementation summary"
+    ],
+    "key_topics": [
+      "templates",
+      "resizable",
+      "panels",
+      "phase",
+      "template",
+      "panel",
+      "widths",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/tests/transcriber-tests/templates-state-shots.swift",
+      "app/design-system/README.md",
+      "app/feature-catalog/summaries-and-templates/meeting-templates.md",
+      "app/manual-testing-playbook/summaries-and-templates/meeting-templates.md",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
+      "specs/system/010-app-fork-improvements/146-layout-upgrades/016-templates-resizable-panels/spec.md",
+      "sk-code--skilled-transcriber/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "The panels of the Templates page have fixed or computed widths",
+    "created_at": "2026-12-26T06:52:04Z",
+    "last_save_at": "2026-12-26T08:18:37.932Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:01572f25060df1efcd796a7183151a9ebfbcc293184e1f046ee73ec50f5d594f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9ef884ce783ba328d60597c23e29fbdd15828a675ee563f67b680d9c17395028",
+      "plan.md": "6d09ffef928a1ac55de0c743b923ea4809366679c7b8e63fd92574b91f95e8b1",
+      "tasks.md": "389a2a8cb5638a9dd4c7bd0ee9bac2d73dbb09512afe0e88d2fe3f4cec81cfc0",
+      "implementation-summary.md": "c0411210f06151ebf76978313b236ac7bf04f826e7b92e0297f6ae92a69113f9"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

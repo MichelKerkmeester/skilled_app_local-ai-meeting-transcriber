@@ -19,7 +19,7 @@ enum ModelsStateShots {
     private static let wide = NSSize(width: 1920, height: 1000)
     private static let small = NSSize(width: 520, height: 600)
 
-    static func screens() -> [Shot] { shortcuts + models + hostedModels + about }
+    static func screens() -> [Shot] { shortcuts + models + hostedModels + about + jobs }
 
     static func components() -> [Shot] {
         [
@@ -53,16 +53,16 @@ enum ModelsStateShots {
             window("22-shortcuts-wide", "Shortcuts in a wide window: the table stops growing and stands in the middle", size: wide) {
                 $0.show(.shortcuts)
             },
-            window("22-shortcuts-small", "Shortcuts in the narrowest window: the scope under the action, the keys in one column and the switches at the right", size: small) {
+            window("22-shortcuts-small", "Shortcuts in the narrowest window: the keys and buttons under the text of each row", size: small) {
                 $0.show(.shortcuts)
             },
             window("22e-shortcuts-conflicts", "Shortcuts with a menu key selected with Replace shortcut, Spotlight's key and another global key, each with its whole sentence under the row", prepare: conflicts),
             window("22e-shortcuts-conflicts-small", "The three clashes in the narrowest window, every sentence whole", size: small, prepare: conflicts),
-            window("22f-shortcuts-recording-none", "The dictation key recording with nothing held: Press keys beside the coral dot") {
+            window("22f-shortcuts-recording-none", "The dictation key recording with nothing held: the caret before Press new keys in its row") {
                 $0.shortcutsPreview = ShortcutsRenderPreview(selection: "global-dictation", recording: .dictation)
                 $0.show(.shortcuts)
             },
-            window("22g-shortcuts-recording-five", "The dictation key recording with five modifiers held, in one cap that leaves the Scope column free") {
+            window("22g-shortcuts-recording-five", "The dictation key recording with five modifiers held, in one cap inside the field") {
                 $0.shortcutsPreview = ShortcutsRenderPreview(selection: "global-dictation", recording: .dictation,
                                                              held: [.function, .control, .option, .shift, .command])
                 $0.show(.shortcuts)
@@ -71,14 +71,14 @@ enum ModelsStateShots {
                 $0.shortcutsPreview = ShortcutsRenderPreview(selection: "global-dictation", saving: .dictation)
                 $0.show(.shortcuts)
             },
-            blocked("22i-shortcuts-blocked", "Shortcuts with microphone access missing, all keys on: each reason whole with Review access and its switch",
+            blocked("22i-shortcuts-blocked", "Shortcuts with microphone access missing, all keys on: the blocked word in the line of help with Review access",
                     missing: .microphone),
-            blocked("22i-shortcuts-blocked-100", "The blocked keys with Accessibility access missing, where the reason takes a line of its own when it does not fit",
+            blocked("22i-shortcuts-blocked-100", "The blocked keys with Accessibility access missing, where the whole reason stands under the row",
                     missing: .accessibility),
             blocked("22i-shortcuts-blocked-low", "The blocked keys with Input Monitoring access missing in a low window", size: low,
                     missing: .inputMonitoring),
             blocked("22i-shortcuts-blocked-small", "The blocked keys without any access in the narrowest window", size: small, missing: .all),
-            window("22j-shortcuts-no-match", "Shortcuts with a search that finds nothing: one block with Clear search and no column headings") {
+            window("22j-shortcuts-no-match", "Shortcuts with a search that finds nothing: one block with Clear search") {
                 $0.shortcutsPreview = ShortcutsRenderPreview(query: "zzqx")
                 $0.show(.shortcuts)
             },
@@ -209,6 +209,148 @@ enum ModelsStateShots {
         }
     }
 
+    // MARK: - 3B. MODEL JOBS
+
+    /// Invented runs for the drawn scores. An extra model's runs set the fastest
+    /// speed on this Mac, so each drawn bar stands as drawn.
+    private static var drawnSpeedRuns: [String: [ModelSpeedRun]] {
+        func runs(ratio: Double) -> [ModelSpeedRun] {
+            (0..<5).map { _ in ModelSpeedRun(audioSeconds: 30, processingSeconds: 30 / ratio) }
+        }
+        return [
+            BackendOption.appleSpeechAnalyzer.model: runs(ratio: 9),
+            BackendOption.parakeetUnified.model: runs(ratio: 9.5),
+            BackendOption.whisperSmall.model: runs(ratio: 6.2),
+            MistralTranscription.fileModel: runs(ratio: 8.4),
+            BackendOption.bodhanFlexInt8.model: runs(ratio: 10),
+        ]
+    }
+
+    /// Invented published figures for the drawn bars, each with its fixture source.
+    private static var drawnAccuracyRecords: [ModelAccuracyRecord] {
+        func record(_ modelID: String, _ wordErrorRate: Double) -> ModelAccuracyRecord {
+            ModelAccuracyRecord(modelID: modelID, variant: modelID, wordErrorRate: wordErrorRate,
+                                measures: "Word error rate", testSet: "LibriSpeech test-clean",
+                                language: "en", sourceName: "Fixture model card",
+                                sourceAddress: "https://example.test/model-card", dateRead: "2026-01-01")
+        }
+        return [
+            record(BackendOption.appleSpeechAnalyzer.model, 30),
+            record(BackendOption.parakeetUnified.model, 18),
+            record(BackendOption.whisperSmall.model, 14),
+            record(MistralTranscription.fileModel, 12),
+        ]
+    }
+
+    /// The drawn library and choices: Apple Speech for meetings, Parakeet for dictation,
+    /// Parakeet Live for live captions and Whisper still to download.
+    private static func drawnJobs(_ fixture: Fixture) {
+        fixture.seedModelLibrary()
+        let seeded = fixture.controller.settingsAvailabilityScan
+        fixture.controller.settingsAvailabilityScan = { path in
+            var snapshot = seeded(path)
+            snapshot.backendIDs.remove(BackendOption.whisperSmall.backend + ":" + BackendOption.whisperSmall.model)
+            return snapshot
+        }
+        fixture.appState.modelLibrary.downloadedModels.remove(BackendOption.whisperSmall.model)
+        fixture.controller.updateConfig {
+            $0.meetingTranscriptionBackend = BackendOption.appleSpeechAnalyzer.backend
+            $0.meetingTranscriptionModel = BackendOption.appleSpeechAnalyzer.model
+            $0.meetingFinalHostedModel = ""
+            $0.meetingLiveCaptionBackend = MeetingLiveCaptionBackend.parakeetRealtimeEOU.rawValue
+            $0.enableLiveStreamingPartials = true
+        }
+    }
+
+    private static func jobsShot(_ name: String, _ state: String, size: NSSize = usual,
+                                 preview: ModelsRenderPreview,
+                                 prepare: @escaping (Fixture) -> Void = { _ in }) -> Shot {
+        window(name, state, size: size, preview: preview) { fixture in
+            drawnJobs(fixture)
+            prepare(fixture)
+            fixture.show(.models)
+        }
+    }
+
+    private static var jobs: [Shot] {
+        func preview(_ mutate: (inout ModelsRenderPreview) -> Void) -> ModelsRenderPreview {
+            var value = ModelsRenderPreview(showsAllModels: false, openJob: .meetings,
+                                            jobSelectionKind: .family(.parakeet),
+                                            speedRuns: drawnSpeedRuns, accuracyRecords: drawnAccuracyRecords)
+            mutate(&value)
+            return value
+        }
+        return [
+            jobsShot("models-1", "The Meetings card open with Parakeet chosen, its scores, the effect line and the way to every model", preview: preview { _ in }),
+            jobsShot("24-models-dictation", "The Dictation card open with Parakeet in use", preview: preview {
+                $0.openJob = .dictation
+                $0.jobSelectionKind = nil
+            }),
+            jobsShot("24-models-summaries", "The Summaries card open with its services", preview: preview {
+                $0.openJob = .summaries
+                $0.jobSelectionKind = nil
+            }),
+            jobsShot("24-models-live", "The Live captions card open with Parakeet Live in use and Off below its in use row", preview: preview {
+                $0.openJob = .liveCaptions
+                $0.jobSelectionKind = nil
+            }),
+            jobsShot("24-models-unified", "Apple Speech live captions write the final transcript, so Meetings follows them and its Use buttons stand disabled", preview: preview { _ in }) { fixture in
+                fixture.controller.updateConfig {
+                    $0.meetingLiveCaptionBackend = MeetingLiveCaptionBackend.appleSpeech.rawValue
+                    $0.enableLiveStreamingPartials = true
+                }
+            },
+            jobsShot("24-models-privacy", "Privacy mode with a Mistral key present and Voxtral chosen, so its Use button stands disabled and its status says why", preview: preview {
+                $0.jobSelectionKind = .hosted(.file)
+            }) { fixture in
+                fixture.controller.updateConfig {
+                    $0.mistralAPIKey = "synthetic-key-for-pictures"
+                    $0.mistralAudioConsent = true
+                }
+                fixture.appState.privateMode = true
+            },
+            jobsShot("24-models-downloading", "Parakeet downloading at forty two percent in the Meetings table and its pane", preview: preview { _ in }) { fixture in
+                let library = fixture.appState.modelLibrary
+                let id = BackendOption.parakeetUnified.model
+                library.downloadingModels.insert(id)
+                library.downloadProgress[id] = 0.42
+                library.downloadSnapshots[id] = ModelDownloadProgress(
+                    modelID: id, phase: .downloading, currentFile: "encoder/weights.bin",
+                    completedBytes: 180_600_000, totalBytes: 430_000_000,
+                    currentFileCompletedBytes: 100_000_000, currentFileTotalBytes: 300_000_000,
+                    bytesPerSecond: 12_400_000, estimatedSecondsRemaining: 20, retryCount: 0,
+                    completedFileCount: 2, totalFileCount: 5, message: nil)
+            },
+            jobsShot("24-models-failed", "Whisper with a download that stopped for lack of space, Failed on its row and the cause in its pane", preview: preview {
+                $0.jobSelectionKind = .family(.whisper)
+            }) { fixture in
+                let library = fixture.appState.modelLibrary
+                let id = BackendOption.whisperSmall.model
+                let message = "Not enough disk space (need 3400000000 bytes, have 1200000000)"
+                library.downloadMessages[id] = message
+                library.downloadSnapshots[id] = ModelDownloadProgress(
+                    modelID: id, phase: .failed, currentFile: "encoder/weights.bin",
+                    completedBytes: 42_000_000, totalBytes: 250_000_000,
+                    currentFileCompletedBytes: 42_000_000, currentFileTotalBytes: 250_000_000,
+                    bytesPerSecond: 0, estimatedSecondsRemaining: nil, retryCount: 1,
+                    completedFileCount: 1, totalFileCount: 4, message: message)
+            },
+            jobsShot("24-models-no-scores", "Parakeet chosen with no measured runs and no published figure, so both scores say so in place of a bar", preview: preview {
+                $0.speedRuns = [:]
+                $0.accuracyRecords = []
+            }),
+            jobsShot("24-models-no-accuracy", "Parakeet chosen with measured speeds and no published figure, so the Accuracy column leaves the table and the pane says why", preview: preview {
+                $0.accuracyRecords = []
+            }),
+            jobsShot("24-models-expanded", "The Meetings card with every row shown past the first four", preview: preview {
+                $0.showsAllJobRows = true
+            }),
+            jobsShot("24-models-narrow-details", "The details of Parakeet as their own view in the narrowest window, with Jobs above them", size: small, preview: preview {
+                $0.jobDetails = true
+            }),
+        ]
+    }
+
     // MARK: - 3A. HOSTED MODELS
 
     /// The search keeps both Mistral rows on screen, beside the details of the file model.
@@ -302,17 +444,18 @@ enum ModelsStateShots {
             // Delete while it listens turns a global key off and keeps its keys.
             row("Cleared", isOn: false)
             row("Keyboard ring").environment(\.transcriberForcedInteractionState, .focused)
-            row("Clash", note: "Conflicts with Hold to dictate", detail: ShortcutsRowDetail(
+            row("Clash", detail: ShortcutsRowDetail(
                 text: "⌃⌥R clashes with the keys of “Hold to dictate”. Record other keys for one of them.", isWarning: true))
         }
     }
 
     private static func row(_ title: String, _ state: ShortcutRecorderCell.CellState = .idle, isOn: Bool = true,
-                            note: String? = nil, detail: ShortcutsRowDetail? = nil) -> some View {
-        ShortcutsTableRow(title: title, scope: ShortcutsScope.global, availability: isOn ? "On" : "Off",
-                          availabilityKind: isOn ? .on : .off, isSelected: false, note: note, detail: detail,
+                            detail: ShortcutsRowDetail? = nil) -> some View {
+        ShortcutsTableRow(title: title, help: "A global shortcut in the recorder gallery.",
+                          isSelected: false, detail: detail,
                           onSelect: {}, onActivate: {}) {
-            ShortcutRecorderCell(capText: "⌃⌥R", state: state, isEnabled: isOn, accessibilityName: title, onPress: {})
+            ShortcutRecorderCell(parts: ["⌃", "⌥", "R"], state: state, isEnabled: isOn,
+                                 accessibilityName: title, onPress: {})
         }
     }
 }

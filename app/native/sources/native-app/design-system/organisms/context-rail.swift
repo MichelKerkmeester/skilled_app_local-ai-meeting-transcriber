@@ -27,6 +27,11 @@ struct ContextRailModel: Equatable {
         var timeLabel: String {
             ContextRailModel.clockLabel(seconds: seconds, padMinutes: true)
         }
+
+        /// The talk time as the details pane reads it, without a padded minute, such as `8:05`.
+        var talkLabel: String {
+            ContextRailModel.clockLabel(seconds: seconds, padMinutes: false)
+        }
     }
 
     struct Chapter: Identifiable, Equatable {
@@ -90,6 +95,17 @@ struct ContextRailModel: Equatable {
         guard longestTalkSeconds > 0 else { return nil }
         let fraction = person.seconds / longestTalkSeconds
         return CGFloat(min(max(fraction, 0), 1))
+    }
+
+    /// The share of the whole meeting a person talked, for the bar of the details pane. The bar
+    /// stands for its part of the recording, so the longest talker fills only that part. Without a
+    /// meeting length the longest share stands in, so a bar never reads as silence.
+    func talkShare(for person: Person, totalSeconds: TimeInterval) -> CGFloat? {
+        guard person.seconds > 0 else { return nil }
+        if totalSeconds > 0 {
+            return CGFloat(min(max(person.seconds / totalSeconds, 0), 1))
+        }
+        return talkFraction(for: person)
     }
 
     var peopleSortedByTalkTime: [Person] {
@@ -521,5 +537,189 @@ struct TranscriberContextRail: View {
                 .modifier(SidebarWholeRow())
             }
         }
+    }
+}
+
+// MARK: - 4. DETAILS PANE ROWS
+
+/// The people rows of the details pane of a finished meeting: a face, the name with its talk
+/// time at the end, and the talk bar under both. A person without measured speech shows the
+/// name only. Naming a speaker and the person card work as in the rail.
+struct TranscriberDetailsPeopleRows: View {
+    let model: ContextRailModel
+    /// The length of the whole meeting, so each bar stands for a share of it.
+    var totalSeconds: TimeInterval = 0
+    var personLink: (ContextRailModel.Person) -> TranscriberPersonLink? = { _ in nil }
+    var speakerSections: (ContextRailModel.Person) -> [TranscriberActionSection] = { _ in [] }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(model.peopleSortedByTalkTime) { person in
+                personRow(person)
+                    .padding(.horizontal, -rem(MeetingPageMetrics.railPlateOutset))
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    /// A named person opens the person card and an unnamed speaker opens the speaker picker. A row
+    /// with neither stays plain text.
+    @ViewBuilder
+    private func personRow(_ person: ContextRailModel.Person) -> some View {
+        if person.isNamed, let link = personLink(person) {
+            TranscriberMenuTrigger(itemID: "details.person.\(person.id)", title: person.name, sections: link.actions,
+                                   width: MeetingPageMetrics.personCardWidth, header: AnyView(link.card()),
+                                   help: "Show \(person.name)", variant: .list, kind: .quiet) {
+                personLabel(person)
+            }
+            .accessibilityValue(person.seconds > 0 ? person.talkLabel : "")
+        } else if !person.isNamed, !speakerSections(person).isEmpty {
+            TranscriberMenuTrigger(itemID: "details.speaker.\(person.id)", title: "Who is \(person.name)?",
+                                   sections: speakerSections(person), keepsSectionTitles: true,
+                                   placeholder: "Search people…", queryLabel: "Search people",
+                                   emptyMessage: "No matching people",
+                                   help: "Choose who \(person.name) is", kind: .quiet) {
+                personLabel(person)
+            }
+            .accessibilityValue(person.seconds > 0 ? person.talkLabel : "")
+        } else {
+            personLabel(person)
+                .accessibilityElement(children: .combine)
+                .accessibilityValue(person.seconds > 0 ? person.talkLabel : "")
+        }
+    }
+
+    private func personLabel(_ person: ContextRailModel.Person) -> some View {
+        let measured = person.seconds > 0
+        return HStack(spacing: TranscriberTheme.spacing8) {
+            TranscriberAvatar(name: person.name, size: TranscriberAvatarSize.face.side,
+                              fontSize: TranscriberAvatarSize.face.initialsSize)
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    Text(person.name)
+                        .font(TranscriberTheme.font(size: MeetingPageMetrics.railPersonNameSize))
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .help(person.name)
+                    Spacer(minLength: TranscriberTheme.spacing8)
+                    if measured {
+                        Text(person.talkLabel)
+                            .font(TranscriberTheme.font(size: MeetingPageMetrics.railLabelSize, weight: .medium))
+                            .monospacedDigit()
+                            .foregroundStyle(TranscriberTheme.textSecondary)
+                            .lineLimit(1)
+                    }
+                }
+                if measured, let fraction = model.talkShare(for: person, totalSeconds: totalSeconds) {
+                    talkBar(fraction)
+                }
+            }
+        }
+        .padding(.horizontal, TranscriberTheme.spacing8)
+        .frame(minHeight: rem(MeetingPageMetrics.detailsPersonRowHeight))
+        .contentShape(Rectangle())
+    }
+
+    private func talkBar(_ fraction: CGFloat) -> some View {
+        let height = MeetingPageMetrics.railTalkMeterHeight
+        return ZStack(alignment: .leading) {
+            Capsule()
+                .fill(TranscriberTheme.surfacePrimary)
+            Capsule()
+                .fill(TranscriberTheme.accentText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .scaleEffect(x: max(fraction, fraction > 0 ? MeetingPageMetrics.detailsTalkBarMinimumFraction : 0),
+                             anchor: .leading)
+        }
+        .frame(height: rem(height))
+        .accessibilityHidden(true)
+    }
+}
+
+/// The fact rows of the details pane: a label at the leading edge and its value at the trailing.
+struct TranscriberDetailsFactsRows: View {
+    let facts: [(label: String, value: String)]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(facts.enumerated()), id: \.offset) { _, fact in
+                HStack(spacing: TranscriberTheme.spacing12) {
+                    Text(fact.label)
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .lineLimit(1)
+                    Spacer(minLength: TranscriberTheme.spacing8)
+                    Text(fact.value)
+                        .font(TranscriberTheme.calloutMedium())
+                        .monospacedDigit()
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .help(fact.value)
+                }
+                .frame(height: rem(MeetingPageMetrics.detailsFactRowHeight))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(fact.label): \(fact.value)")
+            }
+        }
+    }
+}
+
+/// The related meetings under the recording of the details pane, in the groups the rail lists.
+struct TranscriberDetailsRelatedRows: View {
+    let model: ContextRailModel
+    var onOpenRelated: (ContextRailModel.Related) -> Void = { _ in }
+    var onOpenFolder: (() -> Void)? = nil
+    @State private var relatedLimit = ContextRailModel.relatedFirstPage
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
+            ForEach(model.relatedGroups(limit: relatedLimit)) { group in
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: TranscriberTheme.spacing8) {
+                        Text(group.title)
+                            .font(TranscriberTheme.calloutMedium())
+                            .foregroundStyle(TranscriberTheme.textPrimary)
+                            .lineLimit(1)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 0)
+                        if group.kind == .folder, model.showsFolderLink, let onOpenFolder {
+                            Button(action: onOpenFolder) {
+                                TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
+                                    .frame(width: TranscriberTheme.spacing24, height: TranscriberTheme.spacing24)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.transcriber(.quiet))
+                            .help("Open \(model.folderTitle ?? "folder")")
+                            .accessibilityLabel("Open \(model.folderTitle ?? "folder")")
+                        }
+                    }
+                    ForEach(group.rows) { related in
+                        TranscriberListRow(
+                            icon: .symbol("waveform"),
+                            title: related.title,
+                            accessories: [related.whenLabel, related.durationLabel].filter { !$0.isEmpty }.map { .text($0) },
+                            titleInk: TranscriberTheme.textPrimary,
+                            isSelected: false,
+                            accessibilityHint: "Open meeting",
+                            horizontalInset: MeetingPageMetrics.railPlateOutset,
+                            onSelect: { onOpenRelated(related) },
+                            onActivate: { onOpenRelated(related) }
+                        )
+                        .frame(minHeight: rem(MeetingPageMetrics.railRelatedRowHeight))
+                    }
+                }
+            }
+            if model.relatedCount > relatedLimit {
+                Button { relatedLimit += ContextRailModel.relatedPageStep } label: {
+                    TranscriberButtonLabel("Show more", size: .compact)
+                }
+                .buttonStyle(.transcriber(.quiet, size: .compact))
+                .help("Show more related meetings")
+            }
+        }
+        .onChange(of: model.shared + model.related) { _, _ in relatedLimit = ContextRailModel.relatedFirstPage }
+        .accessibilityElement(children: .contain)
     }
 }

@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 App context for dictation reads the frontmost app, the text before the cursor and the selected text and adds them to the cleanup prompt for a dictation.
 
-The user meets it in Settings as the "App context" row and, one step further, as the "Screen OCR context" row.
+The user meets it in Settings, in the "Dictation" pane under "While you speak", as the "App context" row and, one step further, as the "Screen OCR context" row.
 
 ---
 
@@ -35,7 +35,7 @@ When OCR is on and Screen Recording is granted, `capture` calls `captureVisibleS
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/screen-context-capture.swift` | Shared | line 43: ScreenContextCapture binds the focused window and turns it into recognized text |
+| `native/sources/native-app/screen-context-capture.swift` | Shared | line 475: ScreenContextCapture binds the focused window and turns it into recognized text |
 | `native/sources/native-app/settings-definitions.swift` | Handler | The `app_context` and `ocr_context` rows write the two config values and request the enable flow |
 
 ### Validation And Tests

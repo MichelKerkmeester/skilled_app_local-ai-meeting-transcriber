@@ -45,7 +45,25 @@ Distilled from `app/AGENTS.md` lines 229-283 before the app contract became a po
 - Render them with `TranscriberSettingControl(controller:id:)` or the `settingsControl` helper in SettingsView. Settings surfaces share definitions through `transcriberSettingDefinitions`. Individual controls must not construct the full catalog on each render.
 - Derive model choices from the model catalog or enum so new models are discovered automatically.
 - Custom visual controls must use `setSettingFromUI` or `applySetting` for mutations. These share validation and save verification with voice commands.
+- The sections stand in `SettingsSectionsList`. From a 1024 point window it is the side list with the search field at its top. Below that width it is one pop-up menu over the page. Never add a second section navigation.
+- A card is `SettingsGroup`, named after the moment its settings apply. Its menus share one width from `SettingsLayout.menuWidth(names:)` or `menuWidth(definitions:ids:)`, 160 to 240 points. Text fields keep the 275 point column.
+- A row that counts only while a switch or choice is on uses `SettingsRow` with `isIndented` and `dependsOn`. It stays in place while its switch is off and its caller disables it.
+- In a card every row keeps 8 points above and below its content, and its control stands in the middle of the row at any line count.
+- The form, the search results, the credential notice and About start on the 20 point page bar inset, so title and cards share one edge at every width and zoom.
+- Permissions and the history clears stand in Privacy, calendars in Calendar and meeting notices in Notifications. A link to a settings heading names the heading as it stands in `SettingsSearchIndex`.
+- Shortcut rows are two-line rows of `shortcuts-view.swift`, not `SettingsRow`. Only the four global shortcuts in `ShortcutAssignment.tableOrder` record, clear and add in their row. Every other row shows its keys and Fixed.
+- The keys of a shortcut stand in right-aligned columns from `ShortcutsTableLogic.keyColumns(_:)`. `SettingsDivider` stands between the rows of a group and not after its last row.
+- `ShortcutsFilter` holds All, Changed and Free. Changed compares with `defaultHotkey` and `defaultEnabled`, and a filter narrows together with the search.
+- Reset all asks first from every place that offers it. `ShortcutsTableLogic.isResetAllDisabled(config:isPending:)` says when it rests.
 - Freeform text, credentials, file pickers and transient view filters are separate interactions and must not be exposed as arbitrary config writes.
+
+### Settings that delete
+
+- A setting that deletes content gets no settings definition. Its row writes through a controller method that only its dialog calls, so no voice command, command line path or synced value can store the choice. Its confirm button carries no shortcut and Cancel answers Return.
+- A deletion that cannot be undone plans once and applies that plan. The plan names the guard that kept each file, and each file is planned again right before it goes. The removal stands in a journal first, so the next run records a file a quit left without its record.
+- A choice that a background run reads at every step stands in a thread safe cell, such as `MeetingAudioCleanupChoiceStore`, that the main actor writes in the same step as the config. A narrower choice counts from the next file on. A wider one ends the run and gets a run of its own. `MeetingAudioCleanupRunCoordinator` lets one run go at a time.
+- A key whose absence must never widen a deletion decodes to its safest value.
+- Code that opens a meeting's recording takes a `MeetingAudioHold` from `meetingAudioHold(for:)` on the controller before the first read, or registers in `MeetingAudioCleanupBusyRegistry` when it runs off the main actor. `MeetingPlaybackModel.load(url:hold:)` keeps the hold as long as the file is loaded, also when its view is gone. Every new player passes one.
 
 ---
 

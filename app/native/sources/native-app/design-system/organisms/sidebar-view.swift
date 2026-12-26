@@ -111,6 +111,9 @@ struct SidebarView: View {
     /// The memo is a class on purpose: body only reads through it, and a pass that changes no
     /// input reuses the tree it kept.
     @State private var folderTreeMemo = FolderTreeMemo()
+    /// The count of written dictionary words, worked out once per change of the words instead of
+    /// on every pass of body, by the same grouping the Dictionary page lists.
+    @State private var dictionaryWordCountMemo = DictionaryWordCountMemo()
     /// How each selectable row of the full list stands, for the reveal of the selected one.
     @State private var rowStandings = SidebarRowStandings()
     private var folds: DashboardSidebarPresentation { dashboardSidebar ?? ownFolds }
@@ -191,6 +194,8 @@ struct SidebarView: View {
             }
         }
         .focused($holdsKeys)
+        // Beside its folder rows the column takes no drop, and neither does the page behind it.
+        .folderDropPlate(session: appState.folderDrag) { FolderDropPlate(surface: .sidebar, covers: true) }
         // A page's list would otherwise take the arrows, Return, Space and Escape before this column.
         // The overlay can draw for the first time with the focus already inside it.
         .onChange(of: holdsKeys, initial: true) { _, holds in
@@ -576,15 +581,8 @@ struct SidebarView: View {
             if tab == .meetings {
                 meetingsExpanded = true
             }
-            appState.folderDrag.clear()
         }
         .onChange(of: appState.folders) { _, folders in reconcileFolderStates(folders) }
-        .task(id: appState.folderDrag.target) {
-            guard let target = appState.folderDrag.target, collapsedFolderIDs.contains(target),
-                  case .meeting(_, let from) = appState.folderDrag.source, from != target else { return }
-            try? await Task.sleep(for: .milliseconds(600))
-            if !Task.isCancelled, appState.folderDrag.target == target { collapsedFolderIDs.remove(target) }
-        }
         .alert(
             "Delete \"\(folderToDelete?.name ?? "")\"?",
             isPresented: $showDeleteConfirmation
@@ -689,7 +687,6 @@ struct SidebarView: View {
             isKeyboard: focusModality.lastInput == .keyboard,
             isForced: forcedFocus != nil,
             isForcedFromBelow: renderState?.focusMovesUp ?? false,
-            dropTarget: appState.folderDrag.target,
             renaming: renamingFolderID,
             revealRenamed: { revealRenamedFolder($0, using: proxy) },
             proxy: proxy
@@ -1014,30 +1011,25 @@ struct SidebarView: View {
                                 disclosureAction: hasChildren ? { toggleFolderCollapse(folder.id) } : nil
                             ) {
                                 onDestinationChosen()
-                                // An activity feed lies over the list, so the folder would not show.
-                                appState.meetingsActivity = .meetings
-                                controller.openFolderBrowser(.folder(folder.id))
+                                controller.openFoldersPage(revealing: folder.id)
                             }
                             .accessibilityValue(SidebarTreeKeys.accessibilityValue(
                                 depth: depth, isExpanded: hasChildren ? !isCollapsed : nil, heldSelection: heldSelection))
-                            .opacity(appState.folderDrag.source == .folder(folder.id) ? TranscriberTheme.opacityMedium : 1)
+                            // The drag takes the mouse from the row, which then hears no release.
+                            .folderDragSource(.folder(folder.id), title: folder.name, session: appState.folderDrag,
+                                              onBegin: { pressedFolder = nil })
                             .onHover { hoverFolder(folder.id, $0) }
-                            .overlay { dropFeedback(for: folder, tree: folderTree) }
-                            .folderDragTarget(folder.id, appState: appState)
+                            .background {
+                                TranscriberDropOutline(mark: appState.folderDrag.spotMark(
+                                    FolderDropSpot(surface: .sidebar, folderID: folder.id)))
+                            }
+                            .folderDropPlate(session: appState.folderDrag) {
+                                sidebarDropPlate(folder, hasChildren: hasChildren)
+                            }
                             .background {
                                 nameTipPlate(for: .folder(folder.id), title: folder.name, detail: SidebarNameTip.detail(
                                     for: folder, heldSelection: heldSelection, in: appState.folders))
                             }
-                            .onDrag {
-                                // The drag takes the mouse from the row, which then hears no release.
-                                pressedFolder = nil
-                                return appState.folderDrag.begin(.folder(folder.id))
-                            } preview: {
-                                FolderDragChip(title: folder.name)
-                            }
-                            .onDrop(of: [FolderDragSession.type], delegate: FolderDropDelegate(
-                                folderID: folder.id, appState: appState, controller: controller, sidebar: true
-                            ))
                             .id(SidebarRowKey.folder(folder.id))
                             .modifier(SidebarStandingReport(row: .folder(folder.id), standings: rowStandings))
                             .transcriberItemContextMenu(
@@ -1084,36 +1076,21 @@ struct SidebarView: View {
         ))
     }
 
-    @ViewBuilder
-    private func dropFeedback(for folder: MeetingFolder, tree: FolderTreePresentation) -> some View {
-        let drag = appState.folderDrag
-        if let target = drag.target, let source = drag.source {
-            switch source {
-            case .meeting(_, let from):
-                if target == folder.id && target != from {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSelection)
-                        .strokeBorder(TranscriberTheme.accentText, lineWidth: TranscriberTheme.focusRingWidth)
-                        .allowsHitTesting(false)
-                }
-            case .folder(let id):
-                if let branch = FolderOrder.branch(target, in: tree.visibleFolders),
-                   let start = tree.visibleFolders.firstIndex(where: { $0.id == id }),
-                   FolderOrder.moved(id, over: target, in: appState.folders) != nil {
-                    let after = start < branch.lowerBound
-                    if tree.visibleFolders[after ? branch.upperBound - 1 : branch.lowerBound].id == folder.id {
-                        Rectangle().fill(TranscriberTheme.accentText)
-                            .frame(height: TranscriberTheme.focusRingWidth)
-                            .frame(maxHeight: .infinity, alignment: after ? .bottom : .top)
-                            .allowsHitTesting(false)
+    /// A closed folder with folders inside opens under a resting meeting, so a folder below it can
+    /// take the drop.
+    private func sidebarDropPlate(_ folder: MeetingFolder, hasChildren: Bool) -> FolderDropPlate {
+        let id = folder.id
+        return FolderDropPlate(
+            spot: FolderDropSpot(surface: .sidebar, folderID: id), surface: .sidebar,
+            branch: Set(FolderBrowserLogic.ancestorChain(of: id, in: appState.folders).map(\.id)),
+            opening: FolderDropOpening(
+                isClosed: { hasChildren && collapsedFolderIDs.contains(id) },
+                open: {
+                    withAnimation(TranscriberMotion.animation(TranscriberMotion.reveal, reduceMotion: reduceMotion)) {
+                        _ = collapsedFolderIDs.remove(id)
                     }
-                } else if target == folder.id && id != target {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSelection)
-                        .strokeBorder(TranscriberTheme.warningText, style: StrokeStyle(
-                            lineWidth: TranscriberTheme.focusRingWidth, dash: [TranscriberTheme.spacing4]))
-                        .allowsHitTesting(false)
-                }
-            }
-        }
+                },
+                close: { collapsedFolderIDs.insert(id) }))
     }
 
     /// One tree row inside its plate: the indent, the leading slot the chevron or the grip is
@@ -1198,7 +1175,7 @@ struct SidebarView: View {
     /// Whether the pointer asks for the whole name of a row. A drag, a press and an open menu keep
     /// the window clear.
     private func asksForName(_ row: SidebarNameTipRow) -> Bool {
-        guard appState.folderDrag.source == nil, quietName != row else { return false }
+        guard !appState.folderDrag.isHeld, quietName != row else { return false }
         switch row {
         case .folder(let id): return hoveredFolder == id || renderState?.hoveredFolderID == id
         case .liveMeeting: return hoversLiveMeeting
@@ -1288,12 +1265,14 @@ struct SidebarView: View {
                 // The grip takes the empty leading slot on hover, on focus and while the row drags,
                 // so a parent keeps its chevron until the drag starts. It opens the folder panel and
                 // starts the reorder drag, the same treatment the notes block handle uses.
-                let isDragSource = appState.folderDrag.source == .folder(folder.id)
+                let isDragSource = appState.folderDrag.heldMark(.folder(folder.id)).isHeld
                 let cursorHandle = "folder-grip-\(folder.id)"
                 let hasFocus = focusedFolder == folder.id || focusedGrip == folder.id || renderState?.focusedFolderID == folder.id
                 let showsGrip = isDragSource || (disclosureIcon == nil && (hoveredFolder == folder.id || renderState?.hoveredFolderID == folder.id || hasFocus))
                 if showsGrip {
                     Button {
+                        // The release of a drag that ends over the grip is not its click.
+                        guard !appState.folderDrag.tookThePress else { return }
                         quietName = .folder(folder.id)
                         // A key press opens the panel at the row, as the menu keys do. The pointer
                         // may rest anywhere then.
@@ -1312,11 +1291,6 @@ struct SidebarView: View {
                     .focused($focusedGrip, equals: folder.id)
                     .onKeyPress(keys: SidebarTreeKeys.keys) { press in handleTreeKey(press.key, on: folder.id) }
                     .offset(x: SidebarTreeLayout.slotLeading(depth: depth))
-                    .onDrag {
-                        appState.folderDrag.begin(.folder(folder.id), cursorHandle: cursorHandle)
-                    } preview: {
-                        FolderDragChip(title: folder.name)
-                    }
                     .onHover { hoverFolder(folder.id, $0) }
                     .help("Folder actions or drag to reorder")
                     .accessibilityLabel("Folder actions for \(label)")
@@ -1639,44 +1613,18 @@ struct SidebarView: View {
         .featureTourTarget(DashboardTab.settings.sidebarFeatureTourTarget)
     }
 
-    /// Chat and its Terminal face open the separate chat window rather than a page, so the
-    /// library stays where it was. Private mode hides the Terminal row, because the terminal
-    /// is off while it is on.
+    /// Chat opens the separate chat window rather than a page, so the library stays where it was.
+    /// Terminal opens its own page in the main window, with the meeting list beside the shell.
+    /// Private mode hides the Terminal row, because the terminal is off while it is on.
     @ViewBuilder
     private var chatWindowItems: some View {
         sidebarItem(tab: .meetingChat, icon: DashboardTab.meetingChat.sidebarIcon, label: DashboardTab.meetingChat.sidebarLabel)
             .id(SidebarRowKey.tab(.meetingChat))
             .modifier(SidebarStandingReport(row: .tab(.meetingChat), standings: rowStandings))
         if AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: appState.privateMode) {
-            sidebarWindowItem(mode: .terminal, icon: ChatPageMode.terminal.symbolName, label: ChatPageMode.terminal.label)
+            sidebarItem(tab: .terminal, icon: DashboardTab.terminal.sidebarIcon, label: DashboardTab.terminal.sidebarLabel)
                 .id(SidebarRowKey.terminal)
         }
-    }
-
-    private func sidebarWindowItem(mode: ChatPageMode, icon: String, label: String) -> some View {
-        Button {
-            onDestinationChosen()
-            controller.showMeetingChatWindow(mode: mode)
-        } label: {
-            HStack(spacing: TranscriberTheme.spacing8) {
-                TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium)
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)
-                Text(label)
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, sidebarRowHorizontalPadding)
-            .frame(minHeight: sidebarRowHeight)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(SidebarRowButtonStyle(isSelected: false))
-        .help(label)
-        .accessibilityLabel(label)
-        .padding(.horizontal, sidebarRowOuterPadding)
-        .modifier(SidebarWholeRow())
     }
 
     @ViewBuilder
@@ -1684,25 +1632,8 @@ struct SidebarView: View {
         collapsedItem(tab: .meetingChat, icon: DashboardTab.meetingChat.sidebarIcon, label: DashboardTab.meetingChat.sidebarLabel)
             .id(DashboardTab.meetingChat.rawValue)
         if AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: appState.privateMode) {
-            collapsedWindowItem(mode: .terminal, icon: ChatPageMode.terminal.symbolName, label: ChatPageMode.terminal.label)
+            collapsedItem(tab: .terminal, icon: DashboardTab.terminal.sidebarIcon, label: DashboardTab.terminal.sidebarLabel)
         }
-    }
-
-    private func collapsedWindowItem(mode: ChatPageMode, icon: String, label: String) -> some View {
-        Button {
-            onDestinationChosen()
-            controller.showMeetingChatWindow(mode: mode)
-        } label: {
-            TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphLarge)
-                .foregroundStyle(TranscriberTheme.textSecondary)
-                .frame(width: SidebarViewMetrics.railItem.width, height: SidebarViewMetrics.railItem.height)
-                .background(Color.clear)
-                .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        }
-        .buttonStyle(SidebarRowButtonStyle(isSelected: false))
-        .help(label)
-        .accessibilityLabel(label)
-        .modifier(SidebarWholeRow())
     }
 
     private var navigationAnimation: Animation? {
@@ -1718,7 +1649,12 @@ struct SidebarView: View {
             for: tab, isHovered: hoveredTab == tab || renderState?.hoveredTab == tab,
             isFocused: focusedTab == tab && focusModality.lastInput == .keyboard,
             dictationCount: appState.dictationStats.totalSessions,
-            dictionaryCount: appState.config.customWords.count,
+            dictionaryCount: dictionaryWordCountMemo.count(for: appState.config.customWords),
+            calendarCount: tab == .calendar
+                ? CalendarPageModel.upcomingTodayCount(
+                    events: appState.todayBandEvents, meetings: appState.meetingRows,
+                    knownAs: appState.calendarMeetingNames, now: Date())
+                : 0,
             savedOrder: savedSidebarOrder)
         Group {
             switch accessory {
@@ -1866,6 +1802,27 @@ struct FolderTreePresentation {
     }
 }
 
+/// The number of written words in the dictionary, grouped as the Dictionary page groups them.
+/// Worked out when the words change and kept across redraws, so a pass of the sidebar never
+/// regroups the entries. The class is a memo on purpose, like the folder tree below.
+@MainActor
+final class DictionaryWordCountMemo {
+    private var lastWords: [CustomWord]?
+    private var lastCount = 0
+    /// How often the words were actually grouped. A test reads it, nothing in the app does.
+    private(set) var buildCount = 0
+
+    func count(for words: [CustomWord]) -> Int {
+        if let lastWords, lastWords == words {
+            return lastCount
+        }
+        lastWords = words
+        lastCount = DictionaryGroups.wordCount(of: words)
+        buildCount += 1
+        return lastCount
+    }
+}
+
 /// The folder tree of the sidebar, built once per change of its inputs. Body reads the tree on
 /// every layout pass, and walking every folder on each pass added up while the window resized.
 /// The memo keeps the last inputs and their tree, so a pass that changes nothing reuses it. A
@@ -1935,97 +1892,9 @@ struct FilingNoticeBar: View {
     }
 }
 
-/// The frame of the row a drag would land on, for the chip the window draws beside it.
-struct FolderDragTargetKey: PreferenceKey {
-    static let defaultValue: Anchor<CGRect>? = nil
-
-    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
-        PerformanceCounters.count(.folderDragTargetReductions)
-        value = value ?? nextValue()
-    }
-}
-
 extension PerformanceCounters.Name {
-    /// A drag target preference was reduced over the rows that publish it.
-    static let folderDragTargetReductions = PerformanceCounters.Name(rawValue: "folderDragTargetReductions")
     /// The sidebar's body ran, rebuilding its rows.
     static let sidebarBodyRuns = PerformanceCounters.Name(rawValue: "sidebarBodyRuns")
-}
-
-extension View {
-    /// Publishes this row's frame as a drop target only while a drag is on foot. Every folder row
-    /// wrote the preference on every layout pass, and reducing it over all the rows was one of the
-    /// largest costs of a window resize while no drag ran. Nothing draws from the preference
-    /// unless a drag has a target, so collecting targets only during a drag changes nothing visible.
-    /// The preference stands on a plate behind the row, so the row that starts the drag keeps its
-    /// identity when the plate comes and goes.
-    func folderDragTarget(_ folderID: Int64, appState: AppState) -> some View {
-        background {
-            if appState.folderDrag.source != nil {
-                Color.clear.anchorPreference(key: FolderDragTargetKey.self, value: .bounds) {
-                    appState.folderDrag.target == folderID ? $0 : nil
-                }
-            }
-        }
-    }
-}
-
-/// The dragged item as a raised chip: the grip, its name and, over a target, what a drop does.
-struct FolderDragChip: View {
-    let title: String
-    var detail: String? = nil
-
-    var body: some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
-            TranscriberGripDots()
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-                Text(title)
-                    .font(TranscriberTheme.calloutSemibold())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                if let detail {
-                    Text(detail)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
-                }
-            }
-        }
-        .padding(.horizontal, TranscriberTheme.spacing12)
-        .padding(.vertical, TranscriberTheme.spacing8)
-        .background(TranscriberTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-        .overlay {
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
-                .strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
-        }
-        .frame(maxWidth: SidebarViewMetrics.dragChipMaxWidth, alignment: .leading)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
-/// Draws the drag chip over the window, beside the target row, so the sidebar's scroll view and
-/// its narrow column never clip the destination line.
-struct FolderDragFeedbackOverlay: View {
-    let appState: AppState
-    let anchor: Anchor<CGRect>?
-
-    var body: some View {
-        GeometryReader { proxy in
-            if let anchor,
-               let title = FolderDragFeedback.title(source: appState.folderDrag.source, folders: appState.folders,
-                                                    meetings: appState.folderBrowserMeetings),
-               let detail = FolderDragFeedback.hint(source: appState.folderDrag.source,
-                                                    target: appState.folderDrag.target, folders: appState.folders) {
-                let row = proxy[anchor]
-                FolderDragChip(title: title, detail: detail)
-                    .offset(x: row.maxX - TranscriberTheme.spacing6, y: row.minY + TranscriberTheme.spacing4)
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
 }
 
 // MARK: - SIDEBAR NAME TIP
@@ -2232,126 +2101,6 @@ enum FolderOrder {
         let index = source.lowerBound < destination.lowerBound ? destination.upperBound - source.count : destination.lowerBound
         ids.insert(contentsOf: group, at: index)
         return ids
-    }
-}
-
-/// The destination line a drag shows at the target row, from the same ordering rule the drop uses.
-enum FolderDragFeedback {
-    static func title(source: FolderDragSession.Source?, folders: [MeetingFolder],
-                      meetings: [FolderMeetingRow]) -> String? {
-        switch source {
-        case .meeting(let id, _): meetings.first { $0.id == id }?.title
-        case .folder(let id): folders.first { $0.id == id }?.name
-        case nil: nil
-        }
-    }
-
-    static func hint(source: FolderDragSession.Source?, target: Int64?, folders: [MeetingFolder]) -> String? {
-        guard let target, let folder = folders.first(where: { $0.id == target }), let source else { return nil }
-        switch source {
-        case .meeting(_, let from):
-            return from == target ? "Already in this folder" : "Move to \(folder.name)"
-        case .folder(let id):
-            guard id != target else { return nil }
-            guard FolderOrder.moved(id, over: target, in: folders) != nil,
-                  let start = folders.firstIndex(where: { $0.id == id }),
-                  let branch = FolderOrder.branch(target, in: folders) else {
-                return "Only folders at the same level can swap places"
-            }
-            return start < branch.lowerBound ? "Place after \(folder.name)" : "Place before \(folder.name)"
-        }
-    }
-}
-
-@MainActor @Observable
-final class FolderDragSession {
-    enum Source: Equatable {
-        case folder(Int64)
-        case meeting(Int64, from: Int64?)
-    }
-    /// A declared type, never a bare string: SwiftUI drops a string that resolves to no `UTType`,
-    /// which leaves the row accepting nothing. The app bundle exports the same identifier.
-    static let type = UTType(exportedAs: "app.transcriber.local-filing", conformingTo: .data)
-    var source: Source?
-    var target: Int64?
-    private var cursorHandle: String?
-    private var generation = UUID()
-
-    func begin(_ item: Source, cursorHandle: String? = nil) -> NSItemProvider {
-        clear()
-        source = item
-        self.cursorHandle = cursorHandle
-        if let cursorHandle {
-            DragHandCursorOwner.shared.beginSystemDrag(identifier: cursorHandle)
-        }
-        let token = generation
-        let provider = NSItemProvider()
-        // The provider outlives the source row. Its release also covers Escape and drops outside the window.
-        let lifetime = DragLifetime { [weak self] in
-            if self?.generation == token { self?.clear() }
-        }
-        provider.registerDataRepresentation(forTypeIdentifier: Self.type.identifier, visibility: .ownProcess) { [lifetime] load in
-            withExtendedLifetime(lifetime) { load(Data(), nil) }
-            return nil
-        }
-        return provider
-    }
-
-    func clear() {
-        let oldCursorHandle = cursorHandle
-        generation = UUID()
-        source = nil
-        target = nil
-        cursorHandle = nil
-        if let oldCursorHandle {
-            DragHandCursorOwner.shared.endSystemDrag(identifier: oldCursorHandle)
-        }
-    }
-
-    private final class DragLifetime: Sendable {
-        let finish: @MainActor @Sendable () -> Void
-        init(_ finish: @escaping @MainActor @Sendable () -> Void) { self.finish = finish }
-        deinit { Task { @MainActor [finish] in finish() } }
-    }
-}
-
-struct FolderDropDelegate: DropDelegate {
-    let folderID: Int64?
-    let appState: AppState
-    let controller: TranscriberController
-    var sidebar = false
-
-    private var drag: FolderDragSession { appState.folderDrag }
-
-    func dropEntered(info: DropInfo) {
-        if sidebar { drag.target = folderID }
-    }
-
-    func dropExited(info: DropInfo) {
-        if sidebar && drag.target == folderID { drag.target = nil }
-    }
-
-    private var operation: (() -> Void)? {
-        switch drag.source {
-        case .folder(let id):
-            guard let folderID, let ids = FolderOrder.moved(id, over: folderID, in: appState.folders) else { return nil }
-            return { controller.reorderFolders(ids: ids, moved: id) }
-        case .meeting(let id, let from):
-            guard from != folderID, appState.folderBrowserMeetings.contains(where: { $0.id == id && $0.folderID == from }) else { return nil }
-            return { controller.moveMeeting(id: id, toFolder: folderID) }
-        case nil: return nil
-        }
-    }
-
-    func dropUpdated(info: DropInfo) -> DropProposal? {
-        DropProposal(operation: operation == nil ? .forbidden : .move)
-    }
-
-    func performDrop(info: DropInfo) -> Bool {
-        defer { drag.clear() }
-        guard let operation else { return false }
-        operation()
-        return true
     }
 }
 
@@ -2820,7 +2569,6 @@ private struct SidebarRowReveal: ViewModifier {
     /// True where the forced focus stands for a keyboard that came up the list, which leaves the
     /// row above at the top edge.
     let isForcedFromBelow: Bool
-    let dropTarget: Int64?
     /// The folder in rename mode, whose field comes into view through `revealRenamed`.
     let renaming: Int64?
     let revealRenamed: (Int64?) -> Void
@@ -2838,9 +2586,6 @@ private struct SidebarRowReveal: ViewModifier {
             .onChange(of: focused) { _, row in
                 guard let row else { return }
                 reveal(row)
-            }
-            .onChange(of: dropTarget) { _, target in
-                if let target { proxy.scrollTo(SidebarRowKey.folder(target)) }
             }
             .onChange(of: renaming) { _, folderID in revealRenamed(folderID) }
             // When the list first stands and on every change of page.

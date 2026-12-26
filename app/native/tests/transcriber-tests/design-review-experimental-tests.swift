@@ -194,16 +194,12 @@ struct DesignReviewExperimentalTests {
         #expect(pristine)
         let settings = FolderBrowserSettings()
         #expect(settings.pickedView == nil)
-        #expect(FolderBrowserLogic.defaultView(width: 1000, zoom: 1) == .columns)
+        #expect(settings.view == .desk)
         #expect(MeetingsEmptyLibraryLogic.footerDetail(count: 0) == "0 meetings")
     }
 
     @Test("compact Meetings shows one list level and keeps the explicit view switch choices")
     func compactRailSingleListLevel() {
-        #expect(FolderBrowserLogic.resolvedView(picked: nil, width: 671, zoom: 1) == .list)
-        #expect(FolderBrowserLogic.resolvedView(picked: .list, width: 671, zoom: 1) == .list)
-        #expect(FolderBrowserLogic.resolvedView(picked: .columns, width: 671, zoom: 1) == .columns)
-        #expect(FolderBrowserLogic.resolvedView(picked: .icons, width: 671, zoom: 1) == .icons)
         #expect(MeetingsCompactRailLogic.isCompactWidth(detailWidth: 671, factor: 1))
         #expect(!MeetingsCompactRailLogic.isCompactWidth(detailWidth: 760, factor: 1))
         #expect(MeetingsCompactRailLogic.isCompactWidth(detailWidth: 1519, factor: 2))
@@ -214,9 +210,8 @@ struct DesignReviewExperimentalTests {
         #expect(MeetingsCompactRailLogic.previewWidth == 243)
     }
 
-    @Test("an explicit Columns choice stays available with horizontal navigation")
-    func compactRailExplicitColumnsHorizontal() {
-        #expect(FolderBrowserViewMode.columns.isHorizontalBrowser)
+    @Test("the compact rail keeps its least widths")
+    func compactRailLeastWidths() {
         #expect(MeetingsCompactRailLogic.minimumListWidth == 424)
         #expect(MeetingsCompactRailLogic.previewThreshold == 667)
     }
@@ -255,6 +250,7 @@ struct DesignReviewExperimentalTests {
         let probe = RenderedViewProbe(
             // A picked view is remembered per place, so each probe keeps its own store.
             MeetingsView(appState: library.controller.appState, controller: library.controller, chrome: chrome)
+                .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(view: .desk))
                 .defaultAppStorage(UserDefaults(suiteName: library.support.lastPathComponent) ?? .standard),
             width: width, height: height
         )
@@ -631,8 +627,8 @@ struct DesignReviewExperimentalTests {
         let view = try Self.source("dictionary-view.swift")
         // Fails when the picker hangs on the Tags cell again: a narrow window draws none, so Add
         // tag opens nothing and the page's keys stay off.
-        #expect(view.contains("isPresented: $isTagEditorPresented, anchor: tagsAnchor, attachesAnchor: false"))
-        #expect(view.contains(".transcriberMenuAnchor(tagAnchor)"))
+        #expect(view.contains(".transcriberTagPicker(isPresented: $isTagEditorPresented, anchor: rowAnchor, attachesAnchor: false"))
+        #expect(view.contains(".transcriberMenuAnchor(rowAnchor)"))
     }
 
     @Test("empty Dictations shows the hold and release gesture with an insertion target")
@@ -699,9 +695,9 @@ struct DesignReviewExperimentalTests {
         #expect(DictionarySuggestionCopy.accessibilityValue(isOn: false) == "Off")
         #expect(DictionarySuggestionCopy.hint.contains("correction"))
         let view = try Self.source("dictionary-view.swift")
-        #expect(view.contains(".accessibilityLabel(DictionarySuggestionCopy.label)"))
-        #expect(view.contains(".accessibilityValue(DictionarySuggestionCopy.accessibilityValue("))
-        #expect(view.contains(".accessibilityHint(DictionarySuggestionCopy.hint)"))
+        #expect(view.contains("\"Turn suggestions on\""))
+        #expect(view.contains("handleDictionaryCorrectionPromptsToggle(!suggestionsOn)"))
+        #expect(view.contains("\"near-matches\""))
     }
 
     @Test("An empty Dictionary leads with one Add word, in the header, and offers Import in the pane")
@@ -779,9 +775,4 @@ struct DesignReviewExperimentalTests {
             #expect(!source.contains("TranscriberPaneHeader("), "\(page) draws a second header")
         }
     }
-}
-
-private extension FolderBrowserViewMode {
-    /// Columns is the only view that scrolls sideways through levels.
-    var isHorizontalBrowser: Bool { self == .columns }
 }

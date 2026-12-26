@@ -322,8 +322,10 @@ private final class ModelsPageWidthFixture {
 
     func page(counterScope: String = "",
               initialSelection: ModelsListEntry.Kind? = nil) -> some View {
+        // The width steps measure the full list, which the job cards open through All models.
         ModelsPageHost(state: state, controller: controller, search: search, counterScope: counterScope)
             .environment(\.modelsListInitialSelection, initialSelection)
+            .environment(\.modelsRenderPreview, ModelsRenderPreview(showsAllModels: true))
     }
 
     /// Hosts one page in a window far outside every screen that is never ordered in.

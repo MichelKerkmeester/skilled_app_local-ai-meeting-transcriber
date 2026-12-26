@@ -115,6 +115,25 @@ struct MeetingDetailActionPanelTests {
         #expect(DetailFixture.item(.transcript, in: state)?.isEnabled == true)
     }
 
+    @Test("The transcript panel carries following playback both ways, and the notes carry neither")
+    func followingPlaybackRow() {
+        let following = DetailFixture.state(.completed, mode: .transcript) {
+            $0.hasSavedRecording = true
+            $0.followsPlayback = true
+        }
+        let on = DetailFixture.item(.followingPlayback, in: following)
+        #expect(on?.title == "Following playback")
+        let resumed = DetailFixture.state(.completed, mode: .transcript) {
+            $0.hasSavedRecording = true
+            $0.followsPlayback = false
+        }
+        #expect(DetailFixture.item(.followingPlayback, in: resumed)?.title == "Resume following")
+        let notes = DetailFixture.state(.completed, mode: .notes) { $0.hasSavedRecording = true }
+        #expect(DetailFixture.item(.followingPlayback, in: notes) == nil)
+        let bare = DetailFixture.state(.completed, mode: .transcript) { $0.hasSavedRecording = false }
+        #expect(DetailFixture.item(.followingPlayback, in: bare) == nil)
+    }
+
     @Test("A split in progress shows its busy title and disables the Split recording action")
     func splitBusyState() {
         let idle = DetailFixture.state { $0.hasSavedRecording = true }
@@ -236,7 +255,7 @@ struct MeetingDetailActionPanelTests {
         #expect(DetailFixture.item(.regenerate, in: DetailFixture.state { $0.hasPendingTemplate = false })?.title
             == MeetingTabAction.regenerate.title(hasTemplateChange: false))
         #expect(DetailFixture.item(.applyRestore, in: DetailFixture.state { $0.hasRestorableNotes = true }) != nil)
-        #expect(DetailFixture.item(.regenerate, in: DetailFixture.state { $0.isGranolaImport = true }) == nil)
+        #expect(DetailFixture.item(.regenerate, in: DetailFixture.state { $0.isGranolaImport = true }) != nil)
     }
 
     @Test("The tab actions have one whole name each, and a refused capture asks to try again like a start")
@@ -246,10 +265,15 @@ struct MeetingDetailActionPanelTests {
         #expect(TranscriberRecordingBarLogic.retryTitle == MeetingStartCopy.retryTitle)
     }
 
-    /// Regenerate beside the tabs replaced the notes of an import, and nothing on the page brought them back.
+    /// Regenerate replaced the notes of an import, and the panel brings the earlier notes back.
     @Test("Replaced notes can be restored on every finished meeting, an import included", arguments: [false, true])
     func restoreShowsForImports(isImport: Bool) {
-        #expect(MeetingTabAction.actions(for: .notes).contains(.regenerate))
+        #expect(MeetingTabAction.actions(for: .notes) == [.template, .export])
+        #expect(DetailFixture.item(.regenerate, in: DetailFixture.state { $0.isGranolaImport = isImport }) != nil)
+        #expect(DetailFixture.item(.regenerate, in: DetailFixture.state {
+            $0.isGranolaImport = isImport
+            $0.hasPendingTemplate = true
+        })?.title == "Apply template")
         #expect(DetailFixture.item(.applyRestore, in: DetailFixture.state {
             $0.isGranolaImport = isImport
             $0.hasRestorableNotes = true

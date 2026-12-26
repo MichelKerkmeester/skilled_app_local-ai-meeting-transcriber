@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the **Recording format** setting decides the file type of the audio Skilled Transcriber saves, which matters because a WAV keeps full quality and both sides on separate channels while an M4A takes less space. The **Recording format** row appears only when **Save meeting recording** is not set to `Never`. A fresh setting saves **WAV (lossless)**.
+This scenario checks that the **Recording format** setting decides the file type of the audio Skilled Transcriber saves, which matters because a WAV keeps full quality and both sides on separate channels while an M4A takes less space. The **Recording format** row appears only when **Keep meeting audio** is not set to `Never`. A fresh setting saves **WAV (lossless)**.
 
 ---
 
@@ -31,8 +31,8 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open Settings and click **Meetings**. Note the **Save meeting recording** value and, if the row is there, the **Recording format** value.
-2. Set **Save meeting recording** to `Always`.
+1. Open Settings and click **Meetings**. Note the **Keep meeting audio** value and, if the row is there, the **Recording format** value.
+2. Set **Keep meeting audio** to `Always`.
 3. Open the **Recording format** popup and choose **WAV (lossless)** explicitly before recording.
 4. Click **Meetings** in the sidebar.
 5. Press Command-N on the **Meetings** list to start a meeting.
@@ -42,8 +42,8 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the **Recording** group holds **Save meeting recording** and **Recording format** is missing when that value is `Never`.
-- Step 2: a **Recording format** row appears below **Save meeting recording**.
+- Step 1: the **Recording** group holds **Keep meeting audio** and **Recording format** is missing when that value is `Never`.
+- Step 2: a **Recording format** row appears below **Keep meeting audio**.
 - Step 3: the **Recording format** pop-up shows **WAV (lossless)** as the value selected for this recording.
 - Step 5: a new meeting opens and its header shows a red dot beside a running timer.
 - Step 7: the **Processing** tag is gone and the **Notes** and **Transcript** tabs are shown.
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check **Save meeting recording** still holds `Always` and not `Never`.
+1. Check **Keep meeting audio** still holds `Always` and not `Never`.
 2. Open the meeting and check that its recording player shows, since the player appears only for a meeting with a saved recording file.
 3. Check the meeting finished, so the panel lists **Resume recording** before you press Command-K.
 4. Check the saved file with `afinfo`. A one-channel file comes from an older recording or from a writer that opened with one channel.
@@ -70,8 +70,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no meeting audio is saved because **Save meeting recording** stays on `Never`.
-- Undo: set **Recording format** and **Save meeting recording** back to the values you noted, then delete the fixture meeting with **Delete meeting…** in the Command-K panel.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no meeting audio is saved because **Keep meeting audio** stays on `Never`.
+- Undo: set **Recording format** and **Keep meeting audio** back to the values you noted, then delete the fixture meeting with **Delete meeting…** in the Command-K panel.
 
 ---
 

@@ -15,7 +15,7 @@ enum FloatingStateShots {
     typealias Shot = ScreenshotReferenceRenderTests.Shot
 
     static func screens() -> [Shot] {
-        [
+        recorder() + [
             veil("56k-meeting-now-small-display", "Meeting now veil on a 520 by 600 surface: the whole card with its clearance on every side", size: small),
             veil("56l-meeting-now-long-title", "Meeting now card with a title cut with dots after three lines, six people as four names and a count, and Also now with the cut title of the next meeting and + 1 more", zoom: nil, crowded: true),
             veil("56m-meeting-now-crowded-small", "The same crowded card on a 520 by 600 surface: the three line title, the people and the Also now line keep their own rows and every action stays in view", size: small, crowded: true),
@@ -92,6 +92,129 @@ enum FloatingStateShots {
                 RecordingIndicatorStylePicker(selection: .classic, onSelect: { _ in })
             },
         ]
+    }
+
+    // MARK: - 0. MEETING RECORDER
+
+    static func recorder() -> [Shot] {
+        [
+            desk("floating-1", "The meeting recorder over a desktop: the line under the camera housing and, below it, the card the pointer opens") {
+                ZStack(alignment: .topLeading) {
+                    line().offset(x: 352, y: 44)
+                    Text("With the pointer over the recorder")
+                        .font(TranscriberTheme.fixed.captionSemibold())
+                        .foregroundStyle(Color.white)
+                        .offset(x: 352, y: 302)
+                    card().offset(x: 352, y: 330)
+                }
+            },
+            recorderShot("recorder-line", "The meeting recorder at rest: dot, time, sound, Pause and Stop") { line() },
+            recorderShot("recorder-card", "The meeting recorder under the pointer: title, state, Open, sound, Mark, Note, Pause and Stop") { card() },
+            recorderShot("recorder-card-downward", "The card near the top edge, where it opens downward and keeps Pause and Stop in place") {
+                card { $0.opensUpward = false }
+            },
+            recorderShot("recorder-paused", "A paused meeting: the bars rest, Pause reads Resume and the card reads Paused") {
+                VStack(spacing: 16) {
+                    line { $0.isPaused = true }
+                    card { $0.isPaused = true }
+                }
+            },
+            recorderShot("recorder-note", "The note field open in the card, and the field after a save that failed") {
+                VStack(spacing: 16) {
+                    card { model in
+                        model.openNote()
+                        model.draft = "Ask Jordan about the pilot"
+                    }
+                    card { model in
+                        model.openNote()
+                        model.draft = "Ask Jordan about the pilot"
+                        model.noteFailed = true
+                    }
+                }
+            },
+            recorderShot("recorder-notice", "A notice of the meeting on the line in place of the sound, short and long") {
+                VStack(spacing: 16) {
+                    line { $0.notice = "Model preparation failed. Try again." }
+                    line { $0.notice = "Dictation wasn't pasted. Find it in Dictations." }
+                }
+            },
+            recorderShot("recorder-starting", "A meeting that starts: the line says so, without moving bars and with Pause and Stop off") {
+                line { $0.isStarting = true }
+            },
+            recorderShot("recorder-long", "A long title cut with dots, and hours in the time") {
+                VStack(spacing: 16) {
+                    card { $0.title = "Halvik northern region launch review with the pilot group and the partners" }
+                    line(seconds: 36_105)
+                }
+            },
+            recorderShot("recorder-narrow", "The line on a screen 320 points wide: the sound gives way first") {
+                line { $0.width = 304 }
+            },
+        ]
+    }
+
+    private static func model(seconds: TimeInterval = 1_269, _ change: (MeetingRecorderModel) -> Void) -> MeetingRecorderModel {
+        let model = MeetingRecorderModel()
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        var time = MeetingRecordedTime(startedAt: start)
+        time.setPaused(true, at: start.addingTimeInterval(seconds))
+        model.recordedTime = { time }
+        model.meetingID = { 1 }
+        model.title = "Halvik launch standup"
+        model.frozenLevels = Array(TranscriberRecordingBarLogic.sampleSpeech.suffix(80))
+        change(model)
+        return model
+    }
+
+    private static func floating(_ model: MeetingRecorderModel) -> some View {
+        MeetingRecorderView(model: model)
+            .shadow(color: .black.opacity(0.25), radius: 8, y: 6)
+    }
+
+    private static func line(seconds: TimeInterval = 1_269,
+                             _ change: @escaping (MeetingRecorderModel) -> Void = { _ in }) -> some View {
+        floating(model(seconds: seconds, change))
+    }
+
+    private static func card(_ change: @escaping (MeetingRecorderModel) -> Void = { _ in }) -> some View {
+        floating(model { model in
+            model.isExpanded = true
+            change(model)
+        })
+    }
+
+    private static func recorderShot(_ name: String, _ state: String,
+                                     @ViewBuilder _ content: @escaping () -> some View) -> Shot {
+        sheet(name, state, width: 456, content)
+    }
+
+    /// The desktop of the drawing: a menu bar with its camera housing and two windows of another app.
+    private static func desk(_ name: String, _ state: String,
+                             @ViewBuilder _ content: @escaping () -> some View) -> Shot {
+        .init(name: name, state: state, size: NSSize(width: 1_120, height: 660), view: { _ in
+            AnyView(
+                ZStack(alignment: .topLeading) {
+                    Color(hex: 0x3C4650)
+                    Color(hex: 0x2A3339).frame(height: 26)
+                    UnevenRoundedRectangle(bottomLeadingRadius: 10, bottomTrailingRadius: 10)
+                        .fill(Color.black)
+                        .frame(width: 180, height: 26)
+                        .offset(x: 470)
+                    Text("Snapshot at 11:24:09  \u{00B7}  Started at 11:03")
+                        .font(TranscriberTheme.fixed.caption())
+                        .foregroundStyle(Color(hex: 0xE6E6E6))
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.trailing, 16)
+                        .offset(y: 6)
+                    RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0x5A646E))
+                        .frame(width: 560, height: 430).offset(x: 90, y: 90)
+                    RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0x6B7783))
+                        .frame(width: 540, height: 400).offset(x: 480, y: 170)
+                    content()
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            )
+        })
     }
 
     // MARK: - 1. SHOT BUILDERS

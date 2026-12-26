@@ -548,6 +548,15 @@ enum ModelsPageLayout {
         max(contentWidth(width, factor: factor) - paneWidth(width, factor: factor) - 1, 0)
     }
 
+    /// Whether the full list stands over the four job cards. A search, a model another
+    /// page asked for and a tour step that points at a row open the list as well, so
+    /// nothing that lands here loses its row.
+    static func allModelsStand(showsAllModels: Bool, queryIsEmpty: Bool,
+                               hasInitialSelection: Bool, previewsDetails: Bool,
+                               tourPointsAtRow: Bool) -> Bool {
+        showsAllModels || !queryIsEmpty || hasInitialSelection || previewsDetails || tourPointsAtRow
+    }
+
     /// Whether the pane fits beside a list of at least `mainListMinimum`.
     static func showsPaneBeside(width: CGFloat, factor: CGFloat) -> Bool {
         listWidth(width, factor: factor) >= TranscriberPageGrid.mainListMinimum * factor
@@ -1600,6 +1609,20 @@ struct ModelsRenderPreview: Equatable {
     var query = ""
     var scope: ModelsCategory?
     var showsDetails = false
+    /// The job page or the full list. Nil follows the app choice.
+    var showsAllModels: Bool? = nil
+    /// The open job card, where the app choice opens another.
+    var openJob: ModelsJob? = nil
+    /// The row of the open job the pane shows, by entry kind where it has one.
+    var jobSelectionKind: ModelsListEntry.Kind? = nil
+    /// The details of the jobs page open on their own, on a narrow page.
+    var jobDetails = false
+    /// Every row of the open job drawn, as after pressing the more models row.
+    var showsAllJobRows = false
+    /// The measured runs a picture draws in place of the store of this Mac.
+    var speedRuns: [String: [ModelSpeedRun]]? = nil
+    /// The accuracy records a picture draws in place of the published ones.
+    var accuracyRecords: [ModelAccuracyRecord]? = nil
 }
 
 private struct ModelsRenderPreviewKey: EnvironmentKey {

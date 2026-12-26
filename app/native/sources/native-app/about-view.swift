@@ -16,7 +16,6 @@ struct AboutView: View {
 
     static let tagline = AppIdentity.tagline
 
-    @Environment(\.transcriberPageWidth) private var pageWidth
     @State private var noticesFocus: AboutNoticesFocus?
     @State private var showsAcknowledgements = false
     private let githubURL = "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app"
@@ -165,10 +164,11 @@ struct AboutView: View {
             }
             .environment(\.settingsGroupStyle, .formCard)
             .frame(maxWidth: SettingsPageMetrics.formWidth)
-            .padding(.horizontal, TranscriberFluidLength.pageGutter.points(width: pageWidth))
+            // The page bar inset, as on the other Settings panes.
+            .padding(.horizontal, TranscriberTheme.spacing20)
             .padding(.top, rem(SettingsFormMetrics.formTopInset))
             .padding(.bottom, TranscriberTheme.spacing32)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(TranscriberTheme.backgroundBase)
         .sheet(item: $noticesFocus) { focus in

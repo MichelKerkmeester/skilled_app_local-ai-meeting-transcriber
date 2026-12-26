@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The Launch at login switch registers the app as a login item so macOS starts it when the person logs in.
 
-A person finds the switch in the "General" pane of the "Settings" screen.
+A person finds the switch in the "General" pane of the "Settings" screen, under "When the app starts".
 
 ---
 
@@ -23,7 +23,7 @@ A person finds the switch in the "General" pane of the "Settings" screen.
 
 `launch_at_login` is a toggle definition with the label "Launch at login". `setLaunchAtLogin` passes the value to `LaunchAtLoginCoordinator`, stores the returned registration state in `launchAtLoginRegistrationState` and writes the `launchAtLogin` value back to the config.
 
-`SystemLaunchAtLoginManager` reads `SMAppService.mainApp.status`. It calls `register` when the switch turns on and `unregister` when it turns off. A state of `requiresApproval` counts as requested, so the switch stays on while macOS waits for approval. The General pane then shows "Requires approval in System Settings" with an "Open" button that calls `openLaunchAtLoginSettings`.
+`SystemLaunchAtLoginManager` reads `SMAppService.mainApp.status`. It calls `register` when the switch turns on and `unregister` when it turns off. A state of `requiresApproval` counts as requested, so the switch stays on while macOS waits for approval. The "When the app starts" group then shows "Requires approval in System Settings" with an "Open" button that calls `openLaunchAtLoginSettings`.
 
 On startup `reconcileOnStartup` enables the login item when the saved config asks for it and the system reports it off. Otherwise it copies the system state into the config. When the app becomes active while the Settings screen is shown, `refreshLaunchAtLoginState` reads the state again.
 

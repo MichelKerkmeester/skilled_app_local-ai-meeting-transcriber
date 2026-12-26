@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/001-shared-page-parts",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/001-shared-page-parts",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "shared page parts",
+      "shared page parts plan",
+      "shared page parts tasks",
+      "shared page parts acceptance criteria",
+      "shared page parts goal",
+      "shared page parts implementation summary"
+    ],
+    "key_topics": [
+      "shared",
+      "page",
+      "parts",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "app",
+      "own"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/design-system/README.md",
+      "app/native/sources/native-app/design-system/molecules/page-bar.swift",
+      "app/native/sources/native-app/design-system/organisms/detail-pane.swift",
+      "app/native/sources/native-app/design-system/molecules/section-header.swift",
+      "app/native/sources/native-app/design-system/molecules/underline-tabs.swift",
+      "app/native/sources/native-app/design-system/molecules/list-row.swift",
+      "app/native/sources/native-app/design-system/tokens/page-grid.swift",
+      "app/native/sources/native-app/design-system/components-screen.swift",
+      "app/design-system/components.json",
+      "app/design-system/design-system.html",
+      "app/design-system/components/selection-plate/README.md",
+      "app/native/tests/transcriber-tests/design-system-molecule-tests.swift",
+      "app/maintenance/README.md",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift"
+    ],
+    "entities": [],
+    "causal_summary": "Each page of the app builds its own top rows and its own side pane",
+    "created_at": "2026-12-26T06:51:51Z",
+    "last_save_at": "2026-12-26T13:53:29.916Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:04ca10add7dfa369cef7fb475a8efcf1a041b6900154b2a679bd1ae9da43bbcd",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e6f389cecca50371f1c3d2f44e889ba6b1918585ccc4a392d19a49f76f655655",
+      "plan.md": "72a95383f6e195cfbdfd17862c010819e8245e19a098b196fef79e9021ce05d4",
+      "tasks.md": "c20d55f138fb7c722ba868c0b18a1de0eaa6f640a3d762754a9e32654ce19e2f",
+      "implementation-summary.md": "9fc976a66a7a70c2ca0598f2fb4e768c003def9ab0a7f6acc25948d8aa18c687"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

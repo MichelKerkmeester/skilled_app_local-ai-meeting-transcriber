@@ -157,6 +157,9 @@ enum ChatSearchStateShots {
     private static func search() -> [Shot] {
         let few = mixed(perKind: 1), full = mixed(perKind: 17)
         return [
+            drawn("search-1", "Quillet typed, results in groups over the dimmed window", query: "Quillet",
+                  render: GlobalSearchRenderState(results: quillet)),
+            drawn("search-2", "Nothing typed yet, the last searches and meetings over the dimmed window", query: nil, render: nil),
             panel("46h-search-no-match-filtered", "No match with a kind chosen: the words and Clear filters", text: "zeppelin",
                   scope: .kind(.meeting), GlobalSearchRenderState()),
             panel("46h2-search-no-people", "No person matches: the same small panel", text: "zeppelin", scope: .people, GlobalSearchRenderState()),
@@ -172,13 +175,50 @@ enum ChatSearchStateShots {
                   GlobalSearchRenderState(results: Array(full.prefix(GlobalSearchRowLogic.resultLimit)))),
             panel("46n-search-people-few", "Three people in a panel as high as its rows, the typed word marked in each name", text: "verran", scope: .people, people(3)),
             panel("46n2-search-people-many", "Thirty people in the panel at its full height", text: "r", scope: .people, people(30)),
-            overlay("46o-search-small-window", "The panel over a window of 520 by 600: 24 at each side, the last row and the foot inside",
+            overlay("46o-search-small-window", "The panel over a window of 520 by 600 at the page gutter, its last row and foot inside",
                     GlobalSearchRenderState(results: mixed(perKind: 5))),
             panel("46p-search-keyboard-ring", "The kinds with the keyboard ring on the one kind Tab focuses from the field, and the foot actions quiet beside it",
                   nil, focusedStartScope: GlobalSearchRowLogic.startScopes.first),
             panel("46q-search-preview", "A text preview with Copy text and the way back", text: "lantern",
                   GlobalSearchRenderState(results: few, previewText: longWords), height: GlobalSearchPanelLayout.maximumHeight),
         ]
+    }
+
+    /// A moment of December 2026, the month of the drawings.
+    private static func december(_ day: Int) -> Date {
+        Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: day, hour: 9, minute: 53)) ?? SampleLibrary.base
+    }
+
+    private static var quillet: [GlobalSearchResult] {
+        let meetings: [(String, String, Int, Int)] = [
+            ("Halvik launch standup", "… the store page reuses the Quillet screenshot frame.", 1, 10),
+            ("Quillet design review", "… the second layout wins for Quillet, the header loses a line.", 2, 9),
+            ("Vantor budget review", "… the tool budget for Quillet moves to January.", 1, 9),
+            ("Brennix Labs onboarding", "… the first training shows the Quillet layout next Tuesday.", 1, 8),
+            ("Telodo roadmap sync", "… search for Quillet comes before sharing, export waits.", 1, 7),
+            ("Quillet weekly sync", "… the Quillet beta list is complete, one bug moves on.", 2, 1),
+        ]
+        let dictation = "Send the Quillet review notes to Jordan before Friday."
+        return meetings.enumerated().map { index, meeting in
+            GlobalSearchResult(kind: .meeting, sourceID: "quillet-\(index)", date: december(meeting.3), title: meeting.0,
+                               excerpt: meeting.1, appName: "", bundleID: "", mediaAvailable: false, matchCount: meeting.2)
+        } + [GlobalSearchResult(kind: .dictation, sourceID: "quillet-dictation", date: december(9), title: dictation,
+                                excerpt: dictation, appName: "Notes", bundleID: "", mediaAvailable: false, matchCount: 1)]
+    }
+
+    /// The panel as a drawing has it, over the Meetings page. A nil query is the empty field with
+    /// the recent lists.
+    private static func drawn(_ name: String, _ state: String, query: String?, render: GlobalSearchRenderState?) -> Shot {
+        Shot(name: name, state: state, size: NSSize(width: 1120, height: 660), prepare: { fixture in
+            let now = december(10)
+            fixture.todayNow = now
+            fixture.show(.meetings)
+            if query == nil { fixture.seedSearchRecents(now: now, day: december) }
+            fixture.panelSearch = query
+            fixture.appState.globalSearchPresented = true
+        }, view: { fixture in
+            AnyView(fixture.dashboard.environment(\.globalSearchRenderState, render))
+        })
     }
 
     private static func mixed(perKind count: Int) -> [GlobalSearchResult] {
@@ -222,7 +262,8 @@ enum ChatSearchStateShots {
         Shot(name: name, state: state, size: NSSize(width: 520, height: 600), fitWidth: 520, prepare: { fixture in
             fixture.appState.globalSearchPresented = true
         }, view: { fixture in
-            AnyView(GlobalSearchOverlay(controller: fixture.controller, appState: fixture.appState)
+            AnyView(GlobalSearchOverlay(controller: fixture.controller, appState: fixture.appState,
+                                        sidebar: DashboardSidebarPresentation())
                 .environment(\.globalSearchPresetSearch, "lantern")
                 .environment(\.globalSearchRenderState, render)
                 .environment(\.meetingsTodayNow, SampleLibrary.base)

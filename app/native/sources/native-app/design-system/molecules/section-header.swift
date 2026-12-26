@@ -29,8 +29,15 @@ struct TranscriberListSectionHeader: View {
     /// The prominent form draws its hairline above every section but the first.
     var showsDivider: Bool = false
     var count: Int? = nil
+    /// How far the title and the facts stand in from the edges of the row. A list keeps the text
+    /// line of its rows; a page whose cards fill the width sets it to zero, so the heading shares
+    /// the edges of those cards.
+    var horizontalInset: CGFloat = TranscriberTheme.spacing10
     /// What VoiceOver reads for the count, such as "3 meetings"; the bare number otherwise.
     var countLabel: String? = nil
+    /// What the group adds up to, such as "3 h 20 min", at the trailing end. A long title gives
+    /// up its middle before the facts lose a letter.
+    var facts: String? = nil
     var isCollapsed: Bool? = nil
     var onToggle: (() -> Void)? = nil
 
@@ -64,8 +71,7 @@ struct TranscriberListSectionHeader: View {
     }
 
     private var accessibilityTitle: String {
-        guard let count else { return title }
-        return "\(title), \(countLabel ?? "\(count)")"
+        [title, count.map { countLabel ?? "\($0)" }, facts].compactMap { $0 }.joined(separator: ", ")
     }
 
     private func content(chevron: String?) -> some View {
@@ -87,13 +93,22 @@ struct TranscriberListSectionHeader: View {
                     .lineLimit(1)
                     .fixedSize()
             }
+            if let facts, !facts.isEmpty {
+                Spacer(minLength: TranscriberTheme.spacing6)
+                Text(facts)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
+                    .font(TranscriberTheme.metadata())
+                    .foregroundStyle(TranscriberTheme.listAsh)
+            }
         }
         .font(style == .prominent ? TranscriberTheme.headline() : TranscriberTheme.metadata())
         .foregroundStyle(style == .prominent ? TranscriberTheme.textPrimary : TranscriberTheme.listAsh)
-        // Less the slot and its gap, so the title itself stands `spacing10` in, on the text line
+        // Less the slot and its gap, so the title itself stands `horizontalInset` in, on the text line
         // of the rows under it.
-        .padding(.leading, TranscriberTheme.spacing10 - rem(Self.chevronSlotWidth) - TranscriberTheme.spacing6)
-        .padding(.trailing, TranscriberTheme.spacing10)
+        .padding(.leading, horizontalInset - rem(Self.chevronSlotWidth) - TranscriberTheme.spacing6)
+        .padding(.trailing, horizontalInset)
         .padding(.top, style == .prominent ? Self.prominentTopInset : Self.topInset)
         .padding(.bottom, style == .prominent ? Self.prominentBottomInset : TranscriberTheme.spacing3)
         .frame(maxWidth: .infinity, alignment: .leading)

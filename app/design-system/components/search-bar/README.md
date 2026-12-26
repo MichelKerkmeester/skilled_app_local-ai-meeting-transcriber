@@ -2,9 +2,9 @@
 
 The one search bar of the Dictations, People and Dictionary lists, the activity feed, the Settings section pages and the global search panel. The Meetings and Models pages build their search rows from `TranscriberSearchField` instead, the Models page through the Settings page's one field. Tier 1, a single component. Follows Raycast's search bar with a bare field, optional count and trailing accessories.
 
-**Anatomy.** A horizontal 48 point bar with a bare `TranscriberSearchField` behind a magnifying glass, an optional gray match total and an accessory slot for scope chips, filters or a view switch. A hairline closes the bottom edge. `TranscriberSearchBar` wraps the bar. `TranscriberSearchField` draws the field alone.
+**Anatomy.** A horizontal 48 point bar (56 points in the global search panel, which passes `height`) with a bare `TranscriberSearchField` behind a magnifying glass, an optional gray match total and an accessory slot for scope chips, filters or a view switch. A hairline closes the bottom edge. `TranscriberSearchBar` wraps the bar. `TranscriberSearchField` draws the field alone.
 
-**Variants and sizes.** No variant axis. `count` adds the total, `dragsWindow` lets the empty parts move a window in the dashboard, `onSubmit` and `onTab` customize keys. The accessory is any view. `TranscriberSearchField` handles Escape by clearing first and releasing the keyboard second.
+**Variants and sizes.** No variant axis. `count` adds the total, `height` sets a taller line for a floating panel, `leadingSymbolSize` and `showsPlainClearButton` pass the panel glyph sizes to the field, `dragsWindow` lets the empty parts move a window in the dashboard, `onSubmit` and `onTab` customize keys, and `chrome` gives the field the shared search form with its well and resting edge instead of the bare list bar form. The accessory is any view. `TranscriberSearchField` handles Escape by clearing first and releasing the keyboard second.
 
 **States.** Rest, focused, empty and filled. Focus shows only the caret, with no ring and no border. A clear button appears at the trailing edge while the field holds text. Escape clears the query first, then gives the keyboard back.
 
@@ -17,7 +17,7 @@ The one search bar of the Dictations, People and Dictionary lists, the activity 
 - Use `TranscriberSearchField` alone inside a floating panel or sheet.
 - Use `transcriberField` for a form field that is not a search.
 
-Swift: `TranscriberSearchBar(_:text:isFocused:count:accessibilityLabel:accessibilityIdentifier:dragsWindow:onSubmit:onTab:accessory:)` and `TranscriberSearchField(...)` in `design-system/molecules/search-bar.swift`.
+Swift: `TranscriberSearchBar(_:text:isFocused:count:accessibilityLabel:accessibilityIdentifier:dragsWindow:height:onSubmit:onTab:leadingSymbolSize:showsPlainClearButton:accessory:)` and `TranscriberSearchField(...)` in `design-system/molecules/search-bar.swift`.
 
 ---
 

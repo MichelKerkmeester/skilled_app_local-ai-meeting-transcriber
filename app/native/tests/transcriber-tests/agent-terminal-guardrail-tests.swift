@@ -59,6 +59,37 @@ struct AgentTerminalGuardrailTests {
         #expect(AgentTerminalStartPolicy.decide(trigger: .operatorAction, privateMode: false) == .allowed)
     }
 
+    @Test("Switching tabs keeps only the shown session in the container and ends no shell")
+    func tabSwitchKeepsShownSession() {
+        // Plain views stand in for two running shells, so no process starts.
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: 800, height: 500))
+        let shellView = NSView()
+        let agentView = NSView()
+        container.addSubview(shellView)
+        container.addSubview(agentView)
+        AgentTerminalView.clearTerminals(in: container, keeping: shellView)
+        #expect(container.subviews.count == 1 && container.subviews.first === shellView)
+        #expect(shellView.superview === container && agentView.superview == nil)
+        container.addSubview(agentView)
+        AgentTerminalView.clearTerminals(in: container, keeping: agentView)
+        #expect(container.subviews.count == 1 && container.subviews.first === agentView)
+        AgentTerminalView.clearTerminals(in: container)
+        #expect(container.subviews.isEmpty)
+
+        // A reused container hands its coordinator to the new session, which gives the
+        // old session up instead of ending it.
+        let first = AgentTerminalSession()
+        let second = AgentTerminalSession()
+        #expect(first.beginHosting(surface: "Terminal page"))
+        let coordinator = AgentTerminalView.Coordinator(session: first, surface: "Terminal page")
+        coordinator.adopt(session: second, surface: "Terminal page")
+        #expect(first.hostSurfaceName == nil)
+        #expect(first.state == .idle && second.state == .idle)
+        #expect(second.beginHosting(surface: "Terminal page"))
+        coordinator.adopt(session: second, surface: "Terminal page")
+        #expect(second.hostSurfaceName == "Terminal page")
+    }
+
     @Test("Private mode refuses the operator's action and names private mode first")
     func refusesInPrivateMode() {
         #expect(AgentTerminalStartPolicy.decide(trigger: .operatorAction, privateMode: true)
@@ -208,6 +239,37 @@ struct AgentTerminalGuardrailTests {
         let policy = try Self.appSource("agent-terminal-start-policy.swift")
         #expect(policy.contains("disabledTitle"))
         #expect(policy.contains("disabledDetail"))
+    }
+
+    @Test("Every tab kind keeps the guardrails: one start rule, one notice and a private-mode end per session")
+    func everyTabKindKeepsTheGuardrails() throws {
+        // The plain shell starts through the same operator-action rule as the agent shell, and its
+        // idle face offers nothing but Start, so no tab can begin a process by opening.
+        for kind in TerminalTabKind.allCases {
+            #expect(AgentTerminalStartPolicy.decide(trigger: .tabOpen, privateMode: false)
+                == .refused(.notAnOperatorAction), "\(kind) opened by itself")
+            #expect(AgentTerminalScreenPolicy.face(privateMode: true, sessionRunning: true, sessionExited: false)
+                == .disabledPrivateMode, "\(kind) face in private mode")
+            #expect(AgentTerminalScreenPolicy.noticeVisible(in: .setup))
+        }
+        let screen = try Self.appSource("agent-terminal-screen.swift")
+        #expect(screen.contains("TerminalShellIdleView(notice: notice, onStart: start)"))
+        #expect(screen.contains("AgentTerminalLaunchPlan.makePlainShell()"))
+        #expect(screen.contains("AgentTerminalLaunchPlan.make(config: appState.config)"))
+        #expect(screen.contains("AgentTerminalStartPolicy.decide(trigger: .operatorAction, privateMode: appState.privateMode)"))
+        let page = try Self.appSource("terminal-page-view.swift")
+        #expect(page.contains("AgentTerminalContentNoticeView()"))
+        #expect(page.contains("AgentTerminalDisabledView(stillRunning: anySessionStillRunning"))
+        #expect(!page.contains("startProcess"))
+        // Ending idle sessions in private mode starts nothing, so the multi-tab end is the
+        // per-session end the running-shell tests below prove, applied to every tab.
+        let store = TerminalTabStore(agentSession: AgentTerminalSession(), shellSession: AgentTerminalSession())
+        _ = store.addTab(kind: .agent)
+        for tab in store.tabs {
+            tab.session.endForPrivateMode(privateMode: true)
+            #expect(tab.session.state == .idle)
+            #expect(tab.session.terminalView == nil)
+        }
     }
 
     @Test("Private mode ends a running shell and a turn-off leaves it alone")

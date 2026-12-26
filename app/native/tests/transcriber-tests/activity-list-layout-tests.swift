@@ -9,6 +9,36 @@ import TranscriberCore
 import Testing
 @testable import TranscriberApp
 
+/// Holds one handed-in step until the test opens the gate, so the step ends exactly
+/// when the test says so and never on a time.
+private actor StepSignalGate {
+    private var entered = false
+    private var opened = false
+    private var enteredWaiters: [CheckedContinuation<Void, Never>] = []
+    private var openWaiters: [CheckedContinuation<Void, Never>] = []
+
+    func wait() async {
+        entered = true
+        let waiting = enteredWaiters
+        enteredWaiters.removeAll()
+        for waiter in waiting { waiter.resume() }
+        guard !opened else { return }
+        await withCheckedContinuation { openWaiters.append($0) }
+    }
+
+    func awaitEntered() async {
+        guard !entered else { return }
+        await withCheckedContinuation { enteredWaiters.append($0) }
+    }
+
+    func open() {
+        opened = true
+        let waiting = openWaiters
+        openWaiters.removeAll()
+        for waiter in waiting { waiter.resume() }
+    }
+}
+
 // MARK: - 1. HELPERS
 private enum ActivityFixture {
     static let utc = TimeZone(identifier: "UTC")!
@@ -577,6 +607,172 @@ extension ActivityHeaderTests {
         #expect(ActivityNotice.formattingInvited(config))
         config.dictationFormattingSetupDismissed = true
         #expect(!ActivityNotice.formattingInvited(config))
+    }
+}
+
+extension ActivityRowTests {
+    @Test("The feed figures, lengths and note title read as the drawing draws them")
+    func feedWords() {
+        #expect(DictationFeedLogic.dayFiguresText(count: 5, words: 86) == "5 dictations · 86 words")
+        #expect(DictationFeedLogic.dayFiguresText(count: 1, words: 1) == "1 dictation · 1 word")
+        #expect(DictationFeedLogic.wordsLabel(1) == "1 word")
+        #expect(DictationFeedLogic.wordsLabel(21) == "21 words")
+        #expect(DictationFeedLogic.lengthLabel(seconds: 21) == "0:21")
+        #expect(DictationFeedLogic.lengthLabel(seconds: 65) == "1:05")
+        #expect(DictationFeedLogic.lengthLabel(seconds: 0) == "0:00")
+        #expect(DictationFeedLogic.noteTitle(for: "Send the Quillet review notes to Jordan before Friday.") == "Send the Quillet review notes to Jordan before")
+        #expect(DictationFeedLogic.noteTitle(for: "  ") == "Dictation note")
+    }
+
+    @Test("Day figures that end for the previous search do not settle on the new search")
+    @MainActor func staleDayFiguresAreDropped() async {
+        var currentKey = "first search"
+        var shownCounts: [String] = []
+
+        let firstGate = StepSignalGate()
+        let firstFigures = Task {
+            await CurrentStepGate.run(
+                stillCurrent: { currentKey == "first search" },
+                step: { await firstGate.wait(); return "first figures" },
+                onResult: { shownCounts.append($0) })
+        }
+        await firstGate.awaitEntered()
+        currentKey = "second search"
+        let secondGate = StepSignalGate()
+        let secondFigures = Task {
+            await CurrentStepGate.run(
+                stillCurrent: { currentKey == "second search" },
+                step: { await secondGate.wait(); return "second figures" },
+                onResult: { shownCounts.append($0) })
+        }
+        await secondGate.awaitEntered()
+        await firstGate.open()
+        #expect(await firstFigures.value == false)
+        #expect(shownCounts.isEmpty)
+        await secondGate.open()
+        #expect(await secondFigures.value == true)
+        #expect(shownCounts == ["second figures"])
+    }
+
+    @Test("The feed form steps down as the window narrows and never cuts the text column")
+    func feedFormsSweepWidths() {
+        #expect(DictationFeedForm.form(width: 1920) == .regular)
+        #expect(DictationFeedForm.form(width: 1000) == .regular)
+        #expect(DictationFeedForm.form(width: 800) == .wordsHidden)
+        #expect(DictationFeedForm.form(width: 600) == .appAboveText)
+        #expect(DictationFeedForm.form(width: 520) == .buttonsBelow)
+        let widths: [CGFloat] = [520, 600, 700, 800, 940, 1000, 1440, 1920]
+        let ranks = widths.map { width -> Int in
+            switch DictationFeedForm.form(width: width) {
+            case .buttonsBelow: return 0
+            case .appAboveText: return 1
+            case .wordsHidden: return 2
+            case .regular: return 3
+            }
+        }
+        #expect(ranks == ranks.sorted())
+        let fixed = DictationFeedMetrics.timeColumnWidth + DictationFeedMetrics.appColumnWidth
+            + DictationFeedMetrics.playColumnWidth + DictationFeedMetrics.copyColumnWidth
+        #expect(fixed < 520)
+    }
+
+    @Test("The feed row centres its first line, caps the text at the drawing width and gives the words the room left")
+    func feedRowCentresFirstLine() throws {
+        #expect(DictationFeedMetrics.textColumnWidth == 512)
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let row = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/dictation-feed-row.swift"), encoding: .utf8)
+        // Time, app, first text line, words, Play and Copy share one middle.
+        #expect(row.contains("HStack(alignment: .dictationFeedFirstLine, spacing: TranscriberTheme.spacing8)"))
+        #expect(row.contains(".alignmentGuide(.dictationFeedFirstLine) { $0.height / 2 }"))
+        // The time is strong in the primary ink, and the words take the text role in the
+        // secondary ink instead of the small metadata role.
+        #expect(row.contains(".font(TranscriberTheme.headline())"))
+        #expect(row.contains(".font(TranscriberTheme.callout())"))
+        // The words column takes the room the capped text leaves, at the trailing edge.
+        #expect(row.contains(".frame(maxWidth: .infinity, alignment: .trailing)"))
+        // Equal room above and below a one line entry, on the two line ladder step.
+        #expect(row.contains("TranscriberRowHeight.twoLine.height"))
+        #expect(row.contains(".padding(.vertical, TranscriberTheme.spacing8)"))
+    }
+
+    @Test("The newest entry is chosen at first and Command C copies it only without a selection")
+    func newestChosenAndCopyRule() {
+        let order = ["dictation:3", "dictation:2", "dictation:1"]
+        #expect(ActivityListLogic.effectiveSelection(nil, order: order) == "dictation:3")
+        #expect(DictationFeedLogic.shouldCopyEntry(hasTextSelection: false))
+        #expect(!DictationFeedLogic.shouldCopyEntry(hasTextSelection: true))
+        #expect(ActivityShortcuts.copyText.label == "⌘C")
+        #expect(!ActivityShortcuts.listShortcuts.contains(ActivityShortcuts.copyText))
+    }
+}
+
+extension ActivityActionTests {
+    @Test("A chosen dictation with sound lists Play, Improve, Into a note, the original and Undo")
+    func dictationFeedActions() {
+        let entry = ActivityFixture.dictation()
+        let row = ActivityFixture.row(entry, showsKind: false)
+        let items = ActivityActionLogic.items(for: row, entry: entry, hasSound: true, isPlaying: false,
+                                              showsDictationActions: true, showsOriginal: false, hasOriginal: true)
+        #expect(items.map(\.id) == [.copy, .paste, .play, .improve, .note, .noteInFolder, .showOriginal, .undoImprovement, .details, .delete])
+        #expect(items.first { $0.id == .play }?.title == "Play sound")
+        #expect(items.first { $0.id == .improve }?.title == "Improve writing")
+        #expect(items.first { $0.id == .note }?.title == "Into a note")
+        #expect(items.first { $0.id == .showOriginal }?.title == "Show original")
+        let playing = ActivityActionLogic.items(for: row, entry: entry, hasSound: true, isPlaying: true,
+                                                showsDictationActions: true, showsOriginal: true, hasOriginal: true)
+        #expect(playing.first { $0.id == .play }?.title == "Stop sound")
+        #expect(playing.first { $0.id == .showOriginal }?.title == "Hide original")
+    }
+
+    @Test("Private mode disables Into a note and a dictation without sound lists no Play")
+    func dictationFeedDisabledActions() {
+        let entry = ActivityFixture.dictation()
+        let row = ActivityFixture.row(entry, showsKind: false)
+        let items = ActivityActionLogic.items(for: row, entry: entry, showsDictationActions: true, privacyMode: true)
+        #expect(!items.contains { $0.id == .play })
+        #expect(items.first { $0.id == .note }?.isEnabled == false)
+        #expect(items.first { $0.id == .noteInFolder }?.isEnabled == false)
+        #expect(items.first { $0.id == .improve }?.isEnabled == true)
+    }
+
+    @Test("Improve sends to a model on this Mac by default and asks before a hosted one")
+    func improveRoutes() throws {
+        var hosted = AppConfig()
+        hosted.meetingSummaryBackend = MeetingSummaryBackendOption.chatGPT.backend
+        let route = DictationImproveRoute.route(config: hosted, localAvailable: true)
+        guard case .needsConsent(let label, let local) = route else {
+            Issue.record("expected a consent route, got \(route)")
+            return
+        }
+        let localConfig = try #require(local)
+        #expect(label == MeetingSummaryBackendOption.chatGPT.label)
+        #expect(local?.meetingSummaryBackend == MeetingSummaryBackendOption.gemmaMLX.backend)
+        #expect(DictationImproveRoute.afterConsentDeclined(localConfig: localConfig) == .send(localConfig))
+        #expect(DictationImproveRoute.afterConsentDeclined(localConfig: nil) == .unavailable)
+
+        var consented = hosted
+        consented.dictationImproveHostedProvider = MeetingSummaryBackendOption.chatGPT.backend
+        #expect(DictationImproveRoute.route(config: consented, localAvailable: false) == .send(consented))
+
+        var onThisMac = AppConfig()
+        onThisMac.meetingSummaryBackend = MeetingSummaryBackendOption.gemmaMLX.backend
+        #expect(DictationImproveRoute.route(config: onThisMac, localAvailable: true) == .send(onThisMac))
+        #expect(DictationImproveRoute.route(config: onThisMac, localAvailable: false) == .unavailable)
+    }
+
+    @Test("Improve asks the model only on a press and shows its proposal in the card model")
+    @MainActor func improveUsesFakeGenerator() async {
+        let model = NotesSuggestionModel(generator: { request, _ in
+            "Improved: \(request.selection)"
+        })
+        #expect(model.proposal == nil)
+        await model.request(skill: .dictationImprove, selection: "send the notes", config: AppConfig())
+        #expect(model.proposal?.proposedText == "Improved: send the notes")
+        #expect(model.proposal?.skillTitle == "Improve writing")
+        #expect(model.accept()?.proposedText == "Improved: send the notes")
+        #expect(model.proposal == nil)
     }
 }
 

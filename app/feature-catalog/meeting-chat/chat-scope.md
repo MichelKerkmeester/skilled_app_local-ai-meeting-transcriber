@@ -31,6 +31,8 @@ The "Date range" switch adds the "From" and "Through" date pickers, limited by `
 
 Applying calls `MeetingChatCoordinator.setScope`. With no conversation open the coordinator creates one with that scope, otherwise it updates the current conversation. The inspector reports the scope through `scopeLabel`, as "All saved meetings", as the folder name followed by "This folder only", as the title of a single selected meeting or as a count of selected meetings. The `@` menu adds a single meeting through `addMeetingToScope` and drops the date limits. An unused draft follows the meeting or folder on screen through `MeetingChatScopePolicy.suggestedScope`.
 
+On the Chat page the scope stands as chips over the field, one per limit through `ChatPageScopeLogic`: the folder name, or one chip per chosen meeting, or "All saved meetings", then "Last 30 days" or the fixed dates. The plus opens the same Meeting context sheet, and the count beside the chips is the number of meetings the scope matches. A chip's cross removes only its limit: removing the folder widens to all saved meetings, removing the dates clears them, and removing the last chosen meeting leaves the empty scope. Every scope the person chose in the composer is remembered in the settings as `chatLastScope`, and a new chat starts with it. Before any scope was used it is all meetings of the last 30 days, and a remembered last 30 days range moves with the day. A draft made from a meeting or a folder keeps that scope.
+
 ---
 
 ## 3. SOURCE FILES

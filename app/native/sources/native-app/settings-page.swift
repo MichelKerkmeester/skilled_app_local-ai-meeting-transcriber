@@ -15,7 +15,7 @@ import TranscriberCore
 // MARK: - 1. SECTIONS
 /// The sections of the Settings page, in their order.
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, dictation, meetings, appearance, experimental, models, shortcuts, about
+    case general, meetings, dictation, models, shortcuts, notifications, calendar, privacy, appearance, experimental, about
 
     var id: String { rawValue }
 
@@ -34,6 +34,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .general: self = .general
         case .dictation: self = .dictation
         case .meetings: self = .meetings
+        case .notifications: self = .notifications
+        case .calendar: self = .calendar
+        case .privacy: self = .privacy
         case .appearance: self = .appearance
         case .experimental: self = .experimental
         }
@@ -44,6 +47,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .general: "General"
         case .dictation: "Dictation"
         case .meetings: "Meetings"
+        case .notifications: "Notifications"
+        case .calendar: "Calendar"
+        case .privacy: "Privacy"
         case .appearance: "Appearance"
         case .experimental: "Experimental"
         case .models: "Models"
@@ -57,6 +63,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .general: "gearshape"
         case .dictation: "mic"
         case .meetings: "person.wave.2"
+        case .notifications: "bell"
+        case .calendar: "calendar"
+        case .privacy: "lock.shield"
         case .appearance: "paintbrush"
         case .experimental: "flask"
         case .models: "square.stack.3d.up"
@@ -71,6 +80,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .general: .general
         case .dictation: .dictation
         case .meetings: .meetings
+        case .notifications: .notifications
+        case .calendar: .calendar
+        case .privacy: .privacy
         case .appearance: .appearance
         case .experimental: .experimental
         case .models, .shortcuts, .about: nil
@@ -138,23 +150,26 @@ extension EnvironmentValues {
 /// header tabs from a 1024 point window, compared in logical points so a zoom step can cross it.
 enum SettingsPageMetrics {
     static var navigationHeight: CGFloat { rem(64) }
-    static var navigationInset: CGFloat { TranscriberTheme.spacing16 }
+    /// The side inset of the narrow head: the page bar inset, so the section menu, the search
+    /// field and the page title start on one edge at every zoom.
+    static var navigationInset: CGFloat { TranscriberTheme.spacing20 }
 
-    /// The side margin of the search head: the one its cards and results keep. Models and
-    /// Shortcuts set their text 16 in, so the head over them does too.
+    /// The side margin of the search head: the page bar inset, so the field starts with the
+    /// title under it. Models sets its text 16 in, so the head over it does too.
     static func searchInset(tab: SettingsTab, showsResults: Bool, pageWidth: CGFloat,
                             factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
-        if !showsResults, tab == .models || tab == .shortcuts { return TranscriberMetrics(factor: factor).spacing16 }
-        return TranscriberFluidLength.pageGutter.points(width: pageWidth, factor: factor)
+        let metrics = TranscriberMetrics(factor: factor)
+        if !showsResults, tab == .models { return metrics.spacing16 }
+        return metrics.spacing20
     }
 
     /// The widest the search head's row stands: the column under it, so field and page share both
-    /// edges. Forms and results keep the form column. Models and Shortcuts set their rows in the
-    /// wide column with the text 16 in, and the field stands on those lines.
+    /// edges. Forms and results keep the form column. Models sets its rows in the wide column
+    /// with the text 16 in, and the field stands on those lines.
     static func searchColumnWidth(tab: SettingsTab, showsResults: Bool,
                                   factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
         let metrics = TranscriberMetrics(factor: factor)
-        if !showsResults, tab == .models || tab == .shortcuts {
+        if !showsResults, tab == .models {
             return metrics.rem(TranscriberPageGrid.wideColumn) - 2 * metrics.spacing16
         }
         return metrics.rem(TranscriberPageGrid.formColumn)
@@ -163,14 +178,25 @@ enum SettingsPageMetrics {
     static func searchPlaceholder(for tab: SettingsTab) -> String {
         switch tab {
         case .models: "Search settings and models…"
-        case .shortcuts: "Search settings and shortcuts…"
+        case .shortcuts: "Search by action or key…"
         default: "Search settings…"
         }
     }
-    static let listPoints: CGFloat = 208
+
+    /// The short form the list width shows for Shortcuts: the words every other section shows
+    /// there, while the full words stand over the page where they fit.
+    static func searchShortPlaceholder(for tab: SettingsTab) -> String? {
+        tab == .shortcuts ? "Search settings…" : nil
+    }
+
+    /// The narrowest list that shows every section name in full and the search field whole:
+    /// the longest title at the list title size inside the list padding and the row inset,
+    /// and the field with its icon and side padding inside the header padding. It is in
+    /// unzoomed points, so the showing holds at every zoom through `rem`.
+    static let listPoints: CGFloat = 180
     static var listWidth: CGFloat { rem(listPoints) }
     static var formWidth: CGFloat { rem(TranscriberPageGrid.formColumn) }
-    static let sectionHeight = TranscriberRowHeight.twoLine.height
+    static let sectionHeight = TranscriberRowHeight.menu.height
     static let listThreshold: CGFloat = 1024
     /// Up to this window width the side list stays at the page's left edge.
     static let groupingWindowWidth: CGFloat = 1920
@@ -182,13 +208,13 @@ enum SettingsPageMetrics {
     static func groupMargin(pageWidth: CGFloat, window: CGFloat, factor: CGFloat,
                             scrollerRoom: CGFloat = 0) -> CGFloat {
         let metrics = TranscriberMetrics(factor: factor)
-        let gutter = TranscriberFluidLength.pageGutter.points(width: pageWidth, factor: factor)
+        let gutter = metrics.spacing20
         let group = metrics.rem(listPoints) + metrics.hairline
             + metrics.rem(TranscriberPageGrid.formColumn) + 2 * gutter + scrollerRoom
         return max(0, min((pageWidth - group) / 2, window - groupingWindowWidth))
     }
 
-    /// Where the wide Models and Shortcuts rows stand in the area the form is centred in.
+    /// Where the wide Models rows stand in the area beside the side list.
     /// `room` is the margin left free beyond that area,
     /// `gutter` the form's side margin and `inset` the one the wide column keeps. Without room the
     /// column stands centred on the form. With room its left edge moves to the form's and it grows
@@ -208,9 +234,8 @@ enum SettingsPageMetrics {
         max(0, min(area - 2 * gutter, TranscriberMetrics(factor: factor).rem(TranscriberPageGrid.formColumn)))
     }
 
-    /// The side insets that place Models and Shortcuts, which set their rows in the wide column,
-    /// once the page is grouped. Without a free margin they keep the whole area and centre
-    /// themselves.
+    /// The side insets that place Models, which sets its rows in the wide column, once the
+    /// page is grouped. Without a free margin it keeps the whole area and centres itself.
     static func wideSectionInsets(area: CGFloat, room: CGFloat, gutter: CGFloat,
                                   factor: CGFloat) -> (leading: CGFloat, trailing: CGFloat) {
         guard room > 0 else { return (0, 0) }
@@ -233,7 +258,7 @@ enum SettingsPageMetrics {
     /// list while it shows, for the width sweep.
     static func columns(window: CGFloat, factor: CGFloat) -> (gutter: CGFloat, form: CGFloat, list: CGFloat?) {
         let metrics = TranscriberMetrics(factor: factor)
-        let gutter = TranscriberFluidLength.pageGutter.points(width: window, factor: factor)
+        let gutter = metrics.spacing20
         let list = usesList(width: window, factor: factor) ? metrics.rem(listPoints) : nil
         let form = min(window - (list ?? 0) - 2 * gutter, metrics.rem(TranscriberPageGrid.formColumn))
         return (gutter, form, list)
@@ -659,43 +684,49 @@ struct SettingsPageView: View {
                 factor: TranscriberTheme.zoom.factor,
                 scrollerRoom: SettingsWindowResults.scrollerRoom()) : 0
             let tab = appState.selectedSettingsTab
-            let wideSection = margin > 0 && (tab == .models || tab == .shortcuts)
+            let wideSection = margin > 0 && tab == .models
                 ? SettingsPageMetrics.wideSectionInsets(
                     area: proxy.size.width - 2 * margin - SettingsPageMetrics.listWidth - TranscriberTheme.hairline,
                     room: margin,
-                    gutter: TranscriberFluidLength.pageGutter.points(width: proxy.size.width),
+                    gutter: TranscriberTheme.spacing20,
                     factor: TranscriberTheme.zoom.factor)
                 : nil
             VStack(spacing: 0) {
                 actionBar(showsResults: showsResults)
                 if !wide { sectionNavigation(search) }
-                // The field stands on the column under it, which on Models and Shortcuts grows to the right.
-                searchHeader(search, showsResults: showsResults, pageWidth: proxy.size.width, besideList: wide)
-                    .padding(.leading, margin + (showsResults ? 0 : wideSection?.leading ?? 0))
-                    .padding(.trailing, showsResults ? margin : wideSection?.trailing ?? margin)
-                // The warning stands in the fixed head with its own height, so no row passes under it.
-                if let issue = appState.credentialStorageError, !showsResults,
-                   appState.selectedSettingsTab.pane != nil {
-                    credentialNotice(issue, pageWidth: proxy.size.width, besideList: wide)
-                        .padding(.horizontal, margin)
-                }
-                TranscriberDivider(tone: .list)
                 HStack(spacing: 0) {
                     if wide {
-                        sectionList(search)
+                        sectionList(search, showsResults: showsResults)
                         Rectangle().fill(TranscriberTheme.listHairline)
                             .frame(width: TranscriberTheme.hairline).accessibilityHidden(true)
                     }
-                    ZStack(alignment: .topLeading) {
-                        // Retain the form's scroll view while filtering or changing window width.
-                        page(search, definitions: definitions, trailingRoom: margin, wideSection: wideSection)
-                            .opacity(showsResults ? 0 : 1)
-                            .allowsHitTesting(!showsResults)
-                            .accessibilityHidden(showsResults)
-                        if showsResults {
-                            results(search, definitions: definitions, pageWidth: proxy.size.width)
+                    VStack(spacing: 0) {
+                        if !wide {
+                            // Below the list width the field stands over the page, in the column
+                            // under it.
+                            searchHeader(search, showsResults: showsResults, pageWidth: proxy.size.width)
+                                .padding(.leading, margin)
                                 .padding(.trailing, margin)
                         }
+                        // The warning stands in the fixed head with its own height, so no row passes under it.
+                        if let issue = appState.credentialStorageError, !showsResults,
+                           appState.selectedSettingsTab.pane != nil {
+                            credentialNotice(issue, pageWidth: proxy.size.width, besideList: false)
+                                .padding(.horizontal, margin)
+                        }
+                        if !wide { TranscriberDivider(tone: .list) }
+                        ZStack(alignment: .topLeading) {
+                            // Retain the form's scroll view while filtering or changing window width.
+                            page(search, definitions: definitions, trailingRoom: margin, wideSection: wideSection)
+                                .opacity(showsResults ? 0 : 1)
+                                .allowsHitTesting(!showsResults)
+                                .accessibilityHidden(showsResults)
+                            if showsResults {
+                                results(search, definitions: definitions, pageWidth: proxy.size.width)
+                                    .padding(.trailing, margin)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
@@ -796,6 +827,7 @@ struct SettingsPageView: View {
             onHint: find,
             secondaryLabel: section?.secondary?.label,
             secondaryShortcut: section?.secondary?.shortcut,
+            secondaryEnabled: section?.secondary?.isEnabled ?? true,
             onSecondary: { section?.perform(.secondary) },
             primaryLabel: section == nil ? "Find" : section?.primary?.label,
             onPrimary: {
@@ -805,7 +837,7 @@ struct SettingsPageView: View {
             primaryShortcut: section == nil ? findKey : section?.primary?.shortcut,
             // On a section with an action of its own Find stays quiet beside it.
             primaryProminence: section == nil ? .filled : .quiet,
-            onAsk: { controller.showMeetingChatIndex() },
+            onAsk: { controller.showMeetingChatWindowIndex() },
             // A shortcut that is being recorded takes every key and keeps its setup.
             askEnabled: !(sectionCapturesKeys || records),
             onActions: { panel.toggle() },
@@ -852,7 +884,7 @@ struct SettingsPageView: View {
                     if command == .shortcut(MeetingsBottomEdge.askShortcut), !sectionCapturesKeys,
                        !TranscriberContextMenuCoordinator.isAnyOpen {
                         panel.close()
-                        controller.showMeetingChatIndex()
+                        controller.showMeetingChatWindowIndex()
                         return true
                     }
                     var current = panel
@@ -870,44 +902,90 @@ struct SettingsPageView: View {
         }
     }
 
+    /// Below the list width the sections are one menu over the page, in their list order.
     private func sectionNavigation(_ search: SettingsWindowSearch) -> some View {
         let hits = search.hits
         let searching = !trimmedQuery.isEmpty
-        let tabs = SettingsTab.allCases.map { tab in
-            TranscriberToolbarTab(id: tab, title: tab.title, symbol: tab.symbol,
-                                  badge: searching ? hits[tab].map { .count($0) } : updateBadge(tab),
-                                  isDimmed: searching && hits[tab] == nil && tab != appState.selectedSettingsTab,
-                                  isHit: searching && (hits[tab] != nil || tab == appState.selectedSettingsTab))
+        let choices = SettingsTab.allCases.map { tab -> TranscriberAction in
+            var action = TranscriberAction(id: tab.id, title: tab.title, symbol: "")
+            if searching, let hits = hits[tab] {
+                action.subtitle = "\(hits) \(hits == 1 ? "result" : "results")"
+            }
+            return action
         }
-        return TranscriberToolbarTabs(tabs: tabs, selection: tabSelection, accessibilityLabel: "Settings sections",
-                                      distributesWidth: true, showsSelection: !searching, scrolls: true)
-        .frame(height: SettingsPageMetrics.navigationHeight)
+        let selectedIndex = SettingsTab.allCases.firstIndex(of: appState.selectedSettingsTab)
+        return TranscriberPopUpButton(itemID: "settings.sections", label: "Settings sections",
+                                      choices: choices, selectedIndex: selectedIndex,
+                                      onSelect: { index in
+                                          guard SettingsTab.allCases.indices.contains(index) else { return }
+                                          tabSelection.wrappedValue = SettingsTab.allCases[index]
+                                      })
+        .frame(maxWidth: SettingsLayout.menuMaximumWidth, alignment: .leading)
         .padding(.horizontal, SettingsPageMetrics.navigationInset)
+        .padding(.vertical, TranscriberTheme.spacing8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityIdentifier("settings.sections.menu")
     }
 
-    private func sectionList(_ search: SettingsWindowSearch) -> some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                ForEach(SettingsTab.allCases) { tab in
-                    let select = { tabSelection.wrappedValue = tab }
-                    let searching = !trimmedQuery.isEmpty
-                    let emphasis = SettingsSectionEmphasis(
-                        isOpen: tab == appState.selectedSettingsTab, searching: searching,
-                        hasHits: search.hits[tab] != nil)
-                    TranscriberListRow(icon: .symbol(tab.symbol), title: tab.title,
-                                       accessories: accessories(tab, search: search),
-                                       titleInk: emphasis.ink,
-                                       rowHeight: SettingsPageMetrics.sectionHeight,
-                                       titleWeight: emphasis.weight,
-                                       // Results span every section, so no row wears the plate while searching.
-                                       isSelected: !searching && emphasis == .open,
-                                       onSelect: select, onActivate: select)
-                }
-            }
-            .padding(TranscriberTheme.spacing12)
+    private func sectionList(_ search: SettingsWindowSearch, showsResults: Bool) -> some View {
+        SettingsSectionsList(selection: tabSelection, selected: appState.selectedSettingsTab,
+                             searching: !trimmedQuery.isEmpty,
+                             accessories: { accessories($0, search: search) },
+                             hasHits: { search.hits[$0] != nil }) {
+            listSearchHeader(search, showsResults: showsResults)
         }
-        .frame(width: SettingsPageMetrics.listWidth)
-        .accessibilityLabel("Settings sections")
+    }
+
+    /// The search field at the top of the section list, with Back to results under it while a
+    /// visit to a found row is still on offer.
+    private func listSearchHeader(_ search: SettingsWindowSearch, showsResults: Bool) -> some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+            if trimmedQuery.isEmpty && !previousQuery.isEmpty {
+                backToResultsButton
+            }
+            searchField(search, showsResults: showsResults)
+        }
+        .padding(.horizontal, TranscriberTheme.spacing12)
+        .padding(.vertical, TranscriberTheme.spacing8)
+    }
+
+    private var backToResultsButton: some View {
+        Button {
+            query = previousQuery
+            previousQuery = ""
+            searchFocused = true
+        } label: {
+            HStack(spacing: TranscriberTheme.spacing6) {
+                TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphSmall)
+                Text("Back to results").font(TranscriberTheme.calloutMedium())
+            }
+            .padding(.horizontal, TranscriberTheme.spacing12)
+        }
+        .buttonStyle(.transcriber(.secondary, size: .regular))
+        .fixedSize()
+        .accessibilityIdentifier("settings.page.backToResults")
+    }
+
+    /// The page's one search field, standing in the list or over the page as the width asks.
+    private func searchField(_ search: SettingsWindowSearch, showsResults: Bool) -> some View {
+        TranscriberSearchField(SettingsPageMetrics.searchPlaceholder(for: appState.selectedSettingsTab),
+                               text: $query, isFocused: $searchFocused,
+                               accessibilityLabel: "Search settings and shortcuts",
+                               accessibilityIdentifier: "settings.page.search",
+                               keys: TranscriberSearchFieldKeys(onMove: { delta in
+            resultIndex = max(0, min(search.totalCount - 1, resultIndex + delta))
+        }, onSubmit: { if showsResults { openTarget(search) } }, onEscape: {
+            if query.isEmpty { searchFocused = false } else { query = "" }
+        }), chrome: .search,
+           shortPlaceholder: SettingsPageMetrics.searchShortPlaceholder(for: appState.selectedSettingsTab))
+        // The field yields to the column, so a narrow window never pushes it past the edge. Its
+        // search chrome gives it the bordered well at the regular height.
+        .frame(maxWidth: .infinity)
+        .onChange(of: query) { old, new in
+            if !old.isEmpty && previousQuery.isEmpty { resultIndex = 0 }
+            sectionSettingsCursor = nil
+            if !new.isEmpty { previousQuery = "" }
+        }
     }
 
     private func accessories(_ tab: SettingsTab, search: SettingsWindowSearch) -> [TranscriberListAccessory] {
@@ -916,65 +994,34 @@ struct SettingsPageView: View {
         return []
     }
 
-    private func searchHeader(_ search: SettingsWindowSearch, showsResults: Bool, pageWidth: CGFloat,
-                              besideList: Bool) -> some View {
+    /// The search head over the page below the list width. In the list the same field stands
+    /// at the list's top instead.
+    private func searchHeader(_ search: SettingsWindowSearch, showsResults: Bool, pageWidth: CGFloat) -> some View {
         HStack(spacing: TranscriberTheme.spacing12) {
             if trimmedQuery.isEmpty && !previousQuery.isEmpty {
-                Button {
-                    query = previousQuery
-                    previousQuery = ""
-                    searchFocused = true
-                } label: {
-                    HStack(spacing: TranscriberTheme.spacing6) {
-                        TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphSmall)
-                        Text("Back to results").font(TranscriberTheme.calloutMedium())
-                    }
-                    .padding(.horizontal, TranscriberTheme.spacing12)
-                }
-                .buttonStyle(.transcriber(.secondary, size: .regular))
-                .fixedSize()
+                backToResultsButton
             }
-            TranscriberSearchField(SettingsPageMetrics.searchPlaceholder(for: appState.selectedSettingsTab),
-                                   text: $query, isFocused: $searchFocused,
-                                   accessibilityLabel: "Search settings and shortcuts",
-                                   accessibilityIdentifier: "settings.page.search",
-                                   keys: TranscriberSearchFieldKeys(onMove: { delta in
-                resultIndex = max(0, min(search.totalCount - 1, resultIndex + delta))
-            }, onSubmit: { if showsResults { openTarget(search) } }, onEscape: {
-                if query.isEmpty { searchFocused = false } else { query = "" }
-            }))
-            // The field yields to the column, so a narrow window never pushes it past the edge.
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(height: TranscriberTheme.controlHeight)
-            .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+            searchField(search, showsResults: showsResults)
         }
         .frame(maxWidth: SettingsPageMetrics.searchColumnWidth(tab: appState.selectedSettingsTab,
                                                                showsResults: showsResults))
         .padding(.horizontal, SettingsPageMetrics.searchInset(tab: appState.selectedSettingsTab,
                                                               showsResults: showsResults, pageWidth: pageWidth))
-        .frame(maxWidth: .infinity)
-        // The head runs over the side list too, and the field keeps to the page's side of it.
-        .padding(.leading, besideList ? SettingsPageMetrics.listWidth + TranscriberTheme.hairline : 0)
+        .frame(maxWidth: .infinity, alignment: .leading)
         // An always-visible scroll bar narrows the column under the field. Models scrolls inside
         // its own column, which the bar leaves where it is.
         .padding(.trailing, showsResults || appState.selectedSettingsTab != .models
             ? SettingsWindowResults.scrollerRoom() : 0)
         .padding(.vertical, TranscriberTheme.spacing8)
         .background(TranscriberTheme.backgroundBase)
-        .onChange(of: query) { old, new in
-            if !old.isEmpty && previousQuery.isEmpty { resultIndex = 0 }
-            sectionSettingsCursor = nil
-            if !new.isEmpty { previousQuery = "" }
-        }
     }
 
     /// The keychain warning on the form's column, under the search field.
     private func credentialNotice(_ issue: String, pageWidth: CGFloat, besideList: Bool) -> some View {
         TranscriberNotice(style: .warning, message: issue)
-            .frame(maxWidth: SettingsPageMetrics.formWidth)
-            .padding(.horizontal, TranscriberFluidLength.pageGutter.points(width: pageWidth))
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: SettingsPageMetrics.formWidth, alignment: .leading)
+            .padding(.horizontal, TranscriberTheme.spacing20)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, besideList ? SettingsPageMetrics.listWidth + TranscriberTheme.hairline : 0)
             // The form under it leaves the room of an always-visible scroll bar.
             .padding(.trailing, SettingsWindowResults.scrollerRoom())
@@ -1038,7 +1085,7 @@ struct SettingsPageView: View {
                       trailingRoom: CGFloat,
                       wideSection: (leading: CGFloat, trailing: CGFloat)?) -> some View {
         switch appState.selectedSettingsTab {
-        case .general, .dictation, .meetings, .appearance, .experimental:
+        case .general, .dictation, .meetings, .notifications, .calendar, .privacy, .appearance, .experimental:
             SettingsView(appState: appState, controller: controller)
                 .environment(\.settingsTrailingRoom, trailingRoom)
         case .models:
@@ -1181,6 +1228,46 @@ struct SettingsPageView: View {
     }
 }
 
+// MARK: - SECTION LIST
+/// The Settings page's section list: a header over the scrolling section rows. The page puts
+/// its search field in the header. Models, Shortcuts and later settings groups reuse the one
+/// list, so its order, key movement and open emphasis never fork. Rows are words only at the
+/// menu step, with no glyph before the name.
+struct SettingsSectionsList<Header: View>: View {
+    let selection: Binding<SettingsTab>
+    let selected: SettingsTab
+    let searching: Bool
+    let accessories: (SettingsTab) -> [TranscriberListAccessory]
+    let hasHits: (SettingsTab) -> Bool
+    @ViewBuilder let header: () -> Header
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header()
+            ScrollView {
+                VStack(spacing: 0) {
+                    ForEach(SettingsTab.allCases) { tab in
+                        let select = { selection.wrappedValue = tab }
+                        let emphasis = SettingsSectionEmphasis(
+                            isOpen: tab == selected, searching: searching, hasHits: hasHits(tab))
+                        TranscriberListRow(icon: nil, title: tab.title,
+                                           accessories: accessories(tab),
+                                           titleInk: emphasis.ink,
+                                           rowHeight: SettingsPageMetrics.sectionHeight,
+                                           titleWeight: emphasis.weight,
+                                           // Results span every section, so no row wears the plate while searching.
+                                           isSelected: !searching && emphasis == .open,
+                                           onSelect: select, onActivate: select)
+                    }
+                }
+                .padding(TranscriberTheme.spacing12)
+            }
+            .accessibilityLabel("Settings sections")
+        }
+        .frame(width: SettingsPageMetrics.listWidth)
+    }
+}
+
 // MARK: - SECTION EMPHASIS
 /// How loud a section's name reads in the side list: the open one stands out, also during a
 /// search, which lifts the sections that hold hits and quiets the rest.
@@ -1216,7 +1303,7 @@ struct SettingsPermissionReading: Equatable {
     }
 
     /// Keyed by the titles the Permissions rows carry. System Audio is left out, because asking
-    /// for it can raise the system prompt. Its search row reads Checked in General instead.
+    /// for it can raise the system prompt. Its search row reads Checked in Privacy instead.
     var grants: [String: Bool] {
         ["Microphone": permissions.microphone, "Accessibility": permissions.accessibility,
          "Input Monitoring": permissions.inputMonitoring, "Screen Recording": permissions.screenRecording,
@@ -1291,7 +1378,7 @@ struct SettingsWindowResults: View {
                 .frame(minHeight: inCards && Self.scrollerRoom() > 0 ? viewport.size.height + 1 : nil,
                        alignment: .top)
                 .environment(\.settingsStacksControls, inCards && SettingsLayout.stacksControls(
-                    contentWidth: min(viewport.size.width - 2 * TranscriberFluidLength.pageGutter.points(width: pageWidth),
+                    contentWidth: min(viewport.size.width - 2 * TranscriberTheme.spacing20,
                                       SettingsPageMetrics.formWidth)))
             }
             .accessibilityElement(children: .contain)
@@ -1384,15 +1471,15 @@ struct SettingsWindowResults: View {
         .padding(.bottom, TranscriberTheme.spacing8)
     }
 
-    /// The form's own column: its width, centred, with the page's gutter, so a found card's edges
+    /// The form's own column: its width from the page bar inset on, so a found card's edges
     /// stand where the form's cards do.
     @ViewBuilder
     private func settingsColumn(_ content: some View) -> some View {
         if inCards {
             content
                 .frame(maxWidth: SettingsPageMetrics.formWidth)
-                .padding(.horizontal, TranscriberFluidLength.pageGutter.points(width: pageWidth))
-                .frame(maxWidth: .infinity)
+                .padding(.horizontal, TranscriberTheme.spacing20)
+                .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             content
         }

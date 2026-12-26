@@ -331,6 +331,188 @@ struct DesignSystemMoleculeTests {
         #expect(folding.first < plain.first)
     }
 
+    /// The drawn size of a view in points, at a set width or its own.
+    @MainActor
+    private static func drawnSize(_ view: some View, width: CGFloat? = nil) throws -> CGSize {
+        let renderer = ImageRenderer(content: view.frame(width: width).fixedSize(horizontal: width == nil, vertical: true))
+        renderer.scale = 1
+        let image = try #require(renderer.cgImage)
+        return CGSize(width: image.width, height: image.height)
+    }
+
+    @Test("a page bar keeps one line while its leading part has the room it needs")
+    func pageBarPlan() {
+        let roomy = TranscriberPageBarPlan.plan(available: 800, least: 240, controls: 200, gap: 12)
+        #expect(roomy == TranscriberPageBarPlan(leading: 588, controls: 200, wraps: false))
+        let exact = TranscriberPageBarPlan.plan(available: 452, least: 240, controls: 200, gap: 12)
+        #expect(exact == TranscriberPageBarPlan(leading: 240, controls: 200, wraps: false))
+        let tight = TranscriberPageBarPlan.plan(available: 451, least: 240, controls: 200, gap: 12)
+        #expect(tight == TranscriberPageBarPlan(leading: 451, controls: 200, wraps: true))
+        let tiny = TranscriberPageBarPlan.plan(available: 150, least: 240, controls: 200, gap: 12)
+        #expect(tiny.controls == 150)
+        let bare = TranscriberPageBarPlan.plan(available: 300, least: 240, controls: 0, gap: 12)
+        #expect(bare == TranscriberPageBarPlan(leading: 300, controls: 0, wraps: false), "a missing slot keeps no gap")
+    }
+
+    @Test("a page bar is 56 points high and takes a second line only when it is narrow")
+    @MainActor
+    func pageBarHeights() throws {
+        #expect(TranscriberPageGrid.pageBarHeight == 56)
+        let line = rem(TranscriberPageGrid.pageBarHeight)
+        func bar(facts: String?) -> some View {
+            TranscriberPageBar(title: "Quillet planning", facts: facts) { Color.red.frame(width: rem(200), height: rem(28)) }
+        }
+        for facts in [nil, "10 December · 25 min · Client projects"] {
+            #expect(abs(try Self.drawnSize(bar(facts: facts), width: rem(700)).height - line) <= 1)
+            #expect(abs(try Self.drawnSize(bar(facts: facts), width: rem(300)).height - line - rem(38)) <= 1)
+        }
+        let bare = TranscriberPageBar(title: "Quillet planning") { EmptyView() }
+        #expect(abs(try Self.drawnSize(bare, width: rem(140)).height - line) <= 1)
+        let tabs = TranscriberPageBar(tabs: ["Notes", "Transcript"], selection: .constant("Notes"),
+                                      accessibilityLabel: "Meeting", title: { $0 }) { EmptyView() }
+        #expect(abs(try Self.drawnSize(tabs, width: rem(500)).height - line) <= 1)
+        // The controls stand clear of the underline of the open tab: 10 points over them and 10 under.
+        let twoLines = TranscriberPageBar(tabs: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "Meeting",
+                                          title: { $0 }) { Color.red.frame(width: rem(200), height: rem(28)) }
+        #expect(abs(try Self.drawnSize(twoLines, width: rem(300)).height - line - rem(48)) <= 1)
+    }
+
+    @Test("the page parts keep every control whole and inside their place from a narrow to a wide window")
+    @MainActor
+    func pagePartWidths() async throws {
+        // Every length follows the zoom, so 260 is a 520 point window at 200 percent and 347 one at 150.
+        for width in [260, 347, 468, 520, 760, 1000, 1440, 1920] as [CGFloat] {
+            try await expectPagePartsFit(windowWidth: rem(width))
+        }
+    }
+
+    @Test("an arrow key opens the next tab of a page bar, over one hairline")
+    @MainActor
+    func pageBarTabKeys() async throws {
+        let model = PageBarTabModel()
+        let bar = TranscriberPageBar(tabs: ["Notes", "Transcript"], selection: Binding { model.tab } set: { model.tab = $0 },
+                                     accessibilityLabel: "Meeting", title: { $0 }) { EmptyView() }
+        let probe = RenderedViewProbe(bar, width: rem(500), height: rem(60))
+        defer { probe.close() }
+        await probe.settle(4)
+        probe.window.selectKeyView(following: try #require(probe.window.contentView))
+        await probe.settle(4)
+        let right = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: probe.window.windowNumber, context: nil, characters: "\u{F703}",
+            charactersIgnoringModifiers: "\u{F703}", isARepeat: false, keyCode: 124))
+        probe.window.sendEvent(right)
+        await probe.settle(4)
+        #expect(model.tab == "Transcript")
+
+        let renderer = ImageRenderer(content: bar.frame(width: rem(500)))
+        renderer.scale = 2
+        let image = try #require(renderer.cgImage)
+        let pixels = try #require(Self.rgba(image))
+        // A column at the empty end of the bar crosses nothing but the hairline.
+        let column = image.width - 40
+        let inked = (0..<image.height).filter { pixels[($0 * image.width + column) * 4 + 3] > 0 }
+        let first = try #require(inked.first)
+        #expect(inked.count <= Int((TranscriberTheme.hairline * 2).rounded(.up)), "rows \(inked) are inked")
+        #expect(inked == Array(first..<image.height), "the hairline does not lie at the foot")
+    }
+
+    @Test("VoiceOver reads a page bar and a detail pane from the heading to the last action")
+    @MainActor
+    func pagePartReadingOrder() async throws {
+        func spoken(_ view: some View, width: CGFloat, height: CGFloat) async -> [RenderedAccessibilityNode] {
+            let probe = RenderedViewProbe(view, width: rem(width), height: rem(height))
+            defer { probe.close() }
+            await probe.settle(4)
+            return probe.nodes.filter { $0.role == "AXHeading" || $0.role == "AXButton" }
+        }
+        // At 300 points the facts are not drawn and the controls stand on the second line.
+        for width in [900, 300] as [CGFloat] {
+            let bar = await spoken(PagePartSample.titleBar, width: width, height: 110)
+            #expect(bar.map(\.label) == ["\(PagePartSample.title), 37 meetings", "Export", "Open meeting"])
+            #expect(bar.map(\.role) == ["AXHeading", "AXButton", "AXButton"])
+        }
+        let pane = await spoken(PagePartSample.pane(stored: nil), width: 344, height: 600)
+        #expect(pane.map(\.label) == [PagePartSample.title, "Close", "Decisions, 2", "Tasks, 1 open", "Open meeting", "Ask"])
+        #expect(pane.map(\.role) == ["AXHeading", "AXButton", "AXHeading", "AXHeading", "AXButton", "AXButton"])
+
+        // A group heading is a heading that says its count and facts, also when the drawn title is cut.
+        for title in ["This week", PagePartSample.title] {
+            let heading = await spoken(TranscriberListSectionHeader(title: title, count: 4, countLabel: "4 meetings", facts: "3 h 20 min"),
+                                       width: 260, height: 60)
+            #expect(heading.map(\.label) == ["\(title), 4 meetings, 3 h 20 min"])
+            #expect(heading.map(\.role) == ["AXHeading"])
+        }
+        let folding = await spoken(TranscriberListSectionHeader(title: "Client projects", count: 2, facts: "1 h", isCollapsed: true, onToggle: {}),
+                                   width: 260, height: 60)
+        #expect(folding.map(\.label) == ["Client projects, 2, 1 h"])
+        #expect(folding.first?.value == "Collapsed")
+    }
+
+    // Tab passes over every button while Keyboard navigation is off in System Settings, and a
+    // process cannot turn it on for itself. `pagePartReadingOrder` holds the order on such a Mac.
+    @Test("the keyboard walks a page bar and a detail pane in the order they are read",
+          .enabled("Keyboard navigation is off on this Mac") {
+              await MainActor.run { NSApplication.shared.isFullKeyboardAccessEnabled }
+          })
+    @MainActor
+    func pagePartKeyOrder() async throws {
+        /// The named controls in the order the keyboard first reaches them.
+        func walked(_ view: some View, width: CGFloat, height: CGFloat, controls: [String]) async -> [String] {
+            let probe = RenderedViewProbe(view, width: rem(width), height: rem(height))
+            defer { probe.close() }
+            await probe.settle(4)
+            var reached: [String] = []
+            for _ in 0..<14 {
+                probe.window.selectKeyView(following: probe.window.firstResponder as? NSView ?? probe.window.contentView ?? NSView())
+                await probe.settle(4)
+                let focused = probe.nodes.filter(\.isFocused).compactMap(\.label)
+                for label in focused where controls.contains(label) && !reached.contains(label) { reached.append(label) }
+            }
+            return reached
+        }
+        let buttons = ["Export", "Open meeting"]
+        // At 300 points the buttons stand on the second line and still come after the tabs.
+        for width in [900, 300] as [CGFloat] {
+            #expect(await walked(PagePartSample.titleBar, width: width, height: 110, controls: buttons) == buttons)
+            let tabs = TranscriberPageBar(tabs: ["Notes", "Files"], selection: .constant("Notes"), accessibilityLabel: "Meeting",
+                                          title: { $0 }) { PagePartSample.controls }
+            #expect(await walked(tabs, width: width, height: 110, controls: ["Notes", "Files"] + buttons) == ["Notes", "Files"] + buttons)
+        }
+        let order = ["Close", "Open meeting", "Ask"]
+        #expect(await walked(PagePartSample.pane(stored: nil), width: 344, height: 600, controls: order) == order)
+    }
+
+    @Test("the selected plate is one plain fill from its top edge down")
+    @MainActor
+    func plainSelectionPlate() throws {
+        let renderer = ImageRenderer(content: TranscriberSelectionPlate(isSelected: true).frame(width: 100, height: 32))
+        renderer.scale = 1
+        let image = try #require(renderer.cgImage)
+        let pixels = try #require(Self.rgba(image))
+        func pixel(_ row: Int) -> [UInt8] { Array(pixels[((row * image.width + 50) * 4)..<((row * image.width + 50) * 4 + 4)]) }
+        if !TranscriberTheme.increasesContrast { #expect(pixel(0) == pixel(16), "a line stands along the top edge") }
+        #expect(pixel(1) == pixel(16))
+    }
+
+    @Test("the facts of a section head stay whole at its trailing end")
+    @MainActor
+    func sectionHeadFacts() throws {
+        func inkFromTheEnd(_ title: String) throws -> Int {
+            let renderer = ImageRenderer(content: TranscriberListSectionHeader(title: title, count: 4, facts: "3 h 20 min").frame(width: 260))
+            renderer.scale = 2
+            let image = try #require(renderer.cgImage)
+            let pixels = try #require(Self.rgba(image))
+            return (0..<image.width).last { column in
+                (0..<image.height).contains { pixels[($0 * image.width + column) * 4 + 3] > 96 }
+            } ?? 0
+        }
+        let short = try inkFromTheEnd("This week")
+        let long = try inkFromTheEnd("Client projects with a name that is much too long for the row")
+        #expect(short == long, "the facts end at \(short) and \(long)")
+        #expect(abs(short - Int((260 - TranscriberTheme.spacing10) * 2)) <= 4)
+    }
+
     @Test("a prominent section head draws a bright title and a rule above it")
     @MainActor
     func prominentSectionHead() throws {
@@ -377,6 +559,51 @@ struct DesignSystemMoleculeTests {
         #expect(well.contains(".transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)"))
         #expect(well.contains("isFocused: isFocused, placement: .outside"))
         #expect(!well.contains("TranscriberFieldStyle.edges("), "the text area draws a ring of its own")
+    }
+
+    @Test("the keyed chosen segment wears the tinted plate")
+    @MainActor
+    func keyedChosenPlateIsTinted() throws {
+        #expect(TranscriberSegmentedControlLogic.keyedKind(isSelected: true) == .tinted)
+        #expect(TranscriberSegmentedControlLogic.keyedKind(isSelected: false) == .quiet)
+        let control = TranscriberSegmentedControl(
+            options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "Document",
+            style: .keyed, title: { $0 }, shortcut: { _ in TranscriberShortcut("1", .command) })
+        let renderer = ImageRenderer(content: control.frame(width: 240))
+        renderer.scale = 2
+        let image = try #require(renderer.cgImage)
+        let pixels = try #require(Self.rgba(image))
+        var bright = 0
+        var total = 0
+        for index in stride(from: 0, to: pixels.count, by: 4) {
+            total += 1
+            if pixels[index] > 180, pixels[index + 1] > 180, pixels[index + 2] > 180 { bright += 1 }
+        }
+        #expect(total > 0)
+        #expect(Double(bright) / Double(total) < 0.08,
+                "the chosen plate covers \(bright) of \(total) pixels in near white, as the accent plate did")
+    }
+
+    @Test("a section head with zero inset starts its title and facts on the row edges")
+    @MainActor
+    func sectionHeadZeroInset() throws {
+        func inked(_ header: TranscriberListSectionHeader) throws -> (first: Int, last: Int) {
+            let renderer = ImageRenderer(content: header.frame(width: 200))
+            renderer.scale = 2
+            let image = try #require(renderer.cgImage)
+            let pixels = try #require(Self.rgba(image))
+            let columns = (0..<image.width).filter { column in
+                (0..<image.height).contains { pixels[($0 * image.width + column) * 4 + 3] > 96 }
+            }
+            return (try #require(columns.first), try #require(columns.last))
+        }
+        let edge = try inked(TranscriberListSectionHeader(title: "Prepare", style: .prominent,
+                                                          showsDivider: false, horizontalInset: 0, facts: "3 meetings"))
+        #expect(abs(edge.first) <= 4, "the title starts at pixel \(edge.first), not on the edge")
+        #expect(abs(edge.last - 399) <= 6, "the facts end at pixel \(edge.last), not on the edge")
+        let listed = try inked(TranscriberListSectionHeader(title: "Prepare", style: .prominent,
+                                                            showsDivider: false, facts: "3 meetings"))
+        #expect(abs(listed.first - Int(TranscriberTheme.spacing10 * 2)) <= 4)
     }
 
     @Test("a disabled segmented control keeps the selected shape")
@@ -1174,4 +1401,140 @@ extension TranscriberZoomGlobalTests {
         await settle(view)
         #expect(view.fittingSize == actualSize)
     }
+
+    @Test("the page parts keep every control whole and inside their place at each zoom step")
+    func pagePartsFollowTheZoom() async throws {
+        defer { setGlobalZoom(.actualSize) }
+        for step in [.percent90, .percent100, .percent150, .percent200] as [TranscriberZoomStep] {
+            setGlobalZoom(step)
+            for width in [520, 1000, 1920] as [CGFloat] {
+                try await expectPagePartsFit(windowWidth: width)
+            }
+        }
+    }
+}
+
+// MARK: - PAGE PARTS
+private final class PageBarTabModel {
+    var tab = "Notes"
+}
+
+/// The page bar in its three forms and the detail pane, with a title and tabs that are too long
+/// for a narrow window.
+@MainActor
+private enum PagePartSample {
+    static let title = "A planning session with a name that is much longer than its bar"
+    static let tabs = ["Notes", "Transcript", "People", "Action items", "Files"]
+
+    static var controls: some View {
+        Group {
+            Button {} label: { TranscriberButtonLabel("Export") }.buttonStyle(.transcriber(.secondary, size: .regular))
+            Button {} label: { TranscriberButtonLabel("Open meeting") }.buttonStyle(.transcriber(.primary, size: .regular))
+        }
+    }
+
+    static var titleBar: some View { TranscriberPageBar(title: title, facts: "37 meetings") { controls } }
+
+    static var searchBar: some View {
+        TranscriberPageBar(search: {
+            TextField("", text: .constant("")).textFieldStyle(.plain)
+                .transcriberField("Search meetings", value: "", isFocused: false, leadingSymbol: "magnifyingglass")
+        }, controls: { controls })
+    }
+
+    static var tabBar: some View {
+        TranscriberPageBar(tabs: tabs, selection: .constant("Files"), accessibilityLabel: "Meeting", title: { $0 }) { controls }
+    }
+
+    static func pane(stored: CGFloat?) -> some View {
+        TranscriberDetailPane(title: title, facts: "10 December · 25 min", storedWidth: stored,
+                              actions: [.init(title: "Open meeting", run: {}), .init(title: "Ask", run: {})], onClose: {}) {
+            TranscriberDetailSection(title: "Decisions", count: 2) { Text("Point 1") }
+            TranscriberDetailSection(title: "Tasks", facts: "1 open") { Text("Point 2") }
+        } empty: { EmptyView() }
+    }
+}
+
+/// Draws every page part for one window width at the zoom that is set, and checks that its
+/// heading, field, tabs and buttons lie inside it, overlap nowhere and keep their buttons whole.
+@MainActor
+private func expectPagePartsFit(windowWidth: CGFloat) async throws {
+    func check(_ name: String, _ view: some View, width: CGFloat, height: CGFloat, buttons: [String], roles: [String],
+               tab: String? = nil) async throws {
+        let place = "\(name) at \(Int(width)) points, zoom \(TranscriberTheme.zoom.factor)"
+        let probe = RenderedViewProbe(view.frame(width: width, height: height, alignment: .top), width: width, height: height)
+        defer { probe.close() }
+        await probe.settle(6)
+        let nodes = probe.nodes
+        let bounds = probe.window.frame.insetBy(dx: -1, dy: -1)
+        var frames: [(String, CGRect)] = []
+        for role in roles {
+            frames.append((role, try #require(nodes.first { $0.role == role }, "\(place): no \(role)").frame))
+        }
+        for label in buttons {
+            let button = try #require(nodes.first { $0.role == "AXButton" && $0.label == label }, "\(place): no \(label)")
+            frames.append((label, button.frame))
+        }
+        if let tab {
+            // A scrolling row reports a tab at a height of its own, so the open tab is held to the
+            // sides of the bar and the scroller around it to every edge.
+            let open = try #require(nodes.first { $0.label == tab }, "\(place): no tab \(tab)").frame
+            #expect(open.width > 1 && open.minX >= bounds.minX && open.maxX <= bounds.maxX, "\(place): \(tab) at \(open) is out of sight")
+            for scroll in probe.scrollViews {
+                let frame = probe.window.convertToScreen(scroll.convert(scroll.bounds, to: nil))
+                #expect(bounds.contains(frame), "\(place): the scrolling tabs leave the bar")
+                frames.append(("scrolling tabs", frame))
+            }
+        }
+        for (index, part) in frames.enumerated() {
+            #expect(part.1.width > 1 && part.1.height > 1, "\(place): \(part.0) is not drawn")
+            #expect(bounds.contains(part.1), "\(place): \(part.0) at \(part.1) leaves \(bounds)")
+            for other in frames[(index + 1)...] {
+                let shared = part.1.intersection(other.1)
+                #expect(shared.isNull || shared.width <= 1 || shared.height <= 1, "\(place): \(part.0) covers \(other.0)")
+            }
+        }
+    }
+
+    let controls = ["Export", "Open meeting"]
+    let whole = NSHostingView(rootView: HStack(spacing: TranscriberTheme.spacing8) { PagePartSample.controls }).fittingSize.width
+    #expect(whole <= windowWidth - 2 * TranscriberTheme.spacing20, "the controls of the sample do not fit \(windowWidth) points")
+    let height = rem(120)
+    try expectGroupHeadingFits(windowWidth: windowWidth)
+    try await check("title bar", PagePartSample.titleBar, width: windowWidth, height: height, buttons: controls, roles: ["AXHeading"])
+    try await check("search bar", PagePartSample.searchBar, width: windowWidth, height: height, buttons: controls, roles: ["AXTextField"])
+    try await check("tab bar", PagePartSample.tabBar, width: windowWidth, height: height, buttons: controls, roles: [], tab: "Files")
+    let paneWidth = TranscriberDetailPane<EmptyView, EmptyView, EmptyView, EmptyView>.width(page: windowWidth, stored: nil)
+    try await check("detail pane", PagePartSample.pane(stored: nil).environment(\.transcriberPageWidth, windowWidth),
+                    width: paneWidth, height: rem(500), buttons: ["Close", "Open meeting", "Ask"], roles: ["AXHeading"])
+}
+
+/// A group heading keeps one line and its facts whole beside any title: the end of the row that
+/// holds the facts is the same picture beside a short and beside a much too long title.
+@MainActor
+private func expectGroupHeadingFits(windowWidth: CGFloat) throws {
+    let place = "group heading at \(Int(windowWidth)) points, zoom \(TranscriberTheme.zoom.factor)"
+    let facts = "128 h 20 min"
+    func drawn(_ view: some View) throws -> CGImage {
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        return try #require(renderer.cgImage, "\(place): not drawn")
+    }
+    func heading(_ title: String) -> TranscriberListSectionHeader {
+        TranscriberListSectionHeader(title: title, count: 128, facts: facts)
+    }
+    let least = try drawn(heading("W").fixedSize())
+    #expect(CGFloat(least.width) <= windowWidth * 2, "\(place): the count and the facts alone are wider than the row")
+    let short = try drawn(heading("W").frame(width: windowWidth))
+    let long = try drawn(heading(String(repeating: "Client projects with a long name ", count: 8)).frame(width: windowWidth))
+    #expect(short.height == long.height, "\(place): a long title takes a second line")
+    let end = try drawn(Text(facts).monospacedDigit().font(TranscriberTheme.metadata()).fixedSize()).width
+        + Int(TranscriberTheme.spacing10 * 2)
+    func trailing(_ image: CGImage) throws -> Data {
+        let part = try #require(image.cropping(to: CGRect(x: image.width - end, y: 0, width: end, height: image.height)))
+        return try #require(NSBitmapImageRep(cgImage: part).tiffRepresentation)
+    }
+    #expect(try trailing(short) == trailing(long), "\(place): a long title reaches into the facts")
+    #expect(try trailing(short) != trailing(try drawn(TranscriberListSectionHeader(title: "W", count: 128).frame(width: windowWidth))),
+            "\(place): the facts are not at the end of the row")
 }

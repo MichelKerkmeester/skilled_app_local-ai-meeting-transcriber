@@ -64,8 +64,8 @@ enum SetupSheetStateShots {
     static func components() -> [Shot] { [] }
 
     // MARK: - Setup window
-    private static func onboarding(_ name: String, _ step: Int, _ state: String, size: NSSize = NSSize(width: 800, height: 560),
-                                   canvas: ShotCanvas = .sheet, _ edit: (inout OnboardingRenderFixture) -> Void = { _ in }) -> Shot {
+    private static func onboarding(_ name: String, _ step: Int, _ state: String, size: NSSize = NSSize(width: 1120, height: 900),
+                                   canvas: ShotCanvas = .window, _ edit: (inout OnboardingRenderFixture) -> Void = { _ in }) -> Shot {
         var render = OnboardingRenderFixture()
         edit(&render)
         return Shot(name: name, state: state, size: size, prepare: { _ in
@@ -110,10 +110,10 @@ enum SetupSheetStateShots {
             { $0.practicePhase = phase }
         }
         return [
-            onboarding("36b-onboarding-dictation-only", OnboardingFlow.Step.welcome.rawValue, "Welcome with Dictation chosen alone") { $0.useCase = .dictation },
+            onboarding("36b-onboarding-dictation-only", OnboardingFlow.Step.welcome.rawValue, "Checklist with the name and use editor open and Dictation chosen alone") { $0.useCase = .dictation; $0.checklistWelcomeOpen = true },
             // The canvas grows with the zoom, so the large window draws whole and zoomed at 150
             // instead of showing only what the small window holds.
-            onboarding("36-onboarding-welcome-1200", OnboardingFlow.Step.welcome.rawValue, "Welcome in the large setup window", size: NSSize(width: 1200, height: 840), canvas: .window)
+            onboarding("36-onboarding-welcome-1200", OnboardingFlow.Step.welcome.rawValue, "Checklist in the large setup window with the name and use editor open", size: NSSize(width: 1200, height: 840), canvas: .window) { $0.checklistWelcomeOpen = true }
                 .growingCanvas(),
             onboarding("37b-onboarding-model-cannot-run", OnboardingFlow.modelStep, "A model this Mac cannot run, with its reason in two lines") {
                 // Both speech models ask for macOS 14.2, so only a Mac older than that is turned away.
@@ -135,31 +135,35 @@ enum SetupSheetStateShots {
             onboarding("38c-onboarding-shortcut-saved", key, "The shortcut step after a key was saved") { $0.shortcutCaptured = true },
             onboarding("38d-onboarding-shortcut-left-option", key, "The shortcut step with Left Option held") { $0.pressedShortcutKeyCode = 58 },
             onboarding("38e-onboarding-shortcut-shift", key, "The shortcut step with Shift held") { $0.pressedShortcutKeyCode = 56 },
-            onboarding("39i-onboarding-access-waiting", access, "The access step while macOS waits for an answer") {
+            onboarding("39i-onboarding-access-waiting", access, "Checklist with the microphone card while macOS waits for an answer") {
                 $0.isWaitingForPermission = .microphone
                 $0.permissions.microphone = false
                 $0.permissionContinueEnabled = false
             },
-            onboarding("39-onboarding-access-capped", access, "The access step in the capped window of 1200 by 787", size: NSSize(width: 1200, height: 787), canvas: .window),
-            onboarding("39c-onboarding-done-meetings", finish, "The last step for meetings alone") { $0.useCase = .meetings },
-            onboarding("39c-onboarding-done-dictation", finish, "The last step for dictation alone") { $0.useCase = .dictation },
-            onboarding("39c-onboarding-done-voice-notes", finish, "The last step for voice notes alone") { $0.useCase = .voiceNotes },
-            onboarding("39c-onboarding-done-loading", finish, "The last step while the model still loads") {
+            onboarding("39-onboarding-access-capped", access, "Checklist in the capped window of 1200 by 787", size: NSSize(width: 1200, height: 787), canvas: .window),
+            onboarding("39c-onboarding-done-meetings", finish, "Checklist done state for meetings alone") { $0.useCase = .meetings },
+            onboarding("39c-onboarding-done-dictation", finish, "Checklist done state for dictation alone") { $0.useCase = .dictation },
+            onboarding("39c-onboarding-done-voice-notes", finish, "Checklist done state for voice notes alone") { $0.useCase = .voiceNotes },
+            onboarding("39c-onboarding-done-loading", finish, "Checklist done state while the model still loads") {
                 $0.modelReady = false
+                $0.permissions = OnboardingPermissionSnapshot(
+                    microphone: false, accessibility: false, inputMonitoring: false,
+                    systemAudio: false, screenRecording: false
+                )
                 $0.modelDownloadSnapshot = download()
             },
             onboarding("39c-onboarding-done-capped", finish, "The last step in the capped window of 1200 by 787", size: NSSize(width: 1200, height: 787), canvas: .window),
-            drawn(onboarding("39-onboarding-access-capped-end", access, "The access step in the capped window of 1200 by 787, scrolled to its end", size: NSSize(width: 1200, height: 787), canvas: .window)) {
+            drawn(onboarding("39-onboarding-access-capped-end", access, "Checklist in the capped window of 1200 by 787, scrolled to its end", size: NSSize(width: 1200, height: 787), canvas: .window)) {
                 $0.scrollsToEnd = true
             },
-            drawn(onboarding("39c-onboarding-done-capped-end", finish, "The last step in the capped window of 1200 by 787, scrolled to its end", size: NSSize(width: 1200, height: 787), canvas: .window)) {
+            drawn(onboarding("39c-onboarding-done-capped-end", finish, "Checklist done state in the capped window of 1200 by 787, scrolled to its end", size: NSSize(width: 1200, height: 787), canvas: .window)) {
                 $0.scrollsToEnd = true
             },
             onboarding("38f-onboarding-shortcut-fn", key, "The shortcut step with fn held") { $0.pressedShortcutKeyCode = 63 },
-            drawn(onboarding("36h-onboarding-welcome-hover", OnboardingFlow.Step.welcome.rawValue, "Welcome with every control under the pointer")) {
+            drawn(onboarding("36h-onboarding-welcome-hover", OnboardingFlow.Step.welcome.rawValue, "Checklist with the name and use editor open and every control under the pointer") { $0.checklistWelcomeOpen = true }) {
                 $0.forced = .hover
             },
-            drawn(onboarding("36h-onboarding-welcome-focus", OnboardingFlow.Step.welcome.rawValue, "Welcome with every control holding the keyboard focus")) {
+            drawn(onboarding("36h-onboarding-welcome-focus", OnboardingFlow.Step.welcome.rawValue, "Checklist with the name and use editor open and every control holding the keyboard focus") { $0.checklistWelcomeOpen = true }) {
                 $0.forced = .focused
             },
             drawn(onboarding("37h-onboarding-model-hover", OnboardingFlow.modelStep, "The speech model step with every control under the pointer")) {
@@ -168,32 +172,151 @@ enum SetupSheetStateShots {
             drawn(onboarding("37h-onboarding-model-focus", OnboardingFlow.modelStep, "The speech model step with every control holding the keyboard focus")) {
                 $0.forced = .focused
             },
-            drawn(onboarding("36h-onboarding-welcome-pressed", OnboardingFlow.Step.welcome.rawValue, "Welcome with every control pressed")) {
+            drawn(onboarding("36h-onboarding-welcome-pressed", OnboardingFlow.Step.welcome.rawValue, "Checklist with the name and use editor open and every control pressed") { $0.checklistWelcomeOpen = true }) {
                 $0.forced = .pressed
             },
             drawn(onboarding("37h-onboarding-model-pressed", OnboardingFlow.modelStep, "The speech model step with every control pressed")) {
                 $0.forced = .pressed
             },
-            onboarding("39d-onboarding-calendar-allowed", OnboardingFlow.calendarStep, "The calendar step after access was given") { $0.calendarGranted = true },
-            onboarding("39e-onboarding-try-ready", practice, "The practice card at rest", practising(.idle)),
-            onboarding("39f-onboarding-try-downloading", practice, "The practice step while the model still downloads") {
+            onboarding("39d-onboarding-calendar-allowed", OnboardingFlow.calendarStep, "Checklist with the calendar card after access was given") { $0.calendarGranted = true },
+            onboarding("39e-onboarding-try-ready", practice, "Checklist practice card at rest", practising(.idle)),
+            onboarding("39f-onboarding-try-downloading", practice, "Checklist practice card while the model still downloads") {
                 $0.practicePhase = .unavailable("Downloading Parakeet Unified...")
                 $0.modelReady = false
                 $0.modelDownloadSnapshot = download()
             },
-            onboarding("39g-onboarding-try-success", practice, "The practice card with the finished text and four seconds on its clock") {
+            onboarding("39g-onboarding-try-success", practice, "Checklist practice card with the finished text and four seconds on its clock") {
                 $0.practicePhase = .success("Let\u{2019}s move the design review to Friday.")
                 $0.practiceElapsedSeconds = 4
             },
-            onboarding("39h-onboarding-try-no-microphone", practice, "The practice card without a microphone",
+            onboarding("39h-onboarding-try-no-microphone", practice, "Checklist practice card without a microphone",
                        practising(.unavailable(OnboardingView.noMicrophoneMessage))),
-            onboarding("39b-long", practice, "The practice card listening beside a microphone name of 40 characters") {
+            onboarding("39b-long", practice, "Checklist practice card listening beside a microphone name of 40 characters") {
                 $0.practicePhase = .listening
                 $0.practiceElapsedSeconds = 4
                 $0.practiceTranscript = "Let\u{2019}s move the design review to Friday"
                 $0.microphoneDeviceName = "Lantern Studio Wireless Conference Array"
             },
             longFinish("39c-long", "The last step with a name of 40 letters in the title and the longest summary service name"),
+            onboarding("onboarding-1", OnboardingFlow.permissionsStep, "Checklist with the speech model done and the microphone card open, at the drawing size", size: NSSize(width: 1120, height: 660), canvas: .window) {
+                $0.useCase = .everything
+                $0.checklistDoneSteps = [.speechModel]
+                $0.checklistOpenStep = .microphone
+                $0.permissions = OnboardingPermissionSnapshot(
+                    microphone: false, accessibility: false, inputMonitoring: false,
+                    systemAudio: false, screenRecording: false
+                )
+                $0.modelReady = true
+            },
+            onboarding("onboarding-3", OnboardingFlow.finishStep, "Checklist with every step done and the ready actions, at the drawing size", size: NSSize(width: 1120, height: 660), canvas: .window) {
+                $0.useCase = .everything
+                $0.checklistDoneSteps = Set(TranscriberSetupChecklistStep.allCases)
+                $0.permissions = OnboardingPermissionSnapshot(
+                    microphone: true, accessibility: true, inputMonitoring: true,
+                    systemAudio: true, screenRecording: false
+                )
+                $0.modelReady = true
+                $0.calendarGranted = true
+                $0.practicePhase = .success("Avery sends the notes to Jordan on Friday.")
+                $0.practiceElapsedSeconds = 4
+            },
+            onboarding("39j-onboarding-checklist-model", OnboardingFlow.modelStep, "Checklist with the speech model downloading in its card") {
+                $0.useCase = .everything
+                $0.checklistDoneSteps = []
+                $0.checklistOpenStep = .speechModel
+                $0.modelReady = false
+                $0.modelDownloadSnapshot = download()
+            },
+            onboarding("39k-onboarding-checklist-waiting", OnboardingFlow.permissionsStep, "Checklist with the microphone card waiting for macOS") {
+                $0.useCase = .everything
+                $0.checklistDoneSteps = [.speechModel]
+                $0.checklistOpenStep = .microphone
+                $0.isWaitingForPermission = .microphone
+                $0.permissions = OnboardingPermissionSnapshot(
+                    microphone: false, accessibility: false, inputMonitoring: false,
+                    systemAudio: false, screenRecording: false
+                )
+            },
+            onboarding("39l-onboarding-checklist-refused", OnboardingFlow.permissionsStep, "Checklist with the microphone refused and the way to Settings") {
+                $0.useCase = .everything
+                $0.checklistDoneSteps = [.speechModel]
+                $0.checklistOpenStep = .microphone
+                $0.microphoneRefused = true
+                $0.permissions = OnboardingPermissionSnapshot(
+                    microphone: false, accessibility: false, inputMonitoring: false,
+                    systemAudio: false, screenRecording: false
+                )
+            },
+            onboarding("39m-onboarding-checklist-key", key, "Checklist with the dictation key card and Input Monitoring off") {
+                $0.useCase = .everything
+                $0.checklistDoneSteps = [.speechModel, .microphone, .tryVoice]
+                $0.checklistOpenStep = .dictationKey
+                $0.permissions = OnboardingPermissionSnapshot(
+                    microphone: true, accessibility: false, inputMonitoring: false,
+                    systemAudio: false, screenRecording: false
+                )
+            },
+            onboarding("39n-onboarding-checklist-skipped", practice, "Checklist with the microphone skipped and the practice card open") {
+                $0.useCase = .everything
+                $0.checklistDoneSteps = [.speechModel]
+                $0.checklistSkippedSteps = [.microphone]
+                $0.checklistOpenStep = .tryVoice
+                $0.permissions = OnboardingPermissionSnapshot(
+                    microphone: false, accessibility: false, inputMonitoring: false,
+                    systemAudio: false, screenRecording: false
+                )
+            },
+            onboarding("39o-onboarding-checklist-narrow", OnboardingFlow.permissionsStep, "Checklist in the narrowest window with the microphone card open", size: NSSize(width: 520, height: 660), canvas: .window) {
+                $0.useCase = .everything
+                $0.checklistDoneSteps = [.speechModel]
+                $0.checklistOpenStep = .microphone
+                $0.permissions = OnboardingPermissionSnapshot(
+                    microphone: false, accessibility: false, inputMonitoring: false,
+                    systemAudio: false, screenRecording: false
+                )
+            },
+            onboarding("39p-onboarding-checklist-wide", OnboardingFlow.permissionsStep, "Checklist in a 1920 point window with the microphone card open", size: NSSize(width: 1920, height: 900), canvas: .window) {
+                $0.useCase = .everything
+                $0.checklistDoneSteps = [.speechModel]
+                $0.checklistOpenStep = .microphone
+                $0.permissions.microphone = false
+            },
+            onboarding("39q-onboarding-checklist-key-narrow", key, "Checklist with the dictation key card open in the narrowest window", size: NSSize(width: 520, height: 900), canvas: .window) {
+                $0.useCase = .everything
+                $0.checklistDoneSteps = [.speechModel, .microphone, .tryVoice]
+                $0.checklistOpenStep = .dictationKey
+                $0.permissions = OnboardingPermissionSnapshot(
+                    microphone: true, accessibility: false, inputMonitoring: false,
+                    systemAudio: false, screenRecording: false
+                )
+            },
+            onboarding("39r-onboarding-checklist-done-narrow", OnboardingFlow.finishStep, "Checklist done state in the narrowest window with its two buttons standing on top of each other", size: NSSize(width: 520, height: 660), canvas: .window) {
+                $0.useCase = .everything
+                $0.checklistDoneSteps = Set(TranscriberSetupChecklistStep.allCases)
+                $0.permissions = OnboardingPermissionSnapshot(
+                    microphone: true, accessibility: true, inputMonitoring: true,
+                    systemAudio: true, screenRecording: false
+                )
+                $0.modelReady = true
+                $0.calendarGranted = true
+                $0.practicePhase = .success("Avery sends the notes to Jordan on Friday.")
+                $0.practiceElapsedSeconds = 4
+            },
+            onboarding("39s-onboarding-checklist-reopened", OnboardingFlow.finishStep, "Reopened checklist done state with a speech model and a dictation key outside the first-run choices", size: NSSize(width: 1120, height: 660), canvas: .window) {
+                $0.useCase = .everything
+                $0.checklistDoneSteps = Set(TranscriberSetupChecklistStep.allCases)
+                $0.isReopening = true
+                $0.backend = .whisperTiny
+                $0.hotkey = HotkeyConfig(keyCode: 58, label: "Left Option")
+                $0.permissions = OnboardingPermissionSnapshot(
+                    microphone: true, accessibility: true, inputMonitoring: true,
+                    systemAudio: true, screenRecording: false
+                )
+                $0.modelReady = true
+                $0.calendarGranted = true
+                $0.practicePhase = .success("Avery sends the notes to Jordan on Friday.")
+                $0.practiceElapsedSeconds = 4
+            },
         ]
     }
 

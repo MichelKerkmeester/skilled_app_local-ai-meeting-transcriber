@@ -20,8 +20,8 @@ Needs: permission
 
 Preconditions:
 - Skilled Transcriber is installed and open. No meeting recording is running.
-- In **Settings** under **Meetings**, **Auto-detected meetings** is switched on.
-- In **Settings** under **General**, the **Permissions** section shows **Granted** next to **Accessibility**, so Skilled Transcriber can read the page address of another app.
+- In **Settings** under **Notifications**, **Auto-detected meetings** is switched on.
+- In **Settings** under **Privacy**, the **Permissions** section shows **Granted** next to **Accessibility**, so Skilled Transcriber can read the page address of another app.
 - No meeting app is running. The microphone and the camera are idle.
 - No platform is listed for automatic recording of detected meetings. No screen in the app edits that list, so record `SKIP` when a platform is listed.
 - No calendar event starts within the next five minutes.

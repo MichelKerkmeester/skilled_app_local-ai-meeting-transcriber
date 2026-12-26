@@ -1,0 +1,27 @@
+{
+ "builder": "layout-006 builder session",
+ "rounds": [],
+ "views": {},
+ "operator": {
+  "answer": "",
+  "date": ""
+ },
+ "design_system": {
+  "changed": [
+   "app/design-system/README.md",
+   "app/design-system/components.json",
+   "app/design-system/components/calendar/README.md",
+   "app/design-system/components/page-bar/README.md",
+   "app/design-system/components/page-bar/page-bar.swift",
+   "app/design-system/components/calendar/date-field.swift",
+   "app/design-system/components/date-field/date-field.swift",
+   "app/native/sources/native-app/design-system/molecules/page-bar.swift",
+   "app/native/sources/native-app/design-system/organisms/date-field.swift",
+   "app/native/sources/native-app/design-system/tokens/fluid.swift",
+   "app/native/sources/native-app/design-system/components-screen.swift"
+  ]
+ },
+ "code_skill": {
+  "unchanged": "The wanted code skill text stands in the live handover beside the report. The brief puts it there for the main session to join, so no file under sk-code--skilled-transcriber changed in this branch."
+ }
+}

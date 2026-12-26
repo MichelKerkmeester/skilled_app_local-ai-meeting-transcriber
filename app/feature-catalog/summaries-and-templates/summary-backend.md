@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The Summary provider menu chooses which service writes meeting notes and supplies the model for meeting chat.
 
-The row sits in the "Meeting summaries" section of Settings. The menu bar offers the same list under "Meeting summary provider".
+The row sits in the "Summaries" section of Settings. The menu bar offers the same list under "Meeting summary provider".
 
 ---
 
@@ -38,7 +38,7 @@ When Skilled Transcriber writes notes, `summarizeOnce` sends the request to the 
 | `native/sources/native-app/meeting-text-generation-client.swift` | Shared | line 82: MeetingTextGenerationClient builds and sends text requests for the selected backend |
 | `native/sources/native-app/models.swift` | Shared | Declares `MeetingSummaryBackendOption` and `meetingSummaryBackend` |
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | Routes note generation to a function for each service |
-| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Summary provider" row in the "Meeting summaries" section |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Summary provider" row in the "Summaries" section |
 | `native/sources/native-app/status-bar-controller.swift` | Handler | Shows the "Meeting summary provider" submenu |
 
 ### Validation And Tests

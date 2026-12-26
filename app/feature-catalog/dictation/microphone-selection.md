@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The microphone setting chooses the input device that dictation records from or lets the app follow the system input.
 
-Users meet it in the "Transcription" section of the "Dictations" pane in the "Settings" screen.
+Users meet it in the "While you speak" section of the "Dictation" pane in the "Settings" screen.
 
 ---
 

@@ -1182,7 +1182,7 @@ extension DictationStore {
         lastHeardAt: Date
     )] {
         try withChatDatabase { db in
-            try MeetingChatSQL.rows(
+            var voices = try MeetingChatSQL.rows(
                 """
                 SELECT v.person_id, p.display_name, COUNT(*),
                        MAX(CAST(COALESCE(strftime('%s', m.start_time), v.created_at) AS REAL))
@@ -1202,12 +1202,45 @@ extension DictationStore {
                     lastHeardAt: Date(timeIntervalSince1970: sqlite3_column_double(statement, 3))
                 )
             }
+            // A person with typed details stays listed after their voice is forgotten, with no
+            // sample to play. Their last heard day is their newest meeting by any route.
+            if try personDetailsTablesExist(db: db) {
+                let detailed = try MeetingChatSQL.rows(
+                    """
+                    SELECT p.id, p.display_name,
+                           COALESCE((SELECT MAX(CAST(strftime('%s', m.start_time) AS REAL))
+                                     FROM (\(Self.personMeetingRows)) x
+                                     JOIN meetings m ON m.id = x.meeting_id
+                                     WHERE x.person_id = p.id), 0)
+                    FROM meeting_people p
+                    WHERE (EXISTS (SELECT 1 FROM meeting_person_details d
+                                   WHERE d.person_id = p.id AND (\(Self.detailColumnsPresentSQL)))
+                       OR EXISTS (SELECT 1 FROM meeting_person_custom_fields c WHERE c.person_id = p.id)
+                       OR EXISTS (SELECT 1 FROM meeting_person_identifiers i
+                                  WHERE i.person_id = p.id AND i.identifier LIKE ?))
+                      AND NOT EXISTS (SELECT 1 FROM meeting_speaker_voiceprints v
+                                      WHERE v.confirmed = 1 AND v.person_id = p.id)
+                    ORDER BY p.display_name COLLATE NOCASE, p.id
+                    """,
+                    [.text(MeetingPersonEmail.identifierPrefix + "%")],
+                    db: db
+                ) { statement -> (personID: String, displayName: String, sampleCount: Int, lastHeardAt: Date) in
+                    (
+                        personID: MeetingChatSQL.text(statement, 0),
+                        displayName: MeetingChatSQL.text(statement, 1),
+                        sampleCount: 0,
+                        lastHeardAt: Date(timeIntervalSince1970: sqlite3_column_double(statement, 2))
+                    )
+                }
+                voices.append(contentsOf: detailed)
+            }
+            return voices
         }
     }
 
     /// The meetings a person took part in: as a participant, a named speaker or a confirmed voice.
     /// One subquery feeds both the counts and the list, so the two always agree.
-    private static let personMeetingRows = """
+    static let personMeetingRows = """
         SELECT person_id, meeting_id FROM meeting_participants
             WHERE person_id IS NOT NULL AND is_suppressed = 0
         UNION SELECT person_id, meeting_id FROM meeting_speaker_assignments WHERE state = 'applied'
@@ -1303,6 +1336,101 @@ extension DictationStore {
         }
     }
 
+    /// One page of a person's meetings with the notes each one holds, newest first. The People
+    /// panel reads its timeline and the open tasks from this, so both follow the same meetings.
+    public func personMeetingNotes(personID: String, limit: Int, offset: Int = 0) throws -> [(
+        meetingID: Int64,
+        title: String,
+        startTime: String,
+        formattedNotes: String,
+        manualNotes: String
+    )] {
+        try withChatDatabase { db in
+            try MeetingChatSQL.rows(
+                """
+                SELECT DISTINCT m.id, m.title, m.start_time, COALESCE(m.formatted_notes, ''),
+                       COALESCE(m.manual_notes, '')
+                FROM (\(Self.personMeetingRows)) x
+                JOIN meetings m ON m.id = x.meeting_id AND m.deleted_at IS NULL
+                WHERE x.person_id = ?
+                ORDER BY m.start_time DESC, m.id DESC
+                LIMIT ? OFFSET ?
+                """,
+                [.text(personID), .integer(Int64(max(1, limit))), .integer(Int64(max(0, offset)))],
+                db: db
+            ) { statement -> (meetingID: Int64, title: String, startTime: String, formattedNotes: String, manualNotes: String) in
+                (
+                    meetingID: sqlite3_column_int64(statement, 0),
+                    title: MeetingChatSQL.text(statement, 1),
+                    startTime: MeetingChatSQL.text(statement, 2),
+                    formattedNotes: MeetingChatSQL.text(statement, 3),
+                    manualNotes: MeetingChatSQL.text(statement, 4)
+                )
+            }
+        }
+    }
+
+    /// How many meetings started since `since`, and how many of them included each person, read in
+    /// one query so every contact bar is a share of the same total. Deleted meetings never count.
+    public func recentContact(since: Date) throws -> (total: Int, byPerson: [String: Int]) {
+        try withChatDatabase { db in
+            let rows = try MeetingChatSQL.rows(
+                """
+                SELECT NULL, COUNT(*) FROM meetings m
+                WHERE m.deleted_at IS NULL AND CAST(strftime('%s', m.start_time) AS INTEGER) >= ?
+                UNION ALL
+                SELECT x.person_id, COUNT(DISTINCT x.meeting_id)
+                FROM (\(Self.personMeetingRows)) x
+                JOIN meetings m ON m.id = x.meeting_id AND m.deleted_at IS NULL
+                WHERE CAST(strftime('%s', m.start_time) AS INTEGER) >= ?
+                GROUP BY x.person_id
+                """,
+                [.integer(Int64(since.timeIntervalSince1970)), .integer(Int64(since.timeIntervalSince1970))],
+                db: db
+            ) { statement -> (String?, Int) in
+                let person = sqlite3_column_type(statement, 0) == SQLITE_NULL ? nil : MeetingChatSQL.text(statement, 0)
+                return (person, Int(sqlite3_column_int64(statement, 1)))
+            }
+            var total = 0
+            var byPerson: [String: Int] = [:]
+            for (person, count) in rows {
+                if let person { byPerson[person] = count } else { total = count }
+            }
+            return (total, byPerson)
+        }
+    }
+
+    /// The time of one person's meetings since `since`: their recorded length, the speaking seconds
+    /// measured in them and how many of those are this person's. A voice counts for a person when
+    /// it is confirmed as theirs or its label is assigned to them.
+    public func personTime(personID: String, since: Date) throws -> (together: Double, spoken: Double, measured: Double) {
+        try withChatDatabase { db in
+            let recent = """
+                SELECT DISTINCT m.id, m.duration_seconds
+                FROM (\(Self.personMeetingRows)) x
+                JOIN meetings m ON m.id = x.meeting_id AND m.deleted_at IS NULL
+                WHERE x.person_id = ? AND CAST(strftime('%s', m.start_time) AS INTEGER) >= ?
+                """
+            let bound: [MeetingChatSQL.Value] = [.text(personID), .integer(Int64(since.timeIntervalSince1970))]
+            let together = try MeetingChatSQL.rows(
+                "SELECT COALESCE(SUM(duration_seconds), 0) FROM (\(recent))", bound, db: db
+            ) { sqlite3_column_double($0, 0) }.first ?? 0
+            let speech = try MeetingChatSQL.rows(
+                """
+                SELECT COALESCE(SUM(v.speech_seconds), 0),
+                       COALESCE(SUM(CASE WHEN COALESCE(CASE WHEN v.confirmed = 1 THEN v.person_id END,
+                                                      a.person_id) = ? THEN v.speech_seconds ELSE 0 END), 0)
+                FROM meeting_speaker_voiceprints v
+                JOIN (\(recent)) r ON r.id = v.meeting_id
+                LEFT JOIN meeting_speaker_assignments a ON a.meeting_id = v.meeting_id AND a.route = v.route
+                    AND a.speaker_label = v.speaker_label AND a.state = 'applied'
+                """,
+                [.text(personID)] + bound, db: db
+            ) { (sqlite3_column_double($0, 0), sqlite3_column_double($0, 1)) }.first ?? (0, 0)
+            return (together, speech.1, speech.0)
+        }
+    }
+
     /// The people whose name comes from an Apple Contact. Contacts write that name again whenever the
     /// person is attached to a meeting, so it is changed in Contacts rather than here.
     public func contactNamedPeople() throws -> Set<String> {
@@ -1356,27 +1484,35 @@ extension DictationStore {
         let email = try MeetingPersonEmail.normalized(text ?? "")
         try withChatDatabase { db in
             try MeetingChatSQL.transaction(db: db) {
-                let exists = try MeetingChatSQL.rows("SELECT 1 FROM meeting_people WHERE id = ?", [.text(personID)], db: db) { _ in true }
-                guard !exists.isEmpty else { throw DictationStoreError.invalidPersonEmail }
-                let identifier = MeetingPersonEmail.identifier(personID: personID)
-                // A merge may have brought the other person's hand-set address along, so every
-                // hand-set row of this person goes, not only the one keyed by its own id.
-                try MeetingChatSQL.execute(
-                    "DELETE FROM meeting_person_emails WHERE person_id = ? AND source_identifier LIKE ?",
-                    [.text(personID), .text(MeetingPersonEmail.identifierPrefix + "%")], db: db)
-                try MeetingChatSQL.execute(
-                    "DELETE FROM meeting_person_identifiers WHERE person_id = ? AND identifier LIKE ?",
-                    [.text(personID), .text(MeetingPersonEmail.identifierPrefix + "%")], db: db)
-                guard let email else { return }
-                try MeetingChatSQL.execute(
-                    "INSERT OR REPLACE INTO meeting_person_identifiers(identifier, person_id) VALUES(?, ?)",
-                    [.text(identifier), .text(personID)], db: db)
-                try MeetingChatSQL.execute(
-                    "INSERT OR IGNORE INTO meeting_person_emails(person_id, email, source_identifier) VALUES(?, ?, ?)",
-                    [.text(personID), .text(email), .text(identifier)], db: db)
+                try writeManualEmail(personID: personID, to: email, db: db)
             }
         }
         SpeakerNameChanges.post()
+    }
+
+    /// The hand-set address write itself, for a caller whose transaction already stands, such
+    /// as a details save that sets every typed field at once. The address is normalized here
+    /// too, so a caller that passes raw text gets the same check.
+    func writeManualEmail(personID: String, to text: String?, db: OpaquePointer?) throws {
+        let email = try MeetingPersonEmail.normalized(text ?? "")
+        let exists = try MeetingChatSQL.rows("SELECT 1 FROM meeting_people WHERE id = ?", [.text(personID)], db: db) { _ in true }
+        guard !exists.isEmpty else { throw DictationStoreError.invalidPersonEmail }
+        let identifier = MeetingPersonEmail.identifier(personID: personID)
+        // A merge may have brought the other person's hand-set address along, so every
+        // hand-set row of this person goes, not only the one keyed by its own id.
+        try MeetingChatSQL.execute(
+            "DELETE FROM meeting_person_emails WHERE person_id = ? AND source_identifier LIKE ?",
+            [.text(personID), .text(MeetingPersonEmail.identifierPrefix + "%")], db: db)
+        try MeetingChatSQL.execute(
+            "DELETE FROM meeting_person_identifiers WHERE person_id = ? AND identifier LIKE ?",
+            [.text(personID), .text(MeetingPersonEmail.identifierPrefix + "%")], db: db)
+        guard let email else { return }
+        try MeetingChatSQL.execute(
+            "INSERT OR REPLACE INTO meeting_person_identifiers(identifier, person_id) VALUES(?, ?)",
+            [.text(identifier), .text(personID)], db: db)
+        try MeetingChatSQL.execute(
+            "INSERT OR IGNORE INTO meeting_person_emails(person_id, email, source_identifier) VALUES(?, ?, ?)",
+            [.text(personID), .text(email), .text(identifier)], db: db)
     }
 
     /// Gives a person a new name. The name is trimmed, must not be empty and must not belong to anyone

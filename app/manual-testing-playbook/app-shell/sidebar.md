@@ -63,6 +63,7 @@ Preconditions:
 29. Right-click a section heading and a movable destination row, choose **Move section up** and **Move section down**, then focus a heading and press Shift-F10. Check the same actions with VoiceOver.
 30. Choose **Reset sidebar order** and check the default rows and Library, Capture, App in the full sidebar and rail.
 31. If the update fixture is available, read the Settings row at its label size and at the narrower indicator size. Repeat with a downloaded-app-update fixture.
+32. Click **Calendar** under **Meetings** and read the row. Hold the pointer over it and read the key cap. Drag it below **Templates**, press Command-8 and read the page. Press Command-2 and read which page opens. Choose **Reset sidebar order** from the Calendar row menu and press Command-8 again.
 
 ### Expected Signals
 
@@ -84,7 +85,7 @@ Preconditions:
 - Step 16: **Dictionary** shows **⌘** **1**, Command-1 opens the Dictionary page, and **Meetings** now shows **⌘** **2** under the pointer.
 - Step 17: clicking a folder under Meetings opens that folder in the browser with the folder highlighted in the sidebar, and mouse button 3 or a swipe left steps back to the parent place.
 - Step 18: the **View** menu lists **Hide Sidebar** with **⌃⌘S**. The first Control-Command-S narrows the sidebar to the rail and the menu item now reads **Show Sidebar**. The second brings the full sidebar back. The Command-K panel ends with a **Hide sidebar** row that shows the **⌃⌘S** key cap. The Shortcuts table lists **Show or hide sidebar** with **⌃⌘S** under **Navigation**.
-- Step 20: the folder grip shows an open hand on hover and requests a closed hand when the system drag starts. macOS can replace that hand during the system drag. Release and cancellation restore the arrow, and the whole folder row keeps the arrow because a click opens it.
+- Step 20: the folder grip shows an open hand on hover and the closed hand for the whole drag, also over a folder that refuses. Release, Escape and a lost window restore the arrow, and the whole folder row keeps the arrow at rest because a click opens it. The plate under the pointer names the folder and, over a sidebar folder, what the drop does.
 - Steps 19 to 22 show the destination, omit the current folder from Move, preserve the subtree, reject cross-parent drops and restore the old location on Undo. Retry reopens Move for a missing destination. Command-N starts a meeting on both pages and Shift-Command-N opens the word or template editor.
 - Step 23: **Start meeting** stays under the header with a pill below it that reads **Processing**, and Command-N starts the next recording.
 - Step 24: Space opens the search panel and the meeting list stays as it was. The focus ring walks the visible rows. Left folds the parent or moves to the row that holds it, Right unfolds it or enters it, Return opens the folder, and the page beside the sidebar does not move. The tooltip names the whole path, such as **Client projects / Workshops**. After the click in the list, Down moves the list selection and not the sidebar.
@@ -95,6 +96,7 @@ Preconditions:
 - Step 29: heading and movable-row menus offer both section moves and Reset sidebar order. The heading opens its menu from the keyboard and offers VoiceOver actions with a drag hint. Moves respect Reduce Motion.
 - Step 30: Reset restores both default orders and leaves an empty saved value. Row, section, folder and meeting drags never show one another's marks.
 - Step 31: the update fixture shows a text-only Update capsule and the downloaded-app fixture shows Ready. Both sizes keep the word, and the indicator size uses tighter horizontal padding while the Settings label stays whole.
+- Step 32: Calendar stands in Library straight after Meetings and its folders, shows Command-8 under the pointer and keeps Command-8 below Templates. Command-2 opens Templates in the moved order. Reset puts Calendar back after Meetings.
 
 ### Evidence
 

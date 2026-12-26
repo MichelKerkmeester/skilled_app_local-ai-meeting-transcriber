@@ -26,7 +26,7 @@ Preconditions:
 
 - Feature ID: MUE-084
 - Feature Name: Meeting transcript view
-- Scenario Objective: The page opens on **Transcript** with speaker gutter turns. Each turn has a leading time-link pill, an avatar and name in the speaker column and message text beside them. A line typed into the transcript editor is still the last turn after reopening, and a meeting being processed shows no document tabs.
+- Scenario Objective: The page opens on **Transcript** with speaker gutter turns. Each turn has a play glyph, a time, an avatar and name in the speaker column and message text beside them. The player stands at the foot of the transcript. A line typed into the transcript editor is still the last turn after reopening, and a meeting being processed shows no document tabs.
 - Exact Prompt: `I want to read a meeting transcript and add a line to the end of it.`
 
 ### Exact Command Sequence
@@ -43,7 +43,7 @@ Preconditions:
 10. Type `Kestrelite` into the field whose placeholder reads **Find in transcript**.
 11. Press Return twice.
 12. Press Escape.
-13. Click the time-link pill in the leading time gutter of a turn.
+13. Click the play glyph or the time of a turn.
 14. Click **Meetings ›** at the top, open the meeting that holds notes and no transcript, and press Command F.
 15. Press Escape, then start a new meeting with Command N, speak one sentence, and stop it with the **Stop** button.
 16. While the page shows the **Processing on this Mac** banner, read the page and confirm there are no Notes or Transcript tabs, only the progress banner and the notes area.
@@ -51,13 +51,13 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 3: **Transcript** is the selected tab, white with a light rule under it. Each speaker gutter turn has a leading time-link pill, an avatar and name such as **Speaker 1** in the speaker column and message text beside them. The normal speaker column is 118 points wide. Narrow pages use a compact gutter and the narrowest pages stack the speaker above the message.
+- Step 3: **Transcript** is the selected tab, white with a light rule under it, and a **Related** menu stands at the trailing end of the tab line. Each speaker gutter turn is one 32 point line with an outline play glyph and a plain time, a face and a first name such as **Speaker 1** in the speaker column and message text beside them. The normal speaker column is 84 points wide. Narrow pages use a compact gutter and the narrowest pages stack the speaker above the message. The player stands at the foot of the transcript, with its current time, waveform, length, speed menu, **Skip silence** and **Show lanes** on one line.
 - Step 4: the pane becomes a plain text area holding the transcript. A checkmark button labelled **Done** appears in the header.
 - Step 6: the speaker gutter turns return and the last turn holds the words you typed.
 - Step 7: the meeting page opens again on the **Transcript** segment.
 - Step 8: the last gutter turn still holds the words you typed, with **Unknown speaker** or the preceding speaker's name in its speaker column.
-- Step 9: a bar above the transcript holds the search field, a counter, a previous button, a next button and a menu that reads **All speakers**, and the field takes the keyboard focus.
-- Step 10: the counter reads a position such as **1 of 2**, the matching words inside the message text carry a tint, and the current match's gutter turn is outlined.
+- Step 9: a bar above the transcript holds the search field and a menu that reads **All speakers**, and the field takes the keyboard focus. No counter and no step buttons stand there yet.
+- Step 10: the counter reads a position such as **1 of 2** beside previous and next buttons, the matching words inside the message text carry a tint, and the current match's gutter turn is outlined.
 - Step 11: the counter steps to the next match and wraps around after the last one.
 - Step 12: the field empties and the tint leaves the words.
 - Step 13: the saved audio starts at that turn's moment and the gutter turn the audio has reached is tinted.
@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the meeting opens on **Transcript** with a leading time-link pill, an avatar and name in the speaker column and message text beside them. The line added in the editor is still the last gutter turn after a reopen and the processing meeting shows no document tabs.
+- PASS when the meeting opens on **Transcript** with a play glyph and a time, an avatar and name in the speaker column and message text beside them. The player stands at the foot of the transcript. The line added in the editor is still the last gutter turn after a reopen and the processing meeting shows no document tabs.
 - FAIL when the page opens on **Notes**, the pane shows no gutter turns, the time or speaker column is missing, the added line is gone after the reopen, or the processing meeting shows document tabs.
 
 ### Failure Triage

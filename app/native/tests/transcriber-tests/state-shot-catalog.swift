@@ -35,6 +35,7 @@ enum StateShotCatalog {
             NotchStateShots.screens(),
             SidebarStateShots.screens(),
             SystemPanelStateShots.screens(),
+            CalendarPageStateShots.screens(),
         ]
         return parts.flatMap { $0 }
     }

@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 The Nemotron streaming backend turns speech into live text while dictation or a meeting is running.
 
-Users meet it as the "Nemotron 3.5 Multilingual" card on the "Models" screen and as the "Nemotron language" setting.
+Users meet it as the "Nemotron 3.5 Multilingual" card on the "Models" screen and as the "Language" row under "Final transcript" in Settings.
 
 ---
 
@@ -26,7 +26,7 @@ The "Nemotron 3.5 Multilingual" row sits under the "Live meetings" heading of th
 
 `Nemotron35StreamingTranscriber` loads the preprocessor, encoder, decoder and joint Core ML models. It keeps a stream state and decodes one `chunkSamples` chunk at a time. The meeting engine buffers captured audio, appends each decoded chunk to the running text and sends the text of the open part to the caption handler. At the end of each part of speech it fills the last chunk with silence, reads it and starts empty, so no word that was still held back is written again in the next part. A pause, a break in the source and a change of live model start it empty too. A part that the model only half heard, or heard no words in, takes its text from the recording. The full-file path walks the same chunks and returns the joined text.
 
-The "Language" menu on the card and the "Nemotron language" setting map a choice to a `promptId`. `auto` selects the auto-detect id. When Nemotron is the dictation model, a hands-free session starts a streaming dictation session, and in paste mode words appear in the active app while the user speaks, unless an app formatting rule buffers the session. A held key records first and transcribes on release. A language change calls `setNemotron35PromptId` before the next session starts.
+The "Language" menu on the card and the "Language" row in Settings map a choice to a `promptId`. `auto` selects the auto-detect id. When Nemotron is the dictation model, a hands-free session starts a streaming dictation session, and in paste mode words appear in the active app while the user speaks, unless an app formatting rule buffers the session. A held key records first and transcribes on release. A language change calls `setNemotron35PromptId` before the next session starts.
 
 ---
 
@@ -40,7 +40,7 @@ The "Language" menu on the card and the "Nemotron language" setting map a choice
 | `native/sources/transcriber-core/nemotron35-model-store.swift` | Shared | Stores the model files and records the installed revision |
 | `native/sources/native-app/meeting-streaming-partial-session.swift` | Shared | Feeds meeting audio to the Nemotron transcriber and publishes the running text |
 | `native/sources/native-app/models-view.swift` | Handler | Draws the "Nemotron 3.5 Multilingual" card with the "Language" menu and the update control |
-| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Nemotron language" control for the live transcript |
+| `native/sources/native-app/settings-view.swift` | Handler | Shows the "Language" row under "Final transcript" with the `nemotron_language` control |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Defines the `nemotron_language` setting |
 | `native/sources/native-app/transcription-runtime.swift` | Shared | Holds the selected prompt id and routes full-file dictation to the transcriber |
 | `native/sources/native-app/controller.swift` | Handler | Saves the language choice and starts the streaming dictation session |

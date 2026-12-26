@@ -11,6 +11,11 @@ enum OnboardingSystemSettingsYieldBehavior: Equatable {
     case guideControlled
 }
 
+extension Notification.Name {
+    /// Posted when the setup window closes, so the page leaves setup as Finish setup later does.
+    static let transcriberOnboardingWindowWillClose = Notification.Name("transcriberOnboardingWindowWillClose")
+}
+
 enum OnboardingSystemSettingsYieldPolicy {
     static func behavior(
         for guidePermission: PermissionDragGuidePermission?
@@ -28,6 +33,8 @@ enum OnboardingSystemSettingsYieldPolicy {
 final class OnboardingWindowController: NSObject, NSWindowDelegate {
     /// Unzoomed. The window opens at this size at 100% and grows with the zoom, clamped to the screen.
     nonisolated static let baseContentSize = CGSize(width: 800, height: 560)
+    /// Unzoomed. The narrowest the resizable window goes, so the column keeps its insets.
+    nonisolated static let minimumContentSize = CGSize(width: 520, height: 420)
     private let controller: TranscriberController
     private let resumeProgress: OnboardingProgress?
     private var window: NSWindow?
@@ -55,7 +62,29 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     }
 
     private func applyZoom() {
-        window?.applyZoomedContentMinimum(base: Self.baseContentSize)
+        guard let window else { return }
+        // The opening size grows with the zoom, but the floor stays the narrowest setup width,
+        // scaled by the zoom step alone, because the page reflows below its column width.
+        window.contentMinSize = TranscriberZoomWindowSizing.contentSize(
+            base: Self.minimumContentSize,
+            factor: TranscriberTheme.zoom.step.factor,
+            visible: (NSScreen.main?.visibleFrame.size)
+        )
+        let content = window.contentRect(forFrameRect: window.frame)
+        if content.width < window.contentMinSize.width || content.height < window.contentMinSize.height {
+            var grown = content
+            grown.size = CGSize(width: max(content.width, window.contentMinSize.width),
+                                height: max(content.height, window.contentMinSize.height))
+            grown.origin.y = content.maxY - grown.height
+            window.setFrame(window.frameRect(forContentRect: grown), display: true, animate: false)
+        }
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        NotificationCenter.default.post(
+            name: .transcriberOnboardingWindowWillClose,
+            object: controller
+        )
     }
 
     func show() {
@@ -137,7 +166,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     private func buildWindow() {
         let window = NSWindow(
             contentRect: NSRect(origin: .zero, size: Self.baseContentSize),
-            styleMask: [.titled],
+            styleMask: [.titled, .closable, .resizable],
             backing: .buffered,
             defer: false
         )
@@ -156,7 +185,22 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         window.appearance = NSAppearance(named: .darkAqua)
 
         let rootView: OnboardingView
-        if let progress = resumeProgress {
+        if controller.config.hasCompletedOnboarding {
+            // A finished setup reads the live settings, because each step writes only what the
+            // person changes. The progress file contributes only its done and skipped steps.
+            rootView = OnboardingView(
+                controller: controller,
+                appState: controller.appState,
+                initialUserName: controller.config.userName,
+                initialBackend: controller.selectedBackend,
+                initialCohereLanguage: controller.config.resolvedCohereLanguage,
+                initialHotkey: controller.config.dictationHotkey,
+                initialUseCase: controller.config.resolvedOnboardingUseCase,
+                initialMeetingStartChoice: controller.config.showMeetingDetectionNotification ? .askMe : .manual,
+                initialDoneSteps: resumeProgress?.doneSteps ?? [],
+                initialSkippedSteps: resumeProgress?.skippedSteps ?? []
+            )
+        } else if let progress = resumeProgress {
             let backend = BackendOption.all.first(where: {
                 $0.backend == progress.selectedBackendKey && $0.model == progress.selectedModelKey
             }) ?? BackendOption.onboardingDefault
@@ -174,7 +218,9 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
                 initialUseCase: OnboardingUseCase.resolved(progress.onboardingUseCaseRawValue),
                 initialMeetingStartChoice: progress.meetingStartChoice,
                 initialModelDownloadProgress: progress.modelDownloadProgress,
-                initialModelDownloadStatus: progress.modelDownloadStatus
+                initialModelDownloadStatus: progress.modelDownloadStatus,
+                initialDoneSteps: progress.doneSteps,
+                initialSkippedSteps: progress.skippedSteps
             )
         } else {
             rootView = OnboardingView(
@@ -187,6 +233,11 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         }
         window.contentView = NSHostingView(rootView: rootView)
         self.window = window
+        window.setContentSize(TranscriberZoomWindowSizing.contentSize(
+            base: Self.baseContentSize,
+            factor: TranscriberTheme.zoom.step.factor,
+            visible: NSScreen.main?.visibleFrame.size
+        ))
         applyZoom()
     }
 }

@@ -1,6 +1,6 @@
 ---
 title: "MUE-093 -- Meeting notes by a model"
-description: "This scenario checks Meeting notes by a model for MUE-093: a finished meeting recording shows model-written notes under Notes and the Meeting Summaries section offers a limit for the summary output"
+description: "This scenario checks Meeting notes by a model for MUE-093: a finished meeting recording shows model-written notes under Notes and the Summaries section offers a limit for the summary output"
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that a finished meeting recording is turned into markdown notes by the chosen model and that the meeting shows those notes under **Notes**. It also checks the output limit that **Meeting summaries** offers for the summary. Two more behaviours in this build, a capped transcript notice and a notes language, need settings that no Skilled Transcriber screen shows, so they stay untested.
+This scenario checks that a finished meeting recording is turned into markdown notes by the chosen model and that the meeting shows those notes under **Notes**. It also checks the output limit that **Summaries** offers for the summary. Two more behaviours in this build, a capped transcript notice and a notes language, need settings that no Skilled Transcriber screen shows, so they stay untested.
 
 ---
 
@@ -21,14 +21,14 @@ Needs: recording, model-download, network-backend, api-key, permission
 Preconditions:
 - Skilled Transcriber is installed and open and no meeting is recording.
 - Microphone access is granted to Skilled Transcriber in System Settings.
-- A meeting transcription model is downloaded and selected in Settings → **Meetings** → **Transcription**.
-- In **Meeting summaries**, the **Summary provider** reads **OpenAI** and its **API key** row holds a working key.
+- A meeting transcription model is downloaded and selected in Settings → **Meetings** → **After a meeting**, in the **Final transcript** row.
+- In **Summaries**, the **Summary provider** reads **OpenAI** and its **API key** row holds a working key.
 - A post-meeting hook or an automatic export, if either is configured, also acts on the fixture recording. Leave both settings as they are.
 - **Output token limit** reads **No added limit (default)** before step 1. Record `SKIP` instead when a saved limit is present.
 
 - Feature ID: MUE-093
 - Feature Name: Meeting notes by a model
-- Scenario Objective: A finished fixture recording shows model-written notes under **Notes** and **Meeting summaries** offers an output token limit for the summary.
+- Scenario Objective: A finished fixture recording shows model-written notes under **Notes** and **Summaries** offers an output token limit for the summary.
 - Exact Prompt: `I want to record a meeting and see the notes the model writes for it.`
 
 ### Exact Command Sequence
@@ -40,7 +40,7 @@ Preconditions:
 5. Wait until the **Processing on this Mac** banner is gone and the **Notes** and **Transcript** tabs appear.
 6. Read the notes in the **Notes** segment.
 7. Click **Settings** in the sidebar.
-8. Click the **Meetings** tab in the Settings page's section navigation, open **Advanced** under **Meeting summaries** and read **Output token limit**.
+8. Click the **Meetings** tab in the Settings page's section navigation, open the **Advanced** disclosure in **Summaries** and read **Output token limit**.
 
 ### Expected Signals
 
@@ -56,8 +56,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the finished meeting shows model-written notes with headings under **Notes** and **Advanced** in **Meeting summaries** offers **Output token limit**
-- FAIL when the meeting shows an empty **Notes** segment or notes that begin with `## Summary failed` after processing or **Meeting summaries** has no **Output token limit** row under **Advanced**
+- PASS when the finished meeting shows model-written notes with headings under **Notes** and **Advanced** in **Summaries** offers **Output token limit**
+- FAIL when the meeting shows an empty **Notes** segment or notes that begin with `## Summary failed` after processing or **Summaries** has no **Output token limit** row under **Advanced**
 
 ### Failure Triage
 

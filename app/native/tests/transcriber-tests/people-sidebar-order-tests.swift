@@ -17,8 +17,8 @@ struct PeopleSidebarOrderTests {
         let meetings = try #require(SidebarOrder.defaults.firstIndex(of: .meetings))
         let chat = try #require(SidebarOrder.defaults.firstIndex(of: .meetingChat))
         let templates = try #require(SidebarOrder.defaults.firstIndex(of: .templates))
-        #expect(templates == meetings + 1)
-        #expect(people == meetings + 2)
+        #expect(templates == meetings + 2)
+        #expect(people == meetings + 3)
         #expect(chat == people + 1)
         #expect(SidebarOrder.tabs(from: "") == SidebarOrder.defaults)
     }
@@ -33,7 +33,7 @@ struct PeopleSidebarOrderTests {
         #expect(Array(restored.suffix(3)) == [.insights, .templates, .people])
         #expect(restored.count == SidebarOrder.defaults.count)
         #expect(SidebarOrder.encode(Array(restored.dropLast(3)),
-            sectionOrder: SidebarOrder.sectionOrder(from: saved)) == "section:library,section:capture,section:app,\(saved)")
+            sectionOrder: SidebarOrder.sectionOrder(from: saved)) == "section:library,section:capture,section:app,meetingChat,dictations,meetings,calendar,dictionary")
     }
 
     @Test("A saved order with People keeps its place and ignores duplicates")

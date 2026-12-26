@@ -523,9 +523,7 @@ struct DashboardRootView: View {
             guard presentingContentSize.size != size else { return }
             presentingContentSize.size = size
         }
-        .overlayPreferenceValue(FolderDragTargetKey.self) { anchor in
-            FolderDragFeedbackOverlay(appState: appState, anchor: anchor)
-        }
+        .folderDragWindow(appState: appState, controller: controller)
         .overlayPreferenceValue(SidebarNameTipKey.self) { SidebarNameTipOverlay(tip: $0) }
         .overlay {
             DashboardFeatureTourOverlayView(
@@ -539,7 +537,7 @@ struct DashboardRootView: View {
         // overlay takes the same keys and accessibility focus while it covers this window.
         .modifier(DashboardPageStateModifier(appState: appState))
         .overlay {
-            GlobalSearchOverlay(controller: controller, appState: appState)
+            GlobalSearchOverlay(controller: controller, appState: appState, sidebar: sidebarPresentation)
         }
         .overlay {
             TranscriberItemContextMenuPresenter()
@@ -769,6 +767,8 @@ private struct DashboardHeaderView: View {
     @ViewBuilder
     private var headerBar: some View {
         if bottomEdgeLayout.showsActionBar, let bar = meetingsChrome.bar {
+            FolderDragBar(session: appState.folderDrag, title: bar.title,
+                          titleSymbol: appState.selectedTab.barSymbol) {
             TranscriberActionBar(
                 title: bar.title,
                 detail: bar.detail,
@@ -791,9 +791,11 @@ private struct DashboardHeaderView: View {
                 primaryShortcut: bar.primaryShortcut,
                 primaryEscapeHint: bar.primaryEscapeHint,
                 onAsk: bar.showsAsk ? {
+                    if bar.askLabel != nil { meetingsChrome.askRequest &+= 1; return }
                     // The same window Command-J opens on the page that asks in a window.
                     if bar.asksInWindow { controller.showMeetingChatWindow() } else { meetingsChrome.toggleChatPanel() }
                 } : nil,
+                askLabel: bar.askLabel ?? "Ask",
                 onActions: { meetingsChrome.actionsRequest &+= 1 },
                 editSession: bar.editSession,
                 onSave: { meetingsChrome.primaryRequest &+= 1 },
@@ -803,6 +805,7 @@ private struct DashboardHeaderView: View {
             // The bar hangs in a safe area inset, so without this a click between two buttons
             // would reach the row that has scrolled under it.
             .transcriberWindowDragArea()
+            }
         }
     }
 
@@ -889,14 +892,48 @@ private struct DashboardDetailContentView: View {
                         appState.meetingsNavigationState = .browser
                         appState.selectedTab = .dictations
                         controller.syncAppState()
-                    }
+                    },
+                    loadRanking: { range in
+                        if let rendered = controller.insightsRender { return rendered.source }
+                        let databaseURL = controller.speakerIdentityStore.resolvedDatabaseURL
+                        return try await Task.detached(priority: .userInitiated) {
+                            try DictationStore(databaseURL: databaseURL).insightsRankingSource(range: range)
+                        }.value
+                    },
+                    loadMeetingNotes: { ids in
+                        if let rendered = controller.insightsRender { return rendered.notes }
+                        let databaseURL = controller.speakerIdentityStore.resolvedDatabaseURL
+                        return try await Task.detached(priority: .userInitiated) {
+                            try DictationStore(databaseURL: databaseURL).insightsMeetingNotes(ids: ids)
+                        }.value
+                    },
+                    onOpenPeople: { person in
+                        appState.peopleDestination = person.map {
+                            (person: MeetingParticipantDraft(participantIdentifier: $0.id, displayName: $0.name, personID: $0.id),
+                             rename: false)
+                        }
+                        appState.selectedTab = .people
+                    },
+                    onOpenFolder: { controller.openFolderBrowser(.folder($0)) },
+                    onOpenTemplate: {
+                        appState.templatesDestination = $0
+                        controller.showMeetingTemplatesManager()
+                    },
+                    onOpenMeeting: { controller.showMeetingDocument(id: $0) },
+                    restingRanking: controller.insightsRender?.route,
+                    restingStoryFolded: controller.insightsRender?.storyFolded,
+                    layoutStore: controller.insightsRender?.layoutStore ?? InsightsLayoutStore()
                 )
             case .meetings:
                 MeetingsView(appState: appState, controller: controller, chrome: meetingsChrome)
+            case .calendar:
+                CalendarPageView(appState: appState, controller: controller)
             case .templates:
                 TemplatesPage(appState: appState, controller: controller)
             case .meetingChat:
-                MeetingsView(appState: appState, controller: controller, chrome: meetingsChrome)
+                ChatPageView(appState: appState, controller: controller)
+            case .terminal:
+                TerminalPageView(appState: appState, controller: controller)
             case .people:
                 PeopleView(appState: appState, controller: controller, chrome: meetingsChrome)
             case .dictionary:

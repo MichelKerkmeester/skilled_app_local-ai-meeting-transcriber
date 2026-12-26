@@ -6,7 +6,7 @@ trigger_phrases:
   - "classic floating pill"
   - "minimal indicator"
   - "indicator style notch"
-version: 1.0.0.0
+version: 1.1.0.0
 ---
 
 # Recording indicator style
@@ -25,7 +25,7 @@ The user meets it in Settings as the "Recording indicator style" row, and each s
 
 `recordingIndicatorStyle` on `AppConfig` reads the saved pair and returns notch when `indicatorAnchor` is notch, minimal when `indicatorHoverStyle` is shortcutPill, and classic otherwise. `selectRecordingIndicatorStyle` writes the pair back. Choosing notch stores the previous floating anchor in `savedFloatingIndicatorAnchor`, and leaving notch restores that anchor or falls back to top center.
 
-`RecordingIndicatorStylePicker` draws the Recording indicator title, one shared Style, At rest and Recording header row and three full-width radio rows of 166 points with a 12 point radius. Each row holds a radio, the style name, its description and two inert 150 by 124 point dark preview fields with crisp white and recording role controls. The selected row carries the 2 point defaultAccent inset border and keyboard focus draws a separate 2 point accentText ring outside the row. Settings lists "Recording indicator style" with the choices "Classic floating pill", "Minimal" and "Notch" and reads the current style. The "Floating indicator position" row is unavailable while the style is notch, with the message "Switch to a floating indicator before changing its position."
+`RecordingIndicatorStylePicker` draws the Recording indicator title, one shared Style, At rest and Recording header row and three full-width radio rows of 166 points with a 12 point radius. Each row holds a radio, the style name, its description and two inert 150 by 124 point dark preview fields with crisp white and recording role controls. The selected row carries the 2 point defaultAccent inset border and keyboard focus draws a separate 2 point accentText ring outside the row. Settings lists "Recording indicator style" with the choices "Classic floating pill", "Minimal" and "Notch" and reads the current style. The "Floating indicator position" row is unavailable while the style is notch, with the message "Switch to a floating indicator before changing its position." While the Notch style is chosen, Settings lists one more row, Notch style, with Line and Wings. Line is the standard and shows a recording meeting as the recorder line under the notch. Wings brings the two wings beside the camera back. The row writes `notchMeetingStyle`, refreshes the indicator and reads unavailable with its reason under any other style.
 
 ---
 
@@ -35,7 +35,7 @@ The user meets it in Settings as the "Recording indicator style" row, and each s
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/design-system/organisms/recording-indicator-picker.swift` | Component | line 52: RecordingIndicatorStyle names the three styles, their labels and their descriptions |
+| `native/sources/native-app/design-system/organisms/recording-indicator-picker.swift` | Component | line 55: RecordingIndicatorStyle names the three styles, their labels and their descriptions |
 | `native/sources/native-app/recording-indicator-style-picker.swift` | Shared | `recordingIndicatorStyle` and `selectRecordingIndicatorStyle` map the saved anchor and hover pair to the three styles and keep `savedFloatingIndicatorAnchor` |
 | `native/sources/native-app/models.swift` | Shared | Stores `indicatorAnchor`, `indicatorHoverStyle` and `savedFloatingIndicatorAnchor` |
 | `native/sources/native-app/settings-definitions.swift` | Handler | The `indicator_style` and `indicator_position` definitions save the choice and refresh visibility |

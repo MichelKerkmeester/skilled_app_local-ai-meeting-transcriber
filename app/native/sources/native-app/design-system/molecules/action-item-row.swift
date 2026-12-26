@@ -16,6 +16,8 @@ enum TranscriberActionItemLayout: Equatable, Sendable {
     case columns
     /// The text on the full width, with owner and date on a second line when they have a value.
     case stacked
+    /// The date as plain words and the owner as a face alone, for a reading area beside a list.
+    case faces
 }
 
 /// The widths the chips of one task take on one line, and the gap between them.
@@ -173,7 +175,10 @@ struct TranscriberActionItemRow: View {
     private var isStacked: Bool { layout == .stacked && !showsEditableChips }
 
     var body: some View {
-        HStack(alignment: isStacked ? .firstTextBaseline : .center, spacing: TranscriberTheme.spacing8) {
+        // A faces row packs its date and face beside the words, so its three gaps stand at half
+        // the step and a task keeps one line in a narrow reading area.
+        HStack(alignment: isStacked ? .firstTextBaseline : .center,
+               spacing: layout == .faces ? TranscriberTheme.spacing4 : TranscriberTheme.spacing8) {
             // Only the stacked row aligns on a baseline. The tap frame is taller than a text line,
             // so aligning tops would put the tick below the first line.
             // A stacked row takes only the box into its height, or the tap frame would push the
@@ -188,6 +193,8 @@ struct TranscriberActionItemRow: View {
                 editableBody
             } else if isStacked {
                 stackedBody
+            } else if layout == .faces {
+                facesBody
             } else {
                 itemText
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -198,14 +205,20 @@ struct TranscriberActionItemRow: View {
                     .allowsHitTesting(false)
             }
         }
-        .padding(.vertical, TranscriberTheme.spacing4)
-        .frame(minHeight: rem(showsEditableChips ? NotesEditorMetrics.taskRowHeight : MeetingPageMetrics.actionItemRowMinHeight))
+        .padding(.vertical, layout == .faces ? 0 : TranscriberTheme.spacing4)
+        .frame(minHeight: rem(minimumHeight))
         .overlay(alignment: .bottom) {
             Rectangle()
                 .fill(TranscriberTheme.listHairline)
                 .frame(height: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
+    }
+
+    /// A reading area beside a list packs its tasks as tight as sidebar rows.
+    private var minimumHeight: CGFloat {
+        if showsEditableChips { return NotesEditorMetrics.taskRowHeight }
+        return layout == .faces ? TranscriberRowHeight.sidebar.height : MeetingPageMetrics.actionItemRowMinHeight
     }
 
     private var stackedBody: some View {
@@ -227,6 +240,27 @@ struct TranscriberActionItemRow: View {
                                      keepsEmptyColumns: false)
                     .allowsHitTesting(false)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var facesBody: some View {
+        itemText
+            .frame(maxWidth: .infinity, alignment: .leading)
+        if let date = TranscriberActionItemRowLogic.stackedDue(isDone: isDone, due: due) {
+            Text(date)
+                .font(TranscriberTheme.metadata())
+                .monospacedDigit()
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .fixedSize()
+                .accessibilityLabel("Due \(date)")
+        }
+        if let name = TranscriberActionItemRowLogic.stackedOwner(owner) {
+            TranscriberAvatar(name: name, size: NotesEditorMetrics.ownerAvatarSize,
+                              fontSize: NotesEditorMetrics.ownerAvatarFontSize)
+                .help(name)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Owner \(name)")
         }
     }
 
@@ -260,14 +294,21 @@ struct TranscriberActionItemRow: View {
             }
         }
         .frame(width: rem(NotesEditorMetrics.taskCheckboxSize))
-        // The row's own gap completes the column.
-        .frame(width: NotesListSign.column - TranscriberTheme.spacing8, alignment: .leading)
+        // The row's own gap completes the column. A faces row takes the box alone for its
+        // column, so the words gain the room beside the tick.
+        .frame(width: layout == .faces ? rem(NotesEditorMetrics.taskCheckboxSize)
+                : NotesListSign.column - TranscriberTheme.spacing8, alignment: .leading)
     }
 
     private var itemText: some View {
         let highlighted = TranscriberSearchHighlightLogic.highlighted(AttributedString(text), terms: highlightTerms)
+        // A reading area beside a list reads its tasks at the callout step, as its summary does.
+        let font: Font = showsEditableChips
+            ? TranscriberTheme.font(size: NotesEditorMetrics.taskTextSize)
+            : layout == .faces ? TranscriberTheme.callout()
+            : TranscriberTheme.font(size: MeetingPageMetrics.actionTextSize)
         return Text(highlighted)
-            .font(TranscriberTheme.font(size: showsEditableChips ? NotesEditorMetrics.taskTextSize : MeetingPageMetrics.actionTextSize))
+            .font(font)
             .foregroundStyle(isDone ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary)
             .strikethrough(isDone, color: TranscriberTheme.textSecondary)
             .lineLimit(nil)

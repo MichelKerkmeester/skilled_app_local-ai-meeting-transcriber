@@ -35,14 +35,14 @@ Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in
 - **On-device dictation** - hold a hotkey, double-tap for hands-free recording or use press to toggle, then paste text at your cursor.
 - **Meeting recording** - capture your microphone and system audio with speaker labels and no bot in the call.
 - **Meeting notes** - summaries, decisions, action items and a Markdown notes editor, with templates and re-summarization.
-- **Transcript turns** - one row per turn with a time gutter and a speaker column, speaker chips you can click to name and a transcript find bar.
+- **Transcript** - one line per turn with a play button, its time, a face, a first name and the words, a find line with a speaker choice and a player with speaker lanes at the foot.
 - **Meeting alerts** - a full screen notice before a calendar meeting starts, with join, transcribe and snooze, and a recording that can stop by itself when the call ends.
 - **Ask Meetings** - chat with your notes and transcripts, attach meetings and open cited passages.
 - **Writing help** - Quill rewrites selected text from a spoken instruction, and Cotypist suggests the next words while you type, with a model on this Mac.
 - **Local models** - such as Parakeet, Nemotron, Whisper, Qwen3 ASR, SenseVoice, Cohere, Bodhan, Apple Speech, Phonon-2.5, MedASR, Gemma 4 E2B and E4B, Granite Speech 4.1 and Voxtral Mini, with optional hosted providers such as Mistral and OpenAI.
 - **Insights** - period and lifetime totals, a daily activity chart, dictation streaks and breakdowns by app, model and meeting type, all counted from the library on this Mac.
 - **Agent skill and CLI** - daily and weekly recaps, action items, filing rules, folder commands and safe notes edits.
-- **Library tools** - search across everything, a dictionary of custom words you edit in place in a sortable table, People voice memory in the same kind of table, Shortcuts and Siri actions.
+- **Library tools** - search across everything, a dictionary with one row per word, its category, the spellings it is heard as and how often it was corrected, a review of suggested words with the sentence and its sound, People voice memory in a sortable table, a Terminal page that takes your recorded meetings by drag, Shortcuts and Siri actions.
 
 &nbsp;
 
@@ -50,51 +50,55 @@ Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in
 
 ### The meetings browser
 
-The Meetings page is one keyboard-first browser. Column 1 lists All meetings, Unfiled and your folders, and a place opens as meeting rows grouped by day, or inside a folder by week and month. The browser offers Icons, List and Columns. Without a picked view it chooses Columns on a wide page and List on a narrow page. A picked view stays for that place. Icons shows folder tiles with a 56-day (eight-week) meeting timeline. One header row holds back, forward and the full path. Click a linked part to open the place it names or, where present, its caret to list the places inside that part. The Today band shows today's meetings and events as cards with the present time on a day line, and folds to one Up next line. Rows show who took part, and hovering a face opens a person card with Open in People, Meetings with the person and Rename speaker. Up and down move the selection, Return opens the meeting, and Command K lists every action.
+The Meetings page is one keyboard-first browser. Desk lists the meetings beside a reading area with the summary, decisions and action items of the chosen one, and Cards shows them as a grid. A place without a picked view opens in Desk. A picked view stays for that place. All folders opens a page where every folder opens in place with its meetings, and the chosen folder or meeting reads beside it. One header row holds back, forward and the full path. Click a linked part to open the place it names or, where present, its caret to list the places inside that part. The Today band shows today's meetings and events as cards on an hour axis with a line at the present time. Pull its lower edge to show two rows, one row or the header alone. Rows show who took part, and hovering a face opens a person card with Open in People, Meetings with the person and Rename speaker. Up and down move the selection, Return opens the meeting, and Command K lists every action.
 
 ### Meeting notes and summaries
 
-A finished meeting opens on its notes: a summary, decisions, action items, a Markdown editor and a generated summary you can regenerate with another model or template. Notes and Transcript are tabs over the document, with the player above them when a recording exists.
+A finished meeting opens on its notes: a summary, decisions, action items, a Markdown editor and a generated summary you can regenerate with another model or template. Notes and Transcript are tabs over the document. An outline lists the headings of the note, and a pane at the side shows the people, their talk time and the player. Click a time in the notes to read the lines behind that sentence.
 
 <p align="center">
   <img src="app/assets/screenshots/screens/dark/04-meeting-notes.png" alt="A finished meeting on its notes with summary, decisions, action items and Notes and Transcript tabs" width="900" />
 </p>
 
-### Transcript turns
+### Transcript and player
 
-The transcript reads as one row per turn: a time on the left, the speaker chip in its own column and the message beside it. Click a Speaker 1 chip to pick or add the person, and every turn of that voice follows. The find bar above the transcript steps through matches.
+The transcript of a finished meeting reads as one line per turn across the page: a play button, the time, a face, a first name and the words. Press play or the time to start at that line. Click a name to pick or add the person, and every turn of that voice follows. The find line steps through matches and can narrow the rows to one speaker. The player stays at the foot while the rows scroll, with the waveform, the speed and **Skip silence**. **Show lanes** opens a lane per speaker, where a press jumps to that moment and a press on a name plays only that speaker.
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/05-meeting-transcript.png" alt="A meeting transcript drawn as one gutter row per turn with a time, a speaker chip and the message" width="900" />
+  <img src="app/assets/screenshots/screens/dark/05-meeting-transcript.png" alt="A meeting transcript with one line per turn, a find line above it and the player at its foot" width="900" />
 </p>
 
 ### Live recording
 
 Record a meeting as a Live meeting with the call and your microphone, or In person with only your microphone. Notes and the live transcript sit side by side in a wide window, and the live meeting keeps Stop on the page. Stop and discard, Option-Command-period, ends a recording you do not want without transcribing or summarizing it, after a sheet where Return cancels.
 
+### Calendar
+
+The Calendar page shows one day with its hours, the meetings you recorded and the ones still to come. Beside them stand the open tasks and the last summary of each series, so you can prepare, or on a past day what was left open. Week and Month show the same meetings in a wider view, with a pane for the meeting or the day you choose. D, W and M switch the view, the arrow keys move and Command 8 opens the page.
+
 ### Meeting alerts and call end
 
-One minute before a calendar meeting starts, a notice can cover the whole screen with the title, the time, who is coming and a countdown. Join it, transcribe it, snooze it for a minute or press Escape. The lead time and the notice itself are choices in the Meetings settings. While a call records, the app watches the signals of that call. With **Stop recording when a meeting ends** on, a clear end stops the recording, at once with Undo or after a countdown. An unclear end only shows a notice and keeps recording.
+One minute before a calendar meeting starts, a notice can cover the whole screen with the title, the time, who is coming and a countdown. Join it, transcribe it, snooze it for a minute or press Escape. The lead time and the notice itself are choices in the Meetings settings. While a call records, the app watches the signals of that call. With **Stop recording automatically** on, a clear end stops the recording, at once with Undo or after a countdown. An unclear end only shows a notice and keeps recording.
 
 ### Templates
 
-A template tells the summary which sections to write. The Templates page holds your own templates and six starters: Auto and five built-in templates. A template can be instructions alone or a page layout with placeholders such as the title, the attendees and the action items, with a preview beside it.
+A template tells the summary which sections to write. The Templates page holds your own templates and six starters: Auto and five built-in templates. A template can be instructions alone or a page layout with placeholders such as the title, the attendees and the action items, with a live example beside it. You build it from blocks or write it as text.
 
 ### Ask Meetings
 
-Ask Meetings opens the separate chat window with Command J. The Ask button in the action bar opens the same chat as a floating composer in the lower corner of the page. Attach saved meetings with `@`, continue with follow-ups and open a cited passage to check the source in the meeting.
+Chat is a page with your chats, the conversation and its numbered sources, which you can play or open at their place in the meeting. Open in window in Actions gives the same chat a window of its own. Command J and the Ask button in the action bar open a floating composer in the lower corner of the page. Attach saved meetings with `@`, continue with follow-ups and open a cited passage to check the source in the meeting.
 
 ### Dictation and the notch
 
-Dictation works anywhere: hold the hotkey, double-tap for hands-free recording or press to toggle. Dictations collect in one searchable list, Return copies the text and Command Return pastes it. During dictation and live meetings a recording indicator shows that recording is live: the classic floating capsule by default, with Minimal and the Notch style around the camera notch as options in Settings.
+Dictation works anywhere: hold the hotkey, double-tap for hands-free recording or press to toggle. Dictations collect in one searchable feed with their full text, grouped by day. Return copies the text and Command Return pastes it. Play lets you hear a dictation again, Improve proposes a better text and Into a note turns it into a note. The sound of a dictation stays on your Mac for 7 days, or as long as you choose. During dictation and live meetings a recording indicator shows that recording is live: the classic floating capsule by default, with Minimal and the Notch style around the camera notch as options in Settings. A meeting shows as one small line with its time, sound, Pause and Stop, and opens under the pointer to mark a moment or type a note.
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/15-dictations.png" alt="The Dictations list with one-line dictations under the search field" width="900" />
+  <img src="app/assets/screenshots/screens/dark/15-dictations.png" alt="The Dictations feed with the full text of each dictation under its day" width="900" />
 </p>
 
 ### Models
 
-Models opens on one searchable list grouped as Transcription, Live meetings, Cleanup, Quill and Cotypist. Rows show the maker when known and the model state. Local downloads show a size. The two hosted Mistral rows have no size or downloaded files, say Sends audio to Mistral and show connection state. The detail pane shows the controls applicable to the selected model, including Connect or Use for a hosted model. Choose Parakeet for English, multilingual models for other languages and local or hosted cleanup when you want it. One small control names the live and the final model of a meeting. You can change either before the meeting, while it runs, afterwards with Re-transcribe or as the default.
+Models opens on the four jobs a model can do: Meetings, Dictation, Summaries and Live captions. Each names the model in use and opens to a table of choices, and Use changes that job alone. Speed comes from real runs on your Mac. All models shows one searchable list grouped as Transcription, Live meetings, Cleanup, Quill and Cotypist. Rows show the maker when known and the model state. Local downloads show a size. The two hosted Mistral rows have no size or downloaded files, say Sends audio to Mistral and show connection state. The detail pane shows the controls applicable to the selected model, including Connect or Use for a hosted model. Choose Parakeet for English, multilingual models for other languages and local or hosted cleanup when you want it. One small control names the live and the final model of a meeting. You can change either before the meeting, while it runs, afterwards with Re-transcribe or as the default.
 
 With your own Mistral key, the Voxtral 3.1 models can write dictation, live text and finished transcripts with speaker labels. They stay off until you choose one, and the first choice asks before any audio leaves your Mac. The live test with a real key is still open.
 
@@ -104,21 +108,21 @@ With your own Mistral key, the Voxtral 3.1 models can write dictation, live text
 
 ### People and search
 
-People is a sortable table of everyone with a stored voice, with each name, email, source, meeting count, last met and voice on its row. Names edit in place, Space plays a voice, the meetings fold out under a row and the voices nobody has named yet stay pinned on top. Global search with Command F looks across dictations, meetings, chats, commands, Quill and Cotypist entries and the People directory, with a scope menu, match counts and cited excerpts.
+People is a sortable table of everyone with a stored voice. Each row shows the name, email, source, contact in the last 30 days, meeting count, last met and voice. A click opens a panel with the person's card, the details you type about them, their meetings on a timeline and their voice samples. Names edit in place, Space plays a voice and the voices nobody has named yet stay on top. Global search with Command F looks across dictations, meetings, chats, commands, Quill and Cotypist entries and the People directory, with a scope menu, match counts and cited excerpts.
 
 ### Insights
 
-Insights turns the library into figures that stay on this Mac. Pick a period from 7 days to All time for the totals of dictated and transcribed words, meetings and dictation pace, a Daily activity bar chart, a Dictation streaks calendar and breakdowns by app, speech model and meeting type. Drag a card by its grip to move it or hide it, and the Cards button brings back what you hid, with Undo and Reset layout. Save image writes a local aggregate PNG that names no meeting, person or template. A quiet period offers All time instead of empty cards.
+Insights turns the library into figures that stay on this Mac. It opens with a short story of how your meeting time changed, over a line per week. Pick a period from 7 days to All time for the totals of dictated and transcribed words, meetings and dictation pace, a Daily activity bar chart, a Dictation streaks calendar and breakdowns by app, speech model and meeting type. Who you meet with ranks people, folders and templates by the time you spent in their meetings. The cards stand in one to three columns, as the window allows. Drag a card by its grip to move it or hide it, and the Cards button brings back what you hid, with Undo and Reset layout. Save image writes a local aggregate PNG that names no meeting, person or template. A quiet period offers All time instead of empty cards.
 
 ### Sidebar, action panel and settings
 
-Drag the Library, Capture and App sections of the sidebar into the order you want. Settings stays at the foot. A folder name that does not fit shows whole when you hover over it. Every list screen shares the same keyboard model. Command K opens a filterable action panel with every action and its key. Settings is a regular page in the main window with its own section navigation for General, Dictation, Meetings, Appearance, Experimental, Models, Shortcuts and About and one search over every setting and shortcut. Command-comma opens it on its last section.
+Drag the Library, Capture and App sections of the sidebar into the order you want. Settings stays at the foot. A folder name that does not fit shows whole when you hover over it. Every list screen shares the same keyboard model. Command K opens a filterable action panel with every action and its key. Settings is a regular page in the main window with its own list of eleven sections (General, Meetings, Dictation, Models, Shortcuts, Notifications, Calendar, Privacy, Appearance, Experimental and About), one section menu below 1024 points and one search over every setting and shortcut. Command-comma opens it on its last section.
 
 &nbsp;
 
 ## 3. PRIVACY AND ON-DEVICE PROCESSING
 
-Skilled Transcriber is local-first. On-device speech recognition is the default, no bot joins your call, and recordings and transcripts stay on your Mac.
+Skilled Transcriber is local-first. On-device speech recognition is the default, no bot joins your call, and recordings and transcripts stay on your Mac. Old recordings can delete themselves after a time you choose, which is off until you turn it on. Notes and transcripts always stay.
 
 Hosted providers are optional. If you choose a hosted transcription model, a hosted dictation provider, a hosted cleanup model or a hosted summary backend, the app sends the content needed for that task to the provider you selected. OpenAI, Mistral, Anthropic, a custom endpoint or your chosen local server each carry their own terms. The Privacy switch in the Meetings search row and its note describe what is stored.
 
@@ -250,6 +254,7 @@ The app is built for the keyboard. Every list shares search, selection, Return f
 | Command F | Find in the open meeting's transcript, search everything or find a setting on the Settings page |
 | Command Shift F | Find words in the open chat in the chat window |
 | Command 1 to Command 7 | Open a sidebar page, counted from the top of the sidebar |
+| Command 8 | Open Calendar |
 | Command N | Start meeting from any page |
 | Shift Command N | Add a word in Dictionary or create a template in Templates |
 | Command R | Regenerate notes or rename a person |

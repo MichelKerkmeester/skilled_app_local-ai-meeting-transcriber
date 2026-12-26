@@ -83,6 +83,7 @@ phase and binds as if written here.
 | 110 | 110-design-system-conformance/goal.md |
 | 112 | 112-merged-meetings-browser/goal.md |
 | 113 | 113-loop-finish-all-open-and/goal.md |
+| 146 | 146-layout-upgrades/goal.md |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict, never resolve it silently.

@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - Microphone and Accessibility are granted to Skilled Transcriber in System Settings.
 - Screen Recording is not granted to Skilled Transcriber and Skilled Transcriber was restarted after that state was set.
-- The **AI transcript cleanup** switch is on in the **Dictations** pane of **Settings**.
+- The **AI transcript cleanup** switch is on in the **Dictation** pane of **Settings** under **When you stop**.
 - A local dictation model is downloaded from **Models**.
 - The **Privacy** switch on the **Meetings** page is off.
 - The **App context** switch is off.
@@ -34,8 +34,8 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings** in the sidebar and choose the **Dictations** pane.
-2. Scroll to the **Advanced** section and check that the **App context** switch is off.
+1. Open **Settings** in the sidebar and choose the **Dictation** pane.
+2. Scroll to the **While you speak** section and check that the **App context** switch is off.
 3. Turn the **App context** switch on.
 4. Read the **Screen OCR context** row.
 5. Open TextEdit, type `The Lantern Orchard budget is ready.` and leave the caret at the end of the line.

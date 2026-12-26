@@ -194,8 +194,23 @@ enum ChatMessageRole: Equatable {
 /// One chat message: the user's question as a right aligned gray pill capped at 70 percent of
 /// the width and the assistant's answer as plain text. The streaming fade belongs to the
 /// growing answer text alone (`chatStreamingFade`), never to the status rows around it.
+///
+/// A host that draws the named form passes `headerName` and its time: the question then
+/// carries its name row over the pill at the trailing edge, and the answer stands beside
+/// the round assistant mark under its name row. The panel and the window pass neither and
+/// keep the plain form their design-system entry names.
 struct ChatMessageView<Content: View>: View {
     let role: ChatMessageRole
+    /// The spoken name over the message, such as "You" or "Transcriber". Nil draws no header.
+    var headerName: String? = nil
+    /// The clock time beside the name. Nil with the name draws the name alone.
+    var headerTime: String? = nil
+    /// Draws the round assistant mark beside the answer. Only the assistant role reads it.
+    var showsAssistantMark = false
+    /// The widest the question pill may grow, measured from the column width. Nil keeps the
+    /// shared share of the column. A host whose column also carries the assistant mark room
+    /// passes its own cap, so a short question stands on one line beside the mark's room.
+    var userPillWidthCap: ((CGFloat) -> CGFloat)? = nil
     @ViewBuilder let content: () -> Content
     @State private var containerWidth: CGFloat = 0
 
@@ -203,14 +218,17 @@ struct ChatMessageView<Content: View>: View {
         let metrics = ChatPopoverMetrics.live
         Group {
             if role == .user {
-                HStack(alignment: .top, spacing: 0) {
-                    Spacer(minLength: 0)
-                    content()
-                        .padding(.horizontal, metrics.userPillHorizontalPadding)
-                        .padding(.vertical, metrics.userPillVerticalPadding)
-                        .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
-                        .frame(maxWidth: containerWidth > 0 ? metrics.userPillMaximumWidth(in: containerWidth) : .infinity,
-                               alignment: .trailing)
+                VStack(alignment: .trailing, spacing: TranscriberTheme.spacing8) {
+                    if headerName != nil { headerRow }
+                    HStack(alignment: .top, spacing: 0) {
+                        Spacer(minLength: 0)
+                        content()
+                            .padding(.horizontal, metrics.userPillHorizontalPadding)
+                            .padding(.vertical, metrics.userPillVerticalPadding)
+                            .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+                            .frame(maxWidth: containerWidth > 0 ? (userPillWidthCap?(containerWidth) ?? metrics.userPillMaximumWidth(in: containerWidth)) : .infinity,
+                                   alignment: .trailing)
+                    }
                 }
                 .background(GeometryReader { proxy in
                     Color.clear
@@ -218,12 +236,79 @@ struct ChatMessageView<Content: View>: View {
                         .onChange(of: proxy.size.width) { _, width in containerWidth = width }
                 })
                 .accessibilityElement(children: .contain)
+            } else if showsAssistantMark {
+                HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
+                    assistantMark
+                    VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+                        if headerName != nil { headerRow }
+                        content()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .accessibilityElement(children: .contain)
             } else {
-                content()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityElement(children: .contain)
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    if headerName != nil { headerRow }
+                    content()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .accessibilityElement(children: .contain)
             }
         }
+    }
+
+    /// The name and time over a message: the name in the callout voice, the time quieter
+    /// beside it in tabular figures.
+    @ViewBuilder
+    private var headerRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
+            if let headerName {
+                Text(headerName)
+                    .font(TranscriberTheme.calloutMedium())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .lineLimit(1)
+            }
+            if let headerTime {
+                Text(headerTime)
+                    .font(TranscriberTheme.metadata())
+                    .monospacedDigit()
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .lineLimit(1)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel([headerName, headerTime].compactMap { $0 }.joined(separator: ", "))
+    }
+
+    /// The round mark of the assistant: the sparkle in a bordered circle at the face size.
+    private var assistantMark: some View {
+        let side = rem(TranscriberAvatarSize.face.side)
+        return TranscriberIcon(.sparkle, size: TranscriberTheme.glyphMedium)
+            .foregroundStyle(TranscriberTheme.textPrimary)
+            .frame(width: side, height: side)
+            .background(TranscriberTheme.backgroundRaised, in: Circle())
+            .overlay(Circle().stroke(TranscriberTheme.surfaceBorder, lineWidth: 1).allowsHitTesting(false))
+            .accessibilityHidden(true)
+    }
+}
+
+/// The day divider of a conversation: the day's title between two hairlines, centred.
+struct ChatDayDividerView: View {
+    let title: String
+
+    var body: some View {
+        HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
+            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
+            Text(title)
+                .font(TranscriberTheme.metadata())
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .lineLimit(1)
+                .fixedSize()
+            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -261,6 +346,59 @@ extension View {
     }
 }
 
+// MARK: - 3B. COMPOSER CARD
+/// The framed composer every surface hosts: an optional top row, the one field row and an
+/// optional tool row under a hairline, inside one rounded card. The Chat page passes its
+/// scope row on top and its model tools below. The window and the panel pass a top row only
+/// while chips stand over their field and no tool row, because their model and scope live
+/// in the header and the plus menu, so their card is the field alone. Inside the floating
+/// panel the panel card is already the frame, so `drawsCard` turns this card's fill and edge
+/// off and one edge remains.
+struct ChatComposerCard<Top: View, Field: View, Bottom: View>: View {
+    /// False inside the floating panel, whose outer card is the frame.
+    var drawsCard = true
+    /// Whether the host's top row stands. Off where no chips or scope stand over the field.
+    var showsTop = true
+    /// Whether the host's tool row stands under its hairline.
+    var showsBottom = false
+    @ViewBuilder let top: () -> Top
+    @ViewBuilder let field: () -> Field
+    @ViewBuilder let bottom: () -> Bottom
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if showsTop {
+                top()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, TranscriberTheme.spacing12)
+                    .padding(.top, TranscriberTheme.spacing12)
+                    .padding(.bottom, TranscriberTheme.spacing6)
+            }
+            field()
+            if showsBottom {
+                Rectangle()
+                    .fill(TranscriberTheme.listHairline)
+                    .frame(height: TranscriberTheme.hairline)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                bottom()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, TranscriberTheme.spacing12)
+                    .padding(.vertical, TranscriberTheme.spacing4)
+            }
+        }
+        .background(
+            drawsCard ? TranscriberTheme.backgroundRaised : Color.clear,
+            in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
+                .stroke(drawsCard ? TranscriberTheme.surfaceBorder : Color.clear, lineWidth: 1)
+                .allowsHitTesting(false)
+        )
+    }
+}
+
 // MARK: - 4. COMPOSER BAR
 /// The single row composer: a 44 point rounded field with a hairline edge that shows focus with
 /// its caret alone, so only a picture's forced focus draws the shared ring on it. It holds the
@@ -275,6 +413,8 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
     let showsPlaceholder: Bool
     let placeholder: String
     let drawsField: Bool
+    /// False on the Chat page, whose scope plus stands in its own row above the field.
+    var showsLeading = true
     let onSend: () -> Void
     let onStop: () -> Void
     let leading: Leading
@@ -287,6 +427,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         showsPlaceholder: Bool,
         placeholder: String = ChatPopoverCopy.placeholder,
         drawsField: Bool = true,
+        showsLeading: Bool = true,
         onSend: @escaping () -> Void,
         onStop: @escaping () -> Void,
         @ViewBuilder leading: () -> Leading,
@@ -298,6 +439,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         self.showsPlaceholder = showsPlaceholder
         self.placeholder = placeholder
         self.drawsField = drawsField
+        self.showsLeading = showsLeading
         self.onSend = onSend
         self.onStop = onStop
         self.leading = leading()
@@ -312,9 +454,11 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         // padding, so its line and the caret's are one line.
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .bottom, spacing: metrics.composerSpacing) {
-                leading
-                    .frame(width: metrics.plusButtonSize, height: metrics.plusButtonSize)
-                    .padding(.bottom, metrics.composerButtonBottomInset)
+                if showsLeading {
+                    leading
+                        .frame(width: metrics.plusButtonSize, height: metrics.plusButtonSize)
+                        .padding(.bottom, metrics.composerButtonBottomInset)
+                }
                 ZStack(alignment: .topLeading) {
                     if showsPlaceholder {
                         ViewThatFits(in: .horizontal) {
@@ -360,20 +504,23 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         // nothing to send keeps its arrow on the soft chip fill instead of fading the whole tile.
         // An open suggestion list that owns Return dims it the same way, so it never leaves the row.
         if isBusy {
-            HStack(spacing: TranscriberTheme.spacing4) {
-                Text(ChatPopoverCopy.stopTitle)
-                    .font(TranscriberTheme.caption())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
-                Button(action: onStop) {
+            Button(action: onStop) {
+                HStack(spacing: TranscriberTheme.spacing6) {
                     TranscriberIcon(.stop, size: TranscriberTheme.glyphSmall, weight: .state)
                         .foregroundStyle(TranscriberTheme.onAccent)
-                        .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
+                        .accessibilityHidden(true)
+                    Text(ChatPopoverCopy.stopTitle)
+                        .font(TranscriberTheme.captionMedium())
+                        .foregroundStyle(TranscriberTheme.onAccent)
+                        .lineLimit(1)
                 }
-                .buttonStyle(ChatComposerButtonStyle(fill: TranscriberTheme.accent))
-                .help(ChatPopoverCopy.stopHelp)
-                .accessibilityLabel(ChatPopoverCopy.stopLabel)
+                .padding(.horizontal, TranscriberTheme.spacing8)
+                .frame(minHeight: metrics.sendButtonSize)
+                .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             }
+            .buttonStyle(ChatComposerButtonStyle(fill: TranscriberTheme.accent))
+            .help(ChatPopoverCopy.stopHelp)
+            .accessibilityLabel(ChatPopoverCopy.stopLabel)
         } else {
             Button(action: onSend) {
                 TranscriberIcon(.arrowUp, size: TranscriberTheme.glyphSmall)
@@ -406,6 +553,13 @@ struct ChatHistorySidebar: View {
     var onFocusComposer: () -> Void = {}
     var onOpenChat: () -> Void = {}
     var onToggleWindow: () -> Void = {}
+    /// On the Chat page the column carries its own New chat button and no foot bar, and each
+    /// row shows its time only. The window keeps the count in its rows and its foot bar.
+    var showsNewChatButton = false
+    var showsActionBar = true
+    var pageRows = false
+    /// The page's own new chat, with the scope used last. Nil keeps the window's plain draft.
+    var onNewChat: (() -> Void)? = nil
 
     @State private var index = ActivityListModel()
     @State private var indexChrome = MeetingsListChrome()
@@ -441,16 +595,32 @@ struct ChatHistorySidebar: View {
         VStack(spacing: 0) {
             TranscriberSearchField(ChatPopoverCopy.searchChatsPlaceholder, text: $indexSearch, isFocused: $indexSearchFocused,
                               accessibilityLabel: "Search chats",
-                              accessibilityIdentifier: ChatPopoverIdentifiers.search)
+                              accessibilityIdentifier: ChatPopoverIdentifiers.search,
+                              chrome: pageRows ? .search : .bare)
                 // The bare search field shows focus with its caret. The ring is for a picture's forced focus.
+                // On the page the field is a framed box sharing the New chat button's edges below it.
                 .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium), isFocused: false)
                 .padding(.horizontal, TranscriberTheme.spacing12)
-                .frame(height: metrics.historySearchHeight)
+                .frame(height: pageRows ? rem(44) : metrics.historySearchHeight)
                 .overlay(alignment: .bottom) {
-                    Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline).allowsHitTesting(false)
+                    if !pageRows {
+                        Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline).allowsHitTesting(false)
+                    }
                 }
+            if showsNewChatButton {
+                Button(action: startNewChat) {
+                    TranscriberButtonLabel(ChatPopoverCopy.newChat, leading: .plus)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+                .help("New chat (⇧⌘O)")
+                .accessibilityLabel(ChatPopoverCopy.newChat)
+                .padding(.horizontal, TranscriberTheme.spacing12)
+                .padding(.vertical, TranscriberTheme.spacing8)
+                .disabled(coordinator.isBusy)
+            }
             listBody(state)
-            actionBar(state)
+            if showsActionBar { actionBar(state) }
         }
         .background(TranscriberTheme.backgroundBase)
         .alert("Delete this chat?", isPresented: Binding(get: { deletingChat != nil }, set: { if !$0 { deletingChat = nil } })) {
@@ -558,12 +728,19 @@ struct ChatHistorySidebar: View {
     private func indexRow(_ chat: MeetingChatSession, selected: Bool) -> some View {
         let pending = coordinator.pendingChatMutations[chat.id]
         let terms = TranscriberSearchHighlightLogic.terms(in: indexSearch)
+        // On the page the row shows title and time on one line. The message count stands in
+        // its tooltip and in what VoiceOver reads. Page titles take the medium weight in the
+        // quieter ink, and only the open chat stands white.
+        let spoken = ChatIndexLogic.rowSpoken(title: chat.title, messages: messageCounts[chat.id], updatedAt: chat.updatedAt, pending: pending)
         return TranscriberListRow(
             icon: nil,
             title: chat.title,
-            metaLine: ChatIndexLogic.metaLine(messages: messageCounts[chat.id], updatedAt: chat.updatedAt, pending: pending),
+            metaLine: pageRows ? nil : ChatIndexLogic.metaLine(messages: messageCounts[chat.id], updatedAt: chat.updatedAt, pending: pending, showsMessageCount: true),
             titleHighlights: terms,
-            titleWeight: .semibold,
+            accessories: pageRows ? [.text(ChatIndexLogic.trailingWord(updatedAt: chat.updatedAt, pending: pending))] : [],
+            titleInk: pageRows && !selected ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary,
+            rowHeight: pageRows ? TranscriberRowHeight.menu.height : nil,
+            titleWeight: pageRows ? .medium : .semibold,
             isSelected: selected,
             accessibilityHint: "Open chat",
             onRaisedSurface: true,
@@ -573,6 +750,8 @@ struct ChatHistorySidebar: View {
                 openIndexChat(chat)
             }
         )
+        .help(spoken)
+        .accessibilityLabel(spoken)
         .disabled(pending != nil)
         .transcriberItemContextMenu(
             itemID: ChatIndexLogic.itemID(chat.id),
@@ -593,9 +772,13 @@ struct ChatHistorySidebar: View {
 
     private func startNewChat() {
         index.panel.close()
-        coordinator.startDraft()
-        onOpenChat()
-        onFocusComposer()
+        if let onNewChat {
+            onNewChat()
+        } else {
+            coordinator.startDraft()
+            onOpenChat()
+            onFocusComposer()
+        }
     }
 
     private func indexActions(_ chat: MeetingChatSession?) -> [TranscriberActionSection] {
@@ -653,5 +836,124 @@ struct ChatHistorySidebar: View {
             pictureFocusedSlot: .actions,
             barHeight: TranscriberChatLayout.historyFooterHeight
         )
+    }
+}
+
+// MARK: - 6. SCOPE CHIPS
+/// The page composer's scope row: one removable chip per limit of the scope, the plus that
+/// opens the scope picker, the count the scope matches, and the search note beside the
+/// chips. The chips, the plus, a divider and the count follow each other from the left on
+/// one line wherever that line fits. Many chips scroll sideways under a trailing caret.
+struct ChatScopeChipsView: View {
+    let chips: [ChatPageScopeLogic.Chip]
+    let countLabel: String
+    var canRemove = true
+    var showsSearchNote = false
+    let onRemove: (ChatPageScopeLogic.Chip) -> Void
+    let onPlus: () -> Void
+
+    var body: some View {
+        // One row where it fits, measured at the chips' own widths. Where the chips, the
+        // plus and the count together are wider than the card, the count takes its own line
+        // under them instead of clipping a chip, and the chips scroll in their strip.
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: TranscriberTheme.spacing6) {
+                chipsRow
+                plusButton
+                countSeparator
+                countText
+                searchNote
+            }
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+                HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                    chipsStrip
+                    plusButton
+                }
+                HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                    countText
+                    searchNote
+                }
+            }
+        }
+    }
+
+    private var chipsRow: some View {
+        HStack(spacing: TranscriberTheme.spacing4) {
+            ForEach(chips) { chip in
+                chipView(chip)
+            }
+        }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private var chipsStrip: some View {
+        MeetingChatChipStrip(surface: TranscriberTheme.backgroundRaised) {
+            HStack(spacing: TranscriberTheme.spacing6) {
+                ForEach(chips) { chip in
+                    chipView(chip)
+                }
+            }
+        }
+        .frame(height: rem(28))
+    }
+
+    private func chipView(_ chip: ChatPageScopeLogic.Chip) -> some View {
+        TranscriberAttachment(title: chip.title, showsIcon: false, maximumTitleWidth: 160, onRemove: { onRemove(chip) })
+            .help(chip.title)
+            .disabled(!canRemove)
+            .accessibilityLabel(chip.spokenRemove)
+            .accessibilityHint("Widens the scope")
+    }
+
+    private var plusButton: some View {
+        Button(action: onPlus) {
+            TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
+                .foregroundStyle(TranscriberTheme.textSecondary)
+                .frame(width: rem(24), height: rem(24))
+                .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
+                .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                    .stroke(TranscriberTheme.surfaceBorder, lineWidth: 1).allowsHitTesting(false))
+        }
+        .buttonStyle(.transcriberIcon(size: .regular))
+        .disabled(!canRemove)
+        .help(ChatPopoverCopy.chooseMeetings)
+        .accessibilityLabel(ChatPopoverCopy.chooseMeetings)
+    }
+
+    private var countSeparator: some View {
+        Rectangle()
+            .fill(TranscriberTheme.surfaceBorder)
+            .frame(width: TranscriberTheme.hairline, height: rem(16))
+            .padding(.leading, TranscriberTheme.spacing2)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private var countText: some View {
+        Text(countLabel)
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textTertiary)
+            .monospacedDigit()
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+            .accessibilityLabel(countLabel)
+    }
+
+    @ViewBuilder
+    private var searchNote: some View {
+        if showsSearchNote {
+            HStack(spacing: TranscriberTheme.spacing4) {
+                TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphSmall)
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .accessibilityHidden(true)
+                Text(ChatPopoverCopy.canSearchAllMeetings)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textSecondary)
+                    .lineLimit(1)
+            }
+            .fixedSize()
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(ChatPopoverCopy.canSearchAllMeetings)
+        }
     }
 }

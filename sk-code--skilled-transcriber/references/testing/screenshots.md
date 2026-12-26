@@ -71,3 +71,12 @@ Describe how the fixture-only render suite draws every screen and component, whi
 - Run `app/scripts/check_set.py` with plain `python3`, not `-I`, after a render.
 - Never run a gate beside a render. The render suite is opt-in outside the gate.
 - Re-take the pictures for every changed screen or state and update the index rows.
+- A gallery drawn only for a check, such as `selection-plate-contrast`, is not filed. The catalog tests report a picture without an index row.
+
+### Compare with an approved drawing
+
+- A page built after an approved drawing gets one shot for each drawn state, with the invented content of the drawing. A shot that must show exactly that content and nothing else sets `usesOwnFixture` and fills an empty fixture.
+- Draw it at the frame of the drawing and at full scale, such as `<name>@1120x660@scale100`. Without the scale term a window of 1120 points draws smaller than the drawing.
+- Lay both side by side and let someone who did not build the page judge them. The packet that holds the drawings owns the script and the record.
+- A token or a step of the size ladder wins over a drawn number. Write that down as an accepted difference.
+- Pulling, dragging and hovering need a try in the running app. A picture does not prove them.

@@ -1,6 +1,6 @@
 ---
 title: "Clear history"
-description: "Clear history deletes every saved dictation or every saved meeting after a destructive confirmation in the General settings pane."
+description: "Clear history deletes every saved dictation or every saved meeting after a destructive confirmation in the Privacy settings pane."
 trigger_phrases:
   - "clear history"
   - "clear dictation history"
@@ -14,9 +14,9 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-Clear history deletes every saved dictation or every saved meeting after a destructive confirmation in the General settings pane.
+Clear history deletes every saved dictation or every saved meeting after a destructive confirmation in the Privacy settings pane.
 
-A user reaches it from the "Data" group in Settings.
+A user reaches it from the "Your history" group in the "Privacy" section of Settings.
 
 ---
 
@@ -24,7 +24,7 @@ A user reaches it from the "Data" group in Settings.
 
 ### The confirmation
 
-The "Data" group in the "General" settings pane holds the rows "Dictation history" and "Meeting history", each with a "Clear…" button. A row found by the Settings search carries the same button. Both places use `SettingsClearHistoryButton`, which asks its question in an alert built from `SettingsHistory`. The alert title is "Clear dictation history?" or "Clear meeting history?", the message names what the button removes and the destructive button reads "Clear Dictations" or "Clear Meetings". "Cancel" closes the alert and touches nothing.
+The "Your history" group in the "Privacy" settings pane holds the rows "Dictation history" and "Meeting history", each with a "Clear…" button. A row found by the Settings search carries the same button. Both places use `SettingsClearHistoryButton`, which asks its question in an alert built from `SettingsHistory`. The alert title is "Clear dictation history?" or "Clear meeting history?", the message names what the button removes and the destructive button reads "Clear Dictations" or "Clear Meetings". "Cancel" closes the alert and touches nothing.
 
 ### Clearing dictations
 
@@ -42,11 +42,11 @@ Confirming calls `clearMeetingHistory`. It refuses with "Couldn't Clear Meeting 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/settings-section-list.swift` | Handler | line 967: SettingsClearHistoryButton asks the question and starts the clear |
-| `native/sources/native-app/settings-view.swift` | Handler | line 830: SettingsClearHistoryButton stands in the rows of the "Data" group |
+| `native/sources/native-app/settings-section-list.swift` | Handler | line 977: SettingsClearHistoryButton asks the question and starts the clear |
+| `native/sources/native-app/settings-view.swift` | Handler | line 858: SettingsClearHistoryButton stands in the rows of the "Your history" group |
 | `native/sources/native-app/controller.swift` | Handler | `clearDictationHistory` and `clearMeetingHistory` delete the history and refuse while work runs |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | `clearDictations` and `clearMeetings` blank the saved rows and mark them deleted |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1464: clearSpeakerRows deletes every speaker table, so the voice samples and the assigned names go with the history |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1600: clearSpeakerRows deletes every speaker table, so the voice samples and the assigned names go with the history |
 
 ### Validation And Tests
 
@@ -65,6 +65,6 @@ Confirming calls `clearMeetingHistory`. It refuses with "Couldn't Clear Meeting 
 - Origin: fork-changed (speaker-identification)
 
 Related references:
-- [storage-usage.md](storage-usage.md) - Local storage usage
+- [storage-usage.md](storage-usage.md) - App data and downloaded models
 - [settings-window.md](settings-window.md) - Settings page and panes
 - [voice-samples.md](../meetings-library/voice-samples.md) - The voice samples that clearing meeting history deletes

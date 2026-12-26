@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // MARK: - 1. IMPORTS
 import AVFoundation
+import AppKit
 import SwiftUI
 import TranscriberCore
 
@@ -90,8 +91,9 @@ enum DictationsEmptyStateLogic {
 }
 
 // MARK: - 2. DICTATIONS VIEW
-/// Every dictation as a keyboard list: the search field on top, a gray line of figures and
-/// filters under it, one line per dictation, and the action bar with Return to copy.
+/// Every dictation in full as a feed: the search field with its filter chips on top, day
+/// headings counting each day, one entry per dictation with its whole text, and the action
+/// bar with Copy text on Command C. The newest entry is chosen when the page opens.
 struct DictationsView: View {
     let appState: AppState
     let controller: TranscriberController
@@ -114,6 +116,27 @@ struct DictationsView: View {
     /// Bumped by Try again, so the failed search runs once more.
     @State private var searchAttempt = 0
     @State private var list = ActivityListModel()
+    /// The dictations with kept sound, read once per load and never per draw.
+    @State private var soundIDs: Set<Int64> = []
+    /// The figures of each day under the filters and search, by its local `yyyy-MM-dd` day.
+    @State private var dayFigures: [String: DictationDayFigure] = [:]
+    @StateObject private var suggestionModel = NotesSuggestionModel()
+    @State private var suggestionEntryID: String?
+    @State private var suggestionCanRetry = false
+    @State private var showingOriginalIDs: Set<String> = []
+    @State private var undoableReplacementID: String?
+    @State private var player = DictationAudioPlayer()
+    private struct PendingConsent {
+        let label: String
+        let localConfig: AppConfig?
+        let record: DictationRecord
+    }
+    @State private var pendingConsent: PendingConsent?
+    private struct PendingNote {
+        let record: DictationRecord
+        let folderID: Int64?
+    }
+    @State private var pendingNote: PendingNote?
 
     private var isSearching: Bool { !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -182,10 +205,6 @@ struct DictationsView: View {
                     .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
             }
         }) {
-            if hasAnyDictations || isSearching {
-                headerLine
-                    .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
-            }
             if !appState.failedDictations.isEmpty {
                 FailedDictationsView(appState: appState, controller: controller)
                     .padding(.horizontal, TranscriberTheme.spacing16)
@@ -204,7 +223,7 @@ struct DictationsView: View {
                 emptyState
             } else {
                 listScroll(groups: state.groups, rows: state.rows,
-                           selection: ActivityListLogic.chosenRow(list.selection, order: state.order, query: search))
+                           selection: ActivityListLogic.effectiveSelection(list.selection, order: state.order))
             }
         }
     }
@@ -255,19 +274,41 @@ struct DictationsView: View {
                     )
                 }
             }
-            .transcriberKeyMonitor(isActive: true, editorShortcuts: [ActivityShortcuts.ask]) { command, focus in
+            .transcriberKeyMonitor(isActive: true, editorShortcuts: [ActivityShortcuts.ask, ActivityShortcuts.copyText]) { command, focus in
                 if case .shortcut(let shortcut) = command, shortcut == ActivityShortcuts.ask { list.panel.close(); controller.showMeetingChatWindow(); return true }
-                return list.handle(command, focus: focus, order: state.order, root: state.root, chrome: chrome, query: $search, restsUnmarked: true) { id in
+                if case .shortcut(let shortcut) = command, shortcut == ActivityShortcuts.copyText {
+                    let hasSelection = (NSApp.keyWindow?.fieldEditor(true, for: nil)?.selectedRange.length ?? 0) > 0
+                    if DictationFeedLogic.shouldCopyEntry(hasTextSelection: hasSelection),
+                       let selection = state.selection {
+                        copyEntry(selection, state: state)
+                        return true
+                    }
+                    return false
+                }
+                if case .shortcut(let shortcut) = command, shortcut == TranscriberShortcut("z", .command),
+                   !searchFocused, let undoable = undoableReplacementID {
+                    undoImprovementByID(undoable, state: state)
+                    return true
+                }
+                return list.handle(command, focus: focus, order: state.order, root: state.root, chrome: chrome, query: $search, restsUnmarked: false) { id in
                     runPrimary(id, state: state) }
             }
             .onChange(of: state.order) { previous, current in
-                // A refresh keeps the chosen row and never chooses one.
+                // A refresh keeps the chosen row. A suggestion whose entry left the list drops its card.
                 list.selection = list.selection.flatMap {
                     TranscriberListSelection.reconciled($0, previousOrder: previous, newOrder: current)
                 }
+                if let suggestionEntryID, !current.contains(suggestionEntryID) {
+                    discardSuggestion()
+                }
+                Task { await loadSoundIDs() }
+            }
+            .onChange(of: appState.dictationState) { _, state_ in
+                if state_ != .idle { player.stop() }
             }
             .onChange(of: barContent(count: state.entries.count, total: appState.filteredDictationStats.totalSessions,
-                                      row: state.selection.flatMap { state.rows[$0] }),
+                                      row: state.selection.flatMap { state.rows[$0] },
+                                      entry: state.selection.flatMap { id in state.entries.first { $0.id == id } }),
                       initial: true) { _, content in
                 chrome.bar = content
             }
@@ -305,6 +346,7 @@ struct DictationsView: View {
             }
             .onAppear {
                 searchFocused = true
+                installRowHandlers()
                 if let presetSearch { search = presetSearch }
                 if let initialExpanded { list.expanded.insert(initialExpanded) }
                 switch openPanelOnAppear {
@@ -313,19 +355,56 @@ struct DictationsView: View {
                 case .none: break
                 }
             }
+            .task { await loadSoundIDs() }
             .onDisappear {
                 chrome.chatPanelOpen = false
                 list.panel.close()
+                player.stop()
             }
             .activityDeleteConfirmation(model: list, controller: controller)
+            .alert("Use a hosted model for Improve?", isPresented: consentBinding) {
+                Button("Use \(pendingConsent?.label ?? "the provider")") { acceptConsent() }
+                Button("Use a model on this Mac") { declineConsent() }
+                Button("Cancel", role: .cancel) { pendingConsent = nil }
+            } message: {
+                Text("Improve sends this dictation's text to \(pendingConsent?.label ?? "the provider you set"). Nothing is sent until you choose.")
+            }
+            .alert("Make another note from this dictation?", isPresented: noteBinding) {
+                Button("Make another note") { confirmPendingNote() }
+                Button("Cancel", role: .cancel) { pendingNote = nil }
+            } message: {
+                Text("This dictation already became a note. Making another one creates a second note with the same text.")
+            }
+    }
+
+    private func loadDayFigures(searchText: String, key: String) async {
+        // The figures land only while the search they were counted for still stands,
+        // so a slow count for the previous words cannot settle on the new search.
+        await CurrentStepGate.run(
+            stillCurrent: { searchKey == key },
+            step: { try? await controller.dictationDayFigures(searchText: searchText) },
+            onResult: { figures in
+                guard let figures else { return }
+                dayFigures = Dictionary(uniqueKeysWithValues: figures.map { ($0.day, $0) })
+            })
+    }
+
+    private func loadSoundIDs() async {
+        let store = controller.dictationAudioStore
+        soundIDs = await Task.detached(priority: .utility) { store.presentIDs() }.value
     }
 
     private func runSearch() async {
-        guard isSearching else { searchRows = []; searchMatchCounts = [:]; searchError = nil; settledSearchKey = nil; return }
+        guard isSearching else {
+            searchRows = []; searchMatchCounts = [:]; searchError = nil; settledSearchKey = nil
+            await loadDayFigures(searchText: "", key: searchKey)
+            return
+        }
         let key = searchKey
         do {
             try await Task.sleep(for: .milliseconds(150))
             let found = try await controller.searchDictations(text: search, limit: 200)
+            await loadDayFigures(searchText: search, key: key)
             try Task.checkCancellation()
             guard key == searchKey else { return }
             searchRows = found.records
@@ -353,6 +432,188 @@ struct DictationsView: View {
         if appState.dictationApplicationFilter != nil { controller.filterDictations(application: nil) }
     }
 
+    // MARK: - 2b. ENTRY ACTIONS
+
+    private var consentBinding: Binding<Bool> {
+        Binding(get: { pendingConsent != nil }, set: { if !$0 { pendingConsent = nil } })
+    }
+
+    private var noteBinding: Binding<Bool> {
+        Binding(get: { pendingNote != nil }, set: { if !$0 { pendingNote = nil } })
+    }
+
+    private func installRowHandlers() {
+        list.onPlaySound = { entry in togglePlay(entry) }
+        list.onImprove = { entry in improve(entry) }
+        list.onMakeNote = { entry, folderID in makeNote(entry, folderID: folderID) }
+        list.onToggleOriginal = { id in toggleOriginal(id) }
+        list.onUndoImprovement = { entry in undoImprovement(entry) }
+        list.noteFolderSections = { entry in
+            TranscriberFolderSections.sections(idPrefix: "dictation-note", folders: appState.folders, selected: nil) { folderID, _ in
+                self.makeNote(entry, folderID: folderID)
+            }
+        }
+    }
+
+    private func record(of entry: TimelineEntry) -> DictationRecord? {
+        if case .dictation(let record) = entry { return record }
+        return nil
+    }
+
+    private func shownText(of record: DictationRecord, entryID: String) -> String {
+        if showingOriginalIDs.contains(entryID), let original = record.originalText, !original.isEmpty {
+            return original
+        }
+        return record.rawText
+    }
+
+    private func copyEntry(_ id: String, state: ListState) {
+        guard let entry = state.entries.first(where: { $0.id == id }), let record = record(of: entry) else { return }
+        copyRecord(record, entryID: id)
+    }
+
+    private func copyRecord(_ record: DictationRecord, entryID: String) {
+        let text = shownText(of: record, entryID: entryID)
+        guard !text.isEmpty else { return }
+        controller.copyToClipboard(text)
+        list.showToast("Copied")
+    }
+
+    private func togglePlay(_ entry: TimelineEntry) {
+        guard let record = record(of: entry) else { return }
+        let url = controller.dictationAudioStore.presentURL(for: record.id)
+        Task {
+            let outcome = await player.toggle(dictationID: record.id, url: url, durationSeconds: record.durationSeconds)
+            switch outcome {
+            case .missing:
+                soundIDs.remove(record.id)
+                list.showToast("Sound is no longer kept")
+            case .unreadable:
+                list.showToast("Sound could not be played")
+            case .ready:
+                break
+            }
+        }
+    }
+
+    private func improve(_ entry: TimelineEntry) {
+        guard let record = record(of: entry) else { return }
+        list.selection = entry.id
+        suggestionEntryID = entry.id
+        let route = DictationImproveRoute.route(config: controller.config,
+                                                localAvailable: controller.dictationImproveLocalAvailable())
+        switch route {
+        case .send(let configuration):
+            suggestionCanRetry = true
+            Task { await controller.improveDictation(record, model: suggestionModel, config: configuration) }
+        case .needsConsent(let label, let localConfig):
+            pendingConsent = PendingConsent(label: label, localConfig: localConfig, record: record)
+        case .unavailable:
+            suggestionCanRetry = false
+            suggestionModel.setRenderState(
+                .failed(skillTitle: "Improve writing",
+                        providerLabel: NotesSuggestionProvider.label(config: controller.config),
+                        message: DictationImproveRoute.unavailableMessage),
+                blockID: nil)
+        }
+    }
+
+    private func acceptConsent() {
+        guard let pending = pendingConsent else { pendingConsent = nil; return }
+        pendingConsent = nil
+        controller.setDictationImproveHostedConsent(
+            providerBackend: MeetingSummaryBackendOption.resolved(controller.config.meetingSummaryBackend).backend)
+        suggestionCanRetry = true
+        let configuration = controller.config
+        let record = pending.record
+        Task { await controller.improveDictation(record, model: suggestionModel, config: configuration) }
+    }
+
+    private func declineConsent() {
+        guard let pending = pendingConsent else { pendingConsent = nil; return }
+        pendingConsent = nil
+        switch DictationImproveRoute.afterConsentDeclined(localConfig: pending.localConfig) {
+        case .send(let configuration):
+            suggestionCanRetry = true
+            let record = pending.record
+            Task { await controller.improveDictation(record, model: suggestionModel, config: configuration) }
+        case .needsConsent, .unavailable:
+            suggestionCanRetry = false
+            suggestionModel.setRenderState(
+                .failed(skillTitle: "Improve writing",
+                        providerLabel: NotesSuggestionProvider.label(config: controller.config),
+                        message: DictationImproveRoute.unavailableMessage),
+                blockID: nil)
+        }
+    }
+
+    private func discardSuggestion() {
+        suggestionModel.discard()
+        suggestionEntryID = nil
+        suggestionCanRetry = false
+    }
+
+    private func acceptSuggestion(entry: TimelineEntry) {
+        guard let record = record(of: entry), let proposal = suggestionModel.accept() else { return }
+        suggestionEntryID = nil
+        suggestionCanRetry = false
+        if controller.acceptDictationImprovement(recordID: record.id, proposedText: proposal.proposedText,
+                                                   expectedText: proposal.originalText) {
+            undoableReplacementID = entry.id
+            list.showToast("Dictation improved")
+        } else {
+            list.showToast("Dictation changed. Nothing was replaced.")
+        }
+    }
+
+    private func toggleOriginal(_ id: String) {
+        if showingOriginalIDs.contains(id) { showingOriginalIDs.remove(id) } else { showingOriginalIDs.insert(id) }
+    }
+
+    private func undoImprovement(_ entry: TimelineEntry) {
+        guard let record = record(of: entry) else { return }
+        undoImprovement(recordID: record.id, entryID: entry.id)
+    }
+
+    private func undoImprovementByID(_ id: String, state: ListState) {
+        guard let entry = state.entries.first(where: { $0.id == id }), let record = record(of: entry) else { return }
+        undoImprovement(recordID: record.id, entryID: id)
+    }
+
+    private func undoImprovement(recordID: Int64, entryID: String) {
+        if controller.undoDictationImprovement(recordID: recordID) {
+            showingOriginalIDs.remove(entryID)
+            if undoableReplacementID == entryID { undoableReplacementID = nil }
+            list.showToast("Improvement undone")
+        } else {
+            list.showToast("No original text to restore")
+        }
+    }
+
+    private func makeNote(_ entry: TimelineEntry, folderID: Int64?) {
+        guard let record = record(of: entry) else { return }
+        if DictationFeedLogic.needsNoteConfirmation(madeFromIDs: controller.noteMadeFromDictation(record.id) ? [record.id] : [],
+                                                     dictationID: record.id) {
+            pendingNote = PendingNote(record: record, folderID: folderID)
+            return
+        }
+        performMakeNote(record, folderID: folderID)
+    }
+
+    private func confirmPendingNote() {
+        guard let note = pendingNote else { pendingNote = nil; return }
+        pendingNote = nil
+        performMakeNote(note.record, folderID: note.folderID)
+    }
+
+    private func performMakeNote(_ record: DictationRecord, folderID: Int64?) {
+        if controller.makeNote(from: record, folderID: folderID) != nil {
+            list.showToast("Note made")
+        } else {
+            list.showToast("Note could not be made")
+        }
+    }
+
     // MARK: - 3. HEADER
 
     private var searchRow: some View {
@@ -362,7 +623,8 @@ struct DictationsView: View {
         return TranscriberSearchBar(
             "Search dictations…", text: $search, isFocused: $searchFocused,
             count: searching ? ActivityListLogic.searchCountLabel(matches: counts.values.reduce(0, +), records: shownCount) : nil,
-            accessibilityIdentifier: "dictations.search"
+            accessibilityIdentifier: "dictations.search",
+            chrome: .search
         ) {
             if !appState.dictationTargetApplications.isEmpty || appState.dictationApplicationFilter != nil {
                 TargetApplicationFilterMenu(
@@ -373,79 +635,15 @@ struct DictationsView: View {
                 )
             }
             dateFilterButton
-        }
-    }
-
-    /// The period's figures: how many dictations, words dictated and average pace, in the
-    /// period-led strip so the strip is never undated.
-    private var dictationHeaderStats: [ActivityStat] {
-        let stats = appState.filteredDictationStats
-        let count = ActivityStat(value: "\(stats.totalSessions)",
-                                 label: stats.totalSessions == 1 ? "dictation" : "dictations",
-                                 section: .words, help: "Open word activity insights")
-        return [count] + Array(ActivityStatsLogic.stats(dictation: stats, meetings: appState.meetingStats,
-                                                  showsMeetings: false).dropFirst())
-    }
-
-    /// The date filter is a labelled chip beside the app filter, so the range it sets is named
-    /// and the figures below show the same period.
-    /// One row where it fits, else the figures above their controls, as a zoomed window needs.
-    private var headerLine: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: TranscriberTheme.spacing12) {
-                headerFigures
-                Spacer(minLength: TranscriberTheme.spacing8)
-                headerControls
+            if appState.showsDeviceOriginFilter {
+                RecordOriginPicker(selection: Binding(
+                    get: { appState.dictationOriginFilter },
+                    set: { controller.filterDictations(origin: $0) }
+                ))
             }
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                headerFigures
-                HStack(spacing: TranscriberTheme.spacing12) {
-                    Spacer(minLength: 0)
-                    headerControls
-                }
+            if appState.config.resolvedOnboardingUseCase.includesVoiceNotes {
+                voiceNoteButton
             }
-        }
-        .padding(.horizontal, TranscriberTheme.spacing16)
-        .padding(.vertical, TranscriberTheme.spacing8)
-        .frame(minHeight: rem(TranscriberRowHeight.list.height))
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline).allowsHitTesting(false)
-        }
-    }
-
-    private var headerFigures: some View {
-        TranscriberStatsLine(
-            stats: dictationHeaderStats,
-            leadingPeriod: selectedFilter.label,
-            onSelect: { controller.openInsights(section: $0) }
-        )
-    }
-
-    @ViewBuilder
-    private var headerControls: some View {
-        Button {
-            controller.openInsights(section: .words)
-        } label: {
-            HStack(spacing: TranscriberTheme.spacing4) {
-                TranscriberStoredIcon(symbol: "chart.bar", size: TranscriberTheme.glyphSmall)
-                    .accessibilityHidden(true)
-                Text("Open insights")
-                    .font(TranscriberTheme.captionMedium())
-            }
-            .foregroundStyle(TranscriberTheme.textSecondary)
-            // The words are never cut: a line without room for them takes its second row.
-            .fixedSize(horizontal: true, vertical: false)
-        }
-        .buttonStyle(.transcriber(.quiet))
-        .help("Open insights")
-        if appState.showsDeviceOriginFilter {
-            RecordOriginPicker(selection: Binding(
-                get: { appState.dictationOriginFilter },
-                set: { controller.filterDictations(origin: $0) }
-            ))
-        }
-        if appState.config.resolvedOnboardingUseCase.includesVoiceNotes {
-            voiceNoteButton
         }
     }
 
@@ -486,34 +684,134 @@ struct DictationsView: View {
 
     // MARK: - 4. LIST
 
+    private func dayKey(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = .current
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: date)
+    }
+
+    /// The figures of one day heading. A press opens the word section of Insights.
+    private func dayFiguresButton(_ group: ActivityDayGroup) -> some View {
+        let figure = dayFigures[dayKey(group.id)]
+        let count = figure?.count ?? group.entries.count
+        let words = figure?.words ?? group.entries.reduce(0) { sum, entry in
+            sum + (record(of: entry)?.wordCount ?? 0)
+        }
+        let text = DictationFeedLogic.dayFiguresText(count: count, words: words)
+        return Button {
+            controller.openInsights(section: .words)
+        } label: {
+            Text(text)
+                .font(TranscriberTheme.caption())
+                .foregroundStyle(TranscriberTheme.textTertiary)
+        }
+        .buttonStyle(.transcriber(.quiet))
+        .help("Open word activity in Insights")
+        .accessibilityLabel(text)
+        .accessibilityHint("Opens word activity in Insights")
+        .padding(.bottom, TranscriberListSectionHeader.prominentBottomInset)
+    }
+
+    /// The suggestion card under the entry it belongs to, at the width the text column leaves.
+    @ViewBuilder
+    private func suggestionCard(for entry: TimelineEntry, width: CGFloat) -> some View {
+        if suggestionEntryID == entry.id {
+            let cardWidth = min(max(width - rem(DictationFeedMetrics.textLeadingInset)
+                                    - 2 * rem(DictationFeedMetrics.entryInset), 0), rem(560))
+            switch suggestionModel.state {
+            case .idle:
+                EmptyView()
+            case .pending(let title, let provider):
+                NotesSuggestionCard(skillTitle: title, providerLabel: provider, isPending: true,
+                                    width: cardWidth, onAccept: {},
+                                    onDiscard: { discardSuggestion() })
+            case .failed(let title, let provider, let message):
+                NotesSuggestionCard(skillTitle: title, providerLabel: provider, errorMessage: message,
+                                    width: cardWidth, onAccept: {},
+                                    onDiscard: { discardSuggestion() },
+                                    onRetry: suggestionCanRetry ? { Task { await suggestionModel.retry() } } : nil)
+            case .proposed(let proposal):
+                NotesSuggestionCard(skillTitle: proposal.skillTitle, providerLabel: proposal.providerLabel,
+                                    proposedText: proposal.proposedText, width: cardWidth,
+                                    onAccept: { acceptSuggestion(entry: entry) },
+                                    onDiscard: { discardSuggestion() })
+            }
+        }
+    }
+
     private func listScroll(groups: [ActivityDayGroup], rows: [String: ActivityRow], selection: String?) -> some View {
+        // The form and the entry width are measured once here, in unzoomed points, so every
+        // row is built in its final form instead of again when its own width arrives.
+        GeometryReader { geo in
+        let columnWidth = min(geo.size.width, rem(TranscriberPageGrid.wideColumn))
+        let rowWidth = max(columnWidth - 2 * TranscriberTheme.spacing16, 0)
+        let form = DictationFeedForm.form(width: rowWidth / max(TranscriberTheme.zoom.factor, 0.01))
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(groups) { group in
-                        TranscriberListSectionHeader(title: group.header)
+                        TranscriberListSectionHeader(title: group.header, style: .prominent)
+                            .overlay(alignment: .bottomTrailing) { dayFiguresButton(group) }
                             // A heading leaves with its first row, so none stands alone over "More below".
                             .modifier(SidebarWholeRow(room: rem(TranscriberListMetrics.avatarRowHeight)))
-                        ForEach(group.entries) { entry in
-                            if let row = rows[entry.id] {
-                                ActivityRowView(
-                                    row: row,
-                                    entry: entry,
-                                    isSelected: selection == entry.id,
-                                    isExpanded: list.expanded.contains(entry.id),
-                                    controller: controller,
-                                    menuActions: list.actions(for: row, entry: entry, controller: controller,
-                                                              onOpen: {}),
+                        ForEach(Array(group.entries.enumerated()), id: \.element.id) { index, entry in
+                            if let row = rows[entry.id], let record = record(of: entry) {
+                                let hasSound = soundIDs.contains(record.id)
+                                DictationFeedRowView(
+                                    record: record,
+                                    timeLabel: ActivityListLogic.alignedTime(row.time),
+                                    isChosen: selection == entry.id,
+                                    hasSound: hasSound,
+                                    isPlaying: player.playingID == record.id,
+                                    showsOriginal: showingOriginalIDs.contains(entry.id),
+                                    searchTerms: searchTerms,
+                                    privacyMode: appState.privateMode,
+                                    menuActions: list.actions(
+                                        for: row, entry: entry, controller: controller, onOpen: {},
+                                        hasSound: hasSound, isPlaying: player.playingID == record.id,
+                                        showsDictationActions: true,
+                                        showsOriginal: showingOriginalIDs.contains(entry.id),
+                                        hasOriginal: record.originalText != nil,
+                                        privacyMode: appState.privateMode),
                                     onSelect: { list.selection = entry.id },
                                     onActivate: {
                                         list.selection = entry.id
-                                        list.runPrimary(row, entry: entry, controller: controller, onOpen: {})
+                                        copyRecord(record, entryID: entry.id)
                                     },
+                                    onCopy: { copyRecord(record, entryID: entry.id) },
+                                    onTogglePlay: { togglePlay(entry) },
+                                    onImprove: { improve(entry) },
+                                    onMakeNote: { makeNote(entry, folderID: nil) },
+                                    onToggleOriginal: { toggleOriginal(entry.id) },
+                                    onUndoImprovement: { undoImprovement(entry) },
                                     onMenuClose: { searchFocused = true },
-                                    showsCaret: true,
-                                    onToggleDetails: { list.toggleDetails(entry.id) }
+                                    form: form,
+                                    rowWidth: rowWidth,
+                                    detail: {
+                                        if list.expanded.contains(entry.id) {
+                                            ActivityDetailsView(
+                                                entry: entry, controller: controller,
+                                                soundURL: hasSound ? controller.dictationAudioStore.fileURL(for: record.id) : nil,
+                                                soundPlayer: player,
+                                                onSoundMissing: {
+                                                    soundIDs.remove(record.id)
+                                                    list.showToast("Sound is no longer kept")
+                                                })
+                                                .padding(.leading, rem(DictationFeedMetrics.textLeadingInset))
+                                                .padding(.trailing, TranscriberTheme.spacing8)
+                                        }
+                                    },
+                                    card: { width in suggestionCard(for: entry, width: width) }
                                 )
                                 .id(entry.id)
+                                if index < group.entries.count - 1 {
+                                    Rectangle()
+                                        .fill(TranscriberTheme.listHairline)
+                                        .frame(height: TranscriberTheme.hairline)
+                                        .accessibilityHidden(true)
+                                }
                             }
                         }
                     }
@@ -523,7 +821,9 @@ struct DictationsView: View {
                             .onAppear { controller.loadMoreDictations() }
                     }
                 }
-                .padding(.horizontal, rem(TranscriberPageGrid.listPlateInset))
+                // The plates share the search bar inset, so a plate, its rules, the day
+                // figures and the filter buttons all end on the same line.
+                .padding(.horizontal, TranscriberTheme.spacing16)
                 .padding(.bottom, TranscriberTheme.spacing12)
                 .transcriberPageColumn()
             }
@@ -531,6 +831,7 @@ struct DictationsView: View {
                 guard let target else { return }
                 proxy.scrollTo(target)
             }
+        }
         }
     }
 
@@ -623,12 +924,20 @@ struct DictationsView: View {
         if let selected {
             let (row, entry) = selected
             let header = ActivityPanelLogic.selectionHeader(row: row, entry: entry) ?? row.title
+            let record = record(of: entry)
             sections.append(TranscriberActionSection(id: "dictation", title: header,
-                                                actions: list.actions(for: row, entry: entry, controller: controller, onOpen: {})))
+                                                actions: list.actions(
+                                                    for: row, entry: entry, controller: controller, onOpen: {},
+                                                    hasSound: record.map { soundIDs.contains($0.id) } ?? false,
+                                                    isPlaying: record.map { player.playingID == $0.id } ?? false,
+                                                    showsDictationActions: true,
+                                                    showsOriginal: showingOriginalIDs.contains(entry.id),
+                                                    hasOriginal: record?.originalText != nil,
+                                                    privacyMode: appState.privateMode)))
         }
         sections.append(TranscriberActionSection(id: "screen", title: "Dictations",
                                             actions: screenActions(selectedFilter: selectedFilter)))
-        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return sections
     }
 
@@ -668,19 +977,27 @@ struct DictationsView: View {
         return actions
     }
 
-    private func barContent(count: Int, total: Int, row: ActivityRow?) -> MeetingsActionBarContent {
+    private func barContent(count: Int, total: Int, row: ActivityRow?, entry: TimelineEntry?) -> MeetingsActionBarContent {
         if !hasAnyDictations && !isSearching {
             return MeetingsActionBarContent(title: DictationsEmptyStateLogic.pageTitle,
                                             detail: nil,
                                             toast: list.toast,
                                             context: DictationsEmptyStateLogic.footerDetail)
         }
-        var parts = [ActivityListLogic.barCountLabel(shown: count, total: total, searching: isSearching)]
+        // The plain total stands in the sidebar, so the bar names a count only while a
+        // search or a filter makes it differ from that total.
+        var parts: [String] = []
+        if isSearching || selectedFilter != .all || appState.dictationOriginFilter != .all
+            || appState.dictationApplicationFilter != nil {
+            parts.append(ActivityListLogic.barCountLabel(shown: count, total: total, searching: isSearching))
+        }
         if selectedFilter != .all { parts.append(selectedFilter.label) }
         if appState.dictationOriginFilter != .all { parts.append(appState.dictationOriginFilter.label) }
         if let application = appState.dictationApplicationFilter { parts.append(application.name) }
         let pastes = !(row?.text ?? "").isEmpty
-        let details = ActivityActionLogic.detailsHint(for: row, expanded: list.expanded)
+        // The whole text already stands in the feed. Command Y only opens a computer use trace.
+        let showsTrace = entry.flatMap { record(of: $0) }.map { $0.computerUseTrace != nil && $0.source != "quil" } ?? false
+        let details = showsTrace ? ActivityActionLogic.detailsHint(for: row, expanded: list.expanded) : nil
         return MeetingsActionBarContent(title: DictationsEmptyStateLogic.pageTitle,
                                         detail: nil,
                                         toast: list.toast,
@@ -689,8 +1006,9 @@ struct DictationsView: View {
                                         secondaryLabel: pastes ? PasteDestinationLogic.actionTitle(
                                             destinationName: controller.pasteDestinationName()) : nil,
                                         secondaryShortcut: pastes ? ActivityShortcuts.paste : nil,
-                                        primaryLabel: row?.primary.label,
-                                        context: parts.joined(separator: " · "))
+                                        primaryLabel: pastes ? "Copy text" : nil,
+                                        primaryShortcut: ActivityShortcuts.copyText,
+                                        context: parts.isEmpty ? nil : parts.joined(separator: " · "))
     }
 
     /// Build filter options dynamically based on the date range of actual data.

@@ -1,0 +1,288 @@
+{
+ "rounds": [
+  {
+   "round": 1,
+   "runs": [
+    "~/transcriber-recovery/lanes/d129/layout/runs/019/r019-1"
+   ],
+   "drawings": {
+    "insights-4": {
+     "picture": "5114d348126933d1117cbc80b819d297f1aea9ef144feb59125dd88c98589328",
+     "drawing": "af627a8f3920eae1d207b828ae6adadc8cd49401c1ddf1aa6939095df7faa050"
+    },
+    "insights-5": {
+     "picture": "7e218b21e775df97dceeeeba0a2ae6fe2902da4aef375cd943d65b61d91d3c98",
+     "drawing": "4ab855358026418ec5645bc41fb8b9fdcc3a5a283e01fb1820e9ac82c33295f4"
+    }
+   },
+   "views": {
+    "smallest": {
+     "path": "~/transcriber-recovery/lanes/d129/layout/live/019/round-1/views/smallest.png",
+     "picture": "89a305c5f2901e84b9f36367f45d56db031ad36f544ee759e79577c9eee21623"
+    },
+    "1000": {
+     "path": "~/transcriber-recovery/lanes/d129/layout/live/019/round-1/views/1000.png",
+     "picture": "e181e41af10fbf3b7b607d8e8d2734feda1fcf8faf1ab46494af149a4593c596"
+    },
+    "1920": {
+     "path": "~/transcriber-recovery/lanes/d129/layout/live/019/round-1/views/1920.png",
+     "picture": "68f59bc0ecbd7a6465e782c20c82e47c1902f303913159fe498fcf5c554660a8"
+    },
+    "150-percent": {
+     "path": "~/transcriber-recovery/lanes/d129/layout/live/019/round-1/views/150-percent.png",
+     "picture": "30c0dd56f3d003d38d06b2089b7664a7c94b6a66b288fde8e0ee35516d1aea1f"
+    },
+    "200-percent": {
+     "path": "~/transcriber-recovery/lanes/d129/layout/live/019/round-1/views/200-percent.png",
+     "picture": "6bf9b4f1931a51b0fa6b4e28a10b44709212df2b00f94d85363b4955c7d8bb77"
+    }
+   },
+   "proposed": [
+    {
+     "drawing": "insights-4",
+     "point": "parts",
+     "reason": "Cards stands in the page bar beside the range and the exports, where the drawing shows no Cards button. The button stays from the finished Insights page and opens the same menu as in Actions.",
+     "source": "specs/system/010-app-fork-improvements/146-layout-upgrades/018-insights-story-and-ranking/spec.md REQ-002"
+    },
+    {
+     "drawing": "insights-4",
+     "point": "parts",
+     "reason": "The sidebar and header buttons are the screenshot fixture and the app header, with their own counts and badges. The drawing sidebar stands at another invented state.",
+     "source": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift fixture sidebar"
+    },
+    {
+     "drawing": "insights-4",
+     "point": "type",
+     "reason": "Overview stands at the page bar title role paneTitle, 15 points, against 20 drawn. The one page bar form keeps its role on every page.",
+     "source": "app/native/sources/native-app/design-system/molecules/page-bar.swift TranscriberPageBarTitle"
+    },
+    {
+     "drawing": "insights-4",
+     "point": "sizes",
+     "reason": "Cards take the 16 point card corner against 8 drawn. The story chart takes the story plot step at 80 between its axis lines.",
+     "source": "app/native/sources/native-app/design-system/tokens/theme.swift TranscriberChartMetrics plotHeightStory and cornerLarge"
+    },
+    {
+     "drawing": "insights-5",
+     "point": "order",
+     "reason": "Achievements stands before Most used words in the standard order, so the achievements row shows where the drawing shows the words card and the words stand below the frame. The standard order holds at every width.",
+     "source": "specs/system/010-app-fork-improvements/146-layout-upgrades/018-insights-story-and-ranking/spec.md standard order"
+    },
+    {
+     "drawing": "insights-5",
+     "point": "sizes",
+     "reason": "The meeting type legend name Design review ends in an ellipsis in one column of three. The ring keeps the shared donut size and the full name stands in the row label.",
+     "source": "app/native/sources/native-app/design-system/tokens/theme.swift TranscriberChartMetrics donutSize"
+    },
+    {
+     "drawing": "insights-5",
+     "point": "sizes",
+     "reason": "Cards take token heights from their parts, so the rows run past the drawing frame foot and Most used words stands below it. The drawing packs the same cards into fixed row heights.",
+     "source": "specs/system/010-app-fork-improvements/146-layout-upgrades/019-insights-fluid-layout/spec.md REQ-002"
+    },
+    {
+     "drawing": "insights-5",
+     "point": "parts",
+     "reason": "The sidebar and header buttons are the screenshot fixture and the app header, with their own counts and badges. The drawing sidebar stands at another invented state.",
+     "source": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift fixture sidebar"
+    }
+   ],
+   "reviewer": ""
+  },
+  {
+   "round": 2,
+   "runs": [
+    "~/transcriber-recovery/lanes/d129/layout/runs/019/r019-1",
+    "~/transcriber-recovery/lanes/d129/layout/runs/019/r019-2"
+   ],
+   "drawings": {
+    "insights-4": {
+     "picture": "5114d348126933d1117cbc80b819d297f1aea9ef144feb59125dd88c98589328",
+     "drawing": "af627a8f3920eae1d207b828ae6adadc8cd49401c1ddf1aa6939095df7faa050"
+    },
+    "insights-5": {
+     "picture": "7e218b21e775df97dceeeeba0a2ae6fe2902da4aef375cd943d65b61d91d3c98",
+     "drawing": "4ab855358026418ec5645bc41fb8b9fdcc3a5a283e01fb1820e9ac82c33295f4"
+    }
+   },
+   "views": {
+    "smallest": {
+     "path": "~/transcriber-recovery/lanes/d129/layout/live/019/round-1/views/smallest.png",
+     "picture": "89a305c5f2901e84b9f36367f45d56db031ad36f544ee759e79577c9eee21623"
+    },
+    "1000": {
+     "path": "~/transcriber-recovery/lanes/d129/layout/live/019/round-1/views/1000.png",
+     "picture": "e181e41af10fbf3b7b607d8e8d2734feda1fcf8faf1ab46494af149a4593c596"
+    },
+    "1920": {
+     "path": "~/transcriber-recovery/lanes/d129/layout/live/019/round-1/views/1920.png",
+     "picture": "68f59bc0ecbd7a6465e782c20c82e47c1902f303913159fe498fcf5c554660a8"
+    },
+    "150-percent": {
+     "path": "~/transcriber-recovery/lanes/d129/layout/live/019/round-1/views/150-percent.png",
+     "picture": "30c0dd56f3d003d38d06b2089b7664a7c94b6a66b288fde8e0ee35516d1aea1f"
+    },
+    "200-percent": {
+     "path": "~/transcriber-recovery/lanes/d129/layout/live/019/round-1/views/200-percent.png",
+     "picture": "6bf9b4f1931a51b0fa6b4e28a10b44709212df2b00f94d85363b4955c7d8bb77"
+    }
+   },
+   "proposed": [
+    {
+     "drawing": "insights-4",
+     "point": "parts",
+     "reason": "Cards stands in the page bar beside the range and the exports, where the drawing shows no Cards button. The button stays from the finished Insights page and opens the same menu as in Actions.",
+     "source": "specs/system/010-app-fork-improvements/146-layout-upgrades/018-insights-story-and-ranking/spec.md REQ-002"
+    },
+    {
+     "drawing": "insights-4",
+     "point": "parts",
+     "reason": "The sidebar and header buttons are the screenshot fixture and the app header, with their own counts and badges. The drawing sidebar stands at another invented state.",
+     "source": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift fixture sidebar"
+    },
+    {
+     "drawing": "insights-4",
+     "point": "type",
+     "reason": "Overview stands at the page bar title role paneTitle, 15 points, against 20 drawn. The one page bar form keeps its role on every page.",
+     "source": "app/native/sources/native-app/design-system/molecules/page-bar.swift TranscriberPageBarTitle"
+    },
+    {
+     "drawing": "insights-4",
+     "point": "sizes",
+     "reason": "Cards take the 16 point card corner against 8 drawn. The story chart takes the story plot step at 80 between its axis lines.",
+     "source": "app/native/sources/native-app/design-system/tokens/theme.swift TranscriberChartMetrics plotHeightStory and cornerLarge"
+    },
+    {
+     "drawing": "insights-5",
+     "point": "order",
+     "reason": "Achievements stands before Most used words in the standard order, so the achievements row shows where the drawing shows the words card and the words stand below the frame. The standard order holds at every width.",
+     "source": "specs/system/010-app-fork-improvements/146-layout-upgrades/018-insights-story-and-ranking/spec.md standard order"
+    },
+    {
+     "drawing": "insights-5",
+     "point": "sizes",
+     "reason": "The meeting type legend name Design review ends in an ellipsis in one column of three. The ring keeps the shared donut size and the full name stands in the row label.",
+     "source": "app/native/sources/native-app/design-system/tokens/theme.swift TranscriberChartMetrics donutSize"
+    },
+    {
+     "drawing": "insights-5",
+     "point": "sizes",
+     "reason": "Cards take token heights from their parts, so the rows run past the drawing frame foot and Most used words stands below it. The drawing packs the same cards into fixed row heights.",
+     "source": "specs/system/010-app-fork-improvements/146-layout-upgrades/019-insights-fluid-layout/spec.md REQ-002"
+    },
+    {
+     "drawing": "insights-5",
+     "point": "parts",
+     "reason": "The sidebar and header buttons are the screenshot fixture and the app header, with their own counts and badges. The drawing sidebar stands at another invented state.",
+     "source": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift fixture sidebar"
+    }
+   ],
+   "reviewer": ""
+  },
+  {
+   "round": 3,
+   "runs": [
+    "~/transcriber-recovery/lanes/d129/layout/runs/019/r019-4"
+   ],
+   "drawings": {
+    "insights-4": {
+     "picture": "5114d348126933d1117cbc80b819d297f1aea9ef144feb59125dd88c98589328",
+     "drawing": "af627a8f3920eae1d207b828ae6adadc8cd49401c1ddf1aa6939095df7faa050"
+    },
+    "insights-5": {
+     "picture": "7e218b21e775df97dceeeeba0a2ae6fe2902da4aef375cd943d65b61d91d3c98",
+     "drawing": "4ab855358026418ec5645bc41fb8b9fdcc3a5a283e01fb1820e9ac82c33295f4"
+    }
+   },
+   "views": {
+    "smallest": {
+     "path": "~/transcriber-recovery/lanes/d129/layout/live/019/round-1/views/smallest.png",
+     "picture": "89a305c5f2901e84b9f36367f45d56db031ad36f544ee759e79577c9eee21623"
+    },
+    "1000": {
+     "path": "~/transcriber-recovery/lanes/d129/layout/live/019/round-1/views/1000.png",
+     "picture": "e181e41af10fbf3b7b607d8e8d2734feda1fcf8faf1ab46494af149a4593c596"
+    },
+    "1920": {
+     "path": "~/transcriber-recovery/lanes/d129/layout/live/019/round-1/views/1920.png",
+     "picture": "68f59bc0ecbd7a6465e782c20c82e47c1902f303913159fe498fcf5c554660a8"
+    },
+    "150-percent": {
+     "path": "~/transcriber-recovery/lanes/d129/layout/live/019/round-1/views/150-percent.png",
+     "picture": "30c0dd56f3d003d38d06b2089b7664a7c94b6a66b288fde8e0ee35516d1aea1f"
+    },
+    "200-percent": {
+     "path": "~/transcriber-recovery/lanes/d129/layout/live/019/round-1/views/200-percent.png",
+     "picture": "6bf9b4f1931a51b0fa6b4e28a10b44709212df2b00f94d85363b4955c7d8bb77"
+    }
+   },
+   "proposed": [
+    {
+     "drawing": "insights-4",
+     "point": "parts",
+     "reason": "Cards stands in the page bar beside the range and the exports, where the drawing shows no Cards button. The button stays from the finished Insights page and opens the same menu as in Actions.",
+     "source": "specs/system/010-app-fork-improvements/146-layout-upgrades/018-insights-story-and-ranking/spec.md REQ-002"
+    },
+    {
+     "drawing": "insights-4",
+     "point": "parts",
+     "reason": "The sidebar and header buttons are the screenshot fixture and the app header, with their own counts and badges. The drawing sidebar stands at another invented state.",
+     "source": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift fixture sidebar"
+    },
+    {
+     "drawing": "insights-4",
+     "point": "type",
+     "reason": "Overview stands at the page bar title role paneTitle, 15 points, against 20 drawn. The one page bar form keeps its role on every page.",
+     "source": "app/native/sources/native-app/design-system/molecules/page-bar.swift TranscriberPageBarTitle"
+    },
+    {
+     "drawing": "insights-4",
+     "point": "sizes",
+     "reason": "Cards take the 16 point card corner against 8 drawn. The story chart takes the story plot step at 80 between its axis lines.",
+     "source": "app/native/sources/native-app/design-system/tokens/theme.swift TranscriberChartMetrics plotHeightStory and cornerLarge"
+    },
+    {
+     "drawing": "insights-5",
+     "point": "order",
+     "reason": "Achievements stands before Most used words in the standard order, so the achievements row shows where the drawing shows the words card and the words stand below the frame. The standard order holds at every width.",
+     "source": "specs/system/010-app-fork-improvements/146-layout-upgrades/018-insights-story-and-ranking/spec.md standard order"
+    },
+    {
+     "drawing": "insights-5",
+     "point": "sizes",
+     "reason": "The meeting type legend name Design review ends in an ellipsis in one column of three. The ring keeps the shared donut size and the full name stands in the row label.",
+     "source": "app/native/sources/native-app/design-system/tokens/theme.swift TranscriberChartMetrics donutSize"
+    },
+    {
+     "drawing": "insights-5",
+     "point": "sizes",
+     "reason": "Cards take token heights from their parts, so the rows run past the drawing frame foot and Most used words stands below it. The drawing packs the same cards into fixed row heights.",
+     "source": "specs/system/010-app-fork-improvements/146-layout-upgrades/019-insights-fluid-layout/spec.md REQ-002"
+    },
+    {
+     "drawing": "insights-5",
+     "point": "parts",
+     "reason": "The sidebar and header buttons are the screenshot fixture and the app header, with their own counts and badges. The drawing sidebar stands at another invented state.",
+     "source": "app/native/tests/transcriber-tests/screenshot-reference-render-tests.swift fixture sidebar"
+    }
+   ],
+   "reviewer": ""
+  }
+ ],
+ "design_system": {
+  "changed": [
+   "app/design-system/README.md",
+   "app/design-system/components/page-bar/README.md",
+   "app/design-system/components/calendar-heatmap/README.md",
+   "app/design-system/tokens/tokens.json",
+   "app/assets/screenshots/components/dark/page-bar.png",
+   "app/assets/screenshots/manifest.tsv",
+   "app/native/sources/native-app/design-system/molecules/page-bar.swift",
+   "app/native/sources/native-app/design-system/organisms/calendar-heatmap.swift",
+   "app/native/sources/native-app/design-system/tokens/theme.swift"
+  ]
+ },
+ "code_skill": {
+  "unchanged": "No code skill file changed in this branch. The wanted wording stands in the phase handover for the main session to join."
+ }
+}

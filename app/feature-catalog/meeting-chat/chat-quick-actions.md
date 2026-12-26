@@ -27,7 +27,7 @@ The menu lists the actions by label: "My next steps", "Decisions", "Draft follow
 
 "Weekly recap" narrows the current date filter to the last seven days and names the start and end dates in the question. When the filter does not overlap those days, Weekly recap prepares the question 'The selected date range does not overlap the past seven days. Adjust the date filter to prepare a weekly recap.' with an empty range (endDateExclusive equals startDate), so applying it is refused with 'Choose a valid date range ending today or earlier.' and the composer keeps its draft.
 
-A new chat also shows four first questions. They stand in one row only where each column has 160 points, else in two rows of two, else in one column of four rows.
+A new chat also shows four first questions. They stand in one row only where each column has 160 points, else in two rows of two, else in one column of four rows. On the Chat page the same four prepared questions stand as suggestion buttons under the heading and the composer, read as the question each one puts in the field, in adaptive columns that stack to one when two no longer fit. A press prepares the question and sends nothing.
 
 ---
 
@@ -38,8 +38,8 @@ A new chat also shows four first questions. They stand in one row only where eac
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-chat-quick-action.swift` | Shared | line 14: MeetingChatQuickAction declares the prepared prompts and their labels |
-| `native/sources/native-app/meeting-chat-view.swift` | Handler | line 987: prepare fills the composer from the selected action |
-| `native/sources/native-app/meeting-chat-coordinator.swift` | Handler | line 749: applyPreparedPrompt applies the prompt scope and text to the composer |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | line 1327: prepare fills the composer from the selected action |
+| `native/sources/native-app/meeting-chat-coordinator.swift` | Handler | line 806: applyPreparedPrompt applies the prompt scope and text to the composer |
 
 ### Validation And Tests
 

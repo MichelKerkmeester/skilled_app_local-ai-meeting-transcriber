@@ -20,9 +20,9 @@ Every file that ports or adapts Veil code reads this record first. It fixes the 
 ## 1. SOURCE AND LICENCE BASIS
 
 - **Veil source**: `specs/system/context/repositories/veil-main` in the operator's Skilled workspace, outside this clone and read-only. The code sits under `Sources/Veil` (123 Swift files, 41,742 lines on 2026-12-18) and its bundled fonts under `Resources/Fonts`. Never write to that tree.
-- **Owner permission**: the operator records on 2026-12-17 that the Veil owner gave full permission to port Veil into Skilled Transcriber (`specs/system/010-app-fork-improvements/086-veil-feature-port/spec.md:40`).
+- **Owner permission**: the operator records on 2026-12-17 that the Veil owner gave full permission to port Veil into Skilled Transcriber (`specs/system/010-app-fork-improvements/086-veil-feature-port/spec.md:38`). The permission is a conversation record, not a licence document.
 - **No LICENSE file**: the Veil root holds no `LICENSE` file (verified by listing the tree root on 2026-12-18). Its six bundled font families (Fraunces, Instrument Serif, JetBrains Mono, Outfit, Space Grotesk and VT323) carry their own OFL texts under `Resources/Fonts/OFL-*.txt`.
-- **Written yes and publication**: on 2026-12-15 the owner agreed in writing that the code becomes part of this app. On 2026-12-23 the operator reported that the owner is okay with it and ended the hold on pushes. Ported code may be published in this repository under Apache-2.0 like the rest. Every file in the registry keeps its source line, and `NOTICE` names Veil.
+- **Consequence**: Skilled Transcriber is public and Apache-2.0. Unlicensed copied code cannot ship. Ported code stays local until the operator holds a written licence grant from the Veil owner, and nothing is pushed before that.
 
 ---
 

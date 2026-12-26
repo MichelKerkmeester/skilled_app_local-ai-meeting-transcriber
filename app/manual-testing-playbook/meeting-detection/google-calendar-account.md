@@ -10,7 +10,7 @@ version: 1.1.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the calendar account list and the connected-account actions in the **Calendars** section of Settings. It covers the account rows with their Show box and write consent, the Google and Microsoft connect buttons, the Microsoft Graph client id field and the upcoming event editing controls. The account reads need a configured Google OAuth file and a Microsoft Graph app registration, so their live sign-in stays an operator check.
+This scenario checks the calendar account list and the connected-account actions in the **Your calendars** heading in the **Calendar** section of Settings. It covers the account rows with their Show box and write consent, the Google and Microsoft connect buttons, the Microsoft Graph client id field and the upcoming event editing controls. The account reads need a configured Google OAuth file and a Microsoft Graph app registration, so their live sign-in stays an operator check.
 
 ---
 
@@ -27,19 +27,19 @@ Preconditions:
 
 - Feature ID: MUE-076
 - Feature Name: Google Calendar account
-- Scenario Objective: The **Calendars** section lists the calendars of this Mac by account, lists the connected Google and Microsoft account rows with their Show box and write consent, and offers the connect actions and the event editing controls.
+- Scenario Objective: **Your calendars** in the **Calendar** section lists the calendars of this Mac by account, lists the connected Google and Microsoft account rows with their Show box and write consent, and offers the connect actions and the event editing controls.
 - Exact Prompt: `I want to see my Google calendar meetings in Skilled Transcriber and I am looking for where to connect that account.`
 
 ### Exact Command Sequence
 
-1. Open **Settings…** from the Skilled Transcriber menu and click the **Meetings** tab in the Settings page's section navigation.
-2. Scroll to **Calendars** and read the **Calendars on this Mac** card.
+1. Open **Settings…** from the Skilled Transcriber menu and click the **Calendar** tab in the Settings page's section navigation.
+2. Scroll to **Your calendars** and read the **Calendars on this Mac** card.
 3. Read the **Calendar accounts** card and the **Calendars on this Mac** card below it.
 4. Read the **Connect Google** and **Connect Microsoft** buttons in the card header, then click the **Microsoft Graph setup** row to unfold the **Client ID** field with **Open app registrations** under it.
 5. Type a test client id in the **Client ID** field and press Return, then look at the card header.
 6. Clear one account's **Show** box and tick it again, then click **Allow editing** on a view-only account, read the consent card and click **Cancel**. Open it again and click **Continue to Google** or **Continue to Microsoft**, without waiting for provider consent.
 7. Click **Manage accounts** and close System Settings, then click **Open Calendar**.
-8. Click **Add event** at the top of the Calendars section with a writable target and type a title. Type an end earlier than the start and verify that **Add** is disabled with **The end must be after the start.** while the fields remain editable. Restore a valid end, clear the start time and type `25:00`, click the save button, click **Add end date**, then click **Cancel**. Open an event in the list under **Calendars on this Mac**, read it, click **Edit**, then **Cancel**.
+8. Click **Add event** at the top of the **Upcoming meetings** section with a writable target and type a title. Type an end earlier than the start and verify that **Add** is disabled with **The end must be after the start.** while the fields remain editable. Restore a valid end, clear the start time and type `25:00`, click the save button, click **Add end date**, then click **Cancel**. Open an event in the list under **Calendars on this Mac**, read it, click **Edit**, then **Cancel**.
 
 ### Expected Signals
 
@@ -58,13 +58,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the calendars of this Mac are listed by account, the account card shows the connected account rows with their Show box and write consent, the Microsoft Graph client id state follows the field and the connect and event controls are present.
-- FAIL when the **Calendars** section lists no calendar while Calendar shows one, the connected account rows miss their Show box or consent control, the card never shows its not-configured state with an empty client id, or the connect or event editing controls are missing.
+- FAIL when **Your calendars** lists no calendar while Calendar shows one, the connected account rows miss their Show box or consent control, the card never shows its not-configured state with an empty client id, or the connect or event editing controls are missing.
 
 ### Failure Triage
 
 1. Check that the **Calendars on this Mac** card reads **Access granted**. Without it the card shows a warning notice with **Allow access** or **Review access** and the calendar list is not drawn.
 2. Check that the calendars are enabled in Calendar itself. A disabled calendar never reaches Skilled Transcriber.
-3. Quit and reopen Skilled Transcriber, then open **Calendars** again. The list is read each time the pane appears, so one slow read can leave **Loading calendars…** behind.
+3. Quit and reopen Skilled Transcriber, then open **Calendar** again. The list is read each time the pane appears, so one slow read can leave **Loading calendars…** behind.
 
 ---
 

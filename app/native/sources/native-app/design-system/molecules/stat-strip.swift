@@ -47,11 +47,14 @@ enum TranscriberStatStripMetrics {
     /// Label, figure and caption between two card insets.
     static var cellsHeight: CGFloat { rem(116) }
     static var compactCellsHeight: CGFloat { cellsHeight }
+    /// The drawn dense card: label, figure and caption close together.
+    static var denseCellsHeight: CGFloat { rem(85) }
     static var regularGap: CGFloat { TranscriberTheme.spacing8 }
     static var compactGap: CGFloat { TranscriberTheme.spacing6 }
+    static var denseGap: CGFloat { TranscriberTheme.spacing2 }
     static var inlineItemGap: CGFloat { TranscriberTheme.spacing8 }
     /// The one card inset, on every side of a cell and of the inline card.
-    static var cardPadding: CGFloat { TranscriberTheme.spacing20 }
+    static var cardPadding: CGFloat { TranscriberTheme.spacing12 }
     static var dividerWidth: CGFloat { rem(1) }
     static let valueTracking: CGFloat = -0.8
 }
@@ -63,7 +66,7 @@ enum TranscriberStatStripMetrics {
 /// summary row.
 struct TranscriberStatStrip: View {
     enum Size: Equatable {
-        case regular, compact
+        case regular, compact, dense
     }
 
     enum Layout: Equatable {
@@ -79,6 +82,8 @@ struct TranscriberStatStrip: View {
     var accessibilityLabel: String = "Totals"
     /// The trend sample a reference render shows as hovered: the item and its sample index.
     var restingTrend: (id: String, index: Int)? = nil
+    /// False on a strip whose labels stand alone in every cell, with or without trend lines.
+    var showsIcons = true
 
     var body: some View {
         switch layout {
@@ -152,7 +157,7 @@ struct TranscriberStatStrip: View {
             if isStacked {
                 layout.padding(.vertical, TranscriberStatStripMetrics.cardPadding)
             } else {
-                layout.frame(height: size == .compact ? TranscriberStatStripMetrics.compactCellsHeight : TranscriberStatStripMetrics.cellsHeight)
+                layout.frame(height: cellsHeight)
             }
         }
         .preference(key: TranscriberStatStripColumnsKey.self, value: columns)
@@ -171,7 +176,7 @@ struct TranscriberStatStrip: View {
             }
             .padding(.trailing, TranscriberStatStripMetrics.cardPadding)
         } else {
-            figure(item, showsIcon: Self.showsIcons(sparklineWidth: sparklineWidth))
+            figure(item, showsIcon: showsIcons && Self.showsIcons(sparklineWidth: sparklineWidth))
                 .padding(.trailing, TranscriberStatStripMetrics.cardPadding)
         }
     }
@@ -180,11 +185,23 @@ struct TranscriberStatStrip: View {
         TranscriberSparkline(points: item.trend, color: item.trendColor, accessibilityLabel: "\(item.label) trend",
                              restingIndex: restingTrend?.id == item.id ? restingTrend?.index : nil, width: width,
                              // Above, it would cover the label of its own cell.
-                             tooltipSide: .below)
+                             tooltipSide: .below, straight: true, showsArea: false, fromZero: true)
     }
 
     private var figureGap: CGFloat {
-        size == .compact ? TranscriberStatStripMetrics.compactGap : TranscriberStatStripMetrics.regularGap
+        switch size {
+        case .compact: TranscriberStatStripMetrics.compactGap
+        case .dense: TranscriberStatStripMetrics.denseGap
+        case .regular: TranscriberStatStripMetrics.regularGap
+        }
+    }
+
+    private var cellsHeight: CGFloat {
+        switch size {
+        case .compact: TranscriberStatStripMetrics.compactCellsHeight
+        case .dense: TranscriberStatStripMetrics.denseCellsHeight
+        case .regular: TranscriberStatStripMetrics.cellsHeight
+        }
     }
 
     private func figure(_ item: TranscriberStatStripItem, showsIcon: Bool) -> some View {

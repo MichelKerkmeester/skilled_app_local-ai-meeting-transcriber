@@ -90,9 +90,9 @@ enum SettingsGeneralCopy {
     static let syncLabel = "Sync text with iPhone or iPad"
 
     static let clearDictationsScope = "Deletes every saved dictation and failed recording on this Mac. Settings and dictionary words stay."
-    static let clearMeetingsScope = "Deletes every saved meeting, note, transcript and retained recording on this Mac. Calendars, dictionary words and settings stay."
+    static let clearMeetingsScope = "Deletes every saved meeting, note, transcript and retained recording on this Mac. People and the details typed about them are removed too. Calendars, dictionary words and settings stay."
     static let clearDictationsConfirmation = "This permanently removes every saved dictation and failed recording. Settings and dictionary words stay. This cannot be undone."
-    static let clearMeetingsConfirmation = "This permanently removes your meeting history, notes, transcripts and retained recordings. Calendars, dictionary words and settings stay. This cannot be undone."
+    static let clearMeetingsConfirmation = "This permanently removes your meeting history, notes, transcripts and retained recordings. People and the details typed about them are removed too. Calendars, dictionary words and settings stay. This cannot be undone."
     static let restartExplanation = "Changed access in System Settings? Restart to apply changes."
     static let clearMeetingsWhileRecording = "Stop the current meeting recording before clearing meeting history."
 }
@@ -143,7 +143,7 @@ enum SettingsMeetingsCopy {
         })
     }
 
-    static let jumpSections = ["Transcription", "Meeting context", "Meeting summaries", "Meeting notes", "Recording", "Auto export", "Meeting notifications", "Calendars", "Advanced"]
+    static let jumpSections = ["Recording", "Before a meeting", "During a meeting", "After a meeting", "Summaries"]
 
     /// Keyboard movement inside the Meetings jump panel, clamped at both ends.
     static func jumpMoved(from index: Int, by delta: Int) -> Int {

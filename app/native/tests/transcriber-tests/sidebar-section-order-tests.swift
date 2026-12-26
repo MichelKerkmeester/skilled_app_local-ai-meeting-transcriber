@@ -19,7 +19,7 @@ struct SidebarSectionOrderTests {
         #expect(SidebarOrder.sections(from: "").map(\.section) == [.library, .capture])
         #expect(SidebarOrder.tabs(from: "") == SidebarOrder.defaults)
         #expect(SidebarOrder.displayOrder(from: "")
-            == [.meetings, .templates, .people, .dictionary, .dictations, .insights])
+            == [.meetings, .calendar, .templates, .people, .dictionary, .dictations, .insights])
         #expect(SidebarOrder.numberedDisplayOrder(from: "").last == .meetingChat)
     }
 
@@ -29,7 +29,7 @@ struct SidebarSectionOrderTests {
         let groups = SidebarOrder.allSections(from: saved)
         #expect(groups.map(\.section) == [.capture, .library, .app])
         #expect(groups[0].tabs == [.dictations, .insights])
-        #expect(groups[1].tabs == [.meetings, .templates, .people, .dictionary])
+        #expect(groups[1].tabs == [.meetings, .calendar, .templates, .people, .dictionary])
         #expect(groups[2].tabs == [.meetingChat])
         #expect(SidebarOrder.sections(from: saved).map(\.section) == [.capture, .library])
         #expect(SidebarOrder.tabs(from: saved) == SidebarOrder.defaults)
@@ -42,6 +42,7 @@ struct SidebarSectionOrderTests {
         #expect(destinations.map(\.tab).prefix(3) == [.meetingChat, .meetings, .templates])
         #expect(SidebarShortcuts.shortcut(for: .meetingChat, in: saved)?.label == "⌘1")
         #expect(SidebarShortcuts.shortcut(for: .meetings, in: saved)?.label == "⌘2")
+        #expect(SidebarShortcuts.shortcut(for: .calendar, in: saved)?.label == "⌘8")
         #expect(SidebarShortcuts.shortcut(for: .settings, in: saved) == nil)
         #expect(SidebarShortcuts.settings.label == "⌘,")
         #expect(SidebarRailLogic.scrollingTabs(from: saved).first == .meetingChat)
@@ -68,7 +69,7 @@ struct SidebarSectionOrderTests {
 
         let libraryLast = SidebarOrder.inserting(.library, relativeTo: .app, after: true, in: "")
         #expect(SidebarOrder.sectionOrder(from: libraryLast) == [.capture, .app, .library])
-        #expect(SidebarOrder.allSections(from: libraryLast)[2].tabs == [.meetings, .templates, .people, .dictionary])
+        #expect(SidebarOrder.allSections(from: libraryLast)[2].tabs == [.meetings, .calendar, .templates, .people, .dictionary])
 
         let captureFirst = SidebarOrder.moving(.capture, to: .library, in: "")
         #expect(SidebarOrder.sectionOrder(from: captureFirst) == [.capture, .library, .app])
@@ -82,7 +83,7 @@ struct SidebarSectionOrderTests {
         let saved = savedOrder([.capture, .app, .library])
         let moved = SidebarOrder.moving(.dictionary, to: .people, in: saved)
         #expect(SidebarOrder.sectionOrder(from: moved) == [.capture, .app, .library])
-        #expect(SidebarOrder.allSections(from: moved)[2].tabs == [.meetings, .templates, .dictionary, .people])
+        #expect(SidebarOrder.allSections(from: moved)[2].tabs == [.meetings, .calendar, .templates, .dictionary, .people])
 
         let inserted = SidebarOrder.inserting(.insights, relativeTo: .dictations, after: true, in: moved)
         #expect(SidebarOrder.sectionOrder(from: inserted) == [.capture, .app, .library])
@@ -117,7 +118,7 @@ struct SidebarSectionOrderTests {
 
         let legacy = "meetingChat,dictations,meetings,dictionary"
         #expect(SidebarOrder.sectionOrder(from: legacy) == [.library, .capture, .app])
-        #expect(SidebarOrder.tabs(from: legacy).prefix(4) == [.meetingChat, .dictations, .meetings, .dictionary])
+        #expect(SidebarOrder.tabs(from: legacy).prefix(4) == [.meetingChat, .dictations, .meetings, .calendar])
         let moved = SidebarOrder.moving(.dictionary, to: .meetings, in: legacy)
         #expect(SidebarOrder.sectionOrder(from: moved) == [.library, .capture, .app])
         #expect(SidebarOrder.tabs(from: moved).contains(.dictionary))
@@ -157,7 +158,7 @@ struct SidebarSectionOrderTests {
         saved = ""
         #expect(SidebarOrder.sectionOrder(from: saved) == [.library, .capture, .app])
         #expect(SidebarOrder.tabs(from: saved) == SidebarOrder.defaults)
-        #expect(SidebarOrder.allSections(from: saved)[0].tabs == [.meetings, .templates, .people, .dictionary])
+        #expect(SidebarOrder.allSections(from: saved)[0].tabs == [.meetings, .calendar, .templates, .people, .dictionary])
     }
 
     @Test("Row and section payloads stay separate and the bundle exports both")

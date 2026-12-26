@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/146-layout-upgrades/002-meetings-day-timeline",
+  "spec_folder": "system/010-app-fork-improvements/146-layout-upgrades/002-meetings-day-timeline",
+  "parent_id": "system/010-app-fork-improvements/146-layout-upgrades",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "meetings day timeline",
+      "meetings day timeline plan",
+      "meetings day timeline tasks",
+      "meetings day timeline acceptance criteria",
+      "meetings day timeline goal",
+      "meetings day timeline implementation summary"
+    ],
+    "key_topics": [
+      "meetings",
+      "day",
+      "timeline",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "today",
+      "band"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/meetings-today-overview.swift",
+      "app/native/sources/native-app/meetings-view.swift",
+      "app/native/sources/native-app/meetings-list-layout.swift",
+      "app/native/sources/native-app/meetings-today-line.swift",
+      "app/native/sources/native-app/models.swift",
+      "app/native/tests/transcriber-tests/today-band-tests.swift",
+      "app/native/tests/transcriber-tests/meetings-list-layout-tests.swift",
+      "app/native/tests/transcriber-tests/today-state-shots.swift",
+      "app/feature-catalog/meetings-library/today-overview.md",
+      "app/manual-testing-playbook/meetings-library/today-overview.md",
+      "app/maintenance/README.md",
+      "app/native/tests/transcriber-tests/performance-budget-tests.swift",
+      "sk-code--skilled-transcriber/SKILL.md"
+    ],
+    "entities": [],
+    "causal_summary": "The Today band shows the day as equal cards side by side with a thin line under them",
+    "created_at": "2026-12-26T06:51:52Z",
+    "last_save_at": "2026-12-26T08:18:33.682Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:2f10991f594ae5b2fadc0c38211e59f5ab86779c15ac9a455b44294d129f247e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0d01b532b877d682c8aa64b12041a5141829eeb34a8af6984010f4e8ebdfe25e",
+      "plan.md": "cf42b792bca72599fdf9ed2609d6b244360fc25322c9f51fd153d6422035de66",
+      "tasks.md": "1eb6609cbe1b67a408a61054d86d9f0bafbe695fedbadd0f82b538bf6a05c9f7",
+      "implementation-summary.md": "172decfe246ab073cc7212c65a784122845270edcd0934be45fa5354543ffbba"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

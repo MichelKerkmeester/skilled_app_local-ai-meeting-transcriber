@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Calendars** row in the **Permissions** section of **General** and that it follows a change made in System Settings. Every meeting list and every reminder rests on that permission, so a stale row hides the reason a list is empty. The macOS request itself only appears for a copy of the app that has never asked, so this run checks the state texts and the way back.
+This scenario checks the **Calendars** row in the **Permissions** section of **Privacy** and that it follows a change made in System Settings. Every meeting list and every reminder rests on that permission, so a stale row hides the reason a list is empty. The macOS request itself only appears for a copy of the app that has never asked, so this run checks the state texts and the way back.
 
 ---
 
@@ -29,13 +29,13 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Settings** in the sidebar and click **General**.
+1. Click **Settings** in the sidebar and click **Privacy**.
 2. Scroll to the **Permissions** heading and note the **Calendars** row.
 3. In System Settings, go to Privacy & Security then Calendars and turn Skilled Transcriber off.
-4. Return to Skilled Transcriber, click **Settings** then **General** and scroll to the **Permissions** heading.
+4. Return to Skilled Transcriber, click **Settings** then **Privacy** and scroll to the **Permissions** heading.
 5. Click **Open System Settings** in the **Calendars** row.
 6. Turn Skilled Transcriber back on in the Calendars list.
-7. Return to Skilled Transcriber, click **Settings** then **General** and scroll to the **Permissions** heading.
+7. Return to Skilled Transcriber, click **Settings** then **Privacy** and scroll to the **Permissions** heading.
 
 ### Expected Signals
 
@@ -56,7 +56,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check that the entry you switched in the Calendars list belongs to the copy of Skilled Transcriber you are running and not to another copy.
-2. Click **General** again so the row reads the permission afresh, because the section rereads the state when a pane is selected and when the app becomes active.
+2. Click **Privacy** again so the row reads the permission afresh, because the section rereads the state when a pane is selected and when the app becomes active.
 3. Quit Skilled Transcriber, open it again and check the row once more.
 
 ---
@@ -65,7 +65,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the Calendars list in System Settings holds no entry for this copy of Skilled Transcriber.
-- Undo: turn Calendar access back on for Skilled Transcriber in System Settings, return to **Settings** then **General** and confirm the row reads **Granted**.
+- Undo: turn Calendar access back on for Skilled Transcriber in System Settings, return to **Settings** then **Privacy** and confirm the row reads **Granted**.
 
 ---
 

@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Users write the cleanup instructions as named presets and choose which preset the cleanup model receives.
 
-The manager opens as a sheet from the "Manage presets…" button under the "Cleanup preset" row in the "Dictation cleanup" section of the "Dictation" settings pane.
+The manager opens as a sheet from the "Manage presets…" button under the "Cleanup preset" row in the "When you stop" section of the "Dictation" settings pane.
 
 ---
 
@@ -42,9 +42,9 @@ When the selected cleanup model uses trained instructions, the section shows a "
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/transcript-cleanup-prompts-manager-view.swift` | Handler | line 101: TranscriptCleanupPromptsManagerView draws the preset list, the editor and the delete alert |
-| `native/sources/native-app/controller.swift` | Handler | line 4376: selectTranscriptCleanupPrompt stores the active preset and copies its text into the cleanup prompt |
+| `native/sources/native-app/controller.swift` | Handler | line 4403: selectTranscriptCleanupPrompt stores the active preset and copies its text into the cleanup prompt |
 | `native/sources/native-app/models.swift` | Shared | line 1677: TranscriptCleanupPrompts resolves a preset id to its name and prompt |
-| `native/sources/native-app/settings-view.swift` | Handler | line 1686: cleanupPromptSettings shows the "Cleanup preset" row and opens the manager |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1756: cleanupPromptSettings shows the "Cleanup preset" row and opens the manager |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `cleanup_preset` setting over `TranscriptCleanupPrompts.presets(custom:)` |
 
 ### Validation And Tests

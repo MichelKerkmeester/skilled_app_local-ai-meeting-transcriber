@@ -31,7 +31,7 @@ Preconditions:
 
 1. Open Skilled Transcriber and click **Settings** in the sidebar.
 2. Choose the **General** tab in the Settings page's section navigation.
-3. Click **Set up sync** in the **iCloud sync** section.
+3. Click **Set up sync** in the **Sync and storage** section.
 4. Read the window that opens.
 5. Click **Copy setup link** and watch the button.
 6. Close the window with its close button.
@@ -54,7 +54,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check that **Settings** opens on **General** with the **iCloud sync** section in view.
+1. Check that **Settings** opens on **General** with the **Sync and storage** section in view.
 2. Check that the subtitle reads **Scan the code with the iPhone or iPad camera. This window closes when your device connects.**, because that line marks the setup window.
 3. Keep the precondition that no iPhone or iPad is linked. Physical proximity is irrelevant. The sheet closes automatically when `iCloudBridgeCompanionDeviceName != nil`, and this local-only build returns before discovery starts.
 

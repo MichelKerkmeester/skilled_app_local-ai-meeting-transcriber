@@ -23,7 +23,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - **MedASR** is not downloaded and its terms were never accepted on this Mac.
 - Another dictation model is active, so one card shows **Active** in step 1.
-- In **Settings**, **Dictations**, **Speech recognition**, **Provider** is **Local**.
+- In **Settings**, **Dictation**, **Speech recognition**, **Provider** is **Local**.
 - Skilled Transcriber holds Microphone permission in macOS Privacy & Security.
 - The Mac has an internet connection for the model download and about 750 MB of free disk space.
 

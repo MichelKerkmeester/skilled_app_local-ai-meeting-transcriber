@@ -35,7 +35,7 @@ A chat record needs completed turns with current dependencies, and a chat turn t
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/history-command.swift` | Handler | line 19: HistoryRead declares the kind and id arguments and the rejection of meeting reads |
+| `native/sources/transcriber-cli/history-command.swift` | Handler | line 65: HistoryRead declares the kind and id arguments and the rejection of meeting reads |
 | `native/sources/transcriber-core/history-reader.swift` | Shared | Reads one record read-only, builds its revision and validates chat turns |
 | `native/sources/transcriber-core/history-kind.swift` | Shared | Declares the accepted source names |
 

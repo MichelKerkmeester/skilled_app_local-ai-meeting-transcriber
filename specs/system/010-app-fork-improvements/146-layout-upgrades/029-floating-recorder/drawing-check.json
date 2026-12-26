@@ -1,0 +1,18 @@
+{
+ "builder": "029-recorder-builder",
+ "rounds": [],
+ "views": {},
+ "operator": {
+  "answer": "",
+  "date": ""
+ },
+ "design_system": {
+  "changed": [
+   "app/design-system/README.md",
+   "app/native/sources/native-app/design-system/organisms/menu-panel.swift"
+  ]
+ },
+ "code_skill": {
+  "unchanged": "No shared part was added to the manifest. The wanted code skill text stands in live/029/handover.md for the main session to join, as the lane brief asks."
+ }
+}

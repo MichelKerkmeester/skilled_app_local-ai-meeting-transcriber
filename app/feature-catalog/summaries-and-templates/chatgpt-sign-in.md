@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The account row in Settings signs in to a ChatGPT account and makes it the summary backend.
 
-A user meets it in the "Account" row of the "Meeting summaries" section when ChatGPT is the summary backend.
+A user meets it in the "Account" row of the "Summaries" section when ChatGPT is the summary backend.
 
 ---
 
