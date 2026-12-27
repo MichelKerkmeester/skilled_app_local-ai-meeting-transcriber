@@ -45,8 +45,8 @@ struct FailedDictationsView: View {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 TranscriberNotice(
                     style: .warning,
-                    title: "Recordings to recover",
-                    message: "Failed recordings stay on this Mac until recovered or discarded. Retry uses your selected local model and saves text to history."
+                    title: DictationsCopy.Failed.noticeTitle,
+                    message: DictationsCopy.Failed.noticeMessage,
                 )
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { noticeHeight = $0 }
                 // The cap hides recordings, so the list says that it goes on and rests on whole lines.
@@ -76,10 +76,10 @@ struct FailedDictationsView: View {
             }
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top = $0 }
             .background { FailedDictationsWindowReader { windowHeight = $0 }.accessibilityHidden(true) }
-            .confirmationDialog("Discard this failed recording?", isPresented: Binding(
+            .confirmationDialog(DictationsCopy.Failed.discardTitle, isPresented: Binding(
                 get: { pendingDiscard != nil }, set: { if !$0 { pendingDiscard = nil } }
             ), titleVisibility: .visible, presenting: pendingDiscard) { record in
-                Button("Discard recording", role: .destructive) {
+                Button(DictationsCopy.Failed.discardRecording, role: .destructive) {
                     controller.discardFailedDictation(record)
                     pendingDiscard = nil
                 }
@@ -120,18 +120,18 @@ struct FailedDictationsView: View {
                 }
                 .buttonStyle(.transcriber(.quiet))
                 .accessibilityLabel(day)
-                .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
+                .accessibilityValue(isOpen ? DictationsCopy.Failed.expanded : DictationsCopy.Failed.collapsed)
                 Spacer(minLength: TranscriberTheme.spacing8)
                 if appState.recoveringDictationID == record.id {
                     ProgressView()
                         .transcriberSpinner()
-                        .accessibilityLabel("Recovering")
-                    button("Cancel") { controller.cancelDictationRecovery() }
+                        .accessibilityLabel(DictationsCopy.Failed.recovering)
+                    button(DictationsCopy.cancel) { controller.cancelDictationRecovery() }
                 } else {
-                    button("Retry locally") { controller.retryFailedDictation(record) }
+                    button(DictationsCopy.Failed.retryLocally) { controller.retryFailedDictation(record) }
                         .disabled(!canRetry)
                     Button { pendingDiscard = record } label: {
-                        TranscriberButtonLabel("Discard\u{2026}")
+                        TranscriberButtonLabel(DictationsCopy.Failed.discard)
                             .foregroundStyle(TranscriberTheme.destructiveText)
                     }
                     .buttonStyle(.transcriber(.quiet, size: .regular))
@@ -146,7 +146,7 @@ struct FailedDictationsView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .modifier(wholeRow("\(record.id) reason"))
                 if let partial = record.partialTranscript {
-                    Text("Available transcript (may be incomplete)")
+                    Text(DictationsCopy.Failed.partialTitle)
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .modifier(wholeRow("\(record.id) partial title"))
@@ -158,7 +158,7 @@ struct FailedDictationsView: View {
                 }
                 MeetingRecordingPlayerView(recordingPath: controller.failedDictationAudioURL(record).path)
                     .modifier(wholeRow("\(record.id) player"))
-                button("Show recording in Finder") { controller.revealFailedDictation(record) }
+                button(DictationsCopy.Failed.reveal) { controller.revealFailedDictation(record) }
                     .modifier(wholeRow("\(record.id) reveal"))
             }
         }

@@ -1,31 +1,168 @@
 # Editable table
 
-The inline editable table of the Dictionary and People pages: a sortable header, sort chips, rows with inline fields, a value meter, group headers and disclosure rows. Tier 2, a behaviour model plus data-driven Root parts. Follows Untitled UI's Tables and the WAI-ARIA grid pattern.
+The inline editable table of the Dictionary and People pages: sortable header, inline fields, meter, group headers and disclosure rows.
+
+![Editable table gallery](../../../../../assets/screenshots/components/dark/inline-table-parts.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Behaviour model with slots |
+| Swift type | `TranscriberEditableTable` |
+| Code | [`editable-table.swift`](editable-table.swift) |
+| Follows | Untitled UI Tables and the WAI-ARIA grid pattern |
+
+## When to use it
+
+### Use it for
+
+- The Dictionary table and the People table.
+
+### Use something else
+
+- A one-line keyboard list: [List row](../molecules/list-row.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Header | `TranscriberTableHeader`, which lays out columns and the active sort arrow | No |
+| Sort chip | `TranscriberTableSortChip`, which picks the sort key and direction | Yes |
+| Row | One row of cells on the table | No |
+| Text cell | `TranscriberInlineTextCell`, switching between resting text, hover and an inline field | No |
+| Meter | `TranscriberInlineMeter`, a value bar | Yes |
+| Group header | `TranscriberTableGroupHeader`, a group title and count | Yes |
+| Disclosure | `TranscriberTableDisclosure`, the triangle of a foldable row | Yes |
+| Child row | `TranscriberTableChildRow`, a nested item or a Show more action | Yes |
+
+### Dimensions
+
+- Rows are 36 points high with 8 point insets and 8 point column gaps, on the selection plate at corner 8.
+- One row height per table.
+
+### Header
+
+- The header takes a `spacing` for its columns.
+- `hairlineInset` stops its hairline short of both ends, for a table whose rows gap wider and whose row lines stop short.
+
+### Cells
+
+- The 8 point inner inset is the same in every cell state, so text never moves.
+- A column with `alignsTrailing` right-aligns its header and its cells.
+- `headerInset` moves a name over values that start after a disclosure arrow, or stands it flush with the column edge when negative.
+
+### Child rows
+
+- A child row takes `detailLeading` and the `value` detail style. A folded date then starts at its column's edge in that column's type.
+- It takes `detailWidth` and `detailTrailingInset` for a trailing value.
+- `guideOffset` draws an indent guide down a folded group.
+
+## Variants
+
+### Cell state
+
+| Value | What the cell draws | Use it for |
+|---|---|---|
+| `rest` | Plain text with no fill or edge | A cell not under the pointer or keyboard |
+| `hover` | A 1 point `listBorder` hairline | The pointer on the row |
+| `focus` | The raised field well with the shared focus ring inside and no edge of its own | The cell holding the keyboard |
+| `open` | The pressed fill with the `borderStrong` edge | A cell whose panel is open, such as the Dictionary Match value |
+
+### Child row style
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `item` | A nested item in secondary ink, with a trailing detail and a hint of what a click does | A nested item under its parent |
+| `showMore` | A caret, the label in the primary ink and the remaining count in the value column | The action that folds out more lines |
+
+## States
+
+| State | What changes |
+|---|---|
+| Editing | The field draws in its focused well |
+| Selected | The row uses the selection plate |
+| Disabled | Follows the shared field state |
+| Invalid | The destructive edge, inside the ring while focused |
+
+- A read-only value stays plain text with no hover hairline.
+- A value another app owns carries a lock glyph.
+- The sorted header reads `textSecondary` with its arrow.
+- A caps group header that needs action takes `warningText` with a dot, so the state never rests on a hue alone.
+
+## Behaviour
+
+### Column widths
+
+- `TranscriberInlineTableLayout` computes column widths and insets from the table width.
+- Each column measures its header and widest cell at the current zoom.
+- Number and date columns take their measured width.
+- The other columns share the remaining room in proportion to their measured need.
+- Only when the total need exceeds the room does width come first from the column furthest over its fair share.
+- Only then does text truncate.
+
+### Narrow tables
+
+- A column with a `wholeWidth` and a `dropOrder` leaves before it is cut under that width.
+- `TranscriberInlineTableLayout.rowWidth` ends rows before an always-visible scroll bar, also while a short list shows none.
+
+### Headers stay put
+
+- Both pages keep their header above the scroll view, so the headings never leave.
+
+### Dictionary fit
+
+- In Dictionary the Match meter leaves first, then the band word, then Added and Tags.
+- `DictionaryTable.layout` checks that no value is cut.
+
+### Match value
+
+- A Match value carries a caret and opens its panel on the shared floating surface.
+
+### Refused value
+
+- A reason a value was refused stands inside the row's own plate.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Up and Down move the selected row when no cell holds the keyboard. Left and Right fold rows where a page does, though People folds nothing.
+- Arrows stay with the caret in an open cell.
+- Return edits a row where supported and commits an open cell.
+- On People it opens a person's panel or an unnamed voice's meeting. Marked Dictionary words open Set match.
+- Tab and Shift-Tab commit and move through editable cells. Escape reverts changed text first and leaves on the next press.
+- On People, Space plays or stops the selected voice only when the query is empty and no cell is editing.
+- Command-A marks shown words only in Dictionary, when not editing and either no text field has focus or the field is empty.
+- A row with a drag or context menu keeps the shared keyboard path.
+
+### VoiceOver
+
+- VoiceOver reads the column, value and sort state.
+- Group headers carry the heading trait with their count.
+- The disclosure arrow reads its label with `Expanded` or `Collapsed`.
+- A child row reads its title with its detail and hint.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `columns` | `[TranscriberTableColumn<Key>]` | - | The table columns in order. | stored property |
-| `layout` | `TranscriberTableColumnLayout<Key>` | - | The column layout of the table. | stored property |
-| `rows` | `[Row]` | - | The table rows in order. | stored property |
-| `leadingInset` | `CGFloat` | `0` | Room before the first column, such as for the check boxes of marked rows. | stored property |
-| `activeKey` | `Key?` | - | The column key of the active sort. | stored property |
-| `ascending` | `Bool` | `true` | Whether the sort runs in ascending order. | stored property |
-| `onSort` | `(Key) -> Void` | `{ _ in }` | Called with the column key the reader sorts by. | stored property |
-| `row` | `(Row) -> RowContent` | - | The content for a table row. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `columns` | `[TranscriberTableColumn<Key>]` | - | The table columns in order. |
+| `layout` | `TranscriberTableColumnLayout<Key>` | - | The column layout of the table. |
+| `rows` | `[Row]` | - | The table rows in order. |
+| `leadingInset` | `CGFloat` | `0` | Room before the first column, such as for the check boxes of marked rows. |
+| `activeKey` | `Key?` | - | The column key of the active sort. |
+| `ascending` | `Bool` | `true` | Whether the sort runs in ascending order. |
+| `onSort` | `(Key) -> Void` | `{ _ in }` | Called with the column key the reader sorts by. |
+| `row` | `(Row) -> RowContent` | - | The content for a table row. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Parts: header, sort chip, row, text cell, meter, group header, disclosure triangle and child row. `TranscriberTableHeader` lays out the columns and active sort arrow, `TranscriberTableSortChip` picks the sort key and direction, and cells switch between resting text, hover and an inline field. A cell draws plain text at rest, a 1 point `listBorder` hairline on a hovered row, and the raised field well with the focus ring while focused, with no edge of its own there. The 8 point inner inset is the same in every cell state, so text never moves.
-
-**Variants and sizes.** Two axes. The cell state (`TranscriberInlineCellState`) has `rest`, `hover`, `focus` and `open`. The child row style (`TranscriberTableChildRow.Style`, passed as `style:`) has `item` and `showMore`, the visible Show N more button. Rows are 36 points high with 8 point insets and 8 point column gaps, on the selection plate at corner 8. `TranscriberInlineTableLayout` computes column widths and insets from the table width. Widths are content-aware: each column measures its header and widest cell at the current zoom, number and date columns take their measured width, the rest share the remaining room in proportion to their measured need, and only when total need exceeds the room does width come first from the column furthest over its fair share, so only then does text truncate. The check gutter is reserved in every row and header whether or not checks are drawn, so bulk selection never shifts columns. A child row can take `detailLeading` and the `value` detail style so a folded date starts at its column's edge in that column's type, or `detailWidth` and `detailTrailingInset` for a trailing value. `guideOffset` draws an indent guide down a folded group. A column with `alignsTrailing` right-aligns its header and cells, and `headerInset` moves a name over values that start after a disclosure arrow, or stands it flush with the column edge when negative. The header takes a `spacing` for its columns and a `hairlineInset` that stops its hairline short of both ends, for a table whose rows gap wider and whose row lines stop short. `TranscriberInlineTableLayout.rowWidth` ends rows before an always-visible scroll bar, also while a short list shows none. One row height per table. A column with a `wholeWidth` and a `dropOrder` leaves before it is cut under that width. People keeps its header above the scroll view and Dictionary pins it, so the headings never leave. In Dictionary the Match meter leaves first, then the band word, Added and Tags, and `DictionaryTable.layout` checks that no value is cut. A Match value carries a caret and opens its panel on the shared floating surface. A reason a value was refused stands inside the row's own plate. A group header has no rule, and one after the first takes 12 points above it. The `plain` style (`TranscriberTableGroupHeader.Style.plain`) is a sentence case heading in the primary ink with its count in the tertiary ink and a hairline under it, with no room above a later group, for a table whose rows carry their own hairlines. The meter takes an optional `width` in place of its threshold width, a `tint` for its fill and `minimumFill: false` to draw an empty track at zero. The disclosure triangle has a 24 point hit area with hover and the focus ring.
-
-**States.** Rest, hover, focused, open, editing, selected and disabled. A cell whose panel is open, such as the Dictionary's Match value, wears the pressed fill with a `borderStrong` edge. A focused cell shows the edit field with the shared focus ring inside it, hover shows the cell hairline and a selected row uses the selection plate. An invalid cell shows the destructive edge, inside the ring while it is focused. Text never moves between these states. A read-only value stays plain text with no hover hairline, and a value another app owns carries a lock glyph. The sorted header reads `textSecondary` with its arrow. A caps group header that needs action takes `warningText` with a dot, so the state never rests on a hue alone.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 39 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
@@ -33,7 +170,7 @@ The inline editable table of the Dictionary and People pages: a sortable header,
 | `stateOverlayPressed` | `0.11` | A neutral overlay over a filled face while pressed. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
-| `TranscriberInlineTableMetrics.cellHeight` | `Double(TranscriberChartMetrics.cellHeight)` | The cell height of a chart. |
+| `TranscriberInlineTableMetrics.cellHeight` | `28` | The height of an editable cell. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `TranscriberInlineTableMetrics.cellInset` | `TranscriberStep.space8` | The inset inside an editable table cell. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
@@ -67,14 +204,9 @@ The inline editable table of the Dictionary and People pages: a sortable header,
 | `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Up and Down move the selected row when no cell holds the keyboard. Arrows stay with the caret in an open cell. Return edits a row where supported and commits an open cell. On People it opens the panel of a person and an unnamed voice's meeting. Marked Dictionary words open Set match instead. Tab and Shift-Tab commit and move through editable cells. Escape reverts changed text first and leaves on the next press. On People, Space plays or stops the selected voice only when the query is empty and no cell is editing. Left and Right fold rows under the same condition where a page folds them. The People table folds nothing. Command-A marks shown words only in Dictionary, when not editing and either no text field has focus or the field is empty. VoiceOver reads the column, value and sort state. Group headers carry the heading trait with their count. A row with a drag or context menu keeps the shared keyboard path.
-
-**Usage.**
-
-- Use it for the Dictionary table and the People table.
-- Use `TranscriberListRow` for a one-line keyboard list and `TranscriberTableChildRow` for nested items.
 
 ## Where it is used
 
@@ -83,13 +215,6 @@ The inline editable table of the Dictionary and People pages: a sortable header,
 - Manifest note: The Root view renders the shared header over a page's rows while each page still composes the cell and group parts.
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Editable table gallery](../../../../../assets/screenshots/components/dark/inline-table-parts.png)
-
-Swift: `TranscriberEditableTable` with `TranscriberTableHeader`, `TranscriberTableSortChip`, `TranscriberTableGroupHeader` and `TranscriberTableChildRow` in `design-system/organisms/editable-table.swift`, and `TranscriberInlineEdit` and `TranscriberInlineTableLayout` in `inline-table-layout.swift`.
-
-## Source
-
-- [`editable-table.swift`](editable-table.swift)
-- [`inline-table-layout.swift`](../../inline-table-layout.swift)
+- The inline edit, focus order, layout, sort memory and measurement models live in `inline-table-layout.swift`.

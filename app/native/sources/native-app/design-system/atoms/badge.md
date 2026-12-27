@@ -1,37 +1,105 @@
 # Badge
 
-A small label that names a status, a source or a tag beside the content it describes. Tier 1, a single component. Follows Untitled UI's Badge (`base/badges`) for its anatomy and its rule that status reads in words, and keeps the app's one size and rationed hues rather than Untitled UI's sizes and twelve colours.
+A small label that names a status, a source or a tag beside the content it describes.
+
+![Badge gallery](../../../../../assets/screenshots/components/dark/badge.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Atom |
+| Kind | Single part |
+| Swift type | `TranscriberBadge` |
+| Code | [`badge.swift`](badge.swift) |
+| Follows | Untitled UI Badge, with one size and the app's own hues |
+
+## When to use it
+
+### Use it for
+
+- A status, with the tone of that state.
+- A source or a tag, always in `neutral`. A hue there would read as a state.
+
+### Use something else
+
+- A label the reader can click: a chip, which is a [Button](button.md) with a capsule shape.
+- A row without room for a word: the dot of a [List row](../molecules/list-row.md).
+- A count on a tab: the badge of [Toolbar tabs](../molecules/toolbar-tabs.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Container | A rounded tag, never a capsule | `drawsFill` turns the fill off |
+| Dot | A 6 point circle that reports a live state | Yes |
+| Icon | A glyph at `glyphSmall`, 14 points | Yes |
+| Label | One line at `metadata`, 11 points medium | No |
+
+### Spacing
+
+- The corner is `cornerSmall`, 6 points.
+- The padding is 6 points at the sides and 2 points above and below.
+- `minimumHeight` replaces the padding above and below in a column of fixed height.
+
+### Text
+
+- A short identifier, such as a device name, takes the monospaced face.
+- A count or a percentage takes `tabularDigits`, so it does not jump.
+
+## Variants
+
+### Tone
+
+| Value | Text | Fill |
+|---|---|---|
+| `accent` | `accentText` | `accent` |
+| `success` | `successText` | `success` |
+| `info` | `info` | `info` |
+| `warning` | `warningText` | `transcribing` |
+| `destructive` | `destructiveText` | `recording` |
+| `neutral` | `textPrimary` | `surfacePrimary`, at full strength |
+
+- Every hue fills at the strength of `statusFill`, so the text keeps its contrast.
+- A notice reads the same tones, so a badge and a notice about one state match.
+- The tags of a list row take `textSecondary` through `neutralInk`.
+- There is one size, so two badges side by side weigh the same.
+
+## States
+
+- Rest only. A badge is not a control.
+
+## Behaviour
+
+### Little room
+
+- A neutral badge cuts its label at the end. The title of the row keeps its room first.
+- A badge with a status tone always keeps its whole label.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- None. A badge takes no focus.
+
+### VoiceOver
+
+- The label is read as text of the element around it.
+- The dot and the icon are never read, so the label must say the state in words.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `text` | `String` | - | The words the part shows or edits. | stored property |
-| `tone` | `TranscriberBadgeTone` | `.neutral` | The tone the part takes. | stored property |
-| `monospaced` | `Bool` | `false` | Fixed pitch for a short identifier that is read as a token, such as a device name. | stored property |
-| `symbol` | `String?` | `nil` | A leading glyph, for a badge whose source is read at a glance rather than word by word. | stored property |
-| `dot` | `Color?` | `nil` | A leading status dot for a badge that reports a live state. The label still says the state in words, so a reader never has to tell the hues apart. | stored property |
-| `drawsFill` | `Bool` | `true` | Whether the badge draws its tinted pill behind the label. A badge that sits inline beside another label can leave the pill off while keeping the same text slot. | stored property |
-| `tabularDigits` | `Bool` | `false` | Fixed tabular digits for a status badge that reports a count or a percentage. | stored property |
-| `minimumHeight` | `CGFloat?` | `nil` | A minimum pill height that the fill covers, for a fixed-column status badge. Nil keeps the compact badge padding. | stored property |
-| `neutralInk` | `Color` | `TranscriberTheme.textPrimary` | The ink of a neutral badge. A list row's tags take the secondary ink, as Raycast's do. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `text` | `String` | - | The words the part shows or edits. |
+| `tone` | `TranscriberBadgeTone` | `.neutral` | The tone the part takes. |
+| `monospaced` | `Bool` | `false` | Fixed pitch for a short identifier that is read as a token, such as a device name. |
+| `symbol` | `String?` | `nil` | A leading glyph, for a badge whose source is read at a glance rather than word by word. |
+| `dot` | `Color?` | `nil` | A leading status dot for a badge that reports a live state. The label still says the state in words, so a reader never has to tell the hues apart. |
+| `drawsFill` | `Bool` | `true` | Whether the badge draws its tinted pill behind the label. A badge that sits inline beside another label can leave the pill off while keeping the same text slot. |
+| `tabularDigits` | `Bool` | `false` | Fixed tabular digits for a status badge that reports a count or a percentage. |
+| `minimumHeight` | `CGFloat?` | `nil` | A minimum pill height that the fill covers, for a fixed-column status badge. Nil keeps the compact badge padding. |
+| `neutralInk` | `Color` | `TranscriberTheme.textPrimary` | The ink of a neutral badge. A list row's tags take the secondary ink, as Raycast's do. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Three slots in drawing order. The container is a tag with the `cornerSmall` radius, 6pt of padding at the sides and 2pt above and below. The optional leading status dot is a 6 point circle that carries the live state. The optional leading icon is a Phosphor glyph at `glyphSmall` (14 points) through `TranscriberStoredIcon`. The label is one line of Inter 11 medium, with tabular digits only when `tabularDigits: true` is passed, or the monospaced face for a short identifier read as a token, such as a device name. A neutral label truncates at its tail once its column runs out. A status tone keeps its whole label so a row never collapses it to an ellipsis. Every badge in the app, including `TranscriberUpdateBadge` and `NewFeatureBadge`, uses this 6 point rounded tag and never a capsule.
-
-**Variants and sizes.** One axis, `tone`, with the six values of `TranscriberStatusTone`, which a notice reads too. Each tone draws its text role on `statusFill`, a 12 percent tint of the same hue, so a badge keeps its contrast on its own fill:
-
-- `accent`: `accentText` on `accent`.
-- `success`: `successText` on `success`.
-- `info`: `info` on its own blue.
-- `warning`: `warningText` on `transcribing`, the amber.
-- `destructive`: `destructiveText` on `recording`, the coral.
-- `neutral`: `textPrimary` on `surfacePrimary`. A list row's tags take `textSecondary` instead, as Raycast's do.
-
-`drawsFill` turns the pill off for an inline label that keeps the same padding and text slot. There is one size on purpose, so two badges side by side always weigh the same.
-
-**States.** Rest only. A badge is not a control: it has no hover, pressed, focused, selected or disabled state. A clickable chip is a button instead (see Usage).
 
 ## Tokens
 
@@ -49,48 +117,41 @@ A small label that names a status, a source or a tag beside the content it descr
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** No WAI-ARIA widget pattern: a badge is static content. It takes no focus and no key. VoiceOver reads the label as text in the element around it, and never reads the dot or the leading icon, which are hidden. So the label must say the state in words, and a tone is never the only carrier of meaning. A row that collects badges, such as a Menu panel row's capability tags, reads them as its hint.
-
-**Usage.**
-
-- Use it for a status (take the state's tone), a source or a tag (take `neutral`, because a hue there would read as a state).
-- Use a filter chip, `.transcriber(.tinted, shape: .capsule)` when on and `.quiet` when off, for anything the reader clicks.
-- Use the list row's dot accessory where a row has no room for a word, with its label for VoiceOver.
-- Use the toolbar tab's badge for a count on a tab.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/appearance-view.swift`: Appearance screen, 1 mention.
-- `app/native/sources/native-app/chat-skills-manager-view.swift`: Chat skills manager screen, 2 mentions.
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, 4 mentions.
-- `app/native/sources/native-app/design-system/molecules/form-parts.swift`: Form section header, Callout, Tag group, Popover title, Text area (design-system/molecules/form-section-header.md, design-system/molecules/callout.md, design-system/molecules/tag-group.md, design-system/molecules/popover-title.md, design-system/molecules/text-area.md), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/list-row.swift`: Selection plate, List row (design-system/molecules/selection-plate.md, design-system/molecules/list-row.md), 3 mentions.
-- `app/native/sources/native-app/design-system/organisms/action-panel.swift`: Action panel (design-system/organisms/action-panel.md), 2 mentions.
-- `app/native/sources/native-app/design-system/organisms/detail-pane.swift`: Detail pane (design-system/organisms/detail-pane.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/folder-tree-row.swift`: Folder tree row (design-system/organisms/folder-tree-row.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/side-panel.swift`: Side panel (design-system/organisms/side-panel.md), 1 mention.
-- `app/native/sources/native-app/dictation-feed-row.swift`: Dictation feed row file, 1 mention.
-- `app/native/sources/native-app/dictionary-view.swift`: Dictionary screen, 1 mention.
-- `app/native/sources/native-app/meeting-list-item-view.swift`: Meeting list item screen, 2 mentions.
-- `app/native/sources/native-app/meetings-cards-view.swift`: Meetings cards screen, 1 mention.
-- `app/native/sources/native-app/meetings-desk-view.swift`: Meetings desk screen, 1 mention.
-- `app/native/sources/native-app/meetings-list-layout.swift`: Meetings list layout file, 1 mention.
-- `app/native/sources/native-app/meetings-reading-view.swift`: Meetings reading screen, 1 mention.
-- `app/native/sources/native-app/meetings-row-shell.swift`: Meetings row shell file, 1 mention.
-- `app/native/sources/native-app/models-list-layout.swift`: Models list layout file, 1 mention.
-- `app/native/sources/native-app/models-view.swift`: Models screen, 1 mention.
-- `app/native/sources/native-app/new-feature-badge.swift`: New feature badge file, 1 mention.
-- `app/native/sources/native-app/onboarding-view.swift`: Onboarding screen, 1 mention.
-- `app/native/sources/native-app/sync-origin-display.swift`: Sync origin display file, 1 mention.
+### Screens
+
+- Appearance screen: `appearance-view.swift`
+- Chat skills manager screen: `chat-skills-manager-view.swift`
+- Components screen: `design-system/components-screen.swift`
+- Dictionary screen: `dictionary-view.swift`
+- Meeting list item screen: `meeting-list-item-view.swift`
+- Meetings cards screen: `meetings-cards-view.swift`
+- Meetings desk screen: `meetings-desk-view.swift`
+- Meetings reading screen: `meetings-reading-view.swift`
+- Models screen: `models-view.swift`
+- Onboarding screen: `onboarding-view.swift`
+
+### Parts
+
+- [Action panel](../organisms/action-panel.md)
+- [Detail pane](../organisms/detail-pane.md)
+- [Folder tree row](../organisms/folder-tree-row.md)
+- [Form section header](../molecules/form-section-header.md), [Callout](../molecules/callout.md), [Tag group](../molecules/tag-group.md), [Popover title](../molecules/popover-title.md), [Text area](../molecules/text-area.md)
+- [Selection plate](../molecules/selection-plate.md), [List row](../molecules/list-row.md)
+- [Side panel](../organisms/side-panel.md)
+
+### Other files
+
+- Dictation feed row file: `dictation-feed-row.swift`
+- Meetings list layout file: `meetings-list-layout.swift`
+- Meetings row shell file: `meetings-row-shell.swift`
+- Models list layout file: `models-list-layout.swift`
+- New feature badge file: `new-feature-badge.swift`
+- Sync origin display file: `sync-origin-display.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Badge gallery](../../../../../assets/screenshots/components/dark/badge.png)
-
-Swift: `TranscriberBadge(text:tone:monospaced:symbol:dot:drawsFill:tabularDigits:minimumHeight:neutralInk:)` in `design-system/atoms/badge.swift`.
-
-## Source
-
-- [`badge.swift`](badge.swift)
+- `TranscriberUpdateBadge` and `NewFeatureBadge` use the same tag shape.

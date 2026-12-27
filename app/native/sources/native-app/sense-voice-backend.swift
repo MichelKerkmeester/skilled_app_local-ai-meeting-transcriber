@@ -49,16 +49,16 @@ actor SenseVoiceTranscriber {
         ) { modelDirectory in
             let preparing = ModelDownloadProgress.preparing(
                 modelID: plan.modelID,
-                message: "Loading SenseVoice into Core ML..."
+                message: StatusCopy.Download.loadingIntoCoreML("SenseVoice")
             )
             progressSnapshot?(preparing)
-            progress?(0.95, "Loading SenseVoice...")
+            progress?(0.95, StatusCopy.Download.loading("SenseVoice"))
             let models = try SenseVoiceModels.load(from: modelDirectory, precision: Self.precision)
             return SenseVoiceManager(models: models)
         }
         let preparing = ModelDownloadProgress.preparing(
             modelID: plan.modelID,
-            message: "Loading SenseVoice into Core ML..."
+            message: StatusCopy.Download.loadingIntoCoreML("SenseVoice")
         )
         self.manager = loadedManager
         await warmupIfNeeded(progress: progress)
@@ -104,7 +104,7 @@ actor SenseVoiceTranscriber {
     private func warmupIfNeeded(progress: ((Double, String?) -> Void)?) async {
         guard !hasCompletedWarmup, let manager else { return }
 
-        progress?(0.98, "Warming up SenseVoice...")
+        progress?(0.98, StatusCopy.Download.warmingUp("SenseVoice"))
         fputs("[sensevoice] warmup: running silent audio for CoreML compilation...\n", stderr)
         do {
             let silence = [Float](repeating: 0, count: 16_000)

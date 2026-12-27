@@ -41,9 +41,9 @@ struct ActionCopyOrderTests {
 
     @Test("Global search names its filter pages without ellipsis, orders primary rows and leads with the neutral choice")
     func globalSearchCopy() {
-        #expect(GlobalSearchActionLogic.scopeTitle == "Search in")
-        #expect(GlobalSearchActionLogic.periodTitle == "Date range")
-        #expect(GlobalSearchActionLogic.appFilterTitle == "Filter by app…")
+        #expect(SearchCopy.Action.scopeTitle == "Search in")
+        #expect(SearchCopy.Action.periodTitle == "Date range")
+        #expect(SearchCopy.Action.appFilterTitle == "Filter by app…")
         let context = GlobalSearchActionContext(hasSelection: true, showsPeopleList: false, hasPerson: true, hasMore: true,
                                                 canCopyPreview: true)
         #expect(GlobalSearchActionLogic.primary(context).map(\.id) == [.open, .copyText, .showMore, .backToPeople])
@@ -52,7 +52,7 @@ struct ActionCopyOrderTests {
         #expect(scopes.filter { $0.mark == .on }.count == 1)
         let periods = GlobalSearchActionLogic.periods(.init(period: .week))
         #expect(periods.first { $0.id == .period(.week) }?.mark == .on)
-        #expect(periods.first?.title == GlobalSearchPeriod.allCases.first?.rawValue)
+        #expect(periods.first?.title == SearchCopy.Period.anyTime)
     }
 
     @Test("The chat index keeps Delete chat… in its own last group and one name for rename and delete")

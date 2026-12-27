@@ -11,10 +11,10 @@ import TranscriberCore
 /// starting points that can produce a transcript, and the optional route to a meeting whose
 /// speakers are still unnamed.
 enum PeopleEmptyStateLogic {
-    static let title = "No people yet"
-    static let detail = "Name a speaker in a meeting to keep a voice sample on this Mac."
-    static let unnamedMeetingTitle = "Review unnamed speakers"
-    static let commandHelp = "An agent can name speakers too, with transcriber-cli speakers assign."
+    static let title = PeopleCopy.Empty.title
+    static let detail = PeopleCopy.Empty.detail
+    static let unnamedMeetingTitle = PeopleCopy.Empty.unnamedMeetingTitle
+    static let commandHelp = PeopleCopy.Empty.commandHelp
 
     static func isPristine(people: Int, unnamed: Int, loaded: Bool) -> Bool {
         loaded && people == 0 && unnamed == 0
@@ -34,11 +34,11 @@ enum PeopleEmptyStateLogic {
     }
 
     static func emptyStateTitle(voiceMemoryEnabled: Bool) -> String {
-        voiceMemoryEnabled ? title : "Voice memory is off"
+        voiceMemoryEnabled ? title : PeopleCopy.Empty.voiceMemoryOffTitle
     }
 
     static func emptyStateDetail(voiceMemoryEnabled: Bool) -> String {
-        voiceMemoryEnabled ? detail : "Turn on Remember voices in Settings, under Meetings, to keep voice samples."
+        voiceMemoryEnabled ? detail : PeopleCopy.Empty.voiceMemoryOffDetail
     }
 }
 
@@ -325,7 +325,7 @@ struct PeopleView: View {
 
     private func tick(_ task: PersonTask) {
         if !PersonPanelLogic.write(task, controller: controller) {
-            list.showToast("The task could not be ticked")
+            list.showToast(PeopleCopy.List.taskCouldNotBeTicked)
         }
         Task { await model.loadPanel(personID: panel.personID) }
     }
@@ -340,7 +340,7 @@ struct PeopleView: View {
         list.panel.close()
         Task {
             guard let ids = await model.meetingIDs(personID: person.personID), !ids.isEmpty else {
-                list.showToast("No meetings to ask about")
+                list.showToast(PeopleCopy.List.noMeetingsToAskAbout)
                 return
             }
             controller.showMeetingChat(limitedTo: ids)
@@ -529,14 +529,15 @@ struct PeopleView: View {
 
     private var searchRow: some View {
         TranscriberPageBar(search: {
-            TranscriberSearchField("Search people or emails…", text: $search, isFocused: $searchFocused,
-                                   accessibilityLabel: "Search people", accessibilityIdentifier: "people.search",
-                                   chrome: .search, shortPlaceholder: "Search")
+            TranscriberSearchField(PeopleCopy.List.searchPlaceholder, text: $search, isFocused: $searchFocused,
+                                   accessibilityLabel: PeopleCopy.List.searchLabel,
+                                   accessibilityIdentifier: "people.search",
+                                   chrome: .search, shortPlaceholder: PeopleCopy.List.searchShort)
                 .transcriberPictureState(initialFocus == nil ? nil : .focused)
         }, controls: {
-            TranscriberMenuTrigger(itemID: "people.scope", title: "People scope",
+            TranscriberMenuTrigger(itemID: "people.scope", title: PeopleCopy.List.scopeTitle,
                               sections: scopeSections, keepsSectionTitles: true,
-                              help: "Show everyone, named voices or unnamed voices", variant: .list) {
+                              help: PeopleCopy.List.scopeHelp, variant: .list) {
                 TranscriberScopeChipLabel(title: scope.label)
                     .transcriberScopeChip()
             }
@@ -548,15 +549,15 @@ struct PeopleView: View {
         // A read that failed has no people to show, so the page says so and offers the read again
         // instead of an empty state that would read as a real answer.
         if !model.hasLoaded && model.loadFailed {
-            TranscriberEmptyState(symbol: "exclamationmark.triangle", title: "Voices could not be loaded",
-                                  detail: "They are still on this Mac, and nothing was changed.") {
-                Button { Task { await model.reload() } } label: { TranscriberButtonLabel("Try again") }
+            TranscriberEmptyState(symbol: "exclamationmark.triangle", title: PeopleCopy.List.loadFailedTitle,
+                                  detail: PeopleCopy.List.loadFailedDetail) {
+                Button { Task { await model.reload() } } label: { TranscriberButtonLabel(PeopleCopy.tryAgain) }
                     .buttonStyle(.transcriber(.secondary))
             }
             .padding(.horizontal, TranscriberTheme.spacing24)
             .transcriberEmptyPlacement()
         } else if !model.hasLoaded {
-            PeopleLoadingSpinner(label: "Loading people")
+            PeopleLoadingSpinner(label: PeopleCopy.List.loading)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if isEmptyCollection {
             emptyVoices
@@ -614,7 +615,7 @@ struct PeopleView: View {
                 panelOpen: panelOpen)
             let unnamedCount = state.sections.first { $0.id == "unnamed" }?.items.count ?? 0
             let showsGroupHint = PeopleTable.groupHintFits(
-                note: "Play a sample to identify the speaker", title: "Needs a name",
+                note: PeopleCopy.List.needsNameNote, title: PeopleCopy.List.needsNameTitle,
                 count: unnamedCount, width: proxy.size.width)
             VStack(spacing: 0) {
                 // The headings stand above the scroll view, so they never leave and no row shows
@@ -648,14 +649,14 @@ struct PeopleView: View {
                     ForEach(state.sections) { section in
                         TranscriberTableGroupHeader(title: PeopleTable.groupTitle(section), count: section.items.count,
                                                note: section.id == "unnamed" && showsGroupHint
-                                                ? "Play a sample to identify the speaker" : nil,
+                                                ? PeopleCopy.List.needsNameNote : nil,
                                                style: .plain)
                         ForEach(section.items) { item in
                             tableRow(item, selected: chosen == item.id || isShown(item), layout: layout)
                                 .id(item.id)
                         }
                         if section.id == "unnamed" && model.unnamedTruncated {
-                            Text("Showing the \(PeopleViewModel.unnamedVoiceLimit) most recent unnamed voices.")
+                            Text(PeopleCopy.List.unnamedLimit(PeopleViewModel.unnamedVoiceLimit))
                                 .font(TranscriberTheme.caption())
                                 .foregroundStyle(TranscriberTheme.textTertiary)
                                 .padding(.horizontal, TranscriberTheme.spacing16)
@@ -872,7 +873,9 @@ struct PeopleView: View {
             if flow.stored(open, value: value), cellFocus == open.cell {
                 leaveCell(open.cell)
             }
-            list.showToast(isEmail ? (value.isEmpty ? "Email cleared" : "Email set to \(value)") : "Renamed to \(value)")
+            list.showToast(isEmail
+                ? (value.isEmpty ? PeopleCopy.List.emailCleared : PeopleCopy.List.emailSet(value))
+                : PeopleCopy.List.renameToast(value))
         }
     }
 
@@ -958,9 +961,8 @@ struct PeopleView: View {
     /// The words of the merge confirmation, with the typed details each choice leaves behind.
     static func mergeMessage(pair: DuplicateMeetingPeople,
                              previews: [String: PersonDetailsMergePreview]) -> String {
-        var message = pair.evidence.hasPrefix("contact:")
-            ? "Both come from the same contact. Their meetings, voices and email addresses are combined, and you can undo the merge from People in Meetings."
-            : "Both use \(pair.evidence). Their meetings, voices and email addresses are combined, and you can undo the merge from People in Meetings."
+        var message = PeopleCopy.Dialog.mergeBase(contact: pair.evidence.hasPrefix("contact:"),
+                                                   evidence: pair.evidence)
         for kept in [pair.first, pair.second] {
             guard let keptID = kept.personID, let preview = previews[keptID] else { continue }
             let lines = PersonDetailsLogic.mergeDetailLines(keptName: kept.displayName, preview: preview)
@@ -1044,7 +1046,7 @@ struct PeopleView: View {
                             AccessibilityNotification.Announcement(failure).post()
                         } else {
                             cancelDetails()
-                            list.showToast("Details saved")
+                            list.showToast(PeopleCopy.List.detailsSaved)
                         }
                     })
                 guard !landed else {
@@ -1053,7 +1055,8 @@ struct PeopleView: View {
                 }
                 // The form of that person is gone, so a failure is said here or never.
                 if let failureText {
-                    let text = "Details of \(savedPersonName ?? "the person before") were not saved. \(failureText)"
+                    let text = PeopleCopy.List.detailsNotSaved(name: savedPersonName ?? PeopleCopy.List.defaultPersonName,
+                                                             reason: failureText)
                     list.showToast(text)
                     AccessibilityNotification.Announcement(text).post()
                 }
@@ -1097,7 +1100,7 @@ struct PeopleView: View {
             }
             Task { @MainActor in
                 guard let sample = await model.firstSample(personID: person.personID) else {
-                    list.showToast("No voice sample to play")
+                    list.showToast(PeopleCopy.List.noVoiceSampleToPlay)
                     return
                 }
                 playingSample[person.personID] = sample.id
@@ -1174,10 +1177,10 @@ struct PeopleView: View {
     static func playbackNote(_ result: SpeakerSamplePlayback) -> String? {
         switch result {
         case .ready, .superseded: return nil
-        case .missingRecording: return "No kept recording is known to hold this sample, so it cannot play."
-        case .unreadableRecording: return "The recording of this meeting could not be read."
-        case .emptyRange: return "This sample has no playable range in the recording."
-        case .couldNotStart: return "The sound output could not start, so this sample cannot play."
+        case .missingRecording: return PeopleCopy.List.missingRecordingNote
+        case .unreadableRecording: return PeopleCopy.List.unreadableRecordingNote
+        case .emptyRange: return PeopleCopy.List.emptyRangeNote
+        case .couldNotStart: return PeopleCopy.List.couldNotStartNote
         }
     }
 
@@ -1215,7 +1218,7 @@ struct PeopleView: View {
         let screen = screenActions()
         let normalScreen = screen.filter { $0.role != .destructive }
         let destructiveScreen = screen.filter { $0.role == .destructive }
-        sections.append(TranscriberActionSection(id: "screen", title: "People", actions: normalScreen))
+        sections.append(TranscriberActionSection(id: "screen", title: PeopleCopy.people, actions: normalScreen))
         if !destructiveScreen.isEmpty {
             sections.append(TranscriberActionSection(id: "people-delete", actions: destructiveScreen))
         }
@@ -1228,11 +1231,11 @@ struct PeopleView: View {
         switch item {
         case .voice(let voice):
             return [
-                TranscriberAction(id: "name-voice", title: "Name voice", symbol: "person.crop.circle.badge.questionmark",
+                TranscriberAction(id: "name-voice", title: PeopleCopy.List.nameVoice, symbol: "person.crop.circle.badge.questionmark",
                              shortcut: PeopleShortcuts.primary) {
                     controller.showMeetingDocument(id: voice.meetingID)
                 },
-                TranscriberAction(id: "play", title: isPlaying(item) ? "Stop sample" : "Play sample",
+                TranscriberAction(id: "play", title: isPlaying(item) ? PeopleCopy.List.stopSample : PeopleCopy.List.playSample,
                              symbol: "play.fill", shortcut: PeopleShortcuts.play) {
                     play(item)
                 },
@@ -1245,7 +1248,7 @@ struct PeopleView: View {
             let isPlaying = isPlaying(item)
             let isShown = panel.personID == person.personID
             var actions = [
-                TranscriberAction(id: "open-card", title: isShown ? "Close card" : PeopleListLogic.openCardTitle,
+                TranscriberAction(id: "open-card", title: isShown ? PeopleCopy.List.closeCard : PeopleListLogic.openCardTitle,
                              symbol: "person.crop.rectangle", shortcut: PeopleShortcuts.primary) {
                     panel.toggle(person.personID)
                 },
@@ -1254,7 +1257,7 @@ struct PeopleView: View {
                              shortcut: isShown ? PeopleShortcuts.ask : nil) {
                     ask(about: person)
                 },
-                TranscriberAction(id: "rename", title: "Rename",
+                TranscriberAction(id: "rename", title: PeopleCopy.List.rename,
                              symbol: "pencil", shortcut: PeopleShortcuts.rename,
                              subtitle: PeopleTable.renameSubtitle(for: person)) {
                     beginRename(person)
@@ -1263,11 +1266,11 @@ struct PeopleView: View {
                              symbol: "envelope", subtitle: PeopleTable.editEmailSubtitle) {
                     beginEditEmail(person)
                 },
-                TranscriberAction(id: "play", title: isPlaying ? "Stop sample" : "Play sample",
+                TranscriberAction(id: "play", title: isPlaying ? PeopleCopy.List.stopSample : PeopleCopy.List.playSample,
                              symbol: "play.fill", shortcut: PeopleShortcuts.play, isEnabled: person.sampleCount > 0) {
                     play(item)
                 },
-                TranscriberAction(id: "merge", title: "Merge with", symbol: "person.2", shortcut: PeopleShortcuts.merge,
+                TranscriberAction(id: "merge", title: PeopleCopy.List.mergeWith, symbol: "person.2", shortcut: PeopleShortcuts.merge,
                              isEnabled: !candidates.isEmpty,
                              children: [TranscriberActionSection(id: "merge-options", actions: candidates.map { pair in
                                  let other = pair.first.personID == person.personID ? pair.second : pair.first
@@ -1287,7 +1290,7 @@ struct PeopleView: View {
                                at: index + 1)
             }
             if !meetings.isEmpty {
-                actions.append(TranscriberAction(id: "meetings", title: "Open a meeting", symbol: "doc.text",
+                actions.append(TranscriberAction(id: "meetings", title: PeopleCopy.List.openAMeeting, symbol: "doc.text",
                                             children: [TranscriberActionSection(id: "meeting-options", actions: meetings.map { meeting in
                                                 TranscriberAction(id: "meeting-\(meeting.id)", title: meeting.title, symbol: "doc.text") {
                                                     controller.showMeetingDocument(id: meeting.id)
@@ -1316,19 +1319,19 @@ struct PeopleView: View {
 
     func screenActions() -> [TranscriberAction] {
         var actions = [
-            TranscriberAction(id: "ask", title: "Ask about meetings", symbol: "bubble.left.and.text.bubble.right",
+            TranscriberAction(id: "ask", title: PeopleCopy.List.askAboutMeetings, symbol: "bubble.left.and.text.bubble.right",
                          shortcut: panel.isOpen ? nil : PeopleShortcuts.ask) {
                 list.panel.close()
                 controller.showMeetingChatWindow()
             },
-            TranscriberAction(id: "review", title: "Review older meetings…", symbol: "waveform.badge.magnifyingglass") {
+            TranscriberAction(id: "review", title: PeopleCopy.List.reviewOlderMeetings, symbol: "waveform.badge.magnifyingglass") {
                 sheets.open(.review)
             },
-            TranscriberAction(id: "settings", title: "Voice settings and calibration…", symbol: "slider.horizontal.3") {
+            TranscriberAction(id: "settings", title: PeopleCopy.List.voiceSettings, symbol: "slider.horizontal.3") {
                 sheets.open(.settings)
             },
         ]
-        actions.append(TranscriberAction(id: "forget-all", title: "Forget all voices…", symbol: "trash", role: .destructive,
+        actions.append(TranscriberAction(id: "forget-all", title: PeopleCopy.List.forgetAllVoicesAction, symbol: "trash", role: .destructive,
                                     isEnabled: !ForgetAllVoicesButton.isDisabled(loadFailed: model.loadFailed,
                                                                                  peopleEmpty: model.people.isEmpty,
                                                                                  unnamedEmpty: model.unnamedVoices.isEmpty)) {
@@ -1350,7 +1353,7 @@ struct PeopleView: View {
         let item = state.item
         let editing = activeCell != nil
         if isEmptyCollection {
-            return MeetingsActionBarContent(title: "People",
+            return MeetingsActionBarContent(title: PeopleCopy.people,
                                             detail: nil,
                                             toast: list.toast,
                                             primaryLabel: canStartMeeting ? TranscriberCreationActions.newMeetingTitle : nil,
@@ -1370,7 +1373,7 @@ struct PeopleView: View {
             let failed = cell.map { flow.message(for: $0) != nil } == true && flow.refusal?.canRetry == false
             let isBlankName = cell?.column == .name
                 && open?.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == true
-            return MeetingsActionBarContent(title: "People",
+            return MeetingsActionBarContent(title: PeopleCopy.people,
                                             detail: nil,
                                             toast: list.toast,
                                             primaryLabel: nil,
@@ -1387,12 +1390,12 @@ struct PeopleView: View {
         // Cancel, and Actions stays beside them. Save leads with Command-Return, the key that
         // saves the whole form, and Ask leaves its place while the form stands open.
         if isDetailsEditing, let draft = detailsDraft, let person = panelPerson {
-            return MeetingsActionBarContent(title: "People",
+            return MeetingsActionBarContent(title: PeopleCopy.people,
                                             detail: nil,
                                             toast: list.toast,
                                             primaryLabel: nil,
                                             editSession: .draft(
-                                                context: "\(person.displayName) · Details",
+                                                context: PeopleCopy.List.detailsContext(person.displayName),
                                                 isDirty: detailsInitialDraft.map { !draft.hasSameWords(as: $0) } ?? false,
                                                 isSaving: detailsSaving,
                                                 errorCount: draft.errors.count,
@@ -1403,7 +1406,7 @@ struct PeopleView: View {
         }
         // With a person open, Ask is about them and the panel itself shows what Return would.
         let shown = panelPerson
-        return MeetingsActionBarContent(title: "People",
+        return MeetingsActionBarContent(title: PeopleCopy.people,
                                         detail: nil,
                                         toast: list.toast,
                                         primaryLabel: shown == nil ? PeopleListLogic.primaryLabel(for: item) : nil,
@@ -1427,30 +1430,34 @@ struct PeopleView: View {
 
     private func dialogs(_ view: some View) -> some View {
         view
-            .alert("\(contactNameTarget?.displayName ?? "This name") comes from Contacts", isPresented: Binding(
+            .alert(PeopleCopy.Dialog.contactNameTitle(contactNameTarget?.displayName ?? PeopleCopy.Dialog.contactNameDefault),
+                   isPresented: Binding(
                 get: { contactNameTarget != nil }, set: { if !$0 { contactNameTarget = nil } }
             )) {
-                Button("OK", role: .cancel) {}
+                Button(PeopleCopy.ok, role: .cancel) {}
             } message: {
-                Text("Change the name in Contacts. \(AppIdentity.displayName) takes it the next time this person is added to a meeting.")
+                Text(PeopleCopy.Dialog.contactNameMessage(app: AppIdentity.displayName))
             }
-            .confirmationDialog("Forget the voice of \(forgetTarget?.displayName ?? "this person")?", isPresented: Binding(
+            .confirmationDialog(PeopleCopy.Dialog.forgetVoiceTitle(
+                forgetTarget?.displayName ?? PeopleCopy.Dialog.forgetVoiceDefaultName), isPresented: Binding(
                 get: { forgetTarget != nil }, set: { if !$0 { forgetTarget = nil } }
             ), presenting: forgetTarget) { person in
-                Button("Forget voice", role: .destructive) {
+                Button(PeopleCopy.forgetVoice, role: .destructive) {
                     player.stop()
                     Task {
-                        if await model.forgetVoices(personID: person.personID) { list.showToast("Voice forgotten") }
+                        if await model.forgetVoices(personID: person.personID) {
+                            list.showToast(PeopleCopy.List.voiceForgotten)
+                        }
                     }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(PeopleCopy.cancel, role: .cancel) {}
             } message: { _ in
-                Text(PeopleConfirmations.forgetVoiceMessage)
+                Text(PeopleCopy.Dialog.forgetVoiceMessage)
             }
-            .confirmationDialog("Delete this voice sample?", isPresented: Binding(
+            .confirmationDialog(PeopleCopy.Dialog.deleteSampleTitle, isPresented: Binding(
                 get: { sampleToDelete != nil }, set: { if !$0 { sampleToDelete = nil } }
             ), presenting: sampleToDelete) { sample in
-                Button("Delete sample", role: .destructive) {
+                Button(PeopleCopy.deleteSample, role: .destructive) {
                     if player.playingSampleID == sample.id { player.stop() }
                     Task {
                         await model.deleteSample(id: sample.id)
@@ -1458,37 +1465,37 @@ struct PeopleView: View {
                         await model.loadPanel(personID: panel.personID)
                     }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(PeopleCopy.cancel, role: .cancel) {}
             } message: { _ in
-                Text(PeopleConfirmations.deleteSampleMessage)
+                Text(PeopleCopy.Dialog.deleteSampleMessage)
             }
-            .confirmationDialog("Merge these people?", isPresented: Binding(
+            .confirmationDialog(PeopleCopy.Dialog.mergeTitle, isPresented: Binding(
                 get: { mergeChoice != nil }, set: { if !$0 { mergeChoice = nil } }
             ), titleVisibility: .visible, presenting: mergeChoice) { pair in
                 ForEach([pair.first, pair.second], id: \.participantIdentifier) { keep in
-                    Button("Merge as \(keep.displayName)") {
+                    Button(PeopleCopy.Dialog.mergeAs(keep.displayName)) {
                         guard let target = keep.personID,
                               let source = (pair.first.personID == target ? pair.second : pair.first).personID else { return }
                         Task {
                             let failure = await model.merge(targetID: target, sourceID: source)
                             if failure == nil { list.selection = PeopleListLogic.personItemID(target) }
-                            list.showToast(failure ?? "Merged")
+                            list.showToast(failure ?? PeopleCopy.List.merged)
                         }
                     }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(PeopleCopy.cancel, role: .cancel) {}
             } message: { pair in
                 Text(Self.mergeMessage(pair: pair,
                                        previews: mergePreviewPairID == pair.id ? mergePreviews : [:]))
             }
-            .confirmationDialog("Forget all voices?", isPresented: $confirmForgetAll) {
-                Button("Forget all voices", role: .destructive) {
+            .confirmationDialog(PeopleCopy.Dialog.forgetAllTitle, isPresented: $confirmForgetAll) {
+                Button(PeopleCopy.forgetAllVoices, role: .destructive) {
                     player.stop()
                     Task { await model.forgetAllVoices() }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(PeopleCopy.cancel, role: .cancel) {}
             } message: {
-                Text(PeopleConfirmations.forgetAllMessage)
+                Text(PeopleCopy.Dialog.forgetAllMessage)
             }
     }
 
@@ -1509,7 +1516,7 @@ struct PeopleView: View {
             }
             HStack {
                 Spacer()
-                Button { sheets.close() } label: { PeopleActionLabel("Done") }
+                Button { sheets.close() } label: { PeopleActionLabel(PeopleCopy.done) }
                     .buttonStyle(.transcriber(.primary))
                     .keyboardShortcut(.defaultAction)
             }
@@ -1526,17 +1533,17 @@ struct PeopleView: View {
     /// The speaker name switches live in Settings only, so this row names them and opens that page.
     private var speakerNamesSection: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            SettingsSectionHeading(title: "Speaker names")
+            SettingsSectionHeading(title: PeopleCopy.Settings.speakerNames)
             PeopleCard {
                 SettingsRow(
                     label: PeopleViewModel.switches.map(\.label).joined(separator: ", "),
-                    description: "These switches are in Settings, under Meetings.",
+                    description: PeopleCopy.Settings.switchesInSettings,
                     controlWidth: nil
                 ) {
                     Button {
                         sheets.close()
                         controller.openSettings(.pane(.meetings), source: "People")
-                    } label: { PeopleActionLabel("Open Settings") }
+                    } label: { PeopleActionLabel(PeopleCopy.Settings.openSettings) }
                         .buttonStyle(.transcriber(.secondary))
                 }
             }
@@ -1561,7 +1568,7 @@ struct PeopleView: View {
                 TranscriberButtonLabel(TranscriberCreationActions.importAudioTitle)
             }
             .buttonStyle(.transcriber(.secondary))
-            .accessibilityHint("Imports an audio file as a meeting transcript")
+            .accessibilityHint(PeopleCopy.Settings.importTranscriptHint)
             if let meetingID = PeopleEmptyStateLogic.unnamedSpeakerMeeting(
                 in: appState.meetingRows,
                 speakerNamesByMeeting: model.speakerNamesByMeeting
@@ -1572,7 +1579,7 @@ struct PeopleView: View {
                     TranscriberButtonLabel(PeopleEmptyStateLogic.unnamedMeetingTitle)
                 }
                 .buttonStyle(.transcriber(.secondary))
-                .accessibilityHint("Opens a meeting whose speakers still need names")
+                .accessibilityHint(PeopleCopy.Settings.unnamedSpeakersHint)
             }
         }
         .help(PeopleEmptyStateLogic.commandHelp)
@@ -1581,14 +1588,14 @@ struct PeopleView: View {
 
     private var reviewSection: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            SettingsSectionHeading(title: "Older meetings")
+            SettingsSectionHeading(title: PeopleCopy.Settings.olderMeetings)
             PeopleCard {
                 SettingsRow(
-                    label: "Review older meetings",
-                    description: SpeakerBackfillReviewCopy.detail,
+                    label: PeopleCopy.Settings.reviewOlderMeetings,
+                    description: MeetingPeopleCopy.SpeakerBackfillReviewCopy.detail,
                     controlWidth: nil
                 ) {
-                    Button { sheets.open(.review) } label: { PeopleActionLabel("Review…") }
+                    Button { sheets.open(.review) } label: { PeopleActionLabel(PeopleCopy.Settings.reviewButton) }
                         .buttonStyle(.transcriber(.secondary))
                 }
                 if lastReview != nil {
@@ -1609,8 +1616,8 @@ struct PeopleView: View {
     @ViewBuilder
     private var lastReviewRow: some View {
         SettingsRow(
-            label: "Undo last review",
-            description: "Removes the names the last review wrote, including the ones you accepted, and drops the rejections it recorded.",
+            label: PeopleCopy.Settings.undoLastReview,
+            description: PeopleCopy.Settings.undoLastReviewDetail,
             controlWidth: nil
         ) {
             Button {
@@ -1628,26 +1635,27 @@ struct PeopleView: View {
                     }
                 }
             } label: {
-                PeopleActionLabel("Undo")
+                PeopleActionLabel(PeopleCopy.Settings.undo)
             }
             .buttonStyle(.transcriber(.destructiveTinted))
         }
         if Self.showsUndoFailure(failedBatchID: undoFailedBatchID, shownBatchID: lastReview?.report.batchID) {
-            PeopleErrorLine(message: "The review could not be undone.")
+            PeopleErrorLine(message: PeopleCopy.Settings.undoFailed)
                 .padding(.bottom, TranscriberTheme.spacing4)
         }
     }
 
     private var calibrationSection: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            SettingsSectionHeading(title: "Calibration")
+            SettingsSectionHeading(title: PeopleCopy.Settings.calibration)
             PeopleCard {
                 switch model.calibrationCard {
                 case .table(let summary):
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                        SettingsNote("From \(summary.sampleCount) confirmed samples in \(summary.meetingCount) meetings. Each meeting is held out once and named from the others, so the rates show how each threshold would name a new meeting.")
+                        SettingsNote(PeopleCopy.Settings.calibrationSummary(samples: summary.sampleCount,
+                                                                            meetings: summary.meetingCount))
                         calibrationGrid(summary.rows)
-                        SettingsNote("The row marked Current is the automatic naming threshold. Rates count samples, never names.")
+                        SettingsNote(PeopleCopy.Settings.currentThresholdNote)
                     }
                 case .loading:
                     ProgressView()
@@ -1664,11 +1672,11 @@ struct PeopleView: View {
     /// The destructive action closes the page in its own card, with what it deletes in view.
     private var voiceDataSection: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            SettingsSectionHeading(title: "Voice data")
+            SettingsSectionHeading(title: PeopleCopy.Settings.voiceData)
             PeopleCard {
                 SettingsRow(
-                    label: "Stored voices",
-                    description: "Every voice sample, automatic speaker name and rejection on this Mac. Names you confirmed, meetings and transcripts stay when you forget them.",
+                    label: PeopleCopy.Settings.storedVoices,
+                    description: PeopleCopy.Settings.storedVoicesDescription,
                     controlWidth: nil
                 ) {
                     ForgetAllVoicesButton(model: model)
@@ -1728,11 +1736,11 @@ struct PeopleView: View {
     private func calibrationGrid(_ rows: [SpeakerThresholdCalibration.Row]) -> some View {
         Grid(alignment: .trailing, horizontalSpacing: TranscriberTheme.spacing24, verticalSpacing: TranscriberTheme.spacing4) {
             GridRow {
-                headerCell("Threshold")
+                headerCell(PeopleCopy.Settings.thresholdHeader)
                     .gridColumnAlignment(.leading)
-                headerCell("Right")
-                headerCell("Wrong")
-                headerCell("No name")
+                headerCell(PeopleCopy.Settings.rightHeader)
+                headerCell(PeopleCopy.Settings.wrongHeader)
+                headerCell(PeopleCopy.Settings.noNameHeader)
                 Color.clear
                     .frame(width: 1, height: 1)
                     .gridColumnAlignment(.leading)
@@ -1751,7 +1759,7 @@ struct PeopleView: View {
             calibrationCell(percent(row.wrongRate), current: current)
             calibrationCell(percent(row.unnamedRate), current: current)
             // A current row also carries a word, so the state does not rely on hue alone.
-            Text(current ? "Current" : "")
+            Text(current ? PeopleCopy.Settings.current : "")
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.accentText)
                 .accessibilityHidden(!current)

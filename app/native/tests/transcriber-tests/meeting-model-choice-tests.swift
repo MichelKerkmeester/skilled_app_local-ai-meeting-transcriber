@@ -304,7 +304,7 @@ struct MeetingModelMenuTests {
         let hosted = try #require(menu().finalSections(prefix: "again", isRerun: true) { _ in }.flatMap(\.actions)
             .first { $0.id == "again-" + MeetingFinalModel.mistralID })
         #expect(hosted.badges.isEmpty
-                && hosted.subtitle?.hasPrefix("Mistral AI · " + MistralSettingsCopy.sendsAudio) == true)
+                && hosted.subtitle?.hasPrefix("Mistral AI · " + SettingsCopy.Mistral.sendsAudio) == true)
     }
 
     @Test("every model stays listed, with the one step that makes it usable")

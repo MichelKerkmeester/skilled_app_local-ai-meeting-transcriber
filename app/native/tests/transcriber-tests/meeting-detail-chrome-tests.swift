@@ -428,9 +428,10 @@ struct MeetingDetailHeaderTests {
         })
         defer { page.close() }
         await page.show()
-        #expect(await page.waitForControl("Add people"), "Add people never appeared")
-        try await page.press("Add people")
-        #expect(await page.waitForSheet { $0.contains("Find participants") })
+        #expect(await page.waitForControl(MeetingPeopleCopy.Participants.addTitle),
+                "Add people never appeared")
+        try await page.press(MeetingPeopleCopy.Participants.addTitle)
+        #expect(await page.waitForSheet { $0.contains(MeetingPeopleCopy.Participants.findParticipants) })
         #expect(page.sheetText.contains("Done"))
     }
 
@@ -445,7 +446,7 @@ struct MeetingDetailHeaderTests {
         })
         defer { page.close() }
         await page.show()
-        #expect(page.control("Add people") == nil)
+        #expect(page.control(MeetingPeopleCopy.Participants.addTitle) == nil)
         // The people are read after the page appears, as the Add people test waits for its control.
         // A finished meeting counts its people in the Details pane beside the open tasks.
         var counted = false
@@ -457,7 +458,9 @@ struct MeetingDetailHeaderTests {
         page.chrome.peopleRequest = page.meetingID
         await page.settle()
         #expect(page.chrome.peopleRequest == nil)
-        #expect(await page.waitForSheet { $0.contains("Remove Avery Quinn") })
+        #expect(await page.waitForSheet {
+            $0.contains(MeetingPeopleCopy.Participants.removeLabel("Avery Quinn"))
+        })
     }
 
     @Test("The people sheet stays inside its window at every zoom")
@@ -477,7 +480,9 @@ struct MeetingDetailHeaderTests {
             .deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
         let sheet = try String(contentsOf: app.appendingPathComponent("native/sources/native-app/meeting-participants-view.swift"), encoding: .utf8)
-        #expect(sheet.contains("TranscriberButtonLabel(\"Add person\", size: .regular, trailing: .caretDown)"))
+        let copy = try String(contentsOf: app.appendingPathComponent("native/sources/native-app/meeting-people-copy.swift"), encoding: .utf8)
+        #expect(sheet.contains("TranscriberButtonLabel(MeetingPeopleCopy.Participants.addPerson, size: .regular, trailing: .caretDown)"))
+        #expect(copy.contains("static let addPerson = \"Add person\""))
         #expect(sheet.contains(".transcriberTriggerChrome(.chip, size: .regular)"))
         #expect(sheet.contains("TranscriberSheetFooter(height: MeetingPeopleSheetMetrics.footerHeight, horizontalPadding: TranscriberTheme.spacing16)"))
     }
@@ -496,7 +501,7 @@ struct MeetingDetailHeaderTests {
         #expect(TranscriberUnderlineTabMetrics.height >= 32)
         // An idle tab is Ash, still 4.5:1 on the page and on the raised well.
         for surface in [TranscriberTheme.backgroundBaseHex, TranscriberTheme.backgroundRaisedHex] {
-            #expect(TranscriberContrast.ratio(TranscriberTheme.listAshHex, surface) >= 4.5)
+            #expect(TranscriberContrast.ratio(TranscriberTheme.textLabelHex, surface) >= 4.5)
         }
         // The keys stay Option-Command-1 and Option-Command-2.
         #expect(MeetingDetailShortcuts.notes.label == TranscriberShortcut("1", [.command, .option]).label)

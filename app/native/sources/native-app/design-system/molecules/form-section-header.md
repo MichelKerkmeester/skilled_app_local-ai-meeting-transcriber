@@ -1,29 +1,79 @@
 # Form section header
 
-The heading of a guided form section with an optional tag, caption, note, help line and trailing view. Tier 1, a single component. Follows Untitled UI's form section headers.
+The heading of a guided form section, with optional tag, caption, note, help line and trailing view.
+
+![Form section header gallery](../../../../../assets/screenshots/components/dark/form-section-header.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberFormSectionHeader` |
+| Code | [`form-parts.swift`](form-parts.swift) |
+| Follows | Untitled UI's form section headers |
+
+## When to use it
+
+### Use it for
+
+- A section inside a guided form, template editor or settings sheet.
+
+### Use something else
+
+- A list section: [List section header](section-header.md).
+- A detail pane heading: [Pane header](pane-header.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Title | One line at `headline`, 14 points semibold, in `textPrimary` | No |
+| Tag | A neutral badge beside the title | Yes |
+| Caption | One line at `metadata`, 11 points medium, in `textTertiary` | Yes |
+| Note | A plain word at `caption`, 12 points, in `textSecondary` | Yes |
+| Trailing | A trailing view at the end of the title row | Yes |
+| Help | A plain line at `caption`, 12 points, in `textSecondary` under the title row | Yes |
+
+- Slots draw in order: title, tag, caption, note and trailing view.
+- The title row sits at baseline alignment with `spacing8` between its slots.
+- The title row and help line stack with `spacing4` between them.
+- The caption truncates on one line before the trailing view. The help line wraps.
+
+## States
+
+- Rest only. A trailing view owns its own state.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- No widget pattern. A trailing view keeps its own keyboard behavior.
+
+### VoiceOver
+
+- The title carries the header trait, so a long form can be walked heading by heading in the VoiceOver rotor.
+- The tag and caption read in order after the title.
+- The help line reads after the caption.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `title` | `String` | - | The title shown. | init |
-| `tag` | `String?` | `nil` | The tag badge beside the title, when one stands. | init |
-| `caption` | `String?` | `nil` | The caption words beside the title. | init |
-| `help` | `String?` | `nil` | The help words the part carries, when it stands. | init |
-| `note` | `String?` | `nil` | A plain word beside the title, such as "Optional", quieter than a badge. | init |
-| `trailing` | `() -> Trailing` | - | The trailing control the caller supplies. | init |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `title` | `String` | - | The title shown. |
+| `tag` | `String?` | `nil` | The tag badge beside the title, when one stands. |
+| `caption` | `String?` | `nil` | The caption words beside the title. |
+| `help` | `String?` | `nil` | The help words the part carries, when it stands. |
+| `note` | `String?` | `nil` | A plain word beside the title, such as "Optional", quieter than a badge. |
+| `trailing` | `() -> Trailing` | - | The trailing control the caller supplies. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots in drawing order: title, optional neutral tag badge, caption line, optional note and trailing view in the title row, with the help line under it. The title uses the headline role, the caption uses the metadata role (11 point medium) in `textTertiary` ink and truncates on one line before the trailing view, the note sits beside the title in the caption role in secondary ink and the help line is plain caption text in `textSecondary`.
-
-**Variants and sizes.** No variant axis. Every slot except the title is optional. One size from the type ramp.
-
-**States.** Rest only. A trailing view owns its own state.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 28 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
@@ -54,30 +104,27 @@ The heading of a guided form section with an optional tag, caption, note, help l
 | `TranscriberFormPartsMetrics.insertTagFontSize` | `TranscriberStep.text11` | The font size of an insert tag label. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** No widget pattern. The title carries the header trait, so it stands in the VoiceOver rotor and the form can be walked heading by heading. The tag and caption read in order after the title, and the help text is read after the caption.
-
-**Usage.**
-
-- Use it for a section inside a guided form, template editor or settings sheet.
-- Use `TranscriberListSectionHeader` in a list and `TranscriberPaneHeader` in a detail pane.
-- `TranscriberSteppedSlider` places this header over its track with the chosen value as its trailing label.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/chat-settings-inspector.swift`: Chat settings inspector file, 5 mentions.
-- `app/native/sources/native-app/design-system/molecules/stepped-slider.swift`: Stepped slider (design-system/molecules/stepped-slider.md), 1 mention.
-- `app/native/sources/native-app/meeting-templates-view.swift`: Meeting templates screen, 5 mentions.
+### Screens
+
+- Meeting templates screen: `meeting-templates-view.swift`
+
+### Parts
+
+- [Stepped slider](stepped-slider.md)
+
+### Other files
+
+- Chat settings inspector file: `chat-settings-inspector.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Form section header gallery](../../../../../assets/screenshots/components/dark/form-section-header.png)
-
-Swift: `TranscriberFormSectionHeader(_:tag:caption:help:note:trailing:)` in `form-parts.swift`.
-
-## Source
-
-- [`form-parts.swift`](form-parts.swift)
+- `TranscriberFormSectionHeader` shares `form-parts.swift` with the callout and the other form parts.
+- `TranscriberSteppedSlider` places this header over its track with the chosen value as its trailing label.

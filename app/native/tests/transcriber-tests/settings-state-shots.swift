@@ -70,7 +70,7 @@ enum SettingsStateShots {
 
     /// Scrolls the page to a group of the Meetings page once it has laid out.
     private static func scrolled(to section: String) -> (Fixture, NSWindow) -> Void {
-        { fixture, _ in fixture.appState.settingsSearchAnchor = SettingsMeetingsCopy.jumpAnchor(forSection: section) }
+        { fixture, _ in fixture.appState.settingsSearchAnchor = SettingsCopy.Meetings.jumpAnchor(forSection: section) }
     }
 
     /// At 150 percent the Languages row sits below the fold, so the shot sets the page's search
@@ -78,7 +78,7 @@ enum SettingsStateShots {
     private static func scrolledToLanguages() -> (Fixture, NSWindow) -> Void {
         { fixture, _ in
             guard TranscriberTheme.zoom.factor > 1 else { return }
-            fixture.appState.settingsSearchAnchor = SettingsSearchIndex.anchor(MistralSettingsCopy.languagesTitle)
+            fixture.appState.settingsSearchAnchor = SettingsSearchIndex.anchor(SettingsCopy.Mistral.languagesTitle)
         }
     }
 
@@ -184,9 +184,11 @@ enum SettingsStateShots {
                     config.meetingHookEnabled = false
                 }
             },
-            page("23-settings-general", "General with startup, sync and storage", pane: .general) { fixture in
+            Shot(name: "23-settings-general", state: "General in the settings window with startup, sync and storage", size: NSSize(width: 940, height: 640), prepare: { fixture in
                 change(fixture) { _ in }
-            },
+                fixture.appState.selectedSettingsPane = .general
+                fixture.show(.settings)
+            }, view: { $0.settingsWindow }),
             page("23-settings-notifications", "Notifications when a meeting starts", pane: .notifications) { fixture in
                 change(fixture) { config in
                     config.showScheduledMeetingNotifications = true

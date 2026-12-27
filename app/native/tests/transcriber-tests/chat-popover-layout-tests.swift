@@ -677,6 +677,48 @@ struct ChatPopoverKeyTests {
         #expect(MeetingChatShortcuts.send.label == "⌘↵")
         #expect(MeetingChatShortcuts.stop.label == "esc")
     }
+
+    @Test("a folded composer lets Escape through to the page, and the Terminal overlay keeps its own Escape")
+    func foldedComposerLetsEscapeThrough() throws {
+        let view = try ChatPopoverTestSources.source("meeting-chat-view.swift")
+        #expect(view.contains("passesEscapeThroughWhileFolded"))
+        let terminal = try ChatPopoverTestSources.source("terminal-page-view.swift")
+        #expect(terminal.contains(".onKeyPress(.escape)"))
+        #expect(terminal.contains("listOverlayOpen = false"))
+        #expect(MeetingChatComposerKeys.passesEscapeThroughWhileFolded(isFoldedAway: true, isAnswering: false))
+        #expect(!MeetingChatComposerKeys.passesEscapeThroughWhileFolded(isFoldedAway: true, isAnswering: true))
+        #expect(!MeetingChatComposerKeys.passesEscapeThroughWhileFolded(isFoldedAway: false, isAnswering: false))
+        #expect(!MeetingChatComposerKeys.passesEscapeThroughWhileFolded(isFoldedAway: false, isAnswering: true))
+        // The uses an open composer keeps stand as before.
+        #expect(MeetingChatComposerKeys.escapeAction(isAnswering: true, closesPanel: true) == .stopAnswer)
+        #expect(MeetingChatComposerKeys.escapeAction(isAnswering: false, closesPanel: true) == .closePanel)
+        #expect(MeetingChatComposerKeys.escapeAction(isAnswering: false, closesPanel: false) == .none)
+    }
+
+    @Test("the equatable chat shells redraw when a stored chat input changes")
+    func equatableShellsCompareStoredInputs() throws {
+        _ = NSApplication.shared
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("chat-shells-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        try store.migrateIfNeeded()
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: makeTestConfigStore(supportDirectory: directory))
+        let appState = controller.appState
+        let coordinator = controller.meetingChatCoordinator
+        func chat(surface: ChatPresentationSurface = .page, focus: Int = 0, find: Int = 0) -> MeetingChatView {
+            MeetingChatView(appState: appState, controller: controller, coordinator: coordinator,
+                            focusRequest: focus, findRequest: find, surface: surface)
+        }
+        #expect(EquatableMeetingChatPageView(content: chat()) == EquatableMeetingChatPageView(content: chat()))
+        #expect(EquatableMeetingChatPageView(content: chat()) != EquatableMeetingChatPageView(content: chat(surface: .window)))
+        #expect(EquatableMeetingChatPageView(content: chat()) != EquatableMeetingChatPageView(content: chat(focus: 1)))
+        #expect(EquatableMeetingChatPageView(content: chat()) != EquatableMeetingChatPageView(content: chat(find: 1)))
+        #expect(EquatableMeetingChatView(content: chat(surface: .panel)) == EquatableMeetingChatView(content: chat(surface: .panel)))
+        #expect(EquatableMeetingChatView(content: chat(surface: .panel, find: 0)) != EquatableMeetingChatView(content: chat(surface: .panel, find: 1)))
+        #expect(EquatableMeetingChatView(content: chat(surface: .panel)) != EquatableMeetingChatView(content: chat(surface: .window)))
+    }
 }
 
 @MainActor

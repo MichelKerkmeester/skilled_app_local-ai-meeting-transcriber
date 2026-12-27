@@ -14,8 +14,8 @@ enum OnboardingMeetingStartChoice: String, Codable, CaseIterable, Hashable, Send
 
     var label: String {
         switch self {
-        case .askMe: return "Ask me"
-        case .manual: return "Manual"
+        case .askMe: return OnboardingCopy.Welcome.askMe
+        case .manual: return OnboardingCopy.Welcome.manual
         }
     }
 
@@ -47,19 +47,19 @@ struct OnboardingWelcomeCard: Equatable, Identifiable {
 
     var title: String {
         switch kind {
-        case .voiceNotes: return "Voice notes"
-        case .dictation: return "Dictation"
-        case .meetings: return "Meetings"
-        case .everything: return "Everything"
+        case .voiceNotes: return OnboardingCopy.Welcome.voiceNotes
+        case .dictation: return OnboardingCopy.Welcome.dictation
+        case .meetings: return OnboardingCopy.Welcome.meetings
+        case .everything: return OnboardingCopy.Welcome.everything
         }
     }
 
     var subtitle: String {
         switch kind {
-        case .voiceNotes: return "Record a thought in the app"
-        case .dictation: return "Speak into any text field"
-        case .meetings: return "Get transcripts and summaries"
-        case .everything: return "Set up all three workflows"
+        case .voiceNotes: return OnboardingCopy.Welcome.recordThought
+        case .dictation: return OnboardingCopy.Welcome.speakIntoField
+        case .meetings: return OnboardingCopy.Welcome.transcriptsSummaries
+        case .everything: return OnboardingCopy.Welcome.allWorkflows
         }
     }
 
@@ -120,7 +120,7 @@ struct OnboardingModelDownloadPresentation: Equatable {
     let showsPauseControl: Bool
     let isPaused: Bool
 
-    static let downloadContinuation = "The download will continue while you finish setup."
+    static let downloadContinuation = OnboardingCopy.ModelSetup.downloadContinuation
 
     var continueMessage: String? {
         phase == .downloading ? Self.downloadContinuation : nil
@@ -187,13 +187,13 @@ struct OnboardingPermissionRowModel: Equatable, Identifiable {
     var id: String { kind.rawValue }
 
     var statusText: String? {
-        if granted { return "Allowed" }
-        return isWaiting ? "Waiting" : "Off"
+        if granted { return OnboardingCopy.allowed }
+        return isWaiting ? OnboardingCopy.waitingWord : OnboardingCopy.offWord
     }
 
     var actionTitle: String? {
         if granted { return nil }
-        return isWaiting ? "Open Settings" : "Allow access"
+        return isWaiting ? OnboardingCopy.openSettings : OnboardingCopy.allowAccess
     }
 
     var showsWaitingState: Bool {
@@ -352,18 +352,18 @@ enum OnboardingSetupState {
             let footnote: String?
             if option == .parakeetUnified {
                 features = [
-                    OnboardingModelFeature(icon: .globe, text: "English"),
-                    OnboardingModelFeature(icon: .lightning, text: "Instant dictation"),
+                    OnboardingModelFeature(icon: .globe, text: OnboardingCopy.ModelSetup.englishFeature),
+                    OnboardingModelFeature(icon: .lightning, text: OnboardingCopy.ModelSetup.instantDictation),
                 ]
-                badge = "Recommended"
+                badge = OnboardingCopy.ModelSetup.recommendedBadge
                 footnote = nil
             } else {
                 features = [
-                    OnboardingModelFeature(icon: .globe, text: "25 languages"),
-                    OnboardingModelFeature(icon: .lightning, text: "Fast dictation"),
+                    OnboardingModelFeature(icon: .globe, text: OnboardingCopy.ModelSetup.languagesFeature),
+                    OnboardingModelFeature(icon: .lightning, text: OnboardingCopy.ModelSetup.fastDictation),
                 ]
                 badge = nil
-                footnote = "For multilingual meetings"
+                footnote = OnboardingCopy.ModelSetup.multilingualFootnote
             }
             return OnboardingModelCardPresentation(
                 option: option,
@@ -392,13 +392,13 @@ enum OnboardingSetupState {
             return OnboardingModelDownloadPresentation(
                 phase: .failed,
                 modelName: modelName,
-                title: "Download failed",
+                title: OnboardingCopy.ModelSetup.downloadFailed,
                 percentageText: nil,
                 fraction: nil,
                 byteProgressLine: nil,
                 timeLeftLine: nil,
                 detailLine: error,
-                primaryActionTitle: "Try again",
+                primaryActionTitle: OnboardingCopy.tryAgain,
                 showsPauseControl: false,
                 isPaused: false
             )
@@ -408,11 +408,11 @@ enum OnboardingSetupState {
                 phase: .ready,
                 modelName: modelName,
                 title: "\(modelName) is ready",
-                percentageText: "100%",
+                percentageText: OnboardingCopy.ModelSetup.hundredPercent,
                 fraction: 1,
                 byteProgressLine: nil,
                 timeLeftLine: nil,
-                detailLine: "Ready to use on this Mac.",
+                detailLine: OnboardingCopy.ModelSetup.readyToUse,
                 primaryActionTitle: nil,
                 showsPauseControl: false,
                 isPaused: false
@@ -426,7 +426,7 @@ enum OnboardingSetupState {
                 return downloadPresentation(
                     modelName: modelName,
                     snapshot: nil,
-                    error: snapshot.message ?? "Download failed. Check your connection and retry."
+                    error: snapshot.message ?? OnboardingCopy.ModelSetup.checkConnectionRetryFull
                 )
             case .preparing:
                 return preparingPresentation(modelName: modelName, message: snapshot.message)
@@ -504,22 +504,22 @@ enum OnboardingSetupState {
         let pausedStatus = fallbackStatus?.trimmingCharacters(in: .whitespacesAndNewlines)
         let pausedDetail: String
         if let pausedStatus, !pausedStatus.isEmpty,
-           pausedStatus.caseInsensitiveCompare("Download paused") != .orderedSame {
+           pausedStatus.caseInsensitiveCompare(OnboardingCopy.ModelSetup.downloadPaused) != .orderedSame {
             pausedDetail = pausedStatus
         } else {
-            pausedDetail = "Resume to finish the download."
+            pausedDetail = OnboardingCopy.ModelSetup.resumeToFinishDownload
         }
         let detail = isPaused ? pausedDetail : (fallbackStatus ?? OnboardingModelDownloadPresentation.downloadContinuation)
         return OnboardingModelDownloadPresentation(
             phase: isPaused ? .paused : .downloading,
             modelName: modelName,
-            title: isPaused ? "Download paused" : "Downloading \(modelName)",
+            title: isPaused ? OnboardingCopy.ModelSetup.downloadPaused : "Downloading \(modelName)",
             percentageText: percentage,
             fraction: fraction,
             byteProgressLine: byteLine,
             timeLeftLine: timeLeft,
             detailLine: detail,
-            primaryActionTitle: isPaused ? "Resume" : nil,
+            primaryActionTitle: isPaused ? OnboardingCopy.resumeWord : nil,
             showsPauseControl: true,
             isPaused: isPaused
         )
@@ -564,14 +564,14 @@ enum OnboardingSetupState {
         guard seconds.isFinite, seconds >= 0 else { return nil }
         let rounded = Int(seconds.rounded())
         if rounded < 60 {
-            return rounded == 1 ? "About 1 second left" : "About \(rounded) seconds left"
+            return rounded == 1 ? OnboardingCopy.ModelSetup.aboutOneSecondLeft : "About \(rounded) seconds left"
         }
         let minutes = Int((seconds / 60).rounded())
         if minutes < 60 {
-            return minutes == 1 ? "About 1 minute left" : "About \(minutes) minutes left"
+            return minutes == 1 ? OnboardingCopy.ModelSetup.aboutOneMinuteLeft : "About \(minutes) minutes left"
         }
         let hours = Int((seconds / 3_600).rounded())
-        return hours == 1 ? "About 1 hour left" : "About \(hours) hours left"
+        return hours == 1 ? OnboardingCopy.ModelSetup.aboutOneHourLeft : "About \(hours) hours left"
     }
 
     static let shortcutCaps: [OnboardingShortcutCap] = [
@@ -602,7 +602,7 @@ enum OnboardingSetupState {
         return caps
     }
 
-    static let supportedKeyChips = ["fn", "⌃ Control", "⌥ Option", "⇧ Shift", "⌘ Command"]
+    static let supportedKeyChips = OnboardingCopy.Shortcut.supportedKeyChips
 
     /// Prefers a modifier that fills a preview cap, falling back to the first held key.
     static func preferredPreviewKeyCode(in pressedKeyCodes: Set<UInt16>) -> UInt16? {
@@ -669,24 +669,24 @@ enum OnboardingSetupState {
         if let previewKeyCode {
             return OnboardingShortcutFace(
                 phase: .holding,
-                title: "Recording shortcut",
+                title: OnboardingCopy.Shortcut.recordingShortcut,
                 keyName: shortcutKeyName(for: previewKeyCode) ?? hotkey.label,
-                detail: "Release to set this key"
+                detail: OnboardingCopy.Shortcut.releaseToSetKey
             )
         }
         if hasCapturedShortcut {
             return OnboardingShortcutFace(
                 phase: .saved,
-                title: "Shortcut set",
+                title: OnboardingCopy.Shortcut.shortcutSet,
                 keyName: shortcutName(of: hotkey),
-                detail: "Press another key to change it"
+                detail: OnboardingCopy.Shortcut.pressAnotherKey
             )
         }
         return OnboardingShortcutFace(
             phase: .waiting,
-            title: "Press the key you want",
+            title: OnboardingCopy.Shortcut.pressTheKeyYouWant,
             keyName: shortcutName(of: hotkey),
-            detail: "Current key"
+            detail: OnboardingCopy.Shortcut.currentKey
         )
     }
 
@@ -766,20 +766,20 @@ enum OnboardingSetupState {
 
     static func permissionTitle(_ kind: OnboardingPermissionRowModel.Kind) -> String {
         switch kind {
-        case .microphone: return "Microphone"
-        case .accessibility: return "Accessibility"
-        case .inputMonitoring: return "Input Monitoring"
-        case .systemAudio: return "System Audio"
-        case .screenRecording: return "Screen Recording"
+        case .microphone: return OnboardingCopy.Permissions.microphoneTitle
+        case .accessibility: return OnboardingCopy.Permissions.accessibilityTitle
+        case .inputMonitoring: return OnboardingCopy.Permissions.inputMonitoringTitle
+        case .systemAudio: return OnboardingCopy.Permissions.systemAudioTitle
+        case .screenRecording: return OnboardingCopy.Permissions.screenRecordingTitle
         }
     }
 
     static func permissionPurpose(_ kind: OnboardingPermissionRowModel.Kind) -> String {
         switch kind {
-        case .microphone: return "Hear your voice for dictation and meetings."
-        case .accessibility: return "Insert dictated text into other apps."
-        case .inputMonitoring: return "Notice your dictation shortcut in any app."
-        case .systemAudio, .screenRecording: return "Capture other speakers’ audio in calls."
+        case .microphone: return OnboardingCopy.Permissions.microphonePurpose
+        case .accessibility: return OnboardingCopy.Permissions.accessibilityPurpose
+        case .inputMonitoring: return OnboardingCopy.Permissions.inputMonitoringPurpose
+        case .systemAudio, .screenRecording: return OnboardingCopy.Permissions.callAudioPurpose
         }
     }
 
@@ -793,25 +793,25 @@ enum OnboardingSetupState {
         }
     }
 
-    static let calendarTitle = "Bring in your calendar"
-    static let calendarSubtitle = "See upcoming meetings and get a reminder before they start."
+    static let calendarTitle = OnboardingCopy.CalendarStep.bringInCalendar
+    static let calendarSubtitle = OnboardingCopy.CalendarStep.calendarSubtitle
 
     /// macOS asks only once. After a refusal the row leads to System Settings.
     static func calendarAccessRow(granted: Bool, canRequest: Bool, requesting: Bool) -> OnboardingCalendarAccessRow {
         if granted {
-            return OnboardingCalendarAccessRow(statusText: "Allowed", granted: true, actionTitle: nil)
+            return OnboardingCalendarAccessRow(statusText: OnboardingCopy.allowed, granted: true, actionTitle: nil)
         }
         if requesting {
-            return OnboardingCalendarAccessRow(statusText: "Waiting for macOS", granted: false, actionTitle: nil)
+            return OnboardingCalendarAccessRow(statusText: OnboardingCopy.CalendarStep.waitingForMacOSStatus, granted: false, actionTitle: nil)
         }
-        return OnboardingCalendarAccessRow(statusText: "Off", granted: false,
-                                           actionTitle: canRequest ? "Allow access" : "Open Settings")
+        return OnboardingCalendarAccessRow(statusText: OnboardingCopy.offWord, granted: false,
+                                           actionTitle: canRequest ? OnboardingCopy.allowAccess : OnboardingCopy.openSettings)
     }
 
     static let meetingSetupOptions = OnboardingMeetingStartChoice.allCases
-    static let meetingSetupTitle = "Meeting setup"
-    static let meetingSetupRowTitle = "When a call starts"
-    static let meetingSetupRowDetail = "Choose when to start taking notes."
+    static let meetingSetupTitle = OnboardingCopy.Permissions.meetingSetupTitle
+    static let meetingSetupRowTitle = OnboardingCopy.Permissions.whenCallStarts
+    static let meetingSetupRowDetail = OnboardingCopy.Permissions.chooseWhenToStart
 
     static func practicePresentation(
         phase: OnboardingPracticePhase,
@@ -826,7 +826,7 @@ enum OnboardingSetupState {
         case .idle:
             return OnboardingPracticePresentation(
                 phase: phase,
-                statusLabel: "Ready",
+                statusLabel: OnboardingCopy.Practice.ready,
                 elapsedText: elapsed,
                 transcript: "",
                 heldKeyLabel: capLabel,
@@ -841,7 +841,7 @@ enum OnboardingSetupState {
         case .listening:
             return OnboardingPracticePresentation(
                 phase: phase,
-                statusLabel: "Listening",
+                statusLabel: OnboardingCopy.Practice.listening,
                 elapsedText: elapsed,
                 transcript: provisionalTranscript,
                 heldKeyLabel: capLabel,
@@ -856,7 +856,7 @@ enum OnboardingSetupState {
         case .processing:
             return OnboardingPracticePresentation(
                 phase: phase,
-                statusLabel: "Processing",
+                statusLabel: OnboardingCopy.Practice.processing,
                 elapsedText: elapsed,
                 transcript: provisionalTranscript,
                 heldKeyLabel: capLabel,
@@ -872,7 +872,7 @@ enum OnboardingSetupState {
             let resolved = text.isEmpty ? finalTranscript : text
             return OnboardingPracticePresentation(
                 phase: phase,
-                statusLabel: "It works",
+                statusLabel: OnboardingCopy.Practice.itWorks,
                 elapsedText: elapsed,
                 transcript: resolved,
                 heldKeyLabel: capLabel,
@@ -887,7 +887,7 @@ enum OnboardingSetupState {
         case .unavailable(let message):
             return OnboardingPracticePresentation(
                 phase: phase,
-                statusLabel: "Unavailable",
+                statusLabel: OnboardingCopy.Practice.unavailable,
                 elapsedText: elapsed,
                 transcript: message,
                 heldKeyLabel: capLabel,
@@ -902,7 +902,7 @@ enum OnboardingSetupState {
         case .failure(let message):
             return OnboardingPracticePresentation(
                 phase: phase,
-                statusLabel: "Error",
+                statusLabel: OnboardingCopy.Practice.errorLabel,
                 elapsedText: elapsed,
                 transcript: message,
                 heldKeyLabel: capLabel,
@@ -917,23 +917,23 @@ enum OnboardingSetupState {
         }
     }
 
-    static let discardNotice = "This practice recording and transcript won’t be saved."
+    static let discardNotice = OnboardingCopy.Practice.discardNotice
 
     static func practiceFooter(for phase: OnboardingPracticePhase) -> OnboardingPracticeFooter {
         switch phase {
         case .idle, .unavailable(_), .failure(_):
-            return OnboardingPracticeFooter(label: "Skip test", kind: .secondary)
+            return OnboardingPracticeFooter(label: OnboardingCopy.Practice.skipTest, kind: .secondary)
         case .listening, .processing:
-            return OnboardingPracticeFooter(label: "Finish test", kind: .primary)
+            return OnboardingPracticeFooter(label: OnboardingCopy.Practice.finishTest, kind: .primary)
         case .success(_):
-            return OnboardingPracticeFooter(label: "Continue", kind: .primary)
+            return OnboardingPracticeFooter(label: OnboardingCopy.Practice.continueLabel, kind: .primary)
         }
     }
 
     /// Calendar is optional, so its one forward button is a quiet Skip until access is allowed.
     static func calendarFooter(granted: Bool) -> OnboardingPracticeFooter {
-        granted ? OnboardingPracticeFooter(label: "Continue", kind: .primary)
-            : OnboardingPracticeFooter(label: "Skip", kind: .secondary)
+        granted ? OnboardingPracticeFooter(label: OnboardingCopy.Practice.continueLabel, kind: .primary)
+            : OnboardingPracticeFooter(label: OnboardingCopy.skip, kind: .secondary)
     }
 
     /// Whether the Try it card shows the model's download, so its wait has a visible end.
@@ -970,7 +970,7 @@ enum OnboardingSetupState {
 
     static func finishTitle(name: String) -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "You’re ready" : "You’re ready, \(trimmed)"
+        return trimmed.isEmpty ? OnboardingCopy.youreReady : "You’re ready, \(trimmed)"
     }
 
     /// The closing sentence names the page the main button opens.
@@ -978,22 +978,22 @@ enum OnboardingSetupState {
         if useCase.includesMeetings {
             // Only a setup that turned dictation on invites the person to dictate.
             return useCase.includesDictation
-                ? "Open Meetings to take notes, or switch to another app and start dictating."
-                : "Open Meetings to take notes."
+                ? OnboardingCopy.Finish.openMeetingsDictation
+                : OnboardingCopy.Finish.openMeetingsOnly
         }
         if useCase.includesDictation {
-            return "Switch to any app and start dictating. Your dictations are kept in Dictations."
+            return OnboardingCopy.Finish.switchAndDictate
         }
-        return "Record a thought in Dictations."
+        return OnboardingCopy.Finish.recordThoughtDictations
     }
-    static let quickReferenceHeader = "Quick reference"
-    static let quickReferenceTrailing = "Shortcuts"
+    static let quickReferenceHeader = OnboardingCopy.Finish.quickReference
+    static let quickReferenceTrailing = OnboardingCopy.Finish.shortcuts
 
     static func summaryLine(serviceName: String) -> String {
         "\(serviceName) writes summaries"
     }
 
-    static let summaryHint = "Sign in or choose another service in Settings."
+    static let summaryHint = OnboardingCopy.Finish.summaryHint
 
     /// The line a closed checklist row shows: its result once done, or what the step waits for.
     /// A skipped step says so in the row, because its card stays one open away.
@@ -1006,33 +1006,33 @@ enum OnboardingSetupState {
         modelDownloadFailed: Bool,
         hotkeyName: String
     ) -> String {
-        if isSkipped { return "Skipped" }
+        if isSkipped { return OnboardingCopy.Checklist.skipped }
         switch step {
         case .speechModel:
-            if modelDownloadFailed && !isDone { return "Download failed. Open to retry." }
+            if modelDownloadFailed && !isDone { return OnboardingCopy.Checklist.downloadFailedOpenToRetry }
             if isDone { return "\(modelLabel) is ready. Other models are optional." }
-            if modelIsDownloading { return "Downloading \(modelLabel)..." }
+            if modelIsDownloading { return "Downloading \(modelLabel)…" }
             return "\(modelLabel) is not ready yet."
         case .microphone:
-            return isDone ? "Microphone access allowed" : "Record your side of the meeting"
+            return isDone ? OnboardingCopy.Checklist.microphoneAccessAllowed : OnboardingCopy.Checklist.recordYourSide
         case .tryVoice:
-            return isDone ? "Voice test passed" : "Say one sentence to check the microphone"
+            return isDone ? OnboardingCopy.Checklist.voiceTestPassed : OnboardingCopy.Checklist.sayOneSentence
         case .soundOfCall:
-            return isDone ? "Call audio enabled" : "Record the other speakers"
+            return isDone ? OnboardingCopy.Checklist.callAudioEnabled : OnboardingCopy.Checklist.recordOtherSpeakers
         case .dictationKey:
             return "Hold \(sentenceCasedKeyName(hotkeyName)) to dictate"
         case .writeInApps:
-            return isDone ? "Dictation inserts text at the cursor" : "Insert text at the cursor"
+            return isDone ? OnboardingCopy.Checklist.dictationInsertsDone : OnboardingCopy.Checklist.insertTextAtCursor
         case .calendar:
-            return isDone ? "Meeting titles and participants synced" : "Add meeting titles and participants"
+            return isDone ? OnboardingCopy.Checklist.calendarSynced : OnboardingCopy.Checklist.addMeetingTitles
         }
     }
 
     /// The microphone card asks once, with the reason beside the button that asks.
-    static let microphoneCardTitle = "Record your voice"
-    static let microphoneCardBody = "Transcriber uses the microphone to write down your side of the meeting. Your audio stays on this Mac."
-    static let microphoneCardHint = "When macOS asks for microphone access, choose Allow."
-    static let microphoneRefusedMessage = "Microphone access was refused. Open Settings to turn it on, or skip this step."
+    static let microphoneCardTitle = OnboardingCopy.Permissions.microphoneCardTitle
+    static let microphoneCardBody = OnboardingCopy.Permissions.microphoneCardBody
+    static let microphoneCardHint = OnboardingCopy.Permissions.microphoneCardHint
+    static let microphoneRefusedMessage = OnboardingCopy.Permissions.microphoneRefusedMessage
 
     static func modelReadyLine(for option: BackendOption) -> String {
         "\(option.label) is ready on this Mac."
@@ -1049,9 +1049,9 @@ enum OnboardingSetupState {
             rows.append(OnboardingQuickReferenceRow(
                 kind: .dictate,
                 icon: "keyboard",
-                title: pastes ? "Dictate into any app" : "Record a thought",
-                detail: pastes ? "Hold to speak, then release to paste." : "Hold to speak, then find it in Dictations.",
-                hint: "Hold",
+                title: pastes ? OnboardingCopy.Finish.dictationRowTitle : OnboardingCopy.Finish.recordThoughtRowTitle,
+                detail: pastes ? OnboardingCopy.Finish.dictateDetail : OnboardingCopy.Finish.recordThoughtDetail,
+                hint: OnboardingCopy.Finish.holdHint,
                 capLabel: shortcutCapLabel(for: hotkey),
                 shortcut: nil
             ))
@@ -1063,8 +1063,8 @@ enum OnboardingSetupState {
             rows.append(OnboardingQuickReferenceRow(
                 kind: .joinAndTranscribe,
                 icon: "person.2",
-                title: "Join and transcribe",
-                detail: "Start your next scheduled meeting.",
+                title: OnboardingCopy.Finish.joinTranscribeTitle,
+                detail: OnboardingCopy.Finish.joinDetail,
                 hint: nil,
                 capLabel: join.glyphs.joined(separator: " "),
                 shortcut: join
@@ -1072,8 +1072,8 @@ enum OnboardingSetupState {
             rows.append(OnboardingQuickReferenceRow(
                 kind: .askAboutMeeting,
                 icon: "text.bubble",
-                title: "Ask about a meeting",
-                detail: "Find answers in the transcript.",
+                title: OnboardingCopy.Finish.askMeetingTitle,
+                detail: OnboardingCopy.Finish.askDetail,
                 hint: nil,
                 capLabel: ask.glyphs.joined(separator: " "),
                 shortcut: ask
@@ -1081,8 +1081,8 @@ enum OnboardingSetupState {
             rows.append(OnboardingQuickReferenceRow(
                 kind: .openActions,
                 icon: "ellipsis",
-                title: "Open actions",
-                detail: "See what you can do on the current page.",
+                title: OnboardingCopy.Finish.openActionsTitle,
+                detail: OnboardingCopy.Finish.openActionsDetail,
                 hint: nil,
                 capLabel: actions.glyphs.joined(separator: " "),
                 shortcut: actions
@@ -1092,10 +1092,10 @@ enum OnboardingSetupState {
     }
 
     /// The reason a model outside the live families and Apple Speech cannot run the voice test.
-    static let voiceTestUnsupportedMessage = "This model cannot run the voice test. Choose a live model in the Speech model step."
+    static let voiceTestUnsupportedMessage = OnboardingCopy.VoiceTest.unsupportedModelMessage
 
     /// The reason the voice test names when the microphone step has not allowed it yet.
-    static let voiceTestMicrophoneMissingMessage = "Microphone access is needed for the voice test. Open the Microphone step to allow it."
+    static let voiceTestMicrophoneMissingMessage = OnboardingCopy.VoiceTest.microphoneMissingMessage
 }
 
 // MARK: - 11. VOICE TEST SENTENCES

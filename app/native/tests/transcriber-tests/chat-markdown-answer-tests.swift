@@ -178,4 +178,74 @@ struct ChatAnswerMarkdownTests {
         #expect(response.contains("theme.blockSpacing"))
         #expect(response.contains("theme.blankHeight"))
     }
+
+    @MainActor @Test("processed answer text follows the zoom, so a kept answer never shows the old size")
+    func processedTextFollowsZoom() throws {
+        let zoom = TranscriberTheme.zoom
+        let previousStep = zoom.step
+        let previousScale = zoom.scale
+        defer { zoom.set(previousStep); zoom.setScale(previousScale) }
+        let citation = MeetingChatCitation(
+            sourceKey: "S1", meetingID: 1, title: "Planning", startDate: .distantPast,
+            kind: .transcript, excerpt: "Ship Friday", range: .init(location: 0, length: 11), revision: "r1")
+        let text = "Agenda [[S1]] and run `transcriber-cli meetings list` on Friday."
+        func fonts(at step: TranscriberZoomStep) -> (code: Font?, pill: Font?) {
+            zoom.set(step)
+            zoom.setScale(1)
+            let value = MeetingChatAnswerView.processed(
+                text, citations: [citation], highlightTerms: ["agenda"],
+                marksAsPills: true, selectedSourceKey: "S1")
+            var code: Font?
+            var pill: Font?
+            for run in value.runs {
+                if run.inlinePresentationIntent?.contains(.code) == true { code = value[run.range].font }
+                if run.link != nil { pill = value[run.range].font }
+            }
+            return (code, pill)
+        }
+        let actual = fonts(at: .percent100)
+        #expect(actual.code == TranscriberTheme.inlineCode())
+        #expect(actual.pill == TranscriberTheme.metadata())
+        let larger = fonts(at: .percent150)
+        #expect(larger.code == TranscriberTheme.inlineCode())
+        #expect(larger.pill == TranscriberTheme.metadata())
+        #expect(larger.code != actual.code)
+        #expect(larger.pill != actual.pill)
+    }
+
+    @MainActor @Test("the processed key holds the contrast, and two citation lists with the same keys give the same text")
+    func processedKeyHoldsLiveValues() throws {
+        let view = try ChatMarkdownTestSources.source("meeting-chat-response-view.swift")
+        #expect(view.contains("increasesContrast"))
+        func citation(_ key: String, _ title: String, _ meeting: Int64) -> MeetingChatCitation {
+            MeetingChatCitation(
+                sourceKey: key, meetingID: meeting, title: title, startDate: .distantPast,
+                kind: .transcript, excerpt: "Excerpt", range: .init(location: 0, length: 7), revision: "r1")
+        }
+        let text = "First [[S1]] then [[S2]] on Friday."
+        let first = [citation("S1", "One", 1), citation("S2", "Two", 2)]
+        let renamed = [citation("S1", "Other title", 99), citation("S2", "Another title", 100)]
+        let swapped = [citation("S2", "Two", 2), citation("S1", "One", 1)]
+        let one = MeetingChatAnswerView.processed(
+            text, citations: first, highlightTerms: [], marksAsPills: false, selectedSourceKey: nil)
+        let other = MeetingChatAnswerView.processed(
+            text, citations: renamed, highlightTerms: [], marksAsPills: false, selectedSourceKey: nil)
+        #expect(String(one.characters) == String(other.characters))
+        #expect(one.runs.map(\.link) == other.runs.map(\.link))
+        let reordered = MeetingChatAnswerView.processed(
+            text, citations: swapped, highlightTerms: [], marksAsPills: false, selectedSourceKey: nil)
+        #expect(String(reordered.characters) != String(one.characters))
+        let contrast = TranscriberTheme.contrast
+        let previousForced = contrast.forced
+        defer { contrast.forced = previousForced }
+        contrast.forced = true
+        let increased = MeetingChatAnswerView.processed(
+            text, citations: first, highlightTerms: [], marksAsPills: false, selectedSourceKey: nil)
+        #expect(String(increased.characters) == String(one.characters))
+        #expect(increased.runs.map(\.link) == one.runs.map(\.link))
+        contrast.forced = false
+        let normal = MeetingChatAnswerView.processed(
+            text, citations: first, highlightTerms: [], marksAsPills: false, selectedSourceKey: nil)
+        #expect(String(normal.characters) == String(one.characters))
+    }
 }

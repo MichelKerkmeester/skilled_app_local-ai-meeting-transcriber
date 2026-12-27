@@ -787,7 +787,9 @@ struct MeetingAudioCleanupTests {
     @Test("Delete kept sound takes the padded shared label")
     func deleteKeptSoundIsPadded() throws {
         let source = try cleanupSource("dictation-sound-settings-view.swift")
-        #expect(source.contains("TranscriberButtonLabel(\"Delete kept sound\")"))
+        let copy = try cleanupSource("dictations-copy.swift")
+        #expect(source.contains("TranscriberButtonLabel(DictationsCopy.Sound.deleteKept)"))
+        #expect(copy.contains("static let deleteKept = \"Delete kept sound\""))
         #expect(!source.contains("Button(\"Delete kept sound\")"))
     }
 

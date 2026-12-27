@@ -722,95 +722,33 @@ private final class PerformanceBudget {
         }
         resizeWindow(width: 2160)
 
-        // One window resize step on the Meetings page, then one step of a panel drag: the
-        // sidebar the Meetings page draws moves through the live store it reads, and the
-        // page redraws around its laid out width, the work a held edge does per step. The
-        // arrival check reads the window width as well as the page, so the reset that puts
-        // the Meetings page on screen is not already there.
+        // One window resize step on the Meetings page. The arrival check reads the window width
+        // as well as the page, so the reset that puts the Meetings page on screen is not
+        // already there.
         _ = try await step("resize the meetings page", budget: Budget.resizeMeetingsPage, reset: {
             controller.showMeetingsHome()
             resizeWindow(width: 2160)
             draw()
             try await settle()
         }, arrived: { index in
-            state.selectedTab == .meetings && state.meetingsNavigationState == .browser
-                && window.frame.width == 2160 - CGFloat(index + 1) * 160
+            // The window has this repeat's width, the host stands at that width, and a
+            // page scroll view reaches the trailing edge of the host there. The window
+            // width alone would pass before the step, and the host width alone would
+            // pass before the page laid out at it.
+            let expected = 2160 - CGFloat(index + 1) * 160
+            guard state.selectedTab == .meetings && state.meetingsNavigationState == .browser,
+                  abs(window.frame.width - expected) < 1,
+                  abs(host.bounds.width - window.contentRect(forFrameRect: window.frame).width) < 1.5,
+                  views(host).compactMap({ $0 as? NSScrollView }).contains(where: { scroll in
+                      let inHost = scroll.convert(scroll.bounds, to: host)
+                      return inHost.width > 200 && abs(inHost.maxX - host.bounds.width) < 1.5
+                  }) else { return false }
+            return true
         }) { index in
             resizeWindow(width: 2160 - CGFloat(index + 1) * 160)
         }
         resizeWindow(width: 2160)
         try await showList()
-        // The sidebar targets stand in unzoomed points inside its limits, and each repeat
-        // starts at the middle width, so no repeat is already at its target.
-        let sidebarStore = TranscriberPanelWidthStore.live
-        // The drag steps read their laid out edges through the accessibility tree, which the
-        // hosted page only exposes whole with the enhanced user interface attribute on. It
-        // goes back to the value it held before the steps, so the steps after them measure
-        // the page as they measured it before.
-        let enhancedBeforeDragSteps = NSApp.accessibilityAttributeValue(
-            NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
-        let originalSidebarWidth = sidebarStore.storedWidth(panel: TranscriberPanelWidthID.sidebar)
-        let dragTargets: [CGFloat] = [180, 300, 180, 300, 180, 300]
-        func laidOutSidebarWidth() -> CGFloat? {
-            NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
-            guard let node = RenderedAccessibilityNode.all(host)
-                .first(where: { $0.label == "Sidebar width" }) else { return nil }
-            return node.frame.midX - window.frame.minX
-        }
-        let drag = try await step("drag a panel divider step", budget: Budget.dragPanelDivider, reset: {
-            sidebarStore.setWidth(240, panel: TranscriberPanelWidthID.sidebar)
-            draw()
-            try await settle()
-        }, arrived: { index in
-            guard let laidOut = laidOutSidebarWidth() else { return false }
-            return abs(laidOut - rem(dragTargets[index])) < 1
-        }) { index in
-            sidebarStore.setWidth(dragTargets[index], panel: TranscriberPanelWidthID.sidebar)
-        }
-        limit("connections on a drag step", drag.connections, atMost: Budget.connections)
-        if let originalSidebarWidth {
-            sidebarStore.setWidth(originalSidebarWidth, panel: TranscriberPanelWidthID.sidebar)
-        } else {
-            sidebarStore.clear(panel: TranscriberPanelWidthID.sidebar)
-        }
-        draw()
-        try await settle()
-        // The same step on the Desk list edge: Desk reads its list width through the live
-        // store, so a write here lays out the list and the reading area around the new width,
-        // the work a held Desk edge does on every step.
-        try await showList()
-        let deskStore = TranscriberPanelWidthStore.live
-        let originalDeskWidth = deskStore.storedWidth(panel: TranscriberPanelWidthID.meetingsDeskList)
-        let deskDragTargets: [CGFloat] = [260, 480, 260, 480, 260, 480]
-        func laidOutDeskDivider() -> CGFloat? {
-            NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
-            guard let node = RenderedAccessibilityNode.all(host)
-                .first(where: { $0.label == "Desk list width" }) else { return nil }
-            return node.frame.midX - window.frame.minX
-        }
-        let deskDrag = try await step("drag a Desk panel divider step", budget: Budget.deskPanelDivider, reset: {
-            let monitor = views(host).compactMap { $0 as? TranscriberKeyMonitor.MonitorView }
-                .first { $0.configuration?.isActive == true }
-            _ = monitor?.configuration?.handler(.shortcut(FolderBrowserViewMode.desk.shortcut), .none)
-            deskStore.setWidth(360, panel: TranscriberPanelWidthID.meetingsDeskList)
-            draw()
-            try await settle()
-        }, arrived: { index in
-            guard let laidOut = laidOutDeskDivider(), let sidebar = laidOutSidebarWidth() else { return false }
-            return abs(laidOut - sidebar - rem(deskDragTargets[index])) < 2
-        }) { index in
-            deskStore.setWidth(deskDragTargets[index], panel: TranscriberPanelWidthID.meetingsDeskList)
-        }
-        limit("connections on a Desk drag step", deskDrag.connections, atMost: Budget.connections)
-        if let originalDeskWidth {
-            deskStore.setWidth(originalDeskWidth, panel: TranscriberPanelWidthID.meetingsDeskList)
-        } else {
-            deskStore.clear(panel: TranscriberPanelWidthID.meetingsDeskList)
-        }
-        NSApp.accessibilitySetValue(enhancedBeforeDragSteps,
-                                   forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
-        draw()
-        try await settle()
         // The Terminal page: opening it draws its list and the idle shell face, and its search
         // reads titles already loaded, so a letter costs one pass over the rows and no connection.
         let terminal = try await step("go to the Terminal page", budget: Budget.openTerminalPage, reset: {
@@ -992,6 +930,86 @@ private final class PerformanceBudget {
         host.rootView = AnyView(DashboardRootView(appState: state, controller: controller))
         draw()
         try await settle(1_000)
+
+        // The drag steps come last. Their arrival checks read the whole accessibility tree,
+        // and SwiftUI keeps that tree up to date for the rest of the process, so every page
+        // switch after them would count that work as its own.
+        try await showList()
+        try #require(pickView(.desk), "the Desk shortcut did not take")
+        draw()
+        try await settle()
+        // One step of a panel drag: the sidebar the Meetings page draws moves through the live
+        // store it reads, and the page redraws around its laid out width, the work a held edge
+        // does per step. The sidebar targets stand in unzoomed points inside its limits, and
+        // each repeat starts at the middle width, so no repeat is already at its target.
+        let sidebarStore = TranscriberPanelWidthStore.live
+        // The drag steps read their laid out edges through the accessibility tree, which the
+        // hosted page only exposes whole with the enhanced user interface attribute on. It
+        // goes back to the value it held before the steps.
+        let enhancedBeforeDragSteps = NSApp.accessibilityAttributeValue(
+            NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+        let originalSidebarWidth = sidebarStore.storedWidth(panel: TranscriberPanelWidthID.sidebar)
+        let dragTargets: [CGFloat] = [180, 300, 180, 300, 180, 300]
+        func laidOutSidebarWidth() -> CGFloat? {
+            NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+            guard let node = RenderedAccessibilityNode.all(host)
+                .first(where: { $0.label == "Sidebar width" }) else { return nil }
+            return node.frame.midX - window.frame.minX
+        }
+        let drag = try await step("drag a panel divider step", budget: Budget.dragPanelDivider, reset: {
+            sidebarStore.setWidth(240, panel: TranscriberPanelWidthID.sidebar)
+            draw()
+            try await settle()
+        }, arrived: { index in
+            guard let laidOut = laidOutSidebarWidth() else { return false }
+            return abs(laidOut - rem(dragTargets[index])) < 1
+        }) { index in
+            sidebarStore.setWidth(dragTargets[index], panel: TranscriberPanelWidthID.sidebar)
+        }
+        limit("connections on a drag step", drag.connections, atMost: Budget.connections)
+        if let originalSidebarWidth {
+            sidebarStore.setWidth(originalSidebarWidth, panel: TranscriberPanelWidthID.sidebar)
+        } else {
+            sidebarStore.clear(panel: TranscriberPanelWidthID.sidebar)
+        }
+        draw()
+        try await settle()
+        // The same step on the Desk list edge: Desk reads its list width through the live
+        // store, so a write here lays out the list and the reading area around the new width,
+        // the work a held Desk edge does on every step.
+        try await showList()
+        let deskStore = TranscriberPanelWidthStore.live
+        let originalDeskWidth = deskStore.storedWidth(panel: TranscriberPanelWidthID.meetingsDeskList)
+        let deskDragTargets: [CGFloat] = [260, 480, 260, 480, 260, 480]
+        func laidOutDeskDivider() -> CGFloat? {
+            NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+            guard let node = RenderedAccessibilityNode.all(host)
+                .first(where: { $0.label == "Desk list width" }) else { return nil }
+            return node.frame.midX - window.frame.minX
+        }
+        let deskDrag = try await step("drag a Desk panel divider step", budget: Budget.deskPanelDivider, reset: {
+            let monitor = views(host).compactMap { $0 as? TranscriberKeyMonitor.MonitorView }
+                .first { $0.configuration?.isActive == true }
+            _ = monitor?.configuration?.handler(.shortcut(FolderBrowserViewMode.desk.shortcut), .none)
+            deskStore.setWidth(360, panel: TranscriberPanelWidthID.meetingsDeskList)
+            draw()
+            try await settle()
+        }, arrived: { index in
+            guard let laidOut = laidOutDeskDivider(), let sidebar = laidOutSidebarWidth() else { return false }
+            return abs(laidOut - sidebar - rem(deskDragTargets[index])) < 2
+        }) { index in
+            deskStore.setWidth(deskDragTargets[index], panel: TranscriberPanelWidthID.meetingsDeskList)
+        }
+        limit("connections on a Desk drag step", deskDrag.connections, atMost: Budget.connections)
+        if let originalDeskWidth {
+            deskStore.setWidth(originalDeskWidth, panel: TranscriberPanelWidthID.meetingsDeskList)
+        } else {
+            deskStore.clear(panel: TranscriberPanelWidthID.meetingsDeskList)
+        }
+        NSApp.accessibilitySetValue(enhancedBeforeDragSteps,
+                                   forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+        draw()
+        try await settle()
 
         print("BUDGET done, \(failures) instruction failures")
     }

@@ -1053,7 +1053,7 @@ private struct NotchIndicatorView: View {
             edgeIntensity = reduceMotion ? 0.25 : 0.7
             guard !reduceMotion else { return }
             do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
-            withAnimation(.easeOut(duration: 1.2)) { edgeIntensity = 0.18 }
+            withAnimation(.easeOut(duration: TranscriberMotion.edgeGlowDuration)) { edgeIntensity = 0.18 }
         }
         .preferredColorScheme(.dark)
         .ignoresSafeArea()
@@ -1123,7 +1123,9 @@ final class NotchWaveformView: NSView {
         for _ in 0..<15 {
             let bar = CALayer()
             bar.cornerRadius = 1
+            // token-exempt(layerShadow): the waveform bars glow as drawn artwork around the accent bars
             bar.shadowRadius = 3
+            // token-exempt(layerShadow): the waveform bars glow as drawn artwork around the accent bars
             bar.shadowOffset = .zero
             layer?.addSublayer(bar)
             bars.append(bar)
@@ -1138,6 +1140,7 @@ final class NotchWaveformView: NSView {
         CATransaction.setDisableActions(true)
         for bar in bars {
             bar.backgroundColor = accent.cgColor
+            // token-exempt(layerShadow): the waveform bars glow as drawn artwork around the accent bars
             bar.shadowColor = accent.cgColor
         }
         CATransaction.commit()
@@ -1212,8 +1215,10 @@ final class NotchWaveformView: NSView {
             guard index < count else {
                 candidates.append(IndicatorWaveformDynamics.DrawnBar(
                     frame: bar.frame, cornerRadius: bar.cornerRadius,
+                    // token-exempt(layerShadow): the candidate copies the bar shadow only for change detection
                     shadowOpacity: bar.shadowOpacity, opacity: bar.opacity, isHidden: true,
                     backgroundComponents: bar.backgroundColor?.components,
+                    // token-exempt(layerShadow): the candidate copies the bar shadow only for change detection
                     shadowComponents: bar.shadowColor?.components))
                 continue
             }
@@ -1233,8 +1238,10 @@ final class NotchWaveformView: NSView {
             }
             candidates.append(IndicatorWaveformDynamics.DrawnBar(
                 frame: frame, cornerRadius: min(frame.width, frame.height) / 2,
+                // token-exempt(layerShadow): the candidate copies the bar shadow only for change detection
                 shadowOpacity: Float(amplitude * 0.2), opacity: bar.opacity, isHidden: false,
                 backgroundComponents: bar.backgroundColor?.components,
+                // token-exempt(layerShadow): the candidate copies the bar shadow only for change detection
                 shadowComponents: bar.shadowColor?.components))
         }
         applyBars(candidates)
@@ -1249,8 +1256,10 @@ final class NotchWaveformView: NSView {
             guard index < count else {
                 candidates.append(IndicatorWaveformDynamics.DrawnBar(
                     frame: bar.frame, cornerRadius: bar.cornerRadius,
+                    // token-exempt(layerShadow): the candidate copies the bar shadow only for change detection
                     shadowOpacity: bar.shadowOpacity, opacity: bar.opacity, isHidden: true,
                     backgroundComponents: bar.backgroundColor?.components,
+                    // token-exempt(layerShadow): the candidate copies the bar shadow only for change detection
                     shadowComponents: bar.shadowColor?.components))
                 continue
             }
@@ -1267,8 +1276,10 @@ final class NotchWaveformView: NSView {
             let frame = RecordingIslandLayout.barFrame(index: index, amplitude: amplitude, bounds: bounds)
             candidates.append(IndicatorWaveformDynamics.DrawnBar(
                 frame: frame, cornerRadius: frame.width / 2,
+                // token-exempt(layerShadow): the candidate copies the bar shadow only for change detection
                 shadowOpacity: Float(amplitude * 0.25), opacity: bar.opacity, isHidden: false,
                 backgroundComponents: bar.backgroundColor?.components,
+                // token-exempt(layerShadow): the candidate copies the bar shadow only for change detection
                 shadowComponents: bar.shadowColor?.components))
         }
         applyBars(candidates)
@@ -1287,6 +1298,7 @@ final class NotchWaveformView: NSView {
             guard !candidate.isHidden else { continue }
             bar.frame = candidate.frame
             bar.cornerRadius = candidate.cornerRadius
+            // token-exempt(layerShadow): the applied bar copies the candidate shadow to match its copy
             bar.shadowOpacity = candidate.shadowOpacity
             bar.shadowPath = CGPath(roundedRect: bar.bounds, cornerWidth: bar.cornerRadius,
                                     cornerHeight: bar.cornerRadius, transform: nil)

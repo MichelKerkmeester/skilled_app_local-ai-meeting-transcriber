@@ -166,7 +166,11 @@ struct ShortcutsTableTests {
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/shortcuts-view.swift"), encoding: .utf8)
-        #expect(view.contains("Text(\"Fixed\")"))
+        let copy = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/shortcuts-copy.swift"), encoding: .utf8)
+        #expect(view.contains("Text(ShortcutsCopy.Row.fixed)"))
+        #expect(copy.contains("static let fixed = \"Fixed\""))
         // Fails when a caretDown marks the editable caps again beside their Edit button.
         #expect(!view.contains("TranscriberIcon(.caretDown"))
     }

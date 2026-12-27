@@ -82,13 +82,12 @@ struct TranscriberNeutralAccentTests {
         #expect(values.fill == 0xE6E6E6)
         #expect(values.onFill == 0x454647)
         #expect(TranscriberContrast.ratio(values.onFill, values.fill) >= 4.5)
-        for opacity in [TranscriberTheme.accentShadeHover, TranscriberTheme.accentShadePressed] {
+        for opacity in [TranscriberTheme.accentShadePressed] {
             let shaded = TranscriberContrast.composite(values.stateShade, opacity: opacity, over: values.fill)
             #expect(TranscriberContrast.ratio(values.onFill, shaded) >= 4.5, "label on a shaded fill at \(opacity)")
         }
         // Selection, links, focus and filled buttons are all drawn from these, so each must be gray.
-        for (role, hex) in [("fill", values.fill), ("text", values.text),
-                            ("join", TranscriberTheme.joinActionHex), ("join menu", TranscriberTheme.joinActionSecondaryHex)] {
+        for (role, hex) in [("fill", values.fill), ("text", values.text)] {
             #expect(Self.isAchromatic(hex), "\(role) \(String(format: "%06X", hex)) carries a hue")
         }
     }

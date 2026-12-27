@@ -352,7 +352,7 @@ extension View {
         clipShape(UnevenRoundedRectangle(bottomLeadingRadius: radius, bottomTrailingRadius: radius))
             .overlay {
                 NotchPanelEdge(radius: radius)
-                    .stroke(accent.opacity(NotchInstructionMetrics.accentBorderOpacity),
+                    .stroke(accent.opacity(TranscriberTheme.notchEdgeAlpha),
                             lineWidth: NotchInstructionMetrics.accentBorderWidth)
                     .allowsHitTesting(false)
             }
@@ -535,7 +535,6 @@ enum NotchInstructionMetrics {
     static let verticalPadding: CGFloat = TranscriberStep.space10
     static let panelRadius: CGFloat = 18
     static let accentBorderWidth: CGFloat = 0.75
-    static let accentBorderOpacity: Double = 0.5
     static let appIconSize: CGFloat = 18
     static let instructionSize: CGFloat = TranscriberStep.text13
     static let toolResultSize: CGFloat = TranscriberStep.text12

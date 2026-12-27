@@ -1,24 +1,74 @@
 # Zoomed checkbox
 
-The square check box of the app, which follows the zoom. Tier 1, a single component.
+The square check box of the app, which follows the zoom.
+
+![Zoomed checkbox gallery](../../../../../assets/screenshots/components/dark/zoomed-checkbox.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Atom |
+| Kind | Single part |
+| Swift type | `ZoomedCheckboxStyle` |
+| Code | [`screen-control-styles.swift`](screen-control-styles.swift) |
+| Follows | Own design |
+
+## When to use it
+
+### Use it for
+
+- A check box in a dialog, a settings row or a picker.
+
+### Use something else
+
+- An on and off setting: [Switch](switch.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Box | A square at `cornerTiny`, scaled through `rem` | No |
+| Label | The toggle label beside the box | Yes, with `showsLabel` |
+
+- The check glyph uses the `line` weight.
+- The wash is darker while on because the ticked box is pale.
+- `ZoomedCheckboxStyle.Face` draws the box alone, for a card that shows a tick and takes no click.
+
+## States
+
+| State | What changes |
+|---|---|
+| On | `accent` fill, `accent` edge and `onAccent` check glyph |
+| Off | `backgroundBase` fill and a `borderStrong` hairline |
+| Hover | A `textPrimary` wash when off and a `shadow` wash when on |
+| Pressed | The wash deepens to `stateOverlayPressed` |
+| Focused | `transcriberFocusRing` draws around the box after keyboard navigation |
+| Disabled | The box and tick dim as one flattened picture to `disabledGraphic`, 0.45 |
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The box is a `Button`. Keyboard activation toggles it.
+
+### VoiceOver
+
+- The system toggle stands in for the box to VoiceOver through an accessibility representation with the system checkbox style.
+- The representation never re-enters this style.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `showsLabel` | `Bool` | `false` | Whether the toggle label stands beside the box and ticks on click. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `showsLabel` | `Bool` | `false` | Whether the toggle label stands beside the box and ticks on click. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots: the `box` and an optional `label`. The box is a 16 point square at `cornerTiny`. While on it fills `accent` with a check glyph in `onAccent` at a 12 point line weight. While off it fills `backgroundBase` with a `borderStrong` hairline. Hover and press lay their wash over the box, darker while on because the ticked box is pale. Keyboard focus draws the shared focus ring around the box.
-
-**Variants and sizes.** No variant axis. `showsLabel` draws the toggle's label beside the box, and a click on it ticks too. The `Face` part draws the box alone, also for a card that shows a tick and takes no click.
-
-**States.** On and off, hover, pressed, focused and disabled. A disabled box dims as one flattened picture to `disabledGraphic`, so the box and its tick stay apart.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 23 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
@@ -44,39 +94,32 @@ The square check box of the app, which follows the zoom. Tier 1, a single compon
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
 | `accentStateShade` | `#454647` | Hover and pressed shading over an accent fill. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The system toggle stands in for the box to VoiceOver, through an accessibility representation with the system checkbox style, so the representation never re-enters this style.
-
-**Usage.**
-
-- Use it for a check box in a dialog, a settings row or a picker.
-- Pass `showsLabel: true` where the label stands beside the box.
-- Use `TranscriberSwitchStyle` for an on and off setting.
-- Use `ZoomedCheckboxStyle.Face` where a card only shows a tick and takes no click.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/calendar-integration-views.swift`: Calendar integration views file, 1 mention.
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, 2 mentions.
-- `app/native/sources/native-app/dictionary-browser-views.swift`: Dictionary browser views file, 1 mention.
-- `app/native/sources/native-app/dictionary-review-view.swift`: Dictionary review screen, 1 mention.
-- `app/native/sources/native-app/list-components.swift`: List components file, 1 mention.
-- `app/native/sources/native-app/meeting-audio-cleanup-dialog.swift`: Meeting audio cleanup dialog file, 1 mention.
-- `app/native/sources/native-app/meeting-chat-scope-picker.swift`: Meeting chat scope picker file, 2 mentions.
-- `app/native/sources/native-app/meeting-screen-source-picker.swift`: Meeting screen source picker file, 1 mention.
-- `app/native/sources/native-app/notes-block-editor.swift`: Notes block editor file, 1 mention.
-- `app/native/sources/native-app/person-card-view.swift`: Person card screen, 1 mention.
-- `app/native/sources/native-app/recording-confirmation.swift`: Recording confirmation file, 1 mention.
+### Screens
+
+- Components screen: `design-system/components-screen.swift`
+- Dictionary review screen: `dictionary-review-view.swift`
+- Person card screen: `person-card-view.swift`
+
+### Other files
+
+- Calendar integration views file: `calendar-integration-views.swift`
+- Dictionary browser views file: `dictionary-browser-views.swift`
+- List components file: `list-components.swift`
+- Meeting audio cleanup dialog file: `meeting-audio-cleanup-dialog.swift`
+- Meeting chat scope picker file: `meeting-chat-scope-picker.swift`
+- Meeting screen source picker file: `meeting-screen-source-picker.swift`
+- Notes block editor file: `notes-block-editor.swift`
+- Recording confirmation file: `recording-confirmation.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Zoomed checkbox gallery](../../../../../assets/screenshots/components/dark/zoomed-checkbox.png)
-
-Swift: `ZoomedCheckboxStyle(showsLabel:)` and `ZoomedCheckboxStyle.Face(isOn:overlayOpacity:)` in `screen-control-styles.swift`.
-
-## Source
-
-- [`screen-control-styles.swift`](screen-control-styles.swift)
+- `ZoomedCheckboxStyle.Face(isOn:overlayOpacity:)` takes an `overlayOpacity` default of 0.
+- The box runs `compositingGroup` before the disabled opacity.

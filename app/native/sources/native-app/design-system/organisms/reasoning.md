@@ -1,23 +1,92 @@
 # Reasoning
 
-A disclosure that displays only provider-visible reasoning summaries supplied by the host. Tier 1, a single organism, because it embeds the Markdown response organism. It never synthesizes reasoning, requests hidden chain of thought or runs a timer.
+A disclosure that shows only the provider-visible reasoning summary the host supplies.
+
+![Reasoning gallery](../../../../../assets/screenshots/components/dark/reasoning.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Single part |
+| Swift type | `TranscriberReasoning` |
+| Code | [`reasoning.swift`](reasoning.swift) |
+| Follows | Own design |
+
+## When to use it
+
+### Use it for
+
+- A provider-visible reasoning summary in a chat answer.
+
+### Use something else
+
+- Nothing else: never synthesize a summary, request hidden chain of thought or start a timer of your own.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Trigger | A 16 point brain glyph, a state label and a monospaced duration | Duration yes |
+| Summary | The host's summary as Markdown in muted 12 point ink with links stripped, selectable and wrapping | No |
+
+- The trigger parts sit `spacing8` apart. The duration stands right aligned in a fixed 48 point column.
+- The brain glyph is hidden from VoiceOver.
+
+## Variants
+
+### State
+
+| Value | Label |
+|---|---|
+| `waiting` | Thinking… |
+| `streaming` | Thinking… |
+| `completed` | Reasoning |
+
+## States
+
+| State | What changes |
+|---|---|
+| Collapsed | The summary hides |
+| Expanded | The summary shows with 10 points above it |
+| Waiting or streaming | The label draws through `TranscriberShimmer` |
+| Completed | The label draws plain |
+
+- Manual expansion survives text and state updates with a stable view identity.
+
+## Behaviour
+
+### Duration
+
+- `elapsedSeconds` is optional and host-supplied.
+- It draws a duration such as 01:34, as `mm:ss` under an hour and `h:mm:ss` above it.
+- The value is capped at one year against erroneous values.
+
+### Rules
+
+- The part never synthesizes reasoning, requests hidden chain of thought or starts a timer.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The trigger opens and closes the summary.
+
+### VoiceOver
+
+- The trigger combines its label and duration into one element.
+- The duration announces "Elapsed 01:34".
+- The summary is selectable text, with its links stripped because reasoning is not a source of executable links.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `summary` | `String` | - | The summary the part draws. | init |
-| `state` | `TranscriberReasoningState` | - | The state the part draws. | init |
-| `elapsedSeconds` | `TimeInterval?` | `nil` | The elapsed seconds behind the reasoning time, when one stands. | init |
-| `initiallyExpanded` | `Bool` | `false` | Whether the part starts expanded. | init |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `summary` | `String` | - | The summary the part draws. |
+| `state` | `TranscriberReasoningState` | - | The state the part draws. |
+| `elapsedSeconds` | `TimeInterval?` | `nil` | The elapsed seconds behind the reasoning time, when one stands. |
+| `initiallyExpanded` | `Bool` | `false` | Whether the part starts expanded. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** A `trigger` slot with a 16 point brain glyph, a state label and an optional monospaced `duration`, and a `summary` slot that renders the host's summary as Markdown in muted 12 point ink with links stripped, selectable and wrapping.
-
-**Variants and sizes.** One axis, `state`, with three values: `waiting`, `streaming` and `completed`. The label reads Thinking… while waiting or streaming and Reasoning when completed. `elapsedSeconds` is optional and host-supplied, drawn as a duration such as 01:34, mm:ss under an hour and h:mm:ss above it, capped at one year against erroneous values.
-
-**States.** Collapsed and expanded across the three state values. Waiting and streaming draw the label through `TranscriberShimmer`, completed draws it plain, and manual expansion survives text and state updates with a stable view identity.
 
 ## Tokens
 
@@ -25,25 +94,16 @@ A disclosure that displays only provider-visible reasoning summaries supplied by
 No token roles were found in the component file.
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** The trigger combines its label and duration into one element, and the duration announces Elapsed 01:34. The summary is selectable text and its links are stripped, because reasoning is explanatory content and not a source of executable links.
-
-**Usage.**
-
-- Use `TranscriberReasoning` for a provider-visible reasoning summary in a chat answer.
-- Never synthesize a summary, request hidden chain of thought or start a timer of your own.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/meeting-chat-view.swift`: Meeting chat screen, 1 mention.
+### Screens
+
+- Meeting chat screen: `meeting-chat-view.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Reasoning gallery](../../../../../assets/screenshots/components/dark/reasoning.png)
-
-Swift: `TranscriberReasoning(summary:state:elapsedSeconds:initiallyExpanded:)` in `design-system/organisms/reasoning.swift`.
-
-## Source
-
-- [`reasoning.swift`](reasoning.swift)
+- `TranscriberReasoningState` carries `waiting`, `streaming` and `completed`.
+- `TranscriberMarkdownResponse` draws the summary with inline content only.
+- `TranscriberDisclosureStyle` draws the trigger row.

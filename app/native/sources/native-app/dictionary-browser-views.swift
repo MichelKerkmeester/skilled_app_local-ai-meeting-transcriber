@@ -26,8 +26,8 @@ enum DictionaryPageView: CaseIterable, Hashable {
 
     var title: String {
         switch self {
-        case .words: return "All words"
-        case .review: return "To review"
+        case .words: return DictionaryPageCopy.List.allWords
+        case .review: return DictionaryPageCopy.Browser.toReview
         }
     }
 }
@@ -108,11 +108,12 @@ extension DictionaryBrowser {
         let search = query.search.trimmingCharacters(in: .whitespacesAndNewlines)
         if !search.isEmpty {
             let filter = DictionaryListLogic.hasFilters(query)
-                ? " and filter \(DictionaryListLogic.scopeLabel(query, tagCounts: tagCounts))" : ""
-            return .hidden("Saved “\(word.word)”, hidden by the active search “\(search)”\(filter). Clear filters to see it.")
+                ? DictionaryPageCopy.Browser.searchFilterSuffix(DictionaryListLogic.scopeLabel(query, tagCounts: tagCounts))
+                : ""
+            return .hidden(DictionaryPageCopy.Browser.hiddenBySearch(word: word.word, search: search, filter: filter))
         }
         let filter = DictionaryListLogic.scopeLabel(query, tagCounts: tagCounts)
-        return .hidden("Saved “\(word.word)”, hidden by the active filter: \(filter). Clear filters to see it.")
+        return .hidden(DictionaryPageCopy.Browser.hiddenByFilter(word: word.word, filter: filter))
     }
 }
 
@@ -130,7 +131,7 @@ struct DictionarySelectionToggle: View {
             .contentShape(Rectangle())
             .help(label)
             .accessibilityLabel(label)
-            .accessibilityValue(isOn ? "Selected" : "Not selected")
+            .accessibilityValue(isOn ? DictionaryPageCopy.Browser.selected : DictionaryPageCopy.Browser.notSelected)
     }
 }
 
@@ -173,8 +174,8 @@ struct DictionaryTagEditor: View {
                                     .foregroundStyle(TranscriberTheme.textTertiary)
                             }
                             .buttonStyle(.plain)
-                            .help("Remove tag \(tag)")
-                            .accessibilityLabel("Remove tag \(tag)")
+                            .help(DictionaryPageCopy.Browser.removeTag(tag))
+                            .accessibilityLabel(DictionaryPageCopy.Browser.removeTag(tag))
                         }
                         .padding(.horizontal, TranscriberTheme.spacing8)
                         .padding(.vertical, TranscriberTheme.spacing4)
@@ -186,11 +187,11 @@ struct DictionaryTagEditor: View {
             TextField("", text: $draft)
                 .textFieldStyle(.plain)
                 .focused($draftFocused)
-                .transcriberField("New tag", value: draft, isFocused: draftFocused, chrome: .bare)
+                .transcriberField(DictionaryPageCopy.Browser.newTag, value: draft, isFocused: draftFocused, chrome: .bare)
                 .dictionaryFieldWell()
                 .onSubmit(submitDraft)
             if !unusedTags.isEmpty {
-                Text("Existing tags")
+                Text(DictionaryPageCopy.Browser.existingTags)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                 ScrollView {
@@ -208,7 +209,7 @@ struct DictionaryTagEditor: View {
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Add tag \(tag)")
+                            .accessibilityLabel(DictionaryPageCopy.Browser.addTag(tag))
                         }
                     }
                 }
@@ -275,23 +276,23 @@ struct DictionaryTagPickerPanel: View {
             TextField("", text: $query)
                 .textFieldStyle(.plain)
                 .focused($fieldFocused)
-                .transcriberField("Search or create a tag", value: query, isFocused: fieldFocused,
-                             font: TranscriberTheme.callout(), accessibilityLabel: "Tag", chrome: .bare)
+                .transcriberField(DictionaryPageCopy.Browser.searchOrCreateTag, value: query, isFocused: fieldFocused,
+                             font: TranscriberTheme.callout(), accessibilityLabel: DictionaryPageCopy.Browser.tagLabel, chrome: .bare)
                 .padding(.horizontal, DictionaryBrowserViewsMetrics.pickerFieldInset)
                 .frame(height: rem(TranscriberListMetrics.actionPanelSearchHeight))
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if !currentTags.isEmpty {
-                        TranscriberActionSectionHeader(title: "On this word")
+                        TranscriberActionSectionHeader(title: DictionaryPageCopy.Browser.onThisWord)
                         ForEach(currentTags, id: \.self) { tag in
                             TranscriberActionRow(action: TranscriberAction(id: "tag-on-\(tag)", title: tag, symbol: "tag",
-                                                                 mark: .on, valueText: "Remove") { remove(tag) },
+                                                                 mark: .on, valueText: DictionaryPageCopy.Browser.remove) { remove(tag) },
                                             isSelected: false, showsMarkColumn: true) {}
                         }
                     }
                     if !unusedTags.isEmpty {
-                        TranscriberActionSectionHeader(title: "Existing tags")
+                        TranscriberActionSectionHeader(title: DictionaryPageCopy.Browser.existingTags)
                         ForEach(unusedTags, id: \.self) { tag in
                             TranscriberActionRow(action: TranscriberAction(id: "tag-add-\(tag)", title: tag, symbol: "tag",
                                                                  mark: .off) { add(tag) },
@@ -299,7 +300,7 @@ struct DictionaryTagPickerPanel: View {
                         }
                     }
                     if canCreate {
-                        TranscriberActionRow(action: TranscriberAction(id: "tag-create", title: "Create tag “\(trimmed)”",
+                        TranscriberActionRow(action: TranscriberAction(id: "tag-create", title: DictionaryPageCopy.Browser.createTag(trimmed),
                                                              symbol: "plus") { add(trimmed) },
                                         isSelected: false, showsMarkColumn: false) {}
                     }

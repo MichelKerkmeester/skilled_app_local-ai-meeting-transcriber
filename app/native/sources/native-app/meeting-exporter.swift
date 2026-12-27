@@ -342,13 +342,13 @@ struct MeetingExporter {
     // MARK: - 4. MARKDOWN → NSAttributedString (NO WebKit)
 
     // token-exempt(fontCall): the printed page keeps the system face at paper sizes
-    private static let bodyFont = NSFont.systemFont(ofSize: 13)
+    private static let bodyFont = NSFont.systemFont(ofSize: ExportPageMetrics.bodySize)
     // token-exempt(fontCall): the printed page keeps the system face at paper sizes
-    private static let h1Font = NSFont.systemFont(ofSize: 22, weight: .bold)
+    private static let h1Font = NSFont.systemFont(ofSize: ExportPageMetrics.heading1Size, weight: .bold)
     // token-exempt(fontCall): the printed page keeps the system face at paper sizes
-    private static let h2Font = NSFont.systemFont(ofSize: 17, weight: .bold)
+    private static let h2Font = NSFont.systemFont(ofSize: ExportPageMetrics.heading2Size, weight: .bold)
     // token-exempt(fontCall): the printed page keeps the system face at paper sizes
-    private static let h3Font = NSFont.systemFont(ofSize: 14, weight: .semibold)
+    private static let h3Font = NSFont.systemFont(ofSize: ExportPageMetrics.heading3Size, weight: .semibold)
     private static let textColor = TranscriberTheme.appKitBlack
 
     static func buildAttributedString(from markdown: String) -> NSAttributedString {

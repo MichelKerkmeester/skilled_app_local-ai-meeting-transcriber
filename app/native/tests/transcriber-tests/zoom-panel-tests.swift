@@ -148,7 +148,7 @@ extension TranscriberZoomGlobalTests {
             let probe = RenderedViewProbe(NewMeetingContactView(onCreated: { _ in }),
                                           width: rem(430), height: rem(276))
             await probe.settle()
-            sizes.append(frame(of: try #require(probe.node(label: NewMeetingContactCopy.cancel))).size)
+            sizes.append(frame(of: try #require(probe.node(label: MeetingPeopleCopy.NewMeetingContactCopy.cancel))).size)
             probe.close()
         }
         expectHalfAsLargeAgain(sizes[1].height, sizes[0].height)

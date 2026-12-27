@@ -17,24 +17,24 @@ struct StatsHeaderView: View {
                 icon: "flame.fill",
                 iconColor: TranscriberTheme.textSecondary,
                 value: "\(dictationStats.currentStreakDays)",
-                label: "day streak",
-                accessibilityHint: "Open streak insights",
+                label: SettingsCopy.StatsHeader.dayStreak,
+                accessibilityHint: SettingsCopy.StatsHeader.openStreakHint,
                 action: { onSelect(.streak) }
             )
             StatCard(
                 icon: "character.cursor.ibeam",
                 iconColor: TranscriberTheme.textSecondary,
                 value: formatWordCount(dictationStats.totalWords),
-                label: "words dictated",
-                accessibilityHint: "Open word activity insights",
+                label: SettingsCopy.StatsHeader.wordsDictated,
+                accessibilityHint: SettingsCopy.StatsHeader.openWordsHint,
                 action: { onSelect(.words) }
             )
             StatCard(
                 icon: "gauge.with.dots.needle.33percent",
                 iconColor: TranscriberTheme.textSecondary,
                 value: String(format: "%.0f", dictationStats.averageWPM),
-                label: "avg WPM",
-                accessibilityHint: "Open speaking pace insights",
+                label: SettingsCopy.StatsHeader.avgWPM,
+                accessibilityHint: SettingsCopy.StatsHeader.openPaceHint,
                 action: { onSelect(.pace) }
             )
             if showsMeetingStat {
@@ -42,8 +42,8 @@ struct StatsHeaderView: View {
                     icon: "person.2.fill",
                     iconColor: TranscriberTheme.textSecondary,
                     value: "\(meetingStats.totalMeetings)",
-                    label: "meetings",
-                    accessibilityHint: "Open meeting insights",
+                    label: SettingsCopy.StatsHeader.meetings,
+                    accessibilityHint: SettingsCopy.StatsHeader.openMeetingsHint,
                     action: { onSelect(.meetings) }
                 )
             }

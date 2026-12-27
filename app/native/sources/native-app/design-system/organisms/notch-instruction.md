@@ -1,34 +1,123 @@
 # Notch instruction
 
-The live instruction panel under the notch for working and review states. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Alerts and React Aria's Dialog.
+The live instruction panel under the notch for working and review states.
+
+![Notch instruction gallery](../../../../../assets/screenshots/components/dark/notch-instruction.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Behaviour model with slots |
+| Swift type | `NotchLiveInstructionView` |
+| Code | [`notch-instruction.swift`](notch-instruction.swift) |
+| Follows | Untitled UI Alerts and React Aria Dialog |
+
+## When to use it
+
+### Use it for
+
+- The live instruction panel and the review handoff under the notch.
+
+### Use something else
+
+- An in-window notice: [Notice](../molecules/notice.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Header | The app glyph, app name and collapse chevron | No |
+| App glyph | The app icon or a fallback glyph | No |
+| App name | The app name in `caption` | No |
+| Collapse control | A compact quiet chevron with a 22 point target | No |
+| Request | The instruction words in 13 point medium | No |
+| Divider | A surface divider | No |
+| Working row | A `textSecondary` spinner, status and pinned Cancel action | Yes |
+| Tool results | Up to three finished tool result rows, two lines each | Yes |
+| Outcome row | The outcome glyph, status and Dismiss | Yes |
+| Review block | The amber warning icon, Review needed lead line, reason, Dismiss and Review in app | Yes |
+
+### Layout
+
+- The panel fits its text in every state, with no cut line or empty band.
+- A request scrolls beyond 64 points and its last line fades.
+- A reason keeps two lines and its full text in its help.
+- Review in app is the sole primary action with its arrow, grouped with Dismiss on one baseline.
+- Cancel is a compact secondary button. Dismiss is a compact quiet button.
+
+### Surface
+
+- The panel is hardware black like the camera housing, with an accent edge on the sides and bottom only.
+- It takes the same edge every panel under the camera takes from `notchPanel(radius:accent:)`. The bar above drops its round corners while it is open.
+- It stays at actual size when the windows zoom.
+
+### Working state
+
+- It reuses the header and request, with the working row in place of the review block.
+
+## States
+
+| State | What shows |
+|---|---|
+| Working | The working row and its tool result rows |
+| Finished without review | The outcome row alone, with no working row, Cancel or Review in app |
+| Review | The review block with its lead line, reason and actions |
+
+- The `textSecondary` spinner stays legible on black.
+- The review state leads with `warningText` and never claims the edit was applied.
+- The reason stays out when it repeats the lead line or the request.
+- The working row reads Working while finished operations are listed, so no operation shows twice.
+- Collapsing keeps the instruction.
+
+## Behaviour
+
+### Space guard
+
+- A guard stops a Space press held where Cancel stood from dismissing the result.
+- Dismiss stays disabled until the key is released.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The live panel never takes the keyboard from the app in front.
+- Inside a preview with the keyboard, buttons show the shared focus ring after keyboard navigation.
+- Working starts on Cancel.
+- A finished outcome without review starts on Dismiss.
+- The review handoff moves focus to Review in app.
+
+### VoiceOver
+
+- VoiceOver reads the header, request, review lead line, reason and actions in that order.
+- Every glyph that carries meaning has a text label beside it.
+- The collapse control reads `Collapse instruction`.
+- The working spinner reads `Processing`.
+- A tool result glyph reads `Tool response` or `Tool did not complete`.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `instruction` | `String` | - | The instruction words the part shows. | init |
-| `status` | `String` | - | The status words the part shows. | init |
-| `appName` | `String` | - | The name of the app the part names. | init |
-| `appIcon` | `NSImage?` | - | The icon of the app the part names. | init |
-| `accent` | `Color` | - | The accent colour the part draws with. | init |
-| `requiresReview` | `Bool` | `false` | Whether the instruction needs a review. | init |
-| `outcome` | `NotchOutcome?` | `nil` | The finished outcome behind the instruction, when one stands. | init |
-| `toolResults` | `[NotchToolResult]` | `[]` | The tool results the instruction lists. | init |
-| `onReview` | `() -> Void` | `{}` | Called when the reader reviews the request. | init |
-| `onCollapse` | `() -> Void` | - | Called when the part collapses. | init |
-| `onCancel` | `() -> Void` | - | Called when the reader cancels. | init |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `instruction` | `String` | - | The instruction words the part shows. |
+| `status` | `String` | - | The status words the part shows. |
+| `appName` | `String` | - | The name of the app the part names. |
+| `appIcon` | `NSImage?` | - | The icon of the app the part names. |
+| `accent` | `Color` | - | The accent colour the part draws with. |
+| `requiresReview` | `Bool` | `false` | Whether the instruction needs a review. |
+| `outcome` | `NotchOutcome?` | `nil` | The finished outcome behind the instruction, when one stands. |
+| `toolResults` | `[NotchToolResult]` | `[]` | The tool results the instruction lists. |
+| `onReview` | `() -> Void` | `{}` | Called when the reader reviews the request. |
+| `onCollapse` | `() -> Void` | - | Called when the part collapses. |
+| `onCancel` | `() -> Void` | - | Called when the reader cancels. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** A header with the app glyph, the app name and the quiet collapse chevron, the request in 13 point medium, a divider, then the working row, the finished outcome row or the review block. The working row holds the textSecondary spinner, the status and the pinned Cancel action, with up to three tool result rows below. The review block holds the amber warning icon and the Review needed lead line, the reason in `caption` `textSecondary` below it, then Dismiss and Review in app grouped on one baseline with Review in app as the sole primary action and its arrow glyph.
-
-**Variants and sizes.** The panel is as high as its text in every state, so no line is cut and no empty band is left. A request scrolls beyond 64 points and its last line fades. A reason keeps two lines and carries its full text in its help. The working state uses the same header and request with the working row in place of the review block. Tool result rows keep a two-line cap. Cancel is a compact secondary button, Dismiss and the collapse chevron are compact quiet ones and the chevron has a 22 point target. The panel is hardware black like the camera housing, with its accent edge on the sides and the bottom only, the same edge every panel under the camera takes from `notchPanel(radius:accent:)`, and the bar above it drops its round corners while the panel is open. It stays at actual size when the main window zooms. Tool results are set in 12 points.
-
-**States.** A finished outcome without review draws the outcome glyph, status and Dismiss, with no working spinner, Cancel or Review in app action. The review state shows the amber warning role on the lead line and never claims the edit was applied. The reason stays out when it repeats the lead line or the request. The working row reads Working while finished operations are listed, so no operation shows twice. The textSecondary spinner stays legible on black. Collapsing keeps the instruction. A guard on the Dismiss action stops a Space press held from the former Cancel position from dismissing the result.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 22 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `NotchInstructionMetrics.horizontalPadding` | `18` | The horizontal padding inside the notch instruction panel. |
@@ -48,35 +137,26 @@ The live instruction panel under the notch for working and review states. Tier 2
 | `NotchInstructionMetrics.toolResultSize` | `TranscriberStep.text12` | The font size of tool result text on the notch instruction panel. |
 | `NotchInstructionMetrics.toolResultMinHeight` | `28` | The least height of a tool result row on the notch instruction panel. |
 | `NotchInstructionMetrics.accentBorderWidth` | `0.75` | The width of the accent border on the notch instruction panel. |
-| `NotchInstructionMetrics.accentBorderOpacity` | `0.5` | The opacity of the accent border on the notch instruction panel. |
+| `notchEdgeAlpha` | `0.5` | The accent edge of the notch instruction panel under the camera. |
 | `NotchInstructionMetrics.reviewReasonLines` | `2` | How many lines the review reason may take on the notch instruction panel. |
 | `NotchInstructionMetrics.reviewLeadHeight` | `16` | The line of the lead: its 14 point glyph and 13 point words share 16 points. |
 | `NotchInstructionMetrics.outcomeTrailingWidth` | `100` | What the outcome glyph, Dismiss and their gaps take beside the status. |
 | `NotchInstructionMetrics.instructionMaxHeight` | `64` | Four lines of the request. A longer one scrolls. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The live panel never takes the keyboard from the app in front, so no key press reaches it there. Inside a window that has the keyboard, such as the preview, the buttons show the shared focus ring after keyboard navigation. Working starts on Cancel. A finished outcome without review starts on Dismiss. The review handoff moves to Review in app. VoiceOver reads the header first, then the request, the review lead line, the reason and the actions. Every glyph that carries meaning has a text label beside it.
-
-**Usage.**
-
-- Use `NotchLiveInstructionView` for the live instruction panel and the review handoff under the notch.
-- Use `TranscriberNotice` for in-window notices.
-- Hand the outcome's own message to `status`, so the person reads why a review is needed.
-- Do not lead a pending review with Done or a small attention line under the first row.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/notch-indicator-controller.swift`: Notch indicator controller file, 2 mentions.
-- `app/native/sources/native-app/notch-instruction-preview.swift`: Notch instruction preview file, 1 mention.
+### Other files
+
+- Notch indicator controller file: `notch-indicator-controller.swift`
+- Notch instruction preview file: `notch-instruction-preview.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Notch instruction gallery](../../../../../assets/screenshots/components/dark/notch-instruction.png)
-
-Swift: `NotchLiveInstructionView(instruction:status:appName:appIcon:accent:requiresReview:outcome:toolResults:onReview:onCollapse:onCancel:)` in `design-system/organisms/notch-instruction.swift`. Model: `NotchInstructionLogic` in `design-system/organisms/notch-instruction.swift`.
-
-## Source
-
-- [`notch-instruction.swift`](notch-instruction.swift)
+- Hand the outcome message to `status`, so the person reads why review is needed.
+- Do not lead a pending review with Done or a small attention line.
+- The model is `NotchInstructionLogic` in `notch-instruction.swift`.

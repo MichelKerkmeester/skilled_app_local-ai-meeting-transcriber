@@ -37,15 +37,19 @@ struct TranscriptSpeakerPick: Equatable, Sendable {
     let target: Target
 
     /// What the pick names, in the words the page uses.
-    var subject: String { scope == .line ? "This line" : TranscriptSpeakerPicker.everyLine(of: shownName) }
+    var subject: String {
+        scope == .line ? MeetingPeopleCopy.SpeakerPicker.thisLine : TranscriptSpeakerPicker.everyLine(of: shownName)
+    }
 
     /// The message of the New person alert.
     var newPersonMessage: String {
-        "Add a person to People and name \(scope == .line ? "this line" : "every line of \(shownName)") after them."
+        MeetingPeopleCopy.SpeakerPicker.newPersonMessage(isLine: scope == .line, shownName: shownName)
     }
 
     /// The toast once the pick is saved.
-    func savedMessage(name: String) -> String { "\(subject) is now \(name)" }
+    func savedMessage(name: String) -> String {
+        MeetingPeopleCopy.SpeakerPicker.savedMessage(subject: subject, name: name)
+    }
 }
 
 /// A person the picker lists, read once with the meeting's speaker names.
@@ -57,12 +61,7 @@ struct TranscriptSpeakerPerson: Equatable, Sendable {
 // MARK: - 2. PICKER LOGIC
 
 enum TranscriptSpeakerPicker {
-    static let newPersonTitle = "New person…"
-    static let lineTitle = "Just this line"
-    static let clearTitle = "Clear name"
-    static let clearedMessage = "Cleared name"
-
-    static func everyLine(of name: String) -> String { "Every line of \(name)" }
+    static func everyLine(of name: String) -> String { MeetingPeopleCopy.SpeakerPicker.everyLine(of: name) }
 
     /// The trigger a transcript turn wraps its avatar and name in, or nil when the row offers no
     /// picker, so the name stays plain text.
@@ -72,13 +71,13 @@ enum TranscriptSpeakerPicker {
         return { identity in
             AnyView(TranscriberMenuTrigger(
                 itemID: itemID,
-                title: "Who is \(speaker)?",
+                title: MeetingPeopleCopy.SpeakerPicker.whoIs(speaker),
                 sections: sections,
                 keepsSectionTitles: true,
-                placeholder: "Search people…",
-                queryLabel: "Search people",
-                emptyMessage: "No matching people",
-                help: "Choose who \(speaker) is"
+                placeholder: MeetingPeopleCopy.SpeakerPicker.searchPeoplePlaceholder,
+                queryLabel: MeetingPeopleCopy.SpeakerPicker.searchPeople,
+                emptyMessage: MeetingPeopleCopy.SpeakerPicker.noMatchingPeople,
+                help: MeetingPeopleCopy.SpeakerPicker.chooseWho(speaker)
             ) { identity })
         }
     }
@@ -93,8 +92,8 @@ enum TranscriptSpeakerPicker {
     /// the transcript. The panel shows one line of about 36 characters and cuts off the rest.
     static func perLineReason(label: String) -> String {
         SpeakerVoiceprintMatcher.reservedLabels.contains(label)
-            ? "Several voices, so this line only"
-            : "Already named, so this line only"
+            ? MeetingPeopleCopy.SpeakerPicker.severalVoicesOnlyThisLine
+            : MeetingPeopleCopy.SpeakerPicker.alreadyNamedOnlyThisLine
     }
 
     /// The picker's sections: people that name the whole speaker, a New person row, and a
@@ -124,18 +123,19 @@ enum TranscriptSpeakerPicker {
         if canSplit {
             actions.append(TranscriberAction(
                 id: "speaker-line-page",
-                title: lineTitle,
+                title: MeetingPeopleCopy.SpeakerPicker.lineTitle,
                 symbol: "text.line.first.and.arrowtriangle.forward",
                 children: [TranscriberActionSection(
                     id: "speaker-line",
-                    title: lineTitle,
+                    title: MeetingPeopleCopy.SpeakerPicker.lineTitle,
                     actions: rows(label: label, shownName: shownName, sourceLine: sourceLine, scope: .line, people: people,
                                   currentPersonID: nil, perform: perform)
                 )]
             ))
         }
         if currentPersonID != nil {
-            actions.append(TranscriberAction(id: "speaker-clear", title: clearTitle, symbol: "xmark",
+            actions.append(TranscriberAction(id: "speaker-clear", title: MeetingPeopleCopy.SpeakerPicker.clearTitle,
+                                             symbol: "xmark",
                                              searchTerms: "remove unassign") {
                 perform(TranscriptSpeakerPick(label: label, shownName: shownName, sourceLine: sourceLine,
                                               scope: .speaker, target: .clear))
@@ -170,7 +170,7 @@ enum TranscriptSpeakerPicker {
         }
         actions.append(TranscriberAction(
             id: scope == .speaker ? "speaker-new-person" : "line-new-person",
-            title: newPersonTitle,
+            title: MeetingPeopleCopy.SpeakerPicker.newPersonTitle,
             symbol: "person.crop.circle.badge.plus",
             searchTerms: "new person add"
         ) {
@@ -256,7 +256,7 @@ struct TranscriptSpeakerPickWriter {
         let previousPersonID: String?
 
         var message: String {
-            pick.target == .clear ? TranscriptSpeakerPicker.clearedMessage : pick.savedMessage(name: name)
+            pick.target == .clear ? MeetingPeopleCopy.SpeakerPicker.clearedMessage : pick.savedMessage(name: name)
         }
     }
 
@@ -266,19 +266,18 @@ struct TranscriptSpeakerPickWriter {
 
         var message: String {
             switch self {
-            case .lineNotFound: return "This line could not be split from its speaker"
-            case .notSaved: return "The name could not be saved"
-            case .nameRefused: return "That name could not be added"
-            case .severalNamesakes: return "Several people have that name, so choose one in the list"
+            case .lineNotFound: return MeetingPeopleCopy.SpeakerPicker.splitFailed
+            case .notSaved: return MeetingPeopleCopy.SpeakerPicker.nameNotSaved
+            case .nameRefused: return MeetingPeopleCopy.SpeakerPicker.nameNotAdded
+            case .severalNamesakes: return MeetingPeopleCopy.SpeakerPicker.severalNamesakes
             }
         }
     }
 
-    static let undoFailedMessage = "The name could not be taken back"
-    static let undoWhileRecordingMessage = "The name stays. Stop the recording before you take it back."
-
     static func undoFailure(status: MeetingStatus?) -> String {
-        status == .recording || status == .processing ? undoWhileRecordingMessage : undoFailedMessage
+        status == .recording || status == .processing
+            ? MeetingPeopleCopy.SpeakerPicker.undoWhileRecording
+            : MeetingPeopleCopy.SpeakerPicker.undoFailed
     }
 
     let model: MeetingSpeakerNamesModel

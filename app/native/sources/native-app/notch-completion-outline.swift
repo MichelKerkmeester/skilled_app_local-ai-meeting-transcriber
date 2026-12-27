@@ -38,7 +38,7 @@ enum NotchCompletionTiming {
             animation.values = [0, 1, 1]
             animation.keyTimes = [0, NSNumber(value: 1 / 1.35), 1]
         }
-        animation.duration = 0.65
+        animation.duration = TranscriberMotion.completionSweepDuration
         animation.calculationMode = .linear
         animation.fillMode = .forwards
         return animation

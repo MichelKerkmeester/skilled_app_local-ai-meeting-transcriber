@@ -228,9 +228,9 @@ struct SettingsWindowRoutingTests {
     // Fails when a status line of the sync row is dropped or two of them run into one.
     @Test("The sync row says its status, its last sync and a missing device a line each")
     func syncRowDescription() {
-        #expect(ICloudSyncRowCopy.description(status: "Sync is off.", lastSynced: nil, unlinkedDevice: nil)
+        #expect(SettingsCopy.ICloudSyncRow.description(status: "Sync is off.", lastSynced: nil, unlinkedDevice: nil)
                 == "Sync is off.")
-        #expect(ICloudSyncRowCopy.description(status: "The last sync did not finish.", lastSynced: "Today",
+        #expect(SettingsCopy.ICloudSyncRow.description(status: "The last sync did not finish.", lastSynced: "Today",
                                               unlinkedDevice: "No linked device yet.")
                 == "The last sync did not finish.\nLast synced: Today\nNo linked device yet.")
     }
@@ -240,7 +240,10 @@ struct SettingsWindowRoutingTests {
     @Test("The sync row is the shared form row, so it stacks inside its card")
     func syncRowIsTheFormRow() throws {
         let view = try SettingsWindowTestSources.source("settings-view.swift")
-        #expect(view.contains("SettingsRow(label: \"Sync with iPhone or iPad\""))
+        let copy = try SettingsWindowTestSources.source("settings-copy.swift")
+        #expect(view.contains("SettingsRow(label: SettingsCopy.General.syncRowLabel"))
+        #expect(copy.contains("static let syncRowLabel = \"Sync with iPhone or iPad\""))
+        #expect(SettingsCopy.General.syncRowLabel == "Sync with iPhone or iPad")
         #expect(view.contains("controlWidth: stacksSettingsControls ? controlWidth : nil"))
     }
 
@@ -249,11 +252,14 @@ struct SettingsWindowRoutingTests {
     @Test("Microsoft Graph setup folds with the shared disclosure")
     func graphSetupUsesTheSharedDisclosure() throws {
         let calendar = try SettingsWindowTestSources.source("calendar-integration-views.swift")
+        let copy = try SettingsWindowTestSources.source("calendar-copy.swift")
         let row = try #require(calendar.components(separatedBy: "private var setupRow").last?
             .components(separatedBy: "private var clientID").first)
         #expect(row.contains("TranscriberDisclosureStyle("))
         #expect(!row.contains(".caretRight"))
-        #expect(row.contains("\"Configured\" : \"Not configured\""))
+        #expect(row.contains("microsoftConfigured ? CalendarCopy.Integration.configured : CalendarCopy.Integration.notConfigured"))
+        #expect(copy.contains("static let configured = \"Configured\""))
+        #expect(copy.contains("static let notConfigured = \"Not configured\""))
     }
 
     // Fails when the storage caret moves back into the middle of its row.
@@ -261,8 +267,9 @@ struct SettingsWindowRoutingTests {
     func storageCaretTrails() throws {
         let view = try SettingsWindowTestSources.source("local-storage-usage-view.swift")
         let total = try #require(view.range(of: "Text(totalText)"))
-        let refresh = try #require(view.range(of: ".help(\"Refresh storage usage\")"))
+        let refresh = try #require(view.range(of: ".help(SettingsCopy.LocalStorage.refreshUsage)"))
         let caret = try #require(view.range(of: "TranscriberIcon(showDetails ? .caretDown : .caretRight"))
+        #expect(SettingsCopy.LocalStorage.refreshUsage == "Refresh storage usage")
         #expect(total.lowerBound < refresh.lowerBound)
         #expect(refresh.lowerBound < caret.lowerBound)
     }

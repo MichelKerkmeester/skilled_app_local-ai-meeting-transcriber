@@ -39,7 +39,7 @@ struct ModelsCompareAlignment: Equatable {
         var words: [String] = []
         for run in runs {
             if run.isDiffering {
-                let note = run.isDictionaryName ? " differs, name from your dictionary" : " differs"
+                let note = run.isDictionaryName ? ModelsCopy.Compare.differsDictionaryNote : ModelsCopy.Compare.differsNote
                 words.append(run.text + note)
             } else {
                 words.append(run.text)

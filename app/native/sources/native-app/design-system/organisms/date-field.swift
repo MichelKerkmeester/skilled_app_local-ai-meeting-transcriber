@@ -456,6 +456,7 @@ struct TranscriberCalendarPanelView: View {
                         if cell.isSelected {
                             Circle().fill(TranscriberTheme.accent)
                         } else if cell.isToday {
+                            // token-exempt(focusRing): the today outline marks the current day and rings no focus
                             Circle().strokeBorder(TranscriberTheme.accentText, lineWidth: TranscriberTheme.hairline)
                         }
                     }

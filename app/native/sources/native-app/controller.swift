@@ -57,7 +57,7 @@ enum DictationBackendReadiness: Equatable {
     func blockingMessage(backendLabel: String) -> String? {
         switch self {
         case .preparing:
-            return "Warming up \(backendLabel)..."
+            return StatusCopy.Download.warmingUp(backendLabel)
         case .ready:
             return nil
         case .failed:
@@ -164,14 +164,6 @@ enum DictationStartAdmissionPolicy {
                 isMeetingAudioProcessing: isMeetingAudioProcessing
             )
     }
-}
-
-/// What the indicator answers when a dictation key has to wait for a meeting.
-enum DictationWaitCopy {
-    static let makingRoom = "Making room for dictation"
-    static let stopping = "Dictation waits for the recording"
-    static let transcript = "Dictation waits for the transcript"
-    static let ready = "Ready to record"
 }
 
 enum MeetingProcessingAdmissionPolicy {
@@ -1964,7 +1956,7 @@ public final class TranscriberController: NSObject {
     func truncate(_ text: String, limit: Int) -> String {
         let compact = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         guard compact.count > limit else { return compact }
-        return String(compact.prefix(limit - 3)).trimmingCharacters(in: .whitespacesAndNewlines) + "..."
+        return String(compact.prefix(limit - 1)).trimmingCharacters(in: .whitespacesAndNewlines) + "…"
     }
 
     func refreshIndicatorVisibility() {
@@ -2604,7 +2596,7 @@ public final class TranscriberController: NSObject {
                 hasCompanionDevice: appState.iCloudBridgeCompanionDeviceName != nil
             ) {
             case .waitForCompanion:
-                appState.iCloudSyncStatus = "Waiting for your iPhone or iPad..."
+                appState.iCloudSyncStatus = StatusCopy.Sync.waitingForIPhoneOrIPad
                 appState.iCloudBridgeState = .syncing
                 appState.iCloudBridgeMessage = nil
             case .startSync:
@@ -2828,7 +2820,7 @@ public final class TranscriberController: NSObject {
         }
 
         appState.isICloudBridgeActivationPending = true
-        appState.iCloudSyncStatus = "Checking iCloud..."
+        appState.iCloudSyncStatus = StatusCopy.Sync.checkingICloud
         appState.iCloudBridgeState = .checkingICloud
         appState.iCloudBridgeMessage = nil
         TranscriberTelemetry.signal("bridge_enable_started", parameters: ["platform": "macos"])
@@ -2848,7 +2840,7 @@ public final class TranscriberController: NSObject {
                           self.iCloudSubscriptionGeneration == subscriptionGeneration else { return }
                     self.iCloudSubscriptionTask = nil
                     self.hasEnsuredICloudSubscription = true
-                    self.appState.iCloudSyncStatus = "Setting up private iCloud sync..."
+                    self.appState.iCloudSyncStatus = StatusCopy.Sync.settingUpPrivateICloudSync
                     self.appState.iCloudBridgeState = .syncing
                     self.appState.iCloudBridgeMessage = nil
                     self.updateConfig { $0.iCloudSyncEnabled = true }
@@ -2892,7 +2884,7 @@ public final class TranscriberController: NSObject {
         }
 
         appState.isICloudBridgeActivationPending = true
-        appState.iCloudSyncStatus = "Reconnecting this Mac to iCloud..."
+        appState.iCloudSyncStatus = StatusCopy.Sync.reconnectingThisMacToICloud
         appState.iCloudBridgeState = .syncing
         appState.iCloudBridgeMessage = nil
         TranscriberTelemetry.signal("icloud_legacy_reconnect_started", parameters: ["platform": "macos"])
@@ -2911,7 +2903,7 @@ public final class TranscriberController: NSObject {
                           self.iCloudSubscriptionGeneration == subscriptionGeneration else { return }
                     self.iCloudSubscriptionTask = nil
                     self.hasEnsuredICloudSubscription = true
-                    self.appState.iCloudSyncStatus = "Reconnected. Syncing your text..."
+                    self.appState.iCloudSyncStatus = StatusCopy.Sync.reconnectedSyncingText
                     self.appState.iCloudBridgeState = .syncing
                     self.appState.iCloudBridgeMessage = nil
                     TranscriberTelemetry.signal(
@@ -2961,7 +2953,7 @@ public final class TranscriberController: NSObject {
         resetBridgeDiscoveryRuntimeState()
 
         appState.isICloudSyncInProgress = true
-        appState.iCloudSyncStatus = "Resetting iCloud sync..."
+        appState.iCloudSyncStatus = StatusCopy.Sync.resettingICloudSync
         appState.iCloudBridgeState = .syncing
         appState.iCloudBridgeMessage = nil
         TranscriberTelemetry.signal("icloud_sync_reset_started", parameters: ["platform": "macos"])
@@ -3198,7 +3190,7 @@ public final class TranscriberController: NSObject {
             iCloudSyncDebounceTask = nil
         }
         appState.isICloudSyncInProgress = true
-        appState.iCloudSyncStatus = "Syncing with private iCloud..."
+        appState.iCloudSyncStatus = StatusCopy.Sync.syncingWithPrivateICloud
         appState.iCloudBridgeState = .syncing
         appState.iCloudBridgeMessage = nil
         let store = dictationStore
@@ -3470,7 +3462,7 @@ public final class TranscriberController: NSObject {
         let cancellationTask = retireCKSyncEngine()
         resetICloudSubscriptionState()
         resetBridgeDiscoveryRuntimeState()
-        appState.iCloudSyncStatus = "Turning off iCloud sync..."
+        appState.iCloudSyncStatus = StatusCopy.Sync.turningOffICloudSync
         appState.iCloudBridgeState = .syncing
         appState.iCloudBridgeMessage = nil
         Task { [weak self] in
@@ -3493,7 +3485,7 @@ public final class TranscriberController: NSObject {
         let cancellationTask = retireCKSyncEngine()
         resetICloudSubscriptionState()
         resetBridgeDiscoveryRuntimeState()
-        appState.iCloudSyncStatus = "Stopping unavailable iCloud sync..."
+        appState.iCloudSyncStatus = StatusCopy.Sync.stoppingUnavailableICloudSync
         appState.iCloudBridgeState = .syncing
         appState.iCloudBridgeMessage = nil
         Task { [weak self] in
@@ -3531,7 +3523,7 @@ public final class TranscriberController: NSObject {
             isActivationPending: appState.isICloudBridgeActivationPending,
             isSyncEnabled: config.iCloudSyncEnabled
         ) {
-            appState.iCloudSyncStatus = "Device linked. Starting sync..."
+            appState.iCloudSyncStatus = StatusCopy.Sync.deviceLinkedStartingSync
             appState.iCloudBridgeState = .syncing
             appState.iCloudBridgeMessage = nil
             scheduleICloudSync(intent: .manual, delay: 0, userInitiated: true)
@@ -6658,7 +6650,7 @@ public final class TranscriberController: NSObject {
         onboardingModelPreparationTask?.cancel()
         updateModelPreparationStatus(
             title: "Preparing \(backend.label)",
-            detail: initialStatus ?? "Preparing \(backend.label)...",
+            detail: initialStatus ?? StatusCopy.Download.preparing(backend.label),
             progress: initialProgress,
             isPreparing: isPreparing,
             isComplete: false
@@ -6989,7 +6981,7 @@ public final class TranscriberController: NSObject {
         let wasDownloaded = backend.isDownloaded
         progress(
             wasDownloaded ? 0.75 : 0.0,
-            wasDownloaded ? "Warming up \(backend.label)..." : "Downloading \(backend.label)..."
+            wasDownloaded ? StatusCopy.Download.warmingUp(backend.label) : StatusCopy.Download.downloading(backend.label)
         )
         try await transcriptionCoordinator.preloadRequired(
             backend: backend,
@@ -7004,11 +6996,11 @@ public final class TranscriberController: NSObject {
                     return
                 }
                 if status?.localizedCaseInsensitiveContains("download") == true {
-                    progress(value, "\(status ?? "Downloading \(backend.label)...")")
+                    progress(value, "\(status ?? StatusCopy.Download.downloading(backend.label))")
                 } else if value >= 0.9 {
-                    progress(value, status ?? "Warming up \(backend.label)...")
+                    progress(value, status ?? StatusCopy.Download.warmingUp(backend.label))
                 } else {
-                    progress(value, status ?? "Preparing \(backend.label)...")
+                    progress(value, status ?? StatusCopy.Download.preparing(backend.label))
                 }
             },
             progressSnapshot: progressSnapshot
@@ -7024,7 +7016,7 @@ public final class TranscriberController: NSObject {
     }
 
     private func applyModelPreparationProgress(_ progress: Double, status: String?, backend: BackendOption) {
-        let detail = status ?? "Preparing \(backend.label)..."
+        let detail = status ?? StatusCopy.Download.preparing(backend.label)
         let lowercasedDetail = detail.lowercased()
         let isPreparing = lowercasedDetail.contains("compiling")
             || lowercasedDetail.contains("warming")
@@ -7033,7 +7025,7 @@ public final class TranscriberController: NSObject {
         if isPreparing {
             updateModelPreparationStatus(
                 title: "Preparing \(backend.label)",
-                detail: "Optimizing \(backend.label) for this Mac...",
+                detail: StatusCopy.Download.optimizingForThisMac(backend.label),
                 progress: nil,
                 isPreparing: true,
                 isComplete: false
@@ -9775,7 +9767,7 @@ public final class TranscriberController: NSObject {
                     self?.moveMeeting(id: id, toFolder: destination)
                 }
                 let request = TranscriberMenuPanelRequest(title: "Move to folder", sections: sections,
-                                                          variant: .listWithField, placeholder: "Search folders…",
+                                                          variant: .listWithField, placeholder: StatusCopy.folderSearchPlaceholder,
                                                           emptyMessage: "No matching folders")
                 TranscriberMenuPanelHost.shared.present(request, anchor: .pointer(NSEvent.mouseLocation))
                 return
@@ -10848,7 +10840,7 @@ public final class TranscriberController: NSObject {
         let filename = sourceURL.deletingPathExtension().lastPathComponent
         let title = filename.isEmpty ? "Imported Recording" : filename
 
-        self.updateImportProgressStatus("Importing audio file...", sessionID: sessionID)
+        self.updateImportProgressStatus(StatusCopy.Import.importingAudioFile, sessionID: sessionID)
         self.beginMeetingActivity(reason: "Importing audio file for transcription")
 
         do {
@@ -13850,8 +13842,8 @@ public final class TranscriberController: NSObject {
         guard isMeetingAudioProcessing, dictationState == .idle else { return false }
         let makesRoom = makeRoomForDictation()
         waitingDictationKey = makesRoom ? (held ? .held : .released) : nil
-        let message = makesRoom ? DictationWaitCopy.makingRoom
-            : isStoppingMeetingRecording ? DictationWaitCopy.stopping : DictationWaitCopy.transcript
+        let message = makesRoom ? StatusCopy.DictationWait.makingRoom
+            : isStoppingMeetingRecording ? StatusCopy.DictationWait.stopping : StatusCopy.DictationWait.transcript
         if indicator.isMeetingRecording {
             // The pill belongs to the running meeting and never shows the stage of an earlier one.
             // A notice on it does show, and takes itself away.
@@ -13888,7 +13880,7 @@ public final class TranscriberController: NSObject {
             case .released:
                 // The person needs a moment for the next press, so the pass may not take the models back.
                 self.meetingModels.waitingPassesRestUntil = Date().addingTimeInterval(20)
-                self.indicator.showSuccess(DictationWaitCopy.ready)
+                self.indicator.showSuccess(StatusCopy.DictationWait.ready)
             }
         }
     }
@@ -14084,7 +14076,7 @@ public final class TranscriberController: NSObject {
 
     private func blockDictationForMeetingActivityIfNeeded() -> Bool {
         guard isStartingMeetingRecording else { return false }
-        let status = meetingStartStatus ?? "Preparing meeting..."
+        let status = meetingStartStatus ?? StatusCopy.Recording.preparingMeeting
         indicator.showLoading(status)
         statusBarController?.setStatus(status)
         statusBarController?.refresh()

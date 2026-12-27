@@ -60,11 +60,11 @@ struct DictionaryWordDetailView: View {
 
     @ViewBuilder
     private var reading: some View {
-        TranscriberDetailSection(title: "Heard as") {
+        TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.heardAs) {
             TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing4) {
                 ForEach(group.heard) { entry in
                     TranscriberChoiceChip(title: entry.word, isChosen: shownForm == entry.id,
-                                          spokenTitle: "\(entry.word), \(Self.formFacts(entry))") {
+                                          spokenTitle: DictionaryPageCopy.WordDetail.spokenForm(entry.word, Self.formFacts(entry))) {
                         shownForm = shownForm == entry.id ? nil : entry.id
                     }
                 }
@@ -80,9 +80,9 @@ struct DictionaryWordDetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        TranscriberDetailSection(title: "In your meetings") {
+        TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.inYourMeetings) {
             if sentences.isEmpty {
-                Text("No sentences from meetings yet.")
+                Text(DictionaryPageCopy.WordDetail.noSentences)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -97,10 +97,14 @@ struct DictionaryWordDetailView: View {
     /// The strength, tags and date of one stored form, said here because the table lists words
     /// and not single forms.
     static func formFacts(_ entry: CustomWord) -> String {
-        var parts = ["\(DictionaryListLogic.matchTerm) \(DictionaryListLogic.percentLabel(entry.matchingThreshold)) "
-            + DictionaryListLogic.bandChip(for: entry.matchingThreshold)]
-        if !entry.tags.isEmpty { parts.append("Tags \(entry.tags.joined(separator: ", "))") }
-        if let added = entry.addedAt { parts.append("Added \(DictionaryPageCopy.day(added))") }
+        var parts = [DictionaryPageCopy.WordDetail.factsMatch(
+            DictionaryListLogic.matchTerm,
+            DictionaryListLogic.percentLabel(entry.matchingThreshold),
+            DictionaryListLogic.bandChip(for: entry.matchingThreshold))]
+        if !entry.tags.isEmpty {
+            parts.append(DictionaryPageCopy.WordDetail.tags(entry.tags.joined(separator: ", ")))
+        }
+        if let added = entry.addedAt { parts.append(DictionaryPageCopy.WordDetail.added(DictionaryPageCopy.day(added))) }
         return parts.joined(separator: " · ")
     }
 
@@ -116,7 +120,7 @@ struct DictionaryWordDetailView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.transcriber(.quiet))
-                .help("Open \(sentence.title)")
+                .help(DictionaryPageCopy.WordDetail.open(sentence.title))
                 .accessibilityAddTraits(.isLink)
                 Spacer(minLength: 0)
                 Text(Self.meetingDay(sentence.startTime))
@@ -134,7 +138,7 @@ struct DictionaryWordDetailView: View {
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel("Heard as: \(line.heardText)")
+                    .accessibilityLabel(DictionaryPageCopy.WordDetail.heardAsValue(line.heardText))
             }
         }
     }
@@ -168,13 +172,14 @@ struct DictionaryWordDetailView: View {
 
     @ViewBuilder
     private var editing: some View {
-        TranscriberDetailSection(title: "Word") {
-            TranscriberInlineTextCell(placeholder: "Word", text: written, focus: focus, focusValue: Self.writtenCell,
-                                      isRowHovered: true, accessibilityLabel: "Word", onSubmit: onSave)
+        TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.word) {
+            TranscriberInlineTextCell(placeholder: DictionaryPageCopy.WordDetail.word, text: written, focus: focus,
+                                      focusValue: Self.writtenCell, isRowHovered: true,
+                                      accessibilityLabel: DictionaryPageCopy.WordDetail.word, onSubmit: onSave)
         }
-        TranscriberDetailSection(title: "Category") {
+        TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.category) {
             TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing4) {
-                TranscriberChoiceChip(title: "None", isChosen: draft?.category == nil) { draft?.category = nil }
+                TranscriberChoiceChip(title: DictionaryPageCopy.WordDetail.none, isChosen: draft?.category == nil) { draft?.category = nil }
                 ForEach(CustomWordCategory.allCases) { category in
                     TranscriberChoiceChip(title: category.title, isChosen: draft?.category == category) {
                         draft?.category = category
@@ -182,7 +187,7 @@ struct DictionaryWordDetailView: View {
                 }
             }
         }
-        TranscriberDetailSection(title: "Heard as") {
+        TranscriberDetailSection(title: DictionaryPageCopy.WordDetail.heardAs) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                 ForEach(draft?.forms ?? []) { form in
                     DictionaryFormEditor(
@@ -227,14 +232,16 @@ private struct DictionaryFormEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             HStack(spacing: TranscriberTheme.spacing4) {
-                TranscriberInlineTextCell(placeholder: "Heard as", text: $form.spelling, focus: focus,
+                TranscriberInlineTextCell(placeholder: DictionaryPageCopy.WordDetail.heardAs, text: $form.spelling,
+                                          focus: focus,
                                           focusValue: DictionaryCell(row: form.id, column: .word),
-                                          isRowHovered: true, accessibilityLabel: "Heard as", onSubmit: onSubmit)
+                                          isRowHovered: true, accessibilityLabel: DictionaryPageCopy.WordDetail.heardAs,
+                                          onSubmit: onSubmit)
                 Button(action: onRemove) { TranscriberIcon(.x, size: TranscriberTheme.glyphSmall) }
                     .buttonStyle(.transcriberIcon(size: .compact))
                     .disabled(!canRemove)
-                    .help("Remove \(form.spelling)")
-                    .accessibilityLabel("Remove \(form.spelling)")
+                    .help(DictionaryPageCopy.WordDetail.remove(form.spelling))
+                    .accessibilityLabel(DictionaryPageCopy.WordDetail.remove(form.spelling))
             }
             DictionaryMatchCell(
                 showsMeter: true,
@@ -252,11 +259,11 @@ private struct DictionaryFormEditor: View {
                     // With no tag to stand beside, the add control carries the name of what it
                     // adds instead of standing alone as a bare plus.
                     Button(action: { isAddingTag = true }) {
-                        TranscriberButtonLabel("Add tag", leading: .plus)
+                        TranscriberButtonLabel(DictionaryPageCopy.List.addTagTitle, leading: .plus)
                     }
                     .buttonStyle(.transcriber(.quiet, size: .compact))
-                    .help("Add a tag")
-                    .accessibilityLabel("Add tag")
+                    .help(DictionaryPageCopy.WordDetail.addATag)
+                    .accessibilityLabel(DictionaryPageCopy.List.addTagTitle)
                 } else {
                     DictionaryTagsCell(tags: form.tags, showsAdd: true, onOpen: { isAddingTag = true },
                                        onRemove: { tag in form.tags.removeAll { $0 == tag } })

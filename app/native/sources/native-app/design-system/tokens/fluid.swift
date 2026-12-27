@@ -46,9 +46,6 @@ struct TranscriberFluidLength: Equatable {
     static let pageGutter = TranscriberFluidLength(minimum: 16, share: 0.04, maximum: 24)
     /// The gap between two cards: 12 up to a page of 444, 16 from 593.
     static let fluidCardGap = TranscriberFluidLength(minimum: 12, share: 0.027, maximum: 16)
-    /// The fluid gap between two cards, under its page grid name.
-    @available(*, deprecated, renamed: "fluidCardGap")
-    static let cardGap = fluidCardGap
     /// The gap between two columns of a page: 16 up to a page of 533, 24 from 800.
     static let columnGap = TranscriberFluidLength(minimum: 16, share: 0.03, maximum: 24)
     /// A side column of places or names beside the main list.

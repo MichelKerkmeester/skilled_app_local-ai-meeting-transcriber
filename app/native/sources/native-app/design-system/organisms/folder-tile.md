@@ -1,26 +1,97 @@
 # Folder tile
 
-The timeline tile of a folder, at three tiers with rest, hover, selected and empty states. Tier 1, a single component. Follows Finder icon view and Untitled UI's file tiles, with the timeline drawing the app's own round-four design.
+The timeline tile of a folder, at three tiers with rest, hover and selected states.
+
+![Folder tile gallery](../../../../../assets/screenshots/components/dark/folder-tile.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Single part |
+| Swift type | `FolderTile` |
+| Code | [`meetings-folder-browser.swift`](meetings-folder-browser.swift) |
+| Follows | Finder icon view and Untitled UI's file tiles |
+
+## When to use it
+
+### Use it for
+
+- Above the folder name in a folder summary.
+
+### Use something else
+
+- A content card: [Card](card.md).
+- The meeting rows inside a folder: [List row](../molecules/list-row.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Plate | The rounded plate at the tier's radius | No |
+| Timeline | The axis and one bar per meeting in the eight week window | Yes |
+| Date | The newest date at the top left | Yes |
+| Length | The newest length at the top right | Yes |
+| Month marks | Two month names under the axis | Yes |
+
+- The timeline canvas draws a white axis at `opacitySubtle` across the lower half.
+- One rounded bar per meeting sits at its date in the eight week window.
+- A bar's height is the meeting's length capped at one hour.
+- Bars draw in `textPrimary` at `opacityMedium`, with the newest bar in `accent`.
+- Each month mark is centred under the part of its month the window shows and held inside the padding.
+- The newest date prints from medium up, so its tint is never the only sign of meaning.
+
+## Variants
+
+### Tier
+
+| Value | Picked when | Drawn as |
+|---|---|---|
+| `small` | Unzoomed width under 64 points | 48 points wide with `cornerSmall`, 5 point padding, 1.2 point bars and no text |
+| `medium` | Unzoomed width 64 to 119 points | 96 points wide with `cornerMedium`, 9 point padding, 1.6 point bars and the newest date |
+| `large` | Unzoomed width 120 points and up | 144 points wide with `cornerLarge`, 12 point padding, 2 point bars, date, length and month marks |
+
+- The tile stands 0.78 as high as it is wide.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | `backgroundRaised` fill with a subtle white hairline |
+| Hover | `backgroundHover` fill with `surfaceBorder` |
+| Selected | `surfaceSelected` fill with the `borderStrong` edge |
+| Empty | An unfilled dashed plate with no text on the tile at any tier |
+| Unfiled | A filled plate with a dashed edge |
+
+- An empty tile keeps the dashed edge, `borderStrong` when selected.
+- The summary pane's subtitle says `Empty` for an empty folder.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- None. The tile takes no focus.
+
+### VoiceOver
+
+- The tile is hidden from VoiceOver.
+- The summary pane states the count and date from its own text.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `summary` | `FolderSummary` | - | The summary the part draws. | stored property |
-| `width` | `CGFloat` | - | The tile's width at 100 percent zoom: 48, 96 or 144. The tier is read from this. | stored property |
-| `state` | `TranscriberTileState` | `.rest` | The state the part draws. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `summary` | `FolderSummary` | - | The summary the part draws. |
+| `width` | `CGFloat` | - | The tile's width at 100 percent zoom: 48, 96 or 144. The tier is read from this. |
+| `state` | `TranscriberTileState` | `.rest` | The state the part draws. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots in drawing order: the plate at the tier's radius through `TranscriberTileState.plateFill` and `plateEdge`, the timeline canvas, the newest date at the top left, the newest length at the top right at the large tier, and two month marks under the axis at the large tier, each centred under the part of its month the window shows and held inside the padding. The plate draws `backgroundRaised` with a subtle white hairline. The canvas draws a white axis at `opacitySubtle` across the lower half and one rounded bar per meeting in the eight week window at its date, its height the meeting's length capped at one hour, in `textPrimary` at `opacityMedium` with the newest bar by date in the accent.
-
-**Variants and sizes.** Axes are `tier` (`small`, `medium`, `large`, chosen from the unzoomed width: under 64, 64 to 119, and 120 and up, drawn at 48, 96 and 144 points) and `state` (`rest`, `hover`, `selected`). The tile stands 0.78 as high as it is wide. The tier picks the radius (`cornerSmall`, `cornerMedium`, `cornerLarge`), the padding (5, 9 and 12 points) and the bar width (1.2, 1.6 and 2 points), and what text shows: none at small, the newest date at medium, and the date, length and month marks at large. Empty shows an unfilled dashed plate with no text on the tile at any tier, and the page's info line under the name reads `0 meetings` through `FolderBrowserLogic.tileInfoLabel(_:)`. Unfiled keeps the filled plate with a dashed edge.
-
-**States.** Rest, hover, selected and empty. Hover lifts the plate to `backgroundHover` with `surfaceBorder`. Selected moves to `surfaceSelected` and the `borderStrong` edge. An empty tile keeps the dashed edge, `borderStrong` when selected.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 51 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
@@ -74,27 +145,12 @@ The timeline tile of a folder, at three tiers with rest, hover, selected and emp
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
 | `spacing14` | `14 px` | A gap or inset of 14 points on the shared spacing scale. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The tile is the decorative media of its grid cell, which owns the hover, selection, keys, default action and the one spoken summary. What holds the tile owns the keyboard. The tile reads a spoken summary with the folder name, meeting count and latest meeting, and an empty folder reads "Empty folder" even though the tile has no visible label. The timeline is hidden from VoiceOver because the summary carries its facts. Meaning never rests on the newest bar's tint alone, because the newest date prints from medium up and the summary carries the count and date in words.
-
-**Usage.**
-
-- Use it above the folder name in a folder summary.
-- Use `TranscriberCard` for a content card and `TranscriberListRow` for the meeting rows inside a folder.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
 - No caller outside its own file.
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![Folder tile gallery](../../../../../assets/screenshots/components/dark/folder-tile.png)
-
-Swift: `FolderTile(summary:width:state:)` in `meetings-folder-browser.swift`, with `FolderBrowserLogic.tileInfoLabel(_:)` for the `0 meetings` info line.
-
-## Source
-
-- [`meetings-folder-browser.swift`](meetings-folder-browser.swift)

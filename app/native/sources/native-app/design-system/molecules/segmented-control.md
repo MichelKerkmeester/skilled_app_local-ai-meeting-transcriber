@@ -1,35 +1,141 @@
 # Segmented control
 
-A row of mutually exclusive choices, such as the folder browser's view modes, the Meetings and People switch or the onboarding meeting start sentence. Tier 1, a single configurable component with two styles. Follows Untitled UI's Button group for the track and segment anatomy, React Aria's ToggleButtonGroup for single selection, Ark UI's Segment Group for the radio group parts and Mantine's SegmentedControl for the sliding indicator.
+A row of mutually exclusive choices, such as view modes or a meeting start choice.
+
+![Segmented control gallery](../../../../../assets/screenshots/components/dark/segmented-switch.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberSegmentedControl` |
+| Code | [`segmented-control.swift`](segmented-control.swift) |
+| Follows | Untitled UI's Button group, React Aria's ToggleButtonGroup, Ark UI's Segment Group and Mantine's SegmentedControl |
+
+## When to use it
+
+### Use it for
+
+- Two or three views or modes that switch in place.
+- The onboarding Ask me and Manual start choice at `regular` size.
+- The Calendar page header Day, Week and Month choice (`style: .keyed`).
+- A page-header choice with a key cap per segment (`style: .keyed`).
+- A narrow panel that stacks switches: pass `fillsWidth: true`.
+
+### Use something else
+
+- Four or more choices: the Menu panel through `TranscriberMenuButton`.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Segments | The track and its row of segments | No |
+| Segment icon | A `glyphSmall` glyph before the label | Yes |
+| Segment label | `captionMedium` text, 12 points medium | No |
+| Key cap | A `TranscriberShortcutHint` in the keyed style | Yes |
+| Indicator | The chosen plate, and its outline where shown | Yes |
+| Unset state | A quieter secondary face and the value Default | Yes |
+
+- The switch track is `surfacePrimary`, a `surfaceBorder` hairline, a 2 point inset and an 8 point corner.
+- The keyed track is `backgroundRaised` at `cornerMedium`, 28 points high, with a `surfaceBorder` hairline.
+- A switch segment pads `spacing12` wide, or `spacing8` when compact.
+- A keyed segment pads `spacing10` wide and is 24 points high.
+- One label weight serves every state, so choosing never shifts width.
+- Switch-only: `symbol`, `size`, `fillsWidth`, `selectedKind` and `unset`. Keyed-only: `shortcut` and its key cap.
+
+## Variants
+
+### Style
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `switch` | Switch track with `selectedKind` on the chosen segment | Form and toolbar mode switches |
+| `keyed` | Keyed track with the same `tinted` plate and outline on the chosen segment | A page-header choice with key caps |
+
+### Size
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `regular` | A 26 point segment in a 30 point track | A control alone in its row |
+| `compact` | An 18 point segment in a 22 point track | A dense panel |
+| `control` | Track 22, 28 or 36 points high, segment 4 points shorter | A switch sharing a row with buttons and fields |
+
+### Selected kind
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `primary` | Primary button kind with `onAccent` ink | A switch that is the page's own choice |
+| `tinted` | `tinted` plate, `accentText` ink and selection outline | A filter below a page's primary action |
+| `recording`, `secondary`, `raised`, `destructive`, `destructiveTinted`, `quiet` | That button kind | Not set by current screens |
+
+### Fills width
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `false` | The track fits its segments | A control alone in its row |
+| `true` | Every segment takes an equal share of the column | A stack of switches that share one width in a narrow panel |
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The chosen segment takes its kind |
+| Hover | The shared button hover feedback shows on the pointer's segment |
+| Pressed | The shared button pressed feedback shows |
+| Focused | The shared focus ring shows only when keyboard navigation reaches a segment, never after a click |
+| Selected | Takes its kind. Adds the outline for `tinted`, an unset option or a disabled control |
+| Disabled | Text turns `textTertiary`. The chosen segment keeps its outline and draws no plate |
+
+- Choosing cross-fades the fills briefly. Reduce Motion applies the change at once.
+
+## Behaviour
+
+### Unset options
+
+- An option the caller marks `unset` takes a quieter secondary face with primary text and the selection outline.
+- In the chat inspector Provider default is unset and hides the creativity slider. Custom takes the regular chosen face and reveals the slider.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Maps to a WAI-ARIA radio group in single selection.
+- The arrows move to the adjacent segment, choose it and wrap at the ends. Home and End jump to the first and last.
+- Each segment is a Button. With Keyboard navigation on, Tab reaches it and Space or Return chooses it.
+- A click moves the keyboard only with Keyboard navigation on. Otherwise nothing moves.
+
+### VoiceOver
+
+- Reads the group label, then each segment name with the selected trait on the chosen one.
+- `accessibilityTitle` names a segment whose drawn title is empty, such as an icon-only switch.
+- A chosen unset segment reads Default as its value.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `options` | `[Option]` | - | The options to choose between. | init |
-| `selection` | `Binding<Option>` | - | The chosen value, held by the caller. | init |
-| `accessibilityLabel` | `String` | - | The spoken name for the part. | init |
-| `selectedKind` | `TranscriberButtonStyle.Kind` | `.primary` | `.primary` for a switch that is the page's own choice, and `.tinted` for a filter that sits below a page's primary action. The keyed style ignores it and always takes the tinted plate. | init |
-| `size` | `TranscriberSegmentedControl.Size` | `.regular` | The size step the part takes. | init |
-| `style` | `TranscriberSegmentedControl.Style` | `.switch` | The style step the part takes. | init |
-| `fillsWidth` | `Bool` | `false` | Stretches the switch track to its column and keeps the segments at the leading edge, for a stack of switches that share one width in a narrow panel. | init |
-| `title` | `(Option) -> String` | - | The title for a segment, by option. | init |
-| `symbol` | `(Option) -> String?` | `{ _ in nil }` | The glyph for a segment, by option. | init |
-| `shortcut` | `(Option) -> TranscriberShortcut?` | `{ _ in nil }` | The keyboard shortcut for the part. | init |
-| `accessibilityTitle` | `(Option) -> String?` | `{ _ in nil }` | The VoiceOver name of a segment whose visible title is empty, such as an icon-only view switch, so its name never comes from a glyph. | init |
-| `unset` | `(Option) -> Bool` | `{ _ in false }` | Options that represent an unset default rather than a chosen value, such as Provider default on the chat creativity control. The chosen unset segment keeps a quieter secondary face. | init |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `options` | `[Option]` | - | The options to choose between. |
+| `selection` | `Binding<Option>` | - | The chosen value, held by the caller. |
+| `accessibilityLabel` | `String` | - | The spoken name for the part. |
+| `selectedKind` | `TranscriberButtonStyle.Kind` | `.primary` | `.primary` for a switch that is the page's own choice, and `.tinted` for a filter that sits below a page's primary action. The keyed style ignores it and always takes the tinted plate. |
+| `size` | `TranscriberSegmentedControl.Size` | `.regular` | The size step the part takes. |
+| `style` | `TranscriberSegmentedControl.Style` | `.switch` | The style step the part takes. |
+| `fillsWidth` | `Bool` | `false` | Stretches the switch track to its column and keeps the segments at the leading edge, for a stack of switches that share one width in a narrow panel. |
+| `title` | `(Option) -> String` | - | The title for a segment, by option. |
+| `symbol` | `(Option) -> String?` | `{ _ in nil }` | The glyph for a segment, by option. |
+| `shortcut` | `(Option) -> TranscriberShortcut?` | `{ _ in nil }` | The keyboard shortcut for the part. |
+| `accessibilityTitle` | `(Option) -> String?` | `{ _ in nil }` | The VoiceOver name of a segment whose visible title is empty, such as an icon-only view switch, so its name never comes from a glyph. |
+| `unset` | `(Option) -> Bool` | `{ _ in false }` | Options that represent an unset default rather than a chosen value, such as Provider default on the chat creativity control. The chosen unset segment keeps a quieter secondary face. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Five slots: `segments` is the track, `segment icon` is an optional glyph, `segment label` is the 12 point label, `key cap` is the optional shortcut hint in the keyed style and `indicator` is the chosen plate. In the switch style the track is `surfacePrimary` at 8 points and the chosen segment draws its button kind, in the keyed style the track is `backgroundRaised` at corner 8 and 28 points high with a `surfaceBorder` edge and the chosen segment sits on the tinted plate with its selection outline.
-
-**Variants and sizes.** `symbol`, `size`, `fillsWidth`, `selectedKind` and `unset` are switch-only. `fillsWidth` stretches the switch track to its column and gives every segment an equal share of that width. `style` has `switch` and `keyed`. `size` has `regular` (26 point segment in a 30 point track, for a control alone in its row) and `compact` (18 point segment in a 22 point track, for a dense panel). `control(_:)` takes a `TranscriberControlSize` and makes the whole track exactly 22, 28 or 36 points high, for a switch that shares a row with buttons and fields. `selectedKind` is the button kind the chosen switch segment takes: `primary`, `recording`, `secondary`, `raised`, `tinted`, `destructive`, `destructiveTinted` or `quiet`. A compact segment draws 18 points high inside its 22-point track and takes clicks 3 points above and below that segment, for a 24-point target. Regular draws 26 points inside 30. Control-sized segments draw control height - 4. The vertical outset is `max(0, 24 - plainSegmentHeight) / 2`. Keyed draws the title and optional key cap on the regular 28-point track with the tinted plate. The Calendar page header uses it for Day, Week and Month.
-
-**States.** Rest, hover, pressed, focused, selected and disabled come from the shared button style in the switch style. The chosen segment takes its kind, and a `tinted` choice adds the selection outline so the state never rests on the tint alone. Focus rings appear only when keyboard navigation reaches a segment, never after a mouse click. An `unset` option is a distinct unset state: the chat inspector's Provider default segment keeps a quieter secondary face with primary text and the selection outline, and reads Default to VoiceOver rather than a chosen value, and Custom takes the regular chosen face while it reveals the creativity slider. One label weight serves both states, so choosing never shifts a segment's width. The keyed style takes the same tinted plate and outline for its chosen segment, so the two styles read as one chosen state. Disabled segments draw in `textTertiary` and keep the selection outline for every kind, so the chosen segment stays visible and never reads dimmer than its neighbours. A disabled segment draws no plate or edge of its own, since the track is its plate.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 19 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
@@ -51,47 +157,42 @@ A row of mutually exclusive choices, such as the folder browser's view modes, th
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
 | `controlHeight` | `28 px` | The height of a regular control. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Maps to the WAI-ARIA radio group in single selection. The arrows move to the adjacent segment and choose it, wrapping at the ends, and Home and End jump to the first and last. Each segment is a Button, so with macOS Keyboard navigation on Tab reaches it and Space or Return chooses it. A click moves the keyboard to the segment only then. Otherwise the keyboard stays where it was, so a click never selects a text field of the page. VoiceOver reads the group label, then each segment's name with the selected trait on the chosen one.
-
-**Usage.**
-
-- Use it for two or three views or modes that switch in place.
-- Use the `regular` size for the onboarding Ask me and Manual meeting start choice.
-- Use the `keyed` style where each segment shows its own key cap on a page header.
-- Pass `fillsWidth: true` in a narrow panel that stacks several switches, so their tracks share one width and every segment takes an equal share.
-- Use the Menu panel through `TranscriberMenuButton` for four or more choices.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/appearance-view.swift`: Appearance screen, 2 mentions.
-- `app/native/sources/native-app/calendar-page-view.swift`: Calendar screen, 1 mention.
-- `app/native/sources/native-app/chat-settings-inspector.swift`: Chat settings inspector file, 1 mention.
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, 1 mention.
-- `app/native/sources/native-app/design-system/molecules/sample-notes-preview.swift`: Sample notes preview (design-system/molecules/sample-notes-preview.md), 1 mention.
-- `app/native/sources/native-app/dictionary-view.swift`: Dictionary screen, 1 mention.
-- `app/native/sources/native-app/insights-ranking-view.swift`: Insights ranking screen, 1 mention.
-- `app/native/sources/native-app/insights-view.swift`: Insights screen, 1 mention.
-- `app/native/sources/native-app/meeting-chat-scope-picker.swift`: Meeting chat scope picker file, 1 mention.
-- `app/native/sources/native-app/meeting-detail-view.swift`: Meeting detail screen, 1 mention.
-- `app/native/sources/native-app/meeting-page-shells.swift`: Meeting page shells file, 1 mention.
-- `app/native/sources/native-app/meeting-screen-source-picker.swift`: Meeting screen source picker file, 1 mention.
-- `app/native/sources/native-app/meeting-templates-view.swift`: Meeting templates screen, 1 mention.
-- `app/native/sources/native-app/meetings-page-controls.swift`: Meetings page controls file, 1 mention.
-- `app/native/sources/native-app/meetings-view.swift`: Meetings screen, 1 mention.
-- `app/native/sources/native-app/notch-instruction-preview.swift`: Notch instruction preview file, 1 mention.
-- `app/native/sources/native-app/onboarding-view.swift`: Onboarding screen, 1 mention.
-- `app/native/sources/native-app/sync-origin-display.swift`: Sync origin display file, 1 mention.
+### Screens
+
+- Appearance screen: `appearance-view.swift`
+- Calendar screen: `calendar-page-view.swift`
+- Components screen: `design-system/components-screen.swift`
+- Dictionary screen: `dictionary-view.swift`
+- Insights ranking screen: `insights-ranking-view.swift`
+- Insights screen: `insights-view.swift`
+- Meeting detail screen: `meeting-detail-view.swift`
+- Meeting templates screen: `meeting-templates-view.swift`
+- Meetings screen: `meetings-view.swift`
+- Onboarding screen: `onboarding-view.swift`
+
+### Parts
+
+- [Sample notes preview](sample-notes-preview.md)
+
+### Other files
+
+- Chat settings inspector file: `chat-settings-inspector.swift`
+- Meeting chat scope picker file: `meeting-chat-scope-picker.swift`
+- Meeting page shells file: `meeting-page-shells.swift`
+- Meeting screen source picker file: `meeting-screen-source-picker.swift`
+- Meetings page controls file: `meetings-page-controls.swift`
+- Notch instruction preview file: `notch-instruction-preview.swift`
+- Sync origin display file: `sync-origin-display.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Segmented control gallery](../../../../../assets/screenshots/components/dark/segmented-switch.png)
-
-Swift: `TranscriberSegmentedControl(options:selection:accessibilityLabel:selectedKind:size:style:fillsWidth:title:symbol:shortcut:accessibilityTitle:unset:)` in `segmented-control.swift`, with the radio group model `TranscriberSegmentedControlLogic`.
-
-## Source
-
-- [`segmented-control.swift`](segmented-control.swift)
+- `TranscriberSegmentedControlLogic` holds the radio group rules.
+- Its hit outset is `max(0, 24 - plainSegmentHeight) / 2`, 3 points for the 18 point compact segment.

@@ -535,7 +535,6 @@
     <div class="swatch"><div class="color-block" style="background:#59D499"></div><div class="info"><div class="name">success</div><div class="hex">#59D499</div></div></div>
     <div class="swatch"><div class="color-block" style="background:#56C2FF"></div><div class="info"><div class="name">info</div><div class="hex">#56C2FF</div></div></div>
     <div class="swatch"><div class="color-block" style="background:#E8C9A0"></div><div class="info"><div class="name">upcoming</div><div class="hex">#E8C9A0</div></div></div>
-    <div class="swatch"><div class="color-block" style="background:#E6E6E6"></div><div class="info"><div class="name">joinAction</div><div class="hex">#E6E6E6</div></div></div>
 <!-- tokens:swatches-accent:end -->
   </div>
 
@@ -547,13 +546,13 @@
     <tr><td><code>toggleAccent</code></td><td>Success Green <code>#59D499</code> for the track of a switch that is on, with a white knob; an off switch stays gray. Every switch draws through <code>TranscriberSwitchStyle</code></td></tr>
     <tr><td><code>onAccent</code></td><td>Iron <code>#454647</code>, the label on every accent fill</td></tr>
     <tr><td><code>accentText</code></td><td>Mist, the same value as the accent, for accent text, links, the focus ring and selection tints</td></tr>
-    <tr><td><code>accentStateShade</code></td><td>Hover and pressed overlays on accent fills (8% / 16%) that move each fill away from its label</td></tr>
-    <tr><td><code>onSuccess</code></td><td>Black ink on <code>success</code> fills; never <code>onAccent</code></td></tr>
+    <tr><td><code>accentStateShade</code></td><td>Pressed overlay on accent fills at 16%, moving each fill away from its label</td></tr>
+    <tr><td><code>success</code></td><td>Dark ink on <code>success</code> fills; never <code>onAccent</code></td></tr>
     <tr><td><code>recordingFill</code></td><td>Coral <code>#FF6363</code> fill with a black label for record and stop buttons; <code>recording</code> stays for dots, waveforms and badges</td></tr>
     <tr><td><code>destructiveText</code></td><td>Coral <code>#FF6363</code> for destructive labels, trash glyphs and errors, including red tints up to 16%</td></tr>
     <tr><td><code>successText</code> / <code>warningText</code></td><td><code>#59D499</code> / <code>#FFC531</code></td></tr>
     <tr><td><code>hardwareBlack</code></td><td>Black <code>#000000</code>, the camera housing surface the recording island continues; never an ink</td></tr>
-    <tr><td><code>joinAction</code> / <code>joinActionSecondary</code></td><td>Mist <code>#E6E6E6</code> fill with a <code>#CDCDCE</code> menu segment, both labelled in Iron</td></tr>
+    <tr><td><code>accent</code></td><td>Mist <code>#E6E6E6</code> fill labelled in Iron, like every primary action</td></tr>
   </table>
   <p class="pattern-note">The roles are fixed, so rendering does no contrast math. Native controls (switches, popups, alerts, bordered-prominent buttons) keep their system rendering and are verified on screen.</p>
 </section>
@@ -852,8 +851,8 @@
     <tr><th>Variant</th><th>Background</th><th>Text</th><th>Padding</th><th>Radius</th></tr>
     <tr><td>Primary</td><td><code>accent</code></td><td><code>onAccent</code></td><td>H:20 V:8</td><td>8pt</td></tr>
     <tr><td>Secondary / Icon</td><td><code>surfacePrimary</code></td><td><code>textSecondary</code></td><td>H:8 V:5</td><td>8pt</td></tr>
-    <tr><td>Join &amp; Transcribe (split)</td><td><code>joinAction</code></td><td><code>onAccent</code> (dark ink), 10pt semi</td><td>H:10 V:5 + chevron 6pt</td><td>5pt (split left/right)</td></tr>
-    <tr><td>Join &amp; Transcribe (inline)</td><td><code>joinAction</code></td><td><code>onAccent</code>, 10pt medium</td><td>H:8 V:4</td><td>5pt</td></tr>
+    <tr><td>Join &amp; Transcribe (split)</td><td><code>accent</code></td><td><code>onAccent</code> (dark ink), 10pt semi</td><td>H:10 V:5 + chevron 6pt</td><td>5pt (split left/right)</td></tr>
+    <tr><td>Join &amp; Transcribe (inline)</td><td><code>accent</code></td><td><code>onAccent</code>, 10pt medium</td><td>H:8 V:4</td><td>5pt</td></tr>
     <tr><td>Notification Start</td><td>#E6E6E6, the accent</td><td>Iron label</td><td>30pt high</td><td>8pt</td></tr>
     <tr><td>Disabled</td><td><code>surfacePrimary</code></td><td><code>textTertiary</code></td><td>H:8 V:5</td><td>8pt</td></tr>
   </table>
@@ -985,7 +984,7 @@
   </div>
   <table>
     <tr><th>Property</th><th>Value</th></tr>
-    <tr><td>Background</td><td><code>joinAction</code> (#E6E6E6)</td></tr>
+    <tr><td>Background</td><td><code>accent</code> (#E6E6E6)</td></tr>
     <tr><td>Text</td><td>Iron #454647, 10pt medium</td></tr>
     <tr><td>Padding</td><td>H:8 V:4</td></tr>
     <tr><td>Radius</td><td>5pt</td></tr>
@@ -1563,7 +1562,7 @@
   </table>
 
   <h3 id="component-manifest">Component Manifest and Tokens</h3>
-  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px"><code>components.json</code> lists every shared component with its tier, Swift type, variant axes, slots, behaviour model and its README and catalogue entries. Axis values are the Figma variant property values. <code>tokens/tokens.json</code> exports the Swift theme as three Figma variable collections in the W3C design tokens format. <code>DesignSystemManifestTests</code> enforces parity between the manifest, the code and these docs and fails on a finding, and <code>DesignTokenExportTests</code> fails when the token file and the theme differ. Each component entry in the README follows <code>component-entry-template.md</code>. Reference: Untitled UI's split between single components and compound parts over React Aria behaviour.</p>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px"><code>components.json</code> lists every shared component with its tier, Swift type, variant axes, slots, behaviour model and its README and catalogue entries. Axis values are the Figma variant property values. <code>tokens/tokens.json</code> exports the Swift theme as three Figma variable collections in the W3C design tokens format. <code>DesignSystemManifestTests</code> enforces parity between the manifest, the code and these docs and fails on a finding, and <code>DesignTokenExportTests</code> fails when the token file and the theme differ. Each component page follows <code>sk-code--skilled-transcriber/assets/templates/design-system-readme-template.md</code>. Reference: Untitled UI's split between single components and compound parts over React Aria behaviour.</p>
   <table>
     <tr><th>Tier</th><th>What it is</th><th>Examples</th></tr>
     <tr><td>1</td><td>A single configurable component. Its enums are its variants and its parameters are the Figma property names.</td><td>Button, Badge, Switch, Stepped slider, Search field, Empty state</td></tr>

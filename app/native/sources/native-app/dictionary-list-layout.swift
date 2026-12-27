@@ -52,13 +52,13 @@ enum DictionaryThresholdPreset: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .strict: return "Strict"
-        case .standard: return "Default"
-        case .loose: return "Loose"
+        case .strict: return DictionaryPageCopy.Presets.strict
+        case .standard: return DictionaryPageCopy.Presets.standard
+        case .loose: return DictionaryPageCopy.Presets.loose
         }
     }
 
-    var title: String { "\(name), \(Int((value * 100).rounded()))%" }
+    var title: String { DictionaryPageCopy.Presets.title(name, Int((value * 100).rounded())) }
 
     /// The band a stored value falls in, read the same way the threshold filter reads it.
     static func band(for threshold: Double) -> DictionaryThresholdPreset {
@@ -80,17 +80,17 @@ enum DictionaryListLogic {
     static let suggestionPageSize = 10
 
     /// The page bar already counts the words, so the field never repeats the total.
-    static let searchPlaceholder = "Search words…"
+    static let searchPlaceholder = DictionaryPageCopy.List.searchPlaceholder
 
     /// The one threshold term and its explanation, used by the column, the create row, the
     /// Match help and the Actions panel: Match sets how close the heard word must sound before
     /// Write as replaces it.
-    static let matchTerm = "Match"
-    static let matchTermExplanation = "Match is how close the heard word must sound before Write as replaces it."
+    static let matchTerm = DictionaryPageCopy.List.matchTerm
+    static let matchTermExplanation = DictionaryPageCopy.List.matchTermExplanation
     static let matchColumnHelp = matchTermExplanation
     static let createRowMatchHelp = matchTermExplanation
     /// The line under the Match rows of a menu, short enough to show whole.
-    static let matchMenuSubtitle = "How close the heard word must sound."
+    static let matchMenuSubtitle = DictionaryPageCopy.List.matchMenuSubtitle
 
     /// How a row's Tags cell draws: chips while they all stand whole in the column beside the add
     /// button, else the shared count trigger, so a clipped chip never replaces the full names. Three
@@ -119,22 +119,25 @@ enum DictionaryListLogic {
 
     static func nothingFound(query: DictionaryQuery, total: Int) -> NothingFound {
         let words = query.search.trimmingCharacters(in: .whitespacesAndNewlines)
-        let all = total == 1 ? "the one word" : "all \(spelledOut(total)) words"
+        let all = total == 1 ? DictionaryPageCopy.List.theOneWord : DictionaryPageCopy.List.allWordsPhrase(spelledOut(total))
         if words.isEmpty {
-            return NothingFound(title: "No words match the filters", detail: "Clear the filters to see \(all).",
-                                action: "Clear filters")
+            return NothingFound(title: DictionaryPageCopy.List.noWordsMatchFilters,
+                                detail: DictionaryPageCopy.List.clearFiltersToSee(all),
+                                action: DictionaryPageCopy.List.clearFilters)
         }
         if hasFilters(query) {
-            return NothingFound(title: "No words match “\(words)”", detail: "Clear the search and the filters to see \(all).",
-                                action: "Show all words")
+            return NothingFound(title: DictionaryPageCopy.List.noWordsMatch(words),
+                                detail: DictionaryPageCopy.List.clearSearchAndFiltersToSee(all),
+                                action: DictionaryPageCopy.List.showAllWords)
         }
-        return NothingFound(title: "No words match “\(words)”", detail: "Clear the search to see \(all).",
-                            action: "Clear search")
+        return NothingFound(title: DictionaryPageCopy.List.noWordsMatch(words),
+                            detail: DictionaryPageCopy.List.clearSearchToSee(all),
+                            action: DictionaryPageCopy.List.clearSearch)
     }
 
     /// A small count as a word, as a sentence writes it. The app speaks English in every region.
     private static func spelledOut(_ count: Int) -> String {
-        let names = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+        let names = DictionaryPageCopy.List.spelledOutNames
         return names.indices.contains(count) ? names[count] : "\(count)"
     }
 
@@ -146,13 +149,13 @@ enum DictionaryListLogic {
         let isAdd: Bool
     }
 
-    static let tagsPanelAddTitle = "Add tag…"
-    static let tagsActionTitle = "Tags"
+    static let tagsPanelAddTitle = DictionaryPageCopy.List.tagsPanelAdd
+    static let tagsActionTitle = DictionaryPageCopy.List.tags
 
     /// The panel's title names the word it edits: "Tags for Fen-Karu".
     static func tagsPanelTitle(for word: CustomWord) -> String {
         let name = word.replacement?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return "Tags for \(name.isEmpty ? word.word : name)"
+        return DictionaryPageCopy.List.tagsFor(name.isEmpty ? word.word : name)
     }
 
     /// Every full tag name with its check state, then Add tag. Existing tags keep their list
@@ -199,15 +202,15 @@ enum DictionaryListLogic {
     /// The action labels of bulk threshold and tag commands name the affected count the way
     /// Delete does: "Set match for 3 words", "Add tag to 3 words", "Delete 3 words".
     static func bulkThresholdLabel(count: Int) -> String {
-        "Set match for \(count) \(count == 1 ? "word" : "words")"
+        DictionaryPageCopy.List.bulkThresholdLabel(count)
     }
 
     static func bulkTagLabel(count: Int) -> String {
-        "Add tag to \(count) \(count == 1 ? "word" : "words")"
+        DictionaryPageCopy.List.bulkTagLabel(count)
     }
 
     static func bulkDeleteLabel(count: Int) -> String {
-        "Delete \(count) \(count == 1 ? "word" : "words")"
+        DictionaryPageCopy.List.bulkDeleteLabel(count)
     }
 
     /// The arrow gutter that separates Write as from Heard as clears the focused field outline
@@ -218,7 +221,7 @@ enum DictionaryListLogic {
 
     /// The count at the right of the Words header: the total, or how many of it a filter shows.
     static func headerCount(visible: Int, total: Int) -> String {
-        visible == total ? "\(total)" : "\(visible) of \(total)"
+        visible == total ? "\(total)" : DictionaryPageCopy.List.ofTotal(visible: visible, total: total)
     }
 
     static func percentLabel(_ threshold: Double) -> String {
@@ -249,19 +252,19 @@ enum DictionaryListLogic {
         }
         switch query.threshold {
         case .all: break
-        case .strict: active.append("Strict")
-        case .standard: active.append("Default")
-        case .loose: active.append("Loose")
+        case .strict: active.append(DictionaryPageCopy.Presets.strict)
+        case .standard: active.append(DictionaryPageCopy.Presets.standard)
+        case .loose: active.append(DictionaryPageCopy.Presets.loose)
         }
         switch DictionaryBrowser.displayedTagFilter(query.tag, tagCounts: tagCounts) {
         case .all: break
-        case .untagged: active.append("Untagged")
+        case .untagged: active.append(DictionaryPageCopy.List.untagged)
         case .tag(let name): active.append(name)
         }
         switch active.count {
-        case 0: return "All words"
+        case 0: return DictionaryPageCopy.List.allWords
         case 1: return active[0]
-        default: return "\(active.count) filters"
+        default: return DictionaryPageCopy.List.filterCount(active.count)
         }
     }
 
@@ -315,21 +318,21 @@ enum DictionaryListLogic {
     }
 
     static func duplicateMessage(for word: String) -> String {
-        "\(word) already exists. Enter a different spelling or open the existing word."
+        DictionaryPageCopy.List.duplicateMessage(word)
     }
 
-    static let openWordTitle = "Open word"
+    static let openWordTitle = DictionaryPageCopy.List.openWordTitle
 
     /// The new word row's own words.
-    static let newRowBadge = "New"
-    static let blankReplacementHint = "Leave Write as blank to keep the spoken spelling."
-    static let addTagTitle = "Add tag"
-    static let setMatchTitle = "Set match"
+    static let newRowBadge = DictionaryPageCopy.List.newRowBadge
+    static let blankReplacementHint = DictionaryPageCopy.List.blankReplacementHint
+    static let addTagTitle = DictionaryPageCopy.List.addTagTitle
+    static let setMatchTitle = DictionaryPageCopy.List.setMatchTitle
     /// The bar item Return opens while words are marked.
     static let bulkThresholdItemID = "dictionary.bulk-threshold"
 
     static func deleteLabel(count: Int) -> String {
-        "Delete \(count)"
+        DictionaryPageCopy.List.deleteLabel(count)
     }
 
     /// Whether a click on a word row lands on the check box that leads it while words are marked.
@@ -408,7 +411,7 @@ enum DictionaryTable {
     /// The room of the arrow that leads Write as, in points at 100 percent zoom.
     static let arrowGutter: CGFloat = 22
     /// What Write as says for a word that is written as heard.
-    static let sameAsHeard = "Same as heard"
+    static let sameAsHeard = DictionaryPageCopy.Table.sameAsHeard
 
     /// How much of a match the column draws. A narrow page gives up the meter first and then the
     /// band's word, which the help and VoiceOver keep, before "Same as heard" is cut.
@@ -707,12 +710,15 @@ enum DictionaryTable {
     static func accessibilityLabel(_ word: CustomWord) -> String {
         var parts = [word.word]
         let replacement = word.replacement.flatMap { $0.isEmpty ? nil : $0 }
-        parts.append(replacement.map { "written as \($0)" } ?? "written the same as heard")
+        parts.append(replacement.map { DictionaryPageCopy.Table.writtenAs($0) }
+            ?? DictionaryPageCopy.Table.writtenSameAsHeard)
         let band = DictionaryThresholdPreset.band(for: word.matchingThreshold)
-        parts.append("match \(DictionaryListLogic.percentLabel(word.matchingThreshold)), \(band.name)")
-        if !word.tags.isEmpty { parts.append("tags \(word.tags.joined(separator: ", "))") }
+        parts.append(DictionaryPageCopy.Table.match(DictionaryListLogic.percentLabel(word.matchingThreshold), band.name))
+        if !word.tags.isEmpty {
+            parts.append(DictionaryPageCopy.Table.tags(word.tags.joined(separator: ", ")))
+        }
         let added = addedLabel(word.addedAt)
-        if !added.isEmpty { parts.append("added \(added)") }
+        if !added.isEmpty { parts.append(DictionaryPageCopy.Table.added(added)) }
         return parts.joined(separator: ", ")
     }
 }
@@ -873,71 +879,6 @@ enum DictionaryPaneMotion: Equatable {
 
     var anyTransition: AnyTransition {
         self == .identity ? .identity : .opacity
-    }
-}
-
-/// The words the page says about the words.
-enum DictionaryPageCopy {
-    static let noCategory = "No category"
-    static let edit = "Edit"
-    static let save = "Save"
-    static let cancel = "Cancel"
-    static let addForm = "Add a heard form"
-    static let reviewEmptyTitle = "Nothing to review"
-    static let reviewEmptyDetail = "Suggested corrections stand here until you decide."
-
-    static func day(_ date: Date) -> String { DictionaryTable.addedLabel(date) }
-
-    static func words(_ count: Int) -> String { count == 1 ? "1 word" : "\(count) words" }
-
-    static func corrections(_ count: Int) -> String { count == 1 ? "1 correction" : "\(count) corrections" }
-
-    /// "7 words · 98 corrections since 26.12.2026".
-    static func footer(words count: Int, corrections total: Int, since: Date?) -> String {
-        var text = "\(words(count)) · \(corrections(total))"
-        if let since { text += " since \(day(since))" }
-        return text
-    }
-
-    /// The pane's line under the word: the count with the day counting began, then the last use.
-    static func facts(count: Int, since: Date?, lastUsed: Date?, now: Date = Date()) -> String {
-        let began = since.map { " since \(day($0))" } ?? ""
-        guard count > 0 else { return "No corrections counted yet\(since.map { ", counting since \(day($0))" } ?? "")" }
-        var text = corrections(count) + began
-        // The last use is one unbreakable phrase, so a facts line that needs two lines breaks
-        // between the count with its day and the last use, never inside the phrase.
-        if let lastUsed { text += " · Last\u{00A0}used\u{00A0}\(relativeDay(lastUsed, now: now))" }
-        return text
-    }
-
-    static func relativeDay(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
-        if calendar.isDate(date, inSameDayAs: now) { return "today" }
-        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
-           calendar.isDate(date, inSameDayAs: yesterday) { return "yesterday" }
-        return day(date)
-    }
-
-    static func rowLabel(word: String, category: CustomWordCategory?, heard: [String], count: Int) -> String {
-        [word, category?.title ?? noCategory,
-         heard.isEmpty ? "no heard forms" : "heard as \(heard.joined(separator: ", "))",
-         corrections(count)].joined(separator: ", ")
-    }
-
-    static func deleteTitle(words count: Int) -> String { DictionaryBrowser.deleteTitle(count: count) }
-
-    static func deleteMessage(words: Int, forms: Int) -> String {
-        let subject = words == 1 ? "the word" : "the selected words"
-        let count = forms == 1 ? "its 1 form" : (words == 1 ? "all \(forms) of its forms" : "all \(forms) of their forms")
-        return "This removes \(subject) and \(count) from the dictionary. Export the dictionary first to keep a copy."
-    }
-
-    static func problem(_ problem: DictionaryGroupDraft.Problem) -> String {
-        switch problem {
-        case .emptyWord: return "A word can't be empty"
-        case .emptyForm: return "A heard form can't be empty"
-        case .noForm: return "A word needs one form. Delete the word to remove it"
-        case .taken(let spelling): return "\(spelling) already exists"
-        }
     }
 }
 

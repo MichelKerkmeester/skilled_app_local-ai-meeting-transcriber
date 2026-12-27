@@ -59,7 +59,7 @@ Command-K opens the action panel under the action bar: 330 points wide with a 12
 | `native/sources/native-app/meetings-list-layout.swift` | Handler | line 64: MeetingsListLogic orders active cards, the finished disclosure, expanded finished rows and the list rows and resolves Command-T |
 | `native/sources/native-app/design-system/molecules/search-bar.swift` | Shared | `TranscriberSearchBar` draws the search line, and `TranscriberSearchFieldLogic` decides what Escape does |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | `bottomEdge` keeps the one composer mounted, folds it on the Meetings list and a meeting page, floats it as a panel over the page, and `headerBar` draws the action bar as the first row |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 638: MeetingsListChrome shares the bar, the chat panel and the bar requests between the list and the dashboard |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 642: MeetingsListChrome shares the bar, the chat panel and the bar requests between the list and the dashboard |
 
 ### Validation And Tests
 

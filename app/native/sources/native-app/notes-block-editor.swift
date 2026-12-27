@@ -5072,7 +5072,7 @@ private struct NotesDrawnTableBlock: View {
             .clipShape(RoundedRectangle(cornerRadius: theme.metric(NotesEditorMetrics.drawnTableCorner)))
             .overlay {
                 RoundedRectangle(cornerRadius: theme.metric(NotesEditorMetrics.drawnTableCorner))
-                    .strokeBorder(theme.border, lineWidth: 0.5)
+                    .strokeBorder(theme.border, lineWidth: TranscriberTheme.strokeHairlineHalf)
                     .allowsHitTesting(false)
             }
     }

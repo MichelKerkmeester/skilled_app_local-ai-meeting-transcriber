@@ -648,7 +648,7 @@ struct OnboardingRedesignTests {
     @MainActor
     func olderMeetingDetailsShareAWidth() {
         let details = ["1 May 2026 · 5m", "28 September 2026 · 1h 05m", "9 Oct 2026 · 32m"]
-        let padded = SpeakerBackfillReviewCopy.columnDetails(details)
+        let padded = MeetingPeopleCopy.SpeakerBackfillReviewCopy.columnDetails(details)
         #expect(zip(padded, details).allSatisfy { $0.hasSuffix($1) })
         #expect(padded[1] == details[1])
         let widths = padded.map { TranscriberListColumn.tabularWidth($0) }

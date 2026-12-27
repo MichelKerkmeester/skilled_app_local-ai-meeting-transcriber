@@ -1,23 +1,79 @@
 # Skeleton row
 
-Loading rows that hold the place of list rows until their content arrives, so nothing jumps when it does. Tier 1, a single component.
+Loading rows that hold the place of list rows until their content arrives, so nothing jumps.
+
+![Skeleton row gallery](../../../../../assets/screenshots/components/dark/skeleton-row.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberSkeletonRows` |
+| Code | [`skeleton-row.swift`](skeleton-row.swift) |
+| Follows | Own design |
+
+## When to use it
+
+### Use it for
+
+- The loading stand-in for list rows of a known layout.
+- A row with its own controls passes `controls`: a plate, a rule and title bars, then one bar per trailing control.
+- A wait that says what it waits for: pass `controls.caption` in place of the first row's title bar.
+
+### Use something else
+
+- A known fraction of work done: `TranscriberProgressBar`.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Glyph block | A 16 point square at the leading edge | No |
+| Title bar | A 10 point bar with a mixed width | No |
+| Trailing bar | A 44 by 10 point bar at the trailing edge | No |
+
+- `count` sets how many rows stand, four by default.
+- All blocks appear together and sweep together.
+- Title bar widths mix so the bars do not read as a table.
+- A `double` row adds a 120 by 8 point second line under the title bar.
+- With `controls`, the trailing bars wrap under the plate, rule and title bars where the row would wrap.
+- Rows after the first take a `listHairline` above them only in the `controls` form.
+
+## Variants
+
+### Height
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `single` | A 36 point row | A plain list row |
+| `double` | A 44 point row | A row with faces or a second line |
+
+## States
+
+- Rest only, sweeping while the content loads.
+- Reduce Motion stills the sweep through the shared shimmer blocks.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- None. A skeleton row is not a control.
+
+### VoiceOver
+
+- VoiceOver hears the whole block once, under `label`, and never the bars.
+- The blocks themselves are hidden from accessibility.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `count` | `-` | `4` | The count shown beside the part, when one stands. | stored property |
-| `height` | `TranscriberSkeletonRows.Height` | `.single` | The height in points the caller passes. | stored property |
-| `label` | `String` | `"Loading"` | What VoiceOver reads for the whole block. | stored property |
-| `controls` | `TranscriberSkeletonRows.Controls?` | `nil` | The control parts of a row that carries its own controls, when one stands. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `count` | `-` | `4` | How many rows stand. |
+| `height` | `TranscriberSkeletonRows.Height` | `.single` | The height in points the caller passes. |
+| `label` | `String` | `"Loading"` | What VoiceOver reads for the whole block. |
+| `controls` | `TranscriberSkeletonRows.Controls?` | `nil` | The control parts of a row that carries its own controls, when one stands. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Each row holds a glyph block, a title bar and a trailing bar on the edges and heights of the row it stands in for. All blocks appear together and sweep together. A row that carries its own controls passes `controls`: a plate, a rule and two lines, then one bar for each thing at the far end, which go under the lines where the row itself would wrap. Rows after the first take a `listHairline` rule above them.
-
-**Variants and sizes.** One axis, `height`, with `single` at 36 points for a plain list row and `double` at 44 points for a row with faces or a second line. `count` sets how many rows stand, four by default. Title bars mix their widths so the bars do not read as a table.
-
-**States.** Rest only, sweeping while the content loads. Reduce Motion stills the sweep through the shared shimmer blocks.
 
 ## Tokens
 
@@ -36,27 +92,14 @@ Loading rows that hold the place of list rows until their content arrives, so no
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** VoiceOver hears the whole block once, under its `label`, and never the bars. The blocks themselves are hidden from accessibility.
-
-**Usage.**
-
-- Use it as the loading stand-in for list rows of a known layout.
-- Pass `controls` for a row that carries its own controls, with a `caption` in place of the first row's title bar for a wait that says what it waits for.
-- Use `TranscriberProgressBar` when a known fraction of work is done.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/calendar-integration-views.swift`: Calendar integration views file, 2 mentions.
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, 1 mention.
+### Screens
+
+- Components screen: `design-system/components-screen.swift`
+
+### Other files
+
+- Calendar integration views file: `calendar-integration-views.swift`
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![Skeleton row gallery](../../../../../assets/screenshots/components/dark/skeleton-row.png)
-
-Swift: `TranscriberSkeletonRows(count:height:label:controls:)` in `skeleton-row.swift`.
-
-## Source
-
-- [`skeleton-row.swift`](skeleton-row.swift)

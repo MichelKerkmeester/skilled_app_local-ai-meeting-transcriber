@@ -1,40 +1,182 @@
 # Notice
 
-One notice model for the four in-window notices and the action-bar toast. Tier 1, a single component. Follows Untitled UI's Alert and Toast primitives, translated into the Raycast surface roles.
+One notice model for inline updates, errors, success and progress states, for an action-bar invitation and for a toast.
+
+![Notice gallery](../../../../../assets/screenshots/components/dark/notice.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberNotice` |
+| Code | [`notice.swift`](notice.swift) |
+| Follows | Untitled UI Alert and Toast primitives, in the app's own surface roles |
+
+## When to use it
+
+### Use it for
+
+- An inline update, error, success or progress notice.
+- An action-bar toast or invitation.
+- The meeting page processing banner.
+- A blocker card that states why a surface cannot act and its one remedy.
+- The `outcome` for Undo after a move or Try again after a failure.
+- The `compact` form in a narrow column, such as under the sidebar recording row.
+- An action such as Retry, Remove line repair, Back to meetings or the blocker's button.
+
+### Use something else
+
+- Floating call notices, the countdown, Undo and the signal-lost notice: [`TranscriberCallNotice`](../organisms/call-notice.md).
+- A static state label: [Badge](../atoms/badge.md). A guided-form callout: [Callout](callout.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Style | The tone and glyph | No |
+| Presentation | The layout form | No |
+| Title | The leading label in `captionSemibold` or `calloutSemibold` | Yes |
+| Message | The words of the notice | No |
+| Detail | A secondary line under the message | Yes |
+| Leading glyph | A status glyph, `symbol` or `glyph` | Yes |
+| Action | One action from `actionTitle` and `action` | Yes |
+| Second action | From `secondaryActionTitle` and `secondaryAction` | Yes |
+| Dismiss | A close button named by `dismissHelp` | Yes |
+| Status rows | `ProgressStatusRow` rows in the progress banner | Yes |
+
+- `symbol` replaces the glyph only in `panel` and `bar`. The `glyph` swaps it only in `panel` and `outcome`.
+- `detail` is drawn only by `panel` and `progressBanner`.
+- `onDismiss` adds the close button only in `panel`, `bar` and `outcome`.
+- A second action adds a second way on a failure or warning panel, with both buttons under the text.
+- `titleTakesInk` applies only to `panel`: the title takes the tone ink and the message `textPrimary`.
+- There is one text size per presentation.
+
+## Variants
+
+### Style
+
+| Value | Tone and glyph | Use it for |
+|---|---|---|
+| `info` | Info glyph and info tone | A plain update |
+| `success` | Check circle glyph and success tone | A finished job |
+| `failure` | Warning glyph and destructive tone | A failed job |
+| `warning` | Warning glyph and warning tone | A caution |
+| `progress` | No tone, a small spinner | Work in progress |
+| `neutral` | No tone, raised fill and `surfaceBorder` edge | A question with no hue |
+
+- Only ink, tint and border differ by style, through `TranscriberStatusTone`.
+- Info, success, failure and warning panels take their tone fill and edge. Progress and neutral take `backgroundRaised` and `surfaceBorder`.
+
+### Presentation
+
+| Value | Layout | Use it for |
+|---|---|---|
+| `panel` | Tinted card with glyph, title, message and detail | An inline notice in a pane or form |
+| `bar` | One line with optional glyph, inline title, action and close | A notice in the action bar |
+| `banner` | Raised preparation card with spinner, title, message and action | The card over a page |
+| `outcome` | Raised result card with glyph, title, message, action and close | A result over a list |
+| `toast` | One plain line with a text link action | A toast in the action bar |
+| `progressBanner` | Raised processing card with detail, action and status rows | The processing banner |
+| `blocker` | Raised 472 point reason card with glyph, title, message and action | A blocked page and its one remedy |
+| `compact` | Tinted row with glyph and wrapped message only | A column too narrow for the panel |
+
+## States
+
+- Rest only for the card. It has no hover, pressed, focused or disabled state.
+- A progress notice moves and is announced as a status.
+
+## Behaviour
+
+### Panel
+
+- The panel is a `cornerPanel` card with a `glyphSmall` glyph on the first text line.
+- One action sits at the right end of the first line on its first baseline, before any close button.
+- The close mark stands on the middle of that line where the glyph stands. It adds no height.
+- The words wrap before the button moves. It goes under them only with less than 200 points.
+
+### Bar and banner
+
+- The bar draws one line, with a `textPrimary` title.
+- A `failure` or `warning` bar glyph uses `warningText`. Other bar glyphs use `textSecondary`.
+- The banner stands a spinner, its text and an optional action on the first line. The message takes at most two lines.
+
+### Outcome and blocker
+
+- The outcome is a `cornerPanel` card with a semibold `textPrimary` title.
+- Failure draws the warning glyph in `destructiveText`, warning the warning glyph in `warningText` and success the check circle in `successText`.
+- The glyph and message take the style's tone ink. Info, neutral and progress draw the info glyph in `textPrimary` over a secondary message.
+- The blocker is a `cornerPanel` card. One primary action stands on the first line.
+- The blocker keeps its recovery action visible until the person leaves the surface.
+
+### Toast
+
+- The toast draws one `caption` `textSecondary` line. Its action is a `captionMedium` `accentText` text link.
+
+### Progress banner
+
+- Its first line holds a small spinner, a semibold title and an optional trailing action.
+- It reads `detail ?? message` in place of a second line.
+- A `listHairline` divider stands above the `statusRows`. A progress row draws the shared 6 point progress bar in `warningText`.
+
+### Actions
+
+- Every action uses one size, 28 points high with 12 point medium text.
+- Actions use the shared secondary button style. The banner is quiet and the blocker is primary.
+- A disabled action follows its button style.
+
+### Zoom
+
+- On a zoom exempt surface the whole panel, its action and its Dismiss keep actual size.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- None. The notice uses no widget pattern and an action is a native button.
+
+### VoiceOver
+
+- The message reads as text and the action as a button. The close button carries the `dismissHelp` label.
+- The banner spinner reads `title ?? "In progress"`. The spinners in `panel` and `progressBanner` are hidden.
+- A notice never carries meaning in hue alone, because the message says the state in words.
+- The toast line is marked as frequently updating.
+- The bar combines into one element when it has a symbol with no close button and no action.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `style` | `TranscriberNotice.Style` | `.info` | The style step the part takes. | stored property |
-| `presentation` | `TranscriberNotice.Presentation` | `.panel` | The presentation form the notice takes. | stored property |
-| `title` | `String?` | `nil` | The title shown. | stored property |
-| `message` | `String` | - | The message words shown. | stored property |
-| `detail` | `String?` | `nil` | The detail words under the main words. | stored property |
-| `statusRows` | `[ProgressStatusRow]` | `[]` | The progress rows the notice lists. | stored property |
-| `symbol` | `String?` | `nil` | The glyph the part draws. | stored property |
-| `glyph` | `TranscriberPhosphorName?` | `nil` | A mark other than the style's own, for a panel or outcome card that keeps its style's inks and needs a warning's shape. | stored property |
-| `actionTitle` | `String?` | `nil` | The title of the notice action button. | stored property |
-| `actionIsEnabled` | `Bool` | `true` | Whether the notice action can run. | stored property |
-| `action` | `(() -> Void)?` | `nil` | Called when the action runs. | stored property |
-| `secondaryActionTitle` | `String?` | `nil` | A second way on, for a failure or warning panel. Both buttons then stand under the text. | stored property |
-| `secondaryAction` | `(() -> Void)?` | `nil` | Called when the secondary action runs. | stored property |
-| `dismissHelp` | `String?` | `nil` | The help words for the dismiss button. | stored property |
-| `onDismiss` | `(() -> Void)?` | `nil` | Called when the part is dismissed. | stored property |
-| `help` | `String?` | `nil` | The help words the part carries, when it stands. | stored property |
-| `titleTakesInk` | `Bool` | `false` | True turns a panel's inks around: the title names the fault in the tone's ink and the message, which says what to do, reads in the primary ink. | stored property |
+<details>
+<summary><b>All 17 properties</b></summary>
+
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `style` | `TranscriberNotice.Style` | `.info` | The style step the part takes. |
+| `presentation` | `TranscriberNotice.Presentation` | `.panel` | The presentation form the notice takes. |
+| `title` | `String?` | `nil` | The title shown. |
+| `message` | `String` | - | The message words shown. |
+| `detail` | `String?` | `nil` | The detail words under the main words. |
+| `statusRows` | `[ProgressStatusRow]` | `[]` | The progress rows the notice lists. |
+| `symbol` | `String?` | `nil` | The glyph the part draws. |
+| `glyph` | `TranscriberPhosphorName?` | `nil` | A mark other than the style's own, for a panel or outcome card that keeps its style's inks and needs a warning's shape. |
+| `actionTitle` | `String?` | `nil` | The title of the notice action button. |
+| `actionIsEnabled` | `Bool` | `true` | Whether the notice action can run. |
+| `action` | `(() -> Void)?` | `nil` | Called when the action runs. |
+| `secondaryActionTitle` | `String?` | `nil` | A second way on, for a failure or warning panel. Both buttons then stand under the text. |
+| `secondaryAction` | `(() -> Void)?` | `nil` | Called when the secondary action runs. |
+| `dismissHelp` | `String?` | `nil` | The help words for the dismiss button. |
+| `onDismiss` | `(() -> Void)?` | `nil` | Called when the part is dismissed. |
+| `help` | `String?` | `nil` | The help words the part carries, when it stands. |
+| `titleTakesInk` | `Bool` | `false` | True turns a panel's inks around: the title names the fault in the tone's ink and the message, which says what to do, reads in the primary ink. |
+
+</details>
 <!-- component-pages:properties:end -->
-
-**Anatomy.** A style, an optional title, a message, an optional detail line and optional actions. The blocker style draws a raised 472 point card with a leading status glyph, a semibold title, a secondary message and an optional primary action. Every panel takes one layout: a 14 point glyph on the first text line, an inset of 12, the panel corner of 12, a `captionSemibold` title over a `caption` message and one action at the right end of the first line, on its first baseline, before any close button. The close mark stands on the middle of the first line, where the glyph stands, and does not add to the card's height. The words wrap before the button moves. It goes under them only where the words would have less than 200 points. The panel draws a `detail` line under the message, with or without an action. The banner stands its spinner and Cancel on the first line too, and so do the glyph and button of the blocker and the glyph, button and close mark of the outcome and the spinner and button of the progress banner. Only ink, tint and border differ by style, through `TranscriberStatusTone`: info with the info glyph, success with the check circle, warning and failure with the warning glyph. The progress panel is neutral and draws the small spinner. The `neutral` style takes no tone: its raised fill, `surfaceBorder` edge, primary title and secondary message ask a question without a hue. `symbol` replaces the glyph only in `panel` and `bar`. `glyph` swaps the mark only in `panel` and `outcome` while the style keeps its inks, such as the warning triangle of a read that failed without losing anything. The progress banner draws a small progress indicator, a semibold title, a detail line, an optional trailing action, a hairline divider and `ProgressStatusRow` status rows, all inside the raised card chrome at the panel corner of 12. The bar style draws one line with an optional leading glyph, an inline title in primary ink, an optional secondary action and an optional close button. The outcome style draws the raised result card a page shows over its list after a move or a reorder, at the panel corner of 12: a leading glyph, a semibold title in primary ink, a message, one trailing secondary button and a close button. Its glyph and message take the ink of the style's `TranscriberStatusTone`: failure the warning glyph in `destructiveText`, warning the warning glyph in `warningText` and success the check circle in `successText`. Info, neutral and progress draw the info glyph in `textPrimary` over a secondary message.
-
-**Variants and sizes.** One axis, `style`, with `info`, `success`, `failure`, `warning`, `progress` and `neutral`. `presentation` picks `panel`, `bar`, `banner`, `outcome`, `toast`, `progressBanner`, `blocker` or `compact`. `detail` is drawn only by `panel` and `progressBanner`. The panel adds it below `message`. The progress banner draws `detail ?? message` in place of `message` rather than adding a secondary line. `statusRows` adds the `ProgressStatusRow` rows of the progress banner. `actionTitle` and `action` add one action, including a trailing Retry on failure, warning and progress panels, the outlined Remove line repair on a layout error, Back to meetings on the progress banner and the blocker's one primary recovery action, `secondaryActionTitle` and `secondaryAction` add a second way on to a failure or warning panel, and both buttons then stand in a row under the text. `onDismiss` adds the close button only in `panel`, `bar` and `outcome`, and `dismissHelp` names it. `symbol` overrides the leading glyph only in `panel` and `bar`. `glyph` overrides it only in `panel` and `outcome`. `info`, `success`, `failure` and `warning` take the fill and the edge of their `TranscriberStatusTone`, so no hue looks heavier than another. There is one text size per presentation from the type ramp.
-
-**States.** Rest only. An enabled or disabled action follows the shared secondary button style. A progress notice is moving by nature and is announced as a status. A blocker or failure card keeps its recovery action visible until the person leaves the surface. The whole family draws its action at one size, 28 high with 12 medium: the panel, bar, banner, outcome, blocker and progress banner alike. The toast's action is a text link. The compact notice takes its tint and edge from the shared tones, and the progress banner draws the shared 6 point progress bar. On a zoom exempt surface the whole panel, its action and its Dismiss keep actual size. `titleTakesInk` applies only to `panel`. It gives the title the tone ink and the message `textPrimary`, for an error that names a fault and then the way out.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 50 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
@@ -87,61 +229,55 @@ One notice model for the four in-window notices and the action-bar toast. Tier 1
 | `MeetingPageMetrics.processingStatusRowHeight` | `32` | The height of a processing status row. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `MeetingPageMetrics.processingStatusLabelSize` | `12` | The font size of a processing status label. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** No widget pattern. The message is read as text, the action is a native button, and the close button carries the dismiss label. `banner` labels its spinner with `title ?? "In progress"`. The spinners in `panel` and `progressBanner` are hidden from VoiceOver. A notice never carries meaning in its hue alone, the message says the state in words.
-
-**Usage.**
-
-- Use `TranscriberNotice` for an inline update, error, success or progress notice, for an action-bar toast or invitation, for the meeting page processing banner and for a blocker card that states why a surface cannot act beside its one remedy.
-- Use `TranscriberCallNotice` for floating call notices, the call-end countdown, Undo and the advisory signal-lost notice.
-- Use `TranscriberBadge` for a small static state label and `TranscriberCallout` for a guided-form callout with rich content.
-- Use the `outcome` presentation with Undo after a finished move and Try again after a failed one.
-- Use the `compact` presentation in a column too narrow for the panel, such as under the sidebar's recording row. It wraps the glyph and the whole message in the style's tint and edge, with no title, action or close button.
-- Do not build a new notice view per screen.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/activity-feed-view.swift`: Activity feed screen, 1 mention.
-- `app/native/sources/native-app/activity-list-layout.swift`: Activity list layout file, 2 mentions.
-- `app/native/sources/native-app/calendar-event-editing.swift`: Calendar event editing file, 5 mentions.
-- `app/native/sources/native-app/calendar-integration-views.swift`: Calendar integration views file, 1 mention.
-- `app/native/sources/native-app/calendar-page-view.swift`: Calendar screen, 1 mention.
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, 1 mention.
-- `app/native/sources/native-app/design-system/organisms/action-bar.swift`: Action bar (design-system/organisms/action-bar.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/meeting-now-overlay.swift`: Meeting now overlay (design-system/organisms/meeting-now-overlay.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/sidebar-view.swift`: Sidebar (design-system/organisms/sidebar.md), 1 mention.
-- `app/native/sources/native-app/dictations-view.swift`: Dictations screen, 1 mention.
-- `app/native/sources/native-app/failed-dictations-view.swift`: Failed dictations screen, 1 mention.
-- `app/native/sources/native-app/floating-meeting-transcript-panel.swift`: Floating meeting transcript panel file, 2 mentions.
-- `app/native/sources/native-app/insights-ranking-view.swift`: Insights ranking screen, 1 mention.
-- `app/native/sources/native-app/insights-view.swift`: Insights screen, 4 mentions.
-- `app/native/sources/native-app/meeting-audio-warning-notice.swift`: Meeting audio warning notice file, 3 mentions.
-- `app/native/sources/native-app/meeting-chat-view.swift`: Meeting chat screen, 1 mention.
-- `app/native/sources/native-app/meeting-detail-view.swift`: Meeting detail screen, 8 mentions.
-- `app/native/sources/native-app/meeting-media-view.swift`: Meeting media screen, 1 mention.
-- `app/native/sources/native-app/meeting-page-models.swift`: Meeting page models file, 1 mention.
-- `app/native/sources/native-app/meeting-start-notices.swift`: Meeting start notices file, 2 mentions.
-- `app/native/sources/native-app/meeting-templates-view.swift`: Meeting templates screen, 6 mentions.
-- `app/native/sources/native-app/meetings-timeline-view.swift`: Meetings timeline screen, 1 mention.
-- `app/native/sources/native-app/meetings-today-overview.swift`: Meetings today overview file, 1 mention.
-- `app/native/sources/native-app/meetings-view.swift`: Meetings screen, 2 mentions.
-- `app/native/sources/native-app/models-view.swift`: Models screen, 3 mentions.
-- `app/native/sources/native-app/onboarding-view.swift`: Onboarding screen, 6 mentions.
-- `app/native/sources/native-app/people-view.swift`: People screen, 1 mention.
-- `app/native/sources/native-app/person-card-view.swift`: Person card screen, 1 mention.
-- `app/native/sources/native-app/settings-page.swift`: Settings screen, 1 mention.
-- `app/native/sources/native-app/settings-view.swift`: Settings screen, 1 mention.
-- `app/native/sources/native-app/voice-test-card.swift`: Voice test card file, 2 mentions.
+### Screens
+
+- Activity feed screen: `activity-feed-view.swift`
+- Calendar screen: `calendar-page-view.swift`
+- Components screen: `design-system/components-screen.swift`
+- Dictations screen: `dictations-view.swift`
+- Failed dictations screen: `failed-dictations-view.swift`
+- Insights ranking screen: `insights-ranking-view.swift`
+- Insights screen: `insights-view.swift`
+- Meeting chat screen: `meeting-chat-view.swift`
+- Meeting detail screen: `meeting-detail-view.swift`
+- Meeting media screen: `meeting-media-view.swift`
+- Meeting templates screen: `meeting-templates-view.swift`
+- Meetings screen: `meetings-view.swift`
+- Meetings timeline screen: `meetings-timeline-view.swift`
+- Models screen: `models-view.swift`
+- Onboarding screen: `onboarding-view.swift`
+- People screen: `people-view.swift`
+- Person card screen: `person-card-view.swift`
+- Settings screen: `settings-page.swift`
+- Settings screen: `settings-view.swift`
+
+### Parts
+
+- [Action bar](../organisms/action-bar.md)
+- [Meeting now overlay](../organisms/meeting-now-overlay.md)
+- [Sidebar](../organisms/sidebar.md)
+
+### Other files
+
+- Activity list layout file: `activity-list-layout.swift`
+- Calendar event editing file: `calendar-event-editing.swift`
+- Calendar integration views file: `calendar-integration-views.swift`
+- Floating meeting transcript panel file: `floating-meeting-transcript-panel.swift`
+- Meeting audio warning notice file: `meeting-audio-warning-notice.swift`
+- Meeting page models file: `meeting-page-models.swift`
+- Meeting start notices file: `meeting-start-notices.swift`
+- Meetings today overview file: `meetings-today-overview.swift`
+- Voice test card file: `voice-test-card.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Notice gallery](../../../../../assets/screenshots/components/dark/notice.png)
-
-Swift: `TranscriberNotice(style:title:message:...)` in `design-system/molecules/notice.swift`.
-
-## Source
-
-- [`notice.swift`](notice.swift)
+- `ProgressStatusRow` builds one status line of the progress banner, with `kind` of `complete`, `progress`, `indeterminate`, `waiting` or `active`.
+- Build no new notice view per screen.

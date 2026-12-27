@@ -180,7 +180,7 @@ struct SpeakerBackfillReviewStartTests {
         try await waitUntilIdle(model)
 
         #expect(model.canStart)
-        #expect(model.errorMessage == "The review could not be undone.")
+        #expect(model.errorMessage == MeetingPeopleCopy.SpeakerBackfillReviewCopy.undoFailed)
     }
 
     @Test("The idle model keeps each eligible recording's title, date and duration and shows the approved copy")
@@ -194,11 +194,11 @@ struct SpeakerBackfillReviewStartTests {
         #expect(idle.title == "Backfill meeting")
         #expect(idle.durationSeconds == 80)
         #expect(!idle.startTime.isEmpty)
-        #expect(SpeakerBackfillReviewCopy.title == "Review older meetings")
-        #expect(SpeakerBackfillReviewCopy.detail == "Compare the recording with saved voices on this Mac. Names change only when you accept them.")
-        #expect(SpeakerBackfillReviewCopy.countLabel(1) == "1 meeting to review")
-        #expect(SpeakerBackfillReviewCopy.countLabel(2) == "2 meetings to review")
-        #expect(SpeakerBackfillReviewCopy.meetingDetail(startTime: "2026-10-08T10:00:00Z", durationSeconds: 1_920,
+        #expect(MeetingPeopleCopy.SpeakerBackfillReviewCopy.title == "Review older meetings")
+        #expect(MeetingPeopleCopy.SpeakerBackfillReviewCopy.detail == "Compare the recording with saved voices on this Mac. Names change only when you accept them.")
+        #expect(MeetingPeopleCopy.SpeakerBackfillReviewCopy.countLabel(1) == "1 meeting to review")
+        #expect(MeetingPeopleCopy.SpeakerBackfillReviewCopy.countLabel(2) == "2 meetings to review")
+        #expect(MeetingPeopleCopy.SpeakerBackfillReviewCopy.meetingDetail(startTime: "2026-10-08T10:00:00Z", durationSeconds: 1_920,
                                                         timeZone: TimeZone(identifier: "UTC")!) == "08.10.2026 · 32m")
     }
 

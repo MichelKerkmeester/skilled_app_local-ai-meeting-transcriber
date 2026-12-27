@@ -26,8 +26,7 @@ struct TranscriberMenuLabel: ViewModifier {
 
     /// The size of the chevron the label tucks after its title.
     private static let pullDownIndicatorSize: CGFloat = 8
-    // token-exempt(stepValue): the pop-up caret keeps its measured twelve point size
-    private static let chipIndicatorSize: CGFloat = 12
+    private static let chipIndicatorSize: CGFloat = TranscriberStep.glyph12
     var variant: Variant = .inline
     /// Nil takes the regular height. A chip in a dense panel or row passes compact.
     var size: Size? = nil

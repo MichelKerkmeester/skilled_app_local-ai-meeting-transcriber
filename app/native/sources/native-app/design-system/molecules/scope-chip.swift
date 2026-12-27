@@ -21,8 +21,7 @@ struct TranscriberScopeChipLabel: View {
 /// edge, hover, open, keyboard ring and the height.
 private struct TranscriberScopeChipModifier: ViewModifier {
     /// The 12 point caret of a chip, in plain points.
-    // token-exempt(stepValue): the pop-up caret keeps its measured twelve point size
-    static let caretSize: CGFloat = 12
+    static let caretSize: CGFloat = TranscriberStep.glyph12
     let size: TranscriberControlSize
     @Environment(\.transcriberLooksEnabled) private var isEnabled
 

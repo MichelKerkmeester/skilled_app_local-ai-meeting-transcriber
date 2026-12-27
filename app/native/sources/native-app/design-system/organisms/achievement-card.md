@@ -1,30 +1,100 @@
 # Achievement card
 
-The card that celebrates a newly reached tier and shows one achievement in detail. Tier 1, a single component. Follows [Untitled UI's Modals](https://www.untitledui.com/react/components/modals) for the featured icon, centred title and two-button footer.
+The card that celebrates a newly reached tier or shows one achievement in detail.
+
+![Achievement card gallery](../../../../../assets/screenshots/components/dark/achievement-card.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Single part |
+| Swift type | `AchievementCard` |
+| Code | [`achievement-card.swift`](achievement-card.swift) |
+| Follows | Untitled UI Modals for the featured icon, centred title and two-button footer |
+
+## When to use it
+
+### Use it for
+
+- A sheet with one celebration per launch.
+- A tile's detail on Insights.
+
+### Use something else
+
+- News that needs no answer: [Notice](../molecules/notice.md).
+- One tile alone: [Achievement gallery](achievement-gallery.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Large badge | An [Achievement badge](achievement-badge.md) at its large size | No |
+| Eyebrow | "Achievement unlocked", the tier label or "Locked" | No |
+| Title | The achievement title | No |
+| Subtitle | The thank-you line, or the unlock date and next goal | No |
+| Progress | A bar and a line with its label and count | No |
+| Tier steps | One pip and goal per tier | No |
+| Support asks | The star and coffee buttons | Yes |
+| Footer | Two buttons | No |
+
+- The card draws on `backgroundRaised` at `achievementCardWidth`.
+- The progress bar uses the track colour. Unreached tier pips use `listBorder`.
+- The first and last tier pips stand on the edges of the bar.
+- The card shows only the support asks given. `AchievementPresentation.supportActions` leaves out an ask already clicked.
+
+## Variants
+
+### Celebration
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `false` | The tier label or "Locked" over the unlock date and next goal. Close and Share image. | A tile's detail on Insights |
+| `true` | "Achievement unlocked" over the thank-you line in a `celebrationWidth` column. Later and View in Insights. | One celebration per launch |
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The normal card. |
+| Share image disabled | The button is disabled with the `primaryUnavailable` sentence in its help and accessibility hint. |
+
+- Pass `primaryUnavailable` with a sentence rather than hiding Share image.
+- The card never takes hover or selection.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Return runs the primary button.
+- Escape runs the other button.
+
+### VoiceOver
+
+- Reads the card label, eyebrow, title, detail line, progress summary and tier label.
+- Reads the support asks and buttons after them.
+- The badge is hidden from VoiceOver.
+- The tier steps read as one element that carries the tier label.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `badge` | `Achievement` | - | The badge the part draws. | stored property |
-| `supportActions` | `[ContributionMilestoneAction]` | - | The milestone actions the card offers. | stored property |
-| `onSupport` | `(ContributionMilestoneAction) -> Void` | - | Called with the milestone action the reader picks. | stored property |
-| `onDismiss` | `() -> Void` | - | Called when the part is dismissed. | stored property |
-| `onPrimary` | `() -> Void` | - | Called when the primary action runs. | stored property |
-| `celebration` | `Bool` | `false` | Whether the card celebrates the achievement. | stored property |
-| `primaryUnavailable` | `String?` | `nil` | Why Share image cannot run yet, such as a period with nothing to draw. Nil enables it. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `badge` | `Achievement` | - | The badge the part draws. |
+| `supportActions` | `[ContributionMilestoneAction]` | - | The milestone actions the card offers. |
+| `onSupport` | `(ContributionMilestoneAction) -> Void` | - | Called with the milestone action the reader picks. |
+| `onDismiss` | `() -> Void` | - | Called when the part is dismissed. |
+| `onPrimary` | `() -> Void` | - | Called when the primary action runs. |
+| `celebration` | `Bool` | `false` | Whether the card celebrates the achievement. |
+| `primaryUnavailable` | `String?` | `nil` | Why Share image cannot run yet, such as a period with nothing to draw. Nil enables it. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots in drawing order: the large badge, the eyebrow, the title, the line with the unlock date and next goal, such as Next: 200 meetings, the progress bar, the tier steps with the first and last on the edges of the bar, the support asks and the two buttons. The card draws on the raised surface with the badge's own colour in the bar and the reached steps.
-
-**Variants and sizes.** One axis, `celebration`. True says Achievement unlocked, shows the thank-you line alone in a narrower column of two lines and pairs Later with View in Insights. False shows the tier label and unlock date for an unlocked badge, the word Locked and only the next-goal line for a locked one. It pairs Close with Share image. One size, `achievementCardWidth` in `TranscriberChartMetrics`.
-
-**States.** Rest, and Share image disabled with its reason when the period has nothing to draw. A support ask the user already answered is left out. The card never takes hover or selection.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 45 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `chartCategory2` | `#59D499` | Categorical series 2 of a chart breakdown. |
@@ -72,29 +142,15 @@ The card that celebrates a newly reached tier and shows one achievement in detai
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Return runs the primary button and Escape the other one. VoiceOver reads the title, the date, the next tier and the count, then each button. The badge is hidden from VoiceOver and the tier steps read as one element carrying the tier label.
-
-**Usage.**
-
-- Use it as a sheet for one celebration per launch and for a tile's detail on Insights.
-- Pass `primaryUnavailable` with a sentence rather than hiding Share image.
-- Use `TranscriberNotice` for news that needs no answer.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/dashboard-root-view.swift`: Dashboard root screen, 1 mention.
-- `app/native/sources/native-app/insights-view.swift`: Insights screen, 1 mention.
+### Screens
+
+- Dashboard root screen: `dashboard-root-view.swift`
+- Insights screen: `insights-view.swift`
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![Achievement card gallery](../../../../../assets/screenshots/components/dark/achievement-card.png)
-
-Swift: `AchievementCard(badge:supportActions:onSupport:onDismiss:onPrimary:celebration:primaryUnavailable:)` in `achievement-card.swift`.
-
-## Source
-
-- [`achievement-card.swift`](achievement-card.swift)

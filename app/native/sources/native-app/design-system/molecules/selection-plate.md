@@ -1,27 +1,78 @@
 # Selection plate
 
-The filled plate behind a selected or hovered keyboard list row. Tier 1, a single component. Follows Raycast's selected item plate.
+The filled plate behind a selected or hovered keyboard list row.
+
+![Selection plate gallery](../../../../../assets/screenshots/components/dark/selection-plate.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberSelectionPlate` |
+| Code | [`list-row.swift`](list-row.swift) |
+| Follows | Raycast's selected item plate |
+
+## When to use it
+
+### Use it for
+
+- The plate behind a selected or hovered keyboard list row.
+- Let `TranscriberListRow`, `TranscriberActionRow` or `TranscriberReorderableRow` paint it. Do not paint a plate by hand.
+
+### Use something else
+
+- A selected chip or control that needs a structural outline: `transcriberSelectionOutline`.
+- An editable table cell's own hover and focus chrome: `TranscriberInlineCellState`.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Plate | A rounded rectangle behind the row | No |
+
+- The plate is a plain fill with no line along its top. It never paints at rest.
+- `radius` defaults to `cornerMedium`. The list row passes the same 8 points.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | Nothing paints |
+| Hover on a page | `backgroundHover` fills the plate |
+| Hover on a raised surface | `stateOverlayHover` white overlay fills the plate |
+| Selected | `surfaceSelected` fills the plate and wins over hover |
+| Selected with Increase Contrast | A 1 point `textSecondary` edge joins the fill |
+
+- Disabled is not a state of its own.
+- A raised surface is a panel or sheet, where the page hover fill cannot be seen.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- None. The plate takes no interaction.
+
+### VoiceOver
+
+- Decorative and hidden from hit testing and assistive technology. The row that paints it owns the button trait, the selected trait and the focus.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `isSelected` | `Bool` | - | Whether the part stands selected. | stored property |
-| `isHovering` | `Bool` | `false` | Whether the pointer stands over the plate. | stored property |
-| `radius` | `CGFloat` | `TranscriberTheme.cornerMedium` | The corner radius in points. | stored property |
-| `onRaisedSurface` | `Bool` | `false` | True on a raised panel or sheet, where the hover fill of the page cannot be seen, so hover lays the shared white overlay over the surface. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `isSelected` | `Bool` | - | Whether the part stands selected. |
+| `isHovering` | `Bool` | `false` | Whether the pointer stands over the plate. |
+| `radius` | `CGFloat` | `TranscriberTheme.cornerMedium` | The corner radius in points. |
+| `onRaisedSurface` | `Bool` | `false` | True on a raised panel or sheet, where the hover fill of the page cannot be seen, so hover lays the shared white overlay over the surface. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** One slot, the plate shape behind the row. Selected rows draw a `surfaceSelected` rounded rectangle, a plain fill with no line along its top. Hovered unselected rows draw `backgroundHover`. The plate never paints at rest.
-
-**Variants and sizes.** No variant axis. `radius` defaults to `cornerMedium`, and `TranscriberListRow` passes the same 8 points. `isSelected` and `isHovering` choose the state, and `onRaisedSurface` picks the hover of a panel or sheet.
-
-**States.** Rest, hover and selected. Hover uses `backgroundHover` on the page and the `stateOverlayHover` white overlay on a raised surface, where the page fill cannot be seen. Selected uses `surfaceSelected` alone, and a one point `textSecondary` edge under Increase Contrast. Disabled is not a state.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 62 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `topHighlightOpacity` | `0.07` | The white line along the top edge of a raised surface. |
@@ -86,40 +137,32 @@ The filled plate behind a selected or hovered keyboard list row. Tier 1, a singl
 | `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
 | `TranscriberListMetrics.percentWidth` | `rem(44)` | The width of a percent accessory column in a list row. |
 | `recording` | `#FF6363` | Live state, recording dots, waveforms and badges. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Decorative and hidden from hit testing and assistive technology. The row that paints it owns the button trait, the selected trait and the focus.
-
-**Usage.**
-
-- Use `TranscriberListRow`, `TranscriberActionRow` or `TranscriberReorderableRow` rather than painting a plate by hand.
-- Use `transcriberSelectionOutline` when a selected chip or control needs a structural outline instead of a fill.
-- Use `TranscriberInlineCellState` for an editable table cell's own hover and focus chrome.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/activity-list-components.swift`: Activity list components file, 1 mention.
-- `app/native/sources/native-app/design-system/organisms/action-panel.swift`: Action panel (design-system/organisms/action-panel.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/editable-table.swift`: Editable table (design-system/organisms/editable-table.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/folder-tree-row.swift`: Folder tree row (design-system/organisms/folder-tree-row.md), 1 mention.
-- `app/native/sources/native-app/dictation-feed-row.swift`: Dictation feed row file, 1 mention.
-- `app/native/sources/native-app/dictionary-review-view.swift`: Dictionary review screen, 1 mention.
-- `app/native/sources/native-app/dictionary-view.swift`: Dictionary screen, 2 mentions.
-- `app/native/sources/native-app/list-components.swift`: List components file, 1 mention.
-- `app/native/sources/native-app/meetings-today-overview.swift`: Meetings today overview file, 1 mention.
-- `app/native/sources/native-app/models-list-layout.swift`: Models list layout file, 1 mention.
-- `app/native/sources/native-app/notes-block-editor.swift`: Notes block editor file, 3 mentions.
-- `app/native/sources/native-app/people-table.swift`: People table file, 1 mention.
-- `app/native/sources/native-app/shortcuts-view.swift`: Shortcuts screen, 1 mention.
+### Screens
+
+- Dictionary review screen: `dictionary-review-view.swift`
+- Dictionary screen: `dictionary-view.swift`
+- Shortcuts screen: `shortcuts-view.swift`
+
+### Parts
+
+- [Action panel](../organisms/action-panel.md)
+- [Editable table](../organisms/editable-table.md)
+- [Folder tree row](../organisms/folder-tree-row.md)
+
+### Other files
+
+- Activity list components file: `activity-list-components.swift`
+- Dictation feed row file: `dictation-feed-row.swift`
+- List components file: `list-components.swift`
+- Meetings today overview file: `meetings-today-overview.swift`
+- Models list layout file: `models-list-layout.swift`
+- Notes block editor file: `notes-block-editor.swift`
+- People table file: `people-table.swift`
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![Selection plate gallery](../../../../../assets/screenshots/components/dark/selection-plate.png)
-
-Swift: `TranscriberSelectionPlate(isSelected:isHovering:radius:onRaisedSurface:)` in `design-system/molecules/list-row.swift`.
-
-## Source
-
-- [`list-row.swift`](list-row.swift)

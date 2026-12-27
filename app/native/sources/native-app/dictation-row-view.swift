@@ -74,7 +74,7 @@ struct DictationDetailView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let trace = record.computerUseTrace {
-                Divider().opacity(TranscriberTheme.opacityMedium)
+                TranscriberDivider(tone: .trace)
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                     ForEach(trace.events) { event in
                         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {

@@ -611,7 +611,7 @@ extension TranscriberController {
             // A refused key must not pass for a saved one, and no later save may carry it.
             updateConfig { $0.mistralAPIKey = previous }
             appState.meetingModels.unsavedMistralKey = trimmed
-            appState.meetingModels.connection = .failed(MistralSettingsCopy.keyNotSaved(failure))
+            appState.meetingModels.connection = .failed(SettingsCopy.Mistral.keyNotSaved(failure))
             return false
         }
         appState.meetingModels.unsavedMistralKey = ""
@@ -635,7 +635,7 @@ extension TranscriberController {
         meetingModels.during = meetingModels.during.localOnly
         meetingModels.stored = meetingModels.stored?.localOnly
         appState.meetingModels.connection = configStore.credentialFailure.map {
-            .failed(MistralSettingsCopy.keyNotRemoved($0))
+            .failed(SettingsCopy.Mistral.keyNotRemoved($0))
         } ?? .idle
         appState.meetingModels.unsavedMistralKey = ""
         declineHostedSetting()
@@ -680,7 +680,7 @@ extension TranscriberController {
     }
 
     func showMistralConnection() {
-        openSettings(.pane(.dictation), anchor: SettingsSearchIndex.anchor(MistralSettingsCopy.heading))
+        openSettings(.pane(.dictation), anchor: SettingsSearchIndex.anchor(SettingsCopy.Mistral.heading))
     }
 
     // MARK: - 11. CONSENT

@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/insights-share-view.swift

@@ -160,6 +160,7 @@ struct CotypistSetupGuideView: View {
         .background(TranscriberTheme.backgroundRaised)
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerPanel))
         .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.fixed.cornerPanel).stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.fixed.hairline))
+        // token-exempt(shadow): the guide card shadow imitates a System Settings panel drawing
         .shadow(color: TranscriberTheme.shadow.opacity(TranscriberTheme.accentShadePressed),
                 radius: TranscriberTheme.fixed.spacing12, y: TranscriberTheme.fixed.spacing4)
         .padding(CotypistSetupGuideMetrics.panelOuterInset)

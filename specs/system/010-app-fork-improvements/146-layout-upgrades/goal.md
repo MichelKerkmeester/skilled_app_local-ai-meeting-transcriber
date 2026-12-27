@@ -8,10 +8,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades"
-    last_updated_at: "2026-12-27T03:50:00Z"
+    last_updated_at: "2026-12-27T07:28:00Z"
     last_updated_by: "main-session"
-    recent_action: "Joined all value lanes of 032, the missing roles are being added"
-    next_safe_action: "Join fix-l, fix-n, fix-q and fix-r, then run every suite and the budget"
+    recent_action: "Joined the words of speakers and players, the component pages and nine page folders"
+    next_safe_action: "Join fix-r, fix-s, fix-t and the running lanes, then run every suite"
     blockers: []
     key_files: []
     session_dedup:
@@ -41,13 +41,13 @@ Frozen choices. Changing one is an amendment.
 
 | ID | Decision |
 |----|----------|
-| D1 | The go for all 35 phases stands since 2026-12-26. Installs, pushes and deletions follow their own rules |
+| D1 | The go for all 36 phases stands since 2026-12-26. Installs, pushes and deletions follow their own rules |
 | D2 | Loop: graph. Round cap: at most 5 rounds per phase. No-progress exit: two rounds on one open difference go to the operator |
 | D3 | Each phase runs the drawing loop in `spec.md`. The builder never judges |
 | D4 | The size ladder and tokens of the app win over a drawn number |
 | D5 | A phase updates the design system and code skill in its own commits |
 | D6 | A function leaves only when the operator named it |
-| D7 | Muse Ember max builds phases side by side in own worktrees. Sonnet 5.6 medium builds 030, 008 and 009, at most two at once. One Sonnet medium reviews at a time. The main session joins one at a time |
+| D7 | Muse Ember max and DeepSeek flash high build side by side in own worktrees. One Sonnet medium reviews at a time. The main session joins one at a time |
 | D8 | A phase has two stages. `build` is joined, tested and judged. `close` adds the operator's answer |
 | D9 | A phase may start on the branch of the phase it waits for, and is joined after it |
 | D10 | At most eight page builds at once, two while the operator works. Speed tests run alone |
@@ -97,6 +97,7 @@ Frozen choices. Changing one is an amendment.
 | 033 | 033-component-pages/goal.md |
 | 034 | 034-designer-quick-steps/goal.md |
 | 035 | 035-design-panel/goal.md |
+| 036 | 036-design-system-library/goal.md |
 
 **Precedence.** Decisions above outrank child detail.
 <!-- /ANCHOR:binding -->
@@ -144,11 +145,12 @@ and findings belong here.
 | 021 | In Progress | Joined on 2026-12-26 as b1b4e9f46 after run 021/stack1. A waiting card no longer lies over the last tasks of a note, pictures fit. The full test, review and answer are open |
 | 003 | In Progress | Joined on 2026-12-27 as fb823101b. The axis ends one hour after the last meeting, every card stands whole and 16 tests pass. The full test, review and answer are open |
 | 016 | In Progress | Joined with packet 144 on 2026-12-27 as 92afbb4f0. The pull edges of Desk, Timeline and Folders followed in d699183fc. The full test, review and answer are open |
-| Joined repairs | In Progress | Repairs a to k, m, o and p are joined. Chat and Terminal speed (fix-l), the template cards (fix-n), the picture states (fix-q) and a pull edge that takes the keyboard by itself (fix-r) are being finished. Every suite runs again after them |
-| 032 | In Progress | The start line is joined (b74c74202). All value lanes of step 4 are joined. One builder adds the missing roles, eight files of the open repairs come after that |
+| Joined repairs | In Progress | Repairs a to q are joined. Chat and Terminal speed (fix-l) came in with c09e8b2e8. On the joined version every measured step passes but opening the Terminal page, 554 of 340, which fix-t repairs. A pull edge that takes the keyboard by itself (fix-r) and the find field height after a zoom step (fix-s) are being finished. Every suite runs again after them |
+| 032 | In Progress | The start line is joined (b74c74202). All value lanes of step 4 are joined. The missing roles are joined (08a9c0858), and the floating surfaces prove their colours under Increase Contrast (5cedcdc11). The old colour names and both blue countdown strips are gone (5b6c2b168). Eight last files follow after fix-r |
 | 033 | In Progress | All pages stand beside their Swift files, joined in e3cec99cd. The full test, review and a try of three pages by the operator are open |
-| 034 | In Progress | The commands, the start page, six recipes and the design route are joined (fe1f5f680). Moving the words into copy files waits for the lanes of 032 |
+| 034 | In Progress | The commands, the start page, six recipes and the design route are joined (fe1f5f680). The words of status, people, folders, the dictionary, calendar, dictation, search, shortcuts, models, first start, settings, about, speakers and players stand in copy files. Five lanes run and two follow |
 | 035 | Pending | Planned on 2026-12-26. It waits for build-034 and lands before the one full test |
+| 036 | In Progress | Browsable design system with scannable READMEs. All pages of atoms, molecules and organisms and nine page folders are joined (7520e8569). The tokens page and ten page folders are being written, the front page and guides follow, then the tests |
 
 ### Deviations and findings
 
@@ -165,4 +167,5 @@ and findings belong here.
 | Packet 144 | 2026-12-26. Asked whether the draggable panels may be built, the operator chose "Build all, after joins (Recommended)". The divider goes on every panel in its scope once the other pages are joined, then 016 follows, all before the full test |
 | Phases 032 and 033 | Added on 2026-12-26. 032 token system by "Yes, plan it (Recommended)", with the countdown meanings "Give proper meaning or picknfitting color" and the odd sizes "Yes, show me first (Recommended)". 033 component pages by "Add phase where we add md files to all design system subfolders and add a md per component descriving the component its properties, tokens / variables and its uses and where its used", the one text "Next to the Swift code (Recommended)". Their documents stand in `032-token-system/` and `033-component-pages/`; 033 waits for build-032 because the token names settle there |
 | Phases 034 and 035 | Added on 2026-12-26. 034 designer quick steps by "Yes, after the joins (Recommended)", with approval "Designer alone, in range (Recommended)" and language "English only (Recommended)". 035 design panel by "Everything at once", V1 to V7 in order with no stop after V3 and the V7 stop rule kept. Their documents stand in `034-designer-quick-steps/` and `035-design-panel/`; 034 waits for build-033, 035 waits for build-034 because its try file and word tabs build on them |
+| Phase 036 | Added on 2026-12-27 by the words of the operator, quoted in its spec. It brings `app/design-system/components/` back as links, so REQ-005 of 033 now asks that no copy stands there |
 <!-- /ANCHOR:log -->

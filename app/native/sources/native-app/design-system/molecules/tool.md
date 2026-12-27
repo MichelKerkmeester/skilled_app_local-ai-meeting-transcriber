@@ -1,25 +1,79 @@
 # Tool
 
-A native disclosure card for a real tool invocation. Tier 1, a single molecule. The host owns execution, redaction and truncation of potentially sensitive or large input and output.
+A native disclosure card for a real tool invocation.
+
+![Tool gallery](../../../../../assets/screenshots/components/dark/tool.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberTool` |
+| Code | [`tool.swift`](tool.swift) |
+| Follows | Own design |
+
+## When to use it
+
+### Use it for
+
+- A real tool invocation in a chat answer.
+- A state taken from the execution layer, never inferred from output text.
+- Input and output passed only after redacting and truncating them.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Trigger | A 14 point wrench glyph, the 12 point medium title and the state indicator | No |
+| State | `TranscriberExecutionIndicator` with its 11 point label | No |
+| Input | Selectable monospaced 12 point text in `textPrimary` | Yes |
+| Output | Selectable monospaced 12 point text in `textPrimary` | Yes |
+| Error | Selectable monospaced 12 point text in `destructiveText` | Yes |
+
+- The expanded card stands on the theme surface with `cornerMedium` and a hairline border.
+- The trigger combines title and state into one element.
+- Empty sections draw nothing.
+
+## Variants
+
+### State
+
+| Value | Label | Indicator | Ink |
+|---|---|---|---|
+| `pending` | Pending | `circle` | Muted |
+| `running` | Running | `clock` | `accent` |
+| `completed` | Completed | `checkCircle` | Muted |
+| `failed` | Failed | `xCircle` | `destructiveText` |
+| `cancelled` | Cancelled | `xCircle` | Muted |
+
+## States
+
+- Collapsed and expanded. The trigger shows the current state.
+- The state axis changes only the trigger indicator, its label and its ink.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The trigger is the disclosure button of the native disclosure group.
+
+### VoiceOver
+
+- The trigger reads its title and state label as one element.
+- Each section title and its selectable text read in order. Empty sections are absent.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `title` | `String` | - | The title shown. | init |
-| `state` | `TranscriberToolState` | - | The state the part draws. | init |
-| `input` | `String?` | `nil` | The tool input words, when one stands. | init |
-| `output` | `String?` | `nil` | The tool output words, when one stands. | init |
-| `error` | `String?` | `nil` | The error words, when the tool failed. | init |
-| `initiallyExpanded` | `Bool` | `false` | Whether the part starts expanded. | init |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `title` | `String` | - | The title shown. |
+| `state` | `TranscriberToolState` | - | The state the part draws. |
+| `input` | `String?` | `nil` | The tool input words, when one stands. |
+| `output` | `String?` | `nil` | The tool output words, when one stands. |
+| `error` | `String?` | `nil` | The error words, when the tool failed. |
+| `initiallyExpanded` | `Bool` | `false` | Whether the part starts expanded. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** A `trigger` slot with a 14 point wrench glyph, the title in 12 point medium and a `state` slot pairing `TranscriberExecutionIndicator` with its 11 point label. The expanded card, on the theme surface with an 8 point corner radius and a hairline border, holds `input` and `output` slots drawn as monospaced selectable 12 point sections in `textPrimary` and an `error` slot drawn the same way in `destructiveText`.
-
-**Variants and sizes.** One axis, `state`, with five values: `pending`, `running`, `completed`, `failed` and `cancelled`, labelled Pending, Running, Completed, Failed and Cancelled. `TranscriberExecutionIndicator` draws `circle` for pending and `clock` for running. It draws `checkCircle` for completed and `xCircle` for failed and cancelled. Empty sections draw nothing.
-
-**States.** Collapsed and expanded across the five state values. The running clock uses the accent ink. Failed uses `destructiveText`. Pending, completed and cancelled use the muted ink.
 
 ## Tokens
 
@@ -31,25 +85,15 @@ A native disclosure card for a real tool invocation. Tier 1, a single molecule. 
 | `hairline` | `1 px` | A one point rule at every zoom. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** The trigger combines title and state into one element. Each section is selectable text. Keep the view identity stable so manual expansion survives updates.
-
-**Usage.**
-
-- Use `TranscriberTool` for a real tool invocation in a chat answer.
-- Redact and truncate input and output before passing them, and take the state from the execution layer, never inferred from text.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/meeting-chat-view.swift`: Meeting chat screen, 1 mention.
+### Screens
+
+- Meeting chat screen: `meeting-chat-view.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Tool gallery](../../../../../assets/screenshots/components/dark/tool.png)
-
-Swift: `TranscriberTool(title:state:input:output:error:initiallyExpanded:)` in `design-system/molecules/tool.swift`.
-
-## Source
-
-- [`tool.swift`](tool.swift)
+- The host owns execution, redaction and truncation of potentially sensitive or large input and output.
+- Keep the view identity stable so manual expansion survives updates.

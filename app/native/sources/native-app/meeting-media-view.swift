@@ -8,11 +8,6 @@ import TranscriberCore
 
 // MARK: - 1. MEDIA LOGIC
 enum MeetingScreenMedia {
-    static let title = "Screen recording"
-    static let showTitle = "Show video"
-    static let hideTitle = "Hide video"
-    static let missing = "Screen recording unavailable"
-
     /// The screen recordings of one meeting, in the order they were made.
     static func clips(of meetingID: Int64, in items: [MeetingVideoClip]) -> [MeetingVideoClip] {
         items.filter { $0.meetingID == meetingID && $0.kind == .meetingVideo }.sorted { $0.capturedAt < $1.capturedAt }
@@ -20,7 +15,7 @@ enum MeetingScreenMedia {
 
     /// "12:04" for one recording and "3 parts" for several. A clip without a stored length says nothing.
     static func detail(_ clips: [MeetingVideoClip]) -> String? {
-        if clips.count > 1 { return "\(clips.count) parts" }
+        if clips.count > 1 { return MeetingPlayerCopy.Media.parts(clips.count) }
         guard let seconds = clips.first?.duration, seconds.isFinite, seconds >= 1 else { return nil }
         return ProgressStatusRow.clock(seconds)
     }
@@ -54,7 +49,7 @@ struct MeetingScreenVideoCard: View {
                     TranscriberStoredIcon(symbol: "video", size: TranscriberTheme.glyphMedium)
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .accessibilityHidden(true)
-                    Text(MeetingScreenMedia.title)
+                    Text(MeetingPlayerCopy.Media.screenRecording)
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .lineLimit(1)
@@ -71,7 +66,7 @@ struct MeetingScreenVideoCard: View {
                         isOpen.toggle()
                         if isOpen { onOpen() } else { onClose() }
                     } label: {
-                        TranscriberButtonLabel(isOpen ? MeetingScreenMedia.hideTitle : MeetingScreenMedia.showTitle)
+                        TranscriberButtonLabel(isOpen ? MeetingPlayerCopy.Media.hideVideo : MeetingPlayerCopy.Media.showVideo)
                     }
                     .buttonStyle(.transcriber(.quiet))
                     .fixedSize()
@@ -96,11 +91,14 @@ struct MeetingScreenVideoCard: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             if clips.count > 1 {
                 TranscriberPopUpButton(
-                    itemID: "meeting.media.recording", label: "Part",
+                    itemID: "meeting.media.recording", label: MeetingPlayerCopy.Media.part,
                     choices: clips.enumerated().map { index, clip in
-                        TranscriberAction(id: clip.id,
-                                          title: "Part \(index + 1) · \(clip.capturedAt.formatted(date: .omitted, time: .shortened))",
-                                          symbol: "video")
+                        TranscriberAction(
+                            id: clip.id,
+                            title: MeetingPlayerCopy.Media.partTitle(
+                                index + 1,
+                                time: clip.capturedAt.formatted(date: .omitted, time: .shortened)),
+                            symbol: "video")
                     },
                     selectedIndex: clips.firstIndex { $0.id == selected?.id }, width: MeetingPageMetrics.videoPartWidth
                 ) { index in
@@ -114,7 +112,7 @@ struct MeetingScreenVideoCard: View {
                         if status == .playing, playback.isPlaying { playback.toggle() }
                     }
             } else if isMissing {
-                Text(MeetingScreenMedia.missing)
+                Text(MeetingPlayerCopy.Media.missing)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
@@ -149,7 +147,7 @@ struct MeetingScreenVideoLine: View {
             TranscriberStoredIcon(symbol: "video", size: TranscriberTheme.glyphMedium)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .accessibilityHidden(true)
-            Text(MeetingScreenMedia.title)
+            Text(MeetingPlayerCopy.Media.screenRecording)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .lineLimit(1)
@@ -161,7 +159,7 @@ struct MeetingScreenVideoLine: View {
                     .lineLimit(1)
             }
             Button(action: onShow) {
-                TranscriberButtonLabel(MeetingScreenMedia.showTitle)
+                TranscriberButtonLabel(MeetingPlayerCopy.Media.showVideo)
             }
             // Drawn compact, so the line is no taller than the links beside it, with the hit area of a
             // regular button.
@@ -188,9 +186,11 @@ struct MeetingScreenRecordingRow: View {
     private var needsPermission: Bool { recording.messageMeetingID == meetingID && recording.recordingNeedsScreenPermission }
 
     private var progress: String? {
-        if recording.isFinalizing { return "Saving screen recording…" }
+        if recording.isFinalizing { return MeetingPlayerCopy.Media.savingScreenRecording }
         guard recording.isPreparing else { return nil }
-        return recording.isAwaitingConfirmation ? "Choose a screen to record…" : "Preparing screen recording…"
+        return recording.isAwaitingConfirmation
+            ? MeetingPlayerCopy.Media.choosingScreen
+            : MeetingPlayerCopy.Media.preparingScreenRecording
     }
 
     var body: some View {
@@ -224,7 +224,7 @@ struct MeetingScreenRecordingRow: View {
             TranscriberIcon(.record, size: TranscriberTheme.glyphMedium)
                 .foregroundStyle(isPaused ? TranscriberTheme.textTertiary : TranscriberTheme.destructiveText)
                 .accessibilityHidden(true)
-            Text(isPaused ? "Screen paused" : "Recording screen")
+            Text(isPaused ? MeetingPlayerCopy.Media.screenPaused : MeetingPlayerCopy.Media.recordingScreen)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(isPaused ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary)
                 .lineLimit(1)
@@ -236,7 +236,9 @@ struct MeetingScreenRecordingRow: View {
                 .truncationMode(.tail)
             Spacer(minLength: 0)
             Button { controller.toggleMeetingScreenPause() } label: {
-                TranscriberButtonLabel(recording.pauseState.userPaused ? "Resume screen" : "Pause screen", size: MeetingPageMetrics.recordingControlSize)
+                TranscriberButtonLabel(
+                    recording.pauseState.userPaused ? MeetingPlayerCopy.Media.resumeScreen : MeetingPlayerCopy.Media.pauseScreen,
+                    size: MeetingPageMetrics.recordingControlSize)
             }
             .buttonStyle(.transcriber(.secondary, size: MeetingPageMetrics.recordingControlSize, extendsHitArea: true))
             .fixedSize()
@@ -249,7 +251,7 @@ struct MeetingScreenRecordingRow: View {
                     TranscriberIcon(.stop, size: TranscriberTheme.glyphSmall, weight: .state)
                         .foregroundStyle(TranscriberTheme.destructiveText)
                         .accessibilityHidden(true)
-                    Text("Stop screen")
+                    Text(MeetingPlayerCopy.Media.stopScreen)
                         .lineLimit(1)
                 }
                 .font(MeetingPageMetrics.recordingControlSize.font())
@@ -261,8 +263,8 @@ struct MeetingScreenRecordingRow: View {
     }
 
     private var notice: some View {
-        TranscriberNotice(style: .warning, message: message ?? "Screen recording needs your permission.",
-                          actionTitle: needsPermission ? "Review permissions" : "Dismiss",
+        TranscriberNotice(style: .warning, message: message ?? MeetingPlayerCopy.Media.permissionNeeded,
+                          actionTitle: needsPermission ? MeetingPlayerCopy.Media.reviewPermissions : MeetingPlayerCopy.Media.dismiss,
                           action: needsPermission ? { controller.showPermissionsSettings() } : { recording.message = nil })
     }
 }

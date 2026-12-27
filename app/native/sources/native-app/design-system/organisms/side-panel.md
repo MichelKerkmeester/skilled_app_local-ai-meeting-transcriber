@@ -1,27 +1,107 @@
 # Side panel
 
-The side panel of the chat window: a titled panel at the trailing edge with a close button, a scrolling form body and a footer action bar, docked beside a wide conversation or overlaid on a narrow one. Tier 1, a single container component with content and footer slots. Follows Untitled UI's Drawers for the heading, close control, scrollable content and action footer, and Radix Primitives Dialog and React Aria Dialog for the accessible title, named close button and Escape behaviour.
+The side panel of the chat window: a titled trailing panel with a close button, a scrolling body and a footer.
+
+![Side panel gallery](../../../../../assets/screenshots/components/dark/settings-rows.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Single part |
+| Swift type | `TranscriberSidePanel` |
+| Code | [`side-panel.swift`](side-panel.swift) |
+| Follows | Untitled UI Drawers, Radix Dialog and React Aria Dialog |
+
+## When to use it
+
+### Use it for
+
+- The chat settings inspector and any later trailing settings panel.
+
+### Use something else
+
+- A scoped modal task: a sheet.
+- Each setting block in the body: [Form section header](../molecules/form-section-header.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Title | The panel title in the header, with the heading trait | No |
+| Badge | A short neutral badge beside the title, such as "This chat" | Yes |
+| Key cap | A key cap before the close control, such as esc | Yes |
+| Close | A close button with its own accessibility label and Escape hint | No |
+| Content | The scrolling body between the header and footer | No |
+| Footer | The fixed action bar | Yes |
+
+- The title carries the heading trait.
+- The close button draws an `x` at `spacing32` (32 points).
+- Content stands in a column with `spacing20` (20 points) and `spacing16` (16 points) padding.
+- The leading edge and dividers are a 1 point `surfaceBorder` hairline.
+- Docked, the panel paints `backgroundBase` with a hairline leading edge.
+- Overlaid, the panel paints `backgroundRaised` with the `floating` elevation. The host draws the shared `scrim` over the reading area behind it.
+
+## Sizes
+
+- One form, as wide as the host offers and full height.
+- The host sets the width. The chat inspector takes the `sidePanel` length, 284 to 344 points at 30 percent of the surface.
+- The header and footer bars are 44 points at 100 percent zoom, measured in unzoomed points.
+
+## States
+
+| State | What changes |
+|---|---|
+| Open, docked | The panel docks at its edge on `backgroundBase` |
+| Open, overlaid | The panel stands on `backgroundRaised` with the `floating` elevation and the host draws the scrim |
+| Closed | The host closes the panel |
+
+- The header and footer remain fixed while the body scrolls.
+- It never takes a disabled state.
+
+## Behaviour
+
+### Placement
+
+- The `docks` flag selects the docked base surface or the overlaid raised surface with its elevation.
+- The chat window docks the inspector only when three columns fit side by side. They are a 268 point history column, a 420 point minimum reading column and a 300 point panel.
+- That docking step is 988 points and wider. Both side columns then draw their fluid widths.
+- Below that width and in the floating panel the inspector overlays and history hides temporarily, so the conversation keeps 420 points.
+
+### Copy
+
+- The header badge "This chat" names the live scope. The footer action "Use for new chats" names the future audience.
+
+### Dismissal
+
+- The chat scrim takes an outside click to dismiss the overlay.
+- Dismissal restores the sidebar, the reading position and the opener's focus.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Escape ordering belongs to the host, so a nested search or menu dismisses before the panel closes.
+- Tab walks the body controls and footer actions in order inside the overlay. Docked panes keep independent keyboard navigation.
+
+### VoiceOver
+
+- The panel is one contained accessibility region labelled by its title.
+- The title is a heading and the close button is named.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `title` | `String` | - | The title shown. | stored property |
-| `closeLabel` | `String` | - | The spoken name of the close button. | stored property |
-| `badge` | `String?` | `nil` | An optional short badge beside the title, such as the live scope This chat. | stored property |
-| `keyCap` | `String?` | `nil` | An optional key cap before the close button, such as the Escape key that dismisses the panel. | stored property |
-| `docks` | `Bool` | - | Whether the panel docks to its edge. | stored property |
-| `onClose` | `() -> Void` | - | Called when the reader closes the part. | stored property |
-| `content` | `() -> Content` | - | The content the caller supplies. | stored property |
-| `footer` | `() -> Footer` | - | The footer the caller supplies, when one stands. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `title` | `String` | - | The title shown. |
+| `closeLabel` | `String` | - | The spoken name of the close button. |
+| `badge` | `String?` | `nil` | An optional short badge beside the title, such as the live scope This chat. |
+| `keyCap` | `String?` | `nil` | An optional key cap before the close button, such as the Escape key that dismisses the panel. |
+| `docks` | `Bool` | - | Whether the panel docks to its edge. |
+| `onClose` | `() -> Void` | - | Called when the reader closes the part. |
+| `content` | `() -> Content` | - | The content the caller supplies. |
+| `footer` | `() -> Footer` | - | The footer the caller supplies, when one stands. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots in drawing order: the `title` in the header with the heading trait, an optional `badge` beside it such as the chat inspector's This chat scope badge, an optional `key cap` such as esc before the close control, the `close` button with its own accessibility label and Escape hint, the scrolling `content` body padded by the spacing steps, and the fixed `footer` bar. The host sets the width, which the chat inspector takes from the `sidePanel` length, 284 to 344 points at 30 percent of the surface. The header and footer bars are 44 points at 100 percent zoom, measured in unzoomed points. Docked it paints `backgroundBase` with a hairline leading edge. Overlaid it paints `backgroundRaised` with the `floating` elevation, and the host draws the shared `scrim` over the reading area behind it.
-
-**Variants and sizes.** One form, as wide as the host offers and full height. The `docks` flag selects the docked base surface or the overlaid raised surface with its elevation. There is no variant axis. The chat window docks the inspector only when a 268 point history column, a 420 point minimum reading column and a 300 point panel fit side by side, at 988 points and wider, and both side columns then draw their fluid widths (the approved Docked board at 1040 points is the reference). Below that width and in the floating panel the inspector overlays and history hides temporarily so the conversation keeps 420 points. The header scope badge This chat names the live scope and the footer action names the future audience, Use for new chats.
-
-**States.** Rest, open in its docked or overlaid placement, and closed by the host. The header and footer remain fixed while the body scrolls. It never takes a disabled state. Focus returns to the control that opened it, the Settings trigger, on close.
 
 ## Tokens
 
@@ -42,26 +122,11 @@ The side panel of the chat window: a titled panel at the trailing edge with a cl
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** The panel is one contained accessibility region labelled by its title, the title is a heading and the close button is named. Escape ordering belongs to the host so a nested search or menu dismisses before the panel closes. Tab walks the body controls and footer actions in order inside the overlay while docked panes keep independent keyboard navigation. The chat scrim takes an outside click to dismiss the overlay, and dismissal restores the sidebar, reading position and Settings trigger focus.
-
-**Usage.**
-
-- Use it for the chat settings inspector and any later trailing settings panel.
-- Use a sheet for a scoped modal task.
-- Use `TranscriberFormSectionHeader` inside the body for each setting block.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/chat-settings-inspector.swift`: Chat settings inspector file, 1 mention.
+### Other files
+
+- Chat settings inspector file: `chat-settings-inspector.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
-
-![Side panel gallery](../../../../../assets/screenshots/components/dark/settings-rows.png)
-
-Swift: `TranscriberSidePanel(title:closeLabel:badge:keyCap:docks:onClose:content:footer:)` in `side-panel.swift`.
-
-## Source
-
-- [`side-panel.swift`](side-panel.swift)

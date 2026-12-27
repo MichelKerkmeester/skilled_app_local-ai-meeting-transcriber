@@ -1477,9 +1477,9 @@ extension MeetingPageTests {
         defer { page.close() }
         #expect((page.control("Back 15 seconds") != nil) == hasAudio)
         #expect(page.has("12:04"))
-        try await page.press("Show video")
+        try await page.press(MeetingPlayerCopy.Media.showVideo)
         #expect(page.has("Screen recording unavailable"))
-        #expect(page.control("Hide video") != nil)
+        #expect(page.control(MeetingPlayerCopy.Media.hideVideo) != nil)
     }
 
     @Test("A short page draws a closed screen recording as a line of the head, and an open one as the card")
@@ -1492,14 +1492,14 @@ extension MeetingPageTests {
             await library.controller.meetingScreenRecording.refreshCatalog()
         }
         defer { page.close() }
-        #expect(page.controlCount("Show video") == 1)
-        #expect(page.control("Hide video") == nil)
-        try await page.press("Show video")
-        #expect(page.has("Screen recording unavailable"))
-        #expect(page.control("Show video") == nil)
-        try await page.press("Hide video")
-        #expect(!page.has("Screen recording unavailable"))
-        #expect(page.controlCount("Show video") == 1)
+        #expect(page.controlCount(MeetingPlayerCopy.Media.showVideo) == 1)
+        #expect(page.control(MeetingPlayerCopy.Media.hideVideo) == nil)
+        try await page.press(MeetingPlayerCopy.Media.showVideo)
+        #expect(page.has(MeetingPlayerCopy.Media.missing))
+        #expect(page.control(MeetingPlayerCopy.Media.showVideo) == nil)
+        try await page.press(MeetingPlayerCopy.Media.hideVideo)
+        #expect(!page.has(MeetingPlayerCopy.Media.missing))
+        #expect(page.controlCount(MeetingPlayerCopy.Media.showVideo) == 1)
     }
 
     @Test("Only a short page with an audio player moves a closed screen recording to its head")
@@ -1522,7 +1522,8 @@ extension MeetingPageTests {
             MeetingVideoClip(kind: .meetingVideo, meetingID: $0 == 2 ? 8 : 7, source: "Display", path: "\($0).mp4", duration: 61)
         }
         #expect(MeetingScreenMedia.clips(of: 7, in: clips).count == 2)
-        #expect(MeetingScreenMedia.detail(MeetingScreenMedia.clips(of: 7, in: clips)) == "2 parts")
+        #expect(MeetingScreenMedia.detail(MeetingScreenMedia.clips(of: 7, in: clips))
+                == MeetingPlayerCopy.Media.parts(2))
         #expect(MeetingScreenMedia.detail(MeetingScreenMedia.clips(of: 8, in: clips)) == "01:01")
     }
 
@@ -1533,8 +1534,8 @@ extension MeetingPageTests {
             library.controller.meetingScreenRecording.sourceName = "Built-in display"
         }
         defer { page.close() }
-        #expect(page.control("Stop screen") != nil)
-        #expect(page.control("Pause screen") != nil)
+        #expect(page.control(MeetingPlayerCopy.Media.stopScreen) != nil)
+        #expect(page.control(MeetingPlayerCopy.Media.pauseScreen) != nil)
     }
 
     @Test("Names that wait for an answer stand above the transcript, at the operator's width too", arguments: [930, 1_225])
@@ -1570,12 +1571,12 @@ extension MeetingPageTests {
         #expect(!page.has("may be"))
         try await page.press("Transcript")
         #expect(page.has("Speaker 1 may be"))
-        #expect(page.control("Use Alex Winter for Speaker 1") != nil)
+        #expect(page.control(MeetingPeopleCopy.SpeakerSuggestions.useFor("Alex Winter", label: "Speaker 1")) != nil)
         #expect(page.has("Not matched after re-transcription"))
-        #expect(page.control("Assign Robin Vale to a speaker") != nil)
-        try await page.press("Dismiss Robin Vale")
+        #expect(page.control(MeetingPeopleCopy.DroppedSpeakerNames.assignToSpeaker("Robin Vale")) != nil)
+        try await page.press(MeetingPeopleCopy.DroppedSpeakerNames.dismissLabel("Robin Vale"))
         await page.settle(20)
-        #expect(!page.has("Not matched after re-transcription"))
+        #expect(!page.has(MeetingPeopleCopy.DroppedSpeakerNames.title))
     }
 
     @Test("The wave shows what was heard, newest at the right, and ten quiet seconds are named")
@@ -2059,8 +2060,9 @@ extension MeetingPageTests {
         }
         defer { page.close() }
         await page.settle(20)
-        #expect(page.has("Recording unavailable"))
-        for name in ["Back 15 seconds", "Play recording", "Forward 15 seconds", "Playback speed"] {
+        #expect(page.has(MeetingPlayerCopy.RecordingPlayer.unavailable))
+        for name in ["Back 15 seconds", "Play recording", "Forward 15 seconds",
+                     MeetingPlayerCopy.RecordingPlayer.playbackSpeed] {
             let control = try #require(page.control(name), "\(name) is missing")
             #expect(!control.isEnabled, "\(name) is still enabled")
         }

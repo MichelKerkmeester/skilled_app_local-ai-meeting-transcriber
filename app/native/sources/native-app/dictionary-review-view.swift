@@ -40,78 +40,7 @@ extension EnvironmentValues {
     }
 }
 
-// MARK: - 3. COPY AND LOGIC
-/// The words and choices of the review queue, kept apart from the view so tests read them.
-enum DictionaryReviewCopy {
-    static let addWord = "Add word"
-    static let notMistake = "Not a mistake"
-    static let later = "Later"
-    static let shouldBe = "Should be"
-    static let category = "Category"
-    static let newWord = "New word"
-    static let addVariant = "Add variant"
-    static let noRecordingLine = "The recording for this place is not kept."
-    static let noMeetingLine = "No saved meeting holds this word."
-    static let readingLine = "Reading meetings…"
-    static let emptyTitle = "Nothing to review"
-    static let emptyDetail = "Suggestions you put off come back tomorrow."
-    static let switchesOffDetail = "Turn on a kind of suggestion and words to check will stand here."
-    static let turnSuggestionsOn = "Turn suggestions on"
-    static let suggestNearMatches = "Suggest near matches"
-
-    static func heardTimes(_ count: Int) -> String {
-        count == 1 ? "Heard once" : "Heard \(count) times"
-    }
-
-    static func reviewedToday(_ count: Int) -> String {
-        "\(count) reviewed today"
-    }
-
-    /// The fix box words. The count stands here first, so a fix is never pressed blind.
-    static func fixLabel(matches: Int, meetings: Int) -> String {
-        if matches == 1, meetings == 1 { return "Fix 1 match in 1 meeting" }
-        if matches == 1 { return "Fix all 1 match across \(meetings) meetings" }
-        if meetings == 1 { return "Fix all \(matches) matches in 1 meeting" }
-        return "Fix all \(matches) matches across \(meetings) meetings"
-    }
-
-    static func addResult(_ report: DictionaryWordFixReport?) -> String {
-        guard let report else { return "Added word." }
-        var text = "Added word."
-        if report.changedMeetingCount > 0 {
-            text += " Fixed \(report.changedMatchCount) \(report.changedMatchCount == 1 ? "match" : "matches") in \(report.changedMeetingCount) \(report.changedMeetingCount == 1 ? "meeting" : "meetings")."
-        }
-        if report.skippedCount > 0 {
-            text += " Skipped \(report.skippedCount) \(report.skippedCount == 1 ? "meeting" : "meetings")."
-        }
-        return text
-    }
-
-    static func undoResult(_ outcome: DictionaryWordFixUndoReport) -> String {
-        var text = "Undone. Restored \(outcome.restoredMeetingIDs.count) \(outcome.restoredMeetingIDs.count == 1 ? "meeting" : "meetings")."
-        if !outcome.skippedMeetingIDs.isEmpty {
-            text += " Skipped \(outcome.skippedMeetingIDs.count) \(outcome.skippedMeetingIDs.count == 1 ? "meeting" : "meetings")."
-        }
-        return text
-    }
-
-    static func queueLabel(suggestion: DictionarySuggestion, badge: DictionaryReviewBadge,
-                           meetingTitle: String?, day: String) -> String {
-        var parts = ["\(suggestion.observed), becomes \(suggestion.replacement), \(badge.title)"]
-        if let meetingTitle, !meetingTitle.isEmpty {
-            parts.append(meetingTitle)
-        } else if !suggestion.appDisplayName.isEmpty {
-            parts.append(suggestion.appDisplayName)
-        }
-        if !day.isEmpty { parts.append(day) }
-        return parts.joined(separator: ", ")
-    }
-
-    static func sentenceLabel(_ place: DictionarySuggestionEvidence.Place) -> String {
-        "Heard \(place.heard) in \(place.title): \(place.text)"
-    }
-}
-
+// MARK: - 3. LOGIC
 /// Whether a written word stands in the dictionary already.
 enum DictionaryReviewBadge: Equatable {
     case newWord
@@ -336,7 +265,7 @@ struct DictionaryReviewView: View {
 
     private func undoBanner(_ report: DictionaryWordFixReport) -> some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            Text("\(DictionaryReviewCopy.fixLabel(matches: report.changedMatchCount, meetings: report.changedMeetingCount)) done.")
+            Text(DictionaryReviewCopy.fixDone(matches: report.changedMatchCount, meetings: report.changedMeetingCount))
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .lineLimit(1)
@@ -345,18 +274,18 @@ struct DictionaryReviewView: View {
             Button {
                 Task { await undoFix(report) }
             } label: {
-                TranscriberButtonLabel("Undo fix", size: .compact)
+                TranscriberButtonLabel(DictionaryReviewCopy.undoFix, size: .compact)
             }
             .buttonStyle(.transcriber(.secondary, size: .compact))
-            .accessibilityLabel("Undo the last fix")
+            .accessibilityLabel(DictionaryReviewCopy.undoTheLastFix)
             Button {
                 lastFix = nil
             } label: {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
             }
             .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-            .help("Dismiss")
-            .accessibilityLabel("Dismiss the undo offer")
+            .help(DictionaryReviewCopy.dismiss)
+            .accessibilityLabel(DictionaryReviewCopy.dismissUndoOffer)
         }
         .padding(.horizontal, TranscriberTheme.spacing16)
         .frame(minHeight: rem(TranscriberRowHeight.list.height))
@@ -452,8 +381,8 @@ struct DictionaryReviewView: View {
             }
             .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
             .disabled(!canGoBack)
-            .help("Previous suggestion")
-            .accessibilityLabel("Previous suggestion")
+            .help(DictionaryReviewCopy.previousSuggestion)
+            .accessibilityLabel(DictionaryReviewCopy.previousSuggestion)
             Spacer(minLength: 0)
             Button {
                 moveSelection(by: 1)
@@ -462,8 +391,8 @@ struct DictionaryReviewView: View {
             }
             .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
             .disabled(!canGoForward)
-            .help("Next suggestion")
-            .accessibilityLabel("Next suggestion")
+            .help(DictionaryReviewCopy.nextSuggestion)
+            .accessibilityLabel(DictionaryReviewCopy.nextSuggestion)
         }
     }
 
@@ -482,7 +411,8 @@ struct DictionaryReviewView: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .help(place.title)
-                Text("\(DictionaryWordDetailView.meetingDay(place.startTime)) · \(MeetingPlayerLayout.paddedTime(place.startSeconds)) into meeting")
+                Text(DictionaryReviewCopy.placeFacts(day: DictionaryWordDetailView.meetingDay(place.startTime),
+                                                     time: MeetingPlayerLayout.paddedTime(place.startSeconds)))
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
@@ -505,7 +435,7 @@ struct DictionaryReviewView: View {
     }
 
     private func headerTitle(_ suggestion: DictionarySuggestion) -> String {
-        suggestion.appDisplayName.isEmpty ? "No meeting match" : suggestion.appDisplayName
+        suggestion.appDisplayName.isEmpty ? DictionaryReviewCopy.noMeetingMatch : suggestion.appDisplayName
     }
 
     private func headerFacts(_ suggestion: DictionarySuggestion) -> String {
@@ -620,8 +550,8 @@ struct DictionaryReviewView: View {
             }
             .buttonStyle(.transcriber(.secondary))
             .disabled(isAnswering)
-            .help("\(DictionaryReviewCopy.later): show again tomorrow")
-            .accessibilityLabel("\(DictionaryReviewCopy.later), show again tomorrow")
+            .help(DictionaryReviewCopy.laterHelp())
+            .accessibilityLabel(DictionaryReviewCopy.laterLabel())
         }
         return HStack(spacing: TranscriberTheme.spacing12) {
             Spacer()
@@ -664,7 +594,7 @@ struct DictionaryReviewView: View {
         guard let suggestion = open, !isAnswering else { return }
         let trimmed = written.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            onMessage("Type the word first.")
+            onMessage(DictionaryReviewCopy.typeWordFirst)
             return
         }
         isAnswering = true
@@ -678,7 +608,7 @@ struct DictionaryReviewView: View {
             evidenceStamp &+= 1
             onMessage(DictionaryReviewCopy.addResult(report))
         } else {
-            onMessage("The word could not be added.")
+            onMessage(DictionaryReviewCopy.wordCouldNotBeAdded)
         }
     }
 
@@ -686,14 +616,14 @@ struct DictionaryReviewView: View {
         guard let suggestion = open, !isAnswering else { return }
         controller.reviewDismissDictionarySuggestion(id: suggestion.id)
         evidenceStamp &+= 1
-        onMessage("Not a mistake. This pair will not be offered again.")
+        onMessage(DictionaryReviewCopy.dismissedMessage)
     }
 
     private func deferSuggestion() {
         guard let suggestion = open, !isAnswering else { return }
         controller.reviewDeferDictionarySuggestion(id: suggestion.id)
         evidenceStamp &+= 1
-        onMessage("Put aside until tomorrow.")
+        onMessage(DictionaryReviewCopy.deferredMessage)
     }
 }
 
@@ -730,7 +660,7 @@ struct DictionarySuggestionRow: View {
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .lineLimit(1)
                         .truncationMode(.tail)
-                    TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall, label: "becomes")
+                    TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall, label: DictionaryReviewCopy.becomes)
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .accessibilityHidden(true)
                     Text(suggestion.replacement)
@@ -843,9 +773,9 @@ private struct DictionaryReviewPlayer: View {
             }
             .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
             .disabled(!isLoaded)
-            .help(playback.isPlaying ? "Pause" : "Play")
-            .accessibilityLabel(playback.isPlaying ? "Pause the sentence" : "Play the sentence")
-            .accessibilityValue(playback.isPlaying ? "Playing" : "Paused")
+            .help(playback.isPlaying ? DictionaryReviewCopy.pause : DictionaryReviewCopy.play)
+            .accessibilityLabel(playback.isPlaying ? DictionaryReviewCopy.pauseSentence : DictionaryReviewCopy.playSentence)
+            .accessibilityValue(playback.isPlaying ? DictionaryReviewCopy.playing : DictionaryReviewCopy.paused)
             if peaks.isEmpty {
                 plainBar
             } else {
@@ -861,7 +791,7 @@ private struct DictionaryReviewPlayer: View {
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .monospacedDigit()
                 .fixedSize()
-                .accessibilityLabel("Length \(MeetingPlayerLayout.formatTime(segment))")
+                .accessibilityLabel(DictionaryReviewCopy.length(MeetingPlayerLayout.formatTime(segment)))
         }
         .task(id: DictionaryReviewLoadKey.make(place: place)) {
             await load()

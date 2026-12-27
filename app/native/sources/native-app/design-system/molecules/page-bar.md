@@ -1,10 +1,97 @@
 # Page bar
 
-The one bar under the window title of a page: what the page shows at the left and its controls at the right, on one middle line over a hairline. Tier 1, a single component with four forms. Follows Untitled UI's Page headers for a title with supporting text beside its actions.
+The bar under a page's window title, with the page content at the left and controls at the right.
+
+![Page bar gallery](../../../../../assets/screenshots/components/dark/page-bar.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberPageBar` |
+| Code | [`page-bar.swift`](page-bar.swift) |
+| Follows | Untitled UI Page headers for a title with supporting text beside its actions |
+
+## When to use it
+
+### Use it for
+
+- One page bar for each page.
+- A page title with facts and controls.
+- A page opened from a card or row such as Insights ranking, where Back and Escape return the person.
+
+### Use something else
+
+- A page whose place in the folders matters: [Path bar](../organisms/path-bar.md).
+- The row that names the action of the Return key: [Action bar](../organisms/action-bar.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Leading form | The page title, picker title, search field, tabs or crumb | No |
+| Controls | The controls the page offers | No |
+
+### Forms
+
+| Form | Left slot | Look |
+|---|---|---|
+| `title` | `title` and optional `facts` | `paneTitle` 15 points semibold on `textPrimary`, with `caption` facts on `textTertiary` under |
+| `button title` | `leading` and `measureTitle` | The leading view owns the title, facts and opening mark. It measures in `title2Semibold` 20 points semibold |
+| `search` | `search` and optional `least` | A search field fills what the controls leave, with a least width |
+| `tabs` | `tabs`, `selection`, `accessibilityLabel`, `title` and `shortcut` | Tabs fill the height, so the open underline lies on the hairline with no second rule |
+| `crumb` | `back`, `title` and `onBack` | A quiet back button with a left caret, a right caret and the page title |
+
+### Shared
+
+- A `listHairline` lies along the foot. A slot not given leaves no gap.
+- The title form hides facts whole when they do not fit.
+- The controls sit in a `spacing8` row at the trailing edge.
+
+## Sizes
+
+- `default`: 56 points high, a large control with `pageBarInset`, 10 points, over and under it.
+- `regular controls`: 48 points high.
+- `tabs`: the 36 point tab row.
+- The side inset is `spacing20`, 20 points, or the page's `inset`.
+- `least` gives the leading slot's least width, 220 points for a search form without one.
+- Controls take the regular size.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The leading slot and controls stand on one middle line over the hairline |
+| Narrow | The facts leave first, then the controls take a second line below |
+
+## Behaviour
+
+### Narrow width
+
+- The controls take a second line once a title has less than 240 points. A search field takes it below 220 points and tabs take it below their own width.
+- Under tabs the second line stands 10 points lower, clear of the open tab underline.
+- The title and search field always stay. A long title ends in an ellipsis.
+- Tabs wider than the bar scroll inside with a fade and caret. The open tab stays in sight and nothing moves with an animation.
+- Every part exists once, so a search field keeps its caret when the bar takes a second line.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The tabs keep Left, Right, Home and End.
+
+### VoiceOver
+
+- The bar is a container read from left to right.
+- The title is a heading read with its facts, also while they are not drawn. The tooltip holds both.
+- In the crumb form the back button reads "Back to <back>". The current crumb is a heading.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
+<details>
+<summary><b>All 15 properties</b></summary>
+
 | Property | Type | Default | Meaning | Set by |
 |---|---|---|---|---|
 | `back` | `String` | - | The place the back button names. | extension init |
@@ -22,17 +109,16 @@ The one bar under the window title of a page: what the page shows at the left an
 | `selection` | `Binding<Option>` | - | The chosen value, held by the caller. | extension init |
 | `accessibilityLabel` | `String` | - | The spoken name for the part. | extension init |
 | `shortcut` | `(Option) -> TranscriberShortcut?` | `{ _ in nil }` | The keyboard shortcut for the part. | extension init |
+
+</details>
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots in drawing order: the `title` in the `paneTitle` role on `textPrimary` with its line of `facts` in `caption` on `textTertiary` under it, or a title that opens a picker under the bar in the button title form in the `title2Semibold` role, or the `search` field, or the `tabs` of the page, or the `crumb`: a quiet button back to the page a page inside a page was opened from, a caret and the name of the page itself. Then the `controls`. A `listHairline` lies along the foot. A slot that is not given leaves no gap. The crumb form is for a page opened from a card or a row, such as the Insights ranking, where Back and Escape return to the place the person came from.
-
-**Variants and sizes.** The height is 56 points, which is a large control with 10 points over and under it, unless a caller takes a lower step with `height`: a bar that holds only regular controls takes 48 points, and a tabs bar takes the 36 point tab row. The side inset is 20 points, or the `inset` a page gives so the bar lines up with its page edges. A search field takes the second line once it has less than the `least` width the page gives, 220 points without one. Controls take the regular size. The tabs fill the height, so the underline of the open tab lies on the hairline and there is no second rule.
-
-**States.** Rest and narrow. In a narrow window the facts leave first, whole. Then the controls take a second line, once a title has less than 240 points, a search field less than 220 or the tabs less than their own width. Under tabs that line stands 10 points lower, clear of the underline of the open tab. The title and the field always stay, and a title that is still too long ends in an ellipsis. Tabs that are wider than the whole bar scroll inside it, with a fade and a caret where more follow, and the open tab stays in sight. Nothing moves with an animation.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 15 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `pageBarHeight` | `56 px` | The height of the page bar with its inset over and under a large control. |
@@ -50,40 +136,29 @@ The one bar under the window title of a page: what the page shows at the left an
 | `TranscriberPageBarMetrics.titleMinimum` | `240` | A long title gives up its end down to this width before the controls leave the line. |
 | `title2Semibold` | `fontSize 20 px, fontWeight 600` | The title2Semibold type role at 20 points with semibold weight. |
 | `TranscriberPageBarMetrics.searchMinimum` | `220` | The narrowest search field that still shows a query beside the controls. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The bar is a container read from left to right. The title is a heading that VoiceOver reads with its facts, also while the facts are not drawn, and the tooltip holds both. The tabs keep Left, Right, Home and End. Every part exists once, so a field keeps its caret when the bar takes a second line.
-
-**Usage.**
-
-- Use one page bar for each page.
-- Use the Path bar where the place of a page in the folders matters.
-- Use the Action bar for the row that names the action of the Return key.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/calendar-page-view.swift`: Calendar screen, 1 mention.
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, 2 mentions.
-- `app/native/sources/native-app/dictionary-view.swift`: Dictionary screen, 1 mention.
-- `app/native/sources/native-app/folders-page.swift`: Folders screen, 1 mention.
-- `app/native/sources/native-app/insights-ranking-view.swift`: Insights ranking screen, 1 mention.
-- `app/native/sources/native-app/insights-view.swift`: Insights screen, 1 mention.
-- `app/native/sources/native-app/meeting-detail-view.swift`: Meeting detail screen, 2 mentions.
-- `app/native/sources/native-app/meeting-templates-view.swift`: Meeting templates screen, 2 mentions.
-- `app/native/sources/native-app/meetings-page-controls.swift`: Meetings page controls file, 1 mention.
-- `app/native/sources/native-app/models-view.swift`: Models screen, 1 mention.
-- `app/native/sources/native-app/people-view.swift`: People screen, 1 mention.
-- `app/native/sources/native-app/settings-view.swift`: Settings screen, 1 mention.
-- `app/native/sources/native-app/shortcuts-view.swift`: Shortcuts screen, 1 mention.
+### Screens
+
+- Calendar screen: `calendar-page-view.swift`
+- Components screen: `design-system/components-screen.swift`
+- Dictionary screen: `dictionary-view.swift`
+- Folders screen: `folders-page.swift`
+- Insights ranking screen: `insights-ranking-view.swift`
+- Insights screen: `insights-view.swift`
+- Meeting detail screen: `meeting-detail-view.swift`
+- Meeting templates screen: `meeting-templates-view.swift`
+- Models screen: `models-view.swift`
+- People screen: `people-view.swift`
+- Settings screen: `settings-view.swift`
+- Shortcuts screen: `shortcuts-view.swift`
+
+### Other files
+
+- Meetings page controls file: `meetings-page-controls.swift`
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![Page bar gallery](../../../../../assets/screenshots/components/dark/page-bar.png)
-
-Swift: `TranscriberPageBar(title:facts:inset:controls:)`, `TranscriberPageBar(measureTitle:inset:leading:controls:)`, `TranscriberPageBar(search:controls:)`, `TranscriberPageBar(tabs:selection:accessibilityLabel:title:shortcut:controls:)` and `TranscriberPageBar(back:title:onBack:controls:)` in `page-bar.swift`. The leading view of the button title form owns the title, its facts and the mark that it opens, and its measure reads the title in that role.
-
-## Source
-
-- [`page-bar.swift`](page-bar.swift)

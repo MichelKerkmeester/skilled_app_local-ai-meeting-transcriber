@@ -23,12 +23,17 @@ struct FeatureTourTests {
 
     @Test("the tour footer steps with arrows and ends with a check")
     func footerGlyphs() throws {
-        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+        let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("sources/native-app/feature-tour-view.swift"), encoding: .utf8)
-        #expect(source.contains("TranscriberButtonLabel(\"Back\", leading: .arrowLeft)"))
-        #expect(source.contains("TranscriberButtonLabel(\"Next\", trailing: .arrowRight)"))
-        #expect(source.contains("TranscriberButtonLabel(\"Done\", leading: .check)"))
+            .appendingPathComponent("sources/native-app")
+        let source = try String(contentsOf: root.appendingPathComponent("feature-tour-view.swift"), encoding: .utf8)
+        let copy = try String(contentsOf: root.appendingPathComponent("onboarding-copy.swift"), encoding: .utf8)
+        #expect(source.contains("TranscriberButtonLabel(OnboardingCopy.Tour.back, leading: .arrowLeft)"))
+        #expect(source.contains("TranscriberButtonLabel(OnboardingCopy.Tour.nextLabel, trailing: .arrowRight)"))
+        #expect(source.contains("TranscriberButtonLabel(OnboardingCopy.Tour.doneLabel, leading: .check)"))
+        #expect(copy.contains("= \"Back\""))
+        #expect(copy.contains("= \"Next\""))
+        #expect(copy.contains("= \"Done\""))
     }
 
     @MainActor @Test("new badges dismiss individually and remain dismissed across relaunches")

@@ -132,12 +132,12 @@ enum AboutAcknowledgements {
     static let appName = "Skilled Transcriber"
     static let repositoryURLString = "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app"
     static let thirdPartyNoticePath = "THIRD-PARTY-NOTICES"
-    static let noticesTitle = "All notices"
-    static let thirdPartySectionTitle = "Third-party notices"
+    static let noticesTitle = AboutCopy.Notices.allNotices
+    static let thirdPartySectionTitle = AboutCopy.Notices.thirdPartyNotices
     static let thirdPartySectionID = "third-party"
     static let appLicenseSectionID = "app-license"
     static let upstreamLicenseSectionID = "upstream-license"
-    static let modelTermsSectionTitle = "Model terms"
+    static let modelTermsSectionTitle = AboutCopy.Notices.modelTerms
     static let modelTermsSectionID = "model-terms"
 
     /// The app itself and the code it builds on. The notices give each a section of its own, so the
@@ -883,9 +883,9 @@ struct AboutVersionBlock: Equatable {
 }
 
 enum AboutVersionLogic {
-    static let updaterTitle = "Open updater"
+    static let updaterTitle = AboutCopy.Version.openUpdater
     /// The same action after a failure, named for what the person wants from it.
-    static let retryTitle = "Try again"
+    static let retryTitle = AboutCopy.Version.tryAgain
 
     static func block(installedVersion: String, status: SparkleUpdateStatus) -> AboutVersionBlock {
         // No "v" before the number, so it reads as the title's version number does.
@@ -900,30 +900,30 @@ enum AboutVersionLogic {
                                      systemImage: "arrow.down.circle")
         case .installing(let version):
             return AboutVersionBlock(title: "Installing version \(version)", installedLine: installed,
-                                     message: "The app may relaunch when installation finishes.",
+                                     message: AboutCopy.Version.relaunchNote,
                                      updaterTitle: updaterTitle, updateAvailable: true, systemImage: "arrow.down.circle")
         case .upToDate:
-            return AboutVersionBlock(title: "Skilled Transcriber is up to date", installedLine: installed, message: nil,
+            return AboutVersionBlock(title: AboutCopy.Version.upToDateTitle, installedLine: installed, message: nil,
                                      updaterTitle: nil, updateAvailable: false, systemImage: "checkmark.circle")
         case .checking:
-            return AboutVersionBlock(title: "Checking for updates", installedLine: installed, message: nil,
+            return AboutVersionBlock(title: AboutCopy.Version.checkingTitle, installedLine: installed, message: nil,
                                      updaterTitle: nil, updateAvailable: false,
                                      systemImage: "arrow.triangle.2.circlepath")
         case .busy(let message):
-            return AboutVersionBlock(title: "Updater is busy", installedLine: installed, message: message,
+            return AboutVersionBlock(title: AboutCopy.Version.busyTitle, installedLine: installed, message: message,
                                      updaterTitle: updaterTitle, updateAvailable: false, systemImage: "clock.arrow.circlepath")
         case .disabled(let message):
-            return AboutVersionBlock(title: "Updates are disabled", installedLine: installed, message: message,
+            return AboutVersionBlock(title: AboutCopy.Version.disabledTitle, installedLine: installed, message: message,
                                      updaterTitle: updaterTitle, updateAvailable: false, systemImage: "minus.circle.fill",
                                      showsWarningTone: true)
         case .failed(let message):
-            return AboutVersionBlock(title: "Update check failed", installedLine: installed, message: message,
+            return AboutVersionBlock(title: AboutCopy.Version.failedTitle, installedLine: installed, message: message,
                                      updaterTitle: retryTitle, updateAvailable: false,
                                      systemImage: "exclamationmark.triangle.fill",
                                      showsUpdateFallback: true, showsWarningTone: true)
         case .idle:
             // One version and installation line, so the card never repeats the installed state.
-            return AboutVersionBlock(title: "Version \(installedVersion)", installedLine: "Installed on this Mac",
+            return AboutVersionBlock(title: "Version \(installedVersion)", installedLine: AboutCopy.Version.installedOnThisMac,
                                      message: nil, updaterTitle: nil, updateAvailable: false,
                                      systemImage: "checkmark.circle")
         }
@@ -938,9 +938,9 @@ struct AboutNoticesSection: Identifiable, Equatable {
 }
 
 enum AboutNoticesLayout {
-    static let jumpTitle = "Jump to section"
-    static let doneTitle = "Done"
-    static let footerTitle = "Bundled notices"
+    static let jumpTitle = AboutCopy.Notices.jumpTitle
+    static let doneTitle = AboutCopy.Notices.done
+    static let footerTitle = AboutCopy.Notices.bundledNotices
     static let sections: [AboutNoticesSection] = [
         AboutNoticesSection(id: AboutAcknowledgements.appLicenseSectionID, title: AboutAcknowledgements.appLicense.title),
         AboutNoticesSection(id: AboutAcknowledgements.upstreamLicenseSectionID,
@@ -972,7 +972,7 @@ enum AboutNoticesLayout {
 
     /// The jump menu's one section of section entries, printed through the shared action panel.
     static func jumpSections(current: String? = nil) -> [TranscriberActionSection] {
-        [TranscriberActionSection(id: "notices", title: "Sections", actions: sections.map { section in
+        [TranscriberActionSection(id: "notices", title: AboutCopy.Notices.sections, actions: sections.map { section in
             let mark: TranscriberActionMark = current == nil ? .none : (current == section.id ? .on : .off)
             return TranscriberAction(id: section.id, title: section.title, symbol: "doc.text",
                               mark: mark)
@@ -1210,7 +1210,7 @@ struct AboutNoticesView: View {
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
         .keyboardShortcut(.cancelAction)
-        .accessibilityLabel("Done")
+        .accessibilityLabel(AboutCopy.Notices.done)
     }
 
     /// The jump menu drawn by the shared action panel, offering every section of the notices.
@@ -1293,13 +1293,13 @@ struct AboutNoticesView: View {
                     Button {
                         if isOpen { openLicenses.remove(entry.id) } else { openLicenses.insert(entry.id) }
                     } label: {
-                        TranscriberButtonLabel(isOpen ? "Hide license" : "Show license",
+                        TranscriberButtonLabel(isOpen ? AboutCopy.Notices.hideLicense : AboutCopy.Notices.showLicense,
                                                trailing: isOpen ? .caretUp : .caretDown)
                     }
                     .buttonStyle(.transcriber(.secondary, size: .regular))
                     .fixedSize()
                     .accessibilityLabel("Full license text of \(entry.name)")
-                    .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
+                    .accessibilityValue(isOpen ? AboutCopy.Common.expanded : AboutCopy.Common.collapsed)
                 }
             }
             if isOpen {
@@ -1384,12 +1384,12 @@ struct AboutNoticesView: View {
                     NSWorkspace.shared.open(url)
                 }
             } label: {
-                TranscriberButtonLabel("Open", trailing: .arrowUpRight)
+                TranscriberButtonLabel(AboutCopy.Notices.openLink, trailing: .arrowUpRight)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
             .help("Opens \(term.name) terms in your browser")
             .accessibilityLabel("Open \(term.name) terms in browser")
-            .accessibilityHint("External link, opens in your browser")
+            .accessibilityHint(AboutCopy.Notices.externalLinkHint)
         }
         .padding(.vertical, TranscriberTheme.spacing12)
     }

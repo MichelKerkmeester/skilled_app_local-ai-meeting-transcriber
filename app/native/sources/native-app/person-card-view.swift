@@ -15,10 +15,10 @@ enum PersonPanelTab: String, CaseIterable, Hashable {
 
     var title: String {
         switch self {
-        case .card: return "Card"
-        case .details: return "Details"
-        case .timeline: return "Timeline"
-        case .voice: return "Voice"
+        case .card: return PeopleCopy.Panel.cardTab
+        case .details: return PeopleCopy.Panel.detailsTab
+        case .timeline: return PeopleCopy.Panel.timelineTab
+        case .voice: return PeopleCopy.Panel.voiceTab
         }
     }
 }
@@ -139,9 +139,7 @@ enum PersonPanelLogic {
     }
 
     static func openTasksLine(_ count: Int) -> String {
-        let words = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"]
-        let number = count <= words.count ? words[count - 1] : "\(count)"
-        return "\(number) \(count == 1 ? "task" : "tasks") still open"
+        PeopleCopy.Panel.openTasksLine(count)
     }
 
     /// Words of a note without their inline marks.
@@ -159,11 +157,11 @@ enum PersonPanelLogic {
     }
 
     static func talkLabel(_ share: Double?) -> String {
-        share.map { "\(Int(($0 * 100).rounded()))%" } ?? "–"
+        share.map { "\(Int(($0 * 100).rounded()))%" } ?? PeopleCopy.Panel.notMeasuredDash
     }
 
     static func togetherLabel(_ seconds: Double) -> String {
-        FolderBrowserLogic.recordedLabel(seconds) ?? "0"
+        FolderBrowserLogic.recordedLabel(seconds) ?? PeopleCopy.Panel.zeroDuration
     }
 
     static func dueLabel(_ due: String, timeZone: TimeZone = .current) -> String {
@@ -229,7 +227,7 @@ enum PersonPanelLogic {
             let document = notes(formatted: meeting.formattedNotes, manual: meeting.manualNotes).text
             let open = openTasks(meetingID: meeting.meetingID, notes: document, name: name, others: others).count
             return PersonTimelineRow(id: meeting.meetingID,
-                                     title: meeting.title.isEmpty ? "Untitled meeting" : meeting.title,
+                                     title: meeting.title.isEmpty ? PeopleCopy.Panel.untitledMeeting : meeting.title,
                                      date: MeetingBrowserLogic.parseDate(meeting.startTime),
                                      line: line(openTasks: open, notes: document))
         }
@@ -282,7 +280,7 @@ struct PersonPanelView: View {
     /// Under the name: the typed job title and company when either stands, else the count of
     /// meetings, as the table row reads them.
     private var facts: String {
-        person.subtitle ?? PeopleListLogic.count(person.meetingCount, "meeting")
+        person.subtitle ?? PeopleListLogic.count(person.meetingCount, PeopleCopy.Panel.meetingWord)
     }
 
     /// The foot of the pane is the open tab's own work: Cancel and Save while details are
@@ -292,11 +290,11 @@ struct PersonPanelView: View {
         if tab == .details {
             guard detailsEditing else { return [] }
             return [
-                TranscriberDetailPaneAction(title: "Cancel", run: onCancelDetails),
-                TranscriberDetailPaneAction(title: "Save", kind: .primary, isEnabled: detailsSaveReady, run: onSaveDetails),
+                TranscriberDetailPaneAction(title: PeopleCopy.cancel, run: onCancelDetails),
+                TranscriberDetailPaneAction(title: PeopleCopy.save, kind: .primary, isEnabled: detailsSaveReady, run: onSaveDetails),
             ]
         }
-        return [TranscriberDetailPaneAction(title: "Edit", symbol: .pencilSimple, run: onEdit)]
+        return [TranscriberDetailPaneAction(title: PeopleCopy.edit, symbol: .pencilSimple, run: onEdit)]
     }
 
     private var detailsFoot: AnyView? {
@@ -320,7 +318,7 @@ struct PersonPanelView: View {
             },
             top: {
                 TranscriberUnderlineTabs(options: PersonPanelTab.allCases, selection: $tab,
-                                         accessibilityLabel: "Views of \(person.displayName)", title: \.title)
+                                         accessibilityLabel: PeopleCopy.Panel.viewsOf(person.displayName), title: \.title)
             },
             content: { content },
             empty: { EmptyView() })
@@ -338,8 +336,8 @@ struct PersonPanelView: View {
     @ViewBuilder
     private var content: some View {
         if failed {
-            TranscriberNotice(style: .failure, message: "This person could not be read.",
-                              actionTitle: "Try again", action: onRetry)
+            TranscriberNotice(style: .failure, message: PeopleCopy.Panel.readFailed,
+                              actionTitle: PeopleCopy.tryAgain, action: onRetry)
         }
         switch tab {
         case .card: card
@@ -374,26 +372,26 @@ struct PersonPanelView: View {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 emailLine
                 HStack(spacing: TranscriberTheme.spacing8) {
-                    figure(PersonPanelLogic.talkLabel(data?.talkShare), "Talk time")
-                    figure(PersonPanelLogic.togetherLabel(data?.togetherSeconds ?? 0), "Together, 30 days")
+                    figure(PersonPanelLogic.talkLabel(data?.talkShare), PeopleCopy.Panel.talkTime)
+                    figure(PersonPanelLogic.togetherLabel(data?.togetherSeconds ?? 0), PeopleCopy.Panel.together30Days)
                 }
             }
-            TranscriberDetailSection(title: "Open with \(PeopleListLogic.firstName(person.displayName))",
+            TranscriberDetailSection(title: PeopleCopy.Panel.openWith(PeopleListLogic.firstName(person.displayName)),
                                      count: data.map(\.tasks.count)) {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(data?.tasks ?? []) { task in taskRow(task) }
-                    if data?.tasks.isEmpty == true { quietLine("No open tasks.") }
+                    if data?.tasks.isEmpty == true { quietLine(PeopleCopy.Panel.noOpenTasks) }
                 }
             }
-            TranscriberDetailSection(title: "Recent meetings") {
+            TranscriberDetailSection(title: PeopleCopy.Panel.recentMeetings) {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach((data?.timeline ?? []).prefix(PersonPanelLogic.recentLimit)) { meeting in
                         meetingRow(meeting)
                     }
-                    if data?.timeline.isEmpty == true { quietLine("No meetings yet") }
+                    if data?.timeline.isEmpty == true { quietLine(PeopleCopy.Panel.noMeetingsYet) }
                 }
             }
-            TranscriberDetailSection(title: "Note") {
+            TranscriberDetailSection(title: PeopleCopy.Panel.note) {
                 noteSection
             }
         }
@@ -412,11 +410,11 @@ struct PersonPanelView: View {
                     .focused($noteFocused)
                     .frame(minHeight: rem(TranscriberRowHeight.twoLine.height * 2))
                     .transcriberTextArea(isFocused: noteFocused)
-                    .accessibilityLabel("Note about \(person.displayName)")
+                    .accessibilityLabel(PeopleCopy.Panel.noteAbout(person.displayName))
                 HStack(spacing: TranscriberTheme.spacing8) {
-                    Button { cancelNote(stored) } label: { TranscriberButtonLabel("Cancel") }
+                    Button { cancelNote(stored) } label: { TranscriberButtonLabel(PeopleCopy.cancel) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
-                    Button { saveNote() } label: { TranscriberButtonLabel("Save") }
+                    Button { saveNote() } label: { TranscriberButtonLabel(PeopleCopy.save) }
                         .buttonStyle(.transcriber(.primary, size: .regular))
                         .disabled(noteText == (stored ?? ""))
                 }
@@ -427,7 +425,7 @@ struct PersonPanelView: View {
             }
         } else {
             Button { beginNote(stored) } label: {
-                Text(stored ?? "Add a note")
+                Text(stored ?? PeopleCopy.Panel.addANote)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(stored == nil ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -435,10 +433,10 @@ struct PersonPanelView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet))
-            .accessibilityLabel(stored.map { "Note about \(person.displayName): \($0)" }
-                                 ?? "Add a note about \(person.displayName)")
-            .accessibilityHint("Opens the note for editing")
-            .accessibilityAction(named: "Edit note") { beginNote(stored) }
+            .accessibilityLabel(stored.map { PeopleCopy.Panel.noteAbout(person.displayName, note: $0) }
+                                 ?? PeopleCopy.Panel.addNoteAbout(person.displayName))
+            .accessibilityHint(PeopleCopy.Panel.noteHint)
+            .accessibilityAction(named: PeopleCopy.Panel.editNote) { beginNote(stored) }
         }
     }
 
@@ -468,7 +466,7 @@ struct PersonPanelView: View {
                 .help(person.email ?? PeopleTable.noEmailLabel)
                 .textSelection(.enabled)
             Spacer(minLength: 0)
-            Text("From \(PeopleTable.sourceLabel(for: person))")
+            Text(PeopleCopy.Panel.from(PeopleTable.sourceLabel(for: person)))
                 .font(TranscriberTheme.metadata())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .lineLimit(1)
@@ -495,7 +493,7 @@ struct PersonPanelView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label), \(value == "–" ? "not measured" : value)")
+        .accessibilityLabel(PeopleCopy.Panel.figureLabel(label, value))
     }
 
     private func taskRow(_ task: PersonTask) -> some View {
@@ -543,7 +541,7 @@ struct PersonPanelView: View {
             .modifier(SidebarRowFeedback(isSelected: false))
         }
         .buttonStyle(.plain)
-        .accessibilityHint("Opens the meeting")
+        .accessibilityHint(PeopleCopy.Panel.opensMeeting)
     }
 
     private func quietLine(_ words: String) -> some View {
@@ -558,7 +556,7 @@ struct PersonPanelView: View {
     private var timeline: some View {
         let rows = data?.timeline ?? []
         if rows.isEmpty {
-            if data != nil { quietLine("No meetings yet") }
+            if data != nil { quietLine(PeopleCopy.Panel.noMeetingsYet) }
         } else {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(rows) { meeting in
@@ -599,7 +597,7 @@ struct PersonPanelView: View {
             .modifier(SidebarRowFeedback(isSelected: false))
         }
         .buttonStyle(.plain)
-        .accessibilityHint("Opens the meeting")
+        .accessibilityHint(PeopleCopy.Panel.opensMeeting)
     }
 
     /// The dot of a meeting and the line down to the next one.
@@ -626,7 +624,7 @@ struct PersonPanelView: View {
     @ViewBuilder
     private var voice: some View {
         if !samplesLoaded {
-            ProgressView().transcriberSpinner().accessibilityLabel("Loading voice samples")
+            ProgressView().transcriberSpinner().accessibilityLabel(PeopleCopy.Panel.loadingVoiceSamples)
         } else if samples.isEmpty {
             quietLine(PeopleTable.voiceLabel(0))
         } else {
@@ -661,12 +659,12 @@ struct PersonPanelView: View {
             .buttonStyle(.transcriberIcon(size: .regular))
             .disabled(sample.recordingURL == nil)
             .help(sample.recordingURL == nil ? PeopleListLogic.sampleNotKeptNote
-                  : (isPlaying ? "Stop the voice sample" : "Play the voice sample"))
-            .accessibilityLabel("\(isPlaying ? "Stop" : "Play") sample from \(sample.meetingTitle)")
+                  : (isPlaying ? PeopleCopy.Panel.stopVoiceSample : PeopleCopy.Panel.playVoiceSample))
+            .accessibilityLabel(PeopleCopy.Panel.samplePlayLabel(playing: isPlaying, meeting: sample.meetingTitle))
             Button { onDelete(sample) } label: { TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall) }
                 .buttonStyle(.transcriberIcon(size: .regular))
-                .help("Delete the voice sample")
-                .accessibilityLabel("Delete sample from \(sample.meetingTitle)")
+                .help(PeopleCopy.Panel.deleteVoiceSample)
+                .accessibilityLabel(PeopleCopy.Panel.deleteSampleFrom(sample.meetingTitle))
         }
         .frame(minHeight: rem(TranscriberRowHeight.twoLine.height))
     }

@@ -106,7 +106,7 @@ final class MeetingSpeakerNamesModel {
             )
         }.value
         guard let snapshot else {
-            errorMessage = "Speaker names could not be loaded."
+            errorMessage = MeetingPeopleCopy.SpeakerAssignment.namesLoadFailed
             return
         }
         names = snapshot.names
@@ -170,7 +170,7 @@ final class MeetingSpeakerNamesModel {
         await reload()
         // A successful reload clears the message, so a failed change is reported after it.
         if !saved {
-            errorMessage = "That change could not be saved."
+            errorMessage = MeetingPeopleCopy.SpeakerAssignment.saveFailed
         }
         return saved
     }
@@ -185,7 +185,7 @@ final class MeetingSpeakerNamesModel {
         }
         await reload()
         if !saved {
-            errorMessage = "That change could not be saved."
+            errorMessage = MeetingPeopleCopy.SpeakerAssignment.saveFailed
         }
     }
 
@@ -199,7 +199,7 @@ final class MeetingSpeakerNamesModel {
         }
         await reload()
         if !saved {
-            errorMessage = "That change could not be saved."
+            errorMessage = MeetingPeopleCopy.SpeakerAssignment.saveFailed
         }
     }
 
@@ -217,7 +217,7 @@ final class MeetingSpeakerNamesModel {
         }
         await reload()
         if !saved {
-            errorMessage = "That change could not be saved."
+            errorMessage = MeetingPeopleCopy.SpeakerAssignment.saveFailed
         }
         return saved
     }
@@ -336,7 +336,7 @@ struct MeetingSpeakerAssignmentView: View {
         var contextText: String {
             var parts = [displayName]
             if !cueText.isEmpty { parts.append(cueText) }
-            parts.append(meetingCount == 1 ? "1 meeting" : "\(meetingCount) meetings")
+            parts.append(MeetingPeopleCopy.SpeakerAssignment.meetingCount(meetingCount))
             return parts.joined(separator: " · ")
         }
     }
@@ -366,17 +366,17 @@ struct MeetingSpeakerAssignmentView: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Who is \(label)?")
+                Text(MeetingPeopleCopy.SpeakerAssignment.whoIs(label))
                     .font(TranscriberTheme.paneTitle())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .accessibilityAddTraits(.isHeader)
                 TranscriberSearchField(
-                    "Search or add a name",
+                    MeetingPeopleCopy.SpeakerAssignment.searchOrAddName,
                     text: $query,
                     isFocused: $queryFocused,
-                    accessibilityLabel: "Search or add a name",
+                    accessibilityLabel: MeetingPeopleCopy.SpeakerAssignment.searchOrAddName,
                     keys: TranscriberSearchFieldKeys(
                         onMove: { delta in
                             highlightedID = Self.movedHighlight(
@@ -396,7 +396,7 @@ struct MeetingSpeakerAssignmentView: View {
                 if let addError {
                     PeopleErrorLine(message: addError)
                 }
-                Text("↑ ↓  Choose a person")
+                Text(MeetingPeopleCopy.SpeakerAssignment.choosePersonHint)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .padding(.vertical, TranscriberTheme.spacing8)
@@ -416,13 +416,13 @@ struct MeetingSpeakerAssignmentView: View {
     private var footer: some View {
         TranscriberSheetFooter(height: 50, horizontalPadding: TranscriberTheme.spacing16) {
             Spacer(minLength: 0)
-            Button { onCancel() } label: { TranscriberSheetActionLabel("Cancel") }
+            Button { onCancel() } label: { TranscriberSheetActionLabel(MeetingPeopleCopy.SpeakerAssignment.cancel) }
                 .buttonStyle(.transcriber(.secondary))
             Button {
                 if let target = assignTargetID { onChoose(target) }
             } label: {
                 HStack(spacing: TranscriberTheme.spacing6) {
-                    Text("Assign")
+                    Text(MeetingPeopleCopy.SpeakerAssignment.assign)
                         .font(TranscriberTheme.captionMedium())
                     TranscriberShortcutHint(shortcut: .returnKey)
                 }
@@ -453,13 +453,13 @@ struct MeetingSpeakerAssignmentView: View {
         let addName = self.addName
         switch Self.listState(loaded: hasLoaded, failed: loadFailed, rowCount: rows.count, query: query, showsAdd: addName != nil) {
         case .failed:
-            message { PeopleErrorLine(message: "People could not be loaded.") }
+            message { PeopleErrorLine(message: MeetingPeopleCopy.SpeakerAssignment.peopleLoadFailed) }
         case .loading:
             message {
                 ProgressView()
                     .transcriberSpinner()
                     .frame(maxWidth: .infinity)
-                    .accessibilityLabel("Loading people")
+                    .accessibilityLabel(MeetingPeopleCopy.SpeakerAssignment.loadingPeople)
             }
         case .empty(let text):
             message {
@@ -520,8 +520,8 @@ struct MeetingSpeakerAssignmentView: View {
         guard loaded else { return .loading }
         return .empty(
             query.isEmpty
-                ? "No people yet. Add people to a meeting first."
-                : "No one matches that search."
+                ? MeetingPeopleCopy.SpeakerAssignment.noPeopleYet
+                : MeetingPeopleCopy.SpeakerAssignment.noOneMatches
         )
     }
 
@@ -638,9 +638,9 @@ struct MeetingSpeakerAssignmentView: View {
     /// The error line when an add fails.
     static func addFailureMessage(_ error: Error) -> String {
         if case DictationStoreError.personNameTaken = error {
-            return "Someone already has that name."
+            return MeetingPeopleCopy.SpeakerAssignment.nameTaken
         }
-        return "That person could not be added."
+        return MeetingPeopleCopy.SpeakerAssignment.addFailed
     }
 
     /// Runs one add and returns the error line to show, or nil when it went through.
@@ -694,7 +694,7 @@ struct MeetingSpeakerAssignmentView: View {
         let isExplicit = row.personID == explicitID
         var accessories: [TranscriberListAccessory] = []
         if isExplicit {
-            accessories.append(.symbol("checkmark", label: "Selected"))
+            accessories.append(.symbol("checkmark", label: MeetingPeopleCopy.SpeakerAssignment.selected))
         }
         return TranscriberListRow(
             icon: .avatar(row.displayName),
@@ -719,14 +719,14 @@ struct MeetingSpeakerAssignmentView: View {
         let isHighlighted = highlightedID == Self.addRowID
         return TranscriberListRow(
             icon: .avatar(name),
-            title: "Add \"\(name)\"",
+            title: MeetingPeopleCopy.SpeakerAssignment.addNamedPerson(name),
             rowHeight: TranscriberListMetrics.avatarRowHeight,
             isSelected: isHighlighted,
-            accessibilityHint: "Add \(name) as a new person",
+            accessibilityHint: MeetingPeopleCopy.SpeakerAssignment.addAsNewPerson(name),
             onSelect: { chooseAdd(name) },
             onActivate: { chooseAdd(name) }
         )
-        .accessibilityLabel("Add \(name) as a new person")
+        .accessibilityLabel(MeetingPeopleCopy.SpeakerAssignment.addAsNewPerson(name))
         .onHover { inside in
             if inside { highlightedID = Self.addRowID }
         }
@@ -789,7 +789,7 @@ struct MeetingSpeakerChip: View {
     @State private var isHovered = false
     @State private var pickerAnchor = TranscriberMenuAnchorModel()
 
-    static let unknownSpeaker = "Unknown speaker"
+    static let unknownSpeaker = MeetingPeopleCopy.SpeakerChip.unknownSpeaker
 
     /// What the chip reads: the applied name, the label itself when unassigned, or Unknown speaker.
     static func title(label: String?, model: MeetingSpeakerNamesModel?) -> String {
@@ -819,14 +819,17 @@ struct MeetingSpeakerChip: View {
             // The chip draws its own fill, so the button adds no second plate around it.
             .buttonStyle(.plain)
             .onHover { isHovered = $0 }
-            .help(model.assignedPersonID(for: label) == nil ? "Who is this?" : "Change who this is")
-            .accessibilityLabel("Speaker \(model.displayName(for: label)), change name")
+            .help(model.assignedPersonID(for: label) == nil
+                ? MeetingPeopleCopy.SpeakerChip.whoIsThis
+                : MeetingPeopleCopy.SpeakerChip.changeWhoThisIs)
+            .accessibilityLabel(MeetingPeopleCopy.SpeakerChip.changeNameLabel(model.displayName(for: label)))
             .transcriberMenuAnchor(pickerAnchor)
             .transcriberItemContextMenu(
                 itemID: "speaker-\(label)",
                 title: model.displayName(for: label),
                 sections: [TranscriberActionSection(id: "speaker", title: model.displayName(for: label), actions: [
-                    TranscriberAction(id: "change-speaker", title: "Change who this is", symbol: "person.crop.circle") {
+                    TranscriberAction(id: "change-speaker", title: MeetingPeopleCopy.SpeakerChip.changeWhoThisIs,
+                                      symbol: "person.crop.circle") {
                         showPicker = true
                     },
                 ])]
@@ -845,8 +848,8 @@ struct MeetingSpeakerChip: View {
                 isVoiceName: false,
                 isAssignable: false
             )
-            .help(label == nil ? "This line names no speaker." : "")
-            .accessibilityLabel("Speaker \(Self.title(label: label, model: model))")
+            .help(label == nil ? MeetingPeopleCopy.SpeakerChip.noSpeaker : "")
+            .accessibilityLabel(MeetingPeopleCopy.SpeakerChip.speakerLabel(Self.title(label: label, model: model)))
         }
     }
 
@@ -858,12 +861,12 @@ struct MeetingSpeakerChip: View {
             VStack(alignment: .leading, spacing: 0) {
                 if let personID = model.assignedPersonID(for: label) {
                     HStack(spacing: TranscriberTheme.spacing8) {
-                        Button("Not \(model.displayName(for: label))") {
+                        Button(MeetingPeopleCopy.SpeakerChip.notPerson(model.displayName(for: label))) {
                             showPicker = false
                             Task { await model.reject(label: label, personID: personID) }
                         }
                         .buttonStyle(.transcriber(.quiet))
-                        Button("Clear name") {
+                        Button(MeetingPeopleCopy.SpeakerChip.clearName) {
                             showPicker = false
                             Task { await model.clear(label: label) }
                         }
@@ -911,9 +914,10 @@ struct MeetingSpeakerChipLabel: View {
                 .foregroundStyle(isNamed ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                 .lineLimit(1)
             if isVoiceName {
-                TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall, label: "Named from a stored voice")
+                TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall,
+                                label: MeetingPeopleCopy.SpeakerChip.namedFromStoredVoice)
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .help("Named from a stored voice")
+                    .help(MeetingPeopleCopy.SpeakerChip.namedFromStoredVoice)
             }
             if isAssignable {
                 TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
@@ -942,9 +946,6 @@ struct MeetingSpeakerChipLabel: View {
 struct MeetingSpeakerSuggestionChips: View {
     let model: MeetingSpeakerNamesModel
 
-    static let useTitle = "Use"
-    static let rejectTitle = "Not this person"
-
     var body: some View {
         if model.suggestions.isEmpty && model.errorMessage == nil {
             EmptyView()
@@ -964,7 +965,7 @@ struct MeetingSpeakerSuggestionChips: View {
     }
 
     private func suggestionRow(_ row: SpeakerAssignment) -> some View {
-        let name = model.personNames[row.personID] ?? "a known voice"
+        let name = model.personNames[row.personID] ?? MeetingPeopleCopy.SpeakerSuggestions.knownVoice
         // A narrow page keeps the cross for the second answer, so the question stays whole.
         return ViewThatFits(in: .horizontal) {
             answers(row, name: name, writesReject: true)
@@ -987,17 +988,17 @@ struct MeetingSpeakerSuggestionChips: View {
             Button {
                 Task { await model.accept(label: row.speakerLabel, route: row.route, personID: row.personID) }
             } label: {
-                TranscriberButtonLabel(Self.useTitle, size: .compact)
+                TranscriberButtonLabel(MeetingPeopleCopy.SpeakerSuggestions.use, size: .compact)
             }
             .buttonStyle(.transcriber(.secondary))
             .fixedSize()
-            .help("Use this name")
-            .accessibilityLabel("Use \(name) for \(row.speakerLabel)")
+            .help(MeetingPeopleCopy.SpeakerSuggestions.useThisName)
+            .accessibilityLabel(MeetingPeopleCopy.SpeakerSuggestions.useFor(name, label: row.speakerLabel))
             Button {
                 Task { await model.reject(label: row.speakerLabel, personID: row.personID, route: row.route) }
             } label: {
                 if writesReject {
-                    TranscriberButtonLabel(Self.rejectTitle, size: .compact)
+                    TranscriberButtonLabel(MeetingPeopleCopy.SpeakerSuggestions.notThisPerson, size: .compact)
                 } else {
                     TranscriberIcon(.x, size: TranscriberTheme.glyphMedium)
                         .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
@@ -1005,8 +1006,8 @@ struct MeetingSpeakerSuggestionChips: View {
             }
             .buttonStyle(.transcriber(.quiet))
             .fixedSize()
-            .help(Self.rejectTitle)
-            .accessibilityLabel("\(row.speakerLabel) is not \(name)")
+            .help(MeetingPeopleCopy.SpeakerSuggestions.notThisPerson)
+            .accessibilityLabel(MeetingPeopleCopy.SpeakerSuggestions.isNot(row.speakerLabel, name: name))
         }
     }
 }

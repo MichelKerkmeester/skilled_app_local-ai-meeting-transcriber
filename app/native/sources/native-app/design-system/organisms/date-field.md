@@ -1,35 +1,131 @@
 # Date field
 
-A date entry control with its own calendar panel, month header, weekday row, day cells and a typed date entry. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Date picker and React Aria's DateField.
+A date entry control with its own calendar panel and a typed date entry.
+
+![Date field gallery](../../../../../assets/screenshots/components/dark/date-field.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Behaviour model with slots |
+| Swift type | `TranscriberDateField` |
+| Code | [`date-field.swift`](date-field.swift) |
+| Follows | Untitled UI Date picker and React Aria DateField |
+
+## When to use it
+
+### Use it for
+
+- Date range filters in the Chat scope picker and any form date.
+- A field that shares a form column, with `fillsWidth: true`.
+- A graphical day picker button in a menu panel: `TranscriberCalendarPanelView`.
+
+### Use something else
+
+- A closed list of options: [Pop-up button](pop-up-button.md).
+- The calendar panel in detail: [Calendar](calendar.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Date text | The date in `callout` `textPrimary` with `fieldLeadingInset` padding | No |
+| Calendar button | `calendarBlank` at `glyphSmall` in a `calendarButton` square | No |
+| Calendar panel | The [Calendar](calendar.md) panel with month header, weekday row, day cells and date entry | Yes |
+
+- The plain closed field stands 28 points high at the pop-up corner of 7 on `surfacePrimary`.
+- It draws a 1 point `surfaceBorder` edge while valid, `listBorder` while disabled and `destructiveText` while invalid, under the 7 percent top highlight.
+- The calendar button is a 24 point square with the quiet button's hover, press and focus ring.
+- The panel opens under the field on the Menu panel surface. It keeps to its window where it fits beside the field, else takes the screen.
+- The panel reads the person's locale calendar for month names, weekday symbols and first weekday.
+- The panel header holds the previous button, month title and next button.
+
+## Variants
+
+### Width
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `fillsWidth` false | A fixed width from `width`, 150 points by default | A field with its own width |
+| `fillsWidth` true | The width of its form column | A field in a form column |
+
+### Display
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `medium` | Locale medium date with plain chrome | The default |
+| `weekday` | A long weekday date such as "Thursday, 9 October 2025", with boxed chrome | A field with room for the long form whole |
+| `shortWeekday` | A short weekday date such as "Thu, 9 Oct 2025", with boxed chrome | Where the long form does not fit, such as two dates in a row |
+
+- `alongside` takes other dates of fields as wide as this one, so all write in one form. The longest form that holds every date wins.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | `surfacePrimary` fill, `surfaceBorder` edge and `textPrimary` date. |
+| Hover | `backgroundHover` fill while enabled, unfocused and closed. |
+| Focused | The shared focus ring stands outside the field with the shared gap. |
+| Open | Panel shows, calendar glyph takes `textSecondary`. |
+| Invalid | Edge takes `destructiveText`, or `marksInvalid` forces it for a known wrong date. |
+| Disabled | Date takes `textTertiary`, edge `listBorder` and glyph no plate. |
+| Panel selected | Chosen day on a filled `accent` circle with `onAccent` text. |
+| Panel today | A 1 point `accentText` ring outlines today. |
+| Panel disabled day | `textTertiary`, no action and no focus. |
+| Panel outside month | Days of other months stay blank. |
+
+## Behaviour
+
+- Unfocused, changes to `selection` or `shownDisplay` rewrite its text.
+- A focused field keeps its text until submission or focus loss commits a date or restores the selection.
+- A narrow field writes a shorter form: `weekday`, then `shortWeekday`, then `medium`. It never cuts a date mid-word.
+- Its chrome and what VoiceOver reads stay those of `display`.
+- A typed date is read with or without its weekday, and the day number decides. The `yyyy-MM-dd` form comes first, then the locale medium, short and long forms.
+- The field reads a date range and locale. Typed entry validates and clamps the date.
+- Pass `onTyping` in a form that acts on a button. A button leaves the caret in the field, so the form reads `TranscriberTypedDate`.
+- The form refuses text that cannot be read, instead of trusting the last committed date.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Native text entry with date parsing. The calendar button opens the panel, arrows move days and Page Up and Page Down change month.
+- While the grid holds the keys, Up and Down move a week and Tab is ignored.
+- Return chooses and closes. Escape or Command-period closes.
+- A click outside the panel keeps a readable date typed in it.
+
+### VoiceOver
+
+- The open calendar panel shows `Enter a date like 2026-12-18.` below its typed entry when the text is invalid.
+- Its day buttons read the full date with `Selected` or `Today` values.
+- The month title is a header and the weekday row is hidden from VoiceOver.
+- The closed field's value is the selection formatted with `display`. It does not announce an error or selected state.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `itemID` | `String` | - | The id of the item the part stands for. | stored property |
-| `label` | `String?` | `nil` | The label the caller supplies. | stored property |
-| `selection` | `Binding<Date>` | - | The chosen value, held by the caller. | stored property |
-| `range` | `ClosedRange<Date>?` | `nil` | The date range on offer, when one stands. | stored property |
-| `width` | `CGFloat?` | `nil` | The width in points, when the caller names one. | stored property |
-| `fillsWidth` | `Bool` | `false` | Takes the width of its form column instead of a fixed one. | stored property |
-| `display` | `TranscriberDateDisplay` | `.medium` | How the field shows its date. | stored property |
-| `alongside` | `[Date]` | `[]` | The dates of other fields as wide as this one, so all of them write in one form: the longest that holds every one of these dates. | stored property |
-| `marksInvalid` | `Bool` | `false` | Draws the invalid edge for a form that already knows the date is wrong, such as an end before its start. | stored property |
-| `locale` | `Locale` | `.autoupdatingCurrent` | The locale the calendar reads. | stored property |
-| `now` | `() -> Date` | `Date.init` | The current date the part reads. | stored property |
-| `onTyping` | `((TranscriberTypedDate?) -> Void)?` | `nil` | Told what the text says on every keystroke, and nil once the field shows its own date again. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `itemID` | `String` | - | The id of the item the part stands for. |
+| `label` | `String?` | `nil` | The label the caller supplies. |
+| `selection` | `Binding<Date>` | - | The chosen value, held by the caller. |
+| `range` | `ClosedRange<Date>?` | `nil` | The date range on offer, when one stands. |
+| `width` | `CGFloat?` | `nil` | The width in points, when the caller names one. |
+| `fillsWidth` | `Bool` | `false` | Takes the width of its form column instead of a fixed one. |
+| `display` | `TranscriberDateDisplay` | `.medium` | How the field shows its date. |
+| `alongside` | `[Date]` | `[]` | The dates of other fields as wide as this one, so all of them write in one form: the longest that holds every one of these dates. |
+| `marksInvalid` | `Bool` | `false` | Draws the invalid edge for a form that already knows the date is wrong, such as an end before its start. |
+| `locale` | `Locale` | `.autoupdatingCurrent` | The locale the calendar reads. |
+| `now` | `() -> Date` | `Date.init` | The current date the part reads. |
+| `onTyping` | `((TranscriberTypedDate?) -> Void)?` | `nil` | Told what the text says on every keystroke, and nil once the field shows its own date again. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots: date text in `callout` `textPrimary` with 10 points of leading padding, calendar button holding `calendarBlank` at `glyphSmall` in a 24 point square, month header, weekday row, day cell and date entry. The plain closed field stands 28 points high at the pop-up corner of 7 on `surfacePrimary`, with a 1 point `surfaceBorder` edge while valid, `listBorder` while disabled and `destructiveText` while invalid, under the 7 percent top highlight. The panel opens under the field and uses the same Menu panel surface. It keeps to its window where the window holds it beside the field, and takes the screen otherwise. The panel reads the person's locale calendar, which sets its month names, weekday symbols and first weekday. Two date fields that share a width write their dates in one form. `TranscriberDatePickerModel` and `TranscriberCalendarLogic` hold month math and parsing.
-
-**Variants and sizes.** Two axes. `fillsWidth` is `false` (its own width) or `true` (the width of the form column). `display` sets how the closed field writes its date: `medium` by default, `weekday` such as "Thursday, 9 October 2025" wherever the field has room for the long form whole, and `shortWeekday` such as "Thu, 9 Oct 2025" only where it does not, two dates sharing a row among them. When the field is not focused, changes to `selection` or `shownDisplay` rewrite its text. A focused field preserves its in-progress text until submission or focus loss commits a readable date or restores the selected date. A field too narrow for its form writes a shorter one (`weekday`, then `shortWeekday`, then `medium`) and never cuts a date mid-word, while its chrome and what VoiceOver reads stay those of `display`. A weekday display takes the boxed chrome of the form fields beside it. The width defaults to 150 points, or takes the caller's fixed width. A typed date is read with or without its weekday, and the day number decides: `yyyy-MM-dd` first, then the locale medium, short and long forms. The field accepts a date range and locale rules. Typed entry validates the date.
-
-**States.** Rest, focused, open, hover, selected, today, outside month, invalid and disabled. The calendar button is a 24 point square inside the closed field, with the hover, press and focus ring of the quiet button. The focus ring stands outside the field with the shared gap, so the coral edge of a wrong date stays visible under it. A form that already knows a date is wrong passes `marksInvalid`. A disabled field writes its date in `textTertiary` once, as every disabled word beside it, and its calendar glyph draws no plate of its own. The panel highlights the chosen day and the month header holds the previous button, the month title and the next button. Panel days draw selected on a filled accent circle with `onAccent` text, today on a 1 point `accentText` ring, and out of range in `textTertiary` with no action, and disabled days take no focus.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 51 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
@@ -83,32 +179,20 @@ A date entry control with its own calendar panel, month header, weekday row, day
 | `TranscriberDateFieldMetrics.fieldLeadingInset` | `TranscriberTheme.spacing10` | The leading inset of the date field text. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Native text entry with date parsing. The calendar button opens the panel, arrows move days, Page Up and Down change month, Return chooses and Escape closes. While the grid holds the keys, Up and Down move a week and Tab is ignored. A click outside the panel keeps a readable date typed in it. The open calendar panel shows `Enter a date like 2026-12-18.` below its typed entry when the text is invalid and its day buttons read the full date with `Selected` or `Today` values. The month title is a header and the weekday row is hidden from VoiceOver. The closed field marks invalid text with its destructive edge. Its VoiceOver value is the selection formatted with `display` and does not separately announce an error or selected state.
-
-**Usage.**
-
-- Use it for date range filters in the Chat scope picker and any form date.
-- Pass `fillsWidth: true` when the field shares a form column with other fields, so it takes the column's width instead of a fixed one.
-- Pass `onTyping` in a form that acts on a button. A button leaves the caret in the field, so the form reads `TranscriberTypedDate` instead of the last committed date, and refuses text that cannot be read.
-- Use `TranscriberPopUpButton` for a closed list of options.
-- Use `TranscriberCalendarPanelView` directly for a graphical day picker button inside a menu panel.
-- Never use SwiftUI `DatePicker` or a native date control.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/calendar-event-editing.swift`: Calendar event editing file, 1 mention.
-- `app/native/sources/native-app/meeting-chat-scope-picker.swift`: Meeting chat scope picker file, 2 mentions.
+### Other files
+
+- Calendar event editing file: `calendar-event-editing.swift`
+- Meeting chat scope picker file: `meeting-chat-scope-picker.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Date field gallery](../../../../../assets/screenshots/components/dark/date-field.png)
-
-Swift: `TranscriberDateField(...)` and `TranscriberDatePickerModel` in `date-field.swift`.
-
-## Source
-
-- [`date-field.swift`](date-field.swift)
+- Never use SwiftUI `DatePicker` or a native date control.
+- `TranscriberDatePickerModel` and `TranscriberCalendarLogic` hold month math and parsing.

@@ -182,8 +182,10 @@ struct DictionaryTableTests {
         #expect(DictionaryTable.addedLabel(date, timeZone: utc) == "02.12.2026")
         #expect(DictionaryTable.addedLabel(nil).isEmpty)
         let label = DictionaryTable.accessibilityLabel(words[3])
-        #expect(label.hasPrefix("Telodo, written the same as heard, match 78%, Loose, tags Team"))
-        #expect(DictionaryTable.accessibilityLabel(words[4]).contains("written as Fen-Karu"))
+        #expect(label.hasPrefix("Telodo, \(DictionaryPageCopy.Table.writtenSameAsHeard), "
+            + "\(DictionaryPageCopy.Table.match("78%", DictionaryPageCopy.Presets.loose)), "
+            + "\(DictionaryPageCopy.Table.tags("Team"))"))
+        #expect(DictionaryTable.accessibilityLabel(words[4]).contains(DictionaryPageCopy.Table.writtenAs("Fen-Karu")))
         #expect(!DictionaryTable.accessibilityLabel(words[4]).contains("added"))
     }
 }
@@ -201,8 +203,8 @@ extension DictionaryTableTests {
         let wordText = renderedText(MatchCellProbe(showsMeter: columnWidth >= rem(DictionaryTable.matchWidth),
                                                     threshold: 0.85))
         let createText = renderedText(NewWordRowProbe(layout: layout), width: 900)
-        #expect(wordText.contains("85%, Default"))
-        #expect(createText.contains("Match 85%, Default"))
+        #expect(wordText.contains("85%, \(DictionaryPageCopy.Presets.standard)"))
+        #expect(createText.contains("\(DictionaryPageCopy.List.matchTerm) 85%, \(DictionaryPageCopy.Presets.standard)"))
         // A narrow column hides the meter on both paths but keeps the same percent and band labels.
         let narrowLayout = TranscriberTableColumnLayout(columns: DictionaryTable.columns,
                                                     widths: [.word: 160, .replacement: 160, .threshold: 40,
@@ -211,8 +213,9 @@ extension DictionaryTableTests {
         #expect(narrowWidth < rem(DictionaryTable.matchWidth))
         let narrowWord = MatchCellProbe(showsMeter: narrowWidth >= rem(DictionaryTable.matchWidth), threshold: 0.85)
         let narrowCreate = NewWordRowProbe(layout: narrowLayout)
-        #expect(renderedText(narrowWord).contains("85%, Default"))
-        #expect(renderedText(narrowCreate, width: 900).contains("Match 85%, Default"))
+        #expect(renderedText(narrowWord).contains("85%, \(DictionaryPageCopy.Presets.standard)"))
+        #expect(renderedText(narrowCreate, width: 900)
+            .contains("\(DictionaryPageCopy.List.matchTerm) 85%, \(DictionaryPageCopy.Presets.standard)"))
     }
 
     @Test("Bulk selection reserves the check gutter so the first columns never shift")

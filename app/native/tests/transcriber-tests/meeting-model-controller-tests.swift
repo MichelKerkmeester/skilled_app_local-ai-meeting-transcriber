@@ -220,11 +220,11 @@ struct MeetingModelControllerTests {
                             ("live_transcript", MeetingLiveCaptionBackend.mistralRealtime.rawValue)] {
             let row = try #require(c.settingsDefinitions().first { $0.id == id })
             let missing = try #require(row.choiceHint(value))
-            #expect(missing.detail?.contains(MistralSettingsCopy.sendsAudio) == true && missing.fixTitle == "Connect" && missing.fix != nil)
+            #expect(missing.detail?.contains(SettingsCopy.Mistral.sendsAudio) == true && missing.fixTitle == "Connect" && missing.fix != nil)
         }
         c.setMistralAPIKey(mistralTestKey)
         let ready = try #require(c.settingsDefinitions().first { $0.id == "meeting_model" })
-        #expect(ready.choiceHint(MeetingFinalModel.mistralID)?.detail == MistralSettingsCopy.sendsAudio)
+        #expect(ready.choiceHint(MeetingFinalModel.mistralID)?.detail == SettingsCopy.Mistral.sendsAudio)
         #expect(ready.choiceHint(MeetingFinalModel.mistralID)?.fix == nil)
         #expect(ready.choiceHint(MeetingFinalModel.id(for: .whisperSmall))?.fixTitle == "Download")
 
@@ -252,7 +252,7 @@ struct MeetingModelControllerTests {
         let model = try #require(definitions.first { $0.id == "meeting_model" })
         let missing = try #require(TranscriberSettingControl.availability(for: model, config: config))
         #expect(missing.reason == SettingAvailabilityReason.notDownloaded)
-        #expect(missing.recoveryTitle == MistralSettingsCopy.downloadTitle && missing.recovery != nil)
+        #expect(missing.recoveryTitle == SettingsCopy.Mistral.downloadTitle && missing.recovery != nil)
 
         #expect(!c.config.enableScreenContext)
         let ocr = try #require(definitions.first { $0.id == "ocr_context" })
@@ -1190,12 +1190,12 @@ struct MeetingModelControllerTests {
         #expect(pill.meetingFeedbackMessage == nil)
 
         c.testingDictationAction("toggle")
-        #expect(pill.meetingFeedbackMessage == (hosted ? DictationWaitCopy.transcript : DictationWaitCopy.makingRoom))
+        #expect(pill.meetingFeedbackMessage == (hosted ? StatusCopy.DictationWait.transcript : StatusCopy.DictationWait.makingRoom))
         #expect(pill.state == .recording && recorder.startCalls == 0, "the meeting keeps its pill")
         if hosted {
             c.cancelMeetingRetranscription(id: id)
         } else {
-            #expect(await eventually { pill.meetingFeedbackMessage == DictationWaitCopy.ready })
+            #expect(await eventually { pill.meetingFeedbackMessage == StatusCopy.DictationWait.ready })
         }
         #expect(await eventually { c.canRetranscribeMeeting(meeting) })
         #expect(pill.state == .recording && recorder.startCalls == 0)
@@ -1331,10 +1331,10 @@ struct MeetingModelControllerTests {
     // MARK: SETTINGS TEXT
     @Test("the languages field reads any separator and names what Mistral does not list")
     func languagesField() {
-        #expect(MistralSettingsCopy.languageCodes(from: " NL, en;en / yue ") == ["nl", "en", "yue"])
-        #expect(MistralSettingsCopy.invalidLanguages(["nl", "en"]) == nil)
-        #expect(MistralSettingsCopy.invalidLanguages(["zz"])?.contains("zz") == true)
-        #expect(MistralSettingsCopy.invalidLanguages(["nl", "en", "de", "fr", "es", "it"]) != nil)
+        #expect(SettingsCopy.Mistral.languageCodes(from: " NL, en;en / yue ") == ["nl", "en", "yue"])
+        #expect(SettingsCopy.Mistral.invalidLanguages(["nl", "en"]) == nil)
+        #expect(SettingsCopy.Mistral.invalidLanguages(["zz"])?.contains("zz") == true)
+        #expect(SettingsCopy.Mistral.invalidLanguages(["nl", "en", "de", "fr", "es", "it"]) != nil)
     }
 
     // Fails when a sixth language can be ticked, a chosen one cannot be unticked, an unknown
@@ -1350,7 +1350,7 @@ struct MeetingModelControllerTests {
         #expect(MistralLanguageChoices.toggled("nl", in: five) == ["en", "de", "fr", "es"])
         #expect(MistralLanguageChoices.toggled("it", in: ["nl"]) == ["nl", "it"])
         #expect(MistralLanguageChoices.summary(["nl", "en"]) == "Dutch, English")
-        #expect(MistralLanguageChoices.summary([]) == MistralSettingsCopy.chooseLanguages)
+        #expect(MistralLanguageChoices.summary([]) == SettingsCopy.Mistral.chooseLanguages)
     }
 
     // Fails when the open panel keeps the rows it was opened with, so a sixth language still
@@ -1364,15 +1364,15 @@ struct MeetingModelControllerTests {
                                                     refresh: { shown = $0 })
         let section = try #require(first.first)
         #expect(section.kind == .checkbox && section.staysOpen && section.isSearchable)
-        #expect(section.title == MistralSettingsCopy.languageAllowance)
+        #expect(section.title == SettingsCopy.Mistral.languageAllowance)
         #expect(section.actions.allSatisfy { $0.isEnabled })
 
         try #require(section.actions.first { $0.id == "mistral.language.es" }).perform()
         #expect(saved == start + ["es"])
         let full = try #require(shown.first)
-        #expect(full.title == MistralSettingsCopy.languageLimit)
+        #expect(full.title == SettingsCopy.Mistral.languageLimit)
         let italian = try #require(full.actions.first { $0.id == "mistral.language.it" })
-        #expect(!italian.isEnabled && italian.valueText == MistralSettingsCopy.languageBlocked)
+        #expect(!italian.isEnabled && italian.valueText == SettingsCopy.Mistral.languageBlocked)
         #expect(full.actions.filter(\.isEnabled).map(\.mark) == Array(repeating: .on, count: 5))
 
         try #require(full.actions.first { $0.id == "mistral.language.nl" }).perform()

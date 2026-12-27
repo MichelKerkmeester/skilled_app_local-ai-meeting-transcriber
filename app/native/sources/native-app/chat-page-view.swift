@@ -471,7 +471,7 @@ struct ChatPageView: View {
     }
 
     private var conversation: some View {
-        MeetingChatView(
+        EquatableMeetingChatPageView(content: MeetingChatView(
             appState: appState,
             controller: controller,
             coordinator: coordinator,
@@ -480,7 +480,8 @@ struct ChatPageView: View {
             findRequest: findRequest,
             onEscape: nil,
             surface: .page,
-            onOpenChatSettings: { openSettingsTab() })
+            onOpenChatSettings: { openSettingsTab() }))
+            .equatable()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
@@ -650,6 +651,42 @@ struct ChatPageView: View {
         paneTab = .settings
         paneRequested = true
     }
+}
+
+/// The page conversation compared on the inputs that change what it draws. A width step
+/// describes the page again, and the conversation reads its own size, so without this
+/// shell every step would run its body and rebuild the composer and the answers the
+/// step does not change. Every stored input the conversation takes is compared: its
+/// surface, its requests, its fold and float, and the host width it measures the
+/// inspector against. The closures stay out of the comparison apart from whether each
+/// stands. They write the state the shell stands in, so an older closure does the same
+/// work. What the conversation reads itself, the coordinator, the app state, the
+/// configuration, the zoom and the environment, still reaches its body directly.
+struct EquatableMeetingChatPageView: View, Equatable {
+    let content: MeetingChatView
+
+    static func == (left: Self, right: Self) -> Bool {
+        left.content.docked == right.content.docked
+            && left.content.focusRequest == right.content.focusRequest
+            && left.content.findRequest == right.content.findRequest
+            && left.content.floats == right.content.floats
+            && left.content.isFoldedAway == right.content.isFoldedAway
+            && left.content.surface == right.content.surface
+            && left.content.windowSidebarVisible == right.content.windowSidebarVisible
+            && left.content.closeFindRequest == right.content.closeFindRequest
+            && left.content.closeInspectorRequest == right.content.closeInspectorRequest
+            && left.content.hostWidth == right.content.hostWidth
+            && (left.content.onEscape == nil) == (right.content.onEscape == nil)
+            && (left.content.onWindowSidebarToggle == nil) == (right.content.onWindowSidebarToggle == nil)
+            && (left.content.onFindOpenChange == nil) == (right.content.onFindOpenChange == nil)
+            && (left.content.onInspectorOpenChange == nil) == (right.content.onInspectorOpenChange == nil)
+            && (left.content.onOpenChatSettings == nil) == (right.content.onOpenChatSettings == nil)
+            && left.content.appState === right.content.appState
+            && left.content.controller === right.content.controller
+            && left.content.coordinator === right.content.coordinator
+    }
+
+    var body: some View { content }
 }
 
 extension TranscriberController {

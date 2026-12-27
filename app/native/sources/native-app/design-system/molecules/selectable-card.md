@@ -1,20 +1,66 @@
 # Selectable card
 
-The look of a card that can be chosen, such as a use or a model in setup and Settings. Tier 1, a single component.
+The look of a card that can be chosen, such as a use or a model in setup and Settings.
+
+![Selectable card gallery](../../../../../assets/screenshots/components/dark/selectable-card.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberSelectableCardStyle` |
+| Code | [`selectable-card.swift`](selectable-card.swift) |
+| Follows | Own design |
+
+## When to use it
+
+### Use it for
+
+- A card a reader chooses, such as a use or a model in setup and Settings.
+- Behind a Button label that owns its content, its inset and its inks.
+
+### Use something else
+
+- A card that cannot be chosen: `TranscriberCard`.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Label | The card content and its own inset | No |
+
+- The face behind the label is `backgroundRaised` with a `surfaceBorder` edge at `cornerMedium`.
+- The edge and the focus ring use the shared hairline and ring shapes.
+- There is no size of its own. The label's content sets the card's size.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The face is `backgroundRaised` with a `surfaceBorder` edge |
+| Hover | The shared overlay shows over the face |
+| Pressed | The shared pressed overlay shows over the face |
+| Focused | The shared focus ring draws around the card |
+| Selected | The face turns `surfaceSelected` and the edge turns `accent` |
+| Disabled | The face flattens to `surfacePrimary` with a `listBorder` edge and tertiary words |
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- No keys of its own. The Button that carries the style keeps its button behaviour.
+
+### VoiceOver
+
+- The caller keeps the selected trait and the value VoiceOver reads. Only it knows whether one or several cards can be chosen.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `isSelected` | `Bool` | `false` | Whether the part stands selected. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `isSelected` | `Bool` | `false` | Whether the part stands selected. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** One slot, the `label`, which owns its content and its inset. The style draws the card behind it: a `backgroundRaised` face with a `surfaceBorder` edge at `cornerMedium`, taking `surfaceSelected` with an `accent` edge while chosen. Hover and press lay the shared overlay over the face, and keyboard focus draws the shared focus ring.
-
-**Variants and sizes.** No variant axis. `isSelected` chooses the selected fill and edge. There is no size of its own, so the label's content sets the card's size.
-
-**States.** Rest, hover, pressed, focused, selected and disabled. A disabled card is flat on `surfacePrimary` with a `listBorder` edge and tertiary words.
 
 ## Tokens
 
@@ -33,30 +79,23 @@ The look of a card that can be chosen, such as a use or a model in setup and Set
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** The caller keeps the selected trait and the value VoiceOver reads, because only it knows whether one or several cards can be chosen. The `transcriberCardInk` modifier turns a label's ink tertiary while the card is disabled, and `transcriberKeepsInkOnDisabledCard` leaves one part of the label in its own ink, for the line that says why it is disabled.
-
-**Usage.**
-
-- Use it behind a button label for a card a reader chooses.
-- Give the label its own content and inset, and its own inks through `transcriberCardInk`.
-- Use `TranscriberCard` for a card that cannot be chosen.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/chat-source-pane.swift`: Chat source pane file, 1 mention.
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, 2 mentions.
-- `app/native/sources/native-app/meeting-chat-view.swift`: Meeting chat screen, 1 mention.
-- `app/native/sources/native-app/meeting-screen-source-picker.swift`: Meeting screen source picker file, 1 mention.
-- `app/native/sources/native-app/onboarding-view.swift`: Onboarding screen, 2 mentions.
+### Screens
+
+- Components screen: `design-system/components-screen.swift`
+- Meeting chat screen: `meeting-chat-view.swift`
+- Onboarding screen: `onboarding-view.swift`
+
+### Other files
+
+- Chat source pane file: `chat-source-pane.swift`
+- Meeting screen source picker file: `meeting-screen-source-picker.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Selectable card gallery](../../../../../assets/screenshots/components/dark/selectable-card.png)
-
-Swift: `TranscriberSelectableCardStyle(isSelected:)` in `selectable-card.swift`, with `transcriberCardInk(_:)` and `transcriberKeepsInkOnDisabledCard()`.
-
-## Source
-
-- [`selectable-card.swift`](selectable-card.swift)
+- Give the label its own content and inset.
+- Apply `transcriberCardInk` to the label's inks so they turn tertiary while the card is disabled.
+- `transcriberKeepsInkOnDisabledCard` leaves one part of the label in its own ink, for the line that says why it is disabled.

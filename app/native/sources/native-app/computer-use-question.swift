@@ -16,7 +16,7 @@ struct ComputerUseQuestion: Codable, Equatable, Sendable {
               (2...4).contains(options.count),
               options.allSatisfy({ !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }),
               Set(options.map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }).count == options.count else {
-            throw TranscriberSettings.Failure.rejected("The clarification question was invalid. Nothing was changed.")
+            throw TranscriberSettings.Failure.rejected(SettingsCopy.ComputerUseQuestion.invalidQuestion)
         }
     }
 }
@@ -160,7 +160,7 @@ struct ComputerUseQuestionView: View {
             HStack(spacing: TranscriberTheme.fixed.spacing6) {
                 TranscriberIcon(.question, size: TranscriberTheme.fixed.glyphSmall, badge: .chat)
                     .accessibilityHidden(true)
-                Text("Your answer")
+                Text(SettingsCopy.ComputerUseQuestion.answerHeader)
                     .font(TranscriberTheme.fixed.caption())
                 Spacer()
                 if let onCollapse {
@@ -170,8 +170,8 @@ struct ComputerUseQuestionView: View {
                                    height: TranscriberTheme.fixed.compactControlHeight)
                     }
                     .buttonStyle(.transcriber(.quiet, size: .compact))
-                    .accessibilityLabel("Collapse question")
-                    .help("Collapse question")
+                    .accessibilityLabel(SettingsCopy.ComputerUseQuestion.collapseQuestion)
+                    .help(SettingsCopy.ComputerUseQuestion.collapseQuestion)
                 }
             }
             .foregroundStyle(TranscriberTheme.textSecondary)
@@ -185,13 +185,13 @@ struct ComputerUseQuestionView: View {
                 .textFieldStyle(.plain)
                 .focused($answerFocused)
                 .onSubmit { session.answer(session.text) }
-                .transcriberField("Or type your answer", value: session.text, isFocused: answerFocused)
+                .transcriberField(SettingsCopy.ComputerUseQuestion.answerPlaceholder, value: session.text, isFocused: answerFocused)
             HStack(spacing: TranscriberTheme.fixed.spacing8) {
                 Spacer()
-                Button { session.cancel() } label: { TranscriberButtonLabel("Cancel") }
+                Button { session.cancel() } label: { TranscriberButtonLabel(SettingsCopy.Common.cancel) }
                     .buttonStyle(.transcriber(.quiet, size: .regular))
                     .keyboardShortcut(.cancelAction)
-                Button { session.answer(session.text) } label: { TranscriberButtonLabel("Submit") }
+                Button { session.answer(session.text) } label: { TranscriberButtonLabel(SettingsCopy.ComputerUseQuestion.submit) }
                     .buttonStyle(.transcriber(.primary, size: .regular))
                     .disabled(isEmpty)
             }

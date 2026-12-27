@@ -246,7 +246,7 @@ struct ModelsView: View {
     /// take the list's place. A section drawn on its own brings its own field.
     private var settingsContent: some View {
         SettingsPageLayout(
-            search: SettingsPageSearch(placeholder: "Search models…", accessibilityLabel: "Search models",
+            search: SettingsPageSearch(placeholder: ModelsCopy.searchModelsPlaceholder, accessibilityLabel: ModelsCopy.searchModelsLabel,
                                        identifier: "models.search", text: queryBinding,
                                        scope: effectiveAllModels && !effectiveCompare && !detailsReplaceList ? AnyView(scopeMenu()) : nil)
         ) {
@@ -562,14 +562,14 @@ struct ModelsView: View {
                     HStack(spacing: TranscriberTheme.spacing6) {
                         TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphSmall)
                             .accessibilityHidden(true)
-                        Text("All models")
+                        Text(ModelsCopy.allModels)
                             .font(TranscriberTheme.captionMedium())
                             .lineLimit(1)
                     }
                     .padding(.horizontal, TranscriberTheme.spacing10)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .regular))
-                .help("Go back to the list of models")
+                .help(ModelsCopy.List.backToListHelp)
                 .accessibilityIdentifier("models.details.back")
                 Spacer(minLength: 0)
                 scopeMenu()
@@ -588,15 +588,15 @@ struct ModelsView: View {
 
     /// No model for this search and category, over the whole page and without an empty pane.
     private var noResults: some View {
-        TranscriberEmptyState(symbol: "magnifyingglass", title: "No matching models",
-                              detail: scope == nil ? "Try the name of a model, its language or its category."
-                                  : "Try another word, or show every category.") {
+        TranscriberEmptyState(symbol: "magnifyingglass", title: ModelsCopy.List.noMatchingModels,
+                              detail: scope == nil ? ModelsCopy.List.noMatchingDetailAll
+                                  : ModelsCopy.List.noMatchingDetailScope) {
             if !query.isEmpty {
-                Button { query = "" } label: { TranscriberButtonLabel("Clear search") }
+                Button { query = "" } label: { TranscriberButtonLabel(ModelsCopy.List.clearSearch) }
                     .buttonStyle(.transcriber(.secondary, size: .regular))
             }
             if scope != nil {
-                Button { scope = nil } label: { TranscriberButtonLabel("Show all categories") }
+                Button { scope = nil } label: { TranscriberButtonLabel(ModelsCopy.List.showAllCategoriesButton) }
                     .buttonStyle(.transcriber(.secondary, size: .regular))
             }
         }
@@ -607,7 +607,7 @@ struct ModelsView: View {
     /// The category chip.
     private func scopeMenu() -> some View {
         var rows: [TranscriberAction] = [
-            TranscriberAction(id: "category-all", title: "All categories", symbol: "square.grid.2x2",
+            TranscriberAction(id: "category-all", title: ModelsCopy.allCategories, symbol: "square.grid.2x2",
                          mark: scope == nil ? .on : .off) { scope = nil },
         ]
         for category in visibleCategories {
@@ -615,13 +615,13 @@ struct ModelsView: View {
                                      mark: scope == category ? .on : .off) { scope = category })
         }
         let sections = [TranscriberActionSection(id: "models-categories", actions: rows, kind: .radio)]
-        return TranscriberMenuTrigger(itemID: "models.scope", title: "Category, \(scope?.title ?? "All categories")",
+        return TranscriberMenuTrigger(itemID: "models.scope", title: "Category, \(scope?.title ?? ModelsCopy.allCategories)",
                                  sections: sections, keepsSectionTitles: true,
-                                 help: "Show every category or one", variant: .list) {
-            TranscriberScopeChipLabel(title: scope?.title ?? "All categories")
+                                 help: ModelsCopy.List.showEveryCategoryHelp, variant: .list) {
+            TranscriberScopeChipLabel(title: scope?.title ?? ModelsCopy.allCategories)
                 .transcriberScopeChip()
         }
-        .accessibilityLabel("Category, \(scope?.title ?? "All categories")")
+        .accessibilityLabel("Category, \(scope?.title ?? ModelsCopy.allCategories)")
         .accessibilityIdentifier("models.scope")
     }
 
@@ -1021,7 +1021,7 @@ struct ModelsView: View {
     private func paneFacts(_ entry: ModelsListEntry, statusText: String? = nil, extra: [(String, String)] = []) -> some View {
         let ownWord = entry.status == .downloaded || entry.status == .available
         let state = ownWord ? statusText ?? entry.status.paneLabel : entry.status.paneLabel
-        return ModelsPaneFacts(rows: [("Size", ModelsDownloadLogic.sizeText(entry.size)), ("Status", state)] + extra)
+        return ModelsPaneFacts(rows: [(ModelsCopy.Pane.sizeLabel, ModelsDownloadLogic.sizeText(entry.size)), (ModelsCopy.Pane.statusLabel, state)] + extra)
     }
 
     @ViewBuilder
@@ -1037,8 +1037,8 @@ struct ModelsView: View {
             case .parakeet:
                 familyCard(
                     entry: entry,
-                    subtitle: "The most responsive choices for everyday dictation, with multilingual and English-only options.",
-                    defaultBadge: "Unified",
+                    subtitle: ModelsCopy.Pane.parakeetSubtitle,
+                    defaultBadge: ModelsCopy.Pane.parakeetDefaultBadge,
                     selection: $selectedParakeetModel,
                     options: BackendOption.compatibleOptions(BackendOption.parakeetFamily),
                     showsActionButtons: showsActionButtons,
@@ -1048,8 +1048,8 @@ struct ModelsView: View {
             case .whisper:
                 familyCard(
                     entry: entry,
-                    subtitle: "Dependable alternatives when you prefer Whisper's transcription style or need broader multilingual coverage.",
-                    defaultBadge: "Small",
+                    subtitle: ModelsCopy.Pane.whisperSubtitle,
+                    defaultBadge: ModelsCopy.Pane.whisperDefaultBadge,
                     selection: $selectedWhisperModel,
                     options: BackendOption.compatibleOptions(BackendOption.whisperFamily),
                     showsActionButtons: showsActionButtons,
@@ -1087,11 +1087,11 @@ struct ModelsView: View {
             if let option = BackendOption.comingSoon.first(where: { $0.model == model }) {
                 ModelsPaneText(option.description, muted: true)
                 paneFacts(entry)
-                ModelsPaneText("Coming soon", muted: true)
+                ModelsPaneText(ModelsCopy.Pane.comingSoon, muted: true)
             }
         case .unavailableDownload(let model):
             if let option = BackendOption.incompatibleDownloadedOptions(downloadedModels).first(where: { $0.model == model }) {
-                ModelsPaneText(option.incompatibilityReason() ?? "This Mac cannot run this model.", muted: true)
+                ModelsPaneText(option.incompatibilityReason() ?? ModelsCopy.Pane.thisMacCannotRun, muted: true)
                 paneFacts(entry)
                 HStack(spacing: TranscriberTheme.spacing8) {
                     modelDeleteButton("Delete \(option.label)") { modelToDelete = option }
@@ -1114,8 +1114,8 @@ struct ModelsView: View {
                 ModelsJobFactsGrid(facts: jobFacts, variantText: nil, hasVariantControl: false) { EmptyView() }
             } else {
                 ModelsPaneFacts(rows: [
-                    ("Status", entry.status.paneLabel),
-                    ("Used for", ModelsHostedLogic.usedForValue(used)),
+                    (ModelsCopy.Pane.statusLabel, entry.status.paneLabel),
+                    (ModelsCopy.Pane.usedForLabel, ModelsHostedLogic.usedForValue(used)),
                 ])
             }
             // The plain word Use says what it sets before it is pressed.
@@ -1142,13 +1142,13 @@ struct ModelsView: View {
             modelCard(
                 option: option,
                 entry: entry,
-                downloadedLabel: "Used for cleanup",
-                activationDisabledReason: "Unavailable while Gemma 4 is selected for cleanup. Choose another cleanup model first.",
+                downloadedLabel: ModelsCopy.Pane.usedForCleanup,
+                activationDisabledReason: ModelsCopy.Pane.unavailableGemmaCleanup,
                 showsActionButtons: showsActionButtons,
                 jobFacts: jobFacts
             )
         } else if option.isSystemManaged {
-            modelCard(option: option, entry: entry, downloadedLabel: "Available",
+            modelCard(option: option, entry: entry, downloadedLabel: ModelsCopy.available,
                       showsActionButtons: showsActionButtons, jobFacts: jobFacts)
                 .id(FeatureTourTarget.appleSpeechCard.rawValue)
         } else {
@@ -1168,9 +1168,9 @@ struct ModelsView: View {
                 isActive: isLiveBackendActive(liveBackend),
                 onSetActive: { setLiveBackend(liveBackend) },
                 description: option.isSystemManaged
-                    ? "Private, on-device streaming transcription on macOS 26. Finalized speech becomes your saved transcript, and your meeting model recovers any audio the stream could not finish."
+                    ? ModelsCopy.Pane.liveBackendDescription
                     : nil,
-                downloadedLabel: option.isSystemManaged ? "Available" : "Downloaded",
+                downloadedLabel: option.isSystemManaged ? ModelsCopy.available : ModelsCopy.downloaded,
                 showsActionButtons: showsActionButtons,
                 jobFacts: jobFacts
             )
@@ -1292,7 +1292,7 @@ struct ModelsView: View {
     private func hostedJobAction(_ entry: ModelsListEntry, job: ModelsJob) -> (title: String, isEnabled: Bool, perform: () -> Void)? {
         guard case .hosted(let model) = entry.kind, let use = hostedJobUse(model, job: job) else { return nil }
         if !hasMistralKey || mistralConnectionFailed {
-            return ("Connect", true, { controller.showMistralConnection() })
+            return (ModelsCopy.connect, true, { controller.showMistralConnection() })
         }
         let button = ModelsHostedButton(id: "set-active", title: ModelsHostedLogic.useTitle, use: use)
         return (ModelsHostedLogic.useTitle, !appState.privateMode, { [entry] in runHosted(button, entryID: entry.id) })
@@ -1337,9 +1337,9 @@ struct ModelsView: View {
         let blocked = meetingsBlocked(job)
         switch row {
         case .off:
-            return JobRowAction(title: "Use", isEnabled: !blocked) { controller.setDefaultLiveModel(.off) }
+            return JobRowAction(title: ModelsCopy.use, isEnabled: !blocked) { controller.setDefaultLiveModel(.off) }
         case .summary(let provider, _):
-            return JobRowAction(title: "Use", isEnabled: !blocked) { controller.selectMeetingSummaryBackend(provider) }
+            return JobRowAction(title: ModelsCopy.use, isEnabled: !blocked) { controller.selectMeetingSummaryBackend(provider) }
         case .entry(let entry):
             if case .hosted = entry.kind {
                 guard let hosted = hostedJobAction(entry, job: job) else { return nil }
@@ -1347,7 +1347,7 @@ struct ModelsView: View {
             }
             let actions = entryActions(entry)
             if let update = actions.first(where: { $0.id == "update" }) {
-                return JobRowAction(title: "Update", isEnabled: update.isEnabled && !blocked, perform: update.perform)
+                return JobRowAction(title: ModelsCopy.update, isEnabled: update.isEnabled && !blocked, perform: update.perform)
             }
             if case .downloading(let fraction) = entry.status,
                let pause = actions.first(where: { $0.id == "pause" }) {
@@ -1357,23 +1357,23 @@ struct ModelsView: View {
             if canUseLocally(entry, job: job), let perform = jobUsePerform(entry, job: job) {
                 // A family row whose browsed variant already drives dictation offers no set
                 // active action of its own, so the job Use stands on the variant itself.
-                return JobRowAction(title: "Use", isEnabled: !blocked, perform: perform)
+                return JobRowAction(title: ModelsCopy.use, isEnabled: !blocked, perform: perform)
             }
             if let setActive = actions.first(where: { $0.id == "set-active" }) {
                 let perform = jobUsePerform(entry, job: job) ?? setActive.perform
-                return JobRowAction(title: "Use", isEnabled: setActive.isEnabled && !blocked, perform: perform)
+                return JobRowAction(title: ModelsCopy.use, isEnabled: setActive.isEnabled && !blocked, perform: perform)
             }
             if let download = actions.first(where: { $0.id == "download" }) {
                 let title: String
                 switch entry.status {
-                case .paused: title = "Resume"
-                case .failed: title = "Retry"
-                default: title = "Download"
+                case .paused: title = ModelsCopy.resume
+                case .failed: title = ModelsCopy.retry
+                default: title = ModelsCopy.download
                 }
                 return JobRowAction(title: title, isEnabled: download.isEnabled, perform: download.perform)
             }
             if let pause = actions.first(where: { $0.id == "pause" }) {
-                return JobRowAction(title: "Pause", isEnabled: pause.isEnabled, perform: pause.perform)
+                return JobRowAction(title: ModelsCopy.pause, isEnabled: pause.isEnabled, perform: pause.perform)
             }
             return nil
         }
@@ -1399,9 +1399,9 @@ struct ModelsView: View {
         case .entry(let entry):
             if case .hosted = entry.kind {
                 guard let hosted = hostedJobAction(entry, job: job) else { return [] }
-                let title = hosted.title == ModelsHostedLogic.connectTitle ? "Connect" : job.useTitle
+                let title = hosted.title == ModelsHostedLogic.connectTitle ? ModelsCopy.connect : job.useTitle
                 return [TranscriberAction(id: "set-active", title: title, symbol: "checkmark.circle",
-                                          shortcut: hosted.title == "Use" ? ModelsShortcuts.setActive : nil,
+                                          shortcut: hosted.title == ModelsCopy.use ? ModelsShortcuts.setActive : nil,
                                           isEnabled: hosted.isEnabled && !blocked, perform: hosted.perform)]
             }
             var actions = entryActions(entry).map { action in
@@ -1428,7 +1428,7 @@ struct ModelsView: View {
     private func jobPaneButtons(_ row: ModelsJobRow, job: ModelsJob) -> [ModelsInspectorButton] {
         // The variant choice stands in the card field, so it draws no pane button.
         jobRowCommandActions(row, job: job).filter { $0.id != "variant" }.map { action in
-            let title = action.id == "delete" ? "Delete" : action.title
+            let title = action.id == "delete" ? ModelsCopy.delete : action.title
             let prominent = ["set-active", "update", "download", "pause", "connect"].contains(action.id)
             return ModelsInspectorButton(id: action.id, title: title, prominent: prominent,
                                          isEnabled: action.isEnabled, perform: action.perform)
@@ -1474,7 +1474,7 @@ struct ModelsView: View {
 
     /// The bar of the settings page over the jobs: the way to every model.
     private func jobsSectionBar() -> SettingsSectionBar {
-        ModelsListLogic.sectionBar(count: "4 jobs", primaryLabel: "All models", secondaryLabel: nil,
+        ModelsListLogic.sectionBar(count: ModelsCopy.Jobs.fourJobs, primaryLabel: ModelsCopy.allModels, secondaryLabel: nil,
                                    toast: list.toast) { command in
             if command == .primary {
                 let entryID = effectiveOpenJob.flatMap { selectedJobRow($0)?.entry?.id }
@@ -1492,11 +1492,11 @@ struct ModelsView: View {
                 sections.append(TranscriberActionSection(id: "model", title: row.title, actions: actions))
             }
         }
-        sections.append(TranscriberActionSection(id: "jobs", title: "Jobs", actions: ModelsJob.allCases.map { job in
+        sections.append(TranscriberActionSection(id: "jobs", title: ModelsCopy.jobs, actions: ModelsJob.allCases.map { job in
             TranscriberAction(id: "open-\(job.rawValue)", title: "Open \(job.title)", symbol: "square.grid.2x2",
                               isChosen: effectiveOpenJob == job) { openJob = job }
         }))
-        sections.append(TranscriberActionSection(id: "screen", title: "Models", actions: screenActions()))
+        sections.append(TranscriberActionSection(id: "screen", title: ModelsCopy.models, actions: screenActions()))
         sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return sections
     }
@@ -1533,7 +1533,7 @@ struct ModelsView: View {
             maximum: rem(ModelsPageLayout.paneMaximumWidth),
             standard: ModelsPageLayout.paneWidth(pageWidth, factor: factor),
             side: .trailing,
-            label: "Details width",
+            label: ModelsCopy.Jobs.detailsWidth,
             onPreview: { drawn in
                 detailsWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
             },
@@ -1619,7 +1619,7 @@ struct ModelsView: View {
     /// stands outside the scroll, so the title stays over the cards while they move under it.
     private func jobsList(width: CGFloat, opensDetails: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            TranscriberPageBar(title: "Models") { }
+            TranscriberPageBar(title: ModelsCopy.models) { }
             ScrollView {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                     ForEach(ModelsJob.allCases) { job in
@@ -1642,14 +1642,14 @@ struct ModelsView: View {
                     HStack(spacing: TranscriberTheme.spacing6) {
                         TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphSmall)
                             .accessibilityHidden(true)
-                        Text("Jobs")
+                        Text(ModelsCopy.jobs)
                             .font(TranscriberTheme.captionMedium())
                             .lineLimit(1)
                     }
                     .padding(.horizontal, TranscriberTheme.spacing10)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .regular))
-                .help("Go back to the job cards")
+                .help(ModelsCopy.Jobs.backToJobCardsHelp)
                 .accessibilityIdentifier("models.jobs.back")
                 Spacer(minLength: 0)
             }
@@ -1681,7 +1681,7 @@ struct ModelsView: View {
                                 .font(TranscriberTheme.metadata())
                                 .foregroundStyle(TranscriberTheme.textTertiary)
                             if failed {
-                                Text("Failed")
+                                Text(ModelsCopy.List.statusFailed)
                                     .font(TranscriberTheme.metadata())
                                     .foregroundStyle(TranscriberTheme.destructiveText)
                             }
@@ -1725,10 +1725,10 @@ struct ModelsView: View {
             }
             if rows.isEmpty {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                    Text("No model for this job yet")
+                    Text(ModelsCopy.Jobs.noModelForJob)
                         .font(TranscriberTheme.body())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                    Button { showAllModelsMode() } label: { TranscriberButtonLabel("All models") }
+                    Button { showAllModelsMode() } label: { TranscriberButtonLabel(ModelsCopy.allModels) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
                 }
                 .padding(.top, TranscriberTheme.spacing12)
@@ -1742,12 +1742,12 @@ struct ModelsView: View {
                     .padding(.top, TranscriberTheme.spacing8)
                 if !compactScores {
                     HStack(spacing: TranscriberTheme.spacing8) {
-                        Text("Model").frame(maxWidth: .infinity, alignment: .leading)
+                        Text(ModelsCopy.Pane.modelColumn).frame(maxWidth: .infinity, alignment: .leading)
                         if showsSpeed {
-                            Text("Speed").frame(width: rem(ModelsJobsMetrics.scoreColumn), alignment: .leading)
+                            Text(ModelsCopy.Pane.speed).frame(width: rem(ModelsJobsMetrics.scoreColumn), alignment: .leading)
                         }
                         if showsAccuracy {
-                            Text("Accuracy").frame(width: rem(ModelsJobsMetrics.scoreColumn), alignment: .leading)
+                            Text(ModelsCopy.Pane.accuracy).frame(width: rem(ModelsJobsMetrics.scoreColumn), alignment: .leading)
                         }
                         Text(job.actionColumnTitle)
                             .frame(width: actionWidth, alignment: .trailing)
@@ -1763,7 +1763,7 @@ struct ModelsView: View {
                 HStack(spacing: TranscriberTheme.spacing8) {
                     if job == .meetings {
                         Button { showsModelsCompare = true } label: {
-                            TranscriberButtonLabel("Compare two on my recording", leading: .waveform)
+                            TranscriberButtonLabel(ModelsCopy.Jobs.compareTwoOnRecording, leading: .waveform)
                         }
                         .buttonStyle(.transcriber(.quiet, size: .regular))
                         .accessibilityIdentifier("models.compare.open")
@@ -1783,7 +1783,7 @@ struct ModelsView: View {
                         .accessibilityIdentifier("models.jobs.more.\(job.rawValue)")
                     } else if jobIsExpanded(job), rows.count > ModelsJobsLogic.visibleRowLimit {
                         Button { expandedJobs.remove(job) } label: {
-                            Text("Show fewer")
+                            Text(ModelsCopy.Jobs.showFewer)
                                 .font(TranscriberTheme.captionMedium())
                                 .lineLimit(1)
                         }
@@ -1822,7 +1822,7 @@ struct ModelsView: View {
         var widest = textWidth(job.actionColumnTitle, font: headFont)
         for row in visible {
             if ModelsJobsLogic.isInUse(row, job: job, snapshot: jobSnapshot) {
-                widest = max(widest, textWidth("In use", font: buttonFont))
+                widest = max(widest, textWidth(ModelsCopy.inUse, font: buttonFont))
             } else if let action = jobTableAction(row, job: job) {
                 widest = max(widest, textWidth(action.title, font: buttonFont) + sideRoom)
             }
@@ -1865,8 +1865,8 @@ struct ModelsView: View {
             }
             if compactScores {
                 HStack(spacing: TranscriberTheme.spacing16) {
-                    jobScoreMini(label: "Speed", bar: speedBar)
-                    jobScoreMini(label: "Accuracy", bar: accuracyBar)
+                    jobScoreMini(label: ModelsCopy.Pane.speed, bar: speedBar)
+                    jobScoreMini(label: ModelsCopy.Pane.accuracy, bar: accuracyBar)
                 }
                 .padding(.leading, TranscriberTheme.spacing8)
             }
@@ -1952,7 +1952,7 @@ struct ModelsView: View {
     @ViewBuilder
     private func jobRowActionCell(_ row: ModelsJobRow, job: ModelsJob, actionWidth: CGFloat) -> some View {
         if ModelsJobsLogic.isInUse(row, job: job, snapshot: jobSnapshot) {
-            Text("In use")
+            Text(ModelsCopy.inUse)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .frame(width: actionWidth, alignment: .trailing)
@@ -1973,7 +1973,7 @@ struct ModelsView: View {
 
     private func jobRowAccessibilityLabel(_ row: ModelsJobRow, job: ModelsJob, speedBar: Int?, accuracyBar: Int?) -> String {
         let state = ModelsJobsLogic.isInUse(row, job: job, snapshot: jobSnapshot)
-            ? "in use for \(job.title)" : (row.entry?.status.chipLabel ?? "not in use")
+            ? "in use for \(job.title)" : (row.entry?.status.chipLabel ?? ModelsCopy.Jobs.notInUse)
         return ModelsJobsLogic.rowAccessibilityLabel(title: row.title, subtitle: row.subtitle,
                                                      state: state, speedBar: speedBar, accuracyBar: accuracyBar)
     }
@@ -2005,7 +2005,7 @@ struct ModelsView: View {
                 paneBody(entry, showsActionButtons: false, jobFacts: jobFacts(for: row, job: job))
             case .off:
                 jobSimplePaneHeader(title: row.title, subtitle: job.title)
-                ModelsPaneText("No live text during meetings. Text appears after each part of the conversation.")
+                ModelsPaneText(ModelsCopy.Pane.noLiveText)
                 ModelsJobFactsGrid(facts: JobPaneFacts(status: ModelsJobsLogic.statusWord(row, job: job, snapshot: jobSnapshot),
                                                       size: nil,
                                                       usedFor: ModelsJobsLogic.usedForValue(row, snapshot: jobSnapshot),
@@ -2013,12 +2013,12 @@ struct ModelsView: View {
                                    variantText: nil, hasVariantControl: false) { EmptyView() }
             case .summary(let provider, _):
                 jobSimplePaneHeader(title: row.title, subtitle: provider.label)
-                ModelsPaneText("Writes the summary and notes after a meeting.")
+                ModelsPaneText(ModelsCopy.Pane.summaryProviderText)
                 ModelsJobFactsGrid(facts: JobPaneFacts(status: ModelsJobsLogic.statusWord(row, job: job, snapshot: jobSnapshot),
                                                       size: nil,
                                                       usedFor: ModelsJobsLogic.usedForValue(row, snapshot: jobSnapshot),
-                                                      extraLabel: "Text goes to",
-                                                      extraValue: provider == .gemmaMLX ? "This Mac" : provider.label),
+                                                      extraLabel: ModelsCopy.Pane.textGoesTo,
+                                                      extraValue: provider == .gemmaMLX ? ModelsCopy.Pane.thisMac : provider.label),
                                    variantText: nil, hasVariantControl: false) { EmptyView() }
             }
             jobScoresSection(row, job: job)
@@ -2033,7 +2033,7 @@ struct ModelsView: View {
         if case .entry(let entry) = row {
             let text = ModelsDownloadLogic.sizeText(entry.size)
             size = text.isEmpty ? nil : text
-            if case .liveCaption = entry.kind { extra = ("Language", "English") }
+            if case .liveCaption = entry.kind { extra = (ModelsCopy.Chips.language, ModelsCopy.Pane.english) }
         }
         return JobPaneFacts(status: ModelsJobsLogic.statusWord(row, job: job, snapshot: jobSnapshot),
                             size: size,
@@ -2057,7 +2057,7 @@ struct ModelsView: View {
                     ForEach(ordered) { button in
                         if ModelsInspectorLayout.group(for: button.id) == ModelsInspectorLayout.destructiveGroup {
                             Button(action: button.perform) {
-                                Text("Delete")
+                                Text(ModelsCopy.delete)
                                     .font(TranscriberTheme.captionMedium())
                                     .lineLimit(1)
                                     .padding(.horizontal, TranscriberTheme.spacing10)
@@ -2116,21 +2116,21 @@ struct ModelsView: View {
         if case .entry(let entry) = row, case .hosted = entry.kind { hosted = true }
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(spacing: TranscriberTheme.spacing8) {
-                Text("Model scores")
+                Text(ModelsCopy.Pane.modelScores)
                     .font(TranscriberTheme.captionSemibold())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Spacer(minLength: 0)
-                Text("Out of 100")
+                Text(ModelsCopy.Pane.outOf100)
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
             }
-            jobScorePaneRow(label: "Speed", bar: speedBar,
+            jobScorePaneRow(label: ModelsCopy.Pane.speed, bar: speedBar,
                             word: speedBar.map(ModelsJobsLogic.speedWord),
-                            emptyText: hosted || modelID == nil ? "No measured speed"
+                            emptyText: hosted || modelID == nil ? ModelsCopy.Pane.noMeasuredSpeed
                                 : ModelSpeedLogic.notMeasuredLine(runs))
-            jobScorePaneRow(label: "Accuracy", bar: accuracyBar,
+            jobScorePaneRow(label: ModelsCopy.Pane.accuracy, bar: accuracyBar,
                             word: accuracyBar.map(ModelsJobsLogic.accuracyWord),
-                            emptyText: record?.sourceLine ?? "No published figure known")
+                            emptyText: record?.sourceLine ?? ModelsCopy.Pane.noPublishedFigure)
         }
         .padding(.vertical, TranscriberTheme.spacing12)
         .overlay(alignment: .bottom) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
@@ -2193,12 +2193,12 @@ struct ModelsView: View {
         let parakeet = BackendOption.compatibleOptions(BackendOption.parakeetFamily)
         if let selected = parakeet.first(where: { $0 == appState.selectedBackend })
             ?? parakeet.first(where: { $0.model == selectedParakeetModel }) ?? parakeet.first {
-            entries.append(backendEntry(selected, .dictation, kind: .family(.parakeet), title: "Parakeet"))
+            entries.append(backendEntry(selected, .dictation, kind: .family(.parakeet), title: ModelsCopy.Pane.parakeetFamilyTitle))
         }
         let whisper = BackendOption.compatibleOptions(BackendOption.whisperFamily)
         if let selected = whisper.first(where: { $0 == appState.selectedBackend })
             ?? whisper.first(where: { $0.model == selectedWhisperModel }) ?? whisper.first {
-            entries.append(backendEntry(selected, .dictation, kind: .family(.whisper), title: "Whisper"))
+            entries.append(backendEntry(selected, .dictation, kind: .family(.whisper), title: ModelsCopy.Pane.whisperFamilyTitle))
         }
         for option in [BackendOption.phonon25, .medASR, .cohereTranscribe] where option.isCompatible() {
             entries.append(backendEntry(option, .dictation, kind: .backend(option.model)))
@@ -2209,7 +2209,7 @@ struct ModelsView: View {
             if let selected = variants.first(where: { $0 == appState.selectedBackend })
                 ?? variants.first(where: { $0.model == selection }) ?? variants.first {
                 entries.append(backendEntry(selected, .dictation, kind: .family(isCore ? .bodhanCore : .bodhanFlex),
-                                            title: isCore ? "Bodhan Core" : "Bodhan Flex"))
+                                            title: isCore ? ModelsCopy.Pane.bodhanCoreTitle : ModelsCopy.Pane.bodhanFlexTitle))
             }
         }
         entries.append(hostedEntry(.file))
@@ -2242,7 +2242,7 @@ struct ModelsView: View {
         entries.append(ModelsListEntry(
             category: .streaming, kind: .liveCaption, title: MeetingLiveCaptionModelStore.label,
             size: MeetingLiveCaptionModelStore.sizeLabel, logo: "nvidia-logo",
-            summary: "Fast English captions during meetings.",
+            summary: ModelsCopy.Pane.liveCaptionSummary,
             status: ModelsListLogic.status(
                 isActive: isLiveCaptionModelDownloaded && isLiveBackendActive(.parakeetRealtimeEOU),
                 isDownloaded: isLiveCaptionModelDownloaded,
@@ -2363,7 +2363,7 @@ struct ModelsView: View {
             category: forQuill ? .quill : .postProcessing, kind: .gemma(model.rawValue, forQuill: forQuill),
             title: model.label, size: model.sizeLabel,
             logo: model.isCleanupOnly ? "app_icon" : "google-logo",
-            summary: forQuill ? "Rewriting and writing at the cursor with Quill" : "Transcript cleanup",
+            summary: forQuill ? ModelsCopy.Pane.gemmaQuillSummary : ModelsCopy.Pane.gemmaCleanupSummary,
             status: backendStatus(option, isActive: isGemmaActive(model, forQuill: forQuill))
         )
     }
@@ -2410,7 +2410,7 @@ struct ModelsView: View {
         if let entry {
             sections.append(TranscriberActionSection(id: "model", title: entry.title, actions: entryActions(entry)))
         }
-        sections.append(TranscriberActionSection(id: "screen", title: "Models", actions: screenActions()))
+        sections.append(TranscriberActionSection(id: "screen", title: ModelsCopy.models, actions: screenActions()))
         sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return sections
     }
@@ -2444,14 +2444,14 @@ struct ModelsView: View {
             guard let option = BackendOption.all.first(where: { $0.model == model }) else { return [] }
             let blocked = entry.isExperimental && !appState.selectedPostProcessorBackend.isCompatible(with: option)
             return backendActions(option, isActive: appState.selectedBackend == option,
-                                  disabledReason: blocked ? "Unavailable while Gemma 4 is selected for cleanup." : nil)
+                                  disabledReason: blocked ? ModelsCopy.Pane.unavailableGemmaCleanupShort : nil)
         case .family(let family):
             let (options, selection) = familyOptions(family)
             guard let selected = options.first(where: { $0.model == selection.wrappedValue }) ?? options.first else { return [] }
             var actions = backendActions(selected, isActive: appState.selectedBackend == selected)
             if options.count > 1 {
                 actions.append(TranscriberAction(
-                    id: "variant", title: "Choose variant…", symbol: "square.stack",
+                    id: "variant", title: ModelsCopy.Dialogs.chooseVariant, symbol: "square.stack",
                     isEnabled: !downloadingModels.contains(selected.model),
                     children: [TranscriberActionSection(id: "variants", actions: options.map { option in
                         TranscriberAction(id: "variant-\(option.model)", title: variantTitle(option, family: family),
@@ -2473,8 +2473,8 @@ struct ModelsView: View {
             let option = BackendOption.gemma4LiteRT(model)
             let compatible = forQuill || TranscriptCleanupBackendOption.gemma4LiteRT.isCompatible(with: appState.selectedBackend)
             return backendActions(option, isActive: isGemmaActive(model, forQuill: forQuill),
-                                  title: forQuill ? "Use for Quill" : "Use for cleanup",
-                                  disabledReason: compatible ? nil : "Unavailable while Gemma 4 is selected for dictation.") {
+                                  title: forQuill ? ModelsCopy.Pane.useForQuill : ModelsCopy.Pane.useForCleanup,
+                                  disabledReason: compatible ? nil : ModelsCopy.Pane.unavailableGemmaDictation) {
                 if forQuill {
                     selectQuillModel(backend: .gemma4LiteRT, model: model.repoID)
                 } else {
@@ -2498,7 +2498,7 @@ struct ModelsView: View {
             return []
         case .unavailableDownload(let model):
             guard let option = BackendOption.incompatibleDownloadedOptions(downloadedModels).first(where: { $0.model == model }) else { return [] }
-            return [deleteAction("Delete…", enabled: controller.canModifyModelFiles
+            return [deleteAction(ModelsCopy.deleteEllipsis, enabled: controller.canModifyModelFiles
                                     && canDeleteModel(option)
                                     && appState.pendingModelFileOperations[option.model] == nil) { modelToDelete = option }]
         }
@@ -2541,7 +2541,7 @@ struct ModelsView: View {
     private func backendActions(
         _ option: BackendOption,
         isActive: Bool,
-        title: String = "Set active",
+        title: String = ModelsCopy.Pane.setActive,
         disabledReason: String? = nil,
         onSetActive: (() -> Void)? = nil
     ) -> [TranscriberAction] {
@@ -2557,7 +2557,7 @@ struct ModelsView: View {
         }
         var actions: [TranscriberAction] = []
         if option.backend == BackendOption.nemotron35Multilingual.backend, nemotron35UpdateAvailable {
-            actions.append(TranscriberAction(id: "update", title: "Update", symbol: "arrow.triangle.2.circlepath",
+            actions.append(TranscriberAction(id: "update", title: ModelsCopy.update, symbol: "arrow.triangle.2.circlepath",
                                         isEnabled: incompatibility == nil && controller.canModifyModelFiles) {
                 nemotronToUpdate = option
             })
@@ -2568,7 +2568,7 @@ struct ModelsView: View {
             })
         }
         if !option.isSystemManaged {
-            actions.append(deleteAction("Delete…", enabled: controller.canModifyModelFiles && canDeleteModel(option)) {
+            actions.append(deleteAction(ModelsCopy.deleteEllipsis, enabled: controller.canModifyModelFiles && canDeleteModel(option)) {
                 modelToDelete = option
             })
         }
@@ -2588,19 +2588,19 @@ struct ModelsView: View {
         var actions: [TranscriberAction] = []
         let update = appState.modelLibrary.cleanupModelUpdates[option.id]
         let notice = update.map { _ in
-            ModelsUpdateNoticeLogic.notice(modelName: option.label, installedBuild: "Legacy",
-                                           activeFeature: "Cleanup", updateActivates: isPostProcessorActive(option))
+            ModelsUpdateNoticeLogic.notice(modelName: option.label, installedBuild: ModelsCopy.Pane.legacyBuild,
+                                           activeFeature: ModelsCopy.Pane.cleanupFeature, updateActivates: isPostProcessorActive(option))
         }
         if update != nil, let notice {
             actions.append(TranscriberAction(id: "update", title: notice.updateTitle, symbol: "arrow.triangle.2.circlepath",
                                         isEnabled: controller.canModifyModelFiles) { postProcModelToUpdate = option })
         }
         if !isPostProcessorActive(option) {
-            actions.append(setActiveAction(notice?.alternativeTitle ?? "Use for cleanup", enabled: true) {
+            actions.append(setActiveAction(notice?.alternativeTitle ?? ModelsCopy.Pane.useForCleanup, enabled: true) {
                 controller.selectPostProcessor(option)
             })
         }
-        actions.append(deleteAction("Delete…", enabled: true) { postProcModelToDelete = option })
+        actions.append(deleteAction(ModelsCopy.deleteEllipsis, enabled: true) { postProcModelToDelete = option })
         return actions
     }
 
@@ -2616,9 +2616,9 @@ struct ModelsView: View {
         }
         var actions: [TranscriberAction] = []
         if !isLiveBackendActive(.parakeetRealtimeEOU) {
-            actions.append(setActiveAction("Set active", enabled: true) { setLiveBackend(.parakeetRealtimeEOU) })
+            actions.append(setActiveAction(ModelsCopy.Pane.setActive, enabled: true) { setLiveBackend(.parakeetRealtimeEOU) })
         }
-        actions.append(deleteAction("Delete…", enabled: controller.canModifyModelFiles) {
+        actions.append(deleteAction(ModelsCopy.deleteEllipsis, enabled: controller.canModifyModelFiles) {
             showDeleteLiveCaptionModelConfirmation = true
         })
         return actions
@@ -2631,10 +2631,10 @@ struct ModelsView: View {
         case .ready:
             guard appState.config.cotypistModel != model else { return [] }
             return [
-                setActiveAction("Use for Cotypist", enabled: true) {
+                setActiveAction(ModelsCopy.Pane.useForCotypist, enabled: true) {
                     controller.setSettingFromUI("cotypist_model", value: model.rawValue)
                 },
-                deleteAction("Delete…", enabled: true) { cotypistModelToDelete = model },
+                deleteAction(ModelsCopy.deleteEllipsis, enabled: true) { cotypistModelToDelete = model },
             ]
         case .missing, .failed:
             return [TranscriberAction(id: "download", title: cotypistDownloadTitle(model),
@@ -2652,22 +2652,22 @@ struct ModelsView: View {
 
     private func screenActions() -> [TranscriberAction] {
         [
-            TranscriberAction(id: "models-mode", title: effectiveAllModels ? "Show jobs" : "All models",
+            TranscriberAction(id: "models-mode", title: effectiveAllModels ? ModelsCopy.Dialogs.showJobs : ModelsCopy.allModels,
                               symbol: effectiveAllModels ? "square.grid.2x2" : "list.bullet") {
                 if effectiveAllModels { showJobs() } else { showAllModelsMode() }
             },
             MeetingsActivityActions.ask(scope: .meetings) { controller.showMeetingChatWindowIndex() },
-            TranscriberAction(id: "scope", title: "Show category…", symbol: "line.3.horizontal.decrease.circle",
+            TranscriberAction(id: "scope", title: ModelsCopy.Dialogs.showCategory, symbol: "line.3.horizontal.decrease.circle",
                          children: [TranscriberActionSection(id: "scopes", actions:
-                            [TranscriberAction(id: "scope-all", title: "All categories", symbol: "circle", isChosen: scope == nil) { scope = nil }]
+                            [TranscriberAction(id: "scope-all", title: ModelsCopy.allCategories, symbol: "circle", isChosen: scope == nil) { scope = nil }]
                             + visibleCategories.map { category in
                                 TranscriberAction(id: "scope-\(category.rawValue)", title: category.title,
                                              symbol: "circle", isChosen: scope == category) { scope = category }
                             })]),
-            TranscriberAction(id: "check-updates", title: "Check for model updates", symbol: "arrow.clockwise") {
+            TranscriberAction(id: "check-updates", title: ModelsCopy.Dialogs.checkForUpdates, symbol: "arrow.clockwise") {
                 controller.checkCleanupModelUpdates(force: true)
                 checkNemotron35Update()
-                list.showToast("Checking for model updates")
+                list.showToast(ModelsCopy.Dialogs.checkingForUpdates)
             },
         ]
     }
@@ -2682,7 +2682,7 @@ struct ModelsView: View {
                                               isFiltered: scope != nil || !query.allSatisfy(\.isWhitespace)),
             primaryLabel: primary?.title,
             // The way back to the jobs stands where no set active button needs the place.
-            secondaryLabel: setActive?.title ?? "Jobs",
+            secondaryLabel: setActive?.title ?? ModelsCopy.jobs,
             toast: list.toast,
             perform: run
         )
@@ -2721,10 +2721,10 @@ struct ModelsView: View {
                 set: { if !$0 { modelToDelete = nil } }
             )
         ) {
-            Button("Cancel", role: .cancel) {
+            Button(ModelsCopy.cancel, role: .cancel) {
                 modelToDelete = nil
             }
-            Button(sharedConfirmation?.confirmLabel ?? "Delete", role: .destructive) {
+            Button(sharedConfirmation?.confirmLabel ?? ModelsCopy.delete, role: .destructive) {
                 guard let option = modelToDelete, canDeleteModel(option) else {
                     modelToDelete = nil
                     return
@@ -2735,7 +2735,7 @@ struct ModelsView: View {
             .disabled(modelToDelete.map { !canDeleteModel($0) } ?? true)
         } message: {
             Text(sharedConfirmation?.message
-                 ?? "The downloaded model files will be removed from this Mac. You can download the model again later.")
+                 ?? ModelsCopy.Dialogs.deleteFilesAgain)
         }
         .alert(
             "Delete \"\(postProcModelToDelete?.label ?? "")\"?",
@@ -2744,10 +2744,10 @@ struct ModelsView: View {
                 set: { if !$0 { postProcModelToDelete = nil } }
             )
         ) {
-            Button("Cancel", role: .cancel) {
+            Button(ModelsCopy.cancel, role: .cancel) {
                 postProcModelToDelete = nil
             }
-            Button("Delete", role: .destructive) {
+            Button(ModelsCopy.delete, role: .destructive) {
                 guard let option = postProcModelToDelete else { return }
                 deletePostProcModel(option)
                 postProcModelToDelete = nil
@@ -2762,10 +2762,10 @@ struct ModelsView: View {
                 set: { if !$0 { postProcModelToUpdate = nil } }
             )
         ) {
-            Button("Cancel", role: .cancel) {
+            Button(ModelsCopy.cancel, role: .cancel) {
                 postProcModelToUpdate = nil
             }
-            Button("Update") {
+            Button(ModelsCopy.update) {
                 guard let option = postProcModelToUpdate else { return }
                 startPostProcDownload(option)
                 postProcModelToUpdate = nil
@@ -2780,28 +2780,28 @@ struct ModelsView: View {
                 set: { if !$0 { nemotronToUpdate = nil } }
             )
         ) {
-            Button("Cancel", role: .cancel) {
+            Button(ModelsCopy.cancel, role: .cancel) {
                 nemotronToUpdate = nil
             }
-            Button("Update", role: .destructive) {
+            Button(ModelsCopy.update, role: .destructive) {
                 guard let option = nemotronToUpdate else { return }
                 updateNemotron35(option)
                 nemotronToUpdate = nil
             }
         } message: {
-            Text("The installed files are removed first, then the new build downloads. Dictation with this model is unavailable until it finishes.")
+            Text(ModelsCopy.Dialogs.nemotronUpdateMessage)
         }
         .alert(
-            "Download \(bodhanVariantToDownload?.label ?? "variant")?",
+            "Download \(bodhanVariantToDownload?.label ?? ModelsCopy.Dialogs.variantWord)?",
             isPresented: Binding(
                 get: { bodhanVariantToDownload != nil },
                 set: { if !$0 { bodhanVariantToDownload = nil } }
             )
         ) {
-            Button("Cancel", role: .cancel) {
+            Button(ModelsCopy.cancel, role: .cancel) {
                 bodhanVariantToDownload = nil
             }
-            Button("Download") {
+            Button(ModelsCopy.download) {
                 guard let option = bodhanVariantToDownload else { return }
                 selectBodhanVariant(option.model)
                 startDownload(option)
@@ -2815,24 +2815,24 @@ struct ModelsView: View {
             "Delete \"\(MeetingLiveCaptionModelStore.label)\"?",
             isPresented: $showDeleteLiveCaptionModelConfirmation
         ) {
-            Button("Cancel", role: .cancel) {}
-            Button("Delete", role: .destructive) {
+            Button(ModelsCopy.cancel, role: .cancel) {}
+            Button(ModelsCopy.delete, role: .destructive) {
                 deleteLiveCaptionModel()
             }
         } message: {
-            Text("Live meetings will fall back to standard chunk-by-chunk captions until this model is downloaded again.")
+            Text(ModelsCopy.Dialogs.liveCaptionDeleteMessage)
         }
-        .alert("Delete \(cotypistModelToDelete?.label ?? "model")?", isPresented: Binding(
+        .alert("Delete \(cotypistModelToDelete?.label ?? ModelsCopy.Dialogs.modelWord)?", isPresented: Binding(
             get: { cotypistModelToDelete != nil },
             set: { if !$0 { cotypistModelToDelete = nil } }
         )) {
-            Button("Delete", role: .destructive) {
+            Button(ModelsCopy.delete, role: .destructive) {
                 if let model = cotypistModelToDelete { cotypist.delete(model) }
                 cotypistModelToDelete = nil
             }
-            Button("Cancel", role: .cancel) { cotypistModelToDelete = nil }
+            Button(ModelsCopy.cancel, role: .cancel) { cotypistModelToDelete = nil }
         } message: {
-            Text("Its files are removed from this Mac. You can download it again later.")
+            Text(ModelsCopy.Dialogs.cotypistDeleteMessage)
         }
     }
 
@@ -2852,9 +2852,9 @@ struct ModelsView: View {
 
     private var postProcessorDeleteMessage: String {
         guard let option = postProcModelToDelete, !option.isDownloadable else {
-            return "The downloaded model files will be removed from this Mac. You can download the model again later."
+            return ModelsCopy.Dialogs.deleteFilesAgain
         }
-        return "The downloaded model files will be removed from this Mac. This legacy model is no longer available to download, so deleting it is permanent."
+        return ModelsCopy.Dialogs.deleteFilesLegacy
     }
 
     private var activeFeatureTourTarget: FeatureTourTarget? {
@@ -2868,11 +2868,11 @@ struct ModelsView: View {
             && appState.config.resolvedMeetingLiveCaptionBackend == .parakeetRealtimeEOU
 
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-            ModelsPaneText("Fast English captions during meetings. This is a preview. Your meeting model creates the transcript you keep.")
+            ModelsPaneText(ModelsCopy.Pane.liveCaptionCardText)
             if let jobFacts {
                 ModelsJobFactsGrid(facts: jobFacts, variantText: nil, hasVariantControl: false) { EmptyView() }
             } else {
-                paneFacts(entry, extra: [("Language", "English")])
+                paneFacts(entry, extra: [(ModelsCopy.Chips.language, ModelsCopy.Pane.english)])
             }
 
             if shouldShowDownloadStatus(for: MeetingLiveCaptionModelStore.modelID,
@@ -2904,7 +2904,7 @@ struct ModelsView: View {
         } else if isLiveCaptionModelDownloaded {
             if !isActive {
                 buttons.append(ModelsInspectorButton(
-                    id: "set-active", title: "Set active", prominent: true,
+                    id: "set-active", title: ModelsCopy.Pane.setActive, prominent: true,
                     perform: {
                         controller.updateConfig {
                             $0.meetingLiveCaptionBackend = MeetingLiveCaptionBackend.parakeetRealtimeEOU.rawValue
@@ -2913,7 +2913,7 @@ struct ModelsView: View {
                     }))
             }
             buttons.append(ModelsInspectorButton(
-                id: "delete", title: "Delete live caption model",
+                id: "delete", title: ModelsCopy.Pane.deleteLiveCaptionModel,
                 isEnabled: controller.canModifyModelFiles,
                 perform: { showDeleteLiveCaptionModelConfirmation = true }))
         } else {
@@ -2951,11 +2951,11 @@ struct ModelsView: View {
             }
         }
         liveCaptionDownloadProgress = 0
-        downloadMessages[MeetingLiveCaptionModelStore.modelID] = "Paused. Resume to finish downloading."
+        downloadMessages[MeetingLiveCaptionModelStore.modelID] = ModelsCopy.Downloads.pausedResume
         if let snapshot = downloadSnapshots[MeetingLiveCaptionModelStore.modelID] {
             downloadSnapshots[MeetingLiveCaptionModelStore.modelID] = snapshot.replacing(
                 phase: .paused,
-                message: "Paused. Resume to finish downloading."
+                message: ModelsCopy.Downloads.pausedResume
             )
         }
     }
@@ -3072,7 +3072,7 @@ struct ModelsView: View {
 
     private func cotypistActionButtons(model: CotypistModel, state: CotypistSetup.ModelState, isSelected: Bool) -> some View {
         if case .unavailable = state {
-            return AnyView(Text("Coming soon")
+            return AnyView(Text(ModelsCopy.Pane.comingSoon)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary))
         }
@@ -3083,7 +3083,7 @@ struct ModelsView: View {
         case .ready:
             if !isSelected {
                 buttons.append(ModelsInspectorButton(
-                    id: "set-active", title: "Use for Cotypist", prominent: true,
+                    id: "set-active", title: ModelsCopy.Pane.useForCotypist, prominent: true,
                     perform: { controller.setSettingFromUI("cotypist_model", value: model.rawValue) }))
                 buttons.append(ModelsInspectorButton(
                     id: "delete", title: "Delete \(model.label)",
@@ -3118,7 +3118,7 @@ struct ModelsView: View {
     /// Delete in coral with a hairline edge; every delete waits for a confirmation.
     private func modelDeleteButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text("Delete")
+            Text(ModelsCopy.delete)
                 .font(TranscriberTheme.captionMedium())
                 .lineLimit(1)
                 .fixedSize()
@@ -3162,13 +3162,13 @@ struct ModelsView: View {
                     }
                 },
                 description: model.isCleanupOnly ? option.description : forQuill
-                    ? "An experimental local model for rewriting and generating text with Quill. Shares its download with dictation and cleanup."
+                    ? ModelsCopy.Pane.gemmaQuillDescription
                     : "An experimental local option for filler removal, formatting, and obvious transcript errors. It shares the \(model.label) download with dictation and Quill.",
-                downloadedLabel: isCompatible ? "Downloaded" : "Used for dictation",
-                actionTitle: forQuill ? "Use for Quill" : "Use for cleanup",
+                downloadedLabel: isCompatible ? ModelsCopy.downloaded : ModelsCopy.Pane.usedForDictation,
+                actionTitle: forQuill ? ModelsCopy.Pane.useForQuill : ModelsCopy.Pane.useForCleanup,
                 activationDisabledReason: isCompatible
                     ? nil
-                    : "Unavailable while Gemma 4 is selected for dictation. Choose another dictation model first.",
+                    : ModelsCopy.Pane.unavailableGemmaDictationLong,
                 // The shared card below holds the one Delete of this file, with its reason.
                 showsDelete: false
             )
@@ -3220,7 +3220,7 @@ struct ModelsView: View {
         let blocked = ModelsRemovalPolicy.blockedReason(uses: uses)
         TranscriberCard(style: .inset, inset: TranscriberTheme.spacing12, showsBorder: false) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                Text("Shared download")
+                Text(ModelsCopy.Pane.sharedDownload)
                     .font(TranscriberTheme.sectionHeading())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                 // Each use stands whole above the list's fade or is not drawn.
@@ -3268,11 +3268,11 @@ struct ModelsView: View {
     /// The full-width pop-up that switches Quill to another model, drawn under the shared uses
     /// so the removal block's switch-first instruction has its control in the same pane.
     private func changeQuillModelPopup(excluding model: Gemma4LiteRTModel) -> some View {
-        TranscriberMenuTrigger(itemID: "models.change-quill-model", title: "Change Quill model",
+        TranscriberMenuTrigger(itemID: "models.change-quill-model", title: ModelsCopy.Pane.changeQuillModel,
                           sections: quillModelChangeSections(excluding: model),
-                          keepsSectionTitles: true, help: "Switch Quill to another model") {
+                          keepsSectionTitles: true, help: ModelsCopy.Pane.switchQuillHelp) {
             HStack(spacing: TranscriberTheme.spacing8) {
-                Text("Change Quill model")
+                Text(ModelsCopy.Pane.changeQuillModel)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
@@ -3300,7 +3300,7 @@ struct ModelsView: View {
                     startDownload(BackendOption.gemma4LiteRT(choice))
                 }
             }
-            return [TranscriberActionSection(id: "quill-model-downloads", title: "Download a model", actions: downloads)]
+            return [TranscriberActionSection(id: "quill-model-downloads", title: ModelsCopy.Pane.downloadAModel, actions: downloads)]
         }
         let rows = installed.map { choice in
             TranscriberAction(id: "quill-model-\(choice.repoID)", title: choice.label, symbol: "",
@@ -3310,7 +3310,7 @@ struct ModelsView: View {
                 selectQuillModel(backend: .gemma4LiteRT, model: choice.repoID)
             }
         }
-        return [TranscriberActionSection(id: "quill-model-installed", title: "Installed models",
+        return [TranscriberActionSection(id: "quill-model-installed", title: ModelsCopy.Pane.installedModels,
                                     actions: rows, kind: .radio)]
     }
 
@@ -3322,8 +3322,8 @@ struct ModelsView: View {
         let showsDownloadStatus = shouldShowDownloadStatus(for: option.id, isDownloading: isDownloading)
         let availableUpdate = isDownloaded ? appState.modelLibrary.cleanupModelUpdates[option.id] : nil
         let updateNotice = availableUpdate.map { _ in
-            ModelsUpdateNoticeLogic.notice(modelName: option.label, installedBuild: "Legacy",
-                                           activeFeature: "Cleanup", updateActivates: isActive)
+            ModelsUpdateNoticeLogic.notice(modelName: option.label, installedBuild: ModelsCopy.Pane.legacyBuild,
+                                           activeFeature: ModelsCopy.Pane.cleanupFeature, updateActivates: isActive)
         }
 
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
@@ -3373,12 +3373,12 @@ struct ModelsView: View {
                 buttons.append(ModelsInspectorButton(
                     id: "update", title: updateNotice.updateTitle,
                     prominent: true, isEnabled: controller.canModifyModelFiles,
-                    help: availableUpdate.notes ?? "An improved version of this model is available.",
+                    help: availableUpdate.notes ?? ModelsCopy.Pane.improvedVersionHelp,
                     perform: { postProcModelToUpdate = option }))
             }
             if !isActive {
                 // Until updated, choosing this card runs the older model.
-                let alternativeTitle = updateNotice?.alternativeTitle ?? "Use for cleanup"
+                let alternativeTitle = updateNotice?.alternativeTitle ?? ModelsCopy.Pane.useForCleanup
                 buttons.append(ModelsInspectorButton(
                     id: "set-active", title: alternativeTitle, prominent: updateNotice == nil,
                     perform: { controller.selectPostProcessor(option) }))
@@ -3395,7 +3395,7 @@ struct ModelsView: View {
                 prominent: true,
                 perform: { startPostProcDownload(option) })]))
         }
-        return AnyView(Text("No longer available")
+        return AnyView(Text(ModelsCopy.Pane.noLongerAvailable)
             .font(TranscriberTheme.caption())
             .foregroundStyle(TranscriberTheme.textTertiary))
     }
@@ -3422,7 +3422,7 @@ struct ModelsView: View {
                 TranscriberAction(id: option.model, title: option.label, symbol: "cpu", subtitle: option.maker)
             }
             let variantIndex = options.firstIndex(where: { $0.model == selection.wrappedValue })
-            return TranscriberPopUpButton(itemID: paneControlID("variant"), label: "Variant", choices: variantChoices,
+            return TranscriberPopUpButton(itemID: paneControlID("variant"), label: ModelsCopy.Chips.variant, choices: variantChoices,
                               selectedIndex: variantIndex,
                               closedTitle: ModelsInspectorLayout.closedVariantTitle(selectedOption.label, family: entry.title),
                               isFormField: true) { index in
@@ -3440,12 +3440,12 @@ struct ModelsView: View {
                     variantPopup().frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
-                paneFacts(variantEntry(entry, selectedOption), extra: [("Default", defaultBadge)])
+                paneFacts(variantEntry(entry, selectedOption), extra: [(ModelsCopy.Pane.defaultLabel, defaultBadge)])
                 inspectorField("variant", isLocked: incompatibilityReason != nil) { variantPopup() }
             }
 
             if selectedOption == .parakeetRedux {
-                Text("[Moondream](https://huggingface.co/moondream/parakeet-redux) · [Core ML by FluidInference](https://huggingface.co/FluidInference/parakeet-redux-coreml) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)")
+                Text(ModelsCopy.Pane.parakeetReduxAttribution)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
             }
@@ -3523,7 +3523,7 @@ struct ModelsView: View {
             let knowsBytes = !summary.transferredText.isEmpty
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                 if summary.paneShowsProgress, isDownloading || knowsBytes {
-                    TranscriberProgressBar(fraction: summary.fraction, label: "Download")
+                    TranscriberProgressBar(fraction: summary.fraction, label: ModelsCopy.download)
                 }
                 if isDownloading || knowsBytes,
                    let line = ModelsDownloadLogic.paneLine(summary, rowOnScreen: !detailsReplaceList) {
@@ -3532,7 +3532,7 @@ struct ModelsView: View {
                         .monospacedDigit()
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
-                let detail: [String] = stopped == .paused ? ["Resume to finish downloading."]
+                let detail: [String] = stopped == .paused ? [ModelsCopy.Downloads.resumeToFinish]
                     : snapshot.map(downloadDetailFacts) ?? fallbackMessage.map { [$0] } ?? []
                 if detail.contains(where: { !$0.isEmpty }) {
                     ModelsRowFactLines(facts: detail, font: TranscriberTheme.caption(),
@@ -3578,7 +3578,7 @@ struct ModelsView: View {
 
     /// Why a download stopped and the step that goes on.
     private func downloadStoppedNotice(_ message: String) -> some View {
-        TranscriberNotice(style: .failure, title: "Download stopped", message: ModelsDownloadLogic.failureText(message),
+        TranscriberNotice(style: .failure, title: ModelsCopy.Downloads.downloadStopped, message: ModelsDownloadLogic.failureText(message),
                           titleTakesInk: true)
             .help(message)
     }
@@ -3713,7 +3713,7 @@ struct ModelsView: View {
         isActive: Bool,
         isDownloaded: Bool,
         isDownloading: Bool,
-        actionTitle: String = "Set active",
+        actionTitle: String = ModelsCopy.Pane.setActive,
         activationDisabledReason: String? = nil,
         incompatibilityReason: String? = nil,
         showsDelete: Bool = true,
@@ -3760,9 +3760,9 @@ struct ModelsView: View {
             let offersUpdate = option.backend == BackendOption.nemotron35Multilingual.backend && nemotron35UpdateAvailable
             if offersUpdate {
                 buttons.append(ModelsInspectorButton(
-                    id: "update", title: "Update", prominent: true,
+                    id: "update", title: ModelsCopy.update, prominent: true,
                     isEnabled: incompatibilityReason == nil && controller.canModifyModelFiles,
-                    help: incompatibilityReason ?? "Update", perform: { nemotronToUpdate = option }))
+                    help: incompatibilityReason ?? ModelsCopy.update, perform: { nemotronToUpdate = option }))
             }
             if !isActive {
                 let disabledReason = incompatibilityReason ?? activationDisabledReason
@@ -3784,7 +3784,7 @@ struct ModelsView: View {
         } else {
             buttons.append(ModelsInspectorButton(
                 id: "download", title: downloadTitle(for: option.model, size: option.sizeLabel), prominent: true,
-                isEnabled: incompatibilityReason == nil, help: incompatibilityReason ?? "Download",
+                isEnabled: incompatibilityReason == nil, help: incompatibilityReason ?? ModelsCopy.download,
                 perform: { startDownload(option) }))
         }
         return buttons
@@ -3793,7 +3793,7 @@ struct ModelsView: View {
     private func modelOperationStatus(_ operation: ModelFileOperation) -> some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             ProgressView().transcriberSpinner()
-            Text(operation == .deleting ? "Deleting…" : "Updating…")
+            Text(operation == .deleting ? ModelsCopy.Pane.deleting : ModelsCopy.Pane.updating)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textSecondary)
         }
@@ -3820,7 +3820,7 @@ struct ModelsView: View {
                     .help(paneSettingValue("parakeet_language"))
             }
 
-            Text(option == .phonon25 ? "Filters writing script." : "Filters writing script. Parakeet v2 ignores this setting.")
+            Text(option == .phonon25 ? ModelsCopy.Pane.filtersWritingScript : ModelsCopy.Pane.filtersWritingScriptParakeet)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
         }
@@ -3833,8 +3833,8 @@ struct ModelsView: View {
         isActive activeOverride: Bool? = nil,
         onSetActive: (() -> Void)? = nil,
         description: String? = nil,
-        downloadedLabel: String = "Downloaded",
-        actionTitle: String = "Set active",
+        downloadedLabel: String = ModelsCopy.downloaded,
+        actionTitle: String = ModelsCopy.Pane.setActive,
         activationDisabledReason: String? = nil,
         showsDelete: Bool = true,
         showsActionButtons: Bool = true,
@@ -3858,7 +3858,7 @@ struct ModelsView: View {
             }
 
             if option == .medASR {
-                Text("[Google](https://huggingface.co/google/medasr) · English · [Model terms](https://developers.google.com/health-ai-developer-foundations/terms)")
+                Text(ModelsCopy.Pane.medASRAttribution)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                 if isActive && !controller.medASRTerms.isAccepted {
@@ -3867,14 +3867,14 @@ struct ModelsView: View {
                             if appState.selectedBackend == .medASR { controller.selectBackend(.medASR) }
                         }
                     } label: {
-                        TranscriberButtonLabel("Review terms", size: .compact)
+                        TranscriberButtonLabel(ModelsCopy.Pane.reviewTerms, size: .compact)
                     }
                     .buttonStyle(.transcriber(.secondary, size: .compact))
                 }
             }
 
             if option == .phonon25 {
-                Text("[Fermion Research](https://huggingface.co/FermionResearch/Phonon-2.5) · Core ML conversion · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)")
+                Text(ModelsCopy.Pane.phononAttribution)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
             }
@@ -3908,10 +3908,10 @@ struct ModelsView: View {
                     inspectorField("precision", isLocked: fieldsLocked) {
                         let precisionChoices = precisionOptions.map { variant in
                             TranscriberAction(id: variant.model,
-                                         title: BodhanModel(rawValue: variant.model)?.tierName ?? "Pro",
+                                         title: BodhanModel(rawValue: variant.model)?.tierName ?? ModelsCopy.Chips.proTier,
                                          symbol: "cpu")
                         }
-                        TranscriberPopUpButton(itemID: paneControlID("precision"), label: "Precision",
+                        TranscriberPopUpButton(itemID: paneControlID("precision"), label: ModelsCopy.Chips.precision,
                                           choices: precisionChoices, selectedIndex: precisionIndex,
                                           isFormField: true) { index in
                             guard precisionOptions.indices.contains(index) else { return }
@@ -3919,14 +3919,14 @@ struct ModelsView: View {
                         }
                         .help(isDownloading
                               ? (ModelsPrecisionPolicy.lockReason(precision: precisionBits, isLocked: true) ?? "")
-                              : "Precision")
+                              : ModelsCopy.Chips.precision)
                     }
                 }
                 if BodhanModel(rawValue: option.model)?.isCore == false {
                     inspectorField("output", isLocked: fieldsLocked) {
                         TranscriberSettingControl(controller: controller, id: "bodhan_output")
                             .featureTourTarget(.bodhanFlexCard)
-                            .help("Native script, mixed Indic and English scripts, or all Latin letters.")
+                            .help(ModelsCopy.Pane.nativeScriptHelp)
                             .accessibilityIdentifier(paneControlID("output"))
                     }
                 }
@@ -3984,8 +3984,8 @@ struct ModelsView: View {
                 if isDownloaded && nemotron35UpdateAvailable && !isDownloading
                     && appState.pendingModelFileOperations[option.model] == nil {
                     let notice = ModelsUpdateNoticeLogic.notice(
-                        modelName: option.label, installedBuild: "the current build",
-                        activeFeature: "Dictation", updateActivates: appState.selectedBackend == option,
+                        modelName: option.label, installedBuild: ModelsCopy.Pane.currentBuild,
+                        activeFeature: ModelsCopy.List.dictationWord, updateActivates: appState.selectedBackend == option,
                         keepsInstalledBuild: false)
                     TranscriberNotice(style: .info, title: notice.title, message: notice.message, titleTakesInk: true)
                 }
@@ -4043,7 +4043,7 @@ struct ModelsView: View {
     private func startPostProcDownload(_ option: PostProcessorOption, forQuill: Bool = false) {
         guard option.isDownloadable, appState.modelLibrary.canStartDownload(option.id, kind: .postProcessor),
               appState.pendingModelFileOperations[option.id] == nil else { return }
-        withAnimation { _ = downloadingPostProcModels.insert(option.id) }
+        TranscriberMotion.perform(.default) { _ = downloadingPostProcModels.insert(option.id) }
         downloadProgressPostProc[option.id] = 0.02
         downloadMessages.removeValue(forKey: option.id)
         downloadSnapshots.removeValue(forKey: option.id)
@@ -4070,7 +4070,7 @@ struct ModelsView: View {
 
                 await MainActor.run {
                     guard downloadGenerations[option.id] == generation, !Task.isCancelled else { return }
-                    withAnimation {
+                    TranscriberMotion.perform(.default) {
                         downloadingPostProcModels.remove(option.id)
                         downloadedPostProcModels.insert(option.id)
                         controller.refreshCleanupAvailability()
@@ -4094,11 +4094,11 @@ struct ModelsView: View {
                 let isCancelled = error is CancellationError || (error as? URLError)?.code == .cancelled
                 await MainActor.run {
                     guard downloadGenerations[option.id] == generation else { return }
-                    withAnimation {
+                    TranscriberMotion.perform(.default) {
                         downloadingPostProcModels.remove(option.id)
                         downloadProgressPostProc.removeValue(forKey: option.id)
                         downloadMessages[option.id] = isCancelled
-                            ? "Paused. Resume to finish downloading."
+                            ? ModelsCopy.Downloads.pausedResume
                             : error.localizedDescription
                         if let snapshot = downloadSnapshots[option.id] {
                             downloadSnapshots[option.id] = snapshot.replacing(
@@ -4187,7 +4187,7 @@ struct ModelsView: View {
         let header = try fh.read(upToCount: 4) ?? Data()
         guard header == Data([0x47, 0x47, 0x55, 0x46]) else {
             throw NSError(domain: "PostProcDownload", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "Downloaded post-processor file is not a GGUF model",
+                NSLocalizedDescriptionKey: ModelsCopy.Downloads.ggufError,
             ])
         }
     }
@@ -4248,7 +4248,7 @@ struct ModelsView: View {
             }
             return
         }
-        withAnimation { _ = downloadingModels.insert(option.model) }
+        TranscriberMotion.perform(.default) { _ = downloadingModels.insert(option.model) }
         // Show initial progress immediately
         downloadProgress[option.model] = 0.05
         downloadMessages.removeValue(forKey: option.model)
@@ -4285,14 +4285,14 @@ struct ModelsView: View {
                 guard !Task.isCancelled else {
                     await MainActor.run {
                         guard downloadGenerations[option.model] == generation else { return }
-                        withAnimation {
+                        TranscriberMotion.perform(.default) {
                             downloadingModels.remove(option.model)
                             downloadProgress.removeValue(forKey: option.model)
-                            downloadMessages[option.model] = "Paused. Resume to finish downloading."
+                            downloadMessages[option.model] = ModelsCopy.Downloads.pausedResume
                             if let snapshot = downloadSnapshots[option.model] {
                                 downloadSnapshots[option.model] = snapshot.replacing(
                                     phase: .paused,
-                                    message: "Paused. Resume to finish downloading."
+                                    message: ModelsCopy.Downloads.pausedResume
                                 )
                             }
                             downloadGenerations.removeValue(forKey: option.model)
@@ -4311,14 +4311,14 @@ struct ModelsView: View {
                 guard !Task.isCancelled else {
                     await MainActor.run {
                         guard downloadGenerations[option.model] == generation else { return }
-                        withAnimation {
+                        TranscriberMotion.perform(.default) {
                             downloadingModels.remove(option.model)
                             downloadProgress.removeValue(forKey: option.model)
-                            downloadMessages[option.model] = "Paused. Resume to finish downloading."
+                            downloadMessages[option.model] = ModelsCopy.Downloads.pausedResume
                             if let snapshot = downloadSnapshots[option.model] {
                                 downloadSnapshots[option.model] = snapshot.replacing(
                                     phase: .paused,
-                                    message: "Paused. Resume to finish downloading."
+                                    message: ModelsCopy.Downloads.pausedResume
                                 )
                             }
                             downloadGenerations.removeValue(forKey: option.model)
@@ -4334,7 +4334,7 @@ struct ModelsView: View {
                 }
                 await MainActor.run {
                     guard downloadGenerations[option.model] == generation, !Task.isCancelled else { return }
-                    withAnimation {
+                    TranscriberMotion.perform(.default) {
                         downloadingModels.remove(option.model)
                         downloadedModels.insert(option.model)
                         downloadProgress.removeValue(forKey: option.model)
@@ -4347,7 +4347,7 @@ struct ModelsView: View {
             } catch {
                 let isCancelled = error is CancellationError || (error as? URLError)?.code == .cancelled
                 await MainActor.run {
-                    withAnimation {
+                    TranscriberMotion.perform(.default) {
                         guard downloadGenerations[option.model] == generation else { return }
                         downloadingModels.remove(option.model)
                         downloadProgress.removeValue(forKey: option.model)
@@ -4355,7 +4355,7 @@ struct ModelsView: View {
                             if let snapshot = downloadSnapshots[option.model] {
                                 downloadSnapshots[option.model] = snapshot.replacing(
                                     phase: .paused,
-                                    message: "Paused. Resume to finish downloading."
+                                    message: ModelsCopy.Downloads.pausedResume
                                 )
                             }
                         } else {
@@ -4830,7 +4830,7 @@ private struct ModelsPaneColumn<Content: View>: View {
         }
         .background(TranscriberTheme.backgroundBase)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Details")
+        .accessibilityLabel(ModelsCopy.Jobs.detailsLabel)
     }
 }
 
@@ -4956,12 +4956,12 @@ private struct ModelsJobFactsGrid<Variant: View>: View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: TranscriberTheme.spacing16, alignment: .leading),
                             GridItem(.flexible(), spacing: TranscriberTheme.spacing16, alignment: .leading)],
                   spacing: TranscriberTheme.spacing12) {
-            cell("Status", facts.status)
-            if let size = facts.size { cell("Size", size) }
-            cell("Used for", facts.usedFor)
+            cell(ModelsCopy.Pane.statusLabel, facts.status)
+            if let size = facts.size { cell(ModelsCopy.Pane.sizeLabel, size) }
+            cell(ModelsCopy.Pane.usedForLabel, facts.usedFor)
             if hasVariantControl {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                    Text("Variant")
+                    Text(ModelsCopy.Chips.variant)
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .lineLimit(1)
@@ -4969,7 +4969,7 @@ private struct ModelsJobFactsGrid<Variant: View>: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else if let variantText {
-                cell("Variant", variantText)
+                cell(ModelsCopy.Chips.variant, variantText)
             }
             if let label = facts.extraLabel, let value = facts.extraValue {
                 cell(label, value)
@@ -5004,7 +5004,7 @@ extension ModelsHostedLogic {
     /// The value of the pane's "Used for" fact. It starts its own line, so its first letter is a
     /// capital. The purposes stay lower case for the sentences and button titles they end.
     static func usedForValue(_ uses: [ModelsHostedUse]) -> String {
-        guard !uses.isEmpty else { return "Nothing yet" }
+        guard !uses.isEmpty else { return ModelsCopy.Pane.nothingYet }
         let joined = uses.map(\.purpose).joined(separator: ", ")
         return joined.prefix(1).uppercased() + joined.dropFirst()
     }

@@ -1,38 +1,128 @@
 # Calendar heatmap
 
-A numbered calendar of daily counts: Monday to Sunday weekday columns, week rows, five sequential steps from the empty neutral to the peak, today outlined, a hover or focus tooltip and month paging for long ranges. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's calendar grid for the weekday columns and numbered cells and bklit's heatmap for the sweep, sequential scale and dimming.
+A numbered calendar of daily counts with five steps, a tooltip and month paging.
+
+![Calendar heatmap gallery](../../../../../assets/screenshots/components/dark/calendar-heatmap.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Behaviour model with slots |
+| Swift type | `TranscriberCalendarHeatmap` |
+| Code | [`calendar-heatmap.swift`](calendar-heatmap.swift) |
+| Follows | Untitled UI calendar grid and bklit heatmap for sweep, scale and dimming |
+
+## When to use it
+
+### Use it for
+
+- Dictation streaks on Insights and later daily-count calendars.
+
+### Use something else
+
+- A bar series over time: [Bar chart](bar-chart.md).
+- The streak figures above it: [Stat strip](../molecules/stat-strip.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Day cells | A numbered cell for each day | No |
+| Weekday labels | Monday to Sunday labels | No |
+| Month pager | Previous and next month arrows with month name | Yes |
+| Tooltip | Date and count of active day | Yes |
+| Legend | The words key or the streak key | Yes |
+
+- Cells use 4 point corners and 4 point gaps.
+- A cell takes one seventh of the grid less six gaps, so a custom width uses the same rule.
+- Cells draw `chartSequential1` to `chartSequential5`. Today takes a `textPrimary` outline.
+- Day numbers use `metadata` with tabular digits.
+- On the words scale a day number is `textTertiary` on the empty step, `textPrimary` on the first step and `backgroundBase` above.
+- A card with a footer gives the key that height through `legendHeight`.
+
+## Variants
+
+### Size
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `regular` | A 298 point grid with 24 point cells, about 39.14 points wide | A wide card |
+| `compact` | A 266 point grid with 20 point cells, about 34.57 points wide | The narrow layout |
+
+### Coloring
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `words` | Five sequential steps by count | Daily counts |
+| `streak` | `chartCategory2` for the run, `pastStreakOpacity` for earlier days and `peakWash` on today | Dictation streaks |
+
+- `words` colours a day by count on the five steps. Its key is `TranscriberCalendarHeatmapLegend`, from Fewer words to More.
+- `streak` colours a day by its place in the run ending today. Run days take full `chartCategory2`, earlier dictated days `pastStreakOpacity`, today `peakWash` and empty days the empty step.
+- Days after today draw as dashed upcoming cells with day numbers.
+- The streak key `TranscriberCalendarStreakLegend` names the span, No dictation and Upcoming.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | No day is active. |
+| Hover or keyboard focus | The day under pointer or focus becomes active. The tooltip names its count and date. |
+| Today | A `textPrimary` outline marks today. A streak calendar uses `peakWash` instead. |
+| Dimmed neighbour | While a day is active, every other fill dims to `dimmedOpacity`. |
+| Reveal sweep | Cells sweep left to right over the sweep window with a 450 ms settle and grow from sixty percent of their size (`cellEntranceScale`). |
+| Reduce Motion | Cells appear at once. |
+
+- A dimmed day number takes `textSecondary` on the words scale and lit streak days. Empty stays `textTertiary` and past streak days stay `textPrimary`.
+
+## Behaviour
+
+### Word levels
+
+- The word scale has four bands: 1 to 399, 400 to 699, 700 to 949 and 950 or more.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The grid is one focusable element. Left and Right move a day and Up and Down a week.
+- Its accessibility value reads the focused day's date and count.
+
+### VoiceOver
+
+- Every day cell is its own accessibility element with its date and count in words. The number never depends on colour alone.
+- An upcoming cell reads its date and upcoming.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `days` | `[TranscriberCalendarHeatmapDay]` | - | The days the heatmap draws. | stored property |
-| `now` | `Date` | - | The current date the part reads. | stored property |
-| `calendar` | `Calendar` | `.current` | The calendar the heatmap reads. | stored property |
-| `size` | `TranscriberCalendarHeatmap.Size` | `.regular` | The size step the part takes. | stored property |
-| `showsLegend` | `Bool` | `true` | Whether the heatmap shows its legend. | stored property |
-| `width` | `CGFloat?` | `nil` | The width in points, when the caller names one. | stored property |
-| `legendHeight` | `CGFloat?` | `nil` | The line the key stands on, for a card that lines it up with a footer beside it. | stored property |
-| `restingDate` | `Date?` | `nil` | Resting day for the gallery and screenshot harness, since a render cannot hover. | stored property |
-| `accessibilityLabel` | `String` | `"Dictation calendar"` | VoiceOver label for the calendar grid. | stored property |
-| `unitName` | `String` | `"words"` | Plural count unit named in tooltips, accessibility values and the legend. | stored property |
-| `singularUnitName` | `String` | `"word"` | Singular count unit used when a day holds exactly one. | stored property |
-| `pageIndex` | `Binding<Int>?` | `nil` | The month page shown, when the card draws its pager beside its own title. | stored property |
-| `coloring` | `TranscriberCalendarHeatmapColoring` | `.words` | How the heatmap colours its days. | stored property |
+<details>
+<summary><b>All 13 properties</b></summary>
+
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `days` | `[TranscriberCalendarHeatmapDay]` | - | The days the heatmap draws. |
+| `now` | `Date` | - | The current date the part reads. |
+| `calendar` | `Calendar` | `.current` | The calendar the heatmap reads. |
+| `size` | `TranscriberCalendarHeatmap.Size` | `.regular` | The size step the part takes. |
+| `showsLegend` | `Bool` | `true` | Whether the heatmap shows its legend. |
+| `width` | `CGFloat?` | `nil` | The width in points, when the caller names one. |
+| `legendHeight` | `CGFloat?` | `nil` | The line the key stands on, for a card that lines it up with a footer beside it. |
+| `restingDate` | `Date?` | `nil` | Resting day for the gallery and screenshot harness, since a render cannot hover. |
+| `accessibilityLabel` | `String` | `"Dictation calendar"` | VoiceOver label for the calendar grid. |
+| `unitName` | `String` | `"words"` | Plural count unit named in tooltips, accessibility values and the legend. |
+| `singularUnitName` | `String` | `"word"` | Singular count unit used when a day holds exactly one. |
+| `pageIndex` | `Binding<Int>?` | `nil` | The month page shown, when the card draws its pager beside its own title. |
+| `coloring` | `TranscriberCalendarHeatmapColoring` | `.words` | How the heatmap colours its days. |
+
+</details>
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots: the numbered day cells, the Monday to Sunday weekday labels, the optional month pager, the in-surface tooltip and the `TranscriberCalendarHeatmapLegend` key from Fewer words to More. A card with a footer beside it gives the key that line's height through `legendHeight`. Each cell is 24 points high at regular size or 20 points high at compact size, with 4 point corners and 4 point gaps. At the default grid widths, its width is (298 - 6 × 4) / 7, about 39.14 points, or (266 - 6 × 4) / 7, about 34.57 points. A custom grid width uses the same formula. The cells draw the five `chartSequential1` to `chartSequential5` steps and today takes the `textPrimary` outline. Day numbers read `textTertiary` on the empty step, `textPrimary` on the first coloured step and `backgroundBase` on the brighter steps.
-
-**Variants and sizes.** Two axes, `size` and `coloring`. `size` has `regular` and `compact`: regular uses the 298 point grid and cells 24 points high, compact the 266 point grid and cells 20 points high for the narrow layout. `coloring` has `words` and `streak`: words colours a day by its count on the five steps, streak colours it by its place in the run that ends today, with the run day in full `chartCategory2`, earlier dictated days at `pastStreakOpacity`, today washed lighter at `peakWash`, empty days on the empty step and the days after today as dashed upcoming cells with their day numbers. The streak key names the span drawn, then No dictation and Upcoming, in `TranscriberCalendarStreakLegend`. The day numbers are 11 point medium with tabular digits. The default copy names dictation words, and `unitName`, `singularUnitName` and `accessibilityLabel` let another count reuse the same calendar.
-
-**Grid place.** The week rows publish their bounds through `TranscriberCalendarHeatmapGridKey`, so a card that hides the calendar while it loads can draw its placeholder cells where the days will stand.
-
-**States.** Rest, hover, keyboard focus, today, dimmed neighbours, the reveal sweep and Reduce Motion. While a day is active the fill of every other cell dims to 0.3 while its day number stays in `textSecondary` and the tooltip names that day's count and date. Cells sweep in left to right over the sweep window with a 450 ms settle and grow in from sixty percent of their size (`cellEntranceScale`). Reduce Motion places the cells at once.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 50 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `chartSequential1` | `#201C19` | The first step of the chart heat ramp, an empty graphite step. |
@@ -75,38 +165,30 @@ A numbered calendar of daily counts: Monday to Sunday weekday columns, week rows
 | `TranscriberBarChartMetrics.dashOn` | `TranscriberChartMetrics.gridDashOn` | The on length of a dashed grid line. |
 | `TranscriberBarChartMetrics.dashOff` | `TranscriberChartMetrics.gridDashOff` | The off length of a dashed grid line. |
 | `chartCategory2` | `#59D499` | Categorical series 2 of a chart breakdown. |
-| `TranscriberChartMetrics.pastStreakOpacity` | `Double(TranscriberChartMetrics.pastStreakOpacity)` | The past streak opacity of a chart. |
-| `TranscriberChartMetrics.dimmedOpacity` | `Double(TranscriberChartMetrics.dimmedOpacity)` | The dimmed opacity of a chart. |
-| `TranscriberChartMetrics.peakWash` | `Double(TranscriberChartMetrics.peakWash)` | The peak wash of a chart. |
+| `TranscriberChartMetrics.pastStreakOpacity` | `0.33` | A streak's earlier days draw the series colour this faint, under the current run. |
+| `TranscriberChartMetrics.dimmedOpacity` | `0.3` | The dimmed opacity of a chart. |
+| `TranscriberChartMetrics.peakWash` | `0.6` | The white laid over a series colour for the peak bar and for today in a streak, so the one that matters reads lighter without a second hue. |
 | `TranscriberCalendarHeatmapMetrics.todayOutlineWidth` | `rem(1)` | The width of the today outline on a heatmap cell. |
 | `TranscriberCalendarHeatmapMetrics.todayOutlineInset` | `-TranscriberTheme.spacing2` | How far the today outline stands outside its heatmap cell. |
-| `TranscriberChartMetrics.cellEntranceScale` | `Double(TranscriberChartMetrics.cellEntranceScale)` | The cell entrance scale of a chart. |
+| `TranscriberChartMetrics.cellEntranceScale` | `0.6` | A cell grows from this share of its full size, so the sweep reads as growth beside its neighbours. |
 | `TranscriberCalendarHeatmapMetrics.pagerIconSize` | `TranscriberTheme.glyphSmall` | The size of a month pager glyph. |
 | `controlHeight` | `28 px` | The height of a regular control. |
 | `TranscriberCalendarHeatmapMetrics.swatchRadius` | `TranscriberChartMetrics.legendSwatchRadius` | The radius of a legend swatch corner. |
 | `TranscriberCalendarHeatmapMetrics.swatchSize` | `TranscriberChartMetrics.legendSwatchSize` | The size of a legend swatch. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The grid is one focusable element: the left and right arrows move the focused day by one day and the up and down arrows by one week, and its accessibility value reads the focused day's date and count. Every cell is its own accessibility element with the date and count in words, so the number never depends on the colour step alone.
-
-**Usage.**
-
-- Use it for Dictation streaks on Insights and any later calendar of daily counts.
-- Use `TranscriberBarChart` for a bar series over time and `TranscriberStatStrip` for the streak figures above it.
-- Keep the week rows, paging, level scale and streak calculations in `TranscriberCalendarHeatmapLogic`.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/insights-view.swift`: Insights screen, 1 mention.
+### Screens
+
+- Insights screen: `insights-view.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Calendar heatmap gallery](../../../../../assets/screenshots/components/dark/calendar-heatmap.png)
-
-Swift: `TranscriberCalendarHeatmap(days:now:calendar:size:showsLegend:width:legendHeight:restingDate:accessibilityLabel:unitName:singularUnitName:pageIndex:coloring:)` in `design-system/organisms/calendar-heatmap.swift`.
-
-## Source
-
-- [`calendar-heatmap.swift`](calendar-heatmap.swift)
+- The default copy names dictation words. `unitName`, `singularUnitName` and `accessibilityLabel` let another count reuse it.
+- The week rows publish bounds through `TranscriberCalendarHeatmapGridKey`, so a loading card draws placeholder cells where the days will stand.
+- Keep the week rows, paging, level scale and streak calculations in `TranscriberCalendarHeatmapLogic`.

@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Build the approved page layouts"
-description: "Builds the 18 page layouts the operator approved on 2026-12-26, in 35 planned phases that share one set of page parts."
+description: "Builds the 18 page layouts the operator approved on 2026-12-26, in 36 planned phases that share one set of page parts."
 trigger_phrases:
   - "layout upgrades"
   - "approved page layouts"
@@ -12,7 +12,7 @@ _memory:
     packet_pointer: "system/010-app-fork-improvements/146-layout-upgrades"
     last_updated_at: "2026-12-26T07:05:00Z"
     last_updated_by: "layout-planner"
-    recent_action: "Planned 35 phases from the approved drawings, 034 and 035 added"
+    recent_action: "Planned 36 phases from the approved drawings, 036 added"
     next_safe_action: "Wait for the go of the operator, then build phase 001"
     blockers: []
     key_files: []
@@ -134,12 +134,14 @@ Each phase names its own files. This table is the summary.
 | 33 | 033-component-pages/ | A page beside every component: one md per component next to its Swift file with properties, tokens and where it is used, after the token names of 032 settle | Planned |
 | 34 | 034-designer-quick-steps/ | The quick steps for designers: a start page with six recipes and plain router words, `app.sh look <page>`, `app.sh check-design` with its lane, and the words of each page in one Swift file, after 033 | Planned |
 | 35 | 035-design-panel/ | The design panel in V1 to V7 order: try file, live panel, Save into the Swift source, type, words, every part sampled on the Components screen, and the design module trial under its stop rule, after 034 | Planned |
+| 36 | 036-design-system-library/ | A browsable design system: one folder per part, token file and app page with README, code and picture through links, guides, and every README short enough to scan by one template | In Progress |
 
 ### Phase Transition Rules
 
 - Phase 001 lands first. After it the pages are independent of each other, apart from the pairs in the table below
 - Phase 032 waits for every page build, and lands before the one full test. Phase 033 waits for build-032, and lands before the full test and before the designer phases
 - Phase 034 waits for build-033, and lands before the one full test. Phase 035 waits for build-034, and lands before the full test
+- Phase 036 waits for build-033, runs beside the last lanes of 032 and 034, and lands before the full test
 - A phase may start on the unfinished branch of the phase it depends on. It is joined and recorded only after that phase passes `scripts/verify.sh <number> build`. The operator's answer closes a phase and holds no other phase back
 - `loop.md` holds the two stages of each phase, and `goal.md` in each folder says when it is done
 - Parent spec tracks aggregate progress via this map
@@ -198,6 +200,7 @@ Each phase leaves both true in its own commits. A new or changed part gets its e
 | 2026-12-26 | Does the app stay English for the coming year? | "English only (Recommended)" | 034 and 035. The words of a page stand in one Swift file |
 | 2026-12-26 | Is sand right for a meeting still to come, and how is its day marked? | "Yes, sand (Recommended)" and "Open ring (Recommended)" | 006, 002 |
 | 2026-12-26 | May packet 144, the draggable panels, be built? | "Build all, after joins (Recommended)" | 016 and packet 144 |
+| 2026-12-27 | How shall the design system folder look? | "want all atoms, molecules, tokens, components etc with screenshot , of code and readme per subfolder", "Also pages subfolder inside design system root folder" and "make more easily scannable and readable" | 036 |
 | 2026-12-26 | Where does the page of each component live? | "Next to the Swift code (Recommended)" | 033, still to be made |
 
 ### Phase Handoff Criteria
@@ -223,6 +226,7 @@ Each phase leaves both true in its own commits. A new or changed part gets its e
 | 001 to 031 (every page phase) | 032-token-system | Every page build passes on the joined app, so its counts and start pictures measure the joined head; 032 lands before the one full test | Each `verify.sh <page> build` prints `RESULT: PASSED`, then `verify.sh 032 build` prints `RESULT: PASSED` |
 | 032-token-system | 033-component-pages | The token names, values and catalog stand settled, so the component pages quote them without a second list | `verify.sh 032 build` prints `RESULT: PASSED` |
 | 033-component-pages | 034-designer-quick-steps | The component pages stand beside the Swift files, so the recipes name them and the token names of 032 settle | `verify.sh 033 build` prints `RESULT: PASSED` |
+| 033-component-pages | 036-design-system-library | The pages beside the Swift files are the one text the folders link to | `verify.sh 033 build` prints `RESULT: PASSED` |
 | 034-designer-quick-steps | 035-design-panel | `app.sh look` stands for `--try`, the lane table of check-design stands and the words of every page stand in one Swift file | `verify.sh 034 build` prints `RESULT: PASSED` |
 <!-- /ANCHOR:phase-map -->
 

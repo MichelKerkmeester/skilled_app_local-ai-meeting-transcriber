@@ -1,28 +1,90 @@
 # Pull-down button
 
-A button that opens the Menu panel List variant below itself on click, Return or Space, with a trailing chevron. Tier 1, a single component. Follows Untitled UI's Dropdown and React Aria's MenuTrigger.
+A button with a trailing chevron that opens the Menu panel's List variant below itself.
+
+![Pull-down button gallery](../../../../../assets/screenshots/components/dark/pull-down-button.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Single part |
+| Swift type | `TranscriberMenuButton` |
+| Code | [`item-context-menu.swift`](item-context-menu.swift) |
+| Follows | Untitled UI Dropdown and React Aria MenuTrigger |
+
+## When to use it
+
+### Use it for
+
+- A pull-down with a fixed title such as Start from a starter.
+
+### Use something else
+
+- A label with a current value: [Menu trigger](menu-trigger.md). Use `variant: .listWithField` there for a long list with a filter field.
+- A settings value picker: [Pop-up button](pop-up-button.md).
+- Never use a native SwiftUI `Menu`.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Label | The fixed title in the shared chip menu label, 12 point medium | No |
+| Indicator | `caretDown` at 12 points in `textSecondary`, or `textTertiary` while disabled | No |
+
+- The chip has 10 points of side padding and `spacing6` (6 points) between title and caret.
+- The button opens the anchored Menu panel below its frame, left aligned, with the trigger width as the floor.
+- The gap is `spacing4` (4 points). It flips above when there is no room below.
+
+## Variants
+
+### Kind
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `quiet` (default) | The chip face alone, filled while the panel is open | Any pull-down |
+| The other seven kinds | The matching [Button](../atoms/button.md) face | A pull-down that needs that button weight |
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The quiet kind shows its chip face. The other kinds show their button style |
+| Hover | The chip face or button style answers the pointer |
+| Pressed | The chip face or button style presses |
+| Focused | The shared focus ring shows |
+| Open | The quiet chip face stays filled while the panel is open |
+| Disabled | The label and caret dim to `textTertiary` |
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Space, Return or Down opens the panel, also while focused. Escape closes it.
+- It maps to the WAI-ARIA menu button.
+
+### VoiceOver
+
+- VoiceOver reads the title and the hint that it opens a menu.
+- The menu panel exposes the menu role tree through `TranscriberMenuPanelAccessibilityView`.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `itemID` | `String` | - | The registry id the panel opens by. Unique in the window. | stored property |
-| `title` | `String` | - | The title shown. | stored property |
-| `sections` | `[TranscriberActionSection]` | - | The panel sections the menu shows. | stored property |
-| `kind` | `TranscriberButtonStyle.Kind` | `.quiet` | The button kind the part takes. | stored property |
-| `keepsSectionTitles` | `Bool` | `true` | Whether section titles stay visible in the menu. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `itemID` | `String` | - | The registry id the panel opens by. Unique in the window. |
+| `title` | `String` | - | The title shown. |
+| `sections` | `[TranscriberActionSection]` | - | The panel sections the menu shows. |
+| `kind` | `TranscriberButtonStyle.Kind` | `.quiet` | The button kind the part takes. |
+| `keepsSectionTitles` | `Bool` | `true` | Whether section titles stay visible in the menu. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots: label and indicator. The label is the fixed title text in the shared chip menu label at 12 point medium. The indicator is a `caretDown` at 12 points in `textSecondary`, or `textTertiary` while disabled. The `.transcriberMenuButton` modifier wraps any custom label, `TranscriberMenuTrigger` is the generic form, and this button is the plain text label in a button kind. The button opens the anchored Menu panel under its frame and through `TranscriberMenuPanelHost`, below the trigger with left edges aligned, a 4 point gap and the trigger width as the floor, flipping above when there is no room.
-
-**Variants and sizes.** One axis, `kind`, with the eight button kinds, default quiet. `title` names the panel and VoiceOver, `sections` holds the commands, `keepsSectionTitles` keeps group headings.
-
-**States.** Rest, hover, pressed, focused, open and disabled. The quiet kind draws only its chip face, which stays filled while the panel is open, and the other kinds draw their button style. Down opens the panel while focused.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 23 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `TranscriberListMetrics.actionPanelWidth` | `330` | The action panel's own numbers, shared by the panel and the anchored menu placement so the measured panel and its placement cannot drift apart. |
@@ -48,15 +110,9 @@ A button that opens the Menu panel List variant below itself on click, Return or
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Native button with the hint that it opens a menu, mapping to the WAI-ARIA menu button. Space, Return or Down opens the panel, Escape closes it. VoiceOver reads the title and the menu panel exposes the menu role tree as a real accessibility menu through `TranscriberMenuPanelAccessibilityView`.
-
-**Usage.**
-
-- Use it for a pull-down with a fixed text title such as Start from a starter.
-- Use `TranscriberMenuTrigger` for a label that shows a current value, with `variant: .listWithField` for a long list that needs a filter field, and `TranscriberPopUpButton` for a settings value picker.
-- Never use a native SwiftUI `Menu`.
 
 ## Where it is used
 
@@ -64,12 +120,7 @@ A button that opens the Menu panel List variant below itself on click, Return or
 - No caller outside its own file.
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Pull-down button gallery](../../../../../assets/screenshots/components/dark/pull-down-button.png)
-
-Swift: `TranscriberMenuButton(itemID:title:sections:kind:keepsSectionTitles:)` in `item-context-menu.swift`.
-
-## Source
-
-- [`item-context-menu.swift`](item-context-menu.swift)
+- `.transcriberMenuButton` wraps any custom label. `TranscriberMenuTrigger` is the generic form.
+- It is the plain text label in a button kind.

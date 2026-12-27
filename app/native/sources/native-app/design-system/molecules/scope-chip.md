@@ -1,20 +1,85 @@
 # Scope chip
 
-The label and chrome of a scope menu or pull-down trigger in a search bar. Tier 1, a single component. Follows Raycast's dropdown chip and Untitled UI's Dropdown trigger.
+The label and chrome of a scope menu or pull-down trigger in a search bar.
+
+![Scope chip gallery](../../../../../assets/screenshots/components/dark/scope-chip.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberScopeChipLabel` |
+| Code | [`scope-chip.swift`](scope-chip.swift) |
+| Follows | Raycast dropdown chip and Untitled UI Dropdown trigger |
+
+## When to use it
+
+### Use it for
+
+- A scope or filter menu beside a search bar.
+- A pull-down trigger in a toolbar.
+
+### Use something else
+
+- A pull-down with a fixed text title: [`TranscriberMenuButton`](../organisms/pull-down-button.md).
+- Any trigger with a custom label: [`TranscriberMenuTrigger`](../organisms/menu-trigger.md).
+- An inline menu trigger label: [Menu label](menu-label.md), through `.transcriberMenuLabel`.
+- A chip that opens an anchored panel: [`TranscriberPanelButton`](../organisms/panel-button.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Label | One line of `captionMedium`, 12 points medium, in `textPrimary` | No |
+| Chevron | A 12 point down caret in `textSecondary`, 6 points after the label | No |
+
+- `TranscriberScopeChipLabel` is the plain one-line label.
+- `.transcriberScopeChip(size:)` adds the insets, chevron and `chip` face of `transcriberTriggerChrome` to a trigger's label.
+- `.transcriberPanelChip()` draws the same chip around a plain label for a panel button.
+- The chip face has a `cornerSmall`, 6 point corner.
+- The sides take `spacing10`. The trailing inset holds the 10 point edge inset and the chevron.
+- The two modifiers give both labels one look.
+
+## Sizes
+
+- `regular`: 28 points high, the default.
+- `compact`: 22 points high, in a dense panel or row.
+- `.transcriberPanelChip()` takes the regular size.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | `surfacePrimary` fill with a `surfaceBorder` edge |
+| Hover | The chip face shows its hover fill |
+| Open | The chip stays filled with a `borderStrong` edge, apart from a pressed chip |
+| Focus | The keyboard ring shows on the chip face |
+| Disabled | Label and chevron turn `textTertiary` and the edge turns `listBorder` |
+
+- The trigger reports its open state through `transcriberTriggerIsOpen`.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Space, Return and Down open the Menu panel from the enclosing trigger.
+- The chip never handles keys itself.
+- Settings' Meetings Jump to section chip uses a plain Button toggling `TranscriberActionPanel`.
+- It has no closed Down shortcut or "Opens a menu" hint.
+- Its custom arrows, Return and Escape handler runs only while that panel is open, so the closed Button keeps normal activation.
+
+### VoiceOver
+
+- The enclosing trigger carries the accessibility label and the hint that it opens choices.
+- The chevron is hidden.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `title` | `String` | - | The title shown. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `title` | `String` | - | The title shown. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** `TranscriberScopeChipLabel` is the one-line 12 medium value in `textPrimary`. The `.transcriberScopeChip()` modifier adds the insets and the trailing down chevron inside the `chip` face of `transcriberTriggerChrome`: `surfacePrimary` fill, `surfaceBorder` edge at rest, 6 point radius and a 28 point height, with 10 point sides and a 12 point chevron 6 points clear of the label. It goes on the trigger's label. `.transcriberPanelChip()` is the same chip for a panel button label.
-
-**Variants and sizes.** No variant axis. `size` takes a `TranscriberControlSize`, `regular` (28 points) by default and `compact` (22 points) in a dense panel or row. A plain label and a panel button label share one look through the two modifier entry points.
-
-**States.** The chip face answers the pointer, stays filled while its panel is open, which the trigger reports through `transcriberTriggerIsOpen`, and draws the keyboard ring. While its panel is open and the trigger is enabled, the chip's edge turns `borderStrong`, so an open chip reads apart from a pressed one. A disabled trigger draws label and chevron in `textTertiary` and its edge in `listBorder`.
 
 ## Tokens
 
@@ -29,36 +94,26 @@ The label and chrome of a scope menu or pull-down trigger in a search bar. Tier 
 | `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** The enclosing menu button or trigger carries the accessibility label and the hint that it opens choices. The chevron is hidden. Space, Return or Down opens the Menu panel. The chip never handles keys itself. Settings' Meetings Jump to section chip uses a plain Button that toggles an inline `TranscriberActionPanel`. It has no closed-state Down shortcut and no "Opens a menu" accessibility hint. Its custom arrows, Return and Escape handler runs only while that panel is open. The closed Button retains normal button activation.
-
-**Usage.**
-
-- Use it for a scope or filter menu beside a search bar and for a pull-down trigger in a toolbar.
-- Use `TranscriberMenuButton` for a pull-down with a fixed text title and `TranscriberMenuTrigger` for any custom label.
-- Apply `.transcriberMenuLabel` to a menu trigger label that needs the shared inline label treatment.
-- Use `TranscriberPanelButton` to wrap it so the panel opens anchored beneath it.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/dictations-view.swift`: Dictations screen, 1 mention.
-- `app/native/sources/native-app/global-search-panel.swift`: Global search panel file, 1 mention.
-- `app/native/sources/native-app/meeting-detail-view.swift`: Meeting detail screen, 1 mention.
-- `app/native/sources/native-app/meeting-recording-player-view.swift`: Meeting recording player screen, 1 mention.
-- `app/native/sources/native-app/meeting-transcript-player-view.swift`: Meeting transcript player screen, 1 mention.
-- `app/native/sources/native-app/meetings-page-controls.swift`: Meetings page controls file, 2 mentions.
-- `app/native/sources/native-app/meetings-view.swift`: Meetings screen, 3 mentions.
-- `app/native/sources/native-app/models-view.swift`: Models screen, 1 mention.
-- `app/native/sources/native-app/people-view.swift`: People screen, 1 mention.
-- `app/native/sources/native-app/target-application-icon-view.swift`: Target application icon screen, 1 mention.
+### Screens
+
+- Dictations screen: `dictations-view.swift`
+- Meeting detail screen: `meeting-detail-view.swift`
+- Meeting recording player screen: `meeting-recording-player-view.swift`
+- Meeting transcript player screen: `meeting-transcript-player-view.swift`
+- Meetings screen: `meetings-view.swift`
+- Models screen: `models-view.swift`
+- People screen: `people-view.swift`
+- Target application icon screen: `target-application-icon-view.swift`
+
+### Other files
+
+- Global search panel file: `global-search-panel.swift`
+- Meetings page controls file: `meetings-page-controls.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Scope chip gallery](../../../../../assets/screenshots/components/dark/scope-chip.png)
-
-Swift: `TranscriberScopeChipLabel(title:)`, `.transcriberScopeChip()` and `.transcriberPanelChip()` in `design-system/molecules/scope-chip.swift`.
-
-## Source
-
-- [`scope-chip.swift`](scope-chip.swift)
+- The chip modifier is the private `TranscriberScopeChipModifier`.

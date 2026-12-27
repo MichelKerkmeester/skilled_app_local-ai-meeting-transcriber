@@ -13,29 +13,29 @@ struct DictationSoundSettingsRow: View {
     @State private var confirmsDelete = false
 
     var body: some View {
-        SettingsRow(label: "Keep dictation sound",
-                    description: "About \(DictationAudioStore.sizePerMinuteText) per minute spoken. The sound stays on this Mac and is left out of backups.",
+        SettingsRow(label: DictationsCopy.Sound.keepLabel,
+                    description: DictationsCopy.Sound.keepDescription(DictationAudioStore.sizePerMinuteText),
                     controlWidth: nil) {
             VStack(alignment: .trailing, spacing: TranscriberTheme.spacing8) {
                 TranscriberSettingControl(controller: controller, id: "keep_dictation_sound",
                                           showsUnavailableReason: false)
                 HStack(spacing: TranscriberTheme.spacing12) {
-                    Text("\(LocalStorageUsageView.sizeText(bytes)) kept")
+                    Text(DictationsCopy.Sound.kept(LocalStorageUsageView.sizeText(bytes)))
                         .font(TranscriberTheme.caption())
                         .monospacedDigit()
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                    Button { confirmsDelete = true } label: { TranscriberButtonLabel("Delete kept sound") }
+                    Button { confirmsDelete = true } label: { TranscriberButtonLabel(DictationsCopy.Sound.deleteKept) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
                         .disabled(bytes == 0)
-                        .help("Delete every kept dictation sound file")
+                        .help(DictationsCopy.Sound.deleteKeptHelp)
                 }
             }
         }
-        .alert("Delete kept dictation sound?", isPresented: $confirmsDelete) {
-            Button("Delete", role: .destructive) { deleteKeptSound() }
-            Button("Cancel", role: .cancel) {}
+        .alert(DictationsCopy.Sound.deleteTitle, isPresented: $confirmsDelete) {
+            Button(DictationsCopy.delete, role: .destructive) { deleteKeptSound() }
+            Button(DictationsCopy.cancel, role: .cancel) {}
         } message: {
-            Text("Every kept dictation sound file will be deleted. This cannot be undone.")
+            Text(DictationsCopy.Sound.deleteMessage)
         }
         .task { await refreshSize() }
         .onChange(of: controller.appState.config.dictationSoundRetention) { _, _ in

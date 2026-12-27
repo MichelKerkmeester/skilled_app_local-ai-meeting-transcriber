@@ -1,0 +1,43 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Folders Copy
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+import Foundation
+
+/// The visible words of the Folders page, grouped by the part that speaks them.
+enum FoldersCopy {
+    static let allFolders = "All folders"
+    static let newFolder = "New folder"
+    static let folders = "Folders"
+    static let meetings = "Meetings"
+    static let openNotes = "Open notes"
+    static let openMeeting = "Open meeting"
+    static let today = "Today"
+
+    enum Header {
+        static let createFolderHelp = "Create a folder"
+        static let searchPlaceholder = "Search meetings and folders…"
+        static let zeroLength = "0m"
+
+        static func backHelp(_ shortcut: String) -> String { "Back to Meetings (\(shortcut))" }
+        static func facts(meetings count: String, length: String) -> String { "\(count) · \(length)" }
+    }
+
+    enum List {
+        static let emptyTitle = "No match"
+        static let emptyDetail = "No meeting or folder name holds these words."
+        static let clearSearch = "Clear search"
+        static let unfiled = "Unfiled"
+        static let previewWidth = "Preview width"
+    }
+
+    enum Actions {
+        static let sidebarOrder = "Sidebar order"
+        static let export = "Export"
+        static let new = "New"
+        static let closeFolder = "Close folder"
+        static let openFolder = "Open folder"
+        static let showOlder = "Show older"
+        static let openFoldersInOneList = "Open folders in one list"
+    }
+}

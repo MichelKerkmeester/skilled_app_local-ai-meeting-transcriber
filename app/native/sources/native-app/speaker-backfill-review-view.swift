@@ -15,54 +15,6 @@ struct SpeakerBackfillIdleMeeting: Equatable, Sendable {
     let durationSeconds: Double
 }
 
-/// The review sheet's copy and formatting rules.
-enum SpeakerBackfillReviewCopy {
-    static let title = "Review older meetings"
-    static let detail = "Compare the recording with saved voices on this Mac. Names change only when you accept them."
-
-    static func countLabel(_ count: Int) -> String {
-        switch count {
-        case 0: return "No meetings to review"
-        case 1: return "1 meeting to review"
-        default: return "\(count) meetings to review"
-        }
-    }
-
-    static func durationLabel(_ seconds: Double) -> String {
-        MeetingsListFormatting.recordingLength(seconds) ?? "0s"
-    }
-
-    /// A recording's date and length, such as "08.10.2026 · 32m".
-    static func meetingDetail(startTime: String, durationSeconds: Double,
-                              timeZone: TimeZone = .current) -> String {
-        let standard = ISO8601DateFormatter()
-        let fractional = ISO8601DateFormatter()
-        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let date = standard.date(from: startTime) ?? fractional.date(from: startTime)
-        let dateText = date.map { TranscriberDateFormatting.listDate($0, timeZone: timeZone) } ?? startTime
-        return dateText + " · " + durationLabel(durationSeconds)
-    }
-
-    /// Every detail padded in front to the width of the widest one. A list column sizes itself to
-    /// its own value, and one width for all rows lets every long title end at the same place.
-    @MainActor
-    static func columnDetails(_ details: [String]) -> [String] {
-        // The hair space is the narrowest space, so the widths differ by less than a reader sees.
-        let pad = "\u{200A}"
-        let widths = details.map { TranscriberListColumn.tabularWidth($0) }
-        let widest = widths.max() ?? 0
-        // A width is rounded up to a whole point and a hair space is narrower than one, so many are
-        // measured together.
-        let sample = 50
-        let room = TranscriberListColumn.tabularWidth(String(repeating: pad, count: sample) + "0")
-            - TranscriberListColumn.tabularWidth("0")
-        let step = max(room / CGFloat(sample), 0.1)
-        return zip(details, widths).map { detail, width in
-            String(repeating: pad, count: Int(((widest - width) / step).rounded())) + detail
-        }
-    }
-}
-
 // MARK: - 2. SPEAKER BACKFILL REVIEW MODEL
 
 /// Listing candidates and undoing a batch never diarize, yet the service only exists
@@ -214,7 +166,7 @@ final class SpeakerBackfillReviewModel {
                 let undone = await pending.value
                 guard let self else { return }
                 await self.loadCandidates()
-                if !undone { self.errorMessage = "The review could not be undone." }
+                if !undone { self.errorMessage = MeetingPeopleCopy.SpeakerBackfillReviewCopy.undoFailed }
                 self.isWorking = false
             }
         }
@@ -245,13 +197,15 @@ final class SpeakerBackfillReviewModel {
     /// A skipped meeting may lack a recording or a readable start time, and its transcript
     /// may hold no time stamps, so the line names both the recording and the transcript.
     static func skippedSummary(_ count: Int) -> String {
-        "\(count) skipped: the recording or the transcript could not be used."
+        MeetingPeopleCopy.SpeakerBackfillReviewCopy.skippedSummary(count)
     }
 
     /// The line a finished review shows when it has no suggestion.
     static func noSuggestionNote(_ report: SpeakerBackfillReport) -> String {
         // With every meeting skipped no voice was compared, so nothing can be said about matches.
-        report.reviewedMeetingIDs.isEmpty ? "No meeting could be reviewed." : "No stored voice matched these meetings."
+        report.reviewedMeetingIDs.isEmpty
+            ? MeetingPeopleCopy.SpeakerBackfillReviewCopy.noMeetingReviewed
+            : MeetingPeopleCopy.SpeakerBackfillReviewCopy.noStoredVoiceMatched
     }
 
     /// The idle state keeps each eligible recording's title, date and length, so the reader sees
@@ -286,7 +240,7 @@ final class SpeakerBackfillReviewModel {
             // A count that can no longer be read must not keep Start enabled.
             candidateCount = nil
             idleMeetings = []
-            errorMessage = "Older meetings could not be listed."
+            errorMessage = MeetingPeopleCopy.SpeakerBackfillReviewCopy.olderMeetingsLoadFailed
         }
     }
 
@@ -339,7 +293,7 @@ final class SpeakerBackfillReviewModel {
                 self.runBatchID = nil
             } catch {
                 guard let self, self.runID == token else { return }
-                self.errorMessage = "The review stopped: a meeting could not be read."
+                self.errorMessage = MeetingPeopleCopy.SpeakerBackfillReviewCopy.reviewStopped
                 self.phase = .idle
                 self.runTask = nil
                 self.runBatchID = nil
@@ -373,7 +327,7 @@ final class SpeakerBackfillReviewModel {
             SpeakerBackfillPendingUndo.track(pending, for: databaseURL)
             Task { @MainActor [weak self] in
                 guard await pending.value else {
-                    self?.errorMessage = "The review could not be undone."
+                    self?.errorMessage = MeetingPeopleCopy.SpeakerBackfillReviewCopy.undoFailed
                     self?.isWorking = false
                     return
                 }
@@ -441,7 +395,7 @@ final class SpeakerBackfillReviewModel {
                 config: config
             )
         } catch {
-            errorMessage = "The review could not be undone."
+            errorMessage = MeetingPeopleCopy.SpeakerBackfillReviewCopy.undoFailed
             return
         }
         // A review that is undone leaves no entry, so the page stops offering its undo. A pass
@@ -482,7 +436,7 @@ final class SpeakerBackfillReviewModel {
                 lastReviews.record(report: report, decisions: decisions, for: databaseURL)
             }
         } catch {
-            errorMessage = "That choice could not be saved."
+            errorMessage = MeetingPeopleCopy.SpeakerBackfillReviewCopy.choiceSaveFailed
         }
     }
 }
@@ -511,18 +465,18 @@ struct SpeakerBackfillReviewView: View {
             // Header and actions stay; only the list scrolls, so no length of review pushes them out.
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
-                    Text(SpeakerBackfillReviewCopy.title)
+                    Text(MeetingPeopleCopy.SpeakerBackfillReviewCopy.title)
                         .font(TranscriberTheme.title3())
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: TranscriberTheme.spacing8)
                     if model.phase == .idle, let count = model.candidateCount {
-                        Text(SpeakerBackfillReviewCopy.countLabel(count))
+                        Text(MeetingPeopleCopy.SpeakerBackfillReviewCopy.countLabel(count))
                             .font(TranscriberTheme.captionMedium())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }
                 }
-                Text(SpeakerBackfillReviewCopy.detail)
+                Text(MeetingPeopleCopy.SpeakerBackfillReviewCopy.detail)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -550,7 +504,7 @@ struct SpeakerBackfillReviewView: View {
                     if model.voiceMemoryEnabled {
                         phaseContent
                     } else {
-                        Text("Voice memory is off. Turn it on to review older meetings.")
+                        Text(MeetingPeopleCopy.SpeakerBackfillReviewCopy.voiceMemoryOff)
                             .font(TranscriberTheme.callout())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -584,13 +538,13 @@ struct SpeakerBackfillReviewView: View {
     private var idleControls: some View {
         if model.idleMeetings.isEmpty {
             if model.candidateCount == 0 {
-                Text(SpeakerBackfillReviewCopy.countLabel(0))
+                Text(MeetingPeopleCopy.SpeakerBackfillReviewCopy.countLabel(0))
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
         } else {
-            let details = SpeakerBackfillReviewCopy.columnDetails(model.idleMeetings.map {
-                SpeakerBackfillReviewCopy.meetingDetail(startTime: $0.startTime, durationSeconds: $0.durationSeconds)
+            let details = MeetingPeopleCopy.SpeakerBackfillReviewCopy.columnDetails(model.idleMeetings.map {
+                MeetingPeopleCopy.SpeakerBackfillReviewCopy.meetingDetail(startTime: $0.startTime, durationSeconds: $0.durationSeconds)
             })
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(model.idleMeetings.enumerated()), id: \.element.id) { index, meeting in
@@ -617,19 +571,19 @@ struct SpeakerBackfillReviewView: View {
             Spacer(minLength: 0)
             switch model.phase {
             case .idle:
-                Button { onCancel?() } label: { TranscriberSheetActionLabel("Cancel") }
+                Button { onCancel?() } label: { TranscriberSheetActionLabel(MeetingPeopleCopy.SpeakerBackfillReviewCopy.cancel) }
                     .buttonStyle(.transcriber(.secondary))
                     .keyboardShortcut(.cancelAction)
-                Button { model.start() } label: { TranscriberSheetActionLabel("Start review") }
+                Button { model.start() } label: { TranscriberSheetActionLabel(MeetingPeopleCopy.SpeakerBackfillReviewCopy.startReview) }
                     .buttonStyle(.transcriber(.primary))
                     .keyboardShortcut(.defaultAction)
                     .disabled(!model.canStart || !model.voiceMemoryEnabled)
             case .running:
-                Button { model.cancel() } label: { TranscriberSheetActionLabel("Cancel") }
+                Button { model.cancel() } label: { TranscriberSheetActionLabel(MeetingPeopleCopy.SpeakerBackfillReviewCopy.cancel) }
                     .buttonStyle(.transcriber(.secondary))
                     .keyboardShortcut(.cancelAction)
             case .finished:
-                Button { onCancel?() } label: { TranscriberSheetActionLabel("Done") }
+                Button { onCancel?() } label: { TranscriberSheetActionLabel(MeetingPeopleCopy.SpeakerBackfillReviewCopy.done) }
                     .buttonStyle(.transcriber(.primary))
                     .keyboardShortcut(.defaultAction)
             }
@@ -637,7 +591,7 @@ struct SpeakerBackfillReviewView: View {
         // Return runs Done once the review has finished, and Escape closes it the same way.
         .background {
             if model.phase == .finished {
-                Button("Close") { onCancel?() }
+                Button(MeetingPeopleCopy.SpeakerBackfillReviewCopy.close) { onCancel?() }
                     .keyboardShortcut(.cancelAction)
                     .opacity(0)
                     .allowsHitTesting(false)
@@ -650,7 +604,7 @@ struct SpeakerBackfillReviewView: View {
     private func runningControls(done: Int, total: Int) -> some View {
         TranscriberProgressBar(fraction: Double(done) / Double(max(total, 1)))
 
-        Text("Meeting \(min(done + 1, total)) of \(total)")
+        Text(MeetingPeopleCopy.SpeakerBackfillReviewCopy.progress(done: done, total: total))
             .font(TranscriberTheme.caption())
             .foregroundStyle(TranscriberTheme.textSecondary)
     }
@@ -689,7 +643,7 @@ struct SpeakerBackfillReviewView: View {
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                Text("\(suggestion.label) may be \(suggestion.displayName)")
+                Text(MeetingPeopleCopy.SpeakerBackfillReviewCopy.mayBe(suggestion.label, suggestion.displayName))
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
@@ -710,7 +664,8 @@ struct SpeakerBackfillReviewView: View {
     @ViewBuilder
     private func rowActions(_ suggestion: SpeakerBackfillSuggestion) -> some View {
         if let accepted = model.decisions[suggestion.id] {
-            Text(accepted ? "Accepted" : "Rejected")
+            Text(accepted ? MeetingPeopleCopy.SpeakerBackfillReviewCopy.accepted
+                : MeetingPeopleCopy.SpeakerBackfillReviewCopy.rejected)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
         } else {
@@ -731,7 +686,7 @@ struct SpeakerBackfillReviewView: View {
         Button {
             Task { await model.accept(suggestion) }
         } label: {
-            TranscriberButtonLabel("Accept")
+            TranscriberButtonLabel(MeetingPeopleCopy.SpeakerBackfillReviewCopy.accept)
         }
         .buttonStyle(.transcriber(.tinted))
         .disabled(model.isWorking)
@@ -739,7 +694,7 @@ struct SpeakerBackfillReviewView: View {
         Button {
             Task { await model.reject(suggestion) }
         } label: {
-            TranscriberButtonLabel("Not this person")
+            TranscriberButtonLabel(MeetingPeopleCopy.SpeakerBackfillReviewCopy.notThisPerson)
         }
         .buttonStyle(.transcriber(.quiet))
         .disabled(model.isWorking)
@@ -752,7 +707,7 @@ struct SpeakerBackfillReviewView: View {
                 Button {
                     Task { await model.acceptAll() }
                 } label: {
-                    TranscriberButtonLabel("Accept all")
+                    TranscriberButtonLabel(MeetingPeopleCopy.SpeakerBackfillReviewCopy.acceptAll)
                 }
                 .buttonStyle(.transcriber(.secondary))
                 .disabled(allDecided || model.isWorking)
@@ -762,13 +717,13 @@ struct SpeakerBackfillReviewView: View {
                 Button {
                     Task { await model.undo() }
                 } label: {
-                    TranscriberButtonLabel("Undo this review")
+                    TranscriberButtonLabel(MeetingPeopleCopy.SpeakerBackfillReviewCopy.undoThisReview)
                 }
                 .buttonStyle(.transcriber(.destructiveTinted))
                 .disabled(model.isWorking)
             }
 
-            Text("Undo also removes names you accepted in this review.")
+            Text(MeetingPeopleCopy.SpeakerBackfillReviewCopy.undoRemovesAccepted)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -52,20 +52,20 @@ enum ModelsListStatus: Equatable {
 
     var chipLabel: String {
         switch self {
-        case .active: return "Active"
-        case .update, .activeUpdate: return "Update"
+        case .active: return ModelsCopy.List.statusActive
+        case .update, .activeUpdate: return ModelsCopy.update
         case .downloading(let fraction): return ModelsDownloadLogic.percentText(fraction: fraction)
-        case .paused: return "Paused"
-        case .failed: return "Failed"
-        case .downloaded: return "Downloaded"
-        case .available: return "Available"
-        case .download: return "Not downloaded"
-        case .incompatible: return "Not supported"
-        case .unavailable: return "Unavailable"
-        case .notConnected: return "Not connected"
-        case .connected: return "Connected"
-        case .inUse: return "Active"
-        case .privacy: return "Off in Privacy mode"
+        case .paused: return ModelsCopy.List.statusPaused
+        case .failed: return ModelsCopy.List.statusFailed
+        case .downloaded: return ModelsCopy.downloaded
+        case .available: return ModelsCopy.available
+        case .download: return ModelsCopy.List.statusNotDownloaded
+        case .incompatible: return ModelsCopy.List.statusNotSupported
+        case .unavailable: return ModelsCopy.List.statusUnavailable
+        case .notConnected: return ModelsCopy.List.statusNotConnected
+        case .connected: return ModelsCopy.List.statusConnected
+        case .inUse: return ModelsCopy.List.statusActive
+        case .privacy: return ModelsCopy.List.statusOffInPrivacyMode
         }
     }
 
@@ -84,7 +84,7 @@ enum ModelsListStatus: Equatable {
 
     /// The state as VoiceOver reads it, naming the active fact the chip shows as a dot.
     var spokenLabel: String {
-        self == .activeUpdate ? "Active, update available" : chipLabel
+        self == .activeUpdate ? ModelsCopy.List.activeUpdateAvailable : chipLabel
     }
 
     /// The dot stands before the word of the model in use and before no other.
@@ -97,11 +97,11 @@ enum ModelsListStatus: Equatable {
     /// The Status fact of the pane: the word of the row, with what the row has no room for.
     var paneLabel: String {
         switch self {
-        case .update: return "Downloaded, update available"
-        case .activeUpdate: return "Active, update available"
+        case .update: return ModelsCopy.List.downloadedUpdateAvailable
+        case .activeUpdate: return ModelsCopy.List.activeUpdateAvailable
         // The row carries the percent and the line under the bar says how much has arrived.
-        case .downloading: return "Downloading"
-        case .incompatible: return "Not supported on this Mac"
+        case .downloading: return ModelsCopy.List.downloading
+        case .incompatible: return ModelsCopy.List.notSupportedOnThisMac
         default: return chipLabel
         }
     }
@@ -134,8 +134,8 @@ enum ModelsHostedModel: String, CaseIterable {
 
     var summary: String {
         self == .file
-            ? "Mistral's model for finished recordings, with speaker labels and segment times. It runs on Mistral's servers."
-            : "Mistral's model that writes text while audio is still arriving. It runs on Mistral's servers."
+            ? ModelsCopy.Hosted.fileSummary
+            : ModelsCopy.Hosted.realtimeSummary
     }
 
     /// What the app can use the model for, the one Use puts first.
@@ -156,9 +156,9 @@ enum ModelsHostedUse: String, CaseIterable {
 
     var purpose: String {
         switch self {
-        case .finalTranscript: return "final transcripts"
-        case .liveText: return "live text"
-        case .dictation: return "dictation"
+        case .finalTranscript: return ModelsCopy.Hosted.finalTranscriptsPurpose
+        case .liveText: return ModelsCopy.Hosted.liveTextPurpose
+        case .dictation: return ModelsCopy.Hosted.dictationPurpose
         }
     }
 }
@@ -174,8 +174,8 @@ struct ModelsHostedButton: Equatable, Identifiable {
 }
 
 enum ModelsHostedLogic {
-    static let connectTitle = "Connect"
-    static let useTitle = "Use"
+    static let connectTitle = ModelsCopy.connect
+    static let useTitle = ModelsCopy.use
 
     /// The uses the saved settings give the model now.
     static func uses(of model: ModelsHostedModel, config: AppConfig) -> [ModelsHostedUse] {
@@ -270,7 +270,7 @@ struct ModelsListEntry: Identifiable, Equatable {
 
     /// What a row says under its name about where its audio goes.
     var disclosure: String? {
-        if case .hosted = kind { return MistralSettingsCopy.sendsAudio }
+        if case .hosted = kind { return SettingsCopy.Mistral.sendsAudio }
         return nil
     }
 }
@@ -345,7 +345,7 @@ enum ModelsListLogic {
             let fields = [entry.title, entry.summary, entry.category.title, entry.size,
                           entry.maker ?? "", entry.disclosure ?? "",
                           // The heading covers dictation, so the word still finds these rows.
-                          entry.category == .dictation ? "Dictation" : ""]
+                          entry.category == .dictation ? ModelsCopy.List.dictationWord : ""]
             return words.allSatisfy { word in
                 fields.contains { $0.range(of: word, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
             }
@@ -365,7 +365,7 @@ enum ModelsListLogic {
             }
             if !unavailable.isEmpty {
                 sections.append(Section(id: category.rawValue + ".unavailable",
-                                        title: "Unavailable on this Mac", entries: unavailable))
+                                        title: ModelsCopy.List.unavailableOnThisMac, entries: unavailable))
             }
         }
         return sections
@@ -445,12 +445,12 @@ enum ModelsListLogic {
     /// result never reads as an empty library.
     static func countLabel(_ entries: [ModelsListEntry], of total: Int? = nil, isFiltered: Bool = false) -> String {
         let inFlight = entries.filter { if case .downloading = $0.status { return true } else { return false } }.count
-        if inFlight > 0 { return inFlight == 1 ? "Downloading 1 model" : "Downloading \(inFlight) models" }
+        if inFlight > 0 { return inFlight == 1 ? ModelsCopy.List.downloadingOneModel : "Downloading \(inFlight) models" }
         if isFiltered, let total {
             return "\(entries.count) of \(total) \(total == 1 ? "model" : "models")"
         }
         let downloads = entries.filter { $0.status.isDownloaded }.count
-        let models = entries.count == 1 ? "1 model" : "\(entries.count) models"
+        let models = entries.count == 1 ? ModelsCopy.List.oneModel : "\(entries.count) models"
         return "\(models) · \(downloads) downloaded"
     }
 
@@ -459,7 +459,7 @@ enum ModelsListLogic {
     static func sectionBar(count: String, primaryLabel: String?, secondaryLabel: String?, toast: String?,
                            perform: @escaping @MainActor (SettingsSectionBar.Command) -> Void) -> SettingsSectionBar {
         SettingsSectionBar(
-            title: "Models",
+            title: ModelsCopy.models,
             count: count,
             primary: primaryLabel.map { SettingsSectionBar.Button(label: $0, shortcut: ModelsShortcuts.primary) },
             secondary: secondaryLabel.map { SettingsSectionBar.Button(label: $0, shortcut: ModelsShortcuts.setActive) },
@@ -478,7 +478,7 @@ enum ModelsListLogic {
     static func paneSubtitleFacts(_ entry: ModelsListEntry, showsRecommended: Bool = false) -> [String] {
         var facts = [entry.maker, entry.category.title].compactMap { $0 }
         // A fact of its own, so a narrow pane may break before it and leave no dot at the break.
-        if entry.isExperimental { facts.append("experimental") }
+        if entry.isExperimental { facts.append(ModelsCopy.List.experimentalFact) }
         facts.append(panePlace(entry))
         return showsRecommended ? facts + [ModelsRecommendedLogic.title] : facts
     }
@@ -487,13 +487,13 @@ enum ModelsListLogic {
     static func panePlace(_ entry: ModelsListEntry) -> String {
         switch entry.kind {
         case .hosted:
-            return MistralSettingsCopy.sendsAudio
+            return SettingsCopy.Mistral.sendsAudio
         case .liveBackend(let model) where model == BackendOption.appleSpeechAnalyzer.model:
-            return "built into macOS"
+            return ModelsCopy.List.builtIntoMacOS
         case .backend(let model) where model == BackendOption.appleSpeechAnalyzer.model:
-            return "built into macOS"
+            return ModelsCopy.List.builtIntoMacOS
         default:
-            return "on this Mac"
+            return ModelsCopy.List.onThisMac
         }
     }
 
@@ -608,8 +608,11 @@ enum ModelsListRowLayout {
     /// The status words a row can draw. The dot of the model in use hangs left of the column, so
     /// it takes no width from any word.
     static let statusWords = [
-        "Active", "Update", "100%", "Paused", "Failed", "Downloaded", "Available", "Not downloaded",
-        "Not supported", "Unavailable", "Not connected", "Connected",
+        ModelsCopy.List.statusActive, ModelsCopy.update, ModelsCopy.List.statusPercentSample,
+        ModelsCopy.List.statusPaused, ModelsCopy.List.statusFailed, ModelsCopy.downloaded,
+        ModelsCopy.available, ModelsCopy.List.statusNotDownloaded,
+        ModelsCopy.List.statusNotSupported, ModelsCopy.List.statusUnavailable,
+        ModelsCopy.List.statusNotConnected, ModelsCopy.List.statusConnected,
     ]
     /// The column fits its widest word in the face the row draws it in. That face holds at the
     /// text floor while other lengths shrink with the window, so a width measured at actual size
@@ -911,7 +914,7 @@ enum ModelsRowChipResolver {
     /// The question before a missing variant downloads: one sentence of fact, then the question
     /// with the size it costs.
     static func variantDownloadMessage(label: String?, size: String?) -> String {
-        let name = (label?.isEmpty == false ? label : nil) ?? "This variant"
+        let name = (label?.isEmpty == false ? label : nil) ?? ModelsCopy.Chips.thisVariant
         let cost = (size?.isEmpty == false ? size : nil).map { " (\(ModelsDownloadLogic.sizeText($0)))" } ?? ""
         return "\(name) isn't on this Mac yet. Download it now\(cost)?"
     }
@@ -940,7 +943,7 @@ enum ModelsRowChipResolver {
     }
 
     /// What a locked setting says while its model downloads, on the chip and under the fields.
-    static let downloadLockNote = "Settings unlock when the download finishes."
+    static let downloadLockNote = ModelsCopy.Chips.downloadLockNote
 
     /// Whether a model has a language or output setting that a download locks.
     static func hasSettings(_ option: BackendOption) -> Bool {
@@ -959,7 +962,7 @@ enum ModelsRowChipResolver {
         let blocking = blocked ?? (context.isDownloading ? downloadLockNote : nil)
         var chips: [Chip] = []
         if let language = languageSetting(for: option),
-           let chip = settingChip(id: "language", title: "Language",
+           let chip = settingChip(id: "language", title: ModelsCopy.Chips.language,
                                   controlID: language.controlID,
                                   allowedChoiceIDs: language.allowedChoiceIDs,
                                   context: context, blockingReason: blocking) {
@@ -971,7 +974,7 @@ enum ModelsRowChipResolver {
                 chips.append(precision)
             }
             if BodhanModel(rawValue: option.model)?.isCore == false,
-               let chip = settingChip(id: "output", title: "Output", controlID: "bodhan_output",
+               let chip = settingChip(id: "output", title: ModelsCopy.Chips.output, controlID: "bodhan_output",
                                       allowedChoiceIDs: nil, context: context,
                                       blockingReason: blocking) {
                 chips.append(chip)
@@ -1011,9 +1014,9 @@ enum ModelsRowChipResolver {
         if let reason = context.incompatibilityReason, !reason.isEmpty { return reason }
         switch entry.status {
         case .incompatible:
-            return "Not supported on this Mac."
+            return ModelsCopy.List.notSupportedOnThisMacSentence
         case .unavailable:
-            return "Not available on this Mac."
+            return ModelsCopy.List.notAvailableOnThisMacSentence
         default:
             return nil
         }
@@ -1028,7 +1031,7 @@ enum ModelsRowChipResolver {
         let isCore = BodhanModel(rawValue: option.model)?.isCore ?? true
         let variants = table
             .filter { (BodhanModel(rawValue: $0.model)?.isCore ?? true) == isCore }
-            .map { Variant(model: $0.model, title: BodhanModel(rawValue: $0.model)?.tierName ?? "Pro") }
+            .map { Variant(model: $0.model, title: BodhanModel(rawValue: $0.model)?.tierName ?? ModelsCopy.Chips.proTier) }
         guard !variants.isEmpty else { return nil }
         let selectedModel = context.selectedBodhanModel ?? option.model
         let value = variants.first { $0.model == selectedModel }?.title
@@ -1041,11 +1044,11 @@ enum ModelsRowChipResolver {
             let precision = BodhanModel(rawValue: selectedModel)?.isInt8 == true ? 8 : 16
             reason = ModelsPrecisionPolicy.lockReason(precision: precision, isLocked: true)
         } else if variants.count <= 1 {
-            reason = "Only one value is available."
+            reason = ModelsCopy.Chips.onlyOneValueAvailable
         } else {
             reason = nil
         }
-        return Chip(id: "precision", title: "Precision", value: value,
+        return Chip(id: "precision", title: ModelsCopy.Chips.precision, value: value,
                     action: .bodhanPrecision(variants: variants, selectedModel: selectedModel),
                     isEnabled: reason == nil, disabledReason: reason,
                     choices: variants.map { Choice(id: $0.model, label: $0.title) },
@@ -1075,7 +1078,7 @@ enum ModelsRowChipResolver {
         if let blockingReason {
             reason = blockingReason
         } else if choices.count <= 1 {
-            reason = "Only one value is available."
+            reason = ModelsCopy.Chips.onlyOneValueAvailable
         } else {
             reason = nil
         }
@@ -1370,7 +1373,7 @@ struct ModelsListRow: View {
         .accessibilityLabel(ModelsListAccessibility.rowLabel(entry: entry))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(.default, onActivate)
-        .accessibilityHint(primaryLabel ?? "Select")
+        .accessibilityHint(primaryLabel ?? ModelsCopy.List.selectRowHint)
     }
 
     private var glyph: some View {
@@ -1486,8 +1489,8 @@ struct ModelsListRow: View {
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
             .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
-            .help("Show the details of \(entry.title)")
-            .accessibilityLabel("Show the details of \(entry.title)")
+            .help(ModelsCopy.List.showDetailsLabel(entry.title))
+            .accessibilityLabel(ModelsCopy.List.showDetailsLabel(entry.title))
             .accessibilityIdentifier("models.details.\(entry.id)")
             .layoutPriority(4)
         }
@@ -1681,11 +1684,11 @@ enum ModelsUseLogic {
     static func gemmaUses(isDownloaded: Bool, quillIsActive: Bool, dictationIsActive: Bool,
                           cleanupIsActive: Bool) -> [TranscriberModelUseList.Use] {
         uses(features: [
-            Feature(id: "quill", title: "Quill", symbol: "pencil.line", isDownloaded: isDownloaded,
+            Feature(id: "quill", title: ModelsCopy.Uses.quillTitle, symbol: "pencil.line", isDownloaded: isDownloaded,
                     isActive: isDownloaded && quillIsActive),
-            Feature(id: "dictation", title: "Dictation", symbol: "mic", isDownloaded: isDownloaded,
+            Feature(id: "dictation", title: ModelsCopy.List.dictationWord, symbol: "mic", isDownloaded: isDownloaded,
                     isActive: isDownloaded && dictationIsActive),
-            Feature(id: "cleanup", title: "Cleanup", symbol: "sparkles", isDownloaded: isDownloaded,
+            Feature(id: "cleanup", title: ModelsCopy.Uses.cleanupTitle, symbol: "sparkles", isDownloaded: isDownloaded,
                     isActive: isDownloaded && cleanupIsActive),
         ])
     }
@@ -1715,8 +1718,8 @@ struct ModelsRemovalConfirmation: Equatable {
 }
 
 enum ModelsRemovalPolicy {
-    static let blockedTitle = "Delete download"
-    static let removeTitle = "Remove from this Mac"
+    static let blockedTitle = ModelsCopy.Downloads.deleteDownloadTitle
+    static let removeTitle = ModelsCopy.Downloads.removeFromThisMac
 
     /// The sentence a blocked Delete download control carries beside its disabled reason.
     static func blockedReason(uses: [TranscriberModelUseList.Use]) -> String? {
@@ -1741,7 +1744,7 @@ enum ModelsRemovalPolicy {
                                          affectedFeatures: features,
                                          diskSpace: size,
                                          message: message,
-                                         confirmLabel: "Delete download")
+                                         confirmLabel: ModelsCopy.Downloads.deleteDownloadTitle)
     }
 
     /// Whether the replacement picker offers downloads because no installed model can replace
@@ -1778,7 +1781,7 @@ enum ModelsDownloadLogic {
     /// without its tilde, and "System" for a model that comes with macOS.
     static func sizeText(_ size: String) -> String {
         size == BackendOption.appleSpeechAnalyzer.sizeLabel
-            ? "System" : size.trimmingCharacters(in: CharacterSet(charactersIn: "~ "))
+            ? ModelsCopy.Pane.systemSize : size.trimmingCharacters(in: CharacterSet(charactersIn: "~ "))
     }
 
     /// What a download that is not running left behind: paused, failed or nothing. A download
@@ -1800,28 +1803,28 @@ enum ModelsDownloadLogic {
     /// Actions panel, the row's menu and the pane.
     static func startTitle(stopped: ModelDownloadPhase?, size: String) -> String {
         switch stopped {
-        case .paused?: return "Resume download"
-        case .failed?: return "Retry download"
-        default: return buttonTitle("Download", size: size)
+        case .paused?: return ModelsCopy.Downloads.resumeDownload
+        case .failed?: return ModelsCopy.Downloads.retryDownload
+        default: return buttonTitle(ModelsCopy.download, size: size)
         }
     }
 
-    static func pauseTitle(cancelling: Bool) -> String { cancelling ? "Pausing…" : "Pause download" }
+    static func pauseTitle(cancelling: Bool) -> String { cancelling ? ModelsCopy.Downloads.pausing : ModelsCopy.Downloads.pauseDownload }
 
     /// Why a download stopped and what to do, in plain words. An error it does not know keeps its
     /// own sentence.
     static func failureText(_ message: String) -> String {
         if message.hasPrefix("Not enough disk space") {
             let figures = message.split(whereSeparator: { !$0.isNumber }).compactMap { Int64($0) }
-            guard figures.count == 2, figures[0] > figures[1] else { return "Free up space on this Mac, then retry." }
+            guard figures.count == 2, figures[0] > figures[1] else { return ModelsCopy.Downloads.freeUpSpace }
             return "Free up \(bytes(figures[0] - figures[1])) on this Mac, then retry."
         }
         if ["Could not download", "Download stalled", "HTTP "].contains(where: { message.hasPrefix($0) }) {
-            return "The connection was interrupted. Check your network, then retry."
+            return ModelsCopy.Downloads.connectionInterrupted
         }
-        if message.hasPrefix("Downloaded ") { return "A file did not arrive whole. Retry to download it again." }
+        if message.hasPrefix("Downloaded ") { return ModelsCopy.Downloads.fileDidNotArrive }
         let cause = message.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !cause.isEmpty else { return "Something went wrong. Retry to continue." }
+        guard !cause.isEmpty else { return ModelsCopy.Downloads.somethingWrong }
         return cause.hasSuffix(".") ? "\(cause) Then retry." : "\(cause). Then retry."
     }
 
@@ -1835,7 +1838,7 @@ enum ModelsDownloadLogic {
     /// reads "~1.27 GB" and loses its tilde, and a size without a figure, such as "System
     /// managed", adds nothing. Every other title, such as Pause, stays.
     static func buttonTitle(_ title: String, size: String) -> String {
-        guard title == "Download" else { return title }
+        guard title == ModelsCopy.download else { return title }
         let figure = size.trimmingCharacters(in: CharacterSet(charactersIn: "~ "))
         guard figure.first?.isNumber == true else { return title }
         return "\(title) · \(figure)"
@@ -1853,10 +1856,10 @@ enum ModelsDownloadLogic {
                         fraction: Double) -> ModelsDownloadSummary {
         let clamped = min(max(fraction, 0), 1)
         return ModelsDownloadSummary(modelID: modelID, variantID: variantID, fraction: clamped,
-                                     percentText: phase == .preparing ? "Preparing" : percentText(fraction: clamped),
+                                     percentText: phase == .preparing ? ModelsCopy.Downloads.preparing : percentText(fraction: clamped),
                                      transferredText: "",
                                      paneShowsProgress: phase != .preparing,
-                                     pauseTitle: phase == .paused ? "Resume" : "Pause")
+                                     pauseTitle: phase == .paused ? ModelsCopy.resume : ModelsCopy.pause)
     }
 
     /// The one progress presentation both the list row and the pane read when bytes are known.
@@ -1876,10 +1879,10 @@ enum ModelsDownloadLogic {
             transferred = bytes(completedBytes)
         }
         return ModelsDownloadSummary(modelID: modelID, variantID: variantID, fraction: fraction,
-                                     percentText: phase == .preparing ? "Preparing" : percent,
+                                     percentText: phase == .preparing ? ModelsCopy.Downloads.preparing : percent,
                                      transferredText: transferred,
                                      paneShowsProgress: phase != .preparing,
-                                     pauseTitle: phase == .paused ? "Resume" : "Pause")
+                                     pauseTitle: phase == .paused ? ModelsCopy.resume : ModelsCopy.pause)
     }
 
     /// Pause, resume and retry all keep the same variant selected, so the rows do not jump.
@@ -1926,11 +1929,11 @@ enum ModelsUpdateNoticeLogic {
             message = "Updating replaces the \(installedBuild) build. Your choice for \(feature) stays as it is."
         }
         // The pane names the model above, so the title does not repeat it.
-        return ModelsUpdateResult(title: "Update available",
+        return ModelsUpdateResult(title: ModelsCopy.Downloads.updateAvailableTitle,
                                   message: message,
                                   alternativeTitle: "Use \(installedBuild) for \(feature)",
-                                  updateTitle: "Update",
-                                  returnTarget: "Update",
+                                  updateTitle: ModelsCopy.update,
+                                  returnTarget: ModelsCopy.update,
                                   updateActivates: updateActivates)
     }
 }
@@ -1957,8 +1960,8 @@ enum ModelsInspectorLayout {
     /// open one back from the panel.
     static func coveredByPanel(_ covered: Bool, isLocked: Bool) -> Bool { covered && !isLocked }
 
-    static let fieldTitles = ["variant": "Variant", "language": "Language",
-                              "precision": "Precision", "output": "Output"]
+    static let fieldTitles = ["variant": ModelsCopy.Chips.variant, "language": ModelsCopy.Chips.language,
+                              "precision": ModelsCopy.Chips.precision, "output": ModelsCopy.Chips.output]
     static let actionGroup = "actions"
     static let destructiveGroup = "destructive"
     static let groupOrder = ["field", "actions", "destructive"]
@@ -1995,9 +1998,9 @@ enum ModelsChipTargetLogic {
 /// System Language reads System in its row and the full resolved language on a second pane line,
 /// keeping the built-in status and saved speech explanation.
 enum ModelsSystemLanguage {
-    static let rowTitle = "System"
-    static let builtInStatus = "Built in to macOS"
-    static let explanation = "Uses the language saved in System Settings. Speech stays on this Mac."
+    static let rowTitle = ModelsCopy.SystemLanguage.system
+    static let builtInStatus = ModelsCopy.SystemLanguage.builtInStatus
+    static let explanation = ModelsCopy.SystemLanguage.explanation
 
     static var rowLabel: String { rowTitle }
 
@@ -2008,7 +2011,7 @@ enum ModelsSystemLanguage {
 
 /// The Recommended badge repeats in the row when width permits.
 enum ModelsRecommendedLogic {
-    static let title = "Recommended"
+    static let title = ModelsCopy.Recommended.title
 
     /// The rough unzoomed points a row needs before the Recommended badge fits beside its name.
     /// The estimate is a name average width plus the status column, glyph, size and badge, which

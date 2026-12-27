@@ -193,8 +193,8 @@ struct MeetingPlaybackModelTests {
     @Test("The player's colors hold: unplayed bars 3:1 on the well, neutral played bars apart from them, a legible play glyph")
     func playerRowContrast() {
         let well = TranscriberTheme.backgroundRaisedHex
-        let unplayed = TranscriberContrast.composite(0xFFFFFF, opacity: MeetingPlayerLayout.unplayedOpacity, over: well)
-        let preview = TranscriberContrast.composite(0xFFFFFF, opacity: MeetingPlayerLayout.previewOpacity, over: well)
+        let unplayed = TranscriberContrast.composite(0xFFFFFF, opacity: TranscriberTheme.unplayedBarAlpha, over: well)
+        let preview = TranscriberContrast.composite(0xFFFFFF, opacity: TranscriberTheme.previewBarAlpha, over: well)
         #expect(TranscriberContrast.ratio(unplayed, well) >= 3)
         // The player carries no hue: played bars, playhead and play button are the primary Mist.
         #expect(MeetingPlayerLayout.playedInkHex == TranscriberTheme.defaultAccentHex)

@@ -152,8 +152,8 @@ struct TranscriberSearchBarTests {
         ]
         #expect(GlobalSearchRowLogic.grouped(results, sort: .date).map(\.sourceID) == ["a", "b", "c", "e", "d"])
         #expect(GlobalSearchRowLogic.grouped(results, sort: .matches).map(\.sourceID) == ["b", "c", "a", "e", "d"])
-        #expect(GlobalSearchSort.chipTitle(scope: "All kinds", sort: .date) == "All kinds · By date")
-        #expect(GlobalSearchSort.chipTitle(scope: "All kinds", sort: .matches) == "All kinds · By matches")
+        #expect(GlobalSearchSort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: .date) == SearchCopy.Sort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: SearchCopy.Sort.date))
+        #expect(GlobalSearchSort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: .matches) == SearchCopy.Sort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: SearchCopy.Sort.matches))
     }
 
     @Test("Switching the sort reorders the listed results and switching back restores the search's order")
@@ -189,8 +189,8 @@ struct TranscriberSearchBarTests {
         await model.refreshPeopleCounted(debounce: false) { [MeetingPersonSearchHit(person: alex, meetingCount: 3)] }
         #expect(model.people == [alex])
         #expect(model.peopleMeetingCounts == ["p1": 3])
-        #expect(GlobalSearchRowLogic.meetingCountLabel(1) == "1 meeting")
-        #expect(GlobalSearchRowLogic.meetingCountLabel(3) == "3 meetings")
+        #expect(GlobalSearchRowLogic.meetingCountLabel(1) == SearchCopy.Row.meetingCount(1))
+        #expect(GlobalSearchRowLogic.meetingCountLabel(3) == SearchCopy.Row.meetingCount(3))
     }
 
     // MARK: - Transition

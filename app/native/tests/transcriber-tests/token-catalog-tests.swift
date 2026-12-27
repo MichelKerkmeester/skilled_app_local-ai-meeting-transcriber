@@ -133,7 +133,6 @@ struct TranscriberTokenCatalogTests {
         for name in DesignTokenExportTests.declaredNames(#"^\s*static let (\w+) = TranscriberFluidLength"#, in: fluid) {
             require(.fluid, name, declaredBy: "TranscriberFluidLength")
         }
-        require(.fluid, "cardGap", declaredBy: "TranscriberFluidLength")
 
         let step = try Self.source("step.swift")
         let stepBody = try #require(DesignTokenExportTests.enumBody(named: "TranscriberStep", in: step))
@@ -166,6 +165,7 @@ struct TranscriberTokenCatalogTests {
         if name.hasPrefix("corner") { return .radius }
         if name.hasPrefix("setup") { return .setup }
         if name.hasPrefix("markdown") { return .markdown }
+        if name.hasPrefix("glyph") { return .size }
         let sizes: Set<String> = ["controlHeight", "compactControlHeight", "largeControlHeight", "hairline",
                                   "focusRingWidth", "focusRingGap", "glyphMicro", "glyphSmall", "glyphMedium",
                                   "glyphLarge", "glyphDisplay"]
@@ -201,7 +201,7 @@ struct TranscriberTokenCatalogTests {
             #expect(Self.number(of: found) == Double(length.value), "length \(length.name) differs from the export")
         }
         let fluidRoles: [(String, TranscriberFluidLength)] = [
-            ("pageGutter", .pageGutter), ("cardGap", .cardGap), ("columnGap", .columnGap),
+            ("pageGutter", .pageGutter), ("fluidCardGap", .fluidCardGap), ("columnGap", .columnGap),
             ("sideColumn", .sideColumn), ("sidePanel", .sidePanel),
         ]
         for (name, length) in fluidRoles {
@@ -277,8 +277,26 @@ struct TranscriberTokenCatalogTests {
     func newFamiliesHoldStandingValues() {
         #expect(TranscriberStep.space12 == 12)
         #expect(TranscriberStep.corner8 == 8)
+        #expect(TranscriberStep.corner2 == 2)
+        #expect(TranscriberStep.corner14 == 14)
         #expect(TranscriberStep.text14 == 14)
+        #expect(TranscriberStep.glyph12 == 12)
         #expect(TranscriberStep.glyph16 == 16)
+        #expect(TranscriberStep.glyph18 == 18)
+        #expect(TranscriberStep.strokeHalf == 0.5)
+        #expect(TranscriberStep.stroke3 == 3)
+        #expect(TranscriberMetrics.fixed.strokeCursorRing == 3)
+        #expect(TranscriberMetrics.fixed.strokeHairlineHalf == 0.5)
+        #expect(TranscriberMetrics.fixed.glyphAppIcon == 18)
+        #expect(TranscriberTheme.liveBorderAlpha == 0.45)
+        #expect(TranscriberTheme.todayRowWash == 0.03)
+        #expect(TranscriberMotion.hoverDuration == 0.15)
+        #expect(TranscriberMotion.completionSweepDuration == 0.65)
+        #expect(TranscriberMotion.edgeGlowDuration == 1.2)
+        #expect(ExportPageMetrics.bodySize == 13)
+        #expect(ExportPageMetrics.heading1Size == 22)
+        #expect(ExportPageMetrics.heading2Size == 17)
+        #expect(ExportPageMetrics.heading3Size == 14)
         #expect(TranscriberStep.opacityFaint == 0.05)
         #expect(TranscriberMetrics.fixed.strokeMedium == 1.5)
         #expect(TranscriberMetrics.fixed.strokeStrong == 2)
@@ -301,20 +319,15 @@ struct TranscriberTokenCatalogTests {
         #expect(ExportPageMetrics.ruleGapSize == 4)
     }
 
-    @Test("the old label and fluid names forward to their new names at the same value")
+    @Test("the old label names forward to their new names at the same value")
     func aliasesForwardAtTheSameValue() throws {
         #expect(TranscriberTheme.listAsh == TranscriberTheme.textLabel)
-        #expect(TranscriberTheme.listAshHex == TranscriberTheme.textLabelHex)
         #expect(TranscriberTheme.textLabelHex == TranscriberPalette.ashHex)
         #expect(TranscriberTheme.listIron == TranscriberTheme.surfaceMark)
-        #expect(TranscriberTheme.listIronHex == TranscriberTheme.surfaceMarkHex)
         #expect(TranscriberTheme.surfaceMarkHex == TranscriberPalette.ironHex)
-        #expect(TranscriberFluidLength.cardGap == TranscriberFluidLength.fluidCardGap)
         let theme = try Self.source("theme.swift")
         #expect(theme.contains(#"deprecated, renamed: "textLabel""#))
         #expect(theme.contains(#"deprecated, renamed: "surfaceMark""#))
-        let fluid = try Self.source("fluid.swift")
-        #expect(fluid.contains(#"deprecated, renamed: "fluidCardGap""#))
     }
 
     @Test("the AppKit forms read their role and honour Reduce Motion")

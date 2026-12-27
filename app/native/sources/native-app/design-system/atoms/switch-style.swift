@@ -39,6 +39,12 @@ struct TranscriberSwitchStyle: ToggleStyle {
     static let minimumHitExtent: CGFloat = 24
     /// Opacity of a disabled switch, track and knob together.
     static let disabledOpacity: Double = TranscriberTheme.disabledGraphic
+    /// The strength of the shade that keeps the white knob apart from the track.
+    static let knobShadeStrength: Double = 0.3
+    /// The blur of the shade that keeps the white knob apart from the track.
+    static let knobShadeBlur: CGFloat = 1
+    /// How far the knob shade drops from the knob.
+    static let knobShadeOffset: CGFloat = 0.5
 
     var size: Size = .automatic
 
@@ -123,8 +129,8 @@ struct TranscriberSwitchStyle: ToggleStyle {
                         .frame(width: rem(metrics.knob), height: rem(metrics.knob))
                         // A hairline of shade keeps the white knob apart from the green track,
                         // as the system knob's own shadow does.
-                        .shadow(color: TranscriberTheme.shadow.opacity(size == .compact ? 0 : 0.3),
-                                radius: rem(1), y: rem(0.5))
+                        .shadow(color: TranscriberTheme.shadow.opacity(size == .compact ? 0 : TranscriberSwitchStyle.knobShadeStrength),
+                                radius: rem(TranscriberSwitchStyle.knobShadeBlur), y: rem(TranscriberSwitchStyle.knobShadeOffset))
                         .padding(rem(metrics.inset))
                 }
                 .opacity(interaction.looksEnabled ? 1 : TranscriberTheme.disabledGraphic)

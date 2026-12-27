@@ -42,8 +42,8 @@ extension DictionaryBrowserTests {
         #expect(DictionaryThresholdPreset.band(for: 0.78) == .loose)
         #expect(DictionaryThresholdPreset.matches(0.95) == .strict)
         #expect(DictionaryThresholdPreset.matches(0.92) == nil)
-        #expect(DictionaryListLogic.bandChip(for: 0.85) == "Default")
-        #expect(DictionaryListLogic.bandChip(for: 0.78) == "Loose")
+        #expect(DictionaryListLogic.bandChip(for: 0.85) == DictionaryPageCopy.Presets.standard)
+        #expect(DictionaryListLogic.bandChip(for: 0.78) == DictionaryPageCopy.Presets.loose)
         for preset in DictionaryThresholdPreset.allCases {
             #expect(CustomWord.thresholdRange.contains(preset.value))
             #expect(DictionaryThresholdPreset.band(for: preset.value) == preset)
@@ -55,23 +55,24 @@ extension DictionaryBrowserTests {
         let tags = [DictionaryTagCount(tag: "Clients", count: 2)]
         var query = DictionaryQuery()
         query.search = "zor"
-        #expect(DictionaryListLogic.scopeLabel(query, tagCounts: tags) == "All words")
+        #expect(DictionaryListLogic.scopeLabel(query, tagCounts: tags) == DictionaryPageCopy.List.allWords)
         query.tag = .tag("clients")
         #expect(DictionaryListLogic.scopeLabel(query, tagCounts: tags) == "Clients")
         query.threshold = .loose
-        #expect(DictionaryListLogic.scopeLabel(query, tagCounts: tags) == "2 filters")
+        #expect(DictionaryListLogic.scopeLabel(query, tagCounts: tags) == DictionaryPageCopy.List.filterCount(2))
         var stale = DictionaryQuery()
         stale.tag = .tag("Gone")
-        #expect(DictionaryListLogic.scopeLabel(stale, tagCounts: tags) == "All words")
+        #expect(DictionaryListLogic.scopeLabel(stale, tagCounts: tags) == DictionaryPageCopy.List.allWords)
         #expect(DictionaryListLogic.headerCount(visible: 6, total: 6) == "6")
         // The sort has its own chip now, so the filter chip never names it.
         var sorted = DictionaryQuery()
         sorted.sort = .alphabetical
-        #expect(DictionaryListLogic.scopeLabel(sorted, tagCounts: tags) == "All words")
+        #expect(DictionaryListLogic.scopeLabel(sorted, tagCounts: tags) == DictionaryPageCopy.List.allWords)
         sorted.tag = .tag("Clients")
         #expect(DictionaryListLogic.scopeLabel(sorted, tagCounts: tags) == "Clients")
         #expect(DictionaryListLogic.searchPlaceholder == "Search words…")
-        #expect(DictionaryListLogic.headerCount(visible: 3, total: 35) == "3 of 35")
+        #expect(DictionaryListLogic.headerCount(visible: 3, total: 35)
+                == DictionaryPageCopy.List.ofTotal(visible: 3, total: 35))
     }
 
     @Test("A search tints the same text in a word and its replacement that the filter matched")
@@ -263,7 +264,7 @@ extension DictionaryBrowserTests {
         #expect(DictionaryListLogic.duplicate(of: "FENKARU", in: words, excluding: Self.id(1))?.id == Self.id(2))
         #expect(DictionaryListLogic.duplicate(of: "SILPARTH", in: words, excluding: Self.id(1)) == nil)
         #expect(DictionaryListLogic.duplicateMessage(for: "Silparth")
-                == "Silparth already exists. Enter a different spelling or open the existing word.")
+                == DictionaryPageCopy.List.duplicateMessage("Silparth"))
     }
 
     @Test("Tags set on the new word row are stored with it, and an edit keeps a word's tags")
@@ -537,12 +538,17 @@ extension DictionaryBrowserTests {
         var query = DictionaryQuery()
         query.search = "moonlit"
         #expect(DictionaryListLogic.nothingFound(query: query, total: 6)
-            == .init(title: "No words match “moonlit”", detail: "Clear the search to see all six words.", action: "Clear search"))
+            == .init(title: DictionaryPageCopy.List.noWordsMatch("moonlit"),
+                     detail: DictionaryPageCopy.List.clearSearchToSee(
+                        DictionaryPageCopy.List.allWordsPhrase(DictionaryPageCopy.List.spelledOutNames[6])),
+                     action: DictionaryPageCopy.List.clearSearch))
         query.threshold = .strict
-        #expect(DictionaryListLogic.nothingFound(query: query, total: 60).action == "Show all words")
+        #expect(DictionaryListLogic.nothingFound(query: query, total: 60).action == DictionaryPageCopy.List.showAllWords)
         query.search = "  "
         #expect(DictionaryListLogic.nothingFound(query: query, total: 1)
-            == .init(title: "No words match the filters", detail: "Clear the filters to see the one word.", action: "Clear filters"))
+            == .init(title: DictionaryPageCopy.List.noWordsMatchFilters,
+                     detail: DictionaryPageCopy.List.clearFiltersToSee(DictionaryPageCopy.List.theOneWord),
+                     action: DictionaryPageCopy.List.clearFilters))
     }
 }
 

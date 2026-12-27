@@ -214,7 +214,7 @@ struct SettingsSectionListTests {
     func callEndRowsSharePlainCopy() {
         let rows = SettingsSearchIndex.entries.flatMap(\.rows)
         let stopRow = rows.first { $0.title == "Stop recording automatically" }
-        #expect(stopRow?.detail == SettingsRowCopy.stopRecordingWhenMeetingEnds)
+        #expect(stopRow?.detail == SettingsCopy.Row.stopRecordingWhenMeetingEnds)
         let stopDetail = stopRow?.detail ?? ""
         #expect(!stopDetail.contains("10 "))
         #expect(!stopDetail.lowercased().contains("corroborated"))
@@ -227,9 +227,9 @@ struct SettingsSectionListTests {
             "Start a new meeting after a gap",
         ]))
         #expect(!rows.contains { $0.title == "Call-end class override" })
-        for detail in [SettingsRowCopy.stopRecordingWhenMeetingEnds, SettingsRowCopy.callEndCountdown,
-                       SettingsRowCopy.callEndGrace, SettingsRowCopy.callEndMergeFloor,
-                       SettingsRowCopy.callEndSplitThreshold, SettingsRowCopy.silenceSafetyNet] {
+        for detail in [SettingsCopy.Row.stopRecordingWhenMeetingEnds, SettingsCopy.Row.callEndCountdown,
+                       SettingsCopy.Row.callEndGrace, SettingsCopy.Row.callEndMergeFloor,
+                       SettingsCopy.Row.callEndSplitThreshold, SettingsCopy.Row.silenceSafetyNet] {
             #expect(!detail.lowercased().contains("corroborated"))
             #expect(!detail.lowercased().contains("observed class"))
             #expect(!detail.lowercased().contains("tracked input"))
@@ -274,26 +274,56 @@ struct SettingsSectionListTests {
             try String(contentsOf: root.appendingPathComponent(name), encoding: .utf8)
         }
         let settings = try source("settings-view.swift")
+        let settingsCopy = try source("settings-copy.swift")
         // The Mistral section draws in its own file, from copy the index shares.
         let mistral = try source("mistral-connection-settings.swift")
-        let pages = [settings, mistral, try source("models-view.swift"), try source("local-storage-usage-view.swift"),
+        let pages = [settings, settingsCopy, mistral, try source("models-view.swift"),
+                     try source("local-storage-usage-view.swift"),
                      try source("calendar-integration-views.swift"), try source("calendar-event-editing.swift"),
-                     try source("settings-options.swift"), try source("dictation-sound-settings-view.swift")]
+                     try source("calendar-copy.swift"),
+                     try source("settings-options.swift"), try source("dictation-sound-settings-view.swift"),
+                     try source("dictations-copy.swift")]
+        // Resolve the copy constants of the settings page so the words still stand on a page.
+        func copyStrings(_ text: String) -> [String: String] {
+            var values: [String: String] = [:]
+            var group = ""
+            for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+                let raw = String(line)
+                if raw.hasPrefix("    enum ") && raw.hasSuffix(" {") {
+                    group = String(raw.dropFirst("    enum ".count).dropLast(2))
+                }
+                let trimmed = raw.trimmingCharacters(in: .whitespaces)
+                guard trimmed.hasPrefix("static let "),
+                      let marker = trimmed.range(of: " = \""),
+                      trimmed.hasSuffix("\"") else { continue }
+                let name = String(trimmed[trimmed.index(trimmed.startIndex, offsetBy: 11)..<marker.lowerBound])
+                let value = String(trimmed[marker.upperBound..<trimmed.index(before: trimmed.endIndex)])
+                values["\(group).\(name)"] = value
+            }
+            return values
+        }
+        let constants = copyStrings(settingsCopy)
         func strings(_ pattern: String, in texts: [String]) throws -> Set<String> {
             let regex = try NSRegularExpression(pattern: pattern)
             var found = Set<String>()
             for text in texts {
                 for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
-                    found.insert(String(text[Range(match.range(at: 1), in: text)!]))
+                    let raw = String(text[Range(match.range(at: 1), in: text)!]).trimmingCharacters(in: .whitespacesAndNewlines)
+                    if raw.hasPrefix("\"") && raw.hasSuffix("\"") {
+                        found.insert(String(raw.dropFirst().dropLast()))
+                    } else if raw.hasPrefix("SettingsCopy.") {
+                        let path = String(raw.dropFirst("SettingsCopy.".count))
+                        if let value = constants[path] { found.insert(value) }
+                    }
                 }
             }
             return found
         }
 
-        var headings = try strings(#"(?:settingsSection\(|SettingsSectionHeading\(title:\s*|\bsection\()"([^"]+)""#, in: [settings])
+        var headings = try strings(#"(?:settingsSection\(|SettingsSectionHeading\(title:\s*|\bsection\()([^,\n)]+)"#, in: [settings])
         // The Marauder's Map section is a hidden extra, unlocked rather than looked up.
-        headings.remove("Marauder\\u{2019}s Map")
-        if settings.contains("MistralConnectionSettings(") { headings.insert(MistralSettingsCopy.heading) }
+        headings = headings.filter { !$0.contains("Marauder") }
+        if settings.contains("MistralConnectionSettings(") { headings.insert(SettingsCopy.Mistral.heading) }
         #expect(headings.count >= 20)
         let paneEntries = SettingsSearchIndex.entries.filter { if case .pane = $0.destination { true } else { false } }
         let indexed = Set(paneEntries.map(\.heading))
@@ -306,7 +336,7 @@ struct SettingsSectionListTests {
             "", "Account", "Model", "API key", "Custom model ID", "Workspace ID", "Ollama URL", "LM Studio URL",
             "Thinking", "Model preset", "Meeting countdown audio",
         ]
-        let rowPattern = #"(?:settings(?:Compact)?Row|SettingsRow|screenContextRow|cotypistSubRow)\(\s*(?:label:\s*)?"([^"]*)""#
+        let rowPattern = #"(?:settings(?:Compact)?Row|SettingsRow|screenContextRow|cotypistSubRow)\(\s*(?:label:\s*)?([^,\n)]+)"#
         let labels = try strings(rowPattern, in: [settings]).subtracting(providerOnly)
         let offered = Set(paneEntries.flatMap(\.keywords).map { $0.lowercased() })
         let missing = labels.filter { !offered.contains($0.lowercased()) }
@@ -352,8 +382,12 @@ struct SettingsSectionListTests {
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/settings-section-list.swift")
         let list = try String(contentsOf: url, encoding: .utf8)
+        let copy = try String(contentsOf: url.deletingLastPathComponent().appendingPathComponent("settings-copy.swift"),
+                              encoding: .utf8)
         #expect(list.contains("controller.confirmPermissionRestart()"))
-        #expect(list.contains("TranscriberButtonLabel(\"Restart app…\")"))
+        #expect(list.contains("TranscriberButtonLabel(SettingsCopy.Common.restartApp)"))
+        #expect(copy.contains("static let restartApp = \"Restart app…\""))
+        #expect(SettingsCopy.Common.restartApp == "Restart app…")
     }
 
     // Fails when a found history row loses its title's history and ends in a chevron again.

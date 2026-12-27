@@ -273,7 +273,7 @@ extension TranscriberController {
             self.refreshIndicatorVisibility()
         }
         toggle("show_hotkey_hover", "Show shortcut on floating indicator hover", \.showHotkeyOnFloatingIndicator,
-               unavailable: { _ in SettingsAppearanceCopy.hoverShortcutAvailability(
+               unavailable: { _ in SettingsCopy.Appearance.hoverShortcutAvailability(
                    floatingIndicatorOn: self.config.showFloatingIndicator).reason })
         add("indicator_style", "Recording indicator style", RecordingIndicatorStyle.allCases.map {
             Choice(id: $0.rawValue, label: $0 == .classic ? "Classic floating pill" : $0.title)
@@ -487,7 +487,7 @@ extension TranscriberController {
         add("dictation_provider", "Dictation provider", DictationProvider.allCases.map { .init(id: $0.rawValue, label: $0.label) },
             read: { $0.dictationProvider }, voiceUnavailable: { value in
                 value == DictationProvider.mistral.rawValue && !self.config.mistralAudioConsent
-                    ? MistralSettingsCopy.voiceConsentReason : nil
+                    ? SettingsCopy.Mistral.voiceConsentReason : nil
             }, choiceHint: { value in
                 value == DictationProvider.mistral.rawValue ? self.mistralChoiceHint : nil
             }, unavailable: { value in
@@ -666,7 +666,7 @@ extension TranscriberController {
         add("microphone_bleed_filter_threshold", "Mic bleed overlap threshold",
             [0.4, 0.5, 0.6, 0.7, 0.8, 0.9].map { threshold in
                 Choice(id: String(format: "%.1f", threshold),
-                       label: SettingsMeetingsCopy.bleedThresholdPercent(threshold))
+                       label: SettingsCopy.Meetings.bleedThresholdPercent(threshold))
             },
             read: { String(format: "%.1f", $0.microphoneBleedFilterThreshold) }) { value in
             guard let threshold = Double(value), (0.4...0.9).contains(threshold) else { return }
@@ -718,7 +718,7 @@ extension TranscriberController {
                 + [.init(id: MeetingFinalModel.mistralID, label: MeetingFinalModel.mistral.label)],
             read: { $0.meetingFinalHostedModel.isEmpty ? $0.meetingTranscriptionBackend + ":" + $0.meetingTranscriptionModel : $0.meetingFinalHostedModel },
             voiceUnavailable: { value in
-                value == MeetingFinalModel.mistralID && !self.config.mistralAudioConsent ? MistralSettingsCopy.voiceConsentReason : nil
+                value == MeetingFinalModel.mistralID && !self.config.mistralAudioConsent ? SettingsCopy.Mistral.voiceConsentReason : nil
             }, choiceHint: { value in
                 if value == MeetingFinalModel.mistralID { return self.mistralChoiceHint }
                 guard let option = meetingModels.first(where: { backendID($0) == value }), option.incompatibilityReason() == nil,
@@ -743,7 +743,7 @@ extension TranscriberController {
         add("live_transcript", "Meeting live transcript model", [Choice(id: "off", label: "Off")] + MeetingLiveCaptionBackend.allCases.map { .init(id: $0.rawValue, label: MeetingLiveModel.backend($0).label) },
             read: { $0.enableLiveStreamingPartials ? $0.resolvedMeetingLiveCaptionBackend.rawValue : "off" }, voiceUnavailable: { value in
                 value == MeetingLiveCaptionBackend.mistralRealtime.rawValue && !self.config.mistralAudioConsent
-                    ? MistralSettingsCopy.voiceConsentReason : nil
+                    ? SettingsCopy.Mistral.voiceConsentReason : nil
             }, choiceHint: { value in
                 guard let backend = MeetingLiveCaptionBackend(rawValue: value) else { return nil }
                 if backend == .mistralRealtime { return self.mistralChoiceHint }

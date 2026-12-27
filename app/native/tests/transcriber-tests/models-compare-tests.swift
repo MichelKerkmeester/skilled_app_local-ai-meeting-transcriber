@@ -17,6 +17,13 @@ struct ModelsCompareTests {
 
     // MARK: Alignment
 
+    @Test("the comparison words stand in the models copy file")
+    func comparisonCopyWords() {
+        #expect(ModelsCopy.Compare.backToModels == "Back to models")
+        #expect(ModelsCopy.Compare.heading == "Compare for meetings")
+        #expect(ModelsCopy.Compare.noRecording.contains("Record a meeting"))
+    }
+
     @Test("a changed, an added and a missing word are marked in both columns")
     func differingWordsMarked() {
         let result = ModelsCompareDiff.align(

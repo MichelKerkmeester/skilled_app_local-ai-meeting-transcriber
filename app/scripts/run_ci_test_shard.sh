@@ -135,6 +135,7 @@ case "${shard}" in
     filters=(
       NotchIndicatorTests
       FloatingRecorderTests
+      FloatingContrastTests
       MedASRTests
       MedASRPreparationTests
       MedASRIntegrationTests
@@ -408,6 +409,7 @@ case "${shard}" in
       DesignSystemAtomTests
       ComponentPagesTests
       DesignSkillRouterTests
+      PageCopyTests
       DesignSystemCatalogTests
       DesignSystemComponentsTests
       DesignSystemConventionTests

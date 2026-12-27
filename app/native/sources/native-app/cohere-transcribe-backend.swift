@@ -1263,8 +1263,8 @@ actor CohereTranscribeTranscriber {
             let dirMs = (CFAbsoluteTimeGetCurrent() - dirStart) * 1000
             CohereProfilingLog.write("[cohere][load] resolvedDirectory in \(String(format: "%.0f", dirMs))ms path=\(modelDir.path)")
             try Task.checkCancellation()
-            progress?(1.0, "Preparing Core ML models...")
-            progressSnapshot?(ModelDownloadProgress.preparing(modelID: CohereTranscribeConfig.repoId, message: "Preparing Core ML models..."))
+            progress?(1.0, StatusCopy.Download.preparingCoreMLModels)
+            progressSnapshot?(ModelDownloadProgress.preparing(modelID: CohereTranscribeConfig.repoId, message: StatusCopy.Download.preparingCoreMLModels))
             let modelsStart = CFAbsoluteTimeGetCurrent()
             let models = try await CohereTranscribeModels.load(from: modelDir)
             let modelsMs = (CFAbsoluteTimeGetCurrent() - modelsStart) * 1000

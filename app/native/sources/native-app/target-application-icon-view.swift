@@ -95,19 +95,19 @@ struct TargetApplicationFilterMenu: View {
 
     var body: some View {
         if asScopeChip {
-            TranscriberMenuTrigger(itemID: "target-app-filter", title: "Destination application filter",
+            TranscriberMenuTrigger(itemID: "target-app-filter", title: StatusCopy.destinationApplicationFilterLabel,
                               sections: sections, keepsSectionTitles: true, help: helpText, variant: .list) {
                 TranscriberScopeChipLabel(title: selection?.name ?? "All apps")
                     .transcriberScopeChip()
             }
-            .accessibilityLabel("Destination application filter")
+            .accessibilityLabel(StatusCopy.destinationApplicationFilterLabel)
         } else {
             quietMenu
         }
     }
 
     private var quietMenu: some View {
-        TranscriberMenuTrigger(itemID: "target-app-filter-quiet", title: "Destination application filter",
+        TranscriberMenuTrigger(itemID: "target-app-filter-quiet", title: StatusCopy.destinationApplicationFilterLabel,
                           sections: sections, keepsSectionTitles: true, help: helpText, variant: .list) {
             HStack(spacing: TranscriberTheme.spacing6) {
                 if let selection {
@@ -122,7 +122,7 @@ struct TargetApplicationFilterMenu: View {
                 } else {
                     TranscriberTheme.menuLabelSymbol("square.grid.2x2")
                         .font(TranscriberTheme.symbolFont(size: TargetApplicationIconMetrics.filterSymbolSize))
-                    Text("Apps")
+                    Text(StatusCopy.destinationAppsLabel)
                         .font(TranscriberTheme.metadata())
                 }
             }
@@ -134,7 +134,7 @@ struct TargetApplicationFilterMenu: View {
             .fixedSize()
         }
         .help(helpText)
-        .accessibilityLabel("Destination application filter")
+        .accessibilityLabel(StatusCopy.destinationApplicationFilterLabel)
         .accessibilityValue(selection?.name ?? "All apps")
     }
 }

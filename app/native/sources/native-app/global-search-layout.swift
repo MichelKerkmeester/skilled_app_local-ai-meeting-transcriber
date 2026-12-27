@@ -48,16 +48,16 @@ enum GlobalSearchScope: Hashable {
 
     var label: String {
         switch self {
-        case .all: return "All"
+        case .all: return SearchCopy.Scope.all
         case .kind(let kind): return kind.searchLabel
-        case .people: return "People"
+        case .people: return SearchCopy.Scope.people
         }
     }
 
     /// The kind inside a sentence. Quill and Cotypist are names and keep their capital.
     var sentenceName: String {
         switch self {
-        case .all: return "everything"
+        case .all: return SearchCopy.Scope.everything
         case .kind(.quill), .kind(.cotypist): return label
         case .kind, .people: return label.lowercased()
         }
@@ -106,10 +106,18 @@ enum GlobalSearchSort: String, CaseIterable, Hashable {
         }
     }
 
+    /// The word the sort menu and the scope chip show for the sort.
+    var label: String {
+        switch self {
+        case .date: return SearchCopy.Sort.date
+        case .matches: return SearchCopy.Sort.matches
+        }
+    }
+
     /// The scope trigger names both current choices, the kind and the sort, so the order is
     /// visible before anyone opens the trigger.
     static func chipTitle(scope: String, sort: GlobalSearchSort) -> String {
-        scope + " · By " + sort.rawValue.lowercased()
+        SearchCopy.Sort.chipTitle(scope: scope, sort: sort.label)
     }
 }
 
@@ -170,7 +178,7 @@ enum GlobalSearchRowLogic {
     /// The day of a row: the word Today, else the date every list writes.
     static func dayText(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
         calendar.isDate(date, inSameDayAs: now)
-            ? "Today" : TranscriberDateFormatting.listDate(date, timeZone: calendar.timeZone)
+            ? SearchCopy.Row.today : TranscriberDateFormatting.listDate(date, timeZone: calendar.timeZone)
     }
 
     /// The line under a title: the excerpt with the app it came from in front of it, or the app
@@ -180,12 +188,12 @@ enum GlobalSearchRowLogic {
                                titleIsText: result.kind == .dictation || result.kind == .command)
         guard !result.appName.isEmpty else { return excerpt }
         guard excerpt.isEmpty else { return result.appName + " · " + excerpt }
-        return result.kind == .dictation ? "Dictated in " + result.appName : result.appName
+        return result.kind == .dictation ? SearchCopy.Row.dictatedIn(result.appName) : result.appName
     }
 
     /// A recent meeting's second line: its present folder and its recorded length.
     static func recentMeetingLine(folderName: String?, durationSeconds: Double) -> String {
-        [folderName ?? "Unfiled", MeetingsListFormatting.recordingLength(durationSeconds)]
+        [folderName ?? SearchCopy.Row.unfiled, MeetingsListFormatting.recordingLength(durationSeconds)]
             .compactMap { $0 }.joined(separator: " · ")
     }
 
@@ -266,22 +274,22 @@ enum GlobalSearchRowLogic {
     static func countLine(count: Int, showsPeopleList: Bool, hasPerson: Bool, hasMore: Bool,
                           hasCompleted: Bool = true, isSettled: Bool = true) -> String {
         guard isSettled else { return "" }
-        guard hasCompleted else { return typeToSearchMessage }
-        if hasPerson && hasMore { return "\(count) meetings · more available" }
-        if !showsPeopleList && !hasPerson && count >= resultLimit { return "Top 100 results · narrow your search for more" }
-        if showsPeopleList { return count == 1 ? "1 person" : "\(count) people" }
-        return count == 1 ? "1 result" : "\(count) results"
+        guard hasCompleted else { return SearchCopy.Foot.typeToSearch }
+        if hasPerson && hasMore { return SearchCopy.Foot.meetingsMore(count) }
+        if !showsPeopleList && !hasPerson && count >= resultLimit { return SearchCopy.Foot.topResults }
+        if showsPeopleList { return SearchCopy.Foot.people(count) }
+        return SearchCopy.Foot.results(count)
     }
 
     /// Copy shown before a query is typed, above the kinds the search can start with.
-    static let preSearchMessage = "Search everything, or start with"
+    static var preSearchMessage: String { SearchCopy.Scope.preSearchAll }
     /// The field's placeholder, following the chosen kind so the words never contradict the scope.
     static func searchPlaceholder(for scope: GlobalSearchScope) -> String {
-        scope == .all ? "Search meetings and dictations…" : "Search \(scope.sentenceName)…"
+        scope == .all ? SearchCopy.Scope.placeholderAll : SearchCopy.Scope.placeholder(scope.sentenceName)
     }
     /// The same sentence once a kind is chosen, so it never promises more than the search covers.
     static func preSearchMessage(for scope: GlobalSearchScope) -> String {
-        scope == .all ? preSearchMessage : "Search \(scope.sentenceName), or start with"
+        scope == .all ? preSearchMessage : SearchCopy.Scope.preSearch(scope.sentenceName)
     }
     /// The kinds offered before a query is typed. All is what the field already searches.
     static var startScopes: [GlobalSearchScope] { GlobalSearchScope.options.filter { $0 != .all } }
@@ -294,23 +302,6 @@ enum GlobalSearchRowLogic {
         }
     }
     /// Copy of a search that is running, and of the error and no-match states' way on.
-    static let searchingMessage = "Searching…"
-    static let typeToSearchMessage = "Type to search"
-    static let lastSearchesTitle = "Last searches"
-    static let lastOpenedTitle = "Last opened"
-    static let openingMessage = "Opening…"
-    static let loadingMoreTitle = "Loading more…"
-    static let unavailableMessage = "No matches in what could be searched"
-    static let retryTitle = "Try again"
-    static let clearFiltersTitle = "Clear filters"
-    static let clearSearchTitle = "Clear search"
-    /// The one sentence under each empty title, saying what the button is for.
-    static let noMatchDetail = "Try other words."
-    static let noMatchFilteredDetail = "Clear the filters to search everything."
-    static let errorDetail = "Your library is unchanged."
-    static let noPeopleTitle = "No people found"
-    static let noPeopleDetail = "People appear here once a meeting lists them."
-    static let unavailableTitle = "Nothing found"
 
     /// The error as a title, without the full stop it carries as a sentence.
     static func errorTitle(_ reason: String) -> String {
@@ -329,7 +320,7 @@ enum GlobalSearchRowLogic {
     /// of one person's meetings has no typed words to name.
     static func noMatchMessage(query: String) -> String {
         let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        return query.isEmpty ? "No matches" : "No matches for “\(query)”"
+        return query.isEmpty ? SearchCopy.Row.noMatches : SearchCopy.Row.noMatchesFor(query)
     }
 
     /// The results with each kind kept together, the kinds in the fixed section order and each
@@ -353,7 +344,7 @@ enum GlobalSearchRowLogic {
 
     /// A person row's gray accessory: how many meetings they are in.
     static func meetingCountLabel(_ count: Int) -> String {
-        count == 1 ? "1 meeting" : "\(count) meetings"
+        SearchCopy.Row.meetingCount(count)
     }
 
     /// The fixed order of the kind sections: meetings and dictations first, as the
@@ -408,11 +399,6 @@ struct GlobalSearchActionContext: Equatable {
 }
 
 enum GlobalSearchActionLogic {
-    static let scopeTitle = "Search in"
-    static let periodTitle = "Date range"
-    static let appFilterTitle = "Filter by app…"
-    static let filtersTitle = "Search filters"
-
     /// Whether a narrowing filter is active, so the search offers Clear filters on no matches.
     static func hasActiveFilters(_ context: GlobalSearchActionContext) -> Bool {
         GlobalSearchRowLogic.hasActiveFilters(scope: context.scope, period: context.period, app: context.appFilter)
@@ -423,39 +409,39 @@ enum GlobalSearchActionLogic {
     static func primary(_ context: GlobalSearchActionContext) -> [GlobalSearchActionItem] {
         if context.isPreviewing {
             var items = [
-                GlobalSearchActionItem(id: .copyText, title: "Copy text", symbol: "doc.on.doc",
+                GlobalSearchActionItem(id: .copyText, title: SearchCopy.copyText, symbol: "doc.on.doc",
                                        isEnabled: context.canCopyPreview),
             ]
             if context.hasMore {
-                items.append(GlobalSearchActionItem(id: .showMore, title: "Show more meetings", symbol: "ellipsis"))
+                items.append(GlobalSearchActionItem(id: .showMore, title: SearchCopy.showMoreMeetings, symbol: "ellipsis"))
             }
-            items.append(GlobalSearchActionItem(id: .backToResults, title: "Back to results", symbol: "chevron.left"))
+            items.append(GlobalSearchActionItem(id: .backToResults, title: SearchCopy.backToResults, symbol: "chevron.left"))
             return items
         }
         var items: [GlobalSearchActionItem] = []
         if context.showsRecents {
             return [
-                GlobalSearchActionItem(id: .open, title: "Open", symbol: "arrow.up.right.square",
+                GlobalSearchActionItem(id: .open, title: SearchCopy.open, symbol: "arrow.up.right.square",
                                        shortcut: GlobalSearchShortcuts.primary, isEnabled: context.hasSelection),
-                GlobalSearchActionItem(id: .removeRecent, title: "Remove from recent", symbol: "xmark.circle",
+                GlobalSearchActionItem(id: .removeRecent, title: SearchCopy.Action.removeFromRecent, symbol: "xmark.circle",
                                        isEnabled: context.hasSelection),
             ]
         }
         if context.showsPeopleList {
-            items.append(GlobalSearchActionItem(id: .showMeetings, title: "Show meetings", symbol: "person.wave.2",
+            items.append(GlobalSearchActionItem(id: .showMeetings, title: SearchCopy.showMeetings, symbol: "person.wave.2",
                                                 shortcut: GlobalSearchShortcuts.primary, isEnabled: context.hasSelection))
         } else {
-            items.append(GlobalSearchActionItem(id: .open, title: "Open", symbol: "arrow.up.right.square",
+            items.append(GlobalSearchActionItem(id: .open, title: SearchCopy.open, symbol: "arrow.up.right.square",
                                                 shortcut: GlobalSearchShortcuts.primary, isEnabled: context.hasSelection))
         }
         if context.canCopyPreview {
-            items.append(GlobalSearchActionItem(id: .copyText, title: "Copy text", symbol: "doc.on.doc"))
+            items.append(GlobalSearchActionItem(id: .copyText, title: SearchCopy.copyText, symbol: "doc.on.doc"))
         }
         if context.hasMore {
-            items.append(GlobalSearchActionItem(id: .showMore, title: "Show more meetings", symbol: "ellipsis"))
+            items.append(GlobalSearchActionItem(id: .showMore, title: SearchCopy.showMoreMeetings, symbol: "ellipsis"))
         }
         if context.hasPerson {
-            items.append(GlobalSearchActionItem(id: .backToPeople, title: "Back to people", symbol: "chevron.left"))
+            items.append(GlobalSearchActionItem(id: .backToPeople, title: SearchCopy.backToPeople, symbol: "chevron.left"))
         }
         return items
     }
@@ -464,10 +450,10 @@ enum GlobalSearchActionLogic {
     static func recentClears(_ context: GlobalSearchActionContext) -> [GlobalSearchActionItem] {
         var items: [GlobalSearchActionItem] = []
         if context.hasRecentSearches {
-            items.append(GlobalSearchActionItem(id: .clearRecentSearches, title: "Clear last searches", symbol: "trash"))
+            items.append(GlobalSearchActionItem(id: .clearRecentSearches, title: SearchCopy.Action.clearLastSearches, symbol: "trash"))
         }
         if context.hasRecentOpened {
-            items.append(GlobalSearchActionItem(id: .clearRecentOpened, title: "Clear last opened", symbol: "trash"))
+            items.append(GlobalSearchActionItem(id: .clearRecentOpened, title: SearchCopy.Action.clearLastOpened, symbol: "trash"))
         }
         return items
     }
@@ -484,7 +470,7 @@ enum GlobalSearchActionLogic {
     static func periods(_ context: GlobalSearchActionContext) -> [GlobalSearchActionItem] {
         guard !context.showsPeopleList || context.hasPerson else { return [] }
         return GlobalSearchPeriod.allCases.map { period in
-            GlobalSearchActionItem(id: .period(period), title: period.rawValue, symbol: "calendar",
+            GlobalSearchActionItem(id: .period(period), title: period.label, symbol: "calendar",
                                    mark: period == context.period ? .on : .off)
         }
     }

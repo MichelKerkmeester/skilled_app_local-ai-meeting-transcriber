@@ -529,7 +529,7 @@ private struct MeetingRecordingPlayerContent: View {
                 .frame(minWidth: rem(minimum), idealWidth: rem(minimum), maxWidth: .infinity)
             } else if loadFailed || isMissing {
                 // The words ask for their whole width, so a row changes its form before it cuts them.
-                Text("Recording unavailable")
+                Text(MeetingPlayerCopy.RecordingPlayer.unavailable)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .lineLimit(1)
@@ -539,7 +539,7 @@ private struct MeetingRecordingPlayerContent: View {
                 HStack(spacing: TranscriberTheme.spacing8) {
                     ProgressView()
                         .transcriberSpinner()
-                    Text("Loading recording")
+                    Text(MeetingPlayerCopy.RecordingPlayer.loading)
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .lineLimit(1)
@@ -558,7 +558,7 @@ private struct MeetingRecordingPlayerContent: View {
             HStack(spacing: TranscriberTheme.spacing4) {
                 Text(MeetingPlayerLayout.paddedTime(shownDuration))
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .semibold))
-                Text("/ \(MeetingPlayerLayout.paddedTime(shownDuration))")
+                Text(MeetingPlayerCopy.RecordingPlayer.timeSuffix(MeetingPlayerLayout.paddedTime(shownDuration)))
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .medium))
             }
             .hidden()
@@ -567,7 +567,7 @@ private struct MeetingRecordingPlayerContent: View {
                 Text(MeetingPlayerLayout.paddedTime(shownCurrentTime))
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .semibold))
                     .foregroundStyle(shownIsEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
-                Text("/ \(MeetingPlayerLayout.paddedTime(shownDuration))")
+                Text(MeetingPlayerCopy.RecordingPlayer.timeSuffix(MeetingPlayerLayout.paddedTime(shownDuration)))
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .medium))
                     .foregroundStyle(TranscriberTheme.textTertiary)
             }
@@ -581,7 +581,7 @@ private struct MeetingRecordingPlayerContent: View {
     /// cap out and the play button's help still names the key.
     private var spaceKeyCap: some View {
         TranscriberKeyCap(glyph: "space")
-            .help("Space plays or pauses the recording")
+            .help(MeetingPlayerCopy.RecordingPlayer.spaceKeyHelp)
             .accessibilityHidden(true)
             .disabled(!shownIsEnabled)
     }
@@ -593,14 +593,15 @@ private struct MeetingRecordingPlayerContent: View {
                 playback.setRate(value)
             }
         }, kind: .radio)]
-        return TranscriberMenuTrigger(itemID: "player.speed", title: "Playback speed", sections: sections,
-                                 keepsSectionTitles: true, help: "Playback speed", variant: .list) {
+        return TranscriberMenuTrigger(itemID: "player.speed", title: MeetingPlayerCopy.RecordingPlayer.playbackSpeed,
+                                 sections: sections, keepsSectionTitles: true,
+                                 help: MeetingPlayerCopy.RecordingPlayer.playbackSpeed, variant: .list) {
             TranscriberScopeChipLabel(title: MeetingPlaybackModel.rateLabel(shownRate))
                 .monospacedDigit()
                 .transcriberScopeChip(size: .compact)
         }
         .disabled(!shownIsEnabled)
-        .accessibilityLabel("Playback speed")
+        .accessibilityLabel(MeetingPlayerCopy.RecordingPlayer.playbackSpeed)
     }
 
     private var duration: TimeInterval {
@@ -711,9 +712,6 @@ enum MeetingPlayerLayout {
     /// whole seek control reads, and the played bars read about 4:1 against the rest.
     static let playedInkHex = TranscriberTheme.defaultAccentHex
     static var playedInk: Color { TranscriberTheme.accent }
-    static let unplayedOpacity: Double = 0.36
-    /// Bars between the playhead and the pointer, brighter than the rest and still apart from the played hue.
-    static let previewOpacity: Double = 0.5
     /// The glyph on the play button: Iron, the label of every Mist fill.
     static let playGlyphInkHex = TranscriberTheme.onAccentHex
     static var playGlyphInk: Color { TranscriberTheme.onAccent }
@@ -787,7 +785,7 @@ struct RecordingWaveformView: View {
                     // Bars between the playhead and the pointer brighten a little, so a click target reads.
                     let previewed = !played && hoverX.map { x <= $0 } == true
                     let color: Color = played ? MeetingPlayerLayout.playedInk
-                        : TranscriberTheme.textPrimary.opacity(previewed ? MeetingPlayerLayout.previewOpacity : MeetingPlayerLayout.unplayedOpacity)
+                        : TranscriberTheme.textPrimary.opacity(previewed ? TranscriberTheme.previewBarAlpha : TranscriberTheme.unplayedBarAlpha)
                     context.fill(
                         Path(roundedRect: rect, cornerRadius: barWidth / 2),
                         with: .color(color)
@@ -803,7 +801,7 @@ struct RecordingWaveformView: View {
                 )
                 if let hoverX {
                     let line = CGRect(x: max(0, min(hoverX, size.width - 1)), y: 0, width: 1, height: size.height)
-                    context.fill(Path(line), with: .color(TranscriberTheme.textPrimary.opacity(MeetingRecordingPlayerMetrics.hoverLineOpacity)))
+                    context.fill(Path(line), with: .color(TranscriberTheme.textPrimary.opacity(TranscriberTheme.hoverLineAlpha)))
                 }
             }
             .overlay {
@@ -840,7 +838,7 @@ struct RecordingWaveformView: View {
             )
         }
         .frame(minHeight: TranscriberTheme.largeControlHeight)
-        .accessibilityLabel("Recording waveform")
+        .accessibilityLabel(MeetingPlayerCopy.RecordingPlayer.recordingWaveform)
     }
 
     private func peakForVisibleBar(_ index: Int, visibleCount: Int, sourceCount: Int) -> CGFloat {
@@ -852,10 +850,9 @@ struct RecordingWaveformView: View {
 }
 
 // MARK: - 9. MEETING RECORDING PLAYER METRICS
-/// The waveform hover line opacity and the hover time label's insets and corner. The theme
-/// applies the window zoom when it reads a length.
+/// The hover time label's insets and corner. The theme applies the window zoom when it
+/// reads a length.
 private enum MeetingRecordingPlayerMetrics {
-    static let hoverLineOpacity: Double = 0.5
     /// The width one bar and its gap take before the waveform draws fewer of them.
     static let barSlotWidth: CGFloat = 4
     static let shortestBar: CGFloat = 4

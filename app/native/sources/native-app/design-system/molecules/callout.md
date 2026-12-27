@@ -1,26 +1,85 @@
 # Callout
 
-An informational or suggestion callout inside a guided form, with optional actions. Tier 1, a single component. Follows Untitled UI's Alert boxes.
+An informational or suggestion callout inside a guided form, with optional actions.
+
+![Callout gallery](../../../../../assets/screenshots/components/dark/callout.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberCallout` |
+| Code | [`form-parts.swift`](form-parts.swift) |
+| Follows | Untitled UI's Alert boxes |
+
+## When to use it
+
+### Use it for
+
+- Guidance inside a form or editor.
+- An explanation or a next step beside the field it belongs to.
+
+### Use something else
+
+- A page-level status, warning or progress notice: [Notice](notice.md).
+- One sentence tied to a field: the help line of [Form section header](form-section-header.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Glyph | A 14 point glyph at `glyphSmall` in `textSecondary`, in a 16 point frame | No |
+| Message | Text at `caption` in `textSecondary`, with an optional semibold lead in `textPrimary` | No |
+| Actions | Any trailing view under the message | Yes |
+
+- The glyph and the stack sit `spacing8` apart. The message and actions stack with `spacing8`.
+- Padding is 12 points at the sides and 8 points above and below.
+- It draws `backgroundRaised` with a 1 point `surfaceBorder` hairline at `cornerMedium`, 8 points.
+- `TranscriberCallout.lead(_:_:)` builds a message with a semibold lead in `textPrimary` and the rest in the body ink.
+
+## Variants
+
+### Tone
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `info` | The info glyph | An explanation |
+| `suggestion` | The lightbulb glyph | A suggested next step |
+
+- The tone picks only the glyph, so a callout never carries a state hue.
+
+## States
+
+- Rest only. A button inside the actions draws its own states.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- None. The callout is not a control and buttons inside its actions keep their own keyboard behavior.
+
+### VoiceOver
+
+- No widget pattern. The message reads as static text in place and is never posted as an announcement.
+- Actions read as buttons.
+- The leading glyph is hidden. Meaning comes from the words, never the tint.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `message` | `Text` | - | The message words shown. | init |
-| `tone` | `TranscriberCallout.Tone` | `.info` | The tone the part takes. | init |
-| `actions` | `() -> Actions` | - | The actions the part offers. | init |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `message` | `Text` | - | The message words shown. |
+| `tone` | `TranscriberCallout.Tone` | `.info` | The tone the part takes. |
+| `actions` | `() -> Actions` | - | The actions the part offers. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Three slots: a leading info or suggestion glyph at `glyphSmall` in `textSecondary`, the message text in `caption` `textSecondary` with an optional lead line in semibold `textPrimary`, and optional actions under the message. Both tones draw the `backgroundRaised` surface with a 1 point `surfaceBorder` hairline at `cornerMedium`. The suggestion tone carries a lightbulb glyph instead of the info glyph.
-
-**Variants and sizes.** One axis, `tone`, with `info` and `suggestion`. The message takes plain text or an attributed lead line. Actions are any trailing view. One size from the body and callout roles.
-
-**States.** Rest only. Buttons inside draw their own states.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 28 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
@@ -51,30 +110,23 @@ An informational or suggestion callout inside a guided form, with optional actio
 | `TranscriberFormPartsMetrics.insertTagFontSize` | `TranscriberStep.text11` | The font size of an insert tag label. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** No widget pattern. The message is read as static text in place and is never posted as an announcement, and actions read as buttons. The leading glyph is hidden. Meaning is carried by the words, not the tint.
-
-**Usage.**
-
-- Use it for guidance inside a form or editor.
-- Use `TranscriberNotice` for a page-level status, warning or progress notice.
-- Use a `TranscriberFormSectionHeader` help line for one sentence tied to a field.
-- Use `NSAlert` or a sheet for a confirmation that needs an explicit choice.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/chat-settings-inspector.swift`: Chat settings inspector file, 1 mention.
-- `app/native/sources/native-app/meeting-templates-view.swift`: Meeting templates screen, 2 mentions.
+### Screens
+
+- Meeting templates screen: `meeting-templates-view.swift`
+
+### Other files
+
+- Chat settings inspector file: `chat-settings-inspector.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Callout gallery](../../../../../assets/screenshots/components/dark/callout.png)
-
-Swift: `TranscriberCallout(_:tone:actions:)` in `form-parts.swift`.
-
-## Source
-
-- [`form-parts.swift`](form-parts.swift)
+- `TranscriberCallout` shares `form-parts.swift` with the form section header, tag group, popover title and text area chrome.
+- `TranscriberCallout.lead(_:_:)` exists when `Actions` is `EmptyView`.

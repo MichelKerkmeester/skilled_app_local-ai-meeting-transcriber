@@ -1,29 +1,99 @@
 # Line chart
 
-The shared line chart for a measure over time, one dot per point. Tier 2, a behaviour model and a Root with named slots. Follows bklit's chart chrome and motion: a dashed grid, a crosshair and tooltip, a left to right reveal and a morph when the figures change.
+The shared line chart for a measure over time, one dot per point.
+
+![Line chart gallery](../../../../../assets/screenshots/components/dark/line-chart.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Behaviour model with slots |
+| Swift type | `TranscriberLineChart` |
+| Code | [`line-chart.swift`](line-chart.swift) |
+| Follows | bklit's chart chrome and motion |
+
+## When to use it
+
+### Use it for
+
+- The Insights story and the ranking page's hours per week.
+
+### Use something else
+
+- One bar per day: [Bar chart](bar-chart.md).
+- A trend inside a figure cell: [Sparkline](../molecules/sparkline.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Points | The plotted points | No |
+| Grid | Dashed horizontal lines with labels at the left | No |
+| Line and dots | The line and one dot per point | No |
+| Value labels | A value over each dot that has room | Yes |
+| Crosshair and tooltip | The active point's crosshair and tooltip | Yes |
+| Axis labels | The point labels under the axis | Yes |
+
+### Marks and labels
+
+- A value that would touch its neighbour's label waits for pointer or arrow keys.
+- The first and last points stand inside the plot by `pointInset`, so their labels stay whole.
+- The dashed grid lines draw in the axis label ink at medium opacity over a raised card.
+
+### Axis
+
+- The axis counts in whole hours, or in minutes while the peak is above zero and under an hour.
+- Points are spaced evenly between the insets. One point stands in the middle.
+
+### Colour
+
+- The colour is a series role and defaults to `chartCategory1`.
+
+## Sizes
+
+- `plotHeightNarrow`: 132 points high, the default.
+- `plotHeightStory`: 80 points high, for a chart over two lines of text.
+
+## States
+
+- Rest, or hover or keyboard focus on one point.
+- The first load reveals the line from the left over the reveal role.
+- A morph over the morph role runs when the points change.
+- Reduce Motion draws the end state at once.
+- The resampled old values tween into the new points. A range change moves the line on screen instead of starting again from zero.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The plot is one focusable element.
+- Left and Right arrows move the active point.
+
+### VoiceOver
+
+- It reads the active point, or every point in order when none is active.
+- The control is adjustable and moves the active point.
+- Meaning never rests on the line alone, because every point has its value label or its tooltip.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `points` | `[TranscriberLineChartPoint]` | - | The points the chart draws. | stored property |
-| `plotHeight` | `CGFloat` | `TranscriberChartMetrics.plotHeightNarrow` | The height of the plot area in points. | stored property |
-| `color` | `Color` | `TranscriberTheme.chartCategory1` | The colour the caller passes for the drawing. | stored property |
-| `intervals` | `Int` | `2` | The axis intervals the chart draws. | stored property |
-| `accessibilityLabel` | `String` | `"Line chart"` | The spoken name for the part. | stored property |
-| `restingIndex` | `Int?` | `nil` | A point a reference render shows hovered, since a screenshot cannot move the pointer. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `points` | `[TranscriberLineChartPoint]` | - | The points the chart draws. |
+| `plotHeight` | `CGFloat` | `TranscriberChartMetrics.plotHeightNarrow` | The height of the plot area in points. |
+| `color` | `Color` | `TranscriberTheme.chartCategory1` | The colour the caller passes for the drawing. |
+| `intervals` | `Int` | `2` | The axis intervals the chart draws. |
+| `accessibilityLabel` | `String` | `"Line chart"` | The spoken name for the part. |
+| `restingIndex` | `Int?` | `nil` | A point a reference render shows hovered, since a screenshot cannot move the pointer. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots: the points, the dashed horizontal grid with whole hour or minute labels at the left, the line and its dots, a value over each dot that has room, the active crosshair and tooltip, and the point labels under the axis. A value that would touch its neighbour's label waits for the pointer or the arrow keys. The first and last points stand inside the plot by `pointInset`, so their labels stay whole.
-
-**Variants and sizes.** The plot height is `TranscriberChartMetrics.plotHeightNarrow` by default. A chart over two lines of text takes `plotHeightStory` at 80. The dashed grid lines draw in the axis label ink at the medium opacity, quiet but visible over a raised card. The colour is a series role, `chartCategory1` for meetings and `chartCategory2` for dictation on Insights. The axis counts in whole hours, or in minutes while every value stays under an hour, with `intervals` grid lines. Points are spaced evenly between the insets, and one point stands in the middle.
-
-**States.** Rest, hover or keyboard focus on one point, first-load reveal from the left over the reveal role, a morph over the morph role when the points change, and Reduce Motion, which draws the end state at once. The resampled old values tween into the new points, so a range change moves the line on screen instead of starting again from zero.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 40 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `TranscriberChartMetrics.plotLeadingMargin` | `Double(TranscriberChartMetrics.plotLeadingMargin)` | The plot leading margin of a chart. |
@@ -65,31 +135,22 @@ The shared line chart for a measure over time, one dot per point. Tier 2, a beha
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `TranscriberBarChartMetrics.tooltipVerticalInset` | `rem(18)` | The vertical inset of the bar chart tooltip. |
 | `TranscriberBarChartMetrics.tooltipOffset` | `rem(TranscriberStep.space10)` | How far the bar chart tooltip stands from its bar. |
-| `TranscriberChartMetrics.axisLabelSize` | `Double(TranscriberChartMetrics.axisLabelSize)` | The axis label size of a chart. |
+| `TranscriberChartMetrics.axisLabelSize` | `11` | The point size of the axis labels' `metadata` role, unscaled: a font applies the zoom itself. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The plot is one focusable adjustable element: the left and right arrows move the active point, and VoiceOver reads the active point or every point in order. Meaning never rests on the line alone, because every point has its value label or its tooltip.
-
-**Usage.**
-
-- Use it for the Insights story and the ranking page's hours per week.
-- Use `TranscriberBarChart` for one bar per day and `TranscriberSparkline` for a trend inside a figure cell.
-- Keep bucket, axis and label rules in `TranscriberLineChartLogic` and the active position in `TranscriberChartCursor`.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, 1 mention.
-- `app/native/sources/native-app/insights-ranking-view.swift`: Insights ranking screen, 1 mention.
-- `app/native/sources/native-app/insights-view.swift`: Insights screen, 1 mention.
+### Screens
+
+- Components screen: `design-system/components-screen.swift`
+- Insights ranking screen: `insights-ranking-view.swift`
+- Insights screen: `insights-view.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Line chart gallery](../../../../../assets/screenshots/components/dark/line-chart.png)
-
-Swift: `TranscriberLineChart(points:plotHeight:color:intervals:accessibilityLabel:restingIndex:)` in `line-chart.swift`.
-
-## Source
-
-- [`line-chart.swift`](line-chart.swift)
+- Bucket, axis and label rules live in `TranscriberLineChartLogic`.
+- The active position lives in `TranscriberChartCursor`.

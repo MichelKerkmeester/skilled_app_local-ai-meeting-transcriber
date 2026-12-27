@@ -1,28 +1,103 @@
 # List section header
 
-A section heading for a keyboard list in a quiet or prominent form, with an optional count and fold control. Tier 1, a single component with two forms. Follows Raycast's `List.Section` header, Untitled UI's Sidebar navigations for section subheadings and shadcn/ui's Sidebar group label.
+Section heading for a keyboard list in a quiet or prominent form.
+
+![List section header gallery](../../../../../assets/screenshots/components/dark/section-header.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberListSectionHeader` |
+| Code | [`section-header.swift`](section-header.swift) |
+| Follows | Raycast's `List.Section` header, Untitled UI's sidebar section subheadings and shadcn/ui's Sidebar group label |
+
+## When to use it
+
+### Use it for
+
+- A section heading in a keyboard list, in the quiet or prominent form.
+
+### Use something else
+
+- A detail pane: `TranscriberPaneHeader`.
+- Settings cards: `SettingsSectionHeading`.
+- A guided form block with a help line and trailing control: `TranscriberFormSectionHeader`.
+- An editable table: `TranscriberTableGroupHeader`.
+- Do not add another header style for one screen.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Disclosure chevron | A `glyphSmall` chevron in the leading margin | Yes |
+| Title | The heading text | No |
+| Count | A tabular-digit number beside the title | Yes |
+| Facts | A trailing summary such as `3 h 20 min` in `metadata` `textLabel` | Yes |
+
+- A prominent header with `showsDivider` draws a `listHairline` above it.
+- Every header keeps the chevron slot, so plain and folding titles align.
+- Set `horizontalInset` to zero where cards fill the width, so the heading shares their edges.
+
+## Variants
+
+### Style
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `quiet` | `metadata` in `textLabel`, 10 points above and 3 below | Day groups, People sections, folder groups and list sections |
+| `prominent` | `headline` in `textPrimary`, 16 points above and 8 below | Category sections in Models and area sections in Shortcuts |
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The title, count and facts show in the form's ink |
+| Collapsed | The chevron points right and VoiceOver reads Collapsed |
+| Expanded | The chevron points down and VoiceOver reads Expanded |
+
+- A plain header has no interaction state.
+- The divider is decorative and hidden from VoiceOver.
+
+## Behaviour
+
+### Long titles
+
+- The title stays on one line and gives up its middle, so a nested path still ends on its leaf folder.
+- Hovering shows the full title.
+
+### Folding
+
+- `isCollapsed` and `onToggle` turn the header into a disclosure button, a plain button with no hover, pressed or focus-ring chrome.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- No key of its own. A pointer press toggles a foldable header.
+
+### VoiceOver
+
+- A foldable header reads its title, count and facts as one heading button.
+- Its value is Collapsed or Expanded, and its hint is Shows the section or Hides the section.
+- A plain header reads its title, count and facts as one header element.
+- `countLabel` can spell the unit, such as `3 meetings`, instead of the bare number.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `title` | `String` | - | The title shown. | stored property |
-| `style` | `TranscriberListSectionHeader.Style` | `.quiet` | The style step the part takes. | stored property |
-| `showsDivider` | `Bool` | `false` | The prominent form draws its hairline above every section but the first. | stored property |
-| `count` | `Int?` | `nil` | The count shown beside the part, when one stands. | stored property |
-| `horizontalInset` | `CGFloat` | `TranscriberTheme.spacing10` | How far the title and the facts stand in from the edges of the row. A list keeps the text line of its rows; a page whose cards fill the width sets it to zero, so the heading shares the edges of those cards. | stored property |
-| `countLabel` | `String?` | `nil` | What VoiceOver reads for the count, such as "3 meetings"; the bare number otherwise. | stored property |
-| `facts` | `String?` | `nil` | What the group adds up to, such as "3 h 20 min", at the trailing end. A long title gives up its middle before the facts lose a letter. | stored property |
-| `isCollapsed` | `Bool?` | `nil` | Whether the part stands collapsed. | stored property |
-| `onToggle` | `(() -> Void)?` | `nil` | Called when the reader toggles the part. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `title` | `String` | - | The title shown. |
+| `style` | `TranscriberListSectionHeader.Style` | `.quiet` | The style step the part takes. |
+| `showsDivider` | `Bool` | `false` | The prominent form draws its hairline above every section but the first. |
+| `count` | `Int?` | `nil` | The count shown beside the part, when one stands. |
+| `horizontalInset` | `CGFloat` | `TranscriberTheme.spacing10` | How far the title and the facts stand in from the edges of the row. A list keeps the text line of its rows; a page whose cards fill the width sets it to zero, so the heading shares the edges of those cards. |
+| `countLabel` | `String?` | `nil` | What VoiceOver reads for the count, such as "3 meetings"; the bare number otherwise. |
+| `facts` | `String?` | `nil` | What the group adds up to, such as "3 h 20 min", at the trailing end. A long title gives up its middle before the facts lose a letter. |
+| `isCollapsed` | `Bool?` | `nil` | Whether the part stands collapsed. |
+| `onToggle` | `(() -> Void)?` | `nil` | Called when the reader toggles the part. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** One row with an optional disclosure chevron, the section title in one line truncated in the middle, and an optional count in tabular digits. The quiet form keeps the 11 point metadata ink and 10 point top inset. The prominent form uses 14 point semibold `headline` in `textPrimary`, 16 points above and 8 below. Its optional `listHairline` divider stands above the heading and travels with it.
-
-**Variants and sizes.** The `style` axis has `quiet` and `prominent`. `showsDivider` adds the prominent form's hairline above every section but the first. `horizontalInset` sets how far the title and facts stand in from the row edges, 10 points by default for the text line of list rows and zero where cards fill the width, so the heading shares their edges. `count` and `countLabel` add the figure beside the title, `facts` adds what the group adds up to at the trailing end, where a long title gives way to it, and `isCollapsed` and `onToggle` turn the header into a disclosure button.
-
-**States.** Rest and collapsed or expanded. A foldable header is a plain button that draws no hover, pressed or focus-ring chrome of its own. A plain header has no interaction state. The divider is decorative and hidden from VoiceOver.
 
 ## Tokens
 
@@ -43,39 +118,23 @@ A section heading for a keyboard list in a quiet or prominent form, with an opti
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** A foldable header reads its title and count as one heading button with the value Collapsed or Expanded and a hint that names what toggling does. A plain header reads its title and count as one header element. The count label can spell the unit for VoiceOver.
-
-**Usage.**
-
-- Use the quiet form for day groups, People sections, folder groups and other list sections.
-- Use the prominent form for the category sections in Models and the area sections in Shortcuts, with a divider above every section but the first.
-- Use `TranscriberPaneHeader` for a detail pane and `SettingsSectionHeading` inside Settings cards.
-- Do not add another header style for one screen.
-- Use `TranscriberFormSectionHeader` inside a guided form block, where a help line and trailing control belong.
-- Use `TranscriberTableGroupHeader` inside an editable table.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/activity-feed-view.swift`: Activity feed screen, 1 mention.
-- `app/native/sources/native-app/calendar-page-view.swift`: Calendar screen, 1 mention.
-- `app/native/sources/native-app/chat-popover-chrome.swift`: Chat popover chrome file, 1 mention.
-- `app/native/sources/native-app/dictations-view.swift`: Dictations screen, 2 mentions.
-- `app/native/sources/native-app/global-search-panel.swift`: Global search panel file, 4 mentions.
-- `app/native/sources/native-app/meetings-cards-view.swift`: Meetings cards screen, 1 mention.
-- `app/native/sources/native-app/meetings-desk-view.swift`: Meetings desk screen, 1 mention.
-- `app/native/sources/native-app/meetings-timeline-view.swift`: Meetings timeline screen, 1 mention.
-- `app/native/sources/native-app/models-view.swift`: Models screen, 1 mention.
-- `app/native/sources/native-app/shortcuts-view.swift`: Shortcuts screen, 2 mentions.
-- `app/native/sources/native-app/terminal-meeting-list.swift`: Terminal meeting list file, 1 mention.
+### Screens
+
+- Activity feed screen: `activity-feed-view.swift`
+- Calendar screen: `calendar-page-view.swift`
+- Dictations screen: `dictations-view.swift`
+- Meetings cards screen: `meetings-cards-view.swift`
+- Meetings desk screen: `meetings-desk-view.swift`
+- Meetings timeline screen: `meetings-timeline-view.swift`
+- Models screen: `models-view.swift`
+- Shortcuts screen: `shortcuts-view.swift`
+
+### Other files
+
+- Chat popover chrome file: `chat-popover-chrome.swift`
+- Global search panel file: `global-search-panel.swift`
+- Terminal meeting list file: `terminal-meeting-list.swift`
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![List section header gallery](../../../../../assets/screenshots/components/dark/section-header.png)
-
-Swift: `TranscriberListSectionHeader(title:style:showsDivider:count:horizontalInset:countLabel:facts:isCollapsed:onToggle:)` in `design-system/molecules/section-header.swift`.
-
-## Source
-
-- [`section-header.swift`](section-header.swift)

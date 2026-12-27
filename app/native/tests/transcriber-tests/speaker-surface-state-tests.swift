@@ -264,8 +264,10 @@ struct SpeakerSurfaceStateTests {
             batchID: "synthetic", suggestions: [], reviewedMeetingIDs: [1], skippedMeetingIDs: [2], cancelled: false
         )
 
-        #expect(SpeakerBackfillReviewModel.noSuggestionNote(nothingReviewed) == "No meeting could be reviewed.")
-        #expect(SpeakerBackfillReviewModel.noSuggestionNote(reviewed) == "No stored voice matched these meetings.")
+        #expect(SpeakerBackfillReviewModel.noSuggestionNote(nothingReviewed)
+                == MeetingPeopleCopy.SpeakerBackfillReviewCopy.noMeetingReviewed)
+        #expect(SpeakerBackfillReviewModel.noSuggestionNote(reviewed)
+                == MeetingPeopleCopy.SpeakerBackfillReviewCopy.noStoredVoiceMatched)
     }
 
     @Test("A failed candidate reload drops the old count and keeps Start off")
@@ -296,7 +298,7 @@ struct SpeakerSurfaceStateTests {
         #expect(MeetingSpeakerAssignmentView.listState(loaded: false, failed: false, rowCount: 0, query: "") == .loading)
         #expect(MeetingSpeakerAssignmentView.listState(loaded: false, failed: false, rowCount: 0, query: "a") == .loading)
         #expect(MeetingSpeakerAssignmentView.listState(loaded: true, failed: false, rowCount: 0, query: "")
-            == .empty("No people yet. Add people to a meeting first."))
+            == .empty(MeetingPeopleCopy.SpeakerAssignment.noPeopleYet))
         #expect(MeetingSpeakerAssignmentView.listState(loaded: true, failed: false, rowCount: 0, query: "a")
             == .empty("No one matches that search."))
         #expect(MeetingSpeakerAssignmentView.listState(loaded: true, failed: true, rowCount: 0, query: "") == .failed)

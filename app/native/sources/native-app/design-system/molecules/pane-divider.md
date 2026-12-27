@@ -1,32 +1,138 @@
 # Pane divider
 
-The lower edge of a pane that the person pulls between named stops, and the vertical edge between two panels that the person pulls freely between a least and a most width. Tier 1, a single component with a grip bar, a held line and a plate.
+The lower edge of a pane and the vertical edge between two panels, each pulled to named stops or limits.
+
+![Pane divider gallery](../../../../../assets/screenshots/components/dark/pane-divider.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberPaneDivider` |
+| Code | [`pane-divider.swift`](pane-divider.swift) |
+| Follows | Own design |
+
+## When to use it
+
+### Use it for
+
+- The horizontal form under a pane whose height stands at named stops.
+- The vertical form on a panel edge whose width the host fits into its page, with the panel named in the label.
+
+### Use something else
+
+- A static hairline between areas that does not resize: [Divider](../atoms/divider.md).
+
+## Anatomy
+
+### Horizontal form
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Grip zone | A 9 point high zone at the pane foot | No |
+| Grip bar | A 28 by 3 point capsule, 2 points above the foot | No |
+| Held line | A 2 point `textPrimary` line across the pane | While held |
+| Plate | A `metadata` label above the line naming the nearest stop | While held |
+| Pointer | A 20 point `caretUpDown` on the held line | While held |
+
+- Stops carry a label and an offset from the first stop, from the largest pane to the smallest. The first stop wins a tie.
+- The plate stands 8 points above the foot in `metadata` on `backgroundRaised` at `cornerSmall`.
+
+### Vertical form
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Grip zone | A 9 point wide zone at the middle of the edge | No |
+| Grip bar | A 3 by 28 point capsule at the middle of the edge | No |
+| Held line | A 2 point `textPrimary` line along the edge | While held |
+| Plate | A `metadata` label inside the panel beside the line | While held |
+| Pointer | A 20 point `caretUpDown`, turned 90 degrees | While held |
+
+- The pointer and plate stand at the pointer's height inside the edge. A keyboard choice stands them at the middle and `previewHeldY` names that height for a picture.
+- The plate stands 12 points from the line and reads `heldLabel` or the width in points.
+- The form takes `value`, `minimum`, `maximum`, `standard`, `side` and `growingCount`. `side` is `leading` or `trailing`.
+- The horizontal form is as wide as its host and the vertical as tall as its host. Widths are drawn points, so a host storing unzoomed points converts on commit.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The grip bar shows in `borderStrong` |
+| Hover | The grip bar turns `textPrimary` |
+| Focused | The grip bar turns `textPrimary` |
+| Held | A line, pointer and plate draw. The pane already draws the stop or width it will take |
+
+- A double click returns a horizontal edge to the first stop or a vertical edge to the standard width. Where the host asks, as Templates and Meetings do, it forgets the stored width instead.
+
+## Behaviour
+
+### Pull and preview
+
+- Report the stop or width while held and commit only on release.
+- Lay a named coordinate space over the pane so the horizontal drag tracks the pointer while the pane changes height.
+- Read the pointer in global space on a vertical edge. Compare the release with the width the pull found.
+- Raise the edge column over the next column so the half of its zone there stays grabbable.
+- Leave side arrows to a focused edge through its focus report.
+
+### Panel width store
+
+- Store a committed width in unzoomed points through `TranscriberPanelWidthStore`, the one observable owner.
+- It reads each stored number once and keeps it in memory, so a write moves every reader at once. A drag step writes nothing and the width keeps its share at another zoom.
+
+### Templates page
+
+- The block list stands between 160 and 280 points at its fluid standard.
+- The editor keeps at least 360 points. The example stands between 240 and 560 points at its fluid standard.
+- A pull moves the panel beside the edge and the editor only, stopping where the editor keeps 360 points. It names both widths beside the pointer while held.
+- The plate stands at the pointer's height and each boundary keeps its hairline inside the width the fit names.
+
+### Meetings page
+
+- The Desk list stands between 240 and 560 points at its fluid standard. The reading area keeps at least 400 points.
+- Timeline and Folders share one preview between 240 and 560 points at the same standard. The Folders list keeps 400 points and the room its shown columns need.
+- A pull previews the two panels beside the edge and stops where the main part keeps its least width.
+- A chosen width waits where the page has no room. Each pane folds at the width it folds at without a chosen width.
+- A picture holds an edge through the render state and reads no stored width.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Up grows the horizontal pane and Down shrinks it. The steps stop at the ends.
+- On a vertical edge Left and Right move the width by one 8 point step in the side direction. A key step that changes nothing is ignored.
+- The tooltip names the double click return: the first stop horizontally and the standard width vertically.
+- An edge that leaves the page while focused reports the focus loss through `onFocusChange`.
+- The resize pointer comes from the one cursor owner the hand pointers use.
+
+### VoiceOver
+
+- The edge is one adjustable element that reads its label and its stop or width.
+- The horizontal edge names its stop, with "Resize pane" as default label.
+- The vertical edge reads its width in points such as "320 points". Its "Reset width" action returns to the standard width.
+- The pointer and plate are hidden from VoiceOver.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `stops` | `[TranscriberPaneDividerStop]` | - | The named stops the divider edge snaps to. | stored property |
-| `selection` | `Int` | `0` | The stop the pane stands at now, as an index into `stops`. | stored property |
-| `previewIndex` | `Int?` | `nil` | The stop a picture or a host preview holds the edge at, or nil while it stands free. | stored property |
-| `coordinateSpaceName` | `String?` | `nil` | The named space the drag reads its pointer in. Nil reads the gesture translation instead. | stored property |
-| `heldLineWidth` | `CGFloat?` | `nil` | How wide the held line runs from the leading edge, in points as drawn, where a host pane stands inside a wider page. Nil runs the line across the divider itself. | stored property |
-| `accessibilityLabel` | `String?` | `nil` | What VoiceOver and the tooltip name the edge. Nil takes the stop it stands at. | stored property |
-| `onCommit` | `(Int) -> Void` | `{ _ in }` | Runs on release and on every keyboard, VoiceOver and double click choice. | stored property |
-| `onPreview` | `((Int?) -> Void)?` | `nil` | Runs while the edge is pulled with the stop it would snap to, and with nil on release. | stored property |
-| `onFocusChange` | `((Bool) -> Void)?` | `nil` | Runs while the edge holds the keyboard, so a host page can leave the arrow keys to it. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `stops` | `[TranscriberPaneDividerStop]` | - | The named stops the divider edge snaps to. |
+| `selection` | `Int` | `0` | The stop the pane stands at now, as an index into `stops`. |
+| `previewIndex` | `Int?` | `nil` | The stop a picture or a host preview holds the edge at, or nil while it stands free. |
+| `coordinateSpaceName` | `String?` | `nil` | The named space the drag reads its pointer in. Nil reads the gesture translation instead. |
+| `heldLineWidth` | `CGFloat?` | `nil` | How wide the held line runs from the leading edge, in points as drawn, where a host pane stands inside a wider page. Nil runs the line across the divider itself. |
+| `accessibilityLabel` | `String?` | `nil` | What VoiceOver and the tooltip name the edge. Nil takes the stop it stands at. |
+| `onCommit` | `(Int) -> Void` | `{ _ in }` | Runs on release and on every keyboard, VoiceOver and double click choice. |
+| `onPreview` | `((Int?) -> Void)?` | `nil` | Runs while the edge is pulled with the stop it would snap to, and with nil on release. |
+| `onFocusChange` | `((Bool) -> Void)?` | `nil` | Runs while the edge holds the keyboard, so a host page can leave the arrow keys to it. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** At rest a 28 point grip bar stands centred at the foot of the pane in a 9 point zone. While held a line crosses the pane, the up and down pointer stands on the line and a plate above the line inside the pane names the stop the edge will snap to. A host inside a wider page may run the held line to a width of its own. A vertical edge draws its grip bar upright at the middle of the edge in a 9 point zone, and while held a line runs along the edge with the sideways pointer on it and a plate inside the panel beside the line names the width it stands at. While a vertical edge is pulled the sideways pointer and its plate stand at the height the pointer holds the edge, inside the edge, and at its middle for a keyboard choice. A picture may name that height instead.
-
-**Variants and sizes.** One horizontal form as wide as its host offers, with the stops a host names with their labels and offsets from the first stop. The grip zone is 9 points high. One vertical form as tall as its host offers, with the least, standard and most width a host names. The grip zone is 9 points wide. Widths are points as drawn, so a host that stores in unzoomed points converts on commit.
-
-**States.** Rest, hover, focused and held. While held the pane already draws the stop or the width it will take, and the release writes it. A double click returns to the first stop, or to the standard width, or forgets the stored width where the host asks for it. Nothing is written before the release.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 22 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `TranscriberPaneDividerMetrics.edgeHeight` | `9` | The height of the grip zone under a pane in unzoomed points. |
@@ -51,36 +157,18 @@ The lower edge of a pane that the person pulls between named stops, and the vert
 | `TranscriberPaneDividerMetrics.verticalGripHeight` | `28` | The height of the vertical pane divider grip. |
 | `TranscriberPaneDividerMetrics.verticalPlateInset` | `TranscriberStep.space12` | How far the plate that names a pulled width stands from the held line, in unzoomed points. |
 | `TranscriberPaneDividerMetrics.keyboardStep` | `8` | One arrow step of a vertical edge, in unzoomed points. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The edge is one adjustable element. VoiceOver reads its label and the stop or the width it stands at. The up arrow grows the pane and the down arrow shrinks it, and the steps stop at the ends. On a vertical edge the left and right arrows move the width by one step of 8 points, in the direction the panel side reads, and a named Reset width action returns to the standard. The tooltip names the double click return. The resize pointer comes from the one cursor owner the hand pointers use. An edge that leaves the page while focused reports the focus loss, so its host stops keeping the arrow keys for it.
-
-**Usage.**
-
-- Use the horizontal form under a pane whose height stands at named stops.
-- Report the preview stop or width while held and commit only on release.
-- Lay a named coordinate space over the pane so the horizontal drag tracks the pointer while the pane changes height.
-- Read the pointer in global space on a vertical edge, and compare a release with the width the pull found, so a previewed value and a moving edge cannot lose it.
-- Raise the column that carries the edge over the next column, so the half of its zone over that column stays grabbable.
-- Leave the side arrows to a focused edge on a page with a key monitor, through its focus report.
-- Use the vertical form on the edge of a panel whose width the host fits into its page, and name the panel in its label.
-- Store a committed width in unzoomed points through `TranscriberPanelWidthStore`, the one observable owner that reads each stored number once and keeps it in memory, so a write moves every reader at once, a drag step writes nothing, and the width keeps its share at another zoom.
-- On the Templates page the block list stands between 160 and 280 points at its fluid standard, the editor keeps at least 360 points, and the example stands between 240 and 560 points at its fluid standard. A pull moves the panel beside the edge and the editor only, stops where the editor keeps 360 points, and names both widths beside the pointer while held. A double click forgets the chosen width. The plate stands at the height the pointer holds the edge there. Each boundary keeps its hairline inside the width the fit names, under the held line.
-- On the Meetings page the Desk list stands between 240 and 560 points at its fluid standard and the reading area keeps at least 400 points. Timeline and Folders share one preview between 240 and 560 points at the same standard, and the Folders list keeps 400 points and the room its shown columns need. A pull previews the two panels beside the edge and stops where the main part keeps its least width, so a chosen width waits where the page has no room and each pane folds at the width it folds at without a chosen width. A double click forgets the chosen width. A picture holds an edge through the render state of the page and reads no stored width.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, 1 mention.
-- `app/native/sources/native-app/meetings-today-overview.swift`: Meetings today overview file, 1 mention.
+### Screens
+
+- Components screen: `design-system/components-screen.swift`
+
+### Other files
+
+- Meetings today overview file: `meetings-today-overview.swift`
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![Pane divider gallery](../../../../../assets/screenshots/components/dark/pane-divider.png)
-
-Swift: `TranscriberPaneDivider(stops:selection:previewIndex:coordinateSpaceName:heldLineWidth:accessibilityLabel:onCommit:onPreview:onFocusChange:)` and `TranscriberPanelWidthDivider(value:minimum:maximum:standard:side:label:growingCount:previewValue:heldLabel:previewHeldY:onPreview:onCommit:onReset:onFocusChange:)` in `pane-divider.swift`.
-
-## Source
-
-- [`pane-divider.swift`](pane-divider.swift)

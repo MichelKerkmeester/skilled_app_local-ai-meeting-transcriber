@@ -1,29 +1,125 @@
 # Toolbar tabs
 
-The icon-over-label tab row with optional count or dot badges. No page draws it now. The Settings page draws its sections as a row list in `SettingsSectionsList` instead. Tier 2, a behaviour model and a Root with named slots. Follows the macOS settings toolbar and the WAI-ARIA tabs pattern.
+The icon-over-label tab row with optional badges.
+
+![Toolbar tabs gallery](../../../../../assets/screenshots/components/dark/toolbar-tabs.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Behaviour model with slots |
+| Swift type | `TranscriberToolbarTabs` |
+| Code | [`toolbar-tabs.swift`](toolbar-tabs.swift) |
+| Follows | The macOS settings toolbar and the WAI-ARIA tabs pattern |
+
+## When to use it
+
+### Use it for
+
+- No page draws it now. Settings uses `SettingsSectionsList` for its section navigation.
+
+### Use something else
+
+- In-page tabs: `TranscriberUnderlineTabs`.
+- An inline mode switch: `TranscriberSegmentedControl`.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Tabs | The tab row, 6 points apart | No |
+| Tab icon | A `glyphMedium` glyph over the label | No |
+| Tab label | An 11 point medium title | No |
+| Badge | A count capsule or dot on the glyph corner | Yes |
+
+- `TranscriberToolbarTabButton` draws one tab at least 68 by 46 points.
+- A tab pads `spacing8` wide, or `spacing4` with `distributesWidth`.
+- A count capsule starts 2 points inside the glyph corner.
+
+## Variants
+
+### Badge
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `count` | A `surfacePrimary` capsule with `surfaceBorder` hairline and 11 point semibold number, growing away from the glyph corner so digits never cover it | Search hits on a tab |
+| `dot` | A 6 point `accent` circle at the glyph's top corner | Something waiting, such as an update |
+
+### Distributes width
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `false` | Each tab takes its natural width with a 68 point minimum | Default |
+| `true` | Every tab takes an equal share of the row | A full-width toolbar row |
+
+### Shows selection
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `true` | The open tab takes the `surfaceSelected` fill | Default |
+| `false` | No tab draws the selected fill | Selection shown elsewhere |
+
+### Scrolls
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `false` | The row stays at its own width | Default |
+| `true` | A row wider than its place scrolls and keeps the open tab in sight | A row that can overflow |
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | Unselected tabs read `textSecondary`. The open tab takes `surfaceSelected` and `textPrimary` |
+| Hover | An unselected tab fills `backgroundHover` |
+| Focused | The shared `transcriberFocusRing` draws inside the focused tab, or on the selected tab while the row holds focus |
+| Hit | A tab holding search hits reads `textPrimary` without a plate |
+| Dimmed | A tab with no search match reads `textTertiary` and stays selectable |
+
+- One label weight serves every state.
+- A row never shows two rings. Arrow keys take the ring along, and a mouse click leaves none.
+
+## Behaviour
+
+### Scrolling
+
+- With `distributesWidth`, tabs share the place while every name fits at minimum width.
+- A row too narrow for equal tabs gives each name its width while all names fit.
+- A narrower row scrolls with every tab at one width, whole at both edges.
+- At an edge with more tabs, a 24 point fade draws with a caret.
+- A row no wider than its place draws no fade and no caret.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Tab semantics. Left and Right move with wrapping and Home and End jump to the ends.
+
+### VoiceOver
+
+- VoiceOver reads the title, its place as `Tab 3 of 8`, and its badge value.
+- The selected trait moves with selection.
+- Each tab carries a `toolbarTab.<title>` identifier for UI checks.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `tabs` | `[TranscriberToolbarTab<ID>]` | - | The tabs the part lays out. | stored property |
-| `selection` | `Binding<ID>` | - | The chosen value, held by the caller. | stored property |
-| `accessibilityLabel` | `String` | - | The spoken name for the part. | stored property |
-| `distributesWidth` | `Bool` | `false` | Whether every tab takes an equal share of the row. | stored property |
-| `showsSelection` | `Bool` | `true` | Whether the open tab takes its selection plate. | stored property |
-| `scrolls` | `Bool` | `false` | Lets a row that is wider than its place scroll and keep the open tab in sight. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `tabs` | `[TranscriberToolbarTab<ID>]` | - | The tabs the part lays out. |
+| `selection` | `Binding<ID>` | - | The chosen value, held by the caller. |
+| `accessibilityLabel` | `String` | - | The spoken name for the part. |
+| `distributesWidth` | `Bool` | `false` | Whether every tab takes an equal share of the row. |
+| `showsSelection` | `Bool` | `true` | Whether the open tab takes its selection plate. |
+| `scrolls` | `Bool` | `false` | Lets a row that is wider than its place scroll and keep the open tab in sight. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Tabs laid out horizontally, 6 points apart. Each tab holds an icon at `glyphMedium` over an 11 point medium label and an optional count or dot badge. `TranscriberToolbarTabButton` draws one tab at a least size of 68 by 46 points. A count capsule starts 2 points inside the glyph's trailing corner and grows away from it, so more digits never cover the glyph. Its number is 11 point semibold `textPrimary` on a `surfacePrimary` capsule with a `surfaceBorder` hairline. The dot is a 6 point `accent` circle.
-
-**Variants and sizes.** Four axes. `badge` has `count` and `dot`. `distributesWidth`, off by default, gives every tab an equal share of the row. `showsSelection`, on by default, hides the selected fill when false. `scrolls`, off by default, lets a row that is wider than its place scroll and keep the open tab in sight. One size from the toolbar metrics.
-
-**States.** Rest, hover, selected, focused, hit and dimmed. A hit tab (`isHit`) holds something for the current search and draws its glyph and label in `textPrimary` without the plate. A dimmed tab draws them in `textTertiary` and stays selectable. The selected tab takes the raised fill and primary ink. One label weight serves every state. Keyboard navigation draws the shared `transcriberFocusRing` inside a tab that holds focus itself, or on the selected tab while the row alone holds focus, so a row never shows two rings. The arrow keys leave from the focused tab and take the ring along, and a mouse click leaves none.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 27 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
@@ -53,30 +149,12 @@ The icon-over-label tab row with optional count or dot badges. No page draws it 
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `TranscriberToolbarTabsMetrics.countRise` | `-5` | How far a toolbar tab count capsule rises above its glyph. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Tab semantics. `TranscriberToolbarTabsKeys` moves Left and Right with wrapping, and Home and End jump to the ends. VoiceOver reads the tab title, its place as Tab 3 of 8, and its badge value. The selected trait moves with selection. Each tab carries a `toolbarTab` accessibility identifier for UI checks.
-
-**Usage.**
-
-- No page draws it now. The Settings page uses `SettingsSectionsList` for its section navigation.
-- Use `TranscriberUnderlineTabs` for in-page tabs.
-- Use `TranscriberSegmentedControl` for an inline mode switch inside a page.
-
-- Pass `scrolls` where the row can be wider than its place. The tabs share the place while every name fits, and scroll with the open tab in sight once they do not. With `distributesWidth`, a row too narrow for equal tabs gives each name its own width while all names fit. A narrower row scrolls with every tab at one width, so that whole tabs rest at both edges, fades 24 points over an edge where more follow and draws a caret on that fade. A row no wider than its place draws neither.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
 - No caller outside its own file.
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![Toolbar tabs gallery](../../../../../assets/screenshots/components/dark/toolbar-tabs.png)
-
-Swift: `TranscriberToolbarTabs(tabs:selection:accessibilityLabel:distributesWidth:showsSelection:scrolls:)`, `TranscriberToolbarTabsKeys` and `TranscriberToolbarTabsLogic` in `toolbar-tabs.swift`.
-
-## Source
-
-- [`toolbar-tabs.swift`](toolbar-tabs.swift)

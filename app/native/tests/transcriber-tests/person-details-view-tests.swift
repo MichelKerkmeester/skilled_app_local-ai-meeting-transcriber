@@ -252,14 +252,20 @@ struct PersonDetailsViewTests {
         defer { probe.close() }
         await probe.settle()
         let strings = probe.strings
-        for expected in ["Job title, Product lead", "Company, Zorvane", "Department, Product",
-                         "Works with you since, March 2024", "Gender, Man", "Pronouns, he/him",
-                         "Languages, English, Dutch", "Phone, +31 10 555 0100", "Team, Core",
-                         "Work", "Personal", "Contact"] {
+        let label = PeopleCopy.DetailsTab.self
+        for expected in [label.said(label.jobTitle, "Product lead"),
+                         label.said(label.company, "Zorvane"),
+                         label.said(label.department, "Product"),
+                         label.said(label.worksWithYouSince, "March 2024"),
+                         label.said(label.gender, "Man"),
+                         label.said(label.pronouns, "he/him"),
+                         label.said(label.languages, "English, Dutch"),
+                         label.said(label.phone, "+31 10 555 0100"),
+                         "Team, Core", label.work, label.personal, label.contact] {
             #expect(strings.contains(expected), "\(expected) in \(strings)")
         }
         #expect(strings.contains { $0.contains(PersonDetailsLogic.storageLine) })
-        #expect(probe.node(label: "Add field") != nil)
+        #expect(probe.node(label: PeopleCopy.addField) != nil)
     }
 
     @Test("With nothing typed every field reads as not set and the location offers Add")
@@ -268,10 +274,12 @@ struct PersonDetailsViewTests {
         let probe = RenderedViewProbe(detailsView(details: PersonDetails()), width: 320, height: 560)
         defer { probe.close() }
         await probe.settle()
-        for expected in ["Job title, not set", "Company, not set", "Age, not set", "Email, not set"] {
+        let label = PeopleCopy.DetailsTab.self
+        for expected in [label.said(label.jobTitle, nil), label.said(label.company, nil),
+                         label.said(label.age, nil), label.said(label.email, nil)] {
             #expect(probe.strings.contains(expected), "\(expected) in \(probe.strings)")
         }
-        #expect(probe.node(label: "Add") != nil)
+        #expect(probe.node(label: PeopleCopy.add) != nil)
     }
 
     @Test("A long value wraps inside a narrow panel while its label stays whole")
@@ -286,8 +294,8 @@ struct PersonDetailsViewTests {
         let location = try #require(probe.node(containing: "Rotterdam, South Holland"))
         let offset = location.frame.offsetBy(dx: -probe.window.frame.minX, dy: 0)
         #expect(offset.maxX <= 226, "the value ends at \(offset.maxX) of 224")
-        #expect(probe.node(containing: "Department,") != nil)
-        let label = try #require(probe.node(containing: "Department,"))
+        #expect(probe.node(containing: "\(PeopleCopy.DetailsTab.department),") != nil)
+        let label = try #require(probe.node(containing: "\(PeopleCopy.DetailsTab.department),"))
         #expect(label.frame.width > 0)
     }
 
@@ -310,8 +318,8 @@ struct PersonDetailsViewTests {
         let probe = RenderedViewProbe(panel, width: 300, height: 760)
         defer { probe.close() }
         await probe.settle()
-        #expect(probe.node(label: "Save") != nil)
-        #expect(probe.node(label: "Cancel") != nil)
+        #expect(probe.node(label: PeopleCopy.save) != nil)
+        #expect(probe.node(label: PeopleCopy.cancel) != nil)
         #expect(probe.node(containing: "Product lead · Zorvane") != nil)
         #expect(probe.scrollViews.first != nil)
     }
@@ -335,7 +343,7 @@ struct PersonDetailsViewTests {
         let probe = RenderedViewProbe(panel, width: 300 * factor, height: height)
         defer { probe.close() }
         await probe.settle()
-        let edit = try #require(probe.node(label: "Edit details"))
+        let edit = try #require(probe.node(label: PeopleCopy.DetailsTab.editDetails))
         let privacy = try #require(probe.node(containing: PersonDetailsLogic.privacyLine))
         let window = probe.window.frame
         for frame in [edit.frame, privacy.frame] {
@@ -377,8 +385,11 @@ struct PersonDetailsViewTests {
                                       width: 320 * factor, height: 760 * factor)
         defer { probe.close() }
         await probe.settle()
-        let rows = try ["Job title, Product lead", "Company, Zorvane", "Department, Product"].map { label in
-            try #require(probe.node(containing: label), Comment(rawValue: label)).frame
+        let label = PeopleCopy.DetailsTab.self
+        let rows = try [label.said(label.jobTitle, "Product lead"),
+                        label.said(label.company, "Zorvane"),
+                        label.said(label.department, "Product")].map { words in
+            try #require(probe.node(containing: words), Comment(rawValue: words)).frame
         }
         // Accessibility frames report the text bounds, so the row step is measured as
         // the pitch between rows in their spacing-free stack, which is the row height.
@@ -393,7 +404,9 @@ struct PersonDetailsViewTests {
                                           width: 320 * factor, height: 760 * factor)
         defer { longProbe.close() }
         await longProbe.settle()
-        let longRow = try #require(longProbe.node(containing: "Job title, Product lead for the whole")).frame
+        let longRow = try #require(longProbe.node(
+            containing: PeopleCopy.DetailsTab.said(PeopleCopy.DetailsTab.jobTitle,
+                                                    "Product lead for the whole"))).frame
         #expect(longRow.height > rem(32) + 1, "wrapping row height \(longRow.height)")
     }
 
@@ -405,8 +418,9 @@ struct PersonDetailsViewTests {
                                           width: 320 * factor, height: 760 * factor)
         defer { readProbe.close() }
         await readProbe.settle()
-        let readHeading = try #require(readProbe.node(label: "Work")).frame
-        let readRow = try #require(readProbe.node(containing: "Job title, Product lead")).frame
+        let readHeading = try #require(readProbe.node(label: PeopleCopy.DetailsTab.work)).frame
+        let readRow = try #require(readProbe.node(
+            containing: PeopleCopy.DetailsTab.said(PeopleCopy.DetailsTab.jobTitle, "Product lead"))).frame
         let readInset = readRow.minX - readHeading.minX
         #expect(abs(readInset - rem(9)) <= 2 * factor, "read labels stand \(readInset) inside the heading")
 
@@ -419,10 +433,12 @@ struct PersonDetailsViewTests {
         let editProbe = RenderedViewProbe(editView, width: 320 * factor, height: 760 * factor)
         defer { editProbe.close() }
         await editProbe.settle()
-        let editHeading = try #require(editProbe.node(label: "Work")).frame
+        let editHeading = try #require(editProbe.node(label: PeopleCopy.DetailsTab.work)).frame
         // The label text carries its words as its value, the field carries them as its
         // label, so both spellings of the same words are candidates for each place.
-        let candidates = editProbe.nodes.filter { $0.label == "Job title" || $0.value == "Job title" }
+        let candidates = editProbe.nodes.filter {
+            $0.label == PeopleCopy.DetailsTab.jobTitle || $0.value == PeopleCopy.DetailsTab.jobTitle
+        }
         let labelNode = try #require(candidates.min(by: { $0.frame.minX < $1.frame.minX }),
                                      "edit label candidates: \(candidates.map { "\($0.label ?? "nil")/\($0.value ?? "nil")@\($0.frame.minX),\($0.frame.width)" }) heading \(editHeading.minX)")
         let fieldNode = try #require(candidates.max(by: { $0.frame.minX < $1.frame.minX }), "edit field")
@@ -443,8 +459,10 @@ struct PersonDetailsViewTests {
                                       width: 244 * factor, height: 760 * factor)
         defer { probe.close() }
         await probe.settle()
-        let heading = try #require(probe.node(label: "Contact")).frame
-        let row = try #require(probe.node(containing: "Email, jordan.vale@example.com")).frame
+        let heading = try #require(probe.node(label: PeopleCopy.DetailsTab.contact)).frame
+        let row = try #require(probe.node(
+            containing: PeopleCopy.DetailsTab.said(PeopleCopy.DetailsTab.email,
+                                                    "jordan.vale@example.com"))).frame
         #expect(row.height <= rem(32) + 1, "address row height \(row.height)")
         let valueOffset = (row.minX - heading.minX)
             + PersonDetailsLogic.labelColumnWidth(factor: factor) + rem(8)
@@ -483,8 +501,8 @@ struct PersonDetailsViewTests {
             let candidates = probe.nodes.filter { $0.label == label }
             return try #require(candidates.max(by: { $0.frame.minX < $1.frame.minX }), Comment(rawValue: label))
         }
-        _ = try fieldNode("Gender")
-        let ageField = try fieldNode("Age").frame
+        _ = try fieldNode(PeopleCopy.DetailsTab.gender)
+        let ageField = try fieldNode(PeopleCopy.DetailsTab.age).frame
         let reason = try #require(probe.node(containing: PersonDetailsValues.ageInvalidMessage)).frame
         // The refusal line stands at the value column: its warning glyph and the gap after
         // it come before its words, by the glyph and spacing tokens the line is drawn with.
@@ -492,7 +510,7 @@ struct PersonDetailsViewTests {
         #expect(abs(reason.minX - (ageField.minX + refusalLead)) <= 2 * factor,
                 "reason stands at \(reason.minX), words at \(ageField.minX)")
         #expect(reason.maxY <= ageField.minY + 1, "reason stands under the age words")
-        let jobOffset = try fieldNode("Job title").frame.offsetBy(dx: -probe.window.frame.minX, dy: 0)
+        let jobOffset = try fieldNode(PeopleCopy.DetailsTab.jobTitle).frame.offsetBy(dx: -probe.window.frame.minX, dy: 0)
         #expect(jobOffset.maxX >= 310 * factor, "a bare field reaches the row edge at \(jobOffset.maxX)")
     }
 
@@ -523,7 +541,7 @@ struct PersonDetailsViewTests {
         let probe = RenderedViewProbe(hosted, width: 700 * factor, height: 900 * factor)
         defer { probe.close() }
         await probe.settle()
-        let candidates = probe.nodes.filter { $0.label == "Gender" }
+        let candidates = probe.nodes.filter { $0.label == PeopleCopy.DetailsTab.gender }
         let caret = try #require(candidates.max(by: { $0.frame.minX < $1.frame.minX }), "gender caret")
         #expect(caret.press())
         await probe.settle()
@@ -551,7 +569,8 @@ struct PersonDetailsViewTests {
         details.timeZoneIdentifier = "Europe/Amsterdam"
         let parts = try #require(PersonDetailsLogic.locationParts(details, now: Fixture.peopleShotNow))
         let text = String(PersonDetailsLogic.partsText(main: parts.main, rest: parts.rest).characters)
-        #expect(text == "Rotterdam, South Holland, in the office by the harbour on the third floor · 13:35 local")
+        #expect(text == "Rotterdam, South Holland, in the office by the harbour on the third floor "
+                + PeopleCopy.DetailsTab.local("13:35"))
         #expect(PersonDetailsValues.localTime(inZone: "Europe/Amsterdam", at: Fixture.peopleShotNow) == "13:35")
     }
 
@@ -578,14 +597,14 @@ struct PersonDetailsViewTests {
         let blocked = RenderedViewProbe(panel(ready: false), width: 300, height: 760)
         defer { blocked.close() }
         await blocked.settle()
-        let blockedSave = try #require(blocked.node(label: "Save"))
+        let blockedSave = try #require(blocked.node(label: PeopleCopy.save))
         _ = blockedSave.press()
         #expect(!saved, "a Save that is not ready does not run")
 
         let readyProbe = RenderedViewProbe(panel(ready: true), width: 300, height: 760)
         defer { readyProbe.close() }
         await readyProbe.settle()
-        let readySave = try #require(readyProbe.node(label: "Save"))
+        let readySave = try #require(readyProbe.node(label: PeopleCopy.save))
         #expect(readySave.press())
         #expect(saved)
     }
@@ -612,9 +631,10 @@ struct PersonDetailsMergeWordsTests {
         var keptFirst = PersonDetailsMergePreview()
         keptFirst.conflicts = [.init(field: .jobTitle, keptValue: "Product lead", notCarriedValue: "Senior lead")]
         let message = PeopleView.mergeMessage(pair: pair, previews: ["a": keptFirst])
-        #expect(message.contains("Both use shared@example.com."))
-        #expect(message.contains("As Jordan Synthetic:"))
-        #expect(message.contains("Not carried over: Job title Senior lead. Kept: Product lead."))
+        #expect(message.contains(PeopleCopy.Dialog.mergeBase(contact: false, evidence: "shared@example.com")))
+        #expect(message.contains(PeopleCopy.DetailsTab.asKept("Jordan Synthetic")))
+        #expect(message.contains(PeopleCopy.DetailsTab.notCarriedOver(
+            label: PeopleCopy.DetailsTab.jobTitle, value: "Senior lead", kept: "Product lead")))
         let plain = PeopleView.mergeMessage(pair: pair, previews: [:])
         #expect(!plain.contains("Not carried over"))
     }

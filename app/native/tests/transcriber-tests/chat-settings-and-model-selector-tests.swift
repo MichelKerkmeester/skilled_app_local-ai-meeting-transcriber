@@ -138,6 +138,35 @@ struct ChatModelSettingsTests {
         #expect(ChatCreativityPolicy.temperature(config) == nil)
     }
 
+    @MainActor @Test("a changed availability with the same configuration gives the chat new setting definitions")
+    func definitionsFollowAvailability() throws {
+        let view = try ChatSettingsTestSources.source("meeting-chat-view.swift")
+        #expect(view.contains("SettingsPresentationCatalog"))
+        #expect(view.contains("presentationCatalog.definitions(for: controller)"))
+        #expect(!view.contains("ChatSettingDefinitionsCache"))
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("chat-definitions-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        try store.migrateIfNeeded()
+        let configs = makeTestConfigStore(supportDirectory: directory)
+        configs.save(AppConfig())
+        let controller = TranscriberController(
+            runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            dictationStore: store, configStore: configs)
+        let catalog = SettingsPresentationCatalog()
+        controller.appState.settingsModelAvailability = .init()
+        let configBefore = controller.appState.config
+        let first = catalog.definitions(for: controller)
+        let summaryBefore = try #require(first.first { $0.id == "summary_source" })
+        #expect(!summaryBefore.snapshot(config: controller.config).choices.contains { $0.id == "claude_code" })
+        controller.appState.settingsModelAvailability.claudeCodeAvailable = true
+        #expect(controller.appState.config == configBefore)
+        let refreshed = catalog.definitions(for: controller)
+        #expect(catalog.rebuildCount == 2)
+        let summaryAfter = try #require(refreshed.first { $0.id == "summary_source" })
+        #expect(summaryAfter.snapshot(config: controller.config).choices.contains { $0.id == "claude_code" })
+    }
+
     @Test("a chat request carries the chat's instructions and temperature, and a title request neither")
     func requestCarriesChatSettings() throws {
         var config = AppConfig()
@@ -484,7 +513,6 @@ struct ChatComposerRowTests {
         #expect(controller.contains("hostWidth: proxy.size.width"))
         let view = try ChatSettingsTestSources.source("meeting-chat-view.swift")
         #expect(view.contains("TranscriberTheme.scrim\n"))
-        #expect(TranscriberTheme.chatScrim == TranscriberTheme.backgroundDeep.opacity(0.28))
         #expect(view.contains(".onTapGesture { setInspector(false) }"))
         #expect(view.contains("focusSettingsTrigger = true"))
         #expect(view.contains(".focusSection()"))
@@ -554,8 +582,9 @@ struct ChatComposerRowTests {
         #expect(ChatModelPickerSections.footer.contains("Make default for new chats"))
         #expect(ChatModelPickerSections.footer.contains("→ Settings"))
         let view = try ChatSettingsTestSources.source("meeting-chat-view.swift")
-        #expect(view.contains("selectedID: ChatModelPickerSections.rowID(modelKey: context.currentKey)"))
-        #expect(view.contains("TranscriberModelPickerHeader(label: ChatModelPickerSections.currentLabel, name: currentName)"))
+        #expect(view.contains("selectedID: ChatModelPickerSections.rowID(modelKey: ChatModelCatalog.key(provider: requestProvider, model: MeetingTextGenerationClient.model(requestConfig)))"))
+        #expect(view.contains("TranscriberModelPickerHeader(label: ChatModelPickerSections.currentLabel, name: currentModelName)"))
+        #expect(view.contains("sectionsProvider: { ChatModelPickerSections.make(pickerContext, actions: pickerActions) }"))
         let inspector = try ChatSettingsTestSources.source("chat-settings-inspector.swift")
         #expect(inspector.contains("TranscriberModelPickerHeader(label: ChatModelPickerSections.currentLabel, name: name)"))
         let picker = try ChatSettingsTestSources.source("chat-model-picker.swift")

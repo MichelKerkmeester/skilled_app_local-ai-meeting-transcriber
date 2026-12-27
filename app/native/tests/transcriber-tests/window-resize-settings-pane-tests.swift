@@ -284,7 +284,7 @@ private func pressControl(identifier: String, in host: NSView) -> Bool {
 @MainActor
 private func pressJumpTrigger(in host: NSView) -> Bool {
     if pressControl(identifier: "settings.meetings.jump", in: host) { return true }
-    return pressLabel(containing: SettingsMeetingsCopy.jumpTitle, in: host)
+    return pressLabel(containing: SettingsCopy.Meetings.jumpTitle, in: host)
 }
 
 @MainActor

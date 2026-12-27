@@ -23,7 +23,7 @@ struct TranscriberModeStyleTests {
         "surfacePrimary", "surfaceSelected", "surfaceBorder", "borderStrong",
         "listHairline", "listBorder", "listIron",
         "textPrimary", "textSecondary", "textTertiary", "defaultAccent",
-        "onAccent", "toggleAccent", "joinAction", "joinActionSecondary",
+        "onAccent", "toggleAccent",
         "recording", "transcribing", "success", "info", "upcoming", "destructiveText", "warningText",
     ]
 
@@ -279,8 +279,6 @@ struct TranscriberModeStyleTests {
             ("defaultAccent", TranscriberTheme.accent),
             ("onAccent", TranscriberTheme.onAccent),
             ("toggleAccent", TranscriberTheme.toggleAccent),
-            ("joinAction", TranscriberTheme.joinAction),
-            ("joinActionSecondary", TranscriberTheme.joinActionSecondary),
             ("recording", TranscriberTheme.recording),
             ("transcribing", TranscriberTheme.transcribing),
             ("success", TranscriberTheme.success),

@@ -188,7 +188,7 @@ struct ClaudeCodeSignInButton: View {
                     .fill(ClaudeLogoShape.color)
                     .frame(width: ClaudeLogoShapeMetrics.markSide(compact: compact),
                            height: ClaudeLogoShapeMetrics.markSide(compact: compact))
-                Text("Sign in with Claude Code")
+                Text(StatusCopy.claudeCodeSignInLabel)
                     .font(compact ? TranscriberTheme.metadata() : TranscriberTheme.calloutMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
             }

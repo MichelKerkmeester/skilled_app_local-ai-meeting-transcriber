@@ -210,7 +210,6 @@ enum IPhoneBridgeSheetLogic {
     static let copiedAnnouncement = "Setup link copied"
     static let linkHeading = "No camera?"
     static let copiedDuration: Duration = .seconds(2)
-    static let expiredCoverOpacity: Double = 0.9
 
     static func coversCode(isWaitingForDevice: Bool, elapsed: Int) -> Bool {
         isWaitingForDevice && IPhoneBridgeWaitingLogic.isExpired(elapsed: elapsed)
@@ -720,7 +719,7 @@ struct IPhoneBridgeQRCodeSheet: View {
     /// An expired code must not look scannable, so it is covered and offers the way on.
     private var expiredCover: some View {
         ZStack {
-            TranscriberTheme.backgroundRaised.opacity(IPhoneBridgeSheetLogic.expiredCoverOpacity)
+            TranscriberTheme.backgroundRaised.opacity(TranscriberTheme.expiredCodeCoverAlpha)
             Button {
                 elapsedSeconds = 0
                 retryCount += 1

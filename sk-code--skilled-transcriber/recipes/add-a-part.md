@@ -17,7 +17,7 @@ For a new small part that a page uses. A designer asks for this. An engineer bui
 ## Find
 
 1. Search `"swiftType"` in `app/design-system/components.json`. The manifest holds one entry per shared part.
-2. Open `app/design-system/component-entry-template.md`. It states that every shared component gets one page beside its Swift file. Copy its block for the new page.
+2. Open [the README template](../assets/templates/design-system-readme-template.md). Copy the Part form of section 3 for the new page.
 3. Open a worked page beside its Swift file. The badge page stands at `app/native/sources/native-app/design-system/atoms/badge.md`. Search `## Where it is used` in that file for the last block.
 4. Pick the tier folder of the part. Atoms stand in `app/native/sources/native-app/design-system/atoms`. Molecules and organisms have their own folders beside it.
 5. Search `GATE_TEST_FILTERS` in `scripts/gate-config.sh`. A new test suite stands there and in one shard under `app/scripts`.
@@ -26,7 +26,7 @@ For a new small part that a page uses. A designer asks for this. An engineer bui
 
 1. Write the part file in its tier folder. It takes values and closures. It names no controller and no store.
 2. Add the manifest entry in `app/design-system/components.json` with name, tier, swiftType, file and page.
-3. Write the part page beside the Swift file from the entry template. Keep the hand written parts free of Swift. Never edit inside a generated marker by hand.
+3. Write the part page beside the Swift file from the README template. Run its three checks. Never edit inside a generated marker by hand.
 4. Draw a gallery sample of the part for its picture. An engineer files the picture and its index rows.
 5. Use the part on its page. Words stand in the page copy file. Lengths come from tokens or the part Metrics.
 6. Add the suites of the part to `scripts/gate-config.sh` and to one shard in `app/scripts/run_ci_test_shard.sh` in the same change.

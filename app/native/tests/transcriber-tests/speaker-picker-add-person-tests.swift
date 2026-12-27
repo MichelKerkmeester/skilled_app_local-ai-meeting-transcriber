@@ -233,7 +233,8 @@ struct SpeakerPickerAddPersonTests {
     @Test("the list state and height keep an empty query as it was and give the Add row its place")
     func listStateWithTheAddRow() {
         // Without the row nothing changes.
-        #expect(Picker.listState(loaded: true, failed: false, rowCount: 0, query: "Nova") == .empty("No one matches that search."))
+        #expect(Picker.listState(loaded: true, failed: false, rowCount: 0, query: "Nova")
+                == .empty(MeetingPeopleCopy.SpeakerAssignment.noOneMatches))
         #expect(Picker.listHeight(rowCount: 0) == Picker.messageHeight)
         #expect(Picker.listHeight(rowCount: 3) == 3 * Picker.rowHeight)
         // With no people the row replaces the message, in the message's own height.
@@ -428,7 +429,7 @@ struct SpeakerPickerAddPersonTests {
         #expect(whole.message == "Every line of Speaker 1 is now Mira Quillet")
         // Clear name takes the person off, and its Undo assigns the same person again.
         let cleared = try await writer.save(pick(.clear))
-        #expect(cleared.message == TranscriptSpeakerPicker.clearedMessage)
+        #expect(cleared.message == MeetingPeopleCopy.SpeakerPicker.clearedMessage)
         #expect(model.assignedPersonID(for: "Speaker 1") == nil)
         #expect(await writer.undo(cleared))
         #expect(model.displayName(for: "Speaker 1") == "Mira Quillet")
@@ -438,8 +439,10 @@ struct SpeakerPickerAddPersonTests {
         let refused = TranscriptSpeakerPickWriter(model: model, transcript: original) { _ in false }
         #expect(await !refused.undo(line))
         #expect(model.displayName(for: "Speaker 2") == "Mira Quillet")
-        #expect(TranscriptSpeakerPickWriter.undoFailure(status: .recording) == TranscriptSpeakerPickWriter.undoWhileRecordingMessage)
-        #expect(TranscriptSpeakerPickWriter.undoFailure(status: .completed) == TranscriptSpeakerPickWriter.undoFailedMessage)
+        #expect(TranscriptSpeakerPickWriter.undoFailure(status: .recording)
+                == MeetingPeopleCopy.SpeakerPicker.undoWhileRecording)
+        #expect(TranscriptSpeakerPickWriter.undoFailure(status: .completed)
+                == MeetingPeopleCopy.SpeakerPicker.undoFailed)
         #expect(await writer.undo(line))
         #expect(stored == original)
         // A word corrected before Undo stays, and only the label goes back.

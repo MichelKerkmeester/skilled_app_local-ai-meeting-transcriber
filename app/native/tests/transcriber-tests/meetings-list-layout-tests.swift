@@ -1199,6 +1199,15 @@ struct MeetingsBottomEdgeTests {
         #expect(layout(.settings) == (.none, false))
     }
 
+    @Test("The Terminal page keeps the folded composer mounted and shows none of it")
+    func terminalKeepsFoldedComposer() {
+        #expect(layout(.terminal) == (.collapsed, false))
+        #expect(layout(.terminal, open: true) == (.collapsed, false))
+        #expect(layout(.terminal, search: true) == (.collapsed, false))
+        #expect(MeetingsBottomEdge.Composer.collapsed.takesPageSpace == false)
+        #expect(MeetingsBottomEdge.Composer.collapsed.floats == false)
+    }
+
     @Test("Command-J opens the composer over the action bar, and the composer stays mounted while folded")
     @MainActor
     func composerStaysReachable() {

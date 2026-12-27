@@ -219,21 +219,37 @@ enum TerminalMeetingListLogic {
     }
 }
 
-/// Keeps the folded items of the folder browser rows they were made from. While the same rows
-/// are handed in the kept items come back as they are, so a redraw parses no start, folds no
-/// title and sorts nothing. The rows are the key, because the library can move on before its
-/// new rows arrive. It is a class because the page reads it while it draws, and a write to
-/// view state there would ask for the next draw.
+/// Keeps the folded items of the folder browser rows they were made from, for the process,
+/// so leaving and reopening the page folds no title again. While the same key is handed
+/// in the kept items come back as they are, so a redraw parses no start, folds no title
+/// and sorts nothing. The key holds the rows and the locale and calendar the folded
+/// titles and month headings read, because the library can move on before its new rows
+/// arrive, and a changed row, locale or calendar rebuilds the items. It is a class
+/// because the page reads it while it draws, and a write to view state there would ask
+/// for the next draw.
 @MainActor
 final class TerminalRecordedItemsCache {
-    private var rows: [FolderMeetingRow]?
-    private(set) var items: [TerminalMeetingItem] = []
+    struct CacheKey: Equatable {
+        let rows: [FolderMeetingRow]
+        let localeID: String
+        let calendarID: Calendar.Identifier
+        let timeZoneID: String
+    }
+
+    private static var storedKey: CacheKey?
+    private static var storedItems: [TerminalMeetingItem] = []
+
+    static func key(for rows: [FolderMeetingRow]) -> CacheKey {
+        CacheKey(rows: rows, localeID: Locale.current.identifier,
+                 calendarID: Calendar.current.identifier, timeZoneID: Calendar.current.timeZone.identifier)
+    }
 
     func items(from rows: [FolderMeetingRow]) -> [TerminalMeetingItem] {
-        if self.rows == rows { return items }
-        self.rows = rows
-        items = TerminalMeetingListLogic.recordedItems(from: rows)
-        return items
+        let key = Self.key(for: rows)
+        if Self.storedKey == key { return Self.storedItems }
+        Self.storedKey = key
+        Self.storedItems = TerminalMeetingListLogic.recordedItems(from: rows)
+        return Self.storedItems
     }
 }
 
@@ -259,17 +275,17 @@ struct TerminalMeetingList: View {
         sections.flatMap(\.items)
     }
 
-    private var emptyText: TerminalMeetingListLogic.EmptyText? {
-        TerminalMeetingListLogic.emptyText(recordedCount: items.count, matchedCount: shownItems.count, query: query)
-    }
-
     var body: some View {
-        VStack(spacing: 0) {
+        let sections = TerminalMeetingListLogic.sections(of: items, query: query)
+        let emptyText = TerminalMeetingListLogic.emptyText(recordedCount: items.count,
+                                                           matchedCount: sections.reduce(0) { $0 + $1.items.count },
+                                                           query: query)
+        return VStack(spacing: 0) {
             searchHead
             if let emptyText {
                 emptyState(emptyText)
             } else {
-                scrollList
+                scrollList(sections)
             }
             hintFoot
         }
@@ -306,7 +322,7 @@ struct TerminalMeetingList: View {
             .padding(.top, TranscriberTheme.spacing12)
     }
 
-    private var scrollList: some View {
+    private func scrollList(_ sections: [TerminalMeetingSection]) -> some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(sections) { section in

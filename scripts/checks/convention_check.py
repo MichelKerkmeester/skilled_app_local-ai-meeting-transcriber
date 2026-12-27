@@ -44,6 +44,7 @@ DIRECTIVES = frozenset(
         "noqa",
         "pragma",
         "eslint",
+        "token-exempt",
     }
 )
 COLON_DIRECTIVES = frozenset({"type", "fmt"})
@@ -590,9 +591,11 @@ def _starts_with_directive(raw: str) -> bool:
         return False
     first = words[0].lower()
     head, separator, _ = first.partition(":")
+    word = head.partition("(")[0]
     return (
         first in DIRECTIVES
         or head in DIRECTIVES
+        or word in DIRECTIVES
         or (bool(separator) and head in COLON_DIRECTIVES)
     )
 
@@ -788,8 +791,10 @@ def _walk_source_paths(root: Path) -> Iterable[Path]:
     for directory, dirnames, filenames in os.walk(root):
         dirnames[:] = sorted(name for name in dirnames if name not in SKIP_DIRS)
         for filename in sorted(filenames):
-            if filename.lower().endswith(SOURCE_SUFFIXES):
-                yield Path(directory) / filename
+            path = Path(directory) / filename
+            # A link shows a file that the walk already reads at its own place.
+            if filename.lower().endswith(SOURCE_SUFFIXES) and not path.is_symlink():
+                yield path
 
 
 def _scope_entries(scope_file: Path) -> list[str]:

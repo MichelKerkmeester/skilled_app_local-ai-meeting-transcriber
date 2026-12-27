@@ -146,8 +146,8 @@ actor MedASRTranscriber {
             let task = Task {
                 let loaded = try await loader(progress, progressSnapshot)
                 try Task.checkCancellation()
-                progressSnapshot?(.preparing(modelID: MedASRModel.id, message: "Preparing MedASR..."))
-                progress?(0.98, "Preparing MedASR...")
+                progressSnapshot?(.preparing(modelID: MedASRModel.id, message: StatusCopy.Download.preparing("MedASR")))
+                progress?(0.98, StatusCopy.Download.preparing("MedASR"))
                 _ = try await loaded.predict(.init(samples: [Float](repeating: 0, count: 32_000), leftContext: 0, rightContext: 0))
                 try Task.checkCancellation()
                 return loaded
@@ -155,7 +155,7 @@ actor MedASRTranscriber {
             pending = Pending(id: UUID(), task: task, waiters: [])
         }
         pending?.waiters.insert(waiter)
-        progressSnapshot?(.preparing(modelID: MedASRModel.id, message: "Preparing MedASR..."))
+        progressSnapshot?(.preparing(modelID: MedASRModel.id, message: StatusCopy.Download.preparing("MedASR")))
         let loading = pending!
         let owner = generation
         do {
@@ -227,8 +227,8 @@ actor MedASRTranscriber {
     ) async throws -> Runtime {
         let loaded = try await ManagedASRModelDownloader.loadValidated(MedASRModel.plan(),
             progress: progress, progressSnapshot: progressSnapshot) { directory in
-            progress?(0.95, "Loading MedASR...")
-            progressSnapshot?(.preparing(modelID: MedASRModel.id, message: "Loading MedASR..."))
+            progress?(0.95, StatusCopy.Download.loading("MedASR"))
+            progressSnapshot?(.preparing(modelID: MedASRModel.id, message: StatusCopy.Download.loading("MedASR")))
             return try await MedASRCoreMLRuntime.load(directory: directory)
         }
         return Runtime(predict: { try await loaded.predict($0) }, vocabulary: loaded.vocabulary)

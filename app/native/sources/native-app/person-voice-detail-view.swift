@@ -22,7 +22,7 @@ struct PeoplePaneColumn<Content: View>: View {
         }
         .background(TranscriberTheme.backgroundBase)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Details")
+        .accessibilityLabel(PeopleCopy.details)
     }
 }
 
@@ -69,20 +69,20 @@ struct ForgetAllVoicesButton: View {
     }
 
     var body: some View {
-        Button { confirm = true } label: { PeopleActionLabel("Forget all voices") }
+        Button { confirm = true } label: { PeopleActionLabel(PeopleCopy.forgetAllVoices) }
             .buttonStyle(.transcriber(.destructive))
             .disabled(Self.isDisabled(
                 loadFailed: model.loadFailed,
                 peopleEmpty: model.people.isEmpty,
                 unnamedEmpty: model.unnamedVoices.isEmpty
             ))
-            .confirmationDialog("Forget all voices?", isPresented: $confirm) {
-                Button("Forget all voices", role: .destructive) {
+            .confirmationDialog(PeopleCopy.Dialog.forgetAllTitle, isPresented: $confirm) {
+                Button(PeopleCopy.forgetAllVoices, role: .destructive) {
                     Task { await model.forgetAllVoices() }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(PeopleCopy.cancel, role: .cancel) {}
             } message: {
-                Text(PeopleConfirmations.forgetAllMessage)
+                Text(PeopleCopy.Dialog.forgetAllMessage)
             }
     }
 }
@@ -95,11 +95,4 @@ private enum PersonVoiceDetailMetrics {
     static var paneHorizontalInset: CGFloat { rem(18) }
     static var factLabelSpacing: CGFloat { rem(TranscriberStep.space10) }
     static var factsVerticalInset: CGFloat { rem(13) }
-}
-
-/// The words of the People confirmations, shared by the buttons and the action panel.
-enum PeopleConfirmations {
-    static let forgetAllMessage = "Deletes every stored voice sample, automatic speaker name and rejection on this Mac. Names you confirmed, meetings, people and transcripts stay."
-    static let forgetVoiceMessage = "Deletes every stored voice sample of this person and the automatic speaker names and rejections that came with them. Names you confirmed and transcripts stay as they are."
-    static let deleteSampleMessage = "The meeting and its transcript stay as they are."
 }

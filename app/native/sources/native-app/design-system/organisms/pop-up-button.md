@@ -1,35 +1,126 @@
 # Pop-up button
 
-The closed value control that opens the Menu panel List variant with the chosen row highlighted. Tier 1, a single component. Follows Untitled UI's Select and replaces every native pop-up button and menu-style picker, with React Aria's Select for the button trigger contract and Base UI's Select for placing the chosen row over the trigger.
+The closed value control that opens the Menu panel's List variant with the chosen row highlighted.
+
+![Pop-up button gallery](../../../../../assets/screenshots/components/dark/pop-up-button.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Single part |
+| Swift type | `TranscriberPopUpButton` |
+| Code | [`menu-panel.swift`](menu-panel.swift) |
+| Follows | Untitled UI Select, React Aria Select and Base UI Select |
+
+## When to use it
+
+### Use it for
+
+- Every value picker in Settings and forms, including the floating host when near a window edge.
+- A long language list with the `.language` contract, so Settings and Models share one focus rule, whole rows and scroll indicator.
+- It replaces every native pop-up button and menu-style picker.
+
+### Use something else
+
+- A command menu: [Pull-down button](pull-down-button.md).
+- A custom label: [Menu trigger](menu-trigger.md).
+- Never use a native `Picker` pop-up or `NSPopUpButton`.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Label | The current choice in `callout` (13 points regular) `textPrimary` | No |
+| Indicator | `caretUpDown` at 12 points in `textSecondary`, or `textTertiary` while disabled | No |
+| Mark column | A check mark on the current row in the open panel | No |
+| Row | A choice in the open list | No |
+| Scroll indicator | A line under a long language list that names the rows on show | Yes |
+
+- The label has 10 points of leading padding and 8 points of trailing padding. It cuts at the tail, or in the middle at a fixed card width.
+- The closed control is 28 points high at `cornerMedium` on `surfacePrimary`, with a 1 point edge.
+- The edge is `surfaceBorder` at rest, `borderStrong` as a form field and `listBorder` while disabled.
+- The opened standard list fits between 220 and 330 points wide and is never narrower than the trigger as drawn.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | `surfacePrimary` fill and `surfaceBorder` hairline edge |
+| Hover | `backgroundHover` fills the trigger |
+| Pressed | `surfaceSelected` fills the trigger |
+| Open | `surfaceSelected` fills the trigger and a `borderStrong` hairline edge marks it apart from pressed |
+| Focused | The shared `transcriberFocusRing` shows. A mouse click leaves none |
+| Disabled | The edge is `listBorder` and the title and indicator dim to `textTertiary`, with no hover |
+
+- An ancestor disabling the row dims the title and indicator to `textTertiary` the same way, with no hover.
+- The open panel shares every Menu panel state.
+- An unavailable choice keeps its row disabled. A chosen value that cannot be picked again keeps its tertiary title.
+
+## Behaviour
+
+### Width and label
+
+- `width` sets a fixed unzoomed width. Nil fills the width the row offers.
+- `closedTitle` changes what the closed control reads. The menu rows and VoiceOver keep the chosen row's title.
+- `isFormField` gives the control the stronger edge of a field, for a form in one column with fields.
+- At a fixed card width a long name cuts in the middle and stands whole on hover. Other menus cut at the tail.
+
+### Standard contract
+
+- The list opens on the chosen row over the trigger and keeps its title and mark column aligned.
+- A long list also adjusts for the `shownRowOffset` offset.
+- `dividerBeforeIndex` starts a second radio section before that row when `0 < index < choices.count`.
+- `opensBelow: true` anchors the list below the trigger instead.
+- `dividerBeforeIndex` and `opensBelow` have no effect on the language contract.
+
+### Language contract
+
+- The language contract opens focused on the checked value and shows eight whole rows.
+- It reports when more rows scroll and keeps focus inside until a choice or Escape.
+- A long language list draws its scroll indicator line under the rows when it shows fewer than all choices.
+
+### Selection
+
+- The chosen row takes the on mark. Selection reports the row index, never the title.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Space, Return, Up or Down opens the panel. The arrows move, Return chooses and Escape closes.
+- Up and Down open the closed control without changing its value.
+- A language menu also traps Tab inside its open panel and returns focus to the trigger on Escape.
+
+### VoiceOver
+
+- The trigger reads its label and current value, with the hint that it opens choices.
+- VoiceOver reads the open list as a menu role tree.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `itemID` | `String` | - | The id of the item the part stands for. | stored property |
-| `label` | `String?` | `nil` | The VoiceOver name of the control, such as the setting row's label. | stored property |
-| `choices` | `[TranscriberAction]` | - | Every row the list shows, including a disabled first row for a custom current value. | stored property |
-| `selectedIndex` | `Int?` | - | The index of the chosen row in `choices`, which the closed control shows. | stored property |
-| `closedTitle` | `String?` | `nil` | What the closed control reads instead of the chosen row's title. Menu rows and VoiceOver keep the title. | stored property |
-| `width` | `CGFloat?` | `nil` | A fixed width in unzoomed points. Nil fits the widest choice. | stored property |
-| `isEnabled` | `Bool` | `true` | Whether the part can be used. | stored property |
-| `dividerBeforeIndex` | `Int?` | `nil` | The index of the first row of a second section, so a separator sits after the neutral row. | stored property |
-| `menuContract` | `TranscriberPopUpButton.MenuContract` | `.standard` | Whether the rows open in the floating Menu panel or in the shared language contract. | stored property |
-| `opensBelow` | `Bool` | `false` | Opens the list under the control instead of over it, for one in a page header where the rows above the chosen one would cover the title and path. | stored property |
-| `isFormField` | `Bool` | `false` | Wears the edge of a form field, for a pop-up in one column with fields. | stored property |
-| `onSelect` | `(Int) -> Void` | - | Called when the reader chooses. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `itemID` | `String` | - | The id of the item the part stands for. |
+| `label` | `String?` | `nil` | The VoiceOver name of the control, such as the setting row's label. |
+| `choices` | `[TranscriberAction]` | - | Every row the list shows, including a disabled first row for a custom current value. |
+| `selectedIndex` | `Int?` | - | The index of the chosen row in `choices`, which the closed control shows. |
+| `closedTitle` | `String?` | `nil` | What the closed control reads instead of the chosen row's title. Menu rows and VoiceOver keep the title. |
+| `width` | `CGFloat?` | `nil` | A fixed width in unzoomed points. Nil fits the widest choice. |
+| `isEnabled` | `Bool` | `true` | Whether the part can be used. |
+| `dividerBeforeIndex` | `Int?` | `nil` | The index of the first row of a second section, so a separator sits after the neutral row. |
+| `menuContract` | `TranscriberPopUpButton.MenuContract` | `.standard` | Whether the rows open in the floating Menu panel or in the shared language contract. |
+| `opensBelow` | `Bool` | `false` | Opens the list under the control instead of over it, for one in a page header where the rows above the chosen one would cover the title and path. |
+| `isFormField` | `Bool` | `false` | Wears the edge of a form field, for a pop-up in one column with fields. |
+| `onSelect` | `(Int) -> Void` | - | Called when the reader chooses. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots: label, up-down indicator, mark column, row and scroll indicator. The label is the current choice in 13 point regular `textPrimary` with 10 points of leading padding, cut at the tail, or in the middle at a fixed card width. The indicator is `caretUpDown` at 12 points in `textSecondary` while enabled, with 8 points of trailing padding. The closed control stands 28 points high at `cornerMedium` on `surfacePrimary`, with a 1 point `surfaceBorder` edge, `borderStrong` as a form field and `listBorder` while disabled. The open panel lists choices with a check mark on the current row. A long language list draws its scroll indicator line under the rows when it shows fewer than all choices.
-
-**Variants and sizes.** No variant axis. `choices` supplies the rows, `selectedIndex` picks the current one, `label` names the control, `width` sets a fixed unzoomed width and `isEnabled` disables it. A nil `width` fills the width offered by the row. `closedTitle` sets what the closed control reads instead of the chosen row's title, while the menu rows and VoiceOver keep the title. `isFormField` gives it the stronger edge of a field, for a form where it stands in one column with fields. `menuContract` chooses `.standard` for the floating Menu panel or `.language` for the shared language menu contract. In the standard contract, `dividerBeforeIndex` starts a second radio section before that row when `0 < index < choices.count`. Standard presentation opens on the chosen row over the trigger and keeps its title and mark column aligned, including the long-list `shownRowOffset` adjustment. The opened standard list fits between 220 and 330 points wide and is never narrower than the trigger as drawn. `opensBelow: true` uses the list anchor below the trigger instead. `dividerBeforeIndex` and `opensBelow` have no effect on the language contract. The language contract opens focused on the checked value, shows eight whole rows, reports when more rows scroll and keeps focus inside until a choice or Escape. `TranscriberMenuTriggerLayout` and `TranscriberMenuTriggerLogic` hold the trigger and section rules, and `TranscriberLanguageMenuLogic` holds the language viewport and focus rules.
-
-**States.** Rest, hover, pressed, focused, open and disabled, at the shared control height and radius. Hover and open take the raised fill, pressed takes the `surfaceSelected` plate, and open also draws a hairline edge in `borderStrong` so it reads apart from pressed. A closed pop-up wears a hairline edge in `surfaceBorder`, `borderStrong` as a form field and the faint `listBorder` of every disabled control while disabled. An ancestor disabling the row dims the title and indicator to `textTertiary` the same way, with no hover. `TranscriberTriggerButtonStyle` draws these edges, so a picture built from the style shows the real face. Keyboard focus draws the shared `transcriberFocusRing` and a mouse click leaves none, and the panel shares every Menu panel state. An unavailable choice keeps its row disabled and a chosen value that cannot be picked again keeps its tertiary title.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 22 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `TranscriberListMetrics.actionPanelWidth` | `330` | The action panel's own numbers, shared by the panel and the anchored menu placement so the measured panel and its placement cannot drift apart. |
@@ -54,37 +145,34 @@ The closed value control that opens the Menu panel List variant with the chosen 
 | `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The trigger carries the label and the button role with the hint that it opens choices. Space, Return, Up or Down opens the panel, arrows move, Return chooses, Escape closes. Up and Down open the closed control without changing its value. A language menu also traps Tab inside its open panel and returns focus to the trigger on Escape. VoiceOver reads the current value and the menu role tree.
-
-**Usage.**
-
-- Use it for every value picker in Settings and forms, including the floating host when near a window edge.
-- Use the `.language` contract for a long language list so Settings and Models share the same focus, whole-row and scroll indicator behaviour.
-- Use `TranscriberMenuButton` for a command menu and `TranscriberMenuTrigger` for a custom label.
-- Never use a native `Picker` pop-up or `NSPopUpButton`.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/calendar-event-editing.swift`: Calendar event editing file, 1 mention.
-- `app/native/sources/native-app/design-system/organisms/setting-control.swift`: Setting control (design-system/organisms/setting-control.md), 1 mention.
-- `app/native/sources/native-app/meeting-chat-scope-picker.swift`: Meeting chat scope picker file, 1 mention.
-- `app/native/sources/native-app/meeting-detail-view.swift`: Meeting detail screen, 1 mention.
-- `app/native/sources/native-app/meeting-media-view.swift`: Meeting media screen, 1 mention.
-- `app/native/sources/native-app/models-view.swift`: Models screen, 2 mentions.
-- `app/native/sources/native-app/paste-shortcut-control.swift`: Paste shortcut control file, 1 mention.
-- `app/native/sources/native-app/settings-page.swift`: Settings screen, 1 mention.
-- `app/native/sources/native-app/settings-view.swift`: Settings screen, 1 mention.
+### Screens
+
+- Meeting detail screen: `meeting-detail-view.swift`
+- Meeting media screen: `meeting-media-view.swift`
+- Models screen: `models-view.swift`
+- Settings screen: `settings-page.swift`
+- Settings screen: `settings-view.swift`
+
+### Parts
+
+- [Setting control](setting-control.md)
+
+### Other files
+
+- Calendar event editing file: `calendar-event-editing.swift`
+- Meeting chat scope picker file: `meeting-chat-scope-picker.swift`
+- Paste shortcut control file: `paste-shortcut-control.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Pop-up button gallery](../../../../../assets/screenshots/components/dark/pop-up-button.png)
-
-Swift: `TranscriberPopUpButton(itemID:label:choices:selectedIndex:closedTitle:width:isEnabled:dividerBeforeIndex:menuContract:opensBelow:isFormField:onSelect:)` in `menu-panel.swift`.
-
-## Source
-
-- [`menu-panel.swift`](menu-panel.swift)
+- `TranscriberMenuTriggerLayout` and `TranscriberMenuTriggerLogic` hold the trigger and section rules.
+- `TranscriberLanguageMenuLogic` holds the language viewport and focus rules.
+- `TranscriberTriggerButtonStyle` draws the state fills and edges, so a picture built from the style shows the real face.

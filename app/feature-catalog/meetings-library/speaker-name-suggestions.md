@@ -45,7 +45,7 @@ A suggestion never changes any text. The saved transcript keeps its generic spea
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 942: MeetingSpeakerSuggestionChips draws one row per waiting name with Use and Not this person controls |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 946: MeetingSpeakerSuggestionChips draws one row per waiting name with Use and Not this person controls |
 | `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 135: suggestions keeps only the rows that still wait and orders them by speaker label |
 | `native/sources/transcriber-core/speaker-assignment-service.swift` | Handler | line 60: accept turns the waiting row into a stated name and keeps its batch |
 | `native/sources/transcriber-core/speaker-assignment-service.swift` | Handler | line 95: reject records the refusal and then lets the store drop the name |

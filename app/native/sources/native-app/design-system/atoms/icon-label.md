@@ -1,6 +1,60 @@
 # Icon label
 
-A glyph and a title set as one label from a shared control size. Tier 1, a single component. Follows Untitled UI's `iconLeading` slot pattern and SwiftUI's `LabelStyle` contract.
+A glyph and a title set as one label from a shared control size.
+
+![Icon label gallery](../../../../../assets/screenshots/components/dark/icon-label.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Atom |
+| Kind | Single part |
+| Swift type | `TranscriberIconLabelStyle` |
+| Code | [`icon-button.swift`](icon-button.swift) |
+| Follows | Untitled UI `iconLeading` slot pattern and the SwiftUI `LabelStyle` contract |
+
+## When to use it
+
+### Use it for
+
+- Inside a `Button`, a menu trigger or a settings row where a glyph sits beside a title.
+
+### Use something else
+
+- An icon-only action: [Icon button](icon-button.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Icon | A glyph in a fixed square frame sized from the control size | No |
+| Title | The title text beside the icon | Yes, `showsTitle` hides it and keeps the glyph slot |
+
+- The spacing defaults to `spacing6`. A caller can override it.
+
+## Sizes
+
+| Size | Glyph frame | Title type |
+|---|---|---|
+| `compact` | `glyphSmall`, 14 points | `captionMedium`, 12 points medium |
+| `regular` | `glyphMedium`, 16 points | `captionMedium`, 12 points medium |
+| `large` | `glyphLarge`, 20 points | `calloutMedium`, 13 points medium |
+
+- The title type grows with the zoom as the glyph does.
+
+## States
+
+- No states of its own. The enclosing `Button` or row paints hover, pressed, focused, selected and disabled ink through its own component.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- It draws no control, so it has no key contract.
+
+### VoiceOver
+
+- VoiceOver reads the title and skips the decorative glyph.
+- When the glyph is the only carrier of meaning, the enclosing control carries the label.
 
 ## Properties
 
@@ -11,12 +65,6 @@ A glyph and a title set as one label from a shared control size. Tier 1, a singl
 | `spacing` | `CGFloat?` | `nil` | The spacing beside the glyph, when the caller names one. | stored property, also .transcriberIconLabel(...) |
 | `showsTitle` | `Bool` | `true` | Whether the label words stand beside the glyph. | stored property, also .transcriberIconLabel(...) |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Two slots in drawing order: the `icon` glyph in a fixed square frame and the `title` text beside it. The spacing defaults to `spacing6` and can be overridden.
-
-**Variants and sizes.** `size` takes `compact`, `regular` or `large`, which sets the glyph frame to the `glyphSmall`, `glyphMedium` or `glyphLarge` role. `size` also sets the title type: caption medium at `compact` and `regular`, callout medium at `large`, so the words grow with the zoom as the glyph does. `showsTitle` hides the title while keeping the glyph slot for an icon-only label.
-
-**States.** No states of its own. The enclosing `Button` or row paints hover, pressed, focused, selected and disabled ink through its own component.
 
 ## Tokens
 
@@ -33,14 +81,6 @@ A glyph and a title set as one label from a shared control size. Tier 1, a singl
 | `accentStateShade` | `#454647` | Hover and pressed shading over an accent fill. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** It draws no control, so it has no key contract. VoiceOver reads the title and skips the decorative glyph. When the glyph is the only carrier of meaning, the enclosing control carries the label.
-
-**Usage.**
-
-- Use it inside a `Button`, a menu trigger or a settings row where a glyph sits beside a title.
-- Use `.labelStyle(.transcriberIconLabel(size:))` rather than per-site glyph frames.
-- Use `TranscriberIconButtonStyle` for an icon-only action.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
@@ -48,12 +88,6 @@ A glyph and a title set as one label from a shared control size. Tier 1, a singl
 - Set through `.transcriberIconLabel(...)` in its own file.
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Icon label gallery](../../../../../assets/screenshots/components/dark/icon-label.png)
-
-Swift: `TranscriberIconLabelStyle(size:spacing:showsTitle:)` in `design-system/atoms/icon-button.swift`.
-
-## Source
-
-- [`icon-button.swift`](icon-button.swift)
+- Use `.labelStyle(.transcriberIconLabel(size:))` rather than per-site glyph frames.

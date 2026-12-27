@@ -208,13 +208,13 @@ extension DictionaryBrowserTests {
     @Test("Match is the one term and explanation across the column, create row, help and Actions")
     func matchTermIsUsedAcrossActionsAndHelp() {
         #expect(DictionarySortKey.threshold.title == "Match")
-        #expect(DictionaryListLogic.matchTerm == "Match")
+        #expect(DictionaryListLogic.matchTerm == DictionaryPageCopy.List.matchTerm)
         #expect(DictionaryListLogic.matchTermExplanation.contains("Match"))
         #expect(DictionaryListLogic.matchTermExplanation.contains("Write as"))
         #expect(DictionaryListLogic.matchColumnHelp == DictionaryListLogic.matchTermExplanation)
         #expect(DictionaryListLogic.createRowMatchHelp == DictionaryListLogic.matchTermExplanation)
         // Fails when the menu's line grows long enough to end in dots again.
-        #expect(DictionaryListLogic.matchMenuSubtitle == "How close the heard word must sound.")
+        #expect(DictionaryListLogic.matchMenuSubtitle == DictionaryPageCopy.List.matchMenuSubtitle)
         let word = CustomWord(word: "fenkaru", replacement: "Fen-Karu", tags: ["Product", "Team", "Clients"])
         let spec = DictionaryTable.matchSpec(threshold: word.matchingThreshold, columnWidth: rem(DictionaryTable.matchWidth))
         #expect(spec.percent == DictionaryListLogic.percentLabel(word.matchingThreshold))
@@ -225,10 +225,10 @@ extension DictionaryBrowserTests {
     func singleTagsSubmenuAndNewTag() {
         let word = CustomWord(word: "fenkaru", replacement: "Fen-Karu", tags: ["Clients", "Product", "Team"])
         let rows = DictionaryListLogic.tagsPanelRows(tags: word.tags, allTags: ["Clients", "Product", "Team", "Other"])
-        #expect(DictionaryListLogic.tagsActionTitle == "Tags")
-        #expect(DictionaryListLogic.tagsPanelAddTitle == "Add tag…")
-        #expect(DictionaryListLogic.tagsPanelTitle(for: word) == "Tags for Fen-Karu")
-        #expect(rows.map(\.title) == ["Clients", "Product", "Team", "Other", "Add tag…"])
+        #expect(DictionaryListLogic.tagsActionTitle == DictionaryPageCopy.List.tags)
+        #expect(DictionaryListLogic.tagsPanelAddTitle == DictionaryPageCopy.List.tagsPanelAdd)
+        #expect(DictionaryListLogic.tagsPanelTitle(for: word) == DictionaryPageCopy.List.tagsFor("Fen-Karu"))
+        #expect(rows.map(\.title) == ["Clients", "Product", "Team", "Other", DictionaryPageCopy.List.tagsPanelAdd])
         #expect(rows.map(\.isOn) == [true, true, true, false, false])
         #expect(rows.last?.isAdd == true)
     }
@@ -256,9 +256,11 @@ extension DictionaryBrowserTests {
         #expect(rows.filter { !$0.isAdd }.map(\.title) == ["Clients", "Product", "Team"])
         #expect(rows.first { $0.title == "Product" }?.isOn == true)
         #expect(rows.first { $0.title == "Clients" }?.isOn == false)
-        #expect(rows.last == DictionaryListLogic.TagPanelRow(title: "Add tag…", isOn: false, isAdd: true))
+        #expect(rows.last == DictionaryListLogic.TagPanelRow(title: DictionaryPageCopy.List.tagsPanelAdd,
+                                                            isOn: false, isAdd: true))
         let tags = CustomWord(word: "only", replacement: nil, tags: ["New"])
-        #expect(DictionaryListLogic.tagsPanelRows(tags: tags.tags, allTags: []).map(\.title) == ["New", "Add tag…"])
+        #expect(DictionaryListLogic.tagsPanelRows(tags: tags.tags, allTags: []).map(\.title)
+                == ["New", DictionaryPageCopy.List.tagsPanelAdd])
     }
 
     @Test("The arrow gutter clears the focused field outline and focus ring")
@@ -283,9 +285,9 @@ extension DictionaryBrowserTests {
             return
         }
         #expect(notice.contains("alpha"))
-        #expect(notice.contains("Clear filters"))
+        #expect(notice.contains(DictionaryPageCopy.List.clearFilters))
         #expect(notice.contains("search “beta”"))
-        #expect(DictionaryListLogic.scopeLabel(hiding, tagCounts: []) == "All words" || !notice.isEmpty)
+        #expect(DictionaryListLogic.scopeLabel(hiding, tagCounts: []) == DictionaryPageCopy.List.allWords || !notice.isEmpty)
     }
 
     @Test("At the narrow width the Dictionary bar drops Edit word first and keeps Add word and the actions")

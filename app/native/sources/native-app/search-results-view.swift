@@ -5,9 +5,9 @@
 import SwiftUI
 import TranscriberCore
 
-private enum SearchTab: String, CaseIterable {
-    case dictations = "Dictations"
-    case meetings = "Meetings"
+private enum SearchTab: CaseIterable {
+    case dictations, meetings
+    var title: String { self == .dictations ? SearchCopy.Kind.dictations : SearchCopy.Kind.meetings }
 }
 
 struct SearchResultsView: View {
@@ -45,12 +45,12 @@ struct SearchResultsView: View {
             Button {
                 controller.clearSearch()
             } label: {
-                Text("Clear")
+                Text(SearchCopy.Results.clear)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.accentText)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Clear search")
+            .accessibilityLabel(SearchCopy.clearSearch)
         }
         .padding(.horizontal, TranscriberTheme.spacing20)
         .padding(.vertical, TranscriberTheme.spacing12)
@@ -63,7 +63,7 @@ struct SearchResultsView: View {
             TranscriberMotion.perform { selectedTab = tab }
         } label: {
             HStack(spacing: TranscriberTheme.spacing6) {
-                Text(tab.rawValue)
+                Text(tab.title)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                 Text("\(count)")
@@ -92,7 +92,7 @@ struct SearchResultsView: View {
         switch selectedTab {
         case .dictations:
             if appState.searchResultDictations.isEmpty {
-                noResultsForTab("dictations")
+                noResultsForTab(SearchCopy.Results.noMatching(SearchCopy.Results.dictationsLower))
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
@@ -119,7 +119,7 @@ struct SearchResultsView: View {
             }
         case .meetings:
             if appState.searchResultMeetings.isEmpty {
-                noResultsForTab("meetings")
+                noResultsForTab(SearchCopy.Results.noMatching(SearchCopy.Results.meetingsLower))
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
@@ -138,14 +138,14 @@ struct SearchResultsView: View {
     // MARK: - 3. EMPTY STATES
 
     private var emptyState: some View {
-        TranscriberEmptyState(symbol: "magnifyingglass", title: "No results for \"\(appState.searchQuery)\"")
+        TranscriberEmptyState(symbol: "magnifyingglass", title: SearchCopy.Results.noResultsFor(appState.searchQuery))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     @ViewBuilder
-    private func noResultsForTab(_ name: String) -> some View {
+    private func noResultsForTab(_ title: String) -> some View {
         VStack(spacing: TranscriberTheme.spacing8) {
-            Text("No matching \(name)")
+            Text(title)
                 .font(TranscriberTheme.body())
                 .foregroundStyle(TranscriberTheme.textSecondary)
         }
@@ -183,7 +183,7 @@ private struct SearchDictationRow: View {
                 TargetApplicationIconView(
                     appName: targetAppName,
                     bundleIdentifier: record.targetAppBundleID,
-                    size: rem(18)
+                    size: TranscriberTheme.glyphAppIcon
                 )
             }
 
@@ -195,7 +195,7 @@ private struct SearchDictationRow: View {
                             .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                     }
                     .buttonStyle(.transcriber(.quiet))
-                    .help("Copy CUA trace")
+                    .help(SearchCopy.Results.copyCUATrace)
                 }
 
                 Button(action: onCopy) {
@@ -204,8 +204,8 @@ private struct SearchDictationRow: View {
                         .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 }
                 .buttonStyle(.transcriber(.quiet))
-                .help("Copy")
-                .accessibilityLabel("Copy")
+                .help(SearchCopy.copy)
+                .accessibilityLabel(SearchCopy.copy)
             }
             .opacity(isHovered ? 1 : 0)
         }
@@ -214,7 +214,7 @@ private struct SearchDictationRow: View {
         .background(isHovered ? TranscriberTheme.backgroundHover : Color.clear)
         .contentShape(Rectangle())
         .onHover { hovering in
-            withAnimation(.easeInOut(duration: TranscriberMotion.navigationDuration)) { isHovered = hovering }
+            withAnimation(.easeInOut(duration: TranscriberMotion.hoverDuration)) { isHovered = hovering }
         }
         .onTapGesture(perform: onCopy)
     }
@@ -241,10 +241,10 @@ private struct SearchMeetingRow: View {
                 Text(MeetingBrowserLogic.formatStartTime(record.startTime))
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                Text("\u{2022}")
+                Text(SearchCopy.Results.bullet)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                Text(formatDuration(record.durationSeconds))
+                Text(SearchCopy.Results.duration(seconds: record.durationSeconds))
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
             }
@@ -264,7 +264,7 @@ private struct SearchMeetingRow: View {
         .background(isHovered ? TranscriberTheme.backgroundHover : Color.clear)
         .contentShape(Rectangle())
         .onHover { hovering in
-            withAnimation(.easeInOut(duration: TranscriberMotion.navigationDuration)) { isHovered = hovering }
+            withAnimation(.easeInOut(duration: TranscriberMotion.hoverDuration)) { isHovered = hovering }
         }
         .onTapGesture(perform: onSelect)
     }
@@ -283,17 +283,6 @@ private struct SearchMeetingRow: View {
             return MeetingPreviewText.plainText(from: record.rawTranscript)
         }
         return ""
-    }
-
-    private func formatDuration(_ seconds: Double) -> String {
-        let rounded = Int(seconds.rounded())
-        if rounded < 60 { return "\(rounded)s" }
-        let m = rounded / 60
-        let s = rounded % 60
-        if m < 60 { return s > 0 ? "\(m)m \(s)s" : "\(m)m" }
-        let h = m / 60
-        let rm = m % 60
-        return rm > 0 ? "\(h)h \(rm)m" : "\(h)h"
     }
 }
 

@@ -14,8 +14,8 @@ import UniformTypeIdentifiers
 /// speaker diarization, and creates a meeting record with the result.
 enum AudioFileImportController {
     static func floatingProgressLabel(_ status: String) -> String {
-        if status.hasPrefix("Transcribing audio") { return "Transcribing audio…" }
-        if status.hasPrefix("Identifying speakers") { return "Identifying speakers…" }
+        if status.hasPrefix("Transcribing audio") { return StatusCopy.Import.transcribingAudio }
+        if status.hasPrefix("Identifying speakers") { return StatusCopy.Import.identifyingSpeakers }
         return status
     }
 
@@ -149,7 +149,7 @@ enum AudioFileImportController {
         controller: TranscriberController,
         progress: @escaping @Sendable (String) -> Void
     ) async throws -> ImportResult {
-        progress("Converting audio file...")
+        progress(StatusCopy.Import.convertingAudioFile)
         let (wavURL, duration) = try await convertToWAV(sourceURL: sourceURL)
         defer { try? FileManager.default.removeItem(at: wavURL) }
 
@@ -160,7 +160,7 @@ enum AudioFileImportController {
         let backend = context.backend
         let transcriptionCoordinator = context.transcriptionCoordinator
 
-        progress("Loading transcription model...")
+        progress(StatusCopy.Import.loadingTranscriptionModel)
         try await transcriptionCoordinator.preloadRequired(
             backend: backend,
             enablePostProcessor: false,
@@ -175,7 +175,7 @@ enum AudioFileImportController {
         await transcriptionCoordinator.setNemotron35PromptId(config.resolvedNemotron35Language.promptId)
         await transcriptionCoordinator.setMeetingVocabularyTerms(MeetingVocabulary.hintTerms(from: config.customWords))
 
-        progress("Transcribing audio...")
+        progress(StatusCopy.Import.transcribingAudio)
         let transcription = try await transcriptionCoordinator.transcribeRecordedAudio(
             at: wavURL,
             backend: backend,
@@ -201,7 +201,7 @@ enum AudioFileImportController {
         var speakerRoutePrints: [SpeakerRoutePrints] = []
         if let diarizerManager = await transcriptionCoordinator.getDiarizerManager(),
            diarizerManager.isAvailable {
-            progress("Identifying speakers...")
+            progress(StatusCopy.Import.identifyingSpeakers)
             do {
                 let diarization = try await transcriptionCoordinator.diarizeRecordedAudioWithPrints(at: wavURL) { fraction in
                     progress("Identifying speakers · \(Int(fraction * 100))%")
@@ -229,7 +229,7 @@ enum AudioFileImportController {
 
         let wordCount = DictationStore.countWords(in: diarizedTranscript)
         let generatedTitle: String
-        progress("Generating title...")
+        progress(StatusCopy.Import.generatingTitle)
         if let autoTitle = await MeetingSummaryClient.generateTitle(transcript: diarizedTranscript, config: config),
            !autoTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             generatedTitle = autoTitle.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -239,7 +239,7 @@ enum AudioFileImportController {
 
         try Task.checkCancellation()
 
-        progress("Generating summary...")
+        progress(StatusCopy.Import.generatingSummary)
         let templateSnapshot = context.templateSnapshot
         // The summary reads the names a match would apply. The saved transcript keeps generic labels.
         let namingTranscript = diarizedTranscript
@@ -283,7 +283,7 @@ enum AudioFileImportController {
 
         // Persist the converted WAV as a saved recording so retranscription works
         let meetingID = try await savingRecording(of: wavURL, title: generatedTitle) { savedRecordingPath in
-            progress("Saving...")
+            progress(StatusCopy.Import.saving)
             return try await controller.persistImportedAudioMeeting(
                 title: generatedTitle,
                 calendarEventID: nil,

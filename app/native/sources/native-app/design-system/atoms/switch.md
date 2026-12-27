@@ -1,20 +1,81 @@
 # Switch
 
-The one switch style of the app. Tier 1, a single component. Follows the platform switch contract through SwiftUI's `ToggleStyle` and Raycast's switch treatment.
+The one switch style of the app.
+
+![Switch gallery](../../../../../assets/screenshots/components/dark/switch.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Atom |
+| Kind | Single part |
+| Swift type | `TranscriberSwitchStyle` |
+| Code | [`switch-style.swift`](switch-style.swift) |
+| Follows | The platform switch contract through SwiftUI `ToggleStyle` and Raycast's switch treatment |
+
+## When to use it
+
+### Use it for
+
+- Every switch in the app, with `.toggleStyle(.transcriberSwitch)`.
+- The small stats line switch, with `.toggleStyle(.transcriberCompactSwitch)`.
+
+### Use something else
+
+- A check box: [Zoomed checkbox](zoomed-checkbox.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Label | The toggle label, visually hidden, because every switch sits beside its row label | No |
+
+- The track is a capsule and the knob is a circle.
+- A shade keeps the knob apart from the track at the automatic size only.
+- The style draws the switch itself because the native switch ignores the tint while its window is not key.
+- Never give a switch another hue than `toggleAccent`.
+
+## Sizes
+
+| Size | Track | Knob | Use it for |
+|---|---|---|---|
+| `automatic` | 36 by 20 points | 16 points | The form switch, the default |
+| `compact` | 26 by 15 points | 11 points | The small Privacy switch of a stats line |
+
+- `automatic` does not read `controlSize`, so a stepped size cannot scale it twice.
+- Both sizes keep a 24 point hit extent.
+- The switch follows the zoom once.
+
+## States
+
+| State | What changes |
+|---|---|
+| On and off | The track uses `toggleAccent` on and `listBorder` off. The knob moves, is `textPrimary`, and the compact off knob is `textLabel` |
+| Hover | The track takes `stateOverlayHover` |
+| Pressed | The track takes `stateOverlayPressed` |
+| Focused | `transcriberFocusRing` draws around the capsule after keyboard navigation, so a mouse click leaves none |
+| Disabled | The track and knob dim as one to `disabledGraphic`, 0.45. They answer neither pointer nor press |
+
+- The knob slides with the shared animation, which Reduce Motion removes.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Native `Toggle` semantics through an accessibility representation using the system switch style.
+- Space toggles it.
+
+### VoiceOver
+
+- VoiceOver reads the toggle label and its on or off value.
+- The track colour is never the only cue. Knob position and the spoken value carry the state.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `size` | `TranscriberSwitchStyle.Size` | `.automatic` | The size step the part takes. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `size` | `TranscriberSwitchStyle.Size` | `.automatic` | The size step the part takes. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** One slot, the toggle label, which stays visually hidden because every switch sits beside its own row label. The track is a capsule and the knob is a circle. The on track uses `TranscriberTheme.toggleAccent`, which the theme sets to success green, and the off track uses `listBorder`. The knob is `textPrimary` white for the automatic sizes and `listAsh` for the compact off state.
-
-**Variants and sizes.** One axis, `size`, with `automatic` and `compact`. `automatic` is 36 by 20 in every form and does not read `controlSize`, so a stepped control size cannot scale it twice. `compact` is 26 by 15 for a statline.
-
-**States.** On and off, hover, pressed, focused and disabled. A disabled switch answers neither the pointer nor a press. Keyboard navigation draws the shared `transcriberFocusRing` around the capsule, and a mouse click leaves none. Disabled dims the track and knob to 45 percent. The knob slides with the shared feedback animation, which Reduce Motion removes.
 
 ## Tokens
 
@@ -24,7 +85,7 @@ The one switch style of the app. Tier 1, a single component. Follows the platfor
 | `toggleAccentHex` | `successHex` | Success Green, the track of a switch that is on: an enabled setting reads as a state, the way a switch does in Raycast and macOS, and the system's white knob stays on top of it. |
 | `listBorderHex` | `TranscriberPalette.slateHex` | Raycast's Slate: the edge of a disabled control and the track of a part that is not a control. An enabled edge takes `surfaceBorder`, and a field or check box `borderStrong`. |
 | `textPrimaryHex` | `TranscriberPalette.whiteHex` | The hex form of the primary white ink. |
-| `textLabelHex` | - | - |
+| `textLabelHex` | `TranscriberPalette.ashHex` | Raycast Ash for labels in a detail pane and a keyboard list. It stays lighter than the tertiary text step, so it keeps its contrast on a selected row. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
 | `toggleAccent` | `#59D499` | The track of a switch that is on. Only `TranscriberSwitchStyle` draws it. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
@@ -33,34 +94,27 @@ The one switch style of the app. Tier 1, a single component. Follows the platfor
 | `shadow` | `#000000` | Full-strength black for shadow and scrim fills, drawn with the opacity roles. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** Native `Toggle` semantics through an accessibility representation using the system switch style. Space toggles it. VoiceOver reads the toggle label and its on or off value. The track colour is never the only cue because the knob position and the spoken value carry the state.
-
-**Usage.**
-
-- Use `.toggleStyle(.transcriberSwitch)` for every switch in the app.
-- Use `.toggleStyle(.transcriberCompactSwitch)` for the small stats line switch.
-- Use `ZoomedCheckboxStyle` for a check box. Pass `showsLabel: true` where the label stands beside the box and a click on it ticks.
-- Never give a plain switch a hue other than the shared toggle accent.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/about-view.swift`: About screen, through .transcriberSwitch, 1 mention.
-- `app/native/sources/native-app/calendar-event-editing.swift`: Calendar event editing file, through .transcriberSwitch, 2 mentions.
-- `app/native/sources/native-app/chat-settings-inspector.swift`: Chat settings inspector file, through .transcriberSwitch, 1 mention.
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, through .transcriberSwitch, 2 mentions.
-- `app/native/sources/native-app/design-system/molecules/stats-line.swift`: Stats line (design-system/molecules/stats-line.md), through .transcriberCompactSwitch, 1 mention.
-- `app/native/sources/native-app/design-system/organisms/setting-control.swift`: Setting control (design-system/organisms/setting-control.md), through .transcriberSwitch, 1 mention.
-- `app/native/sources/native-app/meeting-templates-view.swift`: Meeting templates screen, through .transcriberSwitch, 2 mentions.
-- `app/native/sources/native-app/mistral-connection-settings.swift`: Mistral connection settings file, through .transcriberSwitch, 1 mention.
+### Screens
+
+- About screen: `about-view.swift`, through .transcriberSwitch
+- Components screen: `design-system/components-screen.swift`, through .transcriberSwitch
+- Meeting templates screen: `meeting-templates-view.swift`, through .transcriberSwitch
+
+### Parts
+
+- [Setting control](../organisms/setting-control.md), through .transcriberSwitch
+- [Stats line](../molecules/stats-line.md), through .transcriberCompactSwitch
+
+### Other files
+
+- Calendar event editing file: `calendar-event-editing.swift`, through .transcriberSwitch
+- Chat settings inspector file: `chat-settings-inspector.swift`, through .transcriberSwitch
+- Mistral connection settings file: `mistral-connection-settings.swift`, through .transcriberSwitch
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Switch gallery](../../../../../assets/screenshots/components/dark/switch.png)
-
-Swift: `TranscriberSwitchStyle(size:)` and the `.transcriberSwitch` and `.transcriberCompactSwitch` shorthands in `design-system/atoms/switch-style.swift`.
-
-## Source
-
-- [`switch-style.swift`](switch-style.swift)
+- The knob shade is 0.3 opacity with a 1 point blur and 0.5 point drop.

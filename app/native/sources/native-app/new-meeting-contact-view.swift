@@ -6,16 +6,6 @@ import AppKit
 import TranscriberCore
 import SwiftUI
 
-/// The sheet's copy, pinned so the enablement hint, title and action stay sentence case.
-enum NewMeetingContactCopy {
-    static let title = "New contact"
-    static let detail = "Save this person to Apple Contacts and add them to the meeting."
-    static let nameHint = "Enter a first or last name"
-    static let emailLabel = "Email (optional)"
-    static let save = "Save contact"
-    static let cancel = "Cancel"
-}
-
 /// The draft and the saving flag a picture of the sheet opens with. Nil in the app, which starts
 /// empty and fills the draft from the fields, so a picture passes both.
 struct NewContactPreviewState {
@@ -60,35 +50,35 @@ struct NewMeetingContactView: View {
         .onAppear {
             focusedField = .firstName
         }
-        .alert("Couldn't Save Contact", isPresented: errorBinding) {
+        .alert(MeetingPeopleCopy.NewMeetingContactCopy.saveFailedTitle, isPresented: errorBinding) {
             if isAccessDenied {
-                Button("Open System Settings") {
+                Button(MeetingPeopleCopy.NewMeetingContactCopy.openSystemSettings) {
                     openContactsPrivacyPane()
                     errorMessage = nil
                 }
             }
-            Button("OK", role: .cancel) {
+            Button(MeetingPeopleCopy.NewMeetingContactCopy.ok, role: .cancel) {
                 errorMessage = nil
             }
         } message: {
-            Text(errorMessage ?? "The contact could not be saved.")
+            Text(errorMessage ?? MeetingPeopleCopy.NewMeetingContactCopy.saveFailedMessage)
         }
     }
 
     private var form: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                Text(NewMeetingContactCopy.title)
+                Text(MeetingPeopleCopy.NewMeetingContactCopy.title)
                     .font(TranscriberTheme.title2())
-                Text(NewMeetingContactCopy.detail)
+                Text(MeetingPeopleCopy.NewMeetingContactCopy.detail)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
 
             Grid(alignment: .leading, horizontalSpacing: TranscriberTheme.spacing12, verticalSpacing: TranscriberTheme.spacing12) {
-                contactField("First name", text: $draft.givenName, field: .firstName)
-                contactField("Last name", text: $draft.familyName, field: .lastName)
-                contactField(NewMeetingContactCopy.emailLabel, text: $draft.emailAddress, field: .email)
+                contactField(MeetingPeopleCopy.NewMeetingContactCopy.firstName, text: $draft.givenName, field: .firstName)
+                contactField(MeetingPeopleCopy.NewMeetingContactCopy.lastName, text: $draft.familyName, field: .lastName)
+                contactField(MeetingPeopleCopy.NewMeetingContactCopy.emailLabel, text: $draft.emailAddress, field: .email)
             }
             .disabled(isSaving)
         }
@@ -99,11 +89,11 @@ struct NewMeetingContactView: View {
             if isSaving {
                 ProgressView()
                     .transcriberSpinner()
-                Text("Saving to Contacts…")
+                Text(MeetingPeopleCopy.NewMeetingContactCopy.saving)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             } else if !draft.canSave {
-                Text(NewMeetingContactCopy.nameHint)
+                Text(MeetingPeopleCopy.NewMeetingContactCopy.nameHint)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -111,12 +101,12 @@ struct NewMeetingContactView: View {
 
             Spacer(minLength: TranscriberTheme.spacing8)
 
-            Button { dismiss() } label: { TranscriberSheetActionLabel(NewMeetingContactCopy.cancel) }
+            Button { dismiss() } label: { TranscriberSheetActionLabel(MeetingPeopleCopy.NewMeetingContactCopy.cancel) }
                 .buttonStyle(.transcriber(.secondary))
                 .keyboardShortcut(.cancelAction)
                 .disabled(isSaving)
 
-            Button { save() } label: { TranscriberSheetActionLabel(NewMeetingContactCopy.save) }
+            Button { save() } label: { TranscriberSheetActionLabel(MeetingPeopleCopy.NewMeetingContactCopy.save) }
                 .buttonStyle(.transcriber(.primary))
                 .keyboardShortcut(.defaultAction)
                 .disabled(!draft.canSave || isSaving)

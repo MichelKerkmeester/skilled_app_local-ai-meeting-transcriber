@@ -111,9 +111,9 @@ struct ShortcutsView: View {
         let state = tableState(definitions: definitions)
         return content(state)
             .environment(\.transcriberSettingDefinitions, state.definitions)
-            .alert("Setting could not be changed", isPresented: Binding(
+            .alert(ShortcutsCopy.Alert.settingFailed, isPresented: Binding(
                 get: { settingError != nil }, set: { if !$0 { settingError = nil } })) {
-                    Button("OK") { settingError = nil }
+                    Button(ShortcutsCopy.Alert.ok) { settingError = nil }
                 } message: { Text(settingError ?? "") }
     }
 
@@ -142,11 +142,11 @@ struct ShortcutsView: View {
         }
         .background(TranscriberTheme.backgroundBase)
         .environment(\.settingsGroupStyle, .form)
-        .confirmationDialog("Reset all shortcuts?", isPresented: $confirmsResetAll, titleVisibility: .visible) {
-            Button("Reset all", role: .destructive) { resetAll() }
-            Button("Cancel", role: .cancel) {}
+        .confirmationDialog(ShortcutsCopy.Reset.dialogTitle, isPresented: $confirmsResetAll, titleVisibility: .visible) {
+            Button(ShortcutsCopy.Reset.resetAll, role: .destructive) { resetAll() }
+            Button(ShortcutsCopy.cancel, role: .cancel) {}
         } message: {
-            Text("This restores shortcuts, delays and options to their defaults.")
+            Text(ShortcutsCopy.Reset.message)
         }
         .preference(key: SettingsSectionMatchesNothingKey.self,
                     value: state.sections.isEmpty && (state.filter != .all || (!search.isEmpty && !state.showsOptions)))
@@ -256,10 +256,10 @@ struct ShortcutsView: View {
             .buttonStyle(.plain)
             .fixedSize()
             .disabled(!offersJump)
-            .help(startsReplacement ? "Replace shortcut for \(title)" : "Show the next shortcut whose keys are already taken")
+            .help(startsReplacement ? ShortcutsCopy.Conflict.replaceFor(title) : ShortcutsCopy.Conflict.nextTakenHelp)
             .accessibilityLabel(startsReplacement
-                ? "Replace shortcut for \(title), \(summary.label)"
-                : "Show next conflict, \(summary.label)")
+                ? ShortcutsCopy.Conflict.replaceFor(title, summary: summary.label)
+                : ShortcutsCopy.Conflict.showNext(summary.label))
             .accessibilityIdentifier("shortcuts.conflicts")
         )
     }
@@ -268,7 +268,7 @@ struct ShortcutsView: View {
     /// conflict count and the filters at the trailing edge, in the shared page bar the panes use.
     private func shortcutsHead(_ state: TableState) -> some View {
         TranscriberPageBar(least: rem(TranscriberPageBarMetrics.titleMinimum), search: {
-            TranscriberPageBarTitle(title: "Shortcuts", facts: nil)
+            TranscriberPageBarTitle(title: ShortcutsCopy.title, facts: nil)
         }, controls: {
             if let chip = conflictChip(state) { chip }
             filterChips(state)
@@ -290,7 +290,7 @@ struct ShortcutsView: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Filter shortcuts")
+        .accessibilityLabel(ShortcutsCopy.Filters.label)
     }
 
     /// Nothing listed: a search with no match, or a filter with no row in its scope, each with
@@ -298,17 +298,17 @@ struct ShortcutsView: View {
     @ViewBuilder
     private func noResults(_ state: TableState) -> some View {
         if state.filter == .changed {
-            emptyFilter(title: "No changed shortcuts", detail: "No global shortcut differs from its default.")
+            emptyFilter(title: ShortcutsCopy.Empty.noChangedTitle, detail: ShortcutsCopy.Empty.noChangedDetail)
         } else if state.filter == .free {
-            emptyFilter(title: "No free shortcuts", detail: "Every global shortcut holds a key.")
+            emptyFilter(title: ShortcutsCopy.Empty.noFreeTitle, detail: ShortcutsCopy.Empty.noFreeDetail)
         } else {
-            TranscriberEmptyState(symbol: "magnifyingglass", title: "No matching shortcuts",
-                                  detail: "Try the name of an action, its area or its keys.") {
+            TranscriberEmptyState(symbol: "magnifyingglass", title: ShortcutsCopy.Empty.noMatchingTitle,
+                                  detail: ShortcutsCopy.Empty.noMatchingDetail) {
                 Button {
                     search = ""
                     focusSearch()
                 } label: {
-                    TranscriberButtonLabel("Clear search")
+                    TranscriberButtonLabel(ShortcutsCopy.clearSearch)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
             }
@@ -324,7 +324,7 @@ struct ShortcutsView: View {
                 search = ""
                 focusSearch()
             } label: {
-                TranscriberButtonLabel("Show all")
+                TranscriberButtonLabel(ShortcutsCopy.Empty.showAll)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
         }
@@ -418,7 +418,7 @@ struct ShortcutsView: View {
         let rowState = ShortcutRowStateLogic.state(
             for: entry, config: appState.config, definitions: state.definitions, permissions: state.permissions,
             conflictNote: assignment.flatMap { displayedRecording == $0 ? nil : state.conflicts[$0] },
-            replacementTitle: competitor == nil ? nil : "Replace shortcut")
+            replacementTitle: competitor == nil ? nil : ShortcutsCopy.Conflict.replacementTitle)
         // The button joins the conflict sentence on the selected row.
         let offersReplace = selected && displayedRecording == nil && rowState.replacementTitle != nil
         let detail: ShortcutsRowDetail? = {
@@ -505,8 +505,8 @@ struct ShortcutsView: View {
             HStack(spacing: TranscriberTheme.spacing8) {
                 ShortcutKeyCaps(parts: ShortcutsTableLogic.keyColumns(shortcut.glyphs), leadingAligned: compact)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(shortcut.label), fixed")
-                Text("Fixed")
+                    .accessibilityLabel(ShortcutsCopy.Row.fixedLabel(shortcut.label))
+                Text(ShortcutsCopy.Row.fixed)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: rem(ShortcutsTableMetrics.buttonsWidth), alignment: .trailing)
@@ -572,10 +572,10 @@ struct ShortcutsView: View {
         }
         .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
         .disabled(pendingShortcut != nil)
-        .help("Edit \(entry.title)")
-        .accessibilityLabel("Edit \(entry.title)")
+        .help(ShortcutsCopy.Row.edit(entry.title))
+        .accessibilityLabel(ShortcutsCopy.Row.edit(entry.title))
         .accessibilityIdentifier("shortcuts.edit.\(assignment.rawValue)")
-        .accessibilityHint("Records a new shortcut")
+        .accessibilityHint(ShortcutsCopy.recordsNewHint)
     }
 
     private func clearButton(_ entry: ShortcutsTableEntry, _ assignment: ShortcutAssignment) -> some View {
@@ -587,10 +587,10 @@ struct ShortcutsView: View {
         }
         .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
         .disabled(pendingShortcut != nil)
-        .help("Clear \(entry.title) turns the shortcut off")
-        .accessibilityLabel("Clear \(entry.title)")
+        .help(ShortcutsCopy.Row.clearHelp(entry.title))
+        .accessibilityLabel(ShortcutsCopy.Row.clear(entry.title))
         .accessibilityIdentifier("shortcuts.clear.\(assignment.rawValue)")
-        .accessibilityHint("Turns the shortcut off and keeps its stored key")
+        .accessibilityHint(ShortcutsCopy.Row.clearHint)
     }
 
     private func addButton(_ entry: ShortcutsTableEntry, _ assignment: ShortcutAssignment,
@@ -599,14 +599,14 @@ struct ShortcutsView: View {
             list.selection = entry.id
             addShortcut(assignment, definitions: definitions)
         } label: {
-            TranscriberButtonLabel("Add shortcut", leading: .plus)
+            TranscriberButtonLabel(ShortcutsCopy.Row.addShortcut, leading: .plus)
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
         .disabled(pendingShortcut != nil)
-        .help("Add a shortcut for \(entry.title)")
-        .accessibilityLabel("Add shortcut for \(entry.title)")
+        .help(ShortcutsCopy.Row.addHelp(entry.title))
+        .accessibilityLabel(ShortcutsCopy.Row.addLabel(entry.title))
         .accessibilityIdentifier("shortcuts.add.\(assignment.rawValue)")
-        .accessibilityHint("Records a key and turns the shortcut on")
+        .accessibilityHint(ShortcutsCopy.Row.addHint)
     }
 
     private func recorderCellState(for assignment: ShortcutAssignment) -> ShortcutRecorderCell.CellState {
@@ -626,8 +626,8 @@ struct ShortcutsView: View {
         if displayedRecording == assignment {
             if assignment == .dictation, recorder.requiresCombination {
                 return .init(text: recorder.rejectedChord
-                    ? "Toggle needs a modifier and another key. Try a different combination, or press Escape."
-                    : "Press a modifier and another key to turn on Toggle. Escape cancels and keeps your current setup.",
+                    ? ShortcutsCopy.Detail.toggleNeeds
+                    : ShortcutsCopy.Detail.toggleHold,
                              isWarning: recorder.rejectedChord)
             }
             if assignment == .dictation, recorder.rejectedChord {
@@ -652,14 +652,10 @@ struct ShortcutsView: View {
 
     // MARK: - 5. OPTIONS
 
-    private static let dictationModeDetail = "Dictation: hold to talk, or press once to start and again to stop"
-    private static let handsFreeDetail = "Double-tap dictation, Quill or Computer Use to start, and tap again to stop"
-    private static let resetTitle = "Reset all shortcuts to defaults"
-
     /// The words each Options row is found by: its label and its gray detail.
     private var optionTexts: [String] {
-        ["Recording mode " + Self.dictationModeDetail, "Hands-free mode " + Self.handsFreeDetail]
-            + activationDelays.map { "Activation delay " + $0.title } + [Self.resetTitle]
+        [ShortcutsCopy.Options.recordingModePrefix + ShortcutsCopy.Options.dictationModeDetail, ShortcutsCopy.Options.handsFreePrefix + ShortcutsCopy.Options.handsFreeDetail]
+            + activationDelays.map { ShortcutsCopy.Options.activationDelayPrefix + $0.title } + [ShortcutsCopy.Options.resetTitle]
     }
 
     /// Whether an Options row shows under the current search, by the same every-word rule as the table.
@@ -672,19 +668,19 @@ struct ShortcutsView: View {
     private func optionsSection(definitions: [TranscriberSetting], showsDivider: Bool) -> some View {
         // Permission grants can change availability without changing saved config.
         let _ = appState.interactionPermissionSnapshot
-        let showsMode = optionMatches("Recording mode " + Self.dictationModeDetail)
-        let showsHandsFree = optionMatches("Hands-free mode " + Self.handsFreeDetail)
-        let delays = activationDelays.filter { optionMatches("Activation delay " + $0.title) }
-        let showsReset = optionMatches(Self.resetTitle)
+        let showsMode = optionMatches(ShortcutsCopy.Options.recordingModePrefix + ShortcutsCopy.Options.dictationModeDetail)
+        let showsHandsFree = optionMatches(ShortcutsCopy.Options.handsFreePrefix + ShortcutsCopy.Options.handsFreeDetail)
+        let delays = activationDelays.filter { optionMatches(ShortcutsCopy.Options.activationDelayPrefix + $0.title) }
+        let showsReset = optionMatches(ShortcutsCopy.Options.resetTitle)
         let firstDelayIndex = (showsMode ? 1 : 0) + (showsHandsFree ? 1 : 0)
         return VStack(alignment: .leading, spacing: 0) {
-            TranscriberListSectionHeader(title: "Options", style: .prominent, showsDivider: showsDivider)
+            TranscriberListSectionHeader(title: ShortcutsCopy.Options.sectionTitle, style: .prominent, showsDivider: showsDivider)
             if showsMode {
-                optionRow("Recording mode", detail: Self.dictationModeDetail) {
+                optionRow(ShortcutsCopy.Options.recordingMode, detail: ShortcutsCopy.Options.dictationModeDetail) {
                     TranscriberSettingControl(controller: controller, id: "dictation_activation",
                                          onShortcutCapture: prepareRecordingModeShortcut)
                         .frame(width: rem(ShortcutsTableMetrics.optionControlWidth))
-                        .help("Choose Press to toggle to record a modifier + key shortcut when needed.")
+                        .help(ShortcutsCopy.Options.captureHelp)
                         // The disabled control draws its own disabled ink, so it is not dimmed again.
                         .disabled(!appState.config.enablePushToTalk || recordingTarget != nil || pendingShortcut != nil)
                 }
@@ -693,21 +689,21 @@ struct ShortcutsView: View {
             }
             if showsHandsFree {
                 if showsMode { SettingsDivider() }
-                optionRow("Hands-free mode", detail: Self.handsFreeDetail) {
+                optionRow(ShortcutsCopy.Options.handsFreeMode, detail: ShortcutsCopy.Options.handsFreeDetail) {
                     TranscriberSettingControl(controller: controller, id: "double_tap_dictation")
                         .fixedSize()
                 }
             }
             ForEach(Array(delays.enumerated()), id: \.element.title) { delayIndex, delay in
                 if firstDelayIndex + delayIndex > 0 { SettingsDivider() }
-                optionRow("Activation delay", detail: delay.title) {
+                optionRow(ShortcutsCopy.Options.activationDelay, detail: delay.title) {
                     thresholdInput(value: delay.value, onChange: delay.onChange)
                 }
             }
             if showsReset {
                 if firstDelayIndex + delays.count > 0 { SettingsDivider() }
-                optionRow(Self.resetTitle, detail: nil) {
-                    Button(action: askResetAll) { TranscriberButtonLabel("Reset") }
+                optionRow(ShortcutsCopy.Options.resetTitle, detail: nil) {
+                    Button(action: askResetAll) { TranscriberButtonLabel(ShortcutsCopy.Options.reset) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
                         .disabled(resetDisabled)
                 }
@@ -726,22 +722,22 @@ struct ShortcutsView: View {
         let config = appState.config
         var delays: [ActivationDelay] = []
         if config.enablePushToTalk, !config.isDictationCombinationToggle {
-            delays.append(.init(title: "Dictation", value: config.hotkeyTriggerThresholdMS) { value in
+            delays.append(.init(title: ShortcutsCopy.Options.dictation, value: config.hotkeyTriggerThresholdMS) { value in
                 controller.updateConfig { $0.hotkeyTriggerThresholdMS = value }
             })
         }
         if config.enableQuilMode {
-            delays.append(.init(title: "Quill", value: config.quilHotkeyTriggerThresholdMS) { value in
+            delays.append(.init(title: ShortcutsCopy.Options.quill, value: config.quilHotkeyTriggerThresholdMS) { value in
                 controller.updateConfig { $0.quilHotkeyTriggerThresholdMS = value }
             })
         }
         if config.enableComputerUseHotkey {
-            delays.append(.init(title: "Computer use command", value: config.computerUseHotkeyTriggerThresholdMS) { value in
+            delays.append(.init(title: ShortcutsCopy.Options.computerUse, value: config.computerUseHotkeyTriggerThresholdMS) { value in
                 controller.updateConfig { $0.computerUseHotkeyTriggerThresholdMS = value }
             })
         }
         if config.enableMeetingRecordingHotkey {
-            delays.append(.init(title: "Meeting recording", value: config.meetingRecordingHotkeyTriggerThresholdMS) { value in
+            delays.append(.init(title: ShortcutsCopy.Options.meetingRecording, value: config.meetingRecordingHotkeyTriggerThresholdMS) { value in
                 controller.updateConfig { $0.meetingRecordingHotkeyTriggerThresholdMS = value }
             })
         }
@@ -784,11 +780,11 @@ struct ShortcutsView: View {
                 .background(TranscriberTheme.surfacePrimary)
                 .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                 .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline))
-            Text("ms")
+            Text(ShortcutsCopy.Options.ms)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textLabel)
         }
-        .help("How long to hold the shortcut before it activates (\(HotkeyTriggerTiming.minThresholdMilliseconds)–\(HotkeyTriggerTiming.maxThresholdMilliseconds) ms).")
+        .help(ShortcutsCopy.Options.delayHelp(min: HotkeyTriggerTiming.minThresholdMilliseconds, max: HotkeyTriggerTiming.maxThresholdMilliseconds))
     }
 
     // MARK: - 6. ACTIONS, KEYS AND BAR
@@ -810,7 +806,7 @@ struct ShortcutsView: View {
             offersClear: recording != nil && !recorder.requiresCombination,
             offersReset: recording == nil,
             resetEnabled: !resetDisabled,
-            primaryLabel: offersRecord ? (replacementTitle ?? "Record shortcut") : nil,
+            primaryLabel: offersRecord ? (replacementTitle ?? ShortcutsCopy.Actions.recordShortcut) : nil,
             toast: list.toast,
             perform: run
         )
@@ -895,7 +891,7 @@ struct ShortcutsView: View {
     /// Return or a click: a global shortcut starts recording; a fixed one says why it cannot.
     private func runPrimary(_ entry: ShortcutsTableEntry) {
         guard let assignment = entry.assignment else {
-            list.showToast("\(entry.title) is a fixed shortcut")
+            list.showToast(ShortcutsCopy.Row.fixedToast(entry.title))
             return
         }
         toggleRecording(assignment)
@@ -907,13 +903,13 @@ struct ShortcutsView: View {
             let config = appState.config
             let isOn = config[keyPath: assignment.enableKeyPath]
             var actions = [
-                TranscriberAction(id: "record", title: "Record new shortcut", symbol: "record.circle", shortcut: .returnKey,
+                TranscriberAction(id: "record", title: ShortcutsCopy.Actions.recordNew, symbol: "record.circle", shortcut: .returnKey,
                              isEnabled: pendingShortcut == nil) { startRecording(assignment) },
-                TranscriberAction(id: "reset", title: "Reset to default", symbol: "arrow.counterclockwise",
+                TranscriberAction(id: "reset", title: ShortcutsCopy.Actions.resetToDefault, symbol: "arrow.counterclockwise",
                              isEnabled: pendingShortcut == nil && config[keyPath: assignment.keyPath] != assignment.defaultHotkey) {
                     resetToDefault(assignment)
                 },
-                TranscriberAction(id: "enable", title: isOn ? "Turn off" : "Turn on", symbol: isOn ? "pause.circle" : "play.circle",
+                TranscriberAction(id: "enable", title: isOn ? ShortcutsCopy.Actions.turnOff : ShortcutsCopy.Actions.turnOn, symbol: isOn ? "pause.circle" : "play.circle",
                              isEnabled: pendingShortcut == nil) { setEnabled(assignment, !isOn) },
             ]
             if let review = permissionRequest(for: assignment, definitions: definitions) {
@@ -928,12 +924,12 @@ struct ShortcutsView: View {
         if let conflict = ShortcutAssignment.tableOrder.first(where: {
             ShortcutConflictLogic.note(for: $0, config: config, menu: menu) != nil
         }) {
-            screen.append(TranscriberAction(id: "show-conflict", title: "Show first conflict",
+            screen.append(TranscriberAction(id: "show-conflict", title: ShortcutsCopy.Actions.showFirstConflict,
                                        symbol: "exclamationmark.triangle") { showRow(conflict) })
         }
-        screen.append(TranscriberAction(id: "reset-all", title: "Reset all to defaults", symbol: "arrow.counterclockwise.circle",
+        screen.append(TranscriberAction(id: "reset-all", title: ShortcutsCopy.Actions.resetAllToDefaults, symbol: "arrow.counterclockwise.circle",
                                    isEnabled: !resetDisabled, perform: askResetAll))
-        sections.append(TranscriberActionSection(id: "screen", title: "Shortcuts", actions: screen))
+        sections.append(TranscriberActionSection(id: "screen", title: ShortcutsCopy.title, actions: screen))
         sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return sections
     }
@@ -951,13 +947,13 @@ struct ShortcutsView: View {
                     pickRecordingMode(choice.id, setting: mode)
                 }
             }
-            actions.append(TranscriberAction(id: "recording-mode", title: "Recording mode", symbol: "record.circle",
+            actions.append(TranscriberAction(id: "recording-mode", title: ShortcutsCopy.Options.recordingMode, symbol: "record.circle",
                                         isEnabled: config.enablePushToTalk && idle,
-                                        children: [TranscriberActionSection(id: "recording-mode", title: "Recording mode",
+                                        children: [TranscriberActionSection(id: "recording-mode", title: ShortcutsCopy.Options.recordingMode,
                                                                        actions: choices, kind: .radio)]))
         }
         let handsFree = config.enableDoubleTapDictation
-        actions.append(TranscriberAction(id: "hands-free", title: handsFree ? "Turn off hands-free mode" : "Turn on hands-free mode",
+        actions.append(TranscriberAction(id: "hands-free", title: handsFree ? ShortcutsCopy.Actions.turnOffHandsFree : ShortcutsCopy.Actions.turnOnHandsFree,
                                     symbol: "hand.tap", isEnabled: idle) {
             applyOption("double_tap_dictation", value: handsFree ? "off" : "on")
         })
@@ -1145,7 +1141,7 @@ struct ShortcutsView: View {
         let profile = PushToTalkEnablementPolicy.PermissionProfile.resolved(
             for: appState.config.resolvedOnboardingUseCase
         )
-        let grants = ShortcutPermissionGate.pushToTalk(feature: "Push to Talk", profile: profile).grants
+        let grants = ShortcutPermissionGate.pushToTalk(feature: ShortcutsCopy.Messages.pushToTalkFeature, profile: profile).grants
         let none = OnboardingPermissionSnapshot(microphone: false, accessibility: false, inputMonitoring: false,
                                                 systemAudio: false, screenRecording: false)
         return permissions.flatMap {
@@ -1155,8 +1151,8 @@ struct ShortcutsView: View {
 
     private var pushToTalkDisabledMessageText: String {
         appState.config.resolvedOnboardingUseCase.includesPushToTalk
-            ? "Push to Talk is turned off."
-            : "Dictation wasn’t enabled during setup."
+            ? ShortcutsCopy.Messages.pushToTalkOff
+            : ShortcutsCopy.Messages.dictationNotEnabled
     }
 
     private func reconcilePushToTalkState(
@@ -1333,7 +1329,7 @@ struct ShortcutsTableRow<Trailing: View>: View {
                         if let review = detail.reviewAccess {
                             TranscriberSettingControl.InlineRecoveryAction(
                                 title: TranscriberSettingControl.reviewAccessTitle,
-                                help: "Review access opens the missing permission for this shortcut", action: review)
+                                help: ShortcutsCopy.Messages.reviewAccessHelp, action: review)
                         }
                         Spacer(minLength: 0)
                         if detail.conflictSentence == nil { replaceButton(detail) }
@@ -1423,7 +1419,7 @@ struct ShortcutsTableRow<Trailing: View>: View {
         if let reviewAccess {
             TranscriberSettingControl.InlineRecoveryAction(
                 title: reviewAccessTitle ?? TranscriberSettingControl.reviewAccessTitle,
-                help: "Review access opens the missing permission for this shortcut", action: reviewAccess)
+                help: ShortcutsCopy.Messages.reviewAccessHelp, action: reviewAccess)
         }
     }
 }
@@ -1494,10 +1490,10 @@ struct ShortcutRecorderCell: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(ShortcutRecorderButtonStyle())
-                .help("Click or press Return to record a new shortcut")
+                .help(ShortcutsCopy.Recorder.idleHelp)
                 .accessibilityLabel(accessibilityName)
                 .accessibilityValue(accessibilityValue)
-                .accessibilityHint("Records a new shortcut")
+                .accessibilityHint(ShortcutsCopy.recordsNewHint)
             case .recording(let held):
                 HStack(spacing: TranscriberTheme.spacing8) {
                     captureField(held: held)
@@ -1507,7 +1503,7 @@ struct ShortcutRecorderCell: View {
                 // The old keys leave while the new ones save, so the word stands whole here.
                 HStack(spacing: TranscriberTheme.spacing6) {
                     ProgressView().transcriberSpinner()
-                    Text("Saving…")
+                    Text(ShortcutsCopy.Recorder.saving)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
@@ -1531,7 +1527,7 @@ struct ShortcutRecorderCell: View {
                     .frame(width: rem(1), height: TranscriberTheme.spacing14)
                     .opacity(Self.caretOpacity(isLive: isLiveRecording, reduceMotion: reduceMotion, visible: caretVisible))
                     .accessibilityHidden(true)
-                Text("Press new keys…")
+                Text(ShortcutsCopy.Recorder.pressNewKeys)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             } else {
@@ -1547,22 +1543,22 @@ struct ShortcutRecorderCell: View {
             RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.textSecondary, lineWidth: TranscriberTheme.hairline)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Press new keys")
+        .accessibilityLabel(ShortcutsCopy.Recorder.pressNewKeysLabel)
         .accessibilityValue(Self.glyphs(held).joined(separator: " "))
     }
 
     private var cancelButton: some View {
         Button(action: onCancel) {
             HStack(spacing: TranscriberTheme.spacing4) {
-                Text("Cancel")
+                Text(ShortcutsCopy.cancel)
                     .font(TranscriberControlSize.regular.font())
-                TranscriberKeyCap(glyph: "esc")
+                TranscriberKeyCap(glyph: ShortcutsCopy.Recorder.escGlyph)
             }
             .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
-        .help("Escape cancels and keeps the current keys")
-        .accessibilityLabel("Cancel recording")
+        .help(ShortcutsCopy.Recorder.escapeHelp)
+        .accessibilityLabel(ShortcutsCopy.Recorder.cancelRecording)
         .accessibilityIdentifier("shortcuts.recording.cancel")
     }
 
@@ -1576,17 +1572,17 @@ struct ShortcutRecorderCell: View {
     static func heldCaps(_ flags: NSEvent.ModifierFlags) -> [String] {
         let all = glyphs(flags)
         guard all.count > 3 else { return all }
-        return [all.map { $0 == "fn" ? "fn " : $0 }.joined()]
+        return [all.map { $0 == ShortcutsCopy.Recorder.fn ? ShortcutsCopy.Recorder.fnSpaced : $0 }.joined()]
     }
 
     /// The held modifiers, in the macOS order.
     static func glyphs(_ flags: NSEvent.ModifierFlags) -> [String] {
         var glyphs: [String] = []
-        if flags.contains(.function) { glyphs.append("fn") }
-        if flags.contains(.control) { glyphs.append("⌃") }
-        if flags.contains(.option) { glyphs.append("⌥") }
-        if flags.contains(.shift) { glyphs.append("⇧") }
-        if flags.contains(.command) { glyphs.append("⌘") }
+        if flags.contains(.function) { glyphs.append(ShortcutsCopy.Recorder.fn) }
+        if flags.contains(.control) { glyphs.append(ShortcutsCopy.Recorder.control) }
+        if flags.contains(.option) { glyphs.append(ShortcutsCopy.Recorder.option) }
+        if flags.contains(.shift) { glyphs.append(ShortcutsCopy.Recorder.shift) }
+        if flags.contains(.command) { glyphs.append(ShortcutsCopy.Recorder.command) }
         return glyphs
     }
 
@@ -1598,9 +1594,9 @@ struct ShortcutRecorderCell: View {
 
     private var accessibilityValue: String {
         switch state {
-        case .idle: isEnabled ? parts.joined() : "\(parts.joined()), off"
-        case .recording(let held): (["Recording"] + Self.glyphs(held)).joined(separator: ", ")
-        case .saving: "Saving"
+        case .idle: isEnabled ? parts.joined() : ShortcutsCopy.Recorder.offValue(parts.joined())
+        case .recording(let held): ([ShortcutsCopy.Recorder.recordingValue] + Self.glyphs(held)).joined(separator: ", ")
+        case .saving: ShortcutsCopy.Recorder.savingValue
         }
     }
 }
@@ -1690,7 +1686,7 @@ private struct ActivationDelayField: View {
             .focused($focused)
             // A focused field shows only its caret, never a focus ring.
             .focusEffectDisabled()
-            .accessibilityLabel("Activation delay in milliseconds")
+            .accessibilityLabel(ShortcutsCopy.DelayField.label)
             .onSubmit(commit)
             .onChange(of: focused) { _, focused in
                 if !focused { commit() }

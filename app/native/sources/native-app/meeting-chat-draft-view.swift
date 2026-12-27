@@ -19,7 +19,7 @@ struct MeetingChatDraftView: View {
             Label { Text("Edit draft") } icon: { TranscriberIcon(.notePencil, size: TranscriberTheme.glyphMedium) }.font(TranscriberTheme.title2())
             Text("The original answer and its source references are preserved.").font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
             TextEditor(text: $text).font(TranscriberTheme.reading()).scrollContentBackground(.hidden)
-                .padding(TranscriberTheme.spacing12).frame(minHeight: rem(320)).background(TranscriberTheme.backgroundDeep, in: RoundedRectangle(cornerRadius: MeetingChatDraftMetrics.editorCorner))
+                .padding(TranscriberTheme.spacing12).frame(minHeight: TranscriberTheme.draftEditorMinimumHeight).background(TranscriberTheme.backgroundDeep, in: RoundedRectangle(cornerRadius: MeetingChatDraftMetrics.editorCorner))
                 .accessibilityLabel("Editable answer draft")
             HStack {
                 Spacer()
@@ -29,7 +29,7 @@ struct MeetingChatDraftView: View {
                     Text("Save draft").font(TranscriberTheme.captionSemibold()).padding(.horizontal, TranscriberTheme.spacing12).frame(minHeight: TranscriberTheme.controlHeight)
                 }.buttonStyle(.transcriber(.primary)).keyboardShortcut("s", modifiers: .command)
             }
-        }.padding(TranscriberTheme.spacing24).frame(width: rem(650))
+        }.padding(TranscriberTheme.spacing24).frame(width: TranscriberTheme.draftSheetWidth)
     }
 }
 

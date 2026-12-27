@@ -17,7 +17,7 @@ enum FoldersPageMetrics {
     static let faces = 3
     /// The longest words each column holds, which give the column its width.
     static let tasksSample = "99 open"
-    static let dateSamples = ["Today", "00.00.0000"]
+    static let dateSamples = [FoldersCopy.today, "00.00.0000"]
     static let lengthSamples = ["99h 59m"]
 
     static var timeSamples: [String] {
@@ -34,7 +34,7 @@ enum FoldersPageMetrics {
 /// The words of the rows of the Folders page.
 enum FoldersPageText {
     static func day(_ date: Date, now: Date) -> String {
-        Calendar.current.isDate(date, inSameDayAs: now) ? "Today" : TranscriberDateFormatting.listDate(date)
+        Calendar.current.isDate(date, inSameDayAs: now) ? FoldersCopy.today : TranscriberDateFormatting.listDate(date)
     }
 
     static func clock(_ date: Date) -> String {
@@ -260,20 +260,21 @@ extension MeetingsView {
 
     private func foldersHeader(_ context: FoldersContext, width: CGFloat) -> some View {
         let total = context.meetings.reduce(0) { $0 + $1.durationSeconds }
-        let facts = "\(FolderBrowserLogic.countLabel(context.meetings.count)) · \(FolderBrowserLogic.recordedLabel(total) ?? "0m")"
+        let length = FolderBrowserLogic.recordedLabel(total) ?? FoldersCopy.Header.zeroLength
+        let facts = FoldersCopy.Header.facts(meetings: FolderBrowserLogic.countLabel(context.meetings.count), length: length)
         return TranscriberPageBar(search: {
             HStack(spacing: TranscriberTheme.spacing12) {
                 Button(action: leaveFoldersPage) {
-                    TranscriberButtonLabel("Meetings", leading: .caretLeft)
+                    TranscriberButtonLabel(FoldersCopy.meetings, leading: .caretLeft)
                 }
                 // The label padding stands past the bar edge, so the button hangs over the
                 // edge by it and its arrow takes the edge with the heading and the search glyph.
                 .padding(.leading, -(rem(TranscriberControlSize.regular.sidePadding)
                     + TranscriberTheme.spacing5))
                 .buttonStyle(.transcriber(.quiet))
-                .help("Back to Meetings (\(FolderBrowserLogic.backShortcut.label))")
+                .help(FoldersCopy.Header.backHelp(FolderBrowserLogic.backShortcut.label))
                 .accessibilityIdentifier("folders.back")
-                Text("All folders")
+                Text(FoldersCopy.allFolders)
                     .font(TranscriberTheme.title2Semibold())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
@@ -300,10 +301,10 @@ extension MeetingsView {
                 TranscriberPrivacyControl(appState: appState, controller: controller)
             }
             Button { createFolder(parent: nil) } label: {
-                TranscriberButtonLabel("New folder", leading: .plus)
+                TranscriberButtonLabel(FoldersCopy.newFolder, leading: .plus)
             }
             .buttonStyle(.transcriber(.secondary))
-            .help("Create a folder")
+            .help(FoldersCopy.Header.createFolderHelp)
             .accessibilityIdentifier("folders.newFolder")
         })
         .transcriberWindowDragArea()
@@ -313,7 +314,7 @@ extension MeetingsView {
 
     private func foldersSearchRow(_ context: FoldersContext) -> some View {
         VStack(spacing: 0) {
-            TranscriberSearchField("Search meetings and folders…", text: $foldersQuery,
+            TranscriberSearchField(FoldersCopy.Header.searchPlaceholder, text: $foldersQuery,
                                    isFocused: $foldersQueryFocused, accessibilityIdentifier: "folders.search",
                                    trailingText: TranscriberMatchCount.total(matchCounts.values))
                 .transcriberListSearchBar(dragsWindow: false)
@@ -353,10 +354,10 @@ extension MeetingsView {
             .padding(.leading, rem(TranscriberPageGrid.listPlateInset) - TranscriberTheme.spacing3)
             .padding(.trailing, rem(TranscriberPageGrid.listPlateInset))
             if context.rows.isEmpty {
-                TranscriberEmptyState(symbol: "magnifyingglass", title: "No match",
-                                      detail: "No meeting or folder name holds these words.") {
+                TranscriberEmptyState(symbol: "magnifyingglass", title: FoldersCopy.List.emptyTitle,
+                                      detail: FoldersCopy.List.emptyDetail) {
                     Button { foldersQuery = ""; foldersQueryFocused = true } label: {
-                        TranscriberButtonLabel("Clear search")
+                        TranscriberButtonLabel(FoldersCopy.List.clearSearch)
                     }
                     .buttonStyle(.transcriber(.secondary))
                 }
@@ -392,7 +393,7 @@ extension MeetingsView {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Folders")
+        .accessibilityLabel(FoldersCopy.folders)
     }
 
     @ViewBuilder
@@ -416,7 +417,7 @@ extension MeetingsView {
     @ViewBuilder
     private func foldersPlaceRow(_ row: FoldersTree.Row, context: FoldersContext) -> some View {
         let id: Int64? = if case .folder(let value) = row.item { value } else { nil }
-        let name = id.flatMap { key in appState.folders.first { $0.id == key }?.name } ?? "Unfiled"
+        let name = id.flatMap { key in appState.folders.first { $0.id == key }?.name } ?? FoldersCopy.List.unfiled
         let summary = row.folder
         let newest = summary?.newestDate
         let day = newest.map { FoldersPageText.day($0, now: context.now) }
@@ -518,7 +519,7 @@ extension MeetingsView {
                 page: pageWidth, factor: factor, mainLeast: context.previewMainLeast),
             standard: context.previewStandardWidth,
             side: .trailing,
-            label: "Preview width",
+            label: FoldersCopy.List.previewWidth,
             previewValue: folderRenderState?.previewPaneWidth == nil ? nil : context.previewWidth,
             previewHeldY: folderRenderState?.previewHeldY.map { rem($0) },
             onPreview: { drawn in
@@ -558,7 +559,8 @@ extension MeetingsView {
                 foldersReading(meeting, known: known, context: context)
                     .frame(maxHeight: .infinity, alignment: .top)
                 Button { controller.showMeetingDocument(id: meeting.id) } label: {
-                    TranscriberButtonLabel(meeting.id == appState.recordingMeetingID ? "Open notes" : "Open meeting")
+                    TranscriberButtonLabel(meeting.id == appState.recordingMeetingID
+                                           ? FoldersCopy.openNotes : FoldersCopy.openMeeting)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.transcriber(.primary))
@@ -671,7 +673,7 @@ extension MeetingsView {
     private func foldersSortSections(_ sort: FolderSort?) -> [TranscriberActionSection] {
         var sections = folderSortMenuSections(sort ?? .default, marks: sort != nil) { setFoldersSort($0) }
         sections[0] = TranscriberActionSection(id: sections[0].id, title: sections[0].title, actions: [
-            TranscriberAction(id: "folder-sort-sidebar", title: "Sidebar order", symbol: "sidebar.left",
+            TranscriberAction(id: "folder-sort-sidebar", title: FoldersCopy.Actions.sidebarOrder, symbol: "sidebar.left",
                               isChosen: sort == nil) { setFoldersSort(nil) },
         ] + sections[0].actions)
         return sections
@@ -685,26 +687,26 @@ extension MeetingsView {
         if let meeting = context.selectedMeeting {
             own = meetingSections(meeting)
             export = [TranscriberActionSection(id: "export", actions: [
-                TranscriberAction(id: "export", title: "Export", symbol: "square.and.arrow.up",
+                TranscriberAction(id: "export", title: FoldersCopy.Actions.export, symbol: "square.and.arrow.up",
                                   children: exportSections(meeting)),
             ])]
         } else if case .folder(let id)? = context.selection?.item,
                   let folder = appState.folders.first(where: { $0.id == id }) {
             own = placeActions(folder)
         }
-        var sections = [TranscriberActionSection(id: "new", title: "New", actions: [
-            TranscriberAction(id: "new-folder", title: "New folder", symbol: "folder.badge.plus") {
+        var sections = [TranscriberActionSection(id: "new", title: FoldersCopy.Actions.new, actions: [
+            TranscriberAction(id: "new-folder", title: FoldersCopy.newFolder, symbol: "folder.badge.plus") {
                 createFolder(parent: nil)
             },
         ])]
         sections += foldersSortSections(context.sort)
-        sections.append(TranscriberActionSection(id: "screen", title: "Meetings", actions: screenActions()))
+        sections.append(TranscriberActionSection(id: "screen", title: FoldersCopy.meetings, actions: screenActions()))
         sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return Self.panelOrder(meeting: own, export: export, page: sections)
     }
 
     private func foldersPanelOverlay(_ context: FoldersContext, paneWidth: CGFloat) -> some View {
-        var title = context.selectedMeeting?.title ?? "Folders"
+        var title = context.selectedMeeting?.title ?? FoldersCopy.folders
         if case .folder(let id)? = context.selection?.item,
            let folder = appState.folders.first(where: { $0.id == id }) {
             title = folder.name
@@ -717,11 +719,12 @@ extension MeetingsView {
         switch context.selection {
         case nil: primary = nil
         case let row? where row.meeting != nil:
-            primary = row.meeting?.id == appState.recordingMeetingID ? "Open notes" : "Open meeting"
-        case let row? where row.item.folderKey != nil: primary = row.isOpen ? "Close folder" : "Open folder"
-        default: primary = "Show older"
+            primary = row.meeting?.id == appState.recordingMeetingID ? FoldersCopy.openNotes : FoldersCopy.openMeeting
+        case let row? where row.item.folderKey != nil:
+            primary = row.isOpen ? FoldersCopy.Actions.closeFolder : FoldersCopy.Actions.openFolder
+        default: primary = FoldersCopy.Actions.showOlder
         }
-        var content = MeetingsActionBarContent(title: "Folders", detail: nil, toast: toast, primaryLabel: primary)
+        var content = MeetingsActionBarContent(title: FoldersCopy.folders, detail: nil, toast: toast, primaryLabel: primary)
         content.asksInWindow = true
         content.showsAsk = false
         return content
@@ -737,7 +740,7 @@ extension MeetingsView {
         folderTypePrefix += characters
         let titles = context.rows.map { row -> String in
             switch row.item {
-            case .unfiled: return "Unfiled"
+            case .unfiled: return FoldersCopy.List.unfiled
             case .folder(let id): return appState.folders.first { $0.id == id }?.name ?? ""
             case .meeting: return row.meeting?.title ?? ""
             case .older: return FoldersTree.olderTitle(row.hiddenCount)
@@ -827,11 +830,11 @@ struct MeetingsAllFoldersButton: View {
 
     var body: some View {
         Button(action: open) {
-            TranscriberButtonLabel("All folders", leading: .folderSimple)
+            TranscriberButtonLabel(FoldersCopy.allFolders, leading: .folderSimple)
         }
         .buttonStyle(.transcriber(.quiet))
         .fixedSize()
-        .help("Open folders in one list")
+        .help(FoldersCopy.Actions.openFoldersInOneList)
         .accessibilityIdentifier("meetings.allFolders")
     }
 }

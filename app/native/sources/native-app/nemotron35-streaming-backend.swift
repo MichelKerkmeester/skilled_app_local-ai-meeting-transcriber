@@ -118,7 +118,7 @@ actor Nemotron35StreamingTranscriber: NemotronStreamingTranscribing {
         let modelDir = try await ensureModelsDownloaded(progress: progress, progressSnapshot: progressSnapshot)
         let installedRevision = installedRevision()
         fputs("[nemotron35] loading CoreML models...\n", stderr)
-        progressSnapshot?(ModelDownloadProgress.preparing(modelID: Nemotron35ModelStore.repoID, message: "Preparing Nemotron 3.5 Core ML models..."))
+        progressSnapshot?(ModelDownloadProgress.preparing(modelID: Nemotron35ModelStore.repoID, message: StatusCopy.Download.preparingNemotron35CoreMLModels))
         let mlConfig = MLModelConfiguration()
         mlConfig.computeUnits = .all
 

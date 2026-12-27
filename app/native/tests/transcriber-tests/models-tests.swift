@@ -4486,4 +4486,22 @@ struct ModelsPaneFactsTests {
         let columnBody = view[column.upperBound..<columnEnd.lowerBound]
         #expect(columnBody.contains("cuesAbove: true"))
     }
+
+    @Test("Every models-view animation goes through the motion helper, so Reduce Motion applies it at once")
+    func modelsAnimationsHonourReduceMotion() throws {
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/models-view.swift"), encoding: .utf8)
+        #expect(view.components(separatedBy: "TranscriberMotion.perform(.default)").count == 9)
+        #expect(!view.contains("withAnimation {"))
+        let previousForced = TranscriberMotion.setting.forced
+        defer { TranscriberMotion.setting.forced = previousForced }
+        TranscriberMotion.setting.forced = true
+        #expect(TranscriberMotion.prefersReducedMotion)
+        var changes = 0
+        #expect(TranscriberMotion.perform(.default) { changes += 1; return changes } == 1)
+        TranscriberMotion.setting.forced = false
+        #expect(!TranscriberMotion.prefersReducedMotion)
+        #expect(TranscriberMotion.perform(.default) { changes += 1; return changes } == 2)
+    }
 }

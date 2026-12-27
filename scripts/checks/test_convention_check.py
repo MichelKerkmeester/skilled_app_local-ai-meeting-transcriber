@@ -88,6 +88,13 @@ class ConventionCheckTest(unittest.TestCase):
         self.assertEqual(counts["comment-lowercase"], expected, output)
         self.assertEqual(code, 0 if expected == 0 else 1, output)
 
+    def test_a_link_is_not_read_a_second_time(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "part.swift"
+            source.write_text("let one = 1\n", encoding="utf-8")
+            (Path(folder) / "linked.swift").symlink_to("part.swift")
+            self.assertEqual(list(convention_check._walk_source_paths(Path(folder))), [source])
+
     def test_header_missing_is_counted(self) -> None:
         write_file(self.root, "A.swift", "import Foundation\n")
         code, output = run_tool(self.root)
@@ -859,6 +866,22 @@ class ConventionCheckTest(unittest.TestCase):
         code, output = run_tool(self.root, "--verbose")
         counts = summary(output)
         self.assertEqual(counts["comment-trailing"], 1, output)
+        self.assertIn("a.swift:7: comment-trailing", output)
+        self.assertEqual(code, 1, output)
+
+    def test_token_exempt_trailing_marker_is_not_counted(self) -> None:
+        write_file(
+            self.root,
+            "a.swift",
+            swift_with_header(
+                "let first = compute() // token-exempt(alpha): the marker glyph keeps its caret width\n"
+                "let second = 2 // Plain remark\n"
+            ),
+        )
+        code, output = run_tool(self.root, "--verbose")
+        counts = summary(output)
+        self.assertEqual(counts["comment-trailing"], 1, output)
+        self.assertEqual(counts["comment-lowercase"], 0, output)
         self.assertIn("a.swift:7: comment-trailing", output)
         self.assertEqual(code, 1, output)
 

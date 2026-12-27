@@ -1,25 +1,84 @@
 # Achievement badge
 
-The round badge of one achievement track. Tier 1, a single component. Follows [Untitled UI's Progress circles](https://www.untitledui.com/react/components/progress-indicators) for the ring and its Featured icons for the glyph on a tinted disc.
+The round badge of one achievement track, with a glyph and a progress ring.
+
+![Achievement badge gallery](../../../../../assets/screenshots/components/dark/achievement-badge.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Single part |
+| Swift type | `AchievementBadge` |
+| Code | [`achievement-card.swift`](achievement-card.swift) |
+| Follows | Untitled UI Progress circles for the ring and Featured icons for the glyph |
+
+## When to use it
+
+### Use it for
+
+- Inside an [Achievement gallery](achievement-gallery.md) tile.
+- On an [Achievement card](achievement-card.md).
+
+### Use something else
+
+- A plain glyph that carries no progress: [Icon](../atoms/icon.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Disc | A tinted circle behind the glyph | No |
+| Glyph | The track glyph, or a padlock while locked | No |
+| Ring | A `listBorder` track and a progress stroke at `badgeRingWidth` | No |
+
+- The ring fills from the top by the share of the way to the next tier.
+- The glyph is `glyphLarge` at the regular size and `glyphDisplay` at the large size.
+
+## Variants
+
+### Size
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `large` false | `badgeSize` with `glyphLarge` | A gallery tile |
+| `large` true | `badgeSizeLarge` with `glyphDisplay` | A card |
+
+## States
+
+| State | What changes |
+|---|---|
+| Locked | Padlock glyph and `textTertiary` disc at `opacitySubtle`. Progress ring in `textTertiary` toward the first tier. |
+| Unlocked, under way | Track glyph over a track-colour disc at `opacityLight`. Progress ring in the track colour. |
+| Complete | The unlocked look with the progress ring full. |
+
+- It never takes hover, focus or selection. The tile or card around it does.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- None. The badge takes no focus.
+
+### VoiceOver
+
+- Hidden from VoiceOver.
+- The title, count and date beside it carry the meaning, so nothing rests on the hue.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `badge` | `Achievement` | - | The badge the part draws. | stored property |
-| `large` | `Bool` | `false` | Whether the badge takes its large size. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `badge` | `Achievement` | - | The badge the part draws. |
+| `large` | `Bool` | `false` | Whether the badge takes its large size. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots: the disc, the track glyph and the ring. An unlocked badge draws its glyph and ring in its track's categorical chart colour over a disc of the same colour at `opacityLight`. The ring fills by the share of the way to the next tier over a `listBorder` track. A locked badge draws a padlock and its ring in `textTertiary`.
-
-**Variants and sizes.** One axis, `large`: false draws `badgeSize` in a gallery tile and true draws `badgeSizeLarge` with a larger glyph on a card.
-
-**States.** Locked, unlocked with a tier under way, and complete with a full ring. It never takes hover, focus or selection. The tile or card around it does.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 45 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `chartCategory2` | `#59D499` | Categorical series 2 of a chart breakdown. |
@@ -67,27 +126,12 @@ The round badge of one achievement track. Tier 1, a single component. Follows [U
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** None, decorative content hidden from VoiceOver. The title, count and date beside it carry the meaning, so nothing rests on the hue.
-
-**Usage.**
-
-- Use it inside `AchievementGallery` tiles and on `AchievementCard`.
-- Use `TranscriberIcon` for a plain glyph that carries no progress.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
 - No caller outside its own file.
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![Achievement badge gallery](../../../../../assets/screenshots/components/dark/achievement-badge.png)
-
-Swift: `AchievementBadge(badge:large:)` in `achievement-card.swift`.
-
-## Source
-
-- [`achievement-card.swift`](achievement-card.swift)

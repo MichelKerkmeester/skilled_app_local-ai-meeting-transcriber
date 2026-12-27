@@ -14,11 +14,6 @@ enum CalendarEventEditingMode: Equatable {
     case confirmDelete
 }
 
-enum CalendarEditingCopy {
-    static let writeNotConsented = "Allow editing for this calendar account in Settings > Meetings first."
-    static let viewOnly = "View only. Allow editing in Settings > Meetings to change events."
-}
-
 enum CalendarEventDateFormatting {
     static func day(_ date: Date) -> String {
         date.formatted(date: .abbreviated, time: .omitted)
@@ -27,13 +22,8 @@ enum CalendarEventDateFormatting {
     static func timeRange(_ start: Date, _ end: Date) -> String {
         let from = start.formatted(date: .omitted, time: .shortened)
         let to = end.formatted(date: .omitted, time: .shortened)
-        return "\(from) to \(to)"
+        return CalendarCopy.EventEditor.timeRange(from, to)
     }
-}
-
-/// What an event form says when a typed date or time cannot be read.
-enum CalendarTypedCopy {
-    static let unreadable = "Enter a time such as 14:30 and a date such as 2026-12-18."
 }
 
 /// The dates and times still being typed. A button does not take the caret out of a field, so
@@ -151,7 +141,7 @@ final class CalendarEventEditorModel {
 
     func save() async {
         guard isWriteConsented else {
-            error = CalendarEditingCopy.writeNotConsented
+            error = CalendarCopy.CalendarEditingCopy.writeNotConsented
             return
         }
         guard let whole = typed.applied(to: draft) else {
@@ -177,7 +167,7 @@ final class CalendarEventEditorModel {
 
     func delete(notify: Bool = false) async {
         guard isWriteConsented else {
-            error = CalendarEditingCopy.writeNotConsented
+            error = CalendarCopy.CalendarEditingCopy.writeNotConsented
             return
         }
         busy = true
@@ -194,7 +184,7 @@ final class CalendarEventEditorModel {
 
     func respond(_ response: CalendarEventResponse) async {
         guard isWriteConsented else {
-            error = CalendarEditingCopy.writeNotConsented
+            error = CalendarCopy.CalendarEditingCopy.writeNotConsented
             return
         }
         guard response != currentEvent.myResponse else { return }
@@ -259,11 +249,11 @@ final class CalendarNewEventModel {
     func create() async {
         guard !busy, !finished else { return }
         guard isWriteConsented else {
-            error = CalendarEditingCopy.writeNotConsented
+            error = CalendarCopy.CalendarEditingCopy.writeNotConsented
             return
         }
         guard let target = selectedTarget else {
-            error = "No writable calendar is available."
+            error = CalendarCopy.EventEditor.noWritableCalendar
             return
         }
         guard let whole = typed.applied(to: draft) else {
@@ -271,7 +261,7 @@ final class CalendarNewEventModel {
             return
         }
         guard whole.isValid else {
-            error = "The event needs a valid time range."
+            error = CalendarCopy.EventEditor.invalidTimeRange
             return
         }
         draft = whole
@@ -322,7 +312,7 @@ struct CalendarEventPopover: View {
                 }
                 if inline && model.mode != .edit {
                     CalendarFormFooter {
-                        Button(action: dismiss) { TranscriberButtonLabel("Close") }
+                        Button(action: dismiss) { TranscriberButtonLabel(CalendarCopy.Shared.close) }
                             .buttonStyle(.transcriber(.secondary, size: .regular))
                             .keyboardShortcut(.cancelAction)
                     }
@@ -345,11 +335,11 @@ struct CalendarEventPopover: View {
         detailLine(
             .clock,
             event.isAllDay
-                ? "\(CalendarEventDateFormatting.day(event.startDate)) · All day"
+                ? CalendarCopy.EventEditor.allDayDetail(CalendarEventDateFormatting.day(event.startDate))
                 : "\(CalendarEventDateFormatting.day(event.startDate)) · \(CalendarEventDateFormatting.timeRange(event.startDate, event.endDate))"
         )
         if event.isRecurring {
-            detailLine(.clockClockwise, "Repeats")
+            detailLine(.clockClockwise, CalendarCopy.EventEditor.repeats)
         }
         if let name = event.calendarName {
             detailLine(.calendarBlank, name)
@@ -374,7 +364,7 @@ struct CalendarEventPopover: View {
             actions(event)
         }
         if !model.isWriteConsented {
-            Text(CalendarEditingCopy.viewOnly)
+            Text(CalendarCopy.CalendarEditingCopy.viewOnly)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -394,22 +384,22 @@ struct CalendarEventPopover: View {
     private func guestList(_ event: UnifiedCalendarEvent) -> some View {
         let shown = model.showsAllGuests ? event.guests : Array(event.guests.prefix(6))
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-            detailLine(.users, event.guests.count == 1 ? "1 guest" : "\(event.guests.count) guests")
+            detailLine(.users, CalendarCopy.EventEditor.guestCount(event.guests.count))
             ForEach(shown) { guest in
                 HStack(spacing: TranscriberTheme.spacing6) {
                     TranscriberIcon(guestIcon(guest.response), size: TranscriberTheme.glyphSmall, weight: .state)
                         .foregroundStyle(guestColor(guest.response))
                         .frame(width: CalendarEventFormMetrics.glyphColumn)
-                    Text(guest.isSelf ? "\(guest.displayName) (you)" : guest.displayName)
+                    Text(guest.isSelf ? CalendarCopy.EventEditor.guestName(guest.displayName) : guest.displayName)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     if guest.isOrganizer {
-                        Text("organizer")
+                        Text(CalendarCopy.EventEditor.organizer)
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }
                     if guest.isOptional {
-                        Text("optional")
+                        Text(CalendarCopy.EventEditor.optional)
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }
@@ -417,10 +407,10 @@ struct CalendarEventPopover: View {
             }
             if event.guests.count > shown.count {
                 Button { model.showsAllGuests = true } label: {
-                    TranscriberButtonLabel("Show all \(event.guests.count)")
+                    TranscriberButtonLabel(CalendarCopy.EventEditor.showAll(event.guests.count))
                 }
                 .buttonStyle(.transcriber(.quiet, size: .regular))
-                .accessibilityLabel("Show all \(event.guests.count) guests")
+                .accessibilityLabel(CalendarCopy.EventEditor.showAllGuests(event.guests.count))
             }
         }
     }
@@ -446,11 +436,11 @@ struct CalendarEventPopover: View {
     /// "Going?" with Yes, Maybe and No.
     private func rsvp(_ event: UnifiedCalendarEvent) -> some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            Text("Going?")
+            Text(CalendarCopy.EventEditor.going)
                 .foregroundStyle(TranscriberTheme.textSecondary)
             Spacer()
             ForEach(
-                [(CalendarEventResponse.accepted, "Yes"), (.tentative, "Maybe"), (.declined, "No")],
+                [(CalendarEventResponse.accepted, CalendarCopy.EventEditor.yes), (.tentative, CalendarCopy.EventEditor.maybe), (.declined, CalendarCopy.EventEditor.no)],
                 id: \.0
             ) { response, label in
                 let isCurrent = event.myResponse == response
@@ -468,7 +458,7 @@ struct CalendarEventPopover: View {
                 Button {
                     NSWorkspace.shared.open(joinURL)
                     onClose()
-                } label: { TranscriberButtonLabel("Join") }
+                } label: { TranscriberButtonLabel(CalendarCopy.EventEditor.join) }
                 .buttonStyle(.transcriber(.primary, size: .regular))
             }
             if let link = event.htmlLink {
@@ -479,7 +469,7 @@ struct CalendarEventPopover: View {
                     TranscriberIcon(.arrowSquareOut, size: TranscriberTheme.glyphSmall)
                 }
                 .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-                .accessibilityLabel(event.source == .microsoftCalendar ? "Open in Outlook" : "Open in Google Calendar")
+                .accessibilityLabel(event.source == .microsoftCalendar ? CalendarCopy.EventEditor.openInOutlook : CalendarCopy.EventEditor.openInGoogleCalendar)
             }
             Spacer()
             if model.showsEditActions {
@@ -489,16 +479,16 @@ struct CalendarEventPopover: View {
                     TranscriberIcon(.pencilSimple, size: TranscriberTheme.glyphSmall)
                 }
                 .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-                .accessibilityLabel("Edit")
-                .help("Edit")
+                .accessibilityLabel(CalendarCopy.Shared.edit)
+                .help(CalendarCopy.Shared.edit)
                 Button {
                     model.requestDelete()
                 } label: {
                     TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall)
                 }
                 .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-                .accessibilityLabel("Delete")
-                .help("Delete")
+                .accessibilityLabel(CalendarCopy.Shared.delete)
+                .help(CalendarCopy.Shared.delete)
             }
         }
         .padding(.top, TranscriberTheme.spacing4)
@@ -506,12 +496,12 @@ struct CalendarEventPopover: View {
 
     private func deleteConfirmation(_ event: UnifiedCalendarEvent) -> some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            Text(event.isRecurring ? "Delete this occurrence?" : "Delete this event?")
+            Text(event.isRecurring ? CalendarCopy.EventEditor.deleteOccurrenceQuestion : CalendarCopy.EventEditor.deleteEventQuestion)
             Spacer()
-            Button { model.cancelDelete() } label: { TranscriberButtonLabel("Cancel") }
+            Button { model.cancelDelete() } label: { TranscriberButtonLabel(CalendarCopy.Shared.cancel) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
             Button(role: .destructive) { Task { await model.delete(notify: false) } } label: {
-                TranscriberButtonLabel("Delete")
+                TranscriberButtonLabel(CalendarCopy.Shared.delete)
             }
             .buttonStyle(.transcriber(.destructive, size: .regular))
         }
@@ -519,7 +509,7 @@ struct CalendarEventPopover: View {
 
     @ViewBuilder
     private var editor: some View {
-        CalendarFormHeader(title: "Edit event", detail: "\(model.account.provider.name) · Can edit")
+        CalendarFormHeader(title: CalendarCopy.Shared.editEvent, detail: CalendarCopy.EventEditor.providerDetail(model.account.provider.name))
         CalendarEventForm(
             draft: $model.draft,
             typed: $model.typed,
@@ -531,13 +521,13 @@ struct CalendarEventPopover: View {
         )
         if let error = model.error {
             TranscriberNotice(style: .warning,
-                              message: "\(model.account.provider.name) couldn't save this edit. Your changes are still here.",
+                              message: CalendarCopy.EventEditor.saveFailedMessage(model.account.provider.name),
                               detail: error)
         }
         CalendarFormFooter {
             Button {
                 if inline { dismiss() } else { model.cancelEditing() }
-            } label: { TranscriberButtonLabel("Cancel") }
+            } label: { TranscriberButtonLabel(CalendarCopy.Shared.cancel) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
                 .keyboardShortcut(.cancelAction)
             Button {
@@ -545,7 +535,7 @@ struct CalendarEventPopover: View {
                     await model.save()
                     if inline && model.mode == .detail { dismiss() }
                 }
-            } label: { TranscriberButtonLabel(model.error == nil ? "Save" : "Try again") }
+            } label: { TranscriberButtonLabel(model.error == nil ? CalendarCopy.Shared.save : CalendarCopy.Shared.tryAgain) }
                 .buttonStyle(.transcriber(.primary, size: .regular))
                 .disabled(!model.canSave)
         }
@@ -566,20 +556,20 @@ struct CalendarNewEventPopover: View {
         case .some(.apple): return nil
         case .some(.microsoft):
             switch calendar.onlineMeetingProvider {
-            case "teamsForBusiness": return "Add Teams meeting"
-            case "skypeForConsumer", "skypeForBusiness": return "Add Skype meeting"
+            case "teamsForBusiness": return CalendarCopy.EventEditor.addTeamsMeeting
+            case "skypeForConsumer", "skypeForBusiness": return CalendarCopy.EventEditor.addSkypeMeeting
             default: return nil
             }
         default:
-            return "Add Google Meet"
+            return CalendarCopy.EventEditor.addGoogleMeet
         }
     }
 
     var body: some View {
         TranscriberCard(style: .raised, inset: TranscriberTheme.spacing16) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                CalendarFormHeader(title: "New event",
-                                   detail: model.selectedTarget.map { "\($0.account.provider.name) · Can edit" })
+                CalendarFormHeader(title: CalendarCopy.EventEditor.newEvent,
+                                   detail: model.selectedTarget.map { CalendarCopy.EventEditor.providerDetail($0.account.provider.name) })
                 if model.isWriteConsented && !model.targets.isEmpty {
                     CalendarEventForm(
                         draft: $model.draft,
@@ -591,20 +581,20 @@ struct CalendarNewEventPopover: View {
                         meetingLinkLabel: meetingLinkLabel
                     )
                 } else {
-                    Text(model.isWriteConsented ? "No writable calendar is available." : CalendarEditingCopy.viewOnly)
+                    Text(model.isWriteConsented ? CalendarCopy.EventEditor.noWritableCalendar : CalendarCopy.CalendarEditingCopy.viewOnly)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let error = model.error {
-                    TranscriberNotice(style: .warning, message: "The event wasn't added. Your details are still here.", detail: error)
+                    TranscriberNotice(style: .warning, message: CalendarCopy.EventEditor.createFailed, detail: error)
                 }
                 CalendarFormFooter {
-                    Button(action: dismiss) { TranscriberButtonLabel("Cancel") }
+                    Button(action: dismiss) { TranscriberButtonLabel(CalendarCopy.Shared.cancel) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
                         .keyboardShortcut(.cancelAction)
                     Button { Task { await model.create() } } label: {
-                        TranscriberButtonLabel(model.selectedTarget.map { "Add to \($0.calendar.displayName)" } ?? "Add event")
+                        TranscriberButtonLabel(model.selectedTarget.map { CalendarCopy.EventEditor.addToCalendar($0.calendar.displayName) } ?? CalendarCopy.EventEditor.addEvent)
                     }
                     .buttonStyle(.transcriber(.primary, size: .regular))
                     .disabled(!model.canCreate)
@@ -739,7 +729,7 @@ struct CalendarTimeField: View {
             .textFieldStyle(.plain)
             .focused($isFocused)
             .onSubmit(commit)
-            .transcriberField("Time", value: isFocused || isInvalid ? text : shown, isFocused: isFocused,
+            .transcriberField(CalendarCopy.EventEditor.time, value: isFocused || isInvalid ? text : shown, isFocused: isFocused,
                               isInvalid: isInvalid, accessibilityLabel: label)
             .frame(width: CalendarCardMetrics.timeWidth)
             .onAppear { text = shown }
@@ -800,9 +790,9 @@ private struct CalendarEventForm: View {
         let dateRow = sharesDateRow ? AnyLayout(HStackLayout(spacing: TranscriberTheme.spacing8))
             : AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing8))
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-            CalendarFormRow(label: "Calendar") {
+            CalendarFormRow(label: CalendarCopy.Shared.calendar) {
                 if targets.count == 1, let target = targets.first {
-                    Text("\(target.calendar.displayName) · \(target.account.email)")
+                    Text(CalendarCopy.EventEditor.calendarChoice(target.calendar.displayName, target.account.email))
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -816,9 +806,9 @@ private struct CalendarEventForm: View {
                 } else {
                     TranscriberPopUpButton(
                         itemID: "calendar-event.calendar",
-                        label: "Calendar",
+                        label: CalendarCopy.Shared.calendar,
                         choices: targets.enumerated().map { index, target in
-                            TranscriberAction(id: "target-\(index)", title: "\(target.calendar.displayName) · \(target.account.email)", symbol: "")
+                            TranscriberAction(id: "target-\(index)", title: CalendarCopy.EventEditor.calendarChoice(target.calendar.displayName, target.account.email), symbol: "")
                         },
                         selectedIndex: selectedTargetIndex,
                         isFormField: true
@@ -827,40 +817,40 @@ private struct CalendarEventForm: View {
                     }
                 }
             }
-            CalendarFormRow(label: "Title") { CalendarField(placeholder: "Title", text: $draft.title) }
-            CalendarFormRow(label: "Date") {
+            CalendarFormRow(label: CalendarCopy.EventEditor.title) { CalendarField(placeholder: CalendarCopy.EventEditor.title, text: $draft.title) }
+            CalendarFormRow(label: CalendarCopy.EventEditor.date) {
                 dateRow {
-                    dateField("Start date", start, typed: $typed.startDay, itemID: "calendar-event.start",
+                    dateField(CalendarCopy.EventEditor.startDate, start, typed: $typed.startDay, itemID: "calendar-event.start",
                               alongside: showsEndDate ? [draft.end] : [])
                     if !showsEndDate {
-                        Button { asksEndDate = true } label: { TranscriberButtonLabel("Add end date") }
+                        Button { asksEndDate = true } label: { TranscriberButtonLabel(CalendarCopy.EventEditor.addEndDate) }
                             .buttonStyle(.transcriber(.secondary, size: .regular))
                             .fixedSize()
                     } else if sharesDateRow {
-                        Text("to").foregroundStyle(TranscriberTheme.textSecondary)
+                        Text(CalendarCopy.EventEditor.to).foregroundStyle(TranscriberTheme.textSecondary)
                         endDateField
                     }
                 }
             }
             if showsEndDate, !sharesDateRow {
-                CalendarFormRow(label: "End date") { endDateField }
+                CalendarFormRow(label: CalendarCopy.EventEditor.endDate) { endDateField }
             }
             if !draft.isAllDay || sharesTimeRow {
                 // A row too narrow for the zone beside the times puts it on its own line under
                 // them, as the end date and All day already wrap, so nothing clips.
-                CalendarFormRow(label: "Time", note: !draft.isAllDay && !sharesTimeRow ? AnyView(zoneNameText) : nil) {
+                CalendarFormRow(label: CalendarCopy.EventEditor.time, note: !draft.isAllDay && !sharesTimeRow ? AnyView(zoneNameText) : nil) {
                     HStack(spacing: TranscriberTheme.spacing8) {
                         if !draft.isAllDay {
-                            CalendarTimeField(label: "Start time", date: start, typed: $typed.startTime)
-                            Text("to").foregroundStyle(TranscriberTheme.textSecondary)
-                            CalendarTimeField(label: "End time", date: $draft.end, typed: $typed.endTime)
+                            CalendarTimeField(label: CalendarCopy.EventEditor.startTime, date: start, typed: $typed.startTime)
+                            Text(CalendarCopy.EventEditor.to).foregroundStyle(TranscriberTheme.textSecondary)
+                            CalendarTimeField(label: CalendarCopy.EventEditor.endTime, date: $draft.end, typed: $typed.endTime)
                             if sharesTimeRow {
                                 zoneNameText
                             }
                         }
                         Spacer(minLength: 0)
                         if sharesTimeRow {
-                            Text("All day")
+                            Text(CalendarCopy.EventEditor.allDay)
                                 .foregroundStyle(TranscriberTheme.textSecondary)
                                 .fixedSize()
                             allDaySwitch
@@ -869,20 +859,20 @@ private struct CalendarEventForm: View {
                 }
             }
             if !sharesTimeRow {
-                CalendarFormRow(label: "All day") {
+                CalendarFormRow(label: CalendarCopy.EventEditor.allDay) {
                     allDaySwitch
                     Spacer(minLength: 0)
                 }
             }
             if refusedTyping {
-                TranscriberNotice(style: .warning, message: CalendarTypedCopy.unreadable)
+                TranscriberNotice(style: .warning, message: CalendarCopy.CalendarTypedCopy.unreadable)
             } else if typed.endsTooEarly(in: draft) {
-                TranscriberNotice(style: .warning, message: "The end must be after the start.")
+                TranscriberNotice(style: .warning, message: CalendarCopy.EventEditor.endAfterStart)
             }
-            CalendarFormRow(label: "Location") { CalendarField(placeholder: "Add a place", text: $draft.location, accessibilityLabel: "Location") }
-            CalendarFormRow(label: "Notes") { CalendarField(placeholder: "Add notes", text: $draft.notes, axis: .vertical, accessibilityLabel: "Notes") }
+            CalendarFormRow(label: CalendarCopy.EventEditor.location) { CalendarField(placeholder: CalendarCopy.EventEditor.addPlace, text: $draft.location, accessibilityLabel: CalendarCopy.EventEditor.location) }
+            CalendarFormRow(label: CalendarCopy.EventEditor.notes) { CalendarField(placeholder: CalendarCopy.EventEditor.addNotes, text: $draft.notes, axis: .vertical, accessibilityLabel: CalendarCopy.EventEditor.notes) }
             if let meetingLinkLabel {
-                CalendarFormRow(label: "Meeting link") {
+                CalendarFormRow(label: CalendarCopy.EventEditor.meetingLink) {
                     Toggle(meetingLinkLabel, isOn: $draft.addMeet)
                         .labelsHidden()
                         .toggleStyle(.transcriberSwitch)
@@ -890,7 +880,7 @@ private struct CalendarEventForm: View {
                 }
             }
             if isRecurring {
-                Text("Changes only this occurrence.")
+                Text(CalendarCopy.EventEditor.changesOnlyThisOccurrence)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
@@ -902,11 +892,11 @@ private struct CalendarEventForm: View {
     }
 
     private var endDateField: some View {
-        dateField("End date", $draft.end, typed: $typed.endDay, itemID: "calendar-event.end", alongside: [draft.start])
+        dateField(CalendarCopy.EventEditor.endDate, $draft.end, typed: $typed.endDay, itemID: "calendar-event.end", alongside: [draft.start])
     }
 
     private var allDaySwitch: some View {
-        Toggle("All day", isOn: $draft.isAllDay)
+        Toggle(CalendarCopy.EventEditor.allDay, isOn: $draft.isAllDay)
             .labelsHidden()
             .toggleStyle(.transcriberSwitch)
     }
@@ -968,12 +958,12 @@ struct CalendarNewEventButton: View {
             )
             onOpen(model)
         } label: {
-            TranscriberButtonLabel("Add event", leading: .plus)
+            TranscriberButtonLabel(CalendarCopy.EventEditor.addEvent, leading: .plus)
         }
         // Bordered, so the Find of the Settings page stays the one filled action on the surface.
         .buttonStyle(.transcriber(.secondary, size: .regular))
         .disabled(!isWriteConsented)
-        .accessibilityLabel("New event")
-        .help(isWriteConsented ? "New event" : "Allow editing on an account with a writable calendar to add events")
+        .accessibilityLabel(CalendarCopy.EventEditor.newEvent)
+        .help(isWriteConsented ? CalendarCopy.EventEditor.newEvent : CalendarCopy.EventEditor.allowEditingToAddEvents)
     }
 }

@@ -86,7 +86,7 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/insights-view.swift` | Handler | line 790: InsightsView declares the screen, its page logic, header, page bar, story, totals, charts, streaks, breakdowns, words and first-dictation state |
+| `native/sources/native-app/insights-view.swift` | Handler | line 789: InsightsView declares the screen, its page logic, header, page bar, story, totals, charts, streaks, breakdowns, words and first-dictation state |
 | `native/sources/native-app/insights-layout.swift` | Handler | line 81: InsightsCardLayout owns the order, hidden names and pure packing, line 228: InsightsLayoutStore persists names only, and line 261: InsightsLayoutSession records Undo and Redo |
 | `native/sources/native-app/insights-ranking.swift` | Handler | line 97: InsightsStory builds the headline, line and week buckets, and line 228: InsightsRanking builds the ranking rows, talk time, tasks and details |
 | `native/sources/native-app/insights-ranking-view.swift` | Handler | line 176: InsightsRankingView draws the ranking card page with its list and details |
@@ -96,7 +96,7 @@ The chart footer names its peak by what a bar holds: Busiest day, Busiest week w
 | `native/sources/native-app/controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the origin tab |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 3862: insightsSnapshot builds the totals, meeting type usage, first dictation and word rankings, and insightsRankingSource reads the ranking meetings off the record cache |
 | `native/sources/transcriber-core/storage-models.swift` | Shared | line 1163: InsightsSnapshot, `InsightsTotals`, `InsightsFirstDictation`, `InsightsRange` and the ranking source types define the snapshot |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 968: InsightsView renders the screen for the Insights tab and wires the Ask and Open Dictations routes |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 979: InsightsView renders the screen for the Insights tab and wires the Ask and Open Dictations routes |
 | `native/sources/native-app/insights-snapshot-loader.swift` | Handler | `InsightsSnapshotLoader.figures(range:now:calendar:)` answers with the saved figures of the last visit at once and streams newer ones behind them, driving the "Updating figures" header detail, wired in the loadFigures closure of dashboard-root-view.swift |
 | `native/sources/native-app/design-system/molecules/stat-strip.swift` | Design system | line 67: TranscriberStatStrip draws the period cells and the inline All time row |
 | `native/sources/native-app/design-system/organisms/bar-chart.swift` | Design system | line 324: TranscriberBarChart and `TranscriberBarChartLogic` draw Daily activity |

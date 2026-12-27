@@ -306,7 +306,7 @@ private struct MeetingTranscriptPlayerContent: View {
     @ViewBuilder
     private var middle: some View {
         if isUnavailable {
-            Text("Recording unavailable")
+            Text(MeetingPlayerCopy.TranscriptPlayer.unavailable)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .lineLimit(1)
@@ -331,7 +331,7 @@ private struct MeetingTranscriptPlayerContent: View {
             HStack(spacing: TranscriberTheme.spacing8) {
                 ProgressView()
                     .transcriberSpinner()
-                Text("Loading recording")
+                Text(MeetingPlayerCopy.TranscriptPlayer.loading)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .lineLimit(1)
@@ -341,8 +341,10 @@ private struct MeetingTranscriptPlayerContent: View {
     }
 
     private var hintText: String {
-        if let onlySpeakerLabel { return "Playing only \(laneName(onlySpeakerLabel))" }
-        return "Select a lane to jump to that speaker"
+        if let onlySpeakerLabel {
+            return MeetingPlayerCopy.TranscriptPlayer.playingOnly(laneName(onlySpeakerLabel))
+        }
+        return MeetingPlayerCopy.TranscriptPlayer.selectLaneHint
     }
 
     private var progress: CGFloat {
@@ -356,14 +358,16 @@ private struct MeetingTranscriptPlayerContent: View {
                 playback.setRate(value)
             }
         }, kind: .radio)]
-        return TranscriberMenuTrigger(itemID: "transcript-player.speed", title: "Playback speed", sections: sections,
-                                 keepsSectionTitles: true, help: "Playback speed", variant: .list) {
+        return TranscriberMenuTrigger(itemID: "transcript-player.speed",
+                                 title: MeetingPlayerCopy.TranscriptPlayer.playbackSpeed,
+                                 sections: sections, keepsSectionTitles: true,
+                                 help: MeetingPlayerCopy.TranscriptPlayer.playbackSpeed, variant: .list) {
             TranscriberScopeChipLabel(title: MeetingPlaybackModel.rateLabel(shownRate))
                 .monospacedDigit()
                 .transcriberScopeChip(size: .compact)
         }
         .disabled(!shownIsEnabled)
-        .accessibilityLabel("Playback speed")
+        .accessibilityLabel(MeetingPlayerCopy.TranscriptPlayer.playbackSpeed)
     }
 
     /// The silence choice as a pill with a check while it stands on, so the state reads at
@@ -379,7 +383,7 @@ private struct MeetingTranscriptPlayerContent: View {
                     TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.successText)
                 }
-                Text("Skip silence")
+                Text(MeetingPlayerCopy.TranscriptPlayer.skipSilence)
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
@@ -396,9 +400,10 @@ private struct MeetingTranscriptPlayerContent: View {
                 .allowsHitTesting(false)
         }
         .disabled(!shownIsEnabled)
-        .help("Pass over quiet runs of two seconds or more")
-        .accessibilityLabel("Skip silence")
-        .accessibilityValue(skipSilenceOn ? "On" : "Off")
+        .help(MeetingPlayerCopy.TranscriptPlayer.skipSilenceHelp)
+        .accessibilityLabel(MeetingPlayerCopy.TranscriptPlayer.skipSilence)
+        .accessibilityValue(skipSilenceOn ? MeetingPlayerCopy.TranscriptPlayer.on
+            : MeetingPlayerCopy.TranscriptPlayer.off)
         .accessibilityAddTraits(skipSilenceOn ? .isSelected : [])
     }
 
@@ -410,7 +415,8 @@ private struct MeetingTranscriptPlayerContent: View {
             HStack(spacing: TranscriberTheme.spacing4) {
                 TranscriberIcon(lanesShown ? .caretDown : .users, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                Text(lanesShown ? "Hide lanes" : "Show lanes")
+                Text(lanesShown ? MeetingPlayerCopy.TranscriptPlayer.hideLanes
+                    : MeetingPlayerCopy.TranscriptPlayer.showLanes)
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
@@ -427,8 +433,10 @@ private struct MeetingTranscriptPlayerContent: View {
                 .allowsHitTesting(false)
         }
         .disabled(!shownIsEnabled)
-        .help(lanesShown ? "Hide the speaker lanes" : "Show a lane per speaker on the recording clock")
-        .accessibilityLabel(lanesShown ? "Hide lanes" : "Show lanes")
+        .help(lanesShown ? MeetingPlayerCopy.TranscriptPlayer.hideLanesHelp
+            : MeetingPlayerCopy.TranscriptPlayer.showLanesHelp)
+        .accessibilityLabel(lanesShown ? MeetingPlayerCopy.TranscriptPlayer.hideLanes
+            : MeetingPlayerCopy.TranscriptPlayer.showLanes)
         .accessibilityAddTraits(lanesShown ? .isSelected : [])
     }
 

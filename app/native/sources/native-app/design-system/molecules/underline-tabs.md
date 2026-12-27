@@ -1,34 +1,115 @@
 # Underline tabs
 
-The underlined tab row of a page header or pane. Tier 1, a single component. Follows Untitled UI's Underline tabs and the WAI-ARIA tabs pattern.
+The underlined tab row of a page header or pane.
+
+![Underline tabs gallery](../../../../../assets/screenshots/components/dark/underline-tabs.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberUnderlineTabs` |
+| Code | [`underline-tabs.swift`](underline-tabs.swift) |
+| Follows | Untitled UI's Underline tabs and the WAI-ARIA tabs pattern |
+
+## When to use it
+
+### Use it for
+
+- In-page tabs such as Notes and Transcript above a finished meeting document.
+- Tabs that carry actions, through `TranscriberUnderlineTabsBlock`.
+
+### Use something else
+
+- The Settings page uses a section list, not a tab row.
+- A whole-page mode switch: `TranscriberSegmentedControl`.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Tab label | A 14 point medium title | No |
+| Badge | A `metadata` plate after the title | Yes |
+| Key cap | A `TranscriberShortcutHint` for the shortcut | Yes |
+| Indicator | A 2 point `accent` line at the selected tab's bottom | No |
+
+- The row is 36 points high with 20 points between tabs.
+- The label reads `textLabel` at rest and `textPrimary` when selected or hovered.
+- The selected tab draws a 2 point `accent` underline over `listHairline`.
+- The key cap is full strength on the selected tab and dimmer on the others. A narrow row leaves caps out.
+- A badge is `metadata` on `surfacePrimary` at `cornerTiny`, with a `surfaceBorder` hairline and `spacing4` by `spacing2` padding.
+- A badge or key cap never changes the label weight.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The label reads `textLabel` |
+| Hover | The label lifts to `textPrimary` |
+| Selected | The label reads `textPrimary`, the `accent` underline shows and the key cap is full strength |
+| Focused | The shared `transcriberFocusRing` draws inside the focused tab, or on the selected tab while the row holds focus |
+| Disabled | The tab and underline take `disabledGraphic` and ignore the pointer |
+
+- One label weight serves every state, so selecting never shifts neighbours.
+- A row never shows two rings. Arrow keys take the ring along, and a click leaves none.
+
+## Behaviour
+
+### Scrolling
+
+- `scrolls` lets a row wider than its place scroll in `TranscriberTabScroller`. It keeps the open tab in sight over a fixed rule.
+- While it scrolls, each edge fades 24 points where more tabs follow and shows a caret glyph.
+- Each edge holds the caret inset of `glyphSmall` and `spacing8`, so no tab rests under a caret.
+- A row that fits takes no inset and draws no fade or caret.
+- A caller that sizes whole tabs fills `TranscriberTabStripLogic.restingPlace` and passes `tabsFillRestingPlace`.
+
+### In a page bar
+
+- Inside a Page bar pass `barHeight` in unzoomed points. Labels sit on the middle line and the bar draws the rule.
+
+### With actions
+
+- `TranscriberUnderlineTabsBlock` draws one line, then one without key caps, then actions under the tabs.
+- The rule lies at the foot of the tab line with the open tab's underline. In the last form the actions take the line below.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Tab semantics with the button trait. Return or Space activates the tab.
+- Left and Right move between tabs and wrap at the ends. Home and End jump to the first and last.
+- The screen maps number shortcuts.
+
+### VoiceOver
+
+- VoiceOver reads the tab name and shortcut. The tooltip names the shortcut in words.
+- With `badge`, VoiceOver reads the title and badge together, such as `Sources, 3`.
+- `accessibilityTitle` replaces that spoken name when it differs, such as whether a terminal tab's shell is running.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `options` | `[Option]` | - | The options to choose between. | stored property |
-| `selection` | `Binding<Option>` | - | The chosen value, held by the caller. | stored property |
-| `accessibilityLabel` | `String` | - | The spoken name for the part. | stored property |
-| `title` | `(Option) -> String` | - | The title for a tab, by option. | stored property |
-| `badge` | `(Option) -> String?` | `{ _ in nil }` | A small plate after the title, such as the count of the Sources tab. Nil draws none. | stored property |
-| `accessibilityTitle` | `((Option) -> String)?` | `nil` | What VoiceOver reads for a tab when it differs from the drawn title, such as whether a terminal tab's shell is running. Nil reads the title. | stored property |
-| `shortcut` | `(Option) -> TranscriberShortcut?` | `{ _ in nil }` | The keyboard shortcut for the part. | stored property |
-| `showsKeyCaps` | `Bool` | `true` | A narrow row leaves the key caps out. The tooltip still names each key. | stored property |
-| `scrolls` | `Bool` | `false` | Lets a row that is wider than its place scroll and keep the open tab in sight. Off where the caller asks the row for its own width. | stored property |
-| `drawsRule` | `Bool` | `true` | Off where a block around the tabs draws the rule itself, across its whole width. | stored property |
-| `barHeight` | `CGFloat?` | `nil` | The height in unzoomed points of a bar the tabs stand in. The labels then sit on its middle line, the underline lies at its foot and the bar draws the rule. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `options` | `[Option]` | - | The options to choose between. |
+| `selection` | `Binding<Option>` | - | The chosen value, held by the caller. |
+| `accessibilityLabel` | `String` | - | The spoken name for the part. |
+| `title` | `(Option) -> String` | - | The title for a tab, by option. |
+| `badge` | `(Option) -> String?` | `{ _ in nil }` | A small plate after the title, such as the count of the Sources tab. Nil draws none. |
+| `accessibilityTitle` | `((Option) -> String)?` | `nil` | What VoiceOver reads for a tab when it differs from the drawn title, such as whether a terminal tab's shell is running. Nil reads the title. |
+| `shortcut` | `(Option) -> TranscriberShortcut?` | `{ _ in nil }` | The keyboard shortcut for the part. |
+| `showsKeyCaps` | `Bool` | `true` | A narrow row leaves the key caps out. The tooltip still names each key. |
+| `scrolls` | `Bool` | `false` | Lets a row that is wider than its place scroll and keep the open tab in sight. Off where the caller asks the row for its own width. |
+| `drawsRule` | `Bool` | `true` | Off where a block around the tabs draws the rule itself, across its whole width. |
+| `barHeight` | `CGFloat?` | `nil` | The height in unzoomed points of a bar the tabs stand in. The labels then sit on its middle line, the underline lies at its foot and the bar draws the rule. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Tabs laid out horizontally. Each tab holds a label in 14 point medium, an optional key cap, which a narrow row leaves out, and a 2 point bottom indicator line in the accent role while selected, over the row's `listHairline` rule.
-
-**Variants and sizes.** No variant axis. Tabs carry a name, optional shortcut and selected flag. The row is 36 points high with a 20 point gap between tabs. The selected label reads `textPrimary` while the rest read `listAsh`. One height and one underline weight from the underline tab metrics.
-
-**States.** Rest, hover, selected, focused and disabled. Hover lifts the label to primary ink. A disabled tab uses `disabledGraphic` and does not answer the pointer. The selected tab keeps one font weight and moves the underline. Its key cap stays at full strength while the other caps sit at reduced opacity. Keyboard navigation draws the shared `transcriberFocusRing` inside the focused tab, or on the selected tab while the row alone holds focus, so a row never shows two rings. The arrow keys leave from the focused tab and take the ring along, and a mouse click never leaves one behind.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 23 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
@@ -54,36 +135,21 @@ The underlined tab row of a page header or pane. Tier 1, a single component. Fol
 | `TranscriberUnderlineTabMetrics.underline` | `2` | The thickness of the underline tab indicator. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `spacing9` | `9 px` | A gap or inset of 9 points on the shared spacing scale. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Tab semantics with the button trait and the selected trait. Return or Space activates. The screen maps number shortcuts. VoiceOver reads the tab name and its shortcut, and the tooltip names the shortcut in words.
-
-**Usage.**
-
-- Use it for in-page tabs such as the Notes and Transcript tabs above a finished meeting document.
-- The Settings page uses a section list for its sections, not a tab row.
-
-- Pass `scrolls` where the row can be wider than its place. The tabs then scroll in a `TranscriberTabScroller`, which keeps the open tab in sight, over a rule that stays put. While the row scrolls, each edge of the scroller holds an inset of the caret glyph and `spacing8`, outside the scrolling place, so no tab rests under a caret. A row that fits takes no inset. A caller that sizes whole tabs itself fills `TranscriberTabStripLogic.restingPlace` and passes `tabsFillRestingPlace`.
-- Pass `barHeight` inside a Page bar. The labels then sit on its middle line and the bar draws the rule.
-- Use `TranscriberUnderlineTabsBlock` where the tabs carry actions. It draws one line, then one line without the tab key caps, then the actions under the tabs. The rule always lies at the foot of the tab line with the underline of the open tab, and in that last form the actions take the line below it.
-- Use `TranscriberSegmentedControl` for a mode switch that changes the whole page.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/chat-page-view.swift`: Chat screen, 1 mention.
-- `app/native/sources/native-app/design-system/molecules/page-bar.swift`: Page bar (design-system/molecules/page-bar.md), 1 mention.
-- `app/native/sources/native-app/meeting-detail-view.swift`: Meeting detail screen, 1 mention.
-- `app/native/sources/native-app/person-card-view.swift`: Person card screen, 1 mention.
-- `app/native/sources/native-app/terminal-page-view.swift`: Terminal screen, 1 mention.
+### Screens
+
+- Chat screen: `chat-page-view.swift`
+- Meeting detail screen: `meeting-detail-view.swift`
+- Person card screen: `person-card-view.swift`
+- Terminal screen: `terminal-page-view.swift`
+
+### Parts
+
+- [Page bar](page-bar.md)
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![Underline tabs gallery](../../../../../assets/screenshots/components/dark/underline-tabs.png)
-
-Swift: `TranscriberUnderlineTabs(options:selection:accessibilityLabel:title:badge:accessibilityTitle:shortcut:showsKeyCaps:scrolls:drawsRule:barHeight:)`, `TranscriberUnderlineTabsBlock(options:selection:accessibilityLabel:title:shortcut:isTabsDisabled:actions:)`, its parts `TranscriberUnderlineTab` and `TranscriberTabScroller` and the model `TranscriberUnderlineTabsLogic` in `underline-tabs.swift`. Pass `accessibilityTitle` where VoiceOver must read more than the drawn label, such as whether a terminal tab's shell is running. Pass `badge` for a small bordered plate after the title, such as the count of the Sources tab; VoiceOver reads the title and the badge together.
-
-## Source
-
-- [`underline-tabs.swift`](underline-tabs.swift)

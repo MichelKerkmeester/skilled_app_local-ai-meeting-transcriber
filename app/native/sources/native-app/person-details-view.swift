@@ -210,9 +210,9 @@ enum PersonDetailsLogic {
 
     static func labelColumnWidth(factor: CGFloat) -> CGFloat { labelWidth * factor }
 
-    static let privacyLine = "Only on this Mac. You fill this in, the app never guesses it."
-    static let storageLine = "Stored like your meetings, so a program that runs as you, such as an agent in the Terminal page, can read it."
-    static let unavailableLine = "Details are not available on this Mac right now."
+    static let privacyLine = PeopleCopy.DetailsTab.privacyLine
+    static let storageLine = PeopleCopy.DetailsTab.storageLine
+    static let unavailableLine = PeopleCopy.DetailsTab.unavailableLine
 
     /// The language names of the system, each once, in name order.
     static let systemLanguageNames: [String] = {
@@ -233,10 +233,10 @@ enum PersonDetailsLogic {
                          calendar: Calendar = .current) -> (main: String, rest: String?)? {
         if let iso = details.birthdayISO, let birthday = PersonBirthday(iso: iso) {
             let rest = PersonDetailsValues.listDate(birthday, calendar: calendar)
-            return ("\(birthday.age(at: today, calendar: calendar))", "· \(rest)")
+            return ("\(birthday.age(at: today, calendar: calendar))", PeopleCopy.DetailsTab.rest(rest))
         }
         if let age = details.typedAge {
-            return ("\(age)", details.typedAgeYear.map { "· \($0)" })
+            return ("\(age)", details.typedAgeYear.map { PeopleCopy.DetailsTab.rest("\($0)") })
         }
         return nil
     }
@@ -245,7 +245,7 @@ enum PersonDetailsLogic {
     static func locationParts(_ details: PersonDetails, now: Date) -> (main: String, rest: String?)? {
         guard let location = details.location else { return nil }
         let time = PersonDetailsValues.localTime(inZone: details.timeZoneIdentifier, at: now)
-        return (location, time.map { "· \($0) local" })
+        return (location, time.map { PeopleCopy.DetailsTab.local("\($0)") })
     }
 
     static func sinceLabel(_ details: PersonDetails) -> String? {
@@ -273,9 +273,10 @@ enum PersonDetailsLogic {
     static func mergeDetailLines(keptName: String, preview: PersonDetailsMergePreview) -> [String] {
         guard !preview.conflicts.isEmpty else { return [] }
         let lines = preview.conflicts.map { conflict in
-            "Not carried over: \(conflict.field.label) \(conflict.notCarriedValue). Kept: \(conflict.keptValue)."
+            PeopleCopy.DetailsTab.notCarriedOver(label: conflict.field.label,
+                                                 value: conflict.notCarriedValue, kept: conflict.keptValue)
         }
-        return ["As \(keptName):"] + lines
+        return [PeopleCopy.DetailsTab.asKept(keptName)] + lines
     }
 }
 
@@ -322,7 +323,7 @@ struct PersonDetailsView: View {
             } else if let details {
                 reader(details)
             } else {
-                ProgressView().transcriberSpinner().accessibilityLabel("Loading details")
+                ProgressView().transcriberSpinner().accessibilityLabel(PeopleCopy.DetailsTab.loading)
             }
         }
         .onChange(of: pendingFocusToken) { _, _ in applyPendingFocus() }
@@ -350,50 +351,60 @@ struct PersonDetailsView: View {
 
     private func reader(_ details: PersonDetails) -> some View {
         func said(_ label: String, _ value: String?) -> String {
-            value.map { "\(label), \($0)" } ?? "\(label), not set"
+            PeopleCopy.DetailsTab.said(label, value)
         }
         let locationParts = PersonDetailsLogic.locationParts(details, now: now)
         let ageParts = PersonDetailsLogic.ageParts(details, today: now)
         func missing(_ value: String?) -> Bool { value?.isEmpty ?? true }
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            group("Work") {
-                readRow("Job title", said("Job title", details.jobTitle),
+            group(PeopleCopy.DetailsTab.work) {
+                readRow(PeopleCopy.DetailsTab.jobTitle,
+                        said(PeopleCopy.DetailsTab.jobTitle, details.jobTitle),
                         addField: missing(details.jobTitle) ? .jobTitle : nil) {
                     valueText(details.jobTitle, field: .jobTitle)
                 }
-                readRow("Company", said("Company", details.company),
+                readRow(PeopleCopy.DetailsTab.company, said(PeopleCopy.DetailsTab.company, details.company),
                         addField: missing(details.company) ? .company : nil) {
                     valueText(details.company, field: .company)
                 }
-                readRow("Department", said("Department", details.department),
+                readRow(PeopleCopy.DetailsTab.department, said(PeopleCopy.DetailsTab.department, details.department),
                         addField: missing(details.department) ? .department : nil) {
                     valueText(details.department, field: .department)
                 }
-                readRow("Works with you since", said("Works with you since", PersonDetailsLogic.sinceLabel(details)),
+                readRow(PeopleCopy.DetailsTab.worksWithYouSince,
+                        said(PeopleCopy.DetailsTab.worksWithYouSince, PersonDetailsLogic.sinceLabel(details)),
                         addField: missing(PersonDetailsLogic.sinceLabel(details)) ? .since : nil) {
                     valueText(PersonDetailsLogic.sinceLabel(details), field: .since)
                 }
             }
-            group("Personal") {
-                readRow("Location", said("Location", locationParts.map { "\($0.main) \($0.rest ?? "")" }),
+            group(PeopleCopy.DetailsTab.personal) {
+                readRow(PeopleCopy.DetailsTab.location,
+                        said(PeopleCopy.DetailsTab.location, locationParts.map { "\($0.main) \($0.rest ?? "")" }),
                         addField: locationParts == nil ? .location : nil) {
                     partsRow(locationParts, field: .location)
                 }
-                readRow("Age", said("Age", ageParts.map { "\($0.main) \($0.rest ?? "")" }),
+                readRow(PeopleCopy.DetailsTab.age,
+                        said(PeopleCopy.DetailsTab.age, ageParts.map { "\($0.main) \($0.rest ?? "")" }),
                         addField: ageParts == nil ? .age : nil) {
                     partsRow(ageParts, field: .age)
                 }
-                readRow("Gender", said("Gender", details.gender),
-                        addField: missing(details.gender) ? .gender : nil) { valueText(details.gender, field: .gender) }
-                readRow("Pronouns", said("Pronouns", details.pronouns),
-                        addField: missing(details.pronouns) ? .pronouns : nil) { valueText(details.pronouns, field: .pronouns) }
-                readRow("Languages", said("Languages", details.languages),
-                        addField: missing(details.languages) ? .languages : nil) { valueText(details.languages, field: .languages) }
+                readRow(PeopleCopy.DetailsTab.gender, said(PeopleCopy.DetailsTab.gender, details.gender),
+                        addField: missing(details.gender) ? .gender : nil) {
+                    valueText(details.gender, field: .gender)
+                }
+                readRow(PeopleCopy.DetailsTab.pronouns, said(PeopleCopy.DetailsTab.pronouns, details.pronouns),
+                        addField: missing(details.pronouns) ? .pronouns : nil) {
+                    valueText(details.pronouns, field: .pronouns)
+                }
+                readRow(PeopleCopy.DetailsTab.languages, said(PeopleCopy.DetailsTab.languages, details.languages),
+                        addField: missing(details.languages) ? .languages : nil) {
+                    valueText(details.languages, field: .languages)
+                }
             }
-            group("Contact", trailingAddField: true) {
-                readRow("Email", said("Email", details.email),
+            group(PeopleCopy.DetailsTab.contact, trailingAddField: true) {
+                readRow(PeopleCopy.DetailsTab.email, said(PeopleCopy.DetailsTab.email, details.email),
                         addField: missing(details.email) ? .email : nil) { valueText(details.email, field: .email) }
-                readRow("Phone", said("Phone", details.phone),
+                readRow(PeopleCopy.DetailsTab.phone, said(PeopleCopy.DetailsTab.phone, details.phone),
                         addField: missing(details.phone) ? .phone : nil) { valueText(details.phone, field: .phone) }
                 ForEach(details.customFields) { field in
                     readRow(field.label, said(field.label, field.value),
@@ -423,13 +434,13 @@ struct PersonDetailsView: View {
                         HStack(spacing: TranscriberTheme.spacing4) {
                             TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
                                 .accessibilityHidden(true)
-                            Text("Add field")
+                            Text(PeopleCopy.addField)
                         }
                         .font(TranscriberTheme.captionMedium())
                     }
                     .buttonStyle(.transcriber(.quiet))
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .accessibilityLabel("Add field")
+                    .accessibilityLabel(PeopleCopy.addField)
                 }
             }
             VStack(alignment: .leading, spacing: 0) { content() }
@@ -517,12 +528,12 @@ struct PersonDetailsView: View {
 
     private func addButton(for field: PersonDetailsField) -> some View {
         Button { onBeginEdit(field) } label: {
-            Text("Add")
+            Text(PeopleCopy.add)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
         }
         .buttonStyle(.transcriber(.quiet, size: .compact))
-        .accessibilityLabel("Add")
+        .accessibilityLabel(PeopleCopy.add)
     }
 
     private var storageText: some View {
@@ -562,13 +573,13 @@ struct PersonDetailsFoot: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             if available {
                 Button(action: onEdit) {
-                    TranscriberButtonLabel("Edit", leading: .pencilSimple)
+                    TranscriberButtonLabel(PeopleCopy.edit, leading: .pencilSimple)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
                 .fixedSize()
                 .focused(editFocused)
-                .help("Edit details")
-                .accessibilityLabel("Edit details")
+                .help(PeopleCopy.DetailsTab.editDetails)
+                .accessibilityLabel(PeopleCopy.DetailsTab.editDetails)
             }
         }
     }
@@ -598,13 +609,18 @@ private struct PersonDetailsEditor: View {
             if let refusal = draft.errors[PersonDetailsField.save.errorKey] {
                 PeopleErrorLine(message: refusal)
             }
-            boxGroup("Work") {
-                row("Job title", .jobTitle) { textField(.jobTitle, "Job title", \.jobTitle) }
-                row("Company", .company, topRule: true) { textField(.company, "Company", \.company) }
-                row("Department", .department, topRule: true) {
+            boxGroup(PeopleCopy.DetailsTab.work) {
+                row(PeopleCopy.DetailsTab.jobTitle, .jobTitle) {
+                    textField(.jobTitle, PeopleCopy.DetailsTab.jobTitle, \.jobTitle)
+                }
+                row(PeopleCopy.DetailsTab.company, .company, topRule: true) {
+                    textField(.company, PeopleCopy.DetailsTab.company, \.company)
+                }
+                row(PeopleCopy.DetailsTab.department, .department, topRule: true) {
                     HStack(spacing: TranscriberTheme.spacing4) {
-                        textField(.department, "Department", \.department)
-                        caretMenu("people-details-department", "Department choices", sections: departmentSections,
+                        textField(.department, PeopleCopy.DetailsTab.department, \.department)
+                        caretMenu("people-details-department", PeopleCopy.DetailsTab.departmentChoices,
+                                  sections: departmentSections,
                                   onOpen: {
                                       openMenuField = .department
                                       focus = .department
@@ -612,14 +628,15 @@ private struct PersonDetailsEditor: View {
                                   onClose: { openMenuField = nil })
                     }
                 }
-                row("Works with you since", .since, topRule: true) { sinceMenu }
+                row(PeopleCopy.DetailsTab.worksWithYouSince, .since, topRule: true) { sinceMenu }
             }
-            boxGroup("Personal") {
-                row("Location", .location) {
+            boxGroup(PeopleCopy.DetailsTab.personal) {
+                row(PeopleCopy.DetailsTab.location, .location) {
                     HStack(spacing: TranscriberTheme.spacing4) {
-                        textField(.location, "Location", \.location)
-                        caretMenu("people-details-timezone", "Time zone", sections: timeZoneSections,
-                                  placeholder: "Search time zones…",
+                        textField(.location, PeopleCopy.DetailsTab.location, \.location)
+                        caretMenu("people-details-timezone", PeopleCopy.DetailsTab.timeZone,
+                                  sections: timeZoneSections,
+                                  placeholder: PeopleCopy.DetailsTab.searchTimeZones,
                                   onOpen: {
                                       openMenuField = .location
                                       focus = .location
@@ -627,16 +644,16 @@ private struct PersonDetailsEditor: View {
                                   onClose: { openMenuField = nil })
                     }
                 }
-                row("Age", .age, topRule: true) {
+                row(PeopleCopy.DetailsTab.age, .age, topRule: true) {
                     HStack(spacing: TranscriberTheme.spacing4) {
-                        textField(.age, "Age", \.ageText)
+                        textField(.age, PeopleCopy.DetailsTab.age, \.ageText)
                         calendarButton
                     }
                 }
-                row("Gender", .gender, topRule: true) {
+                row(PeopleCopy.DetailsTab.gender, .gender, topRule: true) {
                     HStack(spacing: TranscriberTheme.spacing4) {
-                        textField(.gender, "Gender", \.gender)
-                        caretMenu("people-details-gender", "Gender", sections: genderSections,
+                        textField(.gender, PeopleCopy.DetailsTab.gender, \.gender)
+                        caretMenu("people-details-gender", PeopleCopy.DetailsTab.gender, sections: genderSections,
                                   onOpen: {
                                       draft.clearError(.gender)
                                       openMenuField = .gender
@@ -644,10 +661,11 @@ private struct PersonDetailsEditor: View {
                                   onClose: { openMenuField = nil })
                     }
                 }
-                row("Pronouns", .pronouns, topRule: true) {
+                row(PeopleCopy.DetailsTab.pronouns, .pronouns, topRule: true) {
                     HStack(spacing: TranscriberTheme.spacing4) {
-                        textField(.pronouns, "Pronouns", \.pronouns)
-                        caretMenu("people-details-pronouns", "Pronouns", sections: pronounsSections,
+                        textField(.pronouns, PeopleCopy.DetailsTab.pronouns, \.pronouns)
+                        caretMenu("people-details-pronouns", PeopleCopy.DetailsTab.pronouns,
+                                  sections: pronounsSections,
                                   onOpen: {
                                       draft.clearError(.pronouns)
                                       openMenuField = .pronouns
@@ -655,11 +673,15 @@ private struct PersonDetailsEditor: View {
                                   onClose: { openMenuField = nil })
                     }
                 }
-                row("Languages", .languages, topRule: true) { languagesMenu }
+                row(PeopleCopy.DetailsTab.languages, .languages, topRule: true) { languagesMenu }
             }
-            boxGroup("Contact") {
-                row("Email", .email) { textField(.email, "Email", \.email) }
-                row("Phone", .phone, topRule: true) { textField(.phone, "Phone", \.phone) }
+            boxGroup(PeopleCopy.DetailsTab.contact) {
+                row(PeopleCopy.DetailsTab.email, .email) {
+                    textField(.email, PeopleCopy.DetailsTab.email, \.email)
+                }
+                row(PeopleCopy.DetailsTab.phone, .phone, topRule: true) {
+                    textField(.phone, PeopleCopy.DetailsTab.phone, \.phone)
+                }
                 ForEach(Array(draft.customFields.enumerated()), id: \.element.id) { index, custom in
                     customRow(index: index, custom: custom)
                 }
@@ -750,7 +772,7 @@ private struct PersonDetailsEditor: View {
             .textFieldStyle(.plain)
             .font(TranscriberTheme.caption())
             .focused($focus, equals: field)
-            .transcriberField("Add", value: draft[keyPath: keyPath], isFocused: focus == field,
+            .transcriberField(PeopleCopy.add, value: draft[keyPath: keyPath], isFocused: focus == field,
                               isInvalid: draft.errors[field.errorKey] != nil,
                               font: TranscriberTheme.caption(), accessibilityLabel: label, chrome: .bare)
     }
@@ -760,7 +782,7 @@ private struct PersonDetailsEditor: View {
             HStack(spacing: TranscriberTheme.spacing4) {
                 TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
                     .accessibilityHidden(true)
-                Text("Add field")
+                Text(PeopleCopy.addField)
                     .font(TranscriberTheme.captionMedium())
             }
             .padding(.leading, PersonDetailsMetrics.labelInset)
@@ -770,7 +792,7 @@ private struct PersonDetailsEditor: View {
         .buttonStyle(.transcriber(.quiet, size: .compact))
         .foregroundStyle(TranscriberTheme.textSecondary)
         .overlay(alignment: .top) { topRuleOverlay(true) }
-        .accessibilityLabel("Add field")
+        .accessibilityLabel(PeopleCopy.addField)
     }
 
     private func customRow(index: Int, custom: PersonDetailsDraft.Custom) -> some View {
@@ -783,16 +805,17 @@ private struct PersonDetailsEditor: View {
                 .frame(width: PersonDetailsMetrics.labelWidth)
                 .padding(.leading, PersonDetailsMetrics.labelInset)
                 .focused($focus, equals: field)
-                .transcriberField("Label", value: custom.label, isFocused: focus == field,
+                .transcriberField(PeopleCopy.DetailsTab.label, value: custom.label, isFocused: focus == field,
                                   isInvalid: false, font: TranscriberTheme.caption(),
-                                  accessibilityLabel: "Field label", chrome: .bare)
+                                  accessibilityLabel: PeopleCopy.DetailsTab.fieldLabel, chrome: .bare)
             TextField("", text: customBinding(custom.id, \.value))
                 .textFieldStyle(.plain)
                 .font(TranscriberTheme.caption())
                 .focused($focus, equals: field)
-                .transcriberField("Value", value: custom.value, isFocused: focus == field,
+                .transcriberField(PeopleCopy.DetailsTab.value, value: custom.value, isFocused: focus == field,
                                   isInvalid: false, font: TranscriberTheme.caption(),
-                                  accessibilityLabel: "Field value for \(custom.label.isEmpty ? "new field" : custom.label)",
+                                  accessibilityLabel: PeopleCopy.DetailsTab.fieldValue(
+                                    label: custom.label.isEmpty ? PeopleCopy.DetailsTab.newField : custom.label),
                                   chrome: .bare)
                 .frame(maxWidth: .infinity)
             Button {
@@ -803,8 +826,9 @@ private struct PersonDetailsEditor: View {
             }
             .buttonStyle(.transcriberIcon(size: .compact))
             .padding(.trailing, PersonDetailsMetrics.labelInset)
-            .help("Remove field")
-            .accessibilityLabel("Remove field \(custom.label.isEmpty ? "new field" : custom.label)")
+            .help(PeopleCopy.DetailsTab.removeField)
+            .accessibilityLabel(PeopleCopy.DetailsTab.removeFieldLabel(
+                custom.label.isEmpty ? PeopleCopy.DetailsTab.newField : custom.label))
         }
         .frame(minHeight: PersonDetailsMetrics.rowHeight)
         .background(focused ? TranscriberTheme.surfaceSelected : Color.clear)
@@ -831,7 +855,7 @@ private struct PersonDetailsEditor: View {
                            onOpen: @escaping () -> Void = {},
                            onClose: @escaping () -> Void = {}) -> some View {
         TranscriberMenuTrigger(itemID: itemID, title: title, sections: sections,
-                               keepsSectionTitles: true, placeholder: placeholder ?? "Search actions…",
+                               keepsSectionTitles: true, placeholder: placeholder ?? PeopleCopy.DetailsTab.searchActions,
                                help: title, variant: placeholder == nil ? .list : nil,
                                onOpen: onOpen, onClose: onClose, alignsTrailing: true) {
             TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
@@ -874,7 +898,7 @@ private struct PersonDetailsEditor: View {
         }
         if actions.isEmpty {
             return [TranscriberActionSection(id: "department", actions: [
-                TranscriberAction(id: "department-none", title: "No departments typed yet",
+                TranscriberAction(id: "department-none", title: PeopleCopy.DetailsTab.noDepartments,
                                   symbol: "", isEnabled: false) {}
             ])]
         }
@@ -892,26 +916,27 @@ private struct PersonDetailsEditor: View {
     private var sinceValue: String {
         switch (draft.sinceMonth, draft.sinceYear) {
         case let (month?, year?): return PersonDetailsValues.sinceLabel(month: month, year: year)
-        default: return "Add"
+        default: return PeopleCopy.add
         }
     }
 
     private var sinceMenu: some View {
-        TranscriberMenuTrigger(itemID: "people-details-since", title: "Works with you since",
+        TranscriberMenuTrigger(itemID: "people-details-since", title: PeopleCopy.DetailsTab.worksWithYouSince,
                                sections: sinceSections, keepsSectionTitles: true,
-                               help: "Works with you since", variant: .list,
+                               help: PeopleCopy.DetailsTab.worksWithYouSince, variant: .list,
                                onOpen: { openMenuField = .since },
                                onClose: { openMenuField = nil }, alignsTrailing: true) {
             menuText(sinceValue, isSet: draft.sinceMonth != nil)
         }
-        .accessibilityLabel("Works with you since")
-        .accessibilityValue(draft.sinceMonth == nil ? "not set" : sinceValue)
+        .accessibilityLabel(PeopleCopy.DetailsTab.worksWithYouSince)
+        .accessibilityValue(draft.sinceMonth == nil ? PeopleCopy.DetailsTab.notSetAccessibility : sinceValue)
     }
 
     private var sinceSections: [TranscriberActionSection] {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = Locale.current
-        let months = TranscriberActionSection(id: "since-month", title: "Month", actions: (1...12).map { month in
+        let months = TranscriberActionSection(id: "since-month", title: PeopleCopy.DetailsTab.month,
+                                              actions: (1...12).map { month in
             TranscriberAction(id: "since-month-\(month)", title: calendar.monthSymbols[month - 1], symbol: "",
                               mark: draft.sinceMonth == month ? .on : .off) {
                 draft.sinceMonth = month
@@ -919,7 +944,8 @@ private struct PersonDetailsEditor: View {
             }
         }, kind: .radio)
         let thisYear = calendar.component(.year, from: now)
-        let years = TranscriberActionSection(id: "since-year", title: "Year", actions: (0...70).map { offset in
+        let years = TranscriberActionSection(id: "since-year", title: PeopleCopy.DetailsTab.year,
+                                             actions: (0...70).map { offset in
             let year = thisYear - offset
             return TranscriberAction(id: "since-year-\(year)", title: "\(year)", symbol: "",
                                      mark: draft.sinceYear == year ? .on : .off) {
@@ -948,16 +974,17 @@ private struct PersonDetailsEditor: View {
     }
 
     private var languagesMenu: some View {
-        let shown = draft.languages.isEmpty ? "Add" : draft.languages.joined(separator: ", ")
-        return TranscriberMenuTrigger(itemID: "people-details-languages", title: "Languages",
+        let shown = draft.languages.isEmpty ? PeopleCopy.add : draft.languages.joined(separator: ", ")
+        return TranscriberMenuTrigger(itemID: "people-details-languages", title: PeopleCopy.DetailsTab.languages,
                                       sections: languagesSections, keepsSectionTitles: true,
-                                      placeholder: "Search languages…", help: "Languages",
+                                      placeholder: PeopleCopy.DetailsTab.searchLanguages,
+                                      help: PeopleCopy.DetailsTab.languages,
                                       onOpen: { openMenuField = .languages },
                                       onClose: { openMenuField = nil }, alignsTrailing: true) {
             menuText(shown, isSet: !draft.languages.isEmpty)
         }
-        .accessibilityLabel("Languages")
-        .accessibilityValue(draft.languages.isEmpty ? "not set" : shown)
+        .accessibilityLabel(PeopleCopy.DetailsTab.languages)
+        .accessibilityValue(draft.languages.isEmpty ? PeopleCopy.DetailsTab.notSetAccessibility : shown)
     }
 
     private var languagesSections: [TranscriberActionSection] {
@@ -965,7 +992,8 @@ private struct PersonDetailsEditor: View {
         let system = PersonDetailsLogic.systemLanguageNames
         let extra = draft.languages.filter { !system.contains($0) }
         if !extra.isEmpty {
-            sections.append(TranscriberActionSection(id: "languages-chosen", title: "Chosen", actions: extra.map { name in
+            sections.append(TranscriberActionSection(id: "languages-chosen", title: PeopleCopy.DetailsTab.chosen,
+                                                     actions: extra.map { name in
                 languageAction(name)
             }, kind: .checkbox, staysOpen: true))
         }
@@ -1011,8 +1039,8 @@ private struct PersonDetailsEditor: View {
         .buttonStyle(.transcriberIcon(size: .compact))
         .padding(.trailing, PersonDetailsMetrics.labelInset)
         .transcriberMenuAnchor(anchorModel)
-        .help("Choose a birthday from a calendar")
-        .accessibilityLabel("Choose a birthday")
+        .help(PeopleCopy.DetailsTab.chooseBirthdayHelp)
+        .accessibilityLabel(PeopleCopy.DetailsTab.chooseBirthdayLabel)
     }
 
     private func openCalendar() {

@@ -1,35 +1,113 @@
 # Search field
 
-The bare search field behind a magnifying glass with a clear button and Escape handling. Tier 1, a single component. Follows Raycast's search field.
+The bare search field behind a magnifying glass, with a clear button and Escape handling.
+
+![Search field gallery](../../../../../assets/screenshots/components/dark/search-field.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberSearchField` |
+| Code | [`search-bar.swift`](search-bar.swift) |
+| Follows | Raycast's search field |
+
+## When to use it
+
+### Use it for
+
+- A search field inside `TranscriberSearchBar`, a floating panel or a sheet.
+- A plain field with submit, tab or empty-Escape callbacks.
+- A picker field with `keys`, where Up, Down, Return and Escape drive the list.
+- A page field with `chrome: .search`, such as Settings, People or Meetings.
+
+### Use something else
+
+- A non-search field: use `transcriberField`.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Leading glyph | A magnifying glass in the tinted ink | No |
+| Query | The typed query text | No |
+| Trailing text | A short word before the clear button, such as `2 of 4` | Yes |
+| Clear button | A circled cross, or a plain cross on a floating panel | Yes |
+
+- `trailingText` uses `caption` in `textSecondary` with tabular digits.
+- `leadingSymbolSize` sets the glyph size in unzoomed points. Nil keeps the chrome size.
+- `showsPlainClearButton` draws a plain cross instead of the circled cross.
+
+### Chrome
+
+| Chrome | Look |
+|---|---|
+| `bare` | No fill or edge. The bar's hairline is the boundary and the caret shows focus |
+| `boxed` | Raised fill, `cornerMedium`, `borderStrong` edge and the 2 point `accentText` focus ring |
+| `search` | Raised boxed well and resting edge, with no focus ring |
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | Placeholder ink shows while the field holds no text |
+| Focused | The caret shows. Only a boxed field adds its ring |
+| Filled | Clear button appears at the trailing edge |
+| Clear hover | The clear button brightens from `textLabel` to `textSecondary` |
+
+## Behaviour
+
+### Clear button
+
+- The clear button shows only while the field holds text, spaces included.
+- Pressing it empties the text and keeps the caret in the field.
+
+### Short placeholder
+
+- When the full placeholder does not fit, `shortPlaceholder` uses its first word and an ellipsis.
+- A one-word placeholder keeps its own text.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- `Escape` clears the text first. On an empty field it releases the keyboard, or runs `onEmptyEscape`.
+- `Tab` runs `onTab` for a plain field that keeps the keyboard in its panel.
+- With `keys`, Up, Down, Return and Escape drive the picker list.
+- An input method keeps its own keys while marked text composes.
+
+### VoiceOver
+
+- Native text field semantics. The placeholder or `accessibilityLabel` names the field.
+- The clear button reads `Clear search` and never takes focus.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `placeholder` | `String` | - | The placeholder words shown in the empty field. | init |
-| `text` | `Binding<String>` | - | The words the part shows or edits. | init |
-| `isFocused` | `FocusState<Bool>.Binding` | - | Whether the field holds keyboard focus. | init |
-| `accessibilityLabel` | `String?` | `nil` | The spoken name for the part. | init |
-| `accessibilityIdentifier` | `String?` | `nil` | The identifier the part carries for checks and automation. | init |
-| `onSubmit` | `(() -> Void)?` | `nil` | Called when the reader submits the search. | init |
-| `onTab` | `(() -> Void)?` | `nil` | Called when the reader tabs out of the field. | init |
-| `onEmptyEscape` | `(() -> Void)?` | `nil` | Runs in place of letting go of the caret when Escape reaches an empty field, for a field whose second Escape closes the panel or window it sits in. | init |
-| `chrome` | `TranscriberFieldStyle.Chrome` | `.bare` | The field chrome the search field draws. | init |
-| `font` | `TranscriberTextFont` | `.body` | The shared field's type role, carrying both its SwiftUI font and its AppKit face so the resting text and the editing field stay one point size at every zoom. | init |
-| `size` | `TranscriberControlSize` | `.regular` | The height the field shares with the controls beside it. | init |
-| `trailingText` | `String?` | `nil` | A short word before the clear button, such as "2 of 4" of a stepped search. | init |
-| `shortPlaceholder` | `String?` | `nil` | The short form of the placeholder, drawn when the field is too narrow for the full words. | init |
-| `leadingSymbolSize` | `CGFloat?` | `nil` | The leading symbol's size in unzoomed points, for a field whose glyphs sit a step smaller than the list bar's. Nil keeps the field chrome's size for its chrome. | init |
-| `showsPlainClearButton` | `Bool` | `false` | True draws the clear button as a plain cross, for a floating panel. Every list field keeps the circled cross by default. | init |
-| `keys` | `TranscriberSearchFieldKeys` | - | Picker keys the list answers, or nil for a plain field whose keys stay in the editor. | init |
+<details>
+<summary><b>All 16 properties</b></summary>
+
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `placeholder` | `String` | - | The placeholder words shown in the empty field. |
+| `text` | `Binding<String>` | - | The words the part shows or edits. |
+| `isFocused` | `FocusState<Bool>.Binding` | - | Whether the field holds keyboard focus. |
+| `accessibilityLabel` | `String?` | `nil` | The spoken name for the part. |
+| `accessibilityIdentifier` | `String?` | `nil` | The identifier the part carries for checks and automation. |
+| `onSubmit` | `(() -> Void)?` | `nil` | Called when the reader submits the search. |
+| `onTab` | `(() -> Void)?` | `nil` | Called when the reader tabs out of the field. |
+| `onEmptyEscape` | `(() -> Void)?` | `nil` | Runs in place of letting go of the caret when Escape reaches an empty field, for a field whose second Escape closes the panel or window it sits in. |
+| `chrome` | `TranscriberFieldStyle.Chrome` | `.bare` | The field chrome the search field draws. |
+| `font` | `TranscriberTextFont` | `.body` | The shared field's type role, carrying both its SwiftUI font and its AppKit face so the resting text and the editing field stay one point size at every zoom. |
+| `size` | `TranscriberControlSize` | `.regular` | The height the field shares with the controls beside it. |
+| `trailingText` | `String?` | `nil` | A short word before the clear button, such as "2 of 4" of a stepped search. |
+| `shortPlaceholder` | `String?` | `nil` | The short form of the placeholder, drawn when the field is too narrow for the full words. |
+| `leadingSymbolSize` | `CGFloat?` | `nil` | The leading symbol's size in unzoomed points, for a field whose glyphs sit a step smaller than the list bar's. Nil keeps the field chrome's size for its chrome. |
+| `showsPlainClearButton` | `Bool` | `false` | True draws the clear button as a plain cross, for a floating panel. Every list field keeps the circled cross by default. |
+| `keys` | `TranscriberSearchFieldKeys` | - | Picker keys the list answers, or nil for a plain field whose keys stay in the editor. |
+
+</details>
 <!-- component-pages:properties:end -->
-
-**Anatomy.** A `transcriberField` with a magnifying glass, the query text and a clear button while text is present. `leadingSymbolSize` in unzoomed points sizes the magnifying glass for a floating panel, and `showsPlainClearButton` draws its clear button as a plain cross there. A bare field shows focus with its caret alone. A boxed field draws the raised fill, medium radius and shared focus ring in a sheet or popover.
-
-**Variants and sizes.** No numeric variant axis. A `chrome` choice of `bare`, `boxed` or `search` fits a list bar, floating panel, sheet or picker. `search` is defined for a search field that sits in a page rather than a bar. It draws the boxed well and resting edge with no focus ring. The Settings page passes it for its one search field. The Meetings Desk and Cards page bar passes it too, so its field shows focus with its caret alone. The plain field takes `onSubmit`, `onTab` and `onEmptyEscape`, while the picker field takes only `keys`, so the plain callbacks cannot be passed where the picker branch would drop them. `size` takes a `TranscriberControlSize` and defaults to `regular`. `trailingText` is the short word before the clear button, such as the 2 of 4 find position. Only the plain field takes it. `shortPlaceholder` is the short placeholder drawn when the field is too narrow for the full words.
-
-**States.** Rest, focused and filled. The clear button appears while the field holds text, brightens under the pointer and never takes focus. Escape clears first and releases the keyboard second. A boxed field strokes the shared 2 point `accentText` focus ring.
 
 ## Tokens
 
@@ -47,38 +125,30 @@ The bare search field behind a magnifying glass with a clear button and Escape h
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** Native text field semantics. The placeholder or label names the field. The clear button reads Clear search. Input method composition is respected before Escape and list keys. With `keys`, an AppKit-backed native field hands Up, Down, Return and Escape to the picker list only while no marked text is composing.
-
-**Usage.**
-
-- Use it inside `TranscriberSearchBar` or alone in a floating panel or sheet.
-- Use `transcriberField` for a non-search field.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/chat-popover-chrome.swift`: Chat popover chrome file, 1 mention.
-- `app/native/sources/native-app/chat-skills-manager-view.swift`: Chat skills manager screen, 1 mention.
-- `app/native/sources/native-app/dictionary-view.swift`: Dictionary screen, 1 mention.
-- `app/native/sources/native-app/folders-page.swift`: Folders screen, 1 mention.
-- `app/native/sources/native-app/global-search-panel.swift`: Global search panel file, 1 mention.
-- `app/native/sources/native-app/meeting-chat-scope-picker.swift`: Meeting chat scope picker file, 1 mention.
-- `app/native/sources/native-app/meeting-chat-view.swift`: Meeting chat screen, 1 mention.
-- `app/native/sources/native-app/meeting-speaker-assignment-view.swift`: Meeting speaker assignment screen, 1 mention.
-- `app/native/sources/native-app/meeting-transcript-view.swift`: Meeting transcript screen, 1 mention.
-- `app/native/sources/native-app/meetings-page-controls.swift`: Meetings page controls file, 1 mention.
-- `app/native/sources/native-app/meetings-view.swift`: Meetings screen, 1 mention.
-- `app/native/sources/native-app/people-view.swift`: People screen, 1 mention.
-- `app/native/sources/native-app/settings-page.swift`: Settings screen, 1 mention.
-- `app/native/sources/native-app/terminal-meeting-list.swift`: Terminal meeting list file, 1 mention.
+### Screens
+
+- Chat skills manager screen: `chat-skills-manager-view.swift`
+- Dictionary screen: `dictionary-view.swift`
+- Folders screen: `folders-page.swift`
+- Meeting chat screen: `meeting-chat-view.swift`
+- Meeting speaker assignment screen: `meeting-speaker-assignment-view.swift`
+- Meeting transcript screen: `meeting-transcript-view.swift`
+- Meetings screen: `meetings-view.swift`
+- People screen: `people-view.swift`
+- Settings screen: `settings-page.swift`
+
+### Other files
+
+- Chat popover chrome file: `chat-popover-chrome.swift`
+- Global search panel file: `global-search-panel.swift`
+- Meeting chat scope picker file: `meeting-chat-scope-picker.swift`
+- Meetings page controls file: `meetings-page-controls.swift`
+- Terminal meeting list file: `terminal-meeting-list.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Search field gallery](../../../../../assets/screenshots/components/dark/search-field.png)
-
-Swift: `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:chrome:font:size:trailingText:shortPlaceholder:leadingSymbolSize:showsPlainClearButton:)` for a plain field, `TranscriberSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:keys:chrome:font:size:shortPlaceholder:leadingSymbolSize:showsPlainClearButton:)` for a picker field, and `TranscriberSearchFieldPickerCoordinator` in `design-system/molecules/search-bar.swift`.
-
-## Source
-
-- [`search-bar.swift`](search-bar.swift)
+- The plain and picker forms have separate initialisers. A picker takes `keys` in place of the three callbacks.

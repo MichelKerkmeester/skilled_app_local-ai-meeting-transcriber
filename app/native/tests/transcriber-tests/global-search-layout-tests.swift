@@ -42,7 +42,7 @@ struct GlobalSearchScopeTests {
         let meetings = try #require(options.firstIndex(of: .kind(.meeting)))
         #expect(options[meetings + 1] == .people)
         #expect(Set(options).count == options.count)
-        #expect(options.map(\.label).prefix(4) == ["All", "Dictations", "Meetings", "People"])
+        #expect(options.map(\.label).prefix(4) == [SearchCopy.Scope.all, SearchCopy.Kind.dictations, SearchCopy.Kind.meetings, SearchCopy.Scope.people])
     }
 
     /// Guards a button, a row or a menu line with an empty gap where its glyph should be.
@@ -105,7 +105,7 @@ struct GlobalSearchRowTests {
     @Test("A row without an excerpt names its app on the second line, and keeps the row's height")
     func secondLineWithoutExcerpt() {
         let dictation = SearchFixture.result(title: "Send the notes", excerpt: "Send the notes", app: "Notes")
-        #expect(GlobalSearchRowLogic.row(for: dictation).subtitle == "Dictated in Notes")
+        #expect(GlobalSearchRowLogic.row(for: dictation).subtitle == SearchCopy.Row.dictatedIn("Notes"))
         let meeting = SearchFixture.result(.meeting, title: "Send the notes", excerpt: "", app: "Zoom")
         #expect(GlobalSearchRowLogic.row(for: meeting).subtitle == "Zoom")
         #expect(GlobalSearchRowLogic.row(for: SearchFixture.result(excerpt: "")).subtitle.isEmpty)
@@ -115,7 +115,7 @@ struct GlobalSearchRowTests {
     @Test("Today is named, every other day is its date")
     func dayText() {
         let calendar = SearchFixture.calendar
-        #expect(GlobalSearchRowLogic.dayText(SearchFixture.morning, now: SearchFixture.morning, calendar: calendar) == "Today")
+        #expect(GlobalSearchRowLogic.dayText(SearchFixture.morning, now: SearchFixture.morning, calendar: calendar) == SearchCopy.Row.today)
         #expect(GlobalSearchRowLogic.dayText(SearchFixture.morning, now: SearchFixture.morning.addingTimeInterval(86_400),
                                              calendar: calendar) == "09.10.2025")
     }
@@ -136,7 +136,7 @@ struct GlobalSearchRowTests {
     @Test("A recent meeting's second line is its folder and length")
     func recentMeetingLine() {
         #expect(GlobalSearchRowLogic.recentMeetingLine(folderName: "Product", durationSeconds: 1_800) == "Product · 30m")
-        #expect(GlobalSearchRowLogic.recentMeetingLine(folderName: nil, durationSeconds: 1_440) == "Unfiled · 24m")
+        #expect(GlobalSearchRowLogic.recentMeetingLine(folderName: nil, durationSeconds: 1_440) == "\(SearchCopy.Row.unfiled) · 24m")
         #expect(GlobalSearchRowLogic.recentMeetingLine(folderName: "Product", durationSeconds: 0) == "Product")
     }
 
@@ -172,8 +172,8 @@ struct GlobalSearchRowTests {
 
     @Test("A section names its kind and count, with a plus while more can load")
     func sectionTitles() {
-        #expect(GlobalSearchRowLogic.sectionTitle(kind: .meeting, count: 6, hasMore: false) == "Meetings · 6")
-        #expect(GlobalSearchRowLogic.sectionTitle(kind: .meeting, count: 100, hasMore: true) == "Meetings · 100+")
+        #expect(GlobalSearchRowLogic.sectionTitle(kind: .meeting, count: 6, hasMore: false) == "\(SearchCopy.Kind.meetings) · 6")
+        #expect(GlobalSearchRowLogic.sectionTitle(kind: .meeting, count: 100, hasMore: true) == "\(SearchCopy.Kind.meetings) · 100+")
     }
 
     @Test("The panel is 680 points wide and as tall as its rows, between three rows and the cap")
@@ -228,7 +228,7 @@ struct GlobalSearchRowTests {
         let room = chrome + (edges.last ?? 0) + 8
         #expect(GlobalSearchPanelLayout.listFit(panel: room, chrome: chrome, edges: edges) == nil)
         #expect(GlobalSearchPanelLayout.listFit(panel: room, chrome: chrome, edges: edges, trailing: 44) != nil)
-        #expect(GlobalSearchRowLogic.errorTitle("Search couldn’t load.") == "Search couldn’t load")
+        #expect(GlobalSearchRowLogic.errorTitle(SearchCopy.Errors.searchLoad) == "Search couldn’t load")
         #expect(GlobalSearchPanelLayout.emptyHeight() == chrome + GlobalSearchPanelLayout.emptyStateHeight)
     }
 
@@ -259,7 +259,7 @@ struct GlobalSearchRowTests {
         // The cut goes through the second section alone: the first is whole, the third not drawn.
         let shown: CGFloat = 4 + 27 + 3 * 44 + 27 + 2 * 44
         #expect(GlobalSearchPanelLayout.sectionsCut(sections: [3, 5, 4], shownRows: shown) == [false, true, false])
-        #expect(GlobalSearchRowLogic.sectionTitle(kind: .meeting, count: 8, hasMore: true) == "Meetings · 8+")
+        #expect(GlobalSearchRowLogic.sectionTitle(kind: .meeting, count: 8, hasMore: true) == "\(SearchCopy.Kind.meetings) · 8+")
     }
 
     /// Guards Back to results and Copy text that are only as high as their words.
@@ -290,11 +290,11 @@ struct GlobalSearchRowTests {
         #expect(GlobalSearchRowLogic.startRows.map(\.count) == [4, 3])
         #expect(GlobalSearchRowLogic.startRows.flatMap { $0 } == GlobalSearchRowLogic.startScopes)
         #expect(GlobalSearchRowLogic.preSearchMessage(for: .all) == GlobalSearchRowLogic.preSearchMessage)
-        #expect(GlobalSearchRowLogic.preSearchMessage(for: .kind(.meeting)) == "Search meetings, or start with")
-        #expect(GlobalSearchRowLogic.preSearchMessage(for: .kind(.quill)) == "Search Quill, or start with")
-        #expect(GlobalSearchScope.kind(.chat).label == "Chats")
-        #expect(GlobalSearchRowLogic.searchPlaceholder(for: .all) == "Search meetings and dictations…")
-        #expect(GlobalSearchRowLogic.searchPlaceholder(for: .kind(.meeting)) == "Search meetings…")
+        #expect(GlobalSearchRowLogic.preSearchMessage(for: .kind(.meeting)) == SearchCopy.Scope.preSearch("meetings"))
+        #expect(GlobalSearchRowLogic.preSearchMessage(for: .kind(.quill)) == SearchCopy.Scope.preSearch("Quill"))
+        #expect(GlobalSearchScope.kind(.chat).label == SearchCopy.Kind.chats)
+        #expect(GlobalSearchRowLogic.searchPlaceholder(for: .all) == SearchCopy.Scope.placeholderAll)
+        #expect(GlobalSearchRowLogic.searchPlaceholder(for: .kind(.meeting)) == SearchCopy.Scope.placeholder("meetings"))
     }
 
     /// Guards sections cut at 100 rows that read as complete, and a foot that counts rows of an
@@ -313,7 +313,7 @@ struct GlobalSearchRowTests {
     func untitledResult() {
         let row = GlobalSearchRowLogic.row(for: SearchFixture.result(.meeting, title: "", media: true),
                                            calendar: SearchFixture.calendar)
-        #expect(row.title == "Meetings")
+        #expect(row.title == SearchCopy.Kind.meetings)
         #expect(row.icon == .symbol("waveform"))
         #expect(GlobalSearchScope.kind(.meeting).symbol == "person.wave.2")
         #expect(!row.accessories.contains { if case .text(let text) = $0 { return text.isEmpty } else { return false } })
@@ -321,33 +321,33 @@ struct GlobalSearchRowTests {
 
     @Test("The bar counts results, people and the top 100 cap")
     func countLine() {
-        #expect(GlobalSearchRowLogic.countLine(count: 1, showsPeopleList: false, hasPerson: false, hasMore: false) == "1 result")
-        #expect(GlobalSearchRowLogic.countLine(count: 7, showsPeopleList: false, hasPerson: false, hasMore: false) == "7 results")
-        #expect(GlobalSearchRowLogic.countLine(count: 3, showsPeopleList: true, hasPerson: false, hasMore: false) == "3 people")
+        #expect(GlobalSearchRowLogic.countLine(count: 1, showsPeopleList: false, hasPerson: false, hasMore: false) == SearchCopy.Foot.results(1))
+        #expect(GlobalSearchRowLogic.countLine(count: 7, showsPeopleList: false, hasPerson: false, hasMore: false) == SearchCopy.Foot.results(7))
+        #expect(GlobalSearchRowLogic.countLine(count: 3, showsPeopleList: true, hasPerson: false, hasMore: false) == SearchCopy.Foot.people(3))
         #expect(GlobalSearchRowLogic.countLine(count: 100, showsPeopleList: false, hasPerson: false, hasMore: false)
-            == "Top 100 results · narrow your search for more")
+            == SearchCopy.Foot.topResults)
         #expect(GlobalSearchRowLogic.countLine(count: 100, showsPeopleList: false, hasPerson: true, hasMore: true)
-            == "100 meetings · more available")
+            == SearchCopy.Foot.meetingsMore(100))
         // Before any query the foot says how to start.
         #expect(GlobalSearchRowLogic.countLine(count: 0, showsPeopleList: false, hasPerson: false, hasMore: false,
-                                               hasCompleted: false) == "Type to search")
+                                               hasCompleted: false) == SearchCopy.Foot.typeToSearch)
     }
 
     @Test("The trigger names both choices, and the no-match copy follows the active filters")
     func triggerAndNoMatchCopy() {
-        #expect(GlobalSearchSort.chipTitle(scope: "All kinds", sort: .date) == "All kinds · By date")
-        #expect(GlobalSearchSort.chipTitle(scope: "All kinds", sort: .matches) == "All kinds · By matches")
+        #expect(GlobalSearchSort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: .date) == SearchCopy.Sort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: SearchCopy.Sort.date))
+        #expect(GlobalSearchSort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: .matches) == SearchCopy.Sort.chipTitle(scope: SearchCopy.Scope.allKinds, sort: SearchCopy.Sort.matches))
         #expect(!GlobalSearchRowLogic.hasActiveFilters(scope: .all, period: .all, app: "  "))
         #expect(GlobalSearchRowLogic.hasActiveFilters(scope: .kind(.meeting), period: .all, app: ""))
         #expect(GlobalSearchRowLogic.hasActiveFilters(scope: .all, period: .week, app: ""))
         #expect(GlobalSearchRowLogic.hasActiveFilters(scope: .all, period: .all, app: "Notes"))
-        #expect(GlobalSearchRowLogic.noMatchMessage(query: " zeppelin ") == "No matches for “zeppelin”")
-        #expect(GlobalSearchRowLogic.noMatchMessage(query: "") == "No matches")
-        #expect(GlobalSearchRowLogic.preSearchMessage == "Search everything, or start with")
+        #expect(GlobalSearchRowLogic.noMatchMessage(query: " zeppelin ") == SearchCopy.Row.noMatchesFor("zeppelin"))
+        #expect(GlobalSearchRowLogic.noMatchMessage(query: "") == SearchCopy.Row.noMatches)
+        #expect(GlobalSearchRowLogic.preSearchMessage == SearchCopy.Scope.preSearchAll)
         // Every kind and People can be started with a click. All is what the field already does.
         #expect(GlobalSearchRowLogic.startScopes == GlobalSearchScope.options.filter { $0 != .all })
         #expect(GlobalSearchRowLogic.startScopes.contains(.people))
-        #expect(GlobalSearchActionLogic.filtersTitle == "Search filters")
+        #expect(SearchCopy.Action.filtersTitle == "Search filters")
         #expect(GlobalSearchActionLogic.hasActiveFilters(.init(scope: .all, period: .all, appFilter: "")) == false)
         #expect(GlobalSearchActionLogic.hasActiveFilters(.init(scope: .all, period: .week, appFilter: "")) == true)
     }
@@ -395,9 +395,9 @@ struct GlobalSearchActionTests {
                                                 hasRecentSearches: true, hasRecentOpened: true)
         let items = GlobalSearchActionLogic.primary(context)
         #expect(items.map(\.id) == [.open, .removeRecent])
-        #expect(items.map(\.title) == ["Open", "Remove from recent"])
+        #expect(items.map(\.title) == [SearchCopy.open, SearchCopy.Action.removeFromRecent])
         #expect(items.first?.shortcut == .returnKey)
-        #expect(GlobalSearchActionLogic.recentClears(context).map(\.title) == ["Clear last searches", "Clear last opened"])
+        #expect(GlobalSearchActionLogic.recentClears(context).map(\.title) == [SearchCopy.Action.clearLastSearches, SearchCopy.Action.clearLastOpened])
         #expect(GlobalSearchActionLogic.recentClears(.init(showsRecents: true, hasRecentOpened: true)).map(\.id)
                     == [.clearRecentOpened])
         #expect(GlobalSearchActionLogic.recentClears(.init()).isEmpty)
@@ -541,12 +541,12 @@ struct GlobalSearchActionTests {
         let searchNode = try #require(recent.node(containing: "release note"))
         #expect(searchNode.text.joined(separator: " ").contains("09.12.2026"), "\(searchNode.text.joined(separator: " "))")
         let todayNode = try #require(recent.node(containing: "Quillet"))
-        #expect(todayNode.text.joined(separator: " ").contains("Today"), "\(todayNode.text.joined(separator: " "))")
+        #expect(todayNode.text.joined(separator: " ").contains(SearchCopy.Row.today), "\(todayNode.text.joined(separator: " "))")
         let meetingNode = try #require(recent.node(containing: "Zorvane quarterly planning"))
         let meetingSpoken = meetingNode.text.joined(separator: " ")
         #expect(meetingSpoken.contains("Client projects"), "\(meetingSpoken)")
         #expect(meetingSpoken.contains("25m"), "\(meetingSpoken)")
-        #expect(meetingSpoken.contains("Today"), "\(meetingSpoken)")
+        #expect(meetingSpoken.contains(SearchCopy.Row.today), "\(meetingSpoken)")
     }
 
     @Test("Arrows and Return stay with the search field, and a suspended monitor stands aside")

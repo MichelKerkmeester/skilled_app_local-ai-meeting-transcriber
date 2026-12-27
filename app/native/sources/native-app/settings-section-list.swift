@@ -109,7 +109,7 @@ struct SettingsSearchHeader: Equatable {
         self.query = query
         self.total = total
         self.returnTarget = returnTarget
-        self.clearHint = "Clear"
+        self.clearHint = SettingsCopy.Search.clearHint
     }
 
     /// The header names the query and its result records, such as `7 results for “quill”`, with a
@@ -130,7 +130,7 @@ struct SettingsSearchHeader: Equatable {
 
     /// The page header's Return hint, which names the action rather than the target so it keeps
     /// one width while Up and Down move the target. Nil when nothing can open.
-    var goToLabel: String? { returnTarget == nil ? nil : "Go to setting" }
+    var goToLabel: String? { returnTarget == nil ? nil : SettingsCopy.Search.goToSetting }
 }
 
 /// The one recovery a settings search hit shows beside its definition: the actual missing grant
@@ -174,15 +174,6 @@ enum SettingsSearchTopHit {
     }
 }
 
-/// Row descriptions shared by the Settings page and its search index, so the two always read the same.
-enum SettingsRowCopy {
-    static let stopRecordingWhenMeetingEnds = "Stop when the call ends."
-    static let callEndCountdown = "Seconds to count down before stopping a certain end from a source that is not reliable."
-    static let callEndGrace = "How long the end signal has to hold before the call counts as ended."
-    static let callEndMergeFloor = "A next call that starts sooner than this stays in the same recording."
-    static let callEndSplitThreshold = "A next call that starts after a gap this long starts a new meeting."
-    static let silenceSafetyNet = "Stops the recording after both sides stay quiet for this long on an unreliable source."
-}
 
 enum SettingsSearchIndex {
     static func anchor(_ heading: String) -> String { "settings.section.\(heading)" }
@@ -204,12 +195,12 @@ enum SettingsSearchIndex {
             .init("Keep dictation sound", setting: "keep_dictation_sound"),
         ]),
         .init(heading: "Recording", destination: .pane(.meetings), rows: [
-            .init("Stop recording automatically", detail: SettingsRowCopy.stopRecordingWhenMeetingEnds, setting: "meeting_auto_stop", terms: "Stop recording when a meeting ends"),
-            .init("Countdown before stopping", detail: SettingsRowCopy.callEndCountdown, setting: "call_end_countdown_seconds"),
-            .init("Silence safety net", detail: SettingsRowCopy.silenceSafetyNet, setting: "call_end_silence_threshold_seconds"),
-            .init("Wait before stopping", detail: SettingsRowCopy.callEndGrace, setting: "call_end_grace_seconds"),
-            .init("Merge short gaps", detail: SettingsRowCopy.callEndMergeFloor, setting: "call_end_merge_floor_seconds"),
-            .init("Start a new meeting after a gap", detail: SettingsRowCopy.callEndSplitThreshold, setting: "call_end_split_threshold_seconds"),
+            .init("Stop recording automatically", detail: SettingsCopy.Row.stopRecordingWhenMeetingEnds, setting: "meeting_auto_stop", terms: "Stop recording when a meeting ends"),
+            .init("Countdown before stopping", detail: SettingsCopy.Row.callEndCountdown, setting: "call_end_countdown_seconds"),
+            .init("Silence safety net", detail: SettingsCopy.Row.silenceSafetyNet, setting: "call_end_silence_threshold_seconds"),
+            .init("Wait before stopping", detail: SettingsCopy.Row.callEndGrace, setting: "call_end_grace_seconds"),
+            .init("Merge short gaps", detail: SettingsCopy.Row.callEndMergeFloor, setting: "call_end_merge_floor_seconds"),
+            .init("Start a new meeting after a gap", detail: SettingsCopy.Row.callEndSplitThreshold, setting: "call_end_split_threshold_seconds"),
             .init("Keep meeting audio", detail: "Save audio on this Mac for playback on the meeting page.", setting: "recording_policy", terms: "Save meeting recording"),
             .init("Delete audio after", detail: "Deletes meeting audio and its waveform after the chosen time. You keep the notes and transcript.", terms: "Delete meeting audio cleanup retention"),
             .init("Recording format", detail: "WAV is lossless and keeps your side and the other side on separate channels. M4A uses less storage.", setting: "recording_format"),
@@ -230,8 +221,8 @@ enum SettingsSearchIndex {
             .init("Name speakers automatically", detail: "Applies a name only when a voice clearly matches a known person.", setting: "speaker_auto_naming"),
             .init("Show live speaker names", detail: "Shows a provisional name while the meeting runs.", setting: "speaker_live_names"),
             .init("Filter speaker bleed from microphone lines", detail: "Drops microphone sentences whose words repeat the call audio in the same moment.", setting: "microphone_bleed_filter"),
-            .init("Microphone bleed overlap threshold", detail: SettingsMeetingsCopy.bleedThresholdExplanation, setting: "microphone_bleed_filter_threshold"),
-            .init(SettingsMeetingsCopy.contextRowTitle, setting: "app_context", terms: "Meeting context Screen context"),
+            .init("Microphone bleed overlap threshold", detail: SettingsCopy.Meetings.bleedThresholdExplanation, setting: "microphone_bleed_filter_threshold"),
+            .init(SettingsCopy.Meetings.contextRowTitle, setting: "app_context", terms: "Meeting context Screen context"),
         ]),
         .init(heading: "After a meeting", destination: .pane(.meetings), rows: [
             .init("Write a summary automatically", detail: "Use the folder's template when the recording ends. A short part is still sent to name a new meeting.", setting: "meeting_summary_automatic"),
@@ -268,13 +259,13 @@ enum SettingsSearchIndex {
             .init("Bodhan output", setting: "bodhan_output"),
             .init("Connection"),
         ]),
-        .init(heading: MistralSettingsCopy.heading, destination: .pane(.dictation), rows: [
-            .init(MistralSettingsCopy.keyTitle, detail: MistralSettingsCopy.keyDetail),
-            .init(MistralSettingsCopy.connectionTitle),
-            .init(MistralSettingsCopy.useTitle(.dictation)),
-            .init(MistralSettingsCopy.useTitle(.live)),
-            .init(MistralSettingsCopy.useTitle(.final)),
-            .init(MistralSettingsCopy.languagesTitle, detail: MistralSettingsCopy.languagesDetail),
+        .init(heading: SettingsCopy.Mistral.heading, destination: .pane(.dictation), rows: [
+            .init(SettingsCopy.Mistral.keyTitle, detail: SettingsCopy.Mistral.keyDetail),
+            .init(SettingsCopy.Mistral.connectionTitle),
+            .init(SettingsCopy.Mistral.useTitle(.dictation)),
+            .init(SettingsCopy.Mistral.useTitle(.live)),
+            .init(SettingsCopy.Mistral.useTitle(.final)),
+            .init(SettingsCopy.Mistral.languagesTitle, detail: SettingsCopy.Mistral.languagesDetail),
         ]),
         .init(heading: "While you speak", destination: .pane(.dictation), rows: [
             .init("Microphone", detail: "Automatic uses system input, or Mac mic with AirPods.", setting: "dictation_microphone"),
@@ -317,11 +308,11 @@ enum SettingsSearchIndex {
             .init("Screen Recording"),
             .init("System Audio"),
             .init("Calendars"),
-            .init(restartRow, detail: SettingsGeneralCopy.restartExplanation),
+            .init(restartRow, detail: SettingsCopy.General.restartExplanation),
         ]),
         .init(heading: "Your history", destination: .pane(.privacy), rows: [
-            .init("Dictation history", detail: SettingsGeneralCopy.clearDictationsScope, terms: "Clear"),
-            .init("Meeting history", detail: SettingsGeneralCopy.clearMeetingsScope, terms: "Clear"),
+            .init("Dictation history", detail: SettingsCopy.General.clearDictationsScope, terms: "Clear"),
+            .init("Meeting history", detail: SettingsCopy.General.clearMeetingsScope, terms: "Clear"),
         ]),
         .init(heading: "Menu bar and sounds", destination: .pane(.appearance), rows: [
             .init("Menu bar icon"),
@@ -643,7 +634,7 @@ struct SettingsSearchResults: View {
             if scrolls {
                 ScrollView { rows }
                     .accessibilityElement(children: .contain)
-                    .accessibilityLabel("Matching settings")
+                    .accessibilityLabel(SettingsCopy.Search.matchingSettings)
             } else {
                 rows
             }
@@ -654,10 +645,10 @@ struct SettingsSearchResults: View {
     private var rows: some View {
         VStack(alignment: .leading, spacing: 0) {
             if sections.isEmpty {
-                TranscriberEmptyState(symbol: "magnifyingglass", title: "No matching settings",
-                                 detail: "Try another word") {
+                TranscriberEmptyState(symbol: "magnifyingglass", title: SettingsCopy.Search.noMatchingSettingsTitle,
+                                 detail: SettingsCopy.Search.noMatchingSettingsDetail) {
                     if let onClear {
-                        Button(action: onClear) { TranscriberButtonLabel("Clear search") }
+                        Button(action: onClear) { TranscriberButtonLabel(SettingsCopy.Page.clearSearch) }
                             .buttonStyle(.transcriber(.secondary, size: .regular))
                     }
                 }
@@ -709,7 +700,7 @@ struct SettingsSearchResults: View {
         let history = controller == nil ? nil : SettingsHistory(rawValue: row.title)
         let blockedReason = controller.flatMap { history?.blockedReason($0) }
         let usedBy = isPermission
-            ? SettingsGeneralCopy.permissionExplanations.first { $0.permission == row.title }?.usedBy : nil
+            ? SettingsCopy.General.permissionExplanations.first { $0.permission == row.title }?.usedBy : nil
         // The linked model value reads as one quiet line under the description, its full name on
         // hover, never as a wrapped identifier beside the control.
         let model = row.settingID.flatMap { id -> SettingsSearchModelValue? in
@@ -742,7 +733,7 @@ struct SettingsSearchResults: View {
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .frame(minHeight: isDescribed ? nil : SettingsLayout.firstLineHeight, alignment: .leading)
             if consentWaits {
-                Text(MistralSettingsCopy.consentWaiting)
+                Text(SettingsCopy.Mistral.consentWaiting)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.warningText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -818,7 +809,7 @@ struct SettingsSearchResults: View {
                                      isPermission: Bool, model: SettingsSearchModelValue?) -> some View {
         if let controller, row.title == SettingsSearchIndex.restartRow {
             // The form's button, so a found restart asks the same question before the app quits.
-            Button { controller.confirmPermissionRestart() } label: { TranscriberButtonLabel("Restart app…") }
+            Button { controller.confirmPermissionRestart() } label: { TranscriberButtonLabel(SettingsCopy.Common.restartApp) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
                 .fixedSize()
         } else if isPermission {
@@ -826,7 +817,7 @@ struct SettingsSearchResults: View {
                 SettingsPermissionStatus(granted: granted) { onGrant?(row.title) }
             } else {
                 // A permission the reading does not carry is checked on the Privacy pane.
-                Text("Checked in Privacy")
+                Text(SettingsCopy.Search.checkedInPrivacy)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
@@ -937,29 +928,29 @@ enum SettingsHistory: String, CaseIterable {
 
     var buttonLabel: String {
         switch self {
-        case .dictations: "Clear dictation history"
-        case .meetings: "Clear meeting history"
+        case .dictations: SettingsCopy.Search.clearDictationHistoryLabel
+        case .meetings: SettingsCopy.Search.clearMeetingHistoryLabel
         }
     }
 
     var question: String {
         switch self {
-        case .dictations: "Clear dictation history?"
-        case .meetings: "Clear meeting history?"
+        case .dictations: SettingsCopy.Search.clearDictationHistoryQuestion
+        case .meetings: SettingsCopy.Search.clearMeetingHistoryQuestion
         }
     }
 
     var consequence: String {
         switch self {
-        case .dictations: SettingsGeneralCopy.clearDictationsConfirmation
-        case .meetings: SettingsGeneralCopy.clearMeetingsConfirmation
+        case .dictations: SettingsCopy.General.clearDictationsConfirmation
+        case .meetings: SettingsCopy.General.clearMeetingsConfirmation
         }
     }
 
     var confirmLabel: String {
         switch self {
-        case .dictations: "Clear Dictations"
-        case .meetings: "Clear Meetings"
+        case .dictations: SettingsCopy.Search.clearDictationsConfirm
+        case .meetings: SettingsCopy.Search.clearMeetingsConfirm
         }
     }
 
@@ -968,7 +959,7 @@ enum SettingsHistory: String, CaseIterable {
     func blockedReason(_ controller: TranscriberController) -> String? {
         guard self == .meetings,
               controller.appState.isMeetingRecording || controller.isMeetingRecording() else { return nil }
-        return SettingsGeneralCopy.clearMeetingsWhileRecording
+        return SettingsCopy.General.clearMeetingsWhileRecording
     }
 }
 
@@ -980,13 +971,13 @@ struct SettingsClearHistoryButton: View {
     @State private var isAsking = false
 
     var body: some View {
-        Button { isAsking = true } label: { TranscriberButtonLabel("Clear…") }
+        Button { isAsking = true } label: { TranscriberButtonLabel(SettingsCopy.Search.clearButton) }
             .buttonStyle(.transcriber(.destructive, size: .regular))
             .fixedSize()
             .disabled(history.blockedReason(controller) != nil)
             .accessibilityLabel(history.buttonLabel)
             .alert(history.question, isPresented: $isAsking) {
-                Button("Cancel", role: .cancel) {}
+                Button(SettingsCopy.Common.cancel, role: .cancel) {}
                 Button(history.confirmLabel, role: .destructive) {
                     switch history {
                     case .dictations: _ = controller.clearDictationHistory()

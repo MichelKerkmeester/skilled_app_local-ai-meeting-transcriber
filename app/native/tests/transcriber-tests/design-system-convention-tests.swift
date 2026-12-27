@@ -1100,7 +1100,7 @@ struct DesignSystemConventionTests {
     private static let tokenLayerShadowPattern = regex(#"\bshadow(?:Radius|Offset|Opacity|Color)\b"#)
     private static let tokenStepStoredPattern = regex(#"(?:let|var)\s+(\w+)(?:\s*:\s*CGFloat)?\s*=\s*(?:rem\(\s*)?(-?[0-9][0-9_]*(?:\.[0-9]+)?)"#)
     private static let tokenStepComputedPattern = regex(#"\bvar\s+(\w+)\s*:\s*CGFloat\s*\{\s*(?:return\s+)?(?:rem\(\s*)?(-?[0-9][0-9_]*(?:\.[0-9]+)?)"#)
-    private static let tokenDeprecatedPattern = regex(#"\bTranscriberTheme\.(?:listAsh|listAshHex|listIron|listIronHex)\b|\bTranscriberFluidLength\.cardGap\b"#)
+    private static let tokenDeprecatedPattern = regex(#"\bTranscriberTheme\.(?:listAsh|listIron)\b"#)
 
     /// The size, weight and design of every type role, as a key. A font call that writes one
     /// of these by number repeats a role.
@@ -1330,7 +1330,7 @@ struct DesignSystemConventionTests {
         ("layer", ".zIndex(3)"),
         ("layerShadow", "layer.shadowRadius = 3"),
         ("stepValue", "static let rowGap: CGFloat = 12"),
-        ("deprecated", ".foregroundStyle(TranscriberTheme.listAsh)"),
+        ("deprecated", ".foregroundStyle(TranscriberTheme.listIron)"),
     ]
 
     @Test("each widened token rule catches one planted mistake")

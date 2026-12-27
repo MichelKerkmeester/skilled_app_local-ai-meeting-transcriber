@@ -68,11 +68,11 @@ A meeting or folder is dragged with the app's own drag, so the closed hand stays
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 1819: folderMeetingRows returns every live meeting as a light row for the summaries |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1253: browserParticipants reads each meeting's people through the People identity union |
 | `native/sources/transcriber-core/storage-models.swift` | Shared | line 1338: FolderMeetingRow holds the date, length and folder a summary reads |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1347: MeetingsFolderLocation names the root, All meetings, a folder and Unfiled |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1432: FolderSummaryLogic rolls the folders up and makes the library summary |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1807: MeetingsFolderBrowserMemory stores sort and a picked view per place and migrates once |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1985: FolderBrowserHistory keeps the back and forward stacks |
-| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2016: FolderBrowserLogic builds entries, crumbs, menus and the keyboard order |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1351: MeetingsFolderLocation names the root, All meetings, a folder and Unfiled |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1436: FolderSummaryLogic rolls the folders up and makes the library summary |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1811: MeetingsFolderBrowserMemory stores sort and a picked view per place and migrates once |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1989: FolderBrowserHistory keeps the back and forward stacks |
+| `native/sources/native-app/meetings-list-layout.swift` | Shared | line 2020: FolderBrowserLogic builds entries, crumbs, menus and the keyboard order |
 | `native/sources/native-app/meetings-page-controls.swift` | View | MeetingsViewSwitch draws Desk, Cards and Timeline |
 | `native/sources/native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 40: FolderTile draws the round-four timeline tile in three tiers and three states |
 | `native/sources/native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 196: FolderSummaryDetail draws the folder or library preview with its facts and newest meetings |
@@ -83,7 +83,7 @@ A meeting or folder is dragged with the app's own drag, so the closed hand stays
 | `native/sources/native-app/meetings-view.swift` | Handler | line 1585: folderBrowserPage draws the header, search row, views and preview pane |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 2211: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 2578: personLinks builds each person's card, People route, filter and rename |
-| `native/sources/native-app/controller.swift` | Handler | line 7572: openFolderBrowser moves the browser and keeps the selected folder in step |
+| `native/sources/native-app/controller.swift` | Handler | line 7564: openFolderBrowser moves the browser and keeps the selected folder in step |
 | `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 872: meetingsSection draws the Meetings row with the nested, collapsible folder tree under it |
 
 ### Validation And Tests

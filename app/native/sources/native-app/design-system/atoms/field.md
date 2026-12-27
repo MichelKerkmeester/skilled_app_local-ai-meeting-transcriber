@@ -1,6 +1,90 @@
 # Field
 
-The native text field chrome: a boxed form field, a bare search or filter field and a boxed search field, plus the matching multiline editor chrome. Tier 1, a single style applied with `.transcriberField(...)` or `.transcriberEditor(...)`. Follows Untitled UI's Inputs for the label, control and helper rhythm and React Aria's TextField for keeping the native input inside the styled chrome.
+The native text field chrome for boxed, bare and search fields, with a matching editor.
+
+![Field gallery](../../../../../assets/screenshots/components/dark/field.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Atom |
+| Kind | Single part |
+| Swift type | `TranscriberFieldStyle` |
+| Code | [`field-style.swift`](field-style.swift) |
+| Follows | Untitled UI Inputs for label and helper rhythm plus React Aria TextField for the native input |
+
+## When to use it
+
+### Use it for
+
+- Every single line form field and search field, with `.transcriberField`.
+- The onboarding name field, with `.transcriberField` and `SetupMetrics`.
+- Multiline text areas, with `.transcriberEditor`.
+- An AppKit-backed picker field, with `.transcriberPickerField`, which keeps the shared focus ring and clear button.
+
+### Use something else
+
+- A control that opens a menu: [Trigger chrome](trigger-chrome.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Leading symbol | A `TranscriberStoredIcon` glyph at `glyphSmall`, 14 points, or a caller size | Yes |
+| Text | The placeholder, value or resting attributed value | No |
+
+### Field face
+
+- `trailingAligned` aligns the resting text to the trailing edge.
+- The symbol gap is 4 points.
+- On a floating surface the field keeps actual size.
+- The editor chrome mirrors the boxed field around a `TextEditor`.
+
+## Variants
+
+### Chrome
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `boxed` | `backgroundRaised` fill, `borderStrong` resting edge, `cornerMedium` and a focus ring | A form field |
+| `bare` | No fill and no edge | A search bar or action panel filter |
+| `search` | Boxed well, no focus ring | A search field in a page |
+
+## Sizes
+
+| Size | Height | Side padding |
+|---|---|---|
+| `compact` | 22 points | 8 points |
+| `regular` | 28 points | 8 points, the default |
+| `large` | 36 points | 12 points |
+
+- A field stands exactly as high as the button beside it. The size defaults to `regular`.
+- `SetupMetrics` adds an 18 point symbol and 8 point content spacing to the large field. It keeps the boxed focus ring.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | A boxed or search face draws a 1 point `borderStrong` edge |
+| Focused boxed | The shared 2 point `accentText` ring sits outside the field past a 2 point gap |
+| Focused search or bare | Focus shows with the caret alone, with no ring |
+| Invalid | A 1 point `destructiveText` edge marks a boxed or search field |
+| Focused and invalid | The 2 point `accentText` ring and the 1 point `destructiveText` edge both show |
+| Disabled | `surfacePrimary` fill, hairline `listBorder` edge, `textTertiary` value, prompt and leading glyph, no focus ring, no invalid edge or search highlight |
+
+- A bare field has no face, so it only dims its words.
+- A page under a panel is disabled and keeps its look.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Native AppKit text input stays inside the field, so typing, selection, IME, dictation, paste and undo keep working.
+
+### VoiceOver
+
+- The field is named through `accessibilityLabel` or its placeholder.
+- The resting text is hidden from VoiceOver.
+- A helper or validation message sits beside the control and links to it through the shared validation state.
 
 ## Properties
 
@@ -11,15 +95,12 @@ The native text field chrome: a boxed form field, a bare search or filter field 
 | `SetupMetrics` | `enum` | `fieldHeight, leadingSymbolSize, horizontalPadding, contentSpacing` | The approved onboarding name field: taller than the default so the 18 point leading glyph and 14 point value sit centred, with the shared focus ring drawn by the boxed chrome. | nested enum |
 <!-- component-pages:properties:end -->
 
-**Anatomy.** Slots are the optional leading symbol, the text surface and the trailing overlay. A boxed field draws a `backgroundRaised` fill at `cornerMedium`, a 1 point `borderStrong` edge at rest and a 2 point `accentText` focus ring while focused. The default field is 28 points high with 8 point horizontal padding and a 4 point symbol gap. `TranscriberFieldStyle.SetupMetrics` sizes the onboarding field, the `large` control size of 36 points, with an 18 point leading glyph, 12 point horizontal padding and 8 point content spacing, and the optional parameters pass those values without a page-local copy. The placeholder uses `textPlaceholder`, the value `textPrimary` and a resting attributed value the `restingText` hook for a shared search highlight.
-
-**Variants and sizes.** Axis `chrome` has `boxed`, `bare` and `search`. Boxed is the raised form field, bare has no fill or edge and sits in a bar, search is the boxed well with a resting `borderStrong` edge and no focus ring. The editor chrome mirrors the boxed field around a `TextEditor`. `size` takes a `TranscriberControlSize` and defaults to `regular`, so a field stands exactly as high as the button beside it. `TranscriberFieldStyle.SetupMetrics` stores the 36 point field height, 18 point leading symbol, 12 point side padding and 8 point spacing so one shared style draws both the compact 28 point field and the 36 point onboarding field without a page-local copy.
-
-**States.** Rest, focused, focused and invalid, invalid and disabled. A focused boxed field draws the shared 2 point `accentText` ring outside it, past a 2 point gap, and an invalid field draws a 1 point `destructiveText` edge, both appear together when focus and invalid coincide. A table cell keeps its ring inside. A disabled field or editor takes the disabled look of a button: a `surfacePrimary` fill, a hairline `listBorder` edge, the value, prompt and leading glyph in `textTertiary` and no focus ring. An invalid edge and a resting value's search highlight do not show on it, and a bare field, which has no face, only dims its words. A page under a panel is disabled and keeps its look. On a floating surface the field keeps actual size. The native field stays inside, so input methods, selection, dictation, paste and undo keep working.
-
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 15 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
@@ -37,35 +118,34 @@ The native text field chrome: a boxed form field, a bare search or filter field 
 | `body` | `fontSize 14 px, fontWeight 400` | The body type role at 14 points with regular weight. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `controlHeight` | `28 px` | The height of a regular control. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Native AppKit text input owns typing, selection, IME, undo and paste. The style disables the system focus ring and draws its own on boxed fields, and names the field through `accessibilityLabel` or its placeholder. A helper or validation message sits beside the control and links to it through the shared validation state.
-
-**Usage.**
-
-- Use `.transcriberField` for every single-line form field and search field.
-- Use `.transcriberField` with the `TranscriberFieldStyle.SetupMetrics` height, leading symbol size, horizontal padding and content spacing for the onboarding name field, which keeps the boxed focus ring.
-- Use `.transcriberEditor` for multiline text areas.
-- Never draw a native field with a local background and border recipe.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/design-system/molecules/form-parts.swift`: Form section header, Callout, Tag group, Popover title, Text area (design-system/molecules/form-section-header.md, design-system/molecules/callout.md, design-system/molecules/tag-group.md, design-system/molecules/popover-title.md, design-system/molecules/text-area.md), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/line-numbered-editor.swift`: Line-numbered editor (design-system/molecules/line-numbered-editor.md), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/search-bar.swift`: Search field, Search bar (design-system/molecules/search-field.md, design-system/molecules/search-bar.md), 7 mentions.
-- `app/native/sources/native-app/design-system/organisms/date-field.swift`: Date field, Calendar (design-system/organisms/date-field.md, design-system/organisms/calendar.md), 3 mentions.
-- `app/native/sources/native-app/design-system/organisms/editable-table.swift`: Editable table (design-system/organisms/editable-table.md), 1 mention.
-- `app/native/sources/native-app/meeting-templates-view.swift`: Meeting templates screen, 1 mention.
-- `app/native/sources/native-app/onboarding-view.swift`: Onboarding screen, 5 mentions.
+### Screens
+
+- Meeting templates screen: `meeting-templates-view.swift`
+- Onboarding screen: `onboarding-view.swift`
+
+### Parts
+
+- [Date field](../organisms/date-field.md), [Calendar](../organisms/calendar.md)
+- [Editable table](../organisms/editable-table.md)
+- [Form section header](../molecules/form-section-header.md), [Callout](../molecules/callout.md), [Tag group](../molecules/tag-group.md), [Popover title](../molecules/popover-title.md), [Text area](../molecules/text-area.md)
+- [Line-numbered editor](../molecules/line-numbered-editor.md)
+- [Search field](../molecules/search-field.md), [Search bar](../molecules/search-bar.md)
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Field gallery](../../../../../assets/screenshots/components/dark/field.png)
-
-Swift: `.transcriberField(_:value:isFocused:isInvalid:leadingSymbol:trailingAligned:font:accessibilityLabel:chrome:restingText:leadingSymbolSize:leadingSymbolInk:contentSpacing:minHeight:horizontalPadding:shortPlaceholder:size:)` in `design-system/atoms/field-style.swift`.
-
-## Source
-
-- [`field-style.swift`](field-style.swift)
+- `TranscriberFieldValidation` holds the shared messages for playback speed and draft notes.
+- `transcriberFieldFace` gives the same face to content that draws its own text, such as a menu trigger label.
+- A control that opens a panel passes `showsForPointer: false` to ring for the keyboard alone.
+- `transcriberField` supports `shortPlaceholder`, so a long placeholder shortens at a word boundary in a narrow field.
+- `restingText` draws a resting attributed value with the shared search highlight.
+- `SetupMetrics` passes the onboarding sizes to one shared style without a page-local copy.
+- A table cell draws its own focus ring inside itself. That inside ring belongs to [Editable table](../organisms/editable-table.md).
+- Never draw a field with a local background and border recipe. Use `.transcriberField`.

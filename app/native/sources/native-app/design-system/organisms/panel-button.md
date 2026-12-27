@@ -1,28 +1,90 @@
 # Panel button
 
-The trigger button that opens a Menu panel from a chip, a filter or a bar action, without the visual chrome of a plain label. Tier 1, a single configurable component with a label slot. Follows Untitled UI's Dropdowns for the trigger anatomy and React Aria's MenuTrigger for opening on click, Return or Space and announcing that it opens a menu.
+The trigger that opens a Menu panel from a chip, a filter or a bar action.
+
+![Panel button gallery](../../../../../assets/screenshots/components/dark/panel-button.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Single part |
+| Swift type | `TranscriberPanelButton` |
+| Code | [`item-context-menu.swift`](item-context-menu.swift) |
+| Follows | Untitled UI Dropdowns and React Aria MenuTrigger |
+
+## When to use it
+
+### Use it for
+
+- Any chip or bar action that opens the Menu panel.
+
+### Use something else
+
+- A plain text pull-down with a chevron: `TranscriberMenuButton`.
+- A closed choice control: [Pop-up button](pop-up-button.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| `label` | The caller's label, such as a scope chip or quiet bar action | No |
+
+- The button adds the hit region and the accessibility label.
+- The panel opens anchored below the button with the shared Menu panel presentation.
+- The size follows the label and the shared control height.
+
+## Variants
+
+### Kind
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `primary` | `accent` fill with `onAccent` content | The main action |
+| `recording` | `recordingFill` with dark ink | A labelled stop or record action |
+| `secondary` | `surfacePrimary` fill with a border | A neutral action |
+| `raised` | `backgroundRaised` fill with a border | A field-like launcher |
+| `tinted` | Accent tint with `accentText` content | A light accent action |
+| `destructive` | Neutral border and red text, red tint on hover | A destructive action |
+| `destructiveTinted` | Red tint at rest with red text | A destructive action with tint |
+| `quiet` | No resting chrome, hover and press add a neutral fill | A label that keeps its foreground |
+
+## States
+
+- Rest, hover, pressed, focused and open come from the wrapped label and button style.
+- Disabled follows the label's own disabled drawing.
+- While the panel is open, the panel draws over the anchor.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- It maps to the WAI-ARIA menu button, as React Aria MenuTrigger does.
+- A click, Return or Space opens the Menu panel.
+- The panel owns its arrows, type-to-select, Return and Escape.
+
+### VoiceOver
+
+- The trigger reads the title as a button with the hint Opens a menu.
+- The chip or bar label keeps its own text and is not hidden.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `title` | `String` | - | The title shown. | stored property |
-| `sections` | `[TranscriberActionSection]` | - | The panel sections the menu shows. | stored property |
-| `kind` | `TranscriberButtonStyle.Kind?` | `nil` | Nil keeps the label's own chrome, as a scope chip draws. A bar action passes its kind so it hovers and presses like the plain buttons beside it. | stored property |
-| `face` | `TranscriberTriggerFace?` | `nil` | The face drawn behind a label that has none. It wins over `kind`. | stored property |
-| `label` | `() -> Label` | - | The label the caller supplies. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `title` | `String` | - | The title shown. |
+| `sections` | `[TranscriberActionSection]` | - | The panel sections the menu shows. |
+| `kind` | `TranscriberButtonStyle.Kind?` | `nil` | Nil keeps the label's own chrome, as a scope chip draws. A bar action passes its kind so it hovers and presses like the plain buttons beside it. |
+| `face` | `TranscriberTriggerFace?` | `nil` | The face drawn behind a label that has none. It wins over `kind`. |
+| `label` | `() -> Label` | - | The label the caller supplies. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** One slot, the `label`. The label keeps its own look, such as a scope chip, a sort chip or a quiet bar action, and the button adds the hit region, the accessibility label and the Opens a menu hint. The panel opens anchored below the button with the shared Menu panel presentation.
-
-**Variants and sizes.** One axis, `kind`, with the eight `TranscriberButtonStyle.Kind` values. Nil keeps the label's own chrome, such as a chip, and a bar action passes `.quiet` so it hovers and presses like the plain buttons beside it. `face` draws the face behind a label that has none and wins over `kind`. The size follows the label and the shared control height.
-
-**States.** Rest, hover, pressed, focused, open and disabled come from the wrapped label and button style. While the panel is open the panel draws over the anchor. Disabled follows the label's own disabled drawing.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 23 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `TranscriberListMetrics.actionPanelWidth` | `330` | The action panel's own numbers, shared by the panel and the anchored menu placement so the measured panel and its placement cannot drift apart. |
@@ -48,15 +110,9 @@ The trigger button that opens a Menu panel from a chip, a filter or a bar action
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Maps to the WAI-ARIA menu button through React Aria's MenuTrigger contract. A click, Return or Space opens the Menu panel, and the panel owns its arrows, type-to-select, Return and Escape. VoiceOver reads the title as a button with the hint Opens a menu. The chip or bar label keeps its own text and is not hidden.
-
-**Usage.**
-
-- Use it for a filter chip, sort chip or bar action that opens the Menu panel.
-- Use `TranscriberMenuButton` for a plain text pull-down with a chevron and `TranscriberPopUpButton` for a closed choice control.
-- Render a scope chip inside it rather than using a bare chip label as a click target.
 
 ## Where it is used
 
@@ -64,12 +120,6 @@ The trigger button that opens a Menu panel from a chip, a filter or a bar action
 - No caller outside its own file.
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Panel button gallery](../../../../../assets/screenshots/components/dark/panel-button.png)
-
-Swift: `TranscriberPanelButton(title:sections:kind:face:label:)` in `item-context-menu.swift`.
-
-## Source
-
-- [`item-context-menu.swift`](item-context-menu.swift)
+- Render a scope chip inside it rather than using a bare chip label as a click target.

@@ -83,7 +83,7 @@ struct CalendarWeekView: View {
                 .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
                 .frame(width: index < widths.count ? widths[index] : 0)
                 .accessibilityLabel(dayLabel(column.day))
-                .accessibilityValue(column.day == snapshot.today ? "Today" : "")
+                .accessibilityValue(column.day == snapshot.today ? CalendarCopy.Shared.today : "")
                 .accessibilityAddTraits(column.day == snapshot.today ? [.isButton] : .isButton)
             }
         }
@@ -145,7 +145,7 @@ struct CalendarWeekView: View {
         ZStack(alignment: .topLeading) {
             ForEach(Array((snapshot.firstHour...snapshot.lastHour).enumerated()), id: \.offset) { index, hour in
                 let y = rem(CalendarPageMetrics.hourEdgeInset + CGFloat(index) * CalendarPageMetrics.hourHeight)
-                Text("\(hour):00")
+                Text(CalendarCopy.Shared.hourLabel(hour))
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: width - TranscriberTheme.spacing8,
@@ -295,7 +295,7 @@ struct CalendarWeekView: View {
             .overlay {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
                     .strokeBorder(chosen ? TranscriberTheme.borderStrong
-                                 : block.kind == .live ? TranscriberTheme.recording.opacity(CalendarPageMetrics.liveBorderAlpha)
+                                 : block.kind == .live ? TranscriberTheme.recording.opacity(TranscriberTheme.liveBorderAlpha)
                                  : TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                     .allowsHitTesting(false)
             }
@@ -315,7 +315,12 @@ struct CalendarWeekView: View {
         .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
         .onTapGesture(count: 2) { onOpenBlock(block) }
         .help(block.title)
-        .accessibilityLabel("\(block.title), \(CalendarPageModel.clockLabel(block.start, calendar: calendar)) to \(CalendarPageModel.clockLabel(block.end, calendar: calendar)), \(block.kind.accessibleLabel)\(block.trailing.map { ", \($0)" } ?? "")")
+        .accessibilityLabel(CalendarCopy.Shared.blockLabel(
+            title: block.title,
+            start: CalendarPageModel.clockLabel(block.start, calendar: calendar),
+            end: CalendarPageModel.clockLabel(block.end, calendar: calendar),
+            kind: block.kind.accessibleLabel,
+            trailing: block.trailing))
         .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
     }
 }

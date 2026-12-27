@@ -141,7 +141,7 @@ enum InsightsShareRenderer {
 /// Fixed points for the exported card, which never follows the window zoom.
 enum InsightsShareMetrics {
     static let padding: CGFloat = 48
-    static let corner: CGFloat = 14
+    static let corner: CGFloat = TranscriberStep.corner14
     static let headerGap: CGFloat = 26
     static let sectionGap: CGFloat = 22
     static let cellGap: CGFloat = TranscriberStep.space16

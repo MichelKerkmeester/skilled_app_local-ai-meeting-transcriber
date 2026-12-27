@@ -877,6 +877,8 @@ final class Fixture {
     /// Folders and meetings seeded for the folder browser pictures, removed again by reset.
     private var browserSeededFolderIDs: [Int64] = []
     private var browserSeededMeetingIDs: [Int64] = []
+    /// Folders seeded for the folded path picture, removed again by reset.
+    var hiddenPathFolderIDs: [Int64] = []
     /// The model the Models page selects as it appears.
     var modelsSelection: ModelsListEntry.Kind?
     /// A chip menu the Models page draws open, for the row picture.
@@ -1116,6 +1118,8 @@ final class Fixture {
         }
         for id in browserSeededFolderIDs.reversed() { try? store.deleteFolder(id: id) }
         browserSeededFolderIDs = []
+        for id in hiddenPathFolderIDs.reversed() { try? store.deleteFolder(id: id) }
+        hiddenPathFolderIDs = []
         if browserRender != nil || state.folderBrowserLocation != .all {
             state.folderBrowserHistory = FolderBrowserHistory()
         }
@@ -3944,7 +3948,7 @@ enum ScreenCatalog {
 
     static func shots(empty: Fixture) -> [ScreenshotReferenceRenderTests.Shot] {
         var shots: [ScreenshotReferenceRenderTests.Shot] = [
-            page("01-meetings-list", "Meetings opening on Desk at All meetings: the Today band above the search row, meetings grouped by day with their open tasks, the Desk and Cards switch, and the chosen meeting read beside the list") { $0.showToday() },
+            page("01-meetings-list", "Meetings opening on Desk at All meetings: the Today band above the page bar, meetings grouped by day with their open tasks, the Desk, Cards and Timeline switch, and the chosen meeting read beside the list") { $0.showToday() },
             page("01b-meetings-action-panel", "Meetings list with the action panel open for the selected meeting") { fixture in
                 fixture.showToday()
                 fixture.openPanel = .actions
@@ -3977,12 +3981,12 @@ enum ScreenCatalog {
                 fixture.showToday()
                 fixture.listSearch = "launch"
             },
-            page("01d-meetings-narrow", "Meetings in a narrow window: one list level at All meetings with the rows of the wide page, no row of page actions, Move and Ask in the bar and no preview pane", size: narrow) { $0.showToday() },
-            page("01d-meetings-narrow-root", "The library root in a narrow window, one click on Meetings in the path away: All meetings and Unfiled with their counts, then the Folders header with its add button and the top-level folders, and no meeting rows", size: narrow) { fixture in
+            page("01d-meetings-narrow", "Meetings in a narrow window at All meetings: the Today band, one list level with the rows of the wide page under the page bar, and no preview pane", size: narrow) { $0.showToday() },
+            page("01d-meetings-narrow-root", "The library root in a narrow window: the Today band and Desk grouped meetings in one list level under the page bar, no preview pane, and the header naming Meetings", size: narrow) { fixture in
                 fixture.showToday()
                 fixture.controller.openFolderBrowser(.library)
             },
-            page("01z-meetings-compact-rail-root", "The library root at 740 by 900 with the 68 point rail: All meetings selected above Unfiled and the top-level folders, and the library summary in the 243 point preview",
+            page("01z-meetings-compact-rail-root", "The library root at 740 by 900 with the 68 point rail: the Today band and Desk grouped meetings in one list level under the page bar, with Open meeting, Move and Actions in the bar",
                  size: NSSize(width: 740, height: 900)) { fixture in
                 fixture.showFolderBrowser(.desk)
                 fixture.sidebarPresentation.update(isCompact: true)
@@ -4005,35 +4009,34 @@ enum ScreenCatalog {
                 fixture.sidebarPresentation.update(isCompact: true)
                 fixture.sidebarPresentation.openOverlay()
             },
-            page("01z-meetings-compact-rail-740", "Meetings at 740 by 900 matching the Rail board: the 68 point rail, the Meetings then All meetings path header with the view switch, the search row with the sort and scope chips, Privacy and the date menu, one list level beside the 243 point preview and the action bar heading the page with the total, Move, Open meeting, Ask and Actions",
+            page("01z-meetings-compact-rail-740", "Meetings at 740 by 900 with the 68 point rail: the All meetings header, the Today band, the page bar with All folders, Filter and the Desk, Cards and Timeline switch, and grouped meetings in one list level with no preview pane",
                  size: NSSize(width: 740, height: 900)) { $0.showToday() },
             page("01h-meetings-grouped-by-folder", "Desk at the Meetings root under the Today band: today events on the hour axis, meetings grouped by day below, and a preview beside the list") { fixture in
                 fixture.showFolderBrowser(.desk)
                 fixture.seedTodayEvents()
             },
-            page("01l-meetings-grouped-collapsed", "Desk at the Meetings root with the Workshops folder chosen: meetings grouped by day and the folder summary in the preview pane") { fixture in
-                fixture.showFolderBrowser(.desk)
-                if let workshops = fixture.folderID("Workshops") {
-                    fixture.browserRender?.selection = .folder(workshops)
+            page("01l-meetings-grouped-collapsed", "The Folders page with Workshops chosen: its summary in the preview pane beside the folder list") { fixture in
+                fixture.showDrawingFolders { _, folders in
+                    FoldersPageState(chosen: folders["Workshops"].map(FoldersTree.Item.folder))
                 }
             },
             page("01m-meetings-folder-filter-grouped", "Desk inside Client projects: the path Meetings then Client projects in the header, its meetings grouped by week, and a preview beside the list") { fixture in
                 fixture.showFolderBrowser(.desk, folder: "Client projects")
             },
-            page("01i-meetings-unfiled", "Unfiled in List view with a search for \"Quillet\": the one matching meeting row and the Unfiled summary in the preview pane") { fixture in
+            page("01i-meetings-unfiled", "Unfiled in Desk with a search for \"Quillet\": the one matching meeting row and its reading beside the list") { fixture in
                 fixture.showFolderBrowser(.desk, folder: "Unfiled", query: "Quillet")
             },
-            page("01k-meetings-compact-icons-preview", "Desk at All meetings in a 900 point window: meetings grouped by day beside the preview pane, with Open meeting and Actions in the bar", size: NSSize(width: 900, height: 760)) { fixture in
+            page("01k-meetings-compact-icons-preview", "Desk at All meetings in a 900 point window: meetings grouped by day in one list level under the Today band and the page bar, with Open meeting and Actions in the bar", size: NSSize(width: 900, height: 760)) { fixture in
                 fixture.showFolderBrowser(.desk)
             },
-            page("01j-meetings-grouped-narrow", "Desk at the root in a narrow window: the Today band and the grouped meetings in one list with no preview pane, and the header naming All meetings", size: narrow) { fixture in
+            page("01j-meetings-grouped-narrow", "Desk at the root in a narrow window: the Today band and the grouped meetings in one list with no preview pane, and the header naming Meetings", size: narrow) { fixture in
                 fixture.showFolderBrowser(.desk)
             },
             page("01j-meetings-grouped-narrow-150", "Desk at the root at 150 percent zoom under the Today band: the band with its count and fold button in sight, and the grouped meetings below", zoom: .percent150) { fixture in
                 fixture.showFolderBrowser(.desk)
                 fixture.showLiveDay()
             },
-            page("01n-folder-browser-inside", "Desk inside Client projects with Brennix Labs onboarding chosen: its row on the selection plate, the meeting read beside the list, and the header path ending in Client projects") { fixture in
+            page("01n-folder-browser-inside", "Desk inside Client projects with Brennix Labs onboarding chosen: its row on the selection plate, the meeting read beside the list, and the header path ending in the meeting") { fixture in
                 fixture.showFolderBrowser(.desk, folder: "Client projects")
                 if let id = fixture.browserMeetingID("Brennix Labs onboarding") {
                     fixture.browserRender?.selection = .meeting(id)
@@ -4043,43 +4046,59 @@ enum ScreenCatalog {
                 fixture.showFolderBrowser(.desk)
                 fixture.openPanel = .actions
             },
-            page("01q-folder-browser-path-menu", "The caret beside the Meetings part of the header path bar opened as the app's own Menu panel anchored under it: the library root, All meetings, Unfiled and the top-level folders") { fixture in
-                fixture.showFolderBrowser(.desk)
+            page("01q-folder-browser-path-menu", "Inside Workshops, the caret beside the Meetings part of the header path bar opened as the app's own Menu panel anchored under it: Open Meetings, the library root, All meetings, Unfiled and the top-level folders") { fixture in
+                fixture.showFolderBrowser(.desk, folder: "Workshops")
             }.opening { fixture, window in
                 fixture.openItemContextMenu(in: window, where: { $0 == "folder-path-root" })
             },
-            page("01q-folder-browser-path-hidden", "Folder browser on a 740 point window two folders deep: the middle of the path folds into an ellipsis, opened as the app's own Menu panel with the hidden parts, each one a way to its place",
+            page("01q-folder-browser-path-hidden", "Folder browser on a 740 point window four folders deep: the middle of the path folds into an ellipsis, opened as the app's own Menu panel with the hidden parts, each one a way to its place",
                  size: NSSize(width: 740, height: 800)) { fixture in
                 fixture.showFolderBrowser(.desk, folder: "Workshops")
+                var parent = fixture.folderID("Workshops")
+                if parent == nil { Issue.record("the Workshops folder is missing") }
+                for name in ["Regional workshops", "Prototype reviews"] {
+                    guard let current = parent,
+                          let created = try? fixture.store.createFolder(name: name, parentID: current) else {
+                        Issue.record("the deep path folders were not saved")
+                        break
+                    }
+                    parent = created
+                    fixture.hiddenPathFolderIDs.append(created)
+                }
+                if let parent {
+                    fixture.controller.syncAppState()
+                    fixture.controller.openFolderBrowser(.folder(parent))
+                }
             }.opening { fixture, window in
                 fixture.openItemContextMenu(in: window, where: { $0 == "folder-path-hidden" })
             },
-            page("01r-folder-browser-sort-menu", "Folder browser with the toolbar sort chip opened as the app's own Menu panel anchored under it: the five sort keys under Sort by with the current key checked and the two directions under Order") { fixture in
+            page("01r-folder-browser-sort-menu", "Folder browser with the Filter menu opened as the app's own Menu panel anchored under the Filter chip in the page bar: the five sort keys under Sort by with the current key checked, the two directions under Order, then Date range and the scope rows") { fixture in
                 fixture.showFolderBrowser(.desk)
             }.opening { fixture, window in
-                fixture.openItemContextMenu(in: window, where: { $0 == "folder-sort-chip" })
-            },
-            page("01u-browser-all", "Merged browser at 1440 by 900 after the All meetings artboard: the Today band across the full width, column 1, day groups with folder chips and avatar stacks, and the preview pane", size: NSSize(width: 1440, height: 900)) { fixture in
+                fixture.openItemContextMenu(in: window, where: { $0 == "meetings.filter" })
+            }.growingCanvas(),
+            page("01u-browser-all", "Merged browser at 1440 by 900 at All meetings: the Today band across the full width, meetings grouped by day under the page bar, and the chosen meeting read beside the list", size: NSSize(width: 1440, height: 900)) { fixture in
                 fixture.showFolderBrowser(.desk)
                 fixture.controller.openFolderBrowser(.all)
                 fixture.seedTodayEvents()
                 // The row rests at its first card with every card in view, so no fade or arrow draws.
                 fixture.stripRender = TodayStripRenderState(leadingCard: 0, visibleCards: 24)
             },
-            page("01y-browser-columns-root", "Desk at the Meetings root: meetings grouped by day under the search row with the Desk and Cards switch, and Nothing selected in the preview pane") { fixture in
+            page("01y-browser-columns-root", "Desk at the Meetings root: meetings grouped by day under the page bar with the Desk, Cards and Timeline switch, and the first meeting read beside the list") { fixture in
                 fixture.showFolderBrowser(.desk)
             },
-            page("01y1-browser-columns-root-150", "Desk at the Meetings root at 150 percent zoom in a wide window: meetings grouped by day under the search row with the Desk and Cards switch, and Nothing selected in the preview pane", size: NSSize(width: 1840, height: 1200), zoom: .percent150) { fixture in
+            page("01y1-browser-columns-root-150", "Desk at the Meetings root at 150 percent zoom in a wide window: meetings grouped by day under the page bar with the Desk, Cards and Timeline switch, and the first meeting read beside the list", size: NSSize(width: 1840, height: 1200), zoom: .percent150) { fixture in
                 fixture.showFolderBrowser(.desk)
             },
-            page("01y2-browser-columns-renaming", "Desk at the Meetings root with the Client projects name field open in the sidebar, and the grouped meetings below the search row") { fixture in
+            page("01y2-browser-columns-renaming", "Desk at the Meetings root with the Client projects name field open in the sidebar, and the grouped meetings below the page bar") { fixture in
                 fixture.showFolderBrowser(.desk)
-                fixture.browserRender?.renaming = fixture.folderID("Client projects")
+                fixture.sidebarRenderState = SidebarRenderState(renamingFolderID: fixture.folderID("Client projects"),
+                                                                renamingText: "Client projects")
             },
-            page("01v-browser-nested", "Merged browser at 1440 by 900 inside Client projects, Workshops: three columns, the parent column in compact rows, the Workshops meetings grouped This week, Last week and by month, and person chips in the preview pane", size: NSSize(width: 1440, height: 900)) { fixture in
+            page("01v-browser-nested", "Merged browser at 1440 by 900 inside Client projects, Workshops: the path through Meetings and Client projects, the Workshops meetings grouped by day under the page bar, and the chosen meeting read beside the list with its faces beside the title", size: NSSize(width: 1440, height: 900)) { fixture in
                 fixture.showFolderBrowser(.desk, folder: "Workshops")
             },
-            page("01w-browser-rail", "Compact rail inside Client projects, Workshops at 740 by 900: the 68 point sidebar rail, the workshops path header and view switch, one title-first list level and the 243 point preview pane", size: NSSize(width: 740, height: 900)) { fixture in
+            page("01w-browser-rail", "Compact rail inside Client projects, Workshops at 740 by 900: the 68 point sidebar rail, the Workshops path header, the Today band, the page bar with the Desk, Cards and Timeline switch, and one title-first list level with no preview pane", size: NSSize(width: 740, height: 900)) { fixture in
                 fixture.showFolderBrowser(.desk, folder: "Workshops")
             },
             page("01x-browser-person", "Person state open from a row inside Workshops on the one avatar trigger: at 100 percent the face opens the person card with the initials avatar, name, meetings together, last meeting, shared folders, and Open in People, Meetings with the person and Rename speaker in the Menu panel; at 150 percent the rows show only the +N count, which opens the person chooser on the same trigger", size: NSSize(width: 1440, height: 900)) { fixture in
@@ -4246,7 +4265,7 @@ enum ScreenCatalog {
                 fixture.stripRender = TodayStripRenderState(leadingCard: 0, visibleCards: 24)
                 fixture.renderSelection = .today(.event("fixture-today-0"))
             },
-            page("02s-meetings-today-root", "Desk at the Meetings root under the Today band across the full width, with the grouped meetings below the search row") { fixture in
+            page("02s-meetings-today-root", "Desk at the Meetings root under the Today band across the full width, with the grouped meetings below the page bar and the chosen meeting read beside the list") { fixture in
                 fixture.showFolderBrowser(.desk)
                 fixture.showLiveDay()
             },
@@ -4306,7 +4325,7 @@ enum ScreenCatalog {
                     fixture.controller.openFolderBrowser(.folder(id))
                 }
             },
-            page("30e-meetings-desk-privacy", "Desk with Privacy on: the Privacy chip in the page bar and the note under it") { fixture in
+            page("30e-meetings-desk-privacy", "Desk with Privacy on: the Privacy switch lit in the page bar and its note under the bar") { fixture in
                 fixture.showDrawingMeetings(.desk)
                 fixture.appState.privateMode = true
             },
@@ -4328,7 +4347,7 @@ enum ScreenCatalog {
             page("02v-meetings-day-held", "Approved day timeline with its lower edge held between two rows and one: the line across the edge, the up and down pointer and the 1 row plate, the strip already at one row") { $0.showDrawingDay(rows: 2, held: .oneRow) },
             page("02w-meetings-day-folded", "Approved day timeline folded on Thursday 10 December: the folded header with Today, the date and the counts, then Next with Quillet weekly sync at 14:00, in 25 min, the capture and model glyph menus, Join and the caret that shows the strip again") { $0.showDrawingDay(folded: true) },
             // The fixture day, so the empty Today band names the same date on every run.
-            page("03-meetings-empty", "Meetings with an empty library: the folder column with All meetings, Unfiled and Folders beside one merged empty pane reading No meetings yet with Start meeting Command-N and Import audio, and the action bar heading the page with 0 meetings, Ask and Actions") { $0.showToday() },
+            page("03-meetings-empty", "Meetings with an empty library: the path Meetings then All meetings above one empty pane reading No meetings yet with Start meeting and Import audio and the default model control under them, and the action bar heading the page with 0 meetings, Ask and Actions") { $0.showToday() },
             page("04-meeting-notes", "A finished meeting open on its notes: the meetings column, the title row with Template and Export, the Notes and Transcript tabs under it, the outline and details pane beside the document and the action bar") { $0.open(meeting: $0.openMeetingID) },
             page("04b-meeting-action-panel", "A finished meeting with the action panel open under the Actions button of its header bar: copy, show notes, show transcript and ask, then the first Recording rows, whole rows down to the More below line") { fixture in
                 fixture.open(meeting: fixture.openMeetingID)
@@ -4645,7 +4664,7 @@ enum ScreenCatalog {
                 fixture.openPanel = .actions
             },
             page("13-people-empty", "People page with nobody yet: the People header, the shared borderless empty state with Start meeting Command-N and Import audio, and the action bar heading the page with the local voice sample note, Ask and Actions") { $0.show(.people) },
-            page("14-meetings-activity", "Meetings on All activity: the scope chip, the figures with Privacy and the date menu in one gray line, one-line rows of every kind by day and the action bar") { fixture in
+            page("14-meetings-activity", "Meetings on All activity: the search row with the All activity menu, the figures with Apps, Privacy and the filter in one line, one-line rows of every kind by day and the action bar") { fixture in
                 fixture.show(.meetings)
                 fixture.appState.meetingsActivity = .all
             },
@@ -4654,7 +4673,7 @@ enum ScreenCatalog {
                 fixture.appState.meetingsActivity = .all
                 fixture.openPanel = .actions
             },
-            page("14c-meetings-privacy-on", "Meetings with Privacy on: the switch lit in the search row and the note under it") { fixture in
+            page("14c-meetings-privacy-on", "Meetings with Privacy on: the switch lit in the page bar and its note under the bar") { fixture in
                 // The fixture day, so the Today band agrees with the live standup in the list.
                 fixture.showToday()
                 fixture.appState.privateMode = true
@@ -5024,11 +5043,11 @@ enum ScreenCatalog {
                 fixture.appState.sparkleUpdateStatus = .available(version: "9.9.9")
                 fixture.show(.about)
             },
-            page("23g-settings-page", "Settings as a regular main window page in a window past the 1024 point threshold: the sidebar Settings row selected, the Settings header with Find, Ask and Actions, the full-width search header, the side list of sections on General and the General form in cards in the centred column") { fixture in
+            page("23g-settings-page", "Settings as a regular main window page in a window past the 1024 point threshold: the sidebar Settings row selected, the Settings header with Find, Ask and Actions, the side list of sections with its search field on General and the General form in cards in the centred column") { fixture in
                 fixture.appState.selectedSettingsPane = .general
                 fixture.show(.settings)
             },
-            page("23h-settings-page-wide", "Settings at the Settings-General Main board 1440 by 900: the side list of the eight sections on General, the full-width search header under the Settings header and the General form in cards in the 784 point column",
+            page("23h-settings-page-wide", "Settings at the Settings-General Main board 1440 by 900: the side list of the sections with its search field on General and the General form in cards in the 784 point column",
                  size: NSSize(width: 1440, height: 900)) { fixture in
                 fixture.appState.selectedSettingsPane = .general
                 fixture.show(.settings)
@@ -5045,7 +5064,7 @@ enum ScreenCatalog {
                 fixture.listSearch = "printer"
                 fixture.show(.settings)
             },
-            page("23k-settings-page-narrow", "Settings at the Settings-Narrow Header board 740 by 900: the 68 point rail, the eight equal header tabs on General under the Settings header, the full-width search below them and the General form in cards",
+            page("23k-settings-page-narrow", "Settings at the Settings-Narrow Header board 740 by 900: the 68 point rail, the section pop-up on General under the Settings header, the full-width search below it and the General form in cards",
                  size: NSSize(width: 740, height: 900)) { fixture in
                 fixture.appState.selectedSettingsPane = .general
                 fixture.show(.settings)
@@ -5527,7 +5546,7 @@ enum ScreenCatalog {
                 ))
             },
             // The panel is a sheet of 620 points that grows with the zoom, and its canvas grows with it.
-            sheet("46-panel-global-search", "Global search panel, nothing typed: All history before the first search", width: 620) { fixture in
+            sheet("46-panel-global-search", "Global search panel, nothing typed: the search field with its scope chip and the ways to start, Dictations, Meetings, People, Commands, Quill, Cotypist and Chats", width: 620) { fixture in
                 AnyView(GlobalSearchPanel(controller: fixture.controller, appState: fixture.appState)
                     .environment(\.meetingsTodayNow, SampleLibrary.base))
             },
@@ -5624,7 +5643,7 @@ enum ScreenCatalog {
                 fixture.templatesRenderState = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID, draft: draft)
                 fixture.show(.templates)
             },
-            page("57i-templates-preview", "Templates at 1440 by 900 scrolled to the sample result under the layout: the reading-type sample notes card captioned Sample meeting with title, date, avatar stack and names, Summary, numbered Decisions and Action items, and the collapsed What is sent to the model disclosure",
+            page("57i-templates-preview", "Templates at 1440 by 900 editing the structured template in Blocks: the instruction blocks in the middle column and the Example panel beside them showing the Planning session sample with Summary, Action items and Decisions",
                  size: NSSize(width: 1440, height: 900)) { fixture in
                 fixture.seedTemplates()
                 var draft = MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate)
@@ -5633,13 +5652,10 @@ enum ScreenCatalog {
                                                                         draft: draft,
                                                                         previewFixtureID: "fixture-planning-session")
                 fixture.show(.templates)
-            }.opening { _, window in
-                // The card stands under the layout, below the fold of this window.
-                reveal(MeetingTemplatesPageLogic.sampleResultTitle, in: window)
             },
         ]
         shots += [
-            page("01z-meetings-browser-all", "Approved All meetings browser board at 1440 by 900: the sidebar, path bar, page actions, search row with Privacy and the date menu, the 268 point places column, the 632 point meeting column with title-first rows, the 344 point preview and the action bar",
+            page("01z-meetings-browser-all", "All meetings at 1440 by 900: the sidebar, the Today band across the full width, the page bar with All folders, the count, Filter and the Desk, Cards and Timeline switch, title-first rows grouped by day, and the chosen recording read beside the list",
                  size: NSSize(width: 1440, height: 900)) { fixture in
                 fixture.showFolderBrowser(.desk)
                 fixture.controller.openFolderBrowser(.all)
@@ -5647,18 +5663,18 @@ enum ScreenCatalog {
                 fixture.startLiveCapture()
                 fixture.browserRender?.selection = .meeting(fixture.recordingMeetingID)
             },
-            page("01z1-meetings-browser-nested", "Approved Nested browser board at 1440 by 900: the 220 point ancestor columns, the 460 point active level in Workshops, the path through Client projects and Workshops and the preview with people chips and Notes",
+            page("01z1-meetings-browser-nested", "Inside Workshops at 1440 by 900: the path through Meetings and Client projects, the Today band, the page bar, the Workshops meetings grouped by day, and the chosen meeting read beside the list with its faces beside the title",
                  size: NSSize(width: 1440, height: 900)) { fixture in
                 fixture.showFolderBrowser(.desk, folder: "Workshops")
                 fixture.startLiveCapture()
             },
-            page("01z2-meetings-browser-rail", "Approved narrow library board at 740 by 900: the 68 point icon rail, one meeting list without a places column beside the 243 point preview, List selected and the shortened path and action bar",
+            page("01z2-meetings-browser-rail", "At All meetings in a 740 by 900 window: the 68 point icon rail, the Today band, one meeting list level with no reading pane, Desk selected in the switch and the action bar",
                  size: NSSize(width: 740, height: 900)) { fixture in
                 fixture.sidebarPresentation.update(isCompact: true)
                 fixture.showFolderBrowser(.desk)
                 fixture.controller.openFolderBrowser(.all)
             },
-            page("01z3-meetings-today-actions", "Today and Actions board at 1440 by 900: the Today band with its cards, the places column, the selected recording preview and the 330 point action panel with grouped sections",
+            page("01z3-meetings-today-actions", "At All meetings at 1440 by 900 with the Actions panel open: the Today band with its cards, grouped meetings under the page bar, the selected recording read beside the list, and the action panel with grouped sections over the page",
                  size: NSSize(width: 1440, height: 900)) { fixture in
                 fixture.showFolderBrowser(.desk)
                 fixture.controller.openFolderBrowser(.all)

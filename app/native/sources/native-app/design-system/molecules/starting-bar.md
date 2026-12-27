@@ -1,22 +1,66 @@
 # Starting bar
 
-The state row of a meeting that is asked for and records nothing yet. It stands where the recording bar comes, says what the start waits for and offers Cancel. Tier 1, a single component.
+The state row of a meeting that is asked for and records nothing yet.
+
+![Starting bar gallery](../../../../../assets/screenshots/components/dark/starting-bar.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberStartingBar` |
+| Code | [`starting-bar.swift`](starting-bar.swift) |
+| Follows | Own design |
+
+## When to use it
+
+### Use it for
+
+- The recording bar's place while a meeting starts.
+
+### Use something else
+
+- Never use the recording bar with a zero timer in its place.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Spinner | A progress spinner in the leading slot | No |
+| Status | The starting title, 14 points semibold in `textPrimary` | No |
+| Message | The words that say what the start waits for, 13 points medium in `textSecondary` | No |
+| Cancel | A secondary button labelled Cancel | No |
+
+- The status reads Starting.
+- The row stands in the page gutter on `backgroundBase` over a bottom `listHairline`.
+- The row is 44 points high. `isShort` takes the 36 point short row, so nothing jumps when recording starts.
+- The Cancel button is compact and secondary, with the help `Cancel this start`.
+- It has no coral, no timer and no waveform, because each of those tells that sound is being recorded.
+
+## States
+
+- Shown while a meeting starts. Removed when recording begins or the start is cancelled.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The Cancel button keeps its button role and keys.
+
+### VoiceOver
+
+- The bar contains its children for VoiceOver.
+- The spinner is hidden, because the title and message already say the start is waiting.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `message` | `String` | - | The message words shown. | stored property |
-| `isShort` | `Bool` | `false` | A short page's lower row, the same as the recording bar's, so nothing jumps when recording starts. | stored property |
-| `onCancel` | `() -> Void` | - | Called when the reader cancels. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `message` | `String` | - | The message words shown. |
+| `isShort` | `Bool` | `false` | A short page's lower row, the same as the recording bar's, so nothing jumps when recording starts. |
+| `onCancel` | `() -> Void` | - | Called when the reader cancels. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots in drawing order: a spinner, the starting title, the `message` that says what the start waits for, and a Cancel button in the secondary style. The row stands in the page gutter on `backgroundBase` over a bottom hairline. It has no coral, no timer and no waveform, because each of those tells that sound is being recorded.
-
-**Variants and sizes.** No variant axis. `isShort` takes the short recording bar height for a short page's lower row, so nothing jumps when recording starts.
-
-**States.** Shown while a meeting starts, and removed when recording begins or the start is cancelled.
 
 ## Tokens
 
@@ -36,26 +80,11 @@ The state row of a meeting that is asked for and records nothing yet. It stands 
 | `hairline` | `1 px` | A one point rule at every zoom. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** The bar contains its children for VoiceOver. The spinner is hidden, because the title and message already say the start is waiting.
-
-**Usage.**
-
-- Use it in the recording bar's place while a meeting starts.
-- Never use the recording bar with a zero timer in its place.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, 1 mention.
-- `app/native/sources/native-app/meeting-detail-view.swift`: Meeting detail screen, 1 mention.
+### Screens
+
+- Components screen: `design-system/components-screen.swift`
+- Meeting detail screen: `meeting-detail-view.swift`
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![Starting bar gallery](../../../../../assets/screenshots/components/dark/starting-bar.png)
-
-Swift: `TranscriberStartingBar(message:isShort:onCancel:)` in `starting-bar.swift`.
-
-## Source
-
-- [`starting-bar.swift`](starting-bar.swift)

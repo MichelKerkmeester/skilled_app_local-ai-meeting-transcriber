@@ -1,45 +1,108 @@
 # Menu trigger
 
-The anchored Menu panel trigger around any custom label, such as a scope chip, an icon or a settings row. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Dropdown trigger and React Aria's MenuTrigger.
+The anchored Menu panel trigger around any custom label, such as a scope chip or an icon.
+
+![Menu trigger gallery](../../../../../assets/screenshots/components/dark/menu-trigger.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Behaviour model with slots |
+| Swift type | `TranscriberMenuTrigger` |
+| Code | [`item-context-menu.swift`](item-context-menu.swift) |
+| Follows | Untitled UI Dropdown trigger and React Aria MenuTrigger |
+
+## When to use it
+
+### Use it for
+
+- A scope chip, a toolbar icon menu, a settings value trigger or the chat skills popover trigger.
+- The Insights Cards button in the Overview row.
+- Its checkbox section, which marks every shown and hidden card and stays open for several changes.
+- History with Undo and Redo. Reset layout stands last.
+
+### Use something else
+
+- A fixed button label: `TranscriberMenuButton`.
+- A closed control that must show a current choice and open its list over the trigger: [Pop-up button](pop-up-button.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| `label` | Any view the caller supplies: a value chip, an icon button, a field label or a scope chip | No |
+| `header` | A part above the panel list, such as the model picker's pinned current model | Yes |
+| `selected row` | The row highlighted when the panel opens | Yes |
+| `footer actions` | Clickable buttons fixed in the panel footer | Yes |
+
+- The trigger registers a unique item id.
+- It opens the panel through `TranscriberMenuPanelHost` in its resolved variant.
+- The panel sits below the trigger with its left edge aligned, a 4 point gap and the trigger width as the floor.
+- It flips above when there is no room.
+
+## States
+
+- Rest, hover, pressed, focused, open and disabled come through the label chrome and the panel.
+- While the panel is open, the trigger tells its label. An open trigger reads as pressed.
+- Trigger chrome keeps the `borderStrong` edge while open.
+- A button-kind trigger draws that edge only when it is not keyboard-focused, because the focus ring replaces it.
+- A pressed bare face keeps the edge that hover shows.
+- The trigger adds no dimming of its own. A label that is off draws its inks in `textTertiary` once, so a page behind a panel keeps its look.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The trigger maps to the WAI-ARIA menu button.
+- Click, Return or Space opens the panel. Down opens a pull-down.
+- The panel exposes the full menu keyboard through `TranscriberMenuPanelAccessibilityView`.
+
+### VoiceOver
+
+- The trigger carries the title, the button role and the hint that it opens choices.
+- The panel exposes its full VoiceOver tree as a real accessibility menu through `TranscriberMenuPanelAccessibilityView`.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `itemID` | `String` | - | The id of the item the part stands for. | stored property |
-| `title` | `String` | - | What VoiceOver names the trigger. | stored property |
-| `sections` | `[TranscriberActionSection]` | - | The panel sections the menu shows. | stored property |
-| `keepsSectionTitles` | `Bool` | `false` | Whether section titles stay visible in the menu. | stored property |
-| `placeholder` | `String` | `"Search actions…"` | The placeholder words shown in the empty field. | stored property |
-| `footer` | `String?` | `nil` | The footer the caller supplies, when one stands. | stored property |
-| `footerActions` | `AnyView?` | `nil` | A fixed footer of clickable actions. | stored property |
-| `width` | `CGFloat?` | `nil` | A wider panel in unzoomed points. | stored property |
-| `notice` | `TranscriberActionPanelNotice?` | `nil` | A first-run tip above the list. | stored property |
-| `selectedID` | `String?` | `nil` | The row highlighted when the panel opens, such as the chat's current model. | stored property |
-| `header` | `AnyView?` | `nil` | A header part above the list, such as the chat model picker's pinned current model. | stored property |
-| `queryLabel` | `String` | `"Search for actions"` | The spoken name of the filter field. | stored property |
-| `emptyMessage` | `-` | `TranscriberActionPanelEmpty.defaultMessage` | The words shown when there is nothing to show. | stored property |
-| `help` | `String?` | `nil` | The help words the part carries, when it stands. | stored property |
-| `variant` | `TranscriberMenuPanelVariant?` | `nil` | The panel variant. Nil picks the List variant when the trigger has no field, and the List with field variant when it carries a placeholder, footer or tip. | stored property |
-| `onOpen` | `(() -> Void)?` | `nil` | Called when the reader opens the part. | stored property |
-| `onClose` | `(() -> Void)?` | `nil` | Called when the reader closes the part. | stored property |
-| `onPresent` | `((UUID) -> Void)?` | `nil` | Runs with the presented request's id once the panel is up, so a surface can tell the menu it opened itself from any other menu the app shows. | stored property |
-| `kind` | `TranscriberButtonStyle.Kind?` | `nil` | A Transcriber button style around the trigger when the label draws no chrome of its own. | stored property |
-| `face` | `TranscriberTriggerFace?` | `nil` | The face drawn behind a label that has none. It wins over `kind`. | stored property |
-| `alignsTrailing` | `Bool` | `false` | True lines the panel up with the trigger's right edge, for a trigger at the end of its row. | stored property |
-| `label` | `() -> Label` | - | The label the caller supplies. | stored property |
+<details>
+<summary><b>All 23 properties</b></summary>
+
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `itemID` | `String` | - | The id of the item the part stands for. |
+| `title` | `String` | - | What VoiceOver names the trigger. |
+| `sections` | `[TranscriberActionSection]` | - | The panel sections the menu shows. |
+| `sectionsProvider` | `(() -> [TranscriberActionSection])?` | `nil` | Builds the menu when it opens, instead of the caller building it on every redraw. A trigger a fitting row measures redraws on every width step, and a menu nobody opened would cost the same instructions as one that opened. |
+| `keepsSectionTitles` | `Bool` | `false` | Whether section titles stay visible in the menu. |
+| `placeholder` | `String` | `"Search actions…"` | The placeholder words shown in the empty field. |
+| `footer` | `String?` | `nil` | The footer the caller supplies, when one stands. |
+| `footerActions` | `AnyView?` | `nil` | A fixed footer of clickable actions. |
+| `width` | `CGFloat?` | `nil` | A wider panel in unzoomed points. |
+| `notice` | `TranscriberActionPanelNotice?` | `nil` | A first-run tip above the list. |
+| `selectedID` | `String?` | `nil` | The row highlighted when the panel opens, such as the chat's current model. |
+| `header` | `AnyView?` | `nil` | A header part above the list, such as the chat model picker's pinned current model. |
+| `queryLabel` | `String` | `"Search for actions"` | The spoken name of the filter field. |
+| `emptyMessage` | `-` | `TranscriberActionPanelEmpty.defaultMessage` | The words shown when there is nothing to show. |
+| `help` | `String?` | `nil` | The help words the part carries, when it stands. |
+| `variant` | `TranscriberMenuPanelVariant?` | `nil` | The panel variant. Nil picks the List variant when the trigger has no field, and the List with field variant when it carries a placeholder, footer or tip. |
+| `onOpen` | `(() -> Void)?` | `nil` | Called when the reader opens the part. |
+| `onClose` | `(() -> Void)?` | `nil` | Called when the reader closes the part. |
+| `onPresent` | `((UUID) -> Void)?` | `nil` | Runs with the presented request's id once the panel is up, so a surface can tell the menu it opened itself from any other menu the app shows. |
+| `kind` | `TranscriberButtonStyle.Kind?` | `nil` | A Transcriber button style around the trigger when the label draws no chrome of its own. |
+| `face` | `TranscriberTriggerFace?` | `nil` | The face drawn behind a label that has none. It wins over `kind`. |
+| `alignsTrailing` | `Bool` | `false` | True lines the panel up with the trigger's right edge, for a trigger at the end of its row. |
+| `label` | `() -> Label` | - | The label the caller supplies. |
+
+</details>
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots: the `label`, any view the caller supplies such as a value chip, an icon button, a field label or a scope chip, an optional `header` above the panel list such as the model picker's pinned current model, the optional `selected row` highlighted when the panel opens, and optional `footer actions` of clickable buttons fixed in the panel footer. The trigger registers a unique item id and opens the panel through `TranscriberMenuPanelHost` in its variant below itself, left edges aligned with a 4 point gap and the trigger width as the floor, flipping above when there is no room, or at the pointer.
-
-**Variants and sizes.** No visual axis. `variant` picks the panel variant, `width` widens it, `notice` adds a first-run tip, `footer` adds a key hint, `footerActions` adds the fixed clickable footer, `selectedID` names the row highlighted on open, `header` draws the content above the list and `kind` wraps the label in a button style. `face` draws the shared trigger chrome (`field`, `chip` or `bare`) behind a label that has none, and nil keeps a label's own. `alignsTrailing` ends the panel on the trigger's right edge, for a trigger at the end of its row. `placeholder`, `queryLabel` and `emptyMessage` configure the filter.
-
-**States.** Rest, hover, pressed, focused, open and disabled through the label chrome and the panel. The trigger tells its label while the panel is open. An open trigger reads as pressed. Trigger chrome keeps the `borderStrong` edge, while a button-kind trigger draws that edge only when it is not keyboard-focused, because the focus ring replaces it. A pressed bare face keeps the edge that hover shows. The trigger adds no dimming of its own: a label that is off draws its inks in `textTertiary`, once, so a page behind a panel keeps its look. `onOpen` and `onClose` let the host keep its surface drawn while open.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 23 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `TranscriberListMetrics.actionPanelWidth` | `330` | The action panel's own numbers, shared by the panel and the anchored menu placement so the measured panel and its placement cannot drift apart. |
@@ -65,71 +128,67 @@ The anchored Menu panel trigger around any custom label, such as a scope chip, a
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The trigger carries the title, the button role and the hint that it opens choices, mapping to the WAI-ARIA menu button. Click, Return or Space opens, Down opens a pull-down. The panel exposes the full menu keyboard and VoiceOver tree as a real accessibility menu through `TranscriberMenuPanelAccessibilityView`.
-
-**Usage.**
-
-- Use it for a scope chip, a toolbar icon menu, a settings value trigger or the chat skills popover trigger.
-- Use it for the Insights Cards button in the Overview row. A checkbox section marks every shown and hidden card and stays open for several changes, History offers Undo and Redo, and Reset layout stands last. `onOpen` and `onClose` let the page leave Command Z to the open panel.
-- Use `TranscriberMenuButton` when the fixed button label is enough.
-- Apply `.transcriberMenuLabel` to its label where the shared label treatment fits.
-- Use `TranscriberPopUpButton` when the closed control must show a current choice and open its list over the trigger.
-- Never use a native SwiftUI `Menu`, `Picker`, `NSPopUpButton` or `.popover` for a choice list.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/activity-list-components.swift`: Activity list components file, 1 mention.
-- `app/native/sources/native-app/chat-note-suggestion.swift`: Chat note suggestion file, 1 mention.
-- `app/native/sources/native-app/chat-settings-inspector.swift`: Chat settings inspector file, 2 mentions.
-- `app/native/sources/native-app/design-system/organisms/action-bar.swift`: Action bar (design-system/organisms/action-bar.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/context-rail.swift`: Context rail (design-system/organisms/context-rail.md), 4 mentions.
-- `app/native/sources/native-app/design-system/organisms/meeting-model-control.swift`: Meeting model control (design-system/organisms/meeting-model-control.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/meeting-now-overlay.swift`: Meeting now overlay (design-system/organisms/meeting-now-overlay.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/path-bar.swift`: Path bar (design-system/organisms/path-bar.md), 2 mentions.
-- `app/native/sources/native-app/design-system/organisms/recording-bar.swift`: Recording bar (design-system/organisms/recording-bar.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/sort-chip.swift`: Sort chip (design-system/organisms/sort-chip.md), 1 mention.
-- `app/native/sources/native-app/dictations-view.swift`: Dictations screen, 1 mention.
-- `app/native/sources/native-app/global-search-panel.swift`: Global search panel file, 1 mention.
-- `app/native/sources/native-app/insights-view.swift`: Insights screen, 2 mentions.
-- `app/native/sources/native-app/meeting-chat-view.swift`: Meeting chat screen, 6 mentions.
-- `app/native/sources/native-app/meeting-detail-view.swift`: Meeting detail screen, 4 mentions.
-- `app/native/sources/native-app/meeting-dropped-speaker-names-view.swift`: Meeting dropped speaker names screen, 1 mention.
-- `app/native/sources/native-app/meeting-links-line.swift`: Meeting links line file, 1 mention.
-- `app/native/sources/native-app/meeting-list-item-view.swift`: Meeting list item screen, 1 mention.
-- `app/native/sources/native-app/meeting-model-surfaces.swift`: Meeting model surfaces file, 1 mention.
-- `app/native/sources/native-app/meeting-participants-view.swift`: Meeting participants screen, 2 mentions.
-- `app/native/sources/native-app/meeting-recording-player-view.swift`: Meeting recording player screen, 1 mention.
-- `app/native/sources/native-app/meeting-templates-blocks-view.swift`: Meeting templates blocks screen, 3 mentions.
-- `app/native/sources/native-app/meeting-templates-view.swift`: Meeting templates screen, 2 mentions.
-- `app/native/sources/native-app/meeting-transcript-player-view.swift`: Meeting transcript player screen, 1 mention.
-- `app/native/sources/native-app/meeting-transcript-view.swift`: Meeting transcript screen, 1 mention.
-- `app/native/sources/native-app/meetings-page-controls.swift`: Meetings page controls file, 1 mention.
-- `app/native/sources/native-app/meetings-today-line.swift`: Meetings today line file, 1 mention.
-- `app/native/sources/native-app/meetings-today-overview.swift`: Meetings today overview file, 3 mentions.
-- `app/native/sources/native-app/meetings-view.swift`: Meetings screen, 1 mention.
-- `app/native/sources/native-app/mistral-connection-settings.swift`: Mistral connection settings file, 1 mention.
-- `app/native/sources/native-app/models-compare-view.swift`: Models compare screen, 2 mentions.
-- `app/native/sources/native-app/models-list-layout.swift`: Models list layout file, 1 mention.
-- `app/native/sources/native-app/models-view.swift`: Models screen, 2 mentions.
-- `app/native/sources/native-app/notch-instruction-preview.swift`: Notch instruction preview file, 1 mention.
-- `app/native/sources/native-app/overlay-artwork/compositions.swift`: Compositions file, 1 mention.
-- `app/native/sources/native-app/people-view.swift`: People screen, 1 mention.
-- `app/native/sources/native-app/person-details-view.swift`: Person details screen, 3 mentions.
-- `app/native/sources/native-app/settings-view.swift`: Settings screen, 1 mention.
-- `app/native/sources/native-app/target-application-icon-view.swift`: Target application icon screen, 2 mentions.
-- `app/native/sources/native-app/transcript-speaker-picker.swift`: Transcript speaker picker file, 1 mention.
-- `app/native/sources/native-app/voice-test-card.swift`: Voice test card file, 1 mention.
+### Screens
+
+- Dictations screen: `dictations-view.swift`
+- Insights screen: `insights-view.swift`
+- Meeting chat screen: `meeting-chat-view.swift`
+- Meeting detail screen: `meeting-detail-view.swift`
+- Meeting dropped speaker names screen: `meeting-dropped-speaker-names-view.swift`
+- Meeting list item screen: `meeting-list-item-view.swift`
+- Meeting participants screen: `meeting-participants-view.swift`
+- Meeting recording player screen: `meeting-recording-player-view.swift`
+- Meeting templates blocks screen: `meeting-templates-blocks-view.swift`
+- Meeting templates screen: `meeting-templates-view.swift`
+- Meeting transcript player screen: `meeting-transcript-player-view.swift`
+- Meeting transcript screen: `meeting-transcript-view.swift`
+- Meetings screen: `meetings-view.swift`
+- Models compare screen: `models-compare-view.swift`
+- Models screen: `models-view.swift`
+- People screen: `people-view.swift`
+- Person details screen: `person-details-view.swift`
+- Settings screen: `settings-view.swift`
+- Target application icon screen: `target-application-icon-view.swift`
+
+### Parts
+
+- [Action bar](action-bar.md)
+- [Context rail](context-rail.md)
+- [Meeting model control](meeting-model-control.md)
+- [Meeting now overlay](meeting-now-overlay.md)
+- [Path bar](path-bar.md)
+- [Recording bar](recording-bar.md)
+- [Sort chip](sort-chip.md)
+
+### Other files
+
+- Activity list components file: `activity-list-components.swift`
+- Chat note suggestion file: `chat-note-suggestion.swift`
+- Chat settings inspector file: `chat-settings-inspector.swift`
+- Compositions file: `overlay-artwork/compositions.swift`
+- Global search panel file: `global-search-panel.swift`
+- Meeting links line file: `meeting-links-line.swift`
+- Meeting model surfaces file: `meeting-model-surfaces.swift`
+- Meetings page controls file: `meetings-page-controls.swift`
+- Meetings today line file: `meetings-today-line.swift`
+- Meetings today overview file: `meetings-today-overview.swift`
+- Mistral connection settings file: `mistral-connection-settings.swift`
+- Models list layout file: `models-list-layout.swift`
+- Notch instruction preview file: `notch-instruction-preview.swift`
+- Transcript speaker picker file: `transcript-speaker-picker.swift`
+- Voice test card file: `voice-test-card.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Menu trigger gallery](../../../../../assets/screenshots/components/dark/menu-trigger.png)
-
-Swift: `TranscriberMenuTrigger(itemID:title:sections:keepsSectionTitles:placeholder:footer:footerActions:width:notice:selectedID:header:queryLabel:emptyMessage:help:variant:onOpen:onClose:onPresent:kind:face:alignsTrailing:label:)` in `item-context-menu.swift`.
-
-## Source
-
-- [`item-context-menu.swift`](item-context-menu.swift)
+- Apply `.transcriberMenuLabel` to its label where the shared label treatment fits.
+- Never use a native SwiftUI `Menu`, `Picker`, `NSPopUpButton` or `.popover` for a choice list.
+- `onOpen` runs before the panel opens and `onClose` when it closes. A host can keep its surface drawn while the panel is open.
+- On the Insights Cards button, `onOpen` and `onClose` let the page leave Command Z to the open panel.

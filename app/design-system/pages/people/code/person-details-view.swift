@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/person-details-view.swift

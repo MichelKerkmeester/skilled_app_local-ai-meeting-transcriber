@@ -187,7 +187,7 @@ COMPONENTS = {
             "tier": 1,
             "swiftType": "DemoWidget",
             "file": "design-system/atoms/widget.swift",
-            "page": "components/widget/README.md",
+            "page": "design-system/atoms/widget.md",
             "gallery": "widget",
         },
         {
@@ -195,7 +195,7 @@ COMPONENTS = {
             "tier": 1,
             "swiftType": "DemoGadget",
             "file": "design-system/atoms/gadget.swift",
-            "page": "components/gadget/README.md",
+            "page": "design-system/atoms/gadget.md",
             "gallery": "gadget",
         },
         {
@@ -203,7 +203,7 @@ COMPONENTS = {
             "tier": 1,
             "swiftType": "DemoEnumBox",
             "file": "design-system/atoms/enum-box.swift",
-            "page": "components/enum-box/README.md",
+            "page": "design-system/atoms/enum-box.md",
             "gallery": "enum-box",
         },
         {
@@ -211,7 +211,7 @@ COMPONENTS = {
             "tier": 1,
             "swiftType": "DemoChrome",
             "file": "design-system/molecules/chrome.swift",
-            "page": "components/chrome/README.md",
+            "page": "design-system/molecules/chrome.md",
             "gallery": "chrome",
             "note": "Applied through the demoChrome view modifier.",
         },
@@ -265,6 +265,10 @@ def build_tree(root: Path, with_tokens: bool = True) -> None:
     if with_tokens:
         (docs / "tokens/tokens.json").write_text(json.dumps(TOKENS, indent=1))
     (docs / "README.md").write_text(list_with_wrong_block("manifest-list"))
+    pictures = root / "app/assets/screenshots/components/dark"
+    pictures.mkdir(parents=True)
+    for part in COMPONENTS["components"]:
+        (pictures / f"{part['gallery']}.png").write_text("picture")
 
     (sources / "atoms/widget.md").write_text(page_with_wrong_blocks("Widget"))
     (sources / "atoms/gadget.md").write_text(page_with_wrong_blocks("Gadget"))
@@ -436,6 +440,24 @@ class ParserUnitTests(unittest.TestCase):
         )
         self.assertEqual(local[("DemoThingMetrics", "fadeHeight")], ("24", ""))
 
+    def test_theme_extension_metrics_value_and_meaning_read_from_the_file(self):
+        text = (
+            "extension TranscriberTheme {\n"
+            "    /// The label ink hex step.\n"
+            "    static let labelHex = TranscriberPalette.ashHex\n"
+            "}\n"
+        )
+        clean = component_pages.sanitize(text)
+        local = component_pages.find_local_metrics(clean, text)
+        self.assertEqual(
+            local[("TranscriberTheme", "labelHex")],
+            ("TranscriberPalette.ashHex", "The label ink hex step."),
+        )
+        self.assertEqual(
+            local[("", "labelHex")],
+            ("TranscriberPalette.ashHex", "The label ink hex step."),
+        )
+
     def test_hand_token_words_fill_a_missing_meaning(self):
         local = {("TranscriberSortChipMetrics", "labelHorizontalInset"): ("10", "")}
         rendered = component_pages.render_tokens(
@@ -491,6 +513,13 @@ class ParserUnitTests(unittest.TestCase):
 # TREE RUNS
 # ───────────────────────────────────────────────────────────────
 
+    def test_a_named_type_wins_over_the_export_of_a_namesake(self):
+        self.assertTrue(component_pages.contradicts(("3", ""), "38 px"))
+        self.assertTrue(component_pages.contradicts(("28", ""), "Double(Other.height)"))
+        self.assertFalse(component_pages.contradicts(("56", ""), "56 px"))
+        self.assertFalse(component_pages.contradicts(("Other.height", ""), "38 px"))
+        self.assertFalse(component_pages.contradicts(None, "38 px"))
+
 
 class TreeRunTests(unittest.TestCase):
     """End to end checks on an invented tree."""
@@ -539,7 +568,7 @@ class TreeRunTests(unittest.TestCase):
         gadget = self.page(
             "app/native/sources/native-app/design-system/atoms/gadget.md"
         )
-        self.assertIn("`heading` | `String` | - | - | init", gadget)
+        self.assertIn("`heading` | `String` | - | - |", gadget)
         self.assertIn("`level` | `Int` | `3`", gadget)
         self.assertIn("No caller outside its own file.", gadget)
 

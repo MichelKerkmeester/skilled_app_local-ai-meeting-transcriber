@@ -443,7 +443,7 @@ struct CalendarPageView: View {
         let onPrimary: () -> Void
         switch segment {
         case .week, .month:
-            hintLabel = segment == .week ? "Move by week" : "Move by day"
+            hintLabel = segment == .week ? CalendarCopy.Page.moveByWeek : CalendarCopy.Page.moveByDay
             onHint = segment == .week ? { movePeriod(by: 1) } : { moveDay(by: 1) }
             if segment == .week, let week {
                 awayFromToday = !week.columns.contains(where: { $0.day == week.today })
@@ -455,7 +455,7 @@ struct CalendarPageView: View {
                         primaryShortcut = MeetingsBottomEdge.todayShortcut
                         onPrimary = { openWeekBlock(block, now: now) }
                     } else {
-                        primaryLabel = "Open meeting"
+                        primaryLabel = CalendarCopy.Page.openMeeting
                         primaryShortcut = .returnKey
                         onPrimary = { openChosen() }
                     }
@@ -479,22 +479,22 @@ struct CalendarPageView: View {
         case .day:
             let past = snapshot.relation == .past
             let nextCard = snapshot.nextJoinID.flatMap { id in snapshot.cards.first { $0.id == id } }
-            hintLabel = "Move by day"
+            hintLabel = CalendarCopy.Page.moveByDay
             onHint = { moveDay(by: 1) }
             awayFromToday = snapshot.relation != .today
             primaryLabel = past
-                ? (chosenOpenable(snapshot) ? "Open meeting" : nil)
+                ? (chosenOpenable(snapshot) ? CalendarCopy.Page.openMeeting : nil)
                 : nextCard?.primary.label
             primaryShortcut = past ? .returnKey : MeetingsBottomEdge.todayShortcut
             onPrimary = { if past { openChosen() } else { joinNext() } }
         }
         return TranscriberActionBar(
-            title: "Calendar",
+            title: CalendarCopy.Shared.calendar,
             titleSymbol: DashboardTab.calendar.barSymbol,
             hintLabel: hintLabel,
             hintShortcut: TranscriberShortcut("←→"),
             onHint: onHint,
-            secondaryLabel: awayFromToday ? "Back to today" : nil,
+            secondaryLabel: awayFromToday ? CalendarCopy.Page.backToToday : nil,
             secondaryShortcut: awayFromToday ? TranscriberShortcut("t", []) : nil,
             onSecondary: { goToday(now: now) },
             primaryLabel: primaryLabel,
@@ -549,32 +549,32 @@ struct CalendarPageView: View {
     private func actionSections(now: Date, snapshot: CalendarDaySnapshot, week: CalendarWeekSnapshot?,
                                 month: CalendarMonthSnapshot?) -> [TranscriberActionSection] {
         let nextCard = snapshot.nextJoinID.flatMap { id in snapshot.cards.first { $0.id == id } }
-        let joinTitle = nextCard?.primary.label ?? "Join next meeting"
+        let joinTitle = nextCard?.primary.label ?? CalendarCopy.Page.joinNextMeeting
         var calendarActions: [TranscriberAction] = [
             MeetingsActivityActions.ask(scope: .meetings) { controller.showMeetingChatWindow() },
         ]
         switch segment {
         case .day:
             calendarActions += [
-                TranscriberAction(id: "previous-day", title: "Previous day", symbol: "chevron.left",
+                TranscriberAction(id: "previous-day", title: CalendarCopy.Page.previousDay, symbol: "chevron.left",
                                   shortcut: .leftArrow) { moveDay(by: -1) },
-                TranscriberAction(id: "next-day", title: "Next day", symbol: "chevron.right",
+                TranscriberAction(id: "next-day", title: CalendarCopy.Page.nextDay, symbol: "chevron.right",
                                   shortcut: .rightArrow) { moveDay(by: 1) },
-                TranscriberAction(id: "choose-day", title: "Choose a day", symbol: "calendar") { openPicker() },
-                TranscriberAction(id: "back-to-today", title: "Back to today", symbol: "arrow.uturn.backward",
+                TranscriberAction(id: "choose-day", title: CalendarCopy.Page.chooseADay, symbol: "calendar") { openPicker() },
+                TranscriberAction(id: "back-to-today", title: CalendarCopy.Page.backToToday, symbol: "arrow.uturn.backward",
                                   shortcut: TranscriberShortcut("t", []),
                                   isEnabled: !snapshot.isToday) { goToday(now: now) },
                 TranscriberAction(id: "join-next", title: joinTitle, symbol: "mic.fill",
                                   shortcut: MeetingsBottomEdge.todayShortcut,
                                   isEnabled: snapshot.nextJoinID != nil) { joinNext() },
-                TranscriberAction(id: "open-chosen", title: "Open chosen meeting", symbol: "arrow.up.right.square",
+                TranscriberAction(id: "open-chosen", title: CalendarCopy.Page.openChosenMeeting, symbol: "arrow.up.right.square",
                                   shortcut: .returnKey,
                                   isEnabled: chosenOpenable(snapshot)) { openChosen() },
             ]
         case .week:
             let weekAway = week.map { snapshot in !snapshot.columns.contains(where: { $0.day == snapshot.today }) } ?? false
             let weekJoin = week?.nextJoinID != nil
-            var weekJoinTitle = "Join next meeting"
+            var weekJoinTitle = CalendarCopy.Page.joinNextMeeting
             if let week, let nextID = week.nextJoinID,
                let nextBlock = week.allBlocks.first(where: { $0.id == nextID }),
                let nextEvent = nextBlock.event {
@@ -582,40 +582,40 @@ struct CalendarPageView: View {
                     of: nextEvent, inputs: inputs(now: now)).label ?? weekJoinTitle
             }
             calendarActions += [
-                TranscriberAction(id: "previous-week", title: "Previous week", symbol: "chevron.left",
+                TranscriberAction(id: "previous-week", title: CalendarCopy.Page.previousWeek, symbol: "chevron.left",
                                   shortcut: .leftArrow) { movePeriod(by: -1) },
-                TranscriberAction(id: "next-week", title: "Next week", symbol: "chevron.right",
+                TranscriberAction(id: "next-week", title: CalendarCopy.Page.nextWeek, symbol: "chevron.right",
                                   shortcut: .rightArrow) { movePeriod(by: 1) },
-                TranscriberAction(id: "choose-day", title: "Choose a day", symbol: "calendar") { openPicker() },
-                TranscriberAction(id: "back-to-today", title: "Back to today", symbol: "arrow.uturn.backward",
+                TranscriberAction(id: "choose-day", title: CalendarCopy.Page.chooseADay, symbol: "calendar") { openPicker() },
+                TranscriberAction(id: "back-to-today", title: CalendarCopy.Page.backToToday, symbol: "arrow.uturn.backward",
                                   shortcut: TranscriberShortcut("t", []),
                                   isEnabled: weekAway) { goToday(now: now) },
                 TranscriberAction(id: "join-next", title: weekJoinTitle, symbol: "mic.fill",
                                   shortcut: MeetingsBottomEdge.todayShortcut,
                                   isEnabled: weekJoin) { joinNext() },
-                TranscriberAction(id: "open-chosen", title: "Open chosen meeting", symbol: "arrow.up.right.square",
+                TranscriberAction(id: "open-chosen", title: CalendarCopy.Page.openChosenMeeting, symbol: "arrow.up.right.square",
                                   shortcut: .returnKey,
                                   isEnabled: week.flatMap { effectiveWeekBlock($0) } != nil) { openChosen() },
             ]
         case .month:
             let monthAway = month.map { $0.monthStart != TranscriberCalendarLogic.startOfMonth(now, calendar: calendar) } ?? false
             let pane = CalendarPageModel.dayPane(day: day, now: now, inputs: inputs(now: now), daySnapshot: snapshot, calendar: calendar)
-            let monthJoin = pane.nextEvent != nil ? (pane.nextPrimary.label ?? "Join next meeting") : "Join next meeting"
+            let monthJoin = pane.nextEvent != nil ? (pane.nextPrimary.label ?? CalendarCopy.Page.joinNextMeeting) : CalendarCopy.Page.joinNextMeeting
             calendarActions += [
-                TranscriberAction(id: "previous-month", title: "Previous month", symbol: "chevron.left") { movePeriod(by: -1) },
-                TranscriberAction(id: "next-month", title: "Next month", symbol: "chevron.right") { movePeriod(by: 1) },
-                TranscriberAction(id: "choose-day", title: "Choose a day", symbol: "calendar") { openPicker() },
-                TranscriberAction(id: "back-to-today", title: "Back to today", symbol: "arrow.uturn.backward",
+                TranscriberAction(id: "previous-month", title: CalendarCopy.Page.previousMonth, symbol: "chevron.left") { movePeriod(by: -1) },
+                TranscriberAction(id: "next-month", title: CalendarCopy.Page.nextMonth, symbol: "chevron.right") { movePeriod(by: 1) },
+                TranscriberAction(id: "choose-day", title: CalendarCopy.Page.chooseADay, symbol: "calendar") { openPicker() },
+                TranscriberAction(id: "back-to-today", title: CalendarCopy.Page.backToToday, symbol: "arrow.uturn.backward",
                                   shortcut: TranscriberShortcut("t", []),
                                   isEnabled: monthAway) { goToday(now: now) },
-                TranscriberAction(id: "open-day", title: "Open day", symbol: "arrow.up.right.square",
+                TranscriberAction(id: "open-day", title: CalendarCopy.Page.openDay, symbol: "arrow.up.right.square",
                                   shortcut: .returnKey) { segment = .day },
                 TranscriberAction(id: "join-next", title: monthJoin, symbol: "mic.fill",
                                   shortcut: MeetingsBottomEdge.todayShortcut,
                                   isEnabled: pane.nextEvent != nil) { joinNext() },
             ]
         }
-        var sections = [TranscriberActionSection(id: "calendar", title: "Calendar", actions: calendarActions)]
+        var sections = [TranscriberActionSection(id: "calendar", title: CalendarCopy.Shared.calendar, actions: calendarActions)]
         sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return sections
     }
@@ -643,8 +643,8 @@ struct CalendarPageView: View {
             : segment == .week
                 ? (week?.columns.contains(where: { $0.day == week?.today }) ?? false)
                 : (month?.monthStart == TranscriberCalendarLogic.startOfMonth(now, calendar: calendar))
-        let previousLabel = segment == .day ? "Previous day" : segment == .week ? "Previous week" : "Previous month"
-        let nextLabel = segment == .day ? "Next day" : segment == .week ? "Next week" : "Next month"
+        let previousLabel = segment == .day ? CalendarCopy.Page.previousDay : segment == .week ? CalendarCopy.Page.previousWeek : CalendarCopy.Page.previousMonth
+        let nextLabel = segment == .day ? CalendarCopy.Page.nextDay : segment == .week ? CalendarCopy.Page.nextWeek : CalendarCopy.Page.nextMonth
         return TranscriberPageBar(measureTitle: title) {
             VStack(alignment: .leading, spacing: 0) {
                 Button { openPicker() } label: {
@@ -660,8 +660,8 @@ struct CalendarPageView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-                .help("Choose a day")
-                .accessibilityLabel("\(title), \(facts). Choose a day")
+                .help(CalendarCopy.Page.chooseADay)
+                .accessibilityLabel(CalendarCopy.Page.dayPickerLabel(title: title, facts: facts))
                 if !facts.isEmpty {
                     ViewThatFits(in: .horizontal) {
                         Text(facts)
@@ -679,15 +679,15 @@ struct CalendarPageView: View {
             }
             Button { goToday(now: now) } label: {
                 HStack(spacing: TranscriberTheme.spacing6) {
-                    Text("Today")
+                    Text(CalendarCopy.Shared.today)
                     TranscriberShortcutHint(shortcut: TranscriberShortcut("t", []))
                 }
                 .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
             .disabled(isTodayAnchor)
-            .help("Back to today (T)")
-            .accessibilityLabel("Back to today")
+            .help(CalendarCopy.Page.backToTodayHelp)
+            .accessibilityLabel(CalendarCopy.Page.backToToday)
             arrowButton(.caretRight, label: nextLabel) {
                 if segment == .day { moveDay(by: 1) } else { movePeriod(by: 1) }
             }
@@ -697,7 +697,7 @@ struct CalendarPageView: View {
                     segment = newValue
                     paneOpen = false
                 }),
-                accessibilityLabel: "View",
+                accessibilityLabel: CalendarCopy.Page.view,
                 size: .control(.regular),
                 style: .keyed,
                 title: { $0.title },
@@ -725,7 +725,7 @@ struct CalendarPageView: View {
         if let accessNotice {
             TranscriberNotice(presentation: .bar, message: accessNotice.message, symbol: "calendar",
                               actionTitle: accessNotice.action, action: { Task { await controller.grantCalendarAccess() } },
-                              dismissHelp: "Hide. Settings, Meetings turns it back on",
+                              dismissHelp: CalendarCopy.Page.hideCalendarAccessHelp,
                               onDismiss: { controller.updateConfig { $0.showCalendarAccessRow = false } })
                 .padding(.horizontal, TranscriberTheme.spacing20)
                 .padding(.top, TranscriberTheme.spacing8)
@@ -734,7 +734,7 @@ struct CalendarPageView: View {
             HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                Text("\(failure). Recorded meetings still show.")
+                Text(CalendarCopy.Page.failureLine(failure))
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .lineLimit(1)
@@ -744,7 +744,7 @@ struct CalendarPageView: View {
             .padding(.horizontal, TranscriberTheme.spacing20)
             .padding(.top, TranscriberTheme.spacing8)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(failure). Recorded meetings still show.")
+            .accessibilityLabel(CalendarCopy.Page.failureLine(failure))
         }
     }
 
@@ -794,7 +794,7 @@ struct CalendarPageView: View {
             ForEach(Array((snapshot.firstHour...snapshot.lastHour).enumerated()), id: \.offset) { index, hour in
                 let y = rem(CalendarPageMetrics.hourEdgeInset + CGFloat(index) * hourHeight)
                 Group {
-                    Text("\(hour):00")
+                    Text(CalendarCopy.Shared.hourLabel(hour))
                         .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .frame(width: gutter - TranscriberTheme.spacing8,
@@ -875,14 +875,14 @@ struct CalendarPageView: View {
     /// shown range have both been read. Until then the column says it is loading.
     private func dayStatusLine(snapshot: CalendarDaySnapshot) -> String {
         if renderInput == nil, !loadState.allowsEmptyDay(key: cacheKey) {
-            return "Loading…"
+            return CalendarCopy.Page.loading
         }
         return emptyDayLine(snapshot: snapshot)
     }
 
     private func emptyDayLine(snapshot: CalendarDaySnapshot) -> String {
         let readable = renderInput.map { $0.accessNotice == nil } ?? (appState.calendarAccess?.readable ?? true)
-        return readable ? "Nothing on this day" : "Nothing recorded on this day"
+        return readable ? CalendarCopy.Shared.nothingOnThisDay : CalendarCopy.Page.nothingRecordedOnThisDay
     }
 
     private func blockView(_ block: CalendarBlockData, snapshot: CalendarDaySnapshot) -> some View {
@@ -940,7 +940,7 @@ struct CalendarPageView: View {
             .overlay {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
                     .strokeBorder(chosen ? TranscriberTheme.borderStrong
-                                 : block.kind == .live ? TranscriberTheme.recording.opacity(CalendarPageMetrics.liveBorderAlpha)
+                                 : block.kind == .live ? TranscriberTheme.recording.opacity(TranscriberTheme.liveBorderAlpha)
                                  : TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                     .allowsHitTesting(false)
             }
@@ -948,7 +948,12 @@ struct CalendarPageView: View {
         }
         .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
         .help(block.title)
-        .accessibilityLabel("\(block.title), \(CalendarPageModel.clockLabel(block.start, calendar: calendar)) to \(CalendarPageModel.clockLabel(block.end, calendar: calendar)), \(block.kind.accessibleLabel)\(block.trailing.map { ", \($0)" } ?? "")")
+        .accessibilityLabel(CalendarCopy.Shared.blockLabel(
+            title: block.title,
+            start: CalendarPageModel.clockLabel(block.start, calendar: calendar),
+            end: CalendarPageModel.clockLabel(block.end, calendar: calendar),
+            kind: block.kind.accessibleLabel,
+            trailing: block.trailing))
         .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
     }
 
@@ -969,7 +974,7 @@ struct CalendarPageView: View {
     private func cardsBody(now: Date, snapshot: CalendarDaySnapshot) -> some View {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 TranscriberListSectionHeader(
-                    title: snapshot.relation == .past ? "Left open" : "Prepare",
+                    title: snapshot.relation == .past ? CalendarCopy.Page.leftOpen : CalendarCopy.Page.prepare,
                     style: .prominent,
                     showsDivider: false,
                     horizontalInset: 0,
@@ -978,7 +983,7 @@ struct CalendarPageView: View {
                     cardView(card, snapshot: snapshot)
                 }
                 if snapshot.relation == .past, snapshot.cards.isEmpty, !snapshot.blocks.isEmpty {
-                    Text("Nothing left open.")
+                    Text(CalendarCopy.Shared.nothingLeftOpen)
                         .font(TranscriberTheme.body())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .padding(.top, TranscriberTheme.spacing8)
@@ -995,10 +1000,10 @@ struct CalendarPageView: View {
     private func headerFacts(_ snapshot: CalendarDaySnapshot) -> String? {
         var parts: [String] = []
         if !snapshot.cards.isEmpty {
-            parts.append(snapshot.cards.count == 1 ? "1 meeting" : "\(snapshot.cards.count) meetings")
+            parts.append(CalendarCopy.Page.meetings(snapshot.cards.count))
         }
         if snapshot.openTaskCount > 0 {
-            parts.append(snapshot.openTaskCount == 1 ? "1 open task" : "\(snapshot.openTaskCount) open tasks")
+            parts.append(CalendarCopy.Page.openTasks(snapshot.openTaskCount))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
@@ -1025,7 +1030,7 @@ struct CalendarPageView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-                .accessibilityLabel("\(card.title), \(CalendarPageModel.clockLabel(card.start, calendar: calendar))")
+                .accessibilityLabel(CalendarCopy.Page.cardTitle(card.title, time: CalendarPageModel.clockLabel(card.start, calendar: calendar)))
                 Spacer(minLength: TranscriberTheme.spacing8)
                 faces(card.attendees, face: face)
                 if showPrimary, let label = card.primary.label {
@@ -1074,7 +1079,8 @@ struct CalendarPageView: View {
                 .allowsHitTesting(false)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(card.title), \(CalendarPageModel.clockLabel(card.start, calendar: calendar))\(card.attendees.isEmpty ? "" : ", with \(card.attendees.joined(separator: ", "))")")
+        .accessibilityLabel(CalendarCopy.Page.cardWithAttendees(
+            card.title, time: CalendarPageModel.clockLabel(card.start, calendar: calendar), attendees: card.attendees))
     }
 
     @ViewBuilder
@@ -1100,8 +1106,8 @@ struct CalendarPageView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-            .help(task.isDone ? "Mark as not done" : "Mark as done")
-            .accessibilityLabel("\(task.isDone ? "Mark as not done" : "Mark as done"): \(task.title)")
+            .help(task.isDone ? CalendarCopy.Shared.markNotDone : CalendarCopy.Shared.markDone)
+            .accessibilityLabel(CalendarCopy.Shared.taskToggleLabel(isDone: task.isDone, title: task.title))
             Text(task.title)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(task.isDone ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
@@ -1136,7 +1142,7 @@ struct CalendarPageView: View {
                     TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .rotationEffect(.degrees(finishedOpen ? 90 : 0))
-                    Text(finishedLabel(snapshot.finishedCards.count))
+                    Text(CalendarCopy.Page.finishedLabel(snapshot.finishedCards.count))
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .lineLimit(1)
@@ -1144,8 +1150,8 @@ struct CalendarPageView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-            .accessibilityLabel(finishedLabel(snapshot.finishedCards.count))
-            .accessibilityValue(finishedOpen ? "Expanded" : "Collapsed")
+            .accessibilityLabel(CalendarCopy.Page.finishedLabel(snapshot.finishedCards.count))
+            .accessibilityValue(finishedOpen ? CalendarCopy.Page.expanded : CalendarCopy.Page.collapsed)
             if finishedOpen {
                 ForEach(snapshot.finishedCards) { card in
                     Button { if let meetingID = card.meetingID { controller.showMeetingDocument(id: meetingID) } } label: {
@@ -1169,16 +1175,15 @@ struct CalendarPageView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-                    .accessibilityLabel("\(card.title), \(CalendarPageModel.clockLabel(card.start, calendar: calendar)), \(CalendarPageModel.durationLabel(seconds: card.duration))")
+                    .accessibilityLabel(CalendarCopy.Page.finishedCardLabel(
+                        card.title,
+                        time: CalendarPageModel.clockLabel(card.start, calendar: calendar),
+                        duration: CalendarPageModel.durationLabel(seconds: card.duration)))
                 }
             }
         }
         .padding(.top, TranscriberTheme.spacing4)
         .padding(.leading, TranscriberTheme.spacing12)
-    }
-
-    private func finishedLabel(_ count: Int) -> String {
-        count == 1 ? "Finished today, 1 meeting" : "Finished today, \(count) meetings"
     }
 
     // MARK: Picker
@@ -1546,9 +1551,9 @@ extension CalendarCardPrimary {
 extension CalendarBlockData.Kind {
     var accessibleLabel: String {
         switch self {
-        case .recorded: return "recorded"
-        case .live: return "recording"
-        case .upcoming: return "upcoming"
+        case .recorded: return CalendarCopy.Page.kindRecorded
+        case .live: return CalendarCopy.Page.kindRecording
+        case .upcoming: return CalendarCopy.Page.kindUpcoming
         }
     }
 }
@@ -1567,7 +1572,6 @@ enum CalendarPageMetrics {
     static let nowChipRaise: CGFloat = 8
     static let nowLineHeight: CGFloat = 1
     static let upcomingEdgeWidth: CGFloat = 2
-    static let liveBorderAlpha: CGFloat = 0.45
     static let cardTimeWidth: CGFloat = 40
     static let cardBodyIndent: CGFloat = 52
     static let taskTickSide: CGFloat = 20

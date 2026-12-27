@@ -136,16 +136,18 @@ struct ShortcutsRowsTests {
     @Test("a fixed row holds no button, and the buttons stand only on a global row")
     func fixedRowsHaveNoButtons() throws {
         let view = try source("shortcuts-view.swift")
+        let copy = try source("shortcuts-copy.swift")
         let trailingStart = try #require(view.range(of: "private func trailing"))
         let editableStart = try #require(view.range(of: "case .editable(let assignment):", range: trailingStart.upperBound..<view.endIndex))
         let fixedPart = view[trailingStart.lowerBound..<editableStart.lowerBound]
-        #expect(fixedPart.contains("Text(\"Fixed\")"))
+        #expect(fixedPart.contains("Text(ShortcutsCopy.Row.fixed)"))
+        #expect(copy.contains("static let fixed = \"Fixed\""))
         // Fails when a fixed key gains an Edit or Clear button beside its Fixed word.
         #expect(!fixedPart.contains("Button"))
-        #expect(view.contains("accessibilityLabel(\"Edit \\(entry.title)\")"))
-        #expect(view.contains("accessibilityLabel(\"Clear \\(entry.title)\")"))
-        #expect(view.contains("accessibilityLabel(\"Add shortcut for \\(entry.title)\")"))
-        #expect(view.contains("turns the shortcut off"))
+        #expect(view.contains("accessibilityLabel(ShortcutsCopy.Row.edit(entry.title))"))
+        #expect(view.contains("accessibilityLabel(ShortcutsCopy.Row.clear(entry.title))"))
+        #expect(view.contains("accessibilityLabel(ShortcutsCopy.Row.addLabel(entry.title))"))
+        #expect(copy.contains("turns the shortcut off"))
     }
 
     @Test("Clear turns a global shortcut off and keeps its stored key in its row")
@@ -247,10 +249,13 @@ struct ShortcutsRowsTests {
     @Test("Reset all asks first from the bar, the Options row and Command-K, and Cancel sends nothing")
     func resetAsksFirst() throws {
         let view = try source("shortcuts-view.swift")
-        #expect(view.contains("confirmationDialog(\"Reset all shortcuts?\""))
-        #expect(view.contains("This restores shortcuts, delays and options to their defaults."))
-        #expect(view.contains("Button(\"Reset all\", role: .destructive) { resetAll() }"))
-        #expect(view.contains("Button(\"Cancel\", role: .cancel) {}"))
+        let copy = try source("shortcuts-copy.swift")
+        #expect(view.contains("confirmationDialog(ShortcutsCopy.Reset.dialogTitle"))
+        #expect(view.contains("Text(ShortcutsCopy.Reset.message)"))
+        #expect(copy.contains("static let dialogTitle = \"Reset all shortcuts?\""))
+        #expect(copy.contains("static let message = \"This restores shortcuts, delays and options to their defaults.\""))
+        #expect(view.contains("Button(ShortcutsCopy.Reset.resetAll, role: .destructive) { resetAll() }"))
+        #expect(view.contains("Button(ShortcutsCopy.cancel, role: .cancel) {}"))
         #expect(view.contains("Button(action: askResetAll)"))
         #expect(view.contains("perform: askResetAll"))
         // Fails when a surface still resets at once on its press.
@@ -295,7 +300,9 @@ struct ShortcutsRowsTests {
     @Test("the head carries the filters and the conflict count beside them")
     func headCarriesFiltersAndChip() throws {
         let view = try source("shortcuts-view.swift")
-        #expect(view.contains("TranscriberPageBarTitle(title: \"Shortcuts\", facts: nil)"))
+        let copy = try source("shortcuts-copy.swift")
+        #expect(view.contains("TranscriberPageBarTitle(title: ShortcutsCopy.title, facts: nil)"))
+        #expect(copy.contains("static let title = \"Shortcuts\""))
         #expect(view.contains("TranscriberChoiceChip(title: option.title"))
         #expect(view.contains("accessibilityIdentifier(\"shortcuts.conflicts\")"))
         #expect(view.contains("accessibilityIdentifier(\"shortcuts.filter."))
@@ -304,11 +311,12 @@ struct ShortcutsRowsTests {
     @Test("the Options rows and their search words stay on the page")
     func optionsStay() throws {
         let view = try source("shortcuts-view.swift")
-        #expect(view.contains("optionRow(\"Recording mode\""))
-        #expect(view.contains("optionRow(\"Hands-free mode\""))
-        #expect(view.contains("optionRow(\"Activation delay\""))
-        #expect(view.contains("optionRow(Self.resetTitle"))
-        #expect(view.contains("\"Reset all shortcuts to defaults\""))
+        let copy = try source("shortcuts-copy.swift")
+        #expect(view.contains("optionRow(ShortcutsCopy.Options.recordingMode, detail: ShortcutsCopy.Options.dictationModeDetail)"))
+        #expect(view.contains("optionRow(ShortcutsCopy.Options.handsFreeMode, detail: ShortcutsCopy.Options.handsFreeDetail)"))
+        #expect(view.contains("optionRow(ShortcutsCopy.Options.activationDelay, detail: delay.title)"))
+        #expect(view.contains("optionRow(ShortcutsCopy.Options.resetTitle, detail: nil)"))
+        #expect(copy.contains("static let resetTitle = \"Reset all shortcuts to defaults\""))
     }
 
     @Test("at every width the trailing end fits the smallest page and the filters take a second line")

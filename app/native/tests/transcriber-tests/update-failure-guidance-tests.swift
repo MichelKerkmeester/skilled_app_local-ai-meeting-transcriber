@@ -116,8 +116,10 @@ struct UpdateActionRoutingTests {
     @Test("About page does not expose unreliable in-app install controls")
     func aboutPageUsesMenuBarGuidanceOnly() throws {
         let text = try source("about-view.swift")
+        let copy = try source("about-copy.swift")
 
-        #expect(text.contains("Use Check for Updates in the menu bar icon to try again."))
+        #expect(text.contains("AboutCopy.Page.menuBarUpdateGuidance"))
+        #expect(copy.contains("Use Check for Updates in the menu bar icon to try again."))
         #expect(!text.contains("let controller: TranscriberController"))
         #expect(!text.contains("controller.checkForUpdates()"))
         #expect(!text.contains("Install Update"))

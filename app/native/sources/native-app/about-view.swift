@@ -36,7 +36,7 @@ struct AboutView: View {
 
     /// The fallback guidance of a failed update check for a block without a button, naming the menu
     /// bar path the installed updater still answers to.
-    static let menuBarUpdateGuidance = "Use Check for Updates in the menu bar icon to try again."
+    static let menuBarUpdateGuidance = AboutCopy.Page.menuBarUpdateGuidance
 
     var body: some View {
         // The same column, insets and grouped cards as the other Settings sections, so switching
@@ -56,13 +56,13 @@ struct AboutView: View {
                     .padding(.top, TranscriberTheme.spacing16)
 
                 // MARK: - 1. SUPPORT
-                SettingsGroup(title: "Support") {
-                    SettingsRow(label: "Support development", controlWidth: nil) {
+                SettingsGroup(title: AboutCopy.Page.supportTitle) {
+                    SettingsRow(label: AboutCopy.Page.supportDevelopment, controlWidth: nil) {
                         HStack(spacing: TranscriberTheme.spacing8) {
-                            actionButton("Coffee", trailing: .arrowUpRight) {
+                            actionButton(AboutCopy.Page.coffee, trailing: .arrowUpRight) {
                                 if let url = URL(string: coffeeURL) { NSWorkspace.shared.open(url) }
                             }
-                            actionButton("Source code", trailing: .arrowUpRight) {
+                            actionButton(AboutCopy.Page.sourceCode, trailing: .arrowUpRight) {
                                 if let url = URL(string: githubURL) { NSWorkspace.shared.open(url) }
                             }
                         }
@@ -70,50 +70,50 @@ struct AboutView: View {
 
                     SettingsDivider()
 
-                    SettingsRow(label: "Report a problem", controlWidth: nil) {
-                        actionButton("Open report") {
+                    SettingsRow(label: AboutCopy.Page.reportProblem, controlWidth: nil) {
+                        actionButton(AboutCopy.Page.openReport) {
                             onOpenManualDiagnosticReport()
                         }
                     }
 
                     SettingsDivider()
 
-                    SettingsRow(label: "Automatic issue reporting prompts", controlWidth: nil) {
-                        Toggle("Auto reporting", isOn: Binding(
+                    SettingsRow(label: AboutCopy.Page.issuePromptsRow, controlWidth: nil) {
+                        Toggle(AboutCopy.Page.autoReporting, isOn: Binding(
                             get: { appState.config.enableAutomaticDiagnosticIssuePrompts },
                             set: onSetAutomaticDiagnosticIssuePrompts
                         ))
                         .toggleStyle(.transcriberSwitch)
                         .labelsHidden()
-                        .help("Suggest opening a GitHub issue after an app error")
-                        .accessibilityLabel("Automatic issue reporting prompts")
+                        .help(AboutCopy.Page.issuePromptsHelp)
+                        .accessibilityLabel(AboutCopy.Page.issuePromptsRow)
                     }
                 }
 
                 // MARK: - 2. LOCAL DATA AND LICENSES
-                SettingsGroup(title: "Local data and licenses") {
-                    SettingsRow(label: "App data", controlWidth: nil) {
+                SettingsGroup(title: AboutCopy.Page.localDataAndLicenses) {
+                    SettingsRow(label: AboutCopy.Page.appData, controlWidth: nil) {
                         openDataFolderButton
                     }
 
                     SettingsDivider()
 
-                    aboutLinkRow("App licenses", detail: "Apache License 2.0 · Based on work by Pranav Hari, MIT",
-                                 help: "Open the license documents and third-party notices") {
+                    aboutLinkRow(AboutCopy.Page.appLicenses, detail: AboutCopy.Page.appLicensesDetail,
+                                 help: AboutCopy.Page.appLicensesHelp) {
                         noticesFocus = .top
                     }
 
                     SettingsDivider()
 
-                    aboutLinkRow("Third-party notices", detail: "Libraries and fonts",
-                                 help: "Open third-party notices and the bundled licenses") {
+                    aboutLinkRow(AboutCopy.Notices.thirdPartyNotices, detail: AboutCopy.Page.thirdPartyNoticesDetail,
+                                 help: AboutCopy.Page.thirdPartyNoticesHelp) {
                         noticesFocus = .thirdParty
                     }
 
                     SettingsDivider()
 
-                    aboutLinkRow("Model terms", detail: "Licenses and usage policies",
-                                 help: "Open the model licenses and usage policies") {
+                    aboutLinkRow(AboutCopy.Notices.modelTerms, detail: AboutCopy.Page.modelTermsDetail,
+                                 help: AboutCopy.Page.modelTermsHelp) {
                         noticesFocus = .modelTerms
                     }
 
@@ -123,7 +123,7 @@ struct AboutView: View {
                     Button {
                         showsAcknowledgements.toggle()
                     } label: {
-                        SettingsRow(label: "Acknowledgements", controlWidth: nil) {
+                        SettingsRow(label: AboutCopy.Page.acknowledgements, controlWidth: nil) {
                             HStack(spacing: TranscriberTheme.spacing8) {
                                 Text("\(AboutAcknowledgements.acknowledgements.count) libraries and models")
                                     .font(TranscriberTheme.caption())
@@ -136,12 +136,12 @@ struct AboutView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.transcriber(.quiet, compresses: false))
-                    .accessibilityLabel("Acknowledgements")
-                    .accessibilityValue(showsAcknowledgements ? "Expanded" : "Collapsed")
+                    .accessibilityLabel(AboutCopy.Page.acknowledgements)
+                    .accessibilityValue(showsAcknowledgements ? AboutCopy.Common.expanded : AboutCopy.Common.collapsed)
                 }
 
                 if showsAcknowledgements {
-                    SettingsGroup(title: "Acknowledgements") {
+                    SettingsGroup(title: AboutCopy.Page.acknowledgements) {
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(Array(AboutAcknowledgements.aboutPageSections().enumerated()), id: \.element.id) { item in
                                 acknowledgementGroup(item.element, isFirst: item.offset == 0)
@@ -152,11 +152,11 @@ struct AboutView: View {
                 }
 
                 if ContributionSocialShare.completedWordMilestone(totalWords: appState.dictationStats.totalWords) != nil {
-                    SettingsGroup(title: "Spread the word") {
+                    SettingsGroup(title: AboutCopy.Page.spreadTheWord) {
                         SettingsRow(label: "Share \(appName)", controlWidth: nil) {
                             HStack(spacing: TranscriberTheme.spacing8) {
-                                actionButton("Post on X", trailing: .arrowUpRight) { onShare(.tweetAboutTranscriber) }
-                                actionButton("LinkedIn", trailing: .arrowUpRight) { onShare(.postOnLinkedIn) }
+                                actionButton(AboutCopy.Page.postOnX, trailing: .arrowUpRight) { onShare(.tweetAboutTranscriber) }
+                                actionButton(AboutCopy.Page.linkedIn, trailing: .arrowUpRight) { onShare(.postOnLinkedIn) }
                             }
                         }
                     }
@@ -221,7 +221,7 @@ struct AboutView: View {
                         if let onOpenUpdater { onOpenUpdater() }
                     }
                     .fixedSize()
-                    .help("Open the updater")
+                    .help(AboutCopy.Page.openUpdaterHelp)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -351,7 +351,7 @@ struct AboutView: View {
         } label: {
             HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberStoredIcon(symbol: "folder", size: TranscriberTheme.glyphSmall)
-                Text("Open data folder")
+                Text(AboutCopy.Page.openDataFolder)
                     .font(TranscriberTheme.captionMedium())
             }
             .padding(.horizontal, TranscriberTheme.spacing10)

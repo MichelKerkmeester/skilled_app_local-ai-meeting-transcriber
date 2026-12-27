@@ -457,7 +457,7 @@ struct MeetingsReadingLayoutTests {
             marks: { _ in [.tag("Recorded", .neutral)] },
             folderName: { _ in "Client projects" },
             menuSections: { _ in [] },
-            select: { _ in }, open: { _ in },
+            select: { _ in }, mark: { _ in }, open: { _ in },
             drag: FolderDragSession(),
             menuClosed: {})
     }
@@ -633,7 +633,7 @@ private struct DeskScrollProbe: View {
             marks: { _ in [] },
             folderName: { _ in "Unfiled" },
             menuSections: { _ in [] },
-            select: { _ in }, open: { _ in },
+            select: { _ in }, mark: { _ in }, open: { _ in },
             drag: FolderDragSession(),
             menuClosed: {}))
     }

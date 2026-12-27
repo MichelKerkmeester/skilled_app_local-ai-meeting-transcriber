@@ -139,7 +139,7 @@ struct ModelsJobsTests {
         let rows = ModelsJobsLogic.rows(entries: entries, job: .meetings, snapshot: snapshot,
                                         summaryOptions: [], config: fixtureConfig())
         #expect(rows.map(\.title) == ["Apple Speech", "Voxtral"])
-        #expect(rows.last?.subtitle == MistralSettingsCopy.sendsAudio)
+        #expect(rows.last?.subtitle == SettingsCopy.Mistral.sendsAudio)
     }
 
     @Test("live captions rows hold Off and every streaming entry")

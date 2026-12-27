@@ -1,20 +1,79 @@
 # Floating glass button
 
-The limited native Liquid Glass treatment for a floating navigation control on macOS 26 and later. No screen uses it today, the sidebar collapse button draws `SidebarRowButtonStyle`. Tier 1, a single component. Follows the platform glass affordance rather than a web reference.
+The limited native Liquid Glass treatment for a floating navigation control on macOS 26 and later.
+
+![Floating glass button gallery](../../../../../assets/screenshots/components/dark/floating-glass-button.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Atom |
+| Kind | Single part |
+| Swift type | `TranscriberFloatingGlassButtonStyle` |
+| Code | [`floating-glass-button-style.swift`](floating-glass-button-style.swift) |
+| Follows | The platform glass affordance rather than a web reference |
+
+## When to use it
+
+### Use it for
+
+- The small number of floating navigation affordances that the prototype names. No screen uses it today.
+
+### Use something else
+
+- Every other action: [Button](button.md) or [Icon button](icon-button.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Label | The button content, with its own geometry | No |
+
+- On macOS 26 and later it uses the system `glassEffect` with an interactive press response.
+- Outside that branch it forwards to `TranscriberButtonStyle(kind: .raised)`.
+- Never layer a solid bevel or a custom blur behind native glass.
+
+## Variants
+
+### Shape
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `rounded` | A rounded glass shape | A caller-chosen rounded shape |
+| `capsule` | A capsule around the label, the default | The default floating control |
+| `circle` | A circle around the label | A caller-chosen circle |
+
+- There is no size axis. The label owns its geometry.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | Glass on macOS 26 and later when enabled, otherwise the solid raised button |
+| Hover | The interactive glass response reacts to the pointer |
+| Pressed | A `textPrimary` wash at `stateOverlayPressed` covers the glass |
+| Focused | `transcriberFocusRing` draws after keyboard navigation only, so a mouse click leaves none |
+| Disabled | Falls back to the solid raised button |
+
+- Reduce Transparency and Increase Contrast also fall back.
+- Reduce Motion disables the system glass reaction while the pressed wash stays.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Native `Button` semantics come from the glass branch and the fallback branch.
+
+### VoiceOver
+
+- The label names the action.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `shape` | `TranscriberControlShape` | `.capsule` | The shape form the button takes. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `shape` | `TranscriberControlShape` | `.capsule` | The shape form the button takes. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** One slot, `label`, drawn inside a capsule or rounded glass shape. On glass the control uses the system `glassEffect` with an interactive press response and an overlay focus ring. Outside glass it forwards to `TranscriberButtonStyle(kind: .raised)`.
-
-**Variants and sizes.** One axis, `shape`, with `rounded`, `capsule` and `circle`. The default is capsule. There is one size because the control has the dimensions of a sidebar toggle.
-
-**States.** Rest, hover, pressed, focused and disabled. Glass darkens with a `textPrimary` wash while pressed and draws the shared `transcriberFocusRing` after keyboard navigation only, so a mouse click leaves none. Reduce Transparency, Increase Contrast and disabled controls fall back to the solid raised button. The system glass reaction is disabled under Reduce Motion while the pressed wash stays.
 
 ## Tokens
 
@@ -25,26 +84,13 @@ The limited native Liquid Glass treatment for a floating navigation control on m
 | `stateOverlayPressed` | `0.11` | A neutral overlay over a filled face while pressed. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** Native `Button` semantics from the glass or fallback branch. The label names the action. The control stands in one place and is never mirrored into every toolbar.
-
-**Usage.**
-
-- Use it only for the small number of floating navigation affordances that the prototype names.
-- Use `TranscriberButtonStyle` or `TranscriberIconButtonStyle` everywhere else.
-- Never layer the solid bevel or a custom blur behind native glass.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
 - No caller outside its own file.
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Floating glass button gallery](../../../../../assets/screenshots/components/dark/floating-glass-button.png)
-
-Swift: `TranscriberFloatingGlassButtonStyle(shape:)` in `design-system/atoms/floating-glass-button-style.swift`.
-
-## Source
-
-- [`floating-glass-button-style.swift`](floating-glass-button-style.swift)
+- The sidebar collapse button draws `SidebarRowButtonStyle`.
+- Never mirror this control into every toolbar.

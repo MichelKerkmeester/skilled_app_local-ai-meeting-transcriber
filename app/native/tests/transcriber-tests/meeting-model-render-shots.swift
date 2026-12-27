@@ -74,9 +74,49 @@ enum MeetingModelShots {
         func opening(_ id: String) -> (Fixture, NSWindow) -> Void {
             { fixture, window in fixture.openItemContextMenu(in: window, where: { $0 == id }) }
         }
+        // The Actions panel stands open and its search holds the keyboard, so the row is
+        // reached by typing its name there, as a person does.
+        func openTranscriptionModels(in window: NSWindow) {
+            Task { @MainActor in
+                let keyCodes: [Character: UInt16] = [
+                    "a": 0, "b": 11, "c": 8, "d": 2, "e": 14, "i": 34, "l": 37, "m": 46,
+                    "n": 45, "o": 31, "p": 35, "r": 15, "s": 1, "t": 17, " ": 49,
+                ]
+                for character in "transcription models" {
+                    guard let keyCode = keyCodes[character],
+                          let down = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                                                      timestamp: ProcessInfo.processInfo.systemUptime,
+                                                      windowNumber: window.windowNumber, context: nil,
+                                                      characters: String(character),
+                                                      charactersIgnoringModifiers: String(character),
+                                                      isARepeat: false, keyCode: keyCode),
+                          let up = NSEvent.keyEvent(with: .keyUp, location: .zero, modifierFlags: [],
+                                                    timestamp: ProcessInfo.processInfo.systemUptime,
+                                                    windowNumber: window.windowNumber, context: nil,
+                                                    characters: String(character),
+                                                    charactersIgnoringModifiers: String(character),
+                                                    isARepeat: false, keyCode: keyCode) else {
+                        Issue.record("the panel search keys could not be made")
+                        return
+                    }
+                    NSApp.sendEvent(down)
+                    NSApp.sendEvent(up)
+                    try? await Task.sleep(for: .milliseconds(30))
+                }
+                NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+                for _ in 0..<60 {
+                    if let content = window.contentView,
+                       let node = RenderedAccessibilityNode.all(content).first(where: {
+                           $0.text.contains { $0.contains("Transcription models") }
+                       }), node.press() { return }
+                    try? await Task.sleep(for: .milliseconds(20))
+                }
+                Issue.record("the Actions panel has no Transcription models row that opens")
+            }
+        }
         // The Connection row stands under this heading, below the fold at 150 percent.
         func revealMistral(_ fixture: Fixture) {
-            fixture.appState.settingsSearchAnchor = SettingsSearchIndex.anchor(MistralSettingsCopy.heading)
+            fixture.appState.settingsSearchAnchor = SettingsSearchIndex.anchor(SettingsCopy.Mistral.heading)
         }
         return [
             page("07r-meeting-recording-models", "A live meeting with its models in the date line under the title, both on this Mac") {
@@ -102,12 +142,13 @@ enum MeetingModelShots {
                 ).note
                 record($0, final: parakeet, live: liveParakeet, note: note)
             },
-            page("01r-meetings-models-default", "The meetings overview with the default model named, and its menu open on the next meeting and the default for new ones") {
+            page("01r-meetings-models-default", "The meetings overview with the Actions panel open on Transcription models: Final transcript and Live text for the next meeting you start") {
                 $0.seedModelLibrary()
                 connect($0)
                 $0.showToday()
                 $0.seedTodayEvents()
-            }.opening(opening("meetings.models.start")),
+                $0.openPanel = .actions
+            }.opening { _, window in openTranscriptionModels(in: window) },
             page("01s-meetings-models-next-event", "The next calendar event in the folded header with its own model choice, and the menu that changes it for that event alone") { fixture in
                 fixture.seedModelLibrary()
                 connect(fixture)
@@ -200,7 +241,7 @@ enum MeetingModelShots {
     private static let useStatesTitle = "The three uses of a connected key: all on this Mac, all on Mistral, the consent question under Live text, a dictation that blocks the change and Privacy mode"
 
     private static var keyStates: some View {
-        let refusedSave = MistralSettingsCopy.keyNotSaved(CredentialVaultError.refused(errSecInteractionNotAllowed).localizedDescription)
+        let refusedSave = SettingsCopy.Mistral.keyNotSaved(CredentialVaultError.refused(errSecInteractionNotAllowed).localizedDescription)
         return VStack(alignment: .leading, spacing: rem(18)) {
             MistralConnectionSection(apiKey: "", languages: [], state: .idle)
             MistralConnectionSection(apiKey: "synthetic", languages: [], state: .testing)

@@ -34,16 +34,17 @@ enum MeetingsStateShots {
                 seedFiledMeeting(fixture)
                 fixture.controller.openFolderBrowser(.unfiled)
             },
-            own("60d-meetings-filters-empty", "A date range that holds no meeting: No meetings match these filters with Clear filters, and the range named in the search row") { fixture in
+            own("60d-meetings-filters-empty", "A date range that holds no meeting: No meetings match these filters with Clear filters, and the range as a chip in the page bar") { fixture in
                 seedFiledMeeting(fixture)
                 fixture.controller.openFolderBrowser(.all)
             }.opening { _, window in pickLastWeek(in: window) },
-            page("60y-meetings-rest-coming", "The Meetings page at rest before a meeting: no row is chosen and the next card carries the return key") { fixture in
+            page("60y-meetings-rest-coming", "The Meetings page at rest before a meeting: the first meeting read beside the list with no keyboard mark on a row, and Return in the bar joins the next card") { fixture in
                 fixture.showFolderBrowser(.desk)
                 fixture.seedTodayEvents()
             },
-            page("60y2-meetings-rest-quiet", "The Meetings page at rest with nothing coming: no row is chosen") { fixture in
+            page("60y2-meetings-rest-quiet", "The Meetings page at rest with nothing coming: the first meeting read beside the list with no keyboard mark on a row") { fixture in
                 fixture.showFolderBrowser(.desk)
+                fixture.controller.openFolderBrowser(.all)
             },
             page("60y3-meetings-first-arrow", "The Meetings page after one arrow down: the first row on its plate") { fixture in
                 fixture.showFolderBrowser(.desk)
@@ -53,16 +54,17 @@ enum MeetingsStateShots {
                 fixture.showToday()
                 fixture.openPanelPage = .export
             },
-            page("60x-meetings-folder-menu", "The right click menu of a folder on the page: open, the two ways to add a folder, rename, move, the steps and delete last") { fixture in
+            page("60x-meetings-folder-menu", "The right click menu of a folder on the Folders page: open, the two ways to add a folder, rename, move, the steps and delete last") { fixture in
                 fixture.showFolderBrowser(.desk, folder: "Client projects")
+                fixture.controller.openFoldersPage()
             }.opening { fixture, _ in openFolderMenu(of: fixture) },
-            page("60f-meetings-date-range", "Meetings of the last week: the chosen range by name at the end of the search row") { $0.showToday() }
+            page("60f-meetings-date-range", "Meetings of the last week: the chosen range as a chip in the page bar") { $0.showToday() }
                 .opening { _, window in pickLastWeek(in: window) },
             page("60g-meetings-privacy-narrow", "Privacy on in a narrow page: the field on the first line, its controls in one group under it, and the note below", size: narrow) { fixture in
                 fixture.showToday()
                 fixture.appState.privateMode = true
             },
-            page("60h-meetings-narrow-search", "A narrow page searched for \"launch\": the rows of the wide page with their match counts, and Move and Ask in the bar", size: narrow) { fixture in
+            page("60h-meetings-narrow-search", "A narrow page searched for \"launch\": the rows of the wide page with their match counts, and Open meeting, Move and Actions in the bar", size: narrow) { fixture in
                 fixture.showToday()
                 fixture.listSearch = "launch"
             },
@@ -70,13 +72,10 @@ enum MeetingsStateShots {
                 fixture.showToday()
                 fixture.listSearch = missing
             }),
-            page("60j-meetings-150", "Meetings in the 1225 point window at 150 percent: the Today band, one list level and the bar with Move and Ask", zoom: .percent150) { $0.showToday() },
-            page("60k-meetings-columns-150", "Columns picked at 150 percent: the folder column stays beside the list", zoom: .percent150) { fixture in
-                fixture.showFolderBrowser(.desk, folder: "Client projects")
-            },
-            page("60l-meetings-1500-150", "Meetings in a 1500 point window at 150 percent: the folder column, the list and the small preview", size: NSSize(width: 1500, height: 900), zoom: .percent150) { $0.showToday() },
-            page("60m-meetings-1120", "Meetings at the size the app opens in: the list keeps 400 points beside the folder column and the preview", size: NSSize(width: 1120, height: 790)) { $0.showToday() },
-            page("60n-meetings-1029", "Meetings in a 1029 point window: the folder column stays and the preview is the small one", size: NSSize(width: 1029, height: 790)) { $0.showToday() },
+            page("60j-meetings-150", "Meetings in the 1225 point window at 150 percent: the Today band, one list level under the page bar and Open meeting, Move and Actions in the bar", zoom: .percent150) { $0.showToday() },
+            page("60l-meetings-1500-150", "Meetings in a 1500 point window at 150 percent: the list beside the reading area under the Today band and the page bar", size: NSSize(width: 1500, height: 900), zoom: .percent150) { $0.showToday() },
+            page("60m-meetings-1120", "Meetings at the size the app opens in: the list beside the reading area under the Today band and the page bar", size: NSSize(width: 1120, height: 790)) { $0.showToday() },
+            page("60n-meetings-1029", "Meetings in a 1029 point window: the list beside the small reading area under the Today band and the page bar", size: NSSize(width: 1029, height: 790)) { $0.showToday() },
             page("60o-meetings-1920", "Meetings in a large window: the preview grows with it", size: NSSize(width: 1920, height: 1080)) { $0.showToday() },
             page("60p-meetings-interrupted", "A meeting whose recording stopped without an end, while nothing records: Interrupted in the row and the preview") { fixture in
                 fixture.showToday()
@@ -84,7 +83,7 @@ enum MeetingsStateShots {
                 fixture.appState.isMeetingRecording = false
                 fixture.renderSelection = .meeting(id)
             },
-            page("60q-activity-search-empty", "Activity searched for a word it does not hold: No matches with Clear filters, under the path Meetings and All activity") { fixture in
+            page("60q-activity-search-empty", "Activity searched for a word it does not hold: No activity matches with Clear search, under the path Meetings and All activity") { fixture in
                 fixture.show(.meetings)
                 fixture.appState.meetingsActivity = .all
                 fixture.listSearch = missing
@@ -96,20 +95,21 @@ enum MeetingsStateShots {
                 fixture.show(.meetings)
                 fixture.appState.meetingsActivity = .all
             },
-            own("60t-meetings-957", "The smallest wide page, a pane of 760 points: long titles, the time and one face or their count at the end, and the state and the length under the title, with the live meeting in the Today band", size: NSSize(width: 957, height: 790), prepare: seedLongRows),
+            own("60t-meetings-957", "The smallest wide page, a pane of 760 points: long titles cut in the list with their date and length under them, the chosen meeting read whole beside the list with its faces under the facts, and the live meeting in the Today band", size: NSSize(width: 957, height: 790), prepare: seedLongRows),
             own("60u-meetings-long-rows-150", "The same rows in a 1500 point window at 150 percent, with one live and one interrupted recording", size: NSSize(width: 1500, height: 900), zoom: .percent150, prepare: seedLongRows),
             own("60v-activity-live-and-interrupted", "Activity while a meeting records: Recording on that one and Interrupted on the older one, badge and glyph alike") { fixture in
                 seedLongRows(fixture)
                 fixture.appState.meetingsActivity = .all
             },
-            page("60f-person", "Meetings with one person in the last week: the person with a cross and the range by name, in one search row") { $0.showToday() }
+            page("60f-person", "Cards with one person in the last week: the person and the range as chips with crosses in the page bar") { fixture in
+                fixture.showFolderBrowser(.cards, folder: "Workshops")
+            }
                 .opening { _, window in
-                    pickLastWeek(in: window)
-                    filterFirstPerson(in: window)
+                    pickLastWeekAndFirstPerson(in: window)
                 },
-            page("60w-meetings-1410x690", "Meetings in a low window at 150 percent: one list level and the small preview", size: NSSize(width: 1410, height: 690), zoom: .percent150) { $0.showToday() },
-            page("60w2-meetings-1440x900", "The tightest wide page, 1440 points at 150 percent: folder column, list and preview, with the list as the widest pane", size: NSSize(width: 1440, height: 900), zoom: .percent150) { $0.showToday() },
-            own("60y4-meetings-preview-narrow-people", "Columns on a narrow page with four people: the preview at its narrowest, the word People above the chips and every name whole", size: narrowPreview, prepare: seedFourPeople),
+            page("60w-meetings-1410x690", "Meetings in a low window at 150 percent: the Today band and one list level under the page bar, with no preview pane", size: NSSize(width: 1410, height: 690), zoom: .percent150) { $0.showToday() },
+            page("60w2-meetings-1440x900", "The tightest wide page, 1440 points at 150 percent: the list beside the reading area under the Today band and the page bar, with the list as the widest pane", size: NSSize(width: 1440, height: 900), zoom: .percent150) { $0.showToday() },
+            own("60y4-meetings-preview-narrow-people", "Desk on the smallest wide page with one meeting and four people chosen: the narrowest preview, its People row naming every person whole beside the list", size: NSSize(width: 957, height: 790), prepare: seedFourPeople),
             own("60y-path-deep", "A folder four levels down on a narrow page: the middle of the path folds and the last part stands whole", size: narrow) { fixture in
                 seedDeepFolder(fixture)
             },
@@ -119,7 +119,7 @@ enum MeetingsStateShots {
             // The 150 run draws the 150 form of this shot; a second name pinned at 150 would
             // repeat its bytes, so the base alone carries both zooms.
             withScrollBars(own("60z-many-rows", "A library of 200 meetings: every row in one form from the first day to the last, with the scroll bar that always shows", zoom: .percent100, prepare: seedManyRows)),
-            page("60z1-meeting-starting", "A meeting on its way: the progress line with Cancel over the list") { fixture in
+            page("60z1-meeting-starting", "A meeting on its way: the Starting banner with Cancel over the list") { fixture in
                 fixture.showToday()
                 fixture.appState.isMeetingStarting = true
             },
@@ -217,8 +217,6 @@ enum MeetingsStateShots {
     // MARK: - PAGES
 
     private static let narrow = NSSize(width: 860, height: 760)
-    /// The narrow page that still has room for a preview.
-    private static let narrowPreview = NSSize(width: 900, height: 760)
 
     private static func page(_ name: String, _ state: String, size: NSSize = window, zoom: TranscriberZoomStep? = nil,
                              prepare: @escaping (Fixture) -> Void) -> Shot {
@@ -361,13 +359,14 @@ enum MeetingsStateShots {
         }
     }
 
-    /// One meeting with four people, chosen in Columns, where the preview gives up the most room.
+    /// One meeting with four people, chosen, where the preview gives up the most room. Its
+    /// notes hold an agenda only, so the preview is the detail pane with its People row.
     private static func seedFourPeople(_ fixture: Fixture) {
         do {
             let start = now.addingTimeInterval(-2 * 86_400)
             let id = try fixture.store.insertMeeting(
                 title: "Quillet design review", calendarEventID: nil, startTime: start, endTime: start.addingTimeInterval(1_920),
-                rawTranscript: "", formattedNotes: SampleLibrary.notes, micAudioPath: nil, systemAudioPath: nil,
+                rawTranscript: "", formattedNotes: "## Agenda\nLaunch checklist\n\n- Store page copy\n- Screenshots", micAudioPath: nil, systemAudioPath: nil,
                 savedRecordingPath: nil, folderID: nil)
             for name in SampleLibrary.people + ["Riley Park"] {
                 let address = name.lowercased().replacingOccurrences(of: " ", with: ".") + "@example.com"
@@ -444,33 +443,57 @@ enum MeetingsStateShots {
         NSApp.sendEvent(event)
     }
 
-    /// Opens the date menu and picks Last week once its panel is up.
+    /// Opens the Filter menu and picks Last week from its Date range page, once each panel is up.
     private static func pickLastWeek(in window: NSWindow) {
-        guard TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == "statline.date-range" }, in: window) else {
-            Issue.record("the search row has no date menu")
+        guard TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == "meetings.filter" }, in: window) else {
+            Issue.record("the page bar has no Filter menu")
             return
         }
         Task { @MainActor in
-            for _ in 0..<10 {
-                if TranscriberMenuPanelHost.shared.run(actionID: "date-\(MeetingBrowserFilter.lastWeek)") { return }
-                try? await Task.sleep(for: .milliseconds(20))
+            guard await runWhenPanelShows(actionID: "range") else {
+                Issue.record("the Filter menu has no Date range")
+                return
             }
-            Issue.record("the date menu has no Last week")
+            guard await runWhenPanelShows(actionID: "range-\(MeetingBrowserFilter.lastWeek.label)") else {
+                Issue.record("the Date range page has no Last week")
+                return
+            }
         }
     }
 
-    /// Opens the card of the first person in the list and picks the meetings with them, once the date
-    /// menu before it has closed.
-    private static func filterFirstPerson(in window: NSWindow) {
+    /// Picks Last week in the Filter menu, then the meetings with the first person a card face
+    /// offers, once the Filter panel has closed.
+    private static func pickLastWeekAndFirstPerson(in window: NSWindow) {
+        guard TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == "meetings.filter" }, in: window) else {
+            Issue.record("the page bar has no Filter menu")
+            return
+        }
         Task { @MainActor in
-            for _ in 0..<40 {
+            guard await runWhenPanelShows(actionID: "range") else {
+                Issue.record("the Filter menu has no Date range")
+                return
+            }
+            guard await runWhenPanelShows(actionID: "range-\(MeetingBrowserFilter.lastWeek.label)") else {
+                Issue.record("the Date range page has no Last week")
+                return
+            }
+            for _ in 0..<60 {
                 try? await Task.sleep(for: .milliseconds(20))
                 if TranscriberMenuPanelHost.shared.run(actionID: "with") { return }
                 if !TranscriberMenuPanelHost.shared.isOpen {
                     _ = TranscriberMenuTriggerRegistry.shared.open(matching: { $0.hasPrefix("avatar-") }, in: window)
                 }
             }
-            Issue.record("the list shows nobody to filter by")
+            Issue.record("the cards show no face to filter by")
         }
+    }
+
+    /// Runs one panel action as soon as the panel shows it, within about two seconds.
+    private static func runWhenPanelShows(actionID: String) async -> Bool {
+        for _ in 0..<100 {
+            if TranscriberMenuPanelHost.shared.run(actionID: actionID) { return true }
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        return false
     }
 }

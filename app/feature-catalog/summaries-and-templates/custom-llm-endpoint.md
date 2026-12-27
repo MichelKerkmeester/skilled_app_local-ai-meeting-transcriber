@@ -35,7 +35,7 @@ A user meets it in the "Summaries" section after choosing Custom LLM as the summ
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/settings-view.swift` | Handler | line 2042: customLLMSettingsRows adds the endpoint rows to the "Summaries" section |
+| `native/sources/native-app/settings-view.swift` | Handler | line 2024: customLLMSettingsRows adds the endpoint rows to the "Summaries" section |
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | Resolves the endpoint URL and sends notes through it |
 | `native/sources/native-app/models.swift` | Shared | Declares `customLLMURL`, `customLLMModel` and `CustomLLMFormat` |
 

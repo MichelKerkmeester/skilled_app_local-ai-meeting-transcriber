@@ -1,6 +1,11 @@
 # Organisms
 
-The largest parts: bars, panels, tables and the parts a page places whole. An organism may use molecules, atoms and tokens.
+The largest parts of the design system, placed whole on a page.
+
+## What belongs here
+
+- A bar, a panel, a table or another part a page places whole.
+- An organism may use molecules, atoms and tokens.
 
 ## Parts
 
@@ -54,4 +59,4 @@ The largest parts: bars, panels, tables and the parts a page places whole. An or
 
 ## Helpers without a page
 
-- `markdown-block.swift`: `TranscriberMarkdownBlock` and its table and list parts. A helper only, with no page of its own: it parses Markdown into blocks and draws nothing, and the Markdown box and Markdown response pages cover the blocks drawn from it.
+- `markdown-block.swift`: Parses Markdown into blocks and draws nothing. The [Markdown box](markdown-box.md) and [Markdown response](markdown-response.md) pages cover the blocks drawn from it.

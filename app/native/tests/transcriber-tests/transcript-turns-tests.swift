@@ -200,6 +200,13 @@ struct TranscriptProcessingTabsTests {
         #expect(!MeetingSpeakerChip.isAssignable(label: nil, hasModel: true))
     }
 
+    @Test("the transcript bubble and foot player keep their plain words")
+    func transcriptSurfacePlainWords() {
+        #expect(MeetingPlayerCopy.TranscriptBubble.copyMessage == "Copy message")
+        #expect(MeetingPlayerCopy.TranscriptPlayer.unavailable == "Recording unavailable")
+        #expect(MeetingPlayerCopy.TranscriptPlayer.skipSilence == "Skip silence")
+    }
+
     @Test("a whole-speaker pick names the label, and Just this line moves one line to a fresh label")
     func speakerPickerSections() {
         let people = [TranscriptSpeakerPerson(personID: "p1", displayName: "Avery Stone"),
@@ -208,13 +215,17 @@ struct TranscriptProcessingTabsTests {
         let sections = TranscriptSpeakerPicker.sections(label: "Speaker 2", sourceLine: 3, people: people,
                                                         currentPersonID: "p2", perform: { picks.append($0) })
         let actions = sections.flatMap(\.actions)
-        #expect(actions.map(\.title) == ["Avery Stone", "Jordan Lee", "New person…", "Just this line", "Clear name"])
+        #expect(actions.map(\.title) == ["Avery Stone", "Jordan Lee",
+                                          MeetingPeopleCopy.SpeakerPicker.newPersonTitle,
+                                          MeetingPeopleCopy.SpeakerPicker.lineTitle,
+                                          MeetingPeopleCopy.SpeakerPicker.clearTitle])
         // A person shows their initials, and a command keeps its symbol.
         #expect(actions.map(\.avatarName) == ["Avery Stone", "Jordan Lee", nil, nil, nil])
         #expect(actions[1].mark == .on)
-        #expect(sections.map(\.title) == ["Every line of Jordan Lee"])
+        #expect(sections.map(\.title) == [MeetingPeopleCopy.SpeakerPicker.everyLine(of: "Jordan Lee")])
         #expect(TranscriptSpeakerPicker.sections(label: "Speaker 2", sourceLine: 3, people: people, currentPersonID: nil,
-                                                 perform: { _ in }).map(\.title) == ["Every line of Speaker 2"])
+                                                 perform: { _ in }).map(\.title)
+                == [MeetingPeopleCopy.SpeakerPicker.everyLine(of: "Speaker 2")])
         actions[0].perform()
         #expect(picks.last == TranscriptSpeakerPick(label: "Speaker 2", shownName: "Jordan Lee", sourceLine: 3, scope: .speaker,
                                                     target: .person(id: "p1", name: "Avery Stone")))
@@ -222,7 +233,7 @@ struct TranscriptProcessingTabsTests {
         #expect(picks.last?.savedMessage(name: "Avery Stone") == "Every line of Jordan Lee is now Avery Stone")
         #expect(picks.last?.newPersonMessage == "Add a person to People and name every line of Jordan Lee after them.")
         let linePage = actions.first { $0.id == "speaker-line-page" }?.children?.flatMap(\.actions) ?? []
-        #expect(linePage.map(\.title) == ["Avery Stone", "Jordan Lee", "New person…"])
+        #expect(linePage.map(\.title) == ["Avery Stone", "Jordan Lee", MeetingPeopleCopy.SpeakerPicker.newPersonTitle])
         linePage[2].perform()
         #expect(picks.last == TranscriptSpeakerPick(label: "Speaker 2", shownName: "Jordan Lee", sourceLine: 3, scope: .line,
                                                     target: .newPerson))
@@ -291,7 +302,7 @@ struct TranscriptProcessingTabsTests {
         #expect(!actions("Others", person: "p1").contains { $0.id == "speaker-clear" })
         // The page for one line keeps only the people to choose from.
         let line = named.first { $0.id == "speaker-line-page" }?.children?.flatMap(\.actions) ?? []
-        #expect(!line.isEmpty && !line.contains { $0.title == "Clear name" })
+        #expect(!line.isEmpty && !line.contains { $0.title == MeetingPeopleCopy.SpeakerPicker.clearTitle })
     }
 
     /// Undo once wrote the whole transcript from before the pick back, over everything edited since.

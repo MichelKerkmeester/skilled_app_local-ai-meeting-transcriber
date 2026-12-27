@@ -1,23 +1,71 @@
 # Text button
 
-A text-only secondary action with a 28 point minimum height. Tier 1, a single component. Follows Untitled UI's link style button and the app's quiet button.
+A text-only secondary action beside a message.
+
+![Text button gallery](../../../../../assets/screenshots/components/dark/text-button.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Atom |
+| Kind | Single part |
+| Swift type | `TranscriberTextButton` |
+| Code | [`text-button.swift`](text-button.swift) |
+| Follows | Untitled UI link style button and the app's quiet button |
+
+## When to use it
+
+### Use it for
+
+- A small text action beside a message, such as Check again, Retry or Sign Out.
+- A short verb phrase title.
+
+### Use something else
+
+- A bordered action: [Button](button.md) with `kind: .secondary`.
+- The main action: [Button](button.md) with `kind: .primary`.
+- An action that needs an icon or a set height: a quiet [Button](button.md) with `.transcriber(.quiet)`.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Title | The title text with the caller's font and colour | No |
+
+- The title has 8 points horizontal padding and a 28 point minimum height.
+- The caller passes `font` from the type ramp and `color` from a semantic text role.
+- A larger caller font can increase the minimum height.
+- `fixedSize` and `lineLimit(1)` keep a long title on one line and let the control widen.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The title in the caller's colour on the quiet style's resting look |
+| Hover | A neutral fill adds behind the title |
+| Pressed | The neutral fill deepens to `stateOverlayPressed` |
+| Focused | `transcriberFocusRing` draws after keyboard navigation. A mouse click leaves none |
+| Disabled | The title takes `textTertiary` on the quiet style's plate and edge |
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Native `Button` semantics: Space and Return activate.
+
+### VoiceOver
+
+- VoiceOver reads the title as a button label.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `title` | `String` | - | The title shown. | init |
-| `font` | `Font?` | `nil` | Nil takes the medium caption, at actual size on a zoom exempt surface. | init |
-| `color` | `Color` | `TranscriberTheme.textSecondary` | The colour the caller passes for the drawing. | init |
-| `action` | `() -> Void` | - | Called when the action runs. | init |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `title` | `String` | - | The title shown. |
+| `font` | `Font?` | `nil` | Nil takes the medium caption, at actual size on a zoom exempt surface. |
+| `color` | `Color` | `TranscriberTheme.textSecondary` | The colour the caller passes for the drawing. |
+| `action` | `() -> Void` | - | Called when the action runs. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** One slot, the title text, with a foreground colour and font role passed by the caller. Inline padding and a minimum height of 28 points keep the clickable area larger than the glyphs.
-
-**Variants and sizes.** No variant axis. The caller passes `font` from the type ramp and `color` from a semantic text role. The default is `captionMedium()` in `textSecondary`. The minimum height is the 28 point regular control height. A larger caller-supplied font can increase the button height beyond that minimum. `fixedSize` and `lineLimit(1)` keep a long title on one line and let the control widen.
-
-**States.** Rest, hover, pressed, focused and disabled through the underlying quiet button style. Hover and press add a neutral fill. Keyboard navigation draws the shared `transcriberFocusRing`, and a mouse click leaves none. Disabled draws the title in `textTertiary`.
 
 ## Tokens
 
@@ -31,29 +79,19 @@ A text-only secondary action with a 28 point minimum height. Tier 1, a single co
 | `controlHeight` | `28 px` | The height of a regular control. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** Native `Button` semantics with Space and Return activation. VoiceOver reads the title as a button label. The control stays on one line and widens for a long title.
-
-**Usage.**
-
-- Use it for a small text action beside a message, such as Check again, Retry or Sign Out.
-- Use `TranscriberButtonStyle(kind: .secondary)` for a bordered action and `TranscriberButtonStyle(kind: .primary)` for the main action.
-- Keep the title to a short verb phrase.
-- Use a quiet `Button` with `.transcriber(.quiet)` when the action needs an icon or a set height.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/design-system/molecules/notice.swift`: Notice (design-system/molecules/notice.md), 1 mention.
-- `app/native/sources/native-app/meeting-chat-view.swift`: Meeting chat screen, 6 mentions.
-- `app/native/sources/native-app/settings-view.swift`: Settings screen, 3 mentions.
+### Screens
+
+- Meeting chat screen: `meeting-chat-view.swift`
+- Settings screen: `settings-view.swift`
+
+### Parts
+
+- [Notice](../molecules/notice.md)
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Text button gallery](../../../../../assets/screenshots/components/dark/text-button.png)
-
-Swift: `TranscriberTextButton(_:font:color:action:)` in `design-system/atoms/text-button.swift`.
-
-## Source
-
-- [`text-button.swift`](text-button.swift)
+- The button uses the quiet button style.

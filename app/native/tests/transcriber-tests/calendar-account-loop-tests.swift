@@ -347,11 +347,12 @@ struct CalendarAccountLoopTests {
         ])
         #expect(!GoogleCalendarAuthManager.scope(editing: false).contains("auth/calendar.events \""))
 
-        #expect(CalendarAccountsPresentation.writeAccessLabel(consented: false) == "View only")
-        #expect(CalendarAccountsPresentation.writeAccessLabel(consented: true) == "Can edit events")
-        #expect(CalendarAccountsPresentation.consentButtonTitle(consented: false) == "Allow editing")
-        #expect(CalendarAccountsPresentation.consentButtonTitle(consented: true) == "Turn off editing")
-        #expect(CalendarAccountsPresentation.microsoftStatus(configured: false).contains("not configured"))
+        #expect(CalendarAccountsPresentation.writeAccessLabel(consented: false) == CalendarCopy.Integration.viewOnly)
+        #expect(CalendarAccountsPresentation.writeAccessLabel(consented: true) == CalendarCopy.Integration.canEditEvents)
+        #expect(CalendarAccountsPresentation.consentButtonTitle(consented: false) == CalendarCopy.Integration.allowEditing)
+        #expect(CalendarAccountsPresentation.consentButtonTitle(consented: true) == CalendarCopy.Integration.turnOffEditing)
+        #expect(CalendarAccountsPresentation.microsoftStatus(configured: false)
+            == CalendarCopy.Integration.microsoftNotConfigured)
         #expect(CalendarAccountsPresentation.appRegistrationsURL?.scheme == "https")
         #expect(CalendarAccountsPresentation.microsoftStatus(configured: true) == "Microsoft Graph is configured.")
 
@@ -390,11 +391,11 @@ struct CalendarAccountLoopTests {
         #expect(model.mode == .detail)
 
         await model.save()
-        #expect(model.error == CalendarEditingCopy.writeNotConsented)
+        #expect(model.error == CalendarCopy.CalendarEditingCopy.writeNotConsented)
         await model.delete(notify: true)
-        #expect(model.error == CalendarEditingCopy.writeNotConsented)
+        #expect(model.error == CalendarCopy.CalendarEditingCopy.writeNotConsented)
         await model.respond(.accepted)
-        #expect(model.error == CalendarEditingCopy.writeNotConsented)
+        #expect(model.error == CalendarCopy.CalendarEditingCopy.writeNotConsented)
         #expect(client.updatedCalls.isEmpty)
         #expect(client.deletedCalls.isEmpty)
         #expect(client.respondedCalls.isEmpty)
@@ -408,7 +409,7 @@ struct CalendarAccountLoopTests {
         )
         #expect(!newModel.canCreate)
         await newModel.create()
-        #expect(newModel.error == CalendarEditingCopy.writeNotConsented)
+        #expect(newModel.error == CalendarCopy.CalendarEditingCopy.writeNotConsented)
         #expect(client.createdCalls.isEmpty)
         #expect(!newModel.finished)
     }
@@ -489,10 +490,10 @@ struct CalendarAccountLoopTests {
     @Test("a calendar card too narrow for its title and actions trails them on the content's right line",
           arguments: [CGFloat(372), 220])
     func wrappedCalendarActionsTrail(width: CGFloat) async throws {
-        let card = CalendarCard(title: "Calendar accounts") {
-            Button {} label: { TranscriberButtonLabel("Connect Google") }
+        let card = CalendarCard(title: CalendarCopy.Integration.calendarAccounts) {
+            Button {} label: { TranscriberButtonLabel(CalendarCopy.Integration.connectGoogle) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
-            Button {} label: { TranscriberButtonLabel("Connect Microsoft") }
+            Button {} label: { TranscriberButtonLabel(CalendarCopy.Integration.connectMicrosoft) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
         } content: {
             EmptyView()
@@ -500,9 +501,9 @@ struct CalendarAccountLoopTests {
         let probe = RenderedViewProbe(card, width: rem(width), height: rem(200))
         await probe.settle()
         defer { probe.close() }
-        let title = try #require(probe.node(containing: "Calendar accounts"))
-        let google = try #require(probe.node(label: "Connect Google"))
-        let microsoft = try #require(probe.node(label: "Connect Microsoft"))
+        let title = try #require(probe.node(containing: CalendarCopy.Integration.calendarAccounts))
+        let google = try #require(probe.node(label: CalendarCopy.Integration.connectGoogle))
+        let microsoft = try #require(probe.node(label: CalendarCopy.Integration.connectMicrosoft))
         let rightLine = probe.window.frame.maxX - CalendarCardMetrics.innerPadding
         #expect(microsoft.frame.maxY <= title.frame.minY, "the actions did not wrap")
         #expect(abs(microsoft.frame.maxX - rightLine) <= 1.5, "\(microsoft.frame.maxX) of \(rightLine)")

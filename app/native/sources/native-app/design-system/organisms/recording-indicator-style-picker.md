@@ -1,27 +1,104 @@
 # Recording indicator style picker
 
-The Settings picker that chooses the floating recording indicator style. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Toggles and React Aria's ToggleButtonGroup, with React Aria's Dialog for the radio group semantics.
+The Settings picker that chooses the floating recording indicator style in three radio rows.
+
+![Recording indicator style picker gallery](../../../../../assets/screenshots/components/dark/recording-indicator-style-picker.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Behaviour model with slots |
+| Swift type | `RecordingIndicatorStylePicker` |
+| Code | [`recording-indicator-picker.swift`](recording-indicator-picker.swift) |
+| Follows | Untitled UI Toggles, React Aria ToggleButtonGroup and React Aria Dialog |
+
+## When to use it
+
+### Use it for
+
+- The recording indicator style in Settings.
+
+### Use something else
+
+- A compact inline choice: [Segmented control](../molecules/segmented-control.md).
+- Do not lay the styles in an adaptive grid with a spare slot.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Title | The "Recording indicator" heading, left out by `showsTitle` where the page carries it | Yes |
+| Header row | Style, At rest and Recording over their columns | No |
+| Row | A full-width selectable row, 166 points high at a 12 point corner | No |
+| Radio | A 16 point radio in `accentText` when selected, or a plain circle in `textSecondary` | No |
+| Name and description | Style name in 14 point semibold and description in 12 point regular | No |
+| Previews | Two inert 150 by 124 point dark fields, At rest and Recording | No |
+
+- The selected row carries a 2 point `defaultAccent` inset border. `accent` is accepted but unused for drawing.
+- The Notch previews draw the menu bar strip with the camera housing against the top edge.
+- Recording hangs the 136 by 30 listening bar directly below the housing.
+
+## Variants
+
+### Style
+
+| Value | Description | Previews |
+|---|---|---|
+| `classic` | A compact floating capsule. | Both previews |
+| `minimal` | A quiet bar until you start recording. | Both previews |
+| `notch` | Activity around your camera notch. | The notch previews |
+
+- Classic and Minimal keep both previews even where they match while recording.
+
+### Layout
+
+| Layout | What changes |
+|---|---|
+| Columns | The header shows Style, At rest and Recording. Each row keeps its name left and previews right |
+| Stacked | The header leaves out Style. Each row puts its previews under its name |
+
+- The picker follows the window zoom like the page.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | `surfacePrimary` fill and a 1 point `surfaceBorder` border |
+| Hover | A `textPrimary` overlay at `stateOverlayHover` fills the row |
+| Selected | The selected trait, radio mark and 2 point `defaultAccent` inset border show |
+| Focused | A separate 2 point `accentText` ring shows outside the row. A mouse click leaves none |
+
+- The preview fields use dark token roles with white and recording role controls and are inert.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- A radio group: Space selects the focused row.
+
+### VoiceOver
+
+- The radio mark and inset border carry selection beside the trait.
+- VoiceOver reads the style name, Selected or Not selected and the description as the hint.
+- The previews are hidden from VoiceOver. The state labels appear once in the shared header row.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `selection` | `RecordingIndicatorStyle` | - | The recording indicator style in use. | stored property |
-| `accent` | `Color` | `TranscriberTheme.accent` | The accent colour the part draws with. | stored property |
-| `showsTitle` | `Bool` | `true` | False where the page already carries the same heading over the picker. | stored property |
-| `onSelect` | `(RecordingIndicatorStyle) -> Void` | - | Called when the reader chooses. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `selection` | `RecordingIndicatorStyle` | - | The recording indicator style in use. |
+| `accent` | `Color` | `TranscriberTheme.accent` | The accent colour the part draws with. |
+| `showsTitle` | `Bool` | `true` | False where the page already carries the same heading over the picker. |
+| `onSelect` | `(RecordingIndicatorStyle) -> Void` | - | Called when the reader chooses. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** The Recording indicator title, which a page with its own heading leaves out through `showsTitle`, one shared header row with Style, At rest and Recording, each over its column, then three full-width selectable rows of 166 points with a 12 point radius. In the stacked layout the header row leaves out Style and keeps only At rest and Recording over the previews. Each row holds a radio, the style name in 14 point semibold and its description in 12 point regular on the left, and two inert 150 by 124 point dark preview fields on the right. The selected row carries the 2 point defaultAccent inset border. `accent` is accepted but currently unused for drawing. The selected border uses `defaultAccent`. The selected radio and keyboard focus use `accentText`. The previews use their fixed theme roles. The Notch previews draw the menu bar strip with the camera housing against the top edge, and Recording hangs the 136 by 30 listening bar directly below it.
-
-**Variants and sizes.** Three rows: Classic with "A compact floating capsule.", Minimal with "A quiet bar until you start recording." and Notch with "Activity around your camera notch.". Classic and Minimal keep both previews even where they match while recording. The picker follows the window zoom like the page around it. On a page too narrow for the columns each row puts its previews under its name.
-
-**States.** The selected row carries the selected trait, the radio mark and the inset border. Keyboard navigation draws a separate 2 point accentText ring outside the row so focus and selection never look the same, and a mouse click leaves none. The preview fields use dark token roles with white and recording role controls and are inert.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 49 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `accent` | `#E6E6E6` | Fills for primary actions and selection. |
@@ -73,28 +150,18 @@ The Settings picker that chooses the floating recording indicator style. Tier 2,
 | `RecordingIndicatorStyleMetrics.barWidth` | `3` | The width of a waveform bar in the recording preview. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** A radio group: Space selects the focused row and the radio mark plus the inset border carry selection beside the trait. VoiceOver reads the style name, Selected or Not selected and the description as the hint. The previews are hidden from VoiceOver and the state labels appear once in the shared header row.
-
-**Usage.**
-
-- Use `RecordingIndicatorStylePicker` in Settings for the recording indicator style.
-- Use `TranscriberSegmentedControl` for a compact inline choice.
-- Do not lay the styles in an adaptive grid with a spare slot.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/settings-view.swift`: Settings screen, 1 mention.
+### Screens
+
+- Settings screen: `settings-view.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Recording indicator style picker gallery](../../../../../assets/screenshots/components/dark/recording-indicator-style-picker.png)
-
-Swift: `RecordingIndicatorStylePicker(selection:accent:showsTitle:onSelect:)` in `design-system/organisms/recording-indicator-picker.swift`. Model: `RecordingIndicatorStyleLogic` in `design-system/organisms/recording-indicator-picker.swift`.
-
-## Source
-
-- [`recording-indicator-picker.swift`](recording-indicator-picker.swift)
+- Models and drawing: `RecordingIndicatorStyleLogic`, `RecordingIndicatorStyleMetrics`, `RecordingIndicatorStyleRow` and `RecordingIndicatorPreview`.

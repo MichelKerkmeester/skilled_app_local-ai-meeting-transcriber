@@ -1,24 +1,75 @@
 # Choice chip
 
-One choice out of a row of filters or values, such as the category of a dictionary word. Tier 1, a single component. Follows [Untitled UI's Tags](https://www.untitledui.com/react/components/tags) for a small rounded choice with its own chosen state.
+One choice out of a row of filters or values, such as a dictionary word category.
+
+![Choice chip gallery](../../../../../assets/screenshots/components/dark/choice-chip.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberChoiceChip` |
+| Code | [`choice-chip.swift`](choice-chip.swift) |
+| Follows | Untitled UI's Tags for a small rounded choice with its own chosen state |
+
+## When to use it
+
+### Use it for
+
+- A short set of filters or values that are all worth seeing.
+- One choice in a row of choices, with its chosen state shown.
+
+### Use something else
+
+- A mode switch that changes the whole page: [Segmented control](segmented-control.md).
+- A value that opens a menu: [Scope chip](scope-chip.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Title | One line of text at 12 points medium | Yes, when `symbol` is set |
+| Symbol | A glyph after the title at `glyphSmall`, 14 points | Yes |
+
+- The chip is a capsule with a `hairline` edge.
+- Padding is `spacing10`, 10 points, at the sides and the height is the compact control size, 22 points.
+- The chip is as wide as its words.
+- The symbol sits after the title and is hidden from VoiceOver.
+- A chip with an empty title draws its glyph alone and takes its name from `spokenTitle`.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | A clear capsule behind `surfaceBorder` with `textSecondary` text |
+| Hover | An unchosen chip fills `backgroundHover` |
+| Chosen | The chip fills `surfaceSelected` behind `borderStrong` with `textPrimary` text |
+| Focused | The shared focus ring around the capsule |
+
+- One chip of a row is chosen.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The chip is a button that Tab reaches and Space runs.
+
+### VoiceOver
+
+- VoiceOver reads `spokenTitle`, or the title when none is given.
+- VoiceOver says which chip is selected.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `title` | `String` | - | The title shown. | stored property |
-| `symbol` | `TranscriberPhosphorName?` | `nil` | The glyph the part draws. | stored property |
-| `isChosen` | `Bool` | `false` | Whether the chip stands chosen. | stored property |
-| `spokenTitle` | `String?` | `nil` | The spoken title, when it differs from the drawn label. | stored property |
-| `action` | `() -> Void` | - | Called when the action runs. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `title` | `String` | - | The title shown. |
+| `symbol` | `TranscriberPhosphorName?` | `nil` | The glyph the part draws. |
+| `isChosen` | `Bool` | `false` | Whether the chip stands chosen. |
+| `spokenTitle` | `String?` | `nil` | The spoken title, when it differs from the drawn label. |
+| `action` | `() -> Void` | - | Called when the action runs. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** A one-line `title` and an optional `symbol` after it, in a capsule with a hairline edge. A chip with an empty title draws its glyph alone and takes its name from `spokenTitle`. The chosen chip fills with `surfaceSelected` behind a `borderStrong` edge and the others stay clear behind `surfaceBorder`.
-
-**Variants and sizes.** No variant axis. The height is the compact control size, 22 points, and the chip is as wide as its words.
-
-**States.** Rest, hover, chosen and keyboard focus. One chip of a row is chosen, which fills it with `surfaceSelected`, and hover fills an unchosen chip with `backgroundHover`. Keyboard focus draws the shared focus ring around the capsule.
 
 ## Tokens
 
@@ -38,30 +89,14 @@ One choice out of a row of filters or values, such as the category of a dictiona
 | `hairline` | `1 px` | A one point rule at every zoom. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** The chip is a button that Tab reaches and Space runs. VoiceOver reads `spokenTitle`, or the title when none is given, and says which chip is selected.
-
-**Usage.**
-
-- Use a row of chips for a short set of filters or values that are all worth seeing.
-- Use `TranscriberSegmentedControl` for a mode switch that changes the whole page.
-- Use `TranscriberScopeChipLabel` for a value that opens a menu.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, 2 mentions.
-- `app/native/sources/native-app/dictionary-review-view.swift`: Dictionary review screen, 1 mention.
-- `app/native/sources/native-app/dictionary-view.swift`: Dictionary screen, 2 mentions.
-- `app/native/sources/native-app/dictionary-word-detail-view.swift`: Dictionary word detail screen, 4 mentions.
-- `app/native/sources/native-app/shortcuts-view.swift`: Shortcuts screen, 1 mention.
+### Screens
+
+- Components screen: `design-system/components-screen.swift`
+- Dictionary review screen: `dictionary-review-view.swift`
+- Dictionary screen: `dictionary-view.swift`
+- Dictionary word detail screen: `dictionary-word-detail-view.swift`
+- Shortcuts screen: `shortcuts-view.swift`
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![Choice chip gallery](../../../../../assets/screenshots/components/dark/choice-chip.png)
-
-Swift: `TranscriberChoiceChip(title:symbol:isChosen:spokenTitle:action:)` in `choice-chip.swift`.
-
-## Source
-
-- [`choice-chip.swift`](choice-chip.swift)

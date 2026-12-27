@@ -165,8 +165,10 @@ struct SettingsReviewTests {
         #expect(found.isEmpty)
         let window = try Self.source("settings-page.swift")
         let list = try Self.source("settings-section-list.swift")
-        #expect(window.contains("Clear search"))
-        #expect(list.contains("Clear search"))
+        let copy = try Self.source("settings-copy.swift")
+        #expect(window.contains("SettingsCopy.Page.clearSearch"))
+        #expect(list.contains("SettingsCopy.Page.clearSearch"))
+        #expect(copy.contains("static let clearSearch = \"Clear search\""))
     }
 
     // MARK: - Settings tabs
@@ -180,30 +182,30 @@ struct SettingsReviewTests {
     @Test("A failed sync is a warning of its own, and waiting or working is not")
     func syncFailureStandsApart() {
         for state: ICloudBridgeState in [.needsICloud, .needsReconnection, .needsAccountReplacement, .error] {
-            #expect(ICloudSyncRowCopy.isFailure(state), "\(state)")
+            #expect(SettingsCopy.ICloudSyncRow.isFailure(state), "\(state)")
         }
         for state: ICloudBridgeState in [.notConfigured, .checkingICloud, .syncing, .active] {
-            #expect(!ICloudSyncRowCopy.isFailure(state), "\(state)")
+            #expect(!SettingsCopy.ICloudSyncRow.isFailure(state), "\(state)")
         }
-        #expect(ICloudSyncRowCopy.description(status: nil, lastSynced: nil, unlinkedDevice: "No linked device yet.")
+        #expect(SettingsCopy.ICloudSyncRow.description(status: nil, lastSynced: nil, unlinkedDevice: "No linked device yet.")
                 == "No linked device yet.")
-        #expect(ICloudSyncRowCopy.description(status: nil, lastSynced: nil, unlinkedDevice: nil).isEmpty)
+        #expect(SettingsCopy.ICloudSyncRow.description(status: nil, lastSynced: nil, unlinkedDevice: nil).isEmpty)
     }
 
     @Test("General explains microphone actions, history scope and the sync label")
     func generalPermissionActionsAndHistoryCopy() {
-        let microphone = SettingsGeneralCopy.permissionExplanations.first { $0.permission == "Microphone" }
+        let microphone = SettingsCopy.General.permissionExplanations.first { $0.permission == "Microphone" }
         #expect(microphone?.usedBy.contains("Dictation") == true)
-        #expect(SettingsGeneralCopy.permissionExplanations.count == 6)
-        #expect(SettingsGeneralCopy.clearDictationsScope.contains("Settings and dictionary words stay"))
-        #expect(SettingsGeneralCopy.clearMeetingsScope.contains("Calendars, dictionary words and settings stay"))
-        #expect(SettingsGeneralCopy.clearMeetingsConfirmation.contains("meeting history"))
+        #expect(SettingsCopy.General.permissionExplanations.count == 6)
+        #expect(SettingsCopy.General.clearDictationsScope.contains("Settings and dictionary words stay"))
+        #expect(SettingsCopy.General.clearMeetingsScope.contains("Calendars, dictionary words and settings stay"))
+        #expect(SettingsCopy.General.clearMeetingsConfirmation.contains("meeting history"))
         // Each sentence says what goes once, without repeating the word of the row's title.
-        for sentence in [SettingsGeneralCopy.clearDictationsScope, SettingsGeneralCopy.clearDictationsConfirmation] {
+        for sentence in [SettingsCopy.General.clearDictationsScope, SettingsCopy.General.clearDictationsConfirmation] {
             #expect(sentence.contains("every saved dictation and failed recording"))
         }
         // Both rows open with one verb, and the word their buttons use still finds them.
-        for sentence in [SettingsGeneralCopy.clearDictationsScope, SettingsGeneralCopy.clearMeetingsScope] {
+        for sentence in [SettingsCopy.General.clearDictationsScope, SettingsCopy.General.clearMeetingsScope] {
             #expect(sentence.hasPrefix("Deletes "))
         }
         for (query, title) in [("clear", "Dictation history"), ("delete", "Dictation history"),
@@ -211,32 +213,39 @@ struct SettingsReviewTests {
             let rows = SettingsSearchIndex.sections(query).flatMap(\.rows).map(\.title)
             #expect(rows.contains(title), "\(query) does not find \(title)")
         }
-        #expect(SettingsGeneralCopy.syncLabel == "Sync text with iPhone or iPad")
-        #expect(SettingsGeneralCopy.restartExplanation == "Changed access in System Settings? Restart to apply changes.")
+        #expect(SettingsCopy.General.syncLabel == "Sync text with iPhone or iPad")
+        #expect(SettingsCopy.General.restartExplanation == "Changed access in System Settings? Restart to apply changes.")
     }
 
     @Test("General keyboard scrolling reaches Restart at the 125 percent zoom cap")
     func settingsViewReachesRestartAtZoomCap() throws {
         #expect(SettingsPageMetrics.navigationHeight == rem(64))
         let view = try Self.source("settings-view.swift")
-        #expect(view.contains("Restart"))
-        #expect(view.contains("SettingsGeneralCopy.restartExplanation"))
+        #expect(view.contains("SettingsCopy.Common.restartApp"))
+        #expect(SettingsCopy.Common.restartApp == "Restart app…")
+        #expect(view.contains("SettingsCopy.General.restartExplanation"))
         #expect(view.contains("permissionStatusRow"))
     }
 
     @Test("Button labels are in sentence case and the calendar button names System Settings")
     func buttonLabels() throws {
         let formatting = try Self.source("dictation-formatting-settings-view.swift")
-        #expect(formatting.contains("TranscriberButtonLabel(\"Save template\")"))
-        #expect(formatting.contains("TranscriberButtonLabel(\"Set up app formatting\")"))
+        let dictationsCopy = try Self.source("dictations-copy.swift")
+        #expect(formatting.contains("TranscriberButtonLabel(DictationsCopy.Formatting.saveTemplate)"))
+        #expect(formatting.contains("TranscriberButtonLabel(DictationsCopy.Formatting.setUp)"))
+        #expect(dictationsCopy.contains("static let saveTemplate = \"Save template\""))
+        #expect(dictationsCopy.contains("static let setUp = \"Set up app formatting\""))
         let view = try Self.source("settings-view.swift")
-        #expect(view.contains("calendarPermission.canRequest ? \"Grant\" : \"Open System Settings\""))
+        #expect(view.contains("calendarPermission.canRequest ? SettingsCopy.Common.grant : SettingsCopy.Privacy.openSystemSettings"))
+        #expect(SettingsCopy.Common.grant == "Grant")
+        #expect(SettingsCopy.Privacy.openSystemSettings == "Open System Settings")
     }
 
     @Test("A failed key test offers Try again and the key rows are in sentence case")
     func keyTestWordsAndLabels() throws {
         let view = try Self.source("settings-view.swift")
-        #expect(view.contains("formButton(\"Try again\")"))
+        #expect(view.contains("formButton(SettingsCopy.Common.tryAgain)"))
+        #expect(SettingsCopy.Common.tryAgain == "Try again")
         #expect(!view.contains("formButton(\"Retry\")"))
         let index = try Self.source("settings-section-list.swift")
         for titled in ["\"API Key\"", "\"API Format\"", "\"API Key Command\""] {
@@ -248,55 +257,59 @@ struct SettingsReviewTests {
     @Test("A failed save of an event offers the same Try again as its notice")
     func failedEventSaveWord() throws {
         let editing = try Self.source("calendar-event-editing.swift")
-        #expect(editing.contains("model.error == nil ? \"Save\" : \"Try again\""))
+        let copy = try Self.source("calendar-copy.swift")
+        #expect(editing.contains("model.error == nil ? CalendarCopy.Shared.save : CalendarCopy.Shared.tryAgain"))
+        #expect(copy.contains("static let save = \"Save\""))
+        #expect(copy.contains("static let tryAgain = \"Try again\""))
     }
 
     @Test("Dictation locked values state their unlock reason in place")
     func dictationLockedValueShowsReason() throws {
-        #expect(SettingsDictationCopy.lockedValueReason(isLocked: true) == "Change this model in Models.")
-        #expect(SettingsDictationCopy.lockedValueReason(isLocked: false) == nil)
-        #expect(SettingsDictationCopy.handsFreeRequirement.contains("Parakeet or Whisper"))
+        #expect(SettingsCopy.Dictation.lockedValueReason(isLocked: true) == "Change this model in Models.")
+        #expect(SettingsCopy.Dictation.lockedValueReason(isLocked: false) == nil)
+        #expect(SettingsCopy.Dictation.handsFreeRequirement.contains("Parakeet or Whisper"))
         let view = try Self.source("settings-view.swift")
-        #expect(view.contains("SettingsDictationCopy.lockedModelRoute"))
+        #expect(view.contains("SettingsCopy.Dictation.lockedModelRoute"))
     }
 
     @Test("The Dictation provider panel restores focus and announces the dependent change")
     func providerPanelRestoresFocusAndAnnouncesChange() {
-        #expect(SettingsDictationCopy.providerPanelAnnouncement.contains("Model updated"))
+        #expect(SettingsCopy.Dictation.providerPanelAnnouncement.contains("Model updated"))
         let view = (try? Self.source("settings-view.swift")) ?? ""
         #expect(view.contains("dictation_provider"))
     }
 
     @Test("Meeting summaries places the provider disclosure above credentials and updates live")
     func summaryProviderDisclosurePrecedesCredentials() throws {
-        let disclosure = SettingsMeetingsCopy.summaryDisclosure(provider: "Anthropic", screenContextOn: false)
+        let disclosure = SettingsCopy.Meetings.summaryDisclosure(provider: "Anthropic", screenContextOn: false)
         #expect(disclosure.title == "Summaries may send data to Anthropic")
         #expect(disclosure.message == "Transcripts, notes and participant names may leave this Mac. Screen context is off.")
-        let on = SettingsMeetingsCopy.summaryDisclosure(provider: "OpenAI", screenContextOn: true)
+        let on = SettingsCopy.Meetings.summaryDisclosure(provider: "OpenAI", screenContextOn: true)
         #expect(on.message.contains("Screen context is on"))
         let view = try Self.source("settings-view.swift")
         let notice = try #require(view.range(of: "settings.meetings.disclosure"))
-        let credentials = try #require(view.range(of: "\"Summary provider\""))
+        let credentials = try #require(view.range(of: "SettingsCopy.Meetings.summaryProvider"))
         #expect(notice.lowerBound < credentials.lowerBound)
+        #expect(SettingsCopy.Meetings.summaryProvider == "Summary provider")
         #expect(view.contains("TranscriberNotice(style: .warning"))
-        #expect(SettingsMeetingsCopy.configuredMeansStoredKeyOnly.contains("stored"))
+        #expect(SettingsCopy.Meetings.configuredMeansStoredKeyOnly.contains("stored"))
     }
 
     @Test("The Meetings jump menu navigates its sections and restores focus on Escape")
     func meetingsJumpMenuFocusesSections() throws {
-        #expect(SettingsMeetingsCopy.jumpTitle == "Jump to section")
-        #expect(SettingsMeetingsCopy.jumpSections.first == "Recording")
-        #expect(SettingsMeetingsCopy.jumpMoved(from: 0, by: -1) == 0)
-        #expect(SettingsMeetingsCopy.jumpMoved(from: 0, by: 1) == 1)
-        let last = SettingsMeetingsCopy.jumpSections.count - 1
-        #expect(SettingsMeetingsCopy.jumpMoved(from: last, by: 1) == last)
-        #expect(SettingsMeetingsCopy.jumpAnchor(forSection: "Summaries") == SettingsSearchIndex.anchor("Summaries"))
+        #expect(SettingsCopy.Meetings.jumpTitle == "Jump to section")
+        #expect(SettingsCopy.Meetings.jumpSections.first == "Recording")
+        #expect(SettingsCopy.Meetings.jumpMoved(from: 0, by: -1) == 0)
+        #expect(SettingsCopy.Meetings.jumpMoved(from: 0, by: 1) == 1)
+        let last = SettingsCopy.Meetings.jumpSections.count - 1
+        #expect(SettingsCopy.Meetings.jumpMoved(from: last, by: 1) == last)
+        #expect(SettingsCopy.Meetings.jumpAnchor(forSection: "Summaries") == SettingsSearchIndex.anchor("Summaries"))
         let view = try Self.source("settings-view.swift")
         #expect(view.contains("TranscriberActionPanel("))
-        #expect(view.contains("SettingsMeetingsCopy.jumpTitle"))
-        #expect(view.contains("appState.settingsSearchAnchor = SettingsMeetingsCopy.jumpAnchor"))
+        #expect(view.contains("SettingsCopy.Meetings.jumpTitle"))
+        #expect(view.contains("appState.settingsSearchAnchor = SettingsCopy.Meetings.jumpAnchor"))
         #expect(view.contains("transcriberKeyMonitor(isActive: isShowingMeetingsJump && keyOwner == .section)"))
-        #expect(view.contains("SettingsMeetingsCopy.jumpMoved(from: meetingsJumpIndex"))
+        #expect(view.contains("SettingsCopy.Meetings.jumpMoved(from: meetingsJumpIndex"))
         #expect(view.contains("meetingsJumpTriggerFocused"))
         #expect(view.contains("showsFilterField: false"))
     }
@@ -305,14 +318,14 @@ struct SettingsReviewTests {
     // while the filter it belongs to is off, or when the live model reads before the transcript model.
     @Test("The mic bleed threshold reads as a percent in its menu only, after its filter and the models")
     func bleedThresholdReadsAsPercent() throws {
-        #expect(SettingsMeetingsCopy.bleedThresholdPercent(0.6) == "60%")
-        #expect(SettingsMeetingsCopy.bleedThresholdPercent(0.9) == "90%")
-        #expect(SettingsMeetingsCopy.bleedThresholdExplanation.contains("closer match"))
+        #expect(SettingsCopy.Meetings.bleedThresholdPercent(0.6) == "60%")
+        #expect(SettingsCopy.Meetings.bleedThresholdPercent(0.9) == "90%")
+        #expect(SettingsCopy.Meetings.bleedThresholdExplanation.contains("closer match"))
         let view = try Self.source("settings-view.swift")
-        #expect(!view.contains("SettingsMeetingsCopy.bleedThresholdPercent"))
+        #expect(!view.contains("SettingsCopy.Meetings.bleedThresholdPercent"))
         #expect(view.contains(".disabled(!appState.config.microphoneBleedFilterEnabled)"))
         let definitions = try Self.source("settings-definitions.swift")
-        #expect(definitions.contains("SettingsMeetingsCopy.bleedThresholdPercent"))
+        #expect(definitions.contains("SettingsCopy.Meetings.bleedThresholdPercent"))
         let during = try #require(SettingsSearchIndex.entries.first {
             $0.heading == "During a meeting" && $0.destination == .pane(.meetings)
         }).rows.map(\.title)
@@ -331,13 +344,13 @@ struct SettingsReviewTests {
 
     @Test("Muted apps is a disclosure with its count and positive selection wording")
     func mutedAppsDisclosureUsesPositiveWording() throws {
-        #expect(SettingsMeetingsCopy.mutedAppsTitle == "Muted apps")
-        #expect(SettingsMeetingsCopy.mutedAppsTitle(count: 2) == "Muted apps (2)")
-        #expect(SettingsMeetingsCopy.mutedAppsSelection(count: 2) == "2 apps selected to stay quiet")
-        #expect(SettingsMeetingsCopy.mutedAppsSelection(count: 1) == "1 app selected to stay quiet")
+        #expect(SettingsCopy.Meetings.mutedAppsTitle == "Muted apps")
+        #expect(SettingsCopy.Meetings.mutedAppsTitle(count: 2) == "Muted apps (2)")
+        #expect(SettingsCopy.Meetings.mutedAppsSelection(count: 2) == "2 apps selected to stay quiet")
+        #expect(SettingsCopy.Meetings.mutedAppsSelection(count: 1) == "1 app selected to stay quiet")
         let view = try Self.source("settings-view.swift")
-        #expect(view.contains("SettingsMeetingsCopy.mutedAppsTitle(count:"))
-        #expect(view.contains("SettingsMeetingsCopy.mutedAppsSelection"))
+        #expect(view.contains("SettingsCopy.Meetings.mutedAppsTitle(count:"))
+        #expect(view.contains("SettingsCopy.Meetings.mutedAppsSelection"))
         #expect(!view.contains("Don't notify me when a call is detected in these apps"))
     }
 
@@ -388,8 +401,13 @@ struct SettingsReviewTests {
     @Test("The glyph buttons of a header row and of the hook script carry spoken names")
     func glyphButtonsAreNamed() throws {
         let view = try Self.source("settings-view.swift")
-        for name in ["Remove header", "Choose hook script", "Clear hook script"] {
-            #expect(view.contains(".accessibilityLabel(\"\(name)\")"), "\(name)")
+        for (name, reference, constant) in [
+            ("Remove header", ".accessibilityLabel(SettingsCopy.Meetings.removeHeader)", SettingsCopy.Meetings.removeHeader),
+            ("Choose hook script", ".accessibilityLabel(SettingsCopy.Meetings.chooseHookScript)", SettingsCopy.Meetings.chooseHookScript),
+            ("Clear hook script", ".accessibilityLabel(SettingsCopy.Meetings.clearHookScript)", SettingsCopy.Meetings.clearHookScript),
+        ] {
+            #expect(view.contains(reference), "\(name)")
+            #expect(constant == name, "\(name)")
         }
     }
 
@@ -400,10 +418,10 @@ struct SettingsReviewTests {
         let view = try Self.source("settings-view.swift")
         // Two rows of six, so no option stands alone on a ragged line. An adaptive grid left nine and three.
         #expect(view.contains("GridItem(.fixed(TranscriberTheme.controlHeight)"))
-        #expect(view.contains("count: SettingsAppearanceCopy.iconGridColumns"))
+        #expect(view.contains("count: SettingsCopy.Appearance.iconGridColumns"))
         #expect(view.contains("settings.appearance.iconGrid"))
         #expect(view.contains(".accessibilityLabel(option.label)"))
-        #expect(SettingsAppearanceCopy.iconGridColumns == 6)
+        #expect(SettingsCopy.Appearance.iconGridColumns == 6)
         let options = try Self.source("settings-options.swift")
         let preview = try Self.source("design-system/organisms/recording-indicator-picker.swift")
         #expect(!options.contains("previewVerticalMargin"))
@@ -413,18 +431,18 @@ struct SettingsReviewTests {
 
     @Test("Show shortcut on hover takes one availability rule in the form and in search")
     func appearanceAvailabilityRuleSharedByFormAndSearch() throws {
-        let off = SettingsAppearanceCopy.hoverShortcutAvailability(floatingIndicatorOn: false)
+        let off = SettingsCopy.Appearance.hoverShortcutAvailability(floatingIndicatorOn: false)
         #expect(!off.isAvailable)
         #expect(off.reason == "Turn on Keep visible when idle first.")
-        let on = SettingsAppearanceCopy.hoverShortcutAvailability(floatingIndicatorOn: true)
+        let on = SettingsCopy.Appearance.hoverShortcutAvailability(floatingIndicatorOn: true)
         #expect(on.isAvailable && on.reason == nil)
         let view = try Self.source("settings-view.swift")
         let definitions = try Self.source("settings-definitions.swift")
         let control = try Self.source("design-system/organisms/setting-control.swift")
-        #expect(definitions.contains("SettingsAppearanceCopy.hoverShortcutAvailability"))
+        #expect(definitions.contains("SettingsCopy.Appearance.hoverShortcutAvailability"))
         #expect(view.contains("settingAvailability(\"show_hotkey_hover\")"))
         #expect(view.contains("showsUnavailableReason: false"))
-        #expect(!view.contains("SettingsAppearanceCopy.hoverShortcutAvailability"))
+        #expect(!view.contains("SettingsCopy.Appearance.hoverShortcutAvailability"))
         #expect(control.contains("struct AvailabilitySlots"))
         #expect(control.contains("Self.AvailabilitySlots"))
         #expect(control.contains("state.unavailable[\"on\"] ?? state.unavailable[\"off\"]"))
@@ -446,16 +464,18 @@ struct SettingsReviewTests {
     // Fails when the planner row describes readiness instead of saying it, or says "backend".
     @Test("The planner row says its readiness, apart from the alternative setup")
     func plannerReadinessReadsAsState() throws {
-        #expect(SettingsExperimentalCopy.plannerReadiness(isLocal: true, localModelReady: true, isSignedIn: false) == "Ready")
-        #expect(SettingsExperimentalCopy.plannerReadiness(isLocal: true, localModelReady: false, isSignedIn: true)
+        #expect(SettingsCopy.Experimental.plannerReadiness(isLocal: true, localModelReady: true, isSignedIn: false) == "Ready")
+        #expect(SettingsCopy.Experimental.plannerReadiness(isLocal: true, localModelReady: false, isSignedIn: true)
                 == "Needs a local model")
-        #expect(SettingsExperimentalCopy.plannerReadiness(isLocal: false, localModelReady: false, isSignedIn: true) == "Ready")
-        #expect(SettingsExperimentalCopy.plannerReadiness(isLocal: false, localModelReady: true, isSignedIn: false)
+        #expect(SettingsCopy.Experimental.plannerReadiness(isLocal: false, localModelReady: false, isSignedIn: true) == "Ready")
+        #expect(SettingsCopy.Experimental.plannerReadiness(isLocal: false, localModelReady: true, isSignedIn: false)
                 == "Sign in to ChatGPT to use the planner")
-        #expect(SettingsExperimentalCopy.alternativeSetupTitle == "Alternative setup")
+        #expect(SettingsCopy.Experimental.alternativeSetupTitle == "Alternative setup")
         let view = try Self.source("settings-view.swift")
-        #expect(view.contains("SettingsExperimentalCopy.plannerReadiness"))
-        #expect(view.contains("\"Planner provider\"") && view.contains("\"Summary provider\""))
+        #expect(view.contains("SettingsCopy.Experimental.plannerReadiness"))
+        #expect(view.contains("SettingsCopy.Experimental.plannerProvider") && view.contains("SettingsCopy.Meetings.summaryProvider"))
+        #expect(SettingsCopy.Experimental.plannerProvider == "Planner provider")
+        #expect(SettingsCopy.Meetings.summaryProvider == "Summary provider")
         #expect(!view.contains("Summaries may send transcripts"))
     }
 
@@ -486,22 +506,22 @@ struct SettingsReviewTests {
     // Fails when the refused-key error sends a person on this page back to this page.
     @Test("A refused key on its own page drops the trip back to that page")
     func refusedKeyNoteStaysOnPage() throws {
-        #expect(MistralSettingsCopy.failureNote(MistralTranscriptionError.refusedKey.localizedDescription)
+        #expect(SettingsCopy.Mistral.failureNote(MistralTranscriptionError.refusedKey.localizedDescription)
                 == "Mistral refused the key. Paste a current one.")
-        #expect(MistralSettingsCopy.failureNote(MistralTranscriptionError.offline.localizedDescription)
+        #expect(SettingsCopy.Mistral.failureNote(MistralTranscriptionError.offline.localizedDescription)
                 == MistralTranscriptionError.offline.localizedDescription)
         #expect(MistralTranscriptionError.refusedKey.localizedDescription.contains("Settings"))
         let section = try Self.source("mistral-connection-settings.swift")
-        #expect(section.contains("SettingsNote(MistralSettingsCopy.failureNote(message), tone: .error)"))
+        #expect(section.contains("SettingsNote(SettingsCopy.Mistral.failureNote(message), tone: .error)"))
     }
 
     @Test("The Quill prerequisite sits in the label column, before any Models navigation")
     func quillPrerequisiteInLabelColumn() throws {
-        #expect(SettingsExperimentalCopy.prerequisiteReason(feature: "Quill", isAvailable: false)
+        #expect(SettingsCopy.Experimental.prerequisiteReason(feature: "Quill", isAvailable: false)
                 == "Download the Quill writing model in Models to use Quill.")
-        #expect(SettingsExperimentalCopy.prerequisiteReason(feature: "Quill", isAvailable: true) == nil)
+        #expect(SettingsCopy.Experimental.prerequisiteReason(feature: "Quill", isAvailable: true) == nil)
         let view = try Self.source("settings-view.swift")
-        #expect(view.contains("SettingsExperimentalCopy.prerequisiteReason"))
+        #expect(view.contains("SettingsCopy.Experimental.prerequisiteReason"))
     }
 
     // MARK: - Shortcuts
@@ -542,9 +562,11 @@ struct SettingsReviewTests {
         #expect(fixedState.reason == nil)
         let view = try Self.source("shortcuts-view.swift")
         let layout = try Self.source("shortcuts-table-layout.swift")
+        let shortcutsCopy = try Self.source("shortcuts-copy.swift")
         #expect(view.contains("ShortcutRowStateLogic.state"))
         #expect(view.contains("rem(ShortcutsTableMetrics.keysWidth)"))
-        #expect(view.contains("Text(\"Fixed\")"))
+        #expect(view.contains("Text(ShortcutsCopy.Row.fixed)"))
+        #expect(shortcutsCopy.contains("static let fixed = \"Fixed\""))
         #expect(ShortcutsTableMetrics.keysWidth == 128)
         #expect(ShortcutsTableMetrics.keyCapWidth == 24)
         #expect(ShortcutsTableMetrics.captureWidth == 160)
@@ -1008,11 +1030,13 @@ struct SettingsReviewTests {
         #expect(AboutNoticesLayout.currentSection(anchor: "model-terms").id == AboutAcknowledgements.modelTermsSectionID)
         #expect(!AboutNoticesLayout.jumpSections().isEmpty)
         let sheet = try Self.source("about-acknowledgements.swift")
+        let copy = try Self.source("about-copy.swift")
         #expect(sheet.contains("AboutNoticesLayout.currentSection"))
         #expect(sheet.contains("keyboardShortcut(.cancelAction)"))
         #expect(sheet.contains("about.notices.jumpPanel"))
         #expect(sheet.contains("AboutNoticesLayout.doneTitle"))
-        #expect(sheet.contains("External link, opens in your browser"))
+        #expect(sheet.contains("AboutCopy.Notices.externalLinkHint"))
+        #expect(copy.contains("static let externalLinkHint = \"External link, opens in your browser\""))
         #expect(sheet.contains("TranscriberMotion.animation(TranscriberMotion.navigation, reduceMotion: reduceMotion)"))
         #expect(!sheet.contains("withAnimation(.easeInOut"))
         // The notices fixture starts with the Apache license before the upstream MIT license.
@@ -1040,20 +1064,24 @@ struct SettingsReviewTests {
         #expect(source["models-list-layout.swift"]?.contains("MeetingsBottomEdge.actionsShortcut") == true)
         #expect(source["shortcuts-table-layout.swift"]?.contains("MeetingsBottomEdge.actionsShortcut") == true)
         #expect(source["models-view.swift"]?.contains(".settingsSectionBar(") == true)
-        #expect(source["models-view.swift"]?.contains("Remove from this Mac") == true
-                || source["models-list-layout.swift"]?.contains("Delete download") == true)
+        let modelsCopy = try Self.source("models-copy.swift")
+        #expect(modelsCopy.contains("Remove from this Mac"))
+        #expect(modelsCopy.contains("Delete download"))
+        #expect(source["models-view.swift"]?.contains("ModelsRemovalPolicy.removeTitle") == true
+                || source["models-list-layout.swift"]?.contains("ModelsRemovalPolicy.blockedTitle") == true)
         #expect(source["shortcuts-view.swift"]?.contains(".settingsSectionBar(") == true)
         #expect(source["settings-page.swift"]?.contains("onActions:") == true)
-        #expect(source["shortcuts-view.swift"]?.contains("Review access") == true)
+        #expect(source["shortcuts-view.swift"]?.contains("TranscriberSettingControl.reviewAccessTitle") == true)
+        #expect(try Self.source("shortcuts-copy.swift").contains("Review access opens the missing permission for this shortcut"))
         #expect(source["settings-page.swift"]?.contains("Rewrite selected text") == true
                 || source["settings-section-list.swift"]?.contains("Rewrite selected text") == true)
-        let copy = try Self.source("settings-options.swift")
+        let copy = try Self.source("settings-copy.swift")
+        let aboutCopy = try Self.source("about-copy.swift")
         #expect(copy.contains("Jump to section"))
         #expect(copy.contains("Muted apps"))
-        #expect((source["settings-view.swift"] ?? "").contains("SettingsMeetingsCopy.jumpTitle"))
-        #expect((source["settings-view.swift"] ?? "").contains("SettingsMeetingsCopy.mutedAppsTitle(count:"))
-        #expect(source["about-view.swift"]?.contains("Open updater") == true
-                || source["about-acknowledgements.swift"]?.contains("Open updater") == true)
+        #expect((source["settings-view.swift"] ?? "").contains("SettingsCopy.Meetings.jumpTitle"))
+        #expect((source["settings-view.swift"] ?? "").contains("SettingsCopy.Meetings.mutedAppsTitle(count:"))
+        #expect(aboutCopy.contains("Open updater"))
         #expect(source["design-system/organisms/sidebar-view.swift"]?.contains("TranscriberUpdateBadge") == true)
     }
 }

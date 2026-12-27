@@ -108,6 +108,10 @@ struct TranscriberMetrics: Equatable {
     var editorColumnMaxWidth: CGFloat { rem(760) }
     var pageMaxWidth: CGFloat { rem(960) }
     var pageWideMaxWidth: CGFloat { rem(TranscriberPageGrid.wideColumn) }
+    /// The least height of the editable answer draft editor. It follows the zoom once.
+    var draftEditorMinimumHeight: CGFloat { rem(320) }
+    /// The width of the answer draft sheet content. It follows the zoom once.
+    var draftSheetWidth: CGFloat { rem(650) }
     /// The onboarding setup surface lengths beyond the shared spacing, radius and glyph scales.
     var setupContentWidth: CGFloat { rem(604) }
     var setupContentTopPadding: CGFloat { rem(40) }
@@ -173,6 +177,9 @@ struct TranscriberMetrics: Equatable {
     var glyphMedium: CGFloat { rem(TranscriberStep.glyph16) }
     var glyphLarge: CGFloat { rem(TranscriberStep.glyph20) }
     var glyphDisplay: CGFloat { rem(TranscriberStep.glyph32) }
+    /// The application icon of a dictation in a search result row, between the medium and
+    /// large glyph steps. It follows the zoom once.
+    var glyphAppIcon: CGFloat { rem(TranscriberStep.glyph18) }
     /// Phosphor stroke weights: Bold for line glyphs, Fill for state glyphs and Regular for
     /// display sizes of 24 points and up.
     var glyphWeightLine: TranscriberPhosphorWeight { .bold }
@@ -361,14 +368,10 @@ enum TranscriberTheme {
     /// With Increase Contrast it draws as `borderStrong`.
     static var listBorder: Color { increasesContrast ? borderStrong : Color(hex: listBorderHex) }
     /// The fill of a person's initials and of a meeting's icon square in a list.
-    @available(*, deprecated, renamed: "surfaceMarkHex")
-    static let listIronHex = surfaceMarkHex
     @available(*, deprecated, renamed: "surfaceMark")
     static let listIron: Color = surfaceMark
     /// Labels in a detail pane and a keyboard list chrome: row times, durations, app names
     /// and section headers.
-    @available(*, deprecated, renamed: "textLabelHex")
-    static let listAshHex = textLabelHex
     @available(*, deprecated, renamed: "textLabel")
     static let listAsh: Color = textLabel
 
@@ -428,8 +431,7 @@ enum TranscriberTheme {
     static let accentTintRest: Double = 0.15
     static let accentTintHover: Double = 0.21
     static let accentTintPressed: Double = 0.27
-    /// `accentStateShade` opacities for hovered/focused and pressed accent fills.
-    static let accentShadeHover: Double = 0.08
+    /// The `accentStateShade` opacity for a pressed accent fill.
     static let accentShadePressed: Double = 0.16
     /// Shared neutral hover and pressed feedback steps for button fills, so every kind moves
     /// by the same two amounts.
@@ -438,16 +440,14 @@ enum TranscriberTheme {
     /// The strength of a disabled shape that has no gray of its own, such as a switch track or a
     /// drawn mark. Disabled text takes `textTertiary` once and never this dimming as well.
     static let disabledGraphic: Double = 0.45
+    /// The strength of the edge of a meeting, day or week block that is live now.
+    static let liveBorderAlpha: Double = 0.45
     /// The tint behind a search match in a result's text: Mist at the hover tint, so a match
     /// still stands out on a selected row's `surfaceSelected` plate, where a gray step would
     /// vanish. The match itself is drawn in `textPrimary` at medium weight by
     /// `TranscriberSearchHighlight`, the one search highlight treatment of the app.
     static let searchHighlightOpacity = accentTintHover
     static var searchHighlight: Color { accent.opacity(searchHighlightOpacity) }
-    /// The light wash behind an overlaid chat inspector. It dims the reading area just enough to
-    /// give the panel a clear edge without hiding the conversation it sits over.
-    static let chatScrimOpacity: Double = 0.28
-    static var chatScrim: Color { backgroundDeep.opacity(chatScrimOpacity) }
     /// The one dimming behind a sheet or panel that covers part of a page. Global search and the
     /// feature tour keep a stronger one of their own, because they hold the whole window.
     static let scrimOpacity: Double = 0.30
@@ -491,9 +491,15 @@ enum TranscriberTheme {
     static let storageWaveformCache = Color(hex: storageWaveformCacheHex)
     static let storageOtherHex = TranscriberPalette.smokeHex
     static let storageOther = Color(hex: storageOtherHex)
-    /// The dictionary suggestion card's countdown bar, the one progress fill outside the status palette.
-    static let suggestionProgressHex = TranscriberPalette.progressBlueHex
-    static let suggestionProgress = Color(hex: suggestionProgressHex)
+    /// The warm dark ink of the words and glyph on an amber or green notice fill.
+    static let noticeInkHex = TranscriberPalette.warmDarkInkHex
+    /// The resting grip gray of the shortcut pill mic capsule.
+    static let floatingGripHex = TranscriberPalette.gripGrayHex
+    /// The grey ink of the exported-with label printed in the foot of a branded PDF page.
+    static let printFooterInk = Color(white: 0.45, opacity: 1)
+    /// The rule between a dictation text and its computer use trace in an open row: the
+    /// system divider colour at the medium plain strength.
+    static var dictationDivider: Color { Color(nsColor: .separatorColor).opacity(opacityMedium) }
 
     static let darkInkHex = TranscriberPalette.voidBlackHex
     /// The camera housing's hardware black, which the notch indicator and the recording island
@@ -504,15 +510,6 @@ enum TranscriberTheme {
     /// Labelled stop/record buttons: coral, the one live color, with dark ink so the label reads.
     static let recordingFill = Color(hex: recordingFillHex)
     static let onRecordingFill = Color(hex: darkInkHex)
-    /// Text and glyphs drawn on a `success` fill. Never substitute `onAccent`.
-    static let onSuccess = Color(hex: darkInkHex)
-    /// Join-call split buttons (dashboard and notification). Neutral like every primary action:
-    /// a Mist face and a slightly deeper menu segment, both with Iron labels.
-    static let joinActionHex = TranscriberPalette.mistHex
-    static let joinActionSecondaryHex = TranscriberPalette.joinSecondaryHex
-    static let joinAction = Color(hex: joinActionHex)
-    static let joinActionSecondary = Color(hex: joinActionSecondaryHex)
-    static let onJoinAction = Color(hex: onAccentHex)
     static let destructiveTextHex = TranscriberPalette.coralHex
     /// Destructive labels, trash glyphs and error text on neutral surfaces and red tints.
     static let destructiveText = Color(hex: destructiveTextHex)
@@ -660,6 +657,10 @@ enum TranscriberTheme {
     static var editorColumnMaxWidth: CGFloat { metrics.editorColumnMaxWidth }
     static var pageMaxWidth: CGFloat { metrics.pageMaxWidth }
     static var pageWideMaxWidth: CGFloat { metrics.pageWideMaxWidth }
+    /// The least height of the editable answer draft editor.
+    static var draftEditorMinimumHeight: CGFloat { metrics.draftEditorMinimumHeight }
+    /// The width of the answer draft sheet content.
+    static var draftSheetWidth: CGFloat { metrics.draftSheetWidth }
     static var pageInset: CGFloat { metrics.pageInset }
     static var setupContentWidth: CGFloat { metrics.setupContentWidth }
     static var setupContentTopPadding: CGFloat { metrics.setupContentTopPadding }
@@ -710,6 +711,10 @@ enum TranscriberTheme {
     static var strokeMedium: CGFloat { metrics.strokeMedium }
     /// A two point stroke, for a rule that must stand apart from every fill.
     static var strokeStrong: CGFloat { metrics.strokeStrong }
+    /// The ring stroke of the computer use cursor.
+    static var strokeCursorRing: CGFloat { metrics.strokeCursorRing }
+    /// Half a hairline, for the edge of a drawn notes table box. It never follows the zoom.
+    static var strokeHairlineHalf: CGFloat { metrics.strokeHairlineHalf }
     /// The shared focus ring width and gap: a two point `accentText` stroke outside a two
     /// point gap on every focusable control and selected plate.
     static var focusRingWidth: CGFloat { metrics.focusRingWidth }
@@ -720,6 +725,8 @@ enum TranscriberTheme {
     static var glyphMedium: CGFloat { metrics.glyphMedium }
     static var glyphLarge: CGFloat { metrics.glyphLarge }
     static var glyphDisplay: CGFloat { metrics.glyphDisplay }
+    /// The application icon of a dictation in a search result row.
+    static var glyphAppIcon: CGFloat { metrics.glyphAppIcon }
     static var glyphWeightLine: TranscriberPhosphorWeight { metrics.glyphWeightLine }
     static var glyphWeightState: TranscriberPhosphorWeight { metrics.glyphWeightState }
     static var glyphWeightDisplay: TranscriberPhosphorWeight { metrics.glyphWeightDisplay }
@@ -800,12 +807,54 @@ extension TranscriberTheme {
     static let floatingPausedMarkAlpha: Double = 0.72
     static let floatingPillStrokeAlpha: Double = 0.16
     static let floatingBarFillAlpha: Double = 0.85
-
-    /// The dictionary suggestion countdown bar in the original AppKit RGB floats, so its
-    /// rendered blue keeps the exact value the countdown state drew.
-    static var suggestionProgressBar: NSColor {
-        NSColor(red: 0.24, green: 0.56, blue: 1.0, alpha: 1.0)
-    }
+    /// The black fill of the shortcut pill beside the idle indicator.
+    static let floatingShortcutPillAlpha: Double = 0.97
+    /// The fill strength of a solid floating pill: the cursor pill and the notice pills.
+    static let floatingSolidPillFillAlpha: Double = 0.92
+    /// The edge of the cursor pill while the agent acts on screen.
+    static let floatingCursorEdgeAlpha: Double = 0.7
+    /// The white edge of a solid notice pill.
+    static let floatingNoticeEdgeAlpha: Double = 0.24
+    /// The warm dark ink of the words and glyph on an amber or green notice fill.
+    static let floatingNoticeInkAlpha: Double = 0.95
+    /// The glass tint of the loading pill, and of the idle pill under the pointer.
+    static let floatingGlassTintHoverAlpha: Double = 0.72
+    /// The glass tint of the idle pill at rest.
+    static let floatingGlassTintRestAlpha: Double = 0.44
+    /// The words on the loading pill and on the transcribing pill.
+    static let floatingPillTextAlpha: Double = 0.82
+    /// The resting grip gray of the shortcut pill mic capsule.
+    static let floatingGripAlpha: Double = 0.82
+    /// The idle prompt icon and words at rest.
+    static let floatingIdleMarkAlpha: Double = 0.75
+    /// The wash of agent activity over an info fill, for the computer use cursor.
+    static let agentWashAlpha: Double = 0.16
+    /// The accent edge of the notch instruction panel under the camera.
+    static let notchEdgeAlpha: Double = 0.5
+    /// The raised backdrop over the material of the floating transcript panel.
+    static let raisedOverMaterialAlpha: Double = 0.94
+    /// The bars of the player waveform that have not played yet.
+    static let unplayedBarAlpha: Double = 0.36
+    /// The bars between the playhead and the pointer in the player waveform.
+    static let previewBarAlpha: Double = 0.5
+    /// The line at the pointer over the player waveform.
+    static let hoverLineAlpha: Double = 0.5
+    /// The bars of a speaker who is not the active one.
+    static let inactiveBarAlpha: Double = 0.5
+    /// The fill behind a code sample in the settings prompt preview.
+    static let promptPreviewWellAlpha: Double = 0.7
+    /// The accent edge of a muted detection app button while it is muted.
+    static let mutedAccentEdgeAlpha: Double = 0.35
+    /// The glyph tint of the dismiss button on a floating panel.
+    static let dismissGlyphAlpha: Double = 0.86
+    /// The dark fill behind the glyph of the dismiss button on a floating panel.
+    static let dismissFillAlpha: Double = 0.70
+    /// The white edge of the dismiss button on a floating panel.
+    static let dismissEdgeAlpha: Double = 0.55
+    /// The band of the loading skeleton sweep over the text it stands for.
+    static let loadingShimmerBandAlpha: Double = 0.12
+    /// The raised cover over an expired pairing code, so it cannot look scannable.
+    static let expiredCodeCoverAlpha: Double = 0.9
 
     /// The system symbol font for a glyph whose size the caller has already scaled, so SF
     /// Symbols keep the system face without the zoom applying a second time.

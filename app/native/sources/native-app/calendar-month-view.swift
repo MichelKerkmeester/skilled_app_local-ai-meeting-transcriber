@@ -137,7 +137,7 @@ struct CalendarMonthView: View {
                         entryRow(entry)
                     }
                     if cell.moreCount > 0 {
-                        Text("\(cell.moreCount) more")
+                        Text(CalendarCopy.Month.more(cell.moreCount))
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textTertiary)
                             .lineLimit(1)
@@ -171,7 +171,7 @@ struct CalendarMonthView: View {
                 }
             }
         }
-        .accessibilityLabel("\(dayLabel(cell.date)), \(countWords(cell))")
+        .accessibilityLabel(CalendarCopy.Month.cellLabel(day: dayLabel(cell.date), countWords: countWords(cell)))
         .accessibilityValue(accessibilityState(cell, chosen: chosen, today: today))
         .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
         .help(cell.date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
@@ -262,19 +262,19 @@ struct CalendarMonthView: View {
     }
 
     private func countWords(_ cell: CalendarMonthCellData) -> String {
-        if cell.entries.isEmpty { return "no meetings" }
+        if cell.entries.isEmpty { return CalendarCopy.Month.noMeetings }
         let recorded = cell.entries.filter { $0.kind != .upcoming }.count
         let upcoming = cell.entries.filter { $0.kind == .upcoming }.count
         var parts: [String] = []
-        if recorded > 0 { parts.append("\(recorded) recorded") }
-        if upcoming > 0 { parts.append("\(upcoming) to come") }
+        if recorded > 0 { parts.append(CalendarCopy.Month.recordedCount(recorded)) }
+        if upcoming > 0 { parts.append(CalendarCopy.Month.upcomingCount(upcoming)) }
         return parts.joined(separator: ", ")
     }
 
     private func accessibilityState(_ cell: CalendarMonthCellData, chosen: Bool, today: Bool) -> String {
         var words: [String] = []
-        if chosen { words.append("Chosen") }
-        if today { words.append("Today") }
+        if chosen { words.append(CalendarCopy.Month.chosen) }
+        if today { words.append(CalendarCopy.Shared.today) }
         return words.joined(separator: ", ")
     }
 }

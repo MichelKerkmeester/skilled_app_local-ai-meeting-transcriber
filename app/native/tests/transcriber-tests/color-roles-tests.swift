@@ -19,7 +19,7 @@ struct TranscriberColorRolesTests {
         #expect(TranscriberContrast.ratio(0xFFFFFF, TranscriberAccentPalette.badgeFillHex(values.fill)) >= Self.minimumText,
                 "white label on the badge")
         #expect(TranscriberContrast.ratio(values.onFill, values.fill) >= Self.minimumText, "onAccent")
-        for opacity in [TranscriberTheme.accentShadeHover, TranscriberTheme.accentShadePressed] {
+        for opacity in [TranscriberTheme.accentShadePressed] {
             let shaded = TranscriberContrast.composite(values.stateShade, opacity: opacity, over: values.fill)
             #expect(TranscriberContrast.ratio(values.onFill, shaded) >= Self.minimumText, "onAccent on shade \(opacity)")
         }
@@ -86,9 +86,6 @@ struct TranscriberColorRolesTests {
         #expect(TranscriberContrast.ratio(TranscriberTheme.darkInkHex, recordingFill) >= Self.minimumText)
         #expect(TranscriberContrast.ratio(TranscriberTheme.darkInkHex, TranscriberContrast.composite(0x000000, opacity: pressed, over: recordingFill)) >= Self.minimumText)
 
-        for join in [TranscriberTheme.joinActionHex, TranscriberTheme.joinActionSecondaryHex] {
-            #expect(TranscriberContrast.ratio(TranscriberTheme.onAccentHex, join) >= Self.minimumText)
-        }
         // Notification "Start" button: its label is the accent's own foreground.
         let accent = TranscriberAccentPalette.values(fill: TranscriberTheme.defaultAccentHex)
         #expect(TranscriberContrast.ratio(accent.onFill, accent.fill) >= Self.minimumText)
@@ -165,10 +162,10 @@ struct TranscriberColorRolesTests {
     }
 
     @Test("list chrome ink keeps 4.5:1 on the selected row plate and on the page and sidebar")
-    func listAshContrast() {
+    func textLabelContrast() {
         // The plate's one point highlight line holds no text, so the plate fill is what text sits on.
         for surface in [TranscriberTheme.surfaceSelectedHex, TranscriberTheme.backgroundBaseHex, TranscriberTheme.backgroundDeepHex] {
-            #expect(TranscriberContrast.ratio(TranscriberTheme.listAshHex, surface) >= Self.minimumText,
+            #expect(TranscriberContrast.ratio(TranscriberTheme.textLabelHex, surface) >= Self.minimumText,
                     "Ash on \(String(surface, radix: 16))")
             #expect(TranscriberContrast.ratio(TranscriberTheme.textSecondaryHex, surface) >= Self.minimumText)
         }

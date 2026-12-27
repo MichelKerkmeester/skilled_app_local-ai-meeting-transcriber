@@ -97,6 +97,7 @@ struct MeetingChatView: View {
     private var catalog: [TranscriberHistoryTask] { TranscriberHistoryTask.catalog(custom: appState.config.customMeetingTemplates) }
     @State private var showSkillsManager = false
     @State private var skillsMenuOpen = false
+    @State private var presentationCatalog = SettingsPresentationCatalog()
     /// The "/" rows in the order the arrow keys walk them, ranked title prefixes first.
     private func slashMatches(_ query: TranscriberSkillQuery) -> [TranscriberHistoryTask] {
         ChatSkillsMenu.slashMatches(query.query, catalog: catalog, order: appState.config.chatSkillOrder,
@@ -202,6 +203,17 @@ struct MeetingChatView: View {
         ChatModelCatalog.displayName(provider: requestProvider, model: MeetingTextGenerationClient.model(requestConfig),
                                      config: requestConfig)
     }
+    /// The name the picker header pins: the current model's row name when its provider's
+    /// models hold it, else the name the chip itself reads. Only that provider's models
+    /// are read, so a redraw does not build every provider's rows to name one model.
+    private var currentModelName: String {
+        let model = MeetingTextGenerationClient.model(requestConfig)
+        if let preset = ChatModelCatalog.models(provider: requestProvider, config: requestConfig)
+            .first(where: { $0.id == model }) {
+            return ChatModelCatalog.cleaned(preset.label)
+        }
+        return modelName
+    }
     private var headerTitle: String {
         selectedSessionTitle ?? "New chat"
     }
@@ -217,7 +229,7 @@ struct MeetingChatView: View {
         let _ = PerformanceCounters.count(.chatBodyRuns)
         // Share one canonical catalog across every setting control on this surface.
         let _ = appState.config
-        return chatWithInspector.environment(\.transcriberSettingDefinitions, controller.settingsDefinitions())
+        return chatWithInspector.environment(\.transcriberSettingDefinitions, presentationCatalog.definitions(for: controller))
             .chatTheme(TranscriberTheme.metrics.chatElements)
             .font(TranscriberTheme.body())
     }
@@ -313,15 +325,18 @@ struct MeetingChatView: View {
     }
 
     private var modelChip: some View {
-        let context = pickerContext
-        let currentName = ChatModelPickerSections.currentName(context) ?? modelName
-        return TranscriberMenuTrigger(itemID: modelChipID,
+        // The menu builds when it opens. A fitting composer row measures this chip on
+        // every width step, and building every provider's rows for the measure alone
+        // costs more than drawing the chip.
+        TranscriberMenuTrigger(itemID: modelChipID,
                           title: ChatPopoverMetrics.modelChipLabel(model: modelName, thinking: thinkingLabel),
-                          sections: pickerSections, keepsSectionTitles: true,
+                          sections: [],
+                          sectionsProvider: { ChatModelPickerSections.make(pickerContext, actions: pickerActions) },
+                          keepsSectionTitles: true,
                           placeholder: ChatModelPickerSections.placeholder, footer: ChatModelPickerSections.footer,
                           width: TranscriberListMetrics.pickerPanelWidth, notice: nil,
-                          selectedID: ChatModelPickerSections.rowID(modelKey: context.currentKey),
-                          header: AnyView(TranscriberModelPickerHeader(label: ChatModelPickerSections.currentLabel, name: currentName)),
+                          selectedID: ChatModelPickerSections.rowID(modelKey: ChatModelCatalog.key(provider: requestProvider, model: MeetingTextGenerationClient.model(requestConfig))),
+                          header: AnyView(TranscriberModelPickerHeader(label: ChatModelPickerSections.currentLabel, name: currentModelName)),
                           help: ChatPopoverCopy.modelHelp,
                           onOpen: { menuOpen = true }, onClose: { menuOpen = false }) {
             TranscriberMenuChipLabel(glyph: ChatModelCatalog.glyph(for: requestProvider), text: headerModelText)
@@ -425,6 +440,7 @@ struct MeetingChatView: View {
                 return false
             }
             if TranscriberContextMenuCoordinator.isAnyOpen { return false }
+            if command == .escape, MeetingChatComposerKeys.passesEscapeThroughWhileFolded(isFoldedAway: isFoldedAway, isAnswering: coordinator.isBusy) { return false }
             // Find closes before the inspector or a running answer inside the panel.
             if command == .escape, isFinding { closeFind(); return true }
             // On the page Escape stops a running answer and otherwise rests. Beside a
@@ -446,6 +462,10 @@ struct MeetingChatView: View {
         }
         .onChange(of: closeInspectorRequest) { _, _ in setInspector(false) }
         .onAppear {
+            // The definitions read the scanned model availability. The launch scan fills
+            // it for a person who never opens Settings, and this asks again only while
+            // that scan has not landed, so the first definitions a chat shows are true.
+            controller.refreshSettingsModelAvailability()
             // A rebuilt view starts with both closed, as after a visit to Terminal. The window hears
             // that, or it would keep the history hidden for an inspector that is gone.
             onInspectorOpenChange?(showInspector)
@@ -493,6 +513,7 @@ struct MeetingChatView: View {
                 return false
             }
             if TranscriberContextMenuCoordinator.isAnyOpen { return false }
+            if command == .escape, MeetingChatComposerKeys.passesEscapeThroughWhileFolded(isFoldedAway: isFoldedAway, isAnswering: coordinator.isBusy) { return false }
             // Escape closes an open find bar first; the next Escape stops or closes as before.
             if command == .escape && isFinding { closeFind(); return true }
             guard case .shortcut(let shortcut) = command, shortcut == ChatPopoverKeys.find else { return false }
@@ -645,9 +666,10 @@ struct MeetingChatView: View {
         let now = fixedNow ?? Date()
         ChatTwoColumnLayout(spacing: TranscriberTheme.spacing12) {
             ForEach(MeetingChatQuickAction.allCases) { action in
+                let title = ChatPageSuggestions.title(for: action, scope: scope, now: now, userName: appState.config.userName)
                 Button { Task { await prepare(action, name: appState.config.userName) } } label: {
                     HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-                        Text(ChatPageSuggestions.title(for: action, scope: scope, now: now, userName: appState.config.userName))
+                        Text(title)
                             .font(TranscriberTheme.callout())
                             .foregroundStyle(TranscriberTheme.textPrimary)
                             .multilineTextAlignment(.leading)
@@ -662,7 +684,7 @@ struct MeetingChatView: View {
                 }
                 .buttonStyle(TranscriberSelectableCardStyle(isSelected: false))
                 .disabled(footerControlsDisabled)
-                .help(ChatPageSuggestions.title(for: action, scope: scope, now: now, userName: appState.config.userName))
+                .help(title)
             }
         }
     }
@@ -706,7 +728,8 @@ struct MeetingChatView: View {
     @State private var showsAllScopeMeetings = false
 
     private func scopeMeetingCard(_ choice: MeetingChatSourceChoice) -> some View {
-        HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
+        let subline = ChatPageScopeLogic.cardSubline(choice, now: fixedNow ?? Date())
+        return HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
             ChatRecordingFileGlyph()
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                 Text(choice.title)
@@ -715,7 +738,7 @@ struct MeetingChatView: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .help(choice.title)
-                Text(ChatPageScopeLogic.cardSubline(choice, now: fixedNow ?? Date()))
+                Text(subline)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .lineLimit(1)
@@ -728,7 +751,7 @@ struct MeetingChatView: View {
         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium).stroke(TranscriberTheme.surfaceBorder, lineWidth: 1).allowsHitTesting(false))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(choice.title), \(ChatPageScopeLogic.cardSubline(choice, now: fixedNow ?? Date()))")
+        .accessibilityLabel("\(choice.title), \(subline)")
     }
 
     @ViewBuilder
@@ -1280,8 +1303,8 @@ struct MeetingChatView: View {
                     // nil, so a width step stores no room, and the pass that shows the composer
                     // again stores the room of now.
                     guard let size else { return }
-                    composerBodyHeight = size.height
-                    slashRoom = size.width
+                    if composerBodyHeight != size.height { composerBodyHeight = size.height }
+                    if slashRoom != size.width { slashRoom = size.width }
                 }
         }
         // The lists, the chips and the field share one left and one right line, also in a wide window.
@@ -1774,6 +1797,7 @@ struct MeetingChatView: View {
     }
 
     private func handleComposerKey(_ key: MeetingChatComposerEditor.Key) -> Bool {
+        if key == .escape, MeetingChatComposerKeys.passesEscapeThroughWhileFolded(isFoldedAway: isFoldedAway, isAnswering: coordinator.isBusy) { return false }
         if let query = skillQuery,
            MeetingChatComposerKeys.handlesSuggestionList(key, hasMatches: !slashMatches(query).isEmpty) {
             switch key {
@@ -2496,6 +2520,14 @@ enum MeetingChatComposerKeys {
     /// this for keys outside the composer, which answers Escape itself.
     static func pageStopsAnswer(_ command: TranscriberListCommand, isAnswering: Bool) -> Bool {
         isAnswering && command == .escape
+    }
+
+    /// Whether a folded composer leaves Escape to the screen under it. While folded away
+    /// and not answering, its find bar, inspector and panel stand off screen, so the key
+    /// stays with the page and the shell the person sees. A streaming answer keeps its
+    /// Escape, and it stops the answer.
+    static func passesEscapeThroughWhileFolded(isFoldedAway: Bool, isAnswering: Bool) -> Bool {
+        isFoldedAway && !isAnswering
     }
 
     /// Escape stops an answer while it streams; otherwise it closes the floating panel, and on

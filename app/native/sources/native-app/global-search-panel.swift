@@ -11,12 +11,12 @@ import TranscriberCore
 extension GlobalSearchKind {
     var searchLabel: String {
         switch self {
-        case .dictation: "Dictations"
-        case .meeting: "Meetings"
-        case .command: "Commands"
-        case .quill: "Quill"
-        case .cotypist: "Cotypist"
-        case .chat: "Chats"
+        case .dictation: SearchCopy.Kind.dictations
+        case .meeting: SearchCopy.Kind.meetings
+        case .command: SearchCopy.Kind.commands
+        case .quill: SearchCopy.Kind.quill
+        case .cotypist: SearchCopy.Kind.cotypist
+        case .chat: SearchCopy.Kind.chats
         }
     }
     /// The SF Symbol the scope menu and the kind buttons draw for this kind.
@@ -71,8 +71,8 @@ struct GlobalSearchRequest: Equatable {
 }
 
 // MARK: - 4. PERIOD
-enum GlobalSearchPeriod: String, CaseIterable {
-    case all = "Any time", today = "Today", week = "Past 7 days", month = "Past 30 days"
+enum GlobalSearchPeriod: CaseIterable {
+    case all, today, week, month
 }
 
 // MARK: - 5. PRESENTATION
@@ -114,7 +114,7 @@ final class GlobalSearchPresentation {
     var availabilityMessage: String? {
         guard !unavailableKinds.isEmpty else { return nil }
         let names = unavailableKinds.map(\.searchLabel).sorted().joined(separator: ", ")
-        return "Some results unavailable: " + names
+        return SearchCopy.Errors.unavailableKinds(names)
     }
     private var generation = UUID()
     private var displayedRevision: [Int64]?
@@ -167,7 +167,7 @@ final class GlobalSearchPresentation {
         } catch is CancellationError {} catch {
             guard generation == token, !Task.isCancelled else { return }
             people = []; peopleMeetingCounts = [:]; selection = nil; answersEarlierQuery = false
-            self.error = "People couldn’t load."
+            self.error = SearchCopy.Errors.peopleLoad
         }
     }
 
@@ -244,7 +244,7 @@ final class GlobalSearchPresentation {
             guard generation == token, !Task.isCancelled else { return }
             setRanked([]); selection = nil; unavailableKinds = []
             listedRequest = nil; answersEarlierQuery = false
-            self.error = "Search couldn’t load."
+            self.error = SearchCopy.Errors.searchLoad
             return
         }
         isLoading = false
@@ -311,7 +311,7 @@ final class GlobalSearchPresentation {
                                 summarize: { try await worker.summarized($0, text: $1) })
         } catch is CancellationError {} catch {
             guard generation == token, !Task.isCancelled else { return }
-            self.error = "Search couldn’t load."
+            self.error = SearchCopy.Errors.searchLoad
         }
     }
 
@@ -362,11 +362,11 @@ final class GlobalSearchPreview {
             let current = try await resolve(source)
             guard !Task.isCancelled, token == generation else { return true }
             if case .text(let text) = current { self.text = text; error = nil }
-            else { clear(); error = "This item is no longer available." }
+            else { clear(); error = SearchCopy.Errors.itemUnavailable }
             return true
         } catch {
             guard !Task.isCancelled, token == generation else { return true }
-            self.error = "Preview couldn’t refresh. Retrying…"
+            self.error = SearchCopy.Errors.previewRetry
             return false
         }
     }
@@ -531,7 +531,7 @@ struct GlobalSearchPanel: View {
     }
 
     private var footLine: String {
-        opening ? GlobalSearchRowLogic.openingMessage : GlobalSearchRowLogic.countLine(
+        opening ? SearchCopy.Foot.opening : GlobalSearchRowLogic.countLine(
             count: showsPeopleList ? model.people.count : model.results.count,
             showsPeopleList: showsPeopleList, hasPerson: request.person != nil, hasMore: model.hasMore,
             hasCompleted: showsPeopleList || request.person != nil || (!showsStartChoices && model.hasCompletedSearch),
@@ -540,7 +540,7 @@ struct GlobalSearchPanel: View {
 
     /// A narrow panel keeps the keys in its foot and drops the line beside them.
     private var footTitle: String {
-        if showsWaitingSign { return GlobalSearchRowLogic.searchingMessage }
+        if showsWaitingSign { return SearchCopy.Foot.searching }
         return unzoomedWidth < GlobalSearchPanelLayout.footCountLeastWidth && !opening ? "" : footLine
     }
 
@@ -563,8 +563,8 @@ struct GlobalSearchPanel: View {
                 if !request.showsPeople {
                 // The panel holds the keyboard: Tab from the app filter goes back to the search
                 // field instead of to a control under the scrim.
-                TranscriberSearchField("Filter by app…", text: $request.app, isFocused: $appFilterFocused,
-                                  accessibilityLabel: "Filter by app name or bundle ID",
+                TranscriberSearchField(SearchCopy.filterByApp, text: $request.app, isFocused: $appFilterFocused,
+                                  accessibilityLabel: SearchCopy.Panel.filterByAppLabel,
                                   accessibilityIdentifier: "globalSearch.appFilter",
                                   onTab: { fieldFocused = true })
                     .frame(maxWidth: GlobalSearchPanelMetrics.appFilterWidth)
@@ -573,7 +573,7 @@ struct GlobalSearchPanel: View {
                     Button { backToPeople() } label: {
                         Label { Text(person.displayName) } icon: { TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphMedium) }
                             .padding(.horizontal, TranscriberTheme.spacing8)
-                    }.buttonStyle(.transcriber(.quiet)).help("Back to people")
+                    }.buttonStyle(.transcriber(.quiet)).help(SearchCopy.backToPeople)
                 }
                 Spacer()
             }
@@ -586,7 +586,7 @@ struct GlobalSearchPanel: View {
                 HStack {
                     Text(message).font(TranscriberTheme.caption()).foregroundStyle(TranscriberTheme.textSecondary)
                     Spacer()
-                    Button { request.retry += 1 } label: { TranscriberButtonLabel(GlobalSearchRowLogic.retryTitle) }
+                    Button { request.retry += 1 } label: { TranscriberButtonLabel(SearchCopy.tryAgain) }
                         .buttonStyle(.transcriber(.quiet))
                 }.padding(.horizontal, TranscriberTheme.spacing16).padding(.vertical, TranscriberTheme.spacing8)
             }
@@ -651,7 +651,7 @@ struct GlobalSearchPanel: View {
                                 ForEach(section.results) { result in resultRow(result, highlightTerms: highlightTerms).id(result.id) }
                             }
                             if model.hasMore {
-                                Button { loadMore() } label: { TranscriberButtonLabel(model.isLoading ? GlobalSearchRowLogic.loadingMoreTitle : "Show more meetings") }
+                                Button { loadMore() } label: { TranscriberButtonLabel(model.isLoading ? SearchCopy.Foot.loadingMore : SearchCopy.showMoreMeetings) }
                                     .buttonStyle(.transcriber(.secondary, size: .regular))
                                     .disabled(model.isLoading).padding(TranscriberTheme.spacing12)
                             }
@@ -780,7 +780,7 @@ struct GlobalSearchPanel: View {
     /// chip, with the order of the results under it. The People list has no order to choose.
     private var scopeMenu: some View {
         let current = GlobalSearchScope(request)
-        let scopeTitle = current == .all ? "All kinds" : current.label
+        let scopeTitle = current == .all ? SearchCopy.Scope.allKinds : current.label
         var sections: [TranscriberActionSection] = [
             TranscriberActionSection(id: "search-scope-all", actions: [
                 TranscriberAction(id: "search-scope-all-row", title: GlobalSearchScope.all.label, symbol: GlobalSearchScope.all.symbol,
@@ -797,19 +797,19 @@ struct GlobalSearchPanel: View {
             }
         }, kind: .radio))
         if !showsPeopleList {
-            sections.append(TranscriberActionSection(id: "search-sort", title: "Sort by", actions: GlobalSearchSort.allCases.map { sort in
-                TranscriberAction(id: "search-sort-\(sort.rawValue)", title: sort.rawValue, symbol: sort.symbol,
+            sections.append(TranscriberActionSection(id: "search-sort", title: SearchCopy.Sort.sortBy, actions: GlobalSearchSort.allCases.map { sort in
+                TranscriberAction(id: "search-sort-\(sort.rawValue)", title: sort.label, symbol: sort.symbol,
                              mark: model.sort == sort ? .on : .off) {
                     model.sort = sort
                 }
             }, kind: .radio))
         }
-        return TranscriberMenuTrigger(itemID: "global-search.scope", title: "Search scope", sections: sections,
-                                 keepsSectionTitles: true, help: "Choose what to search", variant: .list) {
+        return TranscriberMenuTrigger(itemID: "global-search.scope", title: SearchCopy.Panel.searchScope, sections: sections,
+                                 keepsSectionTitles: true, help: SearchCopy.Panel.chooseWhatToSearch, variant: .list) {
             TranscriberScopeChipLabel(title: showsPeopleList ? scopeTitle : GlobalSearchSort.chipTitle(scope: scopeTitle, sort: model.sort))
                 .transcriberScopeChip()
         }
-        .accessibilityLabel("Search scope")
+        .accessibilityLabel(SearchCopy.Panel.searchScope)
         .accessibilityValue(current.label)
     }
 
@@ -828,7 +828,7 @@ struct GlobalSearchPanel: View {
                 .map { [.text(GlobalSearchRowLogic.meetingCountLabel($0))] } ?? [],
             rowHeight: GlobalSearchPanelLayout.rowHeight,
             isSelected: person.participantIdentifier == model.selection,
-            accessibilityHint: "Show meetings",
+            accessibilityHint: SearchCopy.showMeetings,
             onSelect: { model.selection = person.participantIdentifier },
             onActivate: { model.selection = person.participantIdentifier; openSelection() }
         )
@@ -876,16 +876,16 @@ struct GlobalSearchPanel: View {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(spacing: 0) {
                         if !recents.searches.isEmpty {
-                            TranscriberListSectionHeader(title: GlobalSearchRowLogic.lastSearchesTitle)
+                            TranscriberListSectionHeader(title: SearchCopy.Empty.lastSearches)
                             ForEach(recents.searches, id: \.words) { recentSearchRow($0).id(GlobalSearchRecentID.search($0.words)) }
                         }
                         if !recents.meetings.isEmpty {
-                            TranscriberListSectionHeader(title: GlobalSearchRowLogic.lastOpenedTitle)
+                            TranscriberListSectionHeader(title: SearchCopy.Empty.lastOpened)
                             ForEach(recents.meetings) { recentMeetingRow($0).id(GlobalSearchRecentID.meeting($0.id)) }
                         } else if recents.reservedMeetingCount > 0 {
                             // The rows the stored list holds stand empty until their titles
                             // arrive, so the kinds under them do not move.
-                            TranscriberListSectionHeader(title: GlobalSearchRowLogic.lastOpenedTitle)
+                            TranscriberListSectionHeader(title: SearchCopy.Empty.lastOpened)
                             Color.clear
                                 .frame(height: rem(CGFloat(recents.reservedMeetingCount) * GlobalSearchPanelLayout.rowHeight))
                                 .accessibilityHidden(true)
@@ -922,7 +922,7 @@ struct GlobalSearchPanel: View {
             rowHeight: GlobalSearchPanelLayout.recentSearchHeight,
             titleWeight: .regular,
             isSelected: recents.selection == .search(search.words),
-            accessibilityHint: "Search for these words",
+            accessibilityHint: SearchCopy.Panel.searchForTheseWords,
             onSelect: { recents.selection = .search(search.words) },
             onActivate: { recents.selection = .search(search.words); openSelection() }
         ))
@@ -1004,7 +1004,7 @@ struct GlobalSearchPanel: View {
 
     private var primaryLabel: String? {
         guard preview.text == nil, hasSelection else { return nil }
-        return showsPeopleList ? "Show meetings" : "Open"
+        return showsPeopleList ? SearchCopy.showMeetings : SearchCopy.open
     }
 
     private var actionContext: GlobalSearchActionContext {
@@ -1102,27 +1102,27 @@ struct GlobalSearchPanel: View {
 
     private func errorView(_ reason: String) -> some View {
         emptyBlock(symbol: "exclamationmark.circle", title: GlobalSearchRowLogic.errorTitle(reason),
-                   detail: GlobalSearchRowLogic.errorDetail, button: GlobalSearchRowLogic.retryTitle) { request.retry += 1 }
+                   detail: SearchCopy.Empty.errorDetail, button: SearchCopy.tryAgain) { request.retry += 1 }
     }
 
     /// A complete search with nothing left names the words, and a narrowed one offers to clear.
     private var noMatchesView: some View {
         let narrowed = hasActiveFilters
         return emptyBlock(symbol: "magnifyingglass", title: GlobalSearchRowLogic.noMatchMessage(query: request.text),
-                          detail: narrowed ? GlobalSearchRowLogic.noMatchFilteredDetail : GlobalSearchRowLogic.noMatchDetail,
-                          button: narrowed ? GlobalSearchRowLogic.clearFiltersTitle : GlobalSearchRowLogic.clearSearchTitle) {
+                          detail: narrowed ? SearchCopy.Empty.noMatchFilteredDetail : SearchCopy.Empty.noMatchDetail,
+                          button: narrowed ? SearchCopy.clearFilters : SearchCopy.clearSearch) {
             if narrowed { clearFilters() } else { request.text = "" }
         }
     }
 
     private var noPeopleView: some View {
-        emptyBlock(symbol: "person.2", title: GlobalSearchRowLogic.noPeopleTitle, detail: GlobalSearchRowLogic.noPeopleDetail,
-                   button: GlobalSearchRowLogic.clearFiltersTitle) { clearFilters() }
+        emptyBlock(symbol: "person.2", title: SearchCopy.Empty.noPeopleTitle, detail: SearchCopy.Empty.noPeopleDetail,
+                   button: SearchCopy.clearFilters) { clearFilters() }
     }
 
     private var unavailableView: some View {
-        emptyBlock(symbol: "magnifyingglass", title: GlobalSearchRowLogic.unavailableTitle,
-                   detail: GlobalSearchRowLogic.unavailableMessage, button: GlobalSearchRowLogic.retryTitle) { request.retry += 1 }
+        emptyBlock(symbol: "magnifyingglass", title: SearchCopy.Empty.unavailableTitle,
+                   detail: SearchCopy.Empty.unavailableMessage, button: SearchCopy.tryAgain) { request.retry += 1 }
     }
 
     /// The one empty, no results and error part of the app, at its shared place and gaps.
@@ -1145,7 +1145,7 @@ struct GlobalSearchPanel: View {
     }
 
     private var actionSections: [TranscriberActionSection] {
-        itemActionSections(for: actionContext, title: selectedItemTitle ?? "Actions")
+        itemActionSections(for: actionContext, title: selectedItemTitle ?? SearchCopy.Panel.actions)
     }
 
     private func rowActionSections(title: String) -> [TranscriberActionSection] {
@@ -1156,24 +1156,24 @@ struct GlobalSearchPanel: View {
 
     private func itemActionSections(for context: GlobalSearchActionContext, title: String) -> [TranscriberActionSection] {
         var filterRows = [
-            TranscriberAction(id: "scope", title: GlobalSearchActionLogic.scopeTitle,
+            TranscriberAction(id: "scope", title: SearchCopy.Action.scopeTitle,
                          symbol: "line.3.horizontal.decrease.circle",
                          children: [TranscriberActionSection(id: "scopes", actions: GlobalSearchActionLogic.scopes(context).map(action),
                                                         kind: .radio)]),
         ]
         let periods = GlobalSearchActionLogic.periods(context)
         if !periods.isEmpty {
-            filterRows.append(TranscriberAction(id: "period", title: GlobalSearchActionLogic.periodTitle, symbol: "calendar",
+            filterRows.append(TranscriberAction(id: "period", title: SearchCopy.Action.periodTitle, symbol: "calendar",
                                            children: [TranscriberActionSection(id: "periods", actions: periods.map(action),
                                                                           kind: .radio)]))
         }
         if !context.showsPeopleList {
-            filterRows.append(TranscriberAction(id: "app-filter", title: GlobalSearchActionLogic.appFilterTitle, symbol: "app.badge") {
+            filterRows.append(TranscriberAction(id: "app-filter", title: SearchCopy.Action.appFilterTitle, symbol: "app.badge") {
                 showsAppFilter = true
                 appFilterFocused = true
             })
         }
-        let filters = TranscriberAction(id: "search-filters", title: GlobalSearchActionLogic.filtersTitle,
+        let filters = TranscriberAction(id: "search-filters", title: SearchCopy.Action.filtersTitle,
                                    symbol: "line.3.horizontal.decrease.circle",
                                    children: [TranscriberActionSection(id: "search-filters-page", actions: filterRows)])
         var sections = [
@@ -1320,13 +1320,13 @@ struct GlobalSearchPanel: View {
     private func previewView(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             HStack {
-                Button { preview.clear() } label: { TranscriberButtonLabel("Back to results") }
+                Button { preview.clear() } label: { TranscriberButtonLabel(SearchCopy.backToResults) }
                 Spacer()
                 Button {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(text, forType: .string)
                     copied = true
-                } label: { TranscriberButtonLabel(copied ? "Copied" : "Copy text") }
+                } label: { TranscriberButtonLabel(copied ? SearchCopy.copied : SearchCopy.copyText) }
                     .disabled(preview.error != nil)
             }.buttonStyle(.transcriber(.quiet, size: .regular))
             // The quiet buttons' side room hangs outside, so their words stand on the title's lines.
@@ -1401,8 +1401,8 @@ struct GlobalSearchPanel: View {
                 let destination: GlobalSearchDestination
                 switch resolved {
                 case .available(let value): destination = value
-                case .missing: navigationError = "This item is no longer available."; return
-                case .unavailable: navigationError = "This item is temporarily unavailable."; return
+                case .missing: navigationError = SearchCopy.Errors.itemUnavailable; return
+                case .unavailable: navigationError = SearchCopy.Errors.temporarilyUnavailable; return
                 }
                 analyticsOpenedResult = true
                 // Words are kept once they led somewhere, so half typed ones never are.
@@ -1427,8 +1427,20 @@ struct GlobalSearchPanel: View {
                 }
             } catch {
                 guard !Task.isCancelled else { return }
-                navigationError = "This item couldn’t be opened."
+                navigationError = SearchCopy.Errors.couldNotOpen
             }
+        }
+    }
+}
+
+// MARK: - PERIOD LABEL
+extension GlobalSearchPeriod {
+    var label: String {
+        switch self {
+        case .all: return SearchCopy.Period.anyTime
+        case .today: return SearchCopy.Period.today
+        case .week: return SearchCopy.Period.past7Days
+        case .month: return SearchCopy.Period.past30Days
         }
     }
 }

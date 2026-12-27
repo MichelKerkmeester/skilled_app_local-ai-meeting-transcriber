@@ -1,33 +1,87 @@
 # Donut chart
 
-A donut of shares with its legend. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Pie charts](https://www.untitledui.com/react/components/charts) for the ring, centre figure and legend rows and bklit's pie chart for the clockwise sweep, tick ring and hover growth.
+A donut of shares with its legend and a centre figure.
+
+![Donut chart gallery](../../../../../assets/screenshots/components/dark/donut-chart.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Behaviour model with slots |
+| Swift type | `TranscriberDonutChart` |
+| Code | [`donut-chart.swift`](donut-chart.swift) |
+| Follows | Untitled UI Pie charts and bklit for the sweep, tick ring and growth |
+
+## When to use it
+
+### Use it for
+
+- Meetings by type on Insights and later breakdowns of five or six shares.
+
+### Use something else
+
+- A ranked breakdown with many rows, such as Dictations by app: [List row](../molecules/list-row.md) meters.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Tick ring | A dashed `chartGrid` ring around the slices | No |
+| Slices | One slice per share with its own colour | No |
+| Centre figure | The total or the active slice value, and the caption or slice label | No |
+| Legend rows | A dot, label, count and share per slice | No |
+| Footer | An action that belongs to the chart | Yes |
+
+- A slice carries its own colour. Insights assigns `chartCategory1` to `chartCategory6` in breakdown order and `chartCategoryRest` for the folded remainder.
+- The legend is at most 300 points wide, so a figure stays near its name.
+- A legend at its own pitch spreads its rows where the ring's column is taller.
+- Side by side, the footer stands under the ring and ends on the legend's last row. It adds no row to a card.
+- `stacked` sets the legend under the ring in a tight card. The footer then follows the legend.
+
+## Sizes
+
+- The ring is `donutSize` wide, or `donutSizeNarrow` when `narrow` is true.
+- The ring is `donutThickness` wide with a `donutSliceGap` between slices.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The centre shows the total and caption, with all slices at full opacity. |
+| Sweep reveal | The slices sweep in on first show over `pieTick`. |
+| Hover on a slice or legend row | That slice grows by `donutHoverGrowth`, others dim to `dimmedOpacity`, and the centre names the slice and count. |
+| Reduce Motion | The slices show at once and the growth is skipped. |
+
+## Keyboard and VoiceOver
+
+### VoiceOver
+
+- The ring is one element that reads its caption and every slice with its count.
+- Each legend row reads its label, count and share in words, so no slice relies on its hue.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `slices` | `[TranscriberDonutSlice]` | - | The slices the donut draws. | init |
-| `caption` | `String` | - | The centre caption at rest, such as "Meetings". | init |
-| `narrow` | `Bool` | `false` | Whether the part takes its narrow form. | init |
-| `stacked` | `Bool` | `false` | The legend under the donut, for a card too tight to hold them side by side. | init |
-| `restingHighlight` | `String?` | `nil` | A slice shown as hovered without a pointer, for a reference render of the highlight. | init |
-| `footer` | `Footer?` | - | An action that belongs to the chart. Beside the legend it stands under the ring and ends on the line of the legend's last row, so it adds no row to a card. Stacked, it follows the legend. | init |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `slices` | `[TranscriberDonutSlice]` | - | The slices the donut draws. |
+| `caption` | `String` | - | The centre caption at rest, such as "Meetings". |
+| `narrow` | `Bool` | `false` | Whether the part takes its narrow form. |
+| `stacked` | `Bool` | `false` | The legend under the donut, for a card too tight to hold them side by side. |
+| `restingHighlight` | `String?` | `nil` | A slice shown as hovered without a pointer, for a reference render of the highlight. |
+| `footer` | `Footer?` | - | An action that belongs to the chart. Beside the legend it stands under the ring and ends on the line of the legend's last row, so it adds no row to a card. Stacked, it follows the legend. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots: the tick ring, the slices, the centre figure and caption, the legend rows with dot, label, count and share, and an optional footer for an action that belongs to the chart. Side by side, the footer stands under the ring and ends on the bottom of the legend's last row, so it adds no row to a card. A legend at its own pitch spreads its rows where the ring's column is the taller one. Stacked, the footer follows the legend. The legend is at most 300 points wide, so a figure stays near its name in a wide card. Slices draw the categorical roles `chartCategory1` to `chartCategory6` in breakdown order, with `chartCategoryRest` for the folded remainder. The tick ring uses `chartGrid`.
-
-**Variants and sizes.** No variant axis. The `narrow` flag swaps the `donutSize` ring for the `donutSizeNarrow` ring in a narrow window, and the `stacked` flag sets the legend under the ring in a card too tight to hold them side by side. The ring is `donutThickness` wide with a `donutSliceGap` between slices.
-
-**States.** Rest, the sweep reveal over `pieTick`, hover on a slice or its legend row and Reduce Motion. Hovering grows that slice by `donutHoverGrowth`, dims every other slice and every other legend row to `dimmedOpacity` and names the slice and its count in the centre. Reduce Motion shows the slices at once and skips the growth.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 25 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
-| `TranscriberChartMetrics.donutSliceGap` | `Double(TranscriberChartMetrics.donutSliceGap)` | The donut slice gap of a chart. |
-| `TranscriberChartMetrics.dimmedOpacity` | `Double(TranscriberChartMetrics.dimmedOpacity)` | The dimmed opacity of a chart. |
+| `TranscriberChartMetrics.donutSliceGap` | `0.006` | The gap between donut slices as a fraction of the full turn. |
+| `TranscriberChartMetrics.dimmedOpacity` | `0.3` | The dimmed opacity of a chart. |
 | `TranscriberChartMetrics.donutSizeNarrow` | `Double(TranscriberChartMetrics.donutSizeNarrow)` | The donut size narrow of a chart. |
 | `TranscriberChartMetrics.donutSize` | `Double(TranscriberChartMetrics.donutSize)` | The donut size of a chart. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
@@ -51,28 +105,18 @@ A donut of shares with its legend. Tier 2, a behaviour model and a Root with nam
 | `spacing32` | `32 px` | A gap or inset of 32 points on the shared spacing scale. |
 | `controlHeight` | `28 px` | The height of a regular control. |
 | `TranscriberDonutLegendMetrics.maxWidth` | `rem(300)` | The most width a donut legend takes. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The ring is one element that reads its caption and every slice with its count. Each legend row reads its label, count and share in words, so no slice relies on its hue.
-
-**Usage.**
-
-- Use it for Meetings by type on Insights and any later breakdown of five or six shares.
-- Use the list row meters for a ranked breakdown with many rows, such as Dictations by app.
-- Keep angles, hit testing, shares and dimming in `TranscriberDonutLogic`.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/insights-view.swift`: Insights screen, 1 mention.
+### Screens
+
+- Insights screen: `insights-view.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Donut chart gallery](../../../../../assets/screenshots/components/dark/donut-chart.png)
-
-Swift: `TranscriberDonutChart(slices:caption:narrow:stacked:restingHighlight:footer:)` in `design-system/organisms/donut-chart.swift`.
-
-## Source
-
-- [`donut-chart.swift`](donut-chart.swift)
+- Keep angles, hit testing, shares and dimming in `TranscriberDonutLogic`.

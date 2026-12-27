@@ -44,7 +44,7 @@ An empty result shows "No words match" with the search text when a search emptie
 | `native/sources/native-app/dictionary-page-model.swift` | Handler | line 43: DictionaryPageModel builds the groups and counts once and filters them per keystroke |
 | `native/sources/native-app/dictionary-view.swift` | Handler | line 1304: filterActions builds the Show, Tag, Threshold and Sort pages of Actions |
 | `native/sources/native-app/dictionary-view.swift` | Handler | line 586: headerButton draws a sortable heading of the grouped table |
-| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 824: DictionaryColumns plans the widths of the grouped table |
+| `native/sources/native-app/dictionary-list-layout.swift` | Handler | line 830: DictionaryColumns plans the widths of the grouped table |
 | `native/sources/native-app/dictionary-browser-views.swift` | Handler | line 36: DictionaryBrowserState keeps the query, the page, the category and the sort |
 
 ### Validation And Tests

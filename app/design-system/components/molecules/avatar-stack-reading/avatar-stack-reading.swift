@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/design-system/molecules/avatar-stack-reading.swift

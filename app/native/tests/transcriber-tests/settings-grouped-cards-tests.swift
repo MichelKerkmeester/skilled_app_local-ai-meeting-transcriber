@@ -101,7 +101,7 @@ struct SettingsGroupedCardsTests {
         #expect(headings(.pane(.general)) == ["When the app starts", "Sync and storage"])
         #expect(headings(.pane(.meetings)) == ["Recording", "Before a meeting", "During a meeting",
                                                "After a meeting", "Summaries"])
-        #expect(headings(.pane(.dictation)) == ["Speech recognition", MistralSettingsCopy.heading,
+        #expect(headings(.pane(.dictation)) == ["Speech recognition", SettingsCopy.Mistral.heading,
                                                 "While you speak", "When you stop"])
         #expect(headings(.pane(.notifications)) == ["When a meeting starts"])
         #expect(headings(.pane(.calendar)) == ["Upcoming meetings", "Your calendars"])
@@ -177,29 +177,29 @@ struct SettingsGroupedCardsTests {
     func dependentRows() throws {
         let view = try SettingsGroupedCardsSources.source("settings-view.swift")
         for needle in [
-            "isIndented: true, dependsOn: \"Stop recording automatically\"",
+            "isIndented: true, dependsOn: SettingsCopy.Meetings.stopRecordingAutomatically",
             ".disabled(!appState.config.meetingAutoStopEnabled)",
-            "isIndented: true, dependsOn: \"Keep meeting audio\"",
+            "isIndented: true, dependsOn: SettingsCopy.Meetings.keepMeetingAudio",
             ".disabled(appState.config.meetingRecordingSavePolicy == .never)",
-            "isIndented: true, dependsOn: \"Show a full-screen notice\"",
+            "isIndented: true, dependsOn: SettingsCopy.Meetings.showFullScreenNotice",
             ".disabled(!appState.config.showMeetingNowOverlay)",
-            "dependsOn: \"Filter speaker bleed from microphone lines\"",
+            "dependsOn: SettingsCopy.Meetings.filterSpeakerBleed",
             ".disabled(!appState.config.microphoneBleedFilterEnabled)",
             ".disabled(!appState.config.enablePostProcessor)",
-            "isIndented: true, dependsOn: \"Enable planner\"",
+            "isIndented: true, dependsOn: SettingsCopy.Experimental.enablePlanner",
             ".disabled(!appState.config.enableComputerUsePlanner)",
             ".disabled(!appState.config.enableQuilMode)",
             ".disabled(cotypist.state != .on)",
-            "isIndented: true, dependsOn: \"Scheduled meetings\"",
-            "isIndented: true, dependsOn: \"Auto-export meetings\"",
-            "isIndented: true, dependsOn: \"Enable post-meeting hook\"",
+            "isIndented: true, dependsOn: SettingsCopy.Notifications.scheduledMeetings",
+            "isIndented: true, dependsOn: SettingsCopy.Meetings.autoExportMeetings",
+            "isIndented: true, dependsOn: SettingsCopy.Meetings.enablePostMeetingHook",
             "SettingsCardBlock(inset: SettingsFormMetrics.cardBlockCompactInset, isIndented: true)",
             ".disabled(!appState.config.showMeetingDetectionNotification)",
         ] {
             #expect(view.contains(needle), "\(needle)")
         }
         // The provider rows stand indented as one group under Summary provider.
-        let providerStart = view.range(of: "\"Chat default model\"")?.lowerBound
+        let providerStart = view.range(of: "SettingsCopy.Meetings.chatDefaultModel")?.lowerBound
         let providerEnd = view.range(of: "private func customLLMSettingsRows")?.lowerBound
         if let providerStart, let providerEnd {
             #expect(view[providerStart..<providerEnd].contains("TranscriberTheme.spacing24"))

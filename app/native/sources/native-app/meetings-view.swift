@@ -2843,6 +2843,7 @@ extension MeetingsView {
                 folderSelection = .meeting(id)
                 if opensOnClick { controller.showMeetingDocument(id: id) }
             },
+            mark: { folderSelection = .meeting($0) },
             open: { controller.showMeetingDocument(id: $0) },
             drag: appState.folderDrag,
             menuClosed: { titleQueryFocused = true }
@@ -2972,6 +2973,15 @@ private extension MeetingsView {
                 case .meeting(let id):
                     folderSelection = .meeting(id)
                     if opensOnClick { controller.showMeetingDocument(id: id) }
+                case .event(let id):
+                    browserSelection = nil
+                    timelineEventSelection = id
+                }
+            },
+            mark: { card in
+                switch card.id {
+                case .meeting(let id):
+                    folderSelection = .meeting(id)
                 case .event(let id):
                     browserSelection = nil
                     timelineEventSelection = id

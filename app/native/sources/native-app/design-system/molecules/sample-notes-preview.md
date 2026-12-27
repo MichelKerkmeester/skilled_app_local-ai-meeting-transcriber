@@ -1,26 +1,115 @@
 # Sample notes preview
 
-The reading-type sample notes card of the Templates sample result: a raised card that names an invented sample meeting, its date, attendee avatars and names, then the template's sections in its own order: paragraphs, numbered Decisions and checkbox Action items with owners and dates. Tier 1, a single component. Follows the Untitled UI card and list patterns on the app's own tokens.
+A reading-type sample card naming an invented meeting, its date, people and sections.
+
+![Sample notes preview gallery](../../../../../assets/screenshots/components/dark/sample-notes-preview.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberSampleNotesPreview` |
+| Code | [`sample-notes-preview.swift`](sample-notes-preview.swift) |
+| Follows | Untitled UI card and list patterns on the app's tokens |
+
+## When to use it
+
+### Use it for
+
+- The Templates sample result.
+
+### Use something else
+
+- Plain card chrome: [`TranscriberCard`](../organisms/card.md).
+- One-line lists: [`TranscriberListRow`](list-row.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Caption | "Sample meeting" in `caption` `textSecondary` | No |
+| Sample switch | A tinted `TranscriberSegmentedControl` at the 28 point regular height | Yes |
+| Title | The meeting title in `title2` | No |
+| Date | A calendar glyph in `textTertiary` and a `metadata` date in `textSecondary` | Yes |
+| Attendees | `TranscriberDecorativeAvatarStack` and the names line in `metadata` `textSecondary` | No |
+| Note | A line in `callout` `textSecondary` above the sections | Yes |
+| Sections | A heading in `headline` and its blocks in order | No |
+
+### Blocks
+
+| Block | Draws | Holds |
+|---|---|---|
+| Paragraph | A `callout` text in `textPrimary` that wraps | One paragraph |
+| Decisions | A `metadata` tabular number and a `callout` decision | Numbered decisions |
+| Action items | A square `NotesTickFace` check box, a `callout` task and `TranscriberTaskChips` for owner and due date | Action items |
+
+- A section heading stands 8 points above its blocks and 20 above the next section.
+- A section may be a heading alone. A section without a heading draws its blocks before the first.
+- `SampleNotesContent` holds the title, date, attendees, sections and note.
+
+### Frame
+
+- A `listHairline` rule separates the header from the notes.
+- The card sits on `backgroundRaised` at `cornerLarge` with `spacing24` padding and a `surfaceBorder` edge.
+- One card fills its column.
+
+## States
+
+- Rest only. The card never edits and has no hover, selected or disabled state.
+- The switch shows the chosen sample. Check boxes show checked and unchecked.
+
+## Behaviour
+
+### Sample switch
+
+- With several samples the switch sits beside the caption or under it when they do not fit.
+- When the card is narrower than the switch, one button per sample stacks and the chosen one is tinted.
+- The caption and switch stay outside the notes element, keeping the switch reachable.
+
+### Action items
+
+- A task with an owner and no date keeps no date column, its owner chip hugging the name.
+- The check box and chips stand on the first line, or halfway between the lines of a two-line task.
+- A long task wraps.
+- The chips sit right while 200 points remain for words, else under the task.
+- Owner and date stack where they do not fit.
+- A task with no owner or date draws words alone.
+
+### Card content
+
+- The Templates page fills the card from the template layout.
+- With no layout it lists the instructions' headings.
+- While the layout is invalid it says "Fix the layout to see its preview."
+- In a narrow card the date stands over the people.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The sample switch takes the Segmented control's radio group keys.
+
+### VoiceOver
+
+- The notes combine into one element labelled `Sample notes: <title>`, with `notesHint` as hint.
+- The decorative avatars, glyphs and check boxes are hidden.
+- The reading order is caption, sample switch, title, date, attendees, note, sections.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `content` | `SampleNotesContent` | - | The sample note content to preview. | stored property |
-| `choice` | `SampleNotesChoice?` | `nil` | The chosen sample note, when one stands. | stored property |
-| `notesHint` | `String?` | `nil` | What VoiceOver adds after the notes, such as where the sample comes from. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `content` | `SampleNotesContent` | - | The sample note content to preview. |
+| `choice` | `SampleNotesChoice?` | `nil` | The chosen sample note, when one stands. |
+| `notesHint` | `String?` | `nil` | What VoiceOver adds after the notes, such as where the sample comes from. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots in drawing order: the `caption` "Sample meeting" in `textSecondary`, so the invented meeting never reads as a real one, the optional `sample switch` beside it (a tinted `TranscriberSegmentedControl` at the 28 point control height, under the caption when the two do not fit side by side, and as one button per sample under each other when the card is narrower than the switch), the `title` in `title2`, the optional `date` with its calendar glyph, the `attendees` avatar stack drawn by the shared `TranscriberDecorativeAvatarStack` reading part with the attendee names line, both under the date in a narrow card, a hairline rule, the optional `note` in `textSecondary`, then each `section` with its heading in `headline`, 8 to its blocks and 20 to the next section. A block is a paragraph, the numbered `decisions`, or the `action items` rows with the square check box, the task and the shared `TranscriberTaskChips` for owner and due date. A long task wraps. The box and the chips stand on its first line, or halfway between its lines when it takes exactly two. The chips stand at the right, under it when fewer than 200 points are left for the words, and owner over date where the two do not fit beside each other. A section may be a heading alone. It sits on `backgroundRaised` at `cornerLarge` with a `surfaceBorder` edge.
-
-**Variants and sizes.** No variant axis. Content comes from `SampleNotesContent`: the title, optional date, attendee list, the ordered sections and an optional note. The Templates page fills it from the open template's layout, lists the instructions' headings when there is no layout and says "Fix the layout to see its preview." while the layout is invalid. One card width fills its column; type follows the app reading scale.
-
-**States.** The card rests; the sample switch shows the chosen sample. Action item check boxes show checked and unchecked states, and the card never edits. There is no hover, selected or disabled state on the card itself.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 21 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
@@ -44,28 +133,18 @@ The reading-type sample notes card of the Templates sample result: a raised card
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `headline` | `fontSize 14 px, fontWeight 600` | The headline type role at 14 points with semibold weight. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The sample switch takes the Segmented control's radio group keys and stays outside the notes, which are one combined accessibility element labelled "Sample notes: title" with the optional `notesHint` as its hint. The decorative avatars and glyphs are hidden, and the reading order is caption, sample switch, title, date, attendees, the note and the sections in order.
-
-**Usage.**
-
-- Use `TranscriberSampleNotesPreview` for the Templates sample result to show sample notes in reading type.
-- Use `TranscriberCard` for plain card chrome and `TranscriberListRow` for one-line lists.
-- Never show real meeting content in a sample card.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/design-system/molecules/action-item-row.swift`: Action item row (design-system/molecules/action-item-row.md), 1 mention.
+### Parts
+
+- [Action item row](action-item-row.md)
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Sample notes preview gallery](../../../../../assets/screenshots/components/dark/sample-notes-preview.png)
-
-Swift: `TranscriberSampleNotesPreview(content:choice:notesHint:)`, `SampleNotesChoice`, `SampleNotesContent`, `SampleNotesSection` and `SampleNotesBlock` in `design-system/molecules/sample-notes-preview.swift`.
-
-## Source
-
-- [`sample-notes-preview.swift`](sample-notes-preview.swift)
+- A sample card never shows real meeting content.

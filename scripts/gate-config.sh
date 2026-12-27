@@ -70,6 +70,7 @@ GATE_TEST_FILTERS=(
   FloatingSurfacesTests
   NotchIndicatorTests
   FloatingRecorderTests
+  FloatingContrastTests
   RecordingIndicatorStyleTests
   QuillAnswerFooterStateTests
   QuillAssistantTests
@@ -271,6 +272,7 @@ GATE_TEST_FILTERS=(
   DesignSystemCatalogTests
   ComponentPagesTests
   DesignSkillRouterTests
+  PageCopyTests
   DesignSystemConventionTests
   OnboardingFlowTests
   SetupSheetAlignmentTests

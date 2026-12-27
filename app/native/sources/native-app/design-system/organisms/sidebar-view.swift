@@ -2134,7 +2134,7 @@ private struct SidebarToggleFocus: ViewModifier {
 private enum SidebarViewMetrics {
     static var sectionHeaderTopInset: CGFloat { TranscriberTheme.spacing10 }
     static var sectionHeaderBottomInset: CGFloat { TranscriberTheme.spacing3 }
-    static var brandMarkCorner: CGFloat { rem(2) }
+    static var brandMarkCorner: CGFloat { rem(TranscriberStep.corner2) }
     static var meetingsHeaderActionWidth: CGFloat { rem(24) }
     static var folderDepthIndent: CGFloat { rem(TranscriberStep.space12) }
     static var folderDisclosureWidth: CGFloat { rem(20) }

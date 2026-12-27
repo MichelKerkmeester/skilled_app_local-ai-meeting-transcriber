@@ -1,6 +1,81 @@
 # Icon button
 
-A square icon-only control with a shared hit target and the shared button chrome. Tier 1, a single component. Follows Untitled UI's icon-only button rule, a glyph with its own accessible label, and React Aria's Button for keyboard activation.
+A square icon-only control with a shared hit target and the shared button chrome.
+
+![Icon button gallery](../../../../../assets/screenshots/components/dark/icon-button.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Atom |
+| Kind | Single part |
+| Swift type | `TranscriberIconButtonStyle` |
+| Code | [`icon-button.swift`](icon-button.swift) |
+| Follows | Untitled UI icon-only button rule with its own accessible label plus React Aria Button for keyboard activation |
+
+## When to use it
+
+### Use it for
+
+- A single glyph action in a toolbar, header, field or row.
+
+### Use something else
+
+- A text action: [Button](button.md).
+- An on and off setting: [Switch](switch.md).
+- A glyph beside a title: [Icon label](icon-label.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Icon label | The glyph alone inside the square target | No |
+
+## Variants
+
+### Tone
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `quiet` | No resting chrome, the default | A plain icon action |
+| `raised` | `backgroundRaised` fill with edge depth and a border | A raised icon action |
+| `secondary` | `surfacePrimary` fill with a border, flat | A neutral icon action |
+| `primary` | `accent` fill with lifted depth | The one primary icon action |
+
+### Shape
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `rounded` | The button corner of the shared chrome, `cornerSmall` at 6 points | The default button corner |
+| `capsule` | A pill with half-circle ends | A caller-named capsule |
+| `circle` | A circle | A caller-named circle |
+
+## Sizes
+
+| Size | Drawn side | Hit target | Glyph |
+|---|---|---|---|
+| `compact` | 22 points | 24 points | `glyphSmall`, 14 points |
+| `regular` | 28 points | 28 points | `glyphMedium`, 16 points |
+| `large` | 36 points | 36 points | `glyphLarge`, 20 points |
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The fill, border and depth of the tone |
+| Hover | Quiet adds a neutral fill and every tone shades with `stateOverlayHover` |
+| Pressed | The fill shades with `stateOverlayPressed`. Raised and primary compress to 98 percent |
+| Focused | `transcriberFocusRing` draws after keyboard navigation, so a mouse click leaves none |
+| Disabled | The ink dims to `textTertiary`. `disabledPlate: false` draws the bare glyph with no fill and no edge |
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Native `Button` semantics. Return and Space activate it.
+
+### VoiceOver
+
+- The glyph is hidden from VoiceOver. The button passes an accessibility label and help text that name the action, never the glyph.
 
 ## Properties
 
@@ -12,12 +87,6 @@ A square icon-only control with a shared hit target and the shared button chrome
 | `shape` | `TranscriberControlShape?` | `nil` | Nil takes the button corner of the shared chrome. | stored property, also .transcriberIcon(...) |
 | `disabledPlate` | `Bool` | `true` | False draws a disabled button as its bare glyph, with no fill and no edge. | stored property, also .transcriberIcon(...) |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** One slot, the icon label, drawn inside the square target. The button draws 22, 28 or 36 points depending on size. The click target keeps the 24 point floor of `TranscriberHitFloor`: a compact button draws 22 points and takes clicks one point above and below. Regular and large keep their drawn height as the target. The optional `TranscriberIconLabelStyle` pairs a glyph with a title in one horizontal label and sizes the glyph frame from the same control size.
-
-**Variants and sizes.** Three axes: `size`, `tone` and `shape`. `size` is a `TranscriberControlSize`. `compact` draws 22 points with a 24 point target and `glyphSmall` 14. `regular` draws 28 with `glyphMedium` 16. `large` draws 36 with `glyphLarge` 20. `tone` picks `quiet`, `raised`, `secondary` or `primary` chrome. `shape` is rounded, capsule or circle. `TranscriberIconLabelStyle` takes the same size, optional spacing and `showsTitle`.
-
-**States.** Rest, hover, pressed, focused and disabled through the shared button chrome. Quiet adds a neutral fill on hover and press. Raised and secondary carry edge depth. Primary keeps lifted depth. Keyboard navigation draws the shared `transcriberFocusRing`, and a mouse click leaves none. Disabled dims the ink. `disabledPlate: false` draws no fill and no edge on a disabled button.
 
 ## Tokens
 
@@ -34,51 +103,44 @@ A square icon-only control with a shared hit target and the shared button chrome
 | `accentStateShade` | `#454647` | Hover and pressed shading over an accent fill. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** Native `Button` semantics. The glyph is hidden from VoiceOver, so the button must pass an accessibility label and help text. Return and Space activate it. The square click target never shrinks below the 24 point floor.
-
-**Usage.**
-
-- Use it for a single glyph action in a toolbar, header, field or row.
-- Pass an accessibility label that names the action, never the glyph.
-- Use `TranscriberButtonStyle` for a text action and `TranscriberSwitchStyle` for an on and off setting.
-- Use `TranscriberPlayerButtonStyle` for a circular media play control over a waveform.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/calendar-event-editing.swift`: Calendar event editing file, through .transcriberIcon(...), 3 mentions.
-- `app/native/sources/native-app/calendar-page-view.swift`: Calendar screen, through .transcriberIcon(...), 1 mention.
-- `app/native/sources/native-app/chat-docked-column.swift`: Chat docked column file, through .transcriberIcon(...), 2 mentions.
-- `app/native/sources/native-app/chat-page-view.swift`: Chat screen, through .transcriberIcon(...), 1 mention.
-- `app/native/sources/native-app/chat-popover-chrome.swift`: Chat popover chrome file, through .transcriberIcon(...), 1 mention.
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, through .transcriberIcon(...), 3 mentions.
-- `app/native/sources/native-app/design-system/molecules/transcript-turn.swift`: Transcript turn (design-system/molecules/transcript-turn.md), through .transcriberIcon(...), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/date-field.swift`: Date field, Calendar (design-system/organisms/date-field.md, design-system/organisms/calendar.md), through .transcriberIcon(...), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/detail-pane.swift`: Detail pane (design-system/organisms/detail-pane.md), through .transcriberIcon(...), 1 mention.
-- `app/native/sources/native-app/dictation-formatting-settings-view.swift`: Dictation formatting settings screen, through .transcriberIcon(...), 1 mention.
-- `app/native/sources/native-app/dictionary-review-view.swift`: Dictionary review screen, through .transcriberIcon(...), 4 mentions.
-- `app/native/sources/native-app/dictionary-word-detail-view.swift`: Dictionary word detail screen, through .transcriberIcon(...), 1 mention.
-- `app/native/sources/native-app/feature-tour-view.swift`: Feature tour screen, through .transcriberIcon(...), 1 mention.
-- `app/native/sources/native-app/iphone-bridge-card.swift`: Iphone bridge card file, through .transcriberIcon(...), 1 mention.
-- `app/native/sources/native-app/meeting-detail-view.swift`: Meeting detail screen, through .transcriberIcon(...), 1 mention.
-- `app/native/sources/native-app/meeting-dropped-speaker-names-view.swift`: Meeting dropped speaker names screen, through .transcriberIcon(...), 1 mention.
-- `app/native/sources/native-app/meeting-participants-view.swift`: Meeting participants screen, through .transcriberIcon(...), 3 mentions.
-- `app/native/sources/native-app/meeting-templates-view.swift`: Meeting templates screen, through .transcriberIcon(...), 3 mentions.
-- `app/native/sources/native-app/models-compare-view.swift`: Models compare screen, through .transcriberIcon(...), 1 mention.
-- `app/native/sources/native-app/models-list-layout.swift`: Models list layout file, through .transcriberIcon(...), 1 mention.
-- `app/native/sources/native-app/people-table.swift`: People table file, through .transcriberIcon(...), 1 mention.
-- `app/native/sources/native-app/person-card-view.swift`: Person card screen, through .transcriberIcon(...), 2 mentions.
-- `app/native/sources/native-app/person-details-view.swift`: Person details screen, through .transcriberIcon(...), 2 mentions.
-- `app/native/sources/native-app/settings-view.swift`: Settings screen, through .transcriberIcon(...), 2 mentions.
-- `app/native/sources/native-app/shortcuts-view.swift`: Shortcuts screen, through .transcriberIcon(...), 2 mentions.
+### Screens
+
+- Calendar screen: `calendar-page-view.swift`, through .transcriberIcon(...)
+- Chat screen: `chat-page-view.swift`, through .transcriberIcon(...)
+- Components screen: `design-system/components-screen.swift`, through .transcriberIcon(...)
+- Dictation formatting settings screen: `dictation-formatting-settings-view.swift`, through .transcriberIcon(...)
+- Dictionary review screen: `dictionary-review-view.swift`, through .transcriberIcon(...)
+- Dictionary word detail screen: `dictionary-word-detail-view.swift`, through .transcriberIcon(...)
+- Feature tour screen: `feature-tour-view.swift`, through .transcriberIcon(...)
+- Meeting detail screen: `meeting-detail-view.swift`, through .transcriberIcon(...)
+- Meeting dropped speaker names screen: `meeting-dropped-speaker-names-view.swift`, through .transcriberIcon(...)
+- Meeting participants screen: `meeting-participants-view.swift`, through .transcriberIcon(...)
+- Meeting templates screen: `meeting-templates-view.swift`, through .transcriberIcon(...)
+- Models compare screen: `models-compare-view.swift`, through .transcriberIcon(...)
+- Person card screen: `person-card-view.swift`, through .transcriberIcon(...)
+- Person details screen: `person-details-view.swift`, through .transcriberIcon(...)
+- Settings screen: `settings-view.swift`, through .transcriberIcon(...)
+- Shortcuts screen: `shortcuts-view.swift`, through .transcriberIcon(...)
+
+### Parts
+
+- [Date field](../organisms/date-field.md), [Calendar](../organisms/calendar.md), through .transcriberIcon(...)
+- [Detail pane](../organisms/detail-pane.md), through .transcriberIcon(...)
+- [Transcript turn](../molecules/transcript-turn.md), through .transcriberIcon(...)
+
+### Other files
+
+- Calendar event editing file: `calendar-event-editing.swift`, through .transcriberIcon(...)
+- Chat docked column file: `chat-docked-column.swift`, through .transcriberIcon(...)
+- Chat popover chrome file: `chat-popover-chrome.swift`, through .transcriberIcon(...)
+- Iphone bridge card file: `iphone-bridge-card.swift`, through .transcriberIcon(...)
+- Models list layout file: `models-list-layout.swift`, through .transcriberIcon(...)
+- People table file: `people-table.swift`, through .transcriberIcon(...)
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Icon button gallery](../../../../../assets/screenshots/components/dark/icon-button.png)
-
-Swift: `TranscriberIconButtonStyle(size:tone:shape:disabledPlate:)` and `.transcriberIcon(size:tone:shape:disabledPlate:)` in `design-system/atoms/icon-button.swift`.
-
-## Source
-
-- [`icon-button.swift`](icon-button.swift)
+- `TranscriberPlayerButtonStyle` draws a circular media play control over a waveform.

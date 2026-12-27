@@ -324,7 +324,7 @@ actor BodhanTranscriber {
         try await load(modelID: modelID, progress: progress, progressSnapshot: progressSnapshot, allowDownload: allowDownload)
         guard let runtime, let model else { throw CancellationError() }
         let expectedGeneration = generation
-        let warming = ModelDownloadProgress.preparing(modelID: modelID, message: "Warming up " + model.name + "...")
+        let warming = ModelDownloadProgress.preparing(modelID: modelID, message: StatusCopy.Download.warmingUp(model.name))
         if !hasCompletedWarmup {
             progress?(0.95, warming.message)
             progressSnapshot?(warming)

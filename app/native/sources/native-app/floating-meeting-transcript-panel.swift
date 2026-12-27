@@ -451,7 +451,7 @@ struct FloatingMeetingTranscriptPanelView: View {
                 } else {
                     Rectangle()
                         .fill(.ultraThinMaterial)
-                        .background(TranscriberTheme.backgroundRaised.opacity(0.94))
+                        .background(TranscriberTheme.backgroundRaised.opacity(TranscriberTheme.raisedOverMaterialAlpha))
                 }
             }
             .modifier(FloatingTranscriptEdge(underNotch: usesNotchBackground, accent: model.accent))

@@ -661,23 +661,34 @@ struct EquatableSidebarView: View, Equatable {
 /// The chat composer as the dashboard's bottom edge describes it, compared on the inputs that
 /// change what it draws. A width step describes the window again, and the composer holds a
 /// closure, so without this shell every step would run its body and rebuild the whole composer.
-/// The escape action stays out of the comparison. It closes the panel through the chrome object
-/// the root keeps in its state box, the same instance across a width step, so an older closure
-/// closes the same panel. Whether the action is there at all is compared, because its presence
-/// changes what Escape does. The fold is compared because the composer stores no measured size
-/// while it is folded, so the pass that unfolds it must describe the view again with the fold
-/// off and measure the size of now. The shell serves this one bottom edge, where the composer's
-/// other inputs are constant. What the composer reads itself, appState, the coordinator, zoom and
-/// the environment, still reaches its body directly.
+/// Every stored input the composer takes is compared: its surface, its requests, its dock, float
+/// and fold, and the host width it measures the inspector against. The closures stay out of the
+/// comparison apart from whether each stands. The escape action closes the panel through the
+/// chrome object the root keeps in its state box, the same instance across a width step, so an
+/// older closure closes the same panel. Whether the action is there at all is compared, because
+/// its presence changes what Escape does. The fold is compared because the composer stores no
+/// measured size while it is folded, so the pass that unfolds it must describe the view again
+/// with the fold off and measure the size of now. What the composer reads itself, appState, the
+/// coordinator, zoom and the environment, still reaches its body directly.
 struct EquatableMeetingChatView: View, Equatable {
     let content: MeetingChatView
 
     static func == (left: Self, right: Self) -> Bool {
         left.content.docked == right.content.docked
             && left.content.focusRequest == right.content.focusRequest
+            && left.content.findRequest == right.content.findRequest
             && left.content.floats == right.content.floats
             && left.content.isFoldedAway == right.content.isFoldedAway
+            && left.content.surface == right.content.surface
+            && left.content.windowSidebarVisible == right.content.windowSidebarVisible
+            && left.content.closeFindRequest == right.content.closeFindRequest
+            && left.content.closeInspectorRequest == right.content.closeInspectorRequest
+            && left.content.hostWidth == right.content.hostWidth
             && (left.content.onEscape == nil) == (right.content.onEscape == nil)
+            && (left.content.onWindowSidebarToggle == nil) == (right.content.onWindowSidebarToggle == nil)
+            && (left.content.onFindOpenChange == nil) == (right.content.onFindOpenChange == nil)
+            && (left.content.onInspectorOpenChange == nil) == (right.content.onInspectorOpenChange == nil)
+            && (left.content.onOpenChatSettings == nil) == (right.content.onOpenChatSettings == nil)
             && left.content.appState === right.content.appState
             && left.content.controller === right.content.controller
             && left.content.coordinator === right.content.coordinator

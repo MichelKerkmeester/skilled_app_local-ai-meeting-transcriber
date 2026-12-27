@@ -1,25 +1,92 @@
 # Attachment preview
 
-A host-supplied, transient file preview. Tier 1, a single molecule. The component never reads files.
+A host-supplied transient file preview that never reads files.
+
+![Attachment preview gallery](../../../../../assets/screenshots/components/dark/attachment-preview.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberAttachmentPreview` |
+| Code | [`attachment-preview.swift`](attachment-preview.swift) |
+| Follows | Own design |
+
+## When to use it
+
+### Use it for
+
+- A transient preview above the composer.
+
+### Use something else
+
+- A compact file chip beside the composer: [Attachment](attachment.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Preview | A host image or an icon glyph in a 160 by 96 point frame | Yes |
+| Title | Up to two lines at `callout`, 13 points | No |
+| Detail | One line at `caption`, 12 points, in muted ink | No |
+| Remove | An 11 point x in a 24 point target | Yes |
+
+- The card is 176 points wide overall, with a 160 point content frame and 8 points of padding on each side.
+- The preview sits on the theme surface at `cornerSmall`, 6 points. It clips its image to that corner.
+- The card sits on the theme surface at `cornerMedium`, 8 points, with a `hairline` border.
+- The preview and the text row stack with `spacing6` between them.
+- The title and detail stack with `spacing2` between them. The remove button centres on that two line block with `spacing4` beside it.
+
+## Variants
+
+### Preview
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `preview` supplied | The host image scaled to fit | A real file preview |
+| `preview` nil | The `icon` glyph at `glyphDisplay`, 32 points, in muted ink | A placeholder preview |
+| `showsPreview: false` | No preview area, title and detail only | A compact preview card |
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The card and text hold their resting look |
+| Hover | The remove button takes the shared hover treatment |
+| Pressed | The remove button takes the shared pressed treatment |
+| Focused | The remove button draws the shared focus ring |
+
+- Rest only without `onRemove`.
+
+## Behaviour
+
+### Removal
+
+- The host supplies the image and the removal action. The component never touches the file system.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The remove button takes focus when `onRemove` is set.
+
+### VoiceOver
+
+- The preview area is hidden from VoiceOver.
+- The remove button announces `Remove <title>` and shows the same words as its tooltip.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `title` | `String` | - | The title shown. | init |
-| `detail` | `String` | - | The detail words under the main words. | init |
-| `icon` | `TranscriberPhosphorName` | `.fileText` | The glyph the part draws. | init |
-| `preview` | `Image?` | `nil` | The preview the caller supplies, when one stands. | init |
-| `showsPreview` | `Bool` | `true` | Whether the preview area stands drawn. | init |
-| `onRemove` | `(() -> Void)?` | `nil` | Called when the reader removes the item. | init |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `title` | `String` | - | The title shown. |
+| `detail` | `String` | - | The detail words under the main words. |
+| `icon` | `TranscriberPhosphorName` | `.fileText` | The glyph the part draws. |
+| `preview` | `Image?` | `nil` | The preview the caller supplies, when one stands. |
+| `showsPreview` | `Bool` | `true` | Whether the preview area stands drawn. |
+| `onRemove` | `(() -> Void)?` | `nil` | Called when the reader removes the item. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** A `preview` slot 160 by 96 points on the theme surface with a 6 point corner radius, a `title` slot in 13 point ink limited to two lines, a `detail` slot in muted 12 point ink limited to one line, and an optional `remove` slot with a 24 point x button, all on a card with an 8 point corner radius. The card is 176 points wide overall, with a 160 point content frame and 8 points of padding on each side.
-
-**Variants and sizes.** One size, 176 points wide overall, with a 160 point content frame and 8 points of padding on each side. `showsPreview` false hides the preview area, and `preview` takes a host-drawn image, falling back to the icon glyph at 32 points.
-
-**States.** Rest, hover and pressed on the remove button when present, and focused with the shared focus ring.
 
 ## Tokens
 
@@ -29,25 +96,10 @@ A host-supplied, transient file preview. Tier 1, a single molecule. The componen
 | `hairline` | `1 px` | A one point rule at every zoom. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** The preview area is hidden from VoiceOver. The remove button announces Remove <title> and shows the same words as its tooltip.
-
-**Usage.**
-
-- Use `TranscriberAttachmentPreview` for a transient preview above the composer.
-- Supply the image and the removal action. The component never touches the file system.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/meeting-chat-attachment-preview.swift`: Meeting chat attachment preview file, 1 mention.
+### Other files
+
+- Meeting chat attachment preview file: `meeting-chat-attachment-preview.swift`
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![Attachment preview gallery](../../../../../assets/screenshots/components/dark/attachment-preview.png)
-
-Swift: `TranscriberAttachmentPreview(title:detail:icon:preview:showsPreview:onRemove:)` in `design-system/molecules/attachment-preview.swift`.
-
-## Source
-
-- [`attachment-preview.swift`](attachment-preview.swift)

@@ -35,6 +35,7 @@ struct TranscriberSkeletonRows: View {
         var caption: String? = nil
     }
 
+    /// How many rows stand.
     var count = 4
     var height: Height = .single
     /// What VoiceOver reads for the whole block.

@@ -211,7 +211,7 @@ extension TranscriberSettingControl {
         guard let reason, !reason.isEmpty else { return nil }
         // A missing model or an unconnected provider brings its own step.
         if !isToggle, let hint = setting.choiceHint(state.current), let fix = hint.fix, let title = hint.fixTitle,
-           reason == SettingAvailabilityReason.notDownloaded || title == MistralSettingsCopy.connectTitle {
+           reason == SettingAvailabilityReason.notDownloaded || title == SettingsCopy.Mistral.connectTitle {
             return TranscriberSettingAvailability(reason: reason, recoveryTitle: title,
                                               recoveryHelp: hint.detail ?? reason, recovery: fix)
         }

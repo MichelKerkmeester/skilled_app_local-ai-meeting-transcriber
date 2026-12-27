@@ -1194,7 +1194,9 @@ extension MeetingsAreaDesignTests {
         #expect(await page.reaches { page.controller.appState.meetingsNavigationState == .document(page.ids[0]) })
         // The page that opens consumes the request and raises the people sheet of that meeting.
         #expect(await page.reaches { page.chrome.peopleRequest == nil })
-        #expect(await page.reaches { page.sheetText.contains { $0.contains("Find participants") } })
+        #expect(await page.reaches {
+            page.sheetText.contains { $0.contains(MeetingPeopleCopy.Participants.findParticipants) }
+        })
     }
 
     /// Ask on the page, its row in Command-K and Command-J open one chat. The chat opens

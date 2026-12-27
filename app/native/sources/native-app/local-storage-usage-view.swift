@@ -15,12 +15,12 @@ struct LocalStorageUsageView: View {
     /// Category tags of the usage bar: the four rationed hues first, then three grays, so the
     /// bar stays mostly achromatic and no category borrows the look of a control.
     private let categories: [(LocalStorageUsage.Category, String, String, Color)] = [
-        (.models, "Downloaded models", "cpu", TranscriberTheme.info),
-        (.meetingAudio, "Meeting audio", "waveform", TranscriberTheme.success),
-        (.meetingVideo, "Meeting video", "video", TranscriberTheme.transcribing),
-        (.database, "Notes, transcripts & app database", "externaldrive", TranscriberTheme.storageDatabase),
-        (.waveformCache, "Audio waveform cache", "waveform.path", TranscriberTheme.storageWaveformCache),
-        (.other, "Other app data", "folder", TranscriberTheme.storageOther)
+        (.models, SettingsCopy.LocalStorage.modelsCategory, "cpu", TranscriberTheme.info),
+        (.meetingAudio, SettingsCopy.LocalStorage.audioCategory, "waveform", TranscriberTheme.success),
+        (.meetingVideo, SettingsCopy.LocalStorage.videoCategory, "video", TranscriberTheme.transcribing),
+        (.database, SettingsCopy.LocalStorage.databaseCategory, "externaldrive", TranscriberTheme.storageDatabase),
+        (.waveformCache, SettingsCopy.LocalStorage.waveformCacheCategory, "waveform.path", TranscriberTheme.storageWaveformCache),
+        (.other, SettingsCopy.LocalStorage.otherCategory, "folder", TranscriberTheme.storageOther)
     ]
 
     var body: some View {
@@ -30,7 +30,7 @@ struct LocalStorageUsageView: View {
             HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
                 Button(action: toggleDetails) {
                     HStack(spacing: TranscriberTheme.spacing8) {
-                        Text("App data and downloaded models")
+                        Text(SettingsCopy.LocalStorage.appDataTitle)
                             .font(TranscriberTheme.body())
                             .foregroundStyle(TranscriberTheme.textPrimary)
                         Spacer()
@@ -45,13 +45,13 @@ struct LocalStorageUsageView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(usage == nil)
-                .accessibilityLabel("App data and downloaded models")
+                .accessibilityLabel(SettingsCopy.LocalStorage.appDataTitle)
                 .accessibilityValue("\(totalText), \(showDetails ? "Expanded" : "Collapsed")")
                 Button { refreshID = UUID() } label: {
                     TranscriberIcon(.arrowClockwise, size: TranscriberTheme.glyphMedium).frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 }
-                    .buttonStyle(.transcriber(.quiet)).disabled(isScanning).help("Refresh storage usage")
-                    .accessibilityLabel("Refresh storage usage")
+                    .buttonStyle(.transcriber(.quiet)).disabled(isScanning).help(SettingsCopy.LocalStorage.refreshUsage)
+                    .accessibilityLabel(SettingsCopy.LocalStorage.refreshUsage)
                 // The caret keeps its place while the first total is still being measured. The
                 // row's button speaks for it.
                 TranscriberIcon(showDetails ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
@@ -86,7 +86,7 @@ struct LocalStorageUsageView: View {
                                     }
                                     .contentShape(Rectangle())
                                 }.buttonStyle(.plain)
-                                .accessibilityValue(showModels ? "Expanded" : "Collapsed")
+                                .accessibilityValue(showModels ? SettingsCopy.Common.expanded : SettingsCopy.Common.collapsed)
                             } else { Text(title) }
                             Spacer()
                             Text(formatted(usage.bytes[category, default: 0])).monospacedDigit().foregroundStyle(TranscriberTheme.textSecondary)
@@ -104,13 +104,13 @@ struct LocalStorageUsageView: View {
                 }
                 SettingsDivider()
                 HStack {
-                    Text("Includes shared model caches")
+                    Text(SettingsCopy.LocalStorage.includesSharedCaches)
                         .help("Allocated file sizes in \(AppIdentity.displayName)'s app data and known model folders. Model caches may also be used by other \(AppIdentity.displayName) builds or apps. The database includes dictation history. APFS sharing and compression can affect physical disk usage. App binaries, temporary recordings and system-managed caches are excluded.")
                     Spacer()
                     if let free = usage.freeBytes { Text("\(formatted(free)) available") }
                 }.font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
                 if usage.unavailableLocations > 0 {
-                    Text("Some files could not be measured. Totals may be incomplete.").font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
+                    Text(SettingsCopy.LocalStorage.measureWarning).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
                 }
             }
         }
@@ -131,7 +131,7 @@ struct LocalStorageUsageView: View {
         }
     }
 
-    private var totalText: String { usage.map { formatted($0.totalBytes) } ?? "Calculating…" }
+    private var totalText: String { usage.map { formatted($0.totalBytes) } ?? SettingsCopy.LocalStorage.calculating }
 
     private func toggleDetails() {
         if usage != nil { showDetails.toggle() }

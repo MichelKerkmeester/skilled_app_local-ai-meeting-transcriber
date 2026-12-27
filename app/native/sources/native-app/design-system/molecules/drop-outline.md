@@ -1,25 +1,75 @@
 # Drop outline
 
-The faint fill and accent outline of the one row that takes a drop. Tier 1, a single component.
+The faint fill and accent outline of the one row that takes a drop.
+
+![Drop outline gallery](../../../../../assets/screenshots/components/dark/drop-outline.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberDropOutline` |
+| Code | [`drag-feedback.swift`](drag-feedback.swift) |
+| Follows | Own design |
+
+## When to use it
+
+### Use it for
+
+- The row that takes a drop, with its own target mark so a drag redraws that row alone.
+
+### Use something else
+
+- A new folder order: the drop line of a [List row](list-row.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Outline | An `accentSubtle` fill with a `focusRingWidth` edge in `accentText` | No |
+
+- The outline takes the corner and size of the row under it.
+- The words of the target stand in the row itself.
+- The outline is decoration and takes no hit testing.
+
+## States
+
+| State | What changes |
+|---|---|
+| Takes drop | The outline draws the fill and accent edge |
+| Refuses drop | The outline draws nothing and the row says why in words |
+
+## Behaviour
+
+### One target
+
+- The drag holds one target. Never light two rows.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- None. It takes no input.
+
+### VoiceOver
+
+- The app speaks the target, such as `Move to Personal`.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `mark` | `TranscriberDragMark` | - | The drag mark that says whether the row takes the drop. | stored property |
-| `radius` | `CGFloat` | `TranscriberTheme.cornerSelection` | The corner radius in points. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `mark` | `TranscriberDragMark` | - | The drag mark that says whether the row takes the drop. |
+| `radius` | `CGFloat` | `TranscriberTheme.cornerSelection` | The corner radius in points. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** One slot, `outline`: a fill of `accentSubtle` with an edge of the focus ring width in `accentText`, in the corner of the row under it. The words of the target stand in the row itself.
-
-**Variants and sizes.** It takes the size and corner of its row. There is no variant axis.
-
-**States.** It draws only while the row's mark says the row takes the drop. A row that refuses draws nothing here and says why in words. A new folder order draws the list row's drop line instead.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 17 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
@@ -39,30 +89,25 @@ The faint fill and accent outline of the one row that takes a drop. Tier 1, a si
 | `accentSubtle` | `#E6E6E6 at 0.15` | An accent tint at rest behind controls and selection. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `focusRingWidth` | `2 px` | The width of the shared keyboard focus ring. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** None, it is decoration. The app speaks the target, such as "Move to Personal".
-
-**Usage.**
-
-- Read the mark of the row's own target, so a drag redraws that row alone.
-- Never light two rows. The drag holds one target.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, 1 mention.
-- `app/native/sources/native-app/design-system/organisms/folder-tree-row.swift`: Folder tree row (design-system/organisms/folder-tree-row.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/sidebar-view.swift`: Sidebar (design-system/organisms/sidebar.md), 1 mention.
-- `app/native/sources/native-app/meetings-view.swift`: Meetings screen, 1 mention.
+### Screens
+
+- Components screen: `design-system/components-screen.swift`
+- Meetings screen: `meetings-view.swift`
+
+### Parts
+
+- [Folder tree row](../organisms/folder-tree-row.md)
+- [Sidebar](../organisms/sidebar.md)
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Drop outline gallery](../../../../../assets/screenshots/components/dark/drop-outline.png)
-
-Swift: `TranscriberDropOutline(mark:radius:)` with `TranscriberDragMark` in `drag-feedback.swift`.
-
-## Source
-
-- [`drag-feedback.swift`](drag-feedback.swift)
+- `TranscriberDropOutline` reads `TranscriberDragMark.light` and draws only for the `takes` light.
+- `TranscriberDragMark` and the drop light types live in `drag-feedback.swift` beside [Drag plate](drag-plate.md).

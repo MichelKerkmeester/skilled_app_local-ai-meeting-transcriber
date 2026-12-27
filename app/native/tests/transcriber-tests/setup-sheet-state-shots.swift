@@ -131,10 +131,10 @@ enum SetupSheetStateShots {
                 $0.modelDownloadError = "The download stopped because the connection was lost."
                 $0.modelReady = false
             },
-            onboarding("38b-onboarding-shortcut-waiting", key, "The shortcut step before a key is held"),
-            onboarding("38c-onboarding-shortcut-saved", key, "The shortcut step after a key was saved") { $0.shortcutCaptured = true },
-            onboarding("38d-onboarding-shortcut-left-option", key, "The shortcut step with Left Option held") { $0.pressedShortcutKeyCode = 58 },
-            onboarding("38e-onboarding-shortcut-shift", key, "The shortcut step with Shift held") { $0.pressedShortcutKeyCode = 56 },
+            onboarding("38b-onboarding-shortcut-waiting", key, "The shortcut step before a key is held", size: NSSize(width: 1120, height: 1400)),
+            onboarding("38c-onboarding-shortcut-saved", key, "The shortcut step after a key was saved", size: NSSize(width: 1120, height: 1400)) { $0.shortcutCaptured = true },
+            onboarding("38d-onboarding-shortcut-left-option", key, "The shortcut step with Left Option held", size: NSSize(width: 1120, height: 1400)) { $0.pressedShortcutKeyCode = 58 },
+            onboarding("38e-onboarding-shortcut-shift", key, "The shortcut step with Shift held", size: NSSize(width: 1120, height: 1400)) { $0.pressedShortcutKeyCode = 56 },
             onboarding("39i-onboarding-access-waiting", access, "Checklist with the microphone card while macOS waits for an answer") {
                 $0.isWaitingForPermission = .microphone
                 $0.permissions.microphone = false
@@ -159,7 +159,7 @@ enum SetupSheetStateShots {
             drawn(onboarding("39c-onboarding-done-capped-end", finish, "Checklist done state in the capped window of 1200 by 787, scrolled to its end", size: NSSize(width: 1200, height: 787), canvas: .window)) {
                 $0.scrollsToEnd = true
             },
-            onboarding("38f-onboarding-shortcut-fn", key, "The shortcut step with fn held") { $0.pressedShortcutKeyCode = 63 },
+            onboarding("38f-onboarding-shortcut-fn", key, "The shortcut step with fn held", size: NSSize(width: 1120, height: 1400)) { $0.pressedShortcutKeyCode = 63 },
             drawn(onboarding("36h-onboarding-welcome-hover", OnboardingFlow.Step.welcome.rawValue, "Checklist with the name and use editor open and every control under the pointer") { $0.checklistWelcomeOpen = true }) {
                 $0.forced = .hover
             },
@@ -737,10 +737,13 @@ struct SetupSheetFooterStateTests {
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/meeting-speaker-assignment-view.swift")
         let source = try String(contentsOf: file, encoding: .utf8)
+        let copy = try String(contentsOf: file.deletingLastPathComponent().appendingPathComponent("meeting-people-copy.swift"), encoding: .utf8)
         let footer = try slice(source, from: "    private var footer: some View {", to: "    /// The name the Add row")
         #expect(footer.contains("TranscriberSheetFooter(height: 50, horizontalPadding: TranscriberTheme.spacing16)"))
-        #expect(footer.contains("Button { onCancel() } label: { TranscriberSheetActionLabel(\"Cancel\") }"))
-        #expect(footer.contains("Text(\"Assign\")\n                        .font(TranscriberTheme.captionMedium())"))
+        #expect(footer.contains("Button { onCancel() } label: { TranscriberSheetActionLabel(MeetingPeopleCopy.SpeakerAssignment.cancel) }"))
+        #expect(footer.contains("Text(MeetingPeopleCopy.SpeakerAssignment.assign)\n                        .font(TranscriberTheme.captionMedium())"))
+        #expect(copy.contains("static let cancel = \"Cancel\""))
+        #expect(copy.contains("static let assign = \"Assign\""))
         #expect(footer.contains("TranscriberShortcutHint(shortcut: .returnKey)"))
         #expect(footer.contains(".padding(.horizontal, TranscriberTheme.spacing10)"))
         #expect(footer.contains(".frame(minHeight: TranscriberTheme.controlHeight)"))

@@ -1,30 +1,109 @@
 # Capture mode switch
 
-The one control that picks how a meeting listens, Live meeting or In person. Tier 1, a single component. Follows React Aria's ToggleButtonGroup and Ark UI's Segment Group, with the Untitled UI toggles as the visual reference.
+The one control that picks how a meeting listens, Live meeting or In person.
+
+![Capture mode switch gallery](../../../../../assets/screenshots/components/dark/capture-mode-switch.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `MeetingCaptureModeSwitch` |
+| Code | [`capture-mode-switch.swift`](capture-mode-switch.swift) |
+| Follows | React Aria ToggleButtonGroup and Ark UI Segment Group |
+
+## When to use it
+
+### Use it for
+
+- Choosing a meeting's listening mode on Today cards, the floating transcript and the Meeting now overlay.
+- The `named` style in the Meeting now overlay, so no decision rests on an icon alone.
+
+### Use something else
+
+- A one-off filter or value choice: [Choice chip](choice-chip.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Track | One segment per mode on `surfacePrimary` with a 1 point `surfaceBorder` edge | No |
+| Segment glyph | One symbol at every size | No |
+| Segment label | The mode label at 12 points medium | Yes |
+| Segment plate | The selected plate | No |
+
+- The track has a 2 point inset and 8 point corner.
+- Live meeting draws `person.2.wave.2` with sound arcs. In person draws `person.2` without arcs.
+- The named style puts `namedSpacing` between glyph and label.
+- Both icon forms use the 22 point compact control height.
+
+## Variants
+
+### Style
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `icon` | The glyph pair | Today cards and the floating transcript |
+| `named` | Fixed segments of 132 and 112 points with their mode labels | The Meeting now overlay |
+
+### Size
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `mini` | A 20 by 18 point segment | A narrow Today card timeline |
+| `compact` | A 26 by 18 point segment | A card with room or a dense panel |
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The selected mode reads `accentText`, others `textSecondary` |
+| Hover | The shared button hover treatment |
+| Pressed | The shared button pressed treatment |
+| Focused | One shared focus ring around the whole track |
+| Selected | The segment fills `tinted` with its selection outline |
+| Disabled | Glyphs and labels take `textTertiary` |
+
+## Behaviour
+
+### Named track
+
+- The named track is 30 points high with 26 point segments alone, or 28 high with 24 point segments beside another control.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Two radio-like buttons. Return or Space activates the focused segment.
+- The selected segment carries the trait.
+- Command-L switches the mode.
+
+### VoiceOver
+
+- The control reads `Capture mode` with the mode label as its value.
+- Each segment reads its visible label.
+- The tooltip names the consequence and the Command-L switch.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `mode` | `MeetingCaptureMode` | - | The capture mode in use. | stored property |
-| `size` | `MeetingCaptureModeSwitch.Size` | `.compact` | The size step the part takes. | stored property |
-| `style` | `MeetingCaptureModeSwitch.Style` | `.icon` | The style step the part takes. | stored property |
-| `modes` | `[MeetingCaptureMode]` | `MeetingCaptureModeControl.order` | The modes the control offers. A no-link event offers In person alone, never a silent flip of a hidden Live meeting segment. | stored property |
-| `notice` | `String?` | `nil` | The notice words shown under the switch, when one stands. | stored property |
-| `standsAlone` | `Bool` | `true` | False where a named switch shares its line with another control. | stored property |
-| `onSelect` | `(MeetingCaptureMode) -> Void` | - | Called when the reader chooses. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `mode` | `MeetingCaptureMode` | - | The capture mode in use. |
+| `size` | `MeetingCaptureModeSwitch.Size` | `.compact` | The size step the part takes. |
+| `style` | `MeetingCaptureModeSwitch.Style` | `.icon` | The style step the part takes. |
+| `modes` | `[MeetingCaptureMode]` | `MeetingCaptureModeControl.order` | The modes the control offers. A no-link event offers In person alone, never a silent flip of a hidden Live meeting segment. |
+| `notice` | `String?` | `nil` | The notice words shown under the switch, when one stands. |
+| `standsAlone` | `Bool` | `true` | False where a named switch shares its line with another control. |
+| `onSelect` | `(MeetingCaptureMode) -> Void` | - | Called when the reader chooses. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** A track holding one segment per available mode, each segment a glyph and, in the named style, a visible label. The selected segment sits on the tinted plate with its selection outline. The track has a 1 point `surfaceBorder` edge on `surfacePrimary`. Live meeting draws `person.2.wave.2`, two people with sound arcs. In person draws `person.2`, the same two people without arcs. Each segment draws one symbol at every size, so the two stay apart at 14 points.
-
-**Variants and sizes.** One axis, `style`, with `icon` and `named`, and one axis, `size`, with `mini` and `compact`. The track with its 2 point inset stands at a control height, so each segment is that height less 4. The `icon` style draws the glyph pair in segments of 20 by 18 points in mini and 26 by 18 in compact, a track 22 high, and takes a press over 24. The `named` style draws the labels "Live meeting" and "In person" in fixed segments of 132 and 112 points. Its track is 30 points high alone in its row, with segments of 26, and 28 with `standsAlone: false`, beside another control, with segments of 24. A no-link event offers the In person segment alone.
-
-**States.** Rest, hover, pressed, focused and selected come from `TranscriberButtonStyle`. A disabled control draws its glyphs in `textTertiary`. The selected mode reads in `accentText` and every other mode in `textSecondary`.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 13 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `MeetingCaptureModeSwitchMetrics.inset` | `TranscriberStep.space2` | The track inset of the capture mode switch. |
@@ -40,30 +119,25 @@ The one control that picks how a meeting listens, Live meeting or In person. Tie
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Two radio-like buttons. Return or Space activates the focused segment, and the selected segment carries the selected trait. VoiceOver reads the control label Capture mode, its value as the mode label and each segment by its visible label. The tooltip names the consequence and the Command-L switch.
-
-**Usage.**
-
-- Use `MeetingCaptureModeSwitch` wherever a meeting's listening mode is chosen: Today cards, the floating transcript and the Meeting now overlay.
-- Use the `named` style in the Meeting now overlay so the source decision is never left to an icon alone.
-- Do not build an icon-only mode selector for the overlay.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/design-system/organisms/meeting-now-overlay.swift`: Meeting now overlay (design-system/organisms/meeting-now-overlay.md), 1 mention.
-- `app/native/sources/native-app/floating-meeting-transcript-panel.swift`: Floating meeting transcript panel file, 1 mention.
-- `app/native/sources/native-app/overlay-artwork/compositions.swift`: Compositions file, 1 mention.
+### Parts
+
+- [Meeting now overlay](../organisms/meeting-now-overlay.md)
+
+### Other files
+
+- Compositions file: `overlay-artwork/compositions.swift`
+- Floating meeting transcript panel file: `floating-meeting-transcript-panel.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Capture mode switch gallery](../../../../../assets/screenshots/components/dark/capture-mode-switch.png)
-
-Swift: `MeetingCaptureModeSwitch(mode:size:style:modes:notice:standsAlone:onSelect:)` in `design-system/molecules/capture-mode-switch.swift`. Models: `MeetingCaptureModeControl` in `design-system/molecules/capture-mode-switch.swift`.
-
-## Source
-
-- [`capture-mode-switch.swift`](capture-mode-switch.swift)
+- Copy and metrics live in `MeetingCaptureModeControl`.
+- Both styles share `MeetingCaptureModeSegmentButton`.
+- States come from `TranscriberButtonStyle`.

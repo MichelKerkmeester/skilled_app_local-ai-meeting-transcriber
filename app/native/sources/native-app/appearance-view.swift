@@ -117,26 +117,26 @@ struct AppearanceThemesView: View {
                 TranscriberSegmentedControl(
                     options: ThemeTier.allCases,
                     selection: $tier,
-                    accessibilityLabel: "Theme tier",
+                    accessibilityLabel: SettingsCopy.AppearanceView.themeTier,
                     size: .control(.regular),
                     title: { $0.label }
                 )
                 Spacer(minLength: TranscriberTheme.spacing8)
-                Button { importFile() } label: { TranscriberButtonLabel("Import…") }
+                Button { importFile() } label: { TranscriberButtonLabel(SettingsCopy.AppearanceView.importButton) }
                     .buttonStyle(.transcriber(.secondary, size: .compact))
-                Button { exportSelected() } label: { TranscriberButtonLabel("Export…") }
+                Button { exportSelected() } label: { TranscriberButtonLabel(SettingsCopy.AppearanceView.exportButton) }
                     .buttonStyle(.transcriber(.secondary, size: .compact))
                     .disabled(selectedTheme.tier == .designed)
             }
             HStack(spacing: TranscriberTheme.spacing12) {
-                Text("Overlay artwork quality")
+                Text(SettingsCopy.AppearanceView.artworkQuality)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 Spacer(minLength: TranscriberTheme.spacing8)
                 TranscriberSegmentedControl(
                     options: OverlayArtworkQuality.allCases,
                     selection: $artworkQuality,
-                    accessibilityLabel: "Overlay artwork quality",
+                    accessibilityLabel: SettingsCopy.AppearanceView.artworkQuality,
                     size: .control(.regular),
                     title: { $0.label }
                 )
@@ -145,7 +145,7 @@ struct AppearanceThemesView: View {
                 AppearanceThemesActions.setArtworkQuality(value, defaults: defaults)
             }
             if themesInTier.isEmpty {
-                Text("No themes of your own yet. Import a .veiltheme file to add one.")
+                Text(SettingsCopy.AppearanceView.emptyThemes)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .padding(.vertical, TranscriberTheme.spacing8)
@@ -171,7 +171,7 @@ struct AppearanceThemesView: View {
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
-            Text("Themes restyle the meeting overlay artwork only. Settings, lists and every other window keep the app's design roles.")
+            Text(SettingsCopy.AppearanceView.artworkNote)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -199,7 +199,7 @@ struct AppearanceThemesView: View {
         panel.allowedContentTypes = [UTType(filenameExtension: ThemeSharing.fileTypeExtension) ?? .json]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        panel.message = "Choose a .veiltheme file to import"
+        panel.message = SettingsCopy.AppearanceView.importPanelMessage
         guard panel.runModal() == .OK, let url = panel.url else { return }
         switch AppearanceThemesActions.importFile(at: url, defaults: defaults) {
         case .success(let theme):
@@ -214,13 +214,13 @@ struct AppearanceThemesView: View {
     private func exportSelected() {
         let theme = selectedTheme
         guard let data = AppearanceThemesActions.exportTheme(theme) else {
-            message = "This theme cannot be exported."
+            message = SettingsCopy.AppearanceView.cannotExport
             return
         }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [UTType(filenameExtension: ThemeSharing.fileTypeExtension) ?? .json]
         panel.nameFieldStringValue = "\(theme.name).\(ThemeSharing.fileTypeExtension)"
-        panel.message = "Export this theme as a .veiltheme file"
+        panel.message = SettingsCopy.AppearanceView.exportPanelMessage
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try data.write(to: url)
@@ -258,7 +258,7 @@ private struct AppearanceThemeTile: View {
                             .lineLimit(1)
                         Spacer(minLength: 0)
                         if isSelected {
-                            TranscriberBadge(text: "In use", tone: .accent)
+                            TranscriberBadge(text: SettingsCopy.AppearanceView.inUseBadge, tone: .accent)
                         }
                     }
                     Text(theme.tier.label)
@@ -272,7 +272,7 @@ private struct AppearanceThemeTile: View {
             .buttonStyle(.transcriber(.quiet, size: .compact))
             .accessibilityLabel(isSelected ? "\(theme.name), in use" : theme.name)
             if let onDelete {
-                Button("Delete theme", role: .destructive, action: onDelete)
+                Button(SettingsCopy.AppearanceView.deleteTheme, role: .destructive, action: onDelete)
                     .buttonStyle(.transcriber(.quiet, size: .compact))
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.destructiveText)

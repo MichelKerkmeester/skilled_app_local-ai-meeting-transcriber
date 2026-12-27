@@ -76,8 +76,6 @@ struct TranscriberEventCardAccessibilityAction: Identifiable, Equatable {
 
 /// The numbers of the event card in unzoomed points.
 enum TranscriberEventCardMetrics {
-    /// The strength of the live card's edge.
-    static let liveBorderAlpha: CGFloat = 0.45
     /// The height of the length bar along the foot.
     static let barHeight: CGFloat = 3
 }
@@ -216,7 +214,7 @@ struct TranscriberEventCard: View {
     }
 
     private var borderColor: Color {
-        if tone == .live { return TranscriberTheme.recording.opacity(TranscriberEventCardMetrics.liveBorderAlpha) }
+        if tone == .live { return TranscriberTheme.recording.opacity(TranscriberTheme.liveBorderAlpha) }
         if isSelected { return TranscriberTheme.borderStrong }
         return TranscriberTheme.listBorder
     }

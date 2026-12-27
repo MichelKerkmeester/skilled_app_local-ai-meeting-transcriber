@@ -1,6 +1,72 @@
 # Slider
 
-A continuous slider with a track, fill, marks and thumb. Tier 1, a single component. Follows React Aria's Slider and Untitled UI's Slider, with Mantine's Slider for marks at the preset points.
+A slider with a track, fill, marks and thumb, in a step form and a continuous range form.
+
+![Slider gallery](../../../../../assets/screenshots/components/dark/slider.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberSlider` |
+| Code | [`slider.swift`](slider.swift) |
+| Follows | React Aria's Slider and Untitled UI's Slider, with Mantine's Slider for preset marks |
+
+## When to use it
+
+### Use it for
+
+- The Dictionary threshold slider.
+
+### Use something else
+
+- A small set of named steps: `TranscriberSteppedSlider`.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Track | The rail the value moves along | No |
+| Fill | The `textSecondary` run from the first step to the thumb | No |
+| Marks | A step tick or a named preset mark | Yes |
+| Thumb | The `textPrimary` handle at the current value | No |
+
+- Named marks sit at their values.
+- Every step-form mark is a 2 by 8 point `Capsule` tick on the 4 point track, 2 points proud above and below.
+- Step marks at or before the current index use `textSecondary`. Later marks use `textTertiary`.
+- With no current index all marks use `textTertiary`. The thumb is hollow `backgroundBase` with a 2 point `borderStrong` ring at the middle step.
+- Range marks are 4 point dots in `textSecondary` up to the clamped fraction and `textTertiary` beyond it.
+- The 14 point thumb is `textPrimary` with a `borderStrong` hairline ring. Its shared focus ring is `accentText`.
+- Dots of 4 and 8 points in `textTertiary` at the two ends show the range.
+
+## Sizes
+
+- The step-form track is 96 points wide by default.
+- The range-form track takes the caller's width, 228 points by default.
+- The empty part of the track draws `borderStrong`, so the track shows on a raised panel.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The `textSecondary` fill runs to the `textPrimary` thumb |
+| Dragged | The thumb follows the pointer and the value snaps to the nearest step |
+| Focused | Keyboard navigation draws the shared `transcriberFocusRing` on the thumb. A mouse drag leaves none |
+| Unset | Step form only: a hollow `backgroundBase` thumb with a 2 point `borderStrong` ring at the middle step |
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Native slider semantics with the adjustable action.
+- Left and Down step down and Right and Up step up. Home and End jump to the ends.
+- A drag or click anywhere on the track picks the nearest step or value.
+- No shortcut of its own, because Command-Plus and Command-Minus zoom the window.
+
+### VoiceOver
+
+- VoiceOver reads the label and the current value text.
+- A continuous slider offers no discrete titles. A stepped slider does.
 
 ## Properties
 
@@ -18,12 +84,6 @@ A continuous slider with a track, fill, marks and thumb. Tier 1, a single compon
 | `marks` | `[TranscriberSliderMark]` | `[]` | The marks along the track. | extension init |
 | `step` | `Double` | `0.01` | The size of one step along the track. | extension init |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots: track, fill, marks and thumb. `TranscriberRangeSliderTrack` draws them in the range form and `TranscriberSliderTrack` draws them in the step form. The thumb sits at the current value and optional named marks sit at their values. Every `TranscriberSliderTrack` mark is a 2 by 8 point `Capsule` tick centred on the 4 point track, standing 2 points above and below it. Marks at or before the current index use `textSecondary`. Later marks use `textTertiary`. All marks use `textTertiary` when the index is nil, and then the thumb is hollow `backgroundBase` with a 2 point `borderStrong` ring at the middle step. Round 4 point preset marks in the range form use `textSecondary` at or before the clamped fraction and `textTertiary` beyond it. The 14 point thumb is `textPrimary` with a `borderStrong` hairline ring, and the shared focus ring on it is `accentText`. Dots of 4 and 8 points in `textTertiary` at the two ends show the range.
-
-**Variants and sizes.** No variant axis. Values set the range and step, marks name optional presets, and the selection binding holds the current value. One thickness and thumb size from the slider tokens. The step form track is 96 points wide by default, and the range form takes the caller's width, 228 points by default. The empty part of the track draws `borderStrong` and a mark not yet passed `textTertiary`, so the track shows on a raised panel.
-
-**States.** Rest, dragged and focused. Dragging moves the thumb, keyboard navigation draws the shared `transcriberFocusRing` on the thumb and a mouse drag leaves none.
 
 ## Tokens
 
@@ -43,25 +103,10 @@ A continuous slider with a track, fill, marks and thumb. Tier 1, a single compon
 | `hairline` | `1 px` | A one point rule at every zoom. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** Native slider semantics with the adjustable action. Left and Down step down, Right and Up step up, Home and End jump to the ends, and a drag or click anywhere on the track picks the nearest step or value. VoiceOver reads the label and the current value text. A continuous slider offers no discrete titles, a stepped slider does. The app gives it no keyboard shortcut of its own, because Command-Plus and Command-Minus zoom the window.
-
-**Usage.**
-
-- Use it for the Dictionary threshold slider.
-- Use `TranscriberSteppedSlider` for a small set of named steps.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/dictionary-view.swift`: Dictionary screen, 1 mention.
+### Screens
+
+- Dictionary screen: `dictionary-view.swift`
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![Slider gallery](../../../../../assets/screenshots/components/dark/slider.png)
-
-Swift: `TranscriberSlider(...)` and `TranscriberRangeSliderTrack` in `slider.swift`, sharing `TranscriberSliderTrack` in `stepped-slider.swift` with `TranscriberSteppedSlider`.
-
-## Source
-
-- [`slider.swift`](slider.swift)

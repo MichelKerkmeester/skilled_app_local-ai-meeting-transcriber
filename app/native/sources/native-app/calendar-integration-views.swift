@@ -146,18 +146,18 @@ final class CalendarWriteConsentStore {
 enum CalendarAccountsPresentation {
     static func microsoftStatus(configured: Bool) -> String {
         configured
-            ? "Microsoft Graph is configured."
-            : "Microsoft Graph is not configured. Add a Microsoft Graph client ID in Settings to connect Outlook calendars."
+            ? CalendarCopy.Integration.microsoftConfigured
+            : CalendarCopy.Integration.microsoftNotConfigured
     }
 
     /// Beside Add event while no account may be written to: what to do and where.
-    static let addEventNeedsEditing = "To add events, allow editing on an account below."
+    static let addEventNeedsEditing = CalendarCopy.Integration.addEventNeedsEditing
 
     /// Where Microsoft keeps the app registrations, and with them the ID the setup asks for.
     static let appRegistrationsURL = URL(string: "https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade")
 
     static func writeAccessLabel(consented: Bool) -> String {
-        consented ? "Can edit events" : "View only"
+        consented ? CalendarCopy.Integration.canEditEvents : CalendarCopy.Integration.viewOnly
     }
 
     /// Whether anything can supply meetings: macOS, or a connected account that is switched on.
@@ -167,7 +167,7 @@ enum CalendarAccountsPresentation {
     }
 
     static func consentButtonTitle(consented: Bool) -> String {
-        consented ? "Turn off editing" : "Allow editing"
+        consented ? CalendarCopy.Integration.turnOffEditing : CalendarCopy.Integration.allowEditing
     }
 }
 
@@ -192,30 +192,30 @@ struct CalendarAccountsControl: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        CalendarCard(title: "Calendar accounts") {
+        CalendarCard(title: CalendarCopy.Integration.calendarAccounts) {
             // A refresh of known accounts says so beside the title, so the rows never jump.
             if refreshing && !accounts.isEmpty {
-                TranscriberShimmer("Checking…").font(TranscriberTheme.caption())
+                TranscriberShimmer(CalendarCopy.Integration.checking).font(TranscriberTheme.caption())
             }
-            Button(action: onConnectGoogle) { TranscriberButtonLabel("Connect Google") }
+            Button(action: onConnectGoogle) { TranscriberButtonLabel(CalendarCopy.Integration.connectGoogle) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
             Button {
                 // Without a Graph client ID the setup row opens first, so the field is in reach.
                 if microsoftConfigured { onConnectMicrosoft() } else { setupExpanded = true }
-            } label: { TranscriberButtonLabel("Connect Microsoft") }
+            } label: { TranscriberButtonLabel(CalendarCopy.Integration.connectMicrosoft) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
         } content: {
             if accounts.isEmpty && refreshing {
                 // Two rows as high as two accounts, so the setup row below stands still when they
                 // arrive. The words take the first row's address line and so add no height.
-                TranscriberSkeletonRows(count: 2, height: .double, label: "Checking calendar access…",
-                                        controls: CalendarCardMetrics.loadingAccountRow(caption: "Checking calendar access…"))
+                TranscriberSkeletonRows(count: 2, height: .double, label: CalendarCopy.Integration.checkingCalendarAccess,
+                                        controls: CalendarCardMetrics.loadingAccountRow(caption: CalendarCopy.Integration.checkingCalendarAccess))
             } else if accounts.isEmpty {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                    Text("No accounts connected")
+                    Text(CalendarCopy.Integration.noAccountsConnected)
                         .font(TranscriberTheme.headline())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                    Text("Connect Google or Microsoft and allow editing to add events.")
+                    Text(CalendarCopy.Integration.connectDetail)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
@@ -246,22 +246,22 @@ struct CalendarAccountsControl: View {
     /// leaves the account exactly as it was.
     private func consentCard(_ account: CalendarAccount) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            Text("Allow editing for \(account.email)?")
+            Text(CalendarCopy.Integration.allowEditingFor(account.email))
                 .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-            Text("\(account.provider.name) will ask for permission to create and change events on this account.")
+            Text(CalendarCopy.Integration.permissionPrompt(account.provider.name))
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: TranscriberTheme.spacing8) {
                 Spacer(minLength: 0)
-                Button { pendingConsent = nil } label: { TranscriberButtonLabel("Cancel") }
+                Button { pendingConsent = nil } label: { TranscriberButtonLabel(CalendarCopy.Shared.cancel) }
                     .buttonStyle(.transcriber(.secondary, size: .regular))
                     .keyboardShortcut(.cancelAction)
                 Button {
                     pendingConsent = nil
                     onSetWriteConsent(account, true)
-                } label: { TranscriberButtonLabel("Continue to \(account.provider.name)") }
+                } label: { TranscriberButtonLabel(CalendarCopy.Integration.continueTo(account.provider.name)) }
                     .buttonStyle(.transcriber(.primary, size: .regular))
             }
         }
@@ -281,23 +281,23 @@ struct CalendarAccountsControl: View {
             }
         })) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                CalendarFormRow(label: "Client ID", controlColumn: SettingsLayout.controlWidth) {
-                    CalendarField(placeholder: "Application (client) ID", text: clientID,
-                                  accessibilityLabel: "Application (client) ID", onSubmit: saveClientID)
+                CalendarFormRow(label: CalendarCopy.Integration.clientID, controlColumn: SettingsLayout.controlWidth) {
+                    CalendarField(placeholder: CalendarCopy.Integration.applicationClientID, text: clientID,
+                                  accessibilityLabel: CalendarCopy.Integration.applicationClientID, onSubmit: saveClientID)
                         .accessibilityHint(CalendarAccountsPresentation.microsoftStatus(configured: microsoftConfigured))
-                    Button(action: saveClientID) { TranscriberButtonLabel("Save") }
+                    Button(action: saveClientID) { TranscriberButtonLabel(CalendarCopy.Shared.save) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
                         .disabled(clientID.wrappedValue == microsoftClientID)
                 }
                 CalendarFittedLine(minimum: CalendarCardMetrics.setupHintWidth) {
-                    Text("Copy the Application (client) ID of your Microsoft app registration.")
+                    Text(CalendarCopy.Integration.copyClientIDHint)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } trailing: {
                     Button {
                         if let url = CalendarAccountsPresentation.appRegistrationsURL { openURL(url) }
-                    } label: { TranscriberButtonLabel("Open app registrations") }
+                    } label: { TranscriberButtonLabel(CalendarCopy.Integration.openAppRegistrations) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
                         .fixedSize()
                 }
@@ -307,10 +307,10 @@ struct CalendarAccountsControl: View {
         } label: {
             HStack(spacing: TranscriberTheme.spacing8) {
                 // The disclosure inks this word, so it brightens under the pointer.
-                Text("Microsoft Graph setup")
+                Text(CalendarCopy.Integration.microsoftGraphSetup)
                     .font(TranscriberTheme.caption())
                 Spacer(minLength: 0)
-                Text(microsoftConfigured ? "Configured" : "Not configured")
+                Text(microsoftConfigured ? CalendarCopy.Integration.configured : CalendarCopy.Integration.notConfigured)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(microsoftConfigured ? TranscriberTheme.textSecondary : TranscriberTheme.warningText)
             }
@@ -343,13 +343,13 @@ struct CalendarMacCard<Sources: View>: View {
     @ViewBuilder let sources: Sources
 
     var body: some View {
-        CalendarCard(title: "Calendars on this Mac") {
-            Button(action: CalendarIntegration.openAccounts) { TranscriberButtonLabel("Manage accounts") }
+        CalendarCard(title: CalendarCopy.Integration.calendarsOnThisMac) {
+            Button(action: CalendarIntegration.openAccounts) { TranscriberButtonLabel(CalendarCopy.Integration.manageAccounts) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
-                .help("Add or remove accounts in macOS Internet Accounts. Changes also affect other apps on this Mac.")
-            Button(action: CalendarIntegration.openCalendar) { TranscriberButtonLabel("Open Calendar") }
+                .help(CalendarCopy.Integration.manageAccountsHelp)
+            Button(action: CalendarIntegration.openCalendar) { TranscriberButtonLabel(CalendarCopy.Integration.openCalendar) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
-                .help("Manage local calendars and subscriptions in Apple Calendar.")
+                .help(CalendarCopy.Integration.openCalendarHelp)
         } content: {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 if granted {
@@ -357,7 +357,7 @@ struct CalendarMacCard<Sources: View>: View {
                         TranscriberIcon(.check, size: TranscriberTheme.glyphSmall)
                             .foregroundStyle(TranscriberTheme.successText)
                             .accessibilityHidden(true)
-                        Text("Access granted")
+                        Text(CalendarCopy.Integration.accessGranted)
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }
@@ -365,9 +365,9 @@ struct CalendarMacCard<Sources: View>: View {
                     TranscriberNotice(
                         style: .warning,
                         message: canRequest
-                            ? "Calendar access is off. Allow it to show meetings from calendars on your Mac."
-                            : "Calendar access is off in macOS.",
-                        actionTitle: canRequest ? "Allow access" : "Review access",
+                            ? CalendarCopy.Integration.calendarAccessOff
+                            : CalendarCopy.Integration.calendarAccessOffInMac,
+                        actionTitle: canRequest ? CalendarCopy.Integration.allowAccess : CalendarCopy.Integration.reviewAccess,
                         actionIsEnabled: !isRequesting,
                         action: onReview
                     )
@@ -472,7 +472,7 @@ struct CalendarAccountEvents: View {
     }
 
     private func detail(_ event: UnifiedCalendarEvent) -> String {
-        let when = event.isAllDay ? "\(CalendarEventDateFormatting.day(event.startDate)), all day"
+        let when = event.isAllDay ? CalendarCopy.Integration.allDayDetail(CalendarEventDateFormatting.day(event.startDate))
             : Calendar.current.isDateInToday(event.startDate) ? CalendarEventDateFormatting.timeRange(event.startDate, event.endDate)
             : "\(CalendarEventDateFormatting.day(event.startDate)), \(CalendarEventDateFormatting.timeRange(event.startDate, event.endDate))"
         return event.calendarName.map { "\($0) · \(when)" } ?? when
@@ -500,12 +500,12 @@ struct CalendarAccountEvents: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet, size: .compact, bordered: false, compresses: false))
-            .accessibilityLabel("Event details for \(event.title)")
-            Button { onOpen(event, true) } label: { TranscriberButtonLabel("Edit event") }
+            .accessibilityLabel(CalendarCopy.Integration.eventDetails(for: event.title))
+            Button { onOpen(event, true) } label: { TranscriberButtonLabel(CalendarCopy.Shared.editEvent) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
                 .fixedSize()
                 .disabled(!event.canModify)
-                .accessibilityLabel("Edit \(event.title)")
+                .accessibilityLabel(CalendarCopy.Integration.editEvent(event.title))
         }
         .padding(.vertical, CalendarCardMetrics.eventPadding)
     }
@@ -522,10 +522,10 @@ private struct CalendarAccountRowView: View {
     var body: some View {
         CalendarFittedLine(minimum: CalendarCardMetrics.addressWidth) {
             HStack(spacing: TranscriberTheme.spacing12) {
-                CalendarCheck(title: "Show", isOn: account.isEnabled) { onSetEnabled(!account.isEnabled) }
+                CalendarCheck(title: CalendarCopy.Integration.show, isOn: account.isEnabled) { onSetEnabled(!account.isEnabled) }
                     .fixedSize()
-                    .accessibilityLabel("Show \(account.email)")
-                    .help(account.isEnabled ? "Hide this account's events" : "Show this account's events")
+                    .accessibilityLabel(CalendarCopy.Integration.showAccount(account.email))
+                    .help(account.isEnabled ? CalendarCopy.Integration.hideAccountEvents : CalendarCopy.Integration.showAccountEvents)
                 Rectangle()
                     .fill(TranscriberTheme.surfaceBorder)
                     .frame(width: TranscriberTheme.hairline, height: CalendarCardMetrics.accountRule)
@@ -552,15 +552,15 @@ private struct CalendarAccountRowView: View {
                                 .foregroundStyle(TranscriberTheme.successText)
                                 .accessibilityHidden(true)
                         }
-                        Text(isConsented ? "Can edit" : "View only")
+                        Text(isConsented ? CalendarCopy.Integration.canEdit : CalendarCopy.Integration.viewOnly)
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }
                     Button { onSetWriteConsent(!isConsented) } label: {
-                        TranscriberButtonLabel(isConsented ? "Make view only" : "Allow editing")
+                        TranscriberButtonLabel(isConsented ? CalendarCopy.Integration.makeViewOnly : CalendarCopy.Integration.allowEditing)
                     }
                     .buttonStyle(.transcriber(.secondary, size: .regular))
-                    .accessibilityLabel(isConsented ? "Make \(account.email) view only" : "Allow editing on \(account.email)")
+                    .accessibilityLabel(isConsented ? CalendarCopy.Integration.makeViewOnlyLabel(account.email) : CalendarCopy.Integration.allowEditingOn(account.email))
                 }
                 .fixedSize()
             }

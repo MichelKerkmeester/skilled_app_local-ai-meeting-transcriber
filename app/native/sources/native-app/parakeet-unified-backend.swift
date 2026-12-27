@@ -35,7 +35,7 @@ actor ParakeetUnifiedTranscriber {
         ) { modelDirectory in
             let preparing = ModelDownloadProgress.preparing(
                 modelID: plan.modelID,
-                message: "Loading Parakeet Unified into Core ML..."
+                message: StatusCopy.Download.loadingIntoCoreML("Parakeet Unified")
             )
             progress?(0.95, preparing.message)
             progressSnapshot?(preparing)
@@ -83,7 +83,7 @@ actor ParakeetUnifiedTranscriber {
         self.loadedPlan = plan
         let preparing = ModelDownloadProgress.preparing(
             modelID: plan.modelID,
-            message: "Loading Parakeet Unified into Core ML..."
+            message: StatusCopy.Download.loadingIntoCoreML("Parakeet Unified")
         )
         progress?(1, nil)
         progressSnapshot?(preparing.replacing(phase: .ready, message: "Model ready"))

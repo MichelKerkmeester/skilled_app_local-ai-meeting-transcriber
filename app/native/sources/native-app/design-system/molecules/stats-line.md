@@ -1,26 +1,97 @@
 # Stats line
 
-The shared Stats line family of the meetings area: the quiet figures line and the Privacy switch with its explanation and persistent note. Tier 1. Follows the app's existing Notice and Switch references, keeping the gray line of the activity feed and Dictations. The Meetings list has no figures line, so its Privacy switch stands in the search row. It lands `TranscriberStatsLine`, `TranscriberPrivacyControl`, `TranscriberPrivacyNote` and the pure `TranscriberPrivacyLogic` wording in `design-system/molecules/stats-line.swift`.
+The shared figures line of the meetings area, with the Privacy switch and its explanation.
+
+![Stats line gallery](../../../../../assets/screenshots/components/dark/stats-line.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberStatsLine` |
+| Code | [`stats-line.swift`](stats-line.swift) |
+| Follows | The app's Notice and Switch references, keeping the activity feed's gray line |
+
+## When to use it
+
+### Use it for
+
+- The activity feed figures line, through `TranscriberStatsLine`.
+- `TranscriberPrivacyControl` on the activity feed, or in the Meetings and Folders page bars while Privacy is on.
+- `TranscriberPrivacyNote` under the line or bar while Privacy is on.
+- `TranscriberPrivacyLogic.explanation` as the one warning that names Cotypist.
+- Never rely on a native tooltip alone for the explanation.
+
+### Use something else
+
+- Never build a private copy of the switch or explanation.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Figures | Quiet buttons of values and labels | Yes |
+| Privacy label | Privacy with an `eyeSlash` glyph | No |
+| Privacy switch | A compact switch labelled Privacy mode | No |
+| Privacy explanation | A 12 point overlay naming Cotypist and what Privacy does not stop | Yes |
+| Privacy note | The persistent note under the line | Yes |
+
+- `TranscriberStatsLine` draws figures as one row of quiet buttons, each a medium `textPrimary` value with its `textTertiary` label.
+- `TranscriberPrivacyControl` draws the Privacy label and `eyeSlash` glyph beside the switch. With `showsTitle` off it keeps the glyph and switch for a narrow row.
+- `TranscriberPrivacyNote` draws the note under the line or row while Privacy is on.
+- `TranscriberPrivacyLogic` holds the note, the explanation and the announcement. The note names Cotypist and what stays on this Mac.
+- The line uses 12 point `caption` with tabular digits and the 26 by 15 compact switch.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | Figures are quiet buttons and the switch shows off or on |
+| Hover | The explanation appears before toggling, even while Privacy is off |
+| Focused | The explanation appears while the last input is keyboard |
+| Privacy on | The note stays under the line or bar |
+| Privacy off | The note hides and the switch stays off |
+| Toggle | VoiceOver announces the change through `AccessibilityNotification.Announcement` |
+
+- Figures rest, hover and press through the shared quiet button style. The switch fill follows the shared switch style.
+- Motion is none.
+
+## Behaviour
+
+### Explanation placement
+
+- The explanation is 300 points wide. It hangs 4 points below the control from its trailing edge, so it stays inside the window and longer text grows down.
+- On a line at the pane's leading edge, `explanationGrowsFromLeading` hangs the panel from the control's leading edge so it grows right.
+- A screen raises the figures line or page bar above the list, so the list never covers the explanation.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The figures are buttons that open their Insights section. The switch keeps its native keys.
+
+### VoiceOver
+
+- Each figure is a button labelled with its value and label, with `stat.help` as its hint and tooltip.
+- The switch reads Privacy mode and announces each change.
+- The explanation is hidden from assistive technology. The switch carries the sentence as help and the note reads in order.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `stats` | `[ActivityStat]` | - | The activity figures the line lays out. | stored property |
-| `leadingPeriod` | `String?` | `nil` | The leading period words, when one stands. | stored property |
-| `onSelect` | `(InsightsSection) -> Void` | - | Called when the reader chooses. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `stats` | `[ActivityStat]` | - | The activity figures the line lays out. |
+| `leadingPeriod` | `String?` | `nil` | The leading period words, when one stands. |
+| `onSelect` | `(InsightsSection) -> Void` | - | Called when the reader chooses. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** `TranscriberStatsLine` draws the figures as one row of quiet buttons, each a value in `textPrimary` at medium weight followed by its label in `textTertiary`. `TranscriberPrivacyControl` draws the `Privacy` label with its eye-slash glyph beside the Privacy switch. With `showsTitle` off it keeps the glyph and the switch, for a narrow row. `TranscriberPrivacyNote` draws the persistent explanation under the line or row of the switch while Privacy is on. `TranscriberPrivacyLogic` holds the explanation sentence and the change announcement VoiceOver hears.
-
-**Variants and sizes.** No variant axis. The line uses the 12 point caption face with tabular digits and the 26 by 15 compact switch. The explanation overlay is 300 points wide, and hangs 4 points below the control from its trailing edge, so it stays inside the window and a longer text only grows down. On a line that starts at the pane's leading edge, such as the Meetings search row, `explanationGrowsFromLeading` hangs the panel from the control's leading edge instead, so it grows right. A screen raises the figures line, or the search row that holds the switch, above the list under it, so the list never covers the explanation.
-
-**States.** The figures links rest, hover and press through the shared quiet button style. The Privacy switch has off and on states, the switch fill follows the shared switch style, and the explanation appears on hover, or on focus while `TranscriberFocusModality.shared.lastInput` is `.keyboard`, before toggling, even while Privacy is off. While Privacy is on the persistent note stays under the line. Motion is none.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 15 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
@@ -38,29 +109,18 @@ The shared Stats line family of the meetings area: the quiet figures line and th
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Each figure is a button with its value and label as its accessibility label and its Insights section as its hint. The Privacy switch keeps its native toggle role, reads `Privacy mode`, and announces the change through `AccessibilityNotification.Announcement` when toggled. The explanation overlay is hidden from assistive technology because the switch carries the same sentence as its help and the persistent note reads in order.
-
-**Usage.**
-
-- Use `TranscriberStatsLine` for the figures line on the activity feed and Dictations. The activity feed passes `ActivityStatsLogic.stats` using `appState.dictationStats`. Dictations passes `dictationHeaderStats`, which uses `appState.filteredDictationStats`, prepends the filtered dictation count and drops the day-streak element, retaining only the words and pace elements from the filtered call with `showsMeetings` false.
-- Use `TranscriberPrivacyControl` with `TranscriberPrivacyNote` on the figures line or in the Meetings search row, never a private copy of the switch or the explanation.
-- Keep `TranscriberPrivacyLogic.explanation` as the one warning that names Cotypist before toggling.
-- Never hide the Privacy explanation behind a native tooltip.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/activity-feed-view.swift`: Activity feed screen, 1 mention.
+### Screens
+
+- Activity feed screen: `activity-feed-view.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Stats line gallery](../../../../../assets/screenshots/components/dark/stats-line.png)
-
-Swift: `TranscriberStatsLine`, `TranscriberPrivacyControl`, `TranscriberPrivacyNote` and `TranscriberPrivacyLogic` in `design-system/molecules/stats-line.swift`.
-
-## Source
-
-- [`stats-line.swift`](stats-line.swift)
+- The activity feed passes `ActivityStatsLogic.stats` from `appState.dictationStats` and `appState.meetingStats`, with meetings per `MeetingsListLogic.showsMeetingsFigure`.

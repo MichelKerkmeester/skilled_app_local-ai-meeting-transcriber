@@ -1,38 +1,134 @@
 # Action item row
 
-One action item in the meeting notes reading surface, with a checkbox, fixed owner and due columns and completed styling. Tier 1, a single molecule. Follows Untitled UI's checkbox and tag patterns.
+One action item in the meeting notes reading surface, with a checkbox, owner and due columns and completed styling.
+
+![Action item row gallery](../../../../../assets/screenshots/components/dark/action-item-row.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberActionItemRow` |
+| Code | [`action-item-row.swift`](action-item-row.swift) |
+| Follows | Untitled UI's checkbox and tag patterns |
+
+## When to use it
+
+### Use it for
+
+- Every checkbox item under the Action items heading of the meeting notes.
+- A task with an owner or due date in columns, or an editable task block in notes.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Checkbox | `NotesTickFace` tick in its tap target | No |
+| Text | One or more lines at 14 points | No |
+| Owner | An avatar chip and name in the fixed owner column | Yes |
+| Due | A calendar glyph and label in the fixed due column | Yes |
+| Timestamp | A `TranscriberTimeLink` chip in the editable block | Yes |
+
+- The 20 point tick frame puts text 28 points in.
+- A `listHairline` runs at its foot.
+- Parts sit `spacing8` apart, or `spacing4` in `faces` with no vertical padding.
+
+## Variants
+
+### Layout
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `columns` (default) | Text beside the owner and due columns | A wide reading surface |
+| `stacked` | Full width text, with owner and date on a line below at `spacing4` when set | A narrow column |
+| `faces` | `callout` text, tick box alone, plain `textTertiary` date and an 18 point owner face | A reading area beside a list |
+
+### Chips
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `showsEditableChips: false` | Read-only task text | Reading a task |
+| `showsEditableChips: true` | Task text plus owner, due date and time chips | Editing a task in notes |
+
+## Sizes
+
+- `columns` and `stacked`: 40 points minimum, `actionItemRowMinHeight`.
+- `faces`: 28 points, `TranscriberRowHeight.sidebar.height`.
+- Editable block: 40 points, `NotesEditorMetrics.taskRowHeight`.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The tick, text and chips take their resting ink |
+| Hover | The checkbox takes the shared quiet hover treatment |
+| Pressed | The checkbox takes the shared quiet pressed treatment |
+| Focused | The checkbox draws the shared focus ring |
+| Completed | The tick is green with a white check, the text struck in `textSecondary`, chips grey and no due label shows |
+| Static | Without `onToggle` the tick draws with no button hit area |
+
+- The editable block keeps its due label in `textTertiary` grey ink.
+
+## Behaviour
+
+### Stacked rows
+
+- In `stacked`, the checkbox stands between exactly two lines, else on the first.
+
+### Task chips
+
+- A task without a time keeps its column. Empty owner or date has no plate.
+- The chips never exceed their column. They give way by date width beyond its date, gap, then the end of the owner's name and the time stays whole.
+- `ownerHugsName` drops the owner chip's least width for a row with no date column, as the sample draws.
+- The chips go below the words under 200 points.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- With `onToggle`, the checkbox is a Button labelled `Mark as done` or `Mark as not done`.
+- Return and Space activate the checkbox.
+
+### VoiceOver
+
+- VoiceOver reads the checkbox label, then task, owner and due values.
+- The label names the state, so the strikethrough is never the only mark.
+- In `faces`, the date reads Due <date> and the owner face shows Owner <name> with name as help.
+- The avatar is hidden.
+- In a finished row, the task text reads with Done appended.
+- Owner chip reads `Owner, <name or none>` and the due chip `Due date, <date or none>`.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `text` | `String` | - | The words the part shows or edits. | init |
-| `isDone` | `Bool` | `false` | Whether the action item is done. | init |
-| `owner` | `String?` | `nil` | The owner name shown on the item, when one stands. | init |
-| `due` | `String?` | `nil` | The due words shown on the action item. | init |
-| `highlightTerms` | `[String]` | `[]` | The words to highlight in the text. | init |
-| `onToggle` | `(() -> Void)?` | `nil` | Called when the reader toggles the part. | init |
-| `showsEditableChips` | `Bool` | `false` | The editable block variant draws the 120 point owner chip, 90 point due chip and a timestamp chip that opens its choice through the action panel. | init |
-| `timestampLabel` | `String?` | `nil` | The timestamp words shown on the item, when one stands. | init |
-| `onOwner` | `(() -> Void)?` | `nil` | Called when the owner is tapped. | init |
-| `onDue` | `(() -> Void)?` | `nil` | Called when the due date is tapped. | init |
-| `onTimestamp` | `(() -> Void)?` | `nil` | Called when a timestamp is tapped. | init |
-| `layout` | `TranscriberActionItemLayout` | `.columns` | The read-only row's layout. The editable block keeps its chips in one line. | init |
-| `keepsEmptyColumns` | `Bool` | `true` | False for a list whose tasks carry no owner or date at all, so no empty column stands beside the words. A mixed list keeps its columns so its rows stay aligned. | init |
+<details>
+<summary><b>All 13 properties</b></summary>
+
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `text` | `String` | - | The words the part shows or edits. |
+| `isDone` | `Bool` | `false` | Whether the action item is done. |
+| `owner` | `String?` | `nil` | The owner name shown on the item, when one stands. |
+| `due` | `String?` | `nil` | The due words shown on the action item. |
+| `highlightTerms` | `[String]` | `[]` | The words to highlight in the text. |
+| `onToggle` | `(() -> Void)?` | `nil` | Called when the reader toggles the part. |
+| `showsEditableChips` | `Bool` | `false` | The editable block variant draws the 120 point owner chip, 90 point due chip and a timestamp chip that opens its choice through the action panel. |
+| `timestampLabel` | `String?` | `nil` | The timestamp words shown on the item, when one stands. |
+| `onOwner` | `(() -> Void)?` | `nil` | Called when the owner is tapped. |
+| `onDue` | `(() -> Void)?` | `nil` | Called when the due date is tapped. |
+| `onTimestamp` | `(() -> Void)?` | `nil` | Called when a timestamp is tapped. |
+| `layout` | `TranscriberActionItemLayout` | `.columns` | The read-only row's layout. The editable block keeps its chips in one line. |
+| `keepsEmptyColumns` | `Bool` | `true` | False for a list whose tasks carry no owner or date at all, so no empty column stands beside the words. A mixed list keeps its columns so its rows stay aligned. |
+
+</details>
 <!-- component-pages:properties:end -->
-
-**Anatomy.** A checkbox button on the row's left edge, drawn by the notes editor's tick (`NotesTickFace`), the task text starting 28 points in, a fixed 120 point owner column holding an 18 point avatar chip and an 11 point medium name, and a fixed 90 point due column. A list hairline closes the row. `TranscriberActionItemRowLogic` resolves the due label and ink, so a completed reading row drops its due label and only its tick is green. The editable block keeps its due label in the `textTertiary` grey ink.
-
-**Variants and sizes.** Three layouts. `.columns` and `.stacked` keep a 40 point minimum height. `.faces` serves a reading area beside a list at the sidebar row height of 28 points and at the callout step, with `spacing4` gaps and a tick column of the box alone, so the words keep room for the date and the face: the words, then the date as plain tertiary metadata text and the owner as an 18 point face alone, with the owner's name as help and in the VoiceOver label. A finished row in `.faces` shows no date. `.columns` is the default. `.stacked` serves a narrow column: the text takes the full width beside the checkbox, which stands between the lines when the text takes exactly two and on the first line otherwise, and owner and date sit on a second line at 4 points, drawn only when they have a value. A finished stacked row shows no `Done` word and keeps it in the accessibility label. The editable block ignores the layout. `isDone` picks the checked success glyph, secondary struck text and the `Done` label. `owner` and `due` are optional, so an item without metadata keeps its text aligned in the same columns. When no task in the list carries an owner or a date, the reading row passes `keepsEmptyColumns: false` and the text takes the full row width instead. `highlightTerms` draws shared search highlight runs in the task text.
-
-**Task chips.** The editable block draws `TranscriberTaskChips`: owner, due date and time in fixed columns. A task without a time keeps the column, and an empty owner or date has no plate. `ownerHugsName` drops the owner chip's least width, for a row that keeps no date column, as the sample result draws an owner without a date. `TranscriberActionItemRowLogic.chipsGoBelow(wordsRoom:)` answers true under 200 points of words.
-
-**States.** Rest, hover and pressed on the checkbox, focused on the checkbox and completed. A completed row keeps its chips grey and only its tick is green, with secondary struck text. Without an `onToggle` action the checkbox is static.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 29 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
@@ -64,30 +160,22 @@ One action item in the meeting notes reading surface, with a checkbox, fixed own
 | `NotesEditorMetrics.ownerChipCorner` | `12` | The corner radius of a task owner chip. |
 | `NotesEditorMetrics.dueChipFontSize` | `11` | The font size of a due chip label. |
 | `NotesEditorMetrics.dueChipCorner` | `6` | The corner radius of a due chip. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The checkbox is a Button labelled `Mark as done` or `Mark as not done`, activated by Return and Space. VoiceOver reads the label, then the task text and its owner and due values. The avatar is hidden from VoiceOver. The strikethrough is never the only mark because the label names the state.
-
-**Usage.**
-
-- Use `TranscriberActionItemRow` for every checkbox item under the Action items heading of the meeting notes reading surface.
-- Route `onToggle` to the existing notes checkbox path so toggling persists in stored notes.
-- Do not build a private task row or place owner and due values in free text.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/meeting-notes-view.swift`: Meeting notes screen, 1 mention.
-- `app/native/sources/native-app/meetings-reading-view.swift`: Meetings reading screen, 1 mention.
-- `app/native/sources/native-app/meetings-timeline-view.swift`: Meetings timeline screen, 1 mention.
+### Screens
+
+- Meeting notes screen: `meeting-notes-view.swift`
+- Meetings reading screen: `meetings-reading-view.swift`
+- Meetings timeline screen: `meetings-timeline-view.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Action item row gallery](../../../../../assets/screenshots/components/dark/action-item-row.png)
-
-Swift: `TranscriberActionItemRow` and `TranscriberActionItemRowLogic` in `design-system/molecules/action-item-row.swift`.
-
-## Source
-
-- [`action-item-row.swift`](action-item-row.swift)
+- Route `onToggle` to the notes checkbox path so toggling persists.
+- The owner chip shows a 10 point caret when `onOwner` is set.
+- With `playsTimes: false` a time draws no play glyph and says Seek.

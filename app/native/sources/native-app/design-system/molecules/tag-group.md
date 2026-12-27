@@ -1,33 +1,123 @@
 # Tag group
 
-A titled group of tags in insert, removable or count-trigger style. `DictionaryTagsCell` is the current app-screen caller of `TranscriberTagGroup` and uses its removable and count-trigger forms. Tier 1, a single component. Follows Untitled UI's Tags and the React Aria TagGroup contract.
+A titled group of tags in insert, removable or count-trigger style.
+
+![Tag group gallery](../../../../../assets/screenshots/components/dark/tag-group.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberTagGroup` |
+| Code | [`form-parts.swift`](form-parts.swift) |
+| Follows | Untitled UI's Tags and the React Aria TagGroup contract |
+
+## When to use it
+
+### Use it for
+
+- The removable style for the Dictionary tags cell or a set with an add button.
+- The count trigger when `DictionaryListLogic.tagCell` returns `countButton`.
+- Insert tags that place a template placeholder at the caret.
+
+### Use something else
+
+- A static tag: `TranscriberBadge`.
+- A toggled filter: a filter chip.
+- A long multi-select list: `TranscriberActionPanel` with checkbox groups.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Title | `metadata` title before insert tags | Yes |
+| Tags | Insert tags, removable chips or a count trigger | No |
+| Overflow | A `+N` label after visible chips | Yes |
+| Add | A trailing plus | Yes |
+| Count trigger | One `N tags` button with chevron | Yes |
+
+- Every tag is a chip at least 22 points high.
+- An insert tag is an 11 point medium monospaced `textPrimary` label on `surfacePrimary` with `surfaceBorder` hairline and `glyphSmall` glyph.
+- A removable tag is a neutral `metadata` `textSecondary` chip with its focus ring inside.
+- The count trigger is `captionMedium` `textPrimary` on `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline and `chevron.down`.
+
+## Variants
+
+### Style
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `insert` | Title plus fixed-pitch insert caps | A token at the caret in a template |
+| `removable` | Focusable chips with add button and overflow label | The Dictionary tags cell |
+| `countTrigger` | One quiet count button with chevron | A narrow Dictionary column |
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | Tags and chips stand on `surfacePrimary` |
+| Hover | An insert tag fills `backgroundHover`. The count trigger is quiet |
+| Focused | The focus ring draws inside the removable chip |
+| Open | The count trigger takes `stateOverlayPressed` and the `borderStrong` edge |
+
+- Insert tags are plain Buttons. Removable tags are chips, not buttons.
+
+## Behaviour
+
+### Insert at caret
+
+- Choosing an insert tag puts its token at the caret and leaves the caret in the editor.
+
+### Overflow
+
+- `visibleLimit` folds tags beyond the limit into a `+N` label.
+
+### Dictionary tags cell
+
+- `DictionaryListLogic.tagCell` keeps empty tags as chips.
+- Without `columnWidth`, three or more tags use `countButton`.
+- With a measured `columnWidth`, non-empty tags use chips when `chipsWidth(tags) <= columnWidth`, three or more included.
+- `countButton` applies only when that width is insufficient.
+- The count trigger opens full tag names in the shared Action panel instead of clipping chips.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Left and Right move focus between removable tags, clamped at the ends.
+- Delete removes the focused tag.
+- An insert tag is a native button.
+
+### VoiceOver
+
+- An insert tag is a button labelled `Insert <tag>` with its help as hint.
+- A removable tag reads its label and hint and offers `Remove <tag>`.
+- The count trigger reads `1 tag` or `N tags` with the hint `Opens the full tag names`.
+- An insert or removable group reads its title, then each tag.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `title` | `String` | - | The title shown. | init |
-| `tags` | `[Tag]` | - | The tags in reading order. | init |
-| `onInsert` | `(Tag) -> Void` | - | Called when the reader inserts at the caret. | init |
-| `style` | `TranscriberTagGroup.Style` | - | The style step the part takes. | init |
-| `onRemove` | `((Tag) -> Void)?` | `nil` | Called when the reader removes the item. | init |
-| `onAdd` | `(() -> Void)?` | `nil` | Called when the reader adds a tag. | init |
-| `showsAdd` | `Bool` | `true` | Whether the trailing add button shows, used to hide it until the pointer or selection reaches the row. The button stays reachable by keyboard either way. | init |
-| `visibleLimit` | `Int?` | `nil` | How many tags show before the overflow count, or nil to show them all. | init |
-| `isOpen` | `Bool` | `false` | The count trigger style's open state: true while its panel shows. | init |
-| `onOpen` | `() -> Void` | - | The count trigger style's action: opens the full tag names in the tags panel. | init |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `title` | `String` | - | The title shown. |
+| `tags` | `[Tag]` | - | The tags in reading order. |
+| `onInsert` | `(Tag) -> Void` | - | Called when the reader inserts at the caret. |
+| `style` | `TranscriberTagGroup.Style` | - | The style step the part takes. |
+| `onRemove` | `((Tag) -> Void)?` | `nil` | Called when the reader removes the item. |
+| `onAdd` | `(() -> Void)?` | `nil` | Called when the reader adds a tag. |
+| `showsAdd` | `Bool` | `true` | Whether the trailing add button shows, used to hide it until the pointer or selection reaches the row. The button stays reachable by keyboard either way. |
+| `visibleLimit` | `Int?` | `nil` | How many tags show before the overflow count, or nil to show them all. |
+| `isOpen` | `Bool` | `false` | The count trigger style's open state: true while its panel shows. |
+| `onOpen` | `() -> Void` | - | The count trigger style's action: opens the full tag names in the tags panel. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots: optional title, row of `TranscriberInsertTag` caps, optional trailing insert control, removable chips with an optional trailing add button, or one count trigger. Each tag is a small rounded chip with a glyph and label, at least the 22 point compact control height. An insert tag is a fixed pitch chip on `surfacePrimary` with a `surfaceBorder` hairline, its label in 11 point medium monospaced `textPrimary`, and an optional leading glyph. A removable tag is a neutral chip with its label in `metadata` `textSecondary`, and takes the focus ring inside its own chip while focused. The count trigger is one button labelled `3 tags` in `captionMedium` with a trailing chevron, on `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline.
-
-**Variants and sizes.** One axis, `style`, with `insert`, `removable` and `countTrigger`. In the insert style `tags` carries the ids, labels and optional symbols, and `onInsert` receives the chosen tag. In the removable style tags walk with the arrow keys, Delete removes them and `visibleLimit` folds the rest into the overflow count. `DictionaryListLogic.tagCell` keeps empty tags as chips. With `columnWidth` nil, three or more tags use `countButton`. With a measured `columnWidth`, nonempty tags use chips whenever `DictionaryTable.chipsWidth(tags) <= columnWidth`, including three or more tags. They use `countButton` only when that width is insufficient. The count trigger opens the full tag names in the shared Action panel through `onOpen`, so truncated chips never replace names.
-
-**States.** Insert tags are plain Buttons with rest and custom hover feedback. Removable tags are focusable chips, not buttons. They have rest and focus-ring feedback. Delete removes them and VoiceOver offers a Remove action. The count trigger uses the shared quiet button style and its states.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 28 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
@@ -58,30 +148,19 @@ A titled group of tags in insert, removable or count-trigger style. `DictionaryT
 | `TranscriberFormPartsMetrics.insertTagFontSize` | `TranscriberStep.text11` | The font size of an insert tag label. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Each insert tag is a native button labelled "Insert <tag>", with the tag's help as its hint. Removable tags move focus with Left and Right, remove with Delete and offer a VoiceOver remove action. The count trigger is one button labelled "3 tags" with the hint "Opens the full tag names", so Tab and VoiceOver reach the panel from the Tags cell. VoiceOver reads the group title then each tag. The insertion caret stays in the editor after insert.
-
-**Usage.**
-
-- Use the removable style for the Dictionary tags cell and any later tag set with an add button.
-- Templates inserts placeholders through `TranscriberMenuTrigger` and `TemplateLayoutText.placeholderSection`. The insert form is unused by current app screens.
-- Use the count trigger style when `DictionaryListLogic.tagCell` returns `countButton`.
-- Use `TranscriberBadge` for a static tag and a filter chip for a toggled filter.
-- Use `TranscriberActionPanel` with checkbox groups for a long multi-select list.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/dictionary-view.swift`: Dictionary screen, 4 mentions.
+### Screens
+
+- Dictionary screen: `dictionary-view.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Tag group gallery](../../../../../assets/screenshots/components/dark/tag-group.png)
-
-Swift: `TranscriberTagGroup(title:tags:onInsert:)`, `TranscriberTagGroup(title:tags:style:onRemove:onAdd:showsAdd:visibleLimit:)` or `TranscriberTagGroup(tags:onOpen:)` in `form-parts.swift`.
-
-## Source
-
-- [`form-parts.swift`](form-parts.swift)
+- The insert style has no caller in current screens. Templates use `TranscriberMenuTrigger` and `TemplateLayoutText.placeholderSection`.
+- `TranscriberTagGroupLogic` holds the focus, limit and label rules.

@@ -84,9 +84,9 @@ struct DesignTokenExportTests {
         ("joinSecondary", TranscriberPalette.joinSecondaryHex), ("coral", TranscriberPalette.coralHex),
         ("amber", TranscriberPalette.amberHex), ("successGreen", TranscriberPalette.successGreenHex),
         ("infoBlue", TranscriberPalette.infoBlueHex), ("sand", TranscriberPalette.sandHex),
-        ("progressBlue", TranscriberPalette.progressBlueHex),
         ("claudeBrand", TranscriberPalette.claudeBrandHex),
         ("voidBlack", TranscriberPalette.voidBlackHex),
+        ("warmDarkInk", TranscriberPalette.warmDarkInkHex), ("gripGray", TranscriberPalette.gripGrayHex),
         ("deepTeal", TranscriberPalette.deepTealHex), ("midTeal", TranscriberPalette.midTealHex),
         ("meadow", TranscriberPalette.meadowHex), ("teal", TranscriberPalette.tealHex),
         ("lime", TranscriberPalette.limeHex), ("violet", TranscriberPalette.violetHex),
@@ -111,7 +111,7 @@ struct DesignTokenExportTests {
             ("toggleAccent", TranscriberTheme.toggleAccent), ("onAccent", TranscriberTheme.onAccent),
             ("accentText", TranscriberTheme.accentText), ("accentStateShade", TranscriberTheme.accentStateShade),
             ("accentSubtle", TranscriberTheme.accentSubtle), ("searchHighlight", TranscriberTheme.searchHighlight),
-            ("chatScrim", TranscriberTheme.chatScrim), ("scrim", TranscriberTheme.scrim),
+            ("scrim", TranscriberTheme.scrim),
             ("topHighlight", TranscriberTheme.topHighlight),
             ("chartGrid", TranscriberTheme.chartGrid), ("chartAxisLabel", TranscriberTheme.chartAxisLabel),
             ("chartCrosshair", TranscriberTheme.chartCrosshair), ("chartSeries", TranscriberTheme.chartSeries),
@@ -129,13 +129,13 @@ struct DesignTokenExportTests {
             ("upcoming", TranscriberTheme.upcoming),
             ("claudeBrand", TranscriberTheme.claudeBrand),
             ("storageDatabase", TranscriberTheme.storageDatabase), ("storageWaveformCache", TranscriberTheme.storageWaveformCache),
-            ("storageOther", TranscriberTheme.storageOther), ("suggestionProgress", TranscriberTheme.suggestionProgress),
+            ("storageOther", TranscriberTheme.storageOther),
             ("recordingFill", TranscriberTheme.recordingFill), ("onRecordingFill", TranscriberTheme.onRecordingFill),
-            ("onSuccess", TranscriberTheme.onSuccess), ("joinAction", TranscriberTheme.joinAction),
-            ("joinActionSecondary", TranscriberTheme.joinActionSecondary), ("onJoinAction", TranscriberTheme.onJoinAction),
+
             ("destructiveText", TranscriberTheme.destructiveText), ("successText", TranscriberTheme.successText),
             ("warningText", TranscriberTheme.warningText), ("warningBorder", TranscriberTheme.warningBorder),
             ("shadow", TranscriberTheme.shadow), ("hardwareBlack", TranscriberTheme.hardwareBlack),
+            ("printFooterInk", TranscriberTheme.printFooterInk), ("dictationDivider", TranscriberTheme.dictationDivider),
         ]
     }
 
@@ -144,17 +144,42 @@ struct DesignTokenExportTests {
         ("surfaceBorderAlpha", Double(TranscriberTheme.surfaceBorderAlpha)),
         ("borderStrongAlpha", Double(TranscriberTheme.borderStrongAlpha)),
         ("accentTintRest", TranscriberTheme.accentTintRest), ("accentTintHover", TranscriberTheme.accentTintHover),
-        ("accentTintPressed", TranscriberTheme.accentTintPressed), ("accentShadeHover", TranscriberTheme.accentShadeHover),
+        ("accentTintPressed", TranscriberTheme.accentTintPressed),
         ("accentShadePressed", TranscriberTheme.accentShadePressed),
         ("stateOverlayHover", TranscriberTheme.stateOverlayHover),
         ("stateOverlayPressed", TranscriberTheme.stateOverlayPressed),
         ("disabledGraphic", TranscriberTheme.disabledGraphic),
         ("searchHighlightOpacity", TranscriberTheme.searchHighlightOpacity),
-        ("chatScrimOpacity", TranscriberTheme.chatScrimOpacity),
         ("scrimOpacity", TranscriberTheme.scrimOpacity), ("topHighlightOpacity", TranscriberTheme.topHighlightOpacity),
         ("floatingPausedMarkAlpha", TranscriberTheme.floatingPausedMarkAlpha),
         ("floatingPillStrokeAlpha", TranscriberTheme.floatingPillStrokeAlpha),
         ("floatingBarFillAlpha", TranscriberTheme.floatingBarFillAlpha),
+        ("liveBorderAlpha", TranscriberTheme.liveBorderAlpha),
+        ("floatingShortcutPillAlpha", TranscriberTheme.floatingShortcutPillAlpha),
+        ("floatingSolidPillFillAlpha", TranscriberTheme.floatingSolidPillFillAlpha),
+        ("floatingCursorEdgeAlpha", TranscriberTheme.floatingCursorEdgeAlpha),
+        ("floatingNoticeEdgeAlpha", TranscriberTheme.floatingNoticeEdgeAlpha),
+        ("floatingNoticeInkAlpha", TranscriberTheme.floatingNoticeInkAlpha),
+        ("floatingGlassTintHoverAlpha", TranscriberTheme.floatingGlassTintHoverAlpha),
+        ("floatingGlassTintRestAlpha", TranscriberTheme.floatingGlassTintRestAlpha),
+        ("floatingPillTextAlpha", TranscriberTheme.floatingPillTextAlpha),
+        ("floatingGripAlpha", TranscriberTheme.floatingGripAlpha),
+        ("floatingIdleMarkAlpha", TranscriberTheme.floatingIdleMarkAlpha),
+        ("agentWashAlpha", TranscriberTheme.agentWashAlpha),
+        ("notchEdgeAlpha", TranscriberTheme.notchEdgeAlpha),
+        ("raisedOverMaterialAlpha", TranscriberTheme.raisedOverMaterialAlpha),
+        ("unplayedBarAlpha", TranscriberTheme.unplayedBarAlpha),
+        ("previewBarAlpha", TranscriberTheme.previewBarAlpha),
+        ("hoverLineAlpha", TranscriberTheme.hoverLineAlpha),
+        ("inactiveBarAlpha", TranscriberTheme.inactiveBarAlpha),
+        ("promptPreviewWellAlpha", TranscriberTheme.promptPreviewWellAlpha),
+        ("mutedAccentEdgeAlpha", TranscriberTheme.mutedAccentEdgeAlpha),
+        ("dismissGlyphAlpha", TranscriberTheme.dismissGlyphAlpha),
+        ("dismissFillAlpha", TranscriberTheme.dismissFillAlpha),
+        ("dismissEdgeAlpha", TranscriberTheme.dismissEdgeAlpha),
+        ("loadingShimmerBandAlpha", TranscriberTheme.loadingShimmerBandAlpha),
+        ("expiredCodeCoverAlpha", TranscriberTheme.expiredCodeCoverAlpha),
+        ("todayRowWash", TranscriberTheme.todayRowWash),
         ("statusFill", TranscriberTheme.statusFill), ("statusBorder", TranscriberTheme.statusBorder),
         ("warningTintRest", TranscriberTheme.warningTintRest),
         ("destructiveTintRest", TranscriberTheme.destructiveTintRest), ("destructiveTintHover", TranscriberTheme.destructiveTintHover),
@@ -187,10 +212,12 @@ struct DesignTokenExportTests {
             ("size", "focusRingGap", m.focusRingGap), ("size", "glyphMicro", m.glyphMicro),
             ("size", "glyphSmall", m.glyphSmall),
             ("size", "glyphMedium", m.glyphMedium), ("size", "glyphLarge", m.glyphLarge),
-            ("size", "glyphDisplay", m.glyphDisplay),
+            ("size", "glyphDisplay", m.glyphDisplay), ("size", "glyphAppIcon", m.glyphAppIcon),
             ("layout", "pageTop", m.pageTop), ("layout", "pageInset", m.pageInset),
             ("layout", "readingWidth", m.readingWidth), ("layout", "editorColumnMaxWidth", m.editorColumnMaxWidth),
             ("layout", "pageMaxWidth", m.pageMaxWidth), ("layout", "pageWideMaxWidth", m.pageWideMaxWidth),
+            ("layout", "draftEditorMinimumHeight", m.draftEditorMinimumHeight),
+            ("layout", "draftSheetWidth", m.draftSheetWidth),
             ("setup", "setupContentWidth", m.setupContentWidth),
             ("setup", "setupContentTopPadding", m.setupContentTopPadding),
             ("setup", "setupCardVerticalPadding", m.setupCardVerticalPadding),
@@ -319,7 +346,7 @@ struct DesignTokenExportTests {
     /// The fluid page lengths: the two limits and the share of the container width.
     static var fluid: [(name: String, value: Double)] {
         let roles: [(String, TranscriberFluidLength)] = [
-            ("pageGutter", .pageGutter), ("cardGap", .cardGap), ("columnGap", .columnGap),
+            ("pageGutter", .pageGutter), ("fluidCardGap", .fluidCardGap), ("columnGap", .columnGap),
             ("sideColumn", .sideColumn), ("sidePanel", .sidePanel),
         ]
         return roles.flatMap { role, length -> [(name: String, value: Double)] in
@@ -342,6 +369,9 @@ struct DesignTokenExportTests {
         ("revealDuration", TranscriberMotion.revealDuration),
         ("pressInDuration", TranscriberMotion.pressInDuration),
         ("pressReleaseDuration", TranscriberMotion.pressReleaseDuration),
+        ("hoverDuration", TranscriberMotion.hoverDuration),
+        ("completionSweepDuration", TranscriberMotion.completionSweepDuration),
+        ("edgeGlowDuration", TranscriberMotion.edgeGlowDuration),
         ("pressedScale", Double(TranscriberMotion.pressedScale)),
     ]
 
@@ -454,7 +484,7 @@ struct DesignTokenExportTests {
     /// The colour roles of each swatch group in the HTML catalogue, in drawing order.
     static let swatchBackgrounds = ["backgroundDeep", "backgroundBase", "backgroundRaised", "backgroundHover"]
     static let swatchSurfaces = ["surfacePrimary", "surfaceSelected", "surfaceBorder"]
-    static let swatchAccent = ["accent", "recording", "transcribing", "success", "info", "upcoming", "joinAction"]
+    static let swatchAccent = ["accent", "recording", "transcribing", "success", "info", "upcoming"]
 
     private static func curveValues(_ curve: TranscriberTheme.EasingTokens.Curve) -> [Double] {
         [curve.x1, curve.y1, curve.x2, curve.y2]
@@ -727,7 +757,7 @@ struct DesignTokenExportTests {
             lengthGroups.append((group, .object(items)))
         }
 
-        let fluidTokens: [(String, Node)] = orderedEntries(.fluid, preferred: ["pageGutter", "cardGap", "columnGap", "sideColumn", "sidePanel"])
+        let fluidTokens: [(String, Node)] = orderedEntries(.fluid, preferred: ["pageGutter", "fluidCardGap", "columnGap", "sideColumn", "sidePanel"])
             .flatMap { entry -> [(String, Node)] in
                 guard case .fluid(let length) = entry.value else { return [] }
                 return [
@@ -1124,9 +1154,8 @@ struct DesignTokenExportTests {
                 "info carries its meaning")
         #expect(doc.contains("\"$deprecated\": \"Use `textLabel` instead.\""), "listAsh names its replacement")
         #expect(doc.contains("\"$deprecated\": \"Use `surfaceMark` instead.\""), "listIron names its replacement")
-        #expect(doc.contains("\"$deprecated\": \"Use `fluidCardGap` instead.\""), "the fluid card gap names its replacement")
         let deprecatedCount = doc.components(separatedBy: "\"$deprecated\"").count - 1
-        #expect(deprecatedCount == 5, "the export names 5 deprecated tokens, found \(deprecatedCount)")
+        #expect(deprecatedCount == 2, "the export names 2 deprecated tokens, found \(deprecatedCount)")
         #expect(doc.contains("\"pulse\": {"), "pulse is exported")
         #expect(doc.contains("\"$value\": \"repeating loop\""), "a repeating animation exports its kind")
         #expect(doc.contains("\"previewGrowth\": {"), "the preview growth is exported")

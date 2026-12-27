@@ -1,32 +1,137 @@
 # Line-numbered editor
 
-The one line-numbered text editor of the app: a trailing-aligned gutter of line numbers beside a native monospaced text editor, with an optional error line band so an invalid line is named and jumped to without losing the draft. Tier 1, a single component. Follows the Untitled UI code input and React Aria TextField patterns on the app's own tokens.
+The one line-numbered text editor of the app, with a gutter, a monospaced text view and an optional error line band.
+
+![Line-numbered editor gallery](../../../../../assets/screenshots/components/dark/line-numbered-editor.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberLineNumberedEditor` |
+| Code | [`line-numbered-editor.swift`](line-numbered-editor.swift) |
+| Follows | Untitled UI's code input and React Aria TextField patterns on the app's own tokens |
+
+## When to use it
+
+### Use it for
+
+- The Templates Output layout shown as text.
+- Any multi-line source that needs line references.
+- The read-only starter layout shown as selectable text.
+- A [Notice](notice.md) above the editor for the error message and its repair action.
+
+### Use something else
+
+- A plain multi-line field without line numbers: [Text area](text-area.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Gutter | Right-aligned line numbers at 13 points in `textTertiary` | No |
+| Text | The native text view in the monospaced face at 13 points | No |
+| Error band | A tinted band in `destructiveText` at `destructiveTintRest` behind the marked line | Yes |
+
+### Gutter
+
+- Gutter numbers use tabular digits at the editor line pitch.
+- Line pitch is the font line height plus 5 points.
+- Gutter width is 20 points or the last number's digits.
+- A `listHairline` rule separates the gutter from the text.
+- A long line wraps, its number on the first row and later numbers aligned to their lines.
+- The gutter, error band and well take the line heights the text view measured.
+
+### Well
+
+- Padding is 12 points at the sides and vertically.
+- The well is `backgroundDeep` at `cornerMedium`.
+- The well is as high as its text.
+- The text view is not a scroll view, so the wheel scrolls the page and text stays at its numbers.
+
+### Error band
+
+- The error band spans the well width and covers all rows of a wrapped line.
+- The marked line's gutter number draws in `destructiveText`.
+
+## Variants
+
+### Inks
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `placeholderInks: nil` | All text in `textPrimary` | Plain line-numbered text |
+| `placeholderInks` set | Fixed words in `textSecondary`, known placeholders in `textPrimary`, unknown or unclosed in `destructiveText` | A layout with placeholders |
+
+### Editing
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `isEditable: true` | Editable text with gutter, focus ring and boxed edge | Editing a source |
+| `isEditable: false` | Selectable read-only lines with the same gutter and wrapping | A starter layout shown as text |
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The editable edge is `borderStrong` |
+| Read-only | The edge keeps `surfaceBorder` |
+| Focused | The shared 2 point `accentText` ring stands outside the well with its 2 point gap |
+| Typing | The native text view keeps selection, undo, dictation and input methods |
+| Invalid | The marked line, its gutter number and editable edge turn `destructiveText` |
+
+- The ring shows after a key, not a click, with an error edge under it.
+- Disabled is not a state of this component.
+
+## Behaviour
+
+### Marked runs
+
+- `placeholderInks` marks runs through temporary layout attributes that leave text, undo and input methods alone.
+
+### Documents and undo
+
+- A new document starts with an empty history.
+
+### Placeholder
+
+- The hint is 13 points in `textTertiary` with 4 leading.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The native text editor keeps the text-area WAI-ARIA pattern.
+- Typing edits, arrows move the caret, Tab moves onward and Escape stays with the owner.
+
+### VoiceOver
+
+- The gutter is hidden from VoiceOver.
+- VoiceOver reads the accessibility label and text. The read-only copy reads them as one element.
+- The invalid state comes from the notice that names the line and token.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `text` | `Binding<String>` | - | The words the part shows or edits. | stored property |
-| `isEditable` | `Bool` | `true` | False draws the text as selectable read-only content, as a starter's layout reads. | stored property |
-| `highlightedLine` | `Int?` | `nil` | The one-based line the error band marks, when the content is invalid. | stored property |
-| `minHeight` | `CGFloat` | `0` | The least height in points. | stored property |
-| `placeholder` | `String?` | `nil` | The placeholder words shown in the empty field. | stored property |
-| `accessibilityLabel` | `String` | `"Line-numbered editor"` | The spoken name for the part. | stored property |
-| `focusRequest` | `Int` | `0` | Incremented by the owner to put the keyboard in the editor, as Go to error does. | stored property |
-| `documentID` | `String?` | `nil` | Names the document the text belongs to, so undo never crosses into another one. | stored property |
-| `placeholderInks` | `((String) -> [TranscriberEditorInkRun])?` | `nil` | The marked runs of the text. With it the fixed words are drawn softer than the runs. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `text` | `Binding<String>` | - | The words the part shows or edits. |
+| `isEditable` | `Bool` | `true` | False draws the text as selectable read-only content, as a starter's layout reads. |
+| `highlightedLine` | `Int?` | `nil` | The one-based line the error band marks, when the content is invalid. |
+| `minHeight` | `CGFloat` | `0` | The least height in points. |
+| `placeholder` | `String?` | `nil` | The placeholder words shown in the empty field. |
+| `accessibilityLabel` | `String` | `"Line-numbered editor"` | The spoken name for the part. |
+| `focusRequest` | `Int` | `0` | Incremented by the owner to put the keyboard in the editor, as Go to error does. |
+| `documentID` | `String?` | `nil` | Names the document the text belongs to, so undo never crosses into another one. |
+| `placeholderInks` | `((String) -> [TranscriberEditorInkRun])?` | `nil` | The marked runs of the text. With it the fixed words are drawn softer than the runs. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots in drawing order: the `gutter` of right-aligned line numbers in `textTertiary`, the native `text` view in the monospaced face on `textPrimary`, or, when the owner names the placeholders, the fixed words in `textSecondary`, known placeholders in `textPrimary` and unknown or unclosed ones in `destructiveText`, and the optional `error marker` band in `destructiveText` at `destructiveTintRest` behind the marked line, over the full width of the well and all rows of a line that wraps, with its gutter number in `destructiveText`. A `listHairline` rule separates the gutter from the text, and every gutter number is set in the same monospaced face at the editor's line pitch, the font's line height plus the 5 point line spacing. A long line wraps. Its number stays on the first row and the next number stands beside the next line, because the gutter, the band and the well take the line heights the text view measured. The well is as high as its text. The text view stands in it without a scroll view, so nothing can move the text away from its numbers, and the wheel goes on to the page. The editor sits in a `backgroundDeep` well and draws the edge of a boxed field, `borderStrong` at rest and `destructiveText` while an error remains, with the shared focus ring outside it while it holds the caret after a key, not after a click. The read-only copy keeps `surfaceBorder`.
-
-**Variants and sizes.** No variant axis. `isEditable` false draws the same gutter and text as selectable read-only lines that wrap the same way, as a starter's layout shows as text. `placeholderInks` marks the runs and `documentID` names the document, so undo never crosses into another one. The marks are temporary layout attributes, which leave the text, undo and input methods alone. `highlightedLine` marks one one-based line, `minHeight` gives the well a floor, and `placeholder` shows the empty layout hint while the field is empty. One text size in the monospaced face on the 13 point type step.
-
-**States.** Rest, focused, typing and invalid. Focus reached by the keyboard is the shared 2 point `accentText` ring with its 2 point gap, so an error edge stays in sight under it, after a click the caret alone shows it, typing keeps native selection, undo, dictation and input methods, and invalid marks the one offending line and edge. Disabled is not a state of this component.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 13 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
@@ -42,28 +147,21 @@ The one line-numbered text editor of the app: a trailing-aligned gutter of line 
 | `backgroundDeep` | `#0B0908` | The window behind the columns and the recessed wells set into a page. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `destructiveTintRest` | `0.1` | Red-tint opacities for destructive control rest, hover and pressed states. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The native text editor keeps the text-area WAI-ARIA pattern: typing edits, arrows move the caret, Tab moves onward, and Escape stays with the owner. The gutter is hidden from VoiceOver, which reads the editor's accessibility label, the text and the invalid state from the notice that names the line and token. `TranscriberLineNumberedEditorLogic` maps character offsets to one-based line numbers and line text.
-
-**Usage.**
-
-- Use `TranscriberLineNumberedEditor` for the Templates Output layout shown as text and any multi-line source that needs line references.
-- Use `TranscriberTextAreaChrome` for a plain multi-line field without line numbers.
-- Use `TranscriberNotice` above it for the error message and its repair action.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/meeting-templates-view.swift`: Meeting templates screen, 5 mentions.
+### Screens
+
+- Meeting templates screen: `meeting-templates-view.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Line-numbered editor gallery](../../../../../assets/screenshots/components/dark/line-numbered-editor.png)
-
-Swift: `TranscriberLineNumberedEditor(text:isEditable:highlightedLine:minHeight:placeholder:accessibilityLabel:focusRequest:documentID:placeholderInks:)`, `TranscriberEditorInkRun` and `TranscriberLineNumberedEditorLogic` in `design-system/molecules/line-numbered-editor.swift`.
-
-## Source
-
-- [`line-numbered-editor.swift`](line-numbered-editor.swift)
+- `TranscriberEditorInkRun` holds one marked range and its ink.
+- `TranscriberLineNumberedEditorLogic` maps character offsets to one-based line numbers and line text.
+- The error band lifts by half the extra line spacing to centre on words.
+- The native view is an `NSTextView` subclass.

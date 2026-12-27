@@ -247,9 +247,10 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `successGreen` | #59D499 | Success Green: done, connected, installed and a switch that is on. |  |
 | `infoBlue` | #56C2FF | Info Blue: agent activity on screen and an available update. |  |
 | `sand` | #E8C9A0 | Warm Sand: a meeting that is still to come. |  |
-| `progressBlue` | #3D8FFF | The dictionary suggestion card's countdown blue, kept at its original sRGB value. |  |
 | `claudeBrand` | #D97757 | The Claude brand coral of the Claude Code sign-in mark. |  |
 | `voidBlack` | #000000 | Dark ink on a coral or green fill, and the camera housing black the notch surfaces continue. |  |
+| `warmDarkInk` | #1A140D | Warm dark ink: the words and glyph on an amber or green notice fill. |  |
+| `gripGray` | #696969 | Resting grip gray: the mic capsule of the shortcut pill at rest. |  |
 | `deepTeal` | #1E5A55 | Deep Teal: the quiet first step of the chart heat ramp. |  |
 | `midTeal` | #268A80 | Mid Teal: the middle step of the chart heat ramp. |  |
 | `meadow` | #4CB987 | Meadow: the busy step of the chart heat ramp, under its Lime peak. |  |
@@ -291,7 +292,6 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `accentStateShade` | #454647 | Hover and pressed shading over an accent fill. |  |
 | `accentSubtle` | #E6E6E6 at 0.15 | An accent tint at rest behind controls and selection. |  |
 | `searchHighlight` | #E6E6E6 at 0.21 | The tint behind a search match in result text. |  |
-| `chatScrim` | #0B0908 at 0.28 | The dimming behind an overlaid chat inspector. |  |
 | `scrim` | #000000 at 0.3 | The dimming behind a sheet or panel that covers part of a page. |  |
 | `topHighlight` | #FFFFFF at 0.07 | The light line along the top edge of a raised surface. |  |
 | `recording` | #FF6363 | Live state, recording dots, waveforms and badges. | Plain controls and decoration. |
@@ -303,14 +303,9 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `storageDatabase` | #E6E6E6 | The database category of the storage usage bar. |  |
 | `storageWaveformCache` | #9C9C9D | The waveform cache category of the storage usage bar. |  |
 | `storageOther` | #6A6B6C | Every other category of the storage usage bar. |  |
-| `suggestionProgress` | #3D8FFF | The dictionary suggestion countdown bar. |  |
 | `hardwareBlack` | #000000 | The camera housing black the notch surfaces continue. |  |
 | `recordingFill` | #FF6363 | Labelled stop/record buttons: coral, the one live color, with dark ink so the label reads. |  |
 | `onRecordingFill` | #000000 | Dark ink on a recording fill. |  |
-| `onSuccess` | #000000 | Text and glyphs drawn on a `success` fill. Never substitute `onAccent`. |  |
-| `joinAction` | #E6E6E6 | The face of a join call split button. |  |
-| `joinActionSecondary` | #CDCDCE | The menu segment of a join call split button. |  |
-| `onJoinAction` | #454647 | The label on a join action fill. |  |
 | `destructiveText` | #FF6363 | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |  |
 | `successText` | #59D499 | Success status labels, legible on cards and success tints. |  |
 | `warningText` | #FFC531 | Warning labels and the call countdown strip. |  |
@@ -336,6 +331,8 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `shadow` | #000000 | Full-strength black for shadow and scrim fills, drawn with the opacity roles. |  |
 | `textLabel` | #9C9C9D | Labels in a detail pane and a keyboard list such as row times and section headers. | Long reading text. |
 | `surfaceMark` | #454647 | Initials, an icon square and a label on a Mist fill. | Body text. |
+| `printFooterInk` | #737373 | The grey ink of the exported-with label printed in the foot of a branded PDF page. |  |
+| `dictationDivider` | #FFFFFF at 0.05 | The rule between a dictation text and its computer use trace in an open row: the system divider colour at the medium plain strength. |  |
 <!-- tokens:color:end -->
 
 <!-- tokens:opacity:start -->
@@ -348,12 +345,11 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `accentTintRest` | 0.15 | An accent tint at rest behind a control. |  |
 | `accentTintHover` | 0.21 | An accent tint under the pointer. |  |
 | `accentTintPressed` | 0.27 | An accent tint while pressed. |  |
-| `accentShadeHover` | 0.08 | Shade over an accent fill under the pointer or in focus. |  |
 | `accentShadePressed` | 0.16 | Shade over an accent fill while pressed. |  |
 | `stateOverlayHover` | 0.06 | Shared neutral hover and pressed feedback steps for button fills, so every kind moves by the same two amounts. |  |
 | `stateOverlayPressed` | 0.11 | A neutral overlay over a filled face while pressed. |  |
 | `disabledGraphic` | 0.45 | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |  |
-| `chatScrimOpacity` | 0.28 | The light wash behind an overlaid chat inspector. It dims the reading area just enough to give the panel a clear edge without hiding the conversation it sits over. |  |
+| `liveBorderAlpha` | 0.45 | The strength of the edge of a meeting, day or week block that is live now. |  |
 | `scrimOpacity` | 0.3 | The one dimming behind a sheet or panel that covers part of a page. Global search and the feature tour keep a stronger one of their own, because they hold the whole window. |  |
 | `topHighlightOpacity` | 0.07 | The white line along the top edge of a raised surface. |  |
 | `statusFill` | 0.12 | The tint and the edge of every status surface: a badge, a notice or a status note. One strength for all of them, so the hue alone says how much a message matters. `TranscriberStatusTone` pairs them with the hue and its ink. |  |
@@ -371,9 +367,34 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `floatingPausedMarkAlpha` | 0.72 | The strength of the marks of a paused floating indicator. |  |
 | `floatingPillStrokeAlpha` | 0.16 | The strength of the edge of the floating indicator pill. |  |
 | `floatingBarFillAlpha` | 0.85 | The strength of the fill of a floating indicator bar. |  |
+| `floatingShortcutPillAlpha` | 0.97 | The black fill of the shortcut pill beside the idle indicator. |  |
+| `floatingSolidPillFillAlpha` | 0.92 | The fill strength of a solid floating pill: the cursor pill and the notice pills. |  |
+| `floatingCursorEdgeAlpha` | 0.7 | The edge of the cursor pill while the agent acts on screen. |  |
+| `floatingNoticeEdgeAlpha` | 0.24 | The white edge of a solid notice pill. |  |
+| `floatingNoticeInkAlpha` | 0.95 | The warm dark ink of the words and glyph on an amber or green notice fill. |  |
+| `floatingGlassTintHoverAlpha` | 0.72 | The glass tint of the loading pill, and of the idle pill under the pointer. |  |
+| `floatingGlassTintRestAlpha` | 0.44 | The glass tint of the idle pill at rest. |  |
+| `floatingPillTextAlpha` | 0.82 | The words on the loading pill and on the transcribing pill. |  |
+| `floatingGripAlpha` | 0.82 | The resting grip gray of the shortcut pill mic capsule. |  |
+| `floatingIdleMarkAlpha` | 0.75 | The idle prompt icon and words at rest. |  |
+| `agentWashAlpha` | 0.16 | The wash of agent activity over an info fill, for the computer use cursor. |  |
+| `notchEdgeAlpha` | 0.5 | The accent edge of the notch instruction panel under the camera. |  |
+| `raisedOverMaterialAlpha` | 0.94 | The raised backdrop over the material of the floating transcript panel. |  |
+| `unplayedBarAlpha` | 0.36 | The bars of the player waveform that have not played yet. |  |
+| `previewBarAlpha` | 0.5 | The bars between the playhead and the pointer in the player waveform. |  |
+| `hoverLineAlpha` | 0.5 | The line at the pointer over the player waveform. |  |
+| `inactiveBarAlpha` | 0.5 | The bars of a speaker who is not the active one. |  |
+| `promptPreviewWellAlpha` | 0.7 | The fill behind a code sample in the settings prompt preview. |  |
+| `mutedAccentEdgeAlpha` | 0.35 | The accent edge of a muted detection app button while it is muted. |  |
+| `dismissGlyphAlpha` | 0.86 | The glyph tint of the dismiss button on a floating panel. |  |
+| `dismissFillAlpha` | 0.7 | The dark fill behind the glyph of the dismiss button on a floating panel. |  |
+| `dismissEdgeAlpha` | 0.55 | The white edge of the dismiss button on a floating panel. |  |
+| `loadingShimmerBandAlpha` | 0.12 | The band of the loading skeleton sweep over the text it stands for. |  |
+| `expiredCodeCoverAlpha` | 0.9 | The raised cover over an expired pairing code, so it cannot look scannable. |  |
 | `searchHighlightOpacity` | 0.21 | The strength of the tint behind a search match. |  |
 | `liveWash` | 0.08 | The wash a meeting in progress takes over its fill. |  |
 | `upcomingWash` | 0.08 | The wash a meeting still to come takes over its fill. |  |
+| `todayRowWash` | 0.03 | The wash a today row takes over the page under its day cell and lanes. |  |
 <!-- tokens:opacity:end -->
 
 <!-- tokens:spacing:start -->
@@ -428,6 +449,7 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `glyphMedium` | 16 px | A glyph in the sidebar and fields. |  |
 | `glyphLarge` | 20 px | A glyph in headers and sheet titles. |  |
 | `glyphDisplay` | 32 px | A glyph in an empty state. |  |
+| `glyphAppIcon` | 18 px | The application icon of a dictation in a search result row, between the medium and large glyph steps. |  |
 <!-- tokens:size:end -->
 
 <!-- tokens:layout:start -->
@@ -441,6 +463,8 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `editorColumnMaxWidth` | 760 px | The widest an editing column grows beside a list. |  |
 | `pageMaxWidth` | 960 px | The widest a narrow page grows. |  |
 | `pageWideMaxWidth` | 1240 px | The widest a wide page grows. |  |
+| `draftEditorMinimumHeight` | 320 px | The least height of the editable answer draft editor. |  |
+| `draftSheetWidth` | 650 px | The width of the answer draft sheet content. |  |
 <!-- tokens:layout:end -->
 
 <!-- tokens:setup:start -->
@@ -524,7 +548,6 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `blockColumn` | 160 px to 180 px, share 0.2 | The block list of the Templates page, beside its editor. |  |
 | `exampleColumn` | 284 px to 344 px, share 0.375 | The live example beside the Templates editor. |  |
 | `dayHours` | 320 px to 440 px, share 0.43 | The hour column of a day page beside its cards: 320 points up to a page of about 744, then a share of the page to 440. |  |
-| `cardGap` | 12 px to 16 px, share 0.027 | The gap between two cards: 12 up to a page of 444, 16 from 593. Deprecated. Use `fluidCardGap` instead. |  |
 <!-- tokens:fluid:end -->
 
 <!-- tokens:grid:start -->
@@ -667,6 +690,9 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `revealDuration` | 0.2 s | The reveal duration chrome motion value. |  |
 | `pressInDuration` | 0.06 s | The press in duration chrome motion value. |  |
 | `pressReleaseDuration` | 0.14 s | The press release duration chrome motion value. |  |
+| `hoverDuration` | 0.15 s | How long a row or result takes to answer the pointer moving over it. |  |
+| `completionSweepDuration` | 0.65 s | How long the sweep takes to draw the completion outline once around the notch. |  |
+| `edgeGlowDuration` | 1.2 s | How long the notch edge glow takes to settle back after an edge event. |  |
 | `pressedScale` | 0.98 | The visual scale of a pressed control. |  |
 | `pulse` | repeating loop | A loop that goes and returns, for a mark that draws attention without leaving its place. |  |
 | `spin` | repeating loop | A loop that turns without returning, for a mark that shows work still running. |  |
@@ -762,6 +788,8 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | --- | --- | --- | --- |
 | `strokeMedium` | 1.5 px | A stroke above the hairline for a rule over a fill. |  |
 | `strokeStrong` | 2 px | A two point stroke for a rule apart from every fill. |  |
+| `strokeCursorRing` | 3 px | The ring stroke of the computer use cursor. |  |
+| `strokeHairlineHalf` | 0.5 px | Half a hairline for the edge of a drawn notes table box. It never follows the zoom, like the hairline. |  |
 <!-- tokens:stroke:end -->
 
 <!-- tokens:layer:start -->
@@ -808,10 +836,12 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `space24` | 24 px | A plain gap step of 24 points. |  |
 | `space32` | 32 px | A plain gap step of 32 points. |  |
 | `corner1` | 1 px | A plain corner step of 1 points. |  |
+| `corner2` | 2 px | A plain corner step of 2 points. |  |
 | `corner4` | 4 px | A plain corner step of 4 points. |  |
 | `corner6` | 6 px | A plain corner step of 6 points. |  |
 | `corner8` | 8 px | A plain corner step of 8 points. |  |
 | `corner12` | 12 px | A plain corner step of 12 points. |  |
+| `corner14` | 14 px | A plain corner step of 14 points. |  |
 | `corner16` | 16 px | A plain corner step of 16 points. |  |
 | `corner20` | 20 px | A plain corner step of 20 points. |  |
 | `text11` | 11 px | A plain text size step of 11 points. |  |
@@ -825,13 +855,17 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `text24` | 24 px | A plain text size step of 24 points. |  |
 | `text32` | 32 px | A plain text size step of 32 points. |  |
 | `glyph10` | 10 px | A plain glyph size step of 10 points. |  |
+| `glyph12` | 12 px | A plain glyph size step of 12 points. |  |
 | `glyph14` | 14 px | A plain glyph size step of 14 points. |  |
 | `glyph16` | 16 px | A plain glyph size step of 16 points. |  |
+| `glyph18` | 18 px | A plain glyph size step of 18 points. |  |
 | `glyph20` | 20 px | A plain glyph size step of 20 points. |  |
 | `glyph32` | 32 px | A plain glyph size step of 32 points. |  |
+| `strokeHalf` | 0.5 px | A plain stroke step of half a point. |  |
 | `strokeHairline` | 1 px | A plain stroke step. |  |
 | `strokeMedium` | 1.5 px | A plain stroke step. |  |
 | `strokeStrong` | 2 px | A plain stroke step. |  |
+| `stroke3` | 3 px | A plain stroke step of 3 points. |  |
 | `opacityFaint` | 0.05 | The faintest plain opacity step. |  |
 | `opacitySubtle` | 0.1 | A subtle plain opacity step. |  |
 | `opacityLight` | 0.2 | A light plain opacity step. |  |
@@ -849,6 +883,10 @@ Values stand at actual size. Lengths carry px and times carry s. A row whose mea
 | `pageHeight` | 792 px | The height of a printed US Letter page. |  |
 | `margin` | 72 px | The margin on every side of the printed page. |  |
 | `ruleGapSize` | 4 px | The type size of the empty line that stands for a horizontal rule. |  |
+| `bodySize` | 13 px | The type size of the body words of a printed meeting. |  |
+| `heading1Size` | 22 px | The type size of the first heading level of a printed meeting. |  |
+| `heading2Size` | 17 px | The type size of the second heading level of a printed meeting. |  |
+| `heading3Size` | 14 px | The type size of the third heading level of a printed meeting. |  |
 <!-- tokens:print:end -->
 
 ---
@@ -1013,7 +1051,7 @@ The separate chat window has one layout rule measured against the full window wi
 - History column: the `sideColumn` length, 200 to 268 points at a quarter of the window, with a 42 point search row, day headings from `TranscriberListSectionHeader`, two-line rows whose 13 point semibold title, opted into through the row's `titleWeight` slot, sits above an 11 point secondary meta line such as `2 messages · 09:34`, and a fixed 36 point footer action bar with the count, Actions and the Command-K key cap. Other `TranscriberListRow` consumers keep the default medium title weight.
 - Reading column: at least 420 points wide. The composer is at most 728 points wide, and the prepared questions of a new chat stand in columns of one width. The four first questions stand in one row only where each column has 160 points, else in two rows of two. The empty pane invites a question with the chat glyph, `What would you like to know?` and `Use @ to add a meeting or / to choose a skill.` At short heights the glyph is dropped before the 44 point composer gives up any room.
 - Inspector: the `sidePanel` length, 284 to 344 points at 30 percent of the surface, drawn by `TranscriberSidePanel`, with the `This chat` live scope badge in the header, an esc key cap before close, the Meeting context picker with the Search saved meetings switch directly beneath it, Model, Thinking when the model supports it, Creativity with Provider default as a distinct unset state and its slider only under Custom, Instructions at 86 points, the privacy notice and the Reset and `Use for new chats` footer actions.
-- Docking: the inspector docks only when 268 points of history, 420 points of reading and a 300 point panel fit together, at 988 points and wider. Below that width and in the floating panel it overlays while history hides temporarily so the reading column keeps 420 points. With no inspector the history column stays while the reading column keeps 420 points beside it, down to a window of 620 points, and under that the recent chats menu takes its place. The overlay draws the light `chatScrim` role over the reading area with outside-click and Escape dismissal, keeps Tab inside the overlay, and restores the sidebar, scroll position and Settings trigger focus.
+- Docking: the inspector docks only when 268 points of history, 420 points of reading and a 300 point panel fit together, at 988 points and wider. Below that width and in the floating panel it overlays while history hides temporarily so the reading column keeps 420 points. With no inspector the history column stays while the reading column keeps 420 points beside it, down to a window of 620 points, and under that the recent chats menu takes its place. The overlay draws the `scrim` role over the reading area with outside-click and Escape dismissal, keeps Tab inside the overlay, and restores the sidebar, scroll position and Settings trigger focus.
 - Model picker: the pinned current model line above the results is `TranscriberModelPickerHeader` in `design-system/molecules/model-picker-header.swift`, shared by the composer model chip and the settings inspector.
 - Menus and lists: the slash list is a `TranscriberActionPanel` with the Insert skill header, the live `Keep /<query>` label such as `Keep /sum` for `/sum`, and the esc key cap, ranked rows marked with the shared highlight, whole rows at rest and a fixed footer. The @ list is the same panel with the header Attach a meeting and the live `Keep @<query>` label. Both lists are as wide as the composer and no higher than the room under the window header. While a list has a row to choose, Send stays in its place, disabled, and Return inserts or attaches that row. Every menu stays on `TranscriberActionPanel` or its shared trigger.
 - Search panels: a search section that the panel's height cuts counts with a plus. The empty, no match, no people and error panels of search are 265 high, and their title keeps to one line.

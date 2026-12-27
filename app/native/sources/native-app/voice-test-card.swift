@@ -103,7 +103,7 @@ struct VoiceTestCard: View {
 
     private var sentenceBlock: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-            Text("Try saying")
+            Text(OnboardingCopy.VoiceTest.trySaying)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textSecondary)
             Text("“\(presentation.sentence)”")
@@ -116,7 +116,7 @@ struct VoiceTestCard: View {
     private var selectedMicrophoneLabel: String {
         microphoneOptions.first { $0.uid == selectedMicrophoneUID }?.label
             ?? microphoneOptions.first { $0.uid == nil }?.label
-            ?? "Automatic"
+            ?? OnboardingCopy.automatic
     }
 
     private var microphoneMenu: some View {
@@ -152,7 +152,7 @@ struct VoiceTestCard: View {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
             TranscriberIcon(.microphone, size: TranscriberTheme.glyphMedium, weight: .state)
                 .foregroundStyle(presentation.isRecording ? TranscriberTheme.destructiveText : TranscriberTheme.textSecondary)
-            Text(presentation.isRecording ? "Recording" : "Ready")
+            Text(presentation.isRecording ? OnboardingCopy.VoiceTest.recording : OnboardingCopy.VoiceTest.ready)
                 .font(TranscriberTheme.calloutSemibold())
                 .foregroundStyle(presentation.isRecording ? TranscriberTheme.destructiveText : TranscriberTheme.textSecondary)
             Text(presentation.elapsedText)
@@ -209,7 +209,7 @@ struct VoiceTestCard: View {
 
     private func downloadBlock(_ presentation: OnboardingModelDownloadPresentation) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            TranscriberProgressBar(fraction: presentation.fraction ?? 0, label: "Model download")
+            TranscriberProgressBar(fraction: presentation.fraction ?? 0, label: OnboardingCopy.modelDownloadLabel)
             HStack(spacing: TranscriberTheme.spacing8) {
                 if let percentage = presentation.percentageText {
                     Text(percentage)
@@ -233,7 +233,7 @@ struct VoiceTestCard: View {
     /// One line of words stands in every state, so the card keeps its height while listening.
     private var wordsSlot: some View {
         ZStack(alignment: .leading) {
-            Text(verbatim: " ").font(TranscriberTheme.title2()).hidden()
+            Text(verbatim: OnboardingCopy.blank).font(TranscriberTheme.title2()).hidden()
             wordsContent
         }
     }
@@ -245,7 +245,7 @@ struct VoiceTestCard: View {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 TranscriberNotice(
                     style: .warning,
-                    message: presentation.unavailableMessage ?? "The voice test is not ready yet.")
+                    message: presentation.unavailableMessage ?? OnboardingCopy.VoiceTest.notReadyYet)
                 if let actionTitle = presentation.unavailableActionTitle {
                     Button {
                         onUnavailableAction()
@@ -258,10 +258,10 @@ struct VoiceTestCard: View {
         case .failed:
             TranscriberNotice(
                 style: .failure,
-                message: presentation.failureMessage ?? "The voice test could not finish.")
+                message: presentation.failureMessage ?? OnboardingCopy.VoiceTest.couldNotFinish)
         default:
             if presentation.heardText.isEmpty {
-                Text(verbatim: " ").font(TranscriberTheme.title2())
+                Text(verbatim: OnboardingCopy.blank).font(TranscriberTheme.title2())
             } else {
                 StyledWords(text: presentation)
                     .font(TranscriberTheme.title2())
@@ -358,26 +358,26 @@ struct VoiceTestCard: View {
             Button {
                 onSkip()
             } label: {
-                TranscriberButtonLabel("Skip")
+                TranscriberButtonLabel(OnboardingCopy.skip)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
-            .accessibilityHint("Skips the voice test. It stays on the list.")
+            .accessibilityHint(OnboardingCopy.VoiceTest.skipHint)
             Button {
                 onAgain()
             } label: {
-                TranscriberButtonLabel("Again")
+                TranscriberButtonLabel(OnboardingCopy.VoiceTest.again)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
             .disabled(presentation.phase == .unavailable)
-            .accessibilityHint("Starts the voice test over.")
+            .accessibilityHint(OnboardingCopy.VoiceTest.againHint)
             Button {
                 onAccept()
             } label: {
-                TranscriberButtonLabel("That works")
+                TranscriberButtonLabel(OnboardingCopy.VoiceTest.thatWorks)
             }
             .buttonStyle(.transcriber(.primary, size: .regular))
             .disabled(!presentation.canAccept)
-            .accessibilityHint("Available when the sentence matched and was loud enough.")
+            .accessibilityHint(OnboardingCopy.VoiceTest.acceptHint)
         }
     }
 }

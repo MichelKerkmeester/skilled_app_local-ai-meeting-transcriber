@@ -136,10 +136,10 @@ struct MeetingContactIdentityTests {
 
     @Test("The new contact sheet explains when Save enables and labels email optional")
     func newContactSheetCopy() {
-        #expect(NewMeetingContactCopy.title == "New contact")
-        #expect(NewMeetingContactCopy.save == "Save contact")
-        #expect(NewMeetingContactCopy.nameHint == "Enter a first or last name")
-        #expect(NewMeetingContactCopy.emailLabel == "Email (optional)")
+        #expect(MeetingPeopleCopy.NewMeetingContactCopy.title == "New contact")
+        #expect(MeetingPeopleCopy.NewMeetingContactCopy.save == "Save contact")
+        #expect(MeetingPeopleCopy.NewMeetingContactCopy.nameHint == "Enter a first or last name")
+        #expect(MeetingPeopleCopy.NewMeetingContactCopy.emailLabel == "Email (optional)")
         var draft = NewMeetingContactDraft()
         #expect(!draft.canSave)
         draft.givenName = "Dana"
@@ -154,8 +154,13 @@ struct MeetingContactIdentityTests {
         let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/new-meeting-contact-view.swift"), encoding: .utf8)
+        let copy = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/meeting-people-copy.swift"), encoding: .utf8)
         #expect(source.contains("TranscriberSheetFooter(height: 60)"))
-        #expect(source.contains("TranscriberSheetActionLabel(NewMeetingContactCopy.cancel)"))
+        #expect(source.contains("TranscriberSheetActionLabel(MeetingPeopleCopy.NewMeetingContactCopy.cancel)"))
+        #expect(copy.contains("enum NewMeetingContactCopy"))
+        #expect(copy.contains("static let cancel = \"Cancel\""))
         #expect(source.contains(".transcriberField(nil,"))
     }
 

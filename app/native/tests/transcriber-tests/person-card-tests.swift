@@ -99,9 +99,9 @@ struct PersonPanelFactsTests {
         #expect(data.tasks.map(\.text) == ["Cut one line from the header", "Book the first training"])
         #expect(data.tasks.map(\.due) == [nil, "2027-01-20"])
         #expect(data.timeline.count == 3)
-        #expect(data.timeline[0].line == "Two tasks still open")
+        #expect(data.timeline[0].line == PeopleCopy.Panel.openTasksLine(2))
         #expect(PersonPanelLogic.talkLabel(data.talkShare) == "30%")
-        #expect(PersonPanelLogic.togetherLabel(0) == "0")
+        #expect(PersonPanelLogic.togetherLabel(0) == PeopleCopy.Panel.zeroDuration)
     }
 
     @Test("A person with no measured voice reads a dash")
@@ -112,7 +112,7 @@ struct PersonPanelFactsTests {
         let data = try PersonPanelLogic.read(databaseURL: fixture.url, personID: id, name: "Jordan Vale",
                                              others: [], now: panelNow)
         #expect(data.talkShare == nil)
-        #expect(PersonPanelLogic.talkLabel(nil) == "–")
+        #expect(PersonPanelLogic.talkLabel(nil) == PeopleCopy.Panel.notMeasuredDash)
     }
 
     @Test("A first name owns a task only while nobody else has it")
@@ -125,10 +125,10 @@ struct PersonPanelFactsTests {
 
     @Test("The timeline line is the open tasks, else the first decision, else nothing")
     func timelineLine() {
-        #expect(PersonPanelLogic.line(openTasks: 1, notes: taskNotes) == "One task still open")
+        #expect(PersonPanelLogic.line(openTasks: 1, notes: taskNotes) == PeopleCopy.Panel.openTasksLine(1))
         #expect(PersonPanelLogic.line(openTasks: 0, notes: taskNotes) == "Kept the second layout")
         #expect(PersonPanelLogic.line(openTasks: 0, notes: "Plain words") == nil)
-        #expect(PersonPanelLogic.openTasksLine(12) == "12 tasks still open")
+        #expect(PersonPanelLogic.openTasksLine(12) == PeopleCopy.Panel.openTasksLine(12))
     }
 
     @Test("Sixty meetings come newest first in pages of 20")

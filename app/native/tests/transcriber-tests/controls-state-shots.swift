@@ -61,7 +61,9 @@ enum ControlsStateShots {
                     }
                 })
             },
-            gallery("capture-mode-switch-states", "The capture mode switch in icon and named forms, at rest, under the pointer, pressed, focused and disabled, with one ring around the whole switch while focused") {
+            // Five named switches stand 250 points each from their fixed segment widths,
+            // so this row needs the wider canvas to hold every state whole.
+            gallery("capture-mode-switch-states", "The capture mode switch in icon and named forms, at rest, under the pointer, pressed, focused and disabled, with one ring around the whole switch while focused", width: 1400) {
                 AnyView(VStack(alignment: .leading, spacing: rem(12)) {
                     stateRow { _ in
                         MeetingCaptureModeSwitch(mode: .call) { _ in }
@@ -97,8 +99,8 @@ enum ControlsStateShots {
     }
 
     /// A gallery that grows with the zoom, margins too.
-    private static func gallery(_ name: String, _ state: String, _ view: @escaping () -> AnyView) -> Shot {
-        .init(name: name, state: state, fitWidth: 760, view: { _ in
+    private static func gallery(_ name: String, _ state: String, width: CGFloat = 760, _ view: @escaping () -> AnyView) -> Shot {
+        .init(name: name, state: state, fitWidth: width, view: { _ in
             AnyView(view().padding(rem(20)).frame(maxWidth: .infinity, alignment: .topLeading)
                 .background(TranscriberTheme.backgroundBase))
         }, canvas: .sheet, clearMargin: 20)

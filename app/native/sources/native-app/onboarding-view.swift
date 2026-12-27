@@ -226,7 +226,7 @@ struct OnboardingView: View {
         self.fixture = fixture
         let deviceName = fixture?.microphoneDeviceName
             ?? AVCaptureDevice.default(for: .audio)?.localizedName
-            ?? "Microphone"
+            ?? OnboardingCopy.Permissions.microphoneFallbackName
 
         if let fixture {
             let effectiveStep = OnboardingFlow.normalizedStep(initialStep, for: fixture.useCase)
@@ -406,7 +406,7 @@ struct OnboardingView: View {
             Button {
                 leaveSetup(opening: .meetings, startMeeting: true)
             } label: {
-                TranscriberButtonLabel("Start meeting", leading: .microphone)
+                TranscriberButtonLabel(OnboardingCopy.Checklist.startMeeting, leading: .microphone)
             }
             .buttonStyle(.transcriber(.primary, size: .regular))
             .keyboardShortcut(.defaultAction)
@@ -417,14 +417,14 @@ struct OnboardingView: View {
         Button {
             leaveSetup(opening: OnboardingFlow.completionTab(for: selectedUseCase), startMeeting: false)
         } label: {
-            TranscriberButtonLabel("Open Transcriber", leading: .caretRight)
+            TranscriberButtonLabel(OnboardingCopy.Checklist.openTranscriber, leading: .caretRight)
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
     }
 
     private var checklistContent: some View {
         VStack(alignment: .leading, spacing: 0) {
-                    Text(allChecklistStepsDone ? "You’re ready" : "Set up in three minutes")
+                    Text(allChecklistStepsDone ? OnboardingCopy.youreReady : OnboardingCopy.Checklist.setUpInThreeMinutes)
                         .font(TranscriberTheme.font(size: TranscriberPaneHeaderSetupMetrics.titleSize, weight: .semibold))
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
@@ -436,7 +436,7 @@ struct OnboardingView: View {
                             .monospacedDigit()
                             .accessibilityLabel(checklistCountLabel)
                         Spacer(minLength: TranscriberTheme.spacing12)
-                        Text(allChecklistStepsDone ? "Select a step to change it." : "Everything stays on this Mac.")
+                        Text(allChecklistStepsDone ? OnboardingCopy.Checklist.selectStepToChange : OnboardingCopy.Checklist.everythingStaysOnThisMac)
                             .font(TranscriberTheme.callout())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .multilineTextAlignment(.trailing)
@@ -445,7 +445,7 @@ struct OnboardingView: View {
                     TranscriberProgressBar(
                         fraction: SetupChecklistLogic.fraction(done: effectiveDoneSteps.count, of: checklistSteps.count),
                         tint: TranscriberTheme.success,
-                        label: "Setup progress"
+                        label: OnboardingCopy.Checklist.setupProgress
                     )
                     .accessibilityLabel(checklistCountLabel)
                     Color.clear.frame(height: TranscriberTheme.spacing16)
@@ -642,7 +642,7 @@ struct OnboardingView: View {
             TranscriberSetupBrandMark()
                 .frame(width: TranscriberTheme.glyphLarge, height: TranscriberTheme.glyphLarge)
                 .accessibilityHidden(true)
-            Text("Transcriber")
+            Text(OnboardingCopy.Welcome.transcriberBrand)
                 .font(TranscriberTheme.paneTitle())
                 .foregroundStyle(TranscriberTheme.textPrimary)
             Spacer(minLength: 0)
@@ -650,11 +650,11 @@ struct OnboardingView: View {
                 Button {
                     leaveSetup(opening: OnboardingFlow.completionTab(for: selectedUseCase), startMeeting: false)
                 } label: {
-                    TranscriberButtonLabel("Close", leading: .x)
+                    TranscriberButtonLabel(OnboardingCopy.Checklist.close, leading: .x)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
                 .keyboardShortcut("w", modifiers: .command)
-                .accessibilityHint("Closes setup")
+                .accessibilityHint(OnboardingCopy.Checklist.closesSetup)
             } else {
                 Button {
                     leaveSetup(
@@ -663,11 +663,11 @@ struct OnboardingView: View {
                         finishLater: true
                     )
                 } label: {
-                    TranscriberButtonLabel("Finish setup later")
+                    TranscriberButtonLabel(OnboardingCopy.Checklist.finishSetupLater)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
                 .keyboardShortcut("w", modifiers: .command)
-                .accessibilityHint("Closes setup and keeps your progress")
+                .accessibilityHint(OnboardingCopy.Checklist.closesSetupKeepsProgress)
             }
         }
         .padding(.horizontal, TranscriberTheme.spacing20)
@@ -681,7 +681,7 @@ struct OnboardingView: View {
 
     private var welcomeSummaryRow: some View {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-            Text("What you use it for")
+            Text(OnboardingCopy.Welcome.whatYouUseItFor)
                 .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
             Text(useCaseSummary)
@@ -692,20 +692,20 @@ struct OnboardingView: View {
             Button {
                 showsWelcomeEditor.toggle()
             } label: {
-                TranscriberButtonLabel(showsWelcomeEditor ? "Done" : "Change", size: .compact)
+                TranscriberButtonLabel(showsWelcomeEditor ? OnboardingCopy.Welcome.done : OnboardingCopy.Welcome.change, size: .compact)
             }
             .buttonStyle(.transcriber(.secondary, size: .compact))
-            .accessibilityLabel(showsWelcomeEditor ? "Done editing your name and use" : "Change your name and what you use it for")
+            .accessibilityLabel(showsWelcomeEditor ? OnboardingCopy.Welcome.doneEditingLabel : OnboardingCopy.Welcome.changeNameLabel)
         }
         .modifier(SidebarWholeRow())
     }
 
     private var useCaseSummary: String {
-        if selectedUseCase == .everything { return "Everything" }
+        if selectedUseCase == .everything { return OnboardingCopy.Welcome.everything }
         let titles: [String] = [
-            selectedUseCase.includesVoiceNotes ? "Voice notes" : nil,
-            selectedUseCase.includesDictation ? "Dictation" : nil,
-            selectedUseCase.includesMeetings ? "Meetings" : nil,
+            selectedUseCase.includesVoiceNotes ? OnboardingCopy.Welcome.voiceNotes : nil,
+            selectedUseCase.includesDictation ? OnboardingCopy.Welcome.dictation : nil,
+            selectedUseCase.includesMeetings ? OnboardingCopy.Welcome.meetings : nil,
         ].compactMap { $0 }
         return titles.joined(separator: " and ")
     }
@@ -777,7 +777,7 @@ struct OnboardingView: View {
         }
     }
 
-    private func skipRow(for step: TranscriberSetupChecklistStep, title: String = "Skip step") -> some View {
+    private func skipRow(for step: TranscriberSetupChecklistStep, title: String = OnboardingCopy.skipStep) -> some View {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
             Spacer(minLength: 0)
             Button {
@@ -786,7 +786,7 @@ struct OnboardingView: View {
                 TranscriberButtonLabel(title, size: .compact)
             }
             .buttonStyle(.transcriber(.quiet, size: .compact, extendsHitArea: true))
-            .accessibilityHint("Skips this step for now. It stays on the list.")
+            .accessibilityHint(OnboardingCopy.Practice.skipsStepHint)
         }
         .padding(.top, TranscriberTheme.spacing12)
     }
@@ -964,7 +964,7 @@ struct OnboardingView: View {
 
     private var welcomeView: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Your name")
+            Text(OnboardingCopy.Welcome.yourName)
                 .font(TranscriberTheme.captionSemibold())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .modifier(SidebarWholeRow(room: TranscriberTheme.spacing8 + rem(TranscriberFieldStyle.SetupMetrics.fieldHeight)))
@@ -973,12 +973,12 @@ struct OnboardingView: View {
                 .textFieldStyle(.plain)
                 .focused($nameFieldFocused)
                 .transcriberField(
-                    "Enter your name",
+                    OnboardingCopy.Welcome.enterYourName,
                     value: userName,
                     isFocused: nameFieldFocused,
                     leadingSymbol: "person",
                     font: TranscriberTheme.bodyMedium(),
-                    accessibilityLabel: "Your name",
+                    accessibilityLabel: OnboardingCopy.Welcome.yourName,
                     leadingSymbolSize: TranscriberFieldStyle.SetupMetrics.leadingSymbolSize,
                     leadingSymbolInk: TranscriberTheme.textSecondary,
                     contentSpacing: TranscriberFieldStyle.SetupMetrics.contentSpacing,
@@ -988,11 +988,11 @@ struct OnboardingView: View {
                 .modifier(SidebarWholeRow())
             Color.clear.frame(height: TranscriberTheme.spacing24)
             HStack(spacing: TranscriberTheme.spacing8) {
-                Text("What will you use it for?")
+                Text(OnboardingCopy.Welcome.whatWillYouUseItFor)
                     .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                 Spacer(minLength: 0)
-                Text("Select all that apply")
+                Text(OnboardingCopy.Welcome.selectAllThatApply)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textLabel)
             }
@@ -1041,7 +1041,7 @@ struct OnboardingView: View {
         }
         .buttonStyle(TranscriberSelectableCardStyle(isSelected: selected))
         .accessibilityAddTraits(selected ? [.isSelected] : [])
-        .accessibilityValue(selected ? "Selected" : "Not selected")
+        .accessibilityValue(selected ? OnboardingCopy.selectedWord : OnboardingCopy.notSelectedWord)
     }
 
     private func welcomeCheckbox(selected: Bool) -> some View {
@@ -1115,7 +1115,7 @@ struct OnboardingView: View {
     private var modelView: some View {
         TranscriberCard(style: .inset, inset: TranscriberTheme.spacing16) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("The same model transcribes your meetings and dictation on this Mac.")
+                Text(OnboardingCopy.ModelSetup.sameModelText)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1130,7 +1130,7 @@ struct OnboardingView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 Color.clear.frame(height: TranscriberTheme.spacing24)
                 downloadBlock
-                skipRow(for: .speechModel, title: "Skip for now")
+                skipRow(for: .speechModel, title: OnboardingCopy.ModelSetup.skipForNow)
             }
         }
         .onAppear {
@@ -1191,7 +1191,7 @@ struct OnboardingView: View {
         .disabled(incompatible)
         .help(card.incompatibilityReason ?? card.name)
         .accessibilityAddTraits(selected ? [.isSelected] : [])
-        .accessibilityValue(selected ? "Selected" : "Not selected")
+        .accessibilityValue(selected ? OnboardingCopy.selectedWord : OnboardingCopy.notSelectedWord)
     }
 
     /// The badge is taller than a footnote line, so both sit in a row of one height.
@@ -1257,7 +1257,7 @@ struct OnboardingView: View {
                     message: Self.downloadFailureMessage(
                         detail: presentation.detailLine,
                         incompatibility: selectedBackend.incompatibilityReason(currentOSVersion: modelOSVersion)),
-                    actionTitle: "Try again",
+                    actionTitle: OnboardingCopy.tryAgain,
                     action: { retryModelDownload() }
                 )
                 .modifier(SidebarWholeRow())
@@ -1298,15 +1298,15 @@ struct OnboardingView: View {
     /// A model this Mac cannot run states its reason on its card, so the notice under the cards
     /// does not say it again.
     static func downloadFailureMessage(detail: String?, incompatibility: String?) -> String {
-        if let detail, detail == incompatibility { return "This Mac cannot run the selected model." }
-        return detail ?? "Check your connection and retry."
+        if let detail, detail == incompatibility { return OnboardingCopy.ModelSetup.thisMacCannotRunSelected }
+        return detail ?? OnboardingCopy.ModelSetup.checkConnectionRetry
     }
 
     /// The track with its bytes and time left, shared by the model step and the Try it card.
     private func downloadProgressLine(_ presentation: OnboardingModelDownloadPresentation,
                                       showsPercentage: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            TranscriberProgressBar(fraction: presentation.fraction ?? 0, label: "Model download")
+            TranscriberProgressBar(fraction: presentation.fraction ?? 0, label: OnboardingCopy.modelDownloadLabel)
             Color.clear.frame(height: TranscriberTheme.spacing8)
             HStack(spacing: TranscriberTheme.spacing8) {
                 if showsPercentage, let percentage = presentation.percentageText {
@@ -1346,8 +1346,8 @@ struct OnboardingView: View {
             .frame(height: TranscriberTheme.controlHeight)
         }
         .buttonStyle(.transcriber(.secondary))
-        .help(presentation.isPaused ? "Resume download" : "Pause download")
-        .accessibilityLabel(presentation.isPaused ? "Resume download" : "Pause download")
+        .help(presentation.isPaused ? OnboardingCopy.resumeDownload : OnboardingCopy.pauseDownload)
+        .accessibilityLabel(presentation.isPaused ? OnboardingCopy.resumeDownload : OnboardingCopy.pauseDownload)
     }
 
     private func toggleModelPause() {
@@ -1368,9 +1368,9 @@ struct OnboardingView: View {
         isModelStillDownloading = false
         isModelPreparingAfterDownload = false
         if let snapshot = modelDownloadSnapshot {
-            modelDownloadSnapshot = snapshot.replacing(phase: .paused, message: "Download paused")
+            modelDownloadSnapshot = snapshot.replacing(phase: .paused, message: OnboardingCopy.ModelSetup.downloadPaused)
         } else {
-            modelDownloadStatus = "Download paused"
+            modelDownloadStatus = OnboardingCopy.ModelSetup.downloadPaused
         }
     }
 
@@ -1402,7 +1402,7 @@ struct OnboardingView: View {
             modelDownloadError = nil
             publishModelPreparationStatus(
                 title: "\(selectedBackend.label) ready",
-                detail: "Ready for transcription",
+                detail: OnboardingCopy.ModelSetup.readyForTranscription,
                 progress: 1.0,
                 isPreparing: false,
                 isComplete: true
@@ -1432,7 +1432,7 @@ struct OnboardingView: View {
         modelDownloadProgress = alreadyDownloaded ? nil : (modelDownloadProgress ?? 0.02)
         isModelPreparingAfterDownload = alreadyDownloaded
         modelDownloadStatus = alreadyDownloaded
-            ? "Warming up \(backend.label)..."
+            ? "Warming up \(backend.label)…"
             : (modelDownloadStatus ?? initialDownloadStatus(for: backend))
         modelDownloadError = nil
         modelDownloadSnapshot = nil
@@ -1482,7 +1482,7 @@ struct OnboardingView: View {
                     TranscriberMotion.perform(TranscriberMotion.navigation) { isModelStillDownloading = false }
                     publishModelPreparationStatus(
                         title: "\(backend.label) ready",
-                        detail: "Ready for transcription",
+                        detail: OnboardingCopy.ModelSetup.readyForTranscription,
                         progress: 1.0,
                         isPreparing: false,
                         isComplete: true
@@ -1498,7 +1498,7 @@ struct OnboardingView: View {
                           modelDownloadBackend == backend,
                           selectedBackend == backend else { return }
                     modelDownloadError = modelPreparationFailureMessage(for: backend)
-                    modelDownloadStatus = backend.isDownloaded ? "Model setup paused" : "Download paused"
+                    modelDownloadStatus = backend.isDownloaded ? OnboardingCopy.ModelSetup.modelSetupPaused : OnboardingCopy.ModelSetup.downloadPaused
                     modelDownloadProgress = nil
                     if let snapshot = modelDownloadSnapshot {
                         modelDownloadSnapshot = snapshot.replacing(phase: .failed, message: modelDownloadError)
@@ -1506,7 +1506,7 @@ struct OnboardingView: View {
                     isModelPreparingAfterDownload = false
                     isModelStillDownloading = false
                     publishModelPreparationStatus(
-                        title: backend.isDownloaded ? "Model setup paused" : "Download paused",
+                        title: backend.isDownloaded ? OnboardingCopy.ModelSetup.modelSetupPaused : OnboardingCopy.ModelSetup.downloadPaused,
                         detail: modelDownloadError,
                         progress: nil,
                         isPreparing: false,
@@ -1543,7 +1543,7 @@ struct OnboardingView: View {
             isModelStillDownloading = true
             isModelPreparingAfterDownload = true
             modelDownloadProgress = nil
-            modelDownloadStatus = snapshot.message ?? "Preparing \(backend.label)..."
+            modelDownloadStatus = snapshot.message ?? "Preparing \(backend.label)…"
         case .ready:
             modelReadyBackend = backend
             isModelStillDownloading = false
@@ -1553,12 +1553,12 @@ struct OnboardingView: View {
         case .paused:
             isModelStillDownloading = false
             isModelPreparingAfterDownload = false
-            modelDownloadStatus = snapshot.message ?? "Download paused"
+            modelDownloadStatus = snapshot.message ?? OnboardingCopy.ModelSetup.downloadPaused
         case .failed:
             isModelStillDownloading = false
             isModelPreparingAfterDownload = false
             modelDownloadError = snapshot.message
-            modelDownloadStatus = snapshot.message ?? "Download failed"
+            modelDownloadStatus = snapshot.message ?? OnboardingCopy.ModelSetup.downloadFailed
         }
         publishModelPreparationStatus(
             title: modelDownloadStatusTitle,
@@ -1578,7 +1578,7 @@ struct OnboardingView: View {
         guard modelDownloadGeneration == generation,
               modelDownloadBackend == backend,
               selectedBackend == backend else { return }
-        let detail = status ?? "Preparing \(backend.label)..."
+        let detail = status ?? "Preparing \(backend.label)…"
         let lowercasedDetail = detail.lowercased()
         let isPreparing = lowercasedDetail.contains("compiling")
             || lowercasedDetail.contains("warming")
@@ -1588,7 +1588,7 @@ struct OnboardingView: View {
         isModelStillDownloading = true
         if isPreparing {
             isModelPreparingAfterDownload = true
-            modelDownloadStatus = "Optimizing \(backend.label) for this Mac..."
+            modelDownloadStatus = "Optimizing \(backend.label) for this Mac…"
             publishModelPreparationStatus(
                 title: "Preparing \(backend.label)",
                 detail: modelDownloadStatus,
@@ -1646,19 +1646,19 @@ struct OnboardingView: View {
         if !size.isEmpty {
             return "0 MB of \(size)"
         }
-        return "Starting \(backend.label) download..."
+        return "Starting \(backend.label) download…"
     }
 
     private func modelPreparationFailureMessage(for backend: BackendOption) -> String {
         backend.isDownloaded
             ? "Model setup failed. Restart \(AppIdentity.displayName) or retry from Models."
-            : "Download failed. Check your connection and retry."
+            : OnboardingCopy.ModelSetup.checkConnectionRetryFull
     }
 
     private var modelDownloadStatusTitle: String {
-        if modelDownloadError != nil { return "Download failed" }
+        if modelDownloadError != nil { return OnboardingCopy.ModelSetup.downloadFailed }
         if isModelPreparingAfterDownload { return "Preparing \(selectedBackend.label)" }
-        if isModelPaused || modelDownloadSnapshot?.phase == .paused { return "Download paused" }
+        if isModelPaused || modelDownloadSnapshot?.phase == .paused { return OnboardingCopy.ModelSetup.downloadPaused }
         if modelReadyBackend == selectedBackend { return "\(selectedBackend.label) ready" }
         return "Downloading \(selectedBackend.label)"
     }
@@ -1714,14 +1714,14 @@ struct OnboardingView: View {
                     .frame(height: TranscriberTheme.hairline)
                     .accessibilityHidden(true)
                 Color.clear.frame(height: TranscriberTheme.spacing16)
-                Text("Hold a key to dictate. Release it to insert the text at your cursor.")
+                Text(OnboardingCopy.Shortcut.holdKeyToDictate)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Color.clear.frame(height: TranscriberTheme.spacing16)
                 shortcutRecorderContent
                 Color.clear.frame(height: TranscriberTheme.spacing24)
-                Text("Supported keys")
+                Text(OnboardingCopy.Shortcut.supportedKeys)
                     .font(TranscriberTheme.captionSemibold())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .modifier(SidebarWholeRow(room: TranscriberTheme.setupChipRowGap + TranscriberTheme.compactControlHeight))
@@ -1761,9 +1761,9 @@ struct OnboardingView: View {
             if let missing = SetupChecklistLogic.missingStepBeforePractice(for: selectedUseCase, facts: checklistFacts) {
                 TranscriberNotice(
                     style: .warning,
-                    title: "One more step first",
+                    title: OnboardingCopy.Permissions.oneMoreStepFirst,
                     message: missingPracticeMessage(for: missing),
-                    actionTitle: "Open step",
+                    actionTitle: OnboardingCopy.openStep,
                     action: { openStep(missing) }
                 )
                 .modifier(SidebarWholeRow())
@@ -1828,7 +1828,7 @@ struct OnboardingView: View {
                         .foregroundStyle(TranscriberTheme.textPrimary)
                     Spacer(minLength: 0)
                     if face.showsEscapeHint {
-                        Text("Esc to cancel")
+                        Text(OnboardingCopy.escToCancel)
                             .font(TranscriberTheme.captionMedium())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                     }
@@ -2015,7 +2015,7 @@ struct OnboardingView: View {
                     HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
                         TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphMedium, weight: .state)
                             .foregroundStyle(TranscriberTheme.successText)
-                        Text("Microphone access allowed")
+                        Text(OnboardingCopy.Checklist.microphoneAccessAllowed)
                             .font(TranscriberTheme.headline())
                             .foregroundStyle(TranscriberTheme.textPrimary)
                         Spacer(minLength: 0)
@@ -2032,16 +2032,16 @@ struct OnboardingView: View {
                         Button {
                             skipStep(.microphone)
                         } label: {
-                            TranscriberButtonLabel("Skip microphone")
+                            TranscriberButtonLabel(OnboardingCopy.Permissions.skipMicrophone)
                         }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
-                        .accessibilityHint("Skips the microphone step for now. It stays on the list.")
+                        .accessibilityHint(OnboardingCopy.Permissions.skipsMicrophoneHint)
                     }
                     .modifier(SidebarWholeRow())
                 }
                 Color.clear.frame(height: TranscriberTheme.spacing12)
                 Text(waitingPermissionKind == .microphone && !micGranted
-                    ? "Waiting for macOS. If no question appears, open Settings."
+                    ? OnboardingCopy.Permissions.waitingForMacOS
                     : OnboardingSetupState.microphoneCardHint)
                     .font(TranscriberTheme.captionSemibold())
                     .foregroundStyle(TranscriberTheme.textSecondary)
@@ -2061,9 +2061,9 @@ struct OnboardingView: View {
     }
 
     private var microphonePrimaryTitle: String {
-        if microphoneRefused { return "Open Settings" }
-        if waitingPermissionKind == .microphone { return "Open Settings" }
-        return "Allow microphone"
+        if microphoneRefused { return OnboardingCopy.openSettings }
+        if waitingPermissionKind == .microphone { return OnboardingCopy.openSettings }
+        return OnboardingCopy.Permissions.allowMicrophone
     }
 
     @discardableResult
@@ -2149,15 +2149,15 @@ struct OnboardingView: View {
     private var meetingSetupRow: some View {
             TranscriberListRow(
                 icon: .symbol("person.2"),
-                title: "When a call starts",
-                subtitle: "Choose when to start taking notes.",
+                title: OnboardingCopy.Permissions.whenCallStarts,
+                subtitle: OnboardingCopy.Permissions.chooseWhenToStart,
                 isSelected: false,
                 layout: .setup,
                 trailing: AnyView(
                     TranscriberSegmentedControl(
                         options: OnboardingMeetingStartChoice.allCases,
                         selection: $meetingStartChoice,
-                        accessibilityLabel: "When a call starts",
+                        accessibilityLabel: OnboardingCopy.Permissions.whenCallStarts,
                         selectedKind: .primary,
                         size: .regular,
                         style: .switch,
@@ -2336,12 +2336,12 @@ struct OnboardingView: View {
 
     // MARK: - 9. TRY IT
 
-    static let noMicrophoneMessage = "No microphone is available."
+    static let noMicrophoneMessage = OnboardingCopy.Permissions.noMicrophoneAvailable
 
     /// The device the practice card names. Without a microphone it says so, or the card would name
     /// a device over its own notice that there is none.
     static func practiceDeviceLabel(_ deviceName: String, phase: OnboardingPracticePhase) -> String {
-        phase == .unavailable(noMicrophoneMessage) ? "No microphone" : deviceName
+        phase == .unavailable(noMicrophoneMessage) ? OnboardingCopy.Permissions.noMicrophone : deviceName
     }
 
     private var practiceAvailabilityMessage: String? {
@@ -2356,7 +2356,7 @@ struct OnboardingView: View {
             return "Preparing \(selectedBackend.label) for your first test."
         }
         if !micGranted {
-            return "Microphone access is needed to try dictation."
+            return OnboardingCopy.Permissions.microphoneAccessNeeded
         }
         if AVCaptureDevice.default(for: .audio) == nil {
             return Self.noMicrophoneMessage
@@ -2392,7 +2392,7 @@ struct OnboardingView: View {
             return fixture.voiceTestPresentation ?? VoiceTestPresentation(
                 phase: .unavailable,
                 sentence: VoiceTestSentences.sentence(forCode: "en"),
-                unavailableMessage: "The voice test is not ready yet.",
+                unavailableMessage: OnboardingCopy.VoiceTest.notReadyYet,
                 deviceName: fixture.microphoneDeviceName)
         }
         return voiceTestSession.presentation
@@ -2417,13 +2417,13 @@ struct OnboardingView: View {
         if isFixture {
             return [VoiceTestMicrophoneOption(uid: nil, label: voiceTestPresentation.deviceName)]
         }
-        var options = [VoiceTestMicrophoneOption(uid: nil, label: "Automatic")]
+        var options = [VoiceTestMicrophoneOption(uid: nil, label: OnboardingCopy.automatic)]
         options += controller.cachedDictationInputDevices().map {
             VoiceTestMicrophoneOption(uid: $0.uid, label: $0.name)
         }
         if let selectedUID = appState.config.dictationInputDeviceUID,
            !options.contains(where: { $0.uid == selectedUID }) {
-            options.append(VoiceTestMicrophoneOption(uid: selectedUID, label: "Selected microphone unavailable"))
+            options.append(VoiceTestMicrophoneOption(uid: selectedUID, label: OnboardingCopy.VoiceTest.selectedMicrophoneUnavailable))
         }
         return options
     }
@@ -2494,7 +2494,7 @@ struct OnboardingView: View {
         if let message = voiceTestUnavailableMessage {
             voiceTestSession.showUnavailable(
                 message: message, sentence: sentence, deviceName: deviceName,
-                actionTitle: selectedModelReady && !micGranted ? "Open step" : nil)
+                actionTitle: selectedModelReady && !micGranted ? OnboardingCopy.openStep : nil)
             return
         }
         let backend = selectedBackend
@@ -2606,11 +2606,11 @@ struct OnboardingView: View {
     private func missingPracticeMessage(for step: TranscriberSetupChecklistStep) -> String {
         switch step {
         case .microphone:
-            return "Microphone access is needed to try dictation. Open the Microphone step to allow it."
+            return OnboardingCopy.Permissions.microphoneAccessNeededStep
         case .dictationKey:
-            return "The Dictation key step grants Input Monitoring, which the practice test needs to hear your key."
+            return OnboardingCopy.Permissions.dictationKeyStepMessage
         case .writeInApps:
-            return "The Write in other apps step grants Accessibility, which inserting dictated text needs."
+            return OnboardingCopy.Permissions.writeInAppsStepMessage
         default:
             return "Open the \(step.title) step first."
         }
@@ -2732,8 +2732,8 @@ struct OnboardingView: View {
     private func practiceTextSlot(_ presentation: OnboardingPracticePresentation) -> some View {
         ZStack(alignment: .leading) {
             ZStack {
-                Text(verbatim: " ").font(TranscriberTheme.title2())
-                TranscriberNotice(style: .warning, message: " ")
+                Text(verbatim: OnboardingCopy.blank).font(TranscriberTheme.title2())
+                TranscriberNotice(style: .warning, message: OnboardingCopy.blank)
             }
             .hidden()
             .accessibilityHidden(true)
@@ -2772,9 +2772,9 @@ struct OnboardingView: View {
         case .idle:
             return "Hold \(OnboardingSetupState.sentenceShortcutName(of: selectedHotkey)) to start."
         case .listening:
-            return "Listening..."
+            return OnboardingCopy.Practice.listeningEllipsis
         case .processing:
-            return "Processing..."
+            return OnboardingCopy.Practice.processingEllipsis
         default:
             return ""
         }
@@ -2806,25 +2806,25 @@ struct OnboardingView: View {
             if let held = presentation.heldKeyLabel {
                 if presentation.showsHeld || presentation.phase == .idle {
                     TranscriberKeyCap(glyph: held, style: .chip)
-                    Text(presentation.showsHeld ? "Held" : "Hold")
+                    Text(presentation.showsHeld ? OnboardingCopy.Practice.held : OnboardingCopy.Practice.hold)
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
             }
             Spacer(minLength: 0)
             if presentation.showsCancel {
-                Text("Esc to cancel")
+                Text(OnboardingCopy.escToCancel)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
             if case .success(_) = presentation.phase {
-                Button { retryPractice() } label: { TranscriberButtonLabel("Try again", size: .compact) }
+                Button { retryPractice() } label: { TranscriberButtonLabel(OnboardingCopy.tryAgain, size: .compact) }
                     .buttonStyle(.transcriber(.quiet, size: .compact, extendsHitArea: true))
             }
             if Self.practiceShowsRetry(canRetry: presentation.canRetry,
                                        showsDownload: practiceShowsDownload(presentation),
                                        download: modelDownloadPresentation.phase) {
-                Button { retryPractice() } label: { TranscriberButtonLabel("Try again") }
+                Button { retryPractice() } label: { TranscriberButtonLabel(OnboardingCopy.tryAgain) }
                     .buttonStyle(.transcriber(.secondary, size: .regular))
             }
         }
@@ -2861,7 +2861,7 @@ struct OnboardingView: View {
             stopPracticeTimer()
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             if trimmed.isEmpty {
-                practicePhase = .failure("No speech detected. Try again.")
+                practicePhase = .failure(OnboardingCopy.Practice.noSpeechDetected)
             } else {
                 practiceTranscript = trimmed
                 practicePhase = .success(trimmed)
@@ -2992,7 +2992,7 @@ struct OnboardingView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !calendarPermission.granted {
-                skipRow(for: .calendar, title: "Skip calendar")
+                skipRow(for: .calendar, title: OnboardingCopy.CalendarStep.skipCalendar)
             }
         }
         .onAppear {
@@ -3019,8 +3019,8 @@ struct OnboardingView: View {
         }
         return TranscriberListRow(
             icon: .symbol("calendar"),
-            title: "Calendar access",
-            subtitle: "Reads your upcoming events on this Mac.",
+            title: OnboardingCopy.CalendarStep.calendarAccess,
+            subtitle: OnboardingCopy.CalendarStep.readsUpcomingEvents,
             accessories: accessories,
             isSelected: false,
             layout: .setup,
@@ -3033,9 +3033,9 @@ struct OnboardingView: View {
     private var calendarAccountsRow: some View {
         TranscriberListRow(
             icon: .symbol("person.crop.circle"),
-            title: "Google or Exchange",
-            subtitle: "Add the account in macOS and turn on Calendars.",
-            accessories: [.action("Open accounts")],
+            title: OnboardingCopy.CalendarStep.googleOrExchange,
+            subtitle: OnboardingCopy.CalendarStep.addAccountCalendars,
+            accessories: [.action(OnboardingCopy.CalendarStep.openAccounts)],
             isSelected: false,
             layout: .setup,
             onAccessoryAction: {
@@ -3099,11 +3099,11 @@ struct OnboardingView: View {
                 .modifier(SidebarWholeRow())
             Color.clear.frame(height: TranscriberTheme.spacing16)
             HStack(spacing: TranscriberTheme.spacing8) {
-                Text("Quick reference")
+                Text(OnboardingCopy.Finish.quickReference)
                     .font(TranscriberTheme.captionSemibold())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                 Spacer(minLength: 0)
-                Text("Shortcuts")
+                Text(OnboardingCopy.Finish.shortcuts)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textLabel)
             }
@@ -3167,7 +3167,7 @@ struct OnboardingView: View {
                     showingSummarySettings: true
                 )
             } label: {
-                TranscriberButtonLabel("Choose", size: .compact)
+                TranscriberButtonLabel(OnboardingCopy.choose, size: .compact)
             }
             .buttonStyle(.transcriber(.secondary, size: .compact, extendsHitArea: true))
             .help(OnboardingSetupState.summaryHint)
@@ -3287,7 +3287,7 @@ struct OnboardingView: View {
         } else if isModelStillDownloading || modelReadyBackend == selectedBackend {
             publishModelPreparationStatus(
                 title: modelReadyBackend == selectedBackend ? "\(selectedBackend.label) ready" : "Preparing \(selectedBackend.label)",
-                detail: modelReadyBackend == selectedBackend ? "Ready for transcription" : modelDownloadStatus,
+                detail: modelReadyBackend == selectedBackend ? OnboardingCopy.ModelSetup.readyForTranscription : modelDownloadStatus,
                 progress: modelReadyBackend == selectedBackend ? 1.0 : modelDownloadProgress,
                 isPreparing: isModelPreparingAfterDownload,
                 isComplete: modelReadyBackend == selectedBackend

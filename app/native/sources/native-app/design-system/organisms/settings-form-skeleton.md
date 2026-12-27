@@ -1,6 +1,65 @@
 # Settings form skeleton
 
-The loading placeholder of a Settings pane: the shape of its first two groups while the first model availability scan runs. Tier 1, a single component. Follows [Untitled UI's Loading indicators](https://www.untitledui.com/react/components/loading-indicators) for the role and [shadcn/ui's Skeleton](https://ui.shadcn.com/docs/components/skeleton) for the bars in place of content.
+The loading placeholder of a Settings pane: the shape of its first two groups while the first model availability scan runs.
+
+![Settings form skeleton gallery](../../../../../assets/screenshots/components/dark/settings-form-skeleton.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Single part |
+| Swift type | `SettingsFormSkeleton` |
+| Code | [`setting-row.swift`](setting-row.swift) |
+| Follows | Untitled UI Loading indicators and shadcn/ui Skeleton |
+
+## When to use it
+
+### Use it for
+
+- Under a pane's title while the values of the form are not known yet.
+
+### Use something else
+
+- A value that refreshes later: do not use it. The row keeps its last value then.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Heading bar | A 10 point bar on `surfaceSelected` at `cornerSmall` | No |
+| Card | A raised `TranscriberCard` of 44 point rows | No |
+| Row bar | A 10 point bar for the label, on the same fill, in differing lengths | No |
+| Trailing bar | A switch's 36 by 20 or a menu's 275 by 28 bar | No |
+
+- Each group draws once in drawing order: the heading bar then its card.
+- In a narrow form a menu row stacks its 10 point label bar in a 28 point first-line frame. The menu bar below is as wide as the column.
+- A switch row stays side by side in a narrow form.
+
+## Sizes
+
+- It draws two groups, one of two rows and one of six. They use the insets and row height of the form in cards.
+- A row is 44 points high at least.
+- A stacked menu row is as high as its two lines and their padding.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The placeholder shows. It takes no pointer |
+| Shimmer | The shared shimmer light crosses the bars |
+| Reduce Motion | The bars hold still |
+
+- The pane replaces the skeleton with the form when the scan lands.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- None. It is static content.
+
+### VoiceOver
+
+- VoiceOver hears one "Loading settings" label and never the bars.
 
 ## Properties
 
@@ -10,15 +69,12 @@ The loading placeholder of a Settings pane: the shape of its first two groups wh
 | `Trailing` | `enum` | `toggle, menu` | The control a row's trailing bar stands for, in unzoomed points. | nested enum |
 <!-- component-pages:properties:end -->
 
-**Anatomy.** Slots in drawing order, once per group: the `heading bar`, 10 points high on `surfaceSelected` at `cornerSmall`, then a raised `card` (`TranscriberCard`) of 44 point rows, each holding a `row bar` for the label on the same fill (10 points high, differing in length the way real labels do) and a trailing bar at the size of the control that lands there, the switch's 36 by 20 or the menu's 275 by 28. In a narrow form a menu row stacks its 10-point label bar in a 28-point first-line frame over a menu bar as wide as the column, and a switch row stays side by side.
-
-**Variants and sizes.** No variant axis. It draws two groups, one of two rows and one of six, on the insets and row height of the form in cards, so the rows land without a jump. A row is 44 points high at least, and a stacked menu row as high as its two lines and their padding.
-
-**States.** Rest only. It takes no pointer. The shared shimmer light crosses the bars unless Reduce Motion holds them still. The pane replaces it with the form when the scan lands.
-
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 40 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `controlHeight` | `28 px` | The height of a regular control. |
@@ -61,27 +117,19 @@ The loading placeholder of a Settings pane: the shape of its first two groups wh
 | `SettingsFormMetrics.skeletonHeadingLineHeight` | `18` | The line height of a settings skeleton heading. |
 | `SettingsFormMetrics.skeletonBarHeight` | `10` | The height of a settings skeleton bar. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** None, static content. VoiceOver hears one "Loading settings" label and never the bars.
-
-**Usage.**
-
-- Use it under a pane's title while the values of the form are not known yet.
-- Do not use it for a value that refreshes later. The row keeps its last value then.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/settings-view.swift`: Settings screen, 1 mention.
+### Screens
+
+- Settings screen: `settings-view.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Settings form skeleton gallery](../../../../../assets/screenshots/components/dark/settings-form-skeleton.png)
-
-Swift: `SettingsFormSkeleton()` in `design-system/organisms/setting-row.swift`.
-
-## Source
-
-- [`setting-row.swift`](setting-row.swift)
+- `SettingsFormSkeleton` lives in `setting-row.swift` and its `groups` hold the heading widths and each row's label width and `Trailing` control.
+- Each row uses the two-line ladder height. A stacked row gets `rowVerticalPadding`.

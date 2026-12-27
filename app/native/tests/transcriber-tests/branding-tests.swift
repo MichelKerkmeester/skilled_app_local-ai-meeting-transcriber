@@ -94,11 +94,13 @@ struct ForkVisibleBrandTests {
     }
 
     private static let requiredStrings: [(file: String, strings: [String])] = [
-        ("about-view.swift", ["AppIdentity.displayName", "Based on work by Pranav Hari", "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app", "https://www.buymeacoffee.com/michelkerkmeester"]),
+        ("about-view.swift", ["AppIdentity.displayName", "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app", "https://www.buymeacoffee.com/michelkerkmeester"]),
+        ("about-copy.swift", ["Based on work by Pranav Hari"]),
         ("app-delegate.swift", ["AppIdentity.displayName"]),
-        ("onboarding-view.swift", ["Set up in three minutes", "Everything stays on this Mac.", "What will you use it for?"]),
+        ("onboarding-copy.swift", ["Set up in three minutes", "Everything stays on this Mac.", "What will you use it for?"]),
         ("onboarding-window-controller.swift", ["Welcome to \\(AppIdentity.displayName)"]),
-        ("settings-view.swift", ["AppIdentity.displayName", "Pro Cleanup uses its trained cleanup instructions", "Override the detected Claude Code CLI", "App-managed HTTP headers cannot be overridden", "Only affects the app", "Get a reminder before a meeting on your calendar."]),
+        ("settings-view.swift", ["AppIdentity.displayName"]),
+        ("settings-copy.swift", ["Pro Cleanup uses its trained cleanup instructions", "Override the detected Claude Code CLI", "App-managed HTTP headers cannot be overridden", "Only affects the app", "Get a reminder before a meeting on your calendar."]),
         ("settings-section-list.swift", ["App data and downloaded models", "Override the detected Claude Code CLI"]),
         ("local-storage-usage-view.swift", ["AppIdentity.displayName"]),
         ("insights-share-view.swift", ["AppIdentity.displayName", "AppIdentity.repositoryURL"]),
@@ -113,7 +115,7 @@ struct ForkVisibleBrandTests {
     /// Files whose literal brand text is a legal notice, the app-name fallback or About,
     /// which the 079 About lane owns.
     private static let literalBrandAllowed: Set<String> = [
-        "about-acknowledgements.swift", "about-view.swift", "app-identity.swift",
+        "about-acknowledgements.swift", "about-view.swift", "about-copy.swift", "app-identity.swift",
     ]
 
     @Test("visible surfaces use the app identity and drop old copy")

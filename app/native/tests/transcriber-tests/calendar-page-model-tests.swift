@@ -416,11 +416,11 @@ struct CalendarPageModelTests {
         await probe.settle()
         // The shared bar of the list pages stands at the top with its actions.
         #expect(probe.node(label: "Calendar") != nil)
-        #expect(probe.node(containing: "Move by day") != nil)
+        #expect(probe.node(containing: CalendarCopy.Page.moveByDay) != nil)
         #expect(probe.node(containing: "Join only") != nil)
         #expect(probe.node(containing: "Actions") != nil)
         // Today carries the side padding of the regular control, so its words clear the edge.
-        let todayButton = try #require(probe.node(label: "Back to today"))
+        let todayButton = try #require(probe.node(label: CalendarCopy.Page.backToToday))
         #expect(todayButton.frame.width >= rem(68))
         // The 14:00 gutter label is centred on the line the 14:00 block stands on.
         let hourLabel = try #require(probe.nodes.filter { $0.label == "14:00" || $0.value == "14:00" }
@@ -456,7 +456,7 @@ struct CalendarPageModelTests {
         // The task words take the smaller step, so the line keeps the width of that step.
         #expect(task.frame.width <= rem(200))
         // The finished disclosure chevron stands on the line of the card times.
-        let finished = try #require(probe.node(label: "Finished today, 2 meetings"))
+        let finished = try #require(probe.node(label: CalendarCopy.Page.finishedLabel(2)))
         #expect(abs((finished.frame.minX - quilletCard.frame.minX) - rem(12)) <= rem(2))
         // The heading shares the card edges, and the smaller type roles stand in the three places.
         let viewSource = try readSource("native/sources/native-app/calendar-page-view.swift")
@@ -626,7 +626,7 @@ struct CalendarPageModelTests {
                 return text.contains("December \(day), 2026") || text.contains(", \(day) December 2026")
             }
         }
-        let panel = try #require(pickerProbe.node(label: "Choose a day")).frame
+        let panel = try #require(pickerProbe.node(label: CalendarCopy.Page.chooseADay)).frame
         let sunday = try #require(pickerCell(20)).frame
         #expect(abs((panel.maxX - sunday.maxX) - rem(12)) <= rem(2))
         for (day, upcoming) in [(14, true), (15, true), (16, false), (17, true), (18, true), (21, true), (22, true)] {

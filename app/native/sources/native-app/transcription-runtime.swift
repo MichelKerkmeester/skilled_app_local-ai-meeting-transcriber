@@ -1179,7 +1179,7 @@ actor TranscriptionCoordinator {
                 _ = try await ManagedASRModelDownloader.downloadIfNeeded(MedASRModel.plan(),
                     progress: progress, progressSnapshot: progressSnapshot)
             } onQueued: {
-                progressSnapshot?(.preparing(modelID: backend.model, message: "Waiting to prepare MedASR..."))
+                progressSnapshot?(.preparing(modelID: backend.model, message: StatusCopy.Download.waitingToPrepare("MedASR")))
             } prepare: {
                 let transcriber = MedASRTranscriber()
                 do {
@@ -1199,7 +1199,7 @@ actor TranscriptionCoordinator {
                 try await self.libraryModelDownload(backend.model, progress, progressSnapshot)
             } onQueued: {
                 progressSnapshot?(.preparing(modelID: backend.model,
-                    message: "Waiting to prepare \(backend.label)..."))
+                    message: StatusCopy.Download.waitingToPrepare(backend.label)))
             } prepare: {
                 let downloadTranscriber = self.fluidAudioTranscriberFactory()
                 do {
@@ -1393,7 +1393,7 @@ actor TranscriptionCoordinator {
             fputs("[transcriber-native] WhisperKit warmup: running silent audio for CoreML compilation...\n", stderr)
             let warming = ModelDownloadProgress.preparing(
                 modelID: backend.model,
-                message: "Warming up model..."
+                message: StatusCopy.Download.warmingUpModel
             )
             progress?(0.9, warming.message)
             progressSnapshot?(warming)

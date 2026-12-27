@@ -49,18 +49,18 @@ The status item no longer owns an `NSMenu`. `StatusBarController` opens the Menu
 | `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 615: TranscriberMenuPanelModel holds the live state of one hosted panel |
 | `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 871: TranscriberMenuPanelWindow is the borderless non-activating floating host window |
 | `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 895: TranscriberMenuPanelHost presents and closes the one floating Menu panel |
-| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 1573: TranscriberPopUpButton is the closed pop-up control showing its current value |
+| `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 1572: TranscriberPopUpButton is the closed pop-up control showing its current value |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 9: TranscriberActionMark and TranscriberActionGroupKind extend the row and section model |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 830: TranscriberActionPanel draws the panel with back row, mark column and value text |
 | `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 27: TranscriberCalendarLogic holds the locale calendar, grid and typed date rules |
 | `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 264: TranscriberDatePickerModel holds the open calendar state |
 | `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 378: TranscriberCalendarPanelView draws the month grid and date entry |
-| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 934: TranscriberDateField is the closed date field with calendar button |
+| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 935: TranscriberDateField is the closed date field with calendar button |
 | `native/sources/native-app/custom-panel.swift` | Shared | line 16: TranscriberFloatingPanelSurface draws the Menu panel surface around custom content |
 | `native/sources/native-app/folder-sections.swift` | Shared | line 12: TranscriberFolderSections builds one folder list for every folder picker |
 | `native/sources/native-app/status-panel-menu.swift` | Handler | line 31: StatusPanelMenu orders the status panel root and pages |
 | `native/sources/native-app/status-bar-controller.swift` | Handler | line 132: openStatusPanel opens the status item as the custom floating panel |
-| `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 609: chevronMenuSections builds the notification pull-down sections |
+| `native/sources/native-app/meeting-notification-controller.swift` | Handler | line 610: chevronMenuSections builds the notification pull-down sections |
 | `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | line 608: TranscriberItemContextMenuPresenter bridges context requests to the floating host |
 | `native/sources/native-app/meeting-exporter.swift` | Handler | line 56: MeetingExportFormat names PDF and Markdown for the Export page |
 

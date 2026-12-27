@@ -232,6 +232,7 @@ final class MeetingNotificationController {
         }
 
         panel.contentView = contentView
+        // token-exempt(alpha): the reset restores the panel to full opacity
         panel.alphaValue = 1
         panel.orderFrontRegardless()
 

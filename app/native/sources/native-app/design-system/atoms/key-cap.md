@@ -1,31 +1,116 @@
 # Key cap
 
-A drawn key that names a keyboard shortcut. Tier 1, a single component with three styles. Follows Raycast's key cap and Untitled UI's keyboard shortcut convention.
+A drawn key that names a keyboard shortcut in three styles.
+
+![Key cap gallery](../../../../../assets/screenshots/components/dark/key-cap.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Atom |
+| Kind | Single part |
+| Swift type | `TranscriberKeyCap` |
+| Code | [`key-cap.swift`](key-cap.swift) |
+| Follows | Raycast key cap and the Untitled UI keyboard shortcut convention |
+
+## When to use it
+
+### Use it for
+
+- A shortcut to show inside a button label or a help line.
+- A single raw key label, with `TranscriberKeyCap`.
+- A chip cap such as a held dictation shortcut, with `style: .chip`.
+- The onboarding keyboard preview, with `style: .preview` and `isPressed` from the live key state.
+- The raised binding cap inside a hold-and-speak sentence, with `size: .prompt`.
+- One single-glyph cap in a shortcut column, with `fixedWidth: 24`.
+
+### Use something else
+
+- A shortcut that is a `TranscriberShortcut`: [Shortcut hint](shortcut-hint.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Glyph | The key label or symbol text | No |
+| Name | A name line under the glyph on a preview cap | Yes |
+| Width | A preview cap width in unzoomed points | Yes |
+
+### Inline cap
+
+- The minimum box is 18 by 17 points.
+
+### Chip cap
+
+- The glyph is 12 point type. The minimum height is 24 points.
+
+### Preview cap
+
+- It sets an 18 point medium glyph over an 11 point medium name, aligned top trailing.
+- The pads are 5 points on top and 8 points at the sides, with a 76 point default width.
+
+## Variants
+
+### Style
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `inline` | The compact Raycast cap with `surfacePrimary` fill, `cornerTiny`, inset highlight and `surfaceBorder` edge | Bars, menus and shortcut hints, the default |
+| `preview` | A 56 point teaching cap with an 8 point radius, a 3 point bottom lip, a glyph over an optional name | The onboarding keyboard preview |
+| `chip` | A `surfacePrimary` chip with `cornerSmall`, 6 by 3 padding and a hairline edge | An onboarding shortcut chip or held dictation shortcut |
+
+## Sizes
+
+| Size | Height | Type | Look |
+|---|---|---|---|
+| `inline` | The style height | The style type | The style's own cap |
+| `prompt` | 28 points | `callout`, 13 points regular | A raised cap with a 2 point lip, `cornerSmall`, `surfaceBorder` hairline edge and `textSecondary` ink |
+
+- The prompt size ignores the style.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | A preview cap uses `surfacePrimary` fill, `surfaceBorder` edge and lip, and `textSecondary` glyph and name |
+| Chosen | A preview cap keeps its resting fill and takes a 1 point `accent` edge |
+| Pressed | A preview cap uses `accent` fill and edge, a `textLabel` lip and `onAccent` ink |
+| Disabled | Inline, chip and prompt caps use `textTertiary` ink and a `listBorder` edge. Preview keeps its ink and swaps edge and lip to `listBorder` |
+
+- Inline and chip caps are static, not controls, and `isPressed` applies to the preview style.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The cap never handles the key it names. The panel or monitor does.
+
+### VoiceOver
+
+- No widget pattern. The cap is static content.
+- `TranscriberKeyCap` lets its glyph be read as text.
+- `TranscriberShortcutHint` hides the glyph children and reads the full shortcut label once.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `glyph` | `String` | - | The glyph the part draws. | init |
-| `name` | `String?` | `nil` | The name shown. | init |
-| `width` | `CGFloat?` | `nil` | The preview cap's width in unzoomed points, scaled with `rem()` alongside the height. | init |
-| `fixedWidth` | `CGFloat?` | `nil` | The inline cap's fixed box width in unzoomed points, so caps in a column stand at one width. Nil sizes the cap to its glyph, so a long key name stands in one wide cap. | init |
-| `style` | `TranscriberKeyCap.Style` | `.inline` | The style step the part takes. | init |
-| `isPressed` | `Bool` | `false` | Whether the key cap stands pressed. | init |
-| `size` | `TranscriberKeyCap.Size` | `.inline` | The size step the part takes. | init |
-| `isChosen` | `Bool` | `false` | A preview cap that stands for the chosen key while no key is held: an accent edge, no fill. | init |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `glyph` | `String` | - | The glyph the part draws. |
+| `name` | `String?` | `nil` | The name shown. |
+| `width` | `CGFloat?` | `nil` | The preview cap's width in unzoomed points, scaled with `rem()` alongside the height. |
+| `fixedWidth` | `CGFloat?` | `nil` | The inline cap's fixed box width in unzoomed points, so caps in a column stand at one width. Nil sizes the cap to its glyph, so a long key name stands in one wide cap. |
+| `style` | `TranscriberKeyCap.Style` | `.inline` | The style step the part takes. |
+| `isPressed` | `Bool` | `false` | Whether the key cap stands pressed. |
+| `size` | `TranscriberKeyCap.Size` | `.inline` | The size step the part takes. |
+| `isChosen` | `Bool` | `false` | A preview cap that stands for the chosen key while no key is held: an accent edge, no fill. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots are the `glyph` string, an optional `name` line under the glyph and an optional preview `width`. The inline cap sets the glyph in Inter 11 medium in `textPrimary` on `surfacePrimary` with the inset top highlight, a 4 point radius and an edge of `surfaceBorder` while enabled and `listBorder` when disabled. The chip cap sets the glyph in Inter 12 in `textPrimary` on `surfacePrimary` with a `surfaceBorder` hairline, 3 by 6 point padding and a 6 point radius. The preview cap is 56 points high with an 8 point radius, a 3 point bottom lip, an Inter 18 medium glyph over an Inter 11 medium name aligned top trailing, and takes a per-key width in unzoomed points that the view scales through `rem` alongside its height.
-
-**Variants and sizes.** Axes `style` has `inline`, `preview` and `chip`, and `size` has `inline` and `prompt`. The inline cap is the compact metadata size used in bars and menus. With `fixedWidth` in unzoomed points it takes that box width, so the caps of a shortcut stand in straight columns on the Shortcuts page. Without it the cap sizes to its glyph, so a long key name such as Right Option stands in one wide cap. The chip cap is the onboarding shortcut chip. The preview cap is the enlarged keyboard teaching cap, widths such as 76, 188, 76, 64 and 60 unzoomed points are passed per key. The prompt size is the taller raised cap with a two point lip, a `cornerSmall` radius and `callout` text, which sets a configured binding such as Right Option inside the hold-and-speak gesture sentence. `TranscriberShortcutHint` wraps the inline cap for a `TranscriberShortcut` model, reads the shortcut text once to VoiceOver and can space the glyphs for onboarding quick-reference caps.
-
-**States.** Rest, chosen and pressed for the preview style. A chosen cap (`isChosen`) keeps its resting fill and takes a one point `accent` edge. A resting cap uses `surfacePrimary` fill, `surfaceBorder` edge and `textSecondary` glyph and name, with a lip of `surfaceBorder` while enabled and `listBorder` when disabled. A pressed cap uses `accent` fill and edge, `listAsh` lip and `onAccent` glyph and name. Inline and chip caps are static, not controls.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 18 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
@@ -46,42 +131,37 @@ A drawn key that names a keyboard shortcut. Tier 1, a single component with thre
 | `onAccent` | `#454647` | Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more. |
 | `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `accent` | `#E6E6E6` | Fills for primary actions and selection. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** No widget pattern, static content. `TranscriberKeyCap` lets its glyph be read as text, while `TranscriberShortcutHint` hides the glyph children and reads the full shortcut label once. The cap never handles the key it names, the panel or monitor does.
-
-**Usage.**
-
-- Use `TranscriberShortcutHint` when the shortcut is a `TranscriberShortcut`.
-- Use `TranscriberKeyCap` with `style: .chip` for a chip cap such as a held dictation shortcut.
-- Use `TranscriberKeyCap` with `fixedWidth: 24` for one single-glyph cap in a shortcut column, and no fixed width for a long key name.
-- Use `TranscriberKeyCap` with `style: .preview` for the onboarding keyboard preview and pass `isPressed` from the live key state.
-- Use `TranscriberKeyCap` with `size: .prompt` for the raised binding cap inside a hold-and-speak sentence.
-- Use a text hint without a cap for an inline sentence, not a fake cap.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/design-system/molecules/creation-actions.swift`: Creation actions (design-system/molecules/creation-actions.md), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/list-row.swift`: Selection plate, List row (design-system/molecules/selection-plate.md, design-system/molecules/list-row.md), 2 mentions.
-- `app/native/sources/native-app/design-system/organisms/meeting-now-overlay.swift`: Meeting now overlay (design-system/organisms/meeting-now-overlay.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/side-panel.swift`: Side panel (design-system/organisms/side-panel.md), 1 mention.
-- `app/native/sources/native-app/dictations-view.swift`: Dictations screen, 1 mention.
-- `app/native/sources/native-app/meeting-chat-view.swift`: Meeting chat screen, 2 mentions.
-- `app/native/sources/native-app/meeting-recording-player-view.swift`: Meeting recording player screen, 1 mention.
-- `app/native/sources/native-app/meetings-today-overview.swift`: Meetings today overview file, 1 mention.
-- `app/native/sources/native-app/onboarding-view.swift`: Onboarding screen, 5 mentions.
-- `app/native/sources/native-app/recording-confirmation.swift`: Recording confirmation file, 1 mention.
-- `app/native/sources/native-app/settings-page.swift`: Settings screen, 3 mentions.
-- `app/native/sources/native-app/shortcuts-view.swift`: Shortcuts screen, 3 mentions.
+### Screens
+
+- Dictations screen: `dictations-view.swift`
+- Meeting chat screen: `meeting-chat-view.swift`
+- Meeting recording player screen: `meeting-recording-player-view.swift`
+- Onboarding screen: `onboarding-view.swift`
+- Settings screen: `settings-page.swift`
+- Shortcuts screen: `shortcuts-view.swift`
+
+### Parts
+
+- [Creation actions](../molecules/creation-actions.md)
+- [Meeting now overlay](../organisms/meeting-now-overlay.md)
+- [Selection plate](../molecules/selection-plate.md), [List row](../molecules/list-row.md)
+- [Side panel](../organisms/side-panel.md)
+
+### Other files
+
+- Meetings today overview file: `meetings-today-overview.swift`
+- Recording confirmation file: `recording-confirmation.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Key cap gallery](../../../../../assets/screenshots/components/dark/key-cap.png)
-
-Swift: `TranscriberKeyCap(glyph:name:width:fixedWidth:style:isPressed:size:isChosen:)` and `TranscriberShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/key-cap.swift`.
-
-## Source
-
-- [`key-cap.swift`](key-cap.swift)
+- `TranscriberShortcutHint` wraps the inline cap and can space glyphs for onboarding quick-reference caps.
+- The onboarding preview passes per-key widths such as 76, 188, 76, 64 and 60 unzoomed points.
+- Never fake a cap for an inline sentence hint. Use plain text.

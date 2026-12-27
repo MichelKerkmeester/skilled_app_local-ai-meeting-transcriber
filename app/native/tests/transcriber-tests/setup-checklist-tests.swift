@@ -185,7 +185,7 @@ struct SetupChecklistTests {
             )
         }
         #expect(detail(.speechModel, done: true) == "Parakeet Unified is ready. Other models are optional.")
-        #expect(detail(.speechModel, downloading: true) == "Downloading Parakeet Unified...")
+        #expect(detail(.speechModel, downloading: true) == "Downloading Parakeet Unified…")
         #expect(detail(.speechModel, failed: true) == "Download failed. Open to retry.")
         #expect(detail(.microphone, done: true) == "Microphone access allowed")
         #expect(detail(.microphone) == "Record your side of the meeting")
@@ -285,7 +285,7 @@ struct SetupChecklistTests {
     @Test("setup opens again from Settings, General and its search index")
     func reopenEntriesExist() throws {
         let settings = try sourceFile("settings-view.swift")
-        #expect(settings.contains("settingsCompactRow(\"Set up again\""))
+        #expect(settings.contains("settingsCompactRow(SettingsCopy.General.setUpAgain,"))
         #expect(settings.contains("controller.showOnboardingAgain()"))
         let index = try sourceFile("settings-section-list.swift")
         #expect(index.contains(".init(\"Set up again\""))
@@ -302,7 +302,8 @@ struct SetupChecklistTests {
         #expect(view.contains(".onKeyPress(.return)"))
         #expect(view.contains("runPrimaryActionForOpenStep()"))
         #expect(view.contains(".keyboardShortcut(\"w\", modifiers: .command)"))
-        #expect(view.contains("Finish setup later"))
+        #expect(view.contains("TranscriberButtonLabel(OnboardingCopy.Checklist.finishSetupLater)"))
+        #expect(OnboardingCopy.Checklist.finishSetupLater == "Finish setup later")
     }
 
     @Test("rows read their number, name, state and line, and hints move under the name when narrow")
@@ -409,7 +410,7 @@ struct SetupChecklistTests {
         #expect(steps.contains("var showsSeparator = true"))
         let view = try sourceFile("onboarding-view.swift")
         #expect(view.contains("tint: TranscriberTheme.success"))
-        #expect(view.contains("TranscriberButtonLabel(\"Open Transcriber\", leading: .caretRight)"))
+        #expect(view.contains("TranscriberButtonLabel(OnboardingCopy.Checklist.openTranscriber, leading: .caretRight)"))
         #expect(view.contains("weight: .semibold"))
         let card = try slice(view, from: "if openChecklistStep == step {", to: ".modifier(SidebarWholeRow())")
         #expect(!card.contains(".padding(.trailing, TranscriberTheme.spacing8)"))

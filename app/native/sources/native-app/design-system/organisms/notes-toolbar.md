@@ -1,28 +1,123 @@
 # Notes toolbar
 
-The one-row formatting bar that floats over a text selection in the always-editable notes document when the column is narrower than 460 points. A wider column shows the Selection bubble. It shows only while text is selected, just above the selection or just below it when the editor's top edge leaves no room, and it is never wider than the prose column. One 32 point row holds the block type, the six inline marks, the two list commands, More formatting and Ask with its word. More formatting starts with Improve writing, Proofread, Shorten and Make action item, then holds the blocks that do not fit. Undo and redo stay on the keyboard and the Edit menu.
+The one-row formatting bar that floats over selected text in the notes document.
 
-Tier 2, a data-driven Root over `NotesToolbarModel` in `design-system/organisms/notes-toolbar.swift`. Follows Untitled UI's Button Group and Radix Toolbar.
+![Notes toolbar gallery](../../../../../assets/screenshots/components/dark/notes-toolbar.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Behaviour model with slots |
+| Swift type | `TranscriberNotesToolbar` |
+| Code | [`notes-toolbar.swift`](notes-toolbar.swift) |
+| Follows | Untitled UI Button Group and Radix Toolbar |
+
+## When to use it
+
+### Use it for
+
+- Its notes editor surface. Keep page-local copies out of screens.
+- A notes column narrower than 460 points (`NotesEditorMetrics.selectionBubbleWidth`).
+- A template layout at any width.
+
+### Use something else
+
+- A wider notes column: [Selection bubble](selection-bubble.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Block type | The current block type button with a caret | No |
+| Inline marks | Bold, Italic, Underline, Strikethrough, Inline code and Link, in that order | No |
+| Lists | The Bulleted list and Numbered list commands | Yes |
+| More formatting | Its button and the skills and blocks that do not fit in the row | No |
+| Ask | The Ask button with its word | Yes in a template layout |
+
+### Layout
+
+- One row is 32 points high.
+- The bar is a raised bar sized to content. It has 6 points of horizontal padding, an 8 point corner, a hairline border and the floating shadow.
+- Groups split by 14 point hairlines with 8 point gaps.
+- Controls stand 24 points high, at least 24 points wide, with 4 points of horizontal padding and a 6 point corner.
+- Undo and redo stay on the keyboard and the Edit menu.
+- Its sizes follow `NotesEditorMetrics` and scale through `rem()`. Its semantic roles come from `TranscriberTheme`.
+
+### Placement
+
+- It shows only while text is selected.
+- It sits just above the selection, or just below it when the editor's top edge leaves no room.
+- It is never wider than the prose column.
+
+### More formatting
+
+- More formatting starts with Improve writing, Proofread, Shorten and Make action item.
+- It then holds the blocks that do not fit.
+
+## States
+
+- Hidden with no selection or with a caret alone.
+- Shown over a selection.
+- Each button takes rest, hover, pressed, focused, disabled and active from the shared Button and surface roles.
+- The floating bar always applies `.transition(.opacity)`.
+
+## Behaviour
+
+### Overflow
+
+- In a narrower column the list commands and the marks move into More formatting, one at a time in `overflowOrder`.
+- The order is Numbered, Bulleted, Link, Inline code, Strikethrough, Underline, Italic and Bold.
+- No control loses its word and Ask never leaves.
+- `NotesToolbarModel.fittingSteps` lists the rows. The view draws the widest one that fits.
+
+### More formatting
+
+- To-do, Quote, Callout and Divider sit in More formatting at every width.
+
+### Template layout
+
+- In a template layout, Insert timestamp, the Ask button and the four writing skills of More formatting all stay out.
+- A template layout clips nothing, so its bar may reach past the last line.
+
+### Panels
+
+- Its own panels open directly under it.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- `Command-B`: Bold.
+- `Command-I`: Italic.
+- `Command-U`: Underline.
+- `Shift-Command-S`: Strikethrough.
+- `Command-E`: Inline code.
+- `Command-K`: Link. It applies to selected text even though its help names no key, because Command-K opens Actions elsewhere on the page.
+- The help text of a mark names its key, except Link's help.
+- Every control is a Button with a tooltip.
+
+### VoiceOver
+
+- The bar reads as `Notes formatting`.
+- Every control has a spoken label.
+- An active button adds the selected trait.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `model` | `NotesToolbarModel` | - | The model that holds the part's state and rules. | stored property |
-| `onMore` | `(NotesToolbarModel) -> Void` | `{ _ in }` | Runs before More opens, with the model of the row on screen, whose hidden commands the panel lists. | stored property |
-| `onCommand` | `(NotesToolbarCommand) -> Void` | - | Called with the toolbar command the reader runs. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `model` | `NotesToolbarModel` | - | The model that holds the part's state and rules. |
+| `onMore` | `(NotesToolbarModel) -> Void` | `{ _ in }` | Runs before More opens, with the model of the row on screen, whose hidden commands the panel lists. |
+| `onCommand` | `(NotesToolbarCommand) -> Void` | - | Called with the toolbar command the reader runs. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** The one-row formatting bar that floats over a text selection in the always-editable notes document when the column is narrower than 460 points. A wider column shows the Selection bubble. It shows only while text is selected, just above the selection or just below it when the editor's top edge leaves no room, and it is never wider than the prose column. One 32 point row holds the block type, the six inline marks, the two list commands, More formatting and Ask with its word. More formatting starts with Improve writing, Proofread, Shorten and Make action item, then holds the blocks that do not fit. Undo and redo stay on the keyboard and the Edit menu. In a narrower column the list commands and the marks move into More formatting, one at a time. No control loses its word and Ask never leaves. The marks stand in the order Bold, Italic, Underline, Strikethrough, Inline code and Link. The bar is a raised 32 point bar sized to its content, with 6 points of horizontal padding, an 8 point corner, a hairline border and the floating shadow. Groups split by 14 point hairlines with 8 point gaps. Controls stand 24 points high with 4 points of horizontal padding at a 6 point corner. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
-
-**Variants and sizes.** To-do, Quote, Callout and Divider sit in More formatting at every width. In a template layout, where `showsMeetingActions` is false, Insert timestamp, the Ask button and the four writing skills of More formatting all stay out. A template layout clips nothing, so its bar may reach past the last line. Numbered, Bulleted and the six marks move there one at a time in `overflowOrder` as the row stops fitting. `NotesToolbarModel.fittingSteps` lists the rows and the view draws the widest one that fits. In a meeting the toolbar shows only below the 460 points of `NotesEditorMetrics.selectionBubbleWidth`. A wider column shows the Selection bubble. Only a template layout draws the toolbar at any width. Sizes follow the notes editor metrics and scale through `rem()`.
-
-**States.** Hidden with no selection or with a caret alone. Shown over a selection, where each button takes rest, hover, pressed, focused, disabled and active from the shared Button and surface roles. Its own panels open directly under it. The floating bar always applies `.transition(.opacity)`.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 22 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
@@ -47,28 +142,20 @@ Tier 2, a data-driven Root over `NotesToolbarModel` in `design-system/organisms/
 | `NotesEditorMetrics.toolbarButtonCorner` | `6` | The corner radius of a notes toolbar button. |
 | `NotesEditorMetrics.toolbarIconSize` | `14` | The size of a notes toolbar glyph. |
 | `NotesEditorMetrics.dueChipFontSize` | `11` | The font size of a due chip label. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The help text of a mark names its key. Link's help names no key because Command-K opens Actions elsewhere on the page, but Command-K still applies Link to selected text. Every button is at least 24 points wide. Every control is a Button with a spoken label and tooltip. The component is operable by click and keyboard and never hides a common action only behind a shortcut menu.
-
-**Usage.**
-
-- Use `TranscriberNotesToolbar` for its notes editor surface and keep page-local copies out of screens.
-- Read the sizes from `NotesEditorMetrics` and the tokens from `TranscriberTheme`.
-- Update `components.json`, this page, the README entry and the gallery together with the code.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/notes-block-editor.swift`: Notes block editor file, 1 mention.
+### Other files
+
+- Notes block editor file: `notes-block-editor.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Notes toolbar gallery](../../../../../assets/screenshots/components/dark/notes-toolbar.png)
-
-Swift: `TranscriberNotesToolbar(model:onMore:onCommand:)` in `design-system/organisms/notes-toolbar.swift`. `onMore` runs before More opens with the model of the row on screen, so the panel lists its hidden commands. `onCommand` receives the chosen command.
-
-## Source
-
-- [`notes-toolbar.swift`](notes-toolbar.swift)
+- The component is a data-driven Root over `NotesToolbarModel` in `notes-toolbar.swift`.
+- Update `components.json`, this page, the README entry and the gallery together with the code.
+- The component is operable by click and keyboard and never hides a common action only behind a shortcut menu.

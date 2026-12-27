@@ -561,7 +561,7 @@ struct DesignReviewExperimentalTests {
         #expect(!PeopleEmptyStateLogic.isPristine(people: 0, unnamed: 0, loaded: false))
         #expect(!PeopleEmptyStateLogic.isPristine(people: 1, unnamed: 0, loaded: true))
         #expect(PeopleEmptyStateLogic.title == "No people yet")
-        #expect(PeopleEmptyStateLogic.detail == "Name a speaker in a meeting to keep a voice sample on this Mac.")
+        #expect(PeopleEmptyStateLogic.detail == PeopleCopy.Empty.detail)
         #expect(TranscriberCreationActions.newMeetingTitle == "Start meeting")
         #expect(TranscriberCreationActions.importAudioTitle == "Import audio")
     }
@@ -607,7 +607,7 @@ struct DesignReviewExperimentalTests {
         #expect(PeopleEmptyStateLogic.unnamedSpeakerMeeting(in: [allNamed, partlyNamed],
                                                           speakerNamesByMeeting: [4: ["Speaker 1": "Ada Synthetic"],
                                                                                    5: ["Speaker 1": "Ada Synthetic"]]) == 5)
-        #expect(PeopleEmptyStateLogic.unnamedMeetingTitle == "Review unnamed speakers")
+        #expect(PeopleEmptyStateLogic.unnamedMeetingTitle == PeopleCopy.Empty.unnamedMeetingTitle)
         let view = try Self.source("people-view.swift")
         #expect(view.contains("PeopleEmptyStateLogic.unnamedSpeakerMeeting("))
         #expect(view.contains("speakerNamesByMeeting: model.speakerNamesByMeeting"))
@@ -622,11 +622,11 @@ struct DesignReviewExperimentalTests {
         // Fails when a second header stands under the bar again.
         #expect(!view.contains("emptyPeopleHeader"))
         #expect(!view.contains("TranscriberPaneHeader("))
-        #expect(PeopleEmptyStateLogic.emptyStateTitle(voiceMemoryEnabled: true) == "No people yet")
+        #expect(PeopleEmptyStateLogic.emptyStateTitle(voiceMemoryEnabled: true) == PeopleCopy.Empty.title)
         #expect(PeopleEmptyStateLogic.emptyStateTitle(voiceMemoryEnabled: false) != PeopleEmptyStateLogic.title)
         #expect(!PeopleEmptyStateLogic.detail.contains("transcriber-cli"))
         #expect(PeopleEmptyStateLogic.commandHelp.contains("transcriber-cli speakers assign"))
-        #expect(PeopleEmptyStateLogic.detail == "Name a speaker in a meeting to keep a voice sample on this Mac.")
+        #expect(PeopleEmptyStateLogic.detail == PeopleCopy.Empty.detail)
     }
 
     @Test("empty People names Command-N for Start meeting and records nothing on a bare Return")
@@ -661,14 +661,14 @@ struct DesignReviewExperimentalTests {
         #expect(DictationsEmptyStateLogic.state(hasDictations: false, isSearching: false, hasFilter: false,
                                                 hasMicrophonePermission: true, hasShortcut: true) == .firstTime)
         let copy = DictationsEmptyStateLogic.copy(for: .firstTime)
-        #expect(copy.title == "Dictate into any text field")
-        #expect(copy.detail == "Place your cursor where you want the text.")
-        #expect(copy.actionTitle == "Change shortcut")
-        #expect(DictationsEmptyStateLogic.gesturePrefix(isToggle: false) == "Hold")
-        #expect(DictationsEmptyStateLogic.gestureSuffix(isToggle: false) == "and speak. Release to insert.")
+        #expect(copy.title == DictationsCopy.Empty.firstTimeTitle)
+        #expect(copy.detail == DictationsCopy.Empty.firstTimeDetail)
+        #expect(copy.actionTitle == DictationsCopy.Empty.changeShortcut)
+        #expect(DictationsEmptyStateLogic.gesturePrefix(isToggle: false) == DictationsCopy.Empty.Gesture.hold)
+        #expect(DictationsEmptyStateLogic.gestureSuffix(isToggle: false) == DictationsCopy.Empty.Gesture.holdSuffix)
         #expect(DictationsEmptyStateLogic.gestureInstruction(bindingLabel: "⌥ Right Option", isToggle: false)
-                == "Hold ⌥ Right Option and speak. Release to insert.")
-        #expect(DictationsEmptyStateLogic.footerDetail == "No dictations yet")
+                == "\(DictationsCopy.Empty.Gesture.hold) ⌥ Right Option \(DictationsCopy.Empty.Gesture.holdSuffix)")
+        #expect(DictationsEmptyStateLogic.footerDetail == DictationsCopy.footerDetail)
     }
 
     @Test("the empty Dictations prompt key cap reads the configured binding")
@@ -688,7 +688,7 @@ struct DesignReviewExperimentalTests {
 
     @Test("Change shortcut opens the dictation shortcut setting")
     func emptyDictationsChangeShortcutRoute() {
-        #expect(DictationsEmptyStateLogic.copy(for: .firstTime).actionTitle == "Change shortcut")
+        #expect(DictationsEmptyStateLogic.copy(for: .firstTime).actionTitle == DictationsCopy.Empty.changeShortcut)
         #expect(SettingsDestination.shortcuts == .shortcuts)
         #expect(DictationsEmptyStateLogic.state(hasDictations: false, isSearching: false, hasFilter: true,
                                                 hasMicrophonePermission: true, hasShortcut: true) == .filteredMiss)
@@ -705,10 +705,10 @@ struct DesignReviewExperimentalTests {
         let permission = DictationsEmptyStateLogic.copy(for: .missingMicrophonePermission)
         let shortcut = DictationsEmptyStateLogic.copy(for: .missingShortcut)
         #expect(permission.title != shortcut.title)
-        #expect(permission.actionTitle == "Open Microphone settings")
-        #expect(shortcut.actionTitle == "Open Shortcuts")
-        #expect(shortcut.detail.contains("Shortcuts"))
-        #expect(DictationsEmptyStateLogic.copy(for: .searching).title == "No matching dictations")
+        #expect(permission.actionTitle == DictationsCopy.Empty.openMicrophoneSettings)
+        #expect(shortcut.actionTitle == DictationsCopy.Empty.openShortcuts)
+        #expect(shortcut.detail == DictationsCopy.Empty.shortcutDetail)
+        #expect(DictationsEmptyStateLogic.copy(for: .searching).title == DictationsCopy.Empty.searchingTitle)
     }
 
     @Test("Dictionary suggestions explains near its label and VoiceOver reads the label and switch value together")

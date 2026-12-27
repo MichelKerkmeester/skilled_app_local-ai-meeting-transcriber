@@ -55,7 +55,7 @@ Meetings rows, Today cards, the Activity and Dictations rows, People rows, Dicti
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 830: TranscriberActionPanel draws the shared panel and its section headers |
 | `native/sources/native-app/list-keyboard.swift` | Handler | line 39: TranscriberListCommand carries the context menu command |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | line 599: TranscriberItemContextMenuPresenter mounts once over the window |
-| `native/sources/native-app/meetings-desk-view.swift` | Handler | line 68: transcriberItemContextMenu attaches the meeting item actions to a row |
+| `native/sources/native-app/meetings-desk-view.swift` | Handler | line 71: transcriberItemContextMenu attaches the meeting item actions to a row |
 
 ### Validation And Tests
 

@@ -82,7 +82,7 @@ struct TranscriptBubbleCopyButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Copy message")
+        .help(MeetingPlayerCopy.TranscriptBubble.copyMessage)
         .opacity(isVisible ? 1 : 0)
         .allowsHitTesting(isVisible)
         .accessibilityHidden(!isVisible)

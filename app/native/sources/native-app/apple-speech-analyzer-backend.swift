@@ -373,10 +373,10 @@ actor AppleSpeechAnalyzerTranscriber {
 
         let wasVerified = preparedLocale == locale && status == .installed
 
-        callbacks.progress?(0.05, "Preparing Apple Speech for \(locale.localizedString(forIdentifier: locale.identifier) ?? locale.identifier)...")
+        callbacks.progress?(0.05, StatusCopy.Download.preparingAppleSpeech(for: locale.localizedString(forIdentifier: locale.identifier) ?? locale.identifier))
         callbacks.progressSnapshot?(ModelDownloadProgress.preparing(
             modelID: Self.modelID,
-            message: "Preparing Apple Speech..."
+            message: StatusCopy.Download.preparingAppleSpeech
         ))
 
         _ = try await reservationTasks.value(for: locale.identifier(.bcp47)) { [self] in
@@ -393,7 +393,7 @@ actor AppleSpeechAnalyzerTranscriber {
                 while !Task.isCancelled && !progressBox.progress.isFinished {
                     let fraction = min(max(progressBox.progress.fractionCompleted, 0), 1)
                     let mappedFraction = 0.1 + (fraction * 0.8)
-                    callbacks.progress?(mappedFraction, "Downloading Apple Speech...")
+                    callbacks.progress?(mappedFraction, StatusCopy.Download.downloadingAppleSpeech)
                     callbacks.progressSnapshot?(downloadSnapshot(fraction: fraction))
                     try? await Task.sleep(for: .milliseconds(200))
                 }
@@ -548,7 +548,7 @@ actor AppleSpeechAnalyzerTranscriber {
             bytesPerSecond: 0,
             estimatedSecondsRemaining: nil,
             retryCount: 0,
-            message: "Downloading Apple Speech..."
+            message: StatusCopy.Download.downloadingAppleSpeech
         )
     }
 

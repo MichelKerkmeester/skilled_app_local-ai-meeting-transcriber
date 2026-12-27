@@ -1,23 +1,90 @@
 # Overlay dismiss layer
 
-The invisible layer behind a popover, menu panel or overlay that closes it on an outside click or Escape. Tier 1, a single component. Follows Radix's DismissableLayer.
+An invisible layer behind an overlay that closes it on an outside click or Escape.
+
+![Overlay dismiss layer gallery](../../../../../assets/screenshots/components/dark/overlay-dismiss-layer.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberOverlayDismissLayer` |
+| Code | [`overlay-dismiss-layer.swift`](overlay-dismiss-layer.swift) |
+| Follows | Radix DismissableLayer |
+
+## When to use it
+
+### Use it for
+
+- Behind the sidebar overlay and every in-window page panel, such as the notes panels.
+- A layer that fills the host window behind floating content.
+
+### Use something else
+
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Active state | Whether the layer listens for dismissal | No |
+| Triggers | The `TranscriberOverlayDismissTrigger` values it answers | No |
+| Protected frame | The frame that keeps its own clicks, by host size | No |
+| Dismiss action | Called with the closing trigger | No |
+
+- The layer fills the host window behind floating content.
+- A point lies outside the floating content or inside an anchor that keeps its own click.
+- The layer draws nothing. Its hit test answers only outside the protected frame and only while active.
+
+## Variants
+
+### Trigger
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `outsideClick` | A mouse down outside the protected frame | Closing on an outside click |
+| `escape` | Escape in the host window | Closing from the keyboard |
+
+- A host passes the pointer hit test and the Escape action.
+- The layer installs nothing while inactive, so a closed overlay intercepts no input.
+- The layer has no size.
+
+## States
+
+- Active while the overlay is open and removed when it closes.
+
+## Behaviour
+
+### Escape
+
+- A text field being edited inside the protected frame takes Escape first, so the innermost editor gets the key first.
+- Marked-text composition also keeps Escape.
+
+### Clicks
+
+- A click inside the protected frame passes through to the content.
+- A click outside the protected frame calls `onDismiss(.outsideClick)`.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Escape triggers the named action when the overlay owns the key.
+- Beside the layer, `TranscriberOverlayFocusKeeper` gives the keyboard back with its caret when the overlay goes, unless something else took it.
+
+### VoiceOver
+
+- The layer is hidden from assistive technology.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `isActive` | `Bool` | - | Whether the part stands active. | stored property |
-| `triggers` | `Set<TranscriberOverlayDismissTrigger>` | `[.outsideClick, .escape]` | The dismiss triggers the layer answers. | stored property |
-| `protectedFrame` | `(CGSize) -> CGRect` | - | The frame that stays protected, by size. | stored property |
-| `onDismiss` | `(TranscriberOverlayDismissTrigger) -> Void` | - | Called when the part is dismissed. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `isActive` | `Bool` | - | Whether the part stands active. |
+| `triggers` | `Set<TranscriberOverlayDismissTrigger>` | `[.outsideClick, .escape]` | The dismiss triggers the layer answers. |
+| `protectedFrame` | `(CGSize) -> CGRect` | - | The frame that stays protected, by size. |
+| `onDismiss` | `(TranscriberOverlayDismissTrigger) -> Void` | - | Called when the part is dismissed. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** One layer filling the host window behind the floating content. `TranscriberOverlayDismissGeometry` decides whether a pointer location belongs to the floating content or an anchor that must keep its own click.
-
-**Variants and sizes.** One axis, `trigger`, a set of `outsideClick` and `escape` with both on by default. A host passes the pointer hit test and the Escape action. No own size.
-
-**States.** Active while the overlay is open and removed when it closes. It draws nothing and takes no resting state.
 
 ## Tokens
 
@@ -25,26 +92,19 @@ The invisible layer behind a popover, menu panel or overlay that closes it on an
 No token roles were found in the component file.
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** Hidden from assistive technology and the pointer hit test over the floating content. Escape triggers the named action when the overlay owns the key. A text field being edited inside the protected frame takes Escape first, so the innermost editor receives the key before the overlay closes. Marked-text composition also keeps Escape. `TranscriberOverlayFocusKeeper` beside the layer remembers what held the keyboard, and gives it back with the caret in place when the overlay goes, unless something else took it.
-
-**Usage.**
-
-- Use it behind the sidebar overlay and every in-window page panel, such as the notes page panels and the panels that TranscriberPagePanel hosts. Floating Menu panels, date panels and the chat window live in their own windows and draw their own dismissal.
-- Use `TranscriberOverlayDismissLayer` rather than a local clear rectangle.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/custom-panel.swift`: Custom panel file, 1 mention.
-- `app/native/sources/native-app/design-system/organisms/dashboard-sidebar-overlay.swift`: Sidebar overlay (design-system/organisms/sidebar-overlay.md), 1 mention.
+### Parts
+
+- [Sidebar overlay](../organisms/sidebar-overlay.md)
+
+### Other files
+
+- Custom panel file: `custom-panel.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Overlay dismiss layer gallery](../../../../../assets/screenshots/components/dark/overlay-dismiss-layer.png)
-
-Swift: `TranscriberOverlayDismissLayer(isActive:triggers:protectedFrame:onDismiss:)`, `TranscriberOverlayDismissGeometry` and `TranscriberOverlayFocusKeeper` in `overlay-dismiss-layer.swift`.
-
-## Source
-
-- [`overlay-dismiss-layer.swift`](overlay-dismiss-layer.swift)
+- Floating Menu panels, date panels and the chat window live in their own windows and dismiss themselves.
+- The layer is an `NSViewRepresentable` over `OverlayDismissView`.

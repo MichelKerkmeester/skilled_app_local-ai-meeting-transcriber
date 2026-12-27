@@ -290,7 +290,7 @@ struct MeetingsTimelineLayoutTests {
             menuSections: { _ in [] },
             rowAction: { _ in TodayCardRowAction(action: .none, label: "", shortcut: .returnKey, spokenShortcut: "") },
             captureMode: { _ in nil },
-            select: { _ in }, open: { _ in }, runRowAction: { _, _ in },
+            select: { _ in }, mark: { _ in }, open: { _ in }, runRowAction: { _, _ in },
             setCaptureMode: { _, _ in }, menuClosed: {})
         #expect(source.nextEventID == .event("drawing-quillet"))
         let probe = RenderedViewProbe(MeetingsTimelineList(
@@ -318,7 +318,7 @@ struct MeetingsTimelineLayoutTests {
             menuSections: { _ in [] },
             rowAction: { _ in TodayCardRowAction(action: .none, label: "", shortcut: .returnKey, spokenShortcut: "") },
             captureMode: { _ in nil },
-            select: { _ in }, open: { _ in }, runRowAction: { _, _ in },
+            select: { _ in }, mark: { _ in }, open: { _ in }, runRowAction: { _, _ in },
             setCaptureMode: { _, _ in }, menuClosed: {})
     }
 

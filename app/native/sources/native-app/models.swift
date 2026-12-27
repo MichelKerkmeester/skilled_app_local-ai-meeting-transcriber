@@ -1105,7 +1105,7 @@ enum MeetingLiveCaptionBackend: String, CaseIterable, Codable, Sendable {
         case .parakeetRealtimeEOU: return "Live preview only"
         case .appleSpeech, .nemotron35: return "Live and final transcript"
         case .selectedModelBuffered: return "Experimental preview"
-        case .mistralRealtime: return MistralSettingsCopy.sendsAudio
+        case .mistralRealtime: return SettingsCopy.Mistral.sendsAudio
         }
     }
 

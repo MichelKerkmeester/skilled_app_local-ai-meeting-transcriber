@@ -123,7 +123,6 @@ enum InsightsPageMetrics {
     static var skeletonCaptionWidth: CGFloat { rem(72) }
     static var skeletonCaptionHeight: CGFloat { rem(12) }
     static var skeletonGap: CGFloat { TranscriberTheme.spacing6 }
-    static var shimmerOpacity: Double = 0.12
     static var toastSeconds: UInt64 = 2
     static var saveButtonHeight: CGFloat { TranscriberTheme.controlHeight }
     static var saveButtonPadding: CGFloat { TranscriberTheme.spacing12 }
@@ -2613,7 +2612,7 @@ private struct InsightsShimmer: ViewModifier {
             if !reduceMotion {
                 GeometryReader { proxy in
                     let width = proxy.size.width
-                    LinearGradient(colors: [.clear, TranscriberTheme.textPrimary.opacity(InsightsPageMetrics.shimmerOpacity), .clear],
+                    LinearGradient(colors: [.clear, TranscriberTheme.textPrimary.opacity(TranscriberTheme.loadingShimmerBandAlpha), .clear],
                                    startPoint: .leading, endPoint: .trailing)
                         .frame(width: width / 3)
                         // Taller than its block, so the tilted band never shows its own ends.

@@ -26,10 +26,12 @@ enum TranscriberStep {
 
     // MARK: - 2. CORNER
     static let corner1: CGFloat = 1
+    static let corner2: CGFloat = 2
     static let corner4: CGFloat = 4
     static let corner6: CGFloat = 6
     static let corner8: CGFloat = 8
     static let corner12: CGFloat = 12
+    static let corner14: CGFloat = 14
     static let corner16: CGFloat = 16
     static let corner20: CGFloat = 20
 
@@ -47,15 +49,19 @@ enum TranscriberStep {
 
     // MARK: - 4. GLYPH
     static let glyph10: CGFloat = 10
+    static let glyph12: CGFloat = 12
     static let glyph14: CGFloat = 14
     static let glyph16: CGFloat = 16
+    static let glyph18: CGFloat = 18
     static let glyph20: CGFloat = 20
     static let glyph32: CGFloat = 32
 
     // MARK: - 5. STROKE
+    static let strokeHalf: CGFloat = 0.5
     static let strokeHairline: CGFloat = 1
     static let strokeMedium: CGFloat = 1.5
     static let strokeStrong: CGFloat = 2
+    static let stroke3: CGFloat = 3
 
     // MARK: - 6. OPACITY
     static let opacityFaint: Double = 0.05
@@ -72,6 +78,12 @@ extension TranscriberMetrics {
     var strokeMedium: CGFloat { rem(TranscriberStep.strokeMedium) }
     /// A stroke of two points. It follows the zoom once.
     var strokeStrong: CGFloat { rem(TranscriberStep.strokeStrong) }
+    /// The ring stroke of the computer use cursor. It follows the zoom once, and a surface
+    /// that keeps actual size reads it from `TranscriberTheme.fixed`.
+    var strokeCursorRing: CGFloat { rem(TranscriberStep.stroke3) }
+    /// Half a hairline, for the edge of a drawn notes table box. It never follows the zoom,
+    /// like the hairline itself.
+    var strokeHairlineHalf: CGFloat { TranscriberStep.strokeHalf }
 }
 
 // MARK: - 8. LABEL AND WASH ROLES
@@ -88,6 +100,8 @@ extension TranscriberTheme {
     static let liveWash: Double = 0.08
     /// The wash a meeting still to come takes over its fill.
     static let upcomingWash: Double = 0.08
+    /// The wash a today row takes over the page under its day cell and lanes.
+    static let todayRowWash: Double = 0.03
 }
 
 // MARK: - 9. PRINTED PAGE
@@ -102,4 +116,12 @@ enum ExportPageMetrics {
     static let margin: CGFloat = 72
     /// The type size of the empty line that stands for a horizontal rule.
     static let ruleGapSize: CGFloat = 4
+    /// The type size of the body words of a printed meeting.
+    static let bodySize: CGFloat = 13
+    /// The type size of the first heading level of a printed meeting.
+    static let heading1Size: CGFloat = 22
+    /// The type size of the second heading level of a printed meeting.
+    static let heading2Size: CGFloat = 17
+    /// The type size of the third heading level of a printed meeting.
+    static let heading3Size: CGFloat = 14
 }

@@ -226,7 +226,7 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
     private var textColumn: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             if showsOriginal && hasOriginal {
-                Text("Original")
+                Text(DictationsCopy.Row.original)
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
             }
@@ -268,14 +268,14 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
     private var playControl: some View {
         if hasSound {
             Button(action: onTogglePlay) {
-                TranscriberButtonLabel(isPlaying ? "Stop" : DictationFeedLogic.lengthLabel(seconds: record.durationSeconds),
+                TranscriberButtonLabel(isPlaying ? DictationsCopy.Row.stop : DictationFeedLogic.lengthLabel(seconds: record.durationSeconds),
                                        leading: isPlaying ? .stop : .play)
                     .frame(width: rem(DictationFeedMetrics.playColumnWidth))
             }
             .buttonStyle(.transcriber(isChosen ? .secondary : .quiet, size: .regular))
             .alignmentGuide(.dictationFeedFirstLine) { $0.height / 2 }
-            .help(isPlaying ? "Stop sound" : "Play sound")
-            .accessibilityLabel(isPlaying ? "Stop sound" : "Play sound")
+            .help(isPlaying ? DictationsCopy.Row.stopSound : DictationsCopy.Row.playSound)
+            .accessibilityLabel(isPlaying ? DictationsCopy.Row.stopSound : DictationsCopy.Row.playSound)
         } else {
             Text(DictationFeedLogic.lengthLabel(seconds: record.durationSeconds))
                 .font(TranscriberTheme.callout())
@@ -290,43 +290,43 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
 
     private var copyControl: some View {
         Button(action: onCopy) {
-            TranscriberButtonLabel("Copy", leading: .copy)
+            TranscriberButtonLabel(DictationsCopy.Row.copy, leading: .copy)
                 .frame(width: rem(DictationFeedMetrics.copyColumnWidth))
         }
         .buttonStyle(.transcriber(isChosen ? .secondary : .quiet, size: .regular))
         .alignmentGuide(.dictationFeedFirstLine) { $0.height / 2 }
-        .help("Copy this dictation")
-        .accessibilityLabel("Copy")
+        .help(DictationsCopy.Row.copyHelp)
+        .accessibilityLabel(DictationsCopy.Row.copy)
         .disabled(record.rawText.isEmpty)
     }
 
     private var chosenActions: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             Button(action: onImprove) {
-                TranscriberButtonLabel("Improve", leading: .sparkle)
+                TranscriberButtonLabel(DictationsCopy.Row.improve, leading: .sparkle)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
-            .help("Improve writing with a model")
-            .accessibilityLabel("Improve")
+            .help(DictationsCopy.Row.improveHelp)
+            .accessibilityLabel(DictationsCopy.Row.improve)
             .disabled(record.rawText.isEmpty)
             Button(action: onMakeNote) {
-                TranscriberButtonLabel("Into a note", leading: .notePencil)
+                TranscriberButtonLabel(DictationsCopy.Row.intoNote, leading: .notePencil)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
-            .help("Make a note from this dictation")
-            .accessibilityLabel("Into a note")
+            .help(DictationsCopy.Row.noteHelp)
+            .accessibilityLabel(DictationsCopy.Row.intoNote)
             .disabled(record.rawText.isEmpty || privacyMode)
             if hasOriginal {
                 Button(action: onToggleOriginal) {
-                    TranscriberButtonLabel(showsOriginal ? "Hide original" : "Show original", leading: .eye)
+                    TranscriberButtonLabel(showsOriginal ? DictationsCopy.Row.hideOriginal : DictationsCopy.Row.showOriginal, leading: .eye)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .regular))
-                .accessibilityLabel(showsOriginal ? "Hide original" : "Show original")
+                .accessibilityLabel(showsOriginal ? DictationsCopy.Row.hideOriginal : DictationsCopy.Row.showOriginal)
                 Button(action: onUndoImprovement) {
-                    TranscriberButtonLabel("Undo", leading: .arrowCounterClockwise)
+                    TranscriberButtonLabel(DictationsCopy.Row.undo, leading: .arrowCounterClockwise)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .regular))
-                .accessibilityLabel("Undo improvement")
+                .accessibilityLabel(DictationsCopy.Row.undoLabel)
             }
         }
     }

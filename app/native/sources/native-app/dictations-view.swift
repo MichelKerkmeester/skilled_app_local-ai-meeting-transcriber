@@ -27,11 +27,11 @@ enum DictationsEmptyStateLogic {
         let actionTitle: String?
     }
 
-    static let pageTitle = "Dictations"
-    static let footerDetail = "No dictations yet"
-    static let changeShortcutTitle = "Change shortcut"
-    static let clearSearchTitle = "Clear search"
-    static let clearFiltersTitle = "Clear filters"
+    static var pageTitle: String { DictationsCopy.pageTitle }
+    static var footerDetail: String { DictationsCopy.footerDetail }
+    static var changeShortcutTitle: String { DictationsCopy.Empty.changeShortcut }
+    static var clearSearchTitle: String { DictationsCopy.Empty.clearSearch }
+    static var clearFiltersTitle: String { DictationsCopy.Empty.clearFilters }
 
     static func bindingLabel(for hotkey: HotkeyConfig) -> String {
         guard !hotkey.isCombination, let symbol = HotkeyConfig.symbolLabel(for: hotkey.keyCode) else {
@@ -42,9 +42,9 @@ enum DictationsEmptyStateLogic {
         return "\(parts[1]) \(hotkey.label)"
     }
 
-    static func gesturePrefix(isToggle: Bool) -> String { isToggle ? "Press" : "Hold" }
+    static func gesturePrefix(isToggle: Bool) -> String { isToggle ? DictationsCopy.Empty.Gesture.press : DictationsCopy.Empty.Gesture.hold }
     static func gestureSuffix(isToggle: Bool) -> String {
-        isToggle ? "and press again to stop." : "and speak. Release to insert."
+        isToggle ? DictationsCopy.Empty.Gesture.toggleSuffix : DictationsCopy.Empty.Gesture.holdSuffix
     }
 
     static func gestureInstruction(bindingLabel: String, isToggle: Bool) -> String {
@@ -65,27 +65,27 @@ enum DictationsEmptyStateLogic {
     static func copy(for state: State, query: String = "", total: Int? = nil) -> Copy {
         switch state {
         case .firstTime:
-            return Copy(title: "Dictate into any text field",
-                        detail: "Place your cursor where you want the text.",
+            return Copy(title: DictationsCopy.Empty.firstTimeTitle,
+                        detail: DictationsCopy.Empty.firstTimeDetail,
                         actionTitle: changeShortcutTitle)
         case .filteredMiss:
-            return Copy(title: "No dictations match these filters",
-                        detail: "Clear the filters to see every dictation.",
+            return Copy(title: DictationsCopy.Empty.filteredMissTitle,
+                        detail: DictationsCopy.Empty.filteredMissDetail,
                         actionTitle: clearFiltersTitle)
         case .searching:
             let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
-            let all = total.map { $0 == 1 ? "the one dictation" : "all \($0) dictations" } ?? "every dictation"
-            return Copy(title: term.isEmpty ? "No matching dictations" : "No dictations match \u{201C}\(term)\u{201D}",
-                        detail: "Clear the search to see \(all).",
+            let all = total.map { $0 == 1 ? DictationsCopy.Empty.oneDictation : DictationsCopy.Empty.allDictations($0) } ?? DictationsCopy.Empty.everyDictation
+            return Copy(title: term.isEmpty ? DictationsCopy.Empty.searchingTitle : DictationsCopy.Empty.noMatchFor(term),
+                        detail: DictationsCopy.Empty.clearSearchDetail(all),
                         actionTitle: clearSearchTitle)
         case .missingMicrophonePermission:
-            return Copy(title: "Microphone access is off",
-                        detail: "Allow Microphone access in System Settings to dictate into any text field.",
-                        actionTitle: "Open Microphone settings")
+            return Copy(title: DictationsCopy.Empty.microphoneTitle,
+                        detail: DictationsCopy.Empty.microphoneDetail,
+                        actionTitle: DictationsCopy.Empty.openMicrophoneSettings)
         case .missingShortcut:
-            return Copy(title: "No dictation shortcut",
-                        detail: "Set a dictation shortcut in Shortcuts to start dictating from any app.",
-                        actionTitle: "Open Shortcuts")
+            return Copy(title: DictationsCopy.Empty.shortcutTitle,
+                        detail: DictationsCopy.Empty.shortcutDetail,
+                        actionTitle: DictationsCopy.Empty.openShortcuts)
         }
     }
 }
@@ -212,10 +212,10 @@ struct DictationsView: View {
                     .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
             }
             if searchPending && state.entries.isEmpty {
-                ActivityLoadingView(label: "Searching dictations")
+                ActivityLoadingView(label: DictationsCopy.Search.loadingLabel)
             } else if isSearching, let searchError {
-                TranscriberNotice(style: .failure, title: "Dictations could not be searched", message: searchError,
-                                  actionTitle: "Try again", action: retrySearch)
+                TranscriberNotice(style: .failure, title: DictationsCopy.Search.failedTitle, message: searchError,
+                                  actionTitle: DictationsCopy.Search.retryTitle, action: retrySearch)
                     .padding(TranscriberTheme.spacing16)
                     .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
                 Spacer(minLength: 0)
@@ -362,18 +362,18 @@ struct DictationsView: View {
                 player.stop()
             }
             .activityDeleteConfirmation(model: list, controller: controller)
-            .alert("Use a hosted model for Improve?", isPresented: consentBinding) {
-                Button("Use \(pendingConsent?.label ?? "the provider")") { acceptConsent() }
-                Button("Use a model on this Mac") { declineConsent() }
-                Button("Cancel", role: .cancel) { pendingConsent = nil }
+            .alert(DictationsCopy.Consent.hostedTitle, isPresented: consentBinding) {
+                Button(DictationsCopy.Consent.useLabel(pendingConsent?.label)) { acceptConsent() }
+                Button(DictationsCopy.Consent.useLocal) { declineConsent() }
+                Button(DictationsCopy.cancel, role: .cancel) { pendingConsent = nil }
             } message: {
-                Text("Improve sends this dictation's text to \(pendingConsent?.label ?? "the provider you set"). Nothing is sent until you choose.")
+                Text(DictationsCopy.Consent.improveMessage(pendingConsent?.label))
             }
-            .alert("Make another note from this dictation?", isPresented: noteBinding) {
-                Button("Make another note") { confirmPendingNote() }
-                Button("Cancel", role: .cancel) { pendingNote = nil }
+            .alert(DictationsCopy.Consent.anotherNoteTitle, isPresented: noteBinding) {
+                Button(DictationsCopy.Consent.anotherNote) { confirmPendingNote() }
+                Button(DictationsCopy.cancel, role: .cancel) { pendingNote = nil }
             } message: {
-                Text("This dictation already became a note. Making another one creates a second note with the same text.")
+                Text(DictationsCopy.Consent.anotherNoteMessage)
             }
     }
 
@@ -415,7 +415,7 @@ struct DictationsView: View {
         } catch {
             guard !Task.isCancelled, key == searchKey else { return }
             searchRows = []
-            searchError = "Your dictations are still saved. Try the search again."
+            searchError = DictationsCopy.Search.failedMessage
             settledSearchKey = key
         }
     }
@@ -476,7 +476,7 @@ struct DictationsView: View {
         let text = shownText(of: record, entryID: entryID)
         guard !text.isEmpty else { return }
         controller.copyToClipboard(text)
-        list.showToast("Copied")
+        list.showToast(DictationsCopy.copied)
     }
 
     private func togglePlay(_ entry: TimelineEntry) {
@@ -487,9 +487,9 @@ struct DictationsView: View {
             switch outcome {
             case .missing:
                 soundIDs.remove(record.id)
-                list.showToast("Sound is no longer kept")
+                list.showToast(DictationsCopy.Actions.soundMissing)
             case .unreadable:
-                list.showToast("Sound could not be played")
+                list.showToast(DictationsCopy.Actions.soundUnreadable)
             case .ready:
                 break
             }
@@ -511,7 +511,7 @@ struct DictationsView: View {
         case .unavailable:
             suggestionCanRetry = false
             suggestionModel.setRenderState(
-                .failed(skillTitle: "Improve writing",
+                .failed(skillTitle: DictationsCopy.Actions.improveWriting,
                         providerLabel: NotesSuggestionProvider.label(config: controller.config),
                         message: DictationImproveRoute.unavailableMessage),
                 blockID: nil)
@@ -540,7 +540,7 @@ struct DictationsView: View {
         case .needsConsent, .unavailable:
             suggestionCanRetry = false
             suggestionModel.setRenderState(
-                .failed(skillTitle: "Improve writing",
+                .failed(skillTitle: DictationsCopy.Actions.improveWriting,
                         providerLabel: NotesSuggestionProvider.label(config: controller.config),
                         message: DictationImproveRoute.unavailableMessage),
                 blockID: nil)
@@ -560,9 +560,9 @@ struct DictationsView: View {
         if controller.acceptDictationImprovement(recordID: record.id, proposedText: proposal.proposedText,
                                                    expectedText: proposal.originalText) {
             undoableReplacementID = entry.id
-            list.showToast("Dictation improved")
+            list.showToast(DictationsCopy.Actions.improved)
         } else {
-            list.showToast("Dictation changed. Nothing was replaced.")
+            list.showToast(DictationsCopy.Actions.replacementMismatch)
         }
     }
 
@@ -584,9 +584,9 @@ struct DictationsView: View {
         if controller.undoDictationImprovement(recordID: recordID) {
             showingOriginalIDs.remove(entryID)
             if undoableReplacementID == entryID { undoableReplacementID = nil }
-            list.showToast("Improvement undone")
+            list.showToast(DictationsCopy.Actions.improvementUndone)
         } else {
-            list.showToast("No original text to restore")
+            list.showToast(DictationsCopy.Actions.noOriginal)
         }
     }
 
@@ -608,9 +608,9 @@ struct DictationsView: View {
 
     private func performMakeNote(_ record: DictationRecord, folderID: Int64?) {
         if controller.makeNote(from: record, folderID: folderID) != nil {
-            list.showToast("Note made")
+            list.showToast(DictationsCopy.Actions.noteMade)
         } else {
-            list.showToast("Note could not be made")
+            list.showToast(DictationsCopy.Actions.noteFailed)
         }
     }
 
@@ -621,7 +621,7 @@ struct DictationsView: View {
         let shownCount = entries.count
         let searching = isSearching
         return TranscriberSearchBar(
-            "Search dictations…", text: $search, isFocused: $searchFocused,
+            DictationsCopy.Search.placeholder, text: $search, isFocused: $searchFocused,
             count: searching ? ActivityListLogic.searchCountLabel(matches: counts.values.reduce(0, +), records: shownCount) : nil,
             accessibilityIdentifier: "dictations.search",
             chrome: .search
@@ -656,7 +656,7 @@ struct DictationsView: View {
                 TranscriberIcon((isRecording) ? .stop : .microphone, size: TranscriberTheme.glyphSmall, weight: .state)
                     // Filled red belongs to the recording bar; here the glyph alone carries the hue.
                     .foregroundStyle(isRecording ? TranscriberTheme.recordingFill : TranscriberTheme.onAccent)
-                Text(isRecording ? "Stop voice note" : "Record voice note")
+                Text(isRecording ? DictationsCopy.VoiceNote.stop : DictationsCopy.VoiceNote.record)
                     .font(TranscriberTheme.captionSemibold())
             }
             .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
@@ -667,18 +667,18 @@ struct DictationsView: View {
 
     @ViewBuilder
     private var dateFilterButton: some View {
-        TranscriberMenuTrigger(itemID: "dictations.date-filter", title: "Date range",
+        TranscriberMenuTrigger(itemID: "dictations.date-filter", title: DictationsCopy.dateRange,
                           sections: [TranscriberActionSection(id: "date-range", actions: availableFilters.map { filter in
                               TranscriberAction(id: "date-\(String(describing: filter))", title: filter.label, symbol: "calendar",
                                            mark: selectedFilter == filter ? .on : .off) { applyFilter(filter) }
                           }, kind: .radio)],
-                          keepsSectionTitles: true, help: "Date range", variant: .list) {
+                          keepsSectionTitles: true, help: DictationsCopy.dateRange, variant: .list) {
             // The chip of "All apps" beside it, so the two scopes of one search read alike.
             TranscriberScopeChipLabel(title: selectedFilter.label)
                 .transcriberScopeChip()
         }
         .fixedSize()
-        .accessibilityLabel("Date range")
+        .accessibilityLabel(DictationsCopy.dateRange)
         .accessibilityValue(selectedFilter.label)
     }
 
@@ -708,9 +708,9 @@ struct DictationsView: View {
                 .foregroundStyle(TranscriberTheme.textTertiary)
         }
         .buttonStyle(.transcriber(.quiet))
-        .help("Open word activity in Insights")
+        .help(DictationsCopy.Actions.wordActivityHelp)
         .accessibilityLabel(text)
-        .accessibilityHint("Opens word activity in Insights")
+        .accessibilityHint(DictationsCopy.Actions.wordActivityHint)
         .padding(.bottom, TranscriberListSectionHeader.prominentBottomInset)
     }
 
@@ -798,7 +798,7 @@ struct DictationsView: View {
                                                 soundPlayer: player,
                                                 onSoundMissing: {
                                                     soundIDs.remove(record.id)
-                                                    list.showToast("Sound is no longer kept")
+                                                    list.showToast(DictationsCopy.Actions.soundMissing)
                                                 })
                                                 .padding(.leading, rem(DictationFeedMetrics.textLeadingInset))
                                                 .padding(.trailing, TranscriberTheme.spacing8)
@@ -888,7 +888,7 @@ struct DictationsView: View {
         }
         .buttonStyle(.transcriber(.secondary))
         .accessibilityIdentifier("dictations.changeShortcut")
-        .accessibilityHint("Opens the dictation shortcut in Shortcuts")
+        .accessibilityHint(DictationsCopy.Actions.wordActivityShortcutHint)
     }
 
     @ViewBuilder
@@ -936,7 +936,7 @@ struct DictationsView: View {
                                                     hasOriginal: record?.originalText != nil,
                                                     privacyMode: appState.privateMode)))
         }
-        sections.append(TranscriberActionSection(id: "screen", title: "Dictations",
+        sections.append(TranscriberActionSection(id: "screen", title: DictationsCopy.pageTitle,
                                             actions: screenActions(selectedFilter: selectedFilter)))
         sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return sections
@@ -948,24 +948,24 @@ struct DictationsView: View {
         var actions: [TranscriberAction] = []
         if appState.config.resolvedOnboardingUseCase.includesVoiceNotes {
             let isRecording = appState.isVoiceNoteRecording
-            actions.append(TranscriberAction(id: "voice-note", title: isRecording ? "Stop voice note" : "Record voice note",
+            actions.append(TranscriberAction(id: "voice-note", title: isRecording ? DictationsCopy.VoiceNote.stop : DictationsCopy.VoiceNote.record,
                                         symbol: isRecording ? "stop.fill" : "mic.fill",
                                         isEnabled: appState.dictationState != .transcribing) {
                 controller.toggleVoiceNoteRecording()
             })
         }
-        actions.append(TranscriberAction(id: "ask", title: "Ask about dictations", symbol: "bubble.left.and.text.bubble.right",
+        actions.append(TranscriberAction(id: "ask", title: DictationsCopy.Actions.askAboutDictations, symbol: "bubble.left.and.text.bubble.right",
                                     shortcut: ActivityShortcuts.ask) {
             list.panel.close()
             controller.showMeetingChatWindow()
         })
-        actions.append(TranscriberAction(id: "range", title: "Date range", symbol: "line.3.horizontal.decrease", children: [
+        actions.append(TranscriberAction(id: "range", title: DictationsCopy.dateRange, symbol: "line.3.horizontal.decrease", children: [
             TranscriberActionSection(id: "range-options", actions: availableFilters.map { filter in
                 TranscriberAction(id: "range-\(filter.label)", title: filter.label,
                              symbol: "calendar", mark: selectedFilter == filter ? .on : .off) { applyFilter(filter) }
             }, kind: .radio),
         ]))
-        actions.append(TranscriberAction(id: "insights", title: "Open insights", symbol: "chart.bar") {
+        actions.append(TranscriberAction(id: "insights", title: DictationsCopy.Actions.openInsights, symbol: "chart.bar") {
             controller.openInsights(section: .words)
         })
         let formatting = TranscriberAction(id: "formatting", title: DictationScreenLogic.formattingTitle, symbol: "textformat") {
@@ -1007,7 +1007,7 @@ struct DictationsView: View {
                                         secondaryLabel: pastes ? PasteDestinationLogic.actionTitle(
                                             destinationName: controller.pasteDestinationName()) : nil,
                                         secondaryShortcut: pastes ? ActivityShortcuts.paste : nil,
-                                        primaryLabel: pastes ? "Copy text" : nil,
+                                        primaryLabel: pastes ? DictationsCopy.Actions.copyText : nil,
                                         primaryShortcut: ActivityShortcuts.copyText,
                                         context: parts.isEmpty ? nil : parts.joined(separator: " · "))
     }

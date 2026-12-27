@@ -107,13 +107,13 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/people-view.swift` | Handler | line 50: PeopleView draws the page bar with its scope, the table, the panel beside or over it and the dialogs, and publishes the action bar |
-| `native/sources/native-app/people-view.swift` | Handler | line 547: tableColumn draws the header, the pinned and the named groups, the rows and the footnote under them |
-| `native/sources/native-app/people-view.swift` | Handler | line 846: submitEdit saves an edited name through the store or says why it cannot |
-| `native/sources/native-app/people-view.swift` | Handler | line 1091: play plays or stops the selected row's voice on Space or its play button |
+| `native/sources/native-app/people-view.swift` | Handler | line 548: tableColumn draws the header, the pinned and the named groups, the rows and the footnote under them |
+| `native/sources/native-app/people-view.swift` | Handler | line 847: submitEdit saves an edited name through the store or says why it cannot |
+| `native/sources/native-app/people-view.swift` | Handler | line 1094: play plays or stops the selected row's voice on Space or its play button |
 | `native/sources/native-app/people-view.swift` | Handler | line 212: content lays the table and the panel side by side, or the panel over the page |
-| `native/sources/native-app/people-view.swift` | Handler | line 1227: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
-| `native/sources/native-app/people-view.swift` | Handler | line 1499: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
-| `native/sources/native-app/people-view.swift` | Handler | line 1610: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
+| `native/sources/native-app/people-view.swift` | Handler | line 1230: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
+| `native/sources/native-app/people-view.swift` | Handler | line 1506: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
+| `native/sources/native-app/people-view.swift` | Handler | line 1617: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
 | `native/tests/transcriber-tests/design-review-experimental-tests.swift` | Automated test | line 16: DesignReviewExperimentalTests covers the empty People starting points, unnamed meeting route, hidden chips and keyboard focus contract |
 | `native/sources/native-app/people-table-layout.swift` | Shared | line 60: PeopleTable holds the columns and the order they give way in, the sort, the cell words and the keys |
 | `native/sources/native-app/people-table-layout.swift` | Shared | line 637: PeopleTableWidthMemory keeps the measured cells of the table between the steps of a window resize, keyed by the rows, the open edit, the day, the zoom and the font, so a step that changes none of them only shares the new width out |
@@ -122,8 +122,8 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/sources/native-app/people-table.swift` | Handler | line 399: PeopleVoiceCell draws the play button and the sample count, with no bars |
 | `native/sources/native-app/people-table.swift` | Handler | line 433: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
 | `native/sources/native-app/person-card-view.swift` | Handler | line 100: PersonPanelLogic reads the card facts, the open tasks, the timeline in pages and the tick write of one person |
-| `native/sources/native-app/person-card-view.swift` | Handler | line 243: PersonPanelView draws the panel head, the tabs and the Card, Timeline and Voice content |
-| `native/sources/native-app/person-details-view.swift` | Handler | line 294: PersonDetailsView draws the Details tab at rest and in its edit boxes, with the shared menus and calendar |
+| `native/sources/native-app/person-card-view.swift` | Handler | line 241: PersonPanelView draws the panel head, the tabs and the Card, Timeline and Voice content |
+| `native/sources/native-app/person-details-view.swift` | Handler | line 295: PersonDetailsView draws the Details tab at rest and in its edit boxes, with the shared menus and calendar |
 | `native/sources/native-app/person-details-view.swift` | Handler | line 62: PersonDetailsDraft holds the words of the open form and the reasons a save was refused |
 | `native/sources/transcriber-core/person-details-store.swift` | Shared | line 662: savePersonDetails writes every typed field of one person in one transaction |
 | `native/sources/transcriber-core/person-details-store.swift` | Shared | line 469: migratePersonDetails makes the dated backup and then the two details tables |
@@ -141,7 +141,7 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1375: recentContact counts the meetings of the last 30 days and how many of them included each person |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1406: personTime reads the recorded length and the speaking seconds of one person in 30 days |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1483: setManualEmail stores, replaces or clears the hand-set email of a person |
-| `native/sources/native-app/people-view.swift` | Handler | line 857: store saves a typed email or keeps the field open with the format error |
+| `native/sources/native-app/people-view.swift` | Handler | line 858: store saves a typed email or keeps the field open with the format error |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1521: renamePerson stores a new name and refuses an empty, taken or Contacts name |
 | `native/sources/native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder keeps the saved order that decides where "People" sits |
 | `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1469: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |

@@ -259,7 +259,7 @@ private final class IdleShortcutPillView: NSView {
         super.draw(dirtyRect)
         let pillRect = bounds.insetBy(dx: 0.5, dy: 0.5)
         let pillPath = NSBezierPath(roundedRect: pillRect, xRadius: 14, yRadius: 14)
-        TranscriberTheme.appKitBlack.withAlphaComponent(0.97).setFill()
+        TranscriberTheme.appKitBlack.withAlphaComponent(TranscriberTheme.floatingShortcutPillAlpha).setFill()
         pillPath.fill()
         TranscriberTheme.appKitWhite.withAlphaComponent(CGFloat(TranscriberTheme.floatingPillStrokeAlpha)).setStroke()
         pillPath.lineWidth = TranscriberTheme.fixed.hairline
@@ -1501,10 +1501,10 @@ final class FloatingIndicatorController: NSObject {
             panel.animator().alphaValue = 1.0
             contentView.animator().frame = NSRect(origin: .zero, size: targetSize)
             contentView.layer?.cornerRadius = targetSize.height / 2
-            contentView.layer?.backgroundColor = NSColor.colorWith(hex: TranscriberTheme.surfacePrimaryHex, alpha: 0.92).cgColor
+            contentView.layer?.backgroundColor = NSColor.colorWith(hex: TranscriberTheme.surfacePrimaryHex, alpha: TranscriberTheme.floatingSolidPillFillAlpha).cgColor
             contentView.layer?.borderWidth = TranscriberTheme.fixed.hairline
             // The agent is acting on screen: a dark pill whose Info Blue edge carries the meaning.
-            contentView.layer?.borderColor = NSColor.transcriberHex(TranscriberTheme.infoHex).withAlphaComponent(0.7).cgColor
+            contentView.layer?.borderColor = NSColor.transcriberHex(TranscriberTheme.infoHex).withAlphaComponent(TranscriberTheme.floatingCursorEdgeAlpha).cgColor
 
             iconLabel.isHidden = false
             // token-exempt(alpha): the reset restores the view to full opacity
@@ -1560,11 +1560,11 @@ final class FloatingIndicatorController: NSObject {
 
     /// Flash a brief warning message on the indicator pill, then snap back to idle.
     func showWarning(_ message: String, icon: String = "⚡", duration: TimeInterval = 2.5, preferNotch: Bool = false) {
-        showNotice(message, icon: icon, duration: duration, background: NSColor.transcriberHex(TranscriberTheme.warningTextHex).withAlphaComponent(0.92), preferNotch: preferNotch)
+        showNotice(message, icon: icon, duration: duration, background: NSColor.transcriberHex(TranscriberTheme.warningTextHex).withAlphaComponent(TranscriberTheme.floatingSolidPillFillAlpha), preferNotch: preferNotch)
     }
 
     func showSuccess(_ message: String, duration: TimeInterval = 3.0, preferNotch: Bool = false) {
-        showNotice(message, icon: "✓", duration: duration, background: NSColor.transcriberHex(TranscriberTheme.successHex).withAlphaComponent(0.92), preferNotch: preferNotch)
+        showNotice(message, icon: "✓", duration: duration, background: NSColor.transcriberHex(TranscriberTheme.successHex).withAlphaComponent(TranscriberTheme.floatingSolidPillFillAlpha), preferNotch: preferNotch)
     }
 
     private func feedbackConfiguration() -> AppConfig {
@@ -1638,7 +1638,7 @@ final class FloatingIndicatorController: NSObject {
             contentView.layer?.cornerRadius = warningSize.height / 2
             contentView.layer?.backgroundColor = background.cgColor
             contentView.layer?.borderWidth = TranscriberTheme.fixed.hairline
-            contentView.layer?.borderColor = NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(0.24).cgColor
+            contentView.layer?.borderColor = NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(TranscriberTheme.floatingNoticeEdgeAlpha).cgColor
 
             let hasIcon = !icon.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             iconLabel.isHidden = !hasIcon
@@ -1646,13 +1646,13 @@ final class FloatingIndicatorController: NSObject {
             // token-exempt(fontCall): the icon glyph keeps the system face for its symbol shapes
             iconLabel.font = NSFont.systemFont(ofSize: TranscriberStep.text14, weight: .bold)
             iconLabel.stringValue = icon
-            iconLabel.textColor = NSColor.colorWith(hex: 0x1A140D, alpha: 0.95)
+            iconLabel.textColor = NSColor.colorWith(hex: TranscriberTheme.noticeInkHex, alpha: TranscriberTheme.floatingNoticeInkAlpha)
             iconLabel.animator().alphaValue = hasIcon ? 1 : 0
 
             Self.configureTextLabel(textLabel, forTranscript: false)
             textLabel.stringValue = message
             textLabel.font = warningFont
-            textLabel.textColor = NSColor.colorWith(hex: 0x1A140D, alpha: 0.95)
+            textLabel.textColor = NSColor.colorWith(hex: TranscriberTheme.noticeInkHex, alpha: TranscriberTheme.floatingNoticeInkAlpha)
             textLabel.isHidden = false
             // token-exempt(alpha): the reset restores the view to full opacity
             textLabel.animator().alphaValue = 1
@@ -1736,7 +1736,7 @@ final class FloatingIndicatorController: NSObject {
         iconLabel?.isHidden = true
         glassView?.isHidden = false
         tintLayer?.isHidden = false
-        tintLayer?.backgroundColor = NSColor.colorWith(hex: TranscriberTheme.surfacePrimaryHex, alpha: 0.72).cgColor
+        tintLayer?.backgroundColor = NSColor.colorWith(hex: TranscriberTheme.surfacePrimaryHex, alpha: TranscriberTheme.floatingGlassTintHoverAlpha).cgColor
         applyTintLayerGeometry(size: loadingSize, radius: loadingSize.height / 2)
 
         NSAnimationContext.runAnimationGroup { context in
@@ -1767,7 +1767,7 @@ final class FloatingIndicatorController: NSObject {
             textLabel.usesSingleLineMode = true
             textLabel.cell?.wraps = false
             textLabel.cell?.isScrollable = false
-            textLabel.textColor = NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(0.82)
+            textLabel.textColor = NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(TranscriberTheme.floatingPillTextAlpha)
             let textHeight = ceil(textLabel.intrinsicContentSize.height)
             textLabel.frame = NSRect(
                 x: startX + spinnerSize + gap,
@@ -2615,7 +2615,7 @@ final class FloatingIndicatorController: NSObject {
         idleIconBackgroundLayer?.isHidden = false
         idleIconBackgroundLayer?.backgroundColor = isHovered
             ? NSColor.transcriberHex(TranscriberTheme.backgroundRaisedHex).cgColor
-            : NSColor.colorWith(hex: 0x696969, alpha: 0.82).cgColor
+            : NSColor.colorWith(hex: TranscriberTheme.floatingGripHex, alpha: TranscriberTheme.floatingGripAlpha).cgColor
         idleIconBackgroundLayer?.borderWidth = isHovered ? 1 : 0
         idleIconBackgroundLayer?.frame = isHovered ? pillFrame : restingHandle
         idleIconBackgroundLayer?.cornerRadius = isHovered ? pillFrame.height / 2 : 5
@@ -2669,7 +2669,7 @@ final class FloatingIndicatorController: NSObject {
         let tintHex: String
         switch state {
         case .idle:
-            tintAlpha = isHovered ? 0.72 : 0.44
+            tintAlpha = isHovered ? TranscriberTheme.floatingGlassTintHoverAlpha : TranscriberTheme.floatingGlassTintRestAlpha
             tintHex = String(format: "%06x", TranscriberTheme.surfacePrimaryHex)
         case .preparing:
             tintAlpha = 0.62
@@ -3043,7 +3043,7 @@ final class FloatingIndicatorController: NSObject {
         // The chip fill as a tint over the blur gives the pill a defined dark glass presence
         // rather than showing everything underneath.
         let tint = CALayer()
-        tint.backgroundColor = NSColor.colorWith(hex: TranscriberTheme.surfacePrimaryHex, alpha: 0.44).cgColor
+        tint.backgroundColor = NSColor.colorWith(hex: TranscriberTheme.surfacePrimaryHex, alpha: TranscriberTheme.floatingGlassTintRestAlpha).cgColor
         tint.contentsScale = NSScreen.main?.backingScaleFactor ?? 2
         tint.masksToBounds = false
         tint.cornerCurve = .continuous
@@ -3374,8 +3374,8 @@ final class FloatingIndicatorController: NSObject {
                 NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(isHovered ? 0.14 : 0.22),
                 "",
                 isHovered ? config.dictationStartPrompt : "",
-                NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(0.75),
-                NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(0.75),
+                NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(TranscriberTheme.floatingIdleMarkAlpha),
+                NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(TranscriberTheme.floatingIdleMarkAlpha),
                 isHovered ? 1.0 : 0.90
             )
         case .preparing:
@@ -3391,7 +3391,7 @@ final class FloatingIndicatorController: NSObject {
             return (
                 .clear, NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(CGFloat(TranscriberTheme.floatingPillStrokeAlpha)),
                 "", transcribingTitle,
-                TranscriberTheme.appKitWhite, NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(0.82), 1.0
+                TranscriberTheme.appKitWhite, NSColor.transcriberHex(TranscriberTheme.textPrimaryHex).withAlphaComponent(TranscriberTheme.floatingPillTextAlpha), 1.0
             )
         }
     }

@@ -93,7 +93,7 @@ actor Qwen3AsrTranscriber {
         ) { modelDir in
             let preparing = ModelDownloadProgress.preparing(
                 modelID: plan.modelID,
-                message: "Loading Qwen3 ASR into Core ML..."
+                message: StatusCopy.Download.loadingIntoCoreML("Qwen3 ASR")
             )
             progress?(0.95, preparing.message)
             progressSnapshot?(preparing)
@@ -118,7 +118,7 @@ actor Qwen3AsrTranscriber {
         self.manager = mgr
         let preparing = ModelDownloadProgress.preparing(
             modelID: plan.modelID,
-            message: "Loading Qwen3 ASR into Core ML..."
+            message: StatusCopy.Download.loadingIntoCoreML("Qwen3 ASR")
         )
         progress?(1, nil)
         progressSnapshot?(preparing.replacing(phase: .ready, message: "Model ready"))

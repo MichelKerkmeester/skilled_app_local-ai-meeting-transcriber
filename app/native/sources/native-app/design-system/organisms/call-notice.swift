@@ -57,7 +57,7 @@ struct TranscriberCallNoticeModel: Equatable {
     var primaryIsEmphasized: Bool = false
     /// The remaining Undo time shown beside the Undo action, such as "14 s left".
     var remainingLabel: String? = nil
-    /// The final countdown second turns the title and strip amber.
+    /// The final countdown seconds turn the title amber, and the strip stays amber at every point.
     var isFinal: Bool = false
     /// How much of the timed stop strip is still left, from 0 to 1.
     var progressFraction: CGFloat = 1
@@ -88,7 +88,7 @@ struct TranscriberCallNoticeModel: Equatable {
 /// of a meeting prompt, the remaining Undo time, strip and close visibility and where focus goes
 /// when the notice retires.
 enum TranscriberCallNoticeLogic {
-    /// The last seconds of the countdown that turn the title and strip amber.
+    /// The last seconds of the countdown that turn the title amber.
     static let finalWarningSeconds = 3
 
     static let keepRecordingLabel = "Keep recording"
@@ -338,7 +338,7 @@ struct TranscriberCallNotice: View {
                 if TranscriberCallNoticeLogic.showsTimedStrip(model.kind) {
                     GeometryReader { proxy in
                         Rectangle()
-                            .fill(model.isFinal ? TranscriberTheme.warningText : TranscriberTheme.info)
+                            .fill(TranscriberTheme.warningText)
                             .frame(width: proxy.size.width * min(max(model.progressFraction, 0), 1),
                                    height: TranscriberCallNoticeMetrics.stripHeight)
                             .frame(maxHeight: .infinity, alignment: .bottom)

@@ -1,26 +1,75 @@
 # Drag plate
 
-The held thing under the pointer while a meeting or folder is dragged. Tier 1, a single component. Follows the drag preview of [React Aria's useDrag](https://react-spectrum.adobe.com/react-aria/useDrag.html): a small raised copy of what is held.
+The held thing under the pointer while a meeting or folder is dragged.
+
+![Drag plate gallery](../../../../../assets/screenshots/components/dark/drag-plate.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberDragPlate` |
+| Code | [`drag-feedback.swift`](drag-feedback.swift) |
+| Follows | React Aria's useDrag drag preview: a small raised copy of what is held |
+
+## When to use it
+
+### Use it for
+
+- The pointer's copy of a dragged meeting or folder.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Glyph | The waveform of a meeting or the folder glyph at `glyphSmall`, 14 points, in `textSecondary` | No |
+| Title | The name at `calloutSemibold`, 13 points semibold, in `textPrimary`, on one line with a tail ellipsis | No |
+| Detail | The drop words under the name at `caption`, 12 points, in `textSecondary`, on one line | Yes |
+
+- The plate is `backgroundRaised` with a 1 point `borderStrong` edge at `cornerMedium`, 8 points.
+- Padding is 12 points at the sides and 6 points above and below.
+- The glyph and text sit `spacing8` apart. The title and detail stack with `spacing2`.
+- The plate is at most 320 points wide and sizes to its content.
+- The glyph is hidden from VoiceOver.
+
+## States
+
+- There is no state in the component. The drag layer shows the plate only while a drag runs.
+
+## Behaviour
+
+### Detail words
+
+- With a `detail` the plate says what a drop would do over a row that has no cells for the words.
+- Those rows are a sidebar folder and the free room of an empty folder.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- None. The plate is static content.
+
+### VoiceOver
+
+- The app speaks each new target.
+- Moving without a pointer stays in the menus.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `title` | `String` | - | The title shown. | stored property |
-| `glyph` | `TranscriberPhosphorName` | - | The glyph the part draws. | stored property |
-| `detail` | `String?` | `nil` | The drop words under the dragged name. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `title` | `String` | - | The title shown. |
+| `glyph` | `TranscriberPhosphorName` | - | The glyph the part draws. |
+| `detail` | `String?` | `nil` | The drop words under the dragged name. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots in drawing order: `glyph`, the waveform of a meeting or the folder, at `glyphSmall` in `textSecondary`, then `name` in the semibold callout face in `textPrimary`, then the optional `detail` under it in the caption face in `textSecondary`. The plate is `backgroundRaised` with a 1 point `borderStrong` edge and the medium corner.
-
-**Variants and sizes.** One size, at most 320 points wide. A longer name ends in dots. There is no variant axis.
-
-**States.** It shows only while a drag runs. With a `detail` it says what a drop would do, over a row that has no cells for the words: a sidebar folder and the free room of an empty folder.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 17 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
@@ -40,28 +89,22 @@ The held thing under the pointer while a meeting or folder is dragged. Tier 1, a
 | `accentSubtle` | `#E6E6E6 at 0.15` | An accent tint at rest behind controls and selection. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `focusRingWidth` | `2 px` | The width of the shared keyboard focus ring. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** None, static content. The app speaks each new target, and moving without a pointer stays in the menus.
-
-**Usage.**
-
-- Use it for the pointer's copy of a dragged meeting or folder.
-- Do not use it for a tooltip. The sidebar name tip has its own plate.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, 2 mentions.
-- `app/native/sources/native-app/folder-drag-views.swift`: Folder drag views file, 1 mention.
+### Screens
+
+- Components screen: `design-system/components-screen.swift`
+
+### Other files
+
+- Folder drag views file: `folder-drag-views.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Drag plate gallery](../../../../../assets/screenshots/components/dark/drag-plate.png)
-
-Swift: `TranscriberDragPlate(title:glyph:detail:)` in `drag-feedback.swift`.
-
-## Source
-
-- [`drag-feedback.swift`](drag-feedback.swift)
+- `TranscriberDragPlate` and [Drop outline](drop-outline.md) share `drag-feedback.swift`.

@@ -1,0 +1,136 @@
+<!-- Written by component-links.py. Edit the source in its place: ../../../../native/sources/native-app/design-system/organisms/detail-pane.md -->
+# Detail pane
+
+The pane at the trailing side of a page for the chosen item and its actions.
+
+![Detail pane gallery](detail-pane.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Single part |
+| Swift type | `TranscriberDetailPane` |
+| Code | [`detail-pane.swift`](detail-pane.swift) |
+| Follows | Untitled UI Slideout menus for the heading, content and action footer, without their overlay |
+
+## When to use it
+
+### Use it for
+
+- Beside a list or a table, for the item chosen there.
+- Every part of the content through `TranscriberDetailSection`.
+
+### Use something else
+
+- Settings that belong to the whole surface: [Side panel](../side-panel/README.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Leading | A face or glyph before the title | Yes |
+| Title | The pane title with its line of facts | No |
+| Badge | A short word beside the title naming the item kind | Yes |
+| Head accessory | A control at the trailing end of the title line | Yes |
+| Close | A close button after the head accessory | Yes |
+| Top | A row under the title, such as the tabs of the pane | Yes |
+| Content | A scrolling stack of sections | No |
+| Actions | Buttons of one width at the foot | Yes |
+| Own foot | A host foot in place of actions, with words beside its button | Yes |
+| Empty | The host's empty state with nothing chosen | Yes |
+
+- One form at full height.
+- Trailing controls stand on the middle line of the face and title block.
+- The top row stands 4 points under the head. No top row leaves no gap.
+- A section holds a `calloutMedium` title, an optional count and an optional fact at its end.
+- The pane stands on `backgroundRaised` with a `surfaceBorder` hairline along its leading edge.
+- A host whose item name is drawn a step larger passes `titleFont` and `titleSize` for its own pane only. The Dictionary word pane uses 20 point semibold, and every other pane keeps the shared title.
+
+## Sizes
+
+- The pane takes the `sidePanel` fluid length, 284 to 344 points at 30 percent of the page. A host may pass a stored width.
+- Insets are 20 points, sections 20 apart and a section's parts 8.
+- Actions share one width at the regular size.
+
+## States
+
+| State | What changes |
+|---|---|
+| Item chosen | Title, facts, content and actions show. |
+| Nothing chosen | The host's empty state shows. |
+| Long content | Content scrolls between the title and actions. |
+| Narrow page | The host folds the pane away. |
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Escape and the selection belong to the host.
+- The leading edge takes no clicks, so a host can lay a resize edge over it.
+
+### VoiceOver
+
+- The pane is a contained region labelled by its title, or Details when empty.
+- The title and every section title are headings.
+
+## Properties
+
+<!-- component-pages:properties:start -->
+<details>
+<summary><b>All 14 properties</b></summary>
+
+| Property | Type | Default | Meaning | Set by |
+|---|---|---|---|---|
+| `title` | `String?` | - | The title shown. | extension init |
+| `facts` | `String?` | `nil` | The facts line the part shows, when one stands. | extension init |
+| `badge` | `String?` | `nil` | A short word beside the title that says what kind of item it is. | extension init |
+| `storedWidth` | `CGFloat?` | `nil` | The width on screen a host stored. Nil takes the fluid side panel width of the page. | extension init |
+| `actions` | `[TranscriberDetailPaneAction]` | `[]` | The actions the part offers. | extension init |
+| `onClose` | `(() -> Void)?` | `nil` | Called when the reader closes the part. | extension init |
+| `headAccessory` | `AnyView?` | `nil` | A control at the trailing end of the title line, such as the Play button of a proof pane. It stands before the close button. | extension init |
+| `titleFont` | `Font?` | `nil` | The title's type and size when this pane needs a step above the shared pane title. Nil and 15 keep the shared title every other pane reads. | extension init |
+| `titleSize` | `CGFloat` | `TranscriberStep.text15` | The title size in points, when the caller names one. | extension init |
+| `content` | `() -> Content` | - | A row that stays under the title, such as the tabs of the pane. | extension init |
+| `empty` | `() -> Empty` | - | A row that stays under the title, such as the tabs of the pane. | extension init |
+| `ownFoot` | `AnyView?` | `nil` | A foot of the host's own in place of the actions, for a tab that sets a line of words beside its button. | stored property |
+| `leading` | `() -> Leading` | - | A face or a glyph before the title. | stored property |
+| `top` | `() -> Top` | - | A row that stays under the title, such as the tabs of the pane. | stored property |
+
+</details>
+<!-- component-pages:properties:end -->
+
+## Tokens
+
+<!-- component-pages:tokens:start -->
+| Role | Value | Meaning |
+|---|---|---|
+| `sidePanel` | `.fluid(TranscriberFluidLength.sidePanel)` | A preview, rail or inspector beside the page. |
+| `spacing20` | `20 px` | A gap or inset of 20 points on the shared spacing scale. |
+| `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
+| `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
+| `glyphSmall` | `14 px` | A glyph in menus and rows. |
+| `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
+| `TranscriberDetailPaneMetrics.topHeightTolerance` | `0.5` | A height change under half a point redraws the head for no visible gain. |
+| `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
+| `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
+| `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+<!-- component-pages:tokens:end -->
+
+## Where it is used
+
+<!-- component-pages:where-used:start -->
+### Screens
+
+- Components screen: `design-system/components-screen.swift`
+- Dictionary word detail screen: `dictionary-word-detail-view.swift`
+- Meeting detail screen: `meeting-detail-view.swift`
+- Meetings timeline screen: `meetings-timeline-view.swift`
+- Person card screen: `person-card-view.swift`
+
+### Other files
+
+- Calendar detail pane file: `calendar-detail-pane.swift`
+- Meeting notes outline file: `meeting-notes-outline.swift`
+<!-- component-pages:where-used:end -->

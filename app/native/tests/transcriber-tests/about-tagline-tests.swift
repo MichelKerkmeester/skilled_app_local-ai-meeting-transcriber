@@ -36,18 +36,20 @@ struct AboutTaglineTests {
     @Test("onboarding first start shows the approved setup title and privacy line")
     func onboardingShowsApprovedSubtitle() throws {
         #expect(AppIdentity.tagline == AboutView.tagline)
-        let onboarding = try String(
-            contentsOf: Self.appRoot
-                .appendingPathComponent("native")
-                .appendingPathComponent("sources")
-                .appendingPathComponent("native-app")
-                .appendingPathComponent("onboarding-view.swift"),
-            encoding: .utf8
-        )
+        let sources = Self.appRoot
+            .appendingPathComponent("native")
+            .appendingPathComponent("sources")
+            .appendingPathComponent("native-app")
+        let onboarding = try String(contentsOf: sources.appendingPathComponent("onboarding-view.swift"), encoding: .utf8)
+        let copy = try String(contentsOf: sources.appendingPathComponent("onboarding-copy.swift"), encoding: .utf8)
         // First start is one checklist page now, with no welcome screen of its own.
-        #expect(onboarding.contains("Set up in three minutes"))
-        #expect(onboarding.contains("Everything stays on this Mac."))
-        #expect(!onboarding.contains("Turn conversations into notes and dictate into any app on your Mac."))
-        #expect(!onboarding.contains("Local-first dictation and meeting transcription for macOS."))
+        #expect(onboarding.contains("OnboardingCopy.Checklist.setUpInThreeMinutes"))
+        #expect(onboarding.contains("OnboardingCopy.Checklist.everythingStaysOnThisMac"))
+        #expect(copy.contains("Set up in three minutes"))
+        #expect(copy.contains("Everything stays on this Mac."))
+        for source in [onboarding, copy] {
+            #expect(!source.contains("Turn conversations into notes and dictate into any app on your Mac."))
+            #expect(!source.contains("Local-first dictation and meeting transcription for macOS."))
+        }
     }
 }

@@ -417,8 +417,8 @@ struct FeatureTourOverlay: View {
                 .buttonStyle(.transcriber(.quiet))
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .keyboardShortcut(.cancelAction)
-                .help("End walkthrough")
-                .accessibilityLabel("End walkthrough")
+                .help(OnboardingCopy.Tour.endWalkthrough)
+                .accessibilityLabel(OnboardingCopy.Tour.endWalkthrough)
             }
 
             // A card capped to its room keeps the title and the buttons and scrolls the words.
@@ -433,22 +433,22 @@ struct FeatureTourOverlay: View {
                     .monospacedDigit()
                     .foregroundStyle(TranscriberTheme.textTertiary)
 
-                Button(action: onDismiss) { TranscriberButtonLabel("Skip") }
+                Button(action: onDismiss) { TranscriberButtonLabel(OnboardingCopy.skip) }
                     .buttonStyle(.transcriber(.quiet, size: .regular))
                     .foregroundStyle(TranscriberTheme.textSecondary)
 
                 Spacer()
 
                 if stepIndex > 0 {
-                    Button(action: onBack) { TranscriberButtonLabel("Back", leading: .arrowLeft) }
+                    Button(action: onBack) { TranscriberButtonLabel(OnboardingCopy.Tour.back, leading: .arrowLeft) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
                 }
 
                 Button(action: onNext) {
                     if stepIndex == tour.steps.count - 1 {
-                        TranscriberButtonLabel("Done", leading: .check)
+                        TranscriberButtonLabel(OnboardingCopy.Tour.doneLabel, leading: .check)
                     } else {
-                        TranscriberButtonLabel("Next", trailing: .arrowRight)
+                        TranscriberButtonLabel(OnboardingCopy.Tour.nextLabel, trailing: .arrowRight)
                     }
                 }
                 .buttonStyle(.transcriber(.primary, size: .regular))
@@ -539,7 +539,7 @@ struct FeatureTourInvitationView: View {
                         Text("\(AppIdentity.displayName) \(tour.displayVersion)")
                             .font(TranscriberTheme.metadata())
                             .foregroundStyle(TranscriberTheme.accentText)
-                        Text("Want a quick tour of what’s new?")
+                        Text(OnboardingCopy.Tour.wantTour)
                             .font(TranscriberTheme.font(size: FeatureTourViewMetrics.invitationTitleSize, weight: .bold))
                             .foregroundStyle(TranscriberTheme.textPrimary)
                     }
@@ -553,8 +553,8 @@ struct FeatureTourInvitationView: View {
                     .buttonStyle(.transcriberIcon(size: .compact))
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .keyboardShortcut(.cancelAction)
-                    .help("Skip walkthrough")
-                    .accessibilityLabel("Skip walkthrough")
+                    .help(OnboardingCopy.Tour.skipWalkthrough)
+                    .accessibilityLabel(OnboardingCopy.Tour.skipWalkthrough)
                 }
 
                 Text("See \(tour.steps.count) additions in the places where you’ll actually use them. You can replay this later from What’s New in \(AppIdentity.displayName).")
@@ -565,9 +565,9 @@ struct FeatureTourInvitationView: View {
 
                 HStack(spacing: TranscriberTheme.spacing8) {
                     Spacer()
-                    Button(action: onSkip) { TranscriberButtonLabel("Skip") }
+                    Button(action: onSkip) { TranscriberButtonLabel(OnboardingCopy.skip) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
-                    Button(action: onAccept) { TranscriberButtonLabel("Take the tour", trailing: .arrowRight) }
+                    Button(action: onAccept) { TranscriberButtonLabel(OnboardingCopy.Tour.takeTour, trailing: .arrowRight) }
                         .buttonStyle(.transcriber(.primary, size: .regular))
                         .keyboardShortcut(.defaultAction)
                 }

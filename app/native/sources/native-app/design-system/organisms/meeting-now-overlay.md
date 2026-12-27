@@ -1,38 +1,146 @@
 # Meeting now overlay
 
-The full-display Meeting now veil for a due calendar meeting. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Modals and React Aria's Dialog.
+The full-display Meeting now veil for a due calendar meeting.
+
+![Meeting now overlay gallery](../../../../../assets/screenshots/components/dark/meeting-now-overlay.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Behaviour model with slots |
+| Swift type | `MeetingNowOverlay` |
+| Code | [`meeting-now-overlay.swift`](meeting-now-overlay.swift) |
+| Follows | Untitled UI Modals and React Aria Dialog |
+
+## When to use it
+
+### Use it for
+
+- The due-meeting veil inside `MeetingDisplayPanel`.
+
+### Use something else
+
+- A call notice: [Call notice](call-notice.md).
+- A menu trigger alone: [Menu trigger](menu-trigger.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Status | The meeting status line | No |
+| Title | The event title in 24 point medium | No |
+| Platform row | The video icon and `On <platform>` | Yes |
+| Attendees | The attendee stack with names | Yes |
+| Divider | A divider between the attendees and the Capture block | No |
+| Capture | The Capture label, named switch, source explanation and microphone notice | Yes |
+| Actions | The split primary action, Snooze 1 min, Dismiss with its Escape cap and the Options panel | No |
+
+### Veil
+
+- A borderless veil covers the active display above every app and the menu bar.
+- Decorative artwork surrounds a 472 point raised card with a 28 point inset, 20 point corner radius and 24 point outer clearance.
+- A blur theme shows the blurred desktop with Reduce transparency off.
+- With Reduce transparency on, the sharp desktop shows through a 75 percent dark layer with no blur view.
+- A preview without a desktop keeps its opaque ground.
+
+### Status
+
+- The status line holds the clock glyph and countdown or elapsed label. It holds the No meeting link badge when there is none and the time range.
+- A narrower card stacks the countdown, time range and badge on their own lines.
+- The full card picks one status layout for the whole event, from the longest line the clock can show.
+- When the badge does not fit beside the time on the full card, it takes its own line below. If that still does not fit, the time range takes its own line too.
+
+### Card
+
+- The Capture block has its label on its own line above the named switch and source explanation.
+- The primary action sits at the left, with Snooze 1 min and Dismiss at the right.
+- When one row does not fit, the primary spans its row with Snooze and Dismiss grouped below.
+- When another meeting is due at the same time, a line under the people names it with `Also now` and counts the rest.
+
+## Variants
+
+### Case
+
+| Case | Shows | Use it for |
+|---|---|---|
+| No meeting link | The badge, In person on the Capture line, Microphone only and Transcribe only as the primary action | An event without a join link |
+| Microphone blocked | The warning notice `Microphone access is off.` with Review access, Nothing is recorded until access is on and Join only as the primary action | A card with blocked microphone |
+
+- The no-link case has no platform row or chevron menu. It keeps Snooze 1 min and Dismiss.
+- The blocked case has no alternate actions or chevron menu.
+
+## Sizes
+
+- It grows with the main window zoom above 100 percent where the display holds it. It keeps actual size otherwise.
+- On a display narrower than the card, it shrinks with 24 points of clearance on each side.
+- The artwork stays at actual size.
+
+## States
+
+- The status line reads `Starts in N min` or `Starts in N sec` before the start, `Starting now` in the first minute and `Started N min ago` after.
+- In the last three seconds the clock glyph and line turn `warningText` and keep their words.
+- A blocked card looks for access each second. The usual source line returns once access is on.
+- Options opens the action panel below the chevron with its alternate actions.
+
+## Behaviour
+
+### Keyboard capture
+
+- The veil takes keyboard and pointer together without activating the app. Nothing reaches the covered app and that app stays frontmost behind it.
+- When another app comes forward, the veil takes the keyboard back and waits for Tab.
+- It leaves the keyboard to its own open menu, a macOS password prompt and an app alert. It returns when the alert closes.
+- A window, the desktop or a search panel on another display is not covered and keeps the keyboard.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- `Escape`: closes an open action panel first. Otherwise it dismisses only the veil.
+- `Escape` and Dismiss share a dismiss-only result and never end an established recording.
+- `Tab`: enters the card. Before that every key but Escape stops at the veil, so a leftover Return or Space never joins or records.
+- The first stopped key brings `Press Tab to use the keyboard` in a capsule 12 points under the card.
+- No button moves when the capsule comes or goes. Tab takes it away.
+
+### VoiceOver
+
+- VoiceOver enters on the title only.
+- It announces the status line only when the status moves between upcoming, final seconds and started.
+- VoiceOver hears the keyboard hint capsule once.
+- Every action is a visible native control.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `candidate` | `MeetingNowCandidate` | - | The next meeting the overlay offers. | stored property |
-| `defaultAction` | `MeetingJoinDefaultAction` | - | The default action for joining the meeting. | stored property |
-| `captureMode` | `MeetingCaptureMode?` | - | The capture mode in use, when one stands. | stored property |
-| `microphoneBlocked` | `Bool` | `false` | Whether the microphone stands blocked. | stored property |
-| `previewOptions` | `Bool` | `false` | Whether the overlay previews its alternatives. | stored property |
-| `previewKeyboardHint` | `Bool` | `false` | Draws the held-key explanation at rest, for a render that cannot press a key. | stored property |
-| `onReview` | `() -> Void` | `{}` | Called when the reader reviews the request. | stored property |
-| `captureModeNotice` | `String?` | `nil` | The notice words for the capture mode, when one stands. | stored property |
-| `showsCaptureModeSwitch` | `Bool` | `MeetingNowCapabilities.hasCaptureModeSwitch` | Whether the overlay shows the capture mode switch. | stored property |
-| `onAction` | `(MeetingJoinDefaultAction) -> Void` | - | Called with the joining action the reader picks. | stored property |
-| `onSelectCaptureMode` | `(MeetingCaptureMode) -> Void` | - | Called with the capture mode the reader picks. | stored property |
-| `onDismiss` | `() -> Void` | - | Called when the part is dismissed. | stored property |
-| `onSnooze` | `() -> Void` | - | Called when the reader snoozes the meeting. | stored property |
-| `drawsCardOnly` | `Bool` | `false` | Draws the card alone at actual size, without the veil, its key monitor or an AppKit view, for the theme preview picture. | stored property |
-| `m` | `-` | `TranscriberMetrics.fixed` | The one scale of the card. The body sets it on the copy that may grow with the window. | stored property |
+<details>
+<summary><b>All 15 properties</b></summary>
+
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `candidate` | `MeetingNowCandidate` | - | The next meeting the overlay offers. |
+| `defaultAction` | `MeetingJoinDefaultAction` | - | The default action for joining the meeting. |
+| `captureMode` | `MeetingCaptureMode?` | - | The capture mode in use, when one stands. |
+| `microphoneBlocked` | `Bool` | `false` | Whether the microphone stands blocked. |
+| `previewOptions` | `Bool` | `false` | Whether the overlay previews its alternatives. |
+| `previewKeyboardHint` | `Bool` | `false` | Draws the held-key explanation at rest, for a render that cannot press a key. |
+| `onReview` | `() -> Void` | `{}` | Called when the reader reviews the request. |
+| `captureModeNotice` | `String?` | `nil` | The notice words for the capture mode, when one stands. |
+| `showsCaptureModeSwitch` | `Bool` | `MeetingNowCapabilities.hasCaptureModeSwitch` | Whether the overlay shows the capture mode switch. |
+| `onAction` | `(MeetingJoinDefaultAction) -> Void` | - | Called with the joining action the reader picks. |
+| `onSelectCaptureMode` | `(MeetingCaptureMode) -> Void` | - | Called with the capture mode the reader picks. |
+| `onDismiss` | `() -> Void` | - | Called when the part is dismissed. |
+| `onSnooze` | `() -> Void` | - | Called when the reader snoozes the meeting. |
+| `drawsCardOnly` | `Bool` | `false` | Draws the card alone at actual size, without the veil, its key monitor or an AppKit view, for the theme preview picture. |
+| `m` | `-` | `TranscriberMetrics.fixed` | The one scale of the card. The body sets it on the copy that may grow with the window. |
+
+</details>
 <!-- component-pages:properties:end -->
-
-**Anatomy.** A borderless veil that covers the whole active display above every app and the menu bar, with the theme artwork as decoration around a 472 point raised card with a 28 point inset, a 20 point corner radius and 24 points of outer clearance. A blur theme shows the blurred desktop with Reduce transparency off and the sharp desktop through a 75 percent dark layer with it on. The second case draws no blur view, and a preview without a desktop keeps its opaque ground. The status holds the clock glyph and the countdown or elapsed label, the No meeting link badge when there is none and the time range. A card narrower than its 472 points stacks the countdown, the range and the badge. The full card's status keeps one layout from the countdown to the end of the event, chosen from the longest line the clock can show. When the badge does not fit beside the time on the full card, it takes its own line below, and then the time range does too. A card narrower than its 472 points, on a display that cannot hold it, always stacks the countdown, the time range and the badge on lines of their own. When another meeting is due at the same time, a line under the people names it with Also now and counts the rest. Below sit the 24 point medium title, platform row, attendee stack with names, divider, the Capture block with its label on its own line above the named switch and the source explanation, the microphone notice when access is off, and the action group with Join split at the left and Snooze 1 min and Dismiss with its Escape cap at the right. When one row does not fit, the primary spans its row and Snooze and Dismiss group below it.
-
-**Variants and sizes.** The Capture block always precedes the action group, and its label never shares a line with the switch. The no-link variant adds the No meeting link badge and names In person on the Capture line with Microphone only. It keeps **Transcribe only** as the primary action, with **Snooze 1 min** and **Dismiss** still visible and no platform row or chevron menu. The blocked variant adds the warning notice with Review access, reads Nothing is recorded until access is on. under the switch and keeps Join only with no chevron. The card grows with the main window zoom as one where the display holds it, and keeps actual size where the display cannot hold it. The artwork behind it stays at actual size. On a display too narrow for one row of actions the primary spans its row and Snooze and Dismiss group below it. The card shrinks with 24 points of clearance on a display narrower than itself.
-
-**States.** The status line reads Starts in 42 sec before start and Started 2 min ago after, in one line with announcements only when it moves between upcoming, the final seconds and started. In the last three seconds the clock glyph and line turn `warningText` and keep their words. A card with the microphone blocked looks for access each second, so the usual source line returns by itself once access is on. The Options state opens the action panel below the chevron with the two alternate actions.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 48 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `onAccent` | `#454647` | Text and glyphs drawn on an `accent` fill: Iron, or white when white contrasts more. |
@@ -83,24 +191,18 @@ The full-display Meeting now veil for a due calendar meeting. Tier 2, a behaviou
 | `MeetingNowMetrics.peopleRowHeight` | `22` | The height of the people row on the Meeting now card. |
 | `headline` | `fontSize 14 px, fontWeight 600` | The headline type role at 14 points with semibold weight. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** VoiceOver enters on the title only. Escape closes an open action panel first and otherwise dismisses only the veil. The veil takes the keyboard and the pointer together without activating the app, so nothing reaches the covered app and that app stays frontmost behind it. Every key but Escape stops at the veil until Tab enters the card, so a leftover Return or Space never joins or records. The first key it stops brings Press Tab to use the keyboard in a capsule 12 points under the card. VoiceOver hears it once, no button moves and Tab takes it away. When another app comes forward the veil takes the keyboard back and waits for Tab again, except from its own menu, an app alert or a macOS password prompt. A window on another display is not covered and keeps the keyboard, and so do the desktop and a search panel there. The veil steps aside for an app alert and returns when it closes. Every action is a visible native control.
-
-**Usage.** Use `MeetingNowOverlay` inside `MeetingDisplayPanel` for the due-meeting veil. Use `TranscriberCallNotice` for call notices and `TranscriberMenuTrigger` alone for a menu trigger.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/overlay-theme-preview.swift`: Overlay theme preview file, 1 mention.
+### Other files
+
+- Overlay theme preview file: `overlay-theme-preview.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Meeting now overlay gallery](../../../../../assets/screenshots/components/dark/meeting-now-overlay.png)
-
-Swift: `MeetingNowOverlay(candidate:defaultAction:captureMode:microphoneBlocked:previewOptions:previewKeyboardHint:onReview:captureModeNotice:showsCaptureModeSwitch:onAction:onSelectCaptureMode:onDismiss:onSnooze:)` in `design-system/organisms/meeting-now-overlay.swift`.
-
-## Source
-
-- [`meeting-now-overlay.swift`](meeting-now-overlay.swift)
+- The behaviour model is `MeetingNowLogic` in `meeting-now-overlay.swift`.

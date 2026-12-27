@@ -1555,7 +1555,7 @@ class MeetingDisplayPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
-    static let veilLevel = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 1)
+    static let veilLevel = TranscriberWindowLevel.veil.level
     static let veilBehavior: NSWindow.CollectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary,
                                                             .stationary, .ignoresCycle]
 

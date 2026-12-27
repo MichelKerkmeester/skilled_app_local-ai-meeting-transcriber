@@ -44,17 +44,17 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .general: "General"
-        case .dictation: "Dictation"
-        case .meetings: "Meetings"
-        case .notifications: "Notifications"
-        case .calendar: "Calendar"
-        case .privacy: "Privacy"
-        case .appearance: "Appearance"
-        case .experimental: "Experimental"
-        case .models: "Models"
-        case .shortcuts: "Shortcuts"
-        case .about: "About"
+        case .general: SettingsCopy.Page.tabGeneral
+        case .dictation: SettingsCopy.Page.tabDictation
+        case .meetings: SettingsCopy.Page.tabMeetings
+        case .notifications: SettingsCopy.Page.tabNotifications
+        case .calendar: SettingsCopy.Page.tabCalendar
+        case .privacy: SettingsCopy.Page.tabPrivacy
+        case .appearance: SettingsCopy.Page.tabAppearance
+        case .experimental: SettingsCopy.Page.tabExperimental
+        case .models: SettingsCopy.Page.tabModels
+        case .shortcuts: SettingsCopy.Page.tabShortcuts
+        case .about: SettingsCopy.Page.tabAbout
         }
     }
 
@@ -177,16 +177,16 @@ enum SettingsPageMetrics {
 
     static func searchPlaceholder(for tab: SettingsTab) -> String {
         switch tab {
-        case .models: "Search settings and models…"
-        case .shortcuts: "Search by action or key…"
-        default: "Search settings…"
+        case .models: SettingsCopy.Page.searchModelsPlaceholder
+        case .shortcuts: SettingsCopy.Page.searchShortcutsPlaceholder
+        default: SettingsCopy.Page.searchPlaceholder
         }
     }
 
     /// The short form the list width shows for Shortcuts: the words every other section shows
     /// there, while the full words stand over the page where they fit.
     static func searchShortPlaceholder(for tab: SettingsTab) -> String? {
-        tab == .shortcuts ? "Search settings…" : nil
+        tab == .shortcuts ? SettingsCopy.Page.searchPlaceholder : nil
     }
 
     /// The narrowest list that shows every section name in full and the search field whole:
@@ -705,7 +705,7 @@ struct SettingsPageView: View {
             minimum: rem(SettingsPageMetrics.listPoints),
             maximum: rem(SettingsPageMetrics.listMaximumPoints),
             standard: rem(SettingsPageMetrics.listPoints),
-            label: "Settings list width",
+            label: SettingsCopy.Page.settingsListWidth,
             onPreview: { drawn in
                 settingsListWidthPreview = drawn.map { factor > 0 ? $0 / factor : $0 }
             },
@@ -877,13 +877,13 @@ struct SettingsPageView: View {
         let records = section?.isRecordingKeys ?? false
         let findKey = TranscriberShortcut("f", .command)
         return TranscriberActionBar(
-            title: section.map { "Settings / \($0.title)" } ?? "Settings",
+            title: section.map { "Settings / \($0.title)" } ?? SettingsCopy.Page.settingsTitle,
             context: section?.count,
             titleSymbol: .gearSix,
             toast: section?.toast,
             toastActionLabel: section?.toastActionLabel,
             onToastAction: { section?.perform(.toastAction) },
-            hintLabel: section == nil ? nil : "Find",
+            hintLabel: section == nil ? nil : SettingsCopy.Page.findButton,
             // The recorder would take Command-F, so Find names no key while it listens.
             hintShortcut: section == nil || sectionCapturesKeys || records ? nil : findKey,
             onHint: find,
@@ -891,7 +891,7 @@ struct SettingsPageView: View {
             secondaryShortcut: section?.secondary?.shortcut,
             secondaryEnabled: section?.secondary?.isEnabled ?? true,
             onSecondary: { section?.perform(.secondary) },
-            primaryLabel: section == nil ? "Find" : section?.primary?.label,
+            primaryLabel: section == nil ? SettingsCopy.Page.findButton : section?.primary?.label,
             onPrimary: {
                 if let section { section.perform(.primary) } else { find() }
             },
@@ -904,7 +904,7 @@ struct SettingsPageView: View {
             askEnabled: !(sectionCapturesKeys || records),
             onActions: { panel.toggle() },
             onClose: records ? { section?.perform(.cancel) } : nil,
-            closeLabel: "Cancel",
+            closeLabel: SettingsCopy.Common.cancel,
             actionsShortcut: sectionCapturesKeys || records ? nil : MeetingsBottomEdge.actionsShortcut,
             placement: .headerWithRule)
     }
@@ -914,19 +914,19 @@ struct SettingsPageView: View {
     private var actions: [TranscriberActionSection] {
         let zoom = TranscriberTheme.zoom
         return [
-            TranscriberActionSection(id: "settings", title: "Settings", actions: [
-                TranscriberAction(id: "find", title: "Find in settings", symbol: "magnifyingglass",
+            TranscriberActionSection(id: "settings", title: SettingsCopy.Page.settingsTitle, actions: [
+                TranscriberAction(id: "find", title: SettingsCopy.Page.findInSettings, symbol: "magnifyingglass",
                                   shortcut: TranscriberShortcut("f", .command), perform: find),
             ]),
-            TranscriberActionSection(id: "zoom", title: "Zoom", actions: [
-                TranscriberAction(id: "larger", title: "Zoom in", symbol: "plus", shortcut: TranscriberShortcut("+", .command),
+            TranscriberActionSection(id: "zoom", title: SettingsCopy.Page.zoom, actions: [
+                TranscriberAction(id: "larger", title: SettingsCopy.Page.zoomIn, symbol: "plus", shortcut: TranscriberShortcut("+", .command),
                                   perform: { zoom.zoomIn() }),
-                TranscriberAction(id: "smaller", title: "Zoom out", symbol: "minus", shortcut: TranscriberShortcut("-", .command),
+                TranscriberAction(id: "smaller", title: SettingsCopy.Page.zoomOut, symbol: "minus", shortcut: TranscriberShortcut("-", .command),
                                   perform: { zoom.zoomOut() }),
-                TranscriberAction(id: "actual", title: "Actual size", symbol: "arrow.counterclockwise",
+                TranscriberAction(id: "actual", title: SettingsCopy.Page.actualSize, symbol: "arrow.counterclockwise",
                                   shortcut: TranscriberShortcut("0", .command), perform: { zoom.reset() }),
             ]),
-            TranscriberActionSection(id: "sections", title: "Sections", actions: SettingsTab.allCases.map { tab in
+            TranscriberActionSection(id: "sections", title: SettingsCopy.Page.sections, actions: SettingsTab.allCases.map { tab in
                 TranscriberAction(id: tab.id, title: tab.title, symbol: tab.symbol,
                                   mark: tab == appState.selectedSettingsTab ? .on : .none,
                                   perform: { tabSelection.wrappedValue = tab })
@@ -979,7 +979,7 @@ struct SettingsPageView: View {
             return action
         }
         let selectedIndex = SettingsTab.allCases.firstIndex(of: appState.selectedSettingsTab)
-        return TranscriberPopUpButton(itemID: "settings.sections", label: "Settings sections",
+        return TranscriberPopUpButton(itemID: "settings.sections", label: SettingsCopy.Page.settingsSections,
                                       choices: choices, selectedIndex: selectedIndex,
                                       onSelect: { index in
                                           guard SettingsTab.allCases.indices.contains(index) else { return }
@@ -1023,7 +1023,7 @@ struct SettingsPageView: View {
         } label: {
             HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphSmall)
-                Text("Back to results").font(TranscriberTheme.calloutMedium())
+                Text(SettingsCopy.Page.backToResults).font(TranscriberTheme.calloutMedium())
             }
             .padding(.horizontal, TranscriberTheme.spacing12)
         }
@@ -1036,7 +1036,7 @@ struct SettingsPageView: View {
     private func searchField(_ search: SettingsWindowSearch, showsResults: Bool) -> some View {
         TranscriberSearchField(SettingsPageMetrics.searchPlaceholder(for: appState.selectedSettingsTab),
                                text: $query, isFocused: $searchFocused,
-                               accessibilityLabel: "Search settings and shortcuts",
+                               accessibilityLabel: SettingsCopy.Page.searchAccessibilityLabel,
                                accessibilityIdentifier: "settings.page.search",
                                keys: TranscriberSearchFieldKeys(onMove: { delta in
             resultIndex = max(0, min(search.totalCount - 1, resultIndex + delta))
@@ -1138,9 +1138,9 @@ struct SettingsPageView: View {
     private func updateBadge(_ tab: SettingsTab) -> TranscriberToolbarTab<SettingsTab>.Badge? {
         switch tab {
         case .about where TranscriberUpdateBadge.appUpdatePending(appState.sparkleUpdateStatus):
-            return .dot(accessibilityLabel: "Update available")
+            return .dot(accessibilityLabel: SettingsCopy.Page.updateAvailable)
         case .models where !appState.modelLibrary.cleanupModelUpdates.isEmpty:
-            return .dot(accessibilityLabel: "Cleanup model update available")
+            return .dot(accessibilityLabel: SettingsCopy.Page.cleanupUpdateAvailable)
         default:
             return nil
         }
@@ -1331,7 +1331,7 @@ struct SettingsSectionsList<Header: View>: View {
                 }
                 .padding(TranscriberTheme.spacing12)
             }
-            .accessibilityLabel("Settings sections")
+            .accessibilityLabel(SettingsCopy.Page.settingsSections)
         }
         .frame(width: SettingsPageMetrics.chosenListWidth(chosenWidth))
     }
@@ -1427,10 +1427,10 @@ struct SettingsWindowResults: View {
             settingsColumn(header)
                 .padding(.trailing, inCards ? Self.scrollerRoom() : 0)
             if search.isEmpty {
-            TranscriberEmptyState(symbol: "magnifyingglass", title: "No settings found",
-                             detail: "Try another word or clear your search.") {
+            TranscriberEmptyState(symbol: "magnifyingglass", title: SettingsCopy.Page.noSettingsFoundTitle,
+                             detail: SettingsCopy.Page.noSettingsFoundDetail) {
                 if let onClear {
-                    Button(action: onClear) { TranscriberButtonLabel("Clear search") }
+                    Button(action: onClear) { TranscriberButtonLabel(SettingsCopy.Page.clearSearch) }
                         .buttonStyle(.transcriber(.primary, size: .regular))
                 }
             }
@@ -1451,7 +1451,7 @@ struct SettingsWindowResults: View {
                                       SettingsPageMetrics.formWidth)))
             }
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("Matching settings and shortcuts")
+            .accessibilityLabel(SettingsCopy.Page.matchingSettingsAndShortcuts)
             .onChange(of: target?.id, initial: true) { _, id in
                 if let id { proxy.scrollTo(id) }
             }
@@ -1532,7 +1532,7 @@ struct SettingsWindowResults: View {
                     }
                 }
                 .buttonStyle(.transcriber(.quiet, compresses: false))
-                .accessibilityLabel("Clear search")
+                .accessibilityLabel(SettingsCopy.Page.clearSearch)
             }
         }
         .padding(.horizontal, inCards ? 0 : rem(SettingsFormMetrics.resultListInset))
@@ -1598,7 +1598,7 @@ struct SettingsWindowResults: View {
         // In cards the group carries the list inset, so the row's plate stays inside the card.
         .padding(.horizontal, inCards ? 0 : rem(SettingsFormMetrics.resultListInset))
         .accessibilityLabel(result.detail.isEmpty ? result.title : "\(result.title), \(result.detail)")
-        .accessibilityHint("Opens Shortcuts")
+        .accessibilityHint(SettingsCopy.Page.opensShortcuts)
     }
 }
 

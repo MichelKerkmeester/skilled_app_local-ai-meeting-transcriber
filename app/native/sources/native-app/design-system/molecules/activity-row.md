@@ -1,22 +1,73 @@
 # Activity row
 
-A row that displays an explicit execution state supplied by the host. Tier 1, a single molecule.
+A row that shows an explicit execution state supplied by the host.
+
+![Activity row gallery](../../../../../assets/screenshots/components/dark/activity-row.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberActivityRow` |
+| Code | [`activity-row.swift`](activity-row.swift) |
+| Follows | Own design |
+
+## When to use it
+
+### Use it for
+
+- One explicit activity state in a list.
+- A state that the execution layer supplies. Never infer it from output text.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Indicator | The shared execution state glyph in a 16 point frame | No |
+| Title | One line at 12 points medium | No |
+| Detail | Wrapped text at 12 points in muted ink | Yes |
+
+- The row aligns its parts to the top with `spacing8` between the indicator and the words.
+- The title and detail stack with `spacing3` between them.
+- A detail line that is empty draws nothing.
+- The indicator uses the shared `TranscriberExecutionIndicator`.
+
+## Variants
+
+### State
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `pending` | A muted circle | Work that has not started |
+| `running` | An accent clock | Work in progress |
+| `completed` | A muted check circle | Work that finished |
+| `failed` | A red x circle | Work that failed |
+
+## States
+
+- Rest only. The state value only changes the indicator.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- None. The row is not a control.
+
+### VoiceOver
+
+- One combined element reads the title and detail with the state as its value.
+- The state value reads Pending, Running, Completed or Failed.
+- The indicator is hidden.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `title` | `String` | - | The title shown. | init |
-| `detail` | `String?` | `nil` | The detail words under the main words. | init |
-| `state` | `TranscriberActivityState` | - | The state the part draws. | init |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `title` | `String` | - | The title shown. |
+| `detail` | `String?` | `nil` | The detail words under the main words. |
+| `state` | `TranscriberActivityState` | - | The state the part draws. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** An `indicator` slot holding the shared 16 point state dot, a `title` slot in 12 point medium, and an optional `detail` slot in muted 12 point ink that wraps.
-
-**Variants and sizes.** One axis, `state`, with four values: `pending`, `running`, `completed` and `failed`. One size.
-
-**States.** The four state values draw through the shared `TranscriberExecutionIndicator`: a muted circle for pending, an accent clock for running, a muted check circle for completed and a red x circle for failed.
 
 ## Tokens
 
@@ -24,25 +75,12 @@ A row that displays an explicit execution state supplied by the host. Tier 1, a 
 No token roles were found in the component file.
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** One combined accessibility element reads the title and detail with the state as its value, such as Running. The indicator is hidden.
-
-**Usage.**
-
-- Use `TranscriberActivityRow` for one explicit activity state in a list.
-- Never infer the state from output text. The execution layer supplies it.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
 - No caller outside its own file.
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Activity row gallery](../../../../../assets/screenshots/components/dark/activity-row.png)
-
-Swift: `TranscriberActivityRow(title:detail:state:)` in `design-system/molecules/activity-row.swift`.
-
-## Source
-
-- [`activity-row.swift`](activity-row.swift)
+- `TranscriberExecutionIndicator` lives in `tool.swift`.

@@ -46,6 +46,9 @@ Options:
 
 The default mode is --check, so a plain run writes nothing.
 
+--check and --apply on the standard layout also run component-links.py, which
+keeps the link folders app/design-system/components/ and pages/.
+
 Properties come from the caller facing initialisers of the type, from its
 style factory or view modifier when one stands in the file, and from its
 stored properties when neither exists. A private initialiser is skipped
@@ -74,7 +77,9 @@ property name, then by property name alone, from the maps below.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
+import posixpath
 import re
 import sys
 from dataclasses import dataclass, field
@@ -87,6 +92,8 @@ from pathlib import Path, PurePosixPath
 SWIFT_SOURCES = Path("app/native/sources/native-app")
 DESIGN_SYSTEM = SWIFT_SOURCES / "design-system"
 DOCS_DIR = Path("app/design-system")
+# A table with more rows than this folds, since a reader looks one row up in it.
+FOLD_ROWS = 12
 BLOCK_KINDS = ("properties", "tokens", "where-used", "folder-list", "manifest-list")
 NO_ARG_WRAPPERS = {
     "Environment",
@@ -130,6 +137,7 @@ SECTION_PRIORITY = {"Roles": 0, "Metrics": 1, "Motion": 1, "Primitives": 2}
 # The key is the Swift type and property name. A key by property name alone
 # stands after it, for a name whose words hold in every component.
 HAND_MEANINGS: dict[str, str] = {
+    "TranscriberUpdateBadge.symbol": "Taken for older callers and never drawn.",
     "MeetingModelControl.final": "The final model choice behind the chip.",
     "MeetingModelControl.live": "The live model choice behind the chip.",
     "RecordingIndicatorStylePicker.selection": "The recording indicator style in use.",
@@ -479,6 +487,9 @@ HAND_MEANINGS_BY_NAME: dict[str, str] = {
 # The key is the full role name as pages draw it. A key by leaf name alone
 # stands after it, for a plain catalog role.
 HAND_TOKEN_MEANINGS: dict[str, str] = {
+    "SetupMetrics.controlHeight": "The height of a control in the setup window.",
+    "SetupMetrics.barHeight": "The height of the bar in the setup window.",
+    "TranscriberInlineTableMetrics.cellHeight": "The height of an editable cell.",
     "DashboardSidebarOverlayMetrics.edgeWidth": "The width of the panel's trailing edge hairline.",
     "DashboardSidebarOverlayMetrics.transition": "The panel's slide and fade transition from the leading edge.",
     "FolderBrowserViewMetrics.factLabelSpacing": "The gap after a fact label in the folder summary pane.",
@@ -1994,7 +2005,8 @@ def find_local_metrics(clean: str, original: str) -> dict[tuple[str, str], tuple
     matches += [
         match
         for match in extension_re.finditer(clean)
-        if match.group(1).endswith("Metrics") and match.group(1) != "TranscriberMetrics"
+        if match.group(1) == "TranscriberTheme"
+        or (match.group(1).endswith("Metrics") and match.group(1) != "TranscriberMetrics")
     ]
     for match in matches:
         owner = match.group(1)
@@ -2050,6 +2062,8 @@ class SourceFile:
 
 def is_type_use(clean: str, type_name: str) -> int:
     """Count word uses of a type name in sanitized text."""
+    if type_name not in clean:
+        return 0
     return len(re.findall(r"\b" + re.escape(type_name) + r"\b", clean))
 
 
@@ -2080,6 +2094,14 @@ def plain_caller_detail(rel: str) -> str:
     return f"{human[:1].upper()}{human[1:]} file"
 
 
+def folded(lines: list[str], rows: int, what: str) -> str:
+    """Fold a long table, so the hand-written sections stay near each other."""
+    table = "\n".join(lines)
+    if rows <= FOLD_ROWS:
+        return table
+    return f"<details>\n<summary><b>All {rows} {what}</b></summary>\n\n{table}\n\n</details>"
+
+
 def caller_entries(
     component: Component,
     sources: list[SourceFile],
@@ -2087,8 +2109,9 @@ def caller_entries(
     source_prefix: str,
     accessors: list[tuple[str, bool]],
 ) -> list[str]:
-    """Build where used lines for one component."""
+    """Build where used lines for one component, grouped by what the caller is."""
     lines: list[str] = []
+    groups: dict[str, list[str]] = {"Screens": [], "Parts": [], "Other files": []}
     own_rel = component.file
     for source in sources:
         if source.rel == own_rel:
@@ -2097,6 +2120,9 @@ def caller_entries(
         via = 0
         via_label = ""
         for func_name, needs_paren in accessors:
+            # Most files never hold the name, and a plain search is far faster than a pattern.
+            if func_name not in source.clean:
+                continue
             suffix = r"\s*\(" if needs_paren else r"\b"
             count = len(
                 re.findall(r"\b" + re.escape(func_name) + suffix, source.clean)
@@ -2106,19 +2132,22 @@ def caller_entries(
                 via_label = accessor_label(func_name, needs_paren)
         if not direct and not via:
             continue
-        where = f"{source_prefix}{source.rel}" if source_prefix else source.rel
         hosts = file_components.get(source.rel, [])
-        mentions = direct + via
-        noun = "mention" if mentions == 1 else "mentions"
+        through = f", through {via_label}" if via and not direct else ""
         if hosts:
-            names = ", ".join(host.name for host in hosts)
-            pages = ", ".join(host.page_rel() for host in hosts)
-            detail = f"{names} ({pages})"
+            here = posixpath.dirname(str(component.page_rel()))
+            names = ", ".join(
+                f"[{host.name}]({posixpath.relpath(str(host.page_rel()), here)})"
+                for host in hosts
+            )
+            groups["Parts"].append(f"- {names}{through}")
         else:
             detail = plain_caller_detail(source.rel)
-        if via and not direct:
-            detail += f", through {via_label}"
-        lines.append(f"- `{where}`: {detail}, {mentions} {noun}.")
+            group = "Screens" if detail.endswith(" screen") else "Other files"
+            groups[group].append(f"- {detail}: `{source.rel}`{through}")
+    for heading, entries in groups.items():
+        if entries:
+            lines += ([""] if lines else []) + [f"### {heading}", "", *sorted(entries)]
     if not lines:
         lines.append("- No caller outside its own file.")
         if accessors:
@@ -2128,6 +2157,8 @@ def caller_entries(
             )
             lines.append(f"- Set through {labels} in its own file.")
     if component.note:
+        if any(groups.values()):
+            lines += ["", "### Note", ""]
         lines.append(f"- Manifest note: {component.note}")
     return lines
 
@@ -2156,19 +2187,30 @@ def code_cell(text: str) -> str:
 
 
 def render_properties(rows: list[PropertyRow]) -> str:
-    """Render the properties table."""
+    """Render the properties table. The Set by column stands only when it tells something."""
+    origins = {row.set_by for row in rows}
+    shows_origin = len(origins) > 1 or not origins <= {"init", "stored property"}
     lines = [
-        "| Property | Type | Default | Meaning | Set by |",
-        "|---|---|---|---|---|",
+        "| Property | Type | Default | Meaning |" + (" Set by |" if shows_origin else ""),
+        "|---|---|---|---|" + ("---|" if shows_origin else ""),
     ]
     for row in rows:
         meaning = escape_cell(row.meaning) if row.meaning else "-"
         default_cell = code_cell(row.default) if row.default and row.default != "-" else "-"
         lines.append(
             f"| {code_cell(row.name)} | {code_cell(row.prop_type)} | "
-            f"{default_cell} | {meaning} | {escape_cell(row.set_by)} |"
+            f"{default_cell} | {meaning} |"
+            + (f" {escape_cell(row.set_by)} |" if shows_origin else "")
         )
-    return "\n".join(lines)
+    return folded(lines, len(rows), "properties")
+
+
+def contradicts(own: tuple[str, str] | None, exported: str) -> bool:
+    """Say whether a number the named type holds differs from the export of a namesake."""
+    if own is None or not re.fullmatch(r"-?\d+(?:\.\d+)?", own[0].strip()):
+        return False
+    number = re.match(r"-?\d+(?:\.\d+)?", exported.strip())
+    return number is None or float(number[0]) != float(own[0])
 
 
 def render_tokens(
@@ -2189,6 +2231,10 @@ def render_tokens(
         local = local_metrics.get((owner, leaf)) or local_metrics.get(("", leaf))
         entry = catalog_lookup(catalog, leaf)
         hand = HAND_TOKEN_MEANINGS.get(display, HAND_TOKEN_MEANINGS_BY_LEAF.get(leaf, ""))
+        if owner and entry is not None and contradicts(local_metrics.get((owner, leaf)), entry.value):
+            # An export that only names the same constant still explains it.
+            hand = hand or (entry.meaning if f"{owner}.{leaf}" in entry.value else "")
+            entry = None
         if entry is None and local is None:
             meaning = escape_cell(hand) if hand else "-"
             lines.append(f"| {code_cell(display)} | - | {meaning} |")
@@ -2205,7 +2251,7 @@ def render_tokens(
             lines.append(
                 f"| {code_cell(display)} | {code_cell(entry.value)} | {meaning} |"
             )
-    return "\n".join(lines)
+    return folded(lines, len(roles), "tokens")
 
 
 def render_folder_list(folder: str, components: list[Component]) -> str:
@@ -2234,7 +2280,9 @@ def render_manifest_list(components: list[Component], docs_prefix: str) -> str:
         tier = PurePosixPath(folder).name
         lines = [f"### {tier}", ""]
         for comp in members:
-            target = PurePosixPath(docs_prefix) / comp.page_rel()
+            page = PurePosixPath(comp.page_rel())
+            # The front page opens the folder that shows the text beside its code and picture.
+            target = PurePosixPath(docs_prefix) / page.parent.name / page.stem / "README.md"
             lines.append(
                 f"- [{comp.name}]({target}) (`{comp.swift_type}`)"
             )
@@ -2412,11 +2460,11 @@ def build_targets(
         if pages_dir is not None:
             manifest_path = pages_dir / "manifest-list.md"
             manifest_display = "manifest-list.md"
-            docs_prefix = SWIFT_SOURCES.as_posix()
+            docs_prefix = (DOCS_DIR / "components").as_posix()
         else:
             manifest_path = root / DOCS_DIR / "README.md"
             manifest_display = f"{DOCS_DIR.as_posix()}/README.md"
-            docs_prefix = "../" + SWIFT_SOURCES.as_posix()
+            docs_prefix = "components"
         targets.append(
             Target(
                 manifest_display,
@@ -2549,6 +2597,15 @@ def resolve(value: str | None, default: Path) -> Path:
     return Path(value).resolve() if value else default
 
 
+def run_links(root: Path, mode: str) -> int:
+    """Run component-links.py on the same tree, so one command covers pages and links."""
+    script = Path(__file__).resolve().with_name("component-links.py")
+    spec = importlib.util.spec_from_file_location("component_links", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.main(["--root", str(root), mode])
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the generator in check, apply or dry run mode."""
     parser = argparse.ArgumentParser(
@@ -2615,9 +2672,13 @@ def main(argv: list[str] | None = None) -> int:
         sources_root,
         include_manifest_list=not args.without_manifest_list,
     )
-    if args.apply:
-        return run_apply(targets)
-    return run_check(targets)
+    # The links folder belongs to the standard layout, so a run on other paths leaves it out.
+    standard = not (args.pages_dir or args.components or args.sources or args.without_manifest_list)
+    mode = "--apply" if args.apply else "--check"
+    pages = run_apply(targets) if args.apply else run_check(targets)
+    # The folders show the pages, so they follow after the generated blocks.
+    links = run_links(root, mode) if standard else 0
+    return max(links, pages)
 
 
 if __name__ == "__main__":

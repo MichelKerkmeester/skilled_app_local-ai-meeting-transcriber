@@ -16,7 +16,8 @@ struct DictationBackendReadinessTests {
         let readiness = DictationBackendReadiness.preparing
 
         #expect(!readiness.allowsDictation)
-        #expect(readiness.blockingMessage(backendLabel: "Parakeet v3") == "Warming up Parakeet v3...")
+        #expect(readiness.blockingMessage(backendLabel: "Parakeet v3") == StatusCopy.Download.warmingUp("Parakeet v3"))
+        #expect(StatusCopy.Download.warmingUp("Parakeet v3") == "Warming up Parakeet v3…")
     }
 
     @Test("ready backend allows dictation")

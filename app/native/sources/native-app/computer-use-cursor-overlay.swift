@@ -88,11 +88,11 @@ private final class ComputerUseCursorOverlayView: NSView {
         super.draw(dirtyRect)
 
         let bounds = bounds.insetBy(dx: 4, dy: 4)
-        TranscriberTheme.nsHex(TranscriberTheme.infoHex).withAlphaComponent(0.16).setFill()
+        TranscriberTheme.nsHex(TranscriberTheme.infoHex).withAlphaComponent(TranscriberTheme.agentWashAlpha).setFill()
         NSBezierPath(ovalIn: bounds).fill()
 
         let ring = NSBezierPath(ovalIn: bounds)
-        ring.lineWidth = 3
+        ring.lineWidth = TranscriberTheme.fixed.strokeCursorRing
         TranscriberTheme.nsHex(TranscriberTheme.infoHex).setStroke()
         ring.stroke()
 

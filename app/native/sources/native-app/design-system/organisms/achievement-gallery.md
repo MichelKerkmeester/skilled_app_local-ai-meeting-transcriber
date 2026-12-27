@@ -1,27 +1,104 @@
 # Achievement gallery
 
-The Achievements section of Insights: one tile per track with its badge, title and unlock date or progress. Tier 1, a single component. Follows [Untitled UI's metric cards](https://www.untitledui.com/react/components/metric-card) for the icon, title and supporting line in an even grid.
+The Achievements section of Insights, with one tile per track and its badge.
+
+![Achievement gallery](../../../../../assets/screenshots/components/dark/achievement-gallery.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Single part |
+| Swift type | `AchievementGallery` |
+| Code | [`achievement-card.swift`](achievement-card.swift) |
+| Follows | Untitled UI metric cards for the icon, title and line in an even grid |
+
+## When to use it
+
+### Use it for
+
+- The Achievements section of Insights.
+
+### Use something else
+
+- Plain totals without tiers: [Stat strip](../molecules/stat-strip.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Section title | "Achievements" | No |
+| Unlocked count | "3 of 8 unlocked" | No |
+| Tiles | One per track | No |
+
+- The section draws on a raised [Card](card.md).
+- A tile holds an [Achievement badge](achievement-badge.md), the tier title and a supporting line.
+- An unlocked tile shows the short date and the next goal, or "Every tier" at the end.
+- The date adds its year when another year.
+- Counts from a thousand up are compact and round down.
+- A locked tile shows a progress bar and count toward the first tier.
+- Each track keeps its Insights total colour.
+- A tile has no fill and draws a `surfaceBorder` hairline at `cornerMedium`.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The quiet button rest drawing. |
+| Hover | The hover plate shows through. |
+| Pressed | The shared quiet button pressed drawing. |
+| Focused | The shared focus ring. |
+
+- The section has no state.
+
+## Behaviour
+
+### Columns
+
+- Four columns stand when titles fit at `achievementTileMinWidth`.
+- Otherwise two columns stand, else one.
+- Two and one columns wrap both lines to two lines each.
+- Two columns ask for `tileTwoUpMinWidth` as the least.
+
+### Tile order
+
+- Two columns reorder tiles so no two touching tiles share a colour or the locked grey.
+- It changes only when the locked count allows.
+- Four columns keep the given order.
+
+### Showing
+
+- Insights adds the gallery only when it has achievements.
+- A first load before a library exists shows nothing.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Tab reaches each tile.
+- Space or Return opens the tile.
+
+### VoiceOver
+
+- Reads the title, the full unlock date when unlocked and the full progress line. The badge is hidden from VoiceOver.
+- Then says that the tile opens the details.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `badges` | `[Achievement]` | - | The badges the gallery lists. | stored property |
-| `narrow` | `Bool` | `false` | Whether the part takes its narrow form. | stored property |
-| `restingTile` | `(track: AchievementTrack, state: TranscriberPictureState)?` | `nil` | The tile a picture draws under the pointer or the focus ring. | stored property |
-| `onSelect` | `(Achievement) -> Void` | - | Called when the reader chooses. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `badges` | `[Achievement]` | - | The badges the gallery lists. |
+| `narrow` | `Bool` | `false` | Whether the part takes its narrow form. |
+| `restingTile` | `(track: AchievementTrack, state: TranscriberPictureState)?` | `nil` | The tile a picture draws under the pointer or the focus ring. |
+| `onSelect` | `(Achievement) -> Void` | - | Called when the reader chooses. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots: the section title, the unlocked count and the tiles. A tile holds an `AchievementBadge`, the tier title and, below it, the short unlock date, with its year when that is not this year, and the progress to the next tier, such as 9 Nov · 86 of 100, or Every tier, for an unlocked track, and a progress bar with its count for a locked one. Counts from a thousand up are compact and round down. Each measure has the colour of its Insights total. The section draws on a raised `TranscriberCard`. A tile has no fill of its own, so its hover plate shows, and a `surfaceBorder` hairline at `cornerMedium`.
-
-**Variants and sizes.** The columns follow the width: four with whole titles and `achievementTileMinWidth` as the least, else two, else one. Two and one columns wrap the title and the second line to two lines each, and two across ask for `tileTwoUpMinWidth` (144 points) as the least. Two across reorder the tiles where needed, so no two tiles that touch share a colour or the locked grey, as far as the count of locked tiles allows.
-
-**States.** Each tile is a quiet button with rest, hover, pressed and focused drawing. The section itself has no state. A first load shows no gallery until a library exists.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 45 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `chartCategory2` | `#59D499` | Categorical series 2 of a chart breakdown. |
@@ -69,27 +146,14 @@ The Achievements section of Insights: one tile per track with its badge, title a
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Tab reaches each tile and Space or Return opens its card. VoiceOver reads the title, the full unlock date and the progress, then says that it opens the details.
-
-**Usage.**
-
-- Use it once, on Insights.
-- Use `TranscriberStatStrip` for plain totals that have no tiers.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/insights-view.swift`: Insights screen, 1 mention.
+### Screens
+
+- Insights screen: `insights-view.swift`
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![Achievement gallery gallery](../../../../../assets/screenshots/components/dark/achievement-gallery.png)
-
-Swift: `AchievementGallery(badges:narrow:restingTile:onSelect:)` in `achievement-card.swift`.
-
-## Source
-
-- [`achievement-card.swift`](achievement-card.swift)

@@ -1,0 +1,109 @@
+# People
+
+People lists every stored voice and person and edits their details.
+
+![People](./screenshots/12-people.png)
+
+| Fact | Value |
+|---|---|
+| Opens from | Sidebar, Command-3 |
+| Main code | [`people-view.swift`](./code/people-view.swift) |
+| Words | [`people-list-layout.swift`](./code/people-list-layout.swift) |
+
+## What you can do
+
+- Search people and filter Everyone, Named voices or Unnamed voices.
+- Sort by any column and read the table sections.
+- Rename a person or edit their email in place.
+- Play a voice sample or stop it.
+- Open a person's card, details, timeline and voice tabs.
+- Tick open tasks and add notes on the card.
+- Edit typed details such as work, contact and languages.
+- Merge duplicates or forget a voice and its samples.
+
+## Layout
+
+| Area | Holds | Built from |
+|---|---|---|
+| Action bar | People totals, Open card or Name voice, Ask and Actions | [Action bar](../../components/organisms/action-bar/README.md) |
+| Page bar | Search field, scope chip and match count | [Page bar](../../components/molecules/page-bar/README.md) |
+| Table header | Seven sortable columns from Name to Voice | [Editable table](../../components/organisms/editable-table/README.md) |
+| Unnamed group | Needs a name rows pinned above the People group | [Avatar](../../components/atoms/avatar/README.md) |
+| Person table | Named rows with face, email, source, contact bar and voice | [Editable table](../../components/organisms/editable-table/README.md) |
+| Detail panel | Card, Details, Timeline and Voice tabs | [Detail pane](../../components/organisms/detail-pane/README.md) |
+| Voice settings sheet | Older meeting review, calibration and Forget all voices | [Notice](../../components/molecules/notice/README.md) |
+| Action panel | Row actions and People screen actions | [Action panel](../../components/organisms/action-panel/README.md) |
+
+## Window width
+
+| Width | What changes |
+|---|---|
+| Under 400 points beside the panel | The detail panel covers the table. |
+| Narrower table | Contact, Source, Email, Last met and Meetings leave in that order. |
+| Too little room for an email | Email leaves and a long address draws empty rather than cut. |
+| No room for the search row | The scope chip moves to a second line. |
+
+## States
+
+| State | What shows | Picture |
+|---|---|---|
+| Empty | No people yet with Import audio and Review unnamed speakers. | [View](./screenshots/13-people-empty.png) |
+| First read failed | Voices could not be loaded with Try again. | - |
+| No search match | No people match the query with Clear search or Show everyone. | - |
+| Editing name or email | Inline field well, error line and Save in the bar. | [View](./screenshots/12c-people-editing.png) |
+| Detail panel | Card tab with talk time, tasks and recent meetings. | - |
+| Details edit | Three framed groups with Save and Cancel. | - |
+| Unnamed voices | Needs a name group with the Play a sample hint. | [View](./screenshots/12f-people-voices.png) |
+| Merge | Merge confirmation with carried and not carried fields. | - |
+
+## Rules
+
+### Table
+
+- The unnamed group always stands above the named people.
+- Last met sorts newest first by default and the sort is remembered.
+- Each search word must match one field of a named or unnamed row.
+- The detail panel hides the Email and Voice columns while it stands.
+- A Contacts-owned name cannot change here and opens a message.
+
+### Editing
+
+- Name and email edit in place, one cell at a time.
+- A manual email wins over a contact or calendar address and reads Manual.
+- An empty name, taken name or invalid email is refused with a reason.
+- Typed details stay on this Mac and never leave in models or exports.
+- Details open with Edit and save with Save or Command-Return.
+
+### Voice and merge
+
+- Space plays the selected row's newest sample unless the search holds text.
+- Merge needs a shared contact or email and names every field not carried.
+- Forget voice removes samples and automatic names but keeps transcripts.
+- Delete a sample removes one sample and rebuilds automatic names.
+- A person with typed details and no voice stays listed as No voice yet.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- `Command-3`: opens People.
+- `Up` and `Down`: move the selection.
+- `Return`: opens or closes the card of a person.
+- `Space`: plays or stops the selected voice.
+- `Command-R`: renames a person.
+- `Command-Shift-M`: opens Merge with.
+- `Control-X`: forgets the voice.
+- `Command-S`: saves an inline name or email edit.
+
+### VoiceOver
+
+- A row reads its name, email, source, meetings, last met and voice.
+- An unnamed row reads not named yet, its meeting and its date.
+- The contact bar reads how many meetings in the last 30 days.
+- The detail tabs read Views of and the person name.
+- A refusal posts its reason as an announcement.
+
+## Change this page
+
+- Words: [`change-words.md`](../../../../sk-code--skilled-transcriber/recipes/change-words.md)
+- A picture: [`change-a-picture.md`](../../../../sk-code--skilled-transcriber/recipes/change-a-picture.md)

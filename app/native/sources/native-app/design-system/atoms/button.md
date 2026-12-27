@@ -1,6 +1,121 @@
 # Button
 
-The one filled, tinted, bordered or quiet action control. Tier 1, a single component. Follows Untitled UI's Button (`base/buttons`) for its variant and size ladder and React Aria's Button for the native button contract.
+The one filled, tinted, bordered or quiet action control of the app.
+
+![Button gallery](../../../../../assets/screenshots/components/dark/buttons.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Atom |
+| Kind | Single part |
+| Swift type | `TranscriberButtonStyle` |
+| Code | [`button-style.swift`](button-style.swift) |
+| Follows | Untitled UI Button for its variant and size ladder plus React Aria Button for the native contract |
+
+## When to use it
+
+### Use it for
+
+- The one main action of a surface, with `primary`.
+- The next actions, with `secondary` or `raised`.
+- A live stop or record action, only with `recording`.
+- A destructive action, with `destructive` or `destructiveTinted`, or `role: .destructive`.
+
+### Use something else
+
+- An icon-only action: [Icon button](icon-button.md).
+- A text link action: [Text button](text-button.md).
+- A control that opens a menu: [Menu trigger](../organisms/menu-trigger.md), [Pull-down button](../organisms/pull-down-button.md) or [Pop-up button](../organisms/pop-up-button.md). Never use a native dropdown.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Label | The title, optional glyphs, type and side padding of the button size | No |
+| Leading glyph | A Phosphor glyph at `glyphSmall`, 14 points, before the title | Yes |
+| Trailing glyph | A Phosphor glyph at `glyphSmall`, 14 points, after the title | Yes |
+
+- The label spacing is `spacing6` between a glyph and the title.
+- `TranscriberButtonLabel` stays at actual size on a zoom exempt surface.
+- A font set around the button does not reach it. Its `font` parameter names another type.
+- A label with no font of its own takes the system face of its control size, resized with the window zoom.
+- A caller passes the plain control size. A stepped size would scale that face twice.
+- The style draws fill, border, foreground, depth and focus on one outline.
+
+## Variants
+
+### Kind
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `primary` | `accent` fill, `onAccent` content, lifted depth | The one main action |
+| `recording` | `recordingFill` with `onRecordingFill`, lifted depth | A live stop or record action |
+| `secondary` | `surfacePrimary` fill, edge depth and border | The next action |
+| `raised` | `backgroundRaised` fill, edge depth and border | A raised next action |
+| `tinted` | Accent tint with `accentText`, rim depth | A quiet accent action |
+| `destructive` | Neutral border and `destructiveText`, red tint on hover and press | A destructive action |
+| `destructiveTinted` | Red tint at rest and `destructiveText` | A destructive action with a visible tint |
+| `quiet` | No resting chrome, neutral hover and press fill | A low-weight action |
+
+- A `Button(role: .destructive)` maps to `destructive`. It keeps `destructiveTinted` when the caller chose it.
+
+### Shape
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `rounded` | `cornerSmall`, 6 points, the default | The default when no shape is passed |
+| `capsule` | A pill with half-circle ends | A caller-named capsule |
+| `circle` | A circle | A caller-named circle |
+
+## Sizes
+
+| Size | Height | Type | Side padding |
+|---|---|---|---|
+| `compact` | 22 points | 12 points medium | 8 points |
+| `regular` | 28 points | 12 points medium | 10 points |
+| `large` | 36 points | 13 points medium | 12 points |
+
+- The label takes the same size for its type and side padding.
+- The label's own `size` wins when a caller names one.
+- A filled or bordered button with no size keeps the regular 28 point minimum.
+- Every button with the compact size takes clicks over 24 points and draws at 22.
+- `extendsHitArea` gives a compact recovery action a 28 point hit area without drawing it larger.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | Fill, border or rim and depth of the kind |
+| Hover | The fill and owned overlays shade with `stateOverlayHover` or the tint step |
+| Pressed | The control compresses to 98 percent, the fill shades with `stateOverlayPressed` and depth goes flat |
+| Focused | `transcriberFocusRing` draws 2 points of `accentText` outside a dark gap after keyboard navigation |
+| Open | A trigger stays filled as pressed, flat and uncompressed, with a `borderStrong` edge also for a kind with no resting edge |
+| Disabled | The fill takes `surfacePrimary`, the edge a `listBorder` hairline, the label `textTertiary` and depth drops |
+
+- Reduce Motion removes the press compression while colour feedback stays.
+
+## Behaviour
+
+### Depth and press
+
+- `compresses: false` turns off resting depth and compression for flat list rows.
+
+### Disabled
+
+- The edge lies under the label, so an outline the label draws, such as a chosen segment, stays whole.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Native `Button` semantics: Space and Return activate and shortcuts keep working.
+- The system draws no focus. The style owns the 2 point ring after keyboard navigation, and a mouse click leaves none.
+
+### VoiceOver
+
+- VoiceOver reads the label, announces the button trait and announces the disabled state.
+- The glyphs are hidden and the label names the action.
+- A busy state is announced by the label that changes, not by a separate icon.
 
 ## Properties
 
@@ -19,15 +134,12 @@ The one filled, tinted, bordered or quiet action control. Tier 1, a single compo
 | `suppressesFocusRing` | `Bool` | `false` | True leaves the focus ring to a group that draws one ring for the whole control, so neighbouring segments never draw rings that cross at their divider. | stored property, also .transcriber(...) |
 <!-- component-pages:properties:end -->
 
-**Anatomy.** One slot, `label`, with an optional leading icon inside it. The leading icon is a Phosphor glyph at `glyphSmall` inside the label. `TranscriberButtonLabel` is the one padded text label: the title, an optional trailing glyph, the type and side padding of its button style's size, at actual size on a zoom exempt surface. A font set around the button does not reach it, and `font` names another type. Any other label with no font of its own takes the system face of its control size, resized with the window zoom. A caller passes the plain control size, since a size already stepped with the zoom would scale that face twice. The style draws the fill, border, foreground, resting depth, hover overlay, pressed compression, keyboard focus ring and disabled treatment. The type is 12 medium at the compact and regular sizes and 13 medium at the large one. The shape is `rounded` at `cornerSmall`, 6 points, `capsule` or `circle` through `TranscriberControlShape`. The fill, the depth lines, the edge and the focus ring all follow that one outline.
-
-**Variants and sizes.** Four axes: `kind`, `shape`, `state` and `size`. `kind` has eight values: `primary` (accent fill, `onAccent` content, lifted depth), `recording` (`recordingFill` with dark ink, the one live hue), `secondary` (`surfacePrimary` fill with edge depth), `raised` (`backgroundRaised` fill with edge depth), `tinted` (accent tint with `accentText`), `destructive` (neutral border and `destructiveText`, red tint on hover), `destructiveTinted` (red tint at rest), and `quiet` (no resting chrome, hover and press add a neutral fill). `shape` is `rounded`, `capsule` or `circle`. An optional `size` sets the minimum height from the scale: `compact` 22, `regular` 28 and `large` 36 points, the values of `TranscriberControlSize`. `TranscriberButtonLabel` takes the same size for its type and side padding, 10 points at the regular one and 8 at the compact one. Its own `size` wins when a caller names one. Every button that names the compact size takes clicks over 24 points (the hit floor) and draws at 22. `extendsHitArea` gives a compact recovery action a 28 point hit area without drawing it larger. `bordered` overrides the default border and `compresses` turns off resting depth for flat list rows. A `Button(role: .destructive)` maps to the destructive kind unless the caller already chose a destructive kind.
-
-**States.** Rest, hover, pressed, focused and disabled. Hover and press shade the fill and owned overlays. Press compresses the drawn control to 98 percent, which Reduce Motion removes while colour feedback stays. A button that opens a menu or panel stays open while that shows: it is filled as a pressed one, flat, with a `borderStrong` edge, also for a kind with no resting edge, and it does not compress. Keyboard navigation draws the shared `transcriberFocusRing`, two points of `accentText` outside a dark gap, and a mouse click never leaves one behind. `suppressesFocusRing: true` leaves the focus ring to a surrounding group, so neighbouring segments never draw crossing rings. Disabled dims the foreground and drops depth. A disabled text button keeps the `surfacePrimary` plate and its edge, and the edge lies under the label, so an outline the label draws, such as the one of a chosen segment, stays whole. `disabledPlate: false` draws a disabled control as its bare label in `textTertiary`, for a history chevron beside its working twin. Depth shows at rest and hover only.
-
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 29 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
@@ -59,176 +171,170 @@ The one filled, tinted, bordered or quiet action control. Tier 1, a single compo
 | `destructiveTintRest` | `0.1` | Red-tint opacities for destructive control rest, hover and pressed states. |
 | `stateOverlayPressed` | `0.11` | A neutral overlay over a filled face while pressed. |
 | `stateOverlayHover` | `0.06` | Shared neutral hover and pressed feedback steps for button fills, so every kind moves by the same two amounts. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Native `Button` semantics, so Space and Return activate, shortcuts keep working and VoiceOver reads the label. VoiceOver also announces the button trait and, while the button is disabled, that state. The icon is hidden and the label names the action. Focus is never drawn by the system, the style owns the two point ring, and the shared focus modality shows it only after keyboard navigation moved focus. A busy state is announced by the label that changes, not by a separate icon.
-
-**Usage.**
-
-- Use `primary` for the one main action of a surface and `secondary` or `raised` for the next actions.
-- Use `recording` only for a live stop or record action.
-- Use `destructive` or `destructiveTinted` for a destructive action, or pass `role: .destructive`.
-- Use `TranscriberIconButtonStyle` for an icon-only action and `TranscriberTextButton` for a text link action.
-- Use `TranscriberRevealedButtonStyle(base:isVisible:)` for a button that shows on hover or keyboard focus only. It hides the drawing at rest and keeps the button for VoiceOver and the keyboard. Never rest such a button at a nearly clear opacity, because it is then still drawn.
-- Never pass a bare string label to a filled or bordered button, because its text would touch the edge. Use `TranscriberButtonLabel`.
-- Never add a private `ButtonStyle` in a screen.
-- Use `TranscriberMenuButton` or `TranscriberPopUpButton` for a control that opens a menu, never a native dropdown.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/about-acknowledgements.swift`: About acknowledgements file, through .transcriber(...), 4 mentions.
-- `app/native/sources/native-app/about-view.swift`: About screen, through .transcriber(...), 4 mentions.
-- `app/native/sources/native-app/activity-feed-view.swift`: Activity feed screen, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/activity-list-components.swift`: Activity list components file, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/activity-list-layout.swift`: Activity list layout file, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/agent-terminal-screen.swift`: Agent terminal screen, through .transcriber(...), 6 mentions.
-- `app/native/sources/native-app/appearance-view.swift`: Appearance screen, through .transcriber(...), 4 mentions.
-- `app/native/sources/native-app/calendar-detail-pane.swift`: Calendar detail pane file, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/calendar-event-editing.swift`: Calendar event editing file, through .transcriber(...), 12 mentions.
-- `app/native/sources/native-app/calendar-integration-views.swift`: Calendar integration views file, through .transcriber(...), 12 mentions.
-- `app/native/sources/native-app/calendar-month-view.swift`: Calendar month screen, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/calendar-page-view.swift`: Calendar screen, through .transcriber(...), 8 mentions.
-- `app/native/sources/native-app/calendar-week-view.swift`: Calendar week screen, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/chat-answer-parts.swift`: Chat answer parts file, through .transcriber(...), 3 mentions.
-- `app/native/sources/native-app/chat-docked-column.swift`: Chat docked column file, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/chat-note-suggestion.swift`: Chat note suggestion file, through .transcriber(...), 3 mentions.
-- `app/native/sources/native-app/chat-popover-chrome.swift`: Chat popover chrome file, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/chat-settings-inspector.swift`: Chat settings inspector file, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/chat-skills-manager-view.swift`: Chat skills manager screen, 2 mentions.
-- `app/native/sources/native-app/chat-source-pane.swift`: Chat source pane file, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/computer-use-question.swift`: Computer use question file, through .transcriber(...), 4 mentions.
-- `app/native/sources/native-app/cotypist-setup-guide-controller.swift`: Cotypist setup guide controller file, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/atoms/floating-glass-button-style.swift`: Floating glass button (design-system/atoms/floating-glass-button.md), 1 mention.
-- `app/native/sources/native-app/design-system/atoms/icon-button.swift`: Icon button, Icon label (design-system/atoms/icon-button.md, design-system/atoms/icon-label.md), 2 mentions.
-- `app/native/sources/native-app/design-system/atoms/text-button.swift`: Text button (design-system/atoms/text-button.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/atoms/time-link.swift`: Time link (design-system/atoms/time-link.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/atoms/update-badge.swift`: Update badge (design-system/atoms/update-badge.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, through .transcriber(...), 6 mentions.
-- `app/native/sources/native-app/design-system/molecules/action-item-row.swift`: Action item row (design-system/molecules/action-item-row.md), through .transcriber(...), 3 mentions.
-- `app/native/sources/native-app/design-system/molecules/attachment-preview.swift`: Attachment preview (design-system/molecules/attachment-preview.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/attachment.swift`: Attachment (design-system/molecules/attachment.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/block-handle.swift`: Block handle (design-system/molecules/block-handle.md), through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/design-system/molecules/capture-mode-switch.swift`: Capture mode switch (design-system/molecules/capture-mode-switch.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/creation-actions.swift`: Creation actions (design-system/molecules/creation-actions.md), through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/design-system/molecules/event-card.swift`: Event card (design-system/molecules/event-card.md), 2 mentions.
-- `app/native/sources/native-app/design-system/molecules/form-parts.swift`: Form section header, Callout, Tag group, Popover title, Text area (design-system/molecules/form-section-header.md, design-system/molecules/callout.md, design-system/molecules/tag-group.md, design-system/molecules/popover-title.md, design-system/molecules/text-area.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/list-row.swift`: Selection plate, List row (design-system/molecules/selection-plate.md, design-system/molecules/list-row.md), through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/design-system/molecules/model-use-list.swift`: Model uses (design-system/molecules/model-uses.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/notice.swift`: Notice (design-system/molecules/notice.md), through .transcriber(...), 5 mentions.
-- `app/native/sources/native-app/design-system/molecules/page-actions.swift`: Page actions (design-system/molecules/page-actions.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/page-bar.swift`: Page bar (design-system/molecules/page-bar.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/pane-header.swift`: Pane header (design-system/molecules/pane-header.md), through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/design-system/molecules/sample-notes-preview.swift`: Sample notes preview (design-system/molecules/sample-notes-preview.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/segmented-control.swift`: Segmented control (design-system/molecules/segmented-control.md), 9 mentions.
-- `app/native/sources/native-app/design-system/molecules/source-passage.swift`: Source passage (design-system/molecules/source-passage.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/starting-bar.swift`: Starting bar (design-system/molecules/starting-bar.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/stats-line.swift`: Stats line (design-system/molecules/stats-line.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/transcript-turn.swift`: Transcript turn (design-system/molecules/transcript-turn.md), through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/design-system/organisms/achievement-card.swift`: Achievement badge, Achievement card, Achievement gallery (design-system/organisms/achievement-badge.md, design-system/organisms/achievement-card.md, design-system/organisms/achievement-gallery.md), through .transcriber(...), 4 mentions.
-- `app/native/sources/native-app/design-system/organisms/action-bar.swift`: Action bar (design-system/organisms/action-bar.md), 11 mentions.
-- `app/native/sources/native-app/design-system/organisms/calendar-heatmap.swift`: Calendar heatmap (design-system/organisms/calendar-heatmap.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/call-notice.swift`: Call notice (design-system/organisms/call-notice.md), 3 mentions.
-- `app/native/sources/native-app/design-system/organisms/context-rail.swift`: Context rail (design-system/organisms/context-rail.md), through .transcriber(...), 5 mentions.
-- `app/native/sources/native-app/design-system/organisms/date-field.swift`: Date field, Calendar (design-system/organisms/date-field.md, design-system/organisms/calendar.md), through .transcriber(...), 3 mentions.
-- `app/native/sources/native-app/design-system/organisms/detail-pane.swift`: Detail pane (design-system/organisms/detail-pane.md), 2 mentions.
-- `app/native/sources/native-app/design-system/organisms/item-context-menu.swift`: Pull-down button, Menu trigger, Context menu, Panel button (design-system/organisms/pull-down-button.md, design-system/organisms/menu-trigger.md, design-system/organisms/context-menu.md, design-system/organisms/panel-button.md), 5 mentions.
-- `app/native/sources/native-app/design-system/organisms/meeting-now-overlay.swift`: Meeting now overlay (design-system/organisms/meeting-now-overlay.md), through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/design-system/organisms/notch-instruction.swift`: Notch instruction (design-system/organisms/notch-instruction.md), through .transcriber(...), 5 mentions.
-- `app/native/sources/native-app/design-system/organisms/notes-toolbar.swift`: Notes toolbar (design-system/organisms/notes-toolbar.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/path-bar.swift`: Path bar (design-system/organisms/path-bar.md), through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/design-system/organisms/player-controls.swift`: Player controls (design-system/organisms/player-controls.md), through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/quill-answer-panel.swift`: Quill answer panel (design-system/organisms/quill-answer-panel.md), through .transcriber(...), 3 mentions.
-- `app/native/sources/native-app/design-system/organisms/recording-bar.swift`: Recording bar (design-system/organisms/recording-bar.md), 5 mentions.
-- `app/native/sources/native-app/design-system/organisms/selection-bubble.swift`: Selection bubble (design-system/organisms/selection-bubble.md), through .transcriber(...), 4 mentions.
-- `app/native/sources/native-app/design-system/organisms/setting-control.swift`: Setting control (design-system/organisms/setting-control.md), through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/design-system/organisms/sidebar-view.swift`: Sidebar (design-system/organisms/sidebar.md), through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/diagnostic-incident-report-view.swift`: Diagnostic incident report screen, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/dictation-feed-row.swift`: Dictation feed row file, through .transcriber(...), 6 mentions.
-- `app/native/sources/native-app/dictation-formatting-settings-view.swift`: Dictation formatting settings screen, 6 mentions.
-- `app/native/sources/native-app/dictation-row-view.swift`: Dictation row screen, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/dictation-sound-settings-view.swift`: Dictation sound settings screen, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/dictations-view.swift`: Dictations screen, through .transcriber(...), 4 mentions.
-- `app/native/sources/native-app/dictionary-review-view.swift`: Dictionary review screen, through .transcriber(...), 9 mentions.
-- `app/native/sources/native-app/dictionary-suggestion-prompt-controller.swift`: Dictionary suggestion prompt controller file, 2 mentions.
-- `app/native/sources/native-app/dictionary-view.swift`: Dictionary screen, through .transcriber(...), 7 mentions.
-- `app/native/sources/native-app/dictionary-word-detail-view.swift`: Dictionary word detail screen, through .transcriber(...), 3 mentions.
-- `app/native/sources/native-app/failed-dictations-view.swift`: Failed dictations screen, through .transcriber(...), 3 mentions.
-- `app/native/sources/native-app/feature-tour-view.swift`: Feature tour screen, through .transcriber(...), 6 mentions.
-- `app/native/sources/native-app/floating-meeting-transcript-panel.swift`: Floating meeting transcript panel file, through .transcriber(...), 4 mentions.
-- `app/native/sources/native-app/folders-page.swift`: Folders screen, through .transcriber(...), 5 mentions.
-- `app/native/sources/native-app/global-search-panel.swift`: Global search panel file, through .transcriber(...), 6 mentions.
-- `app/native/sources/native-app/granola-import-view.swift`: Granola import screen, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/identity-launch.swift`: Identity launch file, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/insights-card-editing.swift`: Insights card editing file, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/insights-ranking-view.swift`: Insights ranking screen, through .transcriber(...), 6 mentions.
-- `app/native/sources/native-app/insights-view.swift`: Insights screen, through .transcriber(...), 8 mentions.
-- `app/native/sources/native-app/iphone-bridge-card.swift`: Iphone bridge card file, through .transcriber(...), 4 mentions.
-- `app/native/sources/native-app/live-recording-transcript-pane.swift`: Live recording transcript pane file, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/live-transcript-view.swift`: Live transcript screen, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/local-storage-usage-view.swift`: Local storage usage screen, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/meeting-audio-cleanup-dialog.swift`: Meeting audio cleanup dialog file, through .transcriber(...), 3 mentions.
-- `app/native/sources/native-app/meeting-chat-citation-view.swift`: Meeting chat citation screen, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/meeting-chat-draft-view.swift`: Meeting chat draft screen, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/meeting-chat-scope-picker.swift`: Meeting chat scope picker file, through .transcriber(...), 3 mentions.
-- `app/native/sources/native-app/meeting-chat-view.swift`: Meeting chat screen, through .transcriber(...), 6 mentions.
-- `app/native/sources/native-app/meeting-detail-view.swift`: Meeting detail screen, through .transcriber(...), 6 mentions.
-- `app/native/sources/native-app/meeting-links-line.swift`: Meeting links line file, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/meeting-list-item-view.swift`: Meeting list item screen, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/meeting-media-view.swift`: Meeting media screen, through .transcriber(...), 4 mentions.
-- `app/native/sources/native-app/meeting-notes-outline.swift`: Meeting notes outline file, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/meeting-participants-view.swift`: Meeting participants screen, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/meeting-recorder-view.swift`: Meeting recorder screen, 2 mentions.
-- `app/native/sources/native-app/meeting-screen-source-picker.swift`: Meeting screen source picker file, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/meeting-speaker-assignment-view.swift`: Meeting speaker assignment screen, through .transcriber(...), 6 mentions.
-- `app/native/sources/native-app/meeting-split-confirmation-view.swift`: Meeting split confirmation screen, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/meeting-templates-blocks-view.swift`: Meeting templates blocks screen, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/meeting-templates-manager-view.swift`: Meeting templates manager screen, 6 mentions.
-- `app/native/sources/native-app/meeting-templates-view.swift`: Meeting templates screen, through .transcriber(...), 10 mentions.
-- `app/native/sources/native-app/meeting-transcript-player-view.swift`: Meeting transcript player screen, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/meeting-transcript-view.swift`: Meeting transcript screen, through .transcriber(...), 4 mentions.
-- `app/native/sources/native-app/meetings-list-layout.swift`: Meetings list layout file, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/meetings-reading-view.swift`: Meetings reading screen, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/meetings-today-line.swift`: Meetings today line file, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/meetings-today-overview.swift`: Meetings today overview file, through .transcriber(...), 7 mentions.
-- `app/native/sources/native-app/meetings-view.swift`: Meetings screen, through .transcriber(...), 7 mentions.
-- `app/native/sources/native-app/mistral-connection-settings.swift`: Mistral connection settings file, 3 mentions.
-- `app/native/sources/native-app/models-compare-view.swift`: Models compare screen, through .transcriber(...), 8 mentions.
-- `app/native/sources/native-app/models-view.swift`: Models screen, through .transcriber(...), 14 mentions.
-- `app/native/sources/native-app/new-meeting-contact-view.swift`: New meeting contact screen, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/notch-indicator-controller.swift`: Notch indicator controller file, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/notch-instruction-preview.swift`: Notch instruction preview file, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/notes-ai-suggestions.swift`: Notes ai suggestions file, through .transcriber(...), 3 mentions.
-- `app/native/sources/native-app/notes-block-decorations.swift`: Notes block decorations file, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/notes-block-editor.swift`: Notes block editor file, through .transcriber(...), 5 mentions.
-- `app/native/sources/native-app/onboarding-setup-state.swift`: Onboarding setup state file, 1 mention.
-- `app/native/sources/native-app/onboarding-view.swift`: Onboarding screen, through .transcriber(...), 12 mentions.
-- `app/native/sources/native-app/overlay-artwork/compositions.swift`: Compositions file, through .transcriber(...), 3 mentions.
-- `app/native/sources/native-app/paste-shortcut-control.swift`: Paste shortcut control file, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/people-view.swift`: People screen, through .transcriber(...), 8 mentions.
-- `app/native/sources/native-app/person-card-view.swift`: Person card screen, through .transcriber(...), 4 mentions.
-- `app/native/sources/native-app/person-details-view.swift`: Person details screen, through .transcriber(...), 4 mentions.
-- `app/native/sources/native-app/person-voice-detail-view.swift`: Person voice detail screen, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/recording-confirmation.swift`: Recording confirmation file, 2 mentions.
-- `app/native/sources/native-app/recording-island.swift`: Recording island file, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/recording-pause-button.swift`: Recording pause button file, through .transcriber(...), 1 mention.
-- `app/native/sources/native-app/search-results-view.swift`: Search results screen, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/settings-page.swift`: Settings screen, through .transcriber(...), 5 mentions.
-- `app/native/sources/native-app/settings-section-list.swift`: Settings section list file, through .transcriber(...), 6 mentions.
-- `app/native/sources/native-app/settings-view.swift`: Settings screen, through .transcriber(...), 14 mentions.
-- `app/native/sources/native-app/shortcuts-view.swift`: Shortcuts screen, through .transcriber(...), 6 mentions.
-- `app/native/sources/native-app/speaker-backfill-review-view.swift`: Speaker backfill review screen, through .transcriber(...), 8 mentions.
-- `app/native/sources/native-app/terminal-page-view.swift`: Terminal screen, through .transcriber(...), 2 mentions.
-- `app/native/sources/native-app/transcript-cleanup-prompts-manager-view.swift`: Transcript cleanup prompts manager screen, 7 mentions.
-- `app/native/sources/native-app/voice-test-card.swift`: Voice test card file, through .transcriber(...), 4 mentions.
+### Screens
+
+- About screen: `about-view.swift`, through .transcriber(...)
+- Activity feed screen: `activity-feed-view.swift`, through .transcriber(...)
+- Agent terminal screen: `agent-terminal-screen.swift`, through .transcriber(...)
+- Appearance screen: `appearance-view.swift`, through .transcriber(...)
+- Calendar month screen: `calendar-month-view.swift`, through .transcriber(...)
+- Calendar screen: `calendar-page-view.swift`, through .transcriber(...)
+- Calendar week screen: `calendar-week-view.swift`, through .transcriber(...)
+- Chat skills manager screen: `chat-skills-manager-view.swift`
+- Components screen: `design-system/components-screen.swift`, through .transcriber(...)
+- Diagnostic incident report screen: `diagnostic-incident-report-view.swift`, through .transcriber(...)
+- Dictation formatting settings screen: `dictation-formatting-settings-view.swift`
+- Dictation row screen: `dictation-row-view.swift`, through .transcriber(...)
+- Dictation sound settings screen: `dictation-sound-settings-view.swift`, through .transcriber(...)
+- Dictations screen: `dictations-view.swift`, through .transcriber(...)
+- Dictionary review screen: `dictionary-review-view.swift`, through .transcriber(...)
+- Dictionary screen: `dictionary-view.swift`, through .transcriber(...)
+- Dictionary word detail screen: `dictionary-word-detail-view.swift`, through .transcriber(...)
+- Failed dictations screen: `failed-dictations-view.swift`, through .transcriber(...)
+- Feature tour screen: `feature-tour-view.swift`, through .transcriber(...)
+- Folders screen: `folders-page.swift`, through .transcriber(...)
+- Granola import screen: `granola-import-view.swift`, through .transcriber(...)
+- Insights ranking screen: `insights-ranking-view.swift`, through .transcriber(...)
+- Insights screen: `insights-view.swift`, through .transcriber(...)
+- Live transcript screen: `live-transcript-view.swift`, through .transcriber(...)
+- Local storage usage screen: `local-storage-usage-view.swift`, through .transcriber(...)
+- Meeting chat citation screen: `meeting-chat-citation-view.swift`, through .transcriber(...)
+- Meeting chat draft screen: `meeting-chat-draft-view.swift`, through .transcriber(...)
+- Meeting chat screen: `meeting-chat-view.swift`, through .transcriber(...)
+- Meeting detail screen: `meeting-detail-view.swift`, through .transcriber(...)
+- Meeting list item screen: `meeting-list-item-view.swift`, through .transcriber(...)
+- Meeting media screen: `meeting-media-view.swift`, through .transcriber(...)
+- Meeting participants screen: `meeting-participants-view.swift`, through .transcriber(...)
+- Meeting recorder screen: `meeting-recorder-view.swift`
+- Meeting speaker assignment screen: `meeting-speaker-assignment-view.swift`, through .transcriber(...)
+- Meeting split confirmation screen: `meeting-split-confirmation-view.swift`, through .transcriber(...)
+- Meeting templates blocks screen: `meeting-templates-blocks-view.swift`, through .transcriber(...)
+- Meeting templates manager screen: `meeting-templates-manager-view.swift`
+- Meeting templates screen: `meeting-templates-view.swift`, through .transcriber(...)
+- Meeting transcript player screen: `meeting-transcript-player-view.swift`, through .transcriber(...)
+- Meeting transcript screen: `meeting-transcript-view.swift`, through .transcriber(...)
+- Meetings reading screen: `meetings-reading-view.swift`, through .transcriber(...)
+- Meetings screen: `meetings-view.swift`, through .transcriber(...)
+- Models compare screen: `models-compare-view.swift`, through .transcriber(...)
+- Models screen: `models-view.swift`, through .transcriber(...)
+- New meeting contact screen: `new-meeting-contact-view.swift`, through .transcriber(...)
+- Onboarding screen: `onboarding-view.swift`, through .transcriber(...)
+- People screen: `people-view.swift`, through .transcriber(...)
+- Person card screen: `person-card-view.swift`, through .transcriber(...)
+- Person details screen: `person-details-view.swift`, through .transcriber(...)
+- Person voice detail screen: `person-voice-detail-view.swift`, through .transcriber(...)
+- Search results screen: `search-results-view.swift`, through .transcriber(...)
+- Settings screen: `settings-page.swift`, through .transcriber(...)
+- Settings screen: `settings-view.swift`, through .transcriber(...)
+- Shortcuts screen: `shortcuts-view.swift`, through .transcriber(...)
+- Speaker backfill review screen: `speaker-backfill-review-view.swift`, through .transcriber(...)
+- Terminal screen: `terminal-page-view.swift`, through .transcriber(...)
+- Transcript cleanup prompts manager screen: `transcript-cleanup-prompts-manager-view.swift`
+
+### Parts
+
+- [Achievement badge](../organisms/achievement-badge.md), [Achievement card](../organisms/achievement-card.md), [Achievement gallery](../organisms/achievement-gallery.md), through .transcriber(...)
+- [Action bar](../organisms/action-bar.md)
+- [Action item row](../molecules/action-item-row.md), through .transcriber(...)
+- [Attachment preview](../molecules/attachment-preview.md), through .transcriber(...)
+- [Attachment](../molecules/attachment.md), through .transcriber(...)
+- [Block handle](../molecules/block-handle.md), through .transcriber(...)
+- [Calendar heatmap](../organisms/calendar-heatmap.md), through .transcriber(...)
+- [Call notice](../organisms/call-notice.md)
+- [Capture mode switch](../molecules/capture-mode-switch.md), through .transcriber(...)
+- [Context rail](../organisms/context-rail.md), through .transcriber(...)
+- [Creation actions](../molecules/creation-actions.md), through .transcriber(...)
+- [Date field](../organisms/date-field.md), [Calendar](../organisms/calendar.md), through .transcriber(...)
+- [Detail pane](../organisms/detail-pane.md)
+- [Event card](../molecules/event-card.md)
+- [Floating glass button](floating-glass-button.md)
+- [Form section header](../molecules/form-section-header.md), [Callout](../molecules/callout.md), [Tag group](../molecules/tag-group.md), [Popover title](../molecules/popover-title.md), [Text area](../molecules/text-area.md), through .transcriber(...)
+- [Icon button](icon-button.md), [Icon label](icon-label.md)
+- [Meeting now overlay](../organisms/meeting-now-overlay.md), through .transcriber(...)
+- [Model uses](../molecules/model-uses.md), through .transcriber(...)
+- [Notch instruction](../organisms/notch-instruction.md), through .transcriber(...)
+- [Notes toolbar](../organisms/notes-toolbar.md), through .transcriber(...)
+- [Notice](../molecules/notice.md), through .transcriber(...)
+- [Page actions](../molecules/page-actions.md), through .transcriber(...)
+- [Page bar](../molecules/page-bar.md), through .transcriber(...)
+- [Pane header](../molecules/pane-header.md), through .transcriber(...)
+- [Path bar](../organisms/path-bar.md), through .transcriber(...)
+- [Player controls](../organisms/player-controls.md), through .transcriber(...)
+- [Pull-down button](../organisms/pull-down-button.md), [Menu trigger](../organisms/menu-trigger.md), [Context menu](../organisms/context-menu.md), [Panel button](../organisms/panel-button.md)
+- [Quill answer panel](../organisms/quill-answer-panel.md), through .transcriber(...)
+- [Recording bar](../organisms/recording-bar.md)
+- [Sample notes preview](../molecules/sample-notes-preview.md), through .transcriber(...)
+- [Segmented control](../molecules/segmented-control.md)
+- [Selection bubble](../organisms/selection-bubble.md), through .transcriber(...)
+- [Selection plate](../molecules/selection-plate.md), [List row](../molecules/list-row.md), through .transcriber(...)
+- [Setting control](../organisms/setting-control.md), through .transcriber(...)
+- [Sidebar](../organisms/sidebar.md), through .transcriber(...)
+- [Source passage](../molecules/source-passage.md), through .transcriber(...)
+- [Starting bar](../molecules/starting-bar.md), through .transcriber(...)
+- [Stats line](../molecules/stats-line.md), through .transcriber(...)
+- [Text button](text-button.md), through .transcriber(...)
+- [Time link](time-link.md), through .transcriber(...)
+- [Transcript turn](../molecules/transcript-turn.md), through .transcriber(...)
+- [Update badge](update-badge.md), through .transcriber(...)
+
+### Other files
+
+- About acknowledgements file: `about-acknowledgements.swift`, through .transcriber(...)
+- Activity list components file: `activity-list-components.swift`, through .transcriber(...)
+- Activity list layout file: `activity-list-layout.swift`, through .transcriber(...)
+- Calendar detail pane file: `calendar-detail-pane.swift`, through .transcriber(...)
+- Calendar event editing file: `calendar-event-editing.swift`, through .transcriber(...)
+- Calendar integration views file: `calendar-integration-views.swift`, through .transcriber(...)
+- Chat answer parts file: `chat-answer-parts.swift`, through .transcriber(...)
+- Chat docked column file: `chat-docked-column.swift`, through .transcriber(...)
+- Chat note suggestion file: `chat-note-suggestion.swift`, through .transcriber(...)
+- Chat popover chrome file: `chat-popover-chrome.swift`, through .transcriber(...)
+- Chat settings inspector file: `chat-settings-inspector.swift`, through .transcriber(...)
+- Chat source pane file: `chat-source-pane.swift`, through .transcriber(...)
+- Compositions file: `overlay-artwork/compositions.swift`, through .transcriber(...)
+- Computer use question file: `computer-use-question.swift`, through .transcriber(...)
+- Cotypist setup guide controller file: `cotypist-setup-guide-controller.swift`, through .transcriber(...)
+- Dictation feed row file: `dictation-feed-row.swift`, through .transcriber(...)
+- Dictionary suggestion prompt controller file: `dictionary-suggestion-prompt-controller.swift`
+- Floating meeting transcript panel file: `floating-meeting-transcript-panel.swift`, through .transcriber(...)
+- Global search panel file: `global-search-panel.swift`, through .transcriber(...)
+- Identity launch file: `identity-launch.swift`, through .transcriber(...)
+- Insights card editing file: `insights-card-editing.swift`, through .transcriber(...)
+- Iphone bridge card file: `iphone-bridge-card.swift`, through .transcriber(...)
+- Live recording transcript pane file: `live-recording-transcript-pane.swift`, through .transcriber(...)
+- Meeting audio cleanup dialog file: `meeting-audio-cleanup-dialog.swift`, through .transcriber(...)
+- Meeting chat scope picker file: `meeting-chat-scope-picker.swift`, through .transcriber(...)
+- Meeting links line file: `meeting-links-line.swift`, through .transcriber(...)
+- Meeting notes outline file: `meeting-notes-outline.swift`, through .transcriber(...)
+- Meeting screen source picker file: `meeting-screen-source-picker.swift`, through .transcriber(...)
+- Meetings list layout file: `meetings-list-layout.swift`, through .transcriber(...)
+- Meetings today line file: `meetings-today-line.swift`, through .transcriber(...)
+- Meetings today overview file: `meetings-today-overview.swift`, through .transcriber(...)
+- Mistral connection settings file: `mistral-connection-settings.swift`
+- Notch indicator controller file: `notch-indicator-controller.swift`, through .transcriber(...)
+- Notch instruction preview file: `notch-instruction-preview.swift`, through .transcriber(...)
+- Notes ai suggestions file: `notes-ai-suggestions.swift`, through .transcriber(...)
+- Notes block decorations file: `notes-block-decorations.swift`, through .transcriber(...)
+- Notes block editor file: `notes-block-editor.swift`, through .transcriber(...)
+- Onboarding setup state file: `onboarding-setup-state.swift`
+- Paste shortcut control file: `paste-shortcut-control.swift`, through .transcriber(...)
+- Recording confirmation file: `recording-confirmation.swift`
+- Recording island file: `recording-island.swift`, through .transcriber(...)
+- Recording pause button file: `recording-pause-button.swift`, through .transcriber(...)
+- Settings section list file: `settings-section-list.swift`, through .transcriber(...)
+- Voice test card file: `voice-test-card.swift`, through .transcriber(...)
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Button gallery](../../../../../assets/screenshots/components/dark/buttons.png)
-
-Swift: `TranscriberButtonStyle(kind:size:shape:bordered:compresses:disabledPlate:extendsHitArea:usesDefaultHeight:verticalHitOutset:suppressesFocusRing:)`, `.transcriber(_:size:shape:bordered:compresses:disabledPlate:extendsHitArea:usesDefaultHeight:verticalHitOutset:suppressesFocusRing:)` and `TranscriberButtonLabel(_:size:leading:trailing:font:)` in `design-system/atoms/button-style.swift`.
-
-## Source
-
-- [`button-style.swift`](button-style.swift)
+- `TranscriberRevealedButtonStyle(base:isVisible:)` shows a button on hover or keyboard focus only. It hides the drawing at rest and keeps the button for VoiceOver and the keyboard.
+- Never rest a revealed button at a nearly clear opacity. It is then still drawn and stays visible to nobody.
+- `TranscriberButtonLabel` is the only padded text label for filled and bordered buttons. A bare string label would touch the edge.
+- Never add a private `ButtonStyle` in a screen.

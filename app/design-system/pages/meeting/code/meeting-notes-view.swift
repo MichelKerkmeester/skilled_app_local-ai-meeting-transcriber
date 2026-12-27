@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/meeting-notes-view.swift

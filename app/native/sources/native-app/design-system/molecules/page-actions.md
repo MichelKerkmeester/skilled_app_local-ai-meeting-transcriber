@@ -1,29 +1,93 @@
 # Page actions
 
-The always-visible page action row with an optional 15 point title and trailing labelled action buttons.
+The always-visible page action row with an optional title and trailing labelled buttons.
 
-Tier 1, a single molecule in `design-system/molecules/page-actions.swift`. Follows Untitled UI's button groups and the approved Actions board.
+![Page actions gallery](../../../../../assets/screenshots/components/dark/page-actions.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberPageActions` |
+| Code | [`page-actions.swift`](page-actions.swift) |
+| Follows | Untitled UI button groups and the Actions board |
+
+## When to use it
+
+### Use it for
+
+- The meeting page tab action rows and the finished meeting header controls in `meeting-detail-view.swift`.
+- The actions that must stay clickable without a shortcut menu.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Title | A 15 point semibold title at the leading edge, in `textPrimary` | Yes |
+| Actions | Labelled action buttons at the trailing edge | No |
+
+### Layout
+
+- The title has a `spacing8` gap after it.
+- Actions stand 28 points high at a 6 point corner, `pageActionsGap` 2 points apart.
+- Each has a 14 point glyph, a `pageActionGap` of 4 points and a 12 point medium label.
+- The row is 48 points high with a title and 28 without one.
+- Sizes come from `NotesEditorMetrics` and roles from `TranscriberTheme`, scaled through `rem()`.
+
+### Inset
+
+- A button keeps `pageActionPaddingX`, 6 points, inside its plate.
+
+### Action model
+
+- `TranscriberPageAction` supplies each action's data, state and handler.
+- `emphasis` is `standard` or `tinted`.
+- `showsChevron` adds a 10 point down caret after the label.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | A standard action draws no plate, only `textSecondary` words |
+| Hover | The shared quiet button style answers the pointer |
+| Pressed | The shared quiet button style draws its pressed state |
+| Focused | The shared focus ring shows |
+| Disabled | The words turn `textTertiary` |
+| Tinted | `surfacePrimary` fills the plate, with `textPrimary` ink |
+| Active | `surfaceSelected` fills the plate, with `textPrimary` ink |
+
+- An active action keeps its fill while what it opened is open. A second click closes it.
+- Reduce Motion snaps every reveal.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- Every control is a `Button` and takes the standard button keys.
+
+### VoiceOver
+
+- Every control is spoken by the word on it.
+- `help` is its tooltip and accessibility hint, falling back to `title`.
+- An active action carries the selected trait.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `title` | `String?` | `nil` | The title shown. | stored property |
-| `actions` | `[TranscriberPageAction]` | - | The actions the part offers. | stored property |
-| `rowHeight` | `CGFloat?` | `nil` | A caller that places the row inside its own tab line passes that line's height. | stored property |
-| `wordInset` | `CGFloat?` | `nil` | How far the first and the last word stand from the ends of the row, in unzoomed points. At 0 the words end on the edge of the column under them and the hover plate hangs outside it. Nil keeps the row's own inset around the plates. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `title` | `String?` | `nil` | The title shown. |
+| `actions` | `[TranscriberPageAction]` | - | The actions the part offers. |
+| `rowHeight` | `CGFloat?` | `nil` | A caller that places the row inside its own tab line passes that line's height. |
+| `wordInset` | `CGFloat?` | `nil` | How far the first and the last word stand from the ends of the row, in unzoomed points. At 0 the words end on the edge of the column under them and the hover plate hangs outside it. Nil keeps the row's own inset around the plates. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** The always-visible page action row with an optional 15 point semibold title at the leading edge and trailing labelled buttons. Each button stands 28 points high at a 6 point corner, with a 4 point gap to its 14 point glyph and 12 point medium ink. The row stands 48 points high with a title and 28 without one, or at the `rowHeight` a tab line passes. The component reads its sizes from `NotesEditorMetrics` and the semantic roles from `TranscriberTheme`.
-
-**Variants and sizes.** `TranscriberPageAction` supplies `id`, `title`, `symbol`, `showsChevron`, `emphasis`, `isEnabled`, `isActive`, `help` and `action`. The row supplies `title`, `actions`, `rowHeight` and `wordInset`. Its sizes follow the notes editor metrics and scale through `rem()`. `wordInset` says how far the first and the last word stand from the ends of the row. At 0 the words end on the edge of the column under them and the hover plate hangs outside it, as the meeting page needs. A resting action draws no plate.
-
-**States.** Rest, hover, pressed, focused, disabled, selected and active as the shared Button and surface roles provide. An action with `isActive` stays filled in `surfaceSelected` with `textPrimary` ink while what it opened is open, reads as selected, and closes it on a second click. Reduce Motion snaps every reveal.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 17 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `NotesEditorMetrics.pageActionPaddingX` | `6` | The horizontal padding inside a page action button. |
@@ -43,29 +107,21 @@ Tier 1, a single molecule in `design-system/molecules/page-actions.swift`. Follo
 | `surfaceSelected` | `#26221F` | The plate of a selected row. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `NotesEditorMetrics.pageActionCorner` | `6` | The corner radius of a page action button. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Every control is a Button spoken by the word on it, with its help as tooltip and hint. The component is operable by click and keyboard and never hides a common action only behind a shortcut menu.
-
-**Usage.**
-
-- Use `TranscriberPageActions` for the meeting page tab action rows and the finished meeting header controls in `meeting-detail-view.swift`, and keep page-local copies out of screens.
-- Show an action once. A page with this row leaves the same actions out of its bottom bar.
-- Read the sizes from `NotesEditorMetrics` and the tokens from `TranscriberTheme`.
-- Update `components.json`, this page, the README entry and the gallery together with the code.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/meeting-detail-view.swift`: Meeting detail screen, 4 mentions.
+### Screens
+
+- Meeting detail screen: `meeting-detail-view.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Page actions gallery](../../../../../assets/screenshots/components/dark/page-actions.png)
-
-Swift: `TranscriberPageActions(title:actions:rowHeight:wordInset:)` in `design-system/molecules/page-actions.swift`.
-
-## Source
-
-- [`page-actions.swift`](page-actions.swift)
+- Action identifiers are `page-action-<id>`.
+- A page with this row leaves the same actions out of its bottom bar.
+- Never add a page-local copy of the row.
+- Update `components.json`, this page, the README entry and the gallery together with the code.

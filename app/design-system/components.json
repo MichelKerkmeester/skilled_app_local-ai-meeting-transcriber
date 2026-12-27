@@ -2009,7 +2009,8 @@
      "swiftEnum": "TranscriberDivider.Tone",
      "values": [
       "surface",
-      "list"
+      "list",
+      "trace"
      ]
     }
    ],

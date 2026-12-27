@@ -197,7 +197,7 @@ struct ActivityRowView: View {
 
     private var caret: TranscriberRowCaret? {
         guard showsCaret, row.hasDetails else { return nil }
-        return TranscriberRowCaret(isExpanded: isExpanded, label: row.kind == .quill ? "conversation" : "full dictation") {
+        return TranscriberRowCaret(isExpanded: isExpanded, label: row.kind == .quill ? DictationsCopy.Activity.conversationCaret : DictationsCopy.Activity.fullDictationCaret) {
             onSelect()
             onToggleDetails()
         }
@@ -370,12 +370,12 @@ struct QuillConversationDetail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             if fullConversation == nil {
-                Text(loadFailed ? "Conversation unavailable" : "Loading conversation…")
+                Text(loadFailed ? DictationsCopy.Activity.conversationUnavailable : DictationsCopy.Activity.loadingConversation)
                     .font(TranscriberTheme.body()).foregroundStyle(TranscriberTheme.textSecondary)
             }
             ForEach(fullConversation?.turns ?? []) { turn in
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                    Text(turn.question ?? "Question transcript unavailable")
+                    Text(turn.question ?? DictationsCopy.Activity.questionUnavailable)
                         .font(TranscriberTheme.body()).foregroundStyle(TranscriberTheme.textSecondary)
                         .textSelection(.enabled)
                     TranscriberMarkdownResponse(turn.answer).font(TranscriberTheme.body())
@@ -385,7 +385,7 @@ struct QuillConversationDetail: View {
                     } label: {
                         HStack(spacing: TranscriberTheme.spacing4) {
                             TranscriberIcon(copiedTurn == turn.id ? .check : .copy, size: TranscriberTheme.glyphMedium)
-                            Text(copiedTurn == turn.id ? "Copied" : "Copy answer")
+                            Text(copiedTurn == turn.id ? DictationsCopy.copied : DictationsCopy.Activity.copyAnswer)
                         }
                         .font(TranscriberTheme.caption())
                         .frame(minHeight: TranscriberTheme.controlHeight)
@@ -458,7 +458,7 @@ extension ActivityListModel {
         case .copy:
             if let text = row.text, !text.isEmpty {
                 controller.copyToClipboard(text)
-                showToast("Copied")
+                showToast(DictationsCopy.copied)
             }
         case .paste:
             if let text = row.text, !text.isEmpty { controller.pasteToFrontApp(text) }
@@ -467,7 +467,7 @@ extension ActivityListModel {
         case .copyTrace:
             if case .dictation(let record) = entry {
                 controller.copyToClipboard(ComputerUseTraceFormatter.debugText(for: record))
-                showToast("Trace copied")
+                showToast(DictationsCopy.Activity.traceCopied)
             }
         case .play:
             onPlaySound?(entry)
@@ -501,13 +501,13 @@ extension ActivityListModel {
         switch entry {
         case .dictation(let record):
             controller.deleteDictation(id: record.id)
-            showToast("Dictation deleted")
+            showToast(DictationsCopy.Activity.dictationDeleted)
         case .cotypist(let record):
             controller.deleteCotypistSession(id: record.id)
-            showToast("Removed from activity")
+            showToast(DictationsCopy.Activity.removedFromActivity)
         case .quill(let record):
             controller.deleteQuillConversation(record)
-            showToast("Conversation deleted")
+            showToast(DictationsCopy.Activity.conversationDeleted)
         case .meeting:
             break
         }
@@ -519,11 +519,11 @@ extension View {
     func activityDeleteConfirmation(model: ActivityListModel, controller: TranscriberController) -> some View {
         let confirmation = model.deleteTarget.map(ActivityActionLogic.deleteConfirmation(for:))
         return alert(
-            confirmation?.title ?? "Delete",
+            confirmation?.title ?? DictationsCopy.delete,
             isPresented: Binding(get: { model.deleteTarget != nil }, set: { if !$0 { model.deleteTarget = nil } })
         ) {
-            Button(confirmation?.button ?? "Delete", role: .destructive) { model.confirmDelete(controller: controller) }
-            Button("Cancel", role: .cancel) { model.deleteTarget = nil }
+            Button(confirmation?.button ?? DictationsCopy.delete, role: .destructive) { model.confirmDelete(controller: controller) }
+            Button(DictationsCopy.cancel, role: .cancel) { model.deleteTarget = nil }
         } message: {
             Text(confirmation?.message ?? "")
         }
@@ -554,8 +554,8 @@ struct StatlineDateMenu<Filter: Hashable>: View {
 
     var body: some View {
         let narrowed = current != all
-        TranscriberMenuTrigger(itemID: "statline.date-range", title: "Date range", sections: sections,
-                          keepsSectionTitles: true, help: "Date range", variant: .list) {
+        TranscriberMenuTrigger(itemID: "statline.date-range", title: DictationsCopy.dateRange, sections: sections,
+                          keepsSectionTitles: true, help: DictationsCopy.dateRange, variant: .list) {
             if narrowed && showsChip {
                 // The search row face: funnel and words in the chip type, the caret drawn by the chip.
                 HStack(spacing: TranscriberTheme.spacing6) {

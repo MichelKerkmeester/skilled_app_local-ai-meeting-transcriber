@@ -1,25 +1,69 @@
 # Popover title
 
-The title line of a popover or panel header with an optional detail. Tier 1, a single component. Follows Untitled UI's popover header and React Aria's Popover, whose Dialog heading names it.
+The title line of a popover or panel header, with an optional detail line.
+
+![Popover title gallery](../../../../../assets/screenshots/components/dark/popover-title.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberPopoverTitle` |
+| Code | [`form-parts.swift`](form-parts.swift) |
+| Follows | Untitled UI popover header and React Aria Popover, whose Dialog heading names it |
+
+## When to use it
+
+### Use it for
+
+- The top of a popover or small sheet.
+
+### Use something else
+
+- A detail pane: [`TranscriberPaneHeader`](pane-header.md).
+- A menu panel: [`TranscriberMenuTrigger`](../organisms/menu-trigger.md), whose page title is built into the panel.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Title | `captionMedium`, 12 points medium, in `textPrimary` | No |
+| Detail | `caption`, 12 points regular, in `textTertiary`, one line | Yes |
+
+- The title has no line limit, so a long title wraps.
+- The slots share one first baseline with an 8 point gap. A flexible spacer follows.
+- One size comes from the caption roles.
+
+## States
+
+- Rest only. The popover or sheet owns presentation and focus.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- None. The popover or sheet owns its keys.
+
+### VoiceOver
+
+- The title is read first and the detail after it.
+- The title always carries the header trait.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `title` | `String` | - | The title shown. | stored property |
-| `detail` | `String?` | `nil` | The detail words under the main words. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `title` | `String` | - | The title shown. |
+| `detail` | `String?` | `nil` | The detail words under the main words. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Two slots: title in `captionMedium`, 12 point medium, in `textPrimary` and optional detail in `caption`, 12 point, in `textTertiary`. The detail takes one line and the title has no line limit, so a long title wraps.
-
-**Variants and sizes.** No variant axis. One size from the caption roles.
-
-**States.** Rest only. The popover or sheet owns presentation and focus.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 28 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
@@ -50,28 +94,14 @@ The title line of a popover or panel header with an optional detail. Tier 1, a s
 | `TranscriberFormPartsMetrics.insertTagFontSize` | `TranscriberStep.text11` | The font size of an insert tag label. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** No widget pattern. The title is read first and the detail after. The title carries the header trait when it names the popover.
-
-**Usage.**
-
-- Use it at the top of a popover or small sheet.
-- Use `TranscriberPaneHeader` for a detail pane and `PageHeader` for a page.
-- Use `TranscriberMenuTrigger` for a menu panel, whose page title is built into the panel.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/meeting-templates-view.swift`: Meeting templates screen, 1 mention.
+### Screens
+
+- Meeting templates screen: `meeting-templates-view.swift`
 <!-- component-pages:where-used:end -->
-
-## Gallery
-
-![Popover title gallery](../../../../../assets/screenshots/components/dark/popover-title.png)
-
-Swift: `TranscriberPopoverTitle(title:detail:)` in `form-parts.swift`.
-
-## Source
-
-- [`form-parts.swift`](form-parts.swift)

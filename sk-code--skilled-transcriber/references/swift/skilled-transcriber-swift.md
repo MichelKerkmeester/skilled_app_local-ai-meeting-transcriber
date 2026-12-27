@@ -90,8 +90,9 @@ A file of 200 lines or more takes numbered ALL-CAPS dividers, one line each.
 
 - Only real comments count. A `//` inside a string, raw string, multi-line string or regex literal is not a comment.
 - A `// MARK:`, `///` or `//!` line is not a plain line comment and keeps its text and place.
-- Capital-first exceptions: a first word with a digit, `_`, `.`, `(`, `:`, `=`, `/` or inner capital, a code name or literal (`nil`, `true`, `false`, `self`, a declared function or type), a URL, a directive such as `swiftlint`, `shellcheck`, `pylint` or `pragma`, or a continuation of the previous plain comment line.
+- Capital-first exceptions: a first word with a digit, `_`, `.`, `(`, `:`, `=`, `/` or inner capital, a code name or literal (`nil`, `true`, `false`, `self`, a declared function or type), a URL, a directive such as `swiftlint`, `shellcheck`, `pylint`, `pragma` or `token-exempt(<rule>)`, or a continuation of the previous plain comment line.
 - Placement: put the comment directly above the code at its indentation. Do not move one inside a multi-line string, after a trailing backslash or when it starts with a directive.
+- A value that no design role or step fits carries `// token-exempt(<rule>): <reason>` on its own line above the code. The reason has to hold for good, such as drawn artwork or a measured glyph.
 - Ephemeral patterns that must go: issue and PR numbers, `T###`, `REQ-###`, `CHK-###`, `specs/` paths, packet numbers and hyphenated packet ids. History words: `used to`, `previously`, `no longer`, `was changed`, `legacy`, `originally`.
 - Checker rules: `header-missing`, `spdx-missing`, `comment-lowercase`, `comment-trailing`, `comment-issue-id`. `comment-history` only advises, so old comments do not fail. A new comment still follows it.
 - `spdx-missing` means the file does not carry exactly one `SPDX-License-Identifier` line comment whose identifier its path expects: `Apache-2.0` for first-party sources and `MIT` for `phosphor-icon.swift`, `transcriber-llm` and `whisper-preview-segment-seeker.swift`.

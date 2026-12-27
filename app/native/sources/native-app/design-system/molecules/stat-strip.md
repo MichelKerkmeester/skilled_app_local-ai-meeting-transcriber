@@ -1,31 +1,117 @@
 # Stat strip
 
-One raised card of totals: four equal cells, or a span name above its figures in the same columns. Tier 1, a single component. Follows [Untitled UI's metric cards](https://www.untitledui.com/react/components/metric-card) for the label, value, caption and trend rhythm.
+One raised card of totals: equal cells, or a span name above its figures.
+
+![Stat strip gallery](../../../../../assets/screenshots/components/dark/stat-strip.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberStatStrip` |
+| Code | [`stat-strip.swift`](stat-strip.swift) |
+| Follows | Untitled UI's metric cards for label, value, caption and trend rhythm |
+
+## When to use it
+
+### Use it for
+
+- Period totals and the lifetime All time card on Insights.
+- A card of equal cells or an inline titled row.
+
+### Use something else
+
+- A free-form panel: `TranscriberCard`.
+- A ranked breakdown: `TranscriberListRow`.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Items | Label, value, caption and an optional trend | No |
+| Glyph | A leading item glyph at `glyphSmall` | Yes |
+| Trend | A `TranscriberSparkline` at the trailing edge in `trendColor` | Yes |
+| Title | The inline span name, such as All time | Yes |
+| Title glyph | A leading glyph beside the inline title | Yes |
+
+- A trend takes the glyph's place. Glyphs show in every cell or in none.
+- A cell without a trend stands bare beside cells that draw one. `showsIcons` false removes every glyph.
+- The card is `backgroundRaised` with a `surfaceBorder` hairline at `cornerLarge` and `listBorder` dividers.
+- Leading glyphs show at `regular` size only.
+- A trend draws straight from zero with no fill, so a steady figure stands level.
+- Every cell keeps the 12 point card inset.
+
+## Variants
+
+### Size
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `regular` | 116 point cells with `title1` values, `calloutMedium` labels, `captionMedium` captions and glyphs | A totals card |
+| `compact` | Regular metrics without glyphs. Four cells with trends take two rows of two | A narrow page |
+| `dense` | 85 point cells with label, figure and caption close together | A page that packs its first screen |
+
+### Layout
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `cells` | One raised card of equal columns with `listBorder` dividers. Stacked cells grow to fit | Period totals |
+| `inline` | Span title on its own line, then equal columns of `bodyMedium` values, four at `regular`, two otherwise. Content height plus padding | A titled span such as All time |
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | Cells show labels, values, captions and trends |
+| Trend hover | The dot and tooltip open below the line, inside the card and clear of the label |
+| Value change | The value rolls with a numeric text transition |
+
+## Behaviour
+
+### Narrow strips
+
+- All trends share one width, `sparklineWidth` or `sparklineWidthNarrow`, the widest the tightest cell has room for.
+- Where neither fits beside a whole figure, the label takes its own line across the cell.
+- The narrow trend then stands beside the value only, with the caption under both.
+- A strip too narrow even for that drops the trends together before a label is cut. It then takes fewer columns down to one.
+- At one column it tries the narrow trend again before dropping trends for good.
+
+### Inline layout
+
+- Where a figure and its words do not fit side by side, the columns stay and the figure stands over its words.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- None. The strip is static content.
+
+### VoiceOver
+
+- Each cell reads its label, value and caption in order. The inline card combines.
+- A trend reads as its own element with its label and last sample.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `items` | `[TranscriberStatStripItem]` | - | The figures the strip lays out. | stored property |
-| `size` | `TranscriberStatStrip.Size` | `.regular` | The size step the part takes. | stored property |
-| `layout` | `TranscriberStatStrip.Layout` | `.cells` | The layout form the part takes. | stored property |
-| `title` | `String?` | `nil` | The span name of the inline layout, such as All time, with its optional leading glyph. | stored property |
-| `titleSymbol` | `TranscriberPhosphorName?` | `nil` | The glyph beside the strip title, when one stands. | stored property |
-| `accessibilityLabel` | `String` | `"Totals"` | The spoken name for the part. | stored property |
-| `restingTrend` | `(id: String, index: Int)?` | `nil` | The trend sample a reference render shows as hovered: the item and its sample index. | stored property |
-| `showsIcons` | `Bool` | `true` | False on a strip whose labels stand alone in every cell, with or without trend lines. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `items` | `[TranscriberStatStripItem]` | - | The figures the strip lays out. |
+| `size` | `TranscriberStatStrip.Size` | `.regular` | The size step the part takes. |
+| `layout` | `TranscriberStatStrip.Layout` | `.cells` | The layout form the part takes. |
+| `title` | `String?` | `nil` | The span name of the inline layout, such as All time, with its optional leading glyph. |
+| `titleSymbol` | `TranscriberPhosphorName?` | `nil` | The glyph beside the strip title, when one stands. |
+| `accessibilityLabel` | `String` | `"Totals"` | The spoken name for the part. |
+| `restingTrend` | `(id: String, index: Int)?` | `nil` | The trend sample a reference render shows as hovered: the item and its sample index. |
+| `showsIcons` | `Bool` | `true` | False on a strip whose labels stand alone in every cell, with or without trend lines. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Slots: the items with an optional leading glyph, label, value, caption and trend, plus a title and glyph for the inline layout. A trend draws a `TranscriberSparkline` at the trailing edge in its item's `trendColor` and takes the place of the glyph. The strip shows glyphs in every cell or in none, so a cell without a trend stands bare beside cells that draw one. `showsIcons` false leaves the glyph out of every cell, for a strip whose labels stand alone. The card uses `backgroundRaised` with a `surfaceBorder` hairline at `cornerLarge` and a `listBorder` divider between cells.
-
-**Variants and sizes.** Axes: `size` (`regular`, `compact`, `dense`) and `layout` (`cells`, `inline`). A non-stacked single-row cells strip is 116 points high with a 12 point inset, `title1` values, `calloutMedium` labels and `captionMedium` captions. The `dense` size is 85 points high with the label, figure and caption close together, for a page that packs its first screen. Other sizes keep their height. Its trends draw straight from zero with no fill, so a steady figure stands level. Stacked cells grow to fit their rows and padding. Inline values use `bodyMedium` and the inline card takes its content height plus its vertical padding. `compact` arranges them for a narrow page. Compact cells with trends take two rows of two, so a narrow window keeps every line. All trends in a strip share one width, `sparklineWidth` or `sparklineWidthNarrow`, the widest the tightest cell has room for, where neither fits beside a whole figure, the label takes a line of its own across the cell, the `sparklineWidthNarrow` trend stands beside the value only and the caption runs under both, in a card of the same height. A strip too narrow even for that drops the trends together before a label is cut, then takes fewer columns, down to one. Every cell keeps the card inset on both sides. The inline layout puts its title on a line of its own and the figures in equal columns, four at `regular` and two at `compact`, so they share the text lines of a cells strip above. Where a figure and its words do not fit a column side by side, the two columns stay and the figure stands over its words. The strip reports the columns it chose through `TranscriberStatStripColumnsKey`, so a loading state can draw its shapes in the same columns over a hidden strip.
-
-**States.** Rest, and a trend's hover with its tooltip, which opens below the line so the cell's label stays readable and stays inside the card. Values roll with `contentTransition(.numericText())` when the period changes.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 34 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `chartSeries` | `#E6E6E6` | The neutral series colour of a chart. |
@@ -62,28 +148,19 @@ One raised card of totals: four equal cells, or a span name above its figures in
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** Static content. Each cell reads its label, value and caption in order and the inline card combines.
-
-**Usage.**
-
-- Use it for the period totals and the lifetime All time card on Insights.
-- Use `TranscriberCard` for a free-form panel and `TranscriberListRow` for a ranked breakdown.
-- Pass formatted values, captions and trend points from the page's logic rather than formatting inside the strip.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/insights-view.swift`: Insights screen, 2 mentions.
+### Screens
+
+- Insights screen: `insights-view.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Stat strip gallery](../../../../../assets/screenshots/components/dark/stat-strip.png)
-
-Swift: `TranscriberStatStrip(items:size:layout:title:titleSymbol:accessibilityLabel:restingTrend:showsIcons:)` in `stat-strip.swift`.
-
-## Source
-
-- [`stat-strip.swift`](stat-strip.swift)
+- Pass formatted values, captions and trend points from the page's logic rather than formatting inside the strip.
+- The strip reports its columns through `TranscriberStatStripColumnsKey`, so a loading state can draw matching shapes over a hidden strip.

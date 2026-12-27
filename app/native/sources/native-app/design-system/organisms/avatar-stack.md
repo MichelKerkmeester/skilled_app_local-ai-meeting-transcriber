@@ -1,28 +1,92 @@
 # Avatar stack
 
-The faces of a meeting's people on its row: up to three overlapping initials avatars and a +N count that collapses to the count alone under width pressure. Tier 1, a single component. Follows Untitled UI avatar groups for the overlap, ring and trailing count, shadcn/ui Avatar for the initials fallback, and React Aria's label rules so the group reads as names rather than letters.
+The faces of a meeting's people on its row, with a count when more follow.
+
+![Avatar stack gallery](../../../../../assets/screenshots/components/dark/avatar-stack.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Single part |
+| Swift type | `TranscriberAvatarStack` |
+| Code | [`person-card.swift`](person-card.swift) |
+| Follows | Untitled UI avatar groups, shadcn/ui Avatar and React Aria label rules |
+
+## When to use it
+
+### Use it for
+
+- A meeting row with room for faces, in Desk, Cards, Timeline and the Folders page.
+- The decorative stack inside a static card that already names its people.
+
+### Use something else
+
+- A compact row: leave the stack off.
+- Names that should read in words: the chip style of [Person card](person-card.md).
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Face | An [Avatar](../atoms/avatar.md) at 24 points with initials | No |
+| Overflow count | A 24 point `backgroundRaised` circle with a "+N" count in `textSecondary` | Yes |
+
+- The stack shows up to three faces (`avatarLimit`), drawn 4 points over each other at one 24 point size.
+- Each face has a 1 point `backgroundBase` edge.
+- The faces are one control that finds the person by pointer position.
+- The overflow count appears when more people follow, from `TranscriberAvatarStack.overflow(_:)`.
+- On a meeting row the stack sits between the folder chip and the time.
+
+## States
+
+| State | What changes |
+|---|---|
+| Hover | An avatar's ring turns `borderStrong`. |
+| Card open | The open face ring takes `focusRingWidth` in `accentText`. |
+| Keyboard focus | The faces together take the shared focus ring. |
+| Count | No hover state of its own. It shows the hidden names as a tooltip. |
+
+- The stack never takes a selected or disabled state.
+
+## Behaviour
+
+### Width pressure
+
+- Under width pressure `ViewThatFits` collapses the stack to one 24 point count carrying the meeting's total people. The faces yield before the row title truncates.
+- A list passes `faces` to every row from `TranscriberAvatarStack.listFaces(width:)`: the limit from 480 points and two from 400.
+- Nil `faces` keeps the collapse under width pressure.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The faces are one focus stop.
+- Return or Space opens the only face, or a "People" list that names each shown person.
+- Control-Command-P on a focused row opens the first avatar control.
+
+### VoiceOver
+
+- It reads one button per face, named Open, the person's name and in People, with a Show person card action.
+- The count while faces show reads "2 more people" and names the hidden people in its tooltip.
+- The count-only chip reads "3 people" and names everyone in its tooltip.
+- A person is never told apart by avatar colour. The face colour is one neutral for everyone.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `links` | `[TranscriberPersonLink]` | - | The people links behind the faces. | stored property |
-| `meetingID` | `Int64` | - | The meeting the faces belong to. | stored property |
-| `faces` | `Int?` | `nil` | The faces every row of one list shows, so the form does not change from row to row. Nil lets this row decide from its own room. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `links` | `[TranscriberPersonLink]` | - | The people links behind the faces. |
+| `meetingID` | `Int64` | - | The meeting the faces belong to. |
+| `faces` | `Int?` | `nil` | The faces every row of one list shows, so the form does not change from row to row. Nil lets this row decide from its own room. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Two slots: up to three `avatar`s (a 24 point `listIron` circle with the initials in 9 point `textPrimary`, ringed by a 1 point `backgroundBase` edge), drawn 4 points over the one before as one control that finds the person by pointer position, and the optional `overflow` count, a 24 point `backgroundRaised` circle with "+2" in `metadata` `textSecondary`. The stack sits between a row's folder chip and its time.
-
-**Variants and sizes.** One size, 24 points, through `TranscriberBrowserMetrics.avatar`. The limit is three faces (`TranscriberBrowserMetrics.avatarLimit`). The overflow shows only when a meeting has more than three people, from `TranscriberAvatarStack.overflow(_:)`. Under width pressure `ViewThatFits` collapses the stack to one 24 point count carrying the meeting's total people, so the faces yield before the row title truncates. The decorative reading variant is the shared part `TranscriberDecorativeAvatarStack` in `avatar-stack-reading.swift`: it takes names alone, draws the same overlapping initials on the shared metrics with a `backgroundRaised` ring and no triggers or count, and hides itself from accessibility, for a static card that names the people beside it.
-
-**One form per list.** A list passes `faces` to every row, from `TranscriberAvatarStack.listFaces(width:)`: three faces from 480 points, two and the count from 400. Nil keeps the collapse under width pressure.
-
-**States.** An avatar's ring turns `borderStrong` under the pointer and takes the 2 point `accentText` mark (`TranscriberTheme.focusRingWidth`) while its card is open. Under keyboard navigation the faces together take the shared focus ring. The count has no hover state of its own and shows the hidden names as a tooltip. The stack never takes a selected or disabled state.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 23 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
@@ -48,36 +112,24 @@ The faces of a meeting's people on its row: up to three overlapping initials ava
 | `TranscriberBrowserMetrics.card` | `300` | The width of the browser person card. |
 | `focusRingWidth` | `2 px` | The width of the shared keyboard focus ring. |
 | `TranscriberBrowserMetrics.chip` | `20` | The height of a browser chip. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The faces are one focus stop. Return opens the only face, or a "People" list that names each shown person. VoiceOver reads one button per face, named "Open Avatar Quinn in People", with a "Show person card" action. The count reads "2 more people" while faces show and the count-only chip reads "3 people", each naming the hidden people in its tooltip. Control-Command-P on a focused row opens the first avatar's card. A person is never told apart by the avatar colour, which is the same neutral for everyone.
-
-**Usage.**
-
-- Use it on a meeting row with room for faces, in Desk, Cards, Timeline and the Folders page.
-- Leave it off a compact row.
-- Use the Person card chip style where the names should read, such as the preview pane.
-- Use the decorative reading variant inside a static card that already names its people, such as the Sample notes preview.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/folders-page.swift`: Folders screen, 2 mentions.
-- `app/native/sources/native-app/meeting-detail-view.swift`: Meeting detail screen, 3 mentions.
-- `app/native/sources/native-app/meetings-cards-view.swift`: Meetings cards screen, 1 mention.
-- `app/native/sources/native-app/meetings-reading-view.swift`: Meetings reading screen, 1 mention.
-- `app/native/sources/native-app/meetings-timeline-view.swift`: Meetings timeline screen, 1 mention.
-- `app/native/sources/native-app/meetings-view.swift`: Meetings screen, 1 mention.
+### Screens
+
+- Folders screen: `folders-page.swift`
+- Meeting detail screen: `meeting-detail-view.swift`
+- Meetings cards screen: `meetings-cards-view.swift`
+- Meetings reading screen: `meetings-reading-view.swift`
+- Meetings screen: `meetings-view.swift`
+- Meetings timeline screen: `meetings-timeline-view.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Avatar stack gallery](../../../../../assets/screenshots/components/dark/avatar-stack.png)
-
-Swift: `TranscriberAvatarStack(links:meetingID:faces:)` in `person-card.swift` and `TranscriberDecorativeAvatarStack(names:)` in `avatar-stack-reading.swift`. Shared metrics live in `browser-metrics.swift`.
-
-## Source
-
-- [`person-card.swift`](person-card.swift)
-- [`avatar-stack-reading.swift`](../molecules/avatar-stack-reading.swift)
-- [`browser-metrics.swift`](../molecules/browser-metrics.swift)
+- `TranscriberDecorativeAvatarStack` in `avatar-stack-reading.swift` takes names alone. It draws the same overlapping initials with a `backgroundRaised` ring, no triggers and no count, and hides itself from accessibility.
+- Shared metrics live in `browser-metrics.swift`.

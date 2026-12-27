@@ -1,20 +1,75 @@
 # Shimmer
 
-A readable status label with a subtle highlight sweep. Tier 1, a single atom. It owns no timer and communicates no progress beyond the host's supplied text.
+A readable status label with a subtle highlight sweep.
+
+![Shimmer gallery](../../../../../assets/screenshots/components/dark/shimmer.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Atom |
+| Kind | Single part |
+| Swift type | `TranscriberShimmer` |
+| Code | [`shimmer.swift`](shimmer.swift) |
+| Follows | Own design |
+
+## When to use it
+
+### Use it for
+
+- A waiting label such as the Thinking… trigger of [Reasoning](../organisms/reasoning.md).
+- A skeleton that holds the place of a card, a row or a button, with `TranscriberShimmerBlock`.
+
+### Use something else
+
+- A progress indicator: never. Supply real state through `TranscriberActivityRow` or `TranscriberTool`.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Label | Verbatim text drawn in the enclosing ink | No |
+
+- A masked gradient sweep of `shimmerSweep` covers 65 percent of the text width every 1.4 seconds.
+- There is one size, set by the enclosing font.
+- It owns no timer and reports no progress beyond the host's supplied text.
+
+## States
+
+| State | What changes |
+|---|---|
+| Sweeping | The masked gradient sweeps across the text |
+| Reduce Motion | The animated layer is removed and the baseline text stays readable |
+
+- Both forms read the shared `TranscriberMotion.setting`, so a render host that forces it stills them.
+- `transcriberReducedMotion` answers for one part of a picture.
+
+## Behaviour
+
+### Skeleton block
+
+- The block takes a corner radius, fills the frame it is given and draws on `surfaceSelected`.
+- A slow diagonal light covers 45 percent of its width every 1.4 seconds, leaning 18 degrees.
+- Reduce Motion keeps the plain shape.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- None. The shimmer takes no focus and its sweep takes no hits.
+
+### VoiceOver
+
+- VoiceOver reads the baseline text once.
+- The sweep is hidden from accessibility.
+- The skeleton block is hidden from accessibility, so the host announces the loading once.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `text` | `String` | - | The words the part shows or edits. | init |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `text` | `String` | - | The words the part shows or edits. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** One slot: the `label`, drawn as verbatim text in the enclosing ink. A masked gradient sweep crosses the text, 65 percent of its width, every 1.4 seconds, the `shimmerSweep` of `TranscriberChartMotion`.
-
-**Variants and sizes.** One size, set by the enclosing font. The only input is the text.
-
-**States.** Sweeping, and still under Reduce Motion, which removes the animated layer and leaves the baseline text readable. Both forms read the shared `TranscriberMotion.setting`, so a render host that forces it stills them, and `transcriberReducedMotion` answers for one part of a picture.
 
 ## Tokens
 
@@ -26,29 +81,24 @@ A readable status label with a subtle highlight sweep. Tier 1, a single atom. It
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** VoiceOver reads the baseline text once. The sweep is hidden from accessibility and takes no hits.
-
-**Usage.**
-
-- Use `TranscriberShimmer` for a waiting label such as the Thinking… trigger of `TranscriberReasoning`.
-- Use `TranscriberShimmerBlock` for a skeleton that holds the place of a card, a row or a button. It takes a corner radius, fills the frame it is given and passes a slow diagonal light, 45 percent of its width, every 1.4 seconds. Reduce Motion keeps the plain shape. The block is hidden from accessibility, so the host announces the loading once.
-- Do not use it as a progress indicator. Supply real state through `TranscriberActivityRow` or `TranscriberTool`.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/calendar-integration-views.swift`: Calendar integration views file, 1 mention.
-- `app/native/sources/native-app/design-system/organisms/action-bar.swift`: Action bar (design-system/organisms/action-bar.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/reasoning.swift`: Reasoning (design-system/organisms/reasoning.md), 1 mention.
-- `app/native/sources/native-app/meeting-chat-view.swift`: Meeting chat screen, 2 mentions.
+### Screens
+
+- Meeting chat screen: `meeting-chat-view.swift`
+
+### Parts
+
+- [Action bar](../organisms/action-bar.md)
+- [Reasoning](../organisms/reasoning.md)
+
+### Other files
+
+- Calendar integration views file: `calendar-integration-views.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Shimmer gallery](../../../../../assets/screenshots/components/dark/shimmer.png)
-
-Swift: `TranscriberShimmer(_:)` in `design-system/atoms/shimmer.swift`.
-
-## Source
-
-- [`shimmer.swift`](shimmer.swift)
+- The block default corner radius is `cornerMedium`, 8 points.
+- The sweep band is `primary` at 0.38 opacity and the block band is `textPrimary` at 0.07 opacity.

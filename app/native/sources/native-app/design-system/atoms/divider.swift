@@ -17,11 +17,14 @@ struct TranscriberDivider: View {
         case surface
         /// The hairline under a list search bar or between list columns.
         case list
+        /// Between a dictation text and its computer use trace in an open row.
+        case trace
 
         var color: Color {
             switch self {
             case .surface: return TranscriberTheme.surfaceBorder
             case .list: return TranscriberTheme.listHairline
+            case .trace: return TranscriberTheme.dictationDivider
             }
         }
     }

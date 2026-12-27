@@ -1,42 +1,144 @@
 # Transcript turn
 
-One speaker turn of a saved or live transcript. The saved gutter holds each time as plain quiet text at its leading edge so the digits start on one line whatever their length, and every saved row keeps the play column, drawn or empty, so a line without a place to play keeps the same columns as its neighbours, while the live layout puts the avatar, name and time above an indented streaming message. Tier 1, a single molecule built from the avatar, the plain time and shared search highlight. Follows Untitled UI's avatar and list patterns and the React Aria list semantics.
+One speaker turn of a saved or live transcript.
+
+![Transcript turn gallery](../../../../../assets/screenshots/components/dark/transcript-turn.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberTranscriptTurn` |
+| Code | [`transcript-turn.swift`](transcript-turn.swift) |
+| Follows | Untitled UI's avatar and list patterns and React Aria's list semantics |
+
+## When to use it
+
+### Use it for
+
+- Saved transcript gutters, live recording transcript panes and transcript galleries.
+- Pass `highlightTerms` from `TranscriberSearchHighlightLogic` for the shared highlight.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Play column | A play or pause glyph in a regular control width | Yes, the column stays empty |
+| Time | Plain time in the time gutter | Yes |
+| Speaker | A 20 point avatar and 12 point medium name saved. A 24 point avatar and 13 point semibold name live | No |
+| Message | 13 point text at a 20 point line height saved, 14 point text live | No |
+| Partial indicator | A `glyphSmall` waveform and a coral ellipsis | Yes |
+
+- Every saved row has a play column, drawn or empty, so columns stay aligned.
+- The speaker column starts at 84 points. It grows to at most 128 points when the longest shown name does not fit beside the face.
+- Every row shares the grown column, so the words start on one line. A name wider than 128 points wraps whole in the column.
+- Saved rows are 32 points high on one line with no hairline. Wrapped words hang under the first line in the words column.
+- Time, avatar, name and the first message line share the centre of a 24 point first line box. Later lines hang below it.
+- The play column is one regular control wide. The time gutter is 40 points, or 48 points in `compactGutter` without a play column.
+
+### Layout forms
+
+| Layout | Looks like | Use it for |
+|---|---|---|
+| `gutter` | Three columns with a 40 point gutter | A wide saved transcript |
+| `compactGutter` | A 104 point speaker column. The time gutter is 48 points without a play column | A saved transcript column under 480 points |
+| `stacked` | The speaker above the message | A saved transcript column under 288 points |
+| `live` | 24 point avatar, 13 point semibold name, 12 point time and 32 point indented 14 point message | Recording and streaming turns |
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | Time reads `textTertiary`, name `textSecondary` and message `textPrimary` |
+| Active | Time and name read `textPrimary`. The play glyph shows pause |
+| Partial live | The message reads `textPrimary`, with a coral ellipsis and head waveform |
+| Current match | The message gains the selected trait |
+
+- Active, current match and cited rows share the `surfaceSelected` plate.
+- Live rest messages read `textSecondary`.
+
+## Behaviour
+
+### Columns
+
+- `speakerColumnWidth` carries the grown speaker column in plain points.
+- The page measures each distinct shown name once for a change of names, font or zoom. It hands one width to every row.
+- A supplied `speakerColumnWidth` is clamped between the layout's base column and 128 points.
+
+### Time and play
+
+- Without `timeLink`, `time` feeds the plain time. `timeAction` makes it a quiet Play-from-the-time button.
+- `timeVerb` chooses the spoken verb, Play or Seek.
+- `timeLink` replaces the plain time and takes precedence.
+- `onPlay` draws the play glyph in the play column. That column stands empty without it.
+
+### Search and partial turns
+
+- `highlightTerms` draws shared search highlights in saved and live messages.
+- `isPartial` adds a coral waveform in the live head and a coral ellipsis behind the last word.
+
+### Speaker menu and help
+
+- `speakerTrigger` wraps the avatar and name in a page-built control, such as the meeting page's people picker trigger. The turn stays a molecule.
+- `speakerHelp` sets a live name tooltip, such as a guess that is not final.
+
+### Add to notes
+
+- `onAddToNotes` shows a plus button at a saved row's trailing top on hover or focus.
+- The button stays in Tab order while hidden.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- A turn that can play makes the plain time a button labelled Play from the time. Otherwise it is plain text.
+- The play column carries the same label and shows pause while it sounds.
+- With a speaker menu the avatar and name are one button that opens on click, Return, Space or Down.
+
+### VoiceOver
+
+- VoiceOver reads the time, the full speaker name and the message in order. Every turn carries its own time and speaker.
+- `speakerAccessibilityLabel` gives a saved row the full name for VoiceOver.
+- The add-to-notes button reads Add to notes.
+- A partial live message ends with still speaking.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `time` | `String?` | `nil` | The time words shown. | init |
-| `speaker` | `String` | - | The speaker name shown for the turn. | init |
-| `text` | `String` | - | The words the part shows or edits. | init |
-| `avatarName` | `String?` | `nil` | The name behind the avatar, when drawn. | init |
-| `layout` | `TranscriberTranscriptTurn.Layout` | `.gutter` | The layout form the part takes. | init |
-| `highlightTerms` | `[String]` | `[]` | The words to highlight in the text. | init |
-| `isActive` | `Bool` | `false` | Whether the part stands active. | init |
-| `isCurrentMatch` | `Bool` | `false` | The match the find bar stands on, drawn apart from the playing row's raised plate. | init |
-| `isCited` | `Bool` | `false` | Whether the turn stands cited. | init |
-| `isPartial` | `Bool` | `false` | Whether the turn stands partial. | init |
-| `timeVerb` | `TranscriberTimeLink.Verb` | `.play` | The verb beside the time link. | init |
-| `timeAction` | `(() -> Void)?` | `nil` | Called when the time is tapped. | init |
-| `timeLink` | `AnyView?` | `nil` | The time link view, when the caller supplies one. | init |
-| `onPlay` | `(() -> Void)?` | `nil` | Plays this turn from its time, drawn as a glyph column before the time. The playing turn shows pause in the same column, so the row reads play, time, face, name and words. | init |
-| `speakerTrigger` | `((AnyView) -> AnyView)?` | `nil` | Wraps the avatar and name in a control, such as the people picker trigger a page builds, so the turn stays a molecule and the page owns the panel. | init |
-| `speakerHelp` | `String?` | `nil` | Explains the shown name, such as a live guess that is not final. | init |
-| `speakerAccessibilityLabel` | `String?` | `nil` | The full speaker name VoiceOver reads while the row shows a shorter form, so a short name on screen never hides who is speaking from a listener. | init |
-| `onAddToNotes` | `(() -> Void)?` | `nil` | Puts this turn in the notes. The button shows on hover and while the keyboard holds it. | init |
-| `speakerColumnWidth` | `CGFloat?` | `nil` | The speaker column in plain points, measured by the caller for every shown name together. Nil keeps the layout's own column. | init |
+<details>
+<summary><b>All 19 properties</b></summary>
+
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `time` | `String?` | `nil` | The time words shown. |
+| `speaker` | `String` | - | The speaker name shown for the turn. |
+| `text` | `String` | - | The words the part shows or edits. |
+| `avatarName` | `String?` | `nil` | The name behind the avatar, when drawn. |
+| `layout` | `TranscriberTranscriptTurn.Layout` | `.gutter` | The layout form the part takes. |
+| `highlightTerms` | `[String]` | `[]` | The words to highlight in the text. |
+| `isActive` | `Bool` | `false` | Whether the part stands active. |
+| `isCurrentMatch` | `Bool` | `false` | The match the find bar stands on, drawn apart from the playing row's raised plate. |
+| `isCited` | `Bool` | `false` | Whether the turn stands cited. |
+| `isPartial` | `Bool` | `false` | Whether the turn stands partial. |
+| `timeVerb` | `TranscriberTimeLink.Verb` | `.play` | The verb beside the time link. |
+| `timeAction` | `(() -> Void)?` | `nil` | Called when the time is tapped. |
+| `timeLink` | `AnyView?` | `nil` | The time link view, when the caller supplies one. |
+| `onPlay` | `(() -> Void)?` | `nil` | Plays this turn from its time, drawn as a glyph column before the time. The playing turn shows pause in the same column, so the row reads play, time, face, name and words. |
+| `speakerTrigger` | `((AnyView) -> AnyView)?` | `nil` | Wraps the avatar and name in a control, such as the people picker trigger a page builds, so the turn stays a molecule and the page owns the panel. |
+| `speakerHelp` | `String?` | `nil` | Explains the shown name, such as a live guess that is not final. |
+| `speakerAccessibilityLabel` | `String?` | `nil` | The full speaker name VoiceOver reads while the row shows a shorter form, so a short name on screen never hides who is speaking from a listener. |
+| `onAddToNotes` | `(() -> Void)?` | `nil` | Puts this turn in the notes. The button shows on hover and while the keyboard holds it. |
+| `speakerColumnWidth` | `CGFloat?` | `nil` | The speaker column in plain points, measured by the caller for every shown name together. Nil keeps the layout's own column. |
+
+</details>
 <!-- component-pages:properties:end -->
-
-**Anatomy.** A play column of one regular control on every saved row, a plain time gutter, a speaker column with a 20 point face and 12 point medium name, and the 13 point message at a 20 point line height. The column starts at 84 points. It grows to at most 128 points when the longest shown name does not fit beside the face. Every row shares the grown column. The words of every row then start on one line. A name wider than 128 points wraps whole in the column. Rows are 32 points high on one line with no hairline between them, and wrapped words hang below the first line under the words column. Time, avatar, name and the first line of the message share the centre of a 24 point first line box, and later lines hang below it. The live layout stacks a 24 point avatar, 13 point semibold name, 12 point time and a 32 point indented 14 point message.
-
-**Variants and sizes.** One size. `layout` picks `gutter` for saved transcripts or `live` for recording and streaming turns. `speakerColumnWidth` carries the grown column in plain points. The page measures each distinct shown name once for a change of names or font or zoom. It hands the one width to every row. Nil keeps 84 points for `gutter`. `compactGutter` draws a 48 point time column and a 104 point speaker column for a transcript column under 480 points, so the centre line holds on a narrow page. The compact column grows under the same widest width of 128 points. `stacked` puts the speaker above the message and is only for a column under 288 points. `time`, `timeVerb` and `timeAction` feed the plain time when `timeLink` is nil, and the time then carries no glyph of its own beside the play column. `onPlay` draws the play glyph in the play column, which stands empty without it. `timeLink` optionally supplies the complete time view and takes precedence over the plain time. `highlightTerms` draws shared search highlights in the message. `isPartial` draws a small coral wave in the head, a coral ellipsis behind the last word and primary ink on a live turn. `speakerTrigger` wraps the avatar and name in a control the page builds, such as the meeting page's people picker trigger on the shared action panel with search and a New person row, so the turn itself stays a molecule. `speakerHelp` explains a name that is only a guess. `speakerAccessibilityLabel` carries the full speaker name VoiceOver reads while the row shows a shorter form. `onAddToNotes` adds a plus button at the end of the row on hover and keyboard focus.
-
-**States.** Rest, active playing row, current match, cited row and partial live row. The playing row, the match the find bar stands on and a cited row share the selected surface. The playing row also draws its time and name in primary text and shows Pause. The words read in primary text on every saved row. The search match uses only the shared highlight treatment. Live partial turns show primary ink with the coral ellipsis.
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 35 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `MeetingPageMetrics.transcriptCompactSpeakerColumnWidth` | `104` | The speaker column width of a compact transcript gutter. |
@@ -74,29 +176,22 @@ One speaker turn of a saved or live transcript. The saved gutter holds each time
 | `MeetingPageMetrics.liveTimeSize` | `12` | The font size of a live transcript time. |
 | `MeetingPageMetrics.liveMessageSize` | `14` | The font size of a live transcript message. |
 | `MeetingPageMetrics.liveMessageLineSpacing` | `6` | The line spacing of a live transcript message. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The plain time is a button with a `Play from` label when the turn can play, and plain time otherwise. The play column carries the same label, and shows pause while its turn sounds. Message text stays selectable. With a speaker menu the avatar and name are one button named "Who is" and the speaker, opened by click, Return, Space or Down. VoiceOver reads the time, the full speaker name and message in order, which means every turn carries its own time and speaker.
-
-**Usage.**
-
-- Use `TranscriberTranscriptTurn` for saved transcript gutters, live recording transcript panes and transcript galleries.
-- Pass `highlightTerms` from `TranscriberSearchHighlightLogic` so matches use the shared highlight.
-- Do not build a private transcript bubble or a private time link.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/live-recording-transcript-pane.swift`: Live recording transcript pane file, 3 mentions.
-- `app/native/sources/native-app/meeting-transcript-view.swift`: Meeting transcript screen, 6 mentions.
+### Screens
+
+- Meeting transcript screen: `meeting-transcript-view.swift`
+
+### Other files
+
+- Live recording transcript pane file: `live-recording-transcript-pane.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Transcript turn gallery](../../../../../assets/screenshots/components/dark/transcript-turn.png)
-
-Swift: `TranscriberTranscriptTurn` in `design-system/molecules/transcript-turn.swift`.
-
-## Source
-
-- [`transcript-turn.swift`](transcript-turn.swift)
+- Never build a private transcript bubble or a private time link.

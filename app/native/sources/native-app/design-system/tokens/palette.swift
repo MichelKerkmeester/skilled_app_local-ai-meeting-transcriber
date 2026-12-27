@@ -57,12 +57,14 @@ enum TranscriberPalette {
     static let infoBlueHex = 0x56C2FF
     /// Warm Sand: a meeting that is still to come.
     static let sandHex = 0xE8C9A0
-    /// The dictionary suggestion card's countdown blue, kept at its original sRGB value.
-    static let progressBlueHex = 0x3D8FFF
     /// The Claude brand coral of the Claude Code sign-in mark.
     static let claudeBrandHex = 0xD97757
     /// Dark ink on a coral or green fill, and the camera housing black the notch surfaces continue.
     static let voidBlackHex = 0x000000
+    /// Warm dark ink: the words and glyph on an amber or green notice fill.
+    static let warmDarkInkHex = 0x1A140D
+    /// Resting grip gray: the mic capsule of the shortcut pill at rest.
+    static let gripGrayHex = 0x696969
 
     // The chart hues. They widen the data palette so neighbouring series, slices and heat
     // steps stay distinct, and they appear inside charts and achievement badges only.
@@ -87,8 +89,8 @@ enum TranscriberPalette {
         warmVoidHex, warmInkHex, warmObsidianHex, warmHoverHex, warmGraphiteHex,
         warmSelectedHex, warmListHairlineHex, slateHex, ironHex, ashHex, smokeHex,
         liftedSmokeHex, whiteHex, textSecondaryHex, mistHex, joinSecondaryHex,
-        coralHex, amberHex, successGreenHex, infoBlueHex, sandHex, progressBlueHex,
-        claudeBrandHex, voidBlackHex, deepTealHex, midTealHex, meadowHex, tealHex, limeHex, violetHex,
+        coralHex, amberHex, successGreenHex, infoBlueHex, sandHex,
+        claudeBrandHex, voidBlackHex, warmDarkInkHex, gripGrayHex, deepTealHex, midTealHex, meadowHex, tealHex, limeHex, violetHex,
         roseHex,
     ]
 }

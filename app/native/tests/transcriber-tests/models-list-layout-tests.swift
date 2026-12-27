@@ -251,10 +251,13 @@ struct ModelsListLayoutTests {
 
     @Test("Precision fills its column as Language and Output do")
     func precisionTakesTheFieldColumn() throws {
-        let view = try String(contentsOf: URL(fileURLWithPath: #filePath)
+        let sources = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("sources/native-app/models-view.swift"), encoding: .utf8)
-        let start = try #require(view.range(of: "label: \"Precision\""))
+            .appendingPathComponent("sources/native-app")
+        let view = try String(contentsOf: sources.appendingPathComponent("models-view.swift"), encoding: .utf8)
+        let copy = try String(contentsOf: sources.appendingPathComponent("models-copy.swift"), encoding: .utf8)
+        #expect(copy.contains("= \"Precision\""))
+        let start = try #require(view.range(of: "label: ModelsCopy.Chips.precision"))
         let end = try #require(view.range(of: "{ index in", range: start.upperBound..<view.endIndex))
         // Fails when a fixed width makes the pop-up wider than the column and it passes the pane's inset.
         #expect(!view[start.upperBound..<end.lowerBound].contains("width:"))

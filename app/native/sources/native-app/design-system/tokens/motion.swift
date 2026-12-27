@@ -15,6 +15,12 @@ enum TranscriberMotion {
     static let revealDuration: TimeInterval = 0.20
     static let pressInDuration: TimeInterval = 0.06
     static let pressReleaseDuration: TimeInterval = 0.14
+    /// A row or result that answers the pointer moving over it.
+    static let hoverDuration: TimeInterval = 0.15
+    /// The sweep that draws the completion outline once around the notch.
+    static let completionSweepDuration: TimeInterval = 0.65
+    /// The settle of the notch edge glow after an edge event.
+    static let edgeGlowDuration: TimeInterval = 1.2
 
     /// A color that answers the pointer or a switch that moves its knob.
     static let feedback = Animation.easeOut(duration: feedbackDuration)

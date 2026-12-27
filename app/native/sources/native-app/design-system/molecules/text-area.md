@@ -1,6 +1,56 @@
 # Text area
 
-The well of a multi-line field and of read-only text shown in its place, such as a template's instructions in the editor and in a starter's read-only detail, and the text sent to the model. Tier 1, a view modifier. Follows Untitled UI's Textareas for the label, hint and well states.
+The well of a multi-line field and of read-only text shown in its place.
+
+![Text area gallery](../../../../../assets/screenshots/components/dark/editor.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Molecule |
+| Kind | Single part |
+| Swift type | `TranscriberTextAreaChrome` |
+| Code | [`form-parts.swift`](form-parts.swift) |
+| Follows | Untitled UI's Textareas for the label, hint and well states |
+
+## When to use it
+
+### Use it for
+
+- A multi-line editor, its preview or read-only template copy.
+- A read-only starter text. It keeps the editor's well and type so a duplicated draft reads as the same box.
+
+### Use something else
+
+- A one-line field: `transcriberField(_:value:isFocused:...)`.
+- The label and help above the well: `TranscriberFormSectionHeader`.
+
+## Anatomy
+
+- The well wraps its content in `backgroundRaised` at `cornerMedium`.
+- `fill` overrides the surface for a well on a surface that already draws raised.
+- It draws the boxed field edge: `borderStrong` at rest and `destructiveText` when invalid.
+- The native text view stays mounted inside the well.
+- One size fills the width its column offers. The content decides the height, from a small preview box to a tall editor.
+
+## States
+
+| State | What changes |
+|---|---|
+| Rest | The well draws `backgroundRaised` and the `borderStrong` edge |
+| Focused | The shared focus ring draws outside, after keyboard navigation |
+| Invalid | The edge turns `destructiveText` |
+| Disabled | The well draws no focus ring |
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The native editor owns typing, selection, undo, dictation and input method composition.
+
+### VoiceOver
+
+- The page labels the editor and its hint.
+- A read-only text reads in order and relies on the section heading above rather than a label.
 
 ## Properties
 
@@ -12,15 +62,12 @@ The well of a multi-line field and of read-only text shown in its place, such as
 | `fill` | `Color` | `TranscriberTheme.backgroundRaised` | The surface inside the edge. A page form raises the well above its own colour; a surface that already draws raised passes its own fill. | stored property, also .transcriberTextArea(...) |
 <!-- component-pages:properties:end -->
 
-**Anatomy.** No content slots of its own. It wraps the content in the raised surface at `cornerMedium`, which `fill` overrides for a well on a surface that already draws raised, with the boxed `TranscriberFieldStyle` edge, the same edge as a one-line field: `borderStrong` at rest, the `destructiveText` edge when invalid and the shared focus ring, `outside`, after keyboard navigation only. The native text view stays mounted inside the well.
-
-**Variants and sizes.** One size, filling the width its column offers. The three edge states are the rest edge, the focus ring and the invalid edge. The content decides the height, from a small preview box to a tall editor.
-
-**States.** Rest, focused and invalid, drawn through the shared field edge and the shared focus ring. A disabled well draws no ring. A read-only starter text keeps the editor's well and type so a duplicated draft reads as the same kind of box. The writer never mutates the wrapped content.
-
 ## Tokens
 
 <!-- component-pages:tokens:start -->
+<details>
+<summary><b>All 28 tokens</b></summary>
+
 | Role | Value | Meaning |
 |---|---|---|
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
@@ -51,31 +98,25 @@ The well of a multi-line field and of read-only text shown in its place, such as
 | `TranscriberFormPartsMetrics.insertTagFontSize` | `TranscriberStep.text11` | The font size of an insert tag label. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
+
+</details>
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** The native editor owns typing, selection, undo, dictation and input method composition. The page labels the editor and its hint. A read-only text keeps its text in reading order for VoiceOver and relies on the section heading above it rather than replacing its text with a label.
-
-**Usage.**
-
-- Use it around a multi-line editor, its preview and read-only template copy.
-- Use `transcriberField(_:value:isFocused:...)` for a one-line field.
-- Use `TranscriberFormSectionHeader` for the label and help above the well.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/meeting-templates-manager-view.swift`: Meeting templates manager screen, through .transcriberTextArea(...), 1 mention.
-- `app/native/sources/native-app/meeting-templates-view.swift`: Meeting templates screen, through .transcriberTextArea(...), 3 mentions.
-- `app/native/sources/native-app/person-card-view.swift`: Person card screen, through .transcriberTextArea(...), 1 mention.
+### Screens
+
+- Meeting templates manager screen: `meeting-templates-manager-view.swift`, through .transcriberTextArea(...)
+- Meeting templates screen: `meeting-templates-view.swift`, through .transcriberTextArea(...)
+- Person card screen: `person-card-view.swift`, through .transcriberTextArea(...)
+
+### Note
+
 - Manifest note: Applied through the transcriberTextArea(isFocused:isInvalid:) view modifier.
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Text area gallery](../../../../../assets/screenshots/components/dark/editor.png)
-
-Swift: `TranscriberTextAreaChrome` applied with `.transcriberTextArea(isFocused:isInvalid:fill:)` in `form-parts.swift`.
-
-## Source
-
-- [`form-parts.swift`](form-parts.swift)
+- `TranscriberTextAreaChrome` applies through the `.transcriberTextArea(isFocused:isInvalid:fill:)` modifier.
+- The writer never mutates the wrapped content.

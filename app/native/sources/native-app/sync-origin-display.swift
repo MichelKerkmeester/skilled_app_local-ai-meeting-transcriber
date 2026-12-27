@@ -47,7 +47,7 @@ struct RecordOriginPicker: View {
             selectedKind: .tinted,
             title: \.label
         )
-        .help("Filter by the device where the recording was created")
+        .help(StatusCopy.recordingOriginFilterHelp)
     }
 }
 

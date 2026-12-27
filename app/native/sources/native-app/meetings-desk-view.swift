@@ -27,6 +27,9 @@ struct MeetingsReadingSource {
     let folderName: (Int64?) -> String
     let menuSections: (Int64) -> [TranscriberActionSection]
     let select: (Int64) -> Void
+    /// Marks the row a menu acts on. A folded page opens a meeting on a click, so a menu
+    /// mark never opens one.
+    let mark: (Int64) -> Void
     let open: (Int64) -> Void
     let drag: FolderDragSession
     let menuClosed: () -> Void
@@ -68,7 +71,7 @@ struct MeetingsReadingItem: ViewModifier {
             .transcriberItemContextMenu(itemID: "meeting-\(row.id)", title: row.title,
                                         lazySections: { source.menuSections(row.id) },
                                         cornerRadius: cornerRadius,
-                                        onSelect: { source.select(row.id) }, onClose: source.menuClosed)
+                                        onSelect: { source.mark(row.id) }, onClose: source.menuClosed)
             .folderDragSource(.meeting(row.id, from: row.folderID), title: row.title, session: source.drag)
     }
 }

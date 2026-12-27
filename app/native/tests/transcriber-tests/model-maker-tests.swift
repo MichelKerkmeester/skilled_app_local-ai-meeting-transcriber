@@ -224,9 +224,9 @@ struct ModelsHostedRowTests {
     @Test("A narrow pane breaks its subtitle before where the audio goes, with no dot at the break")
     func paneSubtitleBreak() throws {
         let facts = ModelsListLogic.paneSubtitleFacts(row(.file, .connected))
-        let split = try #require(ModelsListLogic.splitBeforeDisclosure(facts, disclosure: MistralSettingsCopy.sendsAudio))
+        let split = try #require(ModelsListLogic.splitBeforeDisclosure(facts, disclosure: SettingsCopy.Mistral.sendsAudio))
         #expect(split.head == ["Mistral AI", "Transcription"])
-        #expect(split.tail == [MistralSettingsCopy.sendsAudio])
+        #expect(split.tail == [SettingsCopy.Mistral.sendsAudio])
         #expect(!ModelsDownloadLogic.factLine(split.head).hasSuffix("·"))
         #expect(ModelsListLogic.splitBeforeDisclosure(facts, disclosure: nil) == nil)
     }

@@ -227,6 +227,7 @@ final class DictionarySuggestionPromptController: NSObject {
 
     private func restoreAfterPausedAutoDismissFade() {
         guard let panel else { return }
+        // token-exempt(alpha): the reset restores the panel to full opacity
         panel.alphaValue = 1
     }
 
@@ -315,7 +316,7 @@ private final class DictionarySuggestionCountdownStrip: NSView {
         track.backgroundColor = TranscriberTheme.appKitWhite.withAlphaComponent(CGFloat(TranscriberTheme.opacitySubtle)).cgColor
         layer?.addSublayer(track)
         progressLayer.frame = track.bounds
-        progressLayer.backgroundColor = TranscriberTheme.suggestionProgressBar.cgColor
+        progressLayer.backgroundColor = NSColor(TranscriberTheme.accent).cgColor
         progressLayer.anchorPoint = CGPoint(x: 0, y: 0.5)
         progressLayer.position = CGPoint(x: 0, y: track.bounds.midY)
         track.addSublayer(progressLayer)

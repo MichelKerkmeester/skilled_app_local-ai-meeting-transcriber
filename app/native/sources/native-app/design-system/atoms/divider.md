@@ -1,21 +1,75 @@
 # Divider
 
-The one hairline rule between sections, rows and columns. Tier 1, a single component. Follows the Raycast hairline rule, one point of a semantic border role rather than a shadow.
+The one hairline rule between sections, rows and columns.
+
+![Divider gallery](../../../../../assets/screenshots/components/dark/divider.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Atom |
+| Kind | Single part |
+| Swift type | `TranscriberDivider` |
+| Code | [`divider.swift`](divider.swift) |
+| Follows | Raycast hairline rule, one point of a semantic border role rather than a shadow |
+
+## When to use it
+
+### Use it for
+
+- A hairline rule between Settings rows, card sections or columns.
+
+### Use something else
+
+- A rule inside a settings row: `SettingsDivider`, so the form style keeps its list hairline.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| The rule | A horizontal or vertical hairline at `hairline`, 1 point | No |
+
+- The tone chooses a semantic border role, never a raw colour.
+
+## Variants
+
+### Orientation
+
+| Value | Looks like | Use it for |
+|---|---|---|
+| `horizontal` | A rule across the container width, the default | A rule between rows or sections |
+| `vertical` | A rule down the full height | A rule between columns |
+
+### Tone
+
+| Value | Role | Use it for |
+|---|---|---|
+| `surface` | `surfaceBorder` | A rule inside a raised surface or between cards, the default |
+| `list` | `listHairline` | A list search bar or between list columns |
+| `trace` | `dictationDivider` | Between a dictation text and its computer use trace in an open row |
+
+## States
+
+- Rest only. It is not a control and has no interaction state.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- None. A divider takes no focus.
+
+### VoiceOver
+
+- No widget pattern. It is static decorative content and hidden from assistive technology.
+- A separation that carries meaning, such as a required boundary, is named by the surrounding text instead.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `orientation` | `TranscriberDivider.Orientation` | `.horizontal` | The direction the divider runs. | stored property |
-| `tone` | `TranscriberDivider.Tone` | `.surface` | The tone the part takes. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `orientation` | `TranscriberDivider.Orientation` | `.horizontal` | The direction the divider runs. |
+| `tone` | `TranscriberDivider.Tone` | `.surface` | The tone the part takes. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** One slot, the rule itself. A horizontal divider fills its container at one point in `TranscriberTheme.hairline`. A vertical divider fills its height at one point. The rule is hidden from VoiceOver.
-
-**Variants and sizes.** Two axes: `orientation` (`horizontal`, `vertical`) and `tone` (`surface`, `list`). `tone` chooses `surface` (`surfaceBorder`) for a rule inside a raised surface or between cards, or `list` (`listHairline`) for a list search bar or between list columns. There is one thickness, the hairline role, which does not scale with zoom.
-
-**States.** Rest only. It is not a control and has no interaction state.
 
 ## Tokens
 
@@ -24,64 +78,60 @@ The one hairline rule between sections, rows and columns. Tier 1, a single compo
 |---|---|---|
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
+| `dictationDivider` | `#FFFFFF at 0.05` | The rule between a dictation text and its computer use trace in an open row: the system divider colour at the medium plain strength. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 <!-- component-pages:tokens:end -->
-
-**Keyboard and accessibility.** No widget pattern, static decorative content. It is hidden from assistive technology. A separation that carries meaning, such as a required boundary, is named by the surrounding text instead.
-
-**Usage.**
-
-- Use it for a hairline rule between Settings rows, card sections or columns.
-- Use `SettingsDivider` inside settings rows so the form style keeps its list hairline.
-- Use a `Rectangle` only for a decorative rule that is not a section divider, with a named local token.
 
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/about-acknowledgements.swift`: About acknowledgements file, 3 mentions.
-- `app/native/sources/native-app/activity-list-components.swift`: Activity list components file, 1 mention.
-- `app/native/sources/native-app/calendar-page-view.swift`: Calendar screen, 3 mentions.
-- `app/native/sources/native-app/chat-docked-column.swift`: Chat docked column file, 1 mention.
-- `app/native/sources/native-app/chat-page-view.swift`: Chat screen, 1 mention.
-- `app/native/sources/native-app/chat-source-pane.swift`: Chat source pane file, 1 mention.
-- `app/native/sources/native-app/design-system/components-screen.swift`: Components screen, 1 mention.
-- `app/native/sources/native-app/design-system/molecules/page-bar.swift`: Page bar (design-system/molecules/page-bar.md), 1 mention.
-- `app/native/sources/native-app/design-system/molecules/sheet-footer.swift`: Sheet footer (design-system/molecules/sheet-footer.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/achievement-card.swift`: Achievement badge, Achievement card, Achievement gallery (design-system/organisms/achievement-badge.md, design-system/organisms/achievement-card.md, design-system/organisms/achievement-gallery.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/context-rail.swift`: Context rail (design-system/organisms/context-rail.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/detail-pane.swift`: Detail pane (design-system/organisms/detail-pane.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/editable-table.swift`: Editable table (design-system/organisms/editable-table.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/meeting-now-overlay.swift`: Meeting now overlay (design-system/organisms/meeting-now-overlay.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/notch-instruction.swift`: Notch instruction (design-system/organisms/notch-instruction.md), 1 mention.
-- `app/native/sources/native-app/design-system/organisms/setting-row.swift`: Settings form skeleton (design-system/organisms/settings-form-skeleton.md), 1 mention.
-- `app/native/sources/native-app/dictionary-review-view.swift`: Dictionary review screen, 3 mentions.
-- `app/native/sources/native-app/dictionary-view.swift`: Dictionary screen, 2 mentions.
-- `app/native/sources/native-app/folders-page.swift`: Folders screen, 2 mentions.
-- `app/native/sources/native-app/granola-import-view.swift`: Granola import screen, 2 mentions.
-- `app/native/sources/native-app/insights-ranking-view.swift`: Insights ranking screen, 1 mention.
-- `app/native/sources/native-app/iphone-bridge-card.swift`: Iphone bridge card file, 1 mention.
-- `app/native/sources/native-app/meeting-media-view.swift`: Meeting media screen, 1 mention.
-- `app/native/sources/native-app/meeting-notes-outline.swift`: Meeting notes outline file, 1 mention.
-- `app/native/sources/native-app/meeting-participants-view.swift`: Meeting participants screen, 2 mentions.
-- `app/native/sources/native-app/meeting-screen-source-picker.swift`: Meeting screen source picker file, 1 mention.
-- `app/native/sources/native-app/meeting-templates-manager-view.swift`: Meeting templates manager screen, 1 mention.
-- `app/native/sources/native-app/meetings-view.swift`: Meetings screen, 3 mentions.
-- `app/native/sources/native-app/onboarding-view.swift`: Onboarding screen, 1 mention.
-- `app/native/sources/native-app/people-table.swift`: People table file, 1 mention.
-- `app/native/sources/native-app/people-view.swift`: People screen, 1 mention.
-- `app/native/sources/native-app/recording-confirmation.swift`: Recording confirmation file, 1 mention.
-- `app/native/sources/native-app/search-results-view.swift`: Search results screen, 1 mention.
-- `app/native/sources/native-app/settings-page.swift`: Settings screen, 1 mention.
-- `app/native/sources/native-app/terminal-meeting-list.swift`: Terminal meeting list file, 2 mentions.
-- `app/native/sources/native-app/terminal-page-view.swift`: Terminal screen, 2 mentions.
+### Screens
+
+- Calendar screen: `calendar-page-view.swift`
+- Chat screen: `chat-page-view.swift`
+- Components screen: `design-system/components-screen.swift`
+- Dictation row screen: `dictation-row-view.swift`
+- Dictionary review screen: `dictionary-review-view.swift`
+- Dictionary screen: `dictionary-view.swift`
+- Folders screen: `folders-page.swift`
+- Granola import screen: `granola-import-view.swift`
+- Insights ranking screen: `insights-ranking-view.swift`
+- Meeting media screen: `meeting-media-view.swift`
+- Meeting participants screen: `meeting-participants-view.swift`
+- Meeting templates manager screen: `meeting-templates-manager-view.swift`
+- Meetings screen: `meetings-view.swift`
+- Onboarding screen: `onboarding-view.swift`
+- People screen: `people-view.swift`
+- Search results screen: `search-results-view.swift`
+- Settings screen: `settings-page.swift`
+- Terminal screen: `terminal-page-view.swift`
+
+### Parts
+
+- [Achievement badge](../organisms/achievement-badge.md), [Achievement card](../organisms/achievement-card.md), [Achievement gallery](../organisms/achievement-gallery.md)
+- [Context rail](../organisms/context-rail.md)
+- [Detail pane](../organisms/detail-pane.md)
+- [Editable table](../organisms/editable-table.md)
+- [Meeting now overlay](../organisms/meeting-now-overlay.md)
+- [Notch instruction](../organisms/notch-instruction.md)
+- [Page bar](../molecules/page-bar.md)
+- [Settings form skeleton](../organisms/settings-form-skeleton.md)
+- [Sheet footer](../molecules/sheet-footer.md)
+
+### Other files
+
+- About acknowledgements file: `about-acknowledgements.swift`
+- Activity list components file: `activity-list-components.swift`
+- Chat docked column file: `chat-docked-column.swift`
+- Chat source pane file: `chat-source-pane.swift`
+- Iphone bridge card file: `iphone-bridge-card.swift`
+- Meeting notes outline file: `meeting-notes-outline.swift`
+- Meeting screen source picker file: `meeting-screen-source-picker.swift`
+- People table file: `people-table.swift`
+- Recording confirmation file: `recording-confirmation.swift`
+- Terminal meeting list file: `terminal-meeting-list.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Divider gallery](../../../../../assets/screenshots/components/dark/divider.png)
-
-Swift: `TranscriberDivider(orientation:tone:)` in `design-system/atoms/divider.swift`.
-
-## Source
-
-- [`divider.swift`](divider.swift)
+- A decorative rule that is not a section divider uses a `Rectangle` with a named local token.

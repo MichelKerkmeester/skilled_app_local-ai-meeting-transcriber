@@ -255,7 +255,7 @@ struct MeetingModelMenu {
                 }
                 if isRerun, option.isHosted {
                     action.badges = []
-                    let detail = [MistralSettingsCopy.sendsAudio, option.subtitle].compactMap { $0 }.joined(separator: ". ")
+                    let detail = [SettingsCopy.Mistral.sendsAudio, option.subtitle].compactMap { $0 }.joined(separator: ". ")
                     action.subtitle = ModelMaker.line(option.model.maker, detail)
                 }
                 return action

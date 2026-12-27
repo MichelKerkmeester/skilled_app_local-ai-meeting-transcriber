@@ -193,6 +193,10 @@
   "035-design-panel": {
    "drawings": [],
    "reason": "No drawing of its own. The panel is Debug only. Each step is proven in the pages and pictures it names, with the default pictures unchanged."
+  },
+  "036-design-system-library": {
+   "drawings": [],
+   "reason": "No drawing of its own. Documents and links only. Each lane is judged by two of its documents read against the code, with all pictures unchanged."
   }
  },
  "titles": {

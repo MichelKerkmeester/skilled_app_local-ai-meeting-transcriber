@@ -77,7 +77,7 @@ final class MeetingDroppedSpeakerNamesModel {
             }
         }.value
         guard let snapshot else {
-            errorMessage = "Unmatched names could not be loaded."
+            errorMessage = MeetingPeopleCopy.DroppedSpeakerNames.loadFailed
             return
         }
         entries = snapshot.entries
@@ -101,7 +101,7 @@ final class MeetingDroppedSpeakerNamesModel {
         await reload()
         // A successful reload clears the message, so a failed change is reported after it.
         if !saved {
-            errorMessage = "That change could not be saved."
+            errorMessage = MeetingPeopleCopy.DroppedSpeakerNames.saveFailed
         }
     }
 
@@ -138,8 +138,6 @@ struct MeetingDroppedSpeakerNamesList: View {
     let model: MeetingDroppedSpeakerNamesModel
     let speakerNames: MeetingSpeakerNamesModel
 
-    static let title = "Not matched after re-transcription"
-
     var body: some View {
         if !model.entries.isEmpty || model.errorMessage != nil {
             TranscriberCard(style: .inset, inset: TranscriberTheme.spacing12,
@@ -150,7 +148,7 @@ struct MeetingDroppedSpeakerNamesList: View {
                         TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state)
                             .foregroundStyle(TranscriberTheme.warningText)
                             .accessibilityHidden(true)
-                        Text(Self.title)
+                        Text(MeetingPeopleCopy.DroppedSpeakerNames.title)
                             .font(TranscriberTheme.captionSemibold())
                             .foregroundStyle(TranscriberTheme.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -189,8 +187,8 @@ struct MeetingDroppedSpeakerNamesList: View {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphMedium)
             }
             .buttonStyle(.transcriberIcon())
-            .help("Dismiss")
-            .accessibilityLabel("Dismiss \(name)")
+            .help(MeetingPeopleCopy.DroppedSpeakerNames.dismiss)
+            .accessibilityLabel(MeetingPeopleCopy.DroppedSpeakerNames.dismissLabel(name))
         }
         .frame(minHeight: TranscriberTheme.controlHeight)
     }
@@ -206,16 +204,18 @@ struct MeetingDroppedSpeakerNamesList: View {
             }
         })]
         return TranscriberMenuTrigger(itemID: "dropped-speaker.assign.\(entry.personID)",
-                                 title: "Assign \(name) to a speaker", sections: sections,
+                                 title: MeetingPeopleCopy.DroppedSpeakerNames.assignToSpeaker(name), sections: sections,
                                  keepsSectionTitles: true,
-                                 placeholder: usesField ? "Search speakers…" : "Search actions…",
-                                 help: labels.isEmpty ? "Every speaker already has a name" : "Choose which speaker is \(name)",
+                                 placeholder: usesField ? MeetingPeopleCopy.DroppedSpeakerNames.searchSpeakers
+                                     : MeetingPeopleCopy.DroppedSpeakerNames.searchActions,
+                                 help: labels.isEmpty ? MeetingPeopleCopy.DroppedSpeakerNames.everySpeakerNamed
+                                     : MeetingPeopleCopy.DroppedSpeakerNames.chooseSpeaker(name),
                                  variant: usesField ? .listWithField : .list) {
-            TranscriberButtonLabel("Assign to…", size: .compact, trailing: .caretDown)
+            TranscriberButtonLabel(MeetingPeopleCopy.DroppedSpeakerNames.assignToTitle, size: .compact, trailing: .caretDown)
                 .transcriberTriggerChrome(.chip, size: .compact)
         }
         .fixedSize()
         .disabled(labels.isEmpty)
-        .accessibilityLabel("Assign \(name) to a speaker")
+        .accessibilityLabel(MeetingPeopleCopy.DroppedSpeakerNames.assignToSpeaker(name))
     }
 }

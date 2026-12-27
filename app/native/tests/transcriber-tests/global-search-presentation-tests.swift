@@ -99,14 +99,14 @@ struct GlobalSearchPresentationTests {
         #expect(await preview.refresh { _ in throw CocoaError(.fileReadUnknown) } == false)
         #expect(preview.text == "Original")
         #expect(preview.source == source)
-        #expect(preview.error == "Preview couldn’t refresh. Retrying…")
+        #expect(preview.error == SearchCopy.Errors.previewRetry)
         #expect(await preview.refresh { _ in .text("Updated") })
         #expect(preview.text == "Updated")
         #expect(preview.error == nil)
         #expect(await preview.refresh { _ in nil })
         #expect(preview.text == nil)
         #expect(preview.source == nil)
-        #expect(preview.error == "This item is no longer available.")
+        #expect(preview.error == SearchCopy.Errors.itemUnavailable)
         preview.show("Reopened", source: source)
         _ = await preview.refresh { _ in
             // User navigated away before the async read completed.
@@ -275,11 +275,11 @@ struct GlobalSearchPresentationTests {
         let model = GlobalSearchPresentation()
         #expect(!model.hasCompletedSearch)
         #expect(GlobalSearchRowLogic.countLine(count: 0, showsPeopleList: false, hasPerson: false, hasMore: false,
-                                               hasCompleted: model.hasCompletedSearch) == "Type to search")
+                                               hasCompleted: model.hasCompletedSearch) == SearchCopy.Foot.typeToSearch)
         await model.refresh(.init(text: "orchid"), debounce: false) { _ in [] }
         #expect(model.hasCompletedSearch)
         #expect(GlobalSearchRowLogic.countLine(count: 0, showsPeopleList: false, hasPerson: false, hasMore: false,
-                                               hasCompleted: model.hasCompletedSearch) == "0 results")
+                                               hasCompleted: model.hasCompletedSearch) == SearchCopy.Foot.results(0))
         await model.refresh(.init(text: " "), debounce: false) { _ in [] }
         #expect(!model.hasCompletedSearch)
     }
@@ -298,7 +298,7 @@ struct GlobalSearchPresentationTests {
         #expect(model.isSettled, "a live refresh of the same rows keeps the count")
         model.isLoading = false
         await model.refresh(.init(text: "orchids"), debounce: false) { _ in throw Failure() }
-        #expect(model.error == "Search couldn’t load.")
+        #expect(model.error == SearchCopy.Errors.searchLoad)
         #expect(!model.isSettled)
         model.draw(GlobalSearchRenderState(results: [hit], isLoading: true))
         #expect(!model.isSettled, "old rows under a running search")

@@ -190,7 +190,7 @@ enum BodhanModel: RawRepresentable, CaseIterable, Sendable {
         }
         let manifest = ModelDownloadManifest(id: rawValue, version: revision, files: files, maximumConcurrency: 2)
         try await ModelDownloadCoordinator.shared.download(manifest, to: directory) { snapshot in
-            progress?(snapshot.fractionCompleted ?? 0, "Downloading \(name)...")
+            progress?(snapshot.fractionCompleted ?? 0, StatusCopy.Download.downloading(name))
             progressSnapshot?(snapshot)
         }
         try data.write(to: directory.appendingPathComponent("artifacts.json"), options: .atomic)

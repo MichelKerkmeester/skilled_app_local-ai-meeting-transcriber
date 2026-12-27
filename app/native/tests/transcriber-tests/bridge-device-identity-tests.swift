@@ -78,7 +78,7 @@ struct TranscriberBridgeDeviceIdentityTests {
         #expect(IPhoneBridgeSheetLogic.coversCode(isWaitingForDevice: true, elapsed: 60))
         #expect(!IPhoneBridgeSheetLogic.coversCode(isWaitingForDevice: true, elapsed: 59))
         #expect(!IPhoneBridgeSheetLogic.coversCode(isWaitingForDevice: false, elapsed: 60))
-        #expect(IPhoneBridgeSheetLogic.expiredCoverOpacity == 0.9)
+        #expect(TranscriberTheme.expiredCodeCoverAlpha == 0.9)
         #expect(IPhoneBridgeSheetLogic.copiedDuration == .seconds(2))
         #expect(IPhoneBridgeSheetLogic.copiedTitle == "Copied")
         #expect(IPhoneBridgeSheetLogic.linkHeading == "No camera?")

@@ -324,7 +324,7 @@ struct ForgottenAccessList: View {
                     let verb = item == .shortcuts ? "Open" : "Grant"
                     Button { item.grant() } label: { TranscriberButtonLabel(verb) }
                         .buttonStyle(.transcriber(.secondary, size: .compact))
-                        .accessibilityLabel("\(verb) \(item.label)")
+                        .accessibilityLabel(StatusCopy.grantAccessLabel(verb: verb, label: item.label))
                 }
             }
         }

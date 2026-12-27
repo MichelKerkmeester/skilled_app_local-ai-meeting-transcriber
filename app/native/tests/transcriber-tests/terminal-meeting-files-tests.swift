@@ -196,6 +196,43 @@ struct TerminalMeetingFilesTests {
         #expect(cache.items(from: renamed).contains { $0.title == "Renamed synthetic" })
     }
 
+    @Test("The kept items rebuild when a start, a length or stored audio changes")
+    @MainActor func recordedItemsCacheRebuildsOnRowChanges() {
+        let cache = TerminalRecordedItemsCache()
+        let rows = [
+            row(1, "Alpha", "2026-12-10T11:03:00Z"),
+            row(2, "Beta", "2026-12-09T11:03:00Z", recorded: false, duration: 0),
+        ]
+        #expect(cache.items(from: rows).map(\.id) == [1])
+        var moved = rows
+        moved[0] = row(1, "Alpha", "2026-11-10T11:03:00Z")
+        let movedItems = cache.items(from: moved)
+        #expect(movedItems == TerminalMeetingListLogic.recordedItems(from: moved))
+        #expect(movedItems.first?.monthTitle == "November 2026")
+        var recorded = moved
+        recorded[1] = row(2, "Beta", "2026-12-09T11:03:00Z")
+        #expect(cache.items(from: recorded).map(\.id) == [2, 1])
+        var unrecorded = recorded
+        unrecorded[1] = row(2, "Beta", "2026-12-09T11:03:00Z", recorded: false, duration: 0)
+        #expect(cache.items(from: unrecorded).map(\.id) == [1])
+    }
+
+    @Test("The kept items key holds the locale and calendar the titles and headings read")
+    func recordedItemsCacheKeyHoldsLocaleAndCalendar() {
+        let rows = decemberRows()
+        let key = TerminalRecordedItemsCache.key(for: rows)
+        #expect(key.rows == rows)
+        #expect(key.localeID == Locale.current.identifier)
+        #expect(key.calendarID == Calendar.current.identifier)
+        #expect(key.timeZoneID == Calendar.current.timeZone.identifier)
+        let otherLocale = TerminalRecordedItemsCache.CacheKey(
+            rows: rows, localeID: "fr_FR", calendarID: key.calendarID, timeZoneID: key.timeZoneID)
+        #expect(otherLocale != key)
+        let otherZone = TerminalRecordedItemsCache.CacheKey(
+            rows: rows, localeID: key.localeID, calendarID: key.calendarID, timeZoneID: "Pacific/Kiritimati")
+        #expect(otherZone != key)
+    }
+
     @Test("The find field folds capitals and accents, in either accent form, and reads other scripts whole")
     func matchingFoldsAccentsAndScripts() {
         let items = TerminalMeetingListLogic.recordedItems(from: [

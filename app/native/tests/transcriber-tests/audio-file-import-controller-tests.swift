@@ -43,10 +43,11 @@ struct AudioFileImportControllerTests {
     @Test("floating import progress shows stages rather than percentages")
     func floatingProgressStages() {
         for percent in [0, 1, 50, 88, 100] {
-            #expect(AudioFileImportController.floatingProgressLabel("Transcribing audio · \(percent)%") == "Transcribing audio…")
-            #expect(AudioFileImportController.floatingProgressLabel("Identifying speakers · \(percent)%") == "Identifying speakers…")
+            #expect(AudioFileImportController.floatingProgressLabel("Transcribing audio · \(percent)%") == StatusCopy.Import.transcribingAudio)
+            #expect(AudioFileImportController.floatingProgressLabel("Identifying speakers · \(percent)%") == StatusCopy.Import.identifyingSpeakers)
         }
-        #expect(AudioFileImportController.floatingProgressLabel("Generating summary...") == "Generating summary...")
+        #expect(AudioFileImportController.floatingProgressLabel(StatusCopy.Import.generatingSummary) == StatusCopy.Import.generatingSummary)
+        #expect(StatusCopy.Import.generatingSummary == "Generating summary…")
     }
 
     // MARK: - WAV Conversion Tests

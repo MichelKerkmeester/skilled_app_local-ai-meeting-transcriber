@@ -1,6 +1,12 @@
 # Molecules
 
-Parts made of atoms: rows, chips, tabs, sliders and panels inside a page. A molecule may use atoms and tokens. It never uses an organism.
+Parts made of atoms that stand inside a page.
+
+## What belongs here
+
+- Rows, chips, tabs, sliders and panels inside a page, built from atoms.
+- A molecule may use atoms and tokens.
+- A molecule never uses an organism.
 
 ## Parts
 
@@ -64,7 +70,7 @@ Parts made of atoms: rows, chips, tabs, sliders and panels inside a page. A mole
 
 ## Helpers without a page
 
-Each file below is a part of a manifest component, a set of values, or a part with no manifest entry yet. The reason stands with it.
+Each file below is a part of a manifest component, a set of values or a part with no manifest entry yet. The reason stands with it.
 
 - `avatar-stack-reading.swift`: `TranscriberDecorativeAvatarStack`, the reading form of Avatar stack. The Avatar stack page covers it.
 - `browser-metrics.swift`: `TranscriberBrowserMetrics`, the folder browser sizes. Values, not a drawn part, so no page stands beside them.

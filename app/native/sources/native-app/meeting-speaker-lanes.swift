@@ -208,8 +208,6 @@ enum MeetingSpeakerLaneMetrics {
     /// How many lanes stand in the player at once. More lanes scroll inside the player, so the
     /// words keep the rest of the page.
     static let visibleRows = 5
-    static let inactiveBarOpacity: Double = 0.5
-    static let inactiveTrackOpacity: Double = 0.45
 }
 
 // MARK: - 5. SPEAKER LANES VIEW
@@ -381,7 +379,7 @@ struct MeetingSpeakerLanesView: View {
                         Path(roundedRect: rect, cornerRadius: metrics.rem(MeetingSpeakerLaneMetrics.barCorner)),
                         with: .color(isActive
                             ? TranscriberTheme.textPrimary
-                            : TranscriberTheme.textSecondary.opacity(MeetingSpeakerLaneMetrics.inactiveBarOpacity))
+                            : TranscriberTheme.textSecondary.opacity(TranscriberTheme.inactiveBarAlpha))
                     )
                 }
             }

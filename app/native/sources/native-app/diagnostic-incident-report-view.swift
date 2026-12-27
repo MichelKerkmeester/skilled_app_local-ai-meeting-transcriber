@@ -27,7 +27,7 @@ struct DiagnosticIncidentReportView: View {
                         summary
                     }
 
-                    Text("Only allowlisted diagnostic categories and a random incident ID are included. No transcript, audio, meeting title, calendar title, clipboard contents, screen text, API keys, auth tokens, local file paths, raw error messages, raw logs, or database contents are included.")
+                    Text(StatusCopy.diagnosticPrivacyNote)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)

@@ -90,7 +90,7 @@ actor WhisperKitTranscriber {
         ) { modelFolder in
             let preparing = ModelDownloadProgress.preparing(
                 modelID: plan.modelID,
-                message: "Loading WhisperKit into Core ML..."
+                message: StatusCopy.Download.loadingIntoCoreML("WhisperKit")
             )
             progress?(0.95, preparing.message)
             progressSnapshot?(preparing)

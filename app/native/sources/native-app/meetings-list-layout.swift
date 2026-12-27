@@ -588,6 +588,10 @@ enum MeetingsBottomEdge {
         documentOpen: Bool = false
     ) -> (composer: Composer, showsActionBar: Bool) {
         if documentOpen { return (chatPanelOpen ? .panel : .collapsed, false) }
+        // The Terminal page keeps the composer mounted and folded, as the browsing
+        // screens do, so opening it mounts nothing and unmounts nothing. The panel
+        // never shows there: folded is all it ever stands at on that page.
+        if tab == .terminal { return (.collapsed, false) }
         guard [.dictations, .meetings, .people].contains(tab) else { return (.none, false) }
         guard !searchActive else { return (.docked, false) }
         if tab == .meetings, (navigation != .browser && navigation != .folders) || showsPeople { return (.docked, false) }

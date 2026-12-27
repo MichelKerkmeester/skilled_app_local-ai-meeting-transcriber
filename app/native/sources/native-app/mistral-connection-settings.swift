@@ -9,84 +9,7 @@ import SwiftUI
 import TranscriberCore
 
 // MARK: - 2. COPY
-enum MistralSettingsCopy {
-    static let heading = "Mistral"
-    static let intro = "Used for dictation, live text and final transcripts, only where you choose a Mistral model."
-    static let keyTitle = "API key"
-    static let keyDetail = "Kept in your Keychain. Create one in the Mistral console."
-    static let connectTitle = "Connect"
-    static let downloadTitle = "Download"
-    static let languagesTitle = "Languages you speak"
-    static let languagesDetail = "Up to five. Helps when a meeting mixes languages."
-    static let chooseLanguages = "Choose languages"
-    static let filterLanguages = "Filter languages"
-    static let noMatchingLanguage = "No matching language"
-    static let languageAllowance = "Up to five languages"
-    static let languageLimit = "Five languages at most. Untick one to choose another."
-    static let languageBlocked = "Five at most"
-    static let consentWaiting = "Waiting for your answer"
-    static let connectionTitle = "Connection"
-    static let sendsAudio = "Sends audio to Mistral"
-    static let dictationEffect = "Audio goes to Mistral while you dictate."
-    static let voiceConsentReason = "Choose this in the app first, so you can agree to send audio to Mistral."
-    static let test = "Test connection"
-    static let testAgain = "Test again"
-    static let testing = "Testing…"
-    static let connected = "Connected"
-    static let notTested = "Key saved, not tested"
-    static let notConnected = "Not connected"
-    static let remove = "Remove"
-    static let privacyTitle = "Privacy mode"
-    static let privacyDetail = "\(MistralAccess.privateModeReason) Turn it off to test the key and use Mistral."
-    static let privacyOff = "Turn off"
-    static let privacyOffLabel = "Turn off Privacy mode"
-    static let finishDictation = "Finish the current dictation before changing models."
 
-    static func keyNotSaved(_ reason: String) -> String { "The key is not saved. \(reason)" }
-    static func keyNotRemoved(_ reason: String) -> String { "The key is still in your Keychain. \(reason)" }
-    static let refusedKeyHere = "Mistral refused the key. Paste a current one."
-
-    /// The core sentence sends a person to this page to check the key. Where they already
-    /// stand on it, that trip is noise, so the refusal stands without it.
-    static func failureNote(_ message: String) -> String {
-        message == MistralTranscriptionError.refusedKey.localizedDescription ? refusedKeyHere : message
-    }
-
-    static func useTitle(_ use: MistralUse) -> String {
-        switch use {
-        case .dictation: return "Dictation"
-        case .live: return "Live text"
-        case .final: return "Final transcripts"
-        }
-    }
-
-    static func useModel(_ use: MistralUse) -> String {
-        use == .final ? MistralTranscription.fileModelLabel : MistralTranscription.realtimeModelLabel
-    }
-
-    static func useSwitch(_ use: MistralUse) -> String { "Use \(useModel(use)) for \(useTitle(use).lowercased())" }
-
-    static func useDetail(_ status: MistralUseStatus) -> String {
-        // Off is a plain word inside the sentence. A model name keeps its capitals.
-        let current = status.current == MeetingModelCopy.offTitle ? status.current.lowercased() : status.current
-        return status.isOn ? "Now \(current). \(sendsAudio)."
-            : "Now \(current). Switch on for \(useModel(status.use))."
-    }
-    static let removeTitle = "Remove the Mistral connection?"
-    static let removeDetail = "The key leaves your Keychain and everything set to Mistral goes back to this Mac."
-
-    static func invalidLanguages(_ codes: [String]) -> String? {
-        let unknown = codes.filter { !MistralTranscription.fileLanguages.contains($0) }
-        if !unknown.isEmpty { return "Mistral does not list \(unknown.joined(separator: ", "))." }
-        return codes.count > 5 ? "Mistral takes five languages at most. The first five are used." : nil
-    }
-
-    /// The codes in what a person typed, in their order and without repeats.
-    static func languageCodes(from text: String) -> [String] {
-        var seen: Set<String> = []
-        return text.lowercased().split { !$0.isLetter }.map(String.init).filter { seen.insert($0).inserted }
-    }
-}
 
 /// Lengths of the connection section and the form fields, scaled by the zoom where they are read.
 private enum MistralSettingsMetrics {
@@ -101,17 +24,17 @@ extension TranscriberController {
     var mistralChoiceHint: TranscriberSetting.ChoiceHint {
         switch mistralAvailability {
         case .notConnected:
-            return .init(detail: "\(MistralSettingsCopy.sendsAudio). \(MistralSettingsCopy.notConnected)",
-                         fixTitle: MistralSettingsCopy.connectTitle,
+            return .init(detail: "\(SettingsCopy.Mistral.sendsAudio). \(SettingsCopy.Mistral.notConnected)",
+                         fixTitle: SettingsCopy.Mistral.connectTitle,
                          fix: { [weak self] in self?.showMistralConnection() })
         case .blocked(let reason): return .init(detail: reason)
-        case .ready, .notDownloaded: return .init(detail: MistralSettingsCopy.sendsAudio)
+        case .ready, .notDownloaded: return .init(detail: SettingsCopy.Mistral.sendsAudio)
         }
     }
 
     func downloadChoiceHint(role: String? = nil, _ fix: @escaping () -> Void) -> TranscriberSetting.ChoiceHint {
         let detail = [role, MeetingModelAvailability.notDownloaded.reason].compactMap { $0 }.joined(separator: ". ")
-        return .init(detail: detail, fixTitle: MistralSettingsCopy.downloadTitle, fix: fix)
+        return .init(detail: detail, fixTitle: SettingsCopy.Mistral.downloadTitle, fix: fix)
     }
 }
 
@@ -200,18 +123,18 @@ struct MistralConnectionSection: View {
     }
 
     var body: some View {
-        SettingsGroup(title: MistralSettingsCopy.heading,
-                      anchor: SettingsSearchIndex.anchor(MistralSettingsCopy.heading)) {
+        SettingsGroup(title: SettingsCopy.Mistral.heading,
+                      anchor: SettingsSearchIndex.anchor(SettingsCopy.Mistral.heading)) {
             SettingsCardBlock(inset: SettingsFormMetrics.cardBlockCompactInset) {
-                SettingsNote(MistralSettingsCopy.intro)
+                SettingsNote(SettingsCopy.Mistral.intro)
             }
-            SettingsRow(label: MistralSettingsCopy.keyTitle, description: MistralSettingsCopy.keyDetail) {
+            SettingsRow(label: SettingsCopy.Mistral.keyTitle, description: SettingsCopy.Mistral.keyDetail) {
                 HStack(spacing: TranscriberTheme.spacing8) {
-                    PastableSecureField(text: shownKey, placeholder: "Paste your key", commitsOnEndEditing: true,
+                    PastableSecureField(text: shownKey, placeholder: SettingsCopy.Mistral.pasteKey, commitsOnEndEditing: true,
                                         onChange: onKey, drawsBezel: false, onDraft: { draft = $0 },
                                         onSubmit: connect, handle: keyField)
                         .settingsFieldChrome()
-                    button(MistralSettingsCopy.connectTitle,
+                    button(SettingsCopy.Mistral.connectTitle,
                            isPrivateMode || (state == .connected && typedKey == apiKey) ? .secondary : .primary, connect)
                         .disabled(!canConnect)
                         .fixedSize()
@@ -219,17 +142,17 @@ struct MistralConnectionSection: View {
             }
             .onChange(of: shownKey) { _, _ in draft = nil }
             if case .failed(let message) = state {
-                SettingsNote(MistralSettingsCopy.failureNote(message), tone: .error)
+                SettingsNote(SettingsCopy.Mistral.failureNote(message), tone: .error)
                     .padding(.bottom, TranscriberTheme.spacing4)
             }
             SettingsDivider()
             connectionRow
             if isPrivateMode {
                 SettingsDivider()
-                SettingsRow(label: MistralSettingsCopy.privacyTitle, description: MistralSettingsCopy.privacyDetail,
+                SettingsRow(label: SettingsCopy.Mistral.privacyTitle, description: SettingsCopy.Mistral.privacyDetail,
                             descriptionTone: .warning, controlWidth: nil) {
-                    button(MistralSettingsCopy.privacyOff, .secondary, onPrivacyOff)
-                        .accessibilityLabel(MistralSettingsCopy.privacyOffLabel)
+                    button(SettingsCopy.Mistral.privacyOff, .secondary, onPrivacyOff)
+                        .accessibilityLabel(SettingsCopy.Mistral.privacyOffLabel)
                 }
             }
             if hasKey {
@@ -237,21 +160,21 @@ struct MistralConnectionSection: View {
             }
             if hasKey {
                 SettingsDivider()
-                SettingsRow(label: MistralSettingsCopy.languagesTitle, description: MistralSettingsCopy.languagesDetail) {
+                SettingsRow(label: SettingsCopy.Mistral.languagesTitle, description: SettingsCopy.Mistral.languagesDetail) {
                     MistralLanguageChecklist(selected: languages, onChange: onLanguages)
                 }
-                .id(SettingsSearchIndex.anchor(MistralSettingsCopy.languagesTitle))
-                if let problem = MistralSettingsCopy.invalidLanguages(languages) {
+                .id(SettingsSearchIndex.anchor(SettingsCopy.Mistral.languagesTitle))
+                if let problem = SettingsCopy.Mistral.invalidLanguages(languages) {
                     SettingsNote(problem, tone: .warning)
                         .padding(.bottom, TranscriberTheme.spacing4)
                 }
             }
         }
-        .confirmationDialog(MistralSettingsCopy.removeTitle, isPresented: $isConfirmingRemoval) {
-            Button(MistralSettingsCopy.remove, role: .destructive, action: onRemove)
-            Button("Cancel", role: .cancel) {}
+        .confirmationDialog(SettingsCopy.Mistral.removeTitle, isPresented: $isConfirmingRemoval) {
+            Button(SettingsCopy.Mistral.remove, role: .destructive, action: onRemove)
+            Button(SettingsCopy.Common.cancel, role: .cancel) {}
         } message: {
-            Text(MistralSettingsCopy.removeDetail)
+            Text(SettingsCopy.Mistral.removeDetail)
         }
     }
 
@@ -262,12 +185,12 @@ struct MistralConnectionSection: View {
         let isWaiting = waitingUses.contains(status.use) && consentID != nil
         let isRefused = refusedUse == status.use
         SettingsDivider()
-        SettingsRow(label: MistralSettingsCopy.useTitle(status.use),
-                    description: isWaiting ? MistralSettingsCopy.consentWaiting
-                        : isRefused ? MistralSettingsCopy.finishDictation : MistralSettingsCopy.useDetail(status),
+        SettingsRow(label: SettingsCopy.Mistral.useTitle(status.use),
+                    description: isWaiting ? SettingsCopy.Mistral.consentWaiting
+                        : isRefused ? SettingsCopy.Mistral.finishDictation : SettingsCopy.Mistral.useDetail(status),
                     descriptionTone: isWaiting || isRefused ? .warning : .helper,
                     controlWidth: nil) {
-            Toggle(MistralSettingsCopy.useSwitch(status.use),
+            Toggle(SettingsCopy.Mistral.useSwitch(status.use),
                    isOn: Binding(get: { status.isOn }, set: { onUse(status.use, $0) }))
                 .labelsHidden()
                 .toggleStyle(.transcriberSwitch)
@@ -283,9 +206,9 @@ struct MistralConnectionSection: View {
     /// buttons, they go under the label, and the state goes over its buttons if it has to.
     private var connectionRow: some View {
         ViewThatFits(in: .horizontal) {
-            SettingsRow(label: MistralSettingsCopy.connectionTitle, controlWidth: nil) { statusLine }
+            SettingsRow(label: SettingsCopy.Mistral.connectionTitle, controlWidth: nil) { statusLine }
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                Text(MistralSettingsCopy.connectionTitle)
+                Text(SettingsCopy.Mistral.connectionTitle)
                     .font(TranscriberTheme.body())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .frame(minHeight: SettingsLayout.firstLineHeight, alignment: .leading)
@@ -315,7 +238,7 @@ struct MistralConnectionSection: View {
             if hasKey {
                 stateLabel
             } else {
-                label(MistralSettingsCopy.notConnected, dot: TranscriberTheme.textTertiary, ink: TranscriberTheme.textSecondary)
+                label(SettingsCopy.Mistral.notConnected, dot: TranscriberTheme.textTertiary, ink: TranscriberTheme.textSecondary)
             }
         }
     }
@@ -323,9 +246,9 @@ struct MistralConnectionSection: View {
     @ViewBuilder
     private var statusButtons: some View {
         if hasKey {
-            button(state == .connected ? MistralSettingsCopy.testAgain : MistralSettingsCopy.test, .secondary, onTest)
+            button(state == .connected ? SettingsCopy.Mistral.testAgain : SettingsCopy.Mistral.test, .secondary, onTest)
                 .disabled(state == .testing || isPrivateMode)
-            button(MistralSettingsCopy.remove, .destructive) {
+            button(SettingsCopy.Mistral.remove, .destructive) {
                 // A typed key is saved now, so nothing is left to come back after the removal.
                 if !typedKey.isEmpty { keyField.endEditing() }
                 isConfirmingRemoval = true
@@ -337,16 +260,16 @@ struct MistralConnectionSection: View {
     private var stateLabel: some View {
         switch state {
         case .idle:
-            label(MistralSettingsCopy.notTested, dot: TranscriberTheme.textTertiary, ink: TranscriberTheme.textSecondary)
+            label(SettingsCopy.Mistral.notTested, dot: TranscriberTheme.textTertiary, ink: TranscriberTheme.textSecondary)
         case .testing:
             ProgressView().transcriberSpinner()
-            Text(MistralSettingsCopy.testing)
+            Text(SettingsCopy.Mistral.testing)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textSecondary)
         case .connected:
-            label(MistralSettingsCopy.connected, dot: TranscriberTheme.success, ink: TranscriberTheme.successText)
+            label(SettingsCopy.Mistral.connected, dot: TranscriberTheme.success, ink: TranscriberTheme.successText)
         case .failed:
-            label("Failed", dot: TranscriberTheme.destructiveText, ink: TranscriberTheme.destructiveText)
+            label(SettingsCopy.Mistral.failed, dot: TranscriberTheme.destructiveText, ink: TranscriberTheme.destructiveText)
         }
     }
 
@@ -394,7 +317,7 @@ enum MistralLanguageChoices {
     }
 
     static func summary(_ selected: [String]) -> String {
-        selected.isEmpty ? MistralSettingsCopy.chooseLanguages : selected.map(name).joined(separator: ", ")
+        selected.isEmpty ? SettingsCopy.Mistral.chooseLanguages : selected.map(name).joined(separator: ", ")
     }
 
     /// The summary's forms from longest to shortest, each of whole names only, so the field shows
@@ -422,7 +345,7 @@ enum MistralLanguageChoices {
             let blocked = isBlocked(code, selected: selected)
             action.mark = selected.contains(code) ? .on : .off
             action.isEnabled = !blocked
-            action.valueText = blocked ? MistralSettingsCopy.languageBlocked : nil
+            action.valueText = blocked ? SettingsCopy.Mistral.languageBlocked : nil
             action.searchTerms = code
             action.highlightsQuery = true
             action.perform = {
@@ -432,7 +355,7 @@ enum MistralLanguageChoices {
             }
             return action
         }
-        let title = selected.count >= limit ? MistralSettingsCopy.languageLimit : MistralSettingsCopy.languageAllowance
+        let title = selected.count >= limit ? SettingsCopy.Mistral.languageLimit : SettingsCopy.Mistral.languageAllowance
         return [TranscriberActionSection(id: "mistral.languages", title: title, actions: actions,
                                          kind: .checkbox, staysOpen: true, isSearchable: true)]
     }
@@ -448,11 +371,11 @@ private struct MistralLanguageChecklist: View {
     private static let panelWidth: CGFloat = 340
 
     var body: some View {
-        TranscriberMenuTrigger(itemID: "mistral.languages", title: MistralSettingsCopy.languagesTitle,
+        TranscriberMenuTrigger(itemID: "mistral.languages", title: SettingsCopy.Mistral.languagesTitle,
                                sections: MistralLanguageChoices.sections(selected: selected, onChange: onChange),
-                               keepsSectionTitles: true, placeholder: MistralSettingsCopy.filterLanguages,
-                               width: Self.panelWidth, queryLabel: MistralSettingsCopy.filterLanguages,
-                               emptyMessage: MistralSettingsCopy.noMatchingLanguage, variant: .listWithField) {
+                               keepsSectionTitles: true, placeholder: SettingsCopy.Mistral.filterLanguages,
+                               width: Self.panelWidth, queryLabel: SettingsCopy.Mistral.filterLanguages,
+                               emptyMessage: SettingsCopy.Mistral.noMatchingLanguage, variant: .listWithField) {
             HStack(spacing: TranscriberTheme.spacing8) {
                 // As many whole names as fit. The row's description says why no more can be
                 // chosen, and hover shows the whole list.

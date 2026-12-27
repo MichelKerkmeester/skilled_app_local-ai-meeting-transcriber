@@ -34,7 +34,7 @@ struct CalendarDetailPaneView: View {
                     onClose: onClose,
                     content: { EmptyView() },
                     empty: {
-                        Text("Nothing this week")
+                        Text(CalendarCopy.DetailPane.nothingThisWeek)
                             .font(TranscriberTheme.body())
                             .foregroundStyle(TranscriberTheme.textSecondary)
                             .accessibilityAddTraits(.isHeader)
@@ -68,7 +68,7 @@ struct CalendarDetailPaneView: View {
     @ViewBuilder
     private func recordedSections(_ meeting: CalendarMeetingPaneData) -> some View {
         if let summary = meeting.summary {
-            TranscriberDetailSection(title: "Summary") {
+            TranscriberDetailSection(title: CalendarCopy.DetailPane.summary) {
                 Text(summary)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textPrimary)
@@ -77,12 +77,12 @@ struct CalendarDetailPaneView: View {
             }
         }
         if !meeting.tasks.isEmpty {
-            TranscriberDetailSection(title: "\(meeting.tasks.count) open") {
+            TranscriberDetailSection(title: CalendarCopy.DetailPane.openTasks(meeting.tasks.count)) {
                 taskRows(meeting.tasks)
             }
         }
         if meeting.summary == nil, meeting.tasks.isEmpty {
-            Text("Nothing left open.")
+            Text(CalendarCopy.Shared.nothingLeftOpen)
                 .font(TranscriberTheme.body())
                 .foregroundStyle(TranscriberTheme.textSecondary)
         }
@@ -91,7 +91,7 @@ struct CalendarDetailPaneView: View {
     @ViewBuilder
     private func upcomingSections(_ meeting: CalendarMeetingPaneData) -> some View {
         if let summary = meeting.summary {
-            TranscriberDetailSection(title: "Last time") {
+            TranscriberDetailSection(title: CalendarCopy.DetailPane.lastTime) {
                 Text(summary)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textPrimary)
@@ -100,12 +100,12 @@ struct CalendarDetailPaneView: View {
             }
         }
         if !meeting.tasks.isEmpty {
-            TranscriberDetailSection(title: "\(meeting.tasks.count) still open") {
+            TranscriberDetailSection(title: CalendarCopy.DetailPane.stillOpenTasks(meeting.tasks.count)) {
                 taskRows(meeting.tasks)
             }
         }
         if meeting.summary == nil, meeting.tasks.isEmpty {
-            Text("Nothing from before")
+            Text(CalendarCopy.DetailPane.nothingFromBefore)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
         }
@@ -121,8 +121,8 @@ struct CalendarDetailPaneView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-                    .help(task.isDone ? "Mark as not done" : "Mark as done")
-                    .accessibilityLabel("\(task.isDone ? "Mark as not done" : "Mark as done"): \(task.title)")
+                    .help(task.isDone ? CalendarCopy.Shared.markNotDone : CalendarCopy.Shared.markDone)
+                    .accessibilityLabel(CalendarCopy.Shared.taskToggleLabel(isDone: task.isDone, title: task.title))
                     Text(task.title)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(task.isDone ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
@@ -144,7 +144,7 @@ struct CalendarDetailPaneView: View {
                     onJoin(event, action)
                 }]
             case .addToMeetings:
-                return [TranscriberDetailPaneAction(title: "Add to meetings", symbol: .plus, kind: .primary) {
+                return [TranscriberDetailPaneAction(title: CalendarCopy.DetailPane.addToMeetings, symbol: .plus, kind: .primary) {
                     onAdd(event)
                 }]
             case .openMeeting, .none:
@@ -154,7 +154,7 @@ struct CalendarDetailPaneView: View {
         guard let meetingID = meeting.meetingID else { return [] }
         // The short title stands beside Play at the side panel width, where the full words do
         // not fit whole. The day cards read Open as well.
-        var actions = [TranscriberDetailPaneAction(title: "Open", symbol: .arrowSquareOut, kind: .primary) {
+        var actions = [TranscriberDetailPaneAction(title: CalendarCopy.DetailPane.open, symbol: .arrowSquareOut, kind: .primary) {
             onOpenMeeting(meetingID)
         }]
         // A recording that is gone earns no Play button, so the foot never promises sound
@@ -162,7 +162,7 @@ struct CalendarDetailPaneView: View {
         if meeting.recordingPath != nil {
             let playing = playingMeetingID == meetingID
             actions.append(TranscriberDetailPaneAction(
-                title: playing ? "Stop" : "Play",
+                title: playing ? CalendarCopy.DetailPane.stop : CalendarCopy.DetailPane.play,
                 symbol: playing ? .stop : .play,
                 kind: .secondary) { onPlay(meeting) })
         }
@@ -180,17 +180,17 @@ struct CalendarDetailPaneView: View {
             titleSize: 20,
             content: {
                 if pane.isEmpty {
-                    Text("Nothing on this day")
+                    Text(CalendarCopy.Shared.nothingOnThisDay)
                         .font(TranscriberTheme.body())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 } else {
                     if !pane.recorded.isEmpty {
-                        TranscriberDetailSection(title: "Recorded") {
+                        TranscriberDetailSection(title: CalendarCopy.DetailPane.recorded) {
                             dayRows(pane.recorded)
                         }
                     }
                     if !pane.upcoming.isEmpty {
-                        TranscriberDetailSection(title: "To come") {
+                        TranscriberDetailSection(title: CalendarCopy.DetailPane.toCome) {
                             dayRows(pane.upcoming)
                         }
                     }
@@ -240,7 +240,7 @@ struct CalendarDetailPaneView: View {
                             .lineLimit(1)
                         if let startsIn = row.startsIn {
                             // The soon words shrink to fit beside the faces instead of cutting.
-                            Text("· \(startsIn)")
+                            Text(CalendarCopy.DetailPane.startsIn(startsIn))
                                 .font(TranscriberTheme.caption())
                                 .foregroundStyle(TranscriberTheme.upcoming)
                                 .lineLimit(1)
@@ -267,7 +267,11 @@ struct CalendarDetailPaneView: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: TranscriberCardStyle.inset.radius))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(row.title), \(CalendarPageModel.clockLabel(row.start, calendar: calendar)), \(CalendarPageModel.durationLabel(seconds: row.duration))\(row.startsIn.map { ", \($0)" } ?? "")")
+        .accessibilityLabel(CalendarCopy.DetailPane.rowLabel(
+            title: row.title,
+            time: CalendarPageModel.clockLabel(row.start, calendar: calendar),
+            duration: CalendarPageModel.durationLabel(seconds: row.duration),
+            startsIn: row.startsIn))
     }
 
     private func dayActions(_ pane: CalendarDayPaneData) -> [TranscriberDetailPaneAction] {
@@ -278,7 +282,7 @@ struct CalendarDetailPaneView: View {
                 onJoin(event, action)
             }]
         case .addToMeetings:
-            return [TranscriberDetailPaneAction(title: "Add to meetings", symbol: .plus, kind: .primary) {
+            return [TranscriberDetailPaneAction(title: CalendarCopy.DetailPane.addToMeetings, symbol: .plus, kind: .primary) {
                 onAdd(event)
             }]
         case .openMeeting, .none:

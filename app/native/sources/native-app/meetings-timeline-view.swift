@@ -26,8 +26,6 @@ enum MeetingsTimelineMetrics {
     static let rowBottomInset: CGFloat = TranscriberStep.space4
     /// The axis row: the hour labels over the time of now and the chosen range under them.
     static let axisHeight: CGFloat = 40
-    /// The wash a today row takes over the page.
-    static let todayTintAlpha: Double = 0.03
     /// The wash of the chosen card's column through every row.
     static let chosenColumnAlpha: Double = TranscriberStep.opacityFaint
 
@@ -57,6 +55,9 @@ struct MeetingsTimelineSource {
     let rowAction: (TodayCard) -> TodayCardRowAction
     let captureMode: (TodayCard) -> TodayCardCaptureMode?
     let select: (TodayCard) -> Void
+    /// Marks the card a menu acts on. A folded page opens a meeting on a click, so a menu
+    /// mark never opens one.
+    let mark: (TodayCard) -> Void
     let open: (Int64) -> Void
     let runRowAction: (TodayCard, TodayCardRowAction) -> Void
     let setCaptureMode: (TodayCard, MeetingCaptureMode) -> Void
@@ -537,7 +538,7 @@ struct MeetingsTimelineList: View {
     private var todayTint: some View {
         ZStack {
             Rectangle().fill(TranscriberTheme.backgroundBase)
-            Rectangle().fill(TranscriberTheme.textPrimary.opacity(MeetingsTimelineMetrics.todayTintAlpha))
+            Rectangle().fill(TranscriberTheme.textPrimary.opacity(TranscriberTheme.todayRowWash))
         }
     }
 
@@ -590,7 +591,7 @@ struct MeetingsTimelineList: View {
                 sections: source.menuSections(card),
                 isEnabled: !source.menuSections(card).isEmpty,
                 cornerRadius: TranscriberTheme.cornerMedium,
-                onSelect: { source.select(card) },
+                onSelect: { source.mark(card) },
                 onClose: source.menuClosed)
     }
 

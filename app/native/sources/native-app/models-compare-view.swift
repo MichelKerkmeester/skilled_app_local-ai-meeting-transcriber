@@ -48,17 +48,17 @@ enum ModelsCompareMissing: Equatable {
     var message: String {
         switch self {
         case .noRecording:
-            return "No meeting with a saved recording yet. Record a meeting, then compare two models on one minute of it here."
+            return ModelsCopy.Compare.noRecording
         case .oneModel:
-            return "Not enough downloaded models to compare. Download another model in Models, then compare two here."
+            return ModelsCopy.Compare.oneModel
         case .noSpeech:
-            return "This recording has no minute with speech. Record a meeting with speech, then compare it here."
+            return ModelsCopy.Compare.noSpeech
         case .busy:
-            return "Another transcription is using the models. Try again when it finishes."
+            return ModelsCopy.Compare.busy
         case .recordingGone:
-            return "The recording of this meeting is no longer there. Choose another meeting, then compare two models here."
+            return ModelsCopy.Compare.recordingGone
         case .clipFailed:
-            return "This minute could not be read from the recording. Choose another minute or meeting, then try again."
+            return ModelsCopy.Compare.clipFailed
         }
     }
 }
@@ -350,18 +350,18 @@ struct ModelsCompareView: View {
 
     private var sectionBar: SettingsSectionBar {
         SettingsSectionBar(
-            title: "Models", count: nil,
-            primary: SettingsSectionBar.Button(label: "Back to models", shortcut: .escape),
+            title: ModelsCopy.models, count: nil,
+            primary: SettingsSectionBar.Button(label: ModelsCopy.Compare.backToModels, shortcut: .escape),
             secondary: nil, toast: nil, perform: { command in
                 if command == .primary { exit() }
             })
     }
 
     private var sectionActions: [TranscriberActionSection] {
-        [TranscriberActionSection(id: "compare", title: "Compare", actions: [
-            TranscriberAction(id: "compare.back", title: "Back to models", symbol: "chevron.left",
+        [TranscriberActionSection(id: "compare", title: ModelsCopy.Compare.sectionTitle, actions: [
+            TranscriberAction(id: "compare.back", title: ModelsCopy.Compare.backToModels, symbol: "chevron.left",
                               shortcut: .escape) { exit() },
-            TranscriberAction(id: "compare.other-minute", title: "Other minute", symbol: "waveform",
+            TranscriberAction(id: "compare.other-minute", title: ModelsCopy.Compare.otherMinute, symbol: "waveform",
                               isEnabled: canOtherMinute) {
                 otherMinute()
             },
@@ -532,7 +532,7 @@ struct ModelsCompareView: View {
     }
 
     private var ranOnThisMacText: String {
-        bothDone ? "Both ran on this Mac" : "Both run on this Mac"
+        bothDone ? ModelsCopy.Compare.bothRan : ModelsCopy.Compare.bothRun
     }
 
     private var header: some View {
@@ -542,19 +542,19 @@ struct ModelsCompareView: View {
                     TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .accessibilityHidden(true)
-                    Text("Models")
+                    Text(ModelsCopy.models)
                         .font(TranscriberTheme.calloutMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet))
-            .accessibilityLabel("Models. Back to models")
+            .accessibilityLabel(ModelsCopy.Compare.modelsBackLabel)
             .accessibilityIdentifier("models.compare.back")
             TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
-            Text("Compare for meetings")
+            Text(ModelsCopy.Compare.heading)
                 .font(TranscriberTheme.paneTitle())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .lineLimit(1)
@@ -576,7 +576,7 @@ struct ModelsCompareView: View {
                     .font(TranscriberTheme.body())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Button { exit() } label: { TranscriberButtonLabel("Back to models") }
+                Button { exit() } label: { TranscriberButtonLabel(ModelsCopy.Compare.backToModels) }
                     .buttonStyle(.transcriber(.secondary, size: .regular))
                     .accessibilityIdentifier("models.compare.missing.back")
             }
@@ -597,7 +597,7 @@ struct ModelsCompareView: View {
             Button {
                 tryNoticeAgain()
             } label: {
-                TranscriberButtonLabel("Try again")
+                TranscriberButtonLabel(ModelsCopy.tryAgain)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
             .accessibilityIdentifier("models.compare.notice.retry")
@@ -646,7 +646,7 @@ struct ModelsCompareView: View {
         }
         .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
         .disabled(pageMissing != nil || (preview == nil && owner.heldClip == nil))
-        .accessibilityLabel(isPlayingShown ? "Pause" : "Play")
+        .accessibilityLabel(isPlayingShown ? ModelsCopy.pause : ModelsCopy.Compare.play)
         .accessibilityValue(subtitle)
         .accessibilityIdentifier("models.compare.play")
     }
@@ -694,9 +694,9 @@ struct ModelsCompareView: View {
             itemID: "models.compare.meeting",
             title: "Meeting, \(selectedMeeting?.title ?? "")",
             sections: sections, keepsSectionTitles: false,
-            placeholder: "Search meetings…", variant: .list) {
+            placeholder: ModelsCopy.Compare.searchMeetingsPlaceholder, variant: .list) {
             HStack(spacing: TranscriberTheme.spacing4) {
-                Text(selectedMeeting?.title ?? "No meeting")
+                Text(selectedMeeting?.title ?? ModelsCopy.Compare.noMeeting)
                     .font(TranscriberTheme.bodyMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .lineLimit(1)
@@ -723,7 +723,7 @@ struct ModelsCompareView: View {
         Button {
             otherMinute()
         } label: {
-            TranscriberButtonLabel("Other minute")
+            TranscriberButtonLabel(ModelsCopy.Compare.otherMinute)
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
         .disabled(!canOtherMinute)
@@ -799,7 +799,7 @@ struct ModelsCompareView: View {
                 modelMenu(model, side: side)
                 Spacer(minLength: TranscriberTheme.spacing8)
                 if isInUse {
-                    Text("In use for Meetings")
+                    Text(ModelsCopy.Compare.inUseForMeetings)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .lineLimit(1)
@@ -831,7 +831,7 @@ struct ModelsCompareView: View {
         return TranscriberMenuTrigger(itemID: "models.compare.model.\(sideName)",
                                       title: "\(model.name), \(sideName) model",
                                       sections: sections, keepsSectionTitles: false,
-                                      placeholder: "Search models…", variant: .list) {
+                                      placeholder: ModelsCopy.searchModelsPlaceholder, variant: .list) {
             HStack(spacing: TranscriberTheme.spacing4) {
                 Text(model.name)
                     .font(TranscriberTheme.paneTitle())
@@ -851,20 +851,20 @@ struct ModelsCompareView: View {
         switch state {
         case .waiting:
             Text(owner.isPreparing || preview == nil && !runner.isRunning && owner.heldClip != nil
-                 ? "Waiting for this minute" : "Waiting")
+                 ? ModelsCopy.Compare.waitingForThisMinute : ModelsCopy.Compare.waiting)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(minHeight: rem(ModelsCompareMetrics.waveHeight))
         case .stopped:
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                Text("Comparison stopped")
+                Text(ModelsCopy.Compare.comparisonStopped)
                     .font(TranscriberTheme.body())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     runAgain()
                 } label: {
-                    TranscriberButtonLabel("Run again")
+                    TranscriberButtonLabel(ModelsCopy.Compare.runAgain)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
                 .accessibilityIdentifier("models.compare.run-again.\(side == .left ? "left" : "right")")
@@ -873,7 +873,7 @@ struct ModelsCompareView: View {
             HStack(spacing: TranscriberTheme.spacing8) {
                 ProgressView()
                     .controlSize(.small)
-                Text("Transcribing this minute")
+                Text(ModelsCopy.Compare.transcribingThisMinute)
                     .font(TranscriberTheme.body())
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
@@ -905,14 +905,14 @@ struct ModelsCompareView: View {
             }
         case .failed(let message):
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                Text(message.isEmpty ? "This model could not transcribe this minute." : message)
+                Text(message.isEmpty ? ModelsCopy.Compare.couldNotTranscribe : message)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.destructiveText)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     retry(side)
                 } label: {
-                    TranscriberButtonLabel("Try again")
+                    TranscriberButtonLabel(ModelsCopy.tryAgain)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
                 .accessibilityIdentifier("models.compare.retry.\(side == .left ? "left" : "right")")
@@ -997,20 +997,20 @@ struct ModelsCompareView: View {
 
     /// The differing words of one column in words.
     private func evidenceText(count: Int) -> String {
-        count == 1 ? "1 differing word" : "\(count) differing words"
+        count == 1 ? ModelsCopy.Compare.oneDifferingWord : "\(count) differing words"
     }
 
     /// The dictionary names among the differing words, named as dictionary
     /// names and never judged.
     private func dictionaryText(count: Int) -> String {
         count == 1
-            ? "A name from your dictionary differs"
+            ? ModelsCopy.Compare.oneDictionaryNameDiffers
             : "\(count) names from your dictionary differ"
     }
 
     private func secondsText(_ seconds: Double) -> String {
         let value = seconds.formatted(.number.precision(.fractionLength(0...1)))
-        return value == "1" ? "1 second" : "\(value) seconds"
+        return value == "1" ? ModelsCopy.Compare.oneSecond : "\(value) seconds"
     }
 
     private func columnButton(side: ModelsCompareSide, model: ModelsCompareModel,
@@ -1035,8 +1035,8 @@ struct ModelsCompareView: View {
 
     private func columnAccessibilityLabel(side: ModelsCompareSide, model: ModelsCompareModel?,
                                           state: ModelsCompareColumnState) -> String {
-        let name = model?.name ?? "Model"
-        let sideName = side == .left ? "left column" : "right column"
+        let name = model?.name ?? ModelsCopy.Compare.modelFallback
+        let sideName = side == .left ? ModelsCopy.Compare.leftColumn : ModelsCopy.Compare.rightColumn
         switch state {
         case .waiting:
             return "\(name), \(sideName), waiting"

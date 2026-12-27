@@ -1,27 +1,102 @@
 # Meeting model control
 
-The small control that names the transcription models of a meeting and opens the one list that changes them. Tier 2, a Menu trigger with a chip label over the action panel. Follows [Untitled UI Select](https://www.untitledui.com/react/components/select).
+The small control that names the transcription models of a meeting and opens the list that changes them.
+
+![Meeting model control gallery](../../../../../assets/screenshots/components/dark/meeting-model-control.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Behaviour model with slots |
+| Swift type | `MeetingModelControl` |
+| Code | [`meeting-model-control.swift`](meeting-model-control.swift) |
+| Follows | Untitled UI Select |
+
+## When to use it
+
+### Use it for
+
+- Wherever a meeting is started, planned or recorded.
+- Naming the models of a meeting and changing them from one list.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| Glyph | A waveform glyph, or a cloud glyph once either model sends audio | No |
+| Model names | The model names in the caption size | No |
+| Caret | A 14 point caret (`glyphSmall`) | No |
+| Model list | The search field, scope title, Final transcript and Live text rows, their model pages and the default actions | Yes |
+
+- The chip has a hairline border.
+- Its height is 22 points at `compact`, `wholeName` and `crowded` and 28 points at `full` and `fitting`.
+- The list opens with a search field and a title naming the meeting it changes.
+- The Final transcript and Live text rows show each current model on the right. Each opens a page with every model.
+- Under them sit Make this the default and Use the default when they would change something.
+- `prefix` puts a word such as Default or Next before the name.
+- The tooltip names both models in every size.
+
+## Variants
+
+### Size
+
+| Value | Names | Use it for |
+|---|---|---|
+| `full` | Both models where they fit, then the final model, then its name up to the version | A wide row |
+| `compact` | One model, always | A card |
+| `fitting` | The final model, dropping the prefix, then the words after its version, then cutting the name | A crowded row where the glyph alone is allowed |
+| `wholeName` | The whole name, the name up to its version or the glyph. It never cuts | A bar where a cut name would say nothing |
+| `crowded` | The final model in one shortened form, never the glyph alone | A row that has given up everything but its controls |
+
+- A name with a word between its first word and its version is cut between words instead, such as "Voxtral… 3.1".
+- Where that does not fit the glyph stands alone.
+- `fitting` keeps only the glyph where not even 48 points of the name fit.
+
+## States
+
+- Rest, hover, focused, open and disabled come from the menu trigger.
+- A disabled chip draws its name in the tertiary ink.
+
+### Model row
+
+- On a model row, the current model carries the radio mark.
+- A hosted model carries the `Sends audio` badge, or a line with the same words in the narrower Re-transcribe panel.
+- A model that cannot run names the reason and the one fixing action, `Download` or `Connect`.
+- A running download shows its percentage.
+- The line under a model leads with its company. So does the line under `Live text` and `Final transcript` on the first page.
+- A size reads without the catalog tilde.
+- A model row that waits for the connection says `Not connected` after the company.
+- The first hosted choice opens a page that asks before any audio is sent.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- The control follows the menu button pattern of the menu trigger.
+- Return, Space or Down opens the list.
+- Typing filters the list.
+- Right opens a model page on its current model.
+- Left or Escape goes back one level or closes.
+
+### VoiceOver
+
+- VoiceOver reads both models with their use, such as `Live text: Off. Final transcript: Parakeet Unified`.
+- The badge and the reason are words, so nothing rests on a colour.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `itemID` | `String` | - | The id of the item the part stands for. | stored property |
-| `final` | `MeetingFinalModel` | - | The final model choice behind the chip. | stored property |
-| `live` | `MeetingLiveModel` | - | The live model choice behind the chip. | stored property |
-| `sections` | `[TranscriberActionSection]` | - | The panel sections the menu shows. | stored property |
-| `size` | `MeetingModelControl.Size` | `.full` | The size step the part takes. | stored property |
-| `prefix` | `String?` | `nil` | A word before the names, such as "Default". | stored property |
-| `onClose` | `(() -> Void)?` | `nil` | Called when the reader closes the part. | stored property |
-| `onPresent` | `((UUID) -> Void)?` | `nil` | Runs with the presented request's id once the list is up, so the surface can tell its own menu from any other. | stored property |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `itemID` | `String` | - | The id of the item the part stands for. |
+| `final` | `MeetingFinalModel` | - | The final model choice behind the chip. |
+| `live` | `MeetingLiveModel` | - | The live model choice behind the chip. |
+| `sections` | `[TranscriberActionSection]` | - | The panel sections the menu shows. |
+| `size` | `MeetingModelControl.Size` | `.full` | The size step the part takes. |
+| `prefix` | `String?` | `nil` | A word before the names, such as "Default". |
+| `onClose` | `(() -> Void)?` | `nil` | Called when the reader closes the part. |
+| `onPresent` | `((UUID) -> Void)?` | `nil` | Runs with the presented request's id once the list is up, so the surface can tell its own menu from any other. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** A chip with a hairline border: a waveform glyph, or a cloud glyph once either model sends audio, the model names in the caption size and a 14 point caret (`glyphSmall`). Its height follows the size: 22 points at `compact`, `wholeName` and `crowded`, 28 points at `full` and `fitting`. The list it opens has a search field, a section title that says which meeting it changes, a **Final transcript** row and a **Live text** row, each with the current model on the right and a second page with every model. Under them sit **Make this the default** and **Use the default** when they would change something.
-
-**Variants and sizes.** `size` is `full` for a wide row, which names both models and drops to the final one, then to its name up to the version, where they do not fit, `compact` for a card, which always names one model, or `fitting` for a crowded row. That last one drops the prefix, then the words after the version, then cuts the name, in the middle where it has a version so the version stays, and keeps only the glyph where not even 48 points of the name fit. `wholeName` shows the whole name, the name up to its version or the glyph, and never cuts. `crowded` names the final model in one shortened form at the compact height and never shows the glyph alone, for a line with little room. The tooltip names both models in every size. `prefix` puts a word such as Default or Next before the name. The panel is 432 points wide, so a hosted row keeps **Connect** whole beside its name and badge. A name with a word between its first and its version is cut between words instead, such as "Voxtral… 3.1", and where that does not fit the glyph stands alone.
-
-**States.** Rest, hover, focused, open and disabled come from the menu trigger. A disabled chip draws its name in the tertiary ink. On a model row, the current model carries the radio mark, a hosted model carries the **Sends audio** badge, or a line with the same words in the narrower Re-transcribe panel, a model that cannot run names the reason and the one fixing action, Download or Connect, and a running download shows its percentage. The line under a model, and under **Live text** and **Final transcript** on the first page, leads with the company that made the model. A size reads without the catalog tilde, and a model row that waits for the connection says **Not connected** after the company. The first hosted choice opens a page that asks before any audio is sent.
 
 ## Tokens
 
@@ -40,32 +115,24 @@ The small control that names the transcription models of a meeting and opens the
 | `MeetingModelControlMetrics.minimumNameWidth` | `48` | The least of a cut name that still tells two models apart. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** The menu button pattern of the menu trigger: Return, Space or Down opens the list, typing filters it, Right opens a model page on its current model, and Left or Escape goes back one level or closes. VoiceOver reads both models with their use, such as "Live text: Off. Final transcript: Parakeet Unified". The badge and the reason are words, so nothing rests on a colour.
-
-**Usage.**
-
-- Use `MeetingModelControl` wherever a meeting is started, planned or recorded. Build its sections with `MeetingModelMenu`, so every place shows the same list.
-- Say beside the control when a change takes effect, or that audio leaves the Mac.
-- Use the Settings rows for the default alone. They write the same setting.
-- Use `label` of the model for its name in every list, control and note, so a sentence never names a model the list does not show.
-- Never hide a model that cannot run. Keep it with its fixing action.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/meeting-detail-view.swift`: Meeting detail screen, 1 mention.
-- `app/native/sources/native-app/meeting-model-surfaces.swift`: Meeting model surfaces file, 4 mentions.
-- `app/native/sources/native-app/meetings-today-line.swift`: Meetings today line file, 4 mentions.
-- `app/native/sources/native-app/meetings-today-overview.swift`: Meetings today overview file, 2 mentions.
-- `app/native/sources/native-app/meetings-view.swift`: Meetings screen, 1 mention.
+### Screens
+
+- Meeting detail screen: `meeting-detail-view.swift`
+- Meetings screen: `meetings-view.swift`
+
+### Other files
+
+- Meeting model surfaces file: `meeting-model-surfaces.swift`
+- Meetings today line file: `meetings-today-line.swift`
+- Meetings today overview file: `meetings-today-overview.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![Meeting model control gallery](../../../../../assets/screenshots/components/dark/meeting-model-control.png)
-
-Swift: `MeetingModelControl(itemID:final:live:sections:size:prefix:onClose:onPresent:)` in `design-system/organisms/meeting-model-control.swift`.
-
-## Source
-
-- [`meeting-model-control.swift`](meeting-model-control.swift)
+- Build its sections with `MeetingModelMenu`, so every place shows the same list.
+- Say beside the control when a change takes effect, or that audio leaves the Mac.
+- Use `label` of the model for its name in every list, control and note, so a sentence never names a hidden model.
+- Never hide a model that cannot run. Keep it with its fixing action.

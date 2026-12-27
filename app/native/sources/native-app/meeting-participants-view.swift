@@ -8,7 +8,7 @@ import TranscriberCore
 
 // MARK: - 2. PARTICIPANT SUGGESTION PRIVACY
 enum ParticipantSuggestionPrivacy {
-    static let disclosure = "AI may send part of this meeting to your provider."
+    static let disclosure = MeetingPeopleCopy.Participants.disclosure
 }
 // MARK: - 3. UI IMPORTS
 import SwiftUI
@@ -25,9 +25,9 @@ struct MeetingPeopleSheet: View {
     let meetingID: Int64
     let controller: TranscriberController
 
-    static let title = "People"
-    static let editTitle = "Edit people…"
-    static let addTitle = "Add people"
+    static let title = MeetingPeopleCopy.Participants.title
+    static let editTitle = MeetingPeopleCopy.Participants.editTitle
+    static let addTitle = MeetingPeopleCopy.Participants.addTitle
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.zoomPresentingContentSize) private var windowSize
@@ -69,7 +69,7 @@ struct MeetingPeopleSheet: View {
             }
             TranscriberSheetFooter(height: MeetingPeopleSheetMetrics.footerHeight, horizontalPadding: TranscriberTheme.spacing16) {
                 Spacer(minLength: 0)
-                Button { dismiss() } label: { TranscriberSheetActionLabel("Done") }
+                Button { dismiss() } label: { TranscriberSheetActionLabel(MeetingPeopleCopy.Participants.done) }
                     .buttonStyle(.transcriber(.primary))
                     .keyboardShortcut(.defaultAction)
             }
@@ -96,20 +96,20 @@ struct MeetingPeopleSheet: View {
                 Task { await attach(participant) }
             }
         }
-        .alert("Add person", isPresented: $isManualPersonPresented) {
-            TextField("Name", text: $manualPersonName)
-            Button("Cancel", role: .cancel) { manualPersonName = "" }
-            Button("Add") {
+        .alert(MeetingPeopleCopy.Participants.addPerson, isPresented: $isManualPersonPresented) {
+            TextField(MeetingPeopleCopy.Participants.namePlaceholder, text: $manualPersonName)
+            Button(MeetingPeopleCopy.Participants.cancel, role: .cancel) { manualPersonName = "" }
+            Button(MeetingPeopleCopy.Participants.add) {
                 let name = manualPersonName.trimmingCharacters(in: .whitespacesAndNewlines)
                 manualPersonName = ""
                 guard !name.isEmpty else { return }
                 Task { await attach(MeetingParticipantDraft(participantIdentifier: "manual:\(UUID().uuidString)", displayName: name)) }
             }
         }
-        .alert("Couldn't update people", isPresented: errorBinding) {
-            Button("OK", role: .cancel) { errorMessage = nil }
+        .alert(MeetingPeopleCopy.Participants.updateFailedTitle, isPresented: errorBinding) {
+            Button(MeetingPeopleCopy.Participants.ok, role: .cancel) { errorMessage = nil }
         } message: {
-            Text(errorMessage ?? "The people of this meeting could not be updated.")
+            Text(errorMessage ?? MeetingPeopleCopy.Participants.updateFailedMessage)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("meeting.people.sheet")
@@ -117,7 +117,7 @@ struct MeetingPeopleSheet: View {
 
     private var header: some View {
         HStack(spacing: TranscriberTheme.spacing8) {
-            Text(Self.title)
+            Text(MeetingPeopleCopy.Participants.title)
                 .font(TranscriberTheme.title3())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
@@ -128,9 +128,11 @@ struct MeetingPeopleSheet: View {
                     .lineLimit(1)
             }
             Spacer(minLength: TranscriberTheme.spacing8)
-            TranscriberMenuTrigger(itemID: "participants.add-person", title: "Add person", sections: addPersonSections,
-                                   keepsSectionTitles: true, help: "Add someone by name or from Contacts", variant: .list) {
-                TranscriberButtonLabel("Add person", size: .regular, trailing: .caretDown)
+            TranscriberMenuTrigger(itemID: "participants.add-person", title: MeetingPeopleCopy.Participants.addPerson,
+                                   sections: addPersonSections,
+                                   keepsSectionTitles: true, help: MeetingPeopleCopy.Participants.addPersonHelp,
+                                   variant: .list) {
+                TranscriberButtonLabel(MeetingPeopleCopy.Participants.addPerson, size: .regular, trailing: .caretDown)
                     .transcriberTriggerChrome(.chip, size: .regular)
             }
             .fixedSize()
@@ -146,7 +148,7 @@ struct MeetingPeopleSheet: View {
     private var peopleList: some View {
         if participants.isEmpty {
             if hasLoaded {
-                Text("Nobody was added yet.")
+                Text(MeetingPeopleCopy.Participants.nobodyAdded)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .padding(.vertical, TranscriberTheme.spacing8)
@@ -167,8 +169,8 @@ struct MeetingPeopleSheet: View {
                                onSelect: {}, onActivate: {})
             Button { remove(participant) } label: { TranscriberIcon(.x, size: TranscriberTheme.glyphMedium) }
                 .buttonStyle(.transcriberIcon())
-                .help("Remove \(name)")
-                .accessibilityLabel("Remove \(name)")
+                .help(MeetingPeopleCopy.Participants.removeLabel(name))
+                .accessibilityLabel(MeetingPeopleCopy.Participants.removeLabel(name))
         }
     }
 
@@ -178,7 +180,9 @@ struct MeetingPeopleSheet: View {
     private var finder: some View {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
             Button { findParticipants() } label: {
-                TranscriberButtonLabel(findingPeople ? "Finding people…" : "Find participants")
+                TranscriberButtonLabel(
+                    findingPeople ? MeetingPeopleCopy.Participants.findingPeople
+                        : MeetingPeopleCopy.Participants.findParticipants)
             }
             .buttonStyle(.transcriber(.secondary))
             .fixedSize()
@@ -199,7 +203,7 @@ struct MeetingPeopleSheet: View {
 
     private var suggestionList: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-            Text("Suggested")
+            Text(MeetingPeopleCopy.Participants.suggested)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
             ForEach(suggestions) { suggestionRow($0) }
@@ -219,19 +223,22 @@ struct MeetingPeopleSheet: View {
                     TranscriberIcon(.info, size: TranscriberTheme.glyphMedium)
                 }
                 .buttonStyle(.transcriberIcon())
-                .help(showsEvidence ? "Hide where this name was found" : "Show where this name was found")
-                .accessibilityLabel("Evidence for \(suggestion.name)")
-                .accessibilityValue(showsEvidence ? "Shown" : "Hidden")
-                TranscriberMenuTrigger(itemID: "participant.suggestion.\(suggestion.id)", title: "Add \(suggestion.name)",
+                .help(showsEvidence ? MeetingPeopleCopy.Participants.hideWhereFound
+                    : MeetingPeopleCopy.Participants.showWhereFound)
+                .accessibilityLabel(MeetingPeopleCopy.Participants.evidenceLabel(suggestion.name))
+                .accessibilityValue(showsEvidence ? MeetingPeopleCopy.Participants.shown
+                    : MeetingPeopleCopy.Participants.hidden)
+                TranscriberMenuTrigger(itemID: "participant.suggestion.\(suggestion.id)",
+                                       title: MeetingPeopleCopy.Participants.addNamedPerson(suggestion.name),
                                        sections: suggestionSections(suggestion), keepsSectionTitles: true, variant: .list) {
-                    TranscriberButtonLabel("Add", size: .compact, trailing: .caretDown)
+                    TranscriberButtonLabel(MeetingPeopleCopy.Participants.add, size: .compact, trailing: .caretDown)
                         .transcriberTriggerChrome(.chip, size: .compact)
                 }
                 .fixedSize()
                 Button { resolve(suggestion, add: false) } label: { TranscriberIcon(.x, size: TranscriberTheme.glyphMedium) }
                     .buttonStyle(.transcriberIcon())
-                    .help("Dismiss suggestion")
-                    .accessibilityLabel("Dismiss \(suggestion.name)")
+                    .help(MeetingPeopleCopy.Participants.dismissSuggestion)
+                    .accessibilityLabel(MeetingPeopleCopy.Participants.dismissLabel(suggestion.name))
             }
             if showsEvidence {
                 Text(suggestion.excerpt)
@@ -251,15 +258,17 @@ struct MeetingPeopleSheet: View {
         var sections: [TranscriberActionSection] = []
         if !matches.isEmpty {
             sections.append(TranscriberActionSection(id: "suggestion-matches", actions: matches.map { person in
-                TranscriberAction(id: "suggestion-use-\(person.participantIdentifier)",
-                             title: "Use \(person.displayName)\(person.emailAddress.map { " · " + $0 } ?? "")",
-                             symbol: "person.crop.circle", avatarName: person.displayName) {
+                TranscriberAction(
+                    id: "suggestion-use-\(person.participantIdentifier)",
+                    title: MeetingPeopleCopy.Participants.usePerson(person.displayName, email: person.emailAddress),
+                    symbol: "person.crop.circle", avatarName: person.displayName) {
                     resolve(suggestion, add: true, existingPerson: person)
                 }
             }))
         }
         sections.append(TranscriberActionSection(id: "suggestion-new", actions: [
-            TranscriberAction(id: "suggestion-add-new", title: "Add as new person", symbol: "person.badge.plus") {
+            TranscriberAction(id: "suggestion-add-new", title: MeetingPeopleCopy.Participants.addAsNewPerson,
+                              symbol: "person.badge.plus") {
                 resolve(suggestion, add: true)
             },
         ]))
@@ -269,15 +278,18 @@ struct MeetingPeopleSheet: View {
     private var addPersonSections: [TranscriberActionSection] {
         [
             TranscriberActionSection(id: "add-person-ways", actions: [
-                TranscriberAction(id: "add-person-name", title: "Enter a name…", symbol: "person.badge.plus") {
+                TranscriberAction(id: "add-person-name", title: MeetingPeopleCopy.Participants.enterAName,
+                                  symbol: "person.badge.plus") {
                     present { isManualPersonPresented = true }
                 },
-                TranscriberAction(id: "add-person-contacts", title: "Choose from Contacts…", symbol: "person.crop.circle.badge.plus") {
+                TranscriberAction(id: "add-person-contacts", title: MeetingPeopleCopy.Participants.chooseFromContacts,
+                                  symbol: "person.crop.circle.badge.plus") {
                     present { isContactPickerPresented = true }
                 },
             ]),
             TranscriberActionSection(id: "add-person-create", actions: [
-                TranscriberAction(id: "add-person-new-contact", title: "Create new contact…", symbol: "person.badge.plus") {
+                TranscriberAction(id: "add-person-new-contact", title: MeetingPeopleCopy.Participants.createNewContact,
+                                  symbol: "person.badge.plus") {
                     present { isNewContactPresented = true }
                 },
             ]),
@@ -340,8 +352,12 @@ struct MeetingPeopleSheet: View {
                 try Task.checkCancellation()
                 await reloadSuggestions()
                 if wasTruncated {
-                    suggestionMessage = suggestions.isEmpty ? "No suggestions found. Only part of this meeting was reviewed." : "Only part of this meeting was reviewed."
-                } else if suggestions.isEmpty { suggestionMessage = "No new suggestions in the reviewed text." }
+                    suggestionMessage = suggestions.isEmpty
+                        ? MeetingPeopleCopy.Participants.noSuggestionsTruncated
+                        : MeetingPeopleCopy.Participants.reviewedPartOnly
+                } else if suggestions.isEmpty {
+                    suggestionMessage = MeetingPeopleCopy.Participants.noNewSuggestions
+                }
             } catch is CancellationError {} catch { suggestionMessage = error.localizedDescription }
         }
     }

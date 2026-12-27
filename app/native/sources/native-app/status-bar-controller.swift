@@ -249,7 +249,7 @@ final class StatusBarController: NSObject {
         if hostedVisibility.shows(.mistral), controller.config.mistralAudioConsent {
             sections.append(TranscriberActionSection(id: "dictation-mistral", title: MistralTranscription.providerLabel, actions: [
                 TranscriberAction(id: "dictation-mistral-realtime", title: MistralTranscription.realtimeModelLabel, symbol: "cloud",
-                                  subtitle: ModelMaker.line(ModelMaker.mistral, MistralSettingsCopy.sendsAudio),
+                                  subtitle: ModelMaker.line(ModelMaker.mistral, SettingsCopy.Mistral.sendsAudio),
                                   mark: controller.selectedDictationProvider == .mistral ? .on : .off) { [weak self] in
                     self?.controller.selectDictationProvider(.mistral)
                 },

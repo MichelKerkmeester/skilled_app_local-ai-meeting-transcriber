@@ -59,9 +59,9 @@ struct MistralConnectionTests {
     @Test("a use that is off reads in lower case inside its sentence and a model keeps its capitals")
     func useDetailCapitals() {
         let off = MistralUseStatus(use: .live, isOn: false, current: MeetingLiveModel.off.label)
-        #expect(MistralSettingsCopy.useDetail(off) == "Now off. Switch on for \(MistralSettingsCopy.useModel(.live)).")
+        #expect(SettingsCopy.Mistral.useDetail(off) == "Now off. Switch on for \(SettingsCopy.Mistral.useModel(.live)).")
         let model = MistralUseStatus(use: .final, isOn: false, current: "Apple Speech")
-        #expect(MistralSettingsCopy.useDetail(model) == "Now Apple Speech. Switch on for \(MistralSettingsCopy.useModel(.final)).")
+        #expect(SettingsCopy.Mistral.useDetail(model) == "Now Apple Speech. Switch on for \(SettingsCopy.Mistral.useModel(.final)).")
     }
 
     // MARK: CONNECT
@@ -86,7 +86,7 @@ struct MistralConnectionTests {
         f.vault.failWrites = true
         c.connectMistral(mistralTestKey)
         let reason = CredentialVaultError.unavailable.localizedDescription
-        #expect(c.appState.meetingModels.connection == .failed(MistralSettingsCopy.keyNotSaved(reason)))
+        #expect(c.appState.meetingModels.connection == .failed(SettingsCopy.Mistral.keyNotSaved(reason)))
         #expect(c.appState.meetingModels.unsavedMistralKey == mistralTestKey)
         #expect(c.config.mistralAPIKey.isEmpty && f.storedKey == nil && f.stub.sent.isEmpty)
 
@@ -125,7 +125,7 @@ struct MistralConnectionTests {
         f.vault.failDeletes = true
         f.controller.removeMistralConnection()
         let reason = CredentialVaultError.unavailable.localizedDescription
-        #expect(f.controller.appState.meetingModels.connection == .failed(MistralSettingsCopy.keyNotRemoved(reason)))
+        #expect(f.controller.appState.meetingModels.connection == .failed(SettingsCopy.Mistral.keyNotRemoved(reason)))
     }
 
     @Test("a vault that refuses keys still lets every other setting reach the file")

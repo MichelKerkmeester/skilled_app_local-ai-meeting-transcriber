@@ -877,7 +877,7 @@ final class TranscriberMenuPanelWindow: NSPanel {
                    styleMask: [.borderless, .nonactivatingPanel],
                    backing: .buffered, defer: false)
         isFloatingPanel = true
-        level = .popUpMenu
+        level = TranscriberWindowLevel.menu.level
         backgroundColor = .clear
         isOpaque = false
         hasShadow = false
@@ -1393,8 +1393,7 @@ enum TranscriberMenuTriggerLayout {
     static let popUpCorner: CGFloat = 7
     static let popUpTitlePadding: CGFloat = TranscriberStep.space10
     static let popUpIndicatorPadding: CGFloat = TranscriberStep.space8
-    // token-exempt(stepValue): the pop up caret glyph keeps its measured size
-    static let popUpIndicatorSize: CGFloat = 12
+    static let popUpIndicatorSize: CGFloat = TranscriberStep.glyph12
 
     static func popUpWidth(choices: [TranscriberAction], width: CGFloat?) -> CGFloat {
         if let width, width > 0 { return width }

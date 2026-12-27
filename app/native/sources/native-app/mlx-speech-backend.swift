@@ -164,7 +164,7 @@ actor MLXSpeechTranscriber {
         ) { directory in
             let preparing = ModelDownloadProgress.preparing(
                 modelID: model.plan.modelID,
-                message: "Loading \(model.label) into MLX..."
+                message: StatusCopy.Download.loadingIntoMLX(model.label)
             )
             progress?(0.95, preparing.message)
             progressSnapshot?(preparing)

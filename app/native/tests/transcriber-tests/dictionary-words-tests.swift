@@ -201,8 +201,10 @@ struct DictionaryWordsTests {
     func copy() {
         let day = start
         let began = DictionaryPageCopy.day(day)
-        #expect(DictionaryPageCopy.footer(words: 7, corrections: 98, since: day) == "7 words · 98 corrections since \(began)")
-        #expect(DictionaryPageCopy.footer(words: 1, corrections: 1, since: nil) == "1 word · 1 correction")
+        #expect(DictionaryPageCopy.footer(words: 7, corrections: 98, since: day)
+            == "\(DictionaryPageCopy.words(7)) · \(DictionaryPageCopy.corrections(98)) since \(began)")
+        #expect(DictionaryPageCopy.footer(words: 1, corrections: 1, since: nil)
+            == "\(DictionaryPageCopy.words(1)) · \(DictionaryPageCopy.corrections(1))")
         #expect(DictionaryPageCopy.facts(count: 31, since: day, lastUsed: day, now: day)
             == "31 corrections since \(began) · Last\u{00A0}used\u{00A0}today")
         #expect(DictionaryPageCopy.facts(count: 0, since: day, lastUsed: nil)
@@ -216,7 +218,7 @@ struct DictionaryWordsTests {
         #expect(DictionaryPageCopy.rowLabel(word: "Halvik", category: .company, heard: ["half week", "halvic"], count: 31)
             == "Halvik, Company, heard as half week, halvic, 31 corrections")
         #expect(DictionaryPageCopy.rowLabel(word: "Silparth", category: nil, heard: [], count: 1)
-            == "Silparth, No category, no heard forms, 1 correction")
+            == "Silparth, \(DictionaryPageCopy.noCategory), no heard forms, \(DictionaryPageCopy.corrections(1))")
         let line = DictionarySentence.Line(before: "We ship the ", written: "Halvik", after: " page.", heard: "half week")
         #expect(line.text == "We ship the Halvik page.")
         #expect(line.heardText == "We ship the half week page.")

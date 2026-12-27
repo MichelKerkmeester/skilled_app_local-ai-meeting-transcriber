@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/people-list-layout.swift

@@ -55,7 +55,7 @@ enum MeetingExportBranding {
         }
         let label = NSAttributedString(string: "Exported with \(AppIdentity.displayName)", attributes: [
             NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName("Helvetica" as CFString, 9, nil),
-            NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(gray: 0.45, alpha: 1)
+            NSAttributedString.Key(kCTForegroundColorAttributeName as String): NSColor(TranscriberTheme.printFooterInk).cgColor
         ])
         let line = CTLineCreateWithAttributedString(label)
         let linkWidth = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))

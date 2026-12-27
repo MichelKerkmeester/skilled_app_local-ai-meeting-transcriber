@@ -24,11 +24,56 @@ struct MeetingChatAnswerView: View {
     /// Draws the answer in its own bordered box, as the Chat page frames it. Off elsewhere.
     var framed = false
 
+    /// The inputs one block's processed text reads: its text, its citations in order, the
+    /// chosen source, the find words, the pill choice, the zoom the code and pill fonts
+    /// follow and the contrast setting the theme reads. A change in any of them makes a
+    /// different key, so nothing stale can match.
+    private struct ProcessedKey: Equatable {
+        let text: String
+        let citationKeys: [String]
+        let selectedKey: String?
+        let terms: [String]
+        let marksAsPills: Bool
+        let zoomFactor: CGFloat
+        let zoomStepFactor: CGFloat
+        let increasesContrast: Bool
+    }
+
+    /// The processed text of the blocks of recent answers, newest first, so a redraw
+    /// that leaves an answer as it was does not parse its Markdown again. A streamed
+    /// answer still processes once per new piece of text, since each piece makes a
+    /// new key.
+    @MainActor private static var recentProcessed: [(key: ProcessedKey, value: AttributedString)] = []
+    @MainActor private static let recentProcessedLimit = 32
+
+    /// One block's text with its citations, plates and find marks applied, from the
+    /// kept few answers or processed now.
+    @MainActor static func processed(_ text: String, citations: [MeetingChatCitation],
+                                             highlightTerms: [String], marksAsPills: Bool,
+                                             selectedSourceKey: String?) -> AttributedString {
+        let key = ProcessedKey(text: text, citationKeys: citations.map(\.sourceKey),
+                               selectedKey: selectedSourceKey, terms: highlightTerms,
+                               marksAsPills: marksAsPills,
+                               zoomFactor: TranscriberTheme.zoom.factor,
+                               zoomStepFactor: TranscriberTheme.zoom.step.factor,
+                               increasesContrast: TranscriberTheme.increasesContrast)
+        if let hit = recentProcessed.firstIndex(where: { $0.key == key }) {
+            let entry = recentProcessed.remove(at: hit)
+            recentProcessed.insert(entry, at: 0)
+            return entry.value
+        }
+        let attributed = MeetingChatView.attributedAnswer(text, citations: citations)
+        let marked = marksAsPills ? pillMarks(attributed, selectedKey: selectedSourceKey) : attributed
+        let value = TranscriberSearchHighlightLogic.highlighted(marked, terms: highlightTerms)
+        recentProcessed.insert((key, value), at: 0)
+        if recentProcessed.count > recentProcessedLimit { recentProcessed.removeLast() }
+        return value
+    }
+
     var body: some View {
         let response = TranscriberMarkdownResponse(Self.displayText(answer)) { text in
-            let attributed = MeetingChatView.attributedAnswer(text, citations: citations)
-            let marked = marksAsPills ? Self.pillMarks(attributed, selectedKey: selectedSourceKey) : attributed
-            return TranscriberSearchHighlightLogic.highlighted(marked, terms: highlightTerms)
+            Self.processed(text, citations: citations, highlightTerms: highlightTerms,
+                           marksAsPills: marksAsPills, selectedSourceKey: selectedSourceKey)
         }
         .font(textFont ?? TranscriberTheme.reading())
         if framed {

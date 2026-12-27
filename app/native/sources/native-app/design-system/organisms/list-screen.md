@@ -1,22 +1,68 @@
 # List screen
 
-The shell of a keyboard list screen: a search bar on top, the list content below and an optional footer. Tier 1, a single component. Follows Raycast's List screen composition.
+The shell of a keyboard list screen: a search bar slot, the list content and an optional footer.
+
+![List screen gallery](../../../../../assets/screenshots/components/dark/list-screen.png)
+
+| Fact | Value |
+|---|---|
+| Layer | Organism |
+| Kind | Single part |
+| Swift type | `TranscriberListScreen` |
+| Code | [`list-screen.swift`](list-screen.swift) |
+| Follows | Raycast's List screen composition |
+
+## When to use it
+
+### Use it for
+
+- Any keyboard list screen.
+- A screen that puts `TranscriberListRow`, `TranscriberSearchBar`, `TranscriberEmptyState` and `TranscriberActionBar` in its slots.
+
+### Use something else
+
+- A scrolling form or a page of cards: `TranscriberPageScroll` in `page-layout.swift`.
+- A header pinned above a scrolling page: `transcriberPinnedPageColumn` with the same two numbers.
+
+## Anatomy
+
+| Slot | Holds | Optional |
+|---|---|---|
+| `search` | The search bar or a header the caller supplies | No |
+| `content` | The stats line, list, table or empty state | No |
+| `footer` | The caller's footer, when one stands | Yes |
+
+- An empty view may fill any slot, including `EmptyView`.
+- The shell stacks the slots in a zero-spacing vertical stack.
+- It fills the parent area and paints the page background.
+- Screen bands such as Today, the stats line and the player stay inside `content` or above the shell.
+- Meetings supplies its own header inside the search slot.
+
+## States
+
+- Rest only. Focus, selection and hover belong to the search bar, rows and actions inside the slots.
+
+## Keyboard and VoiceOver
+
+### Keyboard
+
+- No widget pattern. The shell takes no keys itself.
+
+### VoiceOver
+
+- It reads the child order: search first, then content, then footer.
+- The search field keeps the first focus through its own focus binding.
+- The shell adds no traits and no focus ring.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
-| Property | Type | Default | Meaning | Set by |
-|---|---|---|---|---|
-| `search` | `() -> Search` | - | The search field the caller supplies. | init |
-| `content` | `() -> Content` | - | The content the caller supplies. | init |
-| `footer` | `() -> Footer` | - | The footer the caller supplies, when one stands. | init |
+| Property | Type | Default | Meaning |
+|---|---|---|---|
+| `search` | `() -> Search` | - | The search field the caller supplies. |
+| `content` | `() -> Content` | - | The content the caller supplies. |
+| `footer` | `() -> Footer` | - | The footer the caller supplies, when one stands. |
 <!-- component-pages:properties:end -->
-
-**Anatomy.** Three slots in drawing order: `search` for the `TranscriberSearchBar`, `content` for the stats line, list, table or empty state, and an optional `footer`. The shell only stacks search, content and footer in a zero-spacing vertical stack, fills the available area and paints the page background. Meetings supplies its header and page action row inside the search slot. Other callers supply their own search and content views.
-
-**Variants and sizes.** No variant axis. Each slot accepts any view, including `EmptyView`. The shell fills the parent size and uses the page background role. Screen-specific bands such as Today, the stats line and the player stay inside the content or above the shell.
-
-**States.** Rest only. Focus, selection and hover belong to the search bar, rows and actions inside the slots.
 
 ## Tokens
 
@@ -26,30 +72,18 @@ The shell of a keyboard list screen: a search bar on top, the list content below
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 <!-- component-pages:tokens:end -->
 
-**Keyboard and accessibility.** No widget pattern. The shell preserves child order for VoiceOver, search first, then content, then footer. The search field keeps the first focus through its own focus binding. The shell adds no traits and no focus ring.
-
-**Usage.**
-
-- Use `TranscriberListScreen` for Meetings, Dictations and People and for any new keyboard list screen.
-- Use `TranscriberListRow`, `TranscriberSearchBar`, `TranscriberEmptyState` and `TranscriberActionBar` inside its slots.
-- Do not rebuild the search row, background and fill in a screen body.
-- Put a scrolling form or a page of cards in `TranscriberPageScroll` from `page-layout.swift`, and what is pinned above it in `transcriberPinnedPageColumn` with the same two numbers. Both keep the room of an always visible scroll bar, so a short and a long page share their edges.
-
 ## Where it is used
 
 <!-- component-pages:where-used:start -->
-- `app/native/sources/native-app/dictations-view.swift`: Dictations screen, 1 mention.
-- `app/native/sources/native-app/folders-page.swift`: Folders screen, 1 mention.
-- `app/native/sources/native-app/meetings-view.swift`: Meetings screen, 1 mention.
-- `app/native/sources/native-app/people-view.swift`: People screen, 1 mention.
+### Screens
+
+- Dictations screen: `dictations-view.swift`
+- Folders screen: `folders-page.swift`
+- Meetings screen: `meetings-view.swift`
+- People screen: `people-view.swift`
 <!-- component-pages:where-used:end -->
 
-## Gallery
+## Notes for engineers
 
-![List screen gallery](../../../../../assets/screenshots/components/dark/list-screen.png)
-
-Swift: `TranscriberListScreen(search:content:footer:)` in `design-system/organisms/list-screen.swift`.
-
-## Source
-
-- [`list-screen.swift`](list-screen.swift)
+- Do not rebuild the search row, background and fill in a screen body.
+- `TranscriberPageScroll` and `transcriberPinnedPageColumn` keep the room of an always visible scroll bar, so a short and a long page share their edges.

@@ -958,6 +958,10 @@ struct TranscriberMenuTrigger<Label: View>: View {
     /// What VoiceOver names the trigger.
     let title: String
     let sections: [TranscriberActionSection]
+    /// Builds the menu when it opens, instead of the caller building it on every redraw.
+    /// A trigger a fitting row measures redraws on every width step, and a menu nobody
+    /// opened would cost the same instructions as one that opened.
+    var sectionsProvider: (() -> [TranscriberActionSection])? = nil
     var keepsSectionTitles = false
     var placeholder = "Search actions…"
     var footer: String? = nil
@@ -1018,7 +1022,7 @@ struct TranscriberMenuTrigger<Label: View>: View {
         onOpen?()
         let variant = resolvedVariant
         let triggerFrame = anchorModel.screenFrame
-        var request = TranscriberMenuPanelRequest(title: title, sections: sections, variant: variant,
+        var request = TranscriberMenuPanelRequest(title: title, sections: sectionsProvider?() ?? sections, variant: variant,
                                              selectedID: selectedID,
                                              placeholder: placeholder, footer: footer, width: width,
                                              triggerWidth: TranscriberMenuTriggerLayout.unzoomedWidth(of: triggerFrame, zoom: (exempt ? TranscriberMetrics.fixed : .live).factor),
